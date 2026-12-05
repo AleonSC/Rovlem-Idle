@@ -44,6 +44,9 @@ static class Tests
         Run("Pets drop offline", PetsOffline);
         Run("Save: stats and pets round trip", SaveStatsPets);
         Run("Save: v1 migrates and seeds the logs", MigrateV1);
+        Run("Shop: buy rules and costs", ShopBuy);
+        Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
+        Run("Shop: upgrades save and work offline", ShopSaveOffline);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -435,6 +438,16 @@ static class Tests
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
         }
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
+        foreach (var u in content.UpgradeList)
+        {
+            string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
+            if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
+            if (u.Kind == UpgradeKind.Tool && u.SkillId == "woodcutting")
+                foreach (var who in new[] { "player", "worker2", "worker3" })
+                    if (!File.Exists(art + "Anim/" + who + "_chop_" + u.Material + ".png")) missing.Add("Anim/" + who + "_chop_" + u.Material);
+        }
+        if (!File.Exists(art + "Skills/shop.png")) missing.Add("Skills/shop");
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
@@ -563,5 +576,82 @@ static class Tests
         Check(Completion.HasItem(s, "ore_tin") && s.Stats.Get(Stat.ItemGained("ore_tin")) == 4, "bank items seeded as found");
         Check(s.Stats.Get(Stat.SkillXp("mining")) == 500, "skill xp seeded");
         Check(s.Pets.Count == 0, "no pets");
+    }
+
+    static void ShopBuy()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
+        g.State.Bank.Add(ItemIds.Coins, 1000000);
+        Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
+        Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
+        Check(g.State.Coins == 1000000 - 250, "coins spent");
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
+        Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+        Check(g.Buy("woodcutting_tool_iron", out why) && g.Buy("woodcutting_worker2", out why) && g.Buy("woodcutting_worker3", out why), "buy chain: " + why);
+
+        var kh = content.Upgrade("woodcutting_knowhow");
+        long c0 = kh.CostAt(0), c1 = kh.CostAt(1);
+        Check(c1 > c0, "know-how cost rises");
+        g.Buy(kh.Id, out why);
+        g.Buy(kh.Id, out why);
+        Check(g.State.UpgradeLevel(kh.Id) == 2, "repeatable");
+        Check(g.State.Stats.Get(Stat.Bought(kh.Id)) == 2 && g.State.Stats.Get(Stat.CoinsSpent) > 0, "stats");
+        foreach (var u in content.UpgradeList)
+            Check(u.MaxLevel >= 1 && u.CostAt(u.MaxLevel - 1) > 0, u.Id + " has a cost");
+    }
+
+    static void ShopSpeed()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        var sa = (SkillAction)g.CurrentAction;
+        double baseDur = sa.Duration;
+        g.Buy("woodcutting_worker2", out why);
+        Check(Math.Abs(sa.Duration - baseDur / 2) < 1e-9, "2 workers = half time");
+        g.Buy("woodcutting_worker3", out why);
+        Check(Math.Abs(sa.Duration - baseDur / 3) < 1e-9, "3 workers = third time");
+        g.Buy("woodcutting_tool_bronze", out why);
+        g.Buy("woodcutting_tool_iron", out why);
+        var b = g.Boosts("woodcutting");
+        Check(b.Tool != null && b.Tool.Material == "iron" && Math.Abs(b.ToolCut - 0.10) < 1e-9, "best tool counts, not the sum");
+        g.Buy("woodcutting_knowhow", out why);
+        Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 3 * 1.05 / 0.9) < 1e-9, "multiplier = workers x know-how / tool");
+        Check(g.Boosts("mining").SpeedMultiplier == 1, "other skills untouched");
+
+        // 30 s of 3 s chops at 3.5x speed: 35 chops
+        int done = 0;
+        g.ActionCompleted += info => done++;
+        g.Tick(30.001); // float slack on the last chop
+        Check(done == 35, "35 chops in 30 s, got " + done);
+    }
+
+    static void ShopSaveOffline()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(20);
+        string why;
+        g.Buy("woodcutting_worker2", out why);
+        g.Buy("woodcutting_knowhow", out why);
+        g.Buy("woodcutting_knowhow", out why);
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.UpgradeLevel("woodcutting_worker2") == 1 && s.UpgradeLevel("woodcutting_knowhow") == 2, "upgrades round trip");
+
+        var g2 = new Game(content, s, new SystemRng(1));
+        long logs = s.Bank.Count("log_normal");
+        OfflineProgress.Apply(g2, 300);
+        // 300 s / (3 s / (2 x 1.10)) = 220 chops
+        Check(s.Bank.Count("log_normal") - logs >= 220, "offline uses the boosts: " + (s.Bank.Count("log_normal") - logs));
+
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d.Remove("upgrades");
+        Check(SaveSerializer.FromJson(Json.Write(d)).Upgrades.Count == 0, "older saves load with no upgrades");
     }
 }

@@ -134,6 +134,7 @@ namespace UnityEngine.UIElements
         public int childCount;
         public void Add(VisualElement child) { }
         public void Clear() { }
+        public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }
         public void AddToClassList(string c) { }
         public void RemoveFromClassList(string c) { }

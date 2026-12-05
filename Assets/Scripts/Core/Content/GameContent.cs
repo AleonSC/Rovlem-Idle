@@ -36,6 +36,29 @@ namespace Rovlem
         public readonly List<MonsterDef> MonsterList = new List<MonsterDef>();
         public readonly List<ItemDef> ItemList = new List<ItemDef>();
         public readonly List<PetDef> PetList = new List<PetDef>();
+        public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
+        readonly Dictionary<string, UpgradeDef> upgrades = new Dictionary<string, UpgradeDef>();
+        readonly Dictionary<string, List<UpgradeDef>> upgradesBySkill = new Dictionary<string, List<UpgradeDef>>();
+        static readonly List<UpgradeDef> noUpgrades = new List<UpgradeDef>();
+
+        public UpgradeDef AddUpgrade(UpgradeDef u)
+        {
+            upgrades[u.Id] = u;
+            UpgradeList.Add(u);
+            List<UpgradeDef> list;
+            if (!upgradesBySkill.TryGetValue(u.SkillId, out list)) upgradesBySkill[u.SkillId] = list = new List<UpgradeDef>();
+            list.Add(u);
+            return u;
+        }
+
+        public UpgradeDef Upgrade(string id) { UpgradeDef v; return id != null && upgrades.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>Shop upgrades for a skill, in shop order.</summary>
+        public List<UpgradeDef> UpgradesForSkill(string skillId)
+        {
+            List<UpgradeDef> list;
+            return skillId != null && upgradesBySkill.TryGetValue(skillId, out list) ? list : noUpgrades;
+        }
         readonly Dictionary<string, PetDef> pets = new Dictionary<string, PetDef>();
         readonly Dictionary<string, PetDef> petBySkill = new Dictionary<string, PetDef>();
 
@@ -91,6 +114,13 @@ namespace Rovlem
             {
                 if (Skill(p.SkillId) == null) errors.Add(p.Id + ": unknown skill " + p.SkillId);
                 if (!petSkills.Add(p.SkillId)) errors.Add(p.Id + ": skill " + p.SkillId + " already has a pet");
+            }
+            foreach (var u in UpgradeList)
+            {
+                if (Skill(u.SkillId) == null) errors.Add(u.Id + ": unknown skill " + u.SkillId);
+                if (u.Requires != null && Upgrade(u.Requires) == null) errors.Add(u.Id + ": requires unknown " + u.Requires);
+                if (u.BaseCost <= 0 || u.MaxLevel < 1) errors.Add(u.Id + ": needs a cost and MaxLevel >= 1");
+                if (u.Kind == UpgradeKind.Tool && (u.Value <= 0 || u.Value >= 0.9)) errors.Add(u.Id + ": tool cut must be in (0, 0.9)");
             }
             foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
                 if (Skill(id) == null) errors.Add("missing required skill " + id);

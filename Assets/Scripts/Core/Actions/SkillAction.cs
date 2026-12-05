@@ -18,8 +18,11 @@ namespace Rovlem
 
         int MasteryLevel { get { return Game.State.Skill(Skill.Id).MasteryLevel(Node.Id); } }
 
-        /// <summary>Seconds per action after mastery bonuses.</summary>
-        public double Duration { get { return Node.ActionSeconds * Mastery.ActionTimeMultiplier(MasteryLevel); } }
+        /// <summary>Seconds per action after mastery and shop boosts (workers, tools, know-how).</summary>
+        public double Duration
+        {
+            get { return Game.ActionSeconds(Node); }
+        }
 
         public override double Progress01
         {

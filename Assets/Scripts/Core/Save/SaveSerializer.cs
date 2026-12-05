@@ -87,6 +87,10 @@ namespace Rovlem.Save
                 };
             d["pets"] = pets;
 
+            var ups = new Dictionary<string, object>();
+            foreach (var kv in s.Upgrades) ups[kv.Key] = (long)kv.Value;
+            d["upgrades"] = ups;
+
             d["combat"] = new Dictionary<string, object>
             {
                 { "style", s.CombatStyle.ToString() }, { "food", s.FoodItemId }, { "hp", s.PlayerHp },
@@ -170,6 +174,11 @@ namespace Rovlem.Save
                         FoundOffline = Json.GetBool(e, "offline"),
                     };
                 }
+
+            var ups = Json.GetObject(d, "upgrades");
+            if (ups != null)
+                foreach (var kv in ups)
+                    if (kv.Value is long && (long)kv.Value > 0) s.Upgrades[kv.Key] = (int)(long)kv.Value;
 
             var c = Json.GetObject(d, "combat");
             if (c != null)

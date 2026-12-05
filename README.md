@@ -20,10 +20,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
+| `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `SkillPanel`, `BankPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `SkillPanel`, `BankPanel`, `ShopPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -46,6 +47,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
+- **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
+  always visible. Shop → Upgrades sells, per gathering/processing skill:
+  - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
+    3x speed. Each one appears in the work scene with their own tree.
+  - **Tools**: bronze (level 1, 250), iron (level 10, 2.5K) and steel (level 25, 15K), bought in order, for −5/−10/−15%
+    action time. Only the best one counts. The scene's axes show the tier.
+  - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
+  - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
+    Pets still roll per action, so faster skills find pets sooner.
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save. If a save is corrupt, the
   game loads the backup. The index file is rebuilt if it's missing.
 
@@ -59,7 +69,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
-- Work scene (`WorkScene.cs`): animated banner at the top of the Woodcutting panel. The player's axe winds up with
+- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
+  Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
+- Work scene (`WorkScene.cs`): animated banner at the top of the Woodcutting panel. Hired workers get their own
+  smaller lane and take turns landing the actions. The player's axe winds up with
   the action's progress and lands when the log drops. The tree shakes and wood chips fly, and the loot pops up.
   Every 5th log the tree falls, leaving a stump, and regrows. Click the scene to swing faster, or to start chopping.
   A skill gets a scene when `bg_<skill>` and `<node>_idle/chop/fall/stump/grow` strips exist.
@@ -79,6 +92,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## Adding things
 - **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
 - **New skill**: `ContentDb.Skill(...)` plus nodes. Gathering and processing skills need no new code.
+- **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
+  Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
+  `LOOKS` in `anim.py`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`

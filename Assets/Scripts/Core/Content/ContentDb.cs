@@ -76,7 +76,60 @@ namespace Rovlem
             Pet(c, SkillIds.Defence, "Shellby the Tortoise", SkillIds.Defence, "Has never once been in a hurry.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
+            // ---- Shop upgrades for every gathering/processing skill ----
+            Upgrades(c, "woodcutting", "Axe", "woodcutter");
+            Upgrades(c, "mining", "Pickaxe", "miner");
+            Upgrades(c, "fishing", "Harpoon", "fisher");
+            Upgrades(c, "smithing", "Hammer", "smith");
+            Upgrades(c, "cooking", "Pan", "cook");
+
             return c;
+        }
+
+        /// <summary>
+        /// Tool tiers (bronze/iron/steel), repeatable know-how, and extra workers for one skill.
+        /// Worker tiers are a list: add a 4th worker by adding a row here.
+        /// </summary>
+        static void Upgrades(GameContent c, string skillId, string tool, string worker)
+        {
+            var skill = c.Skill(skillId);
+            string prev = null;
+            foreach (var t in new[] {
+                new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Cut = 0.05 },
+                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Cut = 0.10 },
+                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Cut = 0.15 } })
+            {
+                var id = skillId + "_tool_" + t.M;
+                c.AddUpgrade(new UpgradeDef
+                {
+                    Id = id, Name = t.N + " " + tool, SkillId = skillId, Kind = UpgradeKind.Tool, Material = t.M,
+                    LevelRequired = t.Lvl, BaseCost = t.Cost, Value = t.Cut, Requires = prev,
+                    Description = "-" + System.Math.Round(t.Cut * 100) + "% " + skill.Name + " action time",
+                });
+                prev = id;
+            }
+
+            c.AddUpgrade(new UpgradeDef
+            {
+                Id = skillId + "_knowhow", Name = skill.Name + " Know-how", SkillId = skillId, Kind = UpgradeKind.Efficiency,
+                BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
+                Description = "+5% " + skill.Name + " speed per level",
+            });
+
+            prev = null;
+            foreach (var w in new[] {
+                new { N = 2, Name = "Second", Lvl = 15, Cost = 25000L },
+                new { N = 3, Name = "Third", Lvl = 40, Cost = 250000L } })
+            {
+                var id = skillId + "_worker" + w.N;
+                c.AddUpgrade(new UpgradeDef
+                {
+                    Id = id, Name = "Hire a " + w.Name.ToLowerInvariant() + " " + worker, SkillId = skillId, Kind = UpgradeKind.Worker,
+                    LevelRequired = w.Lvl, BaseCost = w.Cost, Value = 1, Requires = prev,
+                    Description = w.Name + " " + worker + " works alongside you: " + w.N + "x " + skill.Name + " progress",
+                });
+                prev = id;
+            }
         }
 
         static PetDef Pet(GameContent c, string id, string name, string skillId, string flavour)

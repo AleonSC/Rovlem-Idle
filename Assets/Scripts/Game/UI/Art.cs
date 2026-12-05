@@ -31,6 +31,14 @@ namespace Rovlem.Unity.UI
         public static Texture2D Skill(string id) { return Load("Skills", id); }
         public static Texture2D Character(string id) { return Load("Characters", id); }
 
+        /// <summary>Tools have their own sprite; know-how shares a scroll; workers show worker2/worker3 (Tools/ArtGen).</summary>
+        public static Texture2D Upgrade(UpgradeDef u)
+        {
+            if (u.Kind == UpgradeKind.Efficiency) return Load("Upgrades", "knowhow");
+            if (u.Kind == UpgradeKind.Worker) return Load("Upgrades", u.Id.Substring(u.Id.LastIndexOf('_') + 1));
+            return Load("Upgrades", u.Id);
+        }
+
         /// <summary>Gathering nodes have their own sprite; recipes show their first output.</summary>
         public static Texture2D Node(NodeDef node)
         {

@@ -476,3 +476,67 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .fighter { width: 175px; }
 .portrait .vs-col { width: 70px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
+
+/* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
+.coin-box {
+    flex-direction: row; align-items: center; height: 40px; padding: 0 12px 0 6px; margin-right: 12px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 8px;
+    transition-property: scale, border-color; transition-duration: 0.15s;
+}
+.coin-box:hover { border-color: var(--gold); }
+.coin-box.pulse { scale: 1.06 1.06; border-color: var(--gold-bright); }
+.coin-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); min-width: 48px; }
+.coin-pop {
+    position: absolute; right: 8px; top: 2px; font-size: 14px; -unity-font-style: bold;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1); transition-property: translate, opacity; transition-duration: 1s;
+}
+.coin-gain { color: var(--good); }
+.coin-spend { color: var(--danger); }
+.coin-pop-rise { translate: 0 -26px; opacity: 0; }
+.portrait .coin-box { margin-right: 6px; }
+
+.tabs { flex-direction: row; margin-left: auto; }
+.tab { margin-left: 6px; padding: 6px 16px; border-radius: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); color: var(--text-dim); }
+.tab:hover { color: var(--text); }
+.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); -unity-font-style: bold; }
+.shop-view { flex-grow: 1; }
+
+.chip-row { flex-direction: row; flex-wrap: wrap; margin: 0 0 10px 0; }
+.chip {
+    flex-direction: row; align-items: center; padding: 4px 12px 4px 4px; margin: 0 6px 6px 0;
+    border-radius: 16px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.chip:hover { border-color: var(--gold-dark); }
+.chip.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.chip-label { margin-left: 4px; color: var(--text); }
+
+.boost-summary { flex-direction: row; align-items: center; margin-bottom: 12px; }
+.boost-summary .header-col { margin-left: 12px; }
+.shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
+.shop-group-head .dim { margin-left: 10px; }
+.upgrade-card { border-left-width: 3px; justify-content: space-between; }
+.upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }
+.upgrade-card.owned { opacity: 0.75; }
+.upgrade-card.locked { opacity: 0.6; }
+.upgrade-status { margin-top: 8px; -unity-font-style: bold; font-size: 12px; letter-spacing: 1px; }
+.lock-text { color: var(--text-dim); }
+.buy-btn { margin-top: 8px; align-self: flex-start; }
+.boost-pill {
+    margin-left: auto; padding: 4px 10px; border-radius: 10px; background-color: var(--panel-3);
+    border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright); -unity-font-style: bold;
+}
+
+.sell-summary { margin-bottom: 8px; }
+.sell-list { flex-direction: column; }
+.sell-row-item {
+    flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
+    background-color: var(--panel-2); border-radius: 6px; border-width: 1px; border-color: var(--border);
+}
+.sell-row-item .header-col { margin-left: 10px; flex-grow: 1; }
+.sell-count { width: 70px; -unity-text-align: middle-right; color: var(--text); }
+.sell-total { width: 80px; -unity-text-align: middle-right; margin-right: 10px; }
+.sell-row-item .btn-small { margin-left: 4px; min-width: 40px; }
+
+/* Work-scene lanes: the player in front, hired workers smaller and further back. */
+.scene-lane { flex-direction: row; align-items: flex-end; }
+.lane-helper { margin-left: 18px; margin-bottom: 14px; }

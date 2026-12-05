@@ -19,6 +19,7 @@ namespace Rovlem.Unity.UI
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly WorkScene scene;
+        readonly Label boostText;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
         {
@@ -41,6 +42,9 @@ namespace Rovlem.Unity.UI
             xpText = Ui.Text("", "dim", "small");
             col.Add(xpText);
             header.Add(col);
+            boostText = Ui.Text("", "boost-pill");
+            boostText.tooltip = "Speed from the shop: workers, tools and know-how";
+            if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
 
             scene = new WorkScene(game, skill);
@@ -78,6 +82,8 @@ namespace Rovlem.Unity.UI
             Ui.SetText(xpText, lvl >= XpTable.MaxLevel
                 ? Format.Whole(ss.Xp) + " xp · max level"
                 : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
+            var b = game.Boosts(skill.Id);
+            Ui.SetText(boostText, ShopPanel.BoostSummary(b));
             foreach (var c in cards) c.Refresh(ss);
             scene.Refresh();
         }
@@ -182,7 +188,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(status, active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
 
                 int m = ss.MasteryLevel(Node.Id);
-                double secs = Node.ActionSeconds * Mastery.ActionTimeMultiplier(m);
+                double secs = panel.game.ActionSeconds(Node);
                 Ui.SetText(meta, Format.Seconds(secs) + "  ·  " + Format.Whole(Node.Xp) + " xp  ·  Lv " + Node.LevelRequired);
                 Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));

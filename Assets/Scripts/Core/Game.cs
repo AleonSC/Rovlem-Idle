@@ -53,6 +53,7 @@ namespace Rovlem
         /// <summary>Fires on every click that hit the current action (for click feedback).</summary>
         public event Action ActiveClicked;
         public event Action<PetDef> PetFound;
+        public event Action<UpgradeDef> UpgradeBought;
 
         /// <summary>Wall clock for pet records; the runner sets it (tests can leave the default).</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -211,6 +212,46 @@ namespace Rovlem
             State.Stats.Add(Stat.CoinsFromSales, coins);
             if (State.FoodItemId == itemId && !State.Bank.Has(itemId)) State.FoodItemId = null;
             return coins;
+        }
+
+        // ---------------- Shop ----------------
+
+        public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
+
+        /// <summary>Seconds per action for a node after mastery and shop boosts.</summary>
+        public double ActionSeconds(NodeDef node)
+        {
+            double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
+            return node.ActionSeconds * m / Boosts(node.SkillId).SpeedMultiplier;
+        }
+
+        /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>
+        public string CanBuy(string upgradeId)
+        {
+            var u = Content.Upgrade(upgradeId);
+            if (u == null) return "Unknown upgrade";
+            int lvl = State.UpgradeLevel(u.Id);
+            if (lvl >= u.MaxLevel) return u.MaxLevel == 1 ? "Owned" : "Maxed";
+            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
+            var skill = Content.Skill(u.SkillId);
+            if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + skill.Name + " level " + u.LevelRequired;
+            long cost = u.CostAt(lvl);
+            if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        public bool Buy(string upgradeId, out string reason)
+        {
+            reason = CanBuy(upgradeId);
+            if (reason != null) return false;
+            var u = Content.Upgrade(upgradeId);
+            long cost = u.CostAt(State.UpgradeLevel(u.Id));
+            State.Bank.TryRemove(ItemIds.Coins, cost);
+            State.Upgrades[u.Id] = State.UpgradeLevel(u.Id) + 1;
+            State.Stats.Add(Stat.CoinsSpent, cost);
+            State.Stats.Add(Stat.Bought(u.Id), 1);
+            if (UpgradeBought != null) UpgradeBought(u);
+            return true;
         }
 
         /// <summary>Put items in the bank and count them for the statistics and completion logs.</summary>

@@ -39,6 +39,16 @@ namespace Rovlem
         public readonly Statistics Stats = new Statistics();
         /// <summary>Pets found, by pet id.</summary>
         public readonly Dictionary<string, PetRecord> Pets = new Dictionary<string, PetRecord>();
+        /// <summary>Shop upgrades owned: id -> level (1 for one-off upgrades).</summary>
+        public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
+
+        public int UpgradeLevel(string upgradeId)
+        {
+            int l;
+            return upgradeId != null && Upgrades.TryGetValue(upgradeId, out l) ? l : 0;
+        }
+
+        public long Coins { get { return Bank.Count(ItemIds.Coins); } }
 
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;

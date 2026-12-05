@@ -143,9 +143,21 @@ def tree_clips(tree_id):
 
 # ---------------------------------------------------------------- player
 
-def player_pose(axe_deg, bob=0):
-    """Adventurer facing right, holding an axe. axe_deg: 0 = straight forward, 90 = straight up."""
-    steel, cloth, skin = hexc("#a9b0ba"), hexc("#7a2f2a"), hexc("#e0b48e")
+# Who works in the scene: the player plus hired workers (WorkScene.cs: "<who>_<clip>[_<material>]").
+LOOKS = {
+    "player": dict(cloth="#7a2f2a", hat="#a9b0ba", skin="#e0b48e", helmet=True),
+    "worker2": dict(cloth="#3f6b3a", hat="#8a6a3a", skin="#d9a878", helmet=False),
+    "worker3": dict(cloth="#34507a", hat="#5a5048", skin="#c48e64", helmet=False),
+}
+# Axe head per shop tool tier; None = the starting axe (dull grey).
+AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+
+
+def player_pose(axe_deg, bob=0, who="player", metal=None):
+    """Worker facing right, holding an axe. axe_deg: 0 = straight forward, 90 = straight up."""
+    look = LOOKS[who]
+    hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
+    steel = hexc(AXE_METALS[metal])
     b = bob / F
 
     def draw(c):
@@ -156,8 +168,12 @@ def player_pose(axe_deg, bob=0):
         c.poly([(0.32, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b), (0.32, 0.82 + b)], shade(cloth, 0.75))
         c.rect(0.18, 0.70 + b, 0.44, 0.74 + b, hexc("#5a3b1f"))  # belt
         c.circle(0.31, 0.46 + b, 0.10, skin)  # head
-        c.poly([(0.20, 0.46 + b), (0.22, 0.36 + b), (0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b)], steel)  # helmet
-        c.poly([(0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b), (0.34, 0.44 + b)], shade(steel, 0.75))
+        if look["helmet"]:
+            c.poly([(0.20, 0.46 + b), (0.22, 0.36 + b), (0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b)], hat)  # helmet
+            c.poly([(0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b), (0.34, 0.44 + b)], shade(hat, 0.75))
+        else:
+            c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
+            c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
         c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
         # Arm + axe swing around the shoulder.
         sx, sy = 0.36, 0.60 + b
@@ -170,7 +186,7 @@ def player_pose(axe_deg, bob=0):
         px, py = math.sin(a), math.cos(a)  # perpendicular (towards the ground when the axe points forward)
         bx, by = tx - math.cos(a) * 0.10, ty + math.sin(a) * 0.10
         c.poly([(tx, ty), (bx, by), (bx + px * 0.13, by + py * 0.13), (tx + px * 0.15, ty + py * 0.15)], steel)
-        c.line([(tx + px * 0.02, ty + py * 0.02), (tx + px * 0.15, ty + py * 0.15)], hexc("#e6ebf0"), 0.02)
+        c.line([(tx + px * 0.02, ty + py * 0.02), (tx + px * 0.15, ty + py * 0.15)], shade(steel, 1.45), 0.02)
         c.circle(hx, hy, 0.03, skin)
     return draw
 
@@ -185,11 +201,15 @@ PLAYER_CHOP = (-25, 20, 70, 115, 45, -12, -30)  # ready, raise, raise, high, swi
 PLAYER_IDLE = ((-60, 0), (-60, 1))
 
 
-def player_clips():
+def player_clips(who="player", metal=None):
     return {
-        "chop": [render48(player_pose(a)) for a in PLAYER_CHOP],
-        "idle": [render48(player_pose(a, bob)) for a, bob in PLAYER_IDLE],
+        "chop": [render48(player_pose(a, 0, who, metal)) for a in PLAYER_CHOP],
+        "idle": [render48(player_pose(a, bob, who, metal)) for a, bob in PLAYER_IDLE],
     }
+
+
+def worker_clip_name(who, clip, metal):
+    return "%s_%s" % (who, clip) + ("_" + metal if metal else "")
 
 
 # ---------------------------------------------------------------- background
@@ -242,11 +262,47 @@ def build():
         for name, frames in tree_clips(tree_id).items():
             strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (tree_id, name)))
             n += 1
-    for name, frames in player_clips().items():
-        strip(frames).save(os.path.join(ANIM, "player_%s.png" % name))
-        n += 1
+    for who in LOOKS:
+        for metal in AXE_METALS:
+            for name, frames in player_clips(who, metal).items():
+                strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
+                n += 1
     background_woodcutting().save(os.path.join(ANIM, "bg_woodcutting.png"))
     print("built %d animation strips + 1 background" % n)
+
+
+def workers_preview(tree_id="tree_normal", out_name="workers_preview.png"):
+    """WorkScene with 1/2/3 workers for each axe tier, laid out as WorkScene.cs does (main 3x, helpers 2x)."""
+    bg = background_woodcutting()
+    tree = tree_clips(tree_id)["idle"][0]
+    rows = []
+    for workers, metal in ((1, None), (2, "bronze"), (3, "iron"), (3, "steel")):
+        w, h = 680, 144
+        img = Image.new("RGBA", (w, h))
+        for x in range(0, w, bg.width * 3):
+            img.alpha_composite(bg.resize((bg.width * 3, bg.height * 3), Image.NEAREST), (x, 0))
+        x = 40
+        for i in range(workers):
+            who = "player" if i == 0 else ("worker2", "worker3")[(i - 1) % 2]
+            sc = 3 if i == 0 else 2
+            lift = 0 if i == 0 else 14
+            if i > 0:
+                x += 18
+            pose = player_clips(who, metal)["chop"][3 if i % 2 == 0 else 5]
+            fr = 48 * sc
+            y = h - fr - lift
+            img.alpha_composite(pose.resize((fr, fr), Image.NEAREST), (x, y))
+            img.alpha_composite(tree.resize((fr, fr), Image.NEAREST), (x + TREE_OFFSET * sc, y))
+            x += TREE_OFFSET * sc + fr
+        rows.append(img)
+    sheet = Image.new("RGBA", (rows[0].width, sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
+    y = 0
+    for r in rows:
+        sheet.alpha_composite(r, (0, y))
+        y += r.height + 6
+    path = os.path.join(artgen.OUT, out_name)
+    sheet.save(path)
+    print(path)
 
 
 def preview(tree_id="tree_normal", action_s=3.0, fps=12, actions=6, scale=3):
@@ -325,5 +381,7 @@ def preview(tree_id="tree_normal", action_s=3.0, fps=12, actions=6, scale=3):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         preview()
+    elif len(sys.argv) > 1 and sys.argv[1] == "workers":
+        workers_preview()
     else:
         build()

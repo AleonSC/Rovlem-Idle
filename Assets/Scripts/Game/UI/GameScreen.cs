@@ -23,6 +23,9 @@ namespace Rovlem.Unity.UI
         readonly Button stopButton;
         readonly Label profileName;
         readonly Label totalLevel;
+        readonly VisualElement coinBox;
+        readonly Label coinText;
+        long shownCoins = -1;
 
         // Sidebar + content
         readonly ScrollView sidebar;
@@ -36,6 +39,7 @@ namespace Rovlem.Unity.UI
 
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
+        const string ShopKey = "#shop";
         const string PetsKey = "#pets";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
@@ -73,6 +77,15 @@ namespace Rovlem.Unity.UI
             actionBox.Add(actionCol);
             actionBox.Add(stopButton);
             top.Add(actionBox);
+
+            // Money counter: always visible; "+N" floats up when coins come in. Click opens the shop.
+            coinBox = Ui.Div("coin-box");
+            coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
+            coinText = Ui.Text("0", "coin-text");
+            coinBox.Add(coinText);
+            coinBox.tooltip = "Coins: click to open the shop";
+            coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
+            top.Add(coinBox);
 
             var who = Ui.Div("topbar-right");
             var whoCol = Ui.Div("who");
@@ -114,6 +127,7 @@ namespace Rovlem.Unity.UI
                 game.PetFound -= OnPetFound;
             }
             game = g;
+            shownCoins = -1;
             panels.Clear();
             shown = null;
             content.Clear();
@@ -140,6 +154,7 @@ namespace Rovlem.Unity.UI
             navItems.Clear();
             if (game == null) return;
             AddNav(BankKey, null, "Bank");
+            AddNav(ShopKey, null, "Shop");
             AddNav(CombatKey, null, "Combat");
             Section("Gathering", SkillKind.Gathering);
             Section("Processing", SkillKind.Processing);
@@ -193,6 +208,7 @@ namespace Rovlem.Unity.UI
             {
                 if (key == BankKey) p = new BankPanel(game, toasts);
                 else if (key == CombatKey) p = new CombatPanel(game, toasts);
+                else if (key == ShopKey) p = new ShopPanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
@@ -239,6 +255,33 @@ namespace Rovlem.Unity.UI
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Hex("#e7a2a8"), Art.Load("Pets", pet.Id), 8f);
         }
 
+        void RefreshCoins(long coins)
+        {
+            if (coins == shownCoins) return;
+            long delta = shownCoins < 0 ? 0 : coins - shownCoins;
+            shownCoins = coins;
+            Ui.SetText(coinText, Format.Whole(coins));
+            if (delta == 0 || game.IsSimulating) return;
+            var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
+            pop.pickingMode = PickingMode.Ignore;
+            coinBox.Add(pop);
+            Ui.Pulse(coinBox, "pulse", 0.2f);
+            UiRoot.After(0.02f, () => pop.AddToClassList("coin-pop-rise"));
+            UiRoot.After(1.1f, () => pop.RemoveFromHierarchy());
+        }
+
+        int affordable, affordableFrame = -1;
+
+        /// <summary>Upgrades the player can buy right now (sidebar hint), counted twice a second.</summary>
+        int AffordableCount()
+        {
+            if (affordableFrame >= 0 && Time.frameCount - affordableFrame < 30) return affordable;
+            affordableFrame = Time.frameCount;
+            affordable = 0;
+            foreach (var u in game.Content.UpgradeList) if (game.CanBuy(u.Id) == null) affordable++;
+            return affordable;
+        }
+
         void ClickAction()
         {
             if (game == null || game.IsIdle) return;
@@ -254,6 +297,7 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);
             Ui.SetText(totalLevel, "Total level " + st.TotalLevel(game.Content));
+            RefreshCoins(st.Coins);
 
             var action = game.CurrentAction;
             actionBox.EnableInClassList("idle", action == null);
@@ -287,7 +331,8 @@ namespace Rovlem.Unity.UI
                     var sa = action as SkillAction;
                     active = sa != null && sa.Skill.Id == n.SkillId;
                 }
-                else if (n.Key == BankKey) Ui.SetText(n.Level, Format.Compact(st.Bank.Count(ItemIds.Coins)) + "g");
+                else if (n.Key == BankKey) Ui.SetText(n.Level, st.Bank.DistinctItems.ToString());
+                else if (n.Key == ShopKey) Ui.SetText(n.Level, AffordableCount() > 0 ? AffordableCount() + " new" : "");
                 else if (n.Key == PetsKey) Ui.SetText(n.Level, st.Pets.Count + "/" + game.Content.PetList.Count);
                 else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)
                     Ui.SetText(n.Level, LogUi.Pct(Completion.Of(game.Content, st).Overall.Fraction));

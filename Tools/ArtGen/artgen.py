@@ -763,6 +763,123 @@ def icon_chart():
     return draw
 
 
+# ---------------------------------------------------------------- shop (tools, know-how, workers)
+
+METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+
+
+def tool_axe(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.24, 0.88), (0.66, 0.20)], hexc("#7a5130"), 0.07)
+        c.poly([(0.50, 0.18), (0.80, 0.10), (0.90, 0.40), (0.62, 0.42)], m)
+        c.poly([(0.62, 0.42), (0.90, 0.40), (0.84, 0.30), (0.64, 0.34)], shade(m, 0.72))
+        c.line([(0.80, 0.12), (0.90, 0.38)], shade(m, 1.5), 0.025)
+    return draw
+
+
+def tool_pickaxe(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.22, 0.88), (0.62, 0.30)], hexc("#7a5130"), 0.07)
+        c.line([(0.14, 0.34), (0.40, 0.16), (0.66, 0.18), (0.88, 0.40)], shade(m, 0.72), 0.10)
+        c.line([(0.14, 0.32), (0.40, 0.14), (0.66, 0.16), (0.88, 0.38)], m, 0.06)
+        c.circle(0.86, 0.38, 0.03, shade(m, 1.5))
+    return draw
+
+
+def tool_harpoon(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.14, 0.90), (0.70, 0.30)], hexc("#7a5130"), 0.06)
+        c.line([(0.14, 0.90), (0.30, 0.72)], hexc("#d9c79a"), 0.07)  # grip wrap
+        c.poly([(0.66, 0.26), (0.90, 0.08), (0.74, 0.34)], m)
+        c.poly([(0.66, 0.26), (0.60, 0.20), (0.70, 0.24)], shade(m, 0.72))  # barbs
+        c.poly([(0.74, 0.34), (0.80, 0.40), (0.76, 0.30)], shade(m, 0.72))
+        c.line([(0.72, 0.24), (0.88, 0.10)], shade(m, 1.5), 0.02)
+    return draw
+
+
+def tool_hammer(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.20, 0.90), (0.58, 0.34)], hexc("#7a5130"), 0.07)
+        c.poly([(0.36, 0.30), (0.62, 0.08), (0.86, 0.36), (0.60, 0.58)], shade(m, 0.72))
+        c.poly([(0.36, 0.30), (0.62, 0.08), (0.78, 0.26), (0.52, 0.48)], m)
+        c.line([(0.62, 0.10), (0.84, 0.36)], shade(m, 1.5), 0.025)
+    return draw
+
+
+def tool_pan(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.56, 0.46), (0.92, 0.16)], hexc("#5a3b1f"), 0.08)
+        c.ellipse(0.06, 0.34, 0.66, 0.86, shade(m, 0.6))
+        c.ellipse(0.08, 0.34, 0.64, 0.80, m)
+        c.ellipse(0.14, 0.40, 0.58, 0.74, shade(m, 0.8))
+        c.ellipse(0.20, 0.44, 0.34, 0.52, shade(m, 1.4))
+    return draw
+
+
+def icon_knowhow():
+    """Scroll with a quill: repeatable know-how upgrade."""
+    paper, ink = hexc("#e8d6ae"), hexc("#7a5130")
+
+    def draw(c):
+        c.rect(0.16, 0.20, 0.76, 0.80, paper)
+        c.rect(0.16, 0.20, 0.76, 0.26, shade(paper, 0.8))
+        c.ellipse(0.10, 0.12, 0.26, 0.30, shade(paper, 0.7))
+        c.ellipse(0.66, 0.72, 0.82, 0.90, shade(paper, 0.7))
+        for y in (0.38, 0.48, 0.58):
+            c.line([(0.26, y), (0.64, y)], shade(paper, 0.6), 0.03)
+        c.line([(0.54, 0.74), (0.92, 0.18)], hexc("#efe3cc"), 0.06)  # quill
+        c.line([(0.54, 0.74), (0.60, 0.66)], ink, 0.04)
+        c.poly([(0.30, 0.66), (0.40, 0.62), (0.36, 0.74)], hexc("#d9ad55"))  # wax seal
+    return draw
+
+
+def worker_head(cloth, hat):
+    cloth, hat, skin = hexc(cloth), hexc(hat), hexc("#d9a878")
+
+    def draw(c):
+        c.poly([(0.16, 0.96), (0.24, 0.70), (0.76, 0.70), (0.84, 0.96)], cloth)  # shoulders
+        c.poly([(0.50, 0.70), (0.76, 0.70), (0.84, 0.96), (0.50, 0.96)], shade(cloth, 0.75))
+        c.circle(0.50, 0.50, 0.20, skin)
+        c.poly([(0.28, 0.44), (0.32, 0.26), (0.50, 0.18), (0.68, 0.26), (0.72, 0.44)], hat)
+        c.rect(0.22, 0.40, 0.78, 0.46, shade(hat, 0.75))  # brim
+        c.circle(0.43, 0.54, 0.025, (20, 14, 10, 255))
+        c.circle(0.57, 0.54, 0.025, (20, 14, 10, 255))
+        c.line([(0.44, 0.63), (0.56, 0.63)], shade(skin, 0.7), 0.02)
+        # "+" badge: an extra pair of hands
+        c.rect(0.74, 0.06, 0.84, 0.36, hexc("#79a85a"))
+        c.rect(0.64, 0.16, 0.94, 0.26, hexc("#79a85a"))
+    return draw
+
+
+def icon_shop():
+    """Market stall with an awning."""
+    red, cream, wood = hexc("#a8413a"), hexc("#efe3cc"), hexc("#7a5130")
+
+    def draw(c):
+        c.rect(0.14, 0.40, 0.20, 0.90, wood)
+        c.rect(0.80, 0.40, 0.86, 0.90, wood)
+        c.rect(0.10, 0.62, 0.90, 0.72, shade(wood, 1.2))  # counter
+        c.rect(0.10, 0.72, 0.90, 0.78, shade(wood, 0.8))
+        for i in range(5):
+            x0 = 0.08 + i * 0.168
+            c.poly([(x0, 0.18), (x0 + 0.168, 0.18), (x0 + 0.168, 0.40), (x0 + 0.084, 0.46), (x0, 0.40)], red if i % 2 == 0 else cream)
+        c.rect(0.08, 0.12, 0.92, 0.20, shade(red, 0.8))
+        c.circle(0.34, 0.56, 0.07, hexc("#e2b23f"))  # goods
+        c.circle(0.50, 0.57, 0.06, hexc("#d27a3c"))
+        c.circle(0.64, 0.56, 0.07, hexc("#5f9a43"))
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -809,6 +926,25 @@ SUBJECTS = {
     "pets": ("Skills", icon_paw()),
     "completion": ("Skills", icon_book_check()),
     "statistics": ("Skills", icon_chart()),
+    "shop": ("Skills", icon_shop()),
+    "knowhow": ("Upgrades", icon_knowhow()),
+    "worker2": ("Upgrades", worker_head("#3f6b3a", "#8a6a3a")),
+    "worker3": ("Upgrades", worker_head("#34507a", "#5a5048")),
+    "woodcutting_tool_bronze": ("Upgrades", tool_axe(METALS["bronze"])),
+    "woodcutting_tool_iron": ("Upgrades", tool_axe(METALS["iron"])),
+    "woodcutting_tool_steel": ("Upgrades", tool_axe(METALS["steel"])),
+    "mining_tool_bronze": ("Upgrades", tool_pickaxe(METALS["bronze"])),
+    "mining_tool_iron": ("Upgrades", tool_pickaxe(METALS["iron"])),
+    "mining_tool_steel": ("Upgrades", tool_pickaxe(METALS["steel"])),
+    "fishing_tool_bronze": ("Upgrades", tool_harpoon(METALS["bronze"])),
+    "fishing_tool_iron": ("Upgrades", tool_harpoon(METALS["iron"])),
+    "fishing_tool_steel": ("Upgrades", tool_harpoon(METALS["steel"])),
+    "smithing_tool_bronze": ("Upgrades", tool_hammer(METALS["bronze"])),
+    "smithing_tool_iron": ("Upgrades", tool_hammer(METALS["iron"])),
+    "smithing_tool_steel": ("Upgrades", tool_hammer(METALS["steel"])),
+    "cooking_tool_bronze": ("Upgrades", tool_pan(METALS["bronze"])),
+    "cooking_tool_iron": ("Upgrades", tool_pan(METALS["iron"])),
+    "cooking_tool_steel": ("Upgrades", tool_pan(METALS["steel"])),
     # Pets (one per skill, id pet_<skill>)
     "pet_woodcutting": ("Pets", pet_beaver()),
     "pet_mining": ("Pets", pet_mole()),
