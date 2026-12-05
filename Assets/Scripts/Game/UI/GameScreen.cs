@@ -38,6 +38,7 @@ namespace Rovlem.Unity.UI
 
         readonly Toasts toasts;
         readonly OfflineModal modal;
+        readonly DevPanel dev;
 
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
@@ -132,6 +133,8 @@ namespace Rovlem.Unity.UI
             Root.Add(toasts.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
+            dev = new DevPanel(toasts, () => carousel.DebugInfo);
+            Root.Add(dev.Root);
         }
 
         // ---------------- Binding ----------------
@@ -149,6 +152,7 @@ namespace Rovlem.Unity.UI
             game = g;
             shownCoins = -1;
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
+            dev.Bind(g);
             panels.Clear();
             shown = null;
             content.Clear();
@@ -299,6 +303,9 @@ namespace Rovlem.Unity.UI
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Hex("#e7a2a8"), Art.Load("Pets", pet.Id), 8f);
         }
 
+        /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>
+        public void ToggleDev() { dev.Toggle(); }
+
         /// <summary>Open a wiki page from anywhere (e.g. the bank's "Open in wiki").</summary>
         public void OpenWiki(WikiKind kind, string id)
         {
@@ -405,6 +412,7 @@ namespace Rovlem.Unity.UI
             if (shown != null) shown.Refresh();
             toasts.Refresh();
             modal.Refresh();
+            dev.Refresh();
         }
     }
 }

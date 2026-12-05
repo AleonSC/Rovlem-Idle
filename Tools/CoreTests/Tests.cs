@@ -49,6 +49,7 @@ static class Tests
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
+        Run("Dev tool: spawn items", DevSpawn);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -695,5 +696,17 @@ static class Tests
         Check(all.Contains("Where to get it>Mining: Copper") && all.Contains("Dropped by Goblin"), "copper sources:\n" + all);
         Check(all.Contains("Used for>Smithing: Bronze"), "copper uses smithing");
         Check(all.Contains("Sells for=2g"), "sell price");
+    }
+
+    static void DevSpawn()
+    {
+        var g = NewGame();
+        Check(g.DevGive("bar_steel", 250) == 250 && g.State.Bank.Count("bar_steel") == 250, "spawned into bank");
+        Check(!Completion.HasItem(g.State, "bar_steel") && g.State.Stats.Get(Stat.DevSpawned("bar_steel")) == 250, "not counted as obtained");
+        Check(g.DevGive("bar_steel", -1000) == -250 && g.State.Bank.Count("bar_steel") == 0, "remove clamps to owned");
+        Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
+        g.DevGive(ItemIds.Coins, 1000000);
+        string why;
+        Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
     }
 }

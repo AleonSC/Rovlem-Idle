@@ -176,7 +176,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* ---------------- Game screen: sidebar ---------------- */
 
-.body { flex-grow: 1; flex-direction: row; }
+.body { flex-grow: 1; flex-direction: row; overflow: hidden; }
 .sidebar {
     width: 230px;
     background-color: var(--panel);
@@ -627,3 +627,21 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .wiki-name-list > Label { margin-right: 4px; }
 .wiki-name-list > .wiki-name-plain:first-child { margin-right: 5px; }
 .wiki-comma { margin-left: -4px; }
+
+/* ---- F1 dev tools (DevPanel.cs) ---- */
+.dev-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.45); }
+.dev-window { width: 760px; max-width: 94%; height: 640px; max-height: 92%; border-color: var(--steel); border-width: 1px; }
+.dev-head { margin-bottom: 4px; }
+.dev-title { font-size: 16px; letter-spacing: 3px; -unity-font-style: bold; color: var(--steel); margin-right: 12px; }
+.dev-close { margin-left: auto; }
+.dev-tools { flex-wrap: wrap; margin-bottom: 8px; }
+.dev-tools .search-field { width: 160px; margin-right: 8px; }
+.dev-amounts { margin-right: 8px; }
+.dev-amount { margin-right: 2px; min-width: 44px; }
+.dev-amount.selected, .dev-tools .btn.selected { background-color: var(--steel); color: var(--text); border-color: var(--steel); }
+.dev-scroll { flex-grow: 1; }
+.dev-tile { height: auto; padding-bottom: 4px; }
+.dev-tile-name { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; max-width: 76px; }
+.dev-quick { margin: 8px 0; }
+.dev-quick .btn { margin-right: 6px; }
+.dev-debug { white-space: normal; }

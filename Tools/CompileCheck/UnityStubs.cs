@@ -51,6 +51,8 @@ namespace UnityEngine
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
         public static float Exp(float v) { return (float)Math.Exp(v); }
         public static float Round(float v) { return (float)Math.Round(v); }
+        public static float Min(float a, float b) { return Math.Min(a, b); }
+        public static float Clamp(float v, float a, float b) { return Math.Max(a, Math.Min(b, v)); }
     }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
     public static class Screen { public static int width, height; }
@@ -140,7 +142,10 @@ namespace UnityEngine.UIElements
         public static bool HasPointerCapture(this VisualElement e, int id) { return false; }
     }
     public delegate void EventCallback<in TEventType>(TEventType evt);
-    public class IPanel { }
+    public class IPanel { public VisualElement visualTree; }
+    public enum TrickleDown { NoTrickleDown, TrickleDown }
+    public enum KeyCode { None, F1 }
+    public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class VisualElement
     {
         public string name, tooltip;
@@ -162,6 +167,8 @@ namespace UnityEngine.UIElements
         public bool ClassListContains(string c) { return false; }
         public void SetEnabled(bool v) { }
         public void RegisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
+        public void RegisterCallback<T>(EventCallback<T> cb, TrickleDown t) where T : EventBase<T>, new() { }
+        public Rect worldBound;
     }
     public class TextElement : VisualElement { public string text; }
     public class Label : TextElement { public Label() { } public Label(string text) { } }

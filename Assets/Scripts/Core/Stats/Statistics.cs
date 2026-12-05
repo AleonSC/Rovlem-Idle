@@ -37,6 +37,7 @@ namespace Rovlem
         public const string CoinsFromSales = "coins.fromSales";
         public const string CoinsSpent = "coins.spent";
         public static string Bought(string upgradeId) { return "shop.bought." + upgradeId; }
+        public static string DevSpawned(string itemId) { return "dev.spawned." + itemId; }
 
         // Skills
         public static string SkillActions(string skillId) { return "skill.actions." + skillId; }

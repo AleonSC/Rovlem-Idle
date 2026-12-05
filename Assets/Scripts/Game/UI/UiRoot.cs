@@ -52,6 +52,10 @@ namespace Rovlem.Unity.UI
             app = Ui.Div("app");
             root.Add(app);
 
+            // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
+            var keys = root.panel != null ? root.panel.visualTree : root;
+            keys.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.F1) ToggleDev(); }, TrickleDown.TrickleDown);
+
             profileScreen = new ProfileScreen(Runner);
             gameScreen = new GameScreen(Runner);
             Runner.GameLoaded += g => ShowGame();
@@ -76,8 +80,20 @@ namespace Rovlem.Unity.UI
             panel.OnShow();
         }
 
+        int devToggledFrame = -1;
+
+        void ToggleDev()
+        {
+            if (devToggledFrame == Time.frameCount) return; // UI event and Input both saw the same press
+            devToggledFrame = Time.frameCount;
+            if (current == gameScreen) gameScreen.ToggleDev();
+        }
+
         void Update()
         {
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.F1)) ToggleDev();
+#endif
             RunTimers();
             UpdateOrientation();
             if (current != null) current.Refresh();

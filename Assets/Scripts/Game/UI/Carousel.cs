@@ -15,7 +15,7 @@ namespace Rovlem.Unity.UI
     public sealed class Carousel : VisualElement
     {
         const int Copies = 3;
-        const float DragThreshold = 6f, WheelPixels = 18f, Ease = 14f;
+        const float DragThreshold = 6f, WheelPixels = 50f, Ease = 14f;
 
         readonly Action<VisualElement> fillCopy;
         readonly VisualElement track;
@@ -25,6 +25,18 @@ namespace Rovlem.Unity.UI
         readonly VisualElement chevronStartIcon, chevronEndIcon;
 
         bool horizontal, looping;
+        float lastLength, lastView;
+        int wheels, drags;
+
+        /// <summary>Live numbers for the F1 dev tool.</summary>
+        public string DebugInfo
+        {
+            get
+            {
+                return (looping ? "looping" : "not looping") + "  ·  list " + Mathf.Round(lastLength) + "px  ·  view " + Mathf.Round(lastView) +
+                    "px  ·  offset " + Mathf.Round(offset) + " → " + Mathf.Round(target) + "  ·  wheel events " + wheels + "  ·  drags " + drags;
+            }
+        }
         float offset, target, copyLength;
         bool pressing;
         int pointerId = -1;
@@ -62,10 +74,11 @@ namespace Rovlem.Unity.UI
             Add(chevronStart);
             Add(chevronEnd);
 
-            RegisterCallback<WheelEvent>(OnWheel);
-            RegisterCallback<PointerDownEvent>(OnDown);
-            RegisterCallback<PointerMoveEvent>(OnMove);
-            RegisterCallback<PointerUpEvent>(OnUp);
+            // Trickle-down: the carousel sees wheel and pointer events before the items inside it can use them.
+            RegisterCallback<WheelEvent>(OnWheel, TrickleDown.TrickleDown);
+            RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
+            RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
+            RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
             SetHorizontal(false);
         }
 
@@ -100,8 +113,9 @@ namespace Rovlem.Unity.UI
 
         void OnWheel(WheelEvent e)
         {
+            wheels++;
             if (!looping) return;
-            target += e.delta.y * WheelPixels;
+            target += Mathf.Clamp(e.delta.y, -3f, 3f) * WheelPixels;
             e.StopPropagation();
         }
 
@@ -124,6 +138,7 @@ namespace Rovlem.Unity.UI
             if (!Dragged && Mathf.Abs(pos - pressPos) > DragThreshold)
             {
                 Dragged = true;
+                drags++;
                 this.CapturePointer(pointerId);
             }
             if (!Dragged) return;
@@ -154,6 +169,15 @@ namespace Rovlem.Unity.UI
             if (copies.Count == 0) return;
             float length = horizontal ? copies[0].layout.width : copies[0].layout.height;
             float view = horizontal ? layout.width : layout.height;
+            // Only the part on screen counts, in case a parent grew past the bottom of the window.
+            var root = panel != null ? panel.visualTree : null;
+            if (root != null)
+            {
+                float onScreen = horizontal ? root.layout.width - worldBound.x : root.layout.height - worldBound.y;
+                if (!float.IsNaN(onScreen) && onScreen > 0) view = Mathf.Min(view, onScreen);
+            }
+            lastLength = length;
+            lastView = view;
             if (float.IsNaN(length) || float.IsNaN(view) || length <= 0) return;
 
             bool loop = length > view + 1;

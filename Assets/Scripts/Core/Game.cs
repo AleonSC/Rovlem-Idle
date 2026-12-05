@@ -214,6 +214,26 @@ namespace Rovlem
             return coins;
         }
 
+        // ---------------- Dev tools ----------------
+
+        /// <summary>
+        /// Dev tool: put items straight in the bank. Not counted as obtained (completion log, statistics);
+        /// tracked under "dev.spawned.&lt;id&gt;" instead. Negative counts remove.
+        /// </summary>
+        public long DevGive(string itemId, long count)
+        {
+            if (Content.Item(itemId) == null || count == 0) return 0;
+            if (count < 0)
+            {
+                long take = Math.Min(-count, State.Bank.Count(itemId));
+                State.Bank.TryRemove(itemId, take);
+                return -take;
+            }
+            State.Bank.Add(itemId, count);
+            State.Stats.Add(Stat.DevSpawned(itemId), count);
+            return count;
+        }
+
         // ---------------- Shop ----------------
 
         public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }

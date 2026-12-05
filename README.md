@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -75,6 +75,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action time, XP and XP/h, mastery, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
   upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
+- Dev tools (`DevPanel.cs`, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
+  click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
+  Spawned items don't count in the completion log or statistics (`Game.DevGive`).
 - Sidebar: an endless carousel (`Carousel.cs`) with no scrollbar. The list repeats with a ◆ divider, the top and
   bottom fade out, and gold chevrons scroll 3 entries. Wheel and drag (with fling) also work. Portrait: the bottom
   tab strip loops sideways. If everything fits, it doesn't loop.
