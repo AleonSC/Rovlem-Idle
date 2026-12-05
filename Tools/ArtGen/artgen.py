@@ -1,0 +1,700 @@
+#!/usr/bin/env python3
+"""Rovlem Idle art generator: item, node and monster sprites drawn from shapes.
+
+Every subject is drawn once in normalized 0..1 coordinates (base shapes, shadows, highlights);
+a style decides resolution, anti-aliasing, outline and lighting:
+  pixel   - 32x32, hard edges, 1px dark outline (Unity: point filter)
+  painted - 128x128, anti-aliased, soft outline, top-left light and a drop shadow
+
+Usage:
+  python3 Tools/ArtGen/artgen.py sample            # style comparison sheet -> Tools/ArtGen/out/
+  python3 Tools/ArtGen/artgen.py build [style]     # write Assets/Resources/Art/** + contact sheet
+"""
+import math
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "Tools", "ArtGen", "out")
+ART = os.path.join(ROOT, "Assets", "Resources", "Art")
+OUTLINE = (26, 18, 12, 255)
+
+
+def hexc(h, a=255):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def shade(c, f):
+    """f < 1 darkens, f > 1 lightens (towards white)."""
+    if f <= 1:
+        return tuple(int(v * f) for v in c[:3]) + (c[3],)
+    return tuple(int(v + (255 - v) * (f - 1)) for v in c[:3]) + (c[3],)
+
+
+# ---------------------------------------------------------------- canvas
+
+class Canvas:
+    """Draws in 0..1 coordinates onto an N x N RGBA image."""
+
+    def __init__(self, n):
+        self.n = n
+        self.img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.img)
+
+    def _p(self, x, y):
+        return (x * self.n, y * self.n)
+
+    def _box(self, x0, y0, x1, y1):
+        a, b = x0 * self.n, y0 * self.n
+        return [a, b, max(a, x1 * self.n - 1), max(b, y1 * self.n - 1)]
+
+    def ellipse(self, x0, y0, x1, y1, c):
+        self.d.ellipse(self._box(x0, y0, x1, y1), fill=c)
+
+    def circle(self, cx, cy, r, c):
+        self.ellipse(cx - r, cy - r, cx + r, cy + r, c)
+
+    def rect(self, x0, y0, x1, y1, c):
+        self.d.rectangle(self._box(x0, y0, x1, y1), fill=c)
+
+    def poly(self, pts, c):
+        self.d.polygon([self._p(x, y) for x, y in pts], fill=c)
+
+    def line(self, pts, c, w):
+        self.d.line([self._p(x, y) for x, y in pts], fill=c, width=max(1, round(w * self.n)), joint="curve")
+
+
+# ---------------------------------------------------------------- styles
+
+class Style:
+    def __init__(self, name, size, ss, outline_px, painted):
+        self.name, self.size, self.ss, self.outline_px, self.painted = name, size, ss, outline_px, painted
+
+
+STYLES = {
+    "pixel": Style("pixel", 32, 1, 1, False),
+    "painted": Style("painted", 128, 4, 2.5, True),
+}
+
+
+def render(draw_fn, style):
+    n = style.size * style.ss
+    cv = Canvas(n)
+    draw_fn(cv)
+    body = cv.img
+    alpha = body.getchannel("A").point(lambda a: 255 if a > 0 else 0)
+
+    if style.painted:
+        # Light from the top-left: brighten towards it, darken away from it, inside the shape only.
+        light = Image.linear_gradient("L").resize((n, n))
+        diag = Image.new("L", (n, n))
+        diag.paste(light.rotate(45, resample=Image.BILINEAR, expand=False))
+        dark = Image.new("RGBA", (n, n), (0, 0, 0, 255))
+        bright = Image.new("RGBA", (n, n), (255, 245, 220, 255))
+        shadow_mask = diag.point(lambda v: int(max(0, v - 128) * 0.55))
+        bright_mask = diag.point(lambda v: int(max(0, 128 - v) * 0.30))
+        lit = body.copy()
+        lit.paste(dark, (0, 0), Image.composite(shadow_mask, Image.new("L", (n, n)), alpha))
+        lit.paste(bright, (0, 0), Image.composite(bright_mask, Image.new("L", (n, n)), alpha))
+        lit.putalpha(body.getchannel("A"))
+        body = lit
+
+    # Outline: dilate the silhouette and put a dark copy behind the body.
+    radius = max(1, round(style.outline_px * style.ss))
+    grown = alpha.filter(ImageFilter.MaxFilter(radius * 2 + 1))
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    if style.painted:
+        # Soft drop shadow under the subject.
+        sh = grown.filter(ImageFilter.GaussianBlur(radius * 2)).point(lambda v: int(v * 0.45))
+        shadow = Image.new("RGBA", (n, n), (0, 0, 0, 255))
+        out.paste(shadow, (0, int(radius * 1.5)), sh)
+    out.paste(Image.new("RGBA", (n, n), OUTLINE), (0, 0), grown)
+    out.alpha_composite(body)
+
+    if style.ss > 1:
+        out = out.resize((style.size, style.size), Image.LANCZOS)
+    return out
+
+
+# ---------------------------------------------------------------- subjects
+
+def log(bark, end):
+    bark, end = hexc(bark), hexc(end)
+
+    def draw(c):
+        # Body lying diagonally: a thick line with a rounded far end.
+        c.line([(0.20, 0.72), (0.70, 0.34)], bark, 0.30)
+        c.circle(0.20, 0.72, 0.15, shade(bark, 0.85))
+        c.line([(0.26, 0.80), (0.74, 0.44)], shade(bark, 0.70), 0.06)  # underside shadow
+        c.line([(0.20, 0.62), (0.58, 0.33)], shade(bark, 1.25), 0.035)  # top highlight
+        for t in (0.35, 0.55):
+            x, y = 0.20 + (0.70 - 0.20) * t, 0.72 + (0.34 - 0.72) * t
+            c.line([(x - 0.06, y - 0.06), (x + 0.03, y + 0.09)], shade(bark, 0.65), 0.025)  # bark cracks
+        # Cut end with growth rings.
+        c.circle(0.72, 0.36, 0.16, shade(end, 0.80))
+        c.circle(0.72, 0.36, 0.13, end)
+        c.circle(0.72, 0.36, 0.085, shade(end, 0.85))
+        c.circle(0.72, 0.36, 0.06, end)
+        c.circle(0.72, 0.36, 0.022, shade(end, 0.75))
+    return draw
+
+
+def ore(rock, metal, specks=5):
+    rock, metal = hexc(rock), hexc(metal)
+
+    def draw(c):
+        pts = [(0.14, 0.70), (0.22, 0.38), (0.42, 0.22), (0.66, 0.26), (0.84, 0.44), (0.86, 0.70), (0.66, 0.84), (0.32, 0.84)]
+        c.poly(pts, rock)
+        c.poly([(0.14, 0.70), (0.32, 0.84), (0.66, 0.84), (0.86, 0.70), (0.70, 0.66), (0.40, 0.70)], shade(rock, 0.72))
+        c.poly([(0.22, 0.38), (0.42, 0.22), (0.56, 0.26), (0.40, 0.36)], shade(rock, 1.25))
+        spots = [(0.36, 0.48, 0.07), (0.58, 0.40, 0.06), (0.66, 0.60, 0.075), (0.44, 0.66, 0.05), (0.26, 0.60, 0.045), (0.74, 0.48, 0.04)]
+        for x, y, r in spots[:specks]:
+            c.circle(x, y, r, shade(metal, 0.75))
+            c.circle(x - r * 0.2, y - r * 0.2, r * 0.7, metal)
+            c.circle(x - r * 0.35, y - r * 0.35, r * 0.28, shade(metal, 1.5))
+    return draw
+
+
+def bar(metal):
+    metal = hexc(metal)
+
+    def draw(c):
+        top = [(0.26, 0.40), (0.66, 0.30), (0.86, 0.42), (0.46, 0.53)]
+        front = [(0.12, 0.58), (0.46, 0.53), (0.46, 0.74), (0.14, 0.78)]
+        side = [(0.46, 0.53), (0.86, 0.42), (0.88, 0.60), (0.46, 0.74)]
+        # Sloped ingot: wide base, narrower top.
+        c.poly([(0.12, 0.58), (0.26, 0.40), (0.46, 0.53)], shade(metal, 0.90))
+        c.poly(front, shade(metal, 0.85))
+        c.poly(side, shade(metal, 0.62))
+        c.poly(top, shade(metal, 1.15))
+        c.line([(0.32, 0.41), (0.62, 0.34)], shade(metal, 1.6), 0.025)
+        c.line([(0.18, 0.62), (0.40, 0.59)], shade(metal, 1.3), 0.02)
+    return draw
+
+
+def shrimp(body):
+    body = hexc(body)
+
+    def draw(c):
+        # C-shaped curl: head top-left, body arcs round the right, tail tucks in at the bottom.
+        cx, cy, R = 0.50, 0.50, 0.24
+        angles = [150, 112, 74, 36, -2, -40, -78]
+        pts = []
+        for i, deg in enumerate(angles):
+            a = math.radians(deg)
+            pts.append((cx + math.cos(a) * R, cy - math.sin(a) * R, 0.15 - i * 0.013))
+        tx, ty, tr = pts[-1]
+        c.poly([(tx - 0.02, ty), (tx - 0.20, ty - 0.02), (tx - 0.16, ty + 0.10)], shade(body, 0.80))  # tail fan
+        c.line([(tx - 0.03, ty + 0.01), (tx - 0.17, ty + 0.03)], shade(body, 1.2), 0.012)
+        for i, (x, y, r) in reversed(list(enumerate(pts))):
+            c.circle(x, y + 0.012, r, shade(body, 0.72))
+            c.circle(x, y, r * 0.92, body if i % 2 == 0 else shade(body, 0.93))
+            c.circle(x - r * 0.25, y - r * 0.35, r * 0.32, shade(body, 1.35))
+        hx, hy, hr = pts[0]
+        for k in range(3):  # little legs under the body
+            x, y, r = pts[2 + k]
+            c.line([(x - r * 0.5, y + r * 0.6), (x - r * 0.9, y + r * 1.1)], shade(body, 0.6), 0.015)
+        c.line([(hx - 0.06, hy - 0.08), (0.10, 0.12), (0.34, 0.06)], shade(body, 0.55), 0.015)  # antennae
+        c.line([(hx - 0.02, hy - 0.10), (0.24, 0.08), (0.46, 0.10)], shade(body, 0.55), 0.012)
+        c.circle(hx - 0.04, hy - 0.03, 0.028, (20, 14, 10, 255))
+    return draw
+
+
+def tree(leaf, trunk="#6b4426", shape="round"):
+    leaf, trunk = hexc(leaf), hexc(trunk)
+
+    def draw(c):
+        c.ellipse(0.22, 0.86, 0.78, 0.96, (0, 0, 0, 70))  # ground shadow
+        c.poly([(0.44, 0.92), (0.47, 0.55), (0.53, 0.55), (0.56, 0.92)], trunk)
+        c.poly([(0.50, 0.92), (0.51, 0.55), (0.53, 0.55), (0.56, 0.92)], shade(trunk, 0.7))
+        c.poly([(0.40, 0.93), (0.45, 0.86), (0.48, 0.93)], trunk)
+        c.poly([(0.52, 0.93), (0.56, 0.86), (0.62, 0.93)], shade(trunk, 0.8))
+        if shape == "willow":
+            c.ellipse(0.18, 0.10, 0.82, 0.58, shade(leaf, 0.8))
+            for i in range(9):
+                x = 0.20 + i * 0.075
+                c.line([(x, 0.30), (x - 0.02, 0.78 - abs(4 - i) * 0.04)], shade(leaf, 0.85 + (i % 2) * 0.2), 0.05)
+            c.ellipse(0.24, 0.10, 0.76, 0.46, leaf)
+            c.ellipse(0.32, 0.14, 0.56, 0.30, shade(leaf, 1.3))
+            return
+        blobs = [(0.32, 0.46, 0.17), (0.68, 0.46, 0.17), (0.50, 0.30, 0.21), (0.36, 0.28, 0.14), (0.64, 0.28, 0.14), (0.50, 0.50, 0.16)]
+        if shape == "oak":
+            blobs = [(0.26, 0.44, 0.17), (0.74, 0.44, 0.17), (0.50, 0.28, 0.22), (0.32, 0.26, 0.16), (0.68, 0.26, 0.16), (0.50, 0.50, 0.18)]
+        for x, y, r in blobs:
+            c.circle(x, y + 0.03, r, shade(leaf, 0.70))
+        for x, y, r in blobs:
+            c.circle(x, y, r * 0.93, leaf)
+        for x, y, r in blobs[2:5]:
+            c.circle(x - r * 0.3, y - r * 0.3, r * 0.45, shade(leaf, 1.22))
+        if shape == "oak":
+            for x, y in ((0.30, 0.48), (0.62, 0.40), (0.48, 0.56)):
+                c.circle(x, y, 0.025, hexc("#a06a2c"))
+    return draw
+
+
+def chicken():
+    white, red, beak = hexc("#efe9de"), hexc("#d23b30"), hexc("#e8a533")
+
+    def draw(c):
+        c.ellipse(0.24, 0.86, 0.76, 0.95, (0, 0, 0, 70))
+        c.line([(0.42, 0.70), (0.40, 0.88)], beak, 0.03)
+        c.line([(0.56, 0.70), (0.58, 0.88)], beak, 0.03)
+        c.poly([(0.66, 0.40), (0.86, 0.24), (0.84, 0.48)], shade(white, 0.85))  # tail
+        c.ellipse(0.20, 0.36, 0.78, 0.78, white)
+        c.ellipse(0.24, 0.58, 0.76, 0.78, shade(white, 0.84))
+        c.ellipse(0.40, 0.46, 0.66, 0.64, shade(white, 0.9))  # wing
+        c.circle(0.32, 0.32, 0.14, white)  # head
+        c.poly([(0.24, 0.18), (0.28, 0.12), (0.32, 0.18), (0.36, 0.13), (0.38, 0.22), (0.26, 0.22)], red)  # comb
+        c.poly([(0.16, 0.32), (0.06, 0.36), (0.17, 0.39)], beak)
+        c.ellipse(0.18, 0.38, 0.24, 0.48, red)  # wattle
+        c.circle(0.28, 0.30, 0.025, (20, 14, 10, 255))
+    return draw
+
+
+def _perp(p0, p1, w):
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dy) or 1
+    return (-dy / L * w, dx / L * w)
+
+
+def _sword(c, hilt, tip, blade="#c9ced6", guard="#c9a13a", grip="#6b4426"):
+    blade, guard, grip = hexc(blade), hexc(guard), hexc(grip)
+    t = 0.24  # where the guard sits along hilt->tip
+    gx, gy = hilt[0] + (tip[0] - hilt[0]) * t, hilt[1] + (tip[1] - hilt[1]) * t
+    px, py = _perp(hilt, tip, 0.13)
+    c.line([(gx, gy), tip], shade(blade, 0.75), 0.10)
+    c.line([(gx, gy), tip], blade, 0.065)
+    c.line([(gx + px * 0.1, gy + py * 0.1), (tip[0] + px * 0.1, tip[1] + py * 0.1)], shade(blade, 1.4), 0.02)
+    c.line([hilt, (gx, gy)], grip, 0.06)
+    c.line([(gx - px, gy - py), (gx + px, gy + py)], guard, 0.06)
+    c.circle(hilt[0], hilt[1], 0.045, guard)
+
+
+def feather():
+    body = hexc("#efe8da")
+
+    def draw(c):
+        c.poly([(0.22, 0.84), (0.30, 0.56), (0.48, 0.32), (0.74, 0.14), (0.80, 0.20), (0.66, 0.46), (0.44, 0.68)], body)
+        c.poly([(0.22, 0.84), (0.44, 0.68), (0.66, 0.46), (0.80, 0.20), (0.70, 0.52), (0.46, 0.74)], shade(body, 0.80))
+        c.line([(0.16, 0.92), (0.30, 0.72), (0.52, 0.46), (0.78, 0.17)], hexc("#9c8f78"), 0.03)
+        c.line([(0.38, 0.48), (0.30, 0.56)], shade(body, 0.7), 0.02)
+    return draw
+
+
+def bones():
+    ivory = hexc("#e6dcc4")
+
+    def bone(c, a, b):
+        c.line([a, b], shade(ivory, 0.75), 0.12)
+        c.line([a, b], ivory, 0.08)
+        for (x, y) in (a, b):
+            px, py = _perp(a, b, 0.055)
+            c.circle(x + px, y + py, 0.065, ivory)
+            c.circle(x - px, y - py, 0.065, shade(ivory, 0.85))
+
+    def draw(c):
+        bone(c, (0.22, 0.24), (0.78, 0.78))
+        bone(c, (0.78, 0.24), (0.22, 0.78))
+    return draw
+
+
+def coins():
+    gold = hexc("#e2b23f")
+
+    def draw(c):
+        for i, (x, y) in enumerate([(0.30, 0.74), (0.30, 0.66), (0.30, 0.58), (0.30, 0.50)]):
+            c.ellipse(x - 0.20, y - 0.07, x + 0.20, y + 0.09, shade(gold, 0.62))
+            c.ellipse(x - 0.20, y - 0.09, x + 0.20, y + 0.06, gold if i % 2 == 0 else shade(gold, 0.92))
+        c.circle(0.64, 0.58, 0.24, shade(gold, 0.62))
+        c.circle(0.62, 0.56, 0.22, gold)
+        c.circle(0.62, 0.56, 0.15, shade(gold, 0.82))
+        c.circle(0.60, 0.54, 0.11, gold)
+        c.circle(0.55, 0.47, 0.05, shade(gold, 1.5))
+    return draw
+
+
+def nest():
+    twig, egg = hexc("#8a6237"), hexc("#bfe0e8")
+
+    def draw(c):
+        c.ellipse(0.10, 0.42, 0.90, 0.86, shade(twig, 0.7))
+        c.ellipse(0.12, 0.40, 0.88, 0.78, twig)
+        c.ellipse(0.22, 0.44, 0.78, 0.64, shade(twig, 0.5))
+        for x in (0.36, 0.50, 0.62):
+            c.ellipse(x - 0.08, 0.38, x + 0.08, 0.58, shade(egg, 0.8))
+            c.ellipse(x - 0.07, 0.38, x + 0.06, 0.55, egg)
+            c.circle(x - 0.03, 0.43, 0.02, shade(egg, 1.4))
+        for k in range(4):
+            y = 0.66 + k * 0.04
+            c.line([(0.16 + k * 0.03, y), (0.84 - k * 0.04, y - 0.03)], shade(twig, 1.25 if k % 2 else 0.8), 0.02)
+    return draw
+
+
+def coal():
+    lump = hexc("#2a2725")
+
+    def draw(c):
+        for x, y, r in [(0.34, 0.62, 0.20), (0.64, 0.64, 0.19), (0.50, 0.40, 0.20)]:
+            c.circle(x, y + 0.02, r, shade(lump, 0.6))
+            c.circle(x, y, r * 0.92, lump)
+            c.poly([(x - r * 0.5, y - r * 0.2), (x - r * 0.1, y - r * 0.6), (x + r * 0.1, y - r * 0.3)], hexc("#5d5a58"))
+            c.circle(x - r * 0.35, y - r * 0.4, r * 0.12, hexc("#8f8c88"))
+    return draw
+
+
+def rock_node(rock, metal, dark_specks=False):
+    rock, metal = hexc(rock), hexc(metal)
+
+    def draw(c):
+        c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
+        c.poly([(0.06, 0.88), (0.12, 0.52), (0.30, 0.28), (0.56, 0.18), (0.80, 0.30), (0.94, 0.58), (0.92, 0.88)], rock)
+        c.poly([(0.06, 0.88), (0.30, 0.74), (0.62, 0.78), (0.92, 0.68), (0.92, 0.88)], shade(rock, 0.70))
+        c.poly([(0.12, 0.52), (0.30, 0.28), (0.56, 0.18), (0.48, 0.32), (0.26, 0.46)], shade(rock, 1.25))
+        c.line([(0.56, 0.18), (0.58, 0.48), (0.80, 0.62)], shade(rock, 0.8), 0.02)  # crack
+        for x, y, r in [(0.30, 0.50, 0.07), (0.46, 0.40, 0.06), (0.70, 0.44, 0.075), (0.62, 0.64, 0.06), (0.38, 0.68, 0.055), (0.80, 0.70, 0.045), (0.20, 0.72, 0.04)]:
+            c.circle(x, y, r, shade(metal, 0.7))
+            c.circle(x - r * 0.15, y - r * 0.15, r * 0.75, metal)
+            c.circle(x - r * 0.35, y - r * 0.35, r * 0.3, hexc("#8f8c88") if dark_specks else shade(metal, 1.5))
+    return draw
+
+
+def fishing_spot():
+    water, foam = hexc("#3f7fa6"), hexc("#bfe2f0")
+
+    def draw(c):
+        c.ellipse(0.04, 0.40, 0.96, 0.94, shade(water, 0.7))
+        c.ellipse(0.06, 0.40, 0.94, 0.90, water)
+        c.ellipse(0.20, 0.50, 0.80, 0.80, shade(water, 1.15))
+        c.ellipse(0.30, 0.56, 0.70, 0.74, water)
+        c.ellipse(0.40, 0.60, 0.60, 0.70, shade(water, 1.25))
+        for x, y, r in [(0.26, 0.30, 0.04), (0.34, 0.20, 0.03), (0.72, 0.26, 0.035), (0.66, 0.14, 0.025)]:
+            c.circle(x, y, r, foam)
+        # A shrimp jumping out of the water.
+        body = hexc("#d9a39a")
+        for i, (x, y) in enumerate([(0.48, 0.44), (0.54, 0.36), (0.60, 0.32), (0.66, 0.34)]):
+            c.circle(x, y, 0.06 - i * 0.008, body)
+        c.circle(0.46, 0.44, 0.018, (20, 14, 10, 255))
+    return draw
+
+
+def goblin():
+    skin, cloth = hexc("#6f9e3e"), hexc("#7a5532")
+
+    def draw(c):
+        c.ellipse(0.22, 0.88, 0.78, 0.96, (0, 0, 0, 70))
+        c.rect(0.36, 0.80, 0.44, 0.92, shade(skin, 0.7))
+        c.rect(0.56, 0.80, 0.64, 0.92, shade(skin, 0.7))
+        c.poly([(0.28, 0.84), (0.34, 0.54), (0.66, 0.54), (0.72, 0.84)], cloth)  # tunic
+        c.poly([(0.50, 0.54), (0.66, 0.54), (0.72, 0.84), (0.52, 0.84)], shade(cloth, 0.75))
+        c.line([(0.72, 0.60), (0.86, 0.36)], hexc("#5a3b1f"), 0.06)  # club
+        c.circle(0.87, 0.33, 0.07, hexc("#6b4426"))
+        c.poly([(0.20, 0.28), (0.04, 0.18), (0.24, 0.40)], skin)  # ears
+        c.poly([(0.80, 0.28), (0.96, 0.18), (0.76, 0.40)], skin)
+        c.circle(0.50, 0.36, 0.25, skin)  # head
+        c.ellipse(0.30, 0.42, 0.70, 0.62, shade(skin, 0.82))
+        c.circle(0.40, 0.33, 0.055, hexc("#f2d23c"))
+        c.circle(0.60, 0.33, 0.055, hexc("#f2d23c"))
+        c.circle(0.41, 0.34, 0.025, (20, 14, 10, 255))
+        c.circle(0.59, 0.34, 0.025, (20, 14, 10, 255))
+        c.line([(0.40, 0.50), (0.60, 0.50)], shade(skin, 0.45), 0.025)  # mouth
+        c.poly([(0.44, 0.50), (0.46, 0.55), (0.48, 0.50)], hexc("#f0ead8"))  # tooth
+    return draw
+
+
+def player():
+    steel, cloth, skin = hexc("#a9b0ba"), hexc("#7a2f2a"), hexc("#e0b48e")
+
+    def draw(c):
+        c.ellipse(0.22, 0.88, 0.78, 0.96, (0, 0, 0, 70))
+        c.rect(0.38, 0.78, 0.46, 0.92, hexc("#4a3423"))
+        c.rect(0.54, 0.78, 0.62, 0.92, hexc("#4a3423"))
+        c.poly([(0.30, 0.82), (0.34, 0.48), (0.66, 0.48), (0.70, 0.82)], cloth)  # tunic
+        c.poly([(0.50, 0.48), (0.66, 0.48), (0.70, 0.82), (0.50, 0.82)], shade(cloth, 0.75))
+        c.rect(0.32, 0.64, 0.68, 0.69, hexc("#5a3b1f"))  # belt
+        c.circle(0.50, 0.33, 0.15, skin)
+        c.poly([(0.33, 0.32), (0.36, 0.16), (0.50, 0.10), (0.64, 0.16), (0.67, 0.32)], steel)  # helmet
+        c.poly([(0.50, 0.10), (0.64, 0.16), (0.67, 0.32), (0.56, 0.32)], shade(steel, 0.75))
+        c.rect(0.48, 0.28, 0.52, 0.42, steel)  # nose guard
+        c.circle(0.43, 0.36, 0.02, (20, 14, 10, 255))
+        c.circle(0.57, 0.36, 0.02, (20, 14, 10, 255))
+        _sword(c, (0.76, 0.84), (0.92, 0.30))
+        c.circle(0.24, 0.66, 0.15, hexc("#6b4426"))  # shield
+        c.circle(0.24, 0.66, 0.11, hexc("#8a5a32"))
+        c.circle(0.24, 0.66, 0.04, hexc("#c9a13a"))
+    return draw
+
+
+# ---- skill / UI icons
+
+def icon_axe():
+    def draw(c):
+        c.line([(0.24, 0.88), (0.66, 0.20)], hexc("#7a5130"), 0.07)
+        c.poly([(0.50, 0.18), (0.80, 0.10), (0.90, 0.40), (0.62, 0.42)], hexc("#a9b0ba"))
+        c.poly([(0.62, 0.42), (0.90, 0.40), (0.84, 0.30), (0.64, 0.34)], hexc("#7d848e"))
+        c.line([(0.80, 0.12), (0.90, 0.38)], hexc("#e6ebf0"), 0.025)
+    return draw
+
+
+def icon_pickaxe():
+    def draw(c):
+        c.line([(0.22, 0.88), (0.62, 0.30)], hexc("#7a5130"), 0.07)
+        c.line([(0.14, 0.34), (0.40, 0.16), (0.66, 0.18), (0.88, 0.40)], hexc("#7d848e"), 0.10)
+        c.line([(0.14, 0.32), (0.40, 0.14), (0.66, 0.16), (0.88, 0.38)], hexc("#a9b0ba"), 0.06)
+    return draw
+
+
+def icon_fish():
+    body = hexc("#4f97bd")
+
+    def draw(c):
+        c.poly([(0.70, 0.50), (0.94, 0.30), (0.90, 0.50), (0.94, 0.72)], shade(body, 0.8))
+        c.ellipse(0.08, 0.30, 0.78, 0.72, body)
+        c.ellipse(0.12, 0.50, 0.74, 0.72, shade(body, 0.75))
+        c.poly([(0.36, 0.32), (0.50, 0.18), (0.58, 0.34)], shade(body, 0.8))
+        c.circle(0.24, 0.44, 0.04, (20, 14, 10, 255))
+        c.circle(0.40, 0.42, 0.05, shade(body, 1.4))
+    return draw
+
+
+def icon_anvil():
+    iron = hexc("#6f7680")
+
+    def draw(c):
+        c.poly([(0.10, 0.40), (0.80, 0.40), (0.92, 0.30), (0.92, 0.48), (0.70, 0.56), (0.30, 0.56), (0.10, 0.50)], iron)
+        c.poly([(0.10, 0.40), (0.80, 0.40), (0.92, 0.30), (0.20, 0.30)], shade(iron, 1.3))
+        c.rect(0.38, 0.56, 0.62, 0.74, shade(iron, 0.8))
+        c.poly([(0.24, 0.88), (0.32, 0.74), (0.68, 0.74), (0.76, 0.88)], shade(iron, 0.7))
+        c.line([(0.52, 0.30), (0.78, 0.06)], hexc("#7a5130"), 0.05)  # hammer
+        c.line([(0.40, 0.14), (0.58, 0.28)], hexc("#a9b0ba"), 0.10)
+    return draw
+
+
+def icon_pot():
+    pot = hexc("#4a4642")
+
+    def draw(c):
+        for x, h in ((0.34, 0.22), (0.50, 0.30), (0.66, 0.22)):
+            c.poly([(x - 0.08, 0.92), (x, 0.92 - h), (x + 0.08, 0.92)], hexc("#e8822f"))
+            c.poly([(x - 0.04, 0.92), (x, 0.92 - h * 0.55), (x + 0.04, 0.92)], hexc("#f6d04a"))
+        c.ellipse(0.14, 0.30, 0.86, 0.80, pot)
+        c.ellipse(0.18, 0.56, 0.82, 0.80, shade(pot, 0.7))
+        c.ellipse(0.16, 0.24, 0.84, 0.40, shade(pot, 1.3))
+        c.ellipse(0.22, 0.26, 0.78, 0.38, hexc("#d9a26a"))  # stew
+        c.circle(0.10, 0.36, 0.05, pot)
+        c.circle(0.90, 0.36, 0.05, pot)
+        for x, y in ((0.38, 0.16), (0.56, 0.10)):
+            c.circle(x, y, 0.04, (230, 230, 230, 160))
+    return draw
+
+
+def icon_sword():
+    def draw(c):
+        _sword(c, (0.18, 0.84), (0.86, 0.14))
+    return draw
+
+
+def icon_mace():
+    def draw(c):
+        c.line([(0.22, 0.86), (0.56, 0.42)], hexc("#7a5130"), 0.07)
+        c.circle(0.22, 0.86, 0.05, hexc("#c9a13a"))
+        for a in range(0, 360, 45):
+            r = math.radians(a)
+            c.poly([(0.64 + math.cos(r) * 0.13, 0.32 + math.sin(r) * 0.13), (0.64 + math.cos(r + 0.3) * 0.24, 0.32 + math.sin(r + 0.3) * 0.24), (0.64 + math.cos(r + 0.6) * 0.13, 0.32 + math.sin(r + 0.6) * 0.13)], hexc("#7d848e"))
+        c.circle(0.64, 0.32, 0.16, hexc("#8d949e"))
+        c.circle(0.60, 0.28, 0.05, hexc("#d5dae0"))
+    return draw
+
+
+def icon_shield():
+    wood, rim = hexc("#6489b3"), hexc("#c9a13a")
+
+    def draw(c):
+        c.poly([(0.14, 0.14), (0.86, 0.14), (0.84, 0.52), (0.50, 0.92), (0.16, 0.52)], rim)
+        c.poly([(0.20, 0.20), (0.80, 0.20), (0.78, 0.50), (0.50, 0.84), (0.22, 0.50)], wood)
+        c.poly([(0.50, 0.20), (0.80, 0.20), (0.78, 0.50), (0.50, 0.84)], shade(wood, 0.78))
+        c.line([(0.50, 0.24), (0.50, 0.78)], rim, 0.05)
+        c.line([(0.26, 0.40), (0.74, 0.40)], rim, 0.05)
+    return draw
+
+
+def icon_heart():
+    red = hexc("#c9566b")
+
+    def draw(c):
+        c.circle(0.34, 0.38, 0.20, red)
+        c.circle(0.66, 0.38, 0.20, red)
+        c.poly([(0.15, 0.44), (0.50, 0.88), (0.85, 0.44), (0.50, 0.40)], red)
+        c.poly([(0.50, 0.40), (0.85, 0.44), (0.50, 0.88)], shade(red, 0.78))
+        c.circle(0.30, 0.32, 0.06, shade(red, 1.5))
+    return draw
+
+
+def icon_chest():
+    wood, band = hexc("#8a5a32"), hexc("#c9a13a")
+
+    def draw(c):
+        c.rect(0.12, 0.44, 0.88, 0.86, wood)
+        c.rect(0.12, 0.70, 0.88, 0.86, shade(wood, 0.75))
+        c.poly([(0.12, 0.44), (0.16, 0.24), (0.50, 0.16), (0.84, 0.24), (0.88, 0.44)], shade(wood, 1.15))
+        for x in (0.24, 0.76):
+            c.rect(x - 0.04, 0.20, x + 0.04, 0.86, band)
+        c.rect(0.12, 0.42, 0.88, 0.48, band)
+        c.rect(0.44, 0.44, 0.56, 0.60, shade(band, 1.2))
+        c.rect(0.48, 0.50, 0.52, 0.56, (20, 14, 10, 255))
+    return draw
+
+
+def icon_crossed_swords():
+    def draw(c):
+        _sword(c, (0.16, 0.86), (0.86, 0.16))
+        _sword(c, (0.84, 0.86), (0.14, 0.16))
+    return draw
+
+
+SUBJECTS = {
+    # Items (one per ItemDef id)
+    "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
+    "log_oak": ("Items", log("#6e4a2a", "#c99a5c")),
+    "log_willow": ("Items", log("#7a7444", "#d6cc8a")),
+    "bird_nest": ("Items", nest()),
+    "ore_copper": ("Items", ore("#6d6762", "#d27a3c")),
+    "ore_tin": ("Items", ore("#6d6762", "#cfd6de")),
+    "ore_iron": ("Items", ore("#6d6762", "#a8563c")),
+    "coal": ("Items", coal()),
+    "bar_bronze": ("Items", bar("#c98a3d")),
+    "bar_iron": ("Items", bar("#9aa0a8")),
+    "bar_steel": ("Items", bar("#7f97b4")),
+    "raw_shrimp": ("Items", shrimp("#d9a39a")),
+    "shrimp": ("Items", shrimp("#ee7a45")),
+    "feather": ("Items", feather()),
+    "bones": ("Items", bones()),
+    "coins": ("Items", coins()),
+    # Gathering nodes (processing nodes use their output item's sprite)
+    "tree_normal": ("Nodes", tree("#5f9a43")),
+    "tree_oak": ("Nodes", tree("#4a7d34", shape="oak")),
+    "tree_willow": ("Nodes", tree("#9aab4a", trunk="#6a5a36", shape="willow")),
+    "rock_copper": ("Nodes", rock_node("#6d6762", "#d27a3c")),
+    "rock_tin": ("Nodes", rock_node("#6d6762", "#cfd6de")),
+    "rock_iron": ("Nodes", rock_node("#6d6762", "#a8563c")),
+    "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
+    "spot_shrimp": ("Nodes", fishing_spot()),
+    # Monsters and the player
+    "chicken": ("Monsters", chicken()),
+    "goblin": ("Monsters", goblin()),
+    "player": ("Characters", player()),
+    # Skill and menu icons
+    "woodcutting": ("Skills", icon_axe()),
+    "mining": ("Skills", icon_pickaxe()),
+    "fishing": ("Skills", icon_fish()),
+    "smithing": ("Skills", icon_anvil()),
+    "cooking": ("Skills", icon_pot()),
+    "attack": ("Skills", icon_sword()),
+    "strength": ("Skills", icon_mace()),
+    "defence": ("Skills", icon_shield()),
+    "hitpoints": ("Skills", icon_heart()),
+    "bank": ("Skills", icon_chest()),
+    "combat": ("Skills", icon_crossed_swords()),
+}
+
+SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]
+
+
+# ---------------------------------------------------------------- sheets
+
+def font(size, bold=False):
+    path = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % ("-Bold" if bold else "")
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def tile(img, px):
+    """Show a sprite at px on a UI-like stone tile (nearest for pixel art, smooth otherwise)."""
+    t = Image.new("RGBA", (px + 24, px + 24), hexc("#26201b"))
+    d = ImageDraw.Draw(t)
+    d.rounded_rectangle([0, 0, px + 23, px + 23], radius=12, outline=hexc("#3e342b"), width=2, fill=hexc("#26201b"))
+    resample = Image.NEAREST if img.width <= 32 else Image.LANCZOS
+    t.alpha_composite(img.resize((px, px), resample), (12, 12))
+    return t
+
+
+def sample_sheet():
+    os.makedirs(OUT, exist_ok=True)
+    px, pad, label_w = 128, 18, 190
+    cols = len(SAMPLE)
+    w = label_w + cols * (px + 24 + pad) + pad
+    h = 70 + len(STYLES) * (px + 24 + pad + 22) + pad
+    sheet = Image.new("RGBA", (w, h), hexc("#12100e"))
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 18), "Rovlem Idle: art style test (same shapes, two renderers)", font=font(22, True), fill=hexc("#d9ad55"))
+    y = 70
+    for name, style in STYLES.items():
+        d.text((pad, y + px / 2), "A  Pixel 32x32" if name == "pixel" else "B  Painted 128", font=font(17, True), fill=hexc("#efe3cc"))
+        x = label_w
+        for sid in SAMPLE:
+            img = render(SUBJECTS[sid][1], style)
+            sheet.alpha_composite(tile(img, px), (x, y))
+            d.text((x + 4, y + px + 28), sid, font=font(13), fill=hexc("#a8977e"))
+            x += px + 24 + pad
+        y += px + 24 + pad + 22
+    path = os.path.join(OUT, "style_sample.png")
+    sheet.save(path)
+    print(path)
+
+
+def build(style_name):
+    style = STYLES[style_name]
+    sprites = []
+    for sid, (folder, fn) in SUBJECTS.items():
+        d = os.path.join(ART, folder)
+        os.makedirs(d, exist_ok=True)
+        img = render(fn, style)
+        img.save(os.path.join(d, sid + ".png"))
+        sprites.append((folder, sid, img))
+    contact_sheet(sprites)
+    print("built %d sprites (%s)" % (len(sprites), style_name))
+
+
+def contact_sheet(sprites, px=96, cols=8):
+    """Every sprite at 3x on UI tiles, grouped by folder -> Tools/ArtGen/out/contact_sheet.png"""
+    os.makedirs(OUT, exist_ok=True)
+    groups = []
+    for folder, sid, img in sprites:
+        if not groups or groups[-1][0] != folder:
+            groups.append((folder, []))
+        groups[-1][1].append((sid, img))
+    cell_w, cell_h, pad = px + 24 + 14, px + 24 + 30, 18
+    rows = sum((len(g[1]) + cols - 1) // cols for g in groups)
+    w = pad * 2 + cols * cell_w
+    h = 60 + rows * cell_h + len(groups) * 34 + pad
+    sheet = Image.new("RGBA", (w, h), hexc("#12100e"))
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 16), "Rovlem Idle art (pixel 32x32, shown at 3x)", font=font(22, True), fill=hexc("#d9ad55"))
+    y = 60
+    for folder, items in groups:
+        d.text((pad, y), folder.upper(), font=font(14, True), fill=hexc("#d9ad55"))
+        y += 26
+        for i, (sid, img) in enumerate(items):
+            x = pad + (i % cols) * cell_w
+            if i and i % cols == 0:
+                y += cell_h
+            sheet.alpha_composite(tile(img, px), (x, y))
+            d.text((x + 2, y + px + 27), sid, font=font(12), fill=hexc("#a8977e"))
+        y += cell_h + 8
+    path = os.path.join(OUT, "contact_sheet.png")
+    sheet.save(path)
+    print(path)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "sample"
+    if cmd == "sample":
+        sample_sheet()
+    elif cmd == "build":
+        build(sys.argv[2] if len(sys.argv) > 2 else "pixel")
+    else:
+        print(__doc__)

@@ -7,4 +7,6 @@ CORE=$(find Assets/Scripts/Core -name '*.cs')
 mcs -warnaserror -nologo -target:library -out:Tools/CompileCheck/out/Core.dll $CORE
 mcs -warnaserror -nologo -target:library -out:Tools/CompileCheck/out/Game.dll \
   -r:Tools/CompileCheck/out/Core.dll Tools/CompileCheck/UnityStubs.cs $(find Assets/Scripts/Game -name '*.cs')
+mcs -warnaserror -nologo -target:library -out:Tools/CompileCheck/out/Editor.dll \
+  Tools/CompileCheck/UnityStubs.cs $(find Assets/Scripts/Editor -name '*.cs')
 echo "COMPILE OK"

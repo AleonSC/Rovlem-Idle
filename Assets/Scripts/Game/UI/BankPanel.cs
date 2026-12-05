@@ -34,9 +34,7 @@ namespace Rovlem.Unity.UI
             game.State.Bank.Changed += (id, delta) => dirty = true;
 
             var header = Ui.Div("panel-header");
-            var badge = Ui.Text("Bk", "skill-badge");
-            badge.style.backgroundColor = Theme.Gold;
-            header.Add(badge);
+            header.Add(Art.Badge(Art.Skill("bank"), "Bank", Theme.Gold));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text("Bank", "h1"));
             summary = Ui.Text("", "dim", "small");

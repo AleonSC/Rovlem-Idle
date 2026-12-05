@@ -27,9 +27,7 @@ namespace Rovlem.Unity.UI
             var color = Theme.Skill(skill.Id);
 
             var header = Ui.Div("panel-header");
-            var badge = Ui.Text(Theme.Initials(skill.Name), "skill-badge");
-            badge.style.backgroundColor = color;
-            header.Add(badge);
+            header.Add(Art.Badge(Art.Skill(skill.Id), skill.Name, color));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
@@ -59,6 +57,12 @@ namespace Rovlem.Unity.UI
             }
             scroll.Add(grid);
             Root.Add(scroll);
+
+            game.ActionCompleted += info =>
+            {
+                if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
+                foreach (var c in cards) if (c.Node.Id == info.NodeId) c.Hit();
+            };
         }
 
         public override void Refresh()
@@ -81,6 +85,7 @@ namespace Rovlem.Unity.UI
             {
                 game.ActiveClick();
                 Ui.Pulse(card.Root, "pulse");
+                card.Hit();
                 return;
             }
             string reason;
@@ -99,6 +104,7 @@ namespace Rovlem.Unity.UI
             readonly Bar progress;
             readonly Label status;
             readonly Label lockText;
+            readonly VisualElement sprite;
             readonly StringBuilder sb = new StringBuilder();
 
             public NodeCard(SkillPanel panel, NodeDef node)
@@ -109,10 +115,10 @@ namespace Rovlem.Unity.UI
                 Root = Ui.Div("card", "node-card");
                 Root.RegisterCallback<ClickEvent>(e => panel.OnCardClicked(this));
 
-                // Art slot: replaced by the node's sprite/animation later.
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
-                art.Add(Ui.Text(Theme.Initials(node.Name), "node-art-text"));
+                sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
+                art.Add(sprite);
                 status = Ui.Text("", "node-status");
                 art.Add(status);
                 Root.Add(art);
@@ -150,6 +156,9 @@ namespace Rovlem.Unity.UI
                 lockText = Ui.Text("Requires level " + node.LevelRequired, "lock-text");
                 Root.Add(lockText);
             }
+
+            /// <summary>Chop/strike wobble, on every completed action and click.</summary>
+            public void Hit() { Ui.Pulse(sprite, "chop", 0.09f); }
 
             public void Refresh(SkillState ss)
             {

@@ -15,7 +15,7 @@ namespace Rovlem.Unity.UI
 
         // Top bar
         readonly VisualElement actionBox;
-        readonly VisualElement actionDot;
+        readonly VisualElement actionIcon;
         readonly Label actionText;
         readonly Label actionHint;
         readonly Bar actionBar;
@@ -53,7 +53,8 @@ namespace Rovlem.Unity.UI
 
             actionBox = Ui.Div("action-box");
             actionBox.RegisterCallback<ClickEvent>(e => ClickAction());
-            actionDot = Ui.Div("dot");
+            actionIcon = Art.Sprite(null, Art.Px1, "", "action-icon");
+            actionIcon.Clear();
             var actionCol = Ui.Div("action-col");
             var actionRow = Ui.Div("row");
             actionText = Ui.Text("Idle", "action-text");
@@ -64,7 +65,7 @@ namespace Rovlem.Unity.UI
             actionCol.Add(actionRow);
             actionCol.Add(actionBar);
             stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small");
-            actionBox.Add(actionDot);
+            actionBox.Add(actionIcon);
             actionBox.Add(actionCol);
             actionBox.Add(stopButton);
             top.Add(actionBox);
@@ -154,8 +155,8 @@ namespace Rovlem.Unity.UI
         void AddNav(string key, string skillId, string label)
         {
             var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item") };
-            var dot = Ui.Div("dot");
-            dot.style.backgroundColor = skillId != null ? Theme.Skill(skillId) : (key == BankKey ? Theme.Gold : Theme.Danger);
+            string iconId = skillId ?? (key == BankKey ? "bank" : "combat");
+            var dot = Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon");
             var col = Ui.Div("nav-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(label, "nav-label"));
@@ -243,6 +244,7 @@ namespace Rovlem.Unity.UI
             {
                 Ui.SetText(actionText, "Idle: pick something to do");
                 actionBar.Set(0);
+                Art.Set(actionIcon, null);
             }
             else
             {
@@ -250,7 +252,8 @@ namespace Rovlem.Unity.UI
                 actionBar.Set(action.Progress01);
                 var sa = action as SkillAction;
                 var color = sa != null ? Theme.Skill(sa.Skill.Id) : Theme.Danger;
-                actionDot.style.backgroundColor = color;
+                var ca = action as CombatAction;
+                Art.Set(actionIcon, sa != null ? Art.Node(sa.Node) : ca != null ? Art.Monster(ca.Monster.Id) : null);
                 actionBar.SetColor(color);
             }
 

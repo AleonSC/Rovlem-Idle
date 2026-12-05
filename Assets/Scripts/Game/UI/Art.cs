@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Loads sprites from Resources/Art/&lt;Folder&gt;/&lt;id&gt;.png (made by Tools/ArtGen/artgen.py) and builds
+    /// pixel-art elements. Art is 32x32: show it at 32, 64 or 96 px so pixels stay even.
+    /// Anything without a sprite falls back to coloured initials, so new content works before its art exists.
+    /// </summary>
+    public static class Art
+    {
+        public const int Px1 = 32, Px2 = 64, Px3 = 96;
+        static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
+
+        public static Texture2D Load(string folder, string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            string key = folder + "/" + id;
+            Texture2D tex;
+            if (cache.TryGetValue(key, out tex)) return tex;
+            tex = Resources.Load<Texture2D>("Art/" + key);
+            if (tex != null) tex.filterMode = FilterMode.Point; // in case the importer rule didn't run
+            cache[key] = tex;
+            return tex;
+        }
+
+        public static Texture2D Item(string id) { return Load("Items", id); }
+        public static Texture2D Monster(string id) { return Load("Monsters", id); }
+        public static Texture2D Skill(string id) { return Load("Skills", id); }
+        public static Texture2D Character(string id) { return Load("Characters", id); }
+
+        /// <summary>Gathering nodes have their own sprite; recipes show their first output.</summary>
+        public static Texture2D Node(NodeDef node)
+        {
+            var tex = Load("Nodes", node.Id);
+            if (tex == null && node.Outputs.Count > 0) tex = Item(node.Outputs[0].ItemId);
+            return tex;
+        }
+
+        /// <summary>A px-sized sprite element, or an initials label if there's no texture.</summary>
+        public static VisualElement Sprite(Texture2D tex, int px, string fallbackName, params string[] classes)
+        {
+            var e = Ui.Div(classes);
+            e.AddToClassList("sprite");
+            e.style.width = px;
+            e.style.height = px;
+            if (tex != null) e.style.backgroundImage = new StyleBackground(tex);
+            else
+            {
+                e.AddToClassList("sprite-missing");
+                e.Add(Ui.Text(Theme.Initials(fallbackName), "sprite-initials"));
+            }
+            return e;
+        }
+
+        /// <summary>Swap an existing sprite element's texture (cheap no-op when unchanged).</summary>
+        public static void Set(VisualElement e, Texture2D tex)
+        {
+            if (e.userData == (object)tex) return;
+            e.userData = tex;
+            e.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
+        }
+
+        /// <summary>Rounded dark tile with a coloured bottom edge holding a 2x sprite (panel headers, cards).</summary>
+        public static VisualElement Badge(Texture2D tex, string fallbackName, Color edge, string extraClass = null)
+        {
+            var b = Ui.Div("badge");
+            if (extraClass != null) b.AddToClassList(extraClass);
+            b.style.borderBottomColor = edge;
+            b.Add(Sprite(tex, Px2, fallbackName));
+            return b;
+        }
+    }
+}

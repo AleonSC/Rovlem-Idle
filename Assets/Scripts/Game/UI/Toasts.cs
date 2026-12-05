@@ -106,14 +106,16 @@ namespace Rovlem.Unity.UI
         }
     }
 
-    /// <summary>Placeholder item icon: category-coloured tile with initials. Swap for sprites later.</summary>
+    /// <summary>Item sprite (64 px for "icon-large", 32 px for "icon-small"); initials tile if the art is missing.</summary>
     public static class ItemIcon
     {
         public static VisualElement Make(ItemDef item, string fallbackId, string sizeClass)
         {
-            var icon = Ui.Div("item-icon", sizeClass);
-            icon.style.backgroundColor = item != null ? Theme.Category(item.Category) : Theme.Dim;
-            icon.Add(Ui.Text(Theme.Initials(item != null ? item.Name : fallbackId), "item-initials"));
+            string id = item != null ? item.Id : fallbackId;
+            var tex = Art.Item(id);
+            int px = sizeClass == "icon-small" ? Art.Px1 : Art.Px2;
+            var icon = Art.Sprite(tex, px, item != null ? item.Name : fallbackId, "item-icon", sizeClass);
+            if (tex == null) icon.style.backgroundColor = item != null ? Theme.Category(item.Category) : Theme.Dim;
             return icon;
         }
     }

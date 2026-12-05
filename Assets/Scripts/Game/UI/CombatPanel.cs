@@ -18,7 +18,8 @@ namespace Rovlem.Unity.UI
         readonly Label levels;
         readonly VisualElement arena;
         readonly Bar playerHp, playerSwing, monsterHp, monsterSwing;
-        readonly Label playerHpText, monsterName, monsterHpText, monsterArtText, playerArtText, killsText;
+        readonly Label playerHpText, monsterName, monsterHpText, monsterArtText, killsText;
+        readonly VisualElement playerSprite, monsterSprite;
         readonly VisualElement monsterCard, playerCard, monsterSplats, playerSplats;
         readonly List<Button> styleButtons = new List<Button>();
         readonly Label foodText;
@@ -33,9 +34,7 @@ namespace Rovlem.Unity.UI
             game.MonsterKilled += OnKilled;
 
             var header = Ui.Div("panel-header");
-            var badge = Ui.Text("Cb", "skill-badge");
-            badge.style.backgroundColor = Theme.Danger;
-            header.Add(badge);
+            header.Add(Art.Badge(Art.Skill("combat"), "Combat", Theme.Danger));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text("Combat", "h1"));
             levels = Ui.Text("", "dim", "small");
@@ -52,8 +51,8 @@ namespace Rovlem.Unity.UI
             playerCard = Ui.Div("card", "fighter");
             playerCard.Add(Ui.Text("You", "fighter-name"));
             var pArt = Ui.Div("fighter-art", "player-art");
-            playerArtText = Ui.Text("", "fighter-art-text");
-            pArt.Add(playerArtText);
+            playerSprite = Art.Sprite(Art.Character("player"), Art.Px3, "You", "fighter-sprite");
+            pArt.Add(playerSprite);
             playerSplats = Ui.Div("splats");
             pArt.Add(playerSplats);
             playerCard.Add(pArt);
@@ -78,6 +77,10 @@ namespace Rovlem.Unity.UI
             monsterName = Ui.Text("", "fighter-name");
             monsterCard.Add(monsterName);
             var mArt = Ui.Div("fighter-art", "monster-art");
+            monsterSprite = Art.Sprite(null, Art.Px3, "?", "fighter-sprite");
+            monsterSprite.Clear();
+            monsterSprite.RemoveFromClassList("sprite-missing");
+            mArt.Add(monsterSprite);
             monsterArtText = Ui.Text("", "fighter-art-text");
             mArt.Add(monsterArtText);
             monsterSplats = Ui.Div("splats");
@@ -123,9 +126,7 @@ namespace Rovlem.Unity.UI
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
                 var top = Ui.Div("row");
-                var mbadge = Ui.Text(Theme.Initials(m.Name), "skill-badge", "badge-small");
-                mbadge.style.backgroundColor = Theme.Danger;
-                top.Add(mbadge);
+                top.Add(Art.Badge(Art.Monster(m.Id), m.Name, Theme.Danger));
                 var info = Ui.Div("header-col");
                 info.Add(Ui.Text(m.Name, "node-title"));
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  " + Format.Seconds(m.AttackSeconds) + " attack", "dim", "small"));
@@ -177,7 +178,8 @@ namespace Rovlem.Unity.UI
             layer.Add(splat);
             UiRoot.After(0.02f, () => splat.AddToClassList("splat-rise"));
             UiRoot.After(0.9f, () => splat.RemoveFromHierarchy());
-            if (h.Hit && !h.ByPlayer) Ui.Pulse(playerCard, "hurt", 0.15f);
+            if (h.Hit && !h.ByPlayer) { Ui.Pulse(playerCard, "hurt", 0.15f); Ui.Pulse(playerSprite, "struck", 0.08f); }
+            if (h.Hit && h.ByPlayer) Ui.Pulse(monsterSprite, "struck", 0.08f);
         }
 
         void OnKilled(string monsterId)
@@ -193,7 +195,6 @@ namespace Rovlem.Unity.UI
                 + "  ·  Defence " + st.Level(SkillIds.Defence) + "  ·  Hitpoints " + st.Level(SkillIds.Hitpoints));
 
             var ca = game.CurrentAction as CombatAction;
-            Ui.SetText(playerArtText, Theme.Initials(st.ProfileName).ToUpperInvariant());
             double maxHp = CombatFormulas.PlayerMaxHp(st.Level(SkillIds.Hitpoints));
             double hp = st.PlayerHp < 0 ? maxHp : st.PlayerHp;
             playerHp.Set(hp / maxHp);
@@ -205,7 +206,9 @@ namespace Rovlem.Unity.UI
             {
                 var m = ca.Monster;
                 Ui.SetText(monsterName, m.Name);
-                Ui.SetText(monsterArtText, ca.MonsterAlive ? Theme.Initials(m.Name) : "…");
+                var tex = Art.Monster(m.Id);
+                Art.Set(monsterSprite, ca.MonsterAlive ? tex : null);
+                Ui.SetText(monsterArtText, !ca.MonsterAlive ? "…" : tex == null ? Theme.Initials(m.Name) : "");
                 monsterCard.EnableInClassList("respawning", !ca.MonsterAlive);
                 monsterHp.Set(ca.MonsterAlive ? ca.MonsterHp / m.Hitpoints : 0);
                 Ui.SetText(monsterHpText, ca.MonsterAlive ? (int)ca.MonsterHp + " / " + m.Hitpoints + " HP" : "Respawning");
@@ -215,6 +218,7 @@ namespace Rovlem.Unity.UI
             else
             {
                 Ui.SetText(monsterName, "No enemy");
+                Art.Set(monsterSprite, null);
                 Ui.SetText(monsterArtText, "?");
                 monsterHp.Set(0);
                 monsterSwing.Set(0);

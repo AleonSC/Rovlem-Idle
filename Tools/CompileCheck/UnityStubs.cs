@@ -23,6 +23,10 @@ namespace UnityEngine
     public static class Resources { public static T Load<T>(string path) where T : Object { return null; } }
     public struct Color { public float r, g, b, a; public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
     public struct Vector2Int { public Vector2Int(int x, int y) { } }
+    public enum FilterMode { Point, Bilinear, Trilinear }
+    public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
+    public class Texture : Object { public FilterMode filterMode; public TextureWrapMode wrapMode; }
+    public class Texture2D : Texture { }
     public class Behaviour : Component { public bool enabled; }
     public class MonoBehaviour : Behaviour { }
     public class Collider2D : Behaviour { }
@@ -101,7 +105,10 @@ namespace UnityEngine.UIElements
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor;
         public StyleFloat opacity;
         public StyleEnum<DisplayStyle> display;
+        public StyleBackground backgroundImage;
     }
+    public enum StyleKeyword { Undefined, Null, Auto, None, Initial }
+    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(StyleKeyword k) { } }
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
@@ -145,4 +152,27 @@ namespace UnityEngine.UIElements
         public float sortingOrder;
     }
     public class UIDocument : MonoBehaviour { public PanelSettings panelSettings; public VisualElement rootVisualElement; }
+}
+
+namespace UnityEditor
+{
+    public class AssetImporter : UnityEngine.Object { }
+    public enum TextureImporterType { Default, NormalMap, GUI, Sprite }
+    public enum TextureImporterCompression { Uncompressed, Compressed, CompressedHQ, CompressedLQ }
+    public enum TextureImporterNPOTScale { None, ToNearest, ToLarger, ToSmaller }
+    public class TextureImporter : AssetImporter
+    {
+        public TextureImporterType textureType;
+        public UnityEngine.FilterMode filterMode;
+        public TextureImporterCompression textureCompression;
+        public bool mipmapEnabled, alphaIsTransparency;
+        public UnityEngine.TextureWrapMode wrapMode;
+        public TextureImporterNPOTScale npotScale;
+    }
+    public class AssetPostprocessor
+    {
+        public string assetPath;
+        public AssetImporter assetImporter;
+        public virtual uint GetVersion() { return 0; }
+    }
 }

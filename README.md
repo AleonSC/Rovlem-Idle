@@ -23,7 +23,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
 | `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `SkillPanel`, `BankPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono). CI runs both. |
+| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
+| `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono), CI runs both. `ArtGen/artgen.py` makes the sprites. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
@@ -44,13 +46,23 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
-- Item and node art are placeholders for now (coloured tiles with initials). Swap them in `ItemIcon` and `.node-art`.
+- Art: 32x32 pixel sprites shown at 32/64/96 px (`Art.cs`). Node sprites wobble on every action and click;
+  fighters shake when hit. Anything without a sprite falls back to coloured initials.
+
+## Art
+- All sprites are drawn by `Tools/ArtGen/artgen.py` from shapes (no hand-made files), so they can be edited and remade.
+  `python3 Tools/ArtGen/artgen.py build` writes `Assets/Resources/Art/{Items,Nodes,Monsters,Characters,Skills}/<id>.png`
+  and a contact sheet to `Tools/ArtGen/out/`.
+- File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
+- `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
+- The core tests fail if an item, gathering node, monster or skill has no sprite.
 
 ## Adding things
 - **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
 - **New skill**: `ContentDb.Skill(...)` plus nodes. Gathering and processing skills need no new code.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
+- **Art for new content**: add a subject to `SUBJECTS` in `artgen.py` (id → folder + draw function) and run `build`.
 - **Visuals**: put `NodeView` on a sprite with a Collider2D. Optional Animator parameters: `Working`, `Progress`,
   `Hit`, `Complete`.
 

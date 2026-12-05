@@ -36,6 +36,7 @@ static class Tests
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
         Run("Selling items", Selling);
+        Run("All content has art", ContentArt);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -403,5 +404,23 @@ static class Tests
         Check(g.SellItem("coins", 5) == 0, "coins can't be sold");
         g.SellItem("shrimp", 2);
         Check(g.State.FoodItemId == null, "selling all food clears food choice");
+    }
+
+    static void ContentArt()
+    {
+        // Sprites come from Tools/ArtGen/artgen.py build. Recipes reuse their output item's sprite.
+        const string art = "Assets/Resources/Art/";
+        var missing = new List<string>();
+        foreach (var it in content.ItemList) if (!File.Exists(art + "Items/" + it.Id + ".png")) missing.Add("Items/" + it.Id);
+        foreach (var m in content.MonsterList) if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
+        foreach (var sk in content.SkillList)
+        {
+            if (!File.Exists(art + "Skills/" + sk.Id + ".png")) missing.Add("Skills/" + sk.Id);
+            if (sk.Kind == SkillKind.Gathering)
+                foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
+        }
+        foreach (var id in new[] { "Skills/bank", "Skills/combat", "Characters/player" })
+            if (!File.Exists(art + id + ".png")) missing.Add(id);
+        Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
 }
