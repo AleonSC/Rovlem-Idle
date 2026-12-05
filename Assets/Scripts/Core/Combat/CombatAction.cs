@@ -60,6 +60,7 @@ namespace Rovlem
 
         public override void Tick(double dt)
         {
+            Game.State.Stats.Add(Stat.CombatSeconds, dt);
             double remaining = dt;
             while (remaining > 0 && Game.CurrentAction == this)
             {
@@ -116,11 +117,22 @@ namespace Rovlem
                 MonsterHp -= hit.Damage;
                 Game.AddXp(StyleSkill(st.CombatStyle), hit.Damage * CombatFormulas.StyleXpPerDamage);
                 Game.AddXp(SkillIds.Hitpoints, hit.Damage * CombatFormulas.HitpointsXpPerDamage);
+                st.Stats.Add(Stat.DamageDealt, hit.Damage);
             }
+            st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
+            // Each swing trains the style skill and hitpoints, so it rolls for both pets.
+            string style = StyleSkill(st.CombatStyle);
+            st.Stats.Add(Stat.SkillActions(style), 1);
+            st.Stats.Add(Stat.SkillSeconds(style), GameRules.PlayerAttackSeconds);
+            st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
+            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), GameRules.PlayerAttackSeconds);
+            Game.RollPet(style, GameRules.PlayerAttackSeconds);
+            Game.RollPet(SkillIds.Hitpoints, GameRules.PlayerAttackSeconds);
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {
                 Game.RollDrops(Monster.Drops, 1, null);
+                st.Stats.Add(Stat.Kills(Monster.Id), 1);
                 Game.RaiseKilled(Monster.Id);
                 respawnTimer = GameRules.MonsterRespawnSeconds;
             }
@@ -136,12 +148,14 @@ namespace Rovlem
             {
                 hit.Damage = Game.Rng.Range(1, Monster.MaxHit);
                 st.PlayerHp -= hit.Damage;
+                st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }
             Game.RaiseHit(hit);
             AutoEat();
             if (st.PlayerHp <= 0)
             {
                 st.PlayerHp = MaxHp;
+                st.Stats.Add(Stat.Deaths, 1);
                 Game.StopAction("You were defeated by " + Monster.Name);
             }
         }
@@ -153,7 +167,12 @@ namespace Rovlem
             if (food == null || food.Heal <= 0) return;
             double max = MaxHp;
             while (st.PlayerHp > 0 && st.PlayerHp < max * GameRules.AutoEatThreshold && st.Bank.TryRemove(food.Id, 1))
+            {
+                double before = st.PlayerHp;
                 st.PlayerHp = Math.Min(max, st.PlayerHp + food.Heal);
+                st.Stats.Add(Stat.FoodEaten, 1);
+                st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
+            }
         }
 
         static string StyleSkill(CombatStyle style)

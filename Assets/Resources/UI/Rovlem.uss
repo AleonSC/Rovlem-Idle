@@ -363,6 +363,44 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-card .btn { margin: 10px 0 0 0; align-self: flex-start; }
 .monster-card .badge { width: 72px; height: 72px; }
 
+/* ---------------- Collection: pets, completion, statistics ---------------- */
+
+.locked-sprite { -unity-background-image-tint-color: rgba(8, 6, 5, 0.92); }
+.inline-icon { margin-right: 8px; }
+.flavour { font-size: 12px; -unity-font-style: italic; color: var(--text-dim); margin: 6px 0; }
+.log-body { padding-bottom: 20px; }
+.log-section { margin: 0 14px 14px 0; }
+.log-section-head { justify-content: space-between; }
+.log-section-title { margin-bottom: 8px; }
+.log-hint { margin: 6px 0 10px 0; }
+.log-grid { flex-direction: row; flex-wrap: wrap; }
+.log-tile {
+    width: 80px; height: 80px; margin: 0 8px 8px 0;
+    border-radius: 10px; border-width: 1px; border-color: var(--border);
+    background-color: #191511;
+    align-items: center; justify-content: center;
+    transition-property: border-color, scale; transition-duration: 0.1s;
+}
+.log-tile:hover { border-color: var(--gold-dark); scale: 1.04 1.04; }
+.log-tile.found { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: rgba(239, 227, 204, 0.35); }
+.pet-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
+.pet-card.found { border-color: var(--gold-dark); }
+.pet-art { height: 112px; background-color: #191511; align-items: center; justify-content: center; border-bottom-width: 3px; border-color: #e7a2a8; }
+.pet-card .node-body > Label { margin-top: 4px; }
+.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom-width: 1px; border-color: #2c251f; }
+.stat-name { color: var(--text-dim); flex-direction: row; align-items: center; }
+.stat-value { -unity-font-style: bold; -unity-text-align: middle-right; }
+.stat-table-row { flex-direction: row; align-items: center; padding: 4px 2px; border-bottom-width: 1px; border-color: #2c251f; }
+.stat-table-head { border-color: var(--border-light); }
+.stat-table-head .stat-cell { color: var(--gold); font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; }
+.stat-cell { font-size: 13px; }
+.stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
+.stat-cell-num { width: 80px; -unity-text-align: middle-right; }
+.portrait .stat-cell-num { width: 52px; font-size: 11px; }
+.portrait .stat-cell-name { width: 110px; }
+.portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
+
 /* ---------------- Toasts ---------------- */
 
 .toasts { position: absolute; right: 18px; bottom: 18px; width: 300px; align-items: stretch; }
@@ -382,6 +420,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-level .toast-text { color: var(--gold-bright); }
 .toast-mastery .toast-text { color: #a9c3e0; }
 .toast-danger { border-color: var(--danger); }
+.toast-icon { margin-left: 12px; }
+.toast-pet { border-color: #e7a2a8; background-color: #3a2a2c; }
+.toast-pet .toast-text { color: #ffd9de; }
 .toast-danger .toast-accent { background-color: var(--danger); }
 
 /* ---------------- Modal ---------------- */
@@ -407,6 +448,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .report-count { -unity-font-style: bold; color: var(--good); }
 .report-item.used .report-count { color: var(--danger); }
 .report-line { margin-top: 8px; }
+.report-pet > Label { margin-left: 10px; }
 .modal-ok { align-self: center; margin: 0; padding: 9px 40px; font-size: 16px; }
 
 /* ---------------- Portrait phones ---------------- */

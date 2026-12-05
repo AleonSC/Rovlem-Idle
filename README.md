@@ -19,6 +19,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Combat/` | `CombatAction`: idle melee, auto-eat, regen, drops, death. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
+| `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
+| `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
 | `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `SkillPanel`, `BankPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
@@ -36,6 +38,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
   live play, so offline and online give the same results.
+- **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
+  of training whatever the node, and can only drop once. Combat swings roll for the style skill's pet and the
+  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. No visuals yet beyond the icon.
+- **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
+  `GameState.Stats`. New stats are just new keys, with no save change.
+- **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
+  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
+  saved.
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save. If a save is corrupt, the
   game loads the backup. The index file is rebuilt if it's missing.
 
@@ -45,6 +55,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   USS variables at the top of `Rovlem.uss`. Skill and item-category colours are in `Theme` (`UiKit.cs`).
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
+- Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
+  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
+  skills table, combat, items).
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
 - Work scene (`WorkScene.cs`): animated banner at the top of the Woodcutting panel. The player's axe winds up with
   the action's progress and lands when the log drops. The tree shakes and wood chips fly, and the loot pops up.
@@ -66,6 +79,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## Adding things
 - **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
 - **New skill**: `ContentDb.Skill(...)` plus nodes. Gathering and processing skills need no new code.
+- **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
+- **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
 - **Art for new content**: add a subject to `SUBJECTS` in `artgen.py` (id → folder + draw function) and run `build`.

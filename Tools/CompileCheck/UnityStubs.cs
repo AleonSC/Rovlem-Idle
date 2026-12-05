@@ -44,7 +44,7 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
-    public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; }
+    public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
     public static class Screen { public static int width, height; }
     public static class Debug
     {

@@ -15,20 +15,21 @@ namespace Rovlem.Unity.UI
 
         public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; }
 
-        public void Show(string text, string cls, Color? accent = null)
+        public void Show(string text, string cls, Color? accent = null, Texture2D icon = null, float lifetime = Lifetime)
         {
             var t = Ui.Div("toast", cls);
             var bar = Ui.Div("toast-accent");
             if (accent.HasValue) bar.style.backgroundColor = accent.Value;
             t.Add(bar);
+            if (icon != null) t.Add(Art.Sprite(icon, Art.Px2, "", "toast-icon"));
             t.Add(Ui.Text(text, "toast-text"));
             Root.Add(t);
             live.Enqueue(t);
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
 
             UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
-            UiRoot.After(Lifetime, () => t.RemoveFromClassList("toast-in"));
-            UiRoot.After(Lifetime + 0.4f, () => t.RemoveFromHierarchy());
+            UiRoot.After(lifetime, () => t.RemoveFromClassList("toast-in"));
+            UiRoot.After(lifetime + 0.4f, () => t.RemoveFromHierarchy());
         }
 
         public override void Refresh() { }
@@ -84,6 +85,17 @@ namespace Rovlem.Unity.UI
                     row.Add(Ui.Text("+" + Format.Compact(kv.Value) + " xp", "good-text"));
                     int[] lv;
                     if (r.Levels.TryGetValue(kv.Key, out lv)) row.Add(Ui.Text("Lv " + lv[0] + " → " + lv[1], "gold-text"));
+                    body.Add(row);
+                }
+            }
+            if (r.Pets.Count > 0)
+            {
+                body.Add(Ui.Text("New pets!", "modal-section"));
+                foreach (var p in r.Pets)
+                {
+                    var row = Ui.Div("report-row", "report-pet");
+                    row.Add(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name));
+                    row.Add(Ui.Text(p.Name + " joined you", "gold-text"));
                     body.Add(row);
                 }
             }

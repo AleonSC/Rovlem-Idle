@@ -35,6 +35,10 @@ namespace Rovlem
 
         public readonly Bank Bank = new Bank();
         public readonly Dictionary<string, SkillState> Skills = new Dictionary<string, SkillState>();
+        /// <summary>Lifetime counters (statistics log; also drives the completion log).</summary>
+        public readonly Statistics Stats = new Statistics();
+        /// <summary>Pets found, by pet id.</summary>
+        public readonly Dictionary<string, PetRecord> Pets = new Dictionary<string, PetRecord>();
 
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;

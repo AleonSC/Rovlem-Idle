@@ -12,14 +12,32 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
             new Dictionary<int, Action<Dictionary<string, object>>>
             {
-                // Example for the first format change:
-                // [1] = d => { d["newField"] = 0L; },
+                // v1 -> v2: statistics and pets. Seed the logs from what the profile already has, so items
+                // in the bank count as found and skill XP shows in the statistics.
+                [1] = d =>
+                {
+                    var stats = new Dictionary<string, object>();
+                    var bank = Json.GetArray(d, "bank");
+                    if (bank != null)
+                        foreach (var o in bank)
+                        {
+                            var e = o as Dictionary<string, object>;
+                            var id = Json.GetString(e, "id");
+                            if (id != null) stats[Stat.ItemGained(id)] = (double)Json.GetLong(e, "n");
+                        }
+                    var skills = Json.GetObject(d, "skills");
+                    if (skills != null)
+                        foreach (var kv in skills)
+                            stats[Stat.SkillXp(kv.Key)] = Json.GetDouble(kv.Value as Dictionary<string, object>, "xp");
+                    d["stats"] = stats;
+                    d["pets"] = new Dictionary<string, object>();
+                },
             };
 
         public static string ToJson(GameState s)
@@ -55,6 +73,19 @@ namespace Rovlem.Save
                     { "monster", a.MonsterId }, { "timer", a.Timer }, { "monsterHp", a.MonsterHp },
                 };
             }
+
+            var stats = new Dictionary<string, object>();
+            foreach (var kv in s.Stats.All) stats[kv.Key] = kv.Value;
+            d["stats"] = stats;
+
+            var pets = new Dictionary<string, object>();
+            foreach (var kv in s.Pets)
+                pets[kv.Key] = new Dictionary<string, object>
+                {
+                    { "found", Time(kv.Value.FoundUtc) }, { "seconds", kv.Value.SkillSeconds },
+                    { "actions", kv.Value.SkillActions }, { "offline", kv.Value.FoundOffline },
+                };
+            d["pets"] = pets;
 
             d["combat"] = new Dictionary<string, object>
             {
@@ -120,6 +151,25 @@ namespace Rovlem.Save
                     Timer = Json.GetDouble(a, "timer"),
                     MonsterHp = Json.GetDouble(a, "monsterHp", -1),
                 };
+
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var kv in stats)
+                    s.Stats.Set(kv.Key, kv.Value is long ? (long)kv.Value : kv.Value is double ? (double)kv.Value : 0);
+
+            var pets = Json.GetObject(d, "pets");
+            if (pets != null)
+                foreach (var kv in pets)
+                {
+                    var e = kv.Value as Dictionary<string, object>;
+                    s.Pets[kv.Key] = new PetRecord
+                    {
+                        FoundUtc = ParseTime(Json.GetString(e, "found")),
+                        SkillSeconds = Json.GetDouble(e, "seconds"),
+                        SkillActions = Json.GetLong(e, "actions"),
+                        FoundOffline = Json.GetBool(e, "offline"),
+                    };
+                }
 
             var c = Json.GetObject(d, "combat");
             if (c != null)

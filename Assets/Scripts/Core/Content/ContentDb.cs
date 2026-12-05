@@ -65,7 +65,24 @@ namespace Rovlem
             goblin.Drops.Add(new Drop("coins", 3, 20, 0.8));
             goblin.Drops.Add(new Drop("ore_copper", 1, 3, 0.1));
 
+            // ---- Pets: one per skill, found while training it ----
+            Pet(c, "pet_woodcutting", "Bark the Beaver", "woodcutting", "Gnaws through logs faster than you can swing.");
+            Pet(c, "pet_mining", "Pebble the Mole", "mining", "Smells copper from three rocks away.");
+            Pet(c, "pet_fishing", "Gil the Otter", "fishing", "Shares exactly none of its catch.");
+            Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
+            Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
+            Pet(c, SkillIds.Attack, "Fang the Wolf Pup", SkillIds.Attack, "Bites first, asks questions never.");
+            Pet(c, SkillIds.Strength, "Brute the Boar", SkillIds.Strength, "Charges at anything, including walls.");
+            Pet(c, SkillIds.Defence, "Shellby the Tortoise", SkillIds.Defence, "Has never once been in a hurry.");
+            Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
+
             return c;
+        }
+
+        static PetDef Pet(GameContent c, string id, string name, string skillId, string flavour)
+        {
+            if (!id.StartsWith("pet_")) id = "pet_" + id;
+            return c.AddPet(new PetDef { Id = id, Name = name, SkillId = skillId, Flavour = flavour });
         }
 
         static ItemDef Item(GameContent c, string id, string name, ItemCategory cat, int value)

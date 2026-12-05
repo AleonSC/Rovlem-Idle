@@ -19,8 +19,9 @@ namespace Rovlem
         /// <summary>skillId -> (levelBefore, levelAfter) for skills that levelled.</summary>
         public readonly Dictionary<string, int[]> Levels = new Dictionary<string, int[]>();
         public int Kills;
+        public readonly List<PetDef> Pets = new List<PetDef>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || StopReason != null; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || StopReason != null; } }
     }
 
     /// <summary>
@@ -51,6 +52,8 @@ namespace Rovlem
             }
 
             Action<string> onKill = id => report.Kills++;
+            Action<PetDef> onPet = p => report.Pets.Add(p);
+            game.PetFound += onPet;
             Action<string> onStop = reason => { if (reason != null) report.StopReason = reason; };
             game.MonsterKilled += onKill;
             game.ActionChanged += onStop;
@@ -65,11 +68,14 @@ namespace Rovlem
                     done += step;
                 }
                 report.SecondsSimulated = done;
+                game.State.Stats.Add(Stat.OfflineSeconds, done);
+                game.State.Stats.Add(Stat.OfflineSessions, 1);
             }
             finally
             {
                 game.IsSimulating = false;
                 game.MonsterKilled -= onKill;
+                game.PetFound -= onPet;
                 game.ActionChanged -= onStop;
             }
 

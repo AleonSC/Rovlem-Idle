@@ -28,6 +28,7 @@ namespace Rovlem
 
         public override void Tick(double dt)
         {
+            Game.State.Stats.Add(Stat.SkillSeconds(Skill.Id), dt);
             elapsed += dt;
             Advance(false);
         }
@@ -64,8 +65,15 @@ namespace Rovlem
             info.Doubled = Game.Rng.NextDouble() < Mastery.DoubleChance(mastery);
             Game.RollDrops(Node.Outputs, info.Doubled ? 2 : 1, info.Gained);
 
+            var stats = Game.State.Stats;
+            stats.Add(Stat.SkillActions(Skill.Id), 1);
+            stats.Add(Stat.NodeActions(Node.Id), 1);
+            if (info.Doubled) stats.Add(Stat.SkillDoubles(Skill.Id), 1);
+            if (info.Preserved) stats.Add(Stat.SkillPreserved(Skill.Id), 1);
+
             Game.AddXp(Skill.Id, Node.Xp);
             Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction);
+            Game.RollPet(Skill.Id, Node.ActionSeconds);
             Game.RaiseCompleted(info);
 
             if (!bank.HasAll(Node.Inputs)) Game.StopAction("Out of materials");

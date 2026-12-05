@@ -35,6 +35,14 @@ namespace Rovlem
         public readonly List<SkillDef> SkillList = new List<SkillDef>();
         public readonly List<MonsterDef> MonsterList = new List<MonsterDef>();
         public readonly List<ItemDef> ItemList = new List<ItemDef>();
+        public readonly List<PetDef> PetList = new List<PetDef>();
+        readonly Dictionary<string, PetDef> pets = new Dictionary<string, PetDef>();
+        readonly Dictionary<string, PetDef> petBySkill = new Dictionary<string, PetDef>();
+
+        public PetDef AddPet(PetDef p) { pets[p.Id] = p; petBySkill[p.SkillId] = p; PetList.Add(p); return p; }
+        public PetDef Pet(string id) { PetDef v; return id != null && pets.TryGetValue(id, out v) ? v : null; }
+        /// <summary>The pet a skill can drop (null if none).</summary>
+        public PetDef PetForSkill(string skillId) { PetDef v; return skillId != null && petBySkill.TryGetValue(skillId, out v) ? v : null; }
 
         public ItemDef AddItem(ItemDef item) { items[item.Id] = item; ItemList.Add(item); return item; }
         public SkillDef AddSkill(SkillDef skill) { skills[skill.Id] = skill; SkillList.Add(skill); return skill; }
@@ -77,6 +85,12 @@ namespace Rovlem
             {
                 if (m.Hitpoints <= 0) errors.Add(m.Id + ": Hitpoints must be > 0");
                 foreach (var d in m.Drops) if (Item(d.ItemId) == null) errors.Add(m.Id + ": unknown drop " + d.ItemId);
+            }
+            var petSkills = new HashSet<string>();
+            foreach (var p in PetList)
+            {
+                if (Skill(p.SkillId) == null) errors.Add(p.Id + ": unknown skill " + p.SkillId);
+                if (!petSkills.Add(p.SkillId)) errors.Add(p.Id + ": skill " + p.SkillId + " already has a pet");
             }
             foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
                 if (Skill(id) == null) errors.Add("missing required skill " + id);

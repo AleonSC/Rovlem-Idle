@@ -52,6 +52,10 @@ namespace Rovlem
         public event Action<string> ActionChanged;
         /// <summary>Fires on every click that hit the current action (for click feedback).</summary>
         public event Action ActiveClicked;
+        public event Action<PetDef> PetFound;
+
+        /// <summary>Wall clock for pet records; the runner sets it (tests can leave the default).</summary>
+        public Func<DateTime> Now = () => DateTime.UtcNow;
 
         public Game(GameContent content, GameState state, IRng rng = null)
         {
@@ -127,6 +131,8 @@ namespace Rovlem
         {
             if (current == null) return false;
             if (ActiveClicked != null) ActiveClicked();
+            var sa = current as SkillAction;
+            State.Stats.Add(sa != null ? Stat.SkillClicks(sa.Skill.Id) : Stat.CombatClicks, 1);
             current.ActiveClick();
             return true;
         }
@@ -158,9 +164,12 @@ namespace Rovlem
         public void AddXp(string skillId, double amount)
         {
             if (amount <= 0) return;
+            var pet = Content.PetForSkill(skillId);
+            if (pet != null && State.Pets.ContainsKey(pet.Id)) amount *= 1 + pet.XpBonus;
             var s = State.Skill(skillId);
             int before = s.Level;
             s.Xp += amount;
+            State.Stats.Add(Stat.SkillXp(skillId), amount);
             int after = s.Level;
             if (after > before && LevelUp != null) LevelUp(skillId, after);
         }
@@ -184,7 +193,7 @@ namespace Rovlem
                 if (d.Chance < 1 && Rng.NextDouble() >= d.Chance) continue;
                 long n = (long)Rng.Range(d.Min, d.Max) * multiplier;
                 if (n <= 0) continue;
-                State.Bank.Add(d.ItemId, n);
+                GainItem(d.ItemId, n);
                 if (gained != null) gained.Add(new ItemStack(d.ItemId, n));
             }
         }
@@ -197,9 +206,40 @@ namespace Rovlem
             count = Math.Min(count, State.Bank.Count(itemId));
             if (count <= 0 || !State.Bank.TryRemove(itemId, count)) return 0;
             long coins = count * item.SellValue;
-            State.Bank.Add(ItemIds.Coins, coins);
+            GainItem(ItemIds.Coins, coins);
+            State.Stats.Add(Stat.ItemSold(itemId), count);
+            State.Stats.Add(Stat.CoinsFromSales, coins);
             if (State.FoodItemId == itemId && !State.Bank.Has(itemId)) State.FoodItemId = null;
             return coins;
+        }
+
+        /// <summary>Put items in the bank and count them for the statistics and completion logs.</summary>
+        public void GainItem(string itemId, long count)
+        {
+            if (count <= 0) return;
+            State.Bank.Add(itemId, count);
+            State.Stats.Add(Stat.ItemGained(itemId), count);
+        }
+
+        /// <summary>
+        /// Roll for the skill's pet after one action/attack of actionSeconds. Returns the pet if found.
+        /// Never drops a pet that is already owned.
+        /// </summary>
+        public PetDef RollPet(string skillId, double actionSeconds)
+        {
+            var pet = Content.PetForSkill(skillId);
+            if (pet == null || State.Pets.ContainsKey(pet.Id)) return null;
+            if (Rng.NextDouble() >= PetChance.PerAction(actionSeconds)) return null;
+            State.Pets[pet.Id] = new PetRecord
+            {
+                FoundUtc = Now(),
+                SkillSeconds = State.Stats.Get(Stat.SkillSeconds(skillId)),
+                SkillActions = (long)State.Stats.Get(Stat.SkillActions(skillId)),
+                FoundOffline = IsSimulating,
+            };
+            State.Stats.Add(Stat.PetsFound, 1);
+            if (PetFound != null) PetFound(pet);
+            return pet;
         }
 
         internal void RaiseCompleted(ActionCompletedInfo info) { if (ActionCompleted != null) ActionCompleted(info); }

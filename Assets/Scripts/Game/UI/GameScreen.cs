@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Rovlem.Util;
+using UnityEngine;
 
 namespace Rovlem.Unity.UI
 {
@@ -35,6 +36,9 @@ namespace Rovlem.Unity.UI
 
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
+        const string PetsKey = "#pets";
+        const string CompletionKey = "#completion";
+        const string StatsKey = "#statistics";
 
         sealed class NavItem
         {
@@ -107,6 +111,7 @@ namespace Rovlem.Unity.UI
                 game.LevelUp -= OnLevelUp;
                 game.MasteryLevelUp -= OnMasteryLevelUp;
                 game.ActionChanged -= OnActionChanged;
+                game.PetFound -= OnPetFound;
             }
             game = g;
             panels.Clear();
@@ -117,6 +122,7 @@ namespace Rovlem.Unity.UI
             game.LevelUp += OnLevelUp;
             game.MasteryLevelUp += OnMasteryLevelUp;
             game.ActionChanged += OnActionChanged;
+            game.PetFound += OnPetFound;
             Select(DefaultSelection());
         }
 
@@ -138,6 +144,10 @@ namespace Rovlem.Unity.UI
             Section("Gathering", SkillKind.Gathering);
             Section("Processing", SkillKind.Processing);
             Section("Combat skills", SkillKind.Combat);
+            sidebar.Add(Ui.Text("Collection", "nav-section"));
+            AddNav(PetsKey, null, "Pets");
+            AddNav(CompletionKey, null, "Completion log");
+            AddNav(StatsKey, null, "Statistics");
         }
 
         void Section(string title, SkillKind kind)
@@ -155,7 +165,7 @@ namespace Rovlem.Unity.UI
         void AddNav(string key, string skillId, string label)
         {
             var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item") };
-            string iconId = skillId ?? (key == BankKey ? "bank" : "combat");
+            string iconId = skillId ?? key.Substring(1);
             var dot = Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon");
             var col = Ui.Div("nav-col");
             var row = Ui.Div("row");
@@ -183,6 +193,9 @@ namespace Rovlem.Unity.UI
             {
                 if (key == BankKey) p = new BankPanel(game, toasts);
                 else if (key == CombatKey) p = new CombatPanel(game, toasts);
+                else if (key == PetsKey) p = new PetsPanel(game);
+                else if (key == CompletionKey) p = new CompletionPanel(game);
+                else if (key == StatsKey) p = new StatisticsPanel(game);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }
@@ -218,6 +231,12 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating || stopReason == null) return;
             toasts.Show(stopReason, "toast-danger");
+        }
+
+        void OnPetFound(PetDef pet)
+        {
+            if (game.IsSimulating) return; // the welcome-back window announces offline pets
+            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Hex("#e7a2a8"), Art.Load("Pets", pet.Id), 8f);
         }
 
         void ClickAction()
@@ -269,6 +288,9 @@ namespace Rovlem.Unity.UI
                     active = sa != null && sa.Skill.Id == n.SkillId;
                 }
                 else if (n.Key == BankKey) Ui.SetText(n.Level, Format.Compact(st.Bank.Count(ItemIds.Coins)) + "g");
+                else if (n.Key == PetsKey) Ui.SetText(n.Level, st.Pets.Count + "/" + game.Content.PetList.Count);
+                else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)
+                    Ui.SetText(n.Level, LogUi.Pct(Completion.Of(game.Content, st).Overall.Fraction));
                 else if (n.Key == CombatKey)
                 {
                     active = action is CombatAction;

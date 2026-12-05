@@ -37,6 +37,13 @@ static class Tests
         Run("Format helpers", FormatHelpers);
         Run("Selling items", Selling);
         Run("All content has art", ContentArt);
+        Run("Statistics count actions, items, combat", StatsCounting);
+        Run("Completion log", CompletionLog);
+        Run("Pets: drop, bonus, never twice", PetsDrop);
+        Run("Pets: rate and combat drops", PetRates);
+        Run("Pets drop offline", PetsOffline);
+        Run("Save: stats and pets round trip", SaveStatsPets);
+        Run("Save: v1 migrates and seeds the logs", MigrateV1);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -246,7 +253,7 @@ static class Tests
 
     static void NewerVersion()
     {
-        var json = SaveSerializer.ToJson(GameState.CreateNew("x", "X", T0)).Replace("\"version\": 1", "\"version\": 999");
+        var json = SaveSerializer.ToJson(GameState.CreateNew("x", "X", T0)).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 999");
         bool threw = false;
         try { SaveSerializer.FromJson(json); } catch (FormatException) { threw = true; }
         Check(threw, "refuses version 999");
@@ -427,8 +434,134 @@ static class Tests
                 foreach (var clip in new[] { "idle", "chop", "fall", "stump", "grow" })
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
         }
-        foreach (var id in new[] { "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
+        foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
+    }
+
+    /// <summary>Always rolls 0: every chance succeeds (pets drop on the first roll).</summary>
+    sealed class LuckyRng : IRng
+    {
+        public double NextDouble() { return 0; }
+        public int Range(int a, int b) { return a; }
+    }
+
+    static void StatsCounting()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(30);
+        g.ActiveClick();
+        var st = g.State.Stats;
+        Check(st.Get(Stat.SkillActions("woodcutting")) == 10, "10 actions: " + st.Get(Stat.SkillActions("woodcutting")));
+        Check(st.Get(Stat.NodeActions("tree_normal")) == 10, "node actions");
+        Check(Math.Abs(st.Get(Stat.SkillSeconds("woodcutting")) - 30) < 1e-9, "30s trained");
+        Check(st.Get(Stat.ItemGained("log_normal")) == g.State.Bank.Count("log_normal"), "logs gained = bank");
+        Check(st.Get(Stat.SkillXp("woodcutting")) == 100, "xp stat");
+        Check(st.Get(Stat.SkillClicks("woodcutting")) == 1, "click counted");
+        g.SellItem("log_normal", 2);
+        Check(st.Get(Stat.ItemSold("log_normal")) == 2 && st.Get(Stat.CoinsFromSales) == 2, "sales");
+
+        var c = NewGame(7);
+        c.StartCombat("chicken", out why);
+        c.Tick(300);
+        var cs = c.State.Stats;
+        Check(cs.Get(Stat.Kills("chicken")) > 0 && cs.Get(Stat.Kills("chicken")) == cs.Get(Stat.ItemGained("bones")), "kills = bones");
+        Check(cs.Get(Stat.Hits) + cs.Get(Stat.Misses) == cs.Get(Stat.SkillActions(SkillIds.Attack)), "every swing counted");
+        Check(cs.Get(Stat.DamageDealt) > 0 && Math.Abs(cs.Get(Stat.CombatSeconds) - 300) < 1e-6, "damage + time");
+    }
+
+    static void CompletionLog()
+    {
+        var g = NewGame();
+        var c0 = Completion.Of(content, g.State);
+        Check(c0.Items.Found == 0 && c0.Items.Total == content.ItemList.Count, "fresh profile: no items");
+        Check(c0.Pets.Total == 9 && c0.Monsters.Total == content.MonsterList.Count, "totals");
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(3);
+        g.SellItem("log_normal", 1);
+        var c1 = Completion.Of(content, g.State);
+        Check(Completion.HasItem(g.State, "log_normal") && !g.State.Bank.Has("log_normal"), "found stays after selling");
+        Check(c1.Items.Found == 2, "logs + coins found: " + c1.Items.Found);
+        g.StartCombat("chicken", out why);
+        g.Tick(120);
+        Check(Completion.HasKilled(g.State, "chicken") && Completion.Of(content, g.State).Monsters.Found == 1, "chicken logged");
+        Check(Completion.Sources(content, "ore_copper").Count == 2, "copper: mining + goblin");
+    }
+
+    static void PetsDrop()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        g.Now = () => T0;
+        PetDef found = null;
+        g.PetFound += p => found = p;
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(3);
+        Check(found != null && found.Id == "pet_woodcutting", "woodcutting drops the woodcutting pet");
+        var rec = g.State.Pets["pet_woodcutting"];
+        Check(rec.FoundUtc == T0 && rec.SkillActions == 1 && Math.Abs(rec.SkillSeconds - 3) < 1e-9 && !rec.FoundOffline, "record");
+        Check(g.State.Stats.Get(Stat.PetsFound) == 1, "pets stat");
+        double xp = g.State.Skill("woodcutting").Xp;
+        found = null;
+        g.Tick(3);
+        Check(found == null, "never drops twice");
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - xp - 10 * 1.03) < 1e-9, "+3% woodcutting xp after");
+        Check(g.State.Pets.Count == 1, "only its own skill's pet");
+    }
+
+    static void PetRates()
+    {
+        Check(Math.Abs(PetChance.PerAction(3) - 3.0 / (30 * 3600)) < 1e-15, "3s action chance");
+        Check(Math.Abs(1 / PetChance.PerAction(3) * 3 / 3600 - 30) < 1e-9, "30h average");
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        string why;
+        g.StartCombat("chicken", out why);
+        g.Tick(2.5);
+        Check(g.State.Pets.ContainsKey("pet_attack") && g.State.Pets.ContainsKey("pet_hitpoints"), "combat drops style + hitpoints pets");
+        Check(!g.State.Pets.ContainsKey("pet_strength"), "not other styles");
+    }
+
+    static void PetsOffline()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        string why;
+        g.StartSkill("mining", "rock_copper", out why);
+        var r = OfflineProgress.Apply(g, 600);
+        Check(r.Pets.Count == 1 && r.Pets[0].Id == "pet_mining" && r.HasAnything, "report lists the pet");
+        Check(g.State.Pets["pet_mining"].FoundOffline, "marked offline");
+        Check(g.State.Stats.Get(Stat.OfflineSeconds) == 600, "offline time stat");
+    }
+
+    static void SaveStatsPets()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        g.Now = () => T0;
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(9);
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Stats.Get(Stat.SkillActions("woodcutting")) == 3 && s.Stats.Count == g.State.Stats.Count, "stats");
+        var rec = s.Pets["pet_woodcutting"];
+        Check(rec.FoundUtc == T0 && rec.SkillActions == 1, "pet record");
+    }
+
+    static void MigrateV1()
+    {
+        // A v1 save: same as today's minus stats/pets.
+        var st = GameState.CreateNew("old", "Old", T0);
+        st.Bank.Add("ore_tin", 4);
+        st.Skill("mining").Xp = 500;
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 1L;
+        d.Remove("stats");
+        d.Remove("pets");
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(Completion.HasItem(s, "ore_tin") && s.Stats.Get(Stat.ItemGained("ore_tin")) == 4, "bank items seeded as found");
+        Check(s.Stats.Get(Stat.SkillXp("mining")) == 500, "skill xp seeded");
+        Check(s.Pets.Count == 0, "no pets");
     }
 }
