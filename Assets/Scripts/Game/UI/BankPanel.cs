@@ -12,6 +12,7 @@ namespace Rovlem.Unity.UI
     {
         readonly Game game;
         readonly Toasts toasts;
+        readonly System.Action<string> openWiki;
         readonly Label summary;
         readonly TextField search;
         readonly VisualElement grid;
@@ -27,8 +28,9 @@ namespace Rovlem.Unity.UI
             public Label Count;
         }
 
-        public BankPanel(Game game, Toasts toasts) : base("panel", "bank-panel")
+        public BankPanel(Game game, Toasts toasts, System.Action<string> openWiki = null) : base("panel", "bank-panel")
         {
+            this.openWiki = openWiki;
             this.game = game;
             this.toasts = toasts;
             game.State.Bank.Changed += (id, delta) => dirty = true;
@@ -118,6 +120,7 @@ namespace Rovlem.Unity.UI
             top.Add(col);
             detail.Add(top);
             detail.Add(Ui.Text("Owned: " + Format.Whole(count), "detail-line"));
+            if (openWiki != null) detail.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
             if (item.Category != ItemCategory.Currency)
                 detail.Add(Ui.Text("Sells for " + item.SellValue + " each (" + Format.Compact(item.SellValue * count) + " total)", "detail-line"));
             if (item.Heal > 0)

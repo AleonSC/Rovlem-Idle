@@ -47,6 +47,8 @@ static class Tests
         Run("Shop: buy rules and costs", ShopBuy);
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
+        Run("Wiki: search", WikiSearch);
+        Run("Wiki: pages", WikiPages);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -447,7 +449,7 @@ static class Tests
                 foreach (var who in new[] { "player", "worker2", "worker3" })
                     if (!File.Exists(art + "Anim/" + who + "_chop_" + u.Material + ".png")) missing.Add("Anim/" + who + "_chop_" + u.Material);
         }
-        if (!File.Exists(art + "Skills/shop.png")) missing.Add("Skills/shop");
+        foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
@@ -653,5 +655,45 @@ static class Tests
         var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
         d.Remove("upgrades");
         Check(SaveSerializer.FromJson(Json.Write(d)).Upgrades.Count == 0, "older saves load with no upgrades");
+    }
+
+    static WikiEntry First(Wiki w, string q) { var r = w.Search(q); return r.Count > 0 ? r[0] : null; }
+
+    static void WikiSearch()
+    {
+        var w = new Wiki(content);
+        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count;
+        foreach (var s in content.SkillList) expected += s.Nodes.Count;
+        Check(w.Entries.Count == expected && w.Search("", 1000).Count == expected, "every thing has an entry");
+        var e = First(w, "bronze bar");
+        Check(e != null && e.Id == "bar_bronze", "exact name first: " + (e != null ? e.Id : "none"));
+        e = First(w, "copper");
+        Check(e != null && e.Kind == WikiKind.Item && e.Id == "ore_copper", "item before its node: " + (e != null ? e.Id : "none"));
+        Check(w.Search("copper").Exists(x => x.Id == "rock_copper"), "node found too");
+        e = First(w, "cooper ore");
+        Check(e != null && e.Id == "ore_copper", "typo forgiven");
+        e = First(w, "feathers");
+        Check(e != null && e.Id == "feather", "plural forgiven");
+        Check(w.Search("pet").Count >= content.PetList.Count, "keyword: pet");
+        Check(w.Search("xqzv").Count == 0, "nonsense finds nothing");
+        Check(w.Search("goblin").Exists(x => x.Id == "coins"), "drops are searchable by monster");
+    }
+
+    static void WikiPages()
+    {
+        var w = new Wiki(content);
+        var g = NewGame();
+        foreach (var e in w.Entries)
+        {
+            var p = w.Page(e, g);
+            Check(p.Sections.Count > 0 && p.Summary != null, "page for " + e.Kind + " " + e.Id);
+            foreach (var s in p.Sections) foreach (var l in s.Lines) if (l.Link != null) Check(w.Find(l.Link.Kind, l.Link.Id) != null, "link " + l.Link.Id);
+        }
+        var copper = w.Page(w.Find(WikiKind.Item, "ore_copper"), g);
+        string all = "";
+        foreach (var s in copper.Sections) foreach (var l in s.Lines) all += s.Title + ">" + l.Label + "=" + l.Value + "\n";
+        Check(all.Contains("Where to get it>Mining: Copper") && all.Contains("Dropped by Goblin"), "copper sources:\n" + all);
+        Check(all.Contains("Used for>Smithing: Bronze"), "copper uses smithing");
+        Check(all.Contains("Sells for=2g"), "sell price");
     }
 }

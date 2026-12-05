@@ -861,6 +861,24 @@ def worker_head(cloth, hat):
     return draw
 
 
+def icon_wiki():
+    """Open book with a magnifying glass."""
+    cover, page, glass = hexc("#34507a"), hexc("#efe3cc"), hexc("#9fd0e8")
+
+    def draw(c):
+        c.poly([(0.06, 0.24), (0.48, 0.30), (0.48, 0.86), (0.06, 0.80)], cover)
+        c.poly([(0.52, 0.30), (0.94, 0.24), (0.94, 0.80), (0.52, 0.86)], cover)
+        c.poly([(0.10, 0.22), (0.48, 0.28), (0.48, 0.80), (0.10, 0.74)], page)
+        c.poly([(0.52, 0.28), (0.90, 0.22), (0.90, 0.74), (0.52, 0.80)], shade(page, 0.9))
+        for y in (0.38, 0.48, 0.58):
+            c.line([(0.16, y), (0.40, y + 0.03)], shade(page, 0.6), 0.025)
+        c.line([(0.74, 0.62), (0.94, 0.88)], hexc("#7a5130"), 0.08)  # handle
+        c.circle(0.64, 0.48, 0.17, hexc("#d9ad55"))
+        c.circle(0.64, 0.48, 0.12, glass)
+        c.circle(0.60, 0.44, 0.04, shade(glass, 1.4))
+    return draw
+
+
 def icon_shop():
     """Market stall with an awning."""
     red, cream, wood = hexc("#a8413a"), hexc("#efe3cc"), hexc("#7a5130")
@@ -927,6 +945,7 @@ SUBJECTS = {
     "completion": ("Skills", icon_book_check()),
     "statistics": ("Skills", icon_chart()),
     "shop": ("Skills", icon_shop()),
+    "wiki": ("Skills", icon_wiki()),
     "knowhow": ("Upgrades", icon_knowhow()),
     "worker2": ("Upgrades", worker_head("#3f6b3a", "#8a6a3a")),
     "worker3": ("Upgrades", worker_head("#34507a", "#5a5048")),

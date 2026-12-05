@@ -1,0 +1,421 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Rovlem.Util;
+
+namespace Rovlem
+{
+    public enum WikiKind { Item, Skill, Node, Monster, Pet, Upgrade }
+
+    /// <summary>One searchable thing: an item, skill, node/recipe, monster, pet or shop upgrade.</summary>
+    public sealed class WikiEntry
+    {
+        public WikiKind Kind;
+        public string Id;
+        public string Name;
+        /// <summary>Short line under the name in results ("Resource · Mining", "Smithing recipe").</summary>
+        public string Subtitle;
+        /// <summary>Skill for colouring, or null.</summary>
+        public string SkillId;
+        /// <summary>Extra lower-case words search matches on (category, skills, monsters, uses).</summary>
+        public string Keywords;
+        internal string NameLower;
+        internal string[] NameWords;
+    }
+
+    /// <summary>One row on a page; Link makes it open another entry.</summary>
+    public sealed class WikiLine
+    {
+        public string Label;
+        public string Value;
+        public WikiEntry Link;
+        /// <summary>Highlight (good = owned/found, bad = locked/missing), for the UI's colours.</summary>
+        public int Tone;
+        public WikiLine(string label, string value, WikiEntry link = null, int tone = 0) { Label = label; Value = value; Link = link; Tone = tone; }
+    }
+
+    public sealed class WikiSection
+    {
+        public string Title;
+        public readonly List<WikiLine> Lines = new List<WikiLine>();
+        public WikiSection(string title) { Title = title; }
+        public WikiSection Add(string label, string value, WikiEntry link = null, int tone = 0) { Lines.Add(new WikiLine(label, value, link, tone)); return this; }
+    }
+
+    public sealed class WikiPage
+    {
+        public WikiEntry Entry;
+        /// <summary>One or two sentences describing it.</summary>
+        public string Summary;
+        public readonly List<WikiSection> Sections = new List<WikiSection>();
+
+        internal WikiSection NewSection(string title)
+        {
+            var s = new WikiSection(title);
+            Sections.Add(s);
+            return s;
+        }
+    }
+
+    /// <summary>
+    /// In-game wiki, built from the content, so new content shows up with no extra work. Search is
+    /// forgiving (any word order, plurals, small typos); pages mix the rules (sources, uses, levels,
+    /// prices) with the player's own numbers (owned, gathered, kills, mastery).
+    /// </summary>
+    public sealed class Wiki
+    {
+        public const int ToneGood = 1, ToneBad = -1;
+        public readonly List<WikiEntry> Entries = new List<WikiEntry>();
+        readonly GameContent c;
+        readonly Dictionary<string, WikiEntry> byKey = new Dictionary<string, WikiEntry>();
+
+        public Wiki(GameContent content)
+        {
+            c = content;
+            foreach (var it in c.ItemList)
+            {
+                var kw = it.Category + " item " + (it.Heal > 0 ? "food heal " : "");
+                foreach (var src in Completion.Sources(c, it.Id)) kw += " " + src;
+                foreach (var s in c.SkillList)
+                    foreach (var n in s.Nodes)
+                        foreach (var i in n.Inputs)
+                            if (i.ItemId == it.Id) kw += " " + s.Name + " " + n.Name;
+                Add(WikiKind.Item, it.Id, it.Name, it.Category + " · sells for " + it.SellValue + "g", PrimarySkill(it.Id), kw);
+            }
+            foreach (var s in c.SkillList)
+            {
+                Add(WikiKind.Skill, s.Id, s.Name, s.Kind + " skill", s.Id, "skill " + s.Kind);
+                foreach (var n in s.Nodes)
+                {
+                    var kw = s.Name + " node " + (s.Kind == SkillKind.Processing ? "recipe " : "");
+                    foreach (var o in n.Outputs) kw += " " + ItemName(o.ItemId);
+                    foreach (var i in n.Inputs) kw += " " + ItemName(i.ItemId);
+                    Add(WikiKind.Node, n.Id, n.Name, s.Name + (s.Kind == SkillKind.Processing ? " recipe" : "") + " · level " + n.LevelRequired, s.Id, kw);
+                }
+            }
+            foreach (var m in c.MonsterList)
+            {
+                var kw = "monster enemy combat";
+                foreach (var d in m.Drops) kw += " " + ItemName(d.ItemId);
+                Add(WikiKind.Monster, m.Id, m.Name, "Monster · " + m.Hitpoints + " HP", null, kw);
+            }
+            foreach (var p in c.PetList)
+            {
+                var sk = c.Skill(p.SkillId);
+                Add(WikiKind.Pet, p.Id, p.Name, "Pet · " + (sk != null ? sk.Name : p.SkillId), p.SkillId, "pet " + (sk != null ? sk.Name : ""));
+            }
+            foreach (var u in c.UpgradeList)
+            {
+                var sk = c.Skill(u.SkillId);
+                Add(WikiKind.Upgrade, u.Id, u.Name, "Shop upgrade · " + (sk != null ? sk.Name : u.SkillId), u.SkillId,
+                    "shop upgrade buy " + u.Kind + " " + (u.Material ?? "") + " " + (sk != null ? sk.Name : "") + " " + u.Description);
+            }
+        }
+
+        void Add(WikiKind kind, string id, string name, string subtitle, string skillId, string keywords)
+        {
+            var e = new WikiEntry
+            {
+                Kind = kind, Id = id, Name = name, Subtitle = subtitle, SkillId = skillId,
+                Keywords = (keywords ?? "").ToLowerInvariant(), NameLower = name.ToLowerInvariant(),
+            };
+            e.NameWords = e.NameLower.Split(new[] { ' ', '-', '\'' }, StringSplitOptions.RemoveEmptyEntries);
+            Entries.Add(e);
+            byKey[kind + ":" + id] = e;
+        }
+
+        public WikiEntry Find(WikiKind kind, string id)
+        {
+            WikiEntry e;
+            return id != null && byKey.TryGetValue(kind + ":" + id, out e) ? e : null;
+        }
+
+        string ItemName(string id) { var it = c.Item(id); return it != null ? it.Name : id; }
+
+        /// <summary>The skill that makes an item (for colours), or null.</summary>
+        string PrimarySkill(string itemId)
+        {
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    foreach (var o in n.Outputs)
+                        if (o.ItemId == itemId) return s.Id;
+            return null;
+        }
+
+        // ---------------- Search ----------------
+
+        /// <summary>
+        /// Best matches first. Every word of the query must match the name or keywords (a trailing "s"
+        /// is dropped if that helps, and names forgive one or two typos). Empty query: everything.
+        /// </summary>
+        public List<WikiEntry> Search(string query, int max = 50)
+        {
+            var words = (query ?? "").ToLowerInvariant().Split(new[] { ' ', ',', '-' }, StringSplitOptions.RemoveEmptyEntries);
+            var scored = new List<KeyValuePair<int, WikiEntry>>();
+            for (int i = 0; i < Entries.Count; i++)
+            {
+                var e = Entries[i];
+                int total = 0;
+                bool all = true;
+                foreach (var w in words)
+                {
+                    int s = Score(e, w);
+                    if (s == 0 && w.Length > 3 && w.EndsWith("s")) s = Score(e, w.Substring(0, w.Length - 1));
+                    if (s == 0) { all = false; break; }
+                    total += s;
+                }
+                if (!all) continue;
+                if (words.Length > 0 && e.NameLower == string.Join(" ", words)) total += 200;
+                total += KindBonus(e.Kind);
+                scored.Add(new KeyValuePair<int, WikiEntry>(total * 1000 - i, e)); // stable: content order breaks ties
+            }
+            scored.Sort((a, b) => b.Key.CompareTo(a.Key));
+            var result = new List<WikiEntry>();
+            for (int i = 0; i < scored.Count && result.Count < max; i++) result.Add(scored[i].Value);
+            return result;
+        }
+
+        static int KindBonus(WikiKind k) { return k == WikiKind.Item ? 3 : k == WikiKind.Skill ? 2 : k == WikiKind.Node ? 1 : 0; }
+
+        static int Score(WikiEntry e, string w)
+        {
+            if (e.NameLower.StartsWith(w)) return 100;
+            foreach (var nw in e.NameWords) if (nw.StartsWith(w)) return 80;
+            if (e.NameLower.Contains(w)) return 60;
+            if (e.Id.Contains(w)) return 40;
+            if (e.Keywords.Contains(w)) return 20;
+            if (w.Length >= 4)
+                foreach (var nw in e.NameWords)
+                    if (Math.Abs(nw.Length - w.Length) <= 2 && Distance(nw, w) <= (w.Length >= 7 ? 2 : 1)) return 30;
+            return 0;
+        }
+
+        /// <summary>Levenshtein distance (short words only).</summary>
+        static int Distance(string a, string b)
+        {
+            var prev = new int[b.Length + 1];
+            var cur = new int[b.Length + 1];
+            for (int j = 0; j <= b.Length; j++) prev[j] = j;
+            for (int i = 1; i <= a.Length; i++)
+            {
+                cur[0] = i;
+                for (int j = 1; j <= b.Length; j++)
+                    cur[j] = Math.Min(Math.Min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+                var t = prev; prev = cur; cur = t;
+            }
+            return prev[b.Length];
+        }
+
+        // ---------------- Pages ----------------
+
+        public WikiPage Page(WikiEntry e, Game game)
+        {
+            var p = new WikiPage { Entry = e };
+            switch (e.Kind)
+            {
+                case WikiKind.Item: ItemPage(p, c.Item(e.Id), game); break;
+                case WikiKind.Skill: SkillPage(p, c.Skill(e.Id), game); break;
+                case WikiKind.Node: NodePage(p, FindNode(e.Id), game); break;
+                case WikiKind.Monster: MonsterPage(p, c.Monster(e.Id), game); break;
+                case WikiKind.Pet: PetPage(p, c.Pet(e.Id), game); break;
+                case WikiKind.Upgrade: UpgradePage(p, c.Upgrade(e.Id), game); break;
+            }
+            return p;
+        }
+
+        NodeDef FindNode(string id)
+        {
+            foreach (var s in c.SkillList) { var n = s.Node(id); if (n != null) return n; }
+            return null;
+        }
+
+        static string Pct(double f) { return (f * 100).ToString(f < 0.01 ? "0.0#" : "0.#", CultureInfo.InvariantCulture) + "%"; }
+
+        static string Qty(Drop d) { return "×" + (d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max); }
+
+        static string DropText(Drop d) { return Qty(d) + (d.Chance < 1 ? "  ·  " + Pct(d.Chance) + " chance" : "  ·  always"); }
+
+        void ItemPage(WikiPage p, ItemDef it, Game g)
+        {
+            var st = g.State;
+            p.Summary = it.Id == ItemIds.Coins
+                ? "The currency. Earned by selling items and spent in the shop."
+                : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : ".");
+
+            var o = p.NewSection("Overview");
+            o.Add("Category", it.Category.ToString());
+            if (it.Category != ItemCategory.Currency) o.Add("Sells for", it.SellValue + "g each");
+            if (it.Heal > 0) o.Add("Heals", it.Heal + " HP when eaten in combat");
+            long owned = st.Bank.Count(it.Id);
+            o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
+            o.Add("Obtained in total", Format.Whole(st.Stats.Get(Stat.ItemGained(it.Id))));
+            double sold = st.Stats.Get(Stat.ItemSold(it.Id));
+            if (sold > 0) o.Add("Sold in total", Format.Whole(sold));
+            bool found = Completion.HasItem(st, it.Id);
+            o.Add("Completion log", found ? "Found" : "Not found yet", null, found ? ToneGood : ToneBad);
+
+            var from = new WikiSection("Where to get it");
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    foreach (var d in n.Outputs)
+                        if (d.ItemId == it.Id)
+                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + "  ·  " + Format.Seconds(n.ActionSeconds),
+                                Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
+            foreach (var m in c.MonsterList)
+                foreach (var d in m.Drops)
+                    if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
+            if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
+            if (from.Lines.Count > 0) p.Sections.Add(from);
+
+            var uses = new WikiSection("Used for");
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    foreach (var i in n.Inputs)
+                        if (i.ItemId == it.Id)
+                            uses.Add(s.Name + ": " + n.Name, "needs " + i.Count + " per action  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
+            if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
+            if (it.Id == ItemIds.Coins)
+                uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
+            else if (it.SellValue > 0 && it.Category != ItemCategory.Currency) uses.Add("Selling", it.SellValue + "g each in the shop");
+            if (uses.Lines.Count > 0) p.Sections.Add(uses);
+        }
+
+        void SkillPage(WikiPage p, SkillDef s, Game g)
+        {
+            var st = g.State;
+            var ss = st.Skill(s.Id);
+            p.Summary = s.Kind == SkillKind.Processing ? s.Name + " turns materials from your bank into new items."
+                : s.Kind == SkillKind.Combat ? s.Name + " trains by fighting." : s.Name + " gathers resources from nodes.";
+            var o = p.NewSection("Overview");
+            o.Add("Type", s.Kind.ToString());
+            o.Add("Your level", ss.Level + " / " + XpTable.MaxLevel);
+            o.Add("XP", Format.Whole(ss.Xp) + (ss.Level < XpTable.MaxLevel ? "  ·  " + Format.Whole(XpTable.XpForLevel(ss.Level + 1) - ss.Xp) + " to next level" : ""));
+            o.Add("Actions done", Format.Whole(st.Stats.Get(Stat.SkillActions(s.Id))));
+            o.Add("Time trained", Format.Duration(st.Stats.Get(Stat.SkillSeconds(s.Id))));
+            if (c.UpgradesForSkill(s.Id).Count > 0) o.Add("Shop speed", "×" + g.Boosts(s.Id).SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
+            var pet = c.PetForSkill(s.Id);
+            if (pet != null) o.Add("Pet", pet.Name + (st.Pets.ContainsKey(pet.Id) ? "  ·  found" : "  ·  not found yet"), Find(WikiKind.Pet, pet.Id), st.Pets.ContainsKey(pet.Id) ? ToneGood : 0);
+
+            if (s.Nodes.Count > 0)
+            {
+                var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
+                foreach (var n in s.Nodes)
+                {
+                    bool ok = ss.Level >= n.LevelRequired;
+                    ns.Add(n.Name, "Lv " + n.LevelRequired + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
+                }
+            }
+            if (c.UpgradesForSkill(s.Id).Count > 0)
+            {
+                var us = p.NewSection("Shop upgrades");
+                foreach (var u in c.UpgradesForSkill(s.Id))
+                {
+                    int lvl = st.UpgradeLevel(u.Id);
+                    us.Add(u.Name, lvl >= u.MaxLevel ? (u.MaxLevel == 1 ? "owned" : "maxed") : u.CostAt(lvl) + "g  ·  Lv " + u.LevelRequired, Find(WikiKind.Upgrade, u.Id), lvl > 0 ? ToneGood : 0);
+                }
+            }
+        }
+
+        void NodePage(WikiPage p, NodeDef n, Game g)
+        {
+            var st = g.State;
+            var s = c.Skill(n.SkillId);
+            var ss = st.Skill(n.SkillId);
+            int m = ss.MasteryLevel(n.Id);
+            p.Summary = (n.Inputs.Count > 0 ? "A " + s.Name + " recipe." : "A " + s.Name + " node.") + " Every action gives XP and mastery for this " + (n.Inputs.Count > 0 ? "recipe." : "node.");
+            var o = p.NewSection("Overview");
+            o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
+            bool ok = ss.Level >= n.LevelRequired;
+            o.Add("Level needed", n.LevelRequired + (ok ? "" : "  ·  you are " + ss.Level), null, ok ? ToneGood : ToneBad);
+            o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
+            o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
+            o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action");
+            o.Add("Double output chance", Pct(Mastery.DoubleChance(m)));
+            if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(Mastery.PreserveChance(m)));
+            o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
+
+            if (n.Inputs.Count > 0)
+            {
+                var ins = p.NewSection("Needs");
+                foreach (var i in n.Inputs)
+                {
+                    long have = st.Bank.Count(i.ItemId);
+                    ins.Add(ItemName(i.ItemId), i.Count + " per action  ·  you have " + Format.Compact(have), Find(WikiKind.Item, i.ItemId), have >= i.Count ? ToneGood : ToneBad);
+                }
+            }
+            var outs = p.NewSection("Gives");
+            foreach (var d in n.Outputs)
+            {
+                var item = c.Item(d.ItemId);
+                outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
+            }
+            long gp = 0;
+            foreach (var d in n.Outputs) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * 3600 / g.ActionSeconds(n)); }
+            if (gp > 0) outs.Add("Selling it all", "about " + Format.Compact(gp) + "g per hour for you");
+            o.Add("Mastery 25 / 50 / 75 / 99", "−5% / −10% / −15% / −20% action time");
+        }
+
+        void MonsterPage(WikiPage p, MonsterDef m, Game g)
+        {
+            var st = g.State;
+            p.Summary = m.Name + " is a monster you can fight in Combat.";
+            var o = p.NewSection("Stats");
+            o.Add("Hitpoints", m.Hitpoints.ToString());
+            o.Add("Max hit", m.MaxHit.ToString());
+            o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
+            o.Add("Attack level", m.AttackLevel.ToString());
+            o.Add("Defence level", m.DefenceLevel.ToString());
+            double kills = st.Stats.Get(Stat.Kills(m.Id));
+            o.Add("Your kills", Format.Whole(kills), null, kills > 0 ? ToneGood : 0);
+            var dr = p.NewSection("Drops");
+            foreach (var d in m.Drops) dr.Add(ItemName(d.ItemId), DropText(d), Find(WikiKind.Item, d.ItemId));
+        }
+
+        void PetPage(WikiPage p, PetDef pet, Game g)
+        {
+            var st = g.State;
+            var s = c.Skill(pet.SkillId);
+            p.Summary = pet.Flavour;
+            var o = p.NewSection("Overview");
+            o.Add("Skill", s != null ? s.Name : pet.SkillId, Find(WikiKind.Skill, pet.SkillId));
+            o.Add("Bonus", "+" + Pct(pet.XpBonus) + " " + (s != null ? s.Name : "") + " XP");
+            o.Add("Drop rate", "about 1 per " + GameRules.PetAverageHours + "h of training " + (s != null ? s.Name : "") + " (rolled every action, also offline)");
+            PetRecord rec;
+            if (st.Pets.TryGetValue(pet.Id, out rec))
+                o.Add("Found", rec.FoundUtc.ToString("d MMM yyyy", CultureInfo.InvariantCulture) + " after " + Format.Duration(rec.SkillSeconds) + " of training" + (rec.FoundOffline ? " (offline)" : ""), null, ToneGood);
+            else
+                o.Add("Found", "Not yet  ·  " + Format.Duration(st.Stats.Get(Stat.SkillSeconds(pet.SkillId))) + " trained so far", null, ToneBad);
+        }
+
+        void UpgradePage(WikiPage p, UpgradeDef u, Game g)
+        {
+            var st = g.State;
+            var s = c.Skill(u.SkillId);
+            int lvl = st.UpgradeLevel(u.Id);
+            p.Summary = u.Description + ".";
+            var o = p.NewSection("Overview");
+            o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
+            o.Add("Type", u.Kind == UpgradeKind.Tool ? "Tool (only your best tool counts)" : u.Kind == UpgradeKind.Worker ? "Worker" : "Know-how (repeatable)");
+            o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
+            if (u.Requires != null)
+            {
+                var req = c.Upgrade(u.Requires);
+                o.Add("Requires", req.Name, Find(WikiKind.Upgrade, req.Id), st.UpgradeLevel(req.Id) > 0 ? ToneGood : ToneBad);
+            }
+            o.Add("Owned", u.MaxLevel == 1 ? (lvl > 0 ? "Yes" : "No") : lvl + " / " + u.MaxLevel, null, lvl > 0 ? ToneGood : 0);
+            if (lvl < u.MaxLevel) o.Add(u.MaxLevel > 1 ? "Next level costs" : "Costs", Format.Whole(u.CostAt(lvl)) + "g");
+            if (u.MaxLevel > 1)
+            {
+                long all = 0;
+                for (int i = lvl; i < u.MaxLevel; i++) all += u.CostAt(i);
+                o.Add("Cost to max", Format.Whole(all) + "g");
+            }
+            o.Add("Your " + s.Name + " speed", "×" + g.Boosts(s.Id).SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
+        }
+
+        static string Article(string word)
+        {
+            return ("aeiou".IndexOf(word[0]) >= 0 ? "an " : "a ") + word;
+        }
+    }
+}

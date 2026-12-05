@@ -45,6 +45,9 @@ namespace Rovlem.Unity.UI
         const string PetsKey = "#pets";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
+        const string WikiKey = "#wiki";
+        TextField topSearch;
+        string lastTopSearch = "";
 
         /// <summary>One sidebar entry; the carousel shows it several times, so it holds every copy's elements.</summary>
         sealed class NavItem
@@ -93,6 +96,15 @@ namespace Rovlem.Unity.UI
             coinBox.tooltip = "Coins: click to open the shop";
             coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
             top.Add(coinBox);
+
+            // Wiki search: typing here opens the wiki with the same query.
+            var searchBox = Ui.Div("top-search");
+            searchBox.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Wiki", "top-search-icon"));
+            topSearch = new TextField { value = "" };
+            topSearch.AddToClassList("top-search-field");
+            topSearch.tooltip = "Search the wiki";
+            searchBox.Add(topSearch);
+            top.Add(searchBox);
 
             var who = Ui.Div("topbar-right");
             var whoCol = Ui.Div("who");
@@ -177,6 +189,7 @@ namespace Rovlem.Unity.UI
             AddNav(copy, PetsKey, null, "Pets");
             AddNav(copy, CompletionKey, null, "Completion log");
             AddNav(copy, StatsKey, null, "Statistics");
+            AddNav(copy, WikiKey, null, "Wiki");
             // Marks where the list starts over.
             var divider = Ui.Div("carousel-divider");
             divider.Add(Ui.Div("divider-line"));
@@ -235,12 +248,13 @@ namespace Rovlem.Unity.UI
             Panel p;
             if (!panels.TryGetValue(key, out p))
             {
-                if (key == BankKey) p = new BankPanel(game, toasts);
+                if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
                 else if (key == CombatKey) p = new CombatPanel(game, toasts);
                 else if (key == ShopKey) p = new ShopPanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
+                else if (key == WikiKey) p = new WikiPanel(game);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }
@@ -282,6 +296,13 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Hex("#e7a2a8"), Art.Load("Pets", pet.Id), 8f);
+        }
+
+        /// <summary>Open a wiki page from anywhere (e.g. the bank's "Open in wiki").</summary>
+        public void OpenWiki(WikiKind kind, string id)
+        {
+            Select(WikiKey);
+            ((WikiPanel)panels[WikiKey]).Open(kind, id);
         }
 
         void RefreshCoins(long coins)
@@ -327,6 +348,12 @@ namespace Rovlem.Unity.UI
             Ui.SetText(profileName, st.ProfileName);
             Ui.SetText(totalLevel, "Total level " + st.TotalLevel(game.Content));
             RefreshCoins(st.Coins);
+            string q = topSearch.value ?? "";
+            if (q != lastTopSearch)
+            {
+                lastTopSearch = q;
+                if (q.Length > 0) { Select(WikiKey); ((WikiPanel)panels[WikiKey]).SetQuery(q); }
+            }
 
             var action = game.CurrentAction;
             actionBox.EnableInClassList("idle", action == null);
