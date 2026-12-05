@@ -115,7 +115,7 @@ namespace Rovlem.Unity.UI
             var top = Ui.Div("row");
             top.Add(ItemIcon.Make(item, item.Id, "icon-large"));
             var col = Ui.Div("header-col");
-            col.Add(Ui.Text(item.Name, "h2"));
+            col.Add(WikiLinks.Item(game.Content, item.Id, "h2"));
             col.Add(Ui.Text(item.Category.ToString(), "dim", "small"));
             top.Add(col);
             detail.Add(top);

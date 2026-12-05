@@ -272,7 +272,7 @@ namespace Rovlem.Unity.UI
             var r = new SellRow { Root = Ui.Div("sell-row-item") };
             r.Root.Add(ItemIcon.Make(item, item.Id, "icon-small"));
             var col = Ui.Div("header-col");
-            col.Add(Ui.Text(item.Name, "card-title"));
+            col.Add(WikiLinks.Item(game.Content, item.Id, "card-title"));
             col.Add(Ui.Text(item.SellValue + "g each", "dim", "small"));
             r.Root.Add(col);
             r.Count = Ui.Text("", "sell-count");

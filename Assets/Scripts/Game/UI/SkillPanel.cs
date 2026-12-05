@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
@@ -109,14 +108,13 @@ namespace Rovlem.Unity.UI
             public readonly VisualElement Root;
             readonly SkillPanel panel;
             readonly Label meta;
-            readonly Label inputs;
+            readonly List<Label> haveLabels = new List<Label>();
             readonly Label masteryText;
             readonly Bar masteryBar;
             readonly Bar progress;
             readonly Label status;
             readonly Label lockText;
             readonly VisualElement sprite;
-            readonly StringBuilder sb = new StringBuilder();
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -139,18 +137,25 @@ namespace Rovlem.Unity.UI
                 meta = Ui.Text("", "dim", "small");
                 body.Add(meta);
 
-                var gives = new StringBuilder("Gives ");
-                for (int i = 0; i < node.Outputs.Count; i++)
+                var outIds = new List<string>();
+                foreach (var d in node.Outputs) outIds.Add(d.ItemId);
+                body.Add(WikiLinks.ItemList(panel.game.Content, "Gives", outIds, i => node.Outputs[i].Chance < 1 ? "(rare)" : null, "node-gives"));
+                if (node.Inputs.Count > 0)
                 {
-                    var d = node.Outputs[i];
-                    if (i > 0) gives.Append(", ");
-                    gives.Append(panel.game.Content.ItemName(d.ItemId));
-                    if (d.Chance < 1) gives.Append(" (rare)");
+                    // "Needs 1 Copper Ore (143), 1 Tin Ore (12)": names link to the wiki, counts update live.
+                    var needs = Ui.Div("wiki-name-list", "node-needs");
+                    needs.Add(Ui.Text("Needs", "wiki-name-plain"));
+                    for (int i = 0; i < node.Inputs.Count; i++)
+                    {
+                        if (i > 0) needs.Add(Ui.Text(",", "wiki-name-plain", "wiki-comma"));
+                        needs.Add(Ui.Text(node.Inputs[i].Count.ToString(), "wiki-name-plain"));
+                        needs.Add(WikiLinks.Item(panel.game.Content, node.Inputs[i].ItemId));
+                        var have = Ui.Text("", "wiki-name-plain");
+                        haveLabels.Add(have);
+                        needs.Add(have);
+                    }
+                    body.Add(needs);
                 }
-                body.Add(Ui.Text(gives.ToString(), "node-gives"));
-                inputs = Ui.Text("", "node-needs");
-                Ui.Show(inputs, node.Inputs.Count > 0);
-                body.Add(inputs);
 
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
@@ -193,19 +198,8 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
 
-                if (Node.Inputs.Count > 0)
-                {
-                    sb.Length = 0;
-                    sb.Append("Needs ");
-                    for (int i = 0; i < Node.Inputs.Count; i++)
-                    {
-                        var input = Node.Inputs[i];
-                        if (i > 0) sb.Append(", ");
-                        sb.Append(input.Count).Append(' ').Append(game.Content.ItemName(input.ItemId))
-                          .Append(" (").Append(Format.Compact(game.State.Bank.Count(input.ItemId))).Append(')');
-                    }
-                    Ui.SetText(inputs, sb.ToString());
-                }
+                for (int i = 0; i < haveLabels.Count; i++)
+                    Ui.SetText(haveLabels[i], "(" + Format.Compact(panel.game.State.Bank.Count(Node.Inputs[i].ItemId)) + ")");
             }
         }
     }

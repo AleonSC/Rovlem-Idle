@@ -619,3 +619,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .wiki-chevron { color: var(--gold-dark); font-size: 18px; margin-left: 6px; }
 .portrait .wiki-split { flex-direction: column; }
 .portrait .wiki-results-col { width: auto; height: 220px; margin: 0 0 8px 0; }
+
+/* Item names that open the wiki (WikiLinks.cs): gold underline on hover. */
+.wiki-name { border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0); transition-property: color, border-color; transition-duration: 0.1s; }
+.wiki-name:hover { color: var(--gold-bright); border-color: var(--gold-dark); }
+.wiki-name-list { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
+.wiki-name-list > Label { margin-right: 4px; }
+.wiki-name-list > .wiki-name-plain:first-child { margin-right: 5px; }
+.wiki-comma { margin-left: -4px; }

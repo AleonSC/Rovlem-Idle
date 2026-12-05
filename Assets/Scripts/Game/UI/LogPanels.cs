@@ -229,6 +229,7 @@ namespace Rovlem.Unity.UI
                 var it = content.Item(id);
                 bool has = Completion.HasItem(st, id);
                 DetailTop(Art.Item(id), has ? it.Name : "???", it.Category.ToString(), has);
+                if (has) detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), WikiKind.Item, id));
                 if (has)
                 {
                     detail.Add(Ui.Text("Obtained: " + Format.Whole(st.Stats.Get(Stat.ItemGained(id))), "detail-line"));
@@ -382,7 +383,7 @@ namespace Rovlem.Unity.UI
                 var row = Ui.Div("stat-row");
                 var name = Ui.Div("row", "stat-name");
                 name.Add(Art.Sprite(Art.Item(id), Art.Px1, item.Name, "inline-icon"));
-                name.Add(Ui.Text(item.Name));
+                name.Add(WikiLinks.Item(c, id));
                 row.Add(name);
                 var v = Ui.Text("", "stat-value");
                 row.Add(v);

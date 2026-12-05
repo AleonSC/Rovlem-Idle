@@ -148,6 +148,7 @@ namespace Rovlem.Unity.UI
             }
             game = g;
             shownCoins = -1;
+            WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
             panels.Clear();
             shown = null;
             content.Clear();

@@ -110,7 +110,9 @@ namespace Rovlem.Unity.UI
                     var chip = Ui.Div("report-item", kv.Value < 0 ? "used" : "gained");
                     chip.Add(ItemIcon.Make(item, kv.Key, "icon-small"));
                     chip.Add(Ui.Text((kv.Value > 0 ? "+" : "") + Format.Compact(kv.Value), "report-count"));
-                    chip.Add(Ui.Text(item != null ? item.Name : kv.Key, "dim", "small"));
+                    chip.Add(item != null
+                        ? WikiLinks.Make(Ui.Text(item.Name, "dim", "small"), WikiKind.Item, item.Id, () => runner.PendingOfflineReport = null)
+                        : Ui.Text(kv.Key, "dim", "small"));
                     grid.Add(chip);
                 }
                 body.Add(grid);
