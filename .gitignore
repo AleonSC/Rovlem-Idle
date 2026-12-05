@@ -19,3 +19,6 @@
 Tools/**/*.exe
 Tools/**/*.dll
 Tools/**/out/
+
+# Python
+__pycache__/
