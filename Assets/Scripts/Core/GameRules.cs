@@ -1,0 +1,26 @@
+namespace Rovlem
+{
+    /// <summary>Global tuning numbers in one place. Move to a ScriptableObject once balancing starts.</summary>
+    public static class GameRules
+    {
+        /// <summary>Most offline time that counts on load (hours).</summary>
+        public const double OfflineCapHours = 24;
+        /// <summary>Offline time shorter than this is simulated silently with no report.</summary>
+        public const double OfflineReportMinSeconds = 60;
+        /// <summary>How often the Unity layer autosaves the active profile.</summary>
+        public const double AutosaveSeconds = 30;
+        public const int MaxProfiles = 5;
+
+        // Active play: one click on the current node/monster advances its timer by this share.
+        public const double ActiveClickFraction = 0.15;
+
+        // Combat
+        public const double PlayerAttackSeconds = 2.4;
+        public const double MonsterRespawnSeconds = 2.0;
+        /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
+        public const double AutoEatThreshold = 0.4;
+        /// <summary>Share of max HP regenerated per second while fighting.</summary>
+        public const double HpRegenPerSecond = 0.005;
+        public const int StartingHitpointsLevel = 10;
+    }
+}

@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    public enum CombatStyle { Attack, Strength, Defence }
+
+    /// <summary>What the player was doing when saved, so it resumes (and runs offline) on load.</summary>
+    public sealed class ActionSave
+    {
+        public const string KindSkill = "skill";
+        public const string KindCombat = "combat";
+
+        public string Kind;
+        public string SkillId;
+        public string NodeId;
+        public string MonsterId;
+        /// <summary>Skill: seconds into the current action. Combat: seconds until the player's next attack.</summary>
+        public double Timer;
+        /// <summary>Combat only: monster HP left (-1 = fresh spawn).</summary>
+        public double MonsterHp = -1;
+    }
+
+    /// <summary>
+    /// Everything saved for one profile. Plain data: rules live in <see cref="Game"/>.
+    /// Add new fields here and in <see cref="Save.SaveSerializer"/> (with a migration if needed).
+    /// </summary>
+    public sealed class GameState
+    {
+        public string ProfileId;
+        public string ProfileName;
+        public DateTime CreatedUtc;
+        public DateTime LastSavedUtc;
+        public double PlayTimeSeconds;
+
+        public readonly Bank Bank = new Bank();
+        public readonly Dictionary<string, SkillState> Skills = new Dictionary<string, SkillState>();
+
+        /// <summary>Null when idle.</summary>
+        public ActionSave CurrentAction;
+
+        public CombatStyle CombatStyle = CombatStyle.Attack;
+        /// <summary>Food auto-eaten in combat; null = none.</summary>
+        public string FoodItemId;
+        /// <summary>Current HP; negative = full.</summary>
+        public double PlayerHp = -1;
+
+        public SkillState Skill(string skillId)
+        {
+            SkillState s;
+            if (!Skills.TryGetValue(skillId, out s))
+            {
+                s = new SkillState(skillId);
+                if (skillId == SkillIds.Hitpoints) s.Xp = XpTable.XpForLevel(GameRules.StartingHitpointsLevel);
+                Skills[skillId] = s;
+            }
+            return s;
+        }
+
+        public int Level(string skillId) { return Skill(skillId).Level; }
+
+        public int TotalLevel(GameContent content)
+        {
+            int total = 0;
+            foreach (var s in content.SkillList) total += Level(s.Id);
+            return total;
+        }
+
+        public static GameState CreateNew(string profileId, string name, DateTime nowUtc)
+        {
+            var s = new GameState
+            {
+                ProfileId = profileId,
+                ProfileName = name,
+                CreatedUtc = nowUtc,
+                LastSavedUtc = nowUtc,
+            };
+            s.Skill(SkillIds.Hitpoints);
+            return s;
+        }
+    }
+}

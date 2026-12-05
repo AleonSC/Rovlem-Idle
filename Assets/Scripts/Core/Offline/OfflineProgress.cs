@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    /// <summary>"While you were away" summary shown after loading a profile.</summary>
+    public sealed class OfflineReport
+    {
+        public double SecondsAway;
+        public double SecondsSimulated;
+        public bool Capped;
+        /// <summary>Action that was running when the player left (null if idle).</summary>
+        public string ActionDescription;
+        /// <summary>Why the action ended while away (null if it is still running).</summary>
+        public string StopReason;
+        /// <summary>Net bank change per item; negative = used up.</summary>
+        public readonly Dictionary<string, long> Items = new Dictionary<string, long>();
+        public readonly Dictionary<string, double> Xp = new Dictionary<string, double>();
+        /// <summary>skillId -> (levelBefore, levelAfter) for skills that levelled.</summary>
+        public readonly Dictionary<string, int[]> Levels = new Dictionary<string, int[]>();
+        public int Kills;
+
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || StopReason != null; } }
+    }
+
+    /// <summary>
+    /// Runs the saved action for the time the player was away, through the same Tick code as
+    /// live play. Time is clamped to [0, cap] so a changed system clock can't grant extra time.
+    /// </summary>
+    public static class OfflineProgress
+    {
+        /// <summary>Simulated in chunks so long absences stay responsive to future per-chunk rules.</summary>
+        const double ChunkSeconds = 60;
+
+        public static OfflineReport Apply(Game game, double secondsAway, double capSeconds = GameRules.OfflineCapHours * 3600)
+        {
+            var report = new OfflineReport { SecondsAway = Math.Max(0, secondsAway) };
+            double toSimulate = Math.Min(report.SecondsAway, capSeconds);
+            report.Capped = report.SecondsAway > capSeconds;
+            if (game.IsIdle || toSimulate <= 0) return report;
+
+            report.ActionDescription = game.CurrentAction.Describe;
+            var bankBefore = game.State.Bank.Snapshot();
+            var xpBefore = new Dictionary<string, double>();
+            var levelBefore = new Dictionary<string, int>();
+            foreach (var s in game.Content.SkillList)
+            {
+                var st = game.State.Skill(s.Id);
+                xpBefore[s.Id] = st.Xp;
+                levelBefore[s.Id] = st.Level;
+            }
+
+            Action<string> onKill = id => report.Kills++;
+            Action<string> onStop = reason => { if (reason != null) report.StopReason = reason; };
+            game.MonsterKilled += onKill;
+            game.ActionChanged += onStop;
+            game.IsSimulating = true;
+            try
+            {
+                double done = 0;
+                while (done < toSimulate && !game.IsIdle)
+                {
+                    double step = Math.Min(ChunkSeconds, toSimulate - done);
+                    game.Tick(step);
+                    done += step;
+                }
+                report.SecondsSimulated = done;
+            }
+            finally
+            {
+                game.IsSimulating = false;
+                game.MonsterKilled -= onKill;
+                game.ActionChanged -= onStop;
+            }
+
+            // Diff the bank and skills.
+            var after = game.State.Bank.Snapshot();
+            foreach (var kv in after)
+            {
+                long before;
+                bankBefore.TryGetValue(kv.Key, out before);
+                if (kv.Value != before) report.Items[kv.Key] = kv.Value - before;
+            }
+            foreach (var kv in bankBefore)
+                if (!after.ContainsKey(kv.Key)) report.Items[kv.Key] = -kv.Value;
+
+            foreach (var s in game.Content.SkillList)
+            {
+                var st = game.State.Skill(s.Id);
+                double gained = st.Xp - xpBefore[s.Id];
+                if (gained > 0) report.Xp[s.Id] = gained;
+                if (st.Level > levelBefore[s.Id]) report.Levels[s.Id] = new[] { levelBefore[s.Id], st.Level };
+            }
+            game.SyncState();
+            return report;
+        }
+    }
+}

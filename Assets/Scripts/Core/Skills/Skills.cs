@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    public enum SkillKind
+    {
+        /// <summary>Nodes produce items from nothing (woodcutting, mining, fishing).</summary>
+        Gathering,
+        /// <summary>Nodes turn input items into output items (smithing, cooking).</summary>
+        Processing,
+        /// <summary>No nodes; trained by fighting (attack, strength, defence, hitpoints).</summary>
+        Combat,
+    }
+
+    /// <summary>Ids the code relies on directly. Everything else is data.</summary>
+    public static class SkillIds
+    {
+        public const string Attack = "attack";
+        public const string Strength = "strength";
+        public const string Defence = "defence";
+        public const string Hitpoints = "hitpoints";
+    }
+
+    public sealed class SkillDef
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public SkillKind Kind { get; set; }
+        public readonly List<NodeDef> Nodes = new List<NodeDef>();
+
+        public NodeDef AddNode(NodeDef node)
+        {
+            node.SkillId = Id;
+            Nodes.Add(node);
+            return node;
+        }
+
+        public NodeDef Node(string nodeId)
+        {
+            for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Id == nodeId) return Nodes[i];
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// One thing to do inside a skill: a tree, a rock, a recipe. Inputs are taken from the
+    /// bank each action (this is how skills feed each other: mining ore -> smithing bars).
+    /// </summary>
+    public sealed class NodeDef
+    {
+        public string Id { get; set; }
+        public string SkillId { get; set; }
+        public string Name { get; set; }
+        public int LevelRequired { get; set; }
+        public double ActionSeconds { get; set; }
+        public double Xp { get; set; }
+        /// <summary>Mastery XP per action; 0 means use the default (ActionSeconds-based).</summary>
+        public double MasteryXp { get; set; }
+        public readonly List<ItemStack> Inputs = new List<ItemStack>();
+        public readonly List<Drop> Outputs = new List<Drop>();
+
+        public NodeDef()
+        {
+            LevelRequired = 1;
+            ActionSeconds = 3;
+        }
+
+        public double MasteryXpPerAction { get { return MasteryXp > 0 ? MasteryXp : Math.Max(1, ActionSeconds * 3); } }
+    }
+
+    /// <summary>Saved progress in one skill: skill XP plus mastery XP per node.</summary>
+    public sealed class SkillState
+    {
+        public readonly string SkillId;
+        public double Xp;
+        public readonly Dictionary<string, double> MasteryXp = new Dictionary<string, double>();
+
+        public SkillState(string skillId) { SkillId = skillId; }
+
+        public int Level { get { return XpTable.LevelForXp(Xp); } }
+
+        public double GetMasteryXp(string nodeId)
+        {
+            double xp;
+            return MasteryXp.TryGetValue(nodeId, out xp) ? xp : 0;
+        }
+
+        public int MasteryLevel(string nodeId) { return XpTable.LevelForXp(GetMasteryXp(nodeId)); }
+    }
+
+    /// <summary>XP curve shared by skills and mastery (classic idle-MMO curve, 99 max).</summary>
+    public static class XpTable
+    {
+        public const int MaxLevel = 99;
+        static readonly double[] xpAtLevel = Build();
+
+        static double[] Build()
+        {
+            var t = new double[MaxLevel + 2];
+            double points = 0;
+            for (int lvl = 1; lvl <= MaxLevel; lvl++)
+            {
+                points += Math.Floor(lvl + 300 * Math.Pow(2, lvl / 7.0));
+                t[lvl + 1] = Math.Floor(points / 4);
+            }
+            return t;
+        }
+
+        public static double XpForLevel(int level)
+        {
+            if (level <= 1) return 0;
+            if (level > MaxLevel) level = MaxLevel;
+            return xpAtLevel[level];
+        }
+
+        public static int LevelForXp(double xp)
+        {
+            int lo = 1, hi = MaxLevel;
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (xpAtLevel[mid] <= xp) lo = mid; else hi = mid - 1;
+            }
+            return lo;
+        }
+
+        /// <summary>0..1 progress from the current level to the next (1 at max level).</summary>
+        public static double ProgressToNext(double xp)
+        {
+            int lvl = LevelForXp(xp);
+            if (lvl >= MaxLevel) return 1;
+            double a = XpForLevel(lvl), b = XpForLevel(lvl + 1);
+            return (xp - a) / (b - a);
+        }
+    }
+
+    /// <summary>What a node's mastery level is worth. All bonuses read from here.</summary>
+    public static class Mastery
+    {
+        /// <summary>-5% action time at mastery 25, 50 and 75; -20% at 99.</summary>
+        public static double ActionTimeMultiplier(int masteryLevel)
+        {
+            if (masteryLevel >= 99) return 0.80;
+            return 1.0 - 0.05 * (masteryLevel / 25);
+        }
+
+        /// <summary>Chance to double a gathered or crafted output: 0.5% per level (49.5% at 99).</summary>
+        public static double DoubleChance(int masteryLevel) { return masteryLevel * 0.005; }
+
+        /// <summary>Processing only: chance to keep the inputs, from mastery 50 (up to 20% at 99).</summary>
+        public static double PreserveChance(int masteryLevel)
+        {
+            return masteryLevel < 50 ? 0 : (masteryLevel - 49) * 0.004;
+        }
+    }
+}

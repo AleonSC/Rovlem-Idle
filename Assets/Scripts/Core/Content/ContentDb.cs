@@ -1,0 +1,95 @@
+namespace Rovlem
+{
+    /// <summary>Starter content: enough of each skill kind to exercise every system. Placeholder numbers.</summary>
+    public static class ContentDb
+    {
+        public static GameContent CreateDefault()
+        {
+            var c = new GameContent();
+
+            // ---- Items ----
+            Item(c, "log_normal", "Logs", ItemCategory.Resource, 1);
+            Item(c, "log_oak", "Oak Logs", ItemCategory.Resource, 5);
+            Item(c, "log_willow", "Willow Logs", ItemCategory.Resource, 10);
+            Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 50);
+            Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
+            Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
+            Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
+            Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
+            Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
+            Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
+            Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
+            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 30;
+            Item(c, "feather", "Feather", ItemCategory.Misc, 1);
+            Item(c, "bones", "Bones", ItemCategory.Misc, 1);
+            Item(c, "coins", "Coins", ItemCategory.Currency, 1);
+
+            // ---- Gathering ----
+            var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering);
+            Node(wc, "tree_normal", "Normal Tree", 1, 3.0, 10, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
+            Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow");
+
+            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering);
+            Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
+            Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
+            Node(mining, "rock_iron", "Iron Rock", 15, 4.0, 14, "ore_iron");
+            Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
+
+            var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering);
+            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
+
+            // ---- Processing (fed by gathering) ----
+            var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing);
+            Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1));
+            Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1));
+            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
+
+            var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing);
+            Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 30, "shrimp", new ItemStack("raw_shrimp", 1));
+
+            // ---- Combat skills ----
+            Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat);
+            Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat);
+            Skill(c, SkillIds.Defence, "Defence", SkillKind.Combat);
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat);
+
+            // ---- Monsters (HP is x10 scale like the player's) ----
+            var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
+            chicken.Drops.Add(new Drop("feather", 5, 15));
+            chicken.Drops.Add(new Drop("bones"));
+
+            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 25, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
+            goblin.Drops.Add(new Drop("bones"));
+            goblin.Drops.Add(new Drop("coins", 3, 20, 0.8));
+            goblin.Drops.Add(new Drop("ore_copper", 1, 3, 0.1));
+
+            return c;
+        }
+
+        static ItemDef Item(GameContent c, string id, string name, ItemCategory cat, int value)
+        {
+            return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
+        }
+
+        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind)
+        {
+            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind });
+        }
+
+        static NodeDef Node(SkillDef s, string id, string name, int level, double seconds, double xp, string output)
+        {
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
+            n.Outputs.Add(new Drop(output));
+            return n;
+        }
+
+        static NodeDef Recipe(SkillDef s, string id, string name, int level, double seconds, double xp, string output, params ItemStack[] inputs)
+        {
+            var n = Node(s, id, name, level, seconds, xp, output);
+            n.Inputs.AddRange(inputs);
+            return n;
+        }
+    }
+}

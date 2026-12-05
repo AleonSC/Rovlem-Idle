@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Compiles Core (no Unity references allowed) and Game (against UnityStubs.cs). Fails on any warning.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+mkdir -p Tools/CompileCheck/out
+CORE=$(find Assets/Scripts/Core -name '*.cs')
+mcs -warnaserror -nologo -target:library -out:Tools/CompileCheck/out/Core.dll $CORE
+mcs -warnaserror -nologo -target:library -out:Tools/CompileCheck/out/Game.dll \
+  -r:Tools/CompileCheck/out/Core.dll Tools/CompileCheck/UnityStubs.cs $(find Assets/Scripts/Game -name '*.cs')
+echo "COMPILE OK"

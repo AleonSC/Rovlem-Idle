@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using Rovlem.Util;
+
+namespace Rovlem.Save
+{
+    /// <summary>What the profile picker shows without loading the whole save.</summary>
+    public sealed class ProfileSummary
+    {
+        public string Id;
+        public string Name;
+        public DateTime CreatedUtc;
+        public DateTime LastSavedUtc;
+        public double PlayTimeSeconds;
+        public int TotalLevel;
+        /// <summary>"Woodcutting: Oak Tree", or null when idle.</summary>
+        public string Activity;
+    }
+
+    /// <summary>
+    /// Multi-profile saves: create, list, load, save, rename and delete profiles.
+    /// Each profile is its own file ("profile_&lt;id&gt;"); an index file holds the summaries and the
+    /// last-played id. The index is a cache: if it's missing or broken it's rebuilt from the profiles.
+    /// </summary>
+    public sealed class ProfileManager
+    {
+        const string IndexKey = "profiles";
+        const string ProfilePrefix = "profile_";
+
+        readonly ISaveStorage storage;
+        readonly GameContent content;
+        readonly IClock clock;
+        readonly List<ProfileSummary> summaries = new List<ProfileSummary>();
+
+        public readonly int MaxProfiles;
+        public string LastProfileId { get; private set; }
+
+        public ProfileManager(ISaveStorage storage, GameContent content, IClock clock, int maxProfiles = GameRules.MaxProfiles)
+        {
+            this.storage = storage;
+            this.content = content;
+            this.clock = clock;
+            MaxProfiles = maxProfiles;
+            LoadIndex();
+        }
+
+        /// <summary>Profiles, most recently played first.</summary>
+        public List<ProfileSummary> List()
+        {
+            var list = new List<ProfileSummary>(summaries);
+            list.Sort((a, b) => b.LastSavedUtc.CompareTo(a.LastSavedUtc));
+            return list;
+        }
+
+        public bool CanCreate { get { return summaries.Count < MaxProfiles; } }
+
+        public GameState Create(string name)
+        {
+            if (!CanCreate) throw new InvalidOperationException("All " + MaxProfiles + " profile slots are in use");
+            name = CleanName(name);
+            var state = GameState.CreateNew(Guid.NewGuid().ToString("N"), name, clock.UtcNow);
+            Save(state);
+            return state;
+        }
+
+        /// <summary>Loads a profile, falling back to its backup if the main file is unreadable.</summary>
+        public GameState Load(string id)
+        {
+            GameState state = TryParse(storage.Read(ProfilePrefix + id)) ?? TryParse(storage.ReadBackup(ProfilePrefix + id));
+            if (state == null) throw new InvalidOperationException("Profile " + id + " could not be read");
+            LastProfileId = id;
+            WriteIndex();
+            return state;
+        }
+
+        /// <summary>Stamps LastSavedUtc (the offline-progress anchor) and writes the profile + index.</summary>
+        public void Save(GameState state)
+        {
+            state.LastSavedUtc = clock.UtcNow;
+            storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state));
+            Upsert(Summarize(state));
+            LastProfileId = state.ProfileId;
+            WriteIndex();
+        }
+
+        public void Rename(string id, string newName)
+        {
+            var state = Load(id);
+            state.ProfileName = CleanName(newName);
+            // Keep LastSavedUtc so renaming doesn't eat offline time.
+            var lastSaved = state.LastSavedUtc;
+            storage.Write(ProfilePrefix + id, SaveSerializer.ToJson(state));
+            var sum = Summarize(state);
+            sum.LastSavedUtc = lastSaved;
+            Upsert(sum);
+            WriteIndex();
+        }
+
+        public void Delete(string id)
+        {
+            storage.Delete(ProfilePrefix + id);
+            summaries.RemoveAll(s => s.Id == id);
+            if (LastProfileId == id) LastProfileId = null;
+            WriteIndex();
+        }
+
+        // ---------------- Internals ----------------
+
+        static string CleanName(string name)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0) name = "Player";
+            return name.Length > 24 ? name.Substring(0, 24) : name;
+        }
+
+        static GameState TryParse(string json)
+        {
+            if (json == null) return null;
+            try { return SaveSerializer.FromJson(json); }
+            catch (FormatException) { return null; }
+            catch (InvalidCastException) { return null; }
+        }
+
+        ProfileSummary Summarize(GameState s)
+        {
+            string activity = null;
+            var a = s.CurrentAction;
+            if (a != null && a.Kind == ActionSave.KindSkill)
+            {
+                var node = content.Node(a.SkillId, a.NodeId);
+                var skill = content.Skill(a.SkillId);
+                if (node != null) activity = skill.Name + ": " + node.Name;
+            }
+            else if (a != null && a.Kind == ActionSave.KindCombat)
+            {
+                var m = content.Monster(a.MonsterId);
+                if (m != null) activity = "Combat: " + m.Name;
+            }
+            return new ProfileSummary
+            {
+                Id = s.ProfileId,
+                Name = s.ProfileName,
+                CreatedUtc = s.CreatedUtc,
+                LastSavedUtc = s.LastSavedUtc,
+                PlayTimeSeconds = s.PlayTimeSeconds,
+                TotalLevel = s.TotalLevel(content),
+                Activity = activity,
+            };
+        }
+
+        void Upsert(ProfileSummary sum)
+        {
+            summaries.RemoveAll(s => s.Id == sum.Id);
+            summaries.Add(sum);
+        }
+
+        void LoadIndex()
+        {
+            summaries.Clear();
+            try
+            {
+                var text = storage.Read(IndexKey);
+                if (text == null) { RebuildIndex(); return; }
+                var d = Json.ParseObject(text);
+                LastProfileId = Json.GetString(d, "last");
+                var arr = Json.GetArray(d, "profiles");
+                if (arr == null) { RebuildIndex(); return; }
+                foreach (var o in arr)
+                {
+                    var e = o as Dictionary<string, object>;
+                    var id = Json.GetString(e, "id");
+                    if (id == null || !storage.Exists(ProfilePrefix + id)) continue;
+                    summaries.Add(new ProfileSummary
+                    {
+                        Id = id,
+                        Name = Json.GetString(e, "name", "Player"),
+                        CreatedUtc = new DateTime(Json.GetLong(e, "created"), DateTimeKind.Utc),
+                        LastSavedUtc = new DateTime(Json.GetLong(e, "saved"), DateTimeKind.Utc),
+                        PlayTimeSeconds = Json.GetDouble(e, "play"),
+                        TotalLevel = Json.GetInt(e, "total"),
+                        Activity = Json.GetString(e, "activity"),
+                    });
+                }
+                // Pick up profile files the index doesn't know about (e.g. copied in by hand).
+                foreach (var key in storage.Keys())
+                    if (key.StartsWith(ProfilePrefix, StringComparison.Ordinal) && !summaries.Exists(s => ProfilePrefix + s.Id == key))
+                        AddFromFile(key);
+            }
+            catch (FormatException) { RebuildIndex(); }
+        }
+
+        void RebuildIndex()
+        {
+            summaries.Clear();
+            foreach (var key in storage.Keys())
+                if (key.StartsWith(ProfilePrefix, StringComparison.Ordinal)) AddFromFile(key);
+            if (LastProfileId != null && !summaries.Exists(s => s.Id == LastProfileId)) LastProfileId = null;
+            WriteIndex();
+        }
+
+        void AddFromFile(string key)
+        {
+            var state = TryParse(storage.Read(key)) ?? TryParse(storage.ReadBackup(key));
+            if (state != null) Upsert(Summarize(state));
+        }
+
+        void WriteIndex()
+        {
+            var arr = new List<object>();
+            foreach (var s in summaries)
+                arr.Add(new Dictionary<string, object>
+                {
+                    { "id", s.Id }, { "name", s.Name }, { "created", s.CreatedUtc.Ticks }, { "saved", s.LastSavedUtc.Ticks },
+                    { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity },
+                });
+            storage.Write(IndexKey, Json.Write(new Dictionary<string, object> { { "last", LastProfileId }, { "profiles", arr } }));
+        }
+    }
+}
