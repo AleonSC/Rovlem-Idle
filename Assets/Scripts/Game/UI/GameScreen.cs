@@ -1,0 +1,282 @@
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// In-game shell: top bar (current action, click-to-speed-up, save/profiles), sidebar
+    /// (bank, combat, skills by kind) and the content area showing one panel. Owns toasts and
+    /// the "welcome back" modal. Portrait screens move the sidebar to a bottom tab strip.
+    /// </summary>
+    public sealed class GameScreen : Panel
+    {
+        Game game;
+
+        // Top bar
+        readonly VisualElement actionBox;
+        readonly VisualElement actionDot;
+        readonly Label actionText;
+        readonly Label actionHint;
+        readonly Bar actionBar;
+        readonly Button stopButton;
+        readonly Label profileName;
+        readonly Label totalLevel;
+
+        // Sidebar + content
+        readonly ScrollView sidebar;
+        readonly VisualElement content;
+        readonly List<NavItem> navItems = new List<NavItem>();
+        readonly Dictionary<string, Panel> panels = new Dictionary<string, Panel>();
+        Panel shown;
+
+        readonly Toasts toasts;
+        readonly OfflineModal modal;
+
+        const string BankKey = "#bank";
+        const string CombatKey = "#combat";
+
+        sealed class NavItem
+        {
+            public string Key;
+            public string SkillId;
+            public VisualElement Root;
+            public Label Level;
+            public Bar Xp;
+        }
+
+        public GameScreen(GameRunner runner) : base("screen", "game-screen")
+        {
+            // ---- Top bar ----
+            var top = Ui.Div("topbar");
+            top.Add(Ui.Text("ROVLEM", "topbar-brand"));
+
+            actionBox = Ui.Div("action-box");
+            actionBox.RegisterCallback<ClickEvent>(e => ClickAction());
+            actionDot = Ui.Div("dot");
+            var actionCol = Ui.Div("action-col");
+            var actionRow = Ui.Div("row");
+            actionText = Ui.Text("Idle", "action-text");
+            actionHint = Ui.Text("click to work faster", "action-hint");
+            actionRow.Add(actionText);
+            actionRow.Add(actionHint);
+            actionBar = new Bar("bar-action");
+            actionCol.Add(actionRow);
+            actionCol.Add(actionBar);
+            stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small");
+            actionBox.Add(actionDot);
+            actionBox.Add(actionCol);
+            actionBox.Add(stopButton);
+            top.Add(actionBox);
+
+            var who = Ui.Div("topbar-right");
+            var whoCol = Ui.Div("who");
+            profileName = Ui.Text("", "who-name");
+            totalLevel = Ui.Text("", "dim", "small");
+            whoCol.Add(profileName);
+            whoCol.Add(totalLevel);
+            who.Add(whoCol);
+            who.Add(Ui.Btn("Save", () => { runner.Save(); toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
+            who.Add(Ui.Btn("Profiles", () => runner.UnloadProfile(), "btn-ghost", "btn-small"));
+            top.Add(who);
+            Root.Add(top);
+
+            // ---- Body ----
+            var body = Ui.Div("body");
+            sidebar = new ScrollView();
+            sidebar.AddToClassList("sidebar");
+            content = Ui.Div("content");
+            body.Add(sidebar);
+            body.Add(content);
+            Root.Add(body);
+
+            toasts = new Toasts();
+            Root.Add(toasts.Root);
+            modal = new OfflineModal(runner);
+            Root.Add(modal.Root);
+        }
+
+        // ---------------- Binding ----------------
+
+        public void Bind(Game g)
+        {
+            if (game == g) return;
+            if (game != null)
+            {
+                game.LevelUp -= OnLevelUp;
+                game.MasteryLevelUp -= OnMasteryLevelUp;
+                game.ActionChanged -= OnActionChanged;
+            }
+            game = g;
+            panels.Clear();
+            shown = null;
+            content.Clear();
+            BuildSidebar();
+            if (game == null) return;
+            game.LevelUp += OnLevelUp;
+            game.MasteryLevelUp += OnMasteryLevelUp;
+            game.ActionChanged += OnActionChanged;
+            Select(DefaultSelection());
+        }
+
+        string DefaultSelection()
+        {
+            var a = game.State.CurrentAction;
+            if (a != null && a.Kind == ActionSave.KindCombat) return CombatKey;
+            if (a != null && a.Kind == ActionSave.KindSkill) return a.SkillId;
+            return game.Content.SkillList.Count > 0 ? game.Content.SkillList[0].Id : BankKey;
+        }
+
+        void BuildSidebar()
+        {
+            sidebar.Clear();
+            navItems.Clear();
+            if (game == null) return;
+            AddNav(BankKey, null, "Bank");
+            AddNav(CombatKey, null, "Combat");
+            Section("Gathering", SkillKind.Gathering);
+            Section("Processing", SkillKind.Processing);
+            Section("Combat skills", SkillKind.Combat);
+        }
+
+        void Section(string title, SkillKind kind)
+        {
+            bool any = false;
+            foreach (var s in game.Content.SkillList)
+            {
+                if (s.Kind != kind) continue;
+                if (!any) sidebar.Add(Ui.Text(title, "nav-section"));
+                any = true;
+                AddNav(s.Id, s.Id, s.Name);
+            }
+        }
+
+        void AddNav(string key, string skillId, string label)
+        {
+            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item") };
+            var dot = Ui.Div("dot");
+            dot.style.backgroundColor = skillId != null ? Theme.Skill(skillId) : (key == BankKey ? Theme.Gold : Theme.Danger);
+            var col = Ui.Div("nav-col");
+            var row = Ui.Div("row");
+            row.Add(Ui.Text(label, "nav-label"));
+            item.Level = Ui.Text("", "nav-level");
+            row.Add(item.Level);
+            col.Add(row);
+            if (skillId != null)
+            {
+                item.Xp = new Bar("bar-thin");
+                item.Xp.SetColor(Theme.Skill(skillId));
+                col.Add(item.Xp);
+            }
+            item.Root.Add(dot);
+            item.Root.Add(col);
+            item.Root.RegisterCallback<ClickEvent>(e => Select(key));
+            navItems.Add(item);
+            sidebar.Add(item.Root);
+        }
+
+        void Select(string key)
+        {
+            Panel p;
+            if (!panels.TryGetValue(key, out p))
+            {
+                if (key == BankKey) p = new BankPanel(game, toasts);
+                else if (key == CombatKey) p = new CombatPanel(game, toasts);
+                else p = new SkillPanel(game, game.Content.Skill(key), toasts);
+                panels[key] = p;
+            }
+            if (shown != null) shown.Root.RemoveFromHierarchy();
+            shown = p;
+            content.Add(p.Root);
+            p.OnShow();
+            foreach (var n in navItems) n.Root.EnableInClassList("selected", n.Key == key);
+        }
+
+        public void SetPortrait(bool portrait)
+        {
+            sidebar.mode = portrait ? ScrollViewMode.Horizontal : ScrollViewMode.Vertical;
+        }
+
+        // ---------------- Events -> toasts ----------------
+
+        void OnLevelUp(string skillId, int level)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show(game.Content.Skill(skillId).Name + " level " + level + "!", "toast-level", Theme.Skill(skillId));
+        }
+
+        void OnMasteryLevelUp(string skillId, string nodeId, int level)
+        {
+            if (game.IsSimulating) return;
+            var node = game.Content.Node(skillId, nodeId);
+            if (level % 10 == 0 || level == 25 || level == 50 || level == 75 || level == 99)
+                toasts.Show((node != null ? node.Name : nodeId) + " mastery " + level, "toast-mastery", Theme.Skill(skillId));
+        }
+
+        void OnActionChanged(string stopReason)
+        {
+            if (game.IsSimulating || stopReason == null) return;
+            toasts.Show(stopReason, "toast-danger");
+        }
+
+        void ClickAction()
+        {
+            if (game == null || game.IsIdle) return;
+            game.ActiveClick();
+            Ui.Pulse(actionBox, "pulse");
+        }
+
+        // ---------------- Per frame ----------------
+
+        public override void Refresh()
+        {
+            if (game == null) return;
+            var st = game.State;
+            Ui.SetText(profileName, st.ProfileName);
+            Ui.SetText(totalLevel, "Total level " + st.TotalLevel(game.Content));
+
+            var action = game.CurrentAction;
+            actionBox.EnableInClassList("idle", action == null);
+            Ui.Show(stopButton, action != null);
+            Ui.Show(actionHint, action != null);
+            if (action == null)
+            {
+                Ui.SetText(actionText, "Idle: pick something to do");
+                actionBar.Set(0);
+            }
+            else
+            {
+                Ui.SetText(actionText, action.Describe);
+                actionBar.Set(action.Progress01);
+                var sa = action as SkillAction;
+                var color = sa != null ? Theme.Skill(sa.Skill.Id) : Theme.Danger;
+                actionDot.style.backgroundColor = color;
+                actionBar.SetColor(color);
+            }
+
+            foreach (var n in navItems)
+            {
+                bool active = false;
+                if (n.SkillId != null)
+                {
+                    var ss = st.Skill(n.SkillId);
+                    Ui.SetText(n.Level, ss.Level.ToString());
+                    n.Xp.Set(XpTable.ProgressToNext(ss.Xp));
+                    var sa = action as SkillAction;
+                    active = sa != null && sa.Skill.Id == n.SkillId;
+                }
+                else if (n.Key == BankKey) Ui.SetText(n.Level, Format.Compact(st.Bank.Count(ItemIds.Coins)) + "g");
+                else if (n.Key == CombatKey)
+                {
+                    active = action is CombatAction;
+                    Ui.SetText(n.Level, active ? "fighting" : "");
+                }
+                n.Root.EnableInClassList("active", active);
+            }
+
+            if (shown != null) shown.Refresh();
+            toasts.Refresh();
+            modal.Refresh();
+        }
+    }
+}

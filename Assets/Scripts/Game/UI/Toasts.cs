@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>Short notices stacked bottom-right (level ups, stop reasons, sales). They fade out on their own.</summary>
+    public sealed class Toasts : Panel
+    {
+        const int MaxShown = 5;
+        const float Lifetime = 3.5f;
+        readonly Queue<VisualElement> live = new Queue<VisualElement>();
+
+        public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; }
+
+        public void Show(string text, string cls, Color? accent = null)
+        {
+            var t = Ui.Div("toast", cls);
+            var bar = Ui.Div("toast-accent");
+            if (accent.HasValue) bar.style.backgroundColor = accent.Value;
+            t.Add(bar);
+            t.Add(Ui.Text(text, "toast-text"));
+            Root.Add(t);
+            live.Enqueue(t);
+            while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
+
+            UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
+            UiRoot.After(Lifetime, () => t.RemoveFromClassList("toast-in"));
+            UiRoot.After(Lifetime + 0.4f, () => t.RemoveFromHierarchy());
+        }
+
+        public override void Refresh() { }
+    }
+
+    /// <summary>"Welcome back" summary of offline progress; shows whenever the runner has a pending report.</summary>
+    public sealed class OfflineModal : Panel
+    {
+        readonly GameRunner runner;
+        readonly VisualElement body;
+        OfflineReport shownReport;
+
+        public OfflineModal(GameRunner runner) : base("modal-layer")
+        {
+            this.runner = runner;
+            var dialog = Ui.Div("card", "modal");
+            dialog.Add(Ui.Text("Welcome back", "h1"));
+            body = Ui.Div("modal-body");
+            dialog.Add(body);
+            dialog.Add(Ui.Btn("Collect", () => runner.PendingOfflineReport = null, "btn-primary", "modal-ok"));
+            Root.Add(dialog);
+            Ui.Show(Root, false);
+        }
+
+        public override void Refresh()
+        {
+            var r = runner.PendingOfflineReport;
+            Ui.Show(Root, r != null);
+            if (r == null || r == shownReport) return;
+            shownReport = r;
+            Build(r, runner.Game.Content);
+        }
+
+        void Build(OfflineReport r, GameContent c)
+        {
+            body.Clear();
+            string away = "You were away for " + Format.Duration(r.SecondsAway);
+            if (r.Capped) away += " (only " + GameRules.OfflineCapHours + "h counts)";
+            body.Add(Ui.Text(away, "dim"));
+            if (r.ActionDescription != null) body.Add(Ui.Text(r.ActionDescription, "activity"));
+            if (r.StopReason != null) body.Add(Ui.Text("Stopped after " + Format.Duration(r.SecondsSimulated) + ": " + r.StopReason, "danger-text"));
+
+            if (r.Xp.Count > 0)
+            {
+                body.Add(Ui.Text("Experience", "modal-section"));
+                foreach (var kv in r.Xp)
+                {
+                    var row = Ui.Div("report-row");
+                    var dot = Ui.Div("dot");
+                    dot.style.backgroundColor = Theme.Skill(kv.Key);
+                    row.Add(dot);
+                    row.Add(Ui.Text(c.Skill(kv.Key).Name, "report-name"));
+                    row.Add(Ui.Text("+" + Format.Compact(kv.Value) + " xp", "good-text"));
+                    int[] lv;
+                    if (r.Levels.TryGetValue(kv.Key, out lv)) row.Add(Ui.Text("Lv " + lv[0] + " → " + lv[1], "gold-text"));
+                    body.Add(row);
+                }
+            }
+            if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
+            if (r.Items.Count > 0)
+            {
+                body.Add(Ui.Text("Items", "modal-section"));
+                var grid = Ui.Div("report-items");
+                foreach (var kv in r.Items)
+                {
+                    var item = c.Item(kv.Key);
+                    var chip = Ui.Div("report-item", kv.Value < 0 ? "used" : "gained");
+                    chip.Add(ItemIcon.Make(item, kv.Key, "icon-small"));
+                    chip.Add(Ui.Text((kv.Value > 0 ? "+" : "") + Format.Compact(kv.Value), "report-count"));
+                    chip.Add(Ui.Text(item != null ? item.Name : kv.Key, "dim", "small"));
+                    grid.Add(chip);
+                }
+                body.Add(grid);
+            }
+        }
+    }
+
+    /// <summary>Placeholder item icon: category-coloured tile with initials. Swap for sprites later.</summary>
+    public static class ItemIcon
+    {
+        public static VisualElement Make(ItemDef item, string fallbackId, string sizeClass)
+        {
+            var icon = Ui.Div("item-icon", sizeClass);
+            icon.style.backgroundColor = item != null ? Theme.Category(item.Category) : Theme.Dim;
+            icon.Add(Ui.Text(Theme.Initials(item != null ? item.Name : fallbackId), "item-initials"));
+            return icon;
+        }
+    }
+}

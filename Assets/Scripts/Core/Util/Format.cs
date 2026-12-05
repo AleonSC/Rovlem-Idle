@@ -1,0 +1,56 @@
+using System;
+using System.Globalization;
+
+namespace Rovlem.Util
+{
+    /// <summary>Player-facing number and time text, shared by every screen.</summary>
+    public static class Format
+    {
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+        /// <summary>9,999 / 12.3K / 4.56M / 7.89B</summary>
+        public static string Compact(double n)
+        {
+            double a = Math.Abs(n);
+            string sign = n < 0 ? "-" : "";
+            if (a < 10000) return sign + Math.Floor(a).ToString("N0", Inv);
+            if (a < 1e6) return sign + Trim(a / 1e3) + "K";
+            if (a < 1e9) return sign + Trim(a / 1e6) + "M";
+            return sign + Trim(a / 1e9) + "B";
+        }
+
+        static string Trim(double v)
+        {
+            // 3 significant digits, truncated so 999.99K never shows as 1000K.
+            if (v >= 100) return Math.Floor(v).ToString("0", Inv);
+            if (v >= 10) return (Math.Floor(v * 10) / 10).ToString("0.#", Inv);
+            return (Math.Floor(v * 100) / 100).ToString("0.##", Inv);
+        }
+
+        public static string Whole(double n) { return Math.Floor(n).ToString("N0", Inv); }
+
+        /// <summary>2d 3h / 3h 12m / 5m 3s / 12s</summary>
+        public static string Duration(double seconds)
+        {
+            if (seconds < 0) seconds = 0;
+            var t = TimeSpan.FromSeconds(seconds);
+            if (t.TotalDays >= 1) return (int)t.TotalDays + "d " + t.Hours + "h";
+            if (t.TotalHours >= 1) return (int)t.TotalHours + "h " + t.Minutes + "m";
+            if (t.TotalMinutes >= 1) return t.Minutes + "m " + t.Seconds + "s";
+            return t.Seconds + "s";
+        }
+
+        /// <summary>just now / 5m ago / 3h ago / 2d ago</summary>
+        public static string Ago(DateTime thenUtc, DateTime nowUtc)
+        {
+            double s = (nowUtc - thenUtc).TotalSeconds;
+            if (s < 60) return "just now";
+            if (s < 3600) return (int)(s / 60) + "m ago";
+            if (s < 86400) return (int)(s / 3600) + "h ago";
+            return (int)(s / 86400) + "d ago";
+        }
+
+        /// <summary>Seconds with one decimal: "2.7s".</summary>
+        public static string Seconds(double s) { return s.ToString("0.0#", Inv) + "s"; }
+    }
+}

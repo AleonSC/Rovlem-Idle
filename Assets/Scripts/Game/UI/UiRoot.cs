@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Builds the UI Toolkit document at runtime (no scene or asset setup needed), switches between
+    /// the profile screen and the game screen, and flips the layout to portrait on tall screens.
+    /// Styles: Resources/UI/Rovlem.uss. Theme: Resources/UI/RovlemTheme.tss.
+    /// </summary>
+    public sealed class UiRoot : MonoBehaviour
+    {
+        static readonly List<KeyValuePair<float, Action>> timers = new List<KeyValuePair<float, Action>>();
+
+        /// <summary>Run an action after a delay (unscaled time). Used for pulses, splats and toasts.</summary>
+        public static void After(float seconds, Action action)
+        {
+            timers.Add(new KeyValuePair<float, Action>(Time.unscaledTime + seconds, action));
+        }
+
+        PanelSettings panelSettings;
+        VisualElement app;
+        ProfileScreen profileScreen;
+        GameScreen gameScreen;
+        Panel current;
+        bool? portrait;
+
+        GameRunner Runner { get { return GameRunner.Instance; } }
+
+        void Start()
+        {
+            panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            panelSettings.themeStyleSheet = Resources.Load<ThemeStyleSheet>("UI/RovlemTheme");
+            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+
+            // UIDocument reads its PanelSettings on enable, so set it up on an inactive object first.
+            var go = new GameObject("UI");
+            go.SetActive(false);
+            go.transform.SetParent(transform);
+            var doc = go.AddComponent<UIDocument>();
+            doc.panelSettings = panelSettings;
+            go.SetActive(true);
+
+            var root = doc.rootVisualElement;
+            var sheet = Resources.Load<StyleSheet>("UI/Rovlem");
+            if (sheet != null) root.styleSheets.Add(sheet);
+            else Debug.LogError("[UI] Resources/UI/Rovlem.uss not found");
+
+            app = Ui.Div("app");
+            root.Add(app);
+
+            profileScreen = new ProfileScreen(Runner);
+            gameScreen = new GameScreen(Runner);
+            Runner.GameLoaded += g => ShowGame();
+            Runner.GameUnloaded += ShowProfiles;
+            if (Runner.Game != null) ShowGame(); else ShowProfiles();
+        }
+
+        void ShowProfiles() { Show(profileScreen); }
+
+        void ShowGame()
+        {
+            gameScreen.Bind(Runner.Game);
+            Show(gameScreen);
+        }
+
+        void Show(Panel panel)
+        {
+            if (current == panel) { panel.OnShow(); return; }
+            if (current != null) current.Root.RemoveFromHierarchy();
+            current = panel;
+            app.Add(panel.Root);
+            panel.OnShow();
+        }
+
+        void Update()
+        {
+            RunTimers();
+            UpdateOrientation();
+            if (current != null) current.Refresh();
+        }
+
+        void RunTimers()
+        {
+            float now = Time.unscaledTime;
+            for (int i = timers.Count - 1; i >= 0; i--)
+            {
+                if (timers[i].Key > now) continue;
+                var a = timers[i].Value;
+                timers.RemoveAt(i);
+                a();
+            }
+        }
+
+        void UpdateOrientation()
+        {
+            bool p = Screen.height > Screen.width;
+            if (portrait == p) return;
+            portrait = p;
+            // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.
+            panelSettings.referenceResolution = p ? new Vector2Int(480, 960) : new Vector2Int(1600, 900);
+            panelSettings.match = p ? 0f : 1f;
+            app.EnableInClassList("portrait", p);
+            if (gameScreen != null) gameScreen.SetPortrait(p);
+        }
+
+        void OnDestroy() { timers.Clear(); }
+    }
+}

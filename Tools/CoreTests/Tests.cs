@@ -34,6 +34,8 @@ static class Tests
         Run("Offline time is capped and clamped", OfflineCap);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
+        Run("Format helpers", FormatHelpers);
+        Run("Selling items", Selling);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -376,5 +378,30 @@ static class Tests
             Check(!fs.Exists("k") && fs.ReadBackup("k") == null, "delete removes backup");
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    static void FormatHelpers()
+    {
+        Check(Format.Compact(9999) == "9,999", "9,999: " + Format.Compact(9999));
+        Check(Format.Compact(12345) == "12.3K", "12.3K: " + Format.Compact(12345));
+        Check(Format.Compact(999999) == "999K", "999K: " + Format.Compact(999999));
+        Check(Format.Compact(4567000) == "4.56M", "4.56M: " + Format.Compact(4567000));
+        Check(Format.Compact(-20000) == "-20K", "-20K: " + Format.Compact(-20000));
+        Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
+        Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
+        Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
+    }
+
+    static void Selling()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_oak", 10);
+        g.State.Bank.Add("shrimp", 2);
+        g.State.FoodItemId = "shrimp";
+        Check(g.SellItem("log_oak", 4) == 20 && g.State.Bank.Count("coins") == 20 && g.State.Bank.Count("log_oak") == 6, "sell 4 oak at 5");
+        Check(g.SellItem("log_oak", 100) == 30 && !g.State.Bank.Has("log_oak"), "sell more than owned sells all");
+        Check(g.SellItem("coins", 5) == 0, "coins can't be sold");
+        g.SellItem("shrimp", 2);
+        Check(g.State.FoodItemId == null, "selling all food clears food choice");
     }
 }

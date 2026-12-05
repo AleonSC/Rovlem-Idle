@@ -189,6 +189,19 @@ namespace Rovlem
             }
         }
 
+        /// <summary>Sell up to count of an item for its SellValue in coins. Returns coins gained.</summary>
+        public long SellItem(string itemId, long count)
+        {
+            var item = Content.Item(itemId);
+            if (item == null || item.Category == ItemCategory.Currency || count <= 0) return 0;
+            count = Math.Min(count, State.Bank.Count(itemId));
+            if (count <= 0 || !State.Bank.TryRemove(itemId, count)) return 0;
+            long coins = count * item.SellValue;
+            State.Bank.Add(ItemIds.Coins, coins);
+            if (State.FoodItemId == itemId && !State.Bank.Has(itemId)) State.FoodItemId = null;
+            return coins;
+        }
+
         internal void RaiseCompleted(ActionCompletedInfo info) { if (ActionCompleted != null) ActionCompleted(info); }
         internal void RaiseHit(CombatHitInfo info) { if (CombatHit != null) CombatHit(info); }
         internal void RaiseKilled(string monsterId) { if (MonsterKilled != null) MonsterKilled(monsterId); }

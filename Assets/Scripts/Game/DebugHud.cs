@@ -5,6 +5,8 @@ using UnityEngine;
 namespace Rovlem.Unity
 {
     /// <summary>
+    /// Old IMGUI debug front end, no longer spawned (UiRoot is the real UI). Add it to a GameObject
+    /// by hand for quick debugging.
     /// Placeholder IMGUI front end so every system is playable before the real UI exists:
     /// profile picker, skills and nodes, combat, bank, offline report. Replace screen by screen.
     /// </summary>

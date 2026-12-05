@@ -131,7 +131,7 @@ namespace Rovlem.Unity
         }
     }
 
-    /// <summary>Spawns the runner and the placeholder UI in any scene, so no scene setup is needed yet.</summary>
+    /// <summary>Spawns the runner and the UI in any scene, so no scene setup is needed.</summary>
     public static class GameBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -140,7 +140,7 @@ namespace Rovlem.Unity
             if (GameRunner.Instance != null) return;
             var go = new GameObject("Rovlem");
             go.AddComponent<GameRunner>();
-            go.AddComponent<DebugHud>();
+            go.AddComponent<UI.UiRoot>();
         }
     }
 }

@@ -1,5 +1,11 @@
 namespace Rovlem
 {
+    /// <summary>Item ids the code relies on directly.</summary>
+    public static class ItemIds
+    {
+        public const string Coins = "coins";
+    }
+
     public enum ItemCategory { Resource, Bar, Food, Equipment, Currency, Misc }
 
     /// <summary>Static definition of an item. Instances live in the Bank as (id, count).</summary>

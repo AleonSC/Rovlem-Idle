@@ -3,8 +3,8 @@
 Idle game with skills, mastery, a shared bank, idle combat and offline progress. Unity 6 (`6000.6.7f1`).
 
 ## Open it
-Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns the runner and a placeholder
-debug UI (profile picker → skills, combat, bank, offline report). Saves are in `Application.persistentDataPath/saves`.
+Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns the runner and the UI
+(profile picker → skills, combat, bank, welcome-back report). Saves are in `Application.persistentDataPath/saves`.
 
 ## Layout
 | Path | What |
@@ -20,7 +20,9 @@ debug UI (profile picker → skills, combat, bank, offline report). Saves are in
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
-| `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud`. |
+| `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `SkillPanel`, `BankPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono). CI runs both. |
 
 ## How the systems fit
@@ -34,6 +36,15 @@ debug UI (profile picker → skills, combat, bank, offline report). Saves are in
   live play, so offline and online give the same results.
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save. If a save is corrupt, the
   game loads the backup. The index file is rebuilt if it's missing.
+
+## UI
+- UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
+- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. Shared colours are
+  USS variables at the top of `Rovlem.uss`. Skill and item-category colours are in `Theme` (`UiKit.cs`).
+- Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
+  the sidebar becomes a bottom tab strip and cards go full width.
+- Active play: click the top-bar action, the active node card or the enemy to work faster.
+- Item and node art are placeholders for now (coloured tiles with initials). Swap them in `ItemIcon` and `.node-art`.
 
 ## Adding things
 - **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.

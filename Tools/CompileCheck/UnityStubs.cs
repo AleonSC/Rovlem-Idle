@@ -14,8 +14,15 @@ namespace UnityEngine
     {
         public GameObject(string name) { }
         public T AddComponent<T>() where T : Component { return null; }
+        public void SetActive(bool v) { }
+        public Transform transform;
     }
-    public class Component : Object { public GameObject gameObject; }
+    public class Component : Object { public GameObject gameObject; public Transform transform; }
+    public class Transform : Component { public void SetParent(Transform t) { } }
+    public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject { return null; } }
+    public static class Resources { public static T Load<T>(string path) where T : Object { return null; } }
+    public struct Color { public float r, g, b, a; public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public struct Vector2Int { public Vector2Int(int x, int y) { } }
     public class Behaviour : Component { public bool enabled; }
     public class MonoBehaviour : Behaviour { }
     public class Collider2D : Behaviour { }
@@ -28,7 +35,7 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
-    public static class Time { public static float unscaledDeltaTime; public static float deltaTime; }
+    public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; }
     public static class Screen { public static int width, height; }
     public static class Debug
     {
@@ -74,4 +81,68 @@ namespace UnityEngine
 namespace UnityEngine.Events
 {
     public class UnityEvent { public void Invoke() { } public void AddListener(Action a) { } }
+}
+
+namespace UnityEngine.UIElements
+{
+    public enum DisplayStyle { Flex, None }
+    public enum PickingMode { Position, Ignore }
+    public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
+    public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize }
+    public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
+    public struct Length { public static Length Percent(float v) { return new Length(); } }
+    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
+    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } }
+    public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
+    public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
+    public class IStyle
+    {
+        public StyleLength width, height, left, top, right, bottom;
+        public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor;
+        public StyleFloat opacity;
+        public StyleEnum<DisplayStyle> display;
+    }
+    public class StyleSheet : ScriptableObject { }
+    public class ThemeStyleSheet : StyleSheet { }
+    public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
+    public class EventBase { }
+    public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
+    public class ClickEvent : EventBase<ClickEvent> { }
+    public delegate void EventCallback<in TEventType>(TEventType evt);
+    public class IPanel { }
+    public class VisualElement
+    {
+        public string name, tooltip;
+        public object userData;
+        public IStyle style = new IStyle();
+        public VisualElementStyleSheetSet styleSheets = new VisualElementStyleSheetSet();
+        public PickingMode pickingMode;
+        public IPanel panel;
+        public VisualElement parent;
+        public int childCount;
+        public void Add(VisualElement child) { }
+        public void Clear() { }
+        public void RemoveFromHierarchy() { }
+        public void AddToClassList(string c) { }
+        public void RemoveFromClassList(string c) { }
+        public void EnableInClassList(string c, bool on) { }
+        public bool ClassListContains(string c) { return false; }
+        public void SetEnabled(bool v) { }
+        public void RegisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
+    }
+    public class TextElement : VisualElement { public string text; }
+    public class Label : TextElement { public Label() { } public Label(string text) { } }
+    public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
+    public class TextField : VisualElement { public string value; public int maxLength; }
+    public class ScrollView : VisualElement { public ScrollViewMode mode; public ScrollView() { } public ScrollView(ScrollViewMode m) { } }
+    public class PanelSettings : ScriptableObject
+    {
+        public ThemeStyleSheet themeStyleSheet;
+        public PanelScaleMode scaleMode;
+        public PanelScreenMatchMode screenMatchMode;
+        public Vector2Int referenceResolution;
+        public float match;
+        public float sortingOrder;
+    }
+    public class UIDocument : MonoBehaviour { public PanelSettings panelSettings; public VisualElement rootVisualElement; }
 }

@@ -46,6 +46,13 @@ namespace Rovlem
         public bool MonsterAlive { get { return respawnTimer <= 0; } }
         public double MaxHp { get { return CombatFormulas.PlayerMaxHp(Game.State.Level(SkillIds.Hitpoints)); } }
 
+        /// <summary>0..1 through the player's swing.</summary>
+        public double PlayerSwing01 { get { return Progress01; } }
+        /// <summary>0..1 through the monster's swing (0 while respawning).</summary>
+        public double MonsterSwing01 { get { return MonsterAlive ? 1 - Math.Min(1, monsterTimer / Monster.AttackSeconds) : 0; } }
+        /// <summary>0..1 through the respawn wait (1 when alive).</summary>
+        public double Respawn01 { get { return MonsterAlive ? 1 : 1 - Math.Min(1, respawnTimer / GameRules.MonsterRespawnSeconds); } }
+
         public override double Progress01
         {
             get { return 1 - Math.Min(1, playerTimer / GameRules.PlayerAttackSeconds); }
