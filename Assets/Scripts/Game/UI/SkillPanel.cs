@@ -18,6 +18,7 @@ namespace Rovlem.Unity.UI
         readonly Label xpText;
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
+        readonly WorkScene scene;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
         {
@@ -41,6 +42,9 @@ namespace Rovlem.Unity.UI
             col.Add(xpText);
             header.Add(col);
             Root.Add(header);
+
+            scene = new WorkScene(game, skill);
+            if (scene.Available) Root.Add(scene.Root);
 
             Root.Add(Ui.Text(skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
@@ -75,6 +79,7 @@ namespace Rovlem.Unity.UI
                 ? Format.Whole(ss.Xp) + " xp · max level"
                 : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
             foreach (var c in cards) c.Refresh(ss);
+            scene.Refresh();
         }
 
         void OnCardClicked(NodeCard card)

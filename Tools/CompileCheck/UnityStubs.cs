@@ -25,7 +25,12 @@ namespace UnityEngine
     public struct Vector2Int { public Vector2Int(int x, int y) { } }
     public enum FilterMode { Point, Bilinear, Trilinear }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
-    public class Texture : Object { public FilterMode filterMode; public TextureWrapMode wrapMode; }
+    public class Texture : Object { public FilterMode filterMode; public TextureWrapMode wrapMode; public int width, height; }
+    public enum SpriteMeshType { FullRect, Tight }
+    public class Sprite : Object
+    {
+        public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
+    }
     public class Texture2D : Texture { }
     public class Behaviour : Component { public bool enabled; }
     public class MonoBehaviour : Behaviour { }
@@ -101,14 +106,14 @@ namespace UnityEngine.UIElements
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
     public class IStyle
     {
-        public StyleLength width, height, left, top, right, bottom;
+        public StyleLength width, height, left, top, right, bottom, marginLeft;
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor;
         public StyleFloat opacity;
         public StyleEnum<DisplayStyle> display;
         public StyleBackground backgroundImage;
     }
     public enum StyleKeyword { Undefined, Null, Auto, None, Initial }
-    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(StyleKeyword k) { } }
+    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } }
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }

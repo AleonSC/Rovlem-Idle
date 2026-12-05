@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// A clip = one PNG strip of square frames in Resources/Art/Anim (made by Tools/ArtGen/anim.py).
+    /// Frames are cut into Sprites once and cached.
+    /// </summary>
+    public sealed class Clip
+    {
+        public readonly string Name;
+        public readonly Sprite[] Frames;
+        public int Count { get { return Frames.Length; } }
+
+        Clip(string name, Sprite[] frames) { Name = name; Frames = frames; }
+
+        static readonly Dictionary<string, Clip> cache = new Dictionary<string, Clip>();
+
+        /// <summary>Null if the strip doesn't exist (callers hide the animation then).</summary>
+        public static Clip Load(string name)
+        {
+            Clip clip;
+            if (cache.TryGetValue(name, out clip)) return clip;
+            var tex = Art.Load("Anim", name);
+            if (tex != null)
+            {
+                int size = tex.height, n = Math.Max(1, tex.width / size);
+                var frames = new Sprite[n];
+                for (int i = 0; i < n; i++)
+                    frames[i] = Sprite.Create(tex, new Rect(i * size, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                clip = new Clip(name, frames);
+            }
+            cache[name] = clip;
+            return clip;
+        }
+    }
+
+    /// <summary>
+    /// Plays clips on a UI element. Time comes from Tick(dt) (called by the owning panel's Refresh),
+    /// or a caller can pick frames itself with Show() (e.g. the player's swing follows action progress).
+    /// </summary>
+    public sealed class AnimSprite : VisualElement
+    {
+        Clip clip;
+        float time, fps;
+        bool loop;
+        Action onDone;
+        Sprite shown;
+
+        public Clip Current { get { return clip; } }
+
+        public AnimSprite(int px, params string[] classes)
+        {
+            AddToClassList("sprite");
+            AddToClassList("anim-sprite");
+            foreach (var c in classes) AddToClassList(c);
+            style.width = px;
+            style.height = px;
+            pickingMode = PickingMode.Ignore;
+        }
+
+        public void Play(Clip c, float framesPerSecond, bool looping, Action whenDone = null)
+        {
+            clip = c;
+            fps = framesPerSecond;
+            loop = looping;
+            onDone = whenDone;
+            time = 0;
+            Show(c, 0);
+        }
+
+        /// <summary>Show one frame and stop clip playback.</summary>
+        public void Show(Clip c, int frame)
+        {
+            if (c == null || c.Count == 0) return;
+            if (c != clip) { clip = c; fps = 0; onDone = null; }
+            var s = c.Frames[Math.Max(0, Math.Min(c.Count - 1, frame))];
+            if (s == shown) return;
+            shown = s;
+            style.backgroundImage = new StyleBackground(s);
+        }
+
+        public void Tick(float dt)
+        {
+            if (clip == null || fps <= 0) return;
+            time += dt;
+            int i = (int)(time * fps);
+            if (i >= clip.Count)
+            {
+                if (loop) i %= clip.Count;
+                else
+                {
+                    var done = onDone;
+                    onDone = null;
+                    fps = 0;
+                    ShowFrame(clip.Count - 1);
+                    if (done != null) done();
+                    return;
+                }
+            }
+            ShowFrame(i);
+        }
+
+        void ShowFrame(int i)
+        {
+            var s = clip.Frames[i];
+            if (s == shown) return;
+            shown = s;
+            style.backgroundImage = new StyleBackground(s);
+        }
+    }
+}

@@ -8,7 +8,8 @@ a style decides resolution, anti-aliasing, outline and lighting:
 
 Usage:
   python3 Tools/ArtGen/artgen.py sample            # style comparison sheet -> Tools/ArtGen/out/
-  python3 Tools/ArtGen/artgen.py build [style]     # write Assets/Resources/Art/** + contact sheet
+  python3 Tools/ArtGen/artgen.py build [style]     # write Assets/Resources/Art/** + contact sheet + anim strips
+  python3 Tools/ArtGen/anim.py preview             # chop_preview.gif + chop_frames.png
 """
 import math
 import os
@@ -657,6 +658,8 @@ def build(style_name):
         sprites.append((folder, sid, img))
     contact_sheet(sprites)
     print("built %d sprites (%s)" % (len(sprites), style_name))
+    import anim  # work-scene animation strips use these sprites
+    anim.build()
 
 
 def contact_sheet(sprites, px=96, cols=8):

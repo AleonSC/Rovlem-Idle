@@ -419,7 +419,15 @@ static class Tests
             if (sk.Kind == SkillKind.Gathering)
                 foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
         }
-        foreach (var id in new[] { "Skills/bank", "Skills/combat", "Characters/player" })
+        // Skills with a work scene (a background strip) need every clip for every node.
+        foreach (var sk in content.SkillList)
+        {
+            if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) continue;
+            foreach (var n in sk.Nodes)
+                foreach (var clip in new[] { "idle", "chop", "fall", "stump", "grow" })
+                    if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+        }
+        foreach (var id in new[] { "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }

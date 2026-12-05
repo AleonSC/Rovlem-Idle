@@ -46,6 +46,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
+- Work scene (`WorkScene.cs`): animated banner at the top of the Woodcutting panel. The player's axe winds up with
+  the action's progress and lands when the log drops. The tree shakes and wood chips fly, and the loot pops up.
+  Every 5th log the tree falls, leaving a stump, and regrows. Click the scene to swing faster, or to start chopping.
+  A skill gets a scene when `bg_<skill>` and `<node>_idle/chop/fall/stump/grow` strips exist.
 - Art: 32x32 pixel sprites shown at 32/64/96 px (`Art.cs`). Node sprites wobble on every action and click;
   fighters shake when hit. Anything without a sprite falls back to coloured initials.
 
@@ -54,6 +58,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   `python3 Tools/ArtGen/artgen.py build` writes `Assets/Resources/Art/{Items,Nodes,Monsters,Characters,Skills}/<id>.png`
   and a contact sheet to `Tools/ArtGen/out/`.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
+- `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
+  `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames.
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
 - The core tests fail if an item, gathering node, monster or skill has no sprite.
 

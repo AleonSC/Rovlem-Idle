@@ -226,6 +226,34 @@ Label { padding: 0; margin: 0; white-space: normal; }
     color: var(--gold-bright); font-size: 13px; -unity-font-style: bold;
 }
 
+/* Work scene (WorkScene.cs): 48px frames at 3x over a tiled 128x48 background at 3x. */
+.work-scene {
+    height: 144px; margin-bottom: 12px;
+    border-radius: 10px; border-width: 1px; border-color: var(--border);
+    overflow: hidden;
+    background-color: #232b38;
+}
+.scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
+.scene-bg-tile { height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
+.scene-stage { position: absolute; left: 40px; bottom: 0; height: 144px; flex-direction: row; align-items: flex-end; }
+.scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.scene-popup {
+    position: absolute; top: 40px;
+    flex-direction: row; align-items: center;
+    transition-property: translate, opacity; transition-duration: 0.9s; transition-timing-function: ease-out;
+}
+.scene-popup-rise { translate: 0 -44px; opacity: 0; }
+.scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
+.scene-caption {
+    position: absolute; right: 12px; bottom: 8px;
+    padding: 3px 10px; border-radius: 8px;
+    background-color: rgba(18, 16, 14, 0.7);
+    font-size: 12px; color: var(--text);
+}
+.work-scene:hover { border-color: var(--gold-dark); }
+.portrait .scene-stage { left: 8px; }
+.portrait .scene-caption { left: 8px; right: auto; top: 8px; bottom: auto; }
+
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
 /* Node cards */
