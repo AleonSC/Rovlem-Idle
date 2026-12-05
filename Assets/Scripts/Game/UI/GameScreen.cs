@@ -28,7 +28,9 @@ namespace Rovlem.Unity.UI
         long shownCoins = -1;
 
         // Sidebar + content
-        readonly ScrollView sidebar;
+        readonly VisualElement sidebar;
+        readonly Carousel carousel;
+        readonly Dictionary<string, NavItem> navByKey = new Dictionary<string, NavItem>();
         readonly VisualElement content;
         readonly List<NavItem> navItems = new List<NavItem>();
         readonly Dictionary<string, Panel> panels = new Dictionary<string, Panel>();
@@ -44,13 +46,18 @@ namespace Rovlem.Unity.UI
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
 
+        /// <summary>One sidebar entry; the carousel shows it several times, so it holds every copy's elements.</summary>
         sealed class NavItem
         {
             public string Key;
             public string SkillId;
-            public VisualElement Root;
-            public Label Level;
-            public Bar Xp;
+            public readonly List<VisualElement> Roots = new List<VisualElement>();
+            public readonly List<Label> Levels = new List<Label>();
+            public readonly List<Bar> Xps = new List<Bar>();
+
+            public void SetLevel(string text) { foreach (var l in Levels) Ui.SetText(l, text); }
+            public void SetXp(double p) { foreach (var b in Xps) b.Set(p); }
+            public void SetClass(string cls, bool on) { foreach (var r in Roots) r.EnableInClassList(cls, on); }
         }
 
         public GameScreen(GameRunner runner) : base("screen", "game-screen")
@@ -101,8 +108,9 @@ namespace Rovlem.Unity.UI
 
             // ---- Body ----
             var body = Ui.Div("body");
-            sidebar = new ScrollView();
-            sidebar.AddToClassList("sidebar");
+            sidebar = Ui.Div("sidebar");
+            carousel = new Carousel(FillNav, "nav-carousel");
+            sidebar.Add(carousel);
             content = Ui.Div("content");
             body.Add(sidebar);
             body.Add(content);
@@ -150,55 +158,76 @@ namespace Rovlem.Unity.UI
 
         void BuildSidebar()
         {
-            sidebar.Clear();
             navItems.Clear();
-            if (game == null) return;
-            AddNav(BankKey, null, "Bank");
-            AddNav(ShopKey, null, "Shop");
-            AddNav(CombatKey, null, "Combat");
-            Section("Gathering", SkillKind.Gathering);
-            Section("Processing", SkillKind.Processing);
-            Section("Combat skills", SkillKind.Combat);
-            sidebar.Add(Ui.Text("Collection", "nav-section"));
-            AddNav(PetsKey, null, "Pets");
-            AddNav(CompletionKey, null, "Completion log");
-            AddNav(StatsKey, null, "Statistics");
+            navByKey.Clear();
+            carousel.Rebuild();
         }
 
-        void Section(string title, SkillKind kind)
+        /// <summary>One copy of the sidebar list; the carousel calls this once per copy.</summary>
+        void FillNav(VisualElement copy)
+        {
+            if (game == null) return;
+            AddNav(copy, BankKey, null, "Bank");
+            AddNav(copy, ShopKey, null, "Shop");
+            AddNav(copy, CombatKey, null, "Combat");
+            Section(copy, "Gathering", SkillKind.Gathering);
+            Section(copy, "Processing", SkillKind.Processing);
+            Section(copy, "Combat skills", SkillKind.Combat);
+            copy.Add(Ui.Text("Collection", "nav-section"));
+            AddNav(copy, PetsKey, null, "Pets");
+            AddNav(copy, CompletionKey, null, "Completion log");
+            AddNav(copy, StatsKey, null, "Statistics");
+            // Marks where the list starts over.
+            var divider = Ui.Div("carousel-divider");
+            divider.Add(Ui.Div("divider-line"));
+            divider.Add(Ui.Div("divider-gem"));
+            divider.Add(Ui.Div("divider-line"));
+            copy.Add(divider);
+        }
+
+        void Section(VisualElement copy, string title, SkillKind kind)
         {
             bool any = false;
             foreach (var s in game.Content.SkillList)
             {
                 if (s.Kind != kind) continue;
-                if (!any) sidebar.Add(Ui.Text(title, "nav-section"));
+                if (!any) copy.Add(Ui.Text(title, "nav-section"));
                 any = true;
-                AddNav(s.Id, s.Id, s.Name);
+                AddNav(copy, s.Id, s.Id, s.Name);
             }
         }
 
-        void AddNav(string key, string skillId, string label)
+        void AddNav(VisualElement copy, string key, string skillId, string label)
         {
-            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item") };
+            NavItem item;
+            if (!navByKey.TryGetValue(key, out item))
+            {
+                item = new NavItem { Key = key, SkillId = skillId };
+                navByKey[key] = item;
+                navItems.Add(item);
+            }
+            var root = Ui.Div("nav-item");
             string iconId = skillId ?? key.Substring(1);
             var dot = Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon");
             var col = Ui.Div("nav-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(label, "nav-label"));
-            item.Level = Ui.Text("", "nav-level");
-            row.Add(item.Level);
+            var level = Ui.Text("", "nav-level");
+            item.Levels.Add(level);
+            row.Add(level);
             col.Add(row);
             if (skillId != null)
             {
-                item.Xp = new Bar("bar-thin");
-                item.Xp.SetColor(Theme.Skill(skillId));
-                col.Add(item.Xp);
+                var xp = new Bar("bar-thin");
+                xp.SetColor(Theme.Skill(skillId));
+                item.Xps.Add(xp);
+                col.Add(xp);
             }
-            item.Root.Add(dot);
-            item.Root.Add(col);
-            item.Root.RegisterCallback<ClickEvent>(e => Select(key));
-            navItems.Add(item);
-            sidebar.Add(item.Root);
+            root.Add(dot);
+            root.Add(col);
+            root.RegisterCallback<ClickEvent>(e => { if (!carousel.Dragged) Select(key); });
+            item.Roots.Add(root);
+            copy.Add(root);
         }
 
         void Select(string key)
@@ -219,12 +248,12 @@ namespace Rovlem.Unity.UI
             shown = p;
             content.Add(p.Root);
             p.OnShow();
-            foreach (var n in navItems) n.Root.EnableInClassList("selected", n.Key == key);
+            foreach (var n in navItems) n.SetClass("selected", n.Key == key);
         }
 
         public void SetPortrait(bool portrait)
         {
-            sidebar.mode = portrait ? ScrollViewMode.Horizontal : ScrollViewMode.Vertical;
+            carousel.SetHorizontal(portrait);
         }
 
         // ---------------- Events -> toasts ----------------
@@ -326,24 +355,25 @@ namespace Rovlem.Unity.UI
                 if (n.SkillId != null)
                 {
                     var ss = st.Skill(n.SkillId);
-                    Ui.SetText(n.Level, ss.Level.ToString());
-                    n.Xp.Set(XpTable.ProgressToNext(ss.Xp));
+                    n.SetLevel(ss.Level.ToString());
+                    n.SetXp(XpTable.ProgressToNext(ss.Xp));
                     var sa = action as SkillAction;
                     active = sa != null && sa.Skill.Id == n.SkillId;
                 }
-                else if (n.Key == BankKey) Ui.SetText(n.Level, st.Bank.DistinctItems.ToString());
-                else if (n.Key == ShopKey) Ui.SetText(n.Level, AffordableCount() > 0 ? AffordableCount() + " new" : "");
-                else if (n.Key == PetsKey) Ui.SetText(n.Level, st.Pets.Count + "/" + game.Content.PetList.Count);
+                else if (n.Key == BankKey) n.SetLevel(st.Bank.DistinctItems.ToString());
+                else if (n.Key == ShopKey) n.SetLevel(AffordableCount() > 0 ? AffordableCount() + " new" : "");
+                else if (n.Key == PetsKey) n.SetLevel(st.Pets.Count + "/" + game.Content.PetList.Count);
                 else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)
-                    Ui.SetText(n.Level, LogUi.Pct(Completion.Of(game.Content, st).Overall.Fraction));
+                    n.SetLevel(LogUi.Pct(Completion.Of(game.Content, st).Overall.Fraction));
                 else if (n.Key == CombatKey)
                 {
                     active = action is CombatAction;
-                    Ui.SetText(n.Level, active ? "fighting" : "");
+                    n.SetLevel(active ? "fighting" : "");
                 }
-                n.Root.EnableInClassList("active", active);
+                n.SetClass("active", active);
             }
 
+            carousel.Tick(Time.unscaledDeltaTime);
             if (shown != null) shown.Refresh();
             toasts.Refresh();
             modal.Refresh();

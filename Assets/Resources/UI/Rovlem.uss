@@ -181,8 +181,42 @@ Label { padding: 0; margin: 0; white-space: normal; }
     width: 230px;
     background-color: var(--panel);
     border-right-width: 1px; border-color: var(--border);
-    padding: 10px 8px;
 }
+
+/* Endless carousel (Carousel.cs): 3 copies end to end, wrapped by one copy; faded ends + chevrons. */
+.carousel { flex-grow: 1; overflow: hidden; }
+.carousel-track { position: absolute; left: 0; right: 0; top: 0; }
+.carousel-copy { padding: 0 8px; }
+.carousel-fade { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.fade-start { left: 0; right: 0; top: 0; height: 56px; }
+.fade-end { left: 0; right: 0; bottom: 0; height: 56px; }
+.carousel-chevron {
+    position: absolute; left: 50%; width: 26px; height: 26px; margin-left: -13px;
+    align-items: center; justify-content: center; border-radius: 13px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); opacity: 0.8;
+    transition-property: opacity, background-color, border-color; transition-duration: 0.12s;
+}
+.carousel-chevron:hover { opacity: 1; background-color: var(--panel-2); border-color: var(--gold-dark); }
+.carousel-chevron:active { scale: 0.9 0.9; }
+.chevron-start { top: 2px; }
+.chevron-end { bottom: 2px; }
+.chevron-icon { width: 24px; height: 16px; -unity-background-scale-mode: stretch-to-fill; }
+.carousel.no-loop .carousel-fade, .carousel.no-loop .carousel-chevron, .carousel.no-loop .carousel-divider { display: none; }
+.carousel-divider { flex-direction: row; align-items: center; justify-content: center; height: 30px; }
+.divider-line { width: 58px; height: 1px; background-color: var(--border); }
+.divider-gem { width: 8px; height: 8px; margin: 0 12px; rotate: 45deg; background-color: var(--gold-dark); }
+
+.carousel.horizontal .carousel-track { right: auto; bottom: 0; flex-direction: row; }
+.carousel.horizontal .carousel-copy { flex-direction: row; align-items: center; padding: 6px 0; }
+.carousel.horizontal .fade-start { right: auto; bottom: 0; width: 48px; height: auto; }
+.carousel.horizontal .fade-end { left: auto; top: 0; width: 48px; height: auto; }
+.carousel.horizontal .carousel-chevron { left: auto; top: 50%; margin-left: 0; margin-top: -13px; }
+.carousel.horizontal .chevron-start { left: 2px; }
+.carousel.horizontal .chevron-end { right: 2px; bottom: auto; }
+.carousel.horizontal .chevron-icon { width: 16px; height: 24px; }
+.carousel.horizontal .carousel-divider { width: 30px; height: 50px; flex-direction: column; }
+.carousel.horizontal .divider-line { width: 1px; height: 14px; }
+.carousel.horizontal .divider-gem { margin: 6px 0; }
 .nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
 .nav-icon { margin-right: 10px; }
 .action-icon { margin-right: 10px; }
@@ -462,8 +496,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }
 .portrait .topbar-right { flex-grow: 1; justify-content: flex-end; }
 .portrait .body { flex-direction: column-reverse; }
-.portrait .sidebar { width: auto; height: 74px; padding: 6px; border-right-width: 0; border-top-width: 1px; }
-.portrait .sidebar .unity-scroll-view__content-container { flex-direction: row; }
+.portrait .sidebar { width: auto; height: 74px; border-right-width: 0; border-top-width: 1px; }
 .portrait .nav-section { display: none; }
 .portrait .nav-icon { margin-right: 6px; }
 .portrait .nav-item { width: 124px; margin-right: 4px; border-left-width: 0; border-bottom-width: 3px; }

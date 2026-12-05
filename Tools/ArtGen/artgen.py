@@ -1015,8 +1015,34 @@ def build(style_name):
         sprites.append((folder, sid, img))
     contact_sheet(sprites)
     print("built %d sprites (%s)" % (len(sprites), style_name))
+    ui_assets()
     import anim  # work-scene animation strips use these sprites
     anim.build()
+
+
+def ui_assets():
+    """Art/Ui: carousel edge fades (sidebar colour -> transparent) and 12x8 chevrons shown at 2x."""
+    d = os.path.join(ART, "Ui")
+    os.makedirs(d, exist_ok=True)
+    panel = hexc("#1c1815")[:3]
+    n = 64
+    ramp = [int(255 * (1 - i / (n - 1)) ** 1.6) for i in range(n)]  # opaque at the edge
+    for name, size, at in (("fade_top", (1, n), lambda i: (0, i)), ("fade_bottom", (1, n), lambda i: (0, n - 1 - i)),
+                           ("fade_left", (n, 1), lambda i: (i, 0)), ("fade_right", (n, 1), lambda i: (n - 1 - i, 0))):
+        img = Image.new("RGBA", size)
+        for i, a in enumerate(ramp):
+            img.putpixel(at(i), panel + (a,))
+        img.save(os.path.join(d, name + ".png"))
+    gold = hexc("#d9ad55")
+    up = Image.new("RGBA", (12, 8))
+    for k in range(6):  # 2px-thick "^", rows 1..6
+        for x in (5 - k, 6 - k, 5 + k, 6 + k):
+            up.putpixel((x, k + 1), gold)
+    up.save(os.path.join(d, "chevron_up.png"))
+    up.transpose(Image.FLIP_TOP_BOTTOM).save(os.path.join(d, "chevron_down.png"))
+    left = up.rotate(90, expand=True)
+    left.save(os.path.join(d, "chevron_left.png"))
+    left.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, "chevron_right.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

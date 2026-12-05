@@ -24,7 +24,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `SkillPanel`, `BankPanel`, `ShopPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `SkillPanel`, `BankPanel`, `ShopPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -68,6 +68,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).
+- Sidebar: an endless carousel (`Carousel.cs`) with no scrollbar. The list repeats with a ◆ divider, the top and
+  bottom fade out, and gold chevrons scroll 3 entries. Wheel and drag (with fling) also work. Portrait: the bottom
+  tab strip loops sideways. If everything fits, it doesn't loop.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
   Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.

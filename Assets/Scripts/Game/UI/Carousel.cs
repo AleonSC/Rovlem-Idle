@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Endless list with no scrollbar: the content is built three times end to end and the scroll
+    /// position wraps by one copy, so it loops forever. Mouse wheel, drag (with fling) and the two
+    /// chevrons scroll it with easing; the ends fade out. Vertical in the sidebar, horizontal in the
+    /// portrait tab strip. When one copy fits, it stops looping and hides the fades and chevrons.
+    /// Clicks on items should check <see cref="Dragged"/> so a drag doesn't also select.
+    /// </summary>
+    public sealed class Carousel : VisualElement
+    {
+        const int Copies = 3;
+        const float DragThreshold = 6f, WheelPixels = 18f, Ease = 14f;
+
+        readonly Action<VisualElement> fillCopy;
+        readonly VisualElement track;
+        readonly List<VisualElement> copies = new List<VisualElement>();
+        readonly VisualElement fadeStart, fadeEnd;
+        readonly VisualElement chevronStart, chevronEnd;
+        readonly VisualElement chevronStartIcon, chevronEndIcon;
+
+        bool horizontal, looping;
+        float offset, target, copyLength;
+        bool pressing;
+        int pointerId = -1;
+        float pressPos, pressOffset, lastPos, lastTime, velocity;
+
+        /// <summary>True from a drag past the threshold until the next press (items ignore that click).</summary>
+        public bool Dragged { get; private set; }
+
+        /// <summary>Pixels one chevron click scrolls (about three items).</summary>
+        public float Step = 150f;
+
+        public Carousel(Action<VisualElement> fillCopy, params string[] classes)
+        {
+            this.fillCopy = fillCopy;
+            AddToClassList("carousel");
+            foreach (var c in classes) AddToClassList(c);
+            track = Ui.Div("carousel-track");
+            Add(track);
+
+            fadeStart = Ui.Div("carousel-fade", "fade-start");
+            fadeEnd = Ui.Div("carousel-fade", "fade-end");
+            fadeStart.pickingMode = PickingMode.Ignore;
+            fadeEnd.pickingMode = PickingMode.Ignore;
+            Add(fadeStart);
+            Add(fadeEnd);
+
+            chevronStart = Ui.Div("carousel-chevron", "chevron-start");
+            chevronEnd = Ui.Div("carousel-chevron", "chevron-end");
+            chevronStartIcon = Ui.Div("chevron-icon");
+            chevronEndIcon = Ui.Div("chevron-icon");
+            chevronStart.Add(chevronStartIcon);
+            chevronEnd.Add(chevronEndIcon);
+            chevronStart.RegisterCallback<ClickEvent>(e => { target -= Step; e.StopPropagation(); });
+            chevronEnd.RegisterCallback<ClickEvent>(e => { target += Step; e.StopPropagation(); });
+            Add(chevronStart);
+            Add(chevronEnd);
+
+            RegisterCallback<WheelEvent>(OnWheel);
+            RegisterCallback<PointerDownEvent>(OnDown);
+            RegisterCallback<PointerMoveEvent>(OnMove);
+            RegisterCallback<PointerUpEvent>(OnUp);
+            SetHorizontal(false);
+        }
+
+        /// <summary>Rebuild every copy (call when the items change).</summary>
+        public void Rebuild()
+        {
+            track.Clear();
+            copies.Clear();
+            for (int i = 0; i < Copies; i++)
+            {
+                var copy = Ui.Div("carousel-copy");
+                fillCopy(copy);
+                copies.Add(copy);
+                track.Add(copy);
+            }
+            copyLength = 0;
+        }
+
+        public void SetHorizontal(bool on)
+        {
+            horizontal = on;
+            EnableInClassList("horizontal", on);
+            Art.Set(fadeStart, Art.Load("Ui", on ? "fade_left" : "fade_top"));
+            Art.Set(fadeEnd, Art.Load("Ui", on ? "fade_right" : "fade_bottom"));
+            Art.Set(chevronStartIcon, Art.Load("Ui", on ? "chevron_left" : "chevron_up"));
+            Art.Set(chevronEndIcon, Art.Load("Ui", on ? "chevron_right" : "chevron_down"));
+            Step = on ? 390f : 150f;
+            copyLength = 0; // re-measure
+        }
+
+        // ---------------- Input ----------------
+
+        void OnWheel(WheelEvent e)
+        {
+            if (!looping) return;
+            target += e.delta.y * WheelPixels;
+            e.StopPropagation();
+        }
+
+        void OnDown(PointerDownEvent e)
+        {
+            Dragged = false;
+            if (!looping) return;
+            pressing = true;
+            pointerId = e.pointerId;
+            pressPos = lastPos = Axis(e.position);
+            pressOffset = offset;
+            lastTime = Time.unscaledTime;
+            velocity = 0;
+        }
+
+        void OnMove(PointerMoveEvent e)
+        {
+            if (!pressing || e.pointerId != pointerId) return;
+            float pos = Axis(e.position);
+            if (!Dragged && Mathf.Abs(pos - pressPos) > DragThreshold)
+            {
+                Dragged = true;
+                this.CapturePointer(pointerId);
+            }
+            if (!Dragged) return;
+            float now = Time.unscaledTime, dt = Mathf.Max(0.001f, now - lastTime);
+            velocity = Mathf.Lerp(velocity, -(pos - lastPos) / dt, 0.5f);
+            lastPos = pos;
+            lastTime = now;
+            offset = target = pressOffset - (pos - pressPos);
+            Wrap();
+            pressOffset = offset + (pos - pressPos); // keep the drag anchored across a wrap
+        }
+
+        void OnUp(PointerUpEvent e)
+        {
+            if (!pressing || e.pointerId != pointerId) return;
+            pressing = false;
+            if (this.HasPointerCapture(pointerId)) this.ReleasePointer(pointerId);
+            if (Dragged) target = offset + velocity * 0.25f; // fling
+        }
+
+        float Axis(Vector3 p) { return horizontal ? p.x : p.y; }
+
+        // ---------------- Per frame ----------------
+
+        /// <summary>Measure, ease towards the target and place the track. Call every frame.</summary>
+        public void Tick(float dt)
+        {
+            if (copies.Count == 0) return;
+            float length = horizontal ? copies[0].layout.width : copies[0].layout.height;
+            float view = horizontal ? layout.width : layout.height;
+            if (float.IsNaN(length) || float.IsNaN(view) || length <= 0) return;
+
+            bool loop = length > view + 1;
+            if (loop != looping || Mathf.Abs(length - copyLength) > 0.5f)
+            {
+                // Start (or re-measure) on the middle copy, keeping the place within the list.
+                float within = copyLength > 0 ? Mod(offset, copyLength) / copyLength * length : 0;
+                looping = loop;
+                copyLength = length;
+                offset = target = looping ? length + within : 0;
+                EnableInClassList("no-loop", !looping);
+                for (int i = 1; i < copies.Count; i++) Ui.Show(copies[i], looping);
+            }
+            if (looping && !(pressing && Dragged))
+            {
+                offset += (target - offset) * (1 - Mathf.Exp(-Ease * dt));
+                if (Mathf.Abs(target - offset) < 0.25f) offset = target;
+                Wrap();
+            }
+            if (horizontal) { track.style.left = -Mathf.Round(offset); track.style.top = 0; }
+            else { track.style.top = -Mathf.Round(offset); track.style.left = 0; }
+        }
+
+        /// <summary>Keep the offset on the middle copy; the target moves with it so easing carries on.</summary>
+        void Wrap()
+        {
+            if (!looping) return;
+            while (offset < copyLength) { offset += copyLength; target += copyLength; }
+            while (offset >= 2 * copyLength) { offset -= copyLength; target -= copyLength; }
+        }
+
+        static float Mod(float a, float m) { return ((a % m) + m) % m; }
+    }
+}

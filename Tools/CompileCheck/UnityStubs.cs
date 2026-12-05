@@ -44,6 +44,14 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
+    public static class Mathf
+    {
+        public static float Abs(float v) { return Math.Abs(v); }
+        public static float Max(float a, float b) { return Math.Max(a, b); }
+        public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
+        public static float Exp(float v) { return (float)Math.Exp(v); }
+        public static float Round(float v) { return (float)Math.Round(v); }
+    }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
     public static class Screen { public static int width, height; }
     public static class Debug
@@ -61,7 +69,8 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class SerializeField : Attribute { }
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
     public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } }
-    public struct Rect { public Rect(float x, float y, float w, float h) { } }
+    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } }
+    public struct Vector3 { public float x, y, z; }
     public class GUIStyle { public static implicit operator GUIStyle(string s) { return new GUIStyle(); } }
     public class GUILayoutOption { }
     public static class GUI { public static bool enabled; }
@@ -117,9 +126,19 @@ namespace UnityEngine.UIElements
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
-    public class EventBase { }
+    public class EventBase { public void StopPropagation() { } }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
+    public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
+    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
+    public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; }
+    public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; }
+    public static class PointerCaptureHelper
+    {
+        public static void CapturePointer(this VisualElement e, int id) { }
+        public static void ReleasePointer(this VisualElement e, int id) { }
+        public static bool HasPointerCapture(this VisualElement e, int id) { return false; }
+    }
     public delegate void EventCallback<in TEventType>(TEventType evt);
     public class IPanel { }
     public class VisualElement
@@ -132,6 +151,7 @@ namespace UnityEngine.UIElements
         public IPanel panel;
         public VisualElement parent;
         public int childCount;
+        public Rect layout;
         public void Add(VisualElement child) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
