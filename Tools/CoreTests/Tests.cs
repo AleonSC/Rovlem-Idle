@@ -37,6 +37,7 @@ static class Tests
         Run("Format helpers", FormatHelpers);
         Run("Selling items", Selling);
         Run("All content has art", ContentArt);
+        Run("Every skill and theme has its USS colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
         Run("Pets: drop, bonus, never twice", PetsDrop);
@@ -661,6 +662,16 @@ static class Tests
         var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
         d.Remove("upgrades");
         Check(SaveSerializer.FromJson(Json.Write(d)).Upgrades.Count == 0, "older saves load with no upgrades");
+    }
+
+    static void UssColours()
+    {
+        // Theme (UiKit.cs) hands out ".tone-skill-<id>" classes; Rovlem.uss must define them and their variable.
+        var uss = File.ReadAllText("Assets/Resources/UI/Rovlem.uss");
+        foreach (var sk in content.SkillList)
+            Check(uss.Contains(".tone-skill-" + sk.Id + " {") && uss.Contains("--skill-" + sk.Id + ":"), "USS colour for skill " + sk.Id);
+        foreach (var c in content.CosmeticList)
+            Check(c.IsDefault || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
     }
 
     static void CosmeticsRules()

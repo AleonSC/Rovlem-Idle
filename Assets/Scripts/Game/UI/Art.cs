@@ -71,12 +71,12 @@ namespace Rovlem.Unity.UI
             e.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
         }
 
-        /// <summary>Rounded dark tile with a coloured bottom edge holding a 2x sprite (panel headers, cards).</summary>
-        public static VisualElement Badge(Texture2D tex, string fallbackName, Color edge, string extraClass = null)
+        /// <summary>Rounded dark tile with a toned bottom edge holding a 2x sprite (panel headers, cards).</summary>
+        public static VisualElement Badge(Texture2D tex, string fallbackName, string tone, string extraClass = null)
         {
             var b = Ui.Div("badge");
             if (extraClass != null) b.AddToClassList(extraClass);
-            b.style.borderBottomColor = edge;
+            Theme.Tint(b, tone);
             b.Add(Sprite(tex, Px2, fallbackName));
             return b;
         }

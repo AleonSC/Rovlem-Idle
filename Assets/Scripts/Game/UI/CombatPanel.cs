@@ -57,12 +57,12 @@ namespace Rovlem.Unity.UI
             pArt.Add(playerSplats);
             playerCard.Add(pArt);
             playerHp = new Bar("bar-hp");
-            playerHp.SetColor(Theme.Good);
+            playerHp.SetTone(Theme.Good);
             playerCard.Add(playerHp);
             playerHpText = Ui.Text("", "small", "center");
             playerCard.Add(playerHpText);
             playerSwing = new Bar("bar-thin");
-            playerSwing.SetColor(Theme.Gold);
+            playerSwing.SetTone(Theme.Gold);
             playerCard.Add(playerSwing);
             arena.Add(playerCard);
 
@@ -87,12 +87,12 @@ namespace Rovlem.Unity.UI
             mArt.Add(monsterSplats);
             monsterCard.Add(mArt);
             monsterHp = new Bar("bar-hp");
-            monsterHp.SetColor(Theme.Danger);
+            monsterHp.SetTone(Theme.Danger);
             monsterCard.Add(monsterHp);
             monsterHpText = Ui.Text("", "small", "center");
             monsterCard.Add(monsterHpText);
             monsterSwing = new Bar("bar-thin");
-            monsterSwing.SetColor(Theme.Danger);
+            monsterSwing.SetTone(Theme.Danger);
             monsterCard.Add(monsterSwing);
             arena.Add(monsterCard);
             scroll.Add(arena);

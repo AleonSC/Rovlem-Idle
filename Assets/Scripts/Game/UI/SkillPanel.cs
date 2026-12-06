@@ -29,10 +29,10 @@ namespace Rovlem.Unity.UI
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
-            var color = Theme.Skill(skill.Id);
+            var tone = Theme.Skill(skill.Id);
 
             var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill(skill.Id), skill.Name, color));
+            header.Add(Art.Badge(Art.Skill(skill.Id), skill.Name, tone));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
@@ -40,7 +40,7 @@ namespace Rovlem.Unity.UI
             row.Add(levelText);
             col.Add(row);
             xpBar = new Bar("bar-xp");
-            xpBar.SetColor(color);
+            xpBar.SetTone(tone);
             col.Add(xpBar);
             xpText = Ui.Text("", "dim", "small");
             col.Add(xpText);
@@ -63,7 +63,7 @@ namespace Rovlem.Unity.UI
                 hpRow.Add(hpText);
                 hp.Add(hpRow);
                 hpBar = new Bar("bar-hp");
-                hpBar.SetColor(Theme.Good);
+                hpBar.SetTone(Theme.Good);
                 hp.Add(hpBar);
                 Root.Add(hp);
             }
@@ -110,7 +110,7 @@ namespace Rovlem.Unity.UI
                 double max = PlayerHealth.Max(st);
                 double hp = st.PlayerHp < 0 ? max : st.PlayerHp;
                 hpBar.Set(hp / max);
-                hpBar.SetColor(hp < max * 0.3 ? Theme.Danger : Theme.Good);
+                hpBar.SetTone(hp < max * 0.3 ? Theme.Danger : Theme.Good);
                 var food = game.Content.Item(st.FoodItemId);
                 Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " +
                     (food != null ? food.Name + " ×" + Format.Compact(st.Bank.Count(food.Id)) : "none (pick one in the bank)"));
@@ -152,12 +152,12 @@ namespace Rovlem.Unity.UI
             {
                 this.panel = panel;
                 Node = node;
-                var color = Theme.Skill(node.SkillId);
+                var tone = Theme.Skill(node.SkillId);
                 Root = Ui.Div("card", "node-card");
                 Root.RegisterCallback<ClickEvent>(e => panel.OnCardClicked(this));
 
                 var art = Ui.Div("node-art");
-                art.style.borderBottomColor = color;
+                Theme.Tint(art, tone);
                 sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
                 art.Add(sprite);
                 status = Ui.Text("", "node-status");
@@ -198,7 +198,7 @@ namespace Rovlem.Unity.UI
                 Root.Add(body);
 
                 progress = new Bar("bar-progress");
-                progress.SetColor(color);
+                progress.SetTone(tone);
                 Root.Add(progress);
 
                 lockText = Ui.Text("Requires level " + node.LevelRequired, "lock-text");

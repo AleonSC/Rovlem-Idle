@@ -70,7 +70,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## UI
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. Shared colours are
-  USS variables at the top of `Rovlem.uss`. Skill and item-category colours are in `Theme` (`UiKit.cs`).
+  USS variables at the top of `Rovlem.uss`. Skill and item-category colours are USS variables too (`--skill-<id>`, `--cat-<category>`); `Theme` (`UiKit.cs`) picks them as tone classes.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
@@ -86,8 +86,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
-  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. Not themed yet: colours set from
-  C# (`Theme` in `UiKit.cs`: bar fills, badges, skill colours) and a few one-off hexes in the USS.
+  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. C# never sets colours: `Theme` (`UiKit.cs`)
+  returns a tone class (`Theme.Skill(id)`, `Theme.Gold`, ...) that sets `--tone` from the palette, and bars, badges,
+  toast accents, dots and card edges paint with `var(--tone)`. Use `Bar.SetTone` / `Theme.Tint`. Not themed yet: a
+  few one-off hexes in the USS (danger reds, splats, the work-scene sky).
 , press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
@@ -117,7 +119,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 
 ## Adding things
 - **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
-- **New skill**: `ContentDb.Skill(...)` plus nodes. Gathering and processing skills need no new code.
+- **New skill**: `ContentDb.Skill(...)` plus nodes. Its colour: add the id to `Theme.skillTones` and
+  `--skill-<id>` + `.tone-skill-<id>` to `Rovlem.uss` (without them it shows gold). Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
   Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
   `LOOKS` in `anim.py`.

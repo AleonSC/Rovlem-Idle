@@ -161,10 +161,10 @@ namespace Rovlem.Unity.UI
             if (sig == pageSig) return;
             pageSig = sig;
             page.Clear();
-            var color = current.SkillId != null ? Theme.Skill(current.SkillId) : Theme.Gold;
+            var tone = current.SkillId != null ? Theme.Skill(current.SkillId) : Theme.Gold;
             var top = Ui.Div("row", "wiki-page-head");
             var badge = Ui.Div("badge");
-            badge.style.borderBottomColor = color;
+            Theme.Tint(badge, tone);
             badge.Add(Icon(current, Art.Px2));
             top.Add(badge);
             var col = Ui.Div("header-col");

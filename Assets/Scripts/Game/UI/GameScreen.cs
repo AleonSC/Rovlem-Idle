@@ -239,7 +239,7 @@ namespace Rovlem.Unity.UI
             if (skillId != null)
             {
                 var xp = new Bar("bar-thin");
-                xp.SetColor(Theme.Skill(skillId));
+                xp.SetTone(Theme.Skill(skillId));
                 item.Xps.Add(xp);
                 col.Add(xp);
             }
@@ -303,7 +303,7 @@ namespace Rovlem.Unity.UI
         void OnPetFound(PetDef pet)
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
-            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Hex("#e7a2a8"), Art.Load("Pets", pet.Id), 8f);
+            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Pet, Art.Load("Pets", pet.Id), 8f);
         }
 
         /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>
@@ -381,10 +381,10 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(actionText, action.Describe);
                 actionBar.Set(action.Progress01);
                 var sa = action as SkillAction;
-                var color = sa != null ? Theme.Skill(sa.Skill.Id) : Theme.Danger;
+                var tone = sa != null ? Theme.Skill(sa.Skill.Id) : Theme.Danger;
                 var ca = action as CombatAction;
                 Art.Set(actionIcon, sa != null ? Art.Node(sa.Node) : ca != null ? Art.Monster(ca.Monster.Id) : null);
-                actionBar.SetColor(color);
+                actionBar.SetTone(tone);
             }
 
             foreach (var n in navItems)

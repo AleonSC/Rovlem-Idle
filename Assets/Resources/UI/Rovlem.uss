@@ -25,7 +25,51 @@
     --danger: #c2483f;
     --good: #79a85a;
     --steel: #6489b3;
+    --tone: var(--gold);
 }
+
+/* Content colours (Theme in UiKit.cs picks one as a tone). A theme may override any of these too. */
+:root {
+    --pet: var(--pet);
+    --skill-woodcutting: #79a85a;
+    --skill-mining: #b07a4f;
+    --skill-fishing: #4f97bd;
+    --skill-smithing: #d0663c;
+    --skill-cooking: #d99a3f;
+    --skill-thieving: #9a72c4;
+    --skill-attack: #c2483f;
+    --skill-strength: #a8743a;
+    --skill-defence: #6489b3;
+    --skill-hitpoints: #c9566b;
+    --cat-resource: #7a6a52;
+    --cat-bar: #8f8f9a;
+    --cat-food: #c0763a;
+    --cat-equipment: #6489b3;
+    --cat-misc: #6f6475;
+}
+
+/* Tones (Theme in UiKit.cs): set --tone; toned parts paint with var(--tone). */
+.tone-gold { --tone: var(--gold); }
+.tone-danger { --tone: var(--danger); }
+.tone-good { --tone: var(--good); }
+.tone-steel { --tone: var(--steel); }
+.tone-dim { --tone: var(--text-dim); }
+.tone-pet { --tone: var(--pet); }
+.tone-skill-woodcutting { --tone: var(--skill-woodcutting); }
+.tone-skill-mining { --tone: var(--skill-mining); }
+.tone-skill-fishing { --tone: var(--skill-fishing); }
+.tone-skill-smithing { --tone: var(--skill-smithing); }
+.tone-skill-cooking { --tone: var(--skill-cooking); }
+.tone-skill-thieving { --tone: var(--skill-thieving); }
+.tone-skill-attack { --tone: var(--skill-attack); }
+.tone-skill-strength { --tone: var(--skill-strength); }
+.tone-skill-defence { --tone: var(--skill-defence); }
+.tone-skill-hitpoints { --tone: var(--skill-hitpoints); }
+.tone-cat-resource { --tone: var(--cat-resource); }
+.tone-cat-bar { --tone: var(--cat-bar); }
+.tone-cat-food { --tone: var(--cat-food); }
+.tone-cat-equipment { --tone: var(--cat-equipment); }
+.tone-cat-misc { --tone: var(--cat-misc); }
 
 /* ---------------- Base ---------------- */
 
@@ -59,7 +103,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     width: 10px; height: 10px;
     border-radius: 5px;
     margin-right: 10px;
-    background-color: var(--gold);
+    background-color: var(--tone);
     flex-shrink: 0;
 }
 
@@ -119,7 +163,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-color: var(--border-dark);
     overflow: hidden;
 }
-.bar-fill { height: 100%; width: 0; background-color: var(--gold); border-radius: 4px; }
+.bar-fill { height: 100%; width: 0; background-color: var(--tone); border-radius: 4px; }
 .bar-thin { height: 4px; border-width: 0; border-radius: 2px; margin-top: 4px; }
 .bar-xp { height: 10px; margin: 8px 0 4px 0; }
 .bar-hp { height: 14px; border-radius: 7px; margin-top: 10px; }
@@ -267,7 +311,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .badge {
     width: 72px; height: 72px; border-radius: 12px;
     background-color: var(--well);
-    border-width: 1px; border-color: var(--border); border-bottom-width: 3px;
+    border-width: 1px; border-color: var(--border); border-bottom-width: 3px; border-bottom-color: var(--tone);
     align-items: center; justify-content: center;
     flex-shrink: 0;
 }
@@ -323,7 +367,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-art {
     height: 112px;
     background-color: var(--well);
-    border-bottom-width: 3px;
+    border-bottom-width: 3px; border-color: var(--tone);
     align-items: center; justify-content: center;
 }
 .node-sprite {
@@ -363,6 +407,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     font-size: 12px; -unity-font-style: bold; color: var(--text);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
 }
+.item-icon.sprite-missing { background-color: var(--tone); }
 .item-icon.sprite-missing .sprite-initials { color: rgba(20, 14, 8, 0.85); }
 .icon-small .sprite-initials { font-size: 11px; }
 .item-detail { width: 260px; margin: 0 0 20px 8px; }
@@ -438,7 +483,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: rgba(239, 227, 204, 0.35); }
 .pet-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
 .pet-card.found { border-color: var(--gold-dark); }
-.pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: #e7a2a8; }
+.pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
 .pet-card .node-body > Label { margin-top: 4px; }
 .stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
 .stat-name { color: var(--text-dim); flex-direction: row; align-items: center; }
@@ -466,14 +511,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
     transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out;
 }
 .toast-in { opacity: 1; translate: 0 0; }
-.toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
+.toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--tone); }
 .toast-text { margin-left: 16px; -unity-font-style: bold; }
 .toast-level { border-color: var(--gold); }
 .toast-level .toast-text { color: var(--gold-bright); }
 .toast-mastery .toast-text { color: #a9c3e0; }
 .toast-danger { border-color: var(--danger); }
 .toast-icon { margin-left: 12px; }
-.toast-pet { border-color: #e7a2a8; background-color: #3a2a2c; }
+.toast-pet { border-color: var(--pet); background-color: #3a2a2c; }
 .toast-pet .toast-text { color: #ffd9de; }
 .toast-danger .toast-accent { background-color: var(--danger); }
 
@@ -566,6 +611,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
 .shop-group-head .dim { margin-left: 10px; }
 .upgrade-card { border-left-width: 3px; justify-content: space-between; }
+.card.upgrade-card { border-left-color: var(--tone); }
 .upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }
 .upgrade-card.owned { opacity: 0.75; }
 .upgrade-card.locked { opacity: 0.6; }
@@ -689,6 +735,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     --border: #4a2c22; --border-dark: #2e1c16; --border-light: #6e3f2c; --btn-hover: #432a20;
     --text: #f4e0cf; --text-dim: #b08a74;
     --gold: #e8743a; --gold-bright: #ffa35c; --gold-dark: #8c3f1d; --on-gold: #200b03;
+    --tone: var(--gold);
 }
 .theme_frost {
     --bg: #0d1116; --bg-deep: #080b0f; --panel: #151b23; --panel-2: #1c2430; --panel-3: #26303e;
@@ -696,6 +743,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     --border: #2f3c4d; --border-dark: #1f2833; --border-light: #48596e; --btn-hover: #2d3a4b;
     --text: #e4edf5; --text-dim: #8fa1b4;
     --gold: #8cc8e8; --gold-bright: #c2e6fa; --gold-dark: #3e6f8c; --on-gold: #06141d;
+    --tone: var(--gold);
 }
 .theme_grove {
     --bg: #0f120d; --bg-deep: #090b08; --panel: #171c14; --panel-2: #1f261b; --panel-3: #2a3324;
@@ -703,6 +751,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     --border: #36432c; --border-dark: #232c1d; --border-light: #536643; --btn-hover: #33402a;
     --text: #e9ecd6; --text-dim: #9aa585;
     --gold: #a8c25a; --gold-bright: #cfe27e; --gold-dark: #5a6e2a; --on-gold: #121805;
+    --tone: var(--gold);
 }
 
 /* Appearance panel */

@@ -9,14 +9,14 @@ namespace Rovlem.Unity.UI
     /// <summary>Shared bits for the Pets / Completion / Statistics screens.</summary>
     static class LogUi
     {
-        public static VisualElement Header(string iconId, string title, Color edge, out Label sub, out Bar bar)
+        public static VisualElement Header(string iconId, string title, string tone, out Label sub, out Bar bar)
         {
             var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill(iconId), title, edge));
+            header.Add(Art.Badge(Art.Skill(iconId), title, tone));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(title, "h1"));
             bar = new Bar("bar-xp");
-            bar.SetColor(edge);
+            bar.SetTone(tone);
             col.Add(bar);
             sub = Ui.Text("", "dim", "small");
             col.Add(sub);
@@ -54,7 +54,7 @@ namespace Rovlem.Unity.UI
         public PetsPanel(Game game) : base("panel", "pets-panel")
         {
             this.game = game;
-            Root.Add(LogUi.Header("pets", "Pets", Theme.Hex("#e7a2a8"), out sub, out bar));
+            Root.Add(LogUi.Header("pets", "Pets", Theme.Pet, out sub, out bar));
             Root.Add(Ui.Text("Each skill has a pet, found very rarely while training it (about one per "
                 + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill.", "hint"));
             var scroll = new ScrollView();
@@ -199,7 +199,7 @@ namespace Rovlem.Unity.UI
             row.Add(Ui.Text(part.Found + " / " + part.Total + "  ·  " + LogUi.Pct(part.Fraction), part.Found == part.Total ? "gold-text" : "dim"));
             card.Add(row);
             var b = new Bar("bar-thin");
-            b.SetColor(part.Found == part.Total ? Theme.Gold : Theme.Good);
+            b.SetTone(part.Found == part.Total ? Theme.Gold : Theme.Good);
             b.Set(part.Fraction);
             card.Add(b);
             card.Add(Ui.Text(hint, "dim", "small", "log-hint"));

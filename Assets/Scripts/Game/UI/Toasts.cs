@@ -15,11 +15,11 @@ namespace Rovlem.Unity.UI
 
         public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; }
 
-        public void Show(string text, string cls, Color? accent = null, Texture2D icon = null, float lifetime = Lifetime)
+        public void Show(string text, string cls, string tone = null, Texture2D icon = null, float lifetime = Lifetime)
         {
             var t = Ui.Div("toast", cls);
             var bar = Ui.Div("toast-accent");
-            if (accent.HasValue) bar.style.backgroundColor = accent.Value;
+            Theme.Tint(bar, tone);
             t.Add(bar);
             if (icon != null) t.Add(Art.Sprite(icon, Art.Px2, "", "toast-icon"));
             t.Add(Ui.Text(text, "toast-text"));
@@ -79,7 +79,7 @@ namespace Rovlem.Unity.UI
                 {
                     var row = Ui.Div("report-row");
                     var dot = Ui.Div("dot");
-                    dot.style.backgroundColor = Theme.Skill(kv.Key);
+                    Theme.Tint(dot, Theme.Skill(kv.Key));
                     row.Add(dot);
                     row.Add(Ui.Text(c.Skill(kv.Key).Name, "report-name"));
                     row.Add(Ui.Text("+" + Format.Compact(kv.Value) + " xp", "good-text"));
@@ -129,7 +129,7 @@ namespace Rovlem.Unity.UI
             var tex = Art.Item(id);
             int px = sizeClass == "icon-small" ? Art.Px1 : Art.Px2;
             var icon = Art.Sprite(tex, px, item != null ? item.Name : fallbackId, "item-icon", sizeClass);
-            if (tex == null) icon.style.backgroundColor = item != null ? Theme.Category(item.Category) : Theme.Dim;
+            if (tex == null) Theme.Tint(icon, item != null ? Theme.Category(item.Category) : Theme.Dim);
             return icon;
         }
     }

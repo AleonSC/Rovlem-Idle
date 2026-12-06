@@ -182,7 +182,7 @@ namespace Rovlem.Unity.UI
             var card = Ui.Div("card", "upgrade-card");
             card.EnableInClassList("owned", maxed);
             card.EnableInClassList("locked", locked);
-            card.style.borderLeftColor = Theme.Skill(u.SkillId);
+            Theme.Tint(card, Theme.Skill(u.SkillId));
 
             var top = Ui.Div("row");
             var icon = Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "upgrade-icon");

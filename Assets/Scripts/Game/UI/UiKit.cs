@@ -77,52 +77,54 @@ namespace Rovlem.Unity.UI
             fill.style.width = Length.Percent((float)(p * 100));
         }
 
-        public void SetColor(Color c) { fill.style.backgroundColor = c; }
+        string tone;
+
+        /// <summary>Fill colour: a <see cref="Theme"/> tone. Change-only.</summary>
+        public void SetTone(string t)
+        {
+            if (t == tone) return;
+            if (tone != null) RemoveFromClassList(tone);
+            tone = t;
+            if (tone != null) AddToClassList(tone);
+        }
     }
 
     /// <summary>
-    /// "Modern medieval fantasy" palette: dark stone, parchment text, gold accents.
-    /// Shared colours live in Rovlem.uss; colours keyed by content (skills, item categories) live here.
+    /// Colour tones. A tone is a USS class that sets the <c>--tone</c> variable from the theme's palette
+    /// (Rovlem.uss, "Tones"); bars, badges, toast accents, dots and card edges paint with <c>var(--tone)</c>.
+    /// So C# picks which colour, USS decides what it looks like, and theme cosmetics recolour it all.
+    /// New skill: add its id here and a <c>--skill-&lt;id&gt;</c> + <c>.tone-skill-&lt;id&gt;</c> in Rovlem.uss.
     /// </summary>
     public static class Theme
     {
-        public static readonly Color Gold = Hex("#d9ad55");
-        public static readonly Color Danger = Hex("#c2483f");
-        public static readonly Color Good = Hex("#79a85a");
-        public static readonly Color Steel = Hex("#6489b3");
-        public static readonly Color Dim = Hex("#8c7c66");
+        public const string Gold = "tone-gold";
+        public const string Danger = "tone-danger";
+        public const string Good = "tone-good";
+        public const string Steel = "tone-steel";
+        public const string Dim = "tone-dim";
+        public const string Pet = "tone-pet";
 
-        static readonly Dictionary<string, Color> skillColors = new Dictionary<string, Color>
+        static readonly HashSet<string> skillTones = new HashSet<string>
         {
-            { "woodcutting", Hex("#79a85a") },
-            { "mining", Hex("#b07a4f") },
-            { "fishing", Hex("#4f97bd") },
-            { "smithing", Hex("#d0663c") },
-            { "cooking", Hex("#d99a3f") },
-            { "thieving", Hex("#9a72c4") },
-            { SkillIds.Attack, Hex("#c2483f") },
-            { SkillIds.Strength, Hex("#a8743a") },
-            { SkillIds.Defence, Hex("#6489b3") },
-            { SkillIds.Hitpoints, Hex("#c9566b") },
+            "woodcutting", "mining", "fishing", "smithing", "cooking", "thieving",
+            SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints,
         };
 
-        public static Color Skill(string skillId)
+        /// <summary>The skill's colour; gold for skills without one.</summary>
+        public static string Skill(string skillId)
         {
-            Color c;
-            return skillColors.TryGetValue(skillId ?? "", out c) ? c : Gold;
+            return skillId != null && skillTones.Contains(skillId) ? "tone-skill-" + skillId : Gold;
         }
 
-        public static Color Category(ItemCategory cat)
+        public static string Category(ItemCategory cat)
         {
-            switch (cat)
-            {
-                case ItemCategory.Resource: return Hex("#7a6a52");
-                case ItemCategory.Bar: return Hex("#8f8f9a");
-                case ItemCategory.Food: return Hex("#c0763a");
-                case ItemCategory.Equipment: return Hex("#6489b3");
-                case ItemCategory.Currency: return Gold;
-                default: return Hex("#6f6475");
-            }
+            return cat == ItemCategory.Currency ? Gold : "tone-cat-" + cat.ToString().ToLowerInvariant();
+        }
+
+        /// <summary>Give a freshly built element a tone (for elements whose tone never changes).</summary>
+        public static void Tint(VisualElement e, string tone)
+        {
+            if (tone != null) e.AddToClassList(tone);
         }
 
         /// <summary>Two-letter placeholder icon text until item art exists ("Oak Logs" -> "OL").</summary>
@@ -132,13 +134,6 @@ namespace Rovlem.Unity.UI
             var parts = name.Split(' ');
             if (parts.Length == 1) return name.Substring(0, Math.Min(2, name.Length));
             return parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1);
-        }
-
-        public static Color Hex(string hex)
-        {
-            hex = hex.TrimStart('#');
-            int v = Convert.ToInt32(hex, 16);
-            return new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f, 1f);
         }
     }
 
