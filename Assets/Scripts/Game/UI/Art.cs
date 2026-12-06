@@ -14,6 +14,10 @@ namespace Rovlem.Unity.UI
         public const int Px1 = 32, Px2 = 64, Px3 = 96;
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
+        /// <summary>Static caches survive play mode when domain reload is off: start each run clean.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCache() { cache.Clear(); }
+
         public static Texture2D Load(string folder, string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
