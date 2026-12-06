@@ -29,7 +29,7 @@ namespace Rovlem.Unity.UI
         /// <summary>An item's name as a link.</summary>
         public static Label Item(GameContent c, string itemId, params string[] classes)
         {
-            return Make(Ui.Text(c.ItemName(itemId), classes), WikiKind.Item, itemId);
+            return ItemTooltip.Attach(Make(Ui.Text(c.ItemName(itemId), classes), WikiKind.Item, itemId), itemId);
         }
 
         /// <summary>"Gives Logs, Bird Nest (rare)": a wrapping row of item links with optional per-item suffixes.</summary>

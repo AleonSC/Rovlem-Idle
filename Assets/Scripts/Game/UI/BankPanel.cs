@@ -127,7 +127,6 @@ namespace Rovlem.Unity.UI
 
                 var id = stack.ItemId;
                 var tile = new Tile { Root = Ui.Div("item-tile") };
-                tile.Root.tooltip = name;
                 tile.Root.Add(ItemIcon.Make(item, id, "icon-large"));
                 tile.Count = Ui.Text(Format.Compact(stack.Count), "item-count");
                 tile.Root.Add(tile.Count);

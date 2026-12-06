@@ -733,3 +733,19 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border); }
 .volume-pct { width: 40px; -unity-text-align: middle-right; }
 .scene-popup-danger { color: var(--danger); }
+
+/* Item hover card (ItemTooltip.cs) */
+.tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.item-tooltip {
+    position: absolute; padding: 10px 12px;
+    background-color: rgba(24, 20, 17, 0.97); border-color: var(--gold-dark); border-width: 1px;
+}
+.tooltip-head { align-items: center; margin-bottom: 6px; }
+.tooltip-head .header-col { margin-left: 8px; }
+.tooltip-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.tooltip-summary { white-space: normal; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+.tooltip-section { font-size: 11px; -unity-font-style: bold; color: var(--gold); margin-top: 8px; margin-bottom: 2px; letter-spacing: 1px; }
+.tooltip-line { flex-direction: row; justify-content: space-between; margin-top: 2px; }
+.tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
+.tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
+.tooltip-foot { margin-top: 8px; font-size: 11px; }

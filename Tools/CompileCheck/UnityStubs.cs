@@ -95,7 +95,7 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
     public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } }
-    public struct Vector3 { public float x, y, z; }
+    public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
     public class GUIStyle { public static implicit operator GUIStyle(string s) { return new GUIStyle(); } }
     public class GUILayoutOption { }
     public static class GUI { public static bool enabled; }
@@ -158,6 +158,8 @@ namespace UnityEngine.UIElements
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; }
+    public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; }
+    public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
     public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; }
     public static class PointerCaptureHelper
     {
@@ -182,6 +184,7 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public void BringToFront() { }
         public void Insert(int index, VisualElement child) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }

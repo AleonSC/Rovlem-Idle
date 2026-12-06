@@ -223,6 +223,35 @@ namespace Rovlem
             return p;
         }
 
+        /// <summary>
+        /// The short version of an item's page for hover tooltips: sell price, healing, how many you own
+        /// (and whether it's locked), then at most <paramref name="perSection"/> sources and uses, with a
+        /// "+N more" line pointing at the full wiki page. Null for an unknown item.
+        /// </summary>
+        public WikiPage ItemTip(string itemId, Game game, int perSection = 3)
+        {
+            var e = Find(WikiKind.Item, itemId);
+            if (e == null) return null;
+            var full = Page(e, game);
+            var tip = new WikiPage { Entry = e, Summary = full.Summary };
+            foreach (var sec in full.Sections)
+            {
+                var keep = tip.NewSection(sec.Title);
+                if (sec.Title == "Overview")
+                {
+                    foreach (var l in sec.Lines)
+                        if (l.Label == "Sells for" || l.Label == "Heals" || l.Label == "In your bank") keep.Lines.Add(l);
+                    if (game.State.LockedItems.Contains(itemId)) keep.Add("Locked", "won't be sold", null, ToneGood);
+                    if (game.State.FoodItemId == itemId) keep.Add("Combat food", "equipped", null, ToneGood);
+                    continue;
+                }
+                for (int i = 0; i < sec.Lines.Count && i < perSection; i++) keep.Lines.Add(sec.Lines[i]);
+                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", "see the wiki");
+            }
+            tip.Sections.RemoveAll(x => x.Lines.Count == 0);
+            return tip;
+        }
+
         NodeDef FindNode(string id)
         {
             foreach (var s in c.SkillList) { var n = s.Node(id); if (n != null) return n; }

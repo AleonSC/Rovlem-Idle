@@ -36,6 +36,7 @@ static class Tests
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
+        Run("Wiki: item tooltips", ItemTips);
         Run("Selling items", Selling);
         Run("All content has art", ContentArt);
         Run("Statistics count actions, items, combat", StatsCounting);
@@ -428,6 +429,31 @@ static class Tests
             Check(!fs.Exists("k") && fs.ReadBackup("k") == null, "delete removes backup");
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    static void ItemTips()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "P", T0));
+        var wiki = new Wiki(content);
+        g.State.Bank.Add("ore_copper", 12);
+        g.SetLocked("ore_copper", true);
+        var tip = wiki.ItemTip("ore_copper", g);
+        Check(tip != null && tip.Entry.Name == "Copper Ore", "tip for copper ore");
+        var lines = new List<string>();
+        foreach (var sec in tip.Sections) foreach (var l in sec.Lines) lines.Add(sec.Title + "|" + l.Label + "|" + l.Value);
+        string all = string.Join("\n", lines.ToArray());
+        Check(all.Contains("Overview|Sells for"), "sell price: " + all);
+        Check(all.Contains("In your bank|12"), "owned: " + all);
+        Check(all.Contains("Locked"), "locked: " + all);
+        Check(all.Contains("Where to get it|Mining: Copper Rock"), "source: " + all);
+        Check(all.Contains("Used for|Smithing: Bronze Bar"), "use: " + all);
+        Check(!all.Contains("Obtained in total") && !all.Contains("Completion log"), "trimmed overview");
+        foreach (var sec in tip.Sections) Check(sec.Lines.Count <= 4, "at most 3 + more in " + sec.Title);
+        Check(wiki.ItemTip("nope", g) == null, "unknown item");
+        var bread = wiki.ItemTip("bread", g);
+        bool heals = false;
+        foreach (var sec in bread.Sections) foreach (var l in sec.Lines) if (l.Label == "Heals") heals = true;
+        Check(heals, "food shows healing");
     }
 
     static void FormatHelpers()
