@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Rovlem
@@ -37,6 +38,18 @@ namespace Rovlem
         public readonly List<ItemDef> ItemList = new List<ItemDef>();
         public readonly List<PetDef> PetList = new List<PetDef>();
         public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
+        public readonly List<AchievementDef> AchievementList = new List<AchievementDef>();
+        readonly Dictionary<string, AchievementDef> achievements = new Dictionary<string, AchievementDef>();
+
+        public AchievementDef AddAchievement(AchievementDef a)
+        {
+            if (achievements.ContainsKey(a.Id)) throw new ArgumentException("Duplicate achievement " + a.Id);
+            achievements[a.Id] = a;
+            AchievementList.Add(a);
+            return a;
+        }
+
+        public AchievementDef Achievement(string id) { AchievementDef v; return id != null && achievements.TryGetValue(id, out v) ? v : null; }
         readonly Dictionary<string, UpgradeDef> upgrades = new Dictionary<string, UpgradeDef>();
         readonly Dictionary<string, List<UpgradeDef>> upgradesBySkill = new Dictionary<string, List<UpgradeDef>>();
         static readonly List<UpgradeDef> noUpgrades = new List<UpgradeDef>();

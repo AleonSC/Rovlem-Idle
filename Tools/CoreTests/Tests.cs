@@ -55,6 +55,7 @@ static class Tests
         Run("Thieving offline", TheftOffline);
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: skip, pause, save, offline", QueueMore);
+        Run("Achievements: unlock, reward once, save", AchievementsUnlock);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -750,7 +751,7 @@ static class Tests
         g.StartSkill("thieving", "npc_farmer", out why);
         double max = PlayerHealth.Max(g.State);
         g.Tick(2.5);
-        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Coins == 0 && g.State.Skill("thieving").Xp == 0, "fail: hurt, no loot");
+        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 && g.State.Skill("thieving").Xp == 0, "fail: hurt, no loot");
         var sa = (SkillAction)g.CurrentAction;
         Check(Math.Abs(sa.StunLeft - 3) < 1e-9 && sa.Progress01 == 0, "stunned 3 s");
         g.ActiveClick();
@@ -838,5 +839,29 @@ static class Tests
         Check(g.State.Queue[0].NodeId == "rock_copper", "reorder");
         g.RemoveQueued(0);
         Check(g.State.Queue.Count == 1 && g.State.Queue[0].NodeId == "rock_tin", "remove");
+    }
+
+    static void AchievementsUnlock()
+    {
+        Check(content.AchievementList.Count > 50, "plenty of achievements: " + content.AchievementList.Count);
+        Check(content.Achievement("lvl_thieving_99") != null && content.Achievement("kill_goblin_100") != null, "made for every skill and monster");
+        var g = NewGame();
+        g.Now = () => T0;
+        var got = new List<string>();
+        g.AchievementUnlocked += a => got.Add(a.Id);
+        g.Tick(1);
+        Check(got.TrueForAll(x => x.Contains("hitpoints")), "only Hitpoints 10 (you start there) on a fresh profile");
+        got.Clear();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(25);
+        long coins = g.State.Coins;
+        g.Tick(1);
+        Check(got.Contains("lvl_mining_10") && got.Contains("lvl_mining_25") && !got.Contains("lvl_mining_50"), "level achievements: " + string.Join(",", got.ToArray()));
+        Check(g.State.Coins == coins + 100 + 1000, "rewards paid: " + (g.State.Coins - coins));
+        int n = got.Count;
+        g.Tick(5);
+        Check(got.Count == n, "never twice");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Achievements.ContainsKey("lvl_mining_25") && s.Achievements["lvl_mining_25"] == T0, "saved with date");
+        foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
     }
 }

@@ -58,6 +58,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   runs until its limit: until it stops (out of materials, knocked out), N actions/kills, N minutes, or until level N.
   Then the next step starts. Steps that can't start are skipped with a message. Stop or starting something by hand
   pauses the queue. It runs offline and is saved.
+- **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
+  pets get theirs automatically.
+  - Skill levels 10/25/50/75/99, and 100/1K/10K actions per skill.
+  - Total level and mastery milestones.
+  - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
+  - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
+    announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is

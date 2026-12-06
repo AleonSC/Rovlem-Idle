@@ -48,6 +48,7 @@ namespace Rovlem.Unity.UI
         const string StatsKey = "#statistics";
         const string WikiKey = "#wiki";
         const string QueueKey = "#queue";
+        const string AchievementsKey = "#achievements";
         TextField topSearch;
         string lastTopSearch = "";
 
@@ -150,6 +151,7 @@ namespace Rovlem.Unity.UI
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.QueueMessage -= OnQueueMessage;
+                game.AchievementUnlocked -= OnAchievement;
             }
             game = g;
             shownCoins = -1;
@@ -165,6 +167,7 @@ namespace Rovlem.Unity.UI
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.QueueMessage += OnQueueMessage;
+            game.AchievementUnlocked += OnAchievement;
             Select(DefaultSelection());
         }
 
@@ -197,6 +200,7 @@ namespace Rovlem.Unity.UI
             copy.Add(Ui.Text("Collection", "nav-section"));
             AddNav(copy, PetsKey, null, "Pets");
             AddNav(copy, CompletionKey, null, "Completion log");
+            AddNav(copy, AchievementsKey, null, "Achievements");
             AddNav(copy, StatsKey, null, "Statistics");
             AddNav(copy, WikiKey, null, "Wiki");
             // Marks where the list starts over.
@@ -265,6 +269,7 @@ namespace Rovlem.Unity.UI
                 else if (key == StatsKey) p = new StatisticsPanel(game);
                 else if (key == WikiKey) p = new WikiPanel(game);
                 else if (key == QueueKey) p = new QueuePanel(game);
+                else if (key == AchievementsKey) p = new AchievementsPanel(game);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }
@@ -345,6 +350,12 @@ namespace Rovlem.Unity.UI
             return affordable;
         }
 
+        void OnAchievement(AchievementDef a)
+        {
+            if (game.IsSimulating) return; // the welcome-back window lists offline ones
+            toasts.Show("Achievement: " + a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "toast-level", Theme.Gold, Art.Skill("achievements"), 5f);
+        }
+
         void OnQueueMessage(string msg)
         {
             if (game.IsSimulating) return;
@@ -408,6 +419,7 @@ namespace Rovlem.Unity.UI
                 }
                 else if (n.Key == BankKey) n.SetLevel(st.Bank.DistinctItems.ToString());
                 else if (n.Key == ShopKey) n.SetLevel(AffordableCount() > 0 ? AffordableCount() + " new" : "");
+                else if (n.Key == AchievementsKey) n.SetLevel(st.Achievements.Count + "/" + game.Content.AchievementList.Count);
                 else if (n.Key == QueueKey) n.SetLevel(st.QueueActive != null ? "running" : st.Queue.Count > 0 ? st.Queue.Count + " waiting" : "");
                 else if (n.Key == PetsKey) n.SetLevel(st.Pets.Count + "/" + game.Content.PetList.Count);
                 else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)

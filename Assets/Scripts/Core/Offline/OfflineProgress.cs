@@ -20,8 +20,9 @@ namespace Rovlem
         public readonly Dictionary<string, int[]> Levels = new Dictionary<string, int[]>();
         public int Kills;
         public readonly List<PetDef> Pets = new List<PetDef>();
+        public readonly List<AchievementDef> Achievements = new List<AchievementDef>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || StopReason != null; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || StopReason != null; } }
     }
 
     /// <summary>
@@ -54,6 +55,8 @@ namespace Rovlem
             Action<string> onKill = id => report.Kills++;
             Action<PetDef> onPet = p => report.Pets.Add(p);
             game.PetFound += onPet;
+            Action<AchievementDef> onAch = a => report.Achievements.Add(a);
+            game.AchievementUnlocked += onAch;
             Action<string> onStop = reason => { if (reason != null) report.StopReason = reason; };
             game.MonsterKilled += onKill;
             game.ActionChanged += onStop;
@@ -76,6 +79,7 @@ namespace Rovlem
                 game.IsSimulating = false;
                 game.MonsterKilled -= onKill;
                 game.PetFound -= onPet;
+                game.AchievementUnlocked -= onAch;
                 game.ActionChanged -= onStop;
             }
 

@@ -54,6 +54,9 @@ namespace Rovlem
         public readonly List<QueueEntry> Queue = new List<QueueEntry>();
         public QueueEntry QueueActive;
 
+        /// <summary>Unlocked achievements: id -> when.</summary>
+        public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
+
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
 

@@ -99,6 +99,17 @@ namespace Rovlem.Unity.UI
                     body.Add(row);
                 }
             }
+            if (r.Achievements.Count > 0)
+            {
+                body.Add(Ui.Text("Achievements", "modal-section"));
+                foreach (var a in r.Achievements)
+                {
+                    var row = Ui.Div("report-row");
+                    row.Add(Art.Sprite(Art.Skill("achievements"), Art.Px1, a.Name));
+                    row.Add(Ui.Text(a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "gold-text"));
+                    body.Add(row);
+                }
+            }
             if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
             if (r.Items.Count > 0)
             {

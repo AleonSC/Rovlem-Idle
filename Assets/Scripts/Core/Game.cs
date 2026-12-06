@@ -60,6 +60,7 @@ namespace Rovlem
         public event Action<UpgradeDef> UpgradeBought;
         /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>
         public event Action<string> QueueMessage;
+        public event Action<AchievementDef> AchievementUnlocked;
 
         /// <summary>Wall clock for pet records; the runner sets it (tests can leave the default).</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -130,6 +131,8 @@ namespace Rovlem
         public void Tick(double dt)
         {
             if (dt <= 0) return;
+            sinceAchievementCheck += dt;
+            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); }
             if (current != null)
             {
                 current.Tick(dt);
@@ -137,6 +140,26 @@ namespace Rovlem
                 if (q != null && q.Limit == QueueLimit.Minutes) q.Done += dt;
             }
             ProcessQueue();
+        }
+
+        // ---------------- Achievements ----------------
+
+        double sinceAchievementCheck;
+
+        /// <summary>Unlock (and pay for) every achievement whose target is met. Checked once a second of game time.</summary>
+        public void CheckAchievements()
+        {
+            foreach (var a in Content.AchievementList)
+            {
+                if (State.Achievements.ContainsKey(a.Id) || a.Value(State) < a.Target) continue;
+                State.Achievements[a.Id] = Now();
+                if (a.RewardCoins > 0)
+                {
+                    State.Bank.Add(ItemIds.Coins, a.RewardCoins);
+                    State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
+                }
+                if (AchievementUnlocked != null) AchievementUnlocked(a);
+            }
         }
 
         // ---------------- Action queue ----------------

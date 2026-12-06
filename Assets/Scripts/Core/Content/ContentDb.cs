@@ -96,6 +96,9 @@ namespace Rovlem
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Gloves", "pickpocket");
 
+            // Last, so every skill, monster and pet above gets its achievements.
+            Achievements.AddDefaults(c);
+
             return c;
         }
 
