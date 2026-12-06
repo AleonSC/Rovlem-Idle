@@ -28,6 +28,7 @@ static class Tests
         Run("Newer save version is refused", NewerVersion);
         Run("Profiles: create/list/load/delete", Profiles);
         Run("Profiles: slot limit", ProfileLimit);
+        Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
         Run("Offline progress via save/load", OfflineViaSave);
@@ -307,6 +308,34 @@ static class Tests
         bool threw = false;
         try { pm.Create("c"); } catch (InvalidOperationException) { threw = true; }
         Check(!pm.CanCreate && threw, "third profile refused");
+    }
+
+    static void ProfileExportImport()
+    {
+        var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0), 3);
+        var s = pm.Create("A very long player name");
+        s.Bank.Add("coins", 1234);
+        s.LockedItems.Add("logs_normal");
+        pm.Save(s);
+        string code = ProfileManager.Export(s);
+        Check(code.StartsWith(ProfileManager.ExportPrefix), "export prefix");
+        var imp = pm.Import(code);
+        Check(imp.ProfileId != s.ProfileId, "import gets a new id");
+        Check(imp.ProfileName.EndsWith("(imported)") && imp.ProfileName.Length <= 24, "import name: " + imp.ProfileName);
+        Check(pm.List().Count == 2, "import listed");
+        var back = pm.Load(imp.ProfileId);
+        Check(back.Bank.Count("coins") == 1234 && back.LockedItems.Contains("logs_normal"), "import keeps bank and locks");
+        Check(pm.Load(s.ProfileId).Bank.Count("coins") == 1234, "original untouched");
+        string err = null;
+        try { pm.Import("hello"); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("isn't"), "garbage refused");
+        err = null;
+        try { pm.Import(ProfileManager.ExportPrefix + "!!!"); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("damaged"), "damaged refused");
+        pm.Import(code);
+        err = null;
+        try { pm.Import(code); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("slots"), "full slots refused");
     }
 
     static void CorruptFallback()

@@ -49,6 +49,8 @@ namespace Rovlem.Unity.UI
         const string WikiKey = "#wiki";
         const string QueueKey = "#queue";
         const string AchievementsKey = "#achievements";
+        const string SettingsKey = "#settings";
+        readonly GameRunner runner;
         TextField topSearch;
         string lastTopSearch = "";
 
@@ -68,6 +70,7 @@ namespace Rovlem.Unity.UI
 
         public GameScreen(GameRunner runner) : base("screen", "game-screen")
         {
+            this.runner = runner;
             // ---- Top bar ----
             var top = Ui.Div("topbar");
             top.Add(Ui.Text("ROVLEM", "topbar-brand"));
@@ -203,6 +206,7 @@ namespace Rovlem.Unity.UI
             AddNav(copy, AchievementsKey, null, "Achievements");
             AddNav(copy, StatsKey, null, "Statistics");
             AddNav(copy, WikiKey, null, "Wiki");
+            AddNav(copy, SettingsKey, null, "Settings");
             // Marks where the list starts over.
             var divider = Ui.Div("carousel-divider");
             divider.Add(Ui.Div("divider-line"));
@@ -270,6 +274,7 @@ namespace Rovlem.Unity.UI
                 else if (key == WikiKey) p = new WikiPanel(game);
                 else if (key == QueueKey) p = new QueuePanel(game);
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
+                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }
@@ -289,7 +294,7 @@ namespace Rovlem.Unity.UI
 
         void OnLevelUp(string skillId, int level)
         {
-            if (game.IsSimulating) return;
+            if (game.IsSimulating || !Settings.LevelToasts) return;
             toasts.Show(game.Content.Skill(skillId).Name + " level " + level + "!", "toast-level", Theme.Skill(skillId));
         }
 
@@ -358,7 +363,7 @@ namespace Rovlem.Unity.UI
 
         void OnQueueMessage(string msg)
         {
-            if (game.IsSimulating) return;
+            if (game.IsSimulating || !Settings.QueueToasts) return;
             toasts.Show(msg, "toast-info", Theme.Gold, Art.Skill("queue"), 2.5f);
         }
 

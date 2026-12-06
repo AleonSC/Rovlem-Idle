@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -77,6 +77,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
   Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins and your equipped
   food; it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+- **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
+  toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
+  code" puts the profile on the clipboard as `ROVLEM1:` + base64 JSON; "Import" adds a pasted code as a new profile
+  (new id, name + "(imported)") and opens it. Bad codes and full slots show a message instead.
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save. If a save is corrupt, the
   game loads the backup. The index file is rebuilt if it's missing.
 

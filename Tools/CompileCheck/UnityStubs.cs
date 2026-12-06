@@ -44,6 +44,7 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
+    public static class GUIUtility { public static string systemCopyBuffer { get; set; } }
     public static class PlayerPrefs
     {
         public static int GetInt(string k, int d) { return d; }

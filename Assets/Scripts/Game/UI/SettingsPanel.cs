@@ -1,0 +1,176 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Rovlem.Save;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Settings: number format, sound (master / music / effects + mute), confirmation prompts, which toasts
+    /// show, and save export/import. Everything except the save lives in <see cref="Settings"/> (PlayerPrefs),
+    /// so it's shared by every profile. Export copies a one-line code to the clipboard; import adds it as a
+    /// new profile and opens it.
+    /// </summary>
+    public sealed class SettingsPanel : Panel
+    {
+        const int Segments = 10;
+        readonly GameRunner runner;
+        readonly Toasts toasts;
+        readonly TextField importField;
+        readonly Label importMsg;
+        Action refreshAll = () => { };
+
+        public SettingsPanel(GameRunner runner, Toasts toasts) : base("panel", "settings-panel")
+        {
+            this.runner = runner;
+            this.toasts = toasts;
+
+            var header = Ui.Div("panel-header");
+            header.Add(Art.Badge(Art.Skill("settings"), "Settings", Theme.Gold));
+            var col = Ui.Div("header-col");
+            col.Add(Ui.Text("Settings", "h1"));
+            col.Add(Ui.Text("Shared by every profile on this device.", "dim", "small"));
+            header.Add(col);
+            Root.Add(header);
+
+            var scroll = new ScrollView();
+            scroll.AddToClassList("panel-scroll");
+            Root.Add(scroll);
+
+            var display = Card(scroll, "Display");
+            Switch(display, "Full numbers", "Show 12,345,678 instead of 12.3M.", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
+            Switch(display, "Level-up toasts", "Pop-ups for new skill levels.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
+            Switch(display, "Queue toasts", "Pop-ups when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
+
+            var sound = Card(scroll, "Sound");
+            Switch(sound, "Mute everything", "Silences music and effects.", () => Settings.Muted, v => Settings.Muted = v);
+            Volume(sound, "Master", () => Settings.MasterVolume, v => Settings.MasterVolume = v);
+            Volume(sound, "Music", () => Settings.MusicVolume, v => Settings.MusicVolume = v);
+            Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
+
+            var prompts = Card(scroll, "Confirmations");
+            Switch(prompts, "Ask before \"Sell all unlocked\"", "Click twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
+
+            var save = Card(scroll, "Save");
+            save.Add(Ui.Text("Export copies this profile as one line of text. Keep it somewhere safe or move it to another device.", "dim", "small", "settings-help"));
+            var exportRow = Ui.Div("row", "settings-row");
+            exportRow.Add(Ui.Btn("Copy save code", Export, "btn-primary", "btn-small"));
+            save.Add(exportRow);
+            save.Add(Ui.Text("Import adds a pasted code as a new profile (it never overwrites one).", "dim", "small", "settings-help"));
+            var importRow = Ui.Div("row", "settings-row");
+            importField = new TextField { value = "" };
+            importField.AddToClassList("settings-import");
+            importRow.Add(importField);
+            importRow.Add(Ui.Btn("Paste", () => importField.value = GUIUtility.systemCopyBuffer ?? "", "btn-ghost", "btn-small"));
+            importRow.Add(Ui.Btn("Import", Import, "btn-secondary", "btn-small"));
+            save.Add(importRow);
+            importMsg = Ui.Text("", "small", "settings-msg");
+            save.Add(importMsg);
+
+            var reset = Ui.Div("row", "settings-row");
+            reset.Add(Ui.Btn("Reset settings to default", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); }, "btn-ghost", "btn-small"));
+            scroll.Add(reset);
+        }
+
+        public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); }
+
+        public override void Refresh() { }
+
+        static VisualElement Card(VisualElement parent, string title)
+        {
+            var card = Ui.Div("card", "settings-card");
+            card.Add(Ui.Text(title.ToUpperInvariant(), "modal-section"));
+            parent.Add(card);
+            return card;
+        }
+
+        /// <summary>A row with a label, a hint and an On/Off pill.</summary>
+        void Switch(VisualElement card, string label, string hint, Func<bool> get, Action<bool> set)
+        {
+            var row = Ui.Div("row", "settings-row");
+            var col = Ui.Div("header-col");
+            col.Add(Ui.Text(label, "settings-label"));
+            col.Add(Ui.Text(hint, "dim", "small"));
+            row.Add(col);
+            var pill = Ui.Div("switch");
+            var knob = Ui.Div("switch-knob");
+            pill.Add(knob);
+            var state = Ui.Text("", "switch-text");
+            row.Add(state);
+            row.Add(pill);
+            Action show = () =>
+            {
+                bool on = get();
+                pill.EnableInClassList("on", on);
+                Ui.SetText(state, on ? "On" : "Off");
+            };
+            pill.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); });
+            refreshAll += show;
+            show();
+            card.Add(row);
+        }
+
+        /// <summary>A row of 10 clickable bars (click the first lit bar again to go to 0).</summary>
+        void Volume(VisualElement card, string label, Func<float> get, Action<float> set)
+        {
+            var row = Ui.Div("row", "settings-row");
+            row.Add(Ui.Text(label, "settings-label", "settings-vol-label"));
+            var bars = Ui.Div("row", "volume");
+            var pct = Ui.Text("", "dim", "small", "volume-pct");
+            var segs = new VisualElement[Segments];
+            Action show = () =>
+            {
+                int lit = (int)Math.Round(get() * Segments);
+                for (int i = 0; i < Segments; i++) segs[i].EnableInClassList("lit", i < lit);
+                bars.EnableInClassList("muted", Settings.Muted);
+                Ui.SetText(pct, (lit * 10) + "%");
+            };
+            for (int i = 0; i < Segments; i++)
+            {
+                int n = i + 1;
+                var seg = Ui.Div("volume-seg");
+                seg.style.height = 8 + i * 2;
+                seg.RegisterCallback<ClickEvent>(e =>
+                {
+                    int lit = (int)Math.Round(get() * Segments);
+                    set(n == 1 && lit == 1 ? 0f : n / (float)Segments);
+                    show();
+                });
+                segs[i] = seg;
+                bars.Add(seg);
+            }
+            row.Add(bars);
+            row.Add(pct);
+            refreshAll += show;
+            show();
+            card.Add(row);
+        }
+
+        void Export()
+        {
+            if (runner.Game == null) return;
+            runner.Save();
+            GUIUtility.systemCopyBuffer = ProfileManager.Export(runner.Game.State);
+            toasts.Show("Save code copied to the clipboard", "toast-info", Theme.Gold);
+        }
+
+        void Import()
+        {
+            try
+            {
+                var state = runner.Profiles.Import(importField.value);
+                importField.value = "";
+                Ui.SetText(importMsg, "Imported as \"" + state.ProfileName + "\". Opening it...");
+                importMsg.EnableInClassList("danger-text", false);
+                var id = state.ProfileId;
+                UiRoot.After(0.6f, () => runner.LoadProfile(id));
+            }
+            catch (InvalidOperationException e)
+            {
+                Ui.SetText(importMsg, e.Message);
+                importMsg.EnableInClassList("danger-text", true);
+            }
+        }
+    }
+}

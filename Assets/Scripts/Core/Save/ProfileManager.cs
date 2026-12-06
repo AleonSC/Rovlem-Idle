@@ -104,6 +104,49 @@ namespace Rovlem.Save
             WriteIndex();
         }
 
+        // ---------------- Export / import ----------------
+
+        /// <summary>Prefix of an export code, so pasting anything else fails with a clear message.</summary>
+        public const string ExportPrefix = "ROVLEM1:";
+
+        /// <summary>The whole save as one line of text (prefix + base64 JSON) to copy somewhere safe.</summary>
+        public static string Export(GameState state)
+        {
+            var json = SaveSerializer.ToJson(state);
+            return ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+        }
+
+        /// <summary>
+        /// Adds an exported save as a new profile (new id, so it never overwrites one) and returns it.
+        /// Throws with a player-facing message if the code is unreadable or every slot is taken.
+        /// LastSavedUtc is kept, so the import earns offline time from when it was exported.
+        /// </summary>
+        public GameState Import(string code)
+        {
+            if (!CanCreate) throw new InvalidOperationException("All " + MaxProfiles + " profile slots are in use. Delete one first.");
+            code = (code ?? "").Trim();
+            if (!code.StartsWith(ExportPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Rovlem save code.");
+            GameState state;
+            try
+            {
+                var json = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(ExportPrefix.Length)));
+                state = SaveSerializer.FromJson(json);
+            }
+            catch (Exception) { state = null; }
+            if (state == null) throw new InvalidOperationException("The save code is damaged or incomplete.");
+            var lastSaved = state.LastSavedUtc;
+            state.ProfileId = Guid.NewGuid().ToString("N");
+            var baseName = CleanName(state.ProfileName);
+            if (baseName.Length > 13) baseName = baseName.Substring(0, 13).Trim();
+            state.ProfileName = baseName + " (imported)";
+            storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state));
+            var sum = Summarize(state);
+            sum.LastSavedUtc = lastSaved;
+            Upsert(sum);
+            WriteIndex();
+            return state;
+        }
+
         // ---------------- Internals ----------------
 
         static string CleanName(string name)

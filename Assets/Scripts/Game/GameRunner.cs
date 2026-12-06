@@ -34,6 +34,7 @@ namespace Rovlem.Unity
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            Settings.Load();
 
             Content = ContentDb.CreateDefault();
             foreach (var e in Content.Validate()) Debug.LogError("[Content] " + e);
