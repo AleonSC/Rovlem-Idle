@@ -53,6 +53,8 @@ static class Tests
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving offline", TheftOffline);
+        Run("Queue: steps run in order", QueueSteps);
+        Run("Queue: skip, pause, save, offline", QueueMore);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -783,5 +785,58 @@ static class Tests
         r.Items.TryGetValue(ItemIds.Coins, out coins);
         Check(coins > 0 && r.Xp.ContainsKey("thieving"), "offline thieving earns coins and xp");
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) > 0, "some attempts fail at level 1");
+    }
+
+    static void QueueSteps()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("ore_copper", 3);
+        g.State.Bank.Add("ore_tin", 3);
+        var msgs = new List<string>();
+        g.QueueMessage += m => msgs.Add(m);
+        g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", QueueLimit.UntilStops, 0));
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", QueueLimit.Actions, 5));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", QueueLimit.Minutes, 1));
+        g.StartQueue();
+        Check(g.QueueRunning && ((SkillAction)g.CurrentAction).Node.Id == "smelt_bronze", "starts the first step");
+        g.Tick(6.01); // 3 bars at 2 s, then out of ores
+        Check(g.State.Bank.Count("bar_bronze") >= 3, "smelted everything");
+        Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "moved on when out of materials");
+        for (int i = 0; i < 20; i++) g.Tick(1);
+        Check(g.State.Bank.Count("log_normal") == 5 || g.State.Bank.Count("log_normal") == 6, "5 chops then moved on: " + g.State.Bank.Count("log_normal"));
+        Check(((SkillAction)g.CurrentAction).Node.Id == "rock_copper", "now mining");
+        for (int i = 0; i < 70; i++) g.Tick(1);
+        Check(g.IsIdle && !g.QueueRunning && g.State.Queue.Count == 0, "idle after the last step");
+        Check(msgs.Contains("Queue finished"), "finished message");
+    }
+
+    static void QueueMore()
+    {
+        var g = NewGame();
+        string why;
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_oak", QueueLimit.Actions, 5)); // needs level 15
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", QueueLimit.Level, 5));
+        g.StartQueue();
+        Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "skips a step it can't start");
+
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.QueueActive != null && s.QueueActive.Limit == QueueLimit.Level && s.QueueActive.Amount == 5, "running step saved");
+        var g2 = new Game(content, s, new SystemRng(1));
+        OfflineProgress.Apply(g2, 3600);
+        Check(s.Level("woodcutting") >= 5 && g2.IsIdle && !g2.QueueRunning, "offline runs until level 5, then stops");
+
+        g.StartSkill("mining", "rock_copper", out why);
+        Check(!g.QueueRunning, "starting something by hand pauses the queue");
+        g.Enqueue(QueueEntry.Combat("chicken", QueueLimit.Actions, 2));
+        g.StartQueue();
+        Check(g.CurrentAction is CombatAction, "combat step");
+        g.StopAction();
+        Check(!g.QueueRunning && g.IsIdle, "Stop pauses the queue");
+        g.Enqueue(QueueEntry.Skill("mining", "rock_tin", QueueLimit.UntilStops, 0));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", QueueLimit.UntilStops, 0));
+        g.MoveQueued(1, -1);
+        Check(g.State.Queue[0].NodeId == "rock_copper", "reorder");
+        g.RemoveQueued(0);
+        Check(g.State.Queue.Count == 1 && g.State.Queue[0].NodeId == "rock_tin", "remove");
     }
 }

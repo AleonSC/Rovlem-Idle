@@ -47,6 +47,7 @@ namespace Rovlem.Unity.UI
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
         const string WikiKey = "#wiki";
+        const string QueueKey = "#queue";
         TextField topSearch;
         string lastTopSearch = "";
 
@@ -148,6 +149,7 @@ namespace Rovlem.Unity.UI
                 game.MasteryLevelUp -= OnMasteryLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
+                game.QueueMessage -= OnQueueMessage;
             }
             game = g;
             shownCoins = -1;
@@ -162,6 +164,7 @@ namespace Rovlem.Unity.UI
             game.MasteryLevelUp += OnMasteryLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
+            game.QueueMessage += OnQueueMessage;
             Select(DefaultSelection());
         }
 
@@ -186,6 +189,7 @@ namespace Rovlem.Unity.UI
             if (game == null) return;
             AddNav(copy, BankKey, null, "Bank");
             AddNav(copy, ShopKey, null, "Shop");
+            AddNav(copy, QueueKey, null, "Queue");
             AddNav(copy, CombatKey, null, "Combat");
             Section(copy, "Gathering", SkillKind.Gathering);
             Section(copy, "Processing", SkillKind.Processing);
@@ -260,6 +264,7 @@ namespace Rovlem.Unity.UI
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
                 else if (key == WikiKey) p = new WikiPanel(game);
+                else if (key == QueueKey) p = new QueuePanel(game);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }
@@ -340,6 +345,12 @@ namespace Rovlem.Unity.UI
             return affordable;
         }
 
+        void OnQueueMessage(string msg)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show(msg, "toast-info", Theme.Gold, Art.Skill("queue"), 2.5f);
+        }
+
         void ClickAction()
         {
             if (game == null || game.IsIdle) return;
@@ -397,6 +408,7 @@ namespace Rovlem.Unity.UI
                 }
                 else if (n.Key == BankKey) n.SetLevel(st.Bank.DistinctItems.ToString());
                 else if (n.Key == ShopKey) n.SetLevel(AffordableCount() > 0 ? AffordableCount() + " new" : "");
+                else if (n.Key == QueueKey) n.SetLevel(st.QueueActive != null ? "running" : st.Queue.Count > 0 ? st.Queue.Count + " waiting" : "");
                 else if (n.Key == PetsKey) n.SetLevel(st.Pets.Count + "/" + game.Content.PetList.Count);
                 else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)
                     n.SetLevel(LogUi.Pct(Completion.Of(game.Content, st).Overall.Fraction));

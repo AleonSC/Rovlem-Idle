@@ -165,7 +165,18 @@ namespace Rovlem.Unity.UI
                 Root.Add(art);
 
                 var body = Ui.Div("node-body");
-                body.Add(Ui.Text(node.Name, "node-title"));
+                var titleRow = Ui.Div("row", "node-title-row");
+                titleRow.Add(Ui.Text(node.Name, "node-title"));
+                var qBtn = Ui.Btn("+ Queue", null, "btn-ghost", "btn-small", "queue-add");
+                qBtn.RegisterCallback<ClickEvent>(e =>
+                {
+                    e.StopPropagation();
+                    var entry = QueuePanel.DefaultFor(panel.game, node);
+                    panel.game.Enqueue(entry);
+                    panel.toasts.Show("Queued " + entry.What(panel.game.Content) + " (" + entry.LimitText() + ")", "toast-info", Theme.Gold, null, 2f);
+                });
+                titleRow.Add(qBtn);
+                body.Add(titleRow);
                 meta = Ui.Text("", "dim", "small");
                 body.Add(meta);
 

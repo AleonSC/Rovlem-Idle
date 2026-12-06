@@ -54,6 +54,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
+- **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
+  runs until its limit: until it stops (out of materials, knocked out), N actions/kills, N minutes, or until level N.
+  Then the next step starts. Steps that can't start are skipped with a message. Stop or starting something by hand
+  pauses the queue. It runs offline and is saved.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is

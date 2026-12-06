@@ -91,6 +91,11 @@ namespace Rovlem.Save
             foreach (var kv in s.Upgrades) ups[kv.Key] = (long)kv.Value;
             d["upgrades"] = ups;
 
+            var queue = new List<object>();
+            foreach (var e in s.Queue) queue.Add(QueueToJson(e));
+            d["queue"] = queue;
+            if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
+
             d["combat"] = new Dictionary<string, object>
             {
                 { "style", s.CombatStyle.ToString() }, { "food", s.FoodItemId }, { "hp", s.PlayerHp },
@@ -180,6 +185,15 @@ namespace Rovlem.Save
                 foreach (var kv in ups)
                     if (kv.Value is long && (long)kv.Value > 0) s.Upgrades[kv.Key] = (int)(long)kv.Value;
 
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null)
+                foreach (var o in queue)
+                {
+                    var e = QueueFromJson(o as Dictionary<string, object>);
+                    if (e != null) s.Queue.Add(e);
+                }
+            s.QueueActive = QueueFromJson(Json.GetObject(d, "queueActive"));
+
             var c = Json.GetObject(d, "combat");
             if (c != null)
             {
@@ -189,6 +203,28 @@ namespace Rovlem.Save
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
             }
             return s;
+        }
+
+        static Dictionary<string, object> QueueToJson(QueueEntry e)
+        {
+            return new Dictionary<string, object>
+            {
+                { "kind", e.Kind }, { "skill", e.SkillId }, { "node", e.NodeId }, { "monster", e.MonsterId },
+                { "limit", e.Limit.ToString() }, { "amount", (long)e.Amount }, { "done", e.Done },
+            };
+        }
+
+        static QueueEntry QueueFromJson(Dictionary<string, object> o)
+        {
+            if (o == null) return null;
+            QueueLimit limit;
+            if (!Enum.TryParse(Json.GetString(o, "limit", "UntilStops"), out limit)) limit = QueueLimit.UntilStops;
+            return new QueueEntry
+            {
+                Kind = Json.GetString(o, "kind", ActionSave.KindSkill), SkillId = Json.GetString(o, "skill"),
+                NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"),
+                Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
+            };
         }
 
         static string Time(DateTime t) { return t.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture); }

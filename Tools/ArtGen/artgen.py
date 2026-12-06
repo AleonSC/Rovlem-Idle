@@ -879,6 +879,51 @@ def icon_wiki():
     return draw
 
 
+def icon_queue():
+    """Action queue: a scroll list with numbered steps and an arrow."""
+    paper = hexc("#e8d6ae")
+
+    def draw(c):
+        c.rect(0.14, 0.12, 0.70, 0.88, paper)
+        c.rect(0.14, 0.12, 0.70, 0.18, shade(paper, 0.8))
+        for i, y in enumerate((0.30, 0.48, 0.66)):
+            c.circle(0.24, y, 0.05, hexc("#d9ad55") if i == 0 else shade(paper, 0.6))
+            c.line([(0.34, y), (0.62, y)], shade(paper, 0.55), 0.04)
+        c.poly([(0.74, 0.34), (0.92, 0.50), (0.74, 0.66)], hexc("#79a85a"))
+        c.rect(0.66, 0.44, 0.76, 0.56, hexc("#79a85a"))
+    return draw
+
+
+def icon_trophy():
+    gold = hexc("#e2b23f")
+
+    def draw(c):
+        c.ellipse(0.06, 0.20, 0.34, 0.50, shade(gold, 0.7))  # handles
+        c.ellipse(0.66, 0.20, 0.94, 0.50, shade(gold, 0.7))
+        c.ellipse(0.12, 0.26, 0.28, 0.44, (0, 0, 0, 0))
+        c.poly([(0.22, 0.12), (0.78, 0.12), (0.70, 0.50), (0.50, 0.62), (0.30, 0.50)], gold)
+        c.poly([(0.50, 0.12), (0.78, 0.12), (0.70, 0.50), (0.50, 0.62)], shade(gold, 0.8))
+        c.rect(0.44, 0.60, 0.56, 0.76, shade(gold, 0.75))
+        c.rect(0.28, 0.76, 0.72, 0.90, hexc("#6b4426"))
+        c.circle(0.40, 0.28, 0.05, shade(gold, 1.5))
+    return draw
+
+
+def icon_gear():
+    steel = hexc("#a9b0ba")
+
+    def draw(c):
+        import math as _m
+        for k in range(8):
+            a = k * _m.pi / 4
+            x, y = 0.5 + _m.cos(a) * 0.34, 0.5 + _m.sin(a) * 0.34
+            c.circle(x, y, 0.09, shade(steel, 0.8))
+        c.circle(0.5, 0.5, 0.32, steel)
+        c.circle(0.5, 0.5, 0.12, hexc("#26201b"))
+        c.circle(0.42, 0.40, 0.05, shade(steel, 1.4))
+    return draw
+
+
 def icon_shop():
     """Market stall with an awning."""
     red, cream, wood = hexc("#a8413a"), hexc("#efe3cc"), hexc("#7a5130")
@@ -1107,6 +1152,9 @@ SUBJECTS = {
     "completion": ("Skills", icon_book_check()),
     "statistics": ("Skills", icon_chart()),
     "shop": ("Skills", icon_shop()),
+    "queue": ("Skills", icon_queue()),
+    "achievements": ("Skills", icon_trophy()),
+    "settings": ("Skills", icon_gear()),
     "bread": ("Items", bread()),
     "sapphire": ("Items", gem("#3f6fd0")),
     "gold_ring": ("Items", ring()),

@@ -50,6 +50,10 @@ namespace Rovlem
 
         public long Coins { get { return Bank.Count(ItemIds.Coins); } }
 
+        /// <summary>Action queue: steps waiting to run, and the step running now (null = queue paused/idle).</summary>
+        public readonly List<QueueEntry> Queue = new List<QueueEntry>();
+        public QueueEntry QueueActive;
+
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
 

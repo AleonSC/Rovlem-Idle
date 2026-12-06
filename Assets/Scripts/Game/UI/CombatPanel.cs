@@ -138,6 +138,12 @@ namespace Rovlem.Unity.UI
                     i => m.Drops[i].Chance < 1 ? "(" + Math.Round(m.Drops[i].Chance * 100) + "%)" : null, "node-gives"));
                 var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
                 card.Add(fight);
+                card.Add(Ui.Btn("+ Queue", () =>
+                {
+                    var entry = QueueEntry.Combat(monster.Id, QueueLimit.Actions, 50);
+                    game.Enqueue(entry);
+                    toasts.Show("Queued " + entry.What(game.Content) + " (" + entry.LimitText() + ")", "toast-info", Theme.Gold, null, 2f);
+                }, "btn-ghost", "btn-small", "queue-add"));
                 fightButtons.Add(new KeyValuePair<MonsterDef, Button>(m, fight));
                 list.Add(card);
             }

@@ -58,6 +58,8 @@ namespace Rovlem
         public event Action ActiveClicked;
         public event Action<PetDef> PetFound;
         public event Action<UpgradeDef> UpgradeBought;
+        /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>
+        public event Action<string> QueueMessage;
 
         /// <summary>Wall clock for pet records; the runner sets it (tests can leave the default).</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -90,6 +92,7 @@ namespace Rovlem
         {
             reason = CanStartSkill(skillId, nodeId);
             if (reason != null) return false;
+            if (!fromQueue) State.QueueActive = null; // doing something by hand pauses the queue
             var skill = Content.Skill(skillId);
             SetAction(new SkillAction(this, skill, skill.Node(nodeId), 0));
             return true;
@@ -100,11 +103,13 @@ namespace Rovlem
             var m = Content.Monster(monsterId);
             reason = m == null ? "Unknown monster " + monsterId : null;
             if (reason != null) return false;
+            if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, GameRules.PlayerAttackSeconds, -1));
             return true;
         }
 
-        public void StopAction() { StopAction(null); }
+        /// <summary>The player pressed Stop: also pauses the queue.</summary>
+        public void StopAction() { State.QueueActive = null; StopAction(null); }
 
         internal void StopAction(string reason)
         {
@@ -124,8 +129,117 @@ namespace Rovlem
         /// <summary>Advance the game by dt seconds. Safe with large dt (exact event ordering).</summary>
         public void Tick(double dt)
         {
-            if (dt <= 0 || current == null) return;
-            current.Tick(dt);
+            if (dt <= 0) return;
+            if (current != null)
+            {
+                current.Tick(dt);
+                var q = State.QueueActive;
+                if (q != null && q.Limit == QueueLimit.Minutes) q.Done += dt;
+            }
+            ProcessQueue();
+        }
+
+        // ---------------- Action queue ----------------
+
+        bool fromQueue;
+
+        public bool QueueRunning { get { return State.QueueActive != null; } }
+
+        public void Enqueue(QueueEntry e)
+        {
+            State.Queue.Add(e);
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        public void RemoveQueued(int index)
+        {
+            if (index < 0 || index >= State.Queue.Count) return;
+            State.Queue.RemoveAt(index);
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        public void MoveQueued(int index, int delta)
+        {
+            int to = index + delta;
+            if (index < 0 || index >= State.Queue.Count || to < 0 || to >= State.Queue.Count) return;
+            var e = State.Queue[index];
+            State.Queue.RemoveAt(index);
+            State.Queue.Insert(to, e);
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        public void ClearQueue()
+        {
+            State.Queue.Clear();
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        /// <summary>Start the next queued step now (replaces whatever is running).</summary>
+        public void StartQueue()
+        {
+            if (State.Queue.Count == 0) return;
+            NextInQueue();
+        }
+
+        /// <summary>Stop following the queue; the current action keeps running.</summary>
+        public void PauseQueue()
+        {
+            State.QueueActive = null;
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        public event Action QueueChanged;
+
+        /// <summary>After a tick or click: move on when the running step hit its limit or stopped.</summary>
+        void ProcessQueue()
+        {
+            var q = State.QueueActive;
+            if (q == null) return;
+            if (current == null || q.Reached(State)) NextInQueue();
+        }
+
+        void NextInQueue()
+        {
+            var finished = State.QueueActive;
+            State.QueueActive = null;
+            while (State.Queue.Count > 0)
+            {
+                var e = State.Queue[0];
+                State.Queue.RemoveAt(0);
+                e.Done = 0;
+                if (e.Reached(State)) { Say("Skipped " + e.What(Content) + ": already done"); continue; }
+                string why;
+                fromQueue = true;
+                bool ok = e.IsCombat ? StartCombat(e.MonsterId, out why) : StartSkill(e.SkillId, e.NodeId, out why);
+                fromQueue = false;
+                if (!ok) { Say("Skipped " + e.What(Content) + ": " + why); continue; }
+                State.QueueActive = e;
+                Say("Queue: " + e.What(Content) + " (" + e.LimitText() + ")");
+                if (QueueChanged != null) QueueChanged();
+                return;
+            }
+            if (finished != null)
+            {
+                if (current != null && finished.Reached(State)) StopAction(null);
+                else if (current == null && ActionChanged != null) ActionChanged(null);
+                Say("Queue finished");
+            }
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        void Say(string msg) { if (QueueMessage != null) QueueMessage(msg); }
+
+        /// <summary>Count an action towards the running step; stop the action once the limit is hit.</summary>
+        void CountForQueue(bool matches)
+        {
+            var q = State.QueueActive;
+            if (q == null || !matches) return;
+            if (q.Limit == QueueLimit.Actions) q.Done++;
+            if (q.Reached(State) && current != null)
+            {
+                current = null; // ends the action's loop; ProcessQueue starts the next step
+                State.CurrentAction = null;
+            }
         }
 
         /// <summary>
@@ -139,6 +253,7 @@ namespace Rovlem
             var sa = current as SkillAction;
             State.Stats.Add(sa != null ? Stat.SkillClicks(sa.Skill.Id) : Stat.CombatClicks, 1);
             current.ActiveClick();
+            ProcessQueue();
             return true;
         }
 
@@ -307,8 +422,18 @@ namespace Rovlem
             return pet;
         }
 
-        internal void RaiseCompleted(ActionCompletedInfo info) { if (ActionCompleted != null) ActionCompleted(info); }
+        internal void RaiseCompleted(ActionCompletedInfo info)
+        {
+            if (ActionCompleted != null) ActionCompleted(info);
+            var q = State.QueueActive;
+            CountForQueue(q != null && !q.IsCombat && q.SkillId == info.SkillId && q.NodeId == info.NodeId);
+        }
         internal void RaiseHit(CombatHitInfo info) { if (CombatHit != null) CombatHit(info); }
-        internal void RaiseKilled(string monsterId) { if (MonsterKilled != null) MonsterKilled(monsterId); }
+        internal void RaiseKilled(string monsterId)
+        {
+            if (MonsterKilled != null) MonsterKilled(monsterId);
+            var q = State.QueueActive;
+            CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
+        }
     }
 }
