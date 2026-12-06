@@ -135,7 +135,7 @@ namespace UnityEngine.UIElements
     public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
     public struct Length { public static Length Percent(float v) { return new Length(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
-    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } }
+    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
     public class IStyle
@@ -186,6 +186,8 @@ namespace UnityEngine.UIElements
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }
+        public void BringToFront() { }
+        public VisualElement this[int index] { get { return null; } }
         public void AddToClassList(string c) { }
         public void RemoveFromClassList(string c) { }
         public void EnableInClassList(string c, bool on) { }

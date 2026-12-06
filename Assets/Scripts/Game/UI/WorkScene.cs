@@ -71,6 +71,8 @@ namespace Rovlem.Unity.UI
         NodeDef node;
         string material = "?";
         int hits, sessionLogs;
+        long captionStamp;
+        readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
 
         /// <summary>True when this skill has scene art (the panel hides the scene otherwise).</summary>
         public readonly bool Available;
@@ -105,9 +107,19 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += OnCompleted;
         }
 
+        public override void Unbind() { game.ActionCompleted -= OnCompleted; }
+
+        /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
+        bool HasArt(NodeDef n)
+        {
+            bool has;
+            if (!hasArt.TryGetValue(n, out has)) hasArt[n] = has = Clip.Load(n.Id + "_idle") != null;
+            return has;
+        }
+
         NodeDef FirstNodeWithArt()
         {
-            foreach (var n in skill.Nodes) if (Clip.Load(n.Id + "_idle") != null) return n;
+            foreach (var n in skill.Nodes) if (HasArt(n)) return n;
             return null;
         }
 
@@ -179,9 +191,7 @@ namespace Rovlem.Unity.UI
             var p = Ui.Div("scene-popup");
             p.Add(Ui.Text("Caught!" + (damage > 0 ? "  −" + damage + " HP" : ""), "scene-popup-text", "scene-popup-danger"));
             p.style.left = (48 - 26) * lane.Scale;
-            lane.Popups.Add(p);
-            UiRoot.After(0.02f, () => p.AddToClassList("scene-popup-rise"));
-            UiRoot.After(1.2f, () => p.RemoveFromHierarchy());
+            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.2f);
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
         }
 
@@ -218,9 +228,7 @@ namespace Rovlem.Unity.UI
             p.Add(ItemIcon.Make(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
             p.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
             p.style.left = (48 - 26) * lane.Scale + 20 + (lane.Logs % 3) * 14;
-            lane.Popups.Add(p);
-            UiRoot.After(0.02f, () => p.AddToClassList("scene-popup-rise"));
-            UiRoot.After(1.0f, () => p.RemoveFromHierarchy());
+            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.0f);
         }
 
         // ---------------- Tree state machine ----------------
@@ -255,7 +263,7 @@ namespace Rovlem.Unity.UI
             SyncLanes(game.Boosts(skill.Id));
 
             // Show the active tree, else keep the last one (or the first tree with art).
-            var want = active != null && Clip.Load(active.Id + "_idle") != null ? active : (node ?? FirstNodeWithArt());
+            var want = active != null && HasArt(active) ? active : (node ?? FirstNodeWithArt());
             if (want != node)
             {
                 node = want;
@@ -264,6 +272,7 @@ namespace Rovlem.Unity.UI
             }
 
             int n = lanes.Count;
+            bool stunned = Stunned();
             double total = hits + (active != null ? game.CurrentAction.Progress01 : 0);
             for (int i = 0; i < n; i++)
             {
@@ -272,7 +281,7 @@ namespace Rovlem.Unity.UI
                 if (l.State == TreeState.Empty && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Respawn);
                 l.Tree.Tick(dt);
                 l.SinceImpact += dt;
-                if (active == null || Stunned())
+                if (active == null || stunned)
                 {
                     if (l.Worker.Current != l.Idle) l.Worker.Play(l.Idle, 2f, true);
                     l.Worker.Tick(dt);
@@ -283,10 +292,13 @@ namespace Rovlem.Unity.UI
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / n));
             }
 
-            if (active == null) Ui.SetText(caption, "Click to " + phrase + node.Name);
-            else if (Stunned()) Ui.SetText(caption, node.Name + "  ·  stunned!");
-            else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
-                (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
+            if (new Stamp().Add(active == null).Add(stunned).Add(node).Add(sessionLogs).Add(n).Changed(ref captionStamp))
+            {
+                if (active == null) Ui.SetText(caption, "Click to " + phrase + node.Name);
+                else if (stunned) Ui.SetText(caption, node.Name + "  ·  stunned!");
+                else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
+                    (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
+            }
         }
 
         bool Stunned()

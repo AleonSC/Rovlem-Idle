@@ -24,23 +24,18 @@ namespace Rovlem.Unity.UI
         readonly List<Button> styleButtons = new List<Button>();
         readonly Label foodText;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
-        int kills;
+        long levelsStamp, foodStamp, hpStamp, monsterStamp;
 
         public CombatPanel(Game game, Toasts toasts) : base("panel", "combat-panel")
         {
             this.game = game;
             this.toasts = toasts;
             game.CombatHit += OnHit;
-            game.MonsterKilled += OnKilled;
 
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill("combat"), "Combat", Theme.Danger));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Combat", "h1"));
+            VisualElement col;
+            Root.Add(Ui.Header(Art.Badge(Art.Skill("combat"), "Combat", "tone-danger"), "Combat", out col));
             levels = Ui.Text("", "dim", "small");
             col.Add(levels);
-            header.Add(col);
-            Root.Add(header);
 
             var scroll = new ScrollView();
             scroll.AddToClassList("panel-scroll");
@@ -56,13 +51,11 @@ namespace Rovlem.Unity.UI
             playerSplats = Ui.Div("splats");
             pArt.Add(playerSplats);
             playerCard.Add(pArt);
-            playerHp = new Bar("bar-hp");
-            playerHp.SetColor(Theme.Good);
+            playerHp = new Bar("bar-hp", "tone-good");
             playerCard.Add(playerHp);
             playerHpText = Ui.Text("", "small", "center");
             playerCard.Add(playerHpText);
-            playerSwing = new Bar("bar-thin");
-            playerSwing.SetColor(Theme.Gold);
+            playerSwing = new Bar("bar-thin", "tone-gold");
             playerCard.Add(playerSwing);
             arena.Add(playerCard);
 
@@ -86,13 +79,11 @@ namespace Rovlem.Unity.UI
             monsterSplats = Ui.Div("splats");
             mArt.Add(monsterSplats);
             monsterCard.Add(mArt);
-            monsterHp = new Bar("bar-hp");
-            monsterHp.SetColor(Theme.Danger);
+            monsterHp = new Bar("bar-hp", "tone-danger");
             monsterCard.Add(monsterHp);
             monsterHpText = Ui.Text("", "small", "center");
             monsterCard.Add(monsterHpText);
-            monsterSwing = new Bar("bar-thin");
-            monsterSwing.SetColor(Theme.Danger);
+            monsterSwing = new Bar("bar-thin", "tone-danger");
             monsterCard.Add(monsterSwing);
             arena.Add(monsterCard);
             scroll.Add(arena);
@@ -104,7 +95,7 @@ namespace Rovlem.Unity.UI
             foreach (CombatStyle style in Enum.GetValues(typeof(CombatStyle)))
             {
                 var s = style;
-                var b = Ui.Btn(s.ToString(), () => game.State.CombatStyle = s, "btn-toggle", "btn-small");
+                var b = Ui.Btn(s.ToString(), () => game.SetCombatStyle(s), "btn-toggle", "btn-small");
                 b.userData = s;
                 styleButtons.Add(b);
                 styleRow.Add(b);
@@ -114,7 +105,7 @@ namespace Rovlem.Unity.UI
             foodRow.Add(Ui.Text("Food", "settings-label"));
             foodText = Ui.Text("", "food-text");
             foodRow.Add(foodText);
-            foodRow.Add(Ui.Btn("Change", CycleFood, "btn-ghost", "btn-small"));
+            foodRow.Add(Ui.Btn("Change", game.CycleFood, "btn-ghost", "btn-small"));
             settings.Add(foodRow);
             scroll.Add(settings);
 
@@ -126,7 +117,7 @@ namespace Rovlem.Unity.UI
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
                 var top = Ui.Div("row");
-                top.Add(Art.Badge(Art.Monster(m.Id), m.Name, Theme.Danger));
+                top.Add(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"));
                 var info = Ui.Div("header-col");
                 info.Add(Ui.Text(m.Name, "node-title"));
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  " + Format.Seconds(m.AttackSeconds) + " attack", "dim", "small"));
@@ -138,17 +129,14 @@ namespace Rovlem.Unity.UI
                     i => m.Drops[i].Chance < 1 ? "(" + Math.Round(m.Drops[i].Chance * 100) + "%)" : null, "node-gives"));
                 var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
                 card.Add(fight);
-                card.Add(Ui.Btn("+ Queue", () =>
-                {
-                    var entry = QueueEntry.Combat(monster.Id, QueueLimit.Actions, 50);
-                    game.Enqueue(entry);
-                    toasts.Show("Queued " + entry.What(game.Content) + " (" + entry.LimitText() + ")", "toast-info", Theme.Gold, null, 2f);
-                }, "btn-ghost", "btn-small", "queue-add"));
+                card.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
                 fightButtons.Add(new KeyValuePair<MonsterDef, Button>(m, fight));
                 list.Add(card);
             }
             scroll.Add(list);
         }
+
+        public override void Unbind() { game.CombatHit -= OnHit; }
 
         void StartFight(MonsterDef m)
         {
@@ -156,7 +144,6 @@ namespace Rovlem.Unity.UI
             if (ca != null && ca.Monster == m) { game.StopAction(); return; }
             string reason;
             if (!game.StartCombat(m.Id, out reason)) toasts.Show(reason, "toast-danger");
-            kills = 0;
         }
 
         void ClickMonster()
@@ -166,45 +153,31 @@ namespace Rovlem.Unity.UI
             Ui.Pulse(monsterCard, "pulse");
         }
 
-        void CycleFood()
-        {
-            var foods = new List<string> { null };
-            foreach (var it in game.Content.ItemList)
-                if (it.Heal > 0 && game.State.Bank.Has(it.Id)) foods.Add(it.Id);
-            int i = foods.IndexOf(game.State.FoodItemId);
-            game.State.FoodItemId = foods[(i + 1) % foods.Count];
-        }
-
         void OnHit(CombatHitInfo h)
         {
             if (game.IsSimulating || Root.panel == null) return;
             var layer = h.ByPlayer ? monsterSplats : playerSplats;
             var splat = Ui.Text(h.Hit ? h.Damage.ToString() : "miss", "splat", h.Hit ? (h.ByPlayer ? "splat-dealt" : "splat-taken") : "splat-miss");
             splat.style.left = Length.Percent(25 + (float)rand.NextDouble() * 40);
-            layer.Add(splat);
-            UiRoot.After(0.02f, () => splat.AddToClassList("splat-rise"));
-            UiRoot.After(0.9f, () => splat.RemoveFromHierarchy());
+            Ui.FloatUp(layer, splat, "splat-rise", 0.9f);
             if (h.Hit && !h.ByPlayer) { Ui.Pulse(playerCard, "hurt", 0.15f); Ui.Pulse(playerSprite, "struck", 0.08f); }
             if (h.Hit && h.ByPlayer) Ui.Pulse(monsterSprite, "struck", 0.08f);
-        }
-
-        void OnKilled(string monsterId)
-        {
-            if (game.IsSimulating) return;
-            kills++;
         }
 
         public override void Refresh()
         {
             var st = game.State;
-            Ui.SetText(levels, "Attack " + st.Level(SkillIds.Attack) + "  ·  Strength " + st.Level(SkillIds.Strength)
-                + "  ·  Defence " + st.Level(SkillIds.Defence) + "  ·  Hitpoints " + st.Level(SkillIds.Hitpoints));
+            int att = st.Level(SkillIds.Attack), str = st.Level(SkillIds.Strength), def = st.Level(SkillIds.Defence), hpl = st.Level(SkillIds.Hitpoints);
+            if (new Stamp().Add(att).Add(str).Add(def).Add(hpl).Changed(ref levelsStamp))
+                Ui.SetText(levels, "Attack " + att + "  ·  Strength " + str + "  ·  Defence " + def + "  ·  Hitpoints " + hpl);
 
             var ca = game.CurrentAction as CombatAction;
-            double maxHp = CombatFormulas.PlayerMaxHp(st.Level(SkillIds.Hitpoints));
-            double hp = st.PlayerHp < 0 ? maxHp : st.PlayerHp;
+            double maxHp = PlayerHealth.Max(st);
+            double hp = PlayerHealth.Current(st);
             playerHp.Set(hp / maxHp);
-            Ui.SetText(playerHpText, (int)Math.Ceiling(hp) + " / " + (int)maxHp + " HP");
+            playerHp.EnableInClassList("low", PlayerHealth.IsLow(st));
+            if (new Stamp().Add((long)Math.Ceiling(hp)).Add(maxHp).Changed(ref hpStamp))
+                Ui.SetText(playerHpText, (int)Math.Ceiling(hp) + " / " + (int)maxHp + " HP");
             playerSwing.Set(ca != null ? ca.PlayerSwing01 : 0);
 
             arena.EnableInClassList("idle", ca == null);
@@ -217,9 +190,12 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(monsterArtText, !ca.MonsterAlive ? "…" : tex == null ? Theme.Initials(m.Name) : "");
                 monsterCard.EnableInClassList("respawning", !ca.MonsterAlive);
                 monsterHp.Set(ca.MonsterAlive ? ca.MonsterHp / m.Hitpoints : 0);
-                Ui.SetText(monsterHpText, ca.MonsterAlive ? (int)ca.MonsterHp + " / " + m.Hitpoints + " HP" : "Respawning");
+                if (new Stamp().Add(ca.MonsterAlive).Add((long)ca.MonsterHp).Add(m).Add(ca.Kills).Changed(ref monsterStamp))
+                {
+                    Ui.SetText(monsterHpText, ca.MonsterAlive ? (int)ca.MonsterHp + " / " + m.Hitpoints + " HP" : "Respawning");
+                    Ui.SetText(killsText, ca.Kills > 0 ? ca.Kills + " kills" : "click the enemy to strike faster");
+                }
                 monsterSwing.Set(ca.MonsterSwing01);
-                Ui.SetText(killsText, kills > 0 ? kills + " kills" : "click the enemy to strike faster");
             }
             else
             {
@@ -230,11 +206,12 @@ namespace Rovlem.Unity.UI
                 monsterSwing.Set(0);
                 Ui.SetText(monsterHpText, "Pick a monster below");
                 Ui.SetText(killsText, "");
+                monsterStamp = 0;
             }
 
             foreach (var b in styleButtons) b.EnableInClassList("on", (CombatStyle)b.userData == st.CombatStyle);
-            var food = game.Content.Item(st.FoodItemId);
-            Ui.SetText(foodText, food == null ? "None" : food.Name + " ×" + Format.Compact(st.Bank.Count(food.Id)) + "  (heals " + food.Heal + ")");
+            if (new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref foodStamp))
+                Ui.SetText(foodText, Ui.FoodText(game) ?? "None");
             foreach (var kv in fightButtons)
             {
                 bool fighting = ca != null && ca.Monster == kv.Key;

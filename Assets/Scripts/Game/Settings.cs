@@ -12,32 +12,48 @@ namespace Rovlem.Unity
     {
         public static event Action Changed;
 
-        public static bool FullNumbers { get { return Get("fullNumbers", 0) == 1; } set { Set("fullNumbers", value ? 1 : 0); Format.FullNumbers = value; } }
-        public static bool ConfirmSellAll { get { return Get("confirmSellAll", 1) == 1; } set { Set("confirmSellAll", value ? 1 : 0); } }
-        public static bool LevelToasts { get { return Get("levelToasts", 1) == 1; } set { Set("levelToasts", value ? 1 : 0); } }
-        public static bool QueueToasts { get { return Get("queueToasts", 1) == 1; } set { Set("queueToasts", value ? 1 : 0); } }
-        public static bool Muted { get { return Get("muted", 0) == 1; } set { Set("muted", value ? 1 : 0); } }
-        /// <summary>0..1</summary>
-        public static float MasterVolume { get { return GetF("masterVolume", 0.8f); } set { SetF("masterVolume", value); } }
-        public static float MusicVolume { get { return GetF("musicVolume", 0.5f); } set { SetF("musicVolume", value); } }
-        public static float SfxVolume { get { return GetF("sfxVolume", 0.8f); } set { SetF("sfxVolume", value); } }
+        // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, muted;
+        static float masterVolume, musicVolume, sfxVolume;
 
-        /// <summary>Apply saved settings at startup.</summary>
-        public static void Load() { Format.FullNumbers = FullNumbers; }
+        public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
+        public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
+        public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
+        public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
+        public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
+        /// <summary>0..1</summary>
+        public static float MasterVolume { get { return masterVolume; } set { masterVolume = Mathf.Clamp01(value); SetF("masterVolume", masterVolume); } }
+        public static float MusicVolume { get { return musicVolume; } set { musicVolume = Mathf.Clamp01(value); SetF("musicVolume", musicVolume); } }
+        public static float SfxVolume { get { return sfxVolume; } set { sfxVolume = Mathf.Clamp01(value); SetF("sfxVolume", sfxVolume); } }
+
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume" };
+
+        /// <summary>Read saved settings (startup and after a reset).</summary>
+        public static void Load()
+        {
+            fullNumbers = Get("fullNumbers", false);
+            confirmSellAll = Get("confirmSellAll", true);
+            levelToasts = Get("levelToasts", true);
+            queueToasts = Get("queueToasts", true);
+            muted = Get("muted", false);
+            masterVolume = GetF("masterVolume", 0.8f);
+            musicVolume = GetF("musicVolume", 0.5f);
+            sfxVolume = GetF("sfxVolume", 0.8f);
+            Format.FullNumbers = fullNumbers;
+        }
 
         public static void ResetAll()
         {
-            foreach (var k in new[] { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume" })
-                PlayerPrefs.DeleteKey(Key(k));
+            foreach (var k in Keys) PlayerPrefs.DeleteKey(Key(k));
             PlayerPrefs.Save();
             Load();
             if (Changed != null) Changed();
         }
 
         static string Key(string k) { return "rovlem." + k; }
-        static int Get(string k, int def) { return PlayerPrefs.GetInt(Key(k), def); }
-        static float GetF(string k, float def) { return PlayerPrefs.GetFloat(Key(k), def); }
-        static void Set(string k, int v) { PlayerPrefs.SetInt(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
-        static void SetF(string k, float v) { PlayerPrefs.SetFloat(Key(k), Mathf.Clamp01(v)); PlayerPrefs.Save(); if (Changed != null) Changed(); }
+        static bool Get(string k, bool def) { return PlayerPrefs.GetInt(Key(k), def ? 1 : 0) == 1; }
+        static float GetF(string k, float def) { return Mathf.Clamp01(PlayerPrefs.GetFloat(Key(k), def)); }
+        static void Set(string k, bool v) { PlayerPrefs.SetInt(Key(k), v ? 1 : 0); PlayerPrefs.Save(); if (Changed != null) Changed(); }
+        static void SetF(string k, float v) { PlayerPrefs.SetFloat(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
     }
 }

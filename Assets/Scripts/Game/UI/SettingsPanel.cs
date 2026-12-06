@@ -26,13 +26,7 @@ namespace Rovlem.Unity.UI
             this.runner = runner;
             this.toasts = toasts;
 
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill("settings"), "Settings", Theme.Gold));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Settings", "h1"));
-            col.Add(Ui.Text("Shared by every profile on this device.", "dim", "small"));
-            header.Add(col);
-            Root.Add(header);
+            Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Shared by every profile on this device."));
 
             var scroll = new ScrollView();
             scroll.AddToClassList("panel-scroll");
@@ -130,7 +124,7 @@ namespace Rovlem.Unity.UI
             {
                 int n = i + 1;
                 var seg = Ui.Div("volume-seg");
-                seg.style.height = 8 + i * 2;
+                seg.AddToClassList("volume-seg-" + i);
                 seg.RegisterCallback<ClickEvent>(e =>
                 {
                     int lit = (int)Math.Round(get() * Segments);
@@ -152,7 +146,7 @@ namespace Rovlem.Unity.UI
             if (runner.Game == null) return;
             runner.Save();
             GUIUtility.systemCopyBuffer = ProfileManager.Export(runner.Game.State);
-            toasts.Show("Save code copied to the clipboard", "toast-info", Theme.Gold);
+            toasts.Show("Save code copied to the clipboard", "toast-info");
         }
 
         void Import()

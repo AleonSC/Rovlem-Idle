@@ -32,6 +32,24 @@ namespace Rovlem.Unity.UI
             UiRoot.After(lifetime + 0.4f, () => t.RemoveFromHierarchy());
         }
 
+        /// <summary>Add a step to the queue and say so.</summary>
+        public void Enqueue(Game game, QueueEntry entry)
+        {
+            game.Enqueue(entry);
+            Show("Queued " + entry.What(game.Content) + " (" + entry.LimitText() + ")", "toast-info", null, null, 2f);
+        }
+
+        /// <summary>Sell and say so (nothing shown if nothing sold).</summary>
+        public long Sell(Game game, string itemId, long count)
+        {
+            count = Math.Min(count, game.State.Bank.Count(itemId));
+            long coins = game.SellItem(itemId, count);
+            if (coins > 0)
+                Show("Sold " + Format.Compact(count) + " " + game.Content.ItemName(itemId) + " for " + Format.Compact(coins) + "g",
+                    "toast-info", null, Art.Item(ItemIds.Coins));
+            return coins;
+        }
+
         public override void Refresh() { }
     }
 
@@ -140,7 +158,8 @@ namespace Rovlem.Unity.UI
             var tex = Art.Item(id);
             int px = sizeClass == "icon-small" ? Art.Px1 : Art.Px2;
             var icon = Art.Sprite(tex, px, item != null ? item.Name : fallbackId, "item-icon", sizeClass);
-            if (tex == null) icon.style.backgroundColor = item != null ? Theme.Category(item.Category) : Theme.Dim;
+            if (tex == null && item != null) icon.style.backgroundColor = Theme.Category(item.Category);
+            else if (tex == null) icon.AddToClassList("unknown-item");
             return icon;
         }
     }

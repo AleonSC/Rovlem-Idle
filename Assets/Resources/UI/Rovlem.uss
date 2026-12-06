@@ -16,6 +16,7 @@
     --danger: #c2483f;
     --good: #79a85a;
     --steel: #6489b3;
+    --pet: #e7a2a8;
 }
 
 /* ---------------- Base ---------------- */
@@ -317,6 +318,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-status { position: absolute; top: 8px; right: 10px; font-size: 10px; letter-spacing: 1px; color: var(--gold-bright); -unity-font-style: bold; }
 .node-body { padding: 10px 12px 14px 12px; }
 .node-title { font-size: 16px; -unity-font-style: bold; margin-bottom: 2px; }
+.card-title { font-size: 15px; -unity-font-style: bold; margin-bottom: 2px; }
 .node-gives { font-size: 12px; color: var(--good); margin-top: 6px; }
 .node-needs { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 .mastery-row { margin-top: 8px; }
@@ -360,6 +362,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
 .item-tile.locked { border-color: var(--gold-dark); }
 .item-lock { position: absolute; left: 5px; top: 5px; }
+.lock-icon { width: 18px; height: 22px; }
 .bank-lock { flex-direction: row; align-items: center; }
 .bank-lock .btn-icon { margin-right: 6px; }
 .sell-row-item.locked { opacity: 0.45; }
@@ -430,7 +433,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: rgba(239, 227, 204, 0.35); }
 .pet-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
 .pet-card.found { border-color: var(--gold-dark); }
-.pet-art { height: 112px; background-color: #191511; align-items: center; justify-content: center; border-bottom-width: 3px; border-color: #e7a2a8; }
+.pet-art { height: 112px; background-color: #191511; align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
 .pet-card .node-body > Label { margin-top: 4px; }
 .stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom-width: 1px; border-color: #2c251f; }
 .stat-name { color: var(--text-dim); flex-direction: row; align-items: center; }
@@ -465,7 +468,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-mastery .toast-text { color: #a9c3e0; }
 .toast-danger { border-color: var(--danger); }
 .toast-icon { margin-left: 12px; }
-.toast-pet { border-color: #e7a2a8; background-color: #3a2a2c; }
+.toast-pet { border-color: var(--pet); background-color: #3a2a2c; }
 .toast-pet .toast-text { color: #ffd9de; }
 .toast-danger .toast-accent { background-color: var(--danger); }
 
@@ -728,8 +731,33 @@ Label { padding: 0; margin: 0; white-space: normal; }
     width: 14px; margin-right: 4px; border-radius: 2px;
     background-color: var(--panel-3); border-width: 1px; border-color: var(--border);
 }
+/* Staircase: each segment 2px taller than the last. */
+.volume-seg-0 { height: 8px; } .volume-seg-1 { height: 10px; } .volume-seg-2 { height: 12px; } .volume-seg-3 { height: 14px; }
+.volume-seg-4 { height: 16px; } .volume-seg-5 { height: 18px; } .volume-seg-6 { height: 20px; } .volume-seg-7 { height: 22px; }
+.volume-seg-8 { height: 24px; } .volume-seg-9 { height: 26px; }
 .volume-seg:hover { border-color: var(--gold-dark); }
 .volume-seg.lit { background-color: var(--gold); border-color: var(--gold-bright); }
 .volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border); }
 .volume-pct { width: 40px; -unity-text-align: middle-right; }
 .scene-popup-danger { color: var(--danger); }
+
+/* ---------------- Tones (the fixed palette, for badges, bars and toasts) ---------------- */
+
+.badge.tone-gold { border-bottom-color: var(--gold); }
+.badge.tone-danger { border-bottom-color: var(--danger); }
+.badge.tone-good { border-bottom-color: var(--good); }
+.badge.tone-steel { border-bottom-color: var(--steel); }
+.badge.tone-pet { border-bottom-color: var(--pet); }
+.bar.tone-gold > .bar-fill { background-color: var(--gold); }
+.bar.tone-danger > .bar-fill { background-color: var(--danger); }
+.bar.tone-good > .bar-fill { background-color: var(--good); }
+.bar.tone-steel > .bar-fill { background-color: var(--steel); }
+.bar.tone-pet > .bar-fill { background-color: var(--pet); }
+/* HP bars below 30%. */
+.bar.low > .bar-fill { background-color: var(--danger); }
+.toast-pet .toast-accent { background-color: var(--pet); }
+.toast-dev .toast-accent { background-color: var(--steel); }
+.sprite-missing.unknown-item { background-color: #8c7c66; }
+
+/* Last so it wins over any display rule: Ui.Show toggles it. */
+.hidden { display: none; }

@@ -131,16 +131,36 @@ namespace Rovlem
         public void Tick(double dt)
         {
             if (dt <= 0) return;
+            if (!IsSimulating) State.PlayTimeSeconds += dt;
             sinceAchievementCheck += dt;
             if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); }
-            if (current != null)
+
+            // When a queue step ends part-way through dt, the rest goes to the next step, so one
+            // big tick (offline chunks) gives the same result as many small ones.
+            double left = dt;
+            for (int guard = 0; guard < MaxStepsPerTick; guard++)
             {
-                current.Tick(dt);
+                ProcessQueue();
+                if (current == null || left <= 0) break;
+                var action = current;
                 var q = State.QueueActive;
-                if (q != null && q.Limit == QueueLimit.Minutes) q.Done += dt;
+                bool timed = q != null && q.Limit == QueueLimit.Minutes;
+                double step = left;
+                bool clipped = false;
+                if (timed)
+                {
+                    double toLimit = q.Amount * 60.0 - q.Done;
+                    if (toLimit < step) { step = Math.Max(0, toLimit); clipped = true; }
+                }
+                double used = step - action.Tick(step);
+                if (timed) q.Done = clipped && used >= step ? q.Amount * 60.0 : q.Done + used;
+                left -= used;
+                if (current == action && !clipped) break; // still running: all of dt was used
             }
-            ProcessQueue();
         }
+
+        /// <summary>Safety net: queue steps one tick may run through.</summary>
+        const int MaxStepsPerTick = 10000;
 
         // ---------------- Achievements ----------------
 
@@ -188,6 +208,22 @@ namespace Rovlem
             var e = State.Queue[index];
             State.Queue.RemoveAt(index);
             State.Queue.Insert(to, e);
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        /// <summary>Queued step: switch to the next kind of limit (until it stops → actions → minutes → level).</summary>
+        public void CycleQueuedLimit(int index)
+        {
+            if (index < 0 || index >= State.Queue.Count) return;
+            State.Queue[index].CycleLimit(State);
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        /// <summary>Queued step: raise (dir &gt; 0) or lower its limit amount by one step.</summary>
+        public void StepQueuedAmount(int index, int dir)
+        {
+            if (index < 0 || index >= State.Queue.Count) return;
+            State.Queue[index].StepAmount(dir);
             if (QueueChanged != null) QueueChanged();
         }
 
@@ -387,6 +423,39 @@ namespace Rovlem
             return coins;
         }
 
+        // ---------------- Combat settings ----------------
+
+        public void SetCombatStyle(CombatStyle style) { State.CombatStyle = style; }
+
+        /// <summary>Items that can be combat food right now: they heal and are in the bank.</summary>
+        public List<ItemDef> FoodChoices()
+        {
+            var list = new List<ItemDef>();
+            foreach (var it in Content.ItemList)
+                if (it.Heal > 0 && State.Bank.Has(it.Id)) list.Add(it);
+            return list;
+        }
+
+        /// <summary>Choose the food auto-eaten in combat and thieving (null = none). False if it can't be eaten.</summary>
+        public bool SetFood(string itemId)
+        {
+            if (itemId != null)
+            {
+                var it = Content.Item(itemId);
+                if (it == null || it.Heal <= 0) return false;
+            }
+            State.FoodItemId = itemId;
+            return true;
+        }
+
+        /// <summary>Step through none → each owned food → none.</summary>
+        public void CycleFood()
+        {
+            var foods = FoodChoices();
+            int i = foods.FindIndex(f => f.Id == State.FoodItemId);
+            SetFood(i + 1 < foods.Count ? foods[i + 1].Id : null);
+        }
+
         // ---------------- Dev tools ----------------
 
         /// <summary>
@@ -425,11 +494,20 @@ namespace Rovlem
             if (u == null) return "Unknown upgrade";
             int lvl = State.UpgradeLevel(u.Id);
             if (lvl >= u.MaxLevel) return u.MaxLevel == 1 ? "Owned" : "Maxed";
-            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
-            var skill = Content.Skill(u.SkillId);
-            if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + skill.Name + " level " + u.LevelRequired;
+            var locked = UpgradeLockReason(upgradeId);
+            if (locked != null) return locked;
             long cost = u.CostAt(lvl);
             if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        /// <summary>Why an upgrade is locked (previous tier or skill level missing), or null. Ignores cost.</summary>
+        public string UpgradeLockReason(string upgradeId)
+        {
+            var u = Content.Upgrade(upgradeId);
+            if (u == null) return "Unknown upgrade";
+            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
+            if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired;
             return null;
         }
 

@@ -58,6 +58,10 @@ static class Tests
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
+        Run("Queue: big ticks match small ticks", QueueTickSize);
+        Run("Queue: edit limits through Game", QueueEdit);
+        Run("Combat: kill count per fight, food and style", CombatSettings);
+        Run("Play time counts live play only", PlayTime);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -929,4 +933,107 @@ static class Tests
         g.SetLocked("bar_bronze", false);
         Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
     }
+
+    static Game QueueGame()
+    {
+        var g = NewGame(3);
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", QueueLimit.Actions, 5));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", QueueLimit.Minutes, 1));
+        g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", QueueLimit.Actions, 1000));
+        g.StartQueue();
+        return g;
+    }
+
+    static void QueueTickSize()
+    {
+        var small = QueueGame();
+        for (int i = 0; i < 1500; i++) small.Tick(0.1);
+        var big = QueueGame();
+        big.Tick(150);
+        var mixed = QueueGame();
+        mixed.Tick(13.7); mixed.Tick(61); mixed.Tick(75.3);
+        foreach (var id in new[] { "log_normal", "ore_copper" })
+        {
+            long a = small.State.Bank.Count(id), b = big.State.Bank.Count(id), c = mixed.State.Bank.Count(id);
+            Check(a > 0 && Math.Abs(a - b) <= 1 && Math.Abs(a - c) <= 1, id + ": small " + a + ", big " + b + ", mixed " + c);
+        }
+        Check(Math.Abs(small.State.Stats.Get(Stat.SkillSeconds("fishing")) - big.State.Stats.Get(Stat.SkillSeconds("fishing"))) < 3.01,
+            "the leftover goes on to the third step");
+        double total = 0;
+        foreach (var sk in new[] { "woodcutting", "mining", "fishing" }) total += big.State.Stats.Get(Stat.SkillSeconds(sk));
+        Check(Math.Abs(total - 150) < 1e-6, "no time lost between steps: " + total);
+        Check(Math.Abs(big.State.Stats.Get(Stat.SkillSeconds("mining")) - 60) < 1e-6, "minutes step runs exactly its minute");
+
+        // Offline (60 s chunks) loses nothing at step changes either.
+        var off = QueueGame();
+        OfflineProgress.Apply(off, 150);
+        Check(Math.Abs(off.State.Bank.Count("ore_copper") - small.State.Bank.Count("ore_copper")) <= 1, "offline matches live");
+    }
+
+    static void QueueEdit()
+    {
+        var g = NewGame();
+        int changed = 0;
+        g.QueueChanged += () => changed++;
+        g.Enqueue(QueueEntry.DefaultFor(content.Node("woodcutting", "tree_normal")));
+        Check(g.State.Queue[0].Limit == QueueLimit.Minutes && g.State.Queue[0].Amount == 30, "gathering default: 30 minutes");
+        g.Enqueue(QueueEntry.DefaultFor(content.Node("smithing", "smelt_bronze")));
+        Check(g.State.Queue[1].Limit == QueueLimit.UntilStops, "processing default: until it stops");
+        g.Enqueue(QueueEntry.DefaultFor(content.Monster("chicken")));
+        Check(g.State.Queue[2].IsCombat && g.State.Queue[2].Amount == 50, "combat default: 50 kills");
+        changed = 0;
+        g.CycleQueuedLimit(1);
+        Check(g.State.Queue[1].Limit == QueueLimit.Actions && g.State.Queue[1].Amount == 100 && changed == 1, "cycle to actions, event fired");
+        g.StepQueuedAmount(1, +1);
+        Check(g.State.Queue[1].Amount == 150 && changed == 2, "+50 from 100");
+        for (int i = 0; i < 20; i++) g.StepQueuedAmount(1, -1);
+        Check(g.State.Queue[1].Amount == 10, "clamped at one step");
+        g.CycleQueuedLimit(1); g.CycleQueuedLimit(1);
+        Check(g.State.Queue[1].Limit == QueueLimit.Level && g.State.Queue[1].Amount == 6, "level limit starts 5 above");
+        g.CycleQueuedLimit(2); g.CycleQueuedLimit(2);
+        Check(g.State.Queue[2].Limit == QueueLimit.UntilStops, "combat skips the level limit");
+        changed = 0;
+        g.StepQueuedAmount(99, 1);
+        g.CycleQueuedLimit(-1);
+        Check(changed == 0, "bad index ignored");
+    }
+
+    static void CombatSettings()
+    {
+        var g = NewGame(5);
+        string why;
+        g.StartCombat("chicken", out why);
+        g.Tick(120);
+        var first = (CombatAction)g.CurrentAction;
+        Check(first.Kills > 0 && first.Kills == (int)g.State.Stats.Get(Stat.Kills("chicken")), "kills counted for the fight");
+        g.Enqueue(QueueEntry.Combat("chicken", QueueLimit.Actions, 3));
+        g.StartQueue();
+        Check(((CombatAction)g.CurrentAction).Kills == 0, "a queued fight starts its own count");
+
+        g.SetCombatStyle(CombatStyle.Strength);
+        Check(g.State.CombatStyle == CombatStyle.Strength, "style");
+        Check(!g.SetFood("log_normal") && g.State.FoodItemId == null, "logs aren't food");
+        g.State.Bank.Add("shrimp", 2);
+        g.State.Bank.Add("bread", 1);
+        g.CycleFood();
+        string firstFood = g.State.FoodItemId;
+        g.CycleFood();
+        Check(firstFood != null && g.State.FoodItemId != null && g.State.FoodItemId != firstFood, "cycles through owned food");
+        g.CycleFood();
+        Check(g.State.FoodItemId == null, "then back to none");
+        Check(PlayerHealth.Current(g.State) <= PlayerHealth.Max(g.State), "current hp");
+    }
+
+    static void PlayTime()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(10);
+        Check(Math.Abs(g.State.PlayTimeSeconds - 10) < 1e-9, "live ticks count");
+        OfflineProgress.Apply(g, 3600);
+        Check(Math.Abs(g.State.PlayTimeSeconds - 10) < 1e-9, "offline time doesn't");
+        Check(ReferenceEquals(Stat.SkillSeconds("woodcutting"), Stat.SkillSeconds("woodcutting")), "stat keys are cached");
+    }
+
 }

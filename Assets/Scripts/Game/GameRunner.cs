@@ -108,7 +108,6 @@ namespace Rovlem.Unity
             if (Game == null) return;
             if (skipNextFrame) { skipNextFrame = false; return; }
             double dt = Time.unscaledDeltaTime;
-            Game.State.PlayTimeSeconds += dt;
             Game.Tick(dt);
             autosaveTimer += dt;
             if (autosaveTimer >= GameRules.AutosaveSeconds) Save();
