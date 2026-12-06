@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Animated scene at the top of a skill panel: the player works the active node in front of a
-    /// tiled background. Every skill in <see cref="Verbs"/> has one: chop a tree, mine a rock, fish a
+    /// tiled background. Every non-combat skill has one (its <see cref="SkillDef.Verb"/>): chop a tree, mine a rock, fish a
     /// spot, hammer a bar on the anvil, cook over a fire, pickpocket an NPC. A skill shows its scene when
     /// "bg_&lt;skillId&gt;", "player_&lt;verb&gt;" and its nodes' "&lt;nodeId&gt;_idle" strips exist (Tools/ArtGen/anim.py).
     ///
@@ -31,17 +31,6 @@ namespace Rovlem.Unity.UI
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         static readonly string[] HelperLooks = { "worker2", "worker3" };
-
-        /// <summary>Skill -> worker clip verb (anim.py SKILL_VERB) and the caption's "Click to ..." phrase.</summary>
-        public static readonly Dictionary<string, string[]> Verbs = new Dictionary<string, string[]>
-        {
-            { "woodcutting", new[] { "chop", "chop the " } },
-            { "mining", new[] { "mine", "mine the " } },
-            { "fishing", new[] { "fish", "fish at the " } },
-            { "smithing", new[] { "smith", "smelt a " } },
-            { "cooking", new[] { "cook", "cook " } },
-            { "thieving", new[] { "steal", "pickpocket the " } },
-        };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 
@@ -82,8 +71,8 @@ namespace Rovlem.Unity.UI
             this.game = game;
             this.skill = skill;
             var bg = Art.Load("Anim", "bg_" + skill.Id);
-            string[] v;
-            if (Verbs.TryGetValue(skill.Id, out v)) { verb = v[0]; phrase = v[1]; }
+            verb = skill.Verb;
+            phrase = skill.Phrase;
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 

@@ -29,6 +29,18 @@ namespace Rovlem
         public SkillKind Kind { get; set; }
         public readonly List<NodeDef> Nodes = new List<NodeDef>();
 
+        // ---- Presentation (plain data; the Unity layer reads it). Validate() requires each one. ----
+        /// <summary>UI colour, "#rrggbb": badges, XP bars, card edges.</summary>
+        public string Color { get; set; }
+        /// <summary>Non-combat: work-scene clip verb, "player_&lt;verb&gt;" in Anim (anim.py SKILL_VERB).</summary>
+        public string Verb { get; set; }
+        /// <summary>Non-combat: scene caption "Click to &lt;phrase&gt;&lt;node name&gt;" ("chop the ").</summary>
+        public string Phrase { get; set; }
+        /// <summary>Non-combat: sound effect per completed action, Resources/Audio/Sfx/&lt;sound&gt;.wav (soundgen.py).</summary>
+        public string Sound { get; set; }
+        /// <summary>Scene targets get used up and come back (trees, rocks): nodes need deplete/empty/respawn clips.</summary>
+        public bool Depletes { get; set; }
+
         public NodeDef AddNode(NodeDef node)
         {
             node.SkillId = Id;

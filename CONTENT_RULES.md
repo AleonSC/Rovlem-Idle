@@ -1,0 +1,106 @@
+# Content rules
+
+Every new item, skill, node, monster, pet or upgrade must plug into **every** system: shop, bank, wiki, hover
+cards, completion log, statistics, achievements, pets, queue, offline progress, saves, art, scenes and sound.
+
+All content is defined in `Assets/Scripts/Core/Content/ContentDb.cs`. Most systems pick it up from there
+automatically. The rules below cover what they can't.
+
+**Enforced:** `Tools/CoreTests/run.sh` fails if a rule is broken. The checks live in three places:
+- `GameContent.Validate()`: the data rules.
+- `ContentArt`: the sprites and animations.
+- `ContentWiredIn`: sounds, wiki, hover cards, playability and saves.
+
+A failure says what is missing and where to add it. Don't add exceptions to these checks to make new content
+pass. Finish the content instead.
+
+## All content
+- [ ] Ids are `lower_snake_case` and unique within their kind. Node ids are unique across **all** skills,
+      because the wiki, queue and stats look nodes up by id alone.
+- [ ] Has a player-facing name.
+- [ ] Has a sprite, drawn in `Tools/ArtGen/artgen.py` (`SUBJECTS`, file name = id). Run
+      `python3 Tools/ArtGen/artgen.py build` and send the contact sheet to the owner.
+- [ ] Never rename or remove an id that has shipped. Saves store ids. If you must, add a save migration
+      (`SaveSerializer`).
+
+## Item
+- [ ] `ContentDb.Item(...)`: id, name, category, `SellValue > 0` (only `Currency` may be 0).
+- [ ] `Food` ⇔ `Heal > 0`. Food is what combat and thieving auto-eat.
+- [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
+- [ ] Sprite: `Items/<id>`.
+- Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
+
+## Skill (gathering or processing)
+- [ ] `ContentDb.Skill(c, id, name, kind, color, verb, phrase, sound)`:
+  - `color`: `"#rrggbb"`. Used for badges, bars and card edges.
+  - `verb`: the work-scene clip verb. Must also be added to `SKILL_VERB` in `Tools/ArtGen/anim.py`.
+  - `phrase`: the scene caption prefix, as in "Click to *chop the* Oak Tree".
+  - `sound`: the effect played on each action. Add it to `SFX` in `Tools/SoundGen/soundgen.py`.
+  - Set `Depletes = true` if its targets get used up and come back (trees, rocks).
+- [ ] Defined **before** `Achievements.AddDefaults(c)`, so it gets level and action achievements.
+- [ ] At least one node, and at least one node at level 1.
+- [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
+- [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
+      know-how and workers. Add tool icons at `Upgrades/<upgradeId>`.
+- [ ] Skill icon: `Skills/<id>`.
+- [ ] Work scene (`anim.py`):
+  - `BACKGROUNDS[skill]` gives `Anim/bg_<skill>`.
+  - `SCENE_NODES[skill]` lists its nodes.
+  - A pose for the verb in `VERB_POSES` and `VERB_IDLE`.
+  - Worker clips: `<who>_<verb>[_idle][_<material>]` for player, worker2 and worker3.
+- [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
+- Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
+- Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
+  `NodeDef` like `Theft`, and add tests.
+
+## Combat skill
+- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)`. No nodes, verb or sound.
+- [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
+
+## Node (tree, rock, recipe, pickpocket target)
+- [ ] Use the helpers: `Node(...)` (gathering), `Recipe(...)` (processing, needs inputs) or `Mark(...)`
+      (thieving).
+- [ ] `LevelRequired` is 1–99, `ActionSeconds > 0`, `Xp > 0`, and there is at least one output.
+- [ ] Gathering nodes take no inputs. Processing nodes need at least one input, and every input item must have
+      a source.
+- [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
+- [ ] Art:
+  - Gathering nodes need `Nodes/<id>`. Recipes reuse their output item's sprite.
+  - Scene clips `Anim/<id>_idle` and `_hit`.
+  - Also `_deplete`, `_empty` and `_respawn` if the skill `Depletes`.
+  - Also `_alert` for theft nodes.
+- Automatic: skill panel card, "+ Queue", wiki page and hover card, mastery, statistics, pets.
+
+## Monster
+- [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
+- [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
+- [ ] Sprite: `Monsters/<id>`.
+- Automatic: combat list, queue, wiki and hover card, completion log, statistics.
+
+## Pet
+- [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
+- [ ] Sprite: `Pets/<id>`.
+
+## Shop upgrade
+- [ ] Prefer adding a row to the lists in `ContentDb.Upgrades` (a new tool tier or worker) over a one-off.
+- [ ] Has a name and description, `BaseCost > 0`, and `MaxLevel ≥ 1`. `Requires` must name a real upgrade.
+      Tools need a cut in (0, 0.9) and a `Material`.
+- [ ] Icons:
+  - Tools: `Upgrades/<id>`.
+  - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` for the scene.
+
+## Achievement
+- [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.
+- [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
+
+## New system or stat (not content)
+- [ ] Game rules go in Core, and time moves only through `Game.Tick`, so the system also works offline.
+- [ ] New saved state goes in `GameState` and `SaveSerializer`, with a migration if old saves need one.
+- [ ] Counters go in `Stat`. Show them in `StatisticsPanel`.
+- [ ] If it touches content, add its rule here **and** a check in `Validate()` or `ContentWiredIn`.
+
+## Before committing
+```bash
+Tools/CompileCheck/check.sh
+Tools/CoreTests/run.sh
+```
