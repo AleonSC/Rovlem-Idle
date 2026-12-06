@@ -90,6 +90,14 @@ namespace Rovlem.Unity.UI
             actionBox.RegisterCallback<ClickEvent>(e => ClickAction());
             actionIcon = Art.Sprite(null, Art.Px1, "", "action-icon");
             actionIcon.Clear();
+            HoverCard.Attach(actionIcon, () =>
+            {
+                if (game == null) return new HoverRef();
+                var sa = game.CurrentAction as SkillAction;
+                if (sa != null) return new HoverRef(WikiKind.Node, sa.Node.Id);
+                var ca = game.CurrentAction as CombatAction;
+                return ca != null ? new HoverRef(WikiKind.Monster, ca.Monster.Id) : new HoverRef();
+            });
             var actionCol = Ui.Div("action-col");
             var actionRow = Ui.Div("row");
             actionText = Ui.Text("Idle", "action-text");
@@ -171,6 +179,7 @@ namespace Rovlem.Unity.UI
             shownCoins = -1;
             totalStamp = 0;
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
+            HoverCard.Bind(g);
             dev.Bind(g);
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();

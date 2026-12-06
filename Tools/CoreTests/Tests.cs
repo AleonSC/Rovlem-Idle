@@ -36,6 +36,8 @@ static class Tests
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
+        Run("Wiki: item tooltips", ItemTips);
+        Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("All content has art", ContentArt);
         Run("Statistics count actions, items, combat", StatsCounting);
@@ -432,6 +434,64 @@ static class Tests
             Check(!fs.Exists("k") && fs.ReadBackup("k") == null, "delete removes backup");
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    static void ItemTips()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "P", T0));
+        var wiki = new Wiki(content);
+        g.State.Bank.Add("ore_copper", 12);
+        g.SetLocked("ore_copper", true);
+        var tip = wiki.ItemTip("ore_copper", g);
+        Check(tip != null && tip.Entry.Name == "Copper Ore", "tip for copper ore");
+        var lines = new List<string>();
+        foreach (var sec in tip.Sections) foreach (var l in sec.Lines) lines.Add(sec.Title + "|" + l.Label + "|" + l.Value);
+        string all = string.Join("\n", lines.ToArray());
+        Check(all.Contains("Overview|Sells for"), "sell price: " + all);
+        Check(all.Contains("In your bank|12"), "owned: " + all);
+        Check(all.Contains("Locked"), "locked: " + all);
+        Check(all.Contains("Where to get it|Mining: Copper Rock"), "source: " + all);
+        Check(all.Contains("Used for|Smithing: Bronze Bar"), "use: " + all);
+        Check(!all.Contains("Obtained in total") && !all.Contains("Completion log"), "trimmed overview");
+        foreach (var sec in tip.Sections) Check(sec.Lines.Count <= 4, "at most 3 + more in " + sec.Title);
+        Check(wiki.ItemTip("nope", g) == null, "unknown item");
+        var bread = wiki.ItemTip("bread", g);
+        bool heals = false;
+        foreach (var sec in bread.Sections) foreach (var l in sec.Lines) if (l.Label == "Heals") heals = true;
+        Check(heals, "food shows healing");
+    }
+
+    static string TipText(WikiPage tip)
+    {
+        var lines = new List<string>();
+        foreach (var sec in tip.Sections) foreach (var l in sec.Lines) lines.Add(sec.Title + "|" + l.Label + "|" + l.Value);
+        return string.Join("\n", lines.ToArray());
+    }
+
+    static void OtherTips()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "P", T0));
+        var wiki = new Wiki(content);
+        var node = wiki.Tip(WikiKind.Node, "rock_copper", g);
+        string n = TipText(node);
+        Check(n.Contains("Overview|Level needed|1") && n.Contains("Overview|Action time") && n.Contains("Gives|Copper Ore"), "node tip: " + n);
+        Check(!n.Contains("Times done") && !n.Contains("Mastery 25"), "node tip trimmed");
+        var recipe = TipText(wiki.Tip(WikiKind.Node, "smelt_bronze", g));
+        Check(recipe.Contains("Needs|Copper Ore") && recipe.Contains("Needs|Tin Ore"), "recipe needs: " + recipe);
+        var thief = TipText(wiki.Tip(WikiKind.Node, "npc_guard", g));
+        Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
+        var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
+        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|25") && mon.Contains("Drops|"), "monster tip: " + mon);
+        var pet = TipText(wiki.Tip(WikiKind.Pet, "pet_mining", g));
+        Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
+        Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
+        foreach (var e in wiki.Entries)
+        {
+            var t = wiki.Tip(e.Kind, e.Id, g);
+            if (t == null) continue;
+            foreach (var sec in t.Sections) foreach (var l in sec.Lines)
+                if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
+        }
     }
 
     static void FormatHelpers()

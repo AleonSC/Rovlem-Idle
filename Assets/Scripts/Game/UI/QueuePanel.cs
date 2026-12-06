@@ -163,7 +163,8 @@ namespace Rovlem.Unity.UI
                 var n = s != null ? s.Node(e.NodeId) : null;
                 if (n != null) tex = Art.Node(n);
             }
-            return Art.Sprite(tex, px, e.What(game.Content), "queue-icon");
+            var icon = Art.Sprite(tex, px, e.What(game.Content), "queue-icon");
+            return e.IsCombat ? HoverCard.Attach(icon, WikiKind.Monster, e.MonsterId) : HoverCard.Attach(icon, WikiKind.Node, e.NodeId);
         }
     }
 }

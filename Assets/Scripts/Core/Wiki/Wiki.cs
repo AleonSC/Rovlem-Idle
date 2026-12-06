@@ -223,6 +223,60 @@ namespace Rovlem
             return p;
         }
 
+        // Overview rows a hover card keeps, per kind (null = every row). Other sections keep their first few rows.
+        static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
+        {
+            { WikiKind.Item, new[] { "Sells for", "Heals", "In your bank" } },
+            { WikiKind.Node, new[] { "Skill", "Level needed", "Action time", "XP per action", "Mastery" } },
+            { WikiKind.Monster, null },
+            { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
+        };
+
+        /// <summary>
+        /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
+        /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
+        /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
+        /// Null for an unknown entry or a kind without cards (skills, upgrades).
+        /// </summary>
+        public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
+        {
+            string[] rows;
+            if (!TipRows.TryGetValue(kind, out rows)) return null;
+            var e = Find(kind, id);
+            if (e == null) return null;
+            var full = Page(e, game);
+            var tip = new WikiPage { Entry = e, Summary = full.Summary };
+            foreach (var sec in full.Sections)
+            {
+                var keep = tip.NewSection(sec.Title);
+                if (sec.Title == "Overview" || sec.Title == "Stats")
+                {
+                    foreach (var l in sec.Lines)
+                        if (rows == null || Array.IndexOf(rows, l.Label) >= 0) keep.Lines.Add(Short(l));
+                    if (kind == WikiKind.Item && game.State.LockedItems.Contains(id)) keep.Add("Locked", "won't be sold", null, ToneGood);
+                    if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
+                    continue;
+                }
+                for (int i = 0; i < sec.Lines.Count && i < perSection; i++) keep.Lines.Add(Short(sec.Lines[i]));
+                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", "see the wiki");
+            }
+            tip.Sections.RemoveAll(x => x.Lines.Count == 0);
+            return tip;
+        }
+
+        /// <summary>Hover card for an item (see <see cref="Tip"/>).</summary>
+        public WikiPage ItemTip(string itemId, Game game, int perSection = 3) { return Tip(WikiKind.Item, itemId, game, perSection); }
+
+        const int TipValueMax = 44;
+
+        static WikiLine Short(WikiLine l)
+        {
+            if (l.Value == null || l.Value.Length <= TipValueMax) return l;
+            int cut = l.Value.IndexOf(" (", StringComparison.Ordinal);
+            if (cut <= 0) return l;
+            return new WikiLine(l.Label, l.Value.Substring(0, cut).TrimEnd(), l.Link, l.Tone);
+        }
+
         NodeDef FindNode(string id)
         {
             foreach (var s in c.SkillList) { var n = s.Node(id); if (n != null) return n; }

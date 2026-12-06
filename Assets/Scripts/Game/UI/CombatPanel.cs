@@ -71,6 +71,11 @@ namespace Rovlem.Unity.UI
             monsterCard.Add(monsterName);
             var mArt = Ui.Div("fighter-art", "monster-art");
             monsterSprite = Art.Sprite(null, Art.Px3, "?", "fighter-sprite");
+            HoverCard.Attach(monsterSprite, () =>
+            {
+                var fight = game.CurrentAction as CombatAction;
+                return fight != null ? new HoverRef(WikiKind.Monster, fight.Monster.Id) : new HoverRef();
+            });
             monsterSprite.Clear();
             monsterSprite.RemoveFromClassList("sprite-missing");
             mArt.Add(monsterSprite);
@@ -117,9 +122,9 @@ namespace Rovlem.Unity.UI
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
                 var top = Ui.Div("row");
-                top.Add(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"));
+                top.Add(HoverCard.Attach(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"), WikiKind.Monster, m.Id));
                 var info = Ui.Div("header-col");
-                info.Add(Ui.Text(m.Name, "node-title"));
+                info.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  " + Format.Seconds(m.AttackSeconds) + " attack", "dim", "small"));
                 top.Add(info);
                 card.Add(top);

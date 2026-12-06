@@ -139,7 +139,7 @@ namespace Rovlem.Unity.UI
 
                 var id = stack.ItemId;
                 Tile tile;
-                if (!tiles.TryGetValue(id, out tile)) { tile = MakeTile(item, id, name); tiles[id] = tile; grid.Add(tile.Root); }
+                if (!tiles.TryGetValue(id, out tile)) { tile = MakeTile(item, id); tiles[id] = tile; grid.Add(tile.Root); }
                 Ui.SetText(tile.Count, Format.Compact(stack.Count));
                 bool locked = game.State.LockedItems.Contains(id);
                 tile.Root.EnableInClassList("locked", locked);
@@ -163,10 +163,9 @@ namespace Rovlem.Unity.UI
             UpdateDetailCounts();
         }
 
-        Tile MakeTile(ItemDef item, string id, string name)
+        Tile MakeTile(ItemDef item, string id)
         {
             var tile = new Tile { Root = Ui.Div("item-tile") };
-            tile.Root.tooltip = name;
             tile.Root.Add(ItemIcon.Make(item, id, "icon-large"));
             tile.Count = Ui.Text("", "item-count");
             tile.Root.Add(tile.Count);

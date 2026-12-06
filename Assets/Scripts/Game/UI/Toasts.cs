@@ -112,7 +112,7 @@ namespace Rovlem.Unity.UI
                 foreach (var p in r.Pets)
                 {
                     var row = Ui.Div("report-row", "report-pet");
-                    row.Add(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name));
+                    row.Add(HoverCard.Attach(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name), WikiKind.Pet, p.Id));
                     row.Add(Ui.Text(p.Name + " joined you", "gold-text"));
                     body.Add(row);
                 }
@@ -149,10 +149,17 @@ namespace Rovlem.Unity.UI
         }
     }
 
-    /// <summary>Item sprite (64 px for "icon-large", 32 px for "icon-small"); initials tile if the art is missing.</summary>
+    /// <summary>Item sprite (64 px for "icon-large", 32 px for "icon-small"); initials tile if the art is missing.
+    /// Hovering it shows the item's <see cref="HoverCard"/>.</summary>
     public static class ItemIcon
     {
         public static VisualElement Make(ItemDef item, string fallbackId, string sizeClass)
+        {
+            return HoverCard.Attach(Plain(item, fallbackId, sizeClass), WikiKind.Item, item != null ? item.Id : fallbackId);
+        }
+
+        /// <summary>The sprite alone, without a hover card (used inside the card itself).</summary>
+        public static VisualElement Plain(ItemDef item, string fallbackId, string sizeClass)
         {
             string id = item != null ? item.Id : fallbackId;
             var tex = Art.Item(id);

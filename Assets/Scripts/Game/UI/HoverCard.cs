@@ -1,0 +1,181 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>What a hover card shows: a wiki kind (item, node, monster, pet) and its id. Id null = nothing.</summary>
+    public struct HoverRef
+    {
+        public WikiKind Kind;
+        public string Id;
+        public HoverRef(WikiKind kind, string id) { Kind = kind; Id = id; }
+    }
+
+    /// <summary>
+    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters and pets: icon, name, subtitle, a
+    /// one-line summary and the short wiki page (<see cref="Wiki.Tip"/>). Attached by <see cref="ItemIcon"/>,
+    /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
+    /// hover, follows the pointer, stays on screen, hides on click or when the element leaves the screen.
+    /// One card for the whole UI: <see cref="UiRoot"/> calls <see cref="Install"/> and <see cref="Tick"/>.
+    /// </summary>
+    public static class HoverCard
+    {
+        const float Delay = 0.25f;
+        const float Offset = 18f;
+        const float Width = 300f;
+
+        static VisualElement layer, card;
+        static Game game;
+        static Wiki wiki;
+        static GameContent wikiFor;
+        static VisualElement target;
+        static Func<HoverRef> source;
+        static float showAt = -1;
+        static Vector2 pointer;
+        static bool shown;
+
+        /// <summary>Create the card on top of everything (called once by UiRoot).</summary>
+        public static void Install(VisualElement root)
+        {
+            layer = Ui.Div("tooltip-layer");
+            layer.pickingMode = PickingMode.Ignore;
+            card = Ui.Div("card", "item-tooltip");
+            card.pickingMode = PickingMode.Ignore;
+            card.style.width = Width;
+            layer.Add(card);
+            root.Add(layer);
+            Ui.Show(card, false);
+        }
+
+        /// <summary>The loaded game (null on the profile picker: no cards then).</summary>
+        public static void Bind(Game g)
+        {
+            game = g;
+            if (g != null && wikiFor != g.Content) { wiki = new Wiki(g.Content); wikiFor = g.Content; }
+            Hide();
+        }
+
+        /// <summary>Show the card for (kind, id) while the pointer is over <paramref name="e"/>.</summary>
+        public static T Attach<T>(T e, WikiKind kind, string id) where T : VisualElement
+        {
+            if (string.IsNullOrEmpty(id)) return e;
+            var r = new HoverRef(kind, id);
+            return Attach(e, () => r);
+        }
+
+        /// <summary>For elements whose subject changes (the top bar's action icon, the fight's monster).</summary>
+        public static T Attach<T>(T e, Func<HoverRef> what) where T : VisualElement
+        {
+            e.tooltip = null; // Unity's own tooltip would only show in the editor anyway
+            e.RegisterCallback<PointerEnterEvent>(ev => Enter(e, what, ev.position));
+            e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e) { pointer = ev.position; if (shown) Place(); } });
+            e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e) Hide(); });
+            e.RegisterCallback<PointerDownEvent>(ev => { if (target == e) Hide(); }, TrickleDown.TrickleDown);
+            return e;
+        }
+
+        static void Enter(VisualElement e, Func<HoverRef> what, Vector2 pos)
+        {
+            target = e;
+            source = what;
+            pointer = pos;
+            showAt = Time.unscaledTime + Delay;
+            shown = false;
+            Ui.Show(card, false);
+        }
+
+        public static void Hide()
+        {
+            target = null;
+            source = null;
+            showAt = -1;
+            shown = false;
+            if (card != null) Ui.Show(card, false);
+        }
+
+        /// <summary>Per frame: show after the delay, hide if the hovered element left the screen.</summary>
+        public static void Tick()
+        {
+            if (target == null || card == null) return;
+            if (game == null || target.panel == null) { Hide(); return; }
+            if (!shown && Time.unscaledTime >= showAt)
+            {
+                if (!Build(source())) { Hide(); return; }
+                shown = true;
+                Ui.Show(card, true);
+                layer.BringToFront();
+                Place();
+            }
+        }
+
+        static bool Build(HoverRef r)
+        {
+            if (r.Id == null) return false;
+            var tip = wiki.Tip(r.Kind, r.Id, game);
+            if (tip == null) return false;
+            card.Clear();
+            var head = Ui.Div("row", "tooltip-head");
+            head.Add(Icon(r));
+            var col = Ui.Div("header-col");
+            var name = Ui.Text(tip.Entry.Name, "tooltip-name");
+            if (r.Kind == WikiKind.Monster) name.AddToClassList("tooltip-name-danger");
+            col.Add(name);
+            col.Add(Ui.Text(tip.Entry.Subtitle ?? "", "dim", "small"));
+            head.Add(col);
+            card.Add(head);
+            if (!string.IsNullOrEmpty(tip.Summary)) card.Add(Ui.Text(tip.Summary, "tooltip-summary"));
+            foreach (var s in tip.Sections)
+            {
+                if (s.Title != "Overview" && s.Title != "Stats") card.Add(Ui.Text(s.Title.ToUpperInvariant(), "tooltip-section"));
+                foreach (var l in s.Lines)
+                {
+                    var row = Ui.Div("tooltip-line");
+                    row.Add(Ui.Text(l.Label, "tooltip-label"));
+                    var v = Ui.Text(l.Value, "tooltip-value");
+                    if (l.Tone == Wiki.ToneGood) v.AddToClassList("good-text");
+                    else if (l.Tone == Wiki.ToneBad) v.AddToClassList("danger-text");
+                    row.Add(v);
+                    card.Add(row);
+                }
+            }
+            card.Add(Ui.Text("Full details in the wiki", "dim", "small", "tooltip-foot"));
+            NoPicking(card);
+            return true;
+        }
+
+        static VisualElement Icon(HoverRef r)
+        {
+            Texture2D tex = null;
+            switch (r.Kind)
+            {
+                case WikiKind.Item: return ItemIcon.Plain(game.Content.Item(r.Id), r.Id, "icon-small");
+                case WikiKind.Monster: tex = Art.Monster(r.Id); break;
+                case WikiKind.Pet: tex = Art.Load("Pets", r.Id); break;
+                case WikiKind.Node:
+                    foreach (var s in game.Content.SkillList) { var n = s.Node(r.Id); if (n != null) tex = Art.Node(n); }
+                    break;
+            }
+            return Art.Sprite(tex, Art.Px1, r.Id, "tooltip-icon");
+        }
+
+        /// <summary>The card must never take the hover from the element under it.</summary>
+        static void NoPicking(VisualElement e)
+        {
+            e.pickingMode = PickingMode.Ignore;
+            foreach (var c in e.Children()) NoPicking(c);
+        }
+
+        /// <summary>Below-right of the pointer, flipped to stay inside the screen.</summary>
+        static void Place()
+        {
+            float w = layer.layout.width, h = layer.layout.height;
+            float ch = float.IsNaN(card.layout.height) || card.layout.height <= 0 ? 220f : card.layout.height;
+            float x = pointer.x + Offset, y = pointer.y + Offset;
+            if (w > 0 && x + Width > w - 8) x = pointer.x - Offset - Width;
+            if (h > 0 && y + ch > h - 8) y = Mathf.Max(8f, h - 8 - ch);
+            card.style.left = Mathf.Max(8f, x);
+            card.style.top = Mathf.Max(8f, y);
+        }
+    }
+}

@@ -51,6 +51,7 @@ namespace Rovlem.Unity.UI
 
             app = Ui.Div("app");
             root.Add(app);
+            HoverCard.Install(root);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
@@ -75,6 +76,7 @@ namespace Rovlem.Unity.UI
 
         void ShowProfiles()
         {
+            HoverCard.Bind(null);
             gameScreen.Bind(null); // let go of the closed profile's Game
             Show(profileScreen);
         }
@@ -111,6 +113,7 @@ namespace Rovlem.Unity.UI
             RunTimers();
             UpdateOrientation();
             if (current != null) current.Refresh();
+            HoverCard.Tick();
         }
 
         void RunTimers()
