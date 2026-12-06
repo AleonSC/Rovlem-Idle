@@ -672,6 +672,16 @@ static class Tests
             Check(uss.Contains(".tone-skill-" + sk.Id + " {") && uss.Contains("--skill-" + sk.Id + ":"), "USS colour for skill " + sk.Id);
         foreach (var c in content.CosmeticList)
             Check(c.IsDefault || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+
+        // Colours live in variables so themes reach them: outside "--name: value;" declarations only
+        // black (shadows) and transparent rgba are allowed. A variable must not point at itself.
+        var rx = System.Text.RegularExpressions.RegexOptions.Singleline;
+        var rules = System.Text.RegularExpressions.Regex.Replace(uss, @"/\*.*?\*/", "", rx);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(rules, @"(--[\w-]+)\s*:\s*var\(\1\)"))
+            Check(false, "USS variable refers to itself: " + m.Value);
+        rules = System.Text.RegularExpressions.Regex.Replace(rules, @"--[\w-]+\s*:[^;]*;", "");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(rules, @"#[0-9a-fA-F]{3,8}\b|rgba\((?!0, 0, 0,)[^)]*\)"))
+            Check(false, "hard-coded USS colour " + m.Value + " (use a palette variable)");
     }
 
     static void CosmeticsRules()

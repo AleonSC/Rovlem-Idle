@@ -88,8 +88,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
   a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. C# never sets colours: `Theme` (`UiKit.cs`)
   returns a tone class (`Theme.Skill(id)`, `Theme.Gold`, ...) that sets `--tone` from the palette, and bars, badges,
-  toast accents, dots and card edges paint with `var(--tone)`. Use `Bar.SetTone` / `Theme.Tint`. Not themed yet: a
-  few one-off hexes in the USS (danger reds, splats, the work-scene sky).
+  toast accents, dots and card edges paint with `var(--tone)`. Use `Bar.SetTone` / `Theme.Tint`. Every USS colour is a palette
+  variable (only black shadows and transparent borders are literal); a core test rejects new hard-coded colours.
+  Sprites and the work-scene background art are not recoloured.
 , press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
