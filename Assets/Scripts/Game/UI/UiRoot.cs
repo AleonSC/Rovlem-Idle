@@ -55,6 +55,16 @@ namespace Rovlem.Unity.UI
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
             keys.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.F1) ToggleDev(); }, TrickleDown.TrickleDown);
+            // Every button clicks (one listener for the whole UI).
+            root.RegisterCallback<ClickEvent>(e =>
+            {
+                for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
+                    if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("volume-seg"))
+                    {
+                        if (AudioManager.Instance != null) AudioManager.Instance.Play("click", 0.5f, 0.05f);
+                        return;
+                    }
+            }, TrickleDown.TrickleDown);
 
             profileScreen = new ProfileScreen(Runner);
             gameScreen = new GameScreen(Runner);

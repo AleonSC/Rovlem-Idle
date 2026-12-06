@@ -9,6 +9,7 @@ namespace UnityEngine
         public string name;
         public static void Destroy(Object o) { }
         public static void DontDestroyOnLoad(Object o) { }
+        public static T FindAnyObjectByType<T>() where T : Object { return null; }
     }
     public class GameObject : Object
     {
@@ -44,6 +45,14 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
+    public class AudioClip : Object { }
+    public class AudioListener : Behaviour { }
+    public class AudioSource : Behaviour
+    {
+        public AudioClip clip; public bool loop; public float volume, pitch; public bool isPlaying;
+        public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
+    }
+    public static class Random { public static float Range(float a, float b) { return a; } }
     public static class GUIUtility { public static string systemCopyBuffer { get; set; } }
     public static class PlayerPrefs
     {
@@ -59,6 +68,7 @@ namespace UnityEngine
     public static class Mathf
     {
         public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
+        public static float MoveTowards(float a, float b, float d) { return a; }
         public static float Abs(float v) { return Math.Abs(v); }
         public static float Max(float a, float b) { return Math.Max(a, b); }
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -141,7 +151,8 @@ namespace UnityEngine.UIElements
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
-    public class EventBase { public void StopPropagation() { } }
+    public class EventBase { public void StopPropagation() { } public IEventHandler target; }
+    public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }

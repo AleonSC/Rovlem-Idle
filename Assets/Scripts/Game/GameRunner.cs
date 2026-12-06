@@ -141,6 +141,7 @@ namespace Rovlem.Unity
             if (GameRunner.Instance != null) return;
             var go = new GameObject("Rovlem");
             go.AddComponent<GameRunner>();
+            go.AddComponent<AudioManager>();
             go.AddComponent<UI.UiRoot>();
         }
     }
