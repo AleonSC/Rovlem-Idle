@@ -51,7 +51,7 @@ namespace Rovlem.Unity.UI
 
             app = Ui.Div("app");
             root.Add(app);
-            ItemTooltip.Install(root);
+            HoverCard.Install(root);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
@@ -74,7 +74,7 @@ namespace Rovlem.Unity.UI
             if (Runner.Game != null) ShowGame(); else ShowProfiles();
         }
 
-        void ShowProfiles() { ItemTooltip.Bind(null); Show(profileScreen); }
+        void ShowProfiles() { HoverCard.Bind(null); Show(profileScreen); }
 
         void ShowGame()
         {
@@ -108,7 +108,7 @@ namespace Rovlem.Unity.UI
             RunTimers();
             UpdateOrientation();
             if (current != null) current.Refresh();
-            ItemTooltip.Tick();
+            HoverCard.Tick();
         }
 
         void RunTimers()

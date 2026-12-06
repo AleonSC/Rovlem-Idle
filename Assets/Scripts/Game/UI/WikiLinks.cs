@@ -12,11 +12,13 @@ namespace Rovlem.Unity.UI
     {
         public static Action<WikiKind, string> Opener;
 
-        /// <summary>Make any element open a wiki page when clicked (hover turns it gold).</summary>
-        public static T Make<T>(T e, WikiKind kind, string id, Action alsoDo = null) where T : VisualElement
+        /// <summary>Make any element open a wiki page when clicked (hover turns it gold and shows its
+        /// <see cref="HoverCard"/> for items, nodes, monsters and pets; <paramref name="card"/> false skips it).</summary>
+        public static T Make<T>(T e, WikiKind kind, string id, Action alsoDo = null, bool card = true) where T : VisualElement
         {
             e.AddToClassList("wiki-name");
             e.tooltip = "Open in wiki";
+            if (card) HoverCard.Attach(e, kind, id);
             e.RegisterCallback<ClickEvent>(ev =>
             {
                 ev.StopPropagation();
@@ -29,7 +31,7 @@ namespace Rovlem.Unity.UI
         /// <summary>An item's name as a link.</summary>
         public static Label Item(GameContent c, string itemId, params string[] classes)
         {
-            return ItemTooltip.Attach(Make(Ui.Text(c.ItemName(itemId), classes), WikiKind.Item, itemId), itemId);
+            return Make(Ui.Text(c.ItemName(itemId), classes), WikiKind.Item, itemId);
         }
 
         /// <summary>"Gives Logs, Bird Nest (rare)": a wrapping row of item links with optional per-item suffixes.</summary>

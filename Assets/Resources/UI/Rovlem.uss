@@ -749,3 +749,5 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
 .tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
 .tooltip-foot { margin-top: 8px; font-size: 11px; }
+.tooltip-name-danger { color: var(--danger); }
+.tooltip-icon { flex-shrink: 0; }

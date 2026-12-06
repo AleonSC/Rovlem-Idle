@@ -93,7 +93,7 @@ namespace Rovlem.Unity.UI
                 card.EnableInClassList("found", has);
 
                 var art = Ui.Div("pet-art");
-                var sprite = Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, pet.Name, "pet-sprite");
+                var sprite = HoverCard.Attach(Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, pet.Name, "pet-sprite"), WikiKind.Pet, pet.Id);
                 sprite.EnableInClassList("locked-sprite", !has);
                 art.Add(sprite);
                 card.Add(art);
@@ -180,13 +180,17 @@ namespace Rovlem.Unity.UI
             foreach (var p in content.PetList)
             {
                 var id = p.Id;
-                pets.Add(LogUi.Tile(Art.Load("Pets", id), p.Name, Completion.HasPet(st, id), () => Select("pet:" + id)));
+                var pt = LogUi.Tile(Art.Load("Pets", id), p.Name, Completion.HasPet(st, id), () => Select("pet:" + id));
+                if (Completion.HasPet(st, id)) HoverCard.Attach(pt, WikiKind.Pet, id); // no spoilers for unfound ones
+                pets.Add(pt);
             }
             var monsters = Section("Monsters", c.Monsters, "Defeat each monster once.");
             foreach (var m in content.MonsterList)
             {
                 var id = m.Id;
-                monsters.Add(LogUi.Tile(Art.Monster(id), m.Name, Completion.HasKilled(st, id), () => Select("monster:" + id)));
+                var mt = LogUi.Tile(Art.Monster(id), m.Name, Completion.HasKilled(st, id), () => Select("monster:" + id));
+                if (Completion.HasKilled(st, id)) HoverCard.Attach(mt, WikiKind.Monster, id);
+                monsters.Add(mt);
             }
             BuildDetail();
         }
@@ -229,7 +233,7 @@ namespace Rovlem.Unity.UI
                 var it = content.Item(id);
                 bool has = Completion.HasItem(st, id);
                 DetailTop(Art.Item(id), has ? it.Name : "???", it.Category.ToString(), has);
-                if (has) detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), WikiKind.Item, id));
+                if (has) detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), WikiKind.Item, id, null, false));
                 if (has)
                 {
                     detail.Add(Ui.Text("Obtained: " + Format.Whole(st.Stats.Get(Stat.ItemGained(id))), "detail-line"));

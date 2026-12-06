@@ -158,7 +158,7 @@ namespace Rovlem.Unity.UI
 
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
-                sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
+                sprite = HoverCard.Attach(Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite"), WikiKind.Node, node.Id);
                 art.Add(sprite);
                 status = Ui.Text("", "node-status");
                 art.Add(status);
@@ -166,7 +166,7 @@ namespace Rovlem.Unity.UI
 
                 var body = Ui.Div("node-body");
                 var titleRow = Ui.Div("row", "node-title-row");
-                titleRow.Add(Ui.Text(node.Name, "node-title"));
+                titleRow.Add(HoverCard.Attach(Ui.Text(node.Name, "node-title"), WikiKind.Node, node.Id));
                 var qBtn = Ui.Btn("+ Queue", null, "btn-ghost", "btn-small", "queue-add");
                 qBtn.RegisterCallback<ClickEvent>(e =>
                 {

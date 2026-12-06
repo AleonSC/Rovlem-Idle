@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `ItemTooltip` (item hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -122,10 +122,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
   - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
-- Item hover cards (`ItemTooltip.cs`): hover any item icon or item name (bank, shop, skills, scenes, wiki links,
-  dev tools) for a card with its icon, category, summary, sell price, healing, how many you own, locked/food
-  status, and the top 3 sources and uses (`Wiki.ItemTip`, the short wiki page). It appears after 0.25 s, follows
-  the pointer, flips to stay on screen and hides on click.
+- Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
+  the short wiki page (`Wiki.Tip`):
+  - Items (icons and names everywhere): sell price, healing, owned, locked/food, top 3 sources and uses.
+  - Nodes (skill cards, queue, top-bar action icon): skill, level needed, your action time, XP, mastery, needs and
+    gives; thieving NPCs add success chance and what happens when caught.
+  - Monsters (combat list, the fight, queue, completion log): stats, your kills, top drops.
+  - Pets (pets panel, completion log, welcome-back): skill, bonus, drop rate, when found. Unfound pets and
+    unkilled monsters in the completion log show no card (no spoilers).
+  - Wiki links get one too. It appears after 0.25 s, follows the pointer, flips to stay on screen, hides on click.
 - Art: 32x32 pixel sprites shown at 32/64/96 px (`Art.cs`). Node sprites wobble on every action and click;
   fighters shake when hit. Anything without a sprite falls back to coloured initials.
 
