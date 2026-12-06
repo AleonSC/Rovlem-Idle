@@ -47,11 +47,22 @@ namespace Rovlem
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
-            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(3, 10), new Drop("bread", 1, 1, 0.10));
-            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(8, 20), new Drop("raw_shrimp", 2, 4, 0.30));
-            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(15, 40), new Drop("bar_iron", 1, 1, 0.10));
-            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 35, 40, 4, Coins(30, 80), new Drop("sapphire", 1, 1, 0.03));
-            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(80, 200), new Drop("gold_ring", 1, 1, 0.02));
+            // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
+            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(3, 10),
+                new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
+                new Drop("bird_nest", 1, 1, 0.01));
+            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(8, 20),
+                new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
+                new Drop("bird_nest", 1, 1, 0.01));
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(15, 40),
+                new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
+                new Drop("bar_steel", 1, 1, 0.02));
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 35, 40, 4, Coins(30, 80),
+                new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
+                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005));
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(80, 200),
+                new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
+                new Drop("gold_ring", 1, 1, 0.02));
 
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
