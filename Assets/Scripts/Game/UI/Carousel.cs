@@ -26,7 +26,7 @@ namespace Rovlem.Unity.UI
 
         bool horizontal, looping;
         float lastLength, lastView;
-        int wheels, drags;
+        int wheels, drags, remeasures;
 
         /// <summary>Live numbers for the F1 dev tool.</summary>
         public string DebugInfo
@@ -34,7 +34,7 @@ namespace Rovlem.Unity.UI
             get
             {
                 return (looping ? "looping" : "not looping") + "  ·  list " + Mathf.Round(lastLength) + "px  ·  view " + Mathf.Round(lastView) +
-                    "px  ·  offset " + Mathf.Round(offset) + " → " + Mathf.Round(target) + "  ·  wheel events " + wheels + "  ·  drags " + drags;
+                    "px  ·  offset " + Mathf.Round(offset) + " → " + Mathf.Round(target) + "  ·  wheel events " + wheels + "  ·  drags " + drags + "  ·  re-measures " + remeasures;
             }
         }
         float offset, target, copyLength;
@@ -180,16 +180,25 @@ namespace Rovlem.Unity.UI
             lastView = view;
             if (float.IsNaN(length) || float.IsNaN(view) || length <= 0) return;
 
-            bool loop = length > view + 1;
-            if (loop != looping || Mathf.Abs(length - copyLength) > 0.5f)
+            // Hysteresis so a list right at the edge can't flip between looping and not every frame.
+            bool loop = looping ? length > view - 8 : length > view + 1;
+            if (loop != looping)
             {
-                // Start (or re-measure) on the middle copy, keeping the place within the list.
-                float within = copyLength > 0 ? Mod(offset, copyLength) / copyLength * length : 0;
                 looping = loop;
                 copyLength = length;
-                offset = target = looping ? length + within : 0;
+                offset = target = looping ? length : 0;
+                remeasures++;
                 EnableInClassList("no-loop", !looping);
                 for (int i = 1; i < copies.Count; i++) Ui.Show(copies[i], looping);
+            }
+            else if (Mathf.Abs(length - copyLength) > 1f)
+            {
+                // The list changed size: keep the place within it and any scroll still easing in.
+                float ahead = target - offset;
+                offset = copyLength > 0 && looping ? length + Mod(offset, copyLength) / copyLength * length : (looping ? length : 0);
+                target = offset + ahead;
+                copyLength = length;
+                remeasures++;
             }
             if (looping && !(pressing && Dragged))
             {
