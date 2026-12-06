@@ -47,6 +47,7 @@ namespace Rovlem.Unity.UI
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
         const string WikiKey = "#wiki";
+        const string AppearanceKey = "#appearance";
         TextField topSearch;
         string lastTopSearch = "";
 
@@ -195,6 +196,7 @@ namespace Rovlem.Unity.UI
             AddNav(copy, CompletionKey, null, "Completion log");
             AddNav(copy, StatsKey, null, "Statistics");
             AddNav(copy, WikiKey, null, "Wiki");
+            AddNav(copy, AppearanceKey, null, "Appearance");
             // Marks where the list starts over.
             var divider = Ui.Div("carousel-divider");
             divider.Add(Ui.Div("divider-line"));
@@ -260,6 +262,7 @@ namespace Rovlem.Unity.UI
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
                 else if (key == WikiKey) p = new WikiPanel(game);
+                else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }

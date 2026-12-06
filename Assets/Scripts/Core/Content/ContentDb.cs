@@ -96,6 +96,15 @@ namespace Rovlem
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Gloves", "pickpocket");
 
+            // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
+            Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
+            Cosmetic(c, "theme_ember", "Emberforge", CosmeticSlot.Theme, 50000, "Soot-black iron and glowing coals.");
+            Cosmetic(c, "theme_frost", "Frostvale", CosmeticSlot.Theme, 50000, "Slate blue and pale ice.");
+            Cosmetic(c, "theme_grove", "Elder Grove", CosmeticSlot.Theme, 50000, "Mossy bark and spring leaves.");
+            Cosmetic(c, "frame_plain", "Plain edges", CosmeticSlot.Frame, 0, "Thin stone edges.", true);
+            Cosmetic(c, "frame_gilded", "Gilded edges", CosmeticSlot.Frame, 100000, "Thick gold trim on every card.");
+            Cosmetic(c, "frame_iron", "Riveted iron", CosmeticSlot.Frame, 100000, "Heavy square iron plating.");
+
             return c;
         }
 
@@ -143,6 +152,11 @@ namespace Rovlem
                 });
                 prev = id;
             }
+        }
+
+        static CosmeticDef Cosmetic(GameContent c, string id, string name, CosmeticSlot slot, long cost, string description, bool isDefault = false)
+        {
+            return c.AddCosmetic(new CosmeticDef { Id = id, Name = name, Slot = slot, Cost = cost, Description = description, IsDefault = isDefault });
         }
 
         static PetDef Pet(GameContent c, string id, string name, string skillId, string flavour)

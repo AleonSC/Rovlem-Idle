@@ -91,6 +91,14 @@ namespace Rovlem.Save
             foreach (var kv in s.Upgrades) ups[kv.Key] = (long)kv.Value;
             d["upgrades"] = ups;
 
+            // Additive: saves without it load with only the defaults, so no version bump.
+            var ownedIds = new List<string>(s.Cosmetics.Owned);
+            ownedIds.Sort(StringComparer.Ordinal);
+            var owned = new List<object>(ownedIds);
+            var equipped = new Dictionary<string, object>();
+            foreach (var kv in s.Cosmetics.Equipped) equipped[kv.Key.ToString()] = kv.Value;
+            d["cosmetics"] = new Dictionary<string, object> { { "owned", owned }, { "equipped", equipped } };
+
             d["combat"] = new Dictionary<string, object>
             {
                 { "style", s.CombatStyle.ToString() }, { "food", s.FoodItemId }, { "hp", s.PlayerHp },
@@ -179,6 +187,22 @@ namespace Rovlem.Save
             if (ups != null)
                 foreach (var kv in ups)
                     if (kv.Value is long && (long)kv.Value > 0) s.Upgrades[kv.Key] = (int)(long)kv.Value;
+
+            var cos = Json.GetObject(d, "cosmetics");
+            if (cos != null)
+            {
+                var owned = Json.GetArray(cos, "owned");
+                if (owned != null)
+                    foreach (var o in owned)
+                        if (o is string) s.Cosmetics.Owned.Add((string)o);
+                var equipped = Json.GetObject(cos, "equipped");
+                if (equipped != null)
+                    foreach (var kv in equipped)
+                    {
+                        CosmeticSlot slot;
+                        if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Cosmetics.Equipped[slot] = (string)kv.Value;
+                    }
+            }
 
             var c = Json.GetObject(d, "combat");
             if (c != null)

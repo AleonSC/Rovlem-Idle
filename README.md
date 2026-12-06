@@ -21,11 +21,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
+| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `UiKit` (builders, `Bar`, `Theme` colours). |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -81,7 +82,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action time, XP and XP/h, mastery, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
   upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
-- Dev tools (`DevPanel.cs`, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
+- Cosmetics (sidebar → Appearance, `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
+  default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
+  (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
+  USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
+  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. Not themed yet: colours set from
+  C# (`Theme` in `UiKit.cs`: bar fills, badges, skill colours) and a few one-off hexes in the USS.
+, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
 - Sidebar: an endless carousel (`Carousel.cs`) with no scrollbar. The list repeats with a ◆ divider, the top and
@@ -115,6 +122,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
   `LOOKS` in `anim.py`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
+- **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
+  ("Cosmetics"): a theme sets every palette variable from `:root`; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
+  New USS should use the palette variables, not hex, so themes reach it.
+- **Cosmetic slot** (e.g. fonts, backgrounds, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
+  (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview`.
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.

@@ -59,6 +59,27 @@ namespace Rovlem
             List<UpgradeDef> list;
             return skillId != null && upgradesBySkill.TryGetValue(skillId, out list) ? list : noUpgrades;
         }
+        public readonly List<CosmeticDef> CosmeticList = new List<CosmeticDef>();
+        readonly Dictionary<string, CosmeticDef> cosmetics = new Dictionary<string, CosmeticDef>();
+
+        public CosmeticDef AddCosmetic(CosmeticDef c) { cosmetics[c.Id] = c; CosmeticList.Add(c); return c; }
+        public CosmeticDef Cosmetic(string id) { CosmeticDef v; return id != null && cosmetics.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>The slot's default look (null only if content is broken; Validate catches it).</summary>
+        public CosmeticDef DefaultCosmetic(CosmeticSlot slot)
+        {
+            foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) return c;
+            return null;
+        }
+
+        /// <summary>Every cosmetic for a slot, in content order.</summary>
+        public List<CosmeticDef> CosmeticsFor(CosmeticSlot slot)
+        {
+            var list = new List<CosmeticDef>();
+            foreach (var c in CosmeticList) if (c.Slot == slot) list.Add(c);
+            return list;
+        }
+
         readonly Dictionary<string, PetDef> pets = new Dictionary<string, PetDef>();
         readonly Dictionary<string, PetDef> petBySkill = new Dictionary<string, PetDef>();
 
@@ -121,6 +142,19 @@ namespace Rovlem
                 if (u.Requires != null && Upgrade(u.Requires) == null) errors.Add(u.Id + ": requires unknown " + u.Requires);
                 if (u.BaseCost <= 0 || u.MaxLevel < 1) errors.Add(u.Id + ": needs a cost and MaxLevel >= 1");
                 if (u.Kind == UpgradeKind.Tool && (u.Value <= 0 || u.Value >= 0.9)) errors.Add(u.Id + ": tool cut must be in (0, 0.9)");
+            }
+            var cosmeticIds = new HashSet<string>();
+            foreach (var c in CosmeticList)
+            {
+                if (!cosmeticIds.Add(c.Id)) errors.Add(c.Id + ": duplicate cosmetic");
+                if (c.IsDefault && c.Cost != 0) errors.Add(c.Id + ": a default cosmetic is free");
+                if (c.Cost < 0) errors.Add(c.Id + ": negative cost");
+            }
+            foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
+            {
+                int defaults = 0;
+                foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) defaults++;
+                if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
             foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
                 if (Skill(id) == null) errors.Add("missing required skill " + id);

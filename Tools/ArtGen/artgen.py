@@ -879,6 +879,23 @@ def icon_wiki():
     return draw
 
 
+def icon_palette():
+    """Painter's palette with paint blobs and a brush (Appearance menu)."""
+    wood = hexc("#b0824e")
+
+    def draw(c):
+        c.circle(0.46, 0.54, 0.38, shade(wood, 0.7))
+        c.circle(0.46, 0.52, 0.36, wood)
+        c.circle(0.60, 0.70, 0.08, (0, 0, 0, 0))  # thumb hole
+        for x, y, col in ((0.26, 0.40, "#c2483f"), (0.42, 0.28, "#d9ad55"), (0.62, 0.34, "#4f97bd"), (0.30, 0.62, "#79a85a")):
+            c.circle(x, y, 0.08, hexc(col))
+            c.circle(x - 0.02, y - 0.02, 0.025, shade(hexc(col), 1.4))
+        c.line([(0.70, 0.86), (0.94, 0.30)], hexc("#7a5130"), 0.06)  # brush
+        c.line([(0.90, 0.40), (0.96, 0.22)], hexc("#efe3cc"), 0.07)
+        c.circle(0.97, 0.18, 0.035, hexc("#9a72c4"))
+    return draw
+
+
 def icon_shop():
     """Market stall with an awning."""
     red, cream, wood = hexc("#a8413a"), hexc("#efe3cc"), hexc("#7a5130")
@@ -1121,6 +1138,7 @@ SUBJECTS = {
     "thieving_tool_iron": ("Upgrades", tool_gloves(METALS["iron"])),
     "thieving_tool_steel": ("Upgrades", tool_gloves(METALS["steel"])),
     "wiki": ("Skills", icon_wiki()),
+    "appearance": ("Skills", icon_palette()),
     "knowhow": ("Upgrades", icon_knowhow()),
     "worker2": ("Upgrades", worker_head("#3f6b3a", "#8a6a3a")),
     "worker3": ("Upgrades", worker_head("#34507a", "#5a5048")),
@@ -1215,10 +1233,11 @@ def build(style_name):
 
 
 def ui_assets():
-    """Art/Ui: carousel edge fades (sidebar colour -> transparent) and 12x8 chevrons shown at 2x."""
+    """Art/Ui: carousel edge fades (opaque -> transparent) and 12x8 chevrons shown at 2x.
+    Drawn white: Rovlem.uss tints them with the theme's colours (-unity-background-image-tint-color)."""
     d = os.path.join(ART, "Ui")
     os.makedirs(d, exist_ok=True)
-    panel = hexc("#1c1815")[:3]
+    panel = (255, 255, 255)
     n = 64
     ramp = [int(255 * (1 - i / (n - 1)) ** 1.6) for i in range(n)]  # opaque at the edge
     for name, size, at in (("fade_top", (1, n), lambda i: (0, i)), ("fade_bottom", (1, n), lambda i: (0, n - 1 - i)),
@@ -1227,7 +1246,7 @@ def ui_assets():
         for i, a in enumerate(ramp):
             img.putpixel(at(i), panel + (a,))
         img.save(os.path.join(d, name + ".png"))
-    gold = hexc("#d9ad55")
+    gold = (255, 255, 255, 255)
     up = Image.new("RGBA", (12, 8))
     for k in range(6):  # 2px-thick "^", rows 1..6
         for x in (5 - k, 6 - k, 5 + k, 6 + k):

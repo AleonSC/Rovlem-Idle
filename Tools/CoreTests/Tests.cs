@@ -53,6 +53,8 @@ static class Tests
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving offline", TheftOffline);
+        Run("Cosmetics: own, buy, equip", CosmeticsRules);
+        Run("Cosmetics: save round trip and bad data", CosmeticsSave);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -659,6 +661,59 @@ static class Tests
         var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
         d.Remove("upgrades");
         Check(SaveSerializer.FromJson(Json.Write(d)).Upgrades.Count == 0, "older saves load with no upgrades");
+    }
+
+    static void CosmeticsRules()
+    {
+        var g = NewGame();
+        foreach (CosmeticSlot slot in Enum.GetValues(typeof(CosmeticSlot)))
+        {
+            var def = g.EquippedCosmetic(slot);
+            Check(def != null && def.IsDefault && g.OwnsCosmetic(def.Id), slot + ": default equipped and owned");
+        }
+        string why;
+        Check(!g.EquipCosmetic("theme_ember"), "can't equip what you don't own");
+        Check(!g.BuyCosmetic("theme_ember", out why) && why.StartsWith("Need"), "too poor: " + why);
+        Check(g.CanBuyCosmetic("theme_stone") == "Owned", "default is owned");
+
+        g.State.Bank.Add(ItemIds.Coins, 60000);
+        Check(g.BuyCosmetic("theme_ember", out why), "buy: " + why);
+        Check(g.State.Coins == 10000, "cost taken: " + g.State.Coins);
+        Check(g.State.Stats.Get(Stat.CoinsSpent) == 50000 && g.State.Stats.Get(Stat.CosmeticBought("theme_ember")) == 1, "counted in stats");
+        Check(g.CanBuyCosmetic("theme_ember") == "Owned", "no double buy");
+        Check(g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_stone", "buying doesn't equip");
+
+        int changes = 0;
+        g.CosmeticsChanged += c => changes++;
+        Check(g.EquipCosmetic("theme_ember") && g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_ember", "equip");
+        Check(g.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "other slot untouched");
+        Check(g.EquipCosmetic("theme_stone") && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Theme), "default clears the slot");
+        Check(g.UnlockCosmetic("frame_gilded") && !g.UnlockCosmetic("frame_gilded"), "grant once");
+        Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
+        Check(changes == 4, "change events: " + changes);
+    }
+
+    static void CosmeticsSave()
+    {
+        var g = NewGame();
+        g.UnlockCosmetic("theme_frost");
+        g.EquipCosmetic("theme_frost");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Cosmetics.Owned.Contains("theme_frost") && s.Cosmetics.Equipped[CosmeticSlot.Theme] == "theme_frost", "round trip");
+
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d.Remove("cosmetics");
+        var old = new Game(content, SaveSerializer.FromJson(Json.Write(d)), new SystemRng(1));
+        Check(old.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "older saves load with defaults");
+
+        // Removed or unowned cosmetics fall back to the default instead of breaking the UI.
+        var bad = NewGame();
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "theme_gone";
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Frame] = "frame_iron";
+        Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault && bad.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "invalid equips fall back");
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "frame_gilded";
+        bad.UnlockCosmetic("frame_gilded");
+        Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "wrong-slot equip falls back");
     }
 
     static WikiEntry First(Wiki w, string q) { var r = w.Search(q); return r.Count > 0 ? r[0] : null; }
