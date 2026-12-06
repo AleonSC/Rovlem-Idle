@@ -16,7 +16,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle melee, auto-eat, regen, drops, death. |
+| `Core/Combat/` | `CombatAction`: idle melee, drops, death. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -48,6 +48,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
+- **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50). Success chance is
+  55% at the NPC's level, +1.5% per level above it, +0.3% per mastery level, max 95% (`TheftDef`). Success gives
+  coins plus a rare drop (bread, shrimp, iron bar, sapphire, gold ring) and XP. When caught you get no loot or XP,
+  take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
+  out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
+  pickpockets).
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is

@@ -333,6 +333,14 @@ namespace Rovlem
             o.Add("Double output chance", Pct(Mastery.DoubleChance(m)));
             if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(Mastery.PreserveChance(m)));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
+            if (n.Theft != null)
+            {
+                p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught hurts and stuns you.";
+                var t = p.NewSection("Pickpocketing");
+                t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (55% at level " + n.LevelRequired + ", +1.5% per level, +0.3% per mastery, max 95%)");
+                t.Add("When caught", "1–" + n.Theft.MaxHit + " damage and stunned for " + Format.Seconds(n.Theft.StunSeconds));
+                t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
+            }
 
             if (n.Inputs.Count > 0)
             {

@@ -24,6 +24,9 @@ namespace Rovlem
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
+            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 40;
+            Item(c, "sapphire", "Sapphire", ItemCategory.Misc, 150);
+            Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering);
@@ -39,6 +42,14 @@ namespace Rovlem
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering);
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
+
+            // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
+            var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering);
+            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(3, 10), new Drop("bread", 1, 1, 0.10));
+            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(8, 20), new Drop("raw_shrimp", 2, 4, 0.30));
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(15, 40), new Drop("bar_iron", 1, 1, 0.10));
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 35, 40, 4, Coins(30, 80), new Drop("sapphire", 1, 1, 0.03));
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(80, 200), new Drop("gold_ring", 1, 1, 0.02));
 
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing);
@@ -70,6 +81,7 @@ namespace Rovlem
             Pet(c, "pet_mining", "Pebble the Mole", "mining", "Smells copper from three rocks away.");
             Pet(c, "pet_fishing", "Gil the Otter", "fishing", "Shares exactly none of its catch.");
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
+            Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, SkillIds.Attack, "Fang the Wolf Pup", SkillIds.Attack, "Bites first, asks questions never.");
             Pet(c, SkillIds.Strength, "Brute the Boar", SkillIds.Strength, "Charges at anything, including walls.");
@@ -82,6 +94,7 @@ namespace Rovlem
             Upgrades(c, "fishing", "Harpoon", "fisher");
             Upgrades(c, "smithing", "Hammer", "smith");
             Upgrades(c, "cooking", "Pan", "cook");
+            Upgrades(c, "thieving", "Gloves", "pickpocket");
 
             return c;
         }
@@ -152,6 +165,17 @@ namespace Rovlem
         {
             var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
             n.Outputs.Add(new Drop(output));
+            return n;
+        }
+
+        static Drop Coins(int min, int max) { return new Drop(ItemIds.Coins, min, max); }
+
+        /// <summary>A pickpocket target: loot on success; on failure 1..maxHit damage and a stun.</summary>
+        static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int maxHit, double stun, params Drop[] loot)
+        {
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
+            n.Outputs.AddRange(loot);
+            n.Theft = new TheftDef { MaxHit = maxHit, StunSeconds = stun };
             return n;
         }
 

@@ -59,6 +59,8 @@ namespace Rovlem
         public double MasteryXp { get; set; }
         public readonly List<ItemStack> Inputs = new List<ItemStack>();
         public readonly List<Drop> Outputs = new List<Drop>();
+        /// <summary>Pickpocket target (Thieving): success roll, damage and stun on failure. Null for normal nodes.</summary>
+        public TheftDef Theft;
 
         public NodeDef()
         {

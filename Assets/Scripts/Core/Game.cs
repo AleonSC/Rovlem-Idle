@@ -14,6 +14,10 @@ namespace Rovlem
         public bool Preserved;
         /// <summary>True when the completion was triggered by a click (active play).</summary>
         public bool FromClick;
+        /// <summary>Thieving: the pickpocket failed (no loot or XP).</summary>
+        public bool Failed;
+        /// <summary>Thieving: damage taken on a failed attempt.</summary>
+        public int Damage;
     }
 
     public sealed class CombatHitInfo

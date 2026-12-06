@@ -39,12 +39,12 @@ namespace Rovlem
             this.playerTimer = Math.Max(0, playerTimer);
             monsterTimer = monster.AttackSeconds;
             MonsterHp = monsterHp > 0 ? monsterHp : monster.Hitpoints;
-            if (game.State.PlayerHp < 0) game.State.PlayerHp = MaxHp;
+            PlayerHealth.Ensure(game.State);
         }
 
         public override string Describe { get { return "Combat: " + Monster.Name; } }
         public bool MonsterAlive { get { return respawnTimer <= 0; } }
-        public double MaxHp { get { return CombatFormulas.PlayerMaxHp(Game.State.Level(SkillIds.Hitpoints)); } }
+        public double MaxHp { get { return PlayerHealth.Max(Game.State); } }
 
         /// <summary>0..1 through the player's swing.</summary>
         public double PlayerSwing01 { get { return Progress01; } }
@@ -90,12 +90,7 @@ namespace Rovlem
             if (playerTimer <= 0) { playerTimer += GameRules.PlayerAttackSeconds; PlayerAttack(true); }
         }
 
-        void Regen(double seconds)
-        {
-            var st = Game.State;
-            double max = MaxHp;
-            if (st.PlayerHp < max) st.PlayerHp = Math.Min(max, st.PlayerHp + max * GameRules.HpRegenPerSecond * seconds);
-        }
+        void Regen(double seconds) { PlayerHealth.Regen(Game.State, seconds); }
 
         void Spawn()
         {
@@ -160,20 +155,7 @@ namespace Rovlem
             }
         }
 
-        void AutoEat()
-        {
-            var st = Game.State;
-            var food = Game.Content.Item(st.FoodItemId);
-            if (food == null || food.Heal <= 0) return;
-            double max = MaxHp;
-            while (st.PlayerHp > 0 && st.PlayerHp < max * GameRules.AutoEatThreshold && st.Bank.TryRemove(food.Id, 1))
-            {
-                double before = st.PlayerHp;
-                st.PlayerHp = Math.Min(max, st.PlayerHp + food.Heal);
-                st.Stats.Add(Stat.FoodEaten, 1);
-                st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
-            }
-        }
+        void AutoEat() { PlayerHealth.AutoEat(Game); }
 
         static string StyleSkill(CombatStyle style)
         {

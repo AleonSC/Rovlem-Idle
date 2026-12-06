@@ -47,6 +47,9 @@ namespace Rovlem
         public static string SkillPreserved(string skillId) { return "skill.preserved." + skillId; }
         public static string SkillClicks(string skillId) { return "skill.clicks." + skillId; }
         public static string NodeActions(string nodeId) { return "node.actions." + nodeId; }
+        public static string SkillFails(string skillId) { return "skill.fails." + skillId; }
+        public const string TheftDamage = "thieving.damageTaken";
+        public const string KnockedOut = "thieving.knockedOut";
 
         // Combat
         public static string Kills(string monsterId) { return "combat.kills." + monsterId; }

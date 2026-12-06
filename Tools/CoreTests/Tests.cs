@@ -50,6 +50,9 @@ static class Tests
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
         Run("Dev tool: spawn items", DevSpawn);
+        Run("Thieving: success chance", TheftChance);
+        Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
+        Run("Thieving offline", TheftOffline);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -494,7 +497,7 @@ static class Tests
         var g = NewGame();
         var c0 = Completion.Of(content, g.State);
         Check(c0.Items.Found == 0 && c0.Items.Total == content.ItemList.Count, "fresh profile: no items");
-        Check(c0.Pets.Total == 9 && c0.Monsters.Total == content.MonsterList.Count, "totals");
+        Check(c0.Pets.Total == content.PetList.Count && c0.Monsters.Total == content.MonsterList.Count, "totals");
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.Tick(3);
@@ -708,5 +711,77 @@ static class Tests
         g.DevGive(ItemIds.Coins, 1000000);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
+    }
+
+    /// <summary>Rolls fixed values: NextDouble always returns Value, Range returns its max.</summary>
+    sealed class FixedRng : IRng
+    {
+        public double Value;
+        public double NextDouble() { return Value; }
+        public int Range(int a, int b) { return b; }
+    }
+
+    static void TheftChance()
+    {
+        var farmer = content.Node("thieving", "npc_farmer");
+        Check(Math.Abs(TheftDef.Chance(farmer, 1, 1) - (0.55 + 0.003)) < 1e-9, "55% + mastery at the NPC's level");
+        Check(Math.Abs(TheftDef.Chance(farmer, 21, 1) - (0.55 + 0.30 + 0.003)) < 1e-9, "+1.5% per level above");
+        Check(TheftDef.Chance(farmer, 99, 99) == 0.95, "capped at 95%");
+        var noble = content.Node("thieving", "npc_noble");
+        Check(noble.Theft != null && noble.LevelRequired == 50, "noble is a mark");
+    }
+
+    static void TheftPlay()
+    {
+        // Always succeed: coins and XP every 2.5 s.
+        var rng = new FixedRng { Value = 0.5 }; // under the 55% chance, over the double-loot and pet rolls
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        string why;
+        Check(g.StartSkill("thieving", "npc_farmer", out why), "start: " + why);
+        g.Tick(10);
+        Check(g.State.Coins >= 4 * 3 && g.State.Skill("thieving").Xp == 4 * 8, "4 successes: coins and xp");
+
+        // Always fail: no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
+        g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
+        int fails = 0, hurt = 0;
+        g.ActionCompleted += i => { if (i.Failed) { fails++; hurt += i.Damage; } };
+        g.StartSkill("thieving", "npc_farmer", out why);
+        double max = PlayerHealth.Max(g.State);
+        g.Tick(2.5);
+        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Coins == 0 && g.State.Skill("thieving").Xp == 0, "fail: hurt, no loot");
+        var sa = (SkillAction)g.CurrentAction;
+        Check(Math.Abs(sa.StunLeft - 3) < 1e-9 && sa.Progress01 == 0, "stunned 3 s");
+        g.ActiveClick();
+        Check(Math.Abs(sa.StunLeft - 3) < 1e-9, "clicks don't skip the stun");
+        g.Tick(5.5);
+        Check(fails == 2, "next attempt after stun + action time");
+
+        // No food: knocked out at 0 HP, action stops, HP restored.
+        string stop = null;
+        g.ActionChanged += r => { if (r != null) stop = r; };
+        g.Tick(600);
+        Check(g.IsIdle && stop != null && stop.Contains("Knocked out"), "knocked out: " + stop);
+        Check(g.State.PlayerHp == max && g.State.Stats.Get(Stat.KnockedOut) == 1, "revived at full HP");
+
+        // With food it eats and keeps going.
+        g.State.Bank.Add("bread", 50);
+        g.State.FoodItemId = "bread";
+        g.StartSkill("thieving", "npc_farmer", out why);
+        g.Tick(600);
+        Check(!g.IsIdle && g.State.Bank.Count("bread") < 50, "eats bread and keeps going");
+    }
+
+    static void TheftOffline()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("thieving", "npc_farmer", out why);
+        g.State.Bank.Add("bread", 200);
+        g.State.FoodItemId = "bread";
+        var r = OfflineProgress.Apply(g, 3600);
+        long coins;
+        r.Items.TryGetValue(ItemIds.Coins, out coins);
+        Check(coins > 0 && r.Xp.ContainsKey("thieving"), "offline thieving earns coins and xp");
+        Check(g.State.Stats.Get(Stat.SkillFails("thieving")) > 0, "some attempts fail at level 1");
     }
 }

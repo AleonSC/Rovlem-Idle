@@ -26,18 +26,29 @@ namespace Rovlem
 
         public override double Progress01
         {
-            get { double d = Duration; return d <= 0 ? 0 : System.Math.Min(1, elapsed / d); }
+            get { double d = Duration; return d <= 0 || elapsed < 0 ? 0 : System.Math.Min(1, elapsed / d); }
+        }
+
+        /// <summary>Thieving: seconds of stun left after getting caught (the timer runs below zero).</summary>
+        public double StunLeft { get { return elapsed < 0 ? -elapsed : 0; } }
+
+        /// <summary>Thieving: current success chance, or 1 for normal nodes.</summary>
+        public double SuccessChance
+        {
+            get { return Node.Theft == null ? 1 : TheftDef.Chance(Node, Game.State.Level(Skill.Id), MasteryLevel); }
         }
 
         public override void Tick(double dt)
         {
             Game.State.Stats.Add(Stat.SkillSeconds(Skill.Id), dt);
+            if (Node.Theft != null) PlayerHealth.Regen(Game.State, dt);
             elapsed += dt;
             Advance(false);
         }
 
         public override void ActiveClick()
         {
+            if (elapsed < 0) return; // stunned: clicks don't help
             elapsed += Duration * GameRules.ActiveClickFraction;
             Advance(true);
         }
@@ -58,6 +69,12 @@ namespace Rovlem
 
             int mastery = MasteryLevel;
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp, FromClick = fromClick };
+
+            if (Node.Theft != null && Game.Rng.NextDouble() >= TheftDef.Chance(Node, Game.State.Level(Skill.Id), mastery))
+            {
+                Caught(info);
+                return;
+            }
 
             if (Node.Inputs.Count > 0)
             {
@@ -80,6 +97,30 @@ namespace Rovlem
             Game.RaiseCompleted(info);
 
             if (!bank.HasAll(Node.Inputs)) Game.StopAction("Out of materials");
+        }
+
+        /// <summary>Failed pickpocket: no loot or XP, take a hit, get stunned; knocked out at 0 HP.</summary>
+        void Caught(ActionCompletedInfo info)
+        {
+            var st = Game.State;
+            PlayerHealth.Ensure(st);
+            info.Failed = true;
+            info.Xp = 0;
+            info.Damage = Game.Rng.Range(1, System.Math.Max(1, Node.Theft.MaxHit));
+            st.PlayerHp -= info.Damage;
+            st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
+            st.Stats.Add(Stat.SkillFails(Skill.Id), 1);
+            st.Stats.Add(Stat.TheftDamage, info.Damage);
+            elapsed -= Node.Theft.StunSeconds;
+            PlayerHealth.AutoEat(Game);
+            Game.RollPet(Skill.Id, Node.ActionSeconds); // every attempt counts towards the pet
+            Game.RaiseCompleted(info);
+            if (st.PlayerHp <= 0)
+            {
+                st.PlayerHp = PlayerHealth.Max(st);
+                st.Stats.Add(Stat.KnockedOut, 1);
+                Game.StopAction("Knocked out while pickpocketing the " + Node.Name + ". Bring food!");
+            }
         }
 
         public override ActionSave Capture()

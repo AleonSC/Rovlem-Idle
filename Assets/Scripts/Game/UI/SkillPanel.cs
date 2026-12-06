@@ -19,6 +19,10 @@ namespace Rovlem.Unity.UI
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly WorkScene scene;
         readonly Label boostText;
+        // Thieving: HP and food, since getting caught hurts.
+        readonly bool hasTheft;
+        readonly Bar hpBar;
+        readonly Label hpText;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
         {
@@ -49,7 +53,24 @@ namespace Rovlem.Unity.UI
             scene = new WorkScene(game, skill);
             if (scene.Available) Root.Add(scene.Root);
 
-            Root.Add(Ui.Text(skill.Kind == SkillKind.Processing
+            foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
+            if (hasTheft)
+            {
+                var hp = Ui.Div("card", "theft-hp");
+                var hpRow = Ui.Div("row");
+                hpRow.Add(Ui.Text("Hitpoints", "card-title"));
+                hpText = Ui.Text("", "theft-hp-text");
+                hpRow.Add(hpText);
+                hp.Add(hpRow);
+                hpBar = new Bar("bar-hp");
+                hpBar.SetColor(Theme.Good);
+                hp.Add(hpBar);
+                Root.Add(hp);
+            }
+
+            Root.Add(Ui.Text(hasTheft
+                ? "Higher level and mastery = better odds (max 95%). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
+                : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.", "hint"));
 
@@ -68,7 +89,7 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += info =>
             {
                 if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
-                foreach (var c in cards) if (c.Node.Id == info.NodeId) c.Hit();
+                foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
             };
         }
 
@@ -83,6 +104,17 @@ namespace Rovlem.Unity.UI
                 : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
             var b = game.Boosts(skill.Id);
             Ui.SetText(boostText, ShopPanel.BoostSummary(b));
+            if (hasTheft)
+            {
+                var st = game.State;
+                double max = PlayerHealth.Max(st);
+                double hp = st.PlayerHp < 0 ? max : st.PlayerHp;
+                hpBar.Set(hp / max);
+                hpBar.SetColor(hp < max * 0.3 ? Theme.Danger : Theme.Good);
+                var food = game.Content.Item(st.FoodItemId);
+                Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " +
+                    (food != null ? food.Name + " ×" + Format.Compact(st.Bank.Count(food.Id)) : "none (pick one in the bank)"));
+            }
             foreach (var c in cards) c.Refresh(ss);
             scene.Refresh();
         }
@@ -176,6 +208,17 @@ namespace Rovlem.Unity.UI
             /// <summary>Chop/strike wobble, on every completed action and click.</summary>
             public void Hit() { Ui.Pulse(sprite, "chop", 0.09f); }
 
+            /// <summary>Thieving fail: red flash and a "-N" that floats up from the card.</summary>
+            public void Caught(int damage)
+            {
+                Ui.Pulse(Root, "caught", 0.35f);
+                var pop = Ui.Text("Caught! −" + damage, "caught-pop");
+                pop.pickingMode = PickingMode.Ignore;
+                Root.Add(pop);
+                UiRoot.After(0.02f, () => pop.AddToClassList("caught-pop-rise"));
+                UiRoot.After(1.1f, () => pop.RemoveFromHierarchy());
+            }
+
             public void Refresh(SkillState ss)
             {
                 var game = panel.game;
@@ -190,11 +233,14 @@ namespace Rovlem.Unity.UI
                 Ui.Show(lockText, locked);
                 Ui.Show(progress, active);
                 if (active) progress.Set(sa.Progress01);
-                Ui.SetText(status, active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
+                bool stunned = active && sa.StunLeft > 0;
+                Root.EnableInClassList("stunned", stunned);
+                Ui.SetText(status, stunned ? "STUNNED " + sa.StunLeft.ToString("0.0") + "s" : active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
 
                 int m = ss.MasteryLevel(Node.Id);
                 double secs = panel.game.ActionSeconds(Node);
-                Ui.SetText(meta, Format.Seconds(secs) + "  ·  " + Format.Whole(Node.Xp) + " xp  ·  Lv " + Node.LevelRequired);
+                string odds = Node.Theft == null ? "" : "  ·  " + System.Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success  ·  hits " + Node.Theft.MaxHit;
+                Ui.SetText(meta, Format.Seconds(secs) + "  ·  " + Format.Whole(Node.Xp) + " xp  ·  Lv " + Node.LevelRequired + odds);
                 Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
 

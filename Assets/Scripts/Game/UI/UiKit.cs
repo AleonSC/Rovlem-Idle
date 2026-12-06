@@ -99,6 +99,7 @@ namespace Rovlem.Unity.UI
             { "fishing", Hex("#4f97bd") },
             { "smithing", Hex("#d0663c") },
             { "cooking", Hex("#d99a3f") },
+            { "thieving", Hex("#9a72c4") },
             { SkillIds.Attack, Hex("#c2483f") },
             { SkillIds.Strength, Hex("#a8743a") },
             { SkillIds.Defence, Hex("#6489b3") },
