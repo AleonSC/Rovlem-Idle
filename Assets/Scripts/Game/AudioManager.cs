@@ -17,11 +17,6 @@ namespace Rovlem.Unity
         const float MinGap = 0.06f;
         const float FadeSeconds = 1.5f;
 
-        static readonly Dictionary<string, string> SkillSound = new Dictionary<string, string>
-        {
-            { "woodcutting", "chop" }, { "mining", "mine" }, { "fishing", "fish" },
-            { "smithing", "smith" }, { "cooking", "cook" }, { "thieving", "pickpocket" },
-        };
 
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
@@ -115,8 +110,8 @@ namespace Rovlem.Unity
         {
             if (Quiet) return;
             if (info.Failed) { Play("caught"); return; }
-            string s;
-            if (SkillSound.TryGetValue(info.SkillId, out s)) Play(s, 0.7f, 0.08f);
+            var skill = game.Content.Skill(info.SkillId);
+            if (skill != null && skill.Sound != null) Play(skill.Sound, 0.7f, 0.08f);
             if (info.Doubled) Play("gem", 0.5f);
         }
 

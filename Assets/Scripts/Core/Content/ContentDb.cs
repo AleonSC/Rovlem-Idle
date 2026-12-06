@@ -29,22 +29,24 @@ namespace Rovlem
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
 
             // ---- Gathering ----
-            var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering);
+            var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
+            wc.Depletes = true;
             Node(wc, "tree_normal", "Normal Tree", 1, 3.0, 10, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak");
             Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow");
 
-            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering);
+            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
+            mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
             Node(mining, "rock_iron", "Iron Rock", 15, 4.0, 14, "ore_iron");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
 
-            var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering);
+            var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
-            var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering);
+            var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(3, 10), new Drop("bread", 1, 1, 0.10));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(8, 20), new Drop("raw_shrimp", 2, 4, 0.30));
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(15, 40), new Drop("bar_iron", 1, 1, 0.10));
@@ -52,19 +54,19 @@ namespace Rovlem
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(80, 200), new Drop("gold_ring", 1, 1, 0.02));
 
             // ---- Processing (fed by gathering) ----
-            var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing);
+            var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1));
             Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1));
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
 
-            var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing);
+            var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 30, "shrimp", new ItemStack("raw_shrimp", 1));
 
             // ---- Combat skills ----
-            Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat);
-            Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat);
-            Skill(c, SkillIds.Defence, "Defence", SkillKind.Combat);
-            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat);
+            Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
+            Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat, "#a8743a");
+            Skill(c, SkillIds.Defence, "Defence", SkillKind.Combat, "#6489b3");
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b");
 
             // ---- Monsters (HP is x10 scale like the player's) ----
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
@@ -159,9 +161,12 @@ namespace Rovlem
             return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
         }
 
-        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind)
+        /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;
+        /// <paramref name="sound"/> is the per-action effect (soundgen.py). Combat skills leave all three null.</param>
+        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color,
+            string verb = null, string phrase = null, string sound = null)
         {
-            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind });
+            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Verb = verb, Phrase = phrase, Sound = sound });
         }
 
         static NodeDef Node(SkillDef s, string id, string name, int level, double seconds, double xp, string output)

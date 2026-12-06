@@ -64,6 +64,8 @@ static class Tests
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Combat: kill count per fight, food and style", CombatSettings);
         Run("Play time counts live play only", PlayTime);
+        Run("Content: every system covers every definition", ContentWiredIn);
+        Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -538,19 +540,20 @@ static class Tests
         }
         // Every non-combat skill has a work scene: background, worker clips per tool tier, and each node's clips
         // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
-        var verbs = new Dictionary<string, string> { { "woodcutting", "chop" }, { "mining", "mine" }, { "fishing", "fish" }, { "smithing", "smith" }, { "cooking", "cook" }, { "thieving", "steal" } };
         foreach (var sk in content.SkillList)
         {
             if (sk.Kind == SkillKind.Combat) continue;
-            string verb;
-            if (!verbs.TryGetValue(sk.Id, out verb)) { missing.Add("scene verb for " + sk.Id); continue; }
+            string verb = sk.Verb;
+            if (verb == null) { missing.Add("scene verb for " + sk.Id); continue; }
             if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) missing.Add("Anim/bg_" + sk.Id);
-            var clips = new List<string> { "idle", "hit" };
-            if (sk.Id == "woodcutting" || sk.Id == "mining") clips.AddRange(new[] { "deplete", "empty", "respawn" });
-            if (sk.Id == "thieving") clips.Add("alert");
             foreach (var n in sk.Nodes)
+            {
+                var clips = new List<string> { "idle", "hit" };
+                if (sk.Depletes) clips.AddRange(new[] { "deplete", "empty", "respawn" });
+                if (n.Theft != null) clips.Add("alert");
                 foreach (var clip in clips)
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            }
             foreach (var who in new[] { "player", "worker2", "worker3" })
                 foreach (var name in new[] { verb, verb + "_idle" })
                 {
@@ -1094,6 +1097,99 @@ static class Tests
         OfflineProgress.Apply(g, 3600);
         Check(Math.Abs(g.State.PlayTimeSeconds - 10) < 1e-9, "offline time doesn't");
         Check(ReferenceEquals(Stat.SkillSeconds("woodcutting"), Stat.SkillSeconds("woodcutting")), "stat keys are cached");
+    }
+
+
+    /// <summary>
+    /// The README "Adding content" rules that need files or a running game: sounds, wiki, hover cards,
+    /// completion log, achievement icons, saves, and that every node and monster can actually be played.
+    /// </summary>
+    static void ContentWiredIn()
+    {
+        var missing = new List<string>();
+        foreach (var sk in content.SkillList)
+            if (sk.Sound != null && !File.Exists("Assets/Resources/Audio/Sfx/" + sk.Sound + ".wav")) missing.Add("Sfx/" + sk.Sound + " (soundgen.py)");
+        foreach (var a in content.AchievementList)
+        {
+            string icon = a.SkillId ?? a.IconId;
+            if (icon == null || !File.Exists("Assets/Resources/Art/Skills/" + icon + ".png")) missing.Add("achievement icon for " + a.Id);
+        }
+        Check(missing.Count == 0, "missing files: " + string.Join(", ", missing.ToArray()));
+
+        // Wiki: every definition has a page and can be found by name; items, nodes, monsters and pets have hover cards.
+        var w = new Wiki(content);
+        var g = NewGame();
+        var defs = new List<KeyValuePair<WikiKind, KeyValuePair<string, string>>>();
+        Action<WikiKind, string, string> add = (k, id, name) => defs.Add(new KeyValuePair<WikiKind, KeyValuePair<string, string>>(k, new KeyValuePair<string, string>(id, name)));
+        foreach (var it in content.ItemList) add(WikiKind.Item, it.Id, it.Name);
+        foreach (var sk in content.SkillList) { add(WikiKind.Skill, sk.Id, sk.Name); foreach (var n in sk.Nodes) add(WikiKind.Node, n.Id, n.Name); }
+        foreach (var m in content.MonsterList) add(WikiKind.Monster, m.Id, m.Name);
+        foreach (var p in content.PetList) add(WikiKind.Pet, p.Id, p.Name);
+        foreach (var u in content.UpgradeList) add(WikiKind.Upgrade, u.Id, u.Name);
+        foreach (var d in defs)
+        {
+            var e = w.Find(d.Key, d.Value.Key);
+            Check(e != null, "wiki entry for " + d.Key + " " + d.Value.Key);
+            if (e == null) continue;
+            bool found = false;
+            foreach (var r in w.Search(d.Value.Value, 500)) if (r.Kind == d.Key && r.Id == d.Value.Key) found = true;
+            Check(found, "wiki search finds " + d.Value.Value);
+            if (d.Key == WikiKind.Skill || d.Key == WikiKind.Upgrade) continue; // no hover cards by design
+            var tip = w.Tip(d.Key, d.Value.Key, g);
+            Check(tip != null && tip.Sections.Count > 0, "hover card for " + d.Key + " " + d.Value.Key);
+        }
+
+        // Completion log counts everything.
+        var c = Completion.Of(content, g.State);
+        Check(c.Items.Total == content.ItemList.Count && c.Pets.Total == content.PetList.Count && c.Monsters.Total == content.MonsterList.Count, "completion log totals");
+
+        // Every node can be started and trained (inputs given), and every monster fought.
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.Nodes)
+            {
+                var ng = NewGame();
+                ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
+                foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
+                ng.DevGive("shrimp", 100);
+                ng.SetFood("shrimp");
+                string why;
+                Check(ng.StartSkill(sk.Id, n.Id, out why), "start " + n.Id + ": " + why);
+                ng.Tick(n.ActionSeconds * 20);
+                Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) + ng.State.Stats.Get(Stat.SkillFails(sk.Id)) > 0, n.Id + " completes actions");
+            }
+        foreach (var m in content.MonsterList)
+        {
+            var mg = NewGame();
+            string why;
+            Check(mg.StartCombat(m.Id, out why), "fight " + m.Id + ": " + why);
+            mg.Tick(5);
+        }
+
+        // Every item survives a save.
+        var sg = NewGame();
+        foreach (var it in content.ItemList) sg.DevGive(it.Id, 7);
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(sg.State));
+        foreach (var it in content.ItemList) Check(back.Bank.Count(it.Id) == sg.State.Bank.Count(it.Id), "save keeps " + it.Id);
+    }
+
+    /// <summary>A skill and item added with only an id and name: Validate lists everything still missing.</summary>
+    static void ContentRulesCatchGaps()
+    {
+        var c = ContentDb.CreateDefault();
+        var s = c.AddSkill(new SkillDef { Id = "farming", Name = "Farming", Kind = SkillKind.Gathering });
+        s.AddNode(new NodeDef { Id = "patch_potato", Name = "Potato Patch", LevelRequired = 5, Xp = 0 });
+        c.AddItem(new ItemDef { Id = "potato", Name = "Potato", Category = ItemCategory.Food });
+        c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
+        var errors = string.Join("\n", c.Validate().ToArray());
+        foreach (var want in new[] {
+            "farming: skill needs Color", "farming: skill needs a pet", "farming: no level achievements",
+            "farming: skill needs a scene Verb", "farming: skill needs a Sound", "farming: skill needs shop upgrades",
+            "farming: no level 1 node", "patch_potato: Xp must be > 0", "patch_potato: node gives nothing",
+            "potato: needs a SellValue", "potato: Food items need Heal", "potato: nothing gives this item",
+            "rat: monster drops nothing", "rat: no kill achievement" })
+            Check(errors.Contains(want), "expected: " + want);
+        c.AddItem(new ItemDef { Id = "potato", Name = "Potato 2", SellValue = 1 });
+        Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: potato"), "duplicate ids caught");
     }
 
 }

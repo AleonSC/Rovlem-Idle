@@ -160,24 +160,18 @@ namespace Rovlem.Unity.UI
     /// </summary>
     public static class Theme
     {
-        static readonly Dictionary<string, Color> skillColors = new Dictionary<string, Color>
-        {
-            { "woodcutting", Hex("#79a85a") },
-            { "mining", Hex("#b07a4f") },
-            { "fishing", Hex("#4f97bd") },
-            { "smithing", Hex("#d0663c") },
-            { "cooking", Hex("#d99a3f") },
-            { "thieving", Hex("#9a72c4") },
-            { SkillIds.Attack, Hex("#c2483f") },
-            { SkillIds.Strength, Hex("#a8743a") },
-            { SkillIds.Defence, Hex("#6489b3") },
-            { SkillIds.Hitpoints, Hex("#c9566b") },
-        };
+        static readonly Dictionary<string, Color> skillColors = new Dictionary<string, Color>();
 
+        /// <summary>A skill's colour, from <see cref="SkillDef.Color"/> in ContentDb (gold if unknown).</summary>
         public static Color Skill(string skillId)
         {
             Color c;
-            return skillColors.TryGetValue(skillId ?? "", out c) ? c : Hex("#d9ad55");
+            if (skillColors.TryGetValue(skillId ?? "", out c)) return c;
+            var runner = GameRunner.Instance;
+            var skill = runner != null && runner.Content != null ? runner.Content.Skill(skillId) : null;
+            c = Hex(skill != null && skill.Color != null ? skill.Color : "#d9ad55");
+            if (skill != null) skillColors[skillId] = c;
+            return c;
         }
 
         public static Color Category(ItemCategory cat)

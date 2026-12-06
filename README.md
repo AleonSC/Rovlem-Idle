@@ -147,11 +147,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
-- The core tests fail if an item, gathering node, monster or skill has no sprite.
+- The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 ## Adding things
-- **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
-- **New skill**: `ContentDb.Skill(...)` plus nodes. Gathering and processing skills need no new code.
+**New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,
+node, monster, pet, upgrade, achievement) so it works in every system. The core tests enforce it.
+- **Item / node / monster**: add it in `ContentDb`.
+- **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
+  shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
   Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
   `LOOKS` in `anim.py`.
