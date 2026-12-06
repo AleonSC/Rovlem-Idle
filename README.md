@@ -50,7 +50,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   saved.
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50). Success chance is
   55% at the NPC's level, +1.5% per level above it, +0.3% per mastery level, max 95% (`TheftDef`). Success gives
-  coins plus a rare drop (bread, shrimp, iron bar, sapphire, gold ring) and XP. When caught you get no loot or XP,
+  XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
+  and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
   take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).

@@ -54,6 +54,7 @@ static class Tests
         Run("Wiki: pages", WikiPages);
         Run("Dev tool: spawn items", DevSpawn);
         Run("Thieving: success chance", TheftChance);
+        Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving offline", TheftOffline);
         Run("Queue: steps run in order", QueueSteps);
@@ -836,6 +837,34 @@ static class Tests
         public double Value;
         public double NextDouble() { return Value; }
         public int Range(int a, int b) { return b; }
+    }
+
+    static void TheftLoot()
+    {
+        Check(Rarity.Of(1) == DropRarity.Always && Rarity.Of(0.25) == DropRarity.Common && Rarity.Of(0.2499) == DropRarity.Uncommon, "common from 25%");
+        Check(Rarity.Of(0.05) == DropRarity.Uncommon && Rarity.Of(0.01) == DropRarity.Rare && Rarity.Of(0.005) == DropRarity.VeryRare, "rare from 1%");
+        Check(Rarity.Name(DropRarity.VeryRare) == "Very rare" && Rarity.Key(DropRarity.VeryRare) == "veryrare", "names and keys");
+        Check(Format.Percent(0.3) == "30%" && Format.Percent(0.005) == "0.5%" && Format.Qty(new Drop("x", 2, 4)) == "×2–4" && Format.Qty(new Drop("x", 3, 3)) == "×3", "percent and qty");
+
+        // Every mark pays coins always, plus at least two chance drops, at least one of them rare or rarer.
+        foreach (var n in content.Skill("thieving").Nodes)
+        {
+            bool coins = false; int chance = 0; bool rare = false;
+            foreach (var d in n.Outputs)
+            {
+                if (d.ItemId == ItemIds.Coins && Rarity.Of(d) == DropRarity.Always) coins = true;
+                if (d.Chance < 1) chance++;
+                if (Rarity.Of(d) >= DropRarity.Rare) rare = true;
+            }
+            Check(coins && chance >= 2 && rare, n.Id + ": coins, 2+ chance drops, a rare one");
+        }
+
+        // The wiki shows each drop's rarity, under a loot heading.
+        var g = NewGame();
+        var w = new Wiki(content);
+        string text = TipText(w.Page(w.Find(WikiKind.Node, "npc_merchant"), g));
+        Check(text.Contains("Loot (per successful pickpocket)|Gold Ring|×1  ·  0.5% chance  ·  Very rare"), "wiki loot rarity: " + text);
+        Check(text.Contains("|Coins|×30–80  ·  always"), "coins always");
     }
 
     static void TheftChance()

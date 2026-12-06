@@ -64,6 +64,10 @@ pass. Finish the content instead.
 - [ ] Gathering nodes take no inputs. Processing nodes need at least one input, and every input item must have
       a source.
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
+- [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
+      Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
+- [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
+      (checked by the `Thieving: loot rarity` test).
 - [ ] Art:
   - Gathering nodes need `Nodes/<id>`. Recipes reuse their output item's sprite.
   - Scene clips `Anim/<id>_idle` and `_hit`.
