@@ -68,7 +68,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
-    3x speed. Each one appears in the work scene with their own tree.
+    3x speed. Each one appears in the work scene with their own target (tree, rock, anvil...).
   - **Tools**: bronze (level 1, 250), iron (level 10, 2.5K) and steel (level 25, 15K), bought in order, for −5/−10/−15%
     action time. Only the best one counts. The scene's axes show the tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
@@ -113,11 +113,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
   Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
-- Work scene (`WorkScene.cs`): animated banner at the top of the Woodcutting panel. Hired workers get their own
-  smaller lane and take turns landing the actions. The player's axe winds up with
-  the action's progress and lands when the log drops. The tree shakes and wood chips fly, and the loot pops up.
-  Every 5th log the tree falls, leaving a stump, and regrows. Click the scene to swing faster, or to start chopping.
-  A skill gets a scene when `bg_<skill>` and `<node>_idle/chop/fall/stump/grow` strips exist.
+- Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
+  smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
+  action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.
+  - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
+    every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
+    Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
+    Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
+  - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
+    `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Art: 32x32 pixel sprites shown at 32/64/96 px (`Art.cs`). Node sprites wobble on every action and click;
   fighters shake when hit. Anything without a sprite falls back to coloured initials.
 
@@ -127,7 +131,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   and a contact sheet to `Tools/ArtGen/out/`.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
-  `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames.
+  `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
+  `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
 - The core tests fail if an item, gathering node, monster or skill has no sprite.
 

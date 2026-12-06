@@ -732,3 +732,4 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .volume-seg.lit { background-color: var(--gold); border-color: var(--gold-bright); }
 .volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border); }
 .volume-pct { width: 40px; -unity-text-align: middle-right; }
+.scene-popup-danger { color: var(--danger); }

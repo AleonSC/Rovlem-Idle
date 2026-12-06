@@ -8,17 +8,20 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Animated scene at the top of a skill panel: the player works the active node in front of a
-    /// tiled background. Woodcutting for now; a skill gets a scene when its nodes have
-    /// "&lt;nodeId&gt;_idle" strips and "bg_&lt;skillId&gt;" exists (Tools/ArtGen/anim.py).
+    /// tiled background. Every skill in <see cref="Verbs"/> has one: chop a tree, mine a rock, fish a
+    /// spot, hammer a bar on the anvil, cook over a fire, pickpocket an NPC. A skill shows its scene when
+    /// "bg_&lt;skillId&gt;", "player_&lt;verb&gt;" and its nodes' "&lt;nodeId&gt;_idle" strips exist (Tools/ArtGen/anim.py).
     ///
-    /// Workers bought in the shop each get a lane (worker + own tree) beside the player's, drawn a
+    /// Workers bought in the shop each get a lane (worker + own target) beside the player's, drawn a
     /// little smaller and further back. Completions go round the lanes, so each worker lands every
     /// Nth action and winds up over N actions: the scene shows the same speed as the progress bar.
-    /// Everyone's axe head shows the best tool bought ("player_chop_iron", see anim.py).
+    /// Everyone's tool shows the best tier bought ("player_mine_iron", see anim.py).
     ///
-    /// Timing: the axe winds up with the action's progress and lands when the action completes, so it
-    /// stays in sync with any action time, mastery speed-up or click. Every completion shakes the
-    /// tree and pops the loot; every 5th log fells the tree, which regrows from a stump (cosmetic).
+    /// Timing: the tool winds up with the action's progress and lands when the action completes, so it
+    /// stays in sync with any action time, mastery speed-up or click. Every completion plays the target's
+    /// "hit" clip and pops the loot. Targets with a "deplete" clip (trees, rocks) are used up every 5th
+    /// action and come back (cosmetic). A failed theft plays the NPC's "alert" clip; while stunned the
+    /// thief stands still.
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -29,9 +32,20 @@ namespace Rovlem.Unity.UI
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         static readonly string[] HelperLooks = { "worker2", "worker3" };
 
-        enum TreeState { Idle, Chop, Fall, Stump, Grow }
+        /// <summary>Skill -> worker clip verb (anim.py SKILL_VERB) and the caption's "Click to ..." phrase.</summary>
+        public static readonly Dictionary<string, string[]> Verbs = new Dictionary<string, string[]>
+        {
+            { "woodcutting", new[] { "chop", "chop the " } },
+            { "mining", new[] { "mine", "mine the " } },
+            { "fishing", new[] { "fish", "fish at the " } },
+            { "smithing", new[] { "smith", "smelt a " } },
+            { "cooking", new[] { "cook", "cook " } },
+            { "thieving", new[] { "steal", "pickpocket the " } },
+        };
 
-        /// <summary>One worker and the tree they chop.</summary>
+        enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
+
+        /// <summary>One worker and the target they work.</summary>
         sealed class Lane
         {
             public string Who;
@@ -49,6 +63,7 @@ namespace Rovlem.Unity.UI
 
         readonly Game game;
         readonly SkillDef skill;
+        readonly string verb, phrase;
         readonly VisualElement stage;
         readonly Label caption;
         readonly List<Lane> lanes = new List<Lane>();
@@ -65,7 +80,9 @@ namespace Rovlem.Unity.UI
             this.game = game;
             this.skill = skill;
             var bg = Art.Load("Anim", "bg_" + skill.Id);
-            Available = bg != null && Clip.Load("player_chop") != null && FirstNodeWithArt() != null;
+            string[] v;
+            if (Verbs.TryGetValue(skill.Id, out v)) { verb = v[0]; phrase = v[1]; }
+            Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
             // Tiled background (enough tiles for wide screens; overflow is clipped).
@@ -118,8 +135,8 @@ namespace Rovlem.Unity.UI
             }
             foreach (var l in lanes)
             {
-                l.Chop = WorkerClip(l.Who, "chop");
-                l.Idle = WorkerClip(l.Who, "idle");
+                l.Chop = WorkerClip(l.Who, verb);
+                l.Idle = WorkerClip(l.Who, verb + "_idle");
             }
         }
 
@@ -151,8 +168,21 @@ namespace Rovlem.Unity.UI
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
             var lane = lanes[hits % lanes.Count];
             hits++;
+            if (info.Failed) { Caught(lane, info.Damage); return; }
             sessionLogs++;
             Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+        }
+
+        void Caught(Lane lane, int damage)
+        {
+            lane.SinceImpact = 0;
+            var p = Ui.Div("scene-popup");
+            p.Add(Ui.Text("Caught!" + (damage > 0 ? "  −" + damage + " HP" : ""), "scene-popup-text", "scene-popup-danger"));
+            p.style.left = (48 - 26) * lane.Scale;
+            lane.Popups.Add(p);
+            UiRoot.After(0.02f, () => p.AddToClassList("scene-popup-rise"));
+            UiRoot.After(1.2f, () => p.RemoveFromHierarchy());
+            if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
         }
 
         void Land(Lane lane, ItemStack? gained)
@@ -160,8 +190,9 @@ namespace Rovlem.Unity.UI
             lane.SinceImpact = 0;
             lane.Logs++;
             if (gained.HasValue) Popup(lane, gained.Value);
-            if (lane.State != TreeState.Idle && lane.State != TreeState.Chop) return;
-            SetTree(lane, lane.Logs % FellEvery == 0 ? TreeState.Fall : TreeState.Chop);
+            if (lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
+            bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
+            SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
         }
 
         void Click()
@@ -169,7 +200,7 @@ namespace Rovlem.Unity.UI
             var active = ActiveNode();
             if (active == null)
             {
-                // Clicking an idle scene starts chopping the tree shown.
+                // Clicking an idle scene starts working the target shown.
                 string reason;
                 if (node != null) game.StartSkill(skill.Id, node.Id, out reason);
                 return;
@@ -178,7 +209,7 @@ namespace Rovlem.Unity.UI
             // A click is a quick extra swing by the player: show the hit even if it didn't finish the action.
             var main = lanes[0];
             if (main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
-            if (main.State == TreeState.Idle) SetTree(main, TreeState.Chop);
+            if (main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
 
         void Popup(Lane lane, ItemStack gained)
@@ -200,11 +231,12 @@ namespace Rovlem.Unity.UI
             l.StateTime = 0;
             switch (s)
             {
-                case TreeState.Idle: l.Tree.Play(TreeClip("idle"), 3f, true); break;
-                case TreeState.Chop: l.Tree.Play(TreeClip("chop"), 14f, false, () => SetTree(l, TreeState.Idle)); break;
-                case TreeState.Fall: l.Tree.Play(TreeClip("fall"), 12f, false, () => SetTree(l, TreeState.Stump)); break;
-                case TreeState.Stump: l.Tree.Play(TreeClip("stump"), 0f, false); break;
-                case TreeState.Grow: l.Tree.Play(TreeClip("grow"), 8f, false, () => SetTree(l, TreeState.Idle)); break;
+                case TreeState.Idle: l.Tree.Play(TreeClip("idle"), 4f, true); break;
+                case TreeState.Hit: l.Tree.Play(TreeClip("hit"), 14f, false, () => SetTree(l, TreeState.Idle)); break;
+                case TreeState.Deplete: l.Tree.Play(TreeClip("deplete"), 12f, false, () => SetTree(l, TreeState.Empty)); break;
+                case TreeState.Empty: l.Tree.Play(TreeClip("empty"), 0f, false); break;
+                case TreeState.Respawn: l.Tree.Play(TreeClip("respawn"), 8f, false, () => SetTree(l, TreeState.Idle)); break;
+                case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, () => SetTree(l, TreeState.Idle)); break;
             }
         }
 
@@ -237,10 +269,10 @@ namespace Rovlem.Unity.UI
             {
                 var l = lanes[i];
                 l.StateTime += dt;
-                if (l.State == TreeState.Stump && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Grow);
+                if (l.State == TreeState.Empty && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Respawn);
                 l.Tree.Tick(dt);
                 l.SinceImpact += dt;
-                if (active == null)
+                if (active == null || Stunned())
                 {
                     if (l.Worker.Current != l.Idle) l.Worker.Play(l.Idle, 2f, true);
                     l.Worker.Tick(dt);
@@ -251,12 +283,19 @@ namespace Rovlem.Unity.UI
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / n));
             }
 
-            if (active == null) Ui.SetText(caption, "Click to chop the " + node.Name);
+            if (active == null) Ui.SetText(caption, "Click to " + phrase + node.Name);
+            else if (Stunned()) Ui.SetText(caption, node.Name + "  ·  stunned!");
             else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
-                (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to swing faster");
+                (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
         }
 
-        /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py PLAYER_CHOP).</summary>
+        bool Stunned()
+        {
+            var sa = game.CurrentAction as SkillAction;
+            return sa != null && sa.Skill == skill && sa.StunLeft > 0;
+        }
+
+        /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>
         static int Frame(Lane l, double progress)
         {
             if (l.SinceImpact < ImpactSeconds) return 5;

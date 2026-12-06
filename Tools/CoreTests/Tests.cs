@@ -472,13 +472,29 @@ static class Tests
             if (sk.Kind == SkillKind.Gathering)
                 foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
         }
-        // Skills with a work scene (a background strip) need every clip for every node.
+        // Every non-combat skill has a work scene: background, worker clips per tool tier, and each node's clips
+        // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
+        var verbs = new Dictionary<string, string> { { "woodcutting", "chop" }, { "mining", "mine" }, { "fishing", "fish" }, { "smithing", "smith" }, { "cooking", "cook" }, { "thieving", "steal" } };
         foreach (var sk in content.SkillList)
         {
-            if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) continue;
+            if (sk.Kind == SkillKind.Combat) continue;
+            string verb;
+            if (!verbs.TryGetValue(sk.Id, out verb)) { missing.Add("scene verb for " + sk.Id); continue; }
+            if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) missing.Add("Anim/bg_" + sk.Id);
+            var clips = new List<string> { "idle", "hit" };
+            if (sk.Id == "woodcutting" || sk.Id == "mining") clips.AddRange(new[] { "deplete", "empty", "respawn" });
+            if (sk.Id == "thieving") clips.Add("alert");
             foreach (var n in sk.Nodes)
-                foreach (var clip in new[] { "idle", "chop", "fall", "stump", "grow" })
+                foreach (var clip in clips)
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            foreach (var who in new[] { "player", "worker2", "worker3" })
+                foreach (var name in new[] { verb, verb + "_idle" })
+                {
+                    if (!File.Exists(art + "Anim/" + who + "_" + name + ".png")) missing.Add("Anim/" + who + "_" + name);
+                    foreach (var u in content.UpgradeList)
+                        if (u.Kind == UpgradeKind.Tool && u.SkillId == sk.Id && !File.Exists(art + "Anim/" + who + "_" + name + "_" + u.Material + ".png"))
+                            missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
+                }
         }
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
         // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
@@ -486,12 +502,9 @@ static class Tests
         {
             string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
-            if (u.Kind == UpgradeKind.Tool && u.SkillId == "woodcutting")
-                foreach (var who in new[] { "player", "worker2", "worker3" })
-                    if (!File.Exists(art + "Anim/" + who + "_chop_" + u.Material + ".png")) missing.Add("Anim/" + who + "_chop_" + u.Material);
         }
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
-        foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
+        foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
