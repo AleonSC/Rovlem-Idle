@@ -40,9 +40,46 @@ namespace Rovlem.Unity.UI
             if (b.text != text) b.text = text;
         }
 
-        public static void Show(VisualElement e, bool show)
+        /// <summary>Show or hide with the USS "hidden" class (change-only, no inline style).</summary>
+        public static void Show(VisualElement e, bool show) { e.EnableInClassList("hidden", !show); }
+
+        /// <summary>Panel header: badge, then a column with the title. Add more lines to <paramref name="col"/>.</summary>
+        public static VisualElement Header(VisualElement badge, string title, out VisualElement col)
         {
-            e.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            var header = Div("panel-header");
+            header.Add(badge);
+            col = Div("header-col");
+            col.Add(Text(title, "h1"));
+            header.Add(col);
+            return header;
+        }
+
+        /// <summary>Panel header with a one-line dim subtitle.</summary>
+        public static VisualElement Header(VisualElement badge, string title, string subtitle)
+        {
+            VisualElement col;
+            var header = Header(badge, title, out col);
+            col.Add(Text(subtitle, "dim", "small"));
+            return header;
+        }
+
+        /// <summary>
+        /// A popup that floats up and goes away (damage numbers, coin gains, "Caught!"): added to
+        /// <paramref name="layer"/>, gets <paramref name="riseClass"/> next frame (a USS transition), removed after <paramref name="life"/>.
+        /// </summary>
+        public static void FloatUp(VisualElement layer, VisualElement pop, string riseClass, float life)
+        {
+            pop.pickingMode = PickingMode.Ignore;
+            layer.Add(pop);
+            UiRoot.After(0.02f, () => pop.AddToClassList(riseClass));
+            UiRoot.After(life, () => pop.RemoveFromHierarchy());
+        }
+
+        /// <summary>"Shrimp ×12 (heals 30)", or null when no food is chosen.</summary>
+        public static string FoodText(Game game)
+        {
+            var food = game.Content.Item(game.State.FoodItemId);
+            return food == null ? null : food.Name + " ×" + Rovlem.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + food.Heal + ")";
         }
 
         /// <summary>Adds the class for a moment, for one-shot USS transitions (click pulse, flash).</summary>
@@ -77,21 +114,52 @@ namespace Rovlem.Unity.UI
             fill.style.width = Length.Percent((float)(p * 100));
         }
 
-        public void SetColor(Color c) { fill.style.backgroundColor = c; }
+        Color? color;
+
+        /// <summary>Content colours only (a skill's colour). Palette colours are USS tone classes ("tone-good").</summary>
+        public void SetColor(Color c)
+        {
+            if (color.HasValue && color.Value.Equals(c)) return;
+            color = c;
+            fill.style.backgroundColor = c;
+        }
+
+        /// <summary>Drop the content colour so the bar's USS tone class shows again.</summary>
+        public void ClearColor()
+        {
+            if (!color.HasValue) return;
+            color = null;
+            fill.style.backgroundColor = StyleKeyword.Null;
+        }
     }
 
     /// <summary>
-    /// "Modern medieval fantasy" palette: dark stone, parchment text, gold accents.
-    /// Shared colours live in Rovlem.uss; colours keyed by content (skills, item categories) live here.
+    /// Cheap change check for per-frame refreshes: feed it the values a text depends on and rebuild the
+    /// string only when they changed (Ui.SetText alone still pays for building the string every frame).
+    /// <code>if (new Stamp().Add(xp).Add(level).Changed(ref xpStamp)) Ui.SetText(...)</code>
+    /// </summary>
+    public struct Stamp
+    {
+        long h;
+        public Stamp Add(long v) { unchecked { h = (h == 0 ? 1469598103 : h) * 1099511628211L ^ v; } return this; }
+        public Stamp Add(double v) { return Add(BitConverter.DoubleToInt64Bits(v)); }
+        public Stamp Add(bool v) { return Add(v ? 1L : 2L); }
+        /// <summary>By reference (which item, which action), not by value.</summary>
+        public Stamp Add(object o) { return Add(o == null ? 3L : (long)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o)); }
+        public bool Changed(ref long last)
+        {
+            if (h == last) return false;
+            last = h;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Colours keyed by content (skills, item categories). The fixed palette (gold, danger, good, steel)
+    /// lives only in Rovlem.uss: use the tone-* classes for it.
     /// </summary>
     public static class Theme
     {
-        public static readonly Color Gold = Hex("#d9ad55");
-        public static readonly Color Danger = Hex("#c2483f");
-        public static readonly Color Good = Hex("#79a85a");
-        public static readonly Color Steel = Hex("#6489b3");
-        public static readonly Color Dim = Hex("#8c7c66");
-
         static readonly Dictionary<string, Color> skillColors = new Dictionary<string, Color>
         {
             { "woodcutting", Hex("#79a85a") },
@@ -109,7 +177,7 @@ namespace Rovlem.Unity.UI
         public static Color Skill(string skillId)
         {
             Color c;
-            return skillColors.TryGetValue(skillId ?? "", out c) ? c : Gold;
+            return skillColors.TryGetValue(skillId ?? "", out c) ? c : Hex("#d9ad55");
         }
 
         public static Color Category(ItemCategory cat)
@@ -120,7 +188,7 @@ namespace Rovlem.Unity.UI
                 case ItemCategory.Bar: return Hex("#8f8f9a");
                 case ItemCategory.Food: return Hex("#c0763a");
                 case ItemCategory.Equipment: return Hex("#6489b3");
-                case ItemCategory.Currency: return Gold;
+                case ItemCategory.Currency: return Hex("#d9ad55");
                 default: return Hex("#6f6475");
             }
         }
@@ -150,5 +218,7 @@ namespace Rovlem.Unity.UI
         /// <summary>Called every frame while visible: update text, bars and state classes only.</summary>
         public abstract void Refresh();
         public virtual void OnShow() { }
+        /// <summary>The panel is being thrown away (profile closed): unsubscribe from Game events.</summary>
+        public virtual void Unbind() { }
     }
 }

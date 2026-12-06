@@ -10,7 +10,11 @@ namespace Rovlem
         public abstract string Describe { get; }
         /// <summary>0..1 through the current action/attack, for progress bars and animation timing.</summary>
         public abstract double Progress01 { get; }
-        public abstract void Tick(double dt);
+        /// <summary>
+        /// Advance by dt seconds. Returns the seconds it did not use because the action ended part-way
+        /// (0 while it keeps running), so the queue can hand them to the next step.
+        /// </summary>
+        public abstract double Tick(double dt);
         /// <summary>Active play hook: speed up the current action.</summary>
         public abstract void ActiveClick();
         public abstract ActionSave Capture();

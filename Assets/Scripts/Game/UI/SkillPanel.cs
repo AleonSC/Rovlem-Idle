@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Rovlem.Util;
@@ -23,6 +24,8 @@ namespace Rovlem.Unity.UI
         readonly bool hasTheft;
         readonly Bar hpBar;
         readonly Label hpText;
+        long headStamp, hpStamp;
+        readonly System.Action<ActionCompletedInfo> onCompleted;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
         {
@@ -62,8 +65,7 @@ namespace Rovlem.Unity.UI
                 hpText = Ui.Text("", "theft-hp-text");
                 hpRow.Add(hpText);
                 hp.Add(hpRow);
-                hpBar = new Bar("bar-hp");
-                hpBar.SetColor(Theme.Good);
+                hpBar = new Bar("bar-hp", "tone-good");
                 hp.Add(hpBar);
                 Root.Add(hp);
             }
@@ -86,37 +88,54 @@ namespace Rovlem.Unity.UI
             scroll.Add(grid);
             Root.Add(scroll);
 
-            game.ActionCompleted += info =>
+            onCompleted = info =>
             {
                 if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
                 foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
             };
+            game.ActionCompleted += onCompleted;
+        }
+
+        public override void Unbind()
+        {
+            game.ActionCompleted -= onCompleted;
+            scene.Unbind();
         }
 
         public override void Refresh()
         {
-            var ss = game.State.Skill(skill.Id);
+            var st = game.State;
+            var ss = st.Skill(skill.Id);
             int lvl = ss.Level;
-            Ui.SetText(levelText, "Lv " + lvl);
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
-            Ui.SetText(xpText, lvl >= XpTable.MaxLevel
-                ? Format.Whole(ss.Xp) + " xp · max level"
-                : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
-            var b = game.Boosts(skill.Id);
-            Ui.SetText(boostText, ShopPanel.BoostSummary(b));
+            // Upgrades and levels change the speed shown on every card, so they redo the cards' text too.
+            bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Changed(ref headStamp);
+            if (headChanged)
+            {
+                Ui.SetText(levelText, "Lv " + lvl);
+                Ui.SetText(xpText, lvl >= XpTable.MaxLevel
+                    ? Format.Whole(ss.Xp) + " xp · max level"
+                    : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
+                Ui.SetText(boostText, ShopPanel.BoostSummary(game.Boosts(skill.Id)));
+            }
             if (hasTheft)
             {
-                var st = game.State;
                 double max = PlayerHealth.Max(st);
-                double hp = st.PlayerHp < 0 ? max : st.PlayerHp;
+                double hp = PlayerHealth.Current(st);
                 hpBar.Set(hp / max);
-                hpBar.SetColor(hp < max * 0.3 ? Theme.Danger : Theme.Good);
-                var food = game.Content.Item(st.FoodItemId);
-                Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " +
-                    (food != null ? food.Name + " ×" + Format.Compact(st.Bank.Count(food.Id)) : "none (pick one in the bank)"));
+                hpBar.EnableInClassList("low", PlayerHealth.IsLow(st));
+                if (new Stamp().Add(Math.Floor(hp)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
+                    Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
             }
-            foreach (var c in cards) c.Refresh(ss);
+            foreach (var c in cards) c.Refresh(ss, headChanged);
             scene.Refresh();
+        }
+
+        long UpgradeLevels()
+        {
+            long sum = 0;
+            foreach (var u in game.Content.UpgradesForSkill(skill.Id)) sum = sum * 31 + game.State.UpgradeLevel(u.Id);
+            return sum;
         }
 
         void OnCardClicked(NodeCard card)
@@ -147,6 +166,7 @@ namespace Rovlem.Unity.UI
             readonly Label status;
             readonly Label lockText;
             readonly VisualElement sprite;
+            long masteryStamp, haveStamp;
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -171,9 +191,7 @@ namespace Rovlem.Unity.UI
                 qBtn.RegisterCallback<ClickEvent>(e =>
                 {
                     e.StopPropagation();
-                    var entry = QueuePanel.DefaultFor(panel.game, node);
-                    panel.game.Enqueue(entry);
-                    panel.toasts.Show("Queued " + entry.What(panel.game.Content) + " (" + entry.LimitText() + ")", "toast-info", Theme.Gold, null, 2f);
+                    panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
                 });
                 titleRow.Add(qBtn);
                 body.Add(titleRow);
@@ -223,14 +241,11 @@ namespace Rovlem.Unity.UI
             public void Caught(int damage)
             {
                 Ui.Pulse(Root, "caught", 0.35f);
-                var pop = Ui.Text("Caught! −" + damage, "caught-pop");
-                pop.pickingMode = PickingMode.Ignore;
-                Root.Add(pop);
-                UiRoot.After(0.02f, () => pop.AddToClassList("caught-pop-rise"));
-                UiRoot.After(1.1f, () => pop.RemoveFromHierarchy());
+                Ui.FloatUp(Root, Ui.Text("Caught! −" + damage, "caught-pop"), "caught-pop-rise", 1.1f);
             }
 
-            public void Refresh(SkillState ss)
+            /// <param name="statsChanged">Level, XP or upgrades changed: rebuild the speed/odds line.</param>
+            public void Refresh(SkillState ss, bool statsChanged)
             {
                 var game = panel.game;
                 bool locked = ss.Level < Node.LevelRequired;
@@ -246,17 +261,27 @@ namespace Rovlem.Unity.UI
                 if (active) progress.Set(sa.Progress01);
                 bool stunned = active && sa.StunLeft > 0;
                 Root.EnableInClassList("stunned", stunned);
-                Ui.SetText(status, stunned ? "STUNNED " + sa.StunLeft.ToString("0.0") + "s" : active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
+                if (stunned) Ui.SetText(status, "STUNNED " + sa.StunLeft.ToString("0.0") + "s");
+                else Ui.SetText(status, active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
 
                 int m = ss.MasteryLevel(Node.Id);
-                double secs = panel.game.ActionSeconds(Node);
-                string odds = Node.Theft == null ? "" : "  ·  " + System.Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success  ·  hits " + Node.Theft.MaxHit;
-                Ui.SetText(meta, Format.Seconds(secs) + "  ·  " + Format.Whole(Node.Xp) + " xp  ·  Lv " + Node.LevelRequired + odds);
-                Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
+                if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
+                {
+                    double secs = game.ActionSeconds(Node);
+                    string odds = Node.Theft == null ? "" : "  ·  " + Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success  ·  hits " + Node.Theft.MaxHit;
+                    Ui.SetText(meta, Format.Seconds(secs) + "  ·  " + Format.Whole(Node.Xp) + " xp  ·  Lv " + Node.LevelRequired + odds);
+                    Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
+                }
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
 
-                for (int i = 0; i < haveLabels.Count; i++)
-                    Ui.SetText(haveLabels[i], "(" + Format.Compact(panel.game.State.Bank.Count(Node.Inputs[i].ItemId)) + ")");
+                if (haveLabels.Count > 0)
+                {
+                    var have = new Stamp();
+                    for (int i = 0; i < haveLabels.Count; i++) have = have.Add(game.State.Bank.Count(Node.Inputs[i].ItemId));
+                    if (have.Changed(ref haveStamp))
+                        for (int i = 0; i < haveLabels.Count; i++)
+                            Ui.SetText(haveLabels[i], "(" + Format.Compact(game.State.Bank.Count(Node.Inputs[i].ItemId)) + ")");
+                }
             }
         }
     }

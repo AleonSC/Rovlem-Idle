@@ -9,18 +9,15 @@ namespace Rovlem.Unity.UI
     /// <summary>Shared bits for the Pets / Completion / Statistics screens.</summary>
     static class LogUi
     {
-        public static VisualElement Header(string iconId, string title, Color edge, out Label sub, out Bar bar)
+        /// <param name="tone">USS tone class for the badge edge and bar ("tone-good").</param>
+        public static VisualElement Header(string iconId, string title, string tone, out Label sub, out Bar bar)
         {
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill(iconId), title, edge));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(title, "h1"));
-            bar = new Bar("bar-xp");
-            bar.SetColor(edge);
+            VisualElement col;
+            var header = Ui.Header(Art.Badge(Art.Skill(iconId), title, tone), title, out col);
+            bar = new Bar("bar-xp", tone);
             col.Add(bar);
             sub = Ui.Text("", "dim", "small");
             col.Add(sub);
-            header.Add(col);
             return header;
         }
 
@@ -50,11 +47,14 @@ namespace Rovlem.Unity.UI
         readonly Bar bar;
         readonly VisualElement grid;
         int builtFor = -1;
+        float nextTick;
+        /// <summary>Missing pets' "Trained ..." lines, updated in place once a second.</summary>
+        readonly List<KeyValuePair<Label, string>> trainedLines = new List<KeyValuePair<Label, string>>();
 
         public PetsPanel(Game game) : base("panel", "pets-panel")
         {
             this.game = game;
-            Root.Add(LogUi.Header("pets", "Pets", Theme.Hex("#e7a2a8"), out sub, out bar));
+            Root.Add(LogUi.Header("pets", "Pets", "tone-pet", out sub, out bar));
             Root.Add(Ui.Text("Each skill has a pet, found very rarely while training it (about one per "
                 + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill.", "hint"));
             var scroll = new ScrollView();
@@ -70,18 +70,25 @@ namespace Rovlem.Unity.UI
         {
             var st = game.State;
             int found = st.Pets.Count;
-            Ui.SetText(sub, found + " / " + game.Content.PetList.Count + " found");
-            bar.Set(game.Content.PetList.Count == 0 ? 0 : (double)found / game.Content.PetList.Count);
-            // Training time on missing pets ticks up, so rebuild once a second (cheap: 9 cards).
-            int stamp = found * 100000 + (int)UnityEngine.Time.unscaledTime;
-            if (stamp == builtFor) return;
-            builtFor = stamp;
-            Build();
+            if (found != builtFor)
+            {
+                builtFor = found;
+                Ui.SetText(sub, found + " / " + game.Content.PetList.Count + " found");
+                bar.Set(game.Content.PetList.Count == 0 ? 0 : (double)found / game.Content.PetList.Count);
+                Build();
+                nextTick = 0;
+            }
+            // Training time on missing pets ticks up: update those lines once a second.
+            if (UnityEngine.Time.unscaledTime < nextTick) return;
+            nextTick = UnityEngine.Time.unscaledTime + 1f;
+            foreach (var kv in trainedLines)
+                Ui.SetText(kv.Key, "Trained " + Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))) + " · average find " + GameRules.PetAverageHours + "h");
         }
 
         void Build()
         {
             grid.Clear();
+            trainedLines.Clear();
             var st = game.State;
             var now = DateTime.UtcNow;
             foreach (var pet in game.Content.PetList)
@@ -114,8 +121,9 @@ namespace Rovlem.Unity.UI
                 }
                 else
                 {
-                    double trained = st.Stats.Get(Stat.SkillSeconds(skill.Id));
-                    body.Add(Ui.Text("Trained " + Format.Duration(trained) + " · average find " + GameRules.PetAverageHours + "h", "dim", "small"));
+                    var trained = Ui.Text("", "dim", "small");
+                    trainedLines.Add(new KeyValuePair<Label, string>(trained, skill.Id));
+                    body.Add(trained);
                 }
                 card.Add(body);
                 grid.Add(card);
@@ -135,11 +143,12 @@ namespace Rovlem.Unity.UI
         readonly VisualElement detail;
         int builtFound = -1;
         string selected;
+        float nextCheck;
 
         public CompletionPanel(Game game) : base("panel", "completion-panel")
         {
             this.game = game;
-            Root.Add(LogUi.Header("completion", "Completion log", Theme.Good, out sub, out bar));
+            Root.Add(LogUi.Header("completion", "Completion log", "tone-good", out sub, out bar));
             var split = Ui.Div("bank-split");
             var scroll = new ScrollView();
             scroll.AddToClassList("panel-scroll");
@@ -151,10 +160,13 @@ namespace Rovlem.Unity.UI
             Root.Add(split);
         }
 
-        public override void OnShow() { builtFound = -1; }
+        public override void OnShow() { builtFound = -1; nextCheck = 0; }
 
         public override void Refresh()
         {
+            // Counting walks every item, pet and monster: twice a second is plenty.
+            if (UnityEngine.Time.unscaledTime < nextCheck) return;
+            nextCheck = UnityEngine.Time.unscaledTime + 0.5f;
             var c = Completion.Of(game.Content, game.State);
             var all = c.Overall;
             Ui.SetText(sub, LogUi.Pct(all.Fraction) + " complete  ·  " + all.Found + " / " + all.Total);
@@ -202,8 +214,7 @@ namespace Rovlem.Unity.UI
             row.Add(Ui.Text(title, "h2"));
             row.Add(Ui.Text(part.Found + " / " + part.Total + "  ·  " + LogUi.Pct(part.Fraction), part.Found == part.Total ? "gold-text" : "dim"));
             card.Add(row);
-            var b = new Bar("bar-thin");
-            b.SetColor(part.Found == part.Total ? Theme.Gold : Theme.Good);
+            var b = new Bar("bar-thin", part.Found == part.Total ? "tone-gold" : "tone-good");
             b.Set(part.Fraction);
             card.Add(b);
             card.Add(Ui.Text(hint, "dim", "small", "log-hint"));
@@ -291,9 +302,9 @@ namespace Rovlem.Unity.UI
             this.game = game;
             Label sub;
             Bar bar;
-            Root.Add(LogUi.Header("statistics", "Statistics", Theme.Steel, out sub, out bar));
+            Root.Add(LogUi.Header("statistics", "Statistics", "tone-steel", out sub, out bar));
             Ui.Show(bar, false);
-            sub.text = "Lifetime totals for " + game.State.ProfileName;
+            Ui.SetText(sub, "Lifetime totals for " + game.State.ProfileName);
             var scroll = new ScrollView();
             scroll.AddToClassList("panel-scroll");
             body = Ui.Div("log-body");
@@ -305,10 +316,10 @@ namespace Rovlem.Unity.UI
 
         public override void Refresh()
         {
-            int items = Completion.Of(game.Content, game.State).Items.Found;
-            if (items != builtItems) { builtItems = items; Build(); }
             if (UnityEngine.Time.unscaledTime < nextRefresh) return;
             nextRefresh = UnityEngine.Time.unscaledTime + 0.5f;
+            int items = Completion.Of(game.Content, game.State).Items.Found;
+            if (items != builtItems) { builtItems = items; Build(); }
             foreach (var r in rows) Ui.SetText(r.Key, r.Value());
         }
 

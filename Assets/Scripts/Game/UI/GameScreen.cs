@@ -26,6 +26,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
+        long totalStamp;
 
         // Sidebar + content
         readonly VisualElement sidebar;
@@ -51,6 +52,7 @@ namespace Rovlem.Unity.UI
         const string AchievementsKey = "#achievements";
         const string SettingsKey = "#settings";
         readonly GameRunner runner;
+        GameAction shownAction;
         TextField topSearch;
         string lastTopSearch = "";
 
@@ -62,6 +64,15 @@ namespace Rovlem.Unity.UI
             public readonly List<VisualElement> Roots = new List<VisualElement>();
             public readonly List<Label> Levels = new List<Label>();
             public readonly List<Bar> Xps = new List<Bar>();
+            long last = long.MinValue;
+
+            /// <summary>True when the value behind the level text changed since last frame.</summary>
+            public bool Changed(long v)
+            {
+                if (v == last) return false;
+                last = v;
+                return true;
+            }
 
             public void SetLevel(string text) { foreach (var l in Levels) Ui.SetText(l, text); }
             public void SetXp(double p) { foreach (var b in Xps) b.Set(p); }
@@ -166,9 +177,11 @@ namespace Rovlem.Unity.UI
             }
             game = g;
             shownCoins = -1;
+            totalStamp = 0;
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
             HoverCard.Bind(g);
             dev.Bind(g);
+            foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
             shown = null;
             content.Clear();
@@ -324,7 +337,7 @@ namespace Rovlem.Unity.UI
         void OnPetFound(PetDef pet)
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
-            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", Theme.Hex("#e7a2a8"), Art.Load("Pets", pet.Id), 8f);
+            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, Art.Load("Pets", pet.Id), 8f);
         }
 
         /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>
@@ -345,11 +358,8 @@ namespace Rovlem.Unity.UI
             Ui.SetText(coinText, Format.Whole(coins));
             if (delta == 0 || game.IsSimulating) return;
             var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
-            pop.pickingMode = PickingMode.Ignore;
-            coinBox.Add(pop);
+            Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);
             Ui.Pulse(coinBox, "pulse", 0.2f);
-            UiRoot.After(0.02f, () => pop.AddToClassList("coin-pop-rise"));
-            UiRoot.After(1.1f, () => pop.RemoveFromHierarchy());
         }
 
         int affordable, affordableFrame = -1;
@@ -367,13 +377,13 @@ namespace Rovlem.Unity.UI
         void OnAchievement(AchievementDef a)
         {
             if (game.IsSimulating) return; // the welcome-back window lists offline ones
-            toasts.Show("Achievement: " + a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "toast-level", Theme.Gold, Art.Skill("achievements"), 5f);
+            toasts.Show("Achievement: " + a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "toast-level", null, Art.Skill("achievements"), 5f);
         }
 
         void OnQueueMessage(string msg)
         {
             if (game.IsSimulating || !Settings.QueueToasts) return;
-            toasts.Show(msg, "toast-info", Theme.Gold, Art.Skill("queue"), 2.5f);
+            toasts.Show(msg, "toast-info", null, Art.Skill("queue"), 2.5f);
         }
 
         void ClickAction()
@@ -390,7 +400,8 @@ namespace Rovlem.Unity.UI
             if (game == null) return;
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);
-            Ui.SetText(totalLevel, "Total level " + st.TotalLevel(game.Content));
+            int total = st.TotalLevel(game.Content);
+            if (new Stamp().Add(total).Changed(ref totalStamp)) Ui.SetText(totalLevel, "Total level " + total);
             RefreshCoins(st.Coins);
             string q = topSearch.value ?? "";
             if (q != lastTopSearch)
@@ -411,37 +422,49 @@ namespace Rovlem.Unity.UI
             }
             else
             {
-                Ui.SetText(actionText, action.Describe);
+                if (action != shownAction) Ui.SetText(actionText, action.Describe);
                 actionBar.Set(action.Progress01);
                 var sa = action as SkillAction;
-                var color = sa != null ? Theme.Skill(sa.Skill.Id) : Theme.Danger;
                 var ca = action as CombatAction;
                 Art.Set(actionIcon, sa != null ? Art.Node(sa.Node) : ca != null ? Art.Monster(ca.Monster.Id) : null);
-                actionBar.SetColor(color);
+                if (sa != null) actionBar.SetColor(Theme.Skill(sa.Skill.Id));
+                else actionBar.ClearColor();
+                actionBar.EnableInClassList("tone-danger", sa == null);
             }
 
+            shownAction = action;
+
+            // Each label is rebuilt only when the number behind it changes.
+            var skillAction = action as SkillAction;
             foreach (var n in navItems)
             {
                 bool active = false;
                 if (n.SkillId != null)
                 {
                     var ss = st.Skill(n.SkillId);
-                    n.SetLevel(ss.Level.ToString());
+                    int lvl = ss.Level;
+                    if (n.Changed(lvl)) n.SetLevel(lvl.ToString());
                     n.SetXp(XpTable.ProgressToNext(ss.Xp));
-                    var sa = action as SkillAction;
-                    active = sa != null && sa.Skill.Id == n.SkillId;
+                    active = skillAction != null && skillAction.Skill.Id == n.SkillId;
                 }
-                else if (n.Key == BankKey) n.SetLevel(st.Bank.DistinctItems.ToString());
-                else if (n.Key == ShopKey) n.SetLevel(AffordableCount() > 0 ? AffordableCount() + " new" : "");
-                else if (n.Key == AchievementsKey) n.SetLevel(st.Achievements.Count + "/" + game.Content.AchievementList.Count);
-                else if (n.Key == QueueKey) n.SetLevel(st.QueueActive != null ? "running" : st.Queue.Count > 0 ? st.Queue.Count + " waiting" : "");
-                else if (n.Key == PetsKey) n.SetLevel(st.Pets.Count + "/" + game.Content.PetList.Count);
+                else if (n.Key == BankKey) { int d = st.Bank.DistinctItems; if (n.Changed(d)) n.SetLevel(d.ToString()); }
+                else if (n.Key == ShopKey) { int a = AffordableCount(); if (n.Changed(a)) n.SetLevel(a > 0 ? a + " new" : ""); }
+                else if (n.Key == AchievementsKey) { int a = st.Achievements.Count; if (n.Changed(a)) n.SetLevel(a + "/" + game.Content.AchievementList.Count); }
+                else if (n.Key == QueueKey)
+                {
+                    int waiting = st.QueueActive != null ? -1 : st.Queue.Count;
+                    if (n.Changed(waiting)) n.SetLevel(waiting < 0 ? "running" : waiting > 0 ? waiting + " waiting" : "");
+                }
+                else if (n.Key == PetsKey) { int p = st.Pets.Count; if (n.Changed(p)) n.SetLevel(p + "/" + game.Content.PetList.Count); }
                 else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)
-                    n.SetLevel(LogUi.Pct(Completion.Of(game.Content, st).Overall.Fraction));
+                {
+                    var f = Completion.Of(game.Content, st).Overall.Fraction;
+                    if (n.Changed((long)(f * 100))) n.SetLevel(LogUi.Pct(f));
+                }
                 else if (n.Key == CombatKey)
                 {
                     active = action is CombatAction;
-                    n.SetLevel(active ? "fighting" : "");
+                    if (n.Changed(active ? 1 : 0)) n.SetLevel(active ? "fighting" : "");
                 }
                 n.SetClass("active", active);
             }

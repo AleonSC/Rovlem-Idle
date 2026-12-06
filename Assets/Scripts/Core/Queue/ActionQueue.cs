@@ -39,6 +39,43 @@ namespace Rovlem
             return new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = monsterId, Limit = limit, Amount = amount };
         }
 
+        /// <summary>"+ Queue" from a node card: gathering runs 30 minutes, processing until out of materials.</summary>
+        public static QueueEntry DefaultFor(NodeDef node)
+        {
+            bool processing = node.Inputs.Count > 0;
+            return Skill(node.SkillId, node.Id, processing ? QueueLimit.UntilStops : QueueLimit.Minutes, processing ? 0 : 30);
+        }
+
+        /// <summary>"+ Queue" from a monster card: 50 kills.</summary>
+        public static QueueEntry DefaultFor(MonsterDef monster) { return Combat(monster.Id, QueueLimit.Actions, 50); }
+
+        /// <summary>Next kind of limit, with a sensible starting amount. Combat has no level limit.</summary>
+        public void CycleLimit(GameState s)
+        {
+            switch (Limit)
+            {
+                case QueueLimit.UntilStops: Limit = QueueLimit.Actions; Amount = IsCombat ? 50 : 100; break;
+                case QueueLimit.Actions: Limit = QueueLimit.Minutes; Amount = 30; break;
+                case QueueLimit.Minutes:
+                    if (IsCombat) { Limit = QueueLimit.UntilStops; Amount = 0; }
+                    else { Limit = QueueLimit.Level; Amount = Math.Min(XpTable.MaxLevel, s.Level(SkillId) + 5); }
+                    break;
+                default: Limit = QueueLimit.UntilStops; Amount = 0; break;
+            }
+        }
+
+        public const int MaxAmount = 100000;
+
+        /// <summary>Change the amount by one step (actions: 10, or 50 from 100 up; minutes: 15; levels: 1), clamped.</summary>
+        public void StepAmount(int dir)
+        {
+            if (Limit == QueueLimit.UntilStops || dir == 0) return;
+            int step = Limit == QueueLimit.Actions ? (Amount >= 100 ? 50 : 10) : Limit == QueueLimit.Minutes ? 15 : 1;
+            int min = Limit == QueueLimit.Level ? 2 : step;
+            int max = Limit == QueueLimit.Level ? XpTable.MaxLevel : MaxAmount;
+            Amount = Math.Max(min, Math.Min(max, Amount + Math.Sign(dir) * step));
+        }
+
         public QueueEntry Copy()
         {
             return new QueueEntry { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, Limit = Limit, Amount = Amount, Done = Done };

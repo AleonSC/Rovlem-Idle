@@ -74,7 +74,12 @@ namespace Rovlem.Unity.UI
             if (Runner.Game != null) ShowGame(); else ShowProfiles();
         }
 
-        void ShowProfiles() { HoverCard.Bind(null); Show(profileScreen); }
+        void ShowProfiles()
+        {
+            HoverCard.Bind(null);
+            gameScreen.Bind(null); // let go of the closed profile's Game
+            Show(profileScreen);
+        }
 
         void ShowGame()
         {

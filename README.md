@@ -91,8 +91,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 
 ## UI
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
-- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. Shared colours are
-  USS variables at the top of `Rovlem.uss`. Skill and item-category colours are in `Theme` (`UiKit.cs`).
+  Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
+- Per-frame text: build a string only when the values behind it change (`Stamp` in `UiKit.cs`), then `Ui.SetText`.
+  Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
+- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
+  only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
+  bars and toasts. Content-keyed colours (skills, item categories) are in `Theme` (`UiKit.cs`).
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training

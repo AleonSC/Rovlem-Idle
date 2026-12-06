@@ -32,13 +32,7 @@ namespace Rovlem.Unity.UI
             this.game = game;
             wiki = new Wiki(game.Content);
 
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill("wiki"), "Wiki", Theme.Gold));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Wiki", "h1"));
-            col.Add(Ui.Text("Search any item, skill, node, monster, pet or upgrade.", "dim", "small"));
-            header.Add(col);
-            Root.Add(header);
+            Root.Add(Ui.Header(Art.Badge(Art.Skill("wiki"), "Wiki", "tone-gold"), "Wiki", "Search any item, skill, node, monster, pet or upgrade."));
 
             var box = Ui.Div("wiki-search");
             box.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search", "wiki-search-icon"));
@@ -161,11 +155,10 @@ namespace Rovlem.Unity.UI
             if (sig == pageSig) return;
             pageSig = sig;
             page.Clear();
-            var color = current.SkillId != null ? Theme.Skill(current.SkillId) : Theme.Gold;
             var top = Ui.Div("row", "wiki-page-head");
-            var badge = Ui.Div("badge");
-            badge.style.borderBottomColor = color;
-            badge.Add(Icon(current, Art.Px2));
+            var badge = current.SkillId != null
+                ? Art.Badge(IconTexture(current), current.Name, Theme.Skill(current.SkillId))
+                : Art.Badge(IconTexture(current), current.Name, "tone-gold");
             top.Add(badge);
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(current.Name, "h1"));
@@ -198,7 +191,9 @@ namespace Rovlem.Unity.UI
             }
         }
 
-        VisualElement Icon(WikiEntry e, int px)
+        VisualElement Icon(WikiEntry e, int px) { return Art.Sprite(IconTexture(e), px, e.Name, "wiki-icon"); }
+
+        Texture2D IconTexture(WikiEntry e)
         {
             Texture2D tex = null;
             switch (e.Kind)
@@ -211,10 +206,11 @@ namespace Rovlem.Unity.UI
                     foreach (var s in game.Content.SkillList) { var n = s.Node(e.Id); if (n != null) tex = Art.Node(n); }
                     break;
                 case WikiKind.Upgrade:
-                    tex = Art.Load("Upgrades", e.Id) ?? Art.Load("Upgrades", e.Id.EndsWith("knowhow") ? "knowhow" : e.Id.Substring(e.Id.LastIndexOf('_') + 1));
+                    var u = game.Content.Upgrade(e.Id);
+                    if (u != null) tex = Art.Upgrade(u);
                     break;
             }
-            return Art.Sprite(tex, px, e.Name, "wiki-icon");
+            return tex;
         }
     }
 }
