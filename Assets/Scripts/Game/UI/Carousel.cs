@@ -34,7 +34,9 @@ namespace Rovlem.Unity.UI
             get
             {
                 return (looping ? "looping" : "not looping") + "  ·  list " + Mathf.Round(lastLength) + "px  ·  view " + Mathf.Round(lastView) +
-                    "px  ·  offset " + Mathf.Round(offset) + " → " + Mathf.Round(target) + "  ·  wheel events " + wheels + "  ·  drags " + drags + "  ·  re-measures " + remeasures;
+                    "px  ·  offset " + Mathf.Round(offset) + " → " + Mathf.Round(target) + "  ·  wheel events " + wheels + "  ·  drags " + drags + "  ·  re-measures " + remeasures +
+                    "\ncopy " + Mathf.Round(copyLength) + "px  ·  spacing " + (copies.Count > 1 ? Mathf.Round(horizontal ? copies[1].layout.x - copies[0].layout.x : copies[1].layout.y - copies[0].layout.y).ToString() : "-") +
+                    "  ·  track at " + Mathf.Round(horizontal ? track.layout.x : track.layout.y) + "  ·  carousel " + Mathf.Round(layout.height) + "px tall";
             }
         }
         float offset, target, copyLength;
