@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
@@ -6,7 +8,9 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Every item the player owns as a tile grid, with search, total value, and a detail card for the
-    /// selected item (sell one/half/all, set as combat food). The grid only rebuilds when the bank changes.
+    /// selected item (sell one/half/all, lock, set as combat food). Sort chips order the grid; "Sell all
+    /// unlocked" sells everything not locked (asks first unless turned off in Settings). The grid only
+    /// rebuilds when the bank, the sort or the locks change.
     /// </summary>
     public sealed class BankPanel : Panel
     {
@@ -21,6 +25,11 @@ namespace Rovlem.Unity.UI
         bool dirty = true;
         string lastSearch = "";
         string selectedId;
+        enum SortBy { Default, Name, Value, Count, Category }
+        SortBy sort;
+        readonly VisualElement sortRow;
+        readonly Button sellAllBtn;
+        float confirmUntil = -1;
 
         sealed class Tile
         {
@@ -47,6 +56,22 @@ namespace Rovlem.Unity.UI
             header.Add(search);
             Root.Add(header);
 
+            var tools = Ui.Div("row", "bank-tools");
+            sortRow = Ui.Div("chip-row", "bank-sort");
+            sortRow.Add(Ui.Text("Sort", "dim", "small", "bank-sort-label"));
+            foreach (SortBy sb in System.Enum.GetValues(typeof(SortBy)))
+            {
+                var mode = sb;
+                var chip = Ui.Btn(sb.ToString(), () => { sort = mode; MarkSort(); dirty = true; }, "chip");
+                chip.userData = mode;
+                sortRow.Add(chip);
+            }
+            tools.Add(sortRow);
+            sellAllBtn = Ui.Btn("Sell all unlocked", SellAllClicked, "btn-danger", "btn-small", "bank-sell-all");
+            tools.Add(sellAllBtn);
+            Root.Add(tools);
+            MarkSort();
+
             var split = Ui.Div("bank-split");
             var scroll = new ScrollView();
             scroll.AddToClassList("panel-scroll");
@@ -58,10 +83,17 @@ namespace Rovlem.Unity.UI
             Root.Add(split);
         }
 
-        public override void OnShow() { dirty = true; }
+        public override void OnShow() { dirty = true; confirmUntil = -1; }
+
+        void MarkSort()
+        {
+            foreach (var c in sortRow.Children())
+                if (c is Button) c.EnableInClassList("selected", (SortBy)c.userData == sort);
+        }
 
         public override void Refresh()
         {
+            if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; UpdateSellAll(); }
             string q = (search.value ?? "").Trim().ToLowerInvariant();
             if (q != lastSearch) { lastSearch = q; dirty = true; }
             if (!dirty) return;
@@ -77,7 +109,15 @@ namespace Rovlem.Unity.UI
             int distinct = 0;
             grid.Clear();
             tiles.Clear();
-            foreach (var stack in bank.Items)
+            var stacks = bank.Items.ToList();
+            switch (sort)
+            {
+                case SortBy.Name: stacks = stacks.OrderBy(st => c.ItemName(st.ItemId)).ToList(); break;
+                case SortBy.Value: stacks = stacks.OrderByDescending(st => Worth(st)).ToList(); break;
+                case SortBy.Count: stacks = stacks.OrderByDescending(st => st.Count).ToList(); break;
+                case SortBy.Category: stacks = stacks.OrderBy(st => c.Item(st.ItemId) != null ? (int)c.Item(st.ItemId).Category : 99).ThenBy(st => c.ItemName(st.ItemId)).ToList(); break;
+            }
+            foreach (var stack in stacks)
             {
                 var item = c.Item(stack.ItemId);
                 distinct++;
@@ -91,6 +131,11 @@ namespace Rovlem.Unity.UI
                 tile.Root.Add(ItemIcon.Make(item, id, "icon-large"));
                 tile.Count = Ui.Text(Format.Compact(stack.Count), "item-count");
                 tile.Root.Add(tile.Count);
+                if (game.State.LockedItems.Contains(id))
+                {
+                    tile.Root.AddToClassList("locked");
+                    tile.Root.Add(LockIcon("item-lock"));
+                }
                 tile.Root.EnableInClassList("selected", id == selectedId);
                 tile.Root.RegisterCallback<ClickEvent>(e => { selectedId = id; dirty = true; });
                 tiles[id] = tile;
@@ -99,7 +144,44 @@ namespace Rovlem.Unity.UI
             if (distinct == 0) grid.Add(Ui.Text("Your bank is empty. Everything you gather ends up here.", "dim", "empty-text"));
             Ui.SetText(summary, distinct + " items  ·  worth " + Format.Compact(value) + " coins");
             if (selectedId != null && !bank.Has(selectedId)) selectedId = null;
+            UpdateSellAll();
             BuildDetail();
+        }
+
+        static VisualElement LockIcon(string cls)
+        {
+            var e = Art.Sprite(Art.Load("Ui", "lock"), 9, "Locked", cls);
+            e.style.width = 9 * 2;
+            e.style.height = 11 * 2;
+            return e;
+        }
+
+        long Worth(ItemStack st)
+        {
+            var it = game.Content.Item(st.ItemId);
+            return it != null ? it.SellValue * st.Count : 0;
+        }
+
+        void UpdateSellAll()
+        {
+            long v = game.ValueOfSellAll();
+            sellAllBtn.SetEnabled(v > 0);
+            Ui.SetText(sellAllBtn, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all unlocked (" + Format.Compact(v) + "g)" : "Sell all unlocked");
+            sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
+        }
+
+        void SellAllClicked()
+        {
+            if (Settings.ConfirmSellAll && confirmUntil < 0)
+            {
+                confirmUntil = Time.unscaledTime + 4f;
+                UpdateSellAll();
+                return;
+            }
+            confirmUntil = -1;
+            long coins = game.SellAllUnlocked();
+            if (coins > 0) toasts.Show("Sold everything unlocked for " + Format.Compact(coins) + " coins", "toast-info", Theme.Gold, Art.Item(ItemIds.Coins));
+            dirty = true;
         }
 
         void BuildDetail()
@@ -121,6 +203,14 @@ namespace Rovlem.Unity.UI
             detail.Add(top);
             detail.Add(Ui.Text("Owned: " + Format.Whole(count), "detail-line"));
             if (openWiki != null) detail.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
+            bool locked = game.State.LockedItems.Contains(item.Id);
+            if (item.Category != ItemCategory.Currency)
+            {
+                var lockBtn = Ui.Btn(locked ? "Locked: won't sell" : "Lock (keep from selling)",
+                    () => { game.SetLocked(item.Id, !locked); dirty = true; }, locked ? "btn-primary" : "btn-ghost", "btn-small", "bank-lock");
+                lockBtn.Insert(0, LockIcon("btn-icon"));
+                detail.Add(lockBtn);
+            }
             if (item.Category != ItemCategory.Currency)
                 detail.Add(Ui.Text("Sells for " + item.SellValue + " each (" + Format.Compact(item.SellValue * count) + " total)", "detail-line"));
             if (item.Heal > 0)
@@ -130,7 +220,7 @@ namespace Rovlem.Unity.UI
                 detail.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
                     () => { game.State.FoodItemId = isFood ? null : item.Id; dirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
             }
-            if (item.Category != ItemCategory.Currency)
+            if (item.Category != ItemCategory.Currency && !locked)
             {
                 var sell = Ui.Div("row", "sell-row");
                 sell.Add(Ui.Btn("Sell 1", () => Sell(item, 1), "btn-secondary", "btn-small"));

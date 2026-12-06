@@ -31,6 +31,7 @@ namespace Rovlem.Unity.UI
             public VisualElement Root;
             public Label Count;
             public Label Total;
+            public readonly List<Button> Buttons = new List<Button>();
         }
 
         public ShopPanel(Game game, Toasts toasts) : base("panel", "shop-panel")
@@ -258,6 +259,9 @@ namespace Rovlem.Unity.UI
                 if (!sellRows.TryGetValue(item.Id, out row)) { row = MakeRow(item); sellRows[item.Id] = row; sellList.Add(row.Root); }
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
+                bool locked = game.State.LockedItems.Contains(item.Id);
+                row.Root.EnableInClassList("locked", locked);
+                foreach (var b in row.Buttons) b.SetEnabled(!locked);
             }
             var gone = new List<string>();
             foreach (var kv in sellRows) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
@@ -279,9 +283,10 @@ namespace Rovlem.Unity.UI
             r.Root.Add(r.Count);
             r.Total = Ui.Text("", "gold-text", "sell-total");
             r.Root.Add(r.Total);
-            r.Root.Add(Ui.Btn("1", () => Sell(item, 1), "btn-secondary", "btn-small"));
-            r.Root.Add(Ui.Btn("10", () => Sell(item, 10), "btn-secondary", "btn-small"));
-            r.Root.Add(Ui.Btn("All", () => Sell(item, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
+            r.Buttons.Add(Ui.Btn("1", () => Sell(item, 1), "btn-secondary", "btn-small"));
+            r.Buttons.Add(Ui.Btn("10", () => Sell(item, 10), "btn-secondary", "btn-small"));
+            r.Buttons.Add(Ui.Btn("All", () => Sell(item, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
+            foreach (var b in r.Buttons) r.Root.Add(b);
             return r;
         }
 

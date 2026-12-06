@@ -56,6 +56,7 @@ static class Tests
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
+        Run("Bank: lock and sell all unlocked", BankLockSell);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -410,6 +411,10 @@ static class Tests
         Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
         Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
         Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
+        Format.FullNumbers = true;
+        string full = Format.Compact(12345678);
+        Format.FullNumbers = false;
+        Check(full == "12,345,678", "full numbers: " + full);
     }
 
     static void Selling()
@@ -863,5 +868,23 @@ static class Tests
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.Achievements.ContainsKey("lvl_mining_25") && s.Achievements["lvl_mining_25"] == T0, "saved with date");
         foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
+    }
+
+    static void BankLockSell()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);   // 1g
+        g.State.Bank.Add("bar_bronze", 5);    // 8g
+        g.State.Bank.Add("shrimp", 4);        // 3g, food
+        g.State.FoodItemId = "shrimp";
+        g.SetLocked("bar_bronze", true);
+        Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
+        Check(g.ValueOfSellAll() == 10, "sell-all value skips locked and food");
+        Check(g.SellAllUnlocked() == 10 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
+        g.SetLocked("bar_bronze", false);
+        Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
     }
 }

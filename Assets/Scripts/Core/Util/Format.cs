@@ -8,9 +8,13 @@ namespace Rovlem.Util
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>9,999 / 12.3K / 4.56M / 7.89B</summary>
+        /// <summary>Setting: show every number in full (12,345,678) instead of 12.3M.</summary>
+        public static bool FullNumbers;
+
+        /// <summary>9,999 / 12.3K / 4.56M / 7.89B (or the full number when <see cref="FullNumbers"/> is on).</summary>
         public static string Compact(double n)
         {
+            if (FullNumbers) return (n < 0 ? "-" : "") + Whole(Math.Abs(n));
             double a = Math.Abs(n);
             string sign = n < 0 ? "-" : "";
             if (a < 10000) return sign + Math.Floor(a).ToString("N0", Inv);

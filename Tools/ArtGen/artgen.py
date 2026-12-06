@@ -1285,6 +1285,17 @@ def ui_assets():
     left = up.rotate(90, expand=True)
     left.save(os.path.join(d, "chevron_left.png"))
     left.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, "chevron_right.png"))
+    # 9x11 padlock (bank: locked items never sell with "Sell all").
+    lock = Image.new("RGBA", (9, 11))
+    dark, body = hexc("#5e4a22"), gold
+    for x, y in ((2, 1), (2, 2), (2, 3), (2, 4), (6, 1), (6, 2), (6, 3), (6, 4), (3, 0), (4, 0), (5, 0)):
+        lock.putpixel((x, y), hexc("#c9c2b4"))
+    for y in range(5, 11):
+        for x in range(0, 9):
+            lock.putpixel((x, y), dark if y in (5, 10) or x in (0, 8) else body)
+    lock.putpixel((4, 7), dark)
+    lock.putpixel((4, 8), dark)
+    lock.save(os.path.join(d, "lock.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

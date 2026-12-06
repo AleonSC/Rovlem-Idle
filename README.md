@@ -74,6 +74,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
   - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
+- **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
+  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins and your equipped
+  food; it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save. If a save is corrupt, the
   game loads the backup. The index file is rebuilt if it's missing.
 

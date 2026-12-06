@@ -91,6 +91,8 @@ namespace Rovlem.Save
             foreach (var kv in s.Upgrades) ups[kv.Key] = (long)kv.Value;
             d["upgrades"] = ups;
 
+            d["locked"] = new List<object>(s.LockedItems);
+
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
             d["achievements"] = ach;
@@ -188,6 +190,9 @@ namespace Rovlem.Save
             if (ups != null)
                 foreach (var kv in ups)
                     if (kv.Value is long && (long)kv.Value > 0) s.Upgrades[kv.Key] = (int)(long)kv.Value;
+
+            var locked = Json.GetArray(d, "locked");
+            if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
 
             var ach = Json.GetObject(d, "achievements");
             if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);

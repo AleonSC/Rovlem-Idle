@@ -54,6 +54,9 @@ namespace Rovlem
         public readonly List<QueueEntry> Queue = new List<QueueEntry>();
         public QueueEntry QueueActive;
 
+        /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
+        public readonly HashSet<string> LockedItems = new HashSet<string>();
+
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
 

@@ -345,7 +345,7 @@ namespace Rovlem
         public long SellItem(string itemId, long count)
         {
             var item = Content.Item(itemId);
-            if (item == null || item.Category == ItemCategory.Currency || count <= 0) return 0;
+            if (item == null || item.Category == ItemCategory.Currency || count <= 0 || State.LockedItems.Contains(itemId)) return 0;
             count = Math.Min(count, State.Bank.Count(itemId));
             if (count <= 0 || !State.Bank.TryRemove(itemId, count)) return 0;
             long coins = count * item.SellValue;
@@ -353,6 +353,37 @@ namespace Rovlem
             State.Stats.Add(Stat.ItemSold(itemId), count);
             State.Stats.Add(Stat.CoinsFromSales, coins);
             if (State.FoodItemId == itemId && !State.Bank.Has(itemId)) State.FoodItemId = null;
+            return coins;
+        }
+
+        public void SetLocked(string itemId, bool locked)
+        {
+            if (locked) State.LockedItems.Add(itemId);
+            else State.LockedItems.Remove(itemId);
+        }
+
+        /// <summary>What "Sell all unlocked" would sell: every unlocked item except coins and your combat food.</summary>
+        public bool SellsWithAll(string itemId)
+        {
+            var item = Content.Item(itemId);
+            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
+                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId;
+        }
+
+        public long ValueOfSellAll()
+        {
+            long v = 0;
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId)) v += st.Count * Content.Item(st.ItemId).SellValue;
+            return v;
+        }
+
+        /// <summary>Sell everything <see cref="SellsWithAll"/> allows; returns coins earned.</summary>
+        public long SellAllUnlocked()
+        {
+            var ids = new List<string>();
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId)) ids.Add(st.ItemId);
+            long coins = 0;
+            foreach (var id in ids) coins += SellItem(id, State.Bank.Count(id));
             return coins;
         }
 

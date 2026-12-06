@@ -353,6 +353,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .item-detail .btn { margin: 10px 0 0 0; }
 .sell-row { margin-top: 6px; }
 .sell-row .btn { margin: 4px 6px 0 0; }
+.bank-tools { justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.bank-sort { margin: 0; align-items: center; }
+.bank-sort-label { margin-right: 6px; }
+.bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
+.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
+.item-tile.locked { border-color: var(--gold-dark); }
+.item-lock { position: absolute; left: 5px; top: 5px; }
+.bank-lock { flex-direction: row; align-items: center; }
+.bank-lock .btn-icon { margin-right: 6px; }
+.sell-row-item.locked { opacity: 0.45; }
 
 /* Combat */
 .arena { flex-direction: row; align-items: center; margin-bottom: 12px; }

@@ -44,8 +44,20 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
+    public static class PlayerPrefs
+    {
+        public static int GetInt(string k, int d) { return d; }
+        public static float GetFloat(string k, float d) { return d; }
+        public static string GetString(string k, string d) { return d; }
+        public static void SetInt(string k, int v) { }
+        public static void SetFloat(string k, float v) { }
+        public static void SetString(string k, string v) { }
+        public static void DeleteKey(string k) { }
+        public static void Save() { }
+    }
     public static class Mathf
     {
+        public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
         public static float Abs(float v) { return Math.Abs(v); }
         public static float Max(float a, float b) { return Math.Max(a, b); }
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -158,6 +170,7 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public void Insert(int index, VisualElement child) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }
