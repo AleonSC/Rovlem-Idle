@@ -171,7 +171,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .action-timer-stat { flex-direction: row; align-items: center; }
 .action-timer-icon { width: 10px; height: 14px; margin-right: 4px; }
 .action-timer-icon.icon-xp { width: 14px; }
-.action-timer-time { font-size: 11px; -unity-font-style: bold; color: #cfc3ad; }
+.action-timer-time { font-size: 11px; -unity-font-style: bold; color: var(--text); }
 .action-timer-xp { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
 .action-timer-extra { font-size: 10px; color: var(--text-dim); }
 
@@ -179,10 +179,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .level-badge {
     position: absolute; left: 8px; top: 8px;
     padding: 1px 6px; border-radius: 4px; border-width: 1px;
-    border-color: var(--gold-dark); background-color: rgba(13, 11, 9, 0.8);
+    border-color: var(--gold-dark); background-color: var(--bg-deep);
     font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright);
 }
-.locked .level-badge { border-color: var(--danger); color: #ffd9d4; }
+.locked .level-badge { border-color: var(--danger); color: var(--danger-text); }
 
 /* ---------------- Text fields ---------------- */
 

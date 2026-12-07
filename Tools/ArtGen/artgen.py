@@ -1358,7 +1358,7 @@ def ui_assets():
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch != ".":
-                star.putpixel((x, y), {"B": gold, "Y": sand, "W": hexc("#fff0c4")}[ch])
+                star.putpixel((x, y), {"B": hexc("#d9ad55"), "Y": sand, "W": hexc("#fff0c4")}[ch])
     star.save(os.path.join(d, "icon_xp.png"))
 
 
