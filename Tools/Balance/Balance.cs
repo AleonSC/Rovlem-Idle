@@ -1,0 +1,150 @@
+// Balance report: plays the real Core with simple bots and prints the numbers behind the gameplay loop.
+//   Tools/Balance/run.sh [hours]
+// Sections: per-node rates, item sinks (what each item is for), and hour-by-hour bot playthroughs.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Rovlem;
+using Rovlem.Util;
+
+static class Balance
+{
+    static GameContent c;
+
+    static int Main(string[] args)
+    {
+        double hours = args.Length > 0 ? double.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : 12;
+        c = ContentDb.CreateDefault();
+        Rates();
+        Sinks();
+        Upgrades();
+        Bot("Focused: trains one skill at a time, lowest first, best node; sells everything every 10 min; buys any upgrade it can", hours, Rounder);
+        Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, Thief);
+        return 0;
+    }
+
+    static double Value(IList<Drop> drops)
+    {
+        double v = 0;
+        foreach (var d in drops) v += d.Chance * (d.Min + d.Max) / 2.0 * c.Item(d.ItemId).SellValue;
+        return v;
+    }
+
+    static void Rates()
+    {
+        Console.WriteLine("== Node rates (base speed, no upgrades, at the level required) ==");
+        Console.WriteLine("{0,-22} {1,4} {2,6} {3,8} {4,9} {5,10}", "node", "lvl", "sec", "xp/h", "gp/h", "h to unlock");
+        foreach (var s in c.SkillList)
+            foreach (var n in s.Nodes)
+            {
+                double per = 3600 / n.ActionSeconds;
+                double gp = Value(n.Outputs);
+                foreach (var i in n.Inputs) gp -= i.Count * c.Item(i.ItemId).SellValue;
+                double xp = n.Xp;
+                if (n.Theft != null)
+                {
+                    double ch = TheftDef.Chance(n, n.LevelRequired, 0);
+                    gp *= ch; xp *= ch;
+                }
+                // hours to get from level 1 to this node's level on the skill's best earlier node
+                double prevXp = 0; string via = "";
+                foreach (var m in s.Nodes) if (m.LevelRequired < n.LevelRequired && m.Xp / m.ActionSeconds > prevXp) { prevXp = m.Xp / m.ActionSeconds; via = m.Id; }
+                string unlock = n.LevelRequired <= 1 ? "-" : (XpTable.XpForLevel(n.LevelRequired) / prevXp / 3600).ToString("0.0");
+                Console.WriteLine("{0,-22} {1,4} {2,6:0.0} {3,8:0} {4,9:0} {5,10}", s.Id.Substring(0, 4) + ":" + n.Id, n.LevelRequired, n.ActionSeconds, xp * per, gp * per, unlock);
+            }
+        Console.WriteLine("XP for level 10/30/50/99: {0:0} / {1:0} / {2:0} / {3:0}", XpTable.XpForLevel(10), XpTable.XpForLevel(30), XpTable.XpForLevel(50), XpTable.XpForLevel(99));
+        Console.WriteLine();
+    }
+
+    static void Sinks()
+    {
+        Console.WriteLine("== Item sinks (what each item is for besides selling) ==");
+        foreach (var it in c.ItemList)
+        {
+            var uses = new List<string>();
+            foreach (var s in c.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) if (i.ItemId == it.Id) uses.Add(n.Id);
+            if (it.Heal > 0) uses.Add("food");
+            if (it.Id == ItemIds.Coins) uses.Add("shop");
+            Console.WriteLine("{0,-12} {1,5}g  {2}", it.Id, it.SellValue, uses.Count == 0 ? "SELL ONLY" : string.Join(", ", uses.ToArray()));
+        }
+        Console.WriteLine();
+    }
+
+    static void Upgrades()
+    {
+        Console.WriteLine("== Upgrade prices (per skill) ==");
+        foreach (var u in c.UpgradeList.Where(x => x.SkillId == "woodcutting"))
+            Console.WriteLine("{0,-28} lvl {1,2}  {2,8}g{3}", u.Id, u.LevelRequired, u.BaseCost, u.Kind == UpgradeKind.Efficiency ? "  (x" + u.CostGrowth + " per level, max " + u.MaxLevel + ")" : "");
+        Console.WriteLine();
+    }
+
+    // ---------------- bots ----------------
+
+    static void Rounder(Game g)
+    {
+        // Train the lowest non-combat skill that can run right now.
+        var order = c.SkillList.Where(s => s.Kind != SkillKind.Combat).OrderBy(s => g.State.Level(s.Id));
+        foreach (var s in order)
+        {
+            var best = s.Nodes.Where(n => g.CanStartSkill(s.Id, n.Id) == null).OrderByDescending(n => n.Xp / n.ActionSeconds).FirstOrDefault();
+            string why;
+            if (best != null && g.StartSkill(s.Id, best.Id, out why)) return;
+        }
+    }
+
+    static void Thief(Game g)
+    {
+        var s = c.Skill("thieving");
+        var best = s.Nodes.Where(n => g.CanStartSkill(s.Id, n.Id) == null).OrderByDescending(n => n.LevelRequired).FirstOrDefault();
+        string why;
+        if (best != null) g.StartSkill(s.Id, best.Id, out why);
+    }
+
+    static void Bot(string title, double hours, Action<Game> pick)
+    {
+        Console.WriteLine("== Bot: " + title + " ==");
+        var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(1));
+        bool thief = pick == Thief;
+        // Keep what processing needs and food: a sensible player doesn't sell their ore before smelting it.
+        foreach (var s in c.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) g.SetLocked(i.ItemId, true);
+        foreach (var it in c.ItemList) if (it.Heal > 0) g.SetLocked(it.Id, true);
+        Console.WriteLine("{0,4} {1,6} {2,9} {3,9} {4,4}  {5}", "hour", "total", "earned", "coins", "upg", "levels");
+        long earned = 0;
+        var firsts = new SortedDictionary<double, string>();
+        double t = 0, nextDecision = 0;
+        int step = 0;
+        var bought = new HashSet<string>();
+        while (t < hours * 3600)
+        {
+            if (t >= nextDecision || g.IsIdle)
+            {
+                earned += g.SellAllUnlocked();
+                foreach (var u in c.UpgradeList.OrderBy(x => x.CostAt(g.State.UpgradeLevel(x.Id))))
+                {
+                    if (thief && u.SkillId != "thieving") continue;
+                    string why;
+                    if (g.CanBuy(u.Id) == null && g.Buy(u.Id, out why) && !bought.Contains(u.Id))
+                    {
+                        bought.Add(u.Id);
+                        if (u.Kind != UpgradeKind.Efficiency || g.State.UpgradeLevel(u.Id) == 1) firsts[t / 3600 + bought.Count * 1e-9] = u.Name;
+                    }
+                }
+                g.StopAction();
+                pick(g);
+                nextDecision = t + (thief ? 600 : 1800);
+            }
+            g.Tick(1);
+            t += 1;
+            if (++step % 3600 == 0)
+            {
+                var lv = string.Join(" ", c.SkillList.Where(s => s.Kind != SkillKind.Combat).Select(s => s.Id.Substring(0, 2) + g.State.Level(s.Id)).ToArray());
+                int ups = 0; foreach (var kv in g.State.Upgrades) ups += kv.Value;
+                Console.WriteLine("{0,4} {1,6} {2,9} {3,9} {4,4}  {5}", step / 3600, g.State.TotalLevel(c), Format.Compact(earned), Format.Compact(g.State.Bank.Count(ItemIds.Coins)), ups, lv);
+            }
+        }
+        Console.WriteLine("first purchases: " + string.Join(", ", firsts.Take(12).Select(kv => kv.Value + " @" + kv.Key.ToString("0.0") + "h").ToArray()));
+        Console.WriteLine("achievements: {0}/{1}, knocked out: {2}, caught: {3}", g.State.Achievements.Count, c.AchievementList.Count,
+            g.State.Stats.Get(Stat.KnockedOut), g.State.Stats.Get(Stat.SkillFails("thieving")));
+        Console.WriteLine();
+    }
+}

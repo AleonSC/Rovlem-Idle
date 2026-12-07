@@ -59,6 +59,10 @@ namespace Rovlem
 
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
+        /// <summary>Today's daily tasks and the login streak (Dailies.cs).</summary>
+        public readonly DailyState Daily = new DailyState();
+        /// <summary>Samples for the stats graphs (History.cs).</summary>
+        public readonly History History = new History();
 
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;

@@ -39,6 +39,11 @@ namespace Rovlem.Unity.UI
 
         readonly Toasts toasts;
         readonly OfflineModal modal;
+        readonly VisualElement windowHost;
+        readonly Label dailyBadge;
+        readonly VisualElement dailyButton;
+        DailyWindow dailyWindow;
+        GraphsWindow graphsWindow;
         readonly DevPanel dev;
 
         const string BankKey = "#bank";
@@ -131,6 +136,15 @@ namespace Rovlem.Unity.UI
             searchBox.Add(topSearch);
             top.Add(searchBox);
 
+            // Daily tasks (badge = ready to claim) and stats graphs: each opens a window.
+            var icons = Ui.Div("row", "top-icons");
+            dailyButton = TopIcon(icons, "daily", "Daily tasks", () => { if (dailyWindow != null) { if (graphsWindow != null) graphsWindow.Close(); dailyWindow.Toggle(); } });
+            dailyBadge = Ui.Text("", "top-icon-badge");
+            dailyBadge.pickingMode = PickingMode.Ignore;
+            dailyButton.Add(dailyBadge);
+            TopIcon(icons, "graphs", "Stats graphs", () => { if (graphsWindow != null) { if (dailyWindow != null) dailyWindow.Close(); graphsWindow.Toggle(); } });
+            top.Add(icons);
+
             var who = Ui.Div("topbar-right");
             var whoCol = Ui.Div("who");
             profileName = Ui.Text("", "who-name");
@@ -157,8 +171,21 @@ namespace Rovlem.Unity.UI
             Root.Add(toasts.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
+            windowHost = Ui.Div("window-host");
+            windowHost.pickingMode = PickingMode.Ignore;
+            Root.Add(windowHost);
             dev = new DevPanel(toasts, () => carousel.DebugInfo);
             Root.Add(dev.Root);
+        }
+
+        static VisualElement TopIcon(VisualElement row, string iconId, string title, System.Action onClick)
+        {
+            var b = Ui.Div("top-icon");
+            b.Add(Art.Sprite(Art.Skill(iconId), Art.Px1, title, "top-icon-sprite"));
+            b.tooltip = title;
+            b.RegisterCallback<ClickEvent>(e => onClick());
+            row.Add(b);
+            return b;
         }
 
         // ---------------- Binding ----------------
@@ -174,7 +201,12 @@ namespace Rovlem.Unity.UI
                 game.PetFound -= OnPetFound;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
+                game.DailyRolled -= OnDailyRolled;
+                game.DailyTaskDone -= OnDailyTaskDone;
             }
+            windowHost.Clear();
+            dailyWindow = null;
+            graphsWindow = null;
             game = g;
             shownCoins = -1;
             totalStamp = 0;
@@ -193,6 +225,12 @@ namespace Rovlem.Unity.UI
             game.PetFound += OnPetFound;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
+            game.DailyRolled += OnDailyRolled;
+            game.DailyTaskDone += OnDailyTaskDone;
+            dailyWindow = new DailyWindow(game, toasts);
+            graphsWindow = new GraphsWindow(game);
+            windowHost.Add(dailyWindow.Root);
+            windowHost.Add(graphsWindow.Root);
             Select(DefaultSelection());
         }
 
@@ -375,6 +413,19 @@ namespace Rovlem.Unity.UI
             toasts.Show("Achievement: " + a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "toast-level", null, Art.Skill("achievements"), 5f);
         }
 
+        void OnDailyRolled()
+        {
+            var d = game.State.Daily;
+            toasts.Show("New daily tasks!" + (d.Streak > 1 ? "  Day " + d.Streak + " streak" : ""), "toast-level", null, Art.Skill("daily"), 5f);
+        }
+
+        void OnDailyTaskDone(DailyTask t)
+        {
+            if (game.IsSimulating) return; // the badge shows it
+            toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
+            Ui.Pulse(dailyButton, "pulse", 0.3f);
+        }
+
         void OnQueueMessage(string msg)
         {
             if (game.IsSimulating || !Settings.QueueToasts) return;
@@ -398,6 +449,12 @@ namespace Rovlem.Unity.UI
             int total = st.TotalLevel(game.Content);
             if (new Stamp().Add(total).Changed(ref totalStamp)) Ui.SetText(totalLevel, "Total level " + total);
             RefreshCoins(st.Coins);
+            int claim = Dailies.Claimable(st);
+            Ui.SetText(dailyBadge, claim > 0 ? claim.ToString() : "");
+            Ui.Show(dailyBadge, claim > 0);
+            dailyButton.EnableInClassList("has-claim", claim > 0);
+            if (dailyWindow != null) dailyWindow.Refresh();
+            if (graphsWindow != null) graphsWindow.Refresh();
             string q = topSearch.value ?? "";
             if (q != lastTopSearch)
             {

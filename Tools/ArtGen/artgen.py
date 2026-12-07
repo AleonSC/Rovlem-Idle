@@ -909,6 +909,33 @@ def icon_trophy():
     return draw
 
 
+def icon_calendar():
+    """Daily tasks: a calendar page with a check mark."""
+    red, paper = hexc("#c2483f"), hexc("#efe3c8")
+
+    def draw(c):
+        c.rect(0.14, 0.18, 0.86, 0.90, paper)
+        c.rect(0.14, 0.18, 0.86, 0.36, red)
+        c.rect(0.14, 0.32, 0.86, 0.36, shade(red, 0.75))
+        c.rect(0.28, 0.10, 0.36, 0.26, hexc("#6f6a64"))  # rings
+        c.rect(0.64, 0.10, 0.72, 0.26, hexc("#6f6a64"))
+        c.rect(0.14, 0.84, 0.86, 0.90, shade(paper, 0.8))
+        c.line([(0.32, 0.62), (0.45, 0.75), (0.70, 0.46)], hexc("#4f8a35"), 0.09)
+    return draw
+
+
+def icon_graphs():
+    """Stats graphs: bars with a rising line."""
+    def draw(c):
+        c.rect(0.12, 0.86, 0.90, 0.92, hexc("#a8977e"))  # axis
+        c.rect(0.12, 0.14, 0.18, 0.92, hexc("#a8977e"))
+        for x, h, col in ((0.24, 0.28, "#4f97bd"), (0.42, 0.44, "#79a85a"), (0.60, 0.36, "#d99a3f"), (0.76, 0.60, "#9a72c4")):
+            c.rect(x, 0.86 - h, x + 0.12, 0.86, hexc(col))
+        c.line([(0.22, 0.62), (0.44, 0.48), (0.62, 0.52), (0.86, 0.18)], hexc("#f3cd75"), 0.06)
+        c.circle(0.86, 0.18, 0.05, hexc("#f3cd75"))
+    return draw
+
+
 def icon_gear():
     steel = hexc("#a9b0ba")
 
@@ -1155,6 +1182,8 @@ SUBJECTS = {
     "queue": ("Skills", icon_queue()),
     "achievements": ("Skills", icon_trophy()),
     "settings": ("Skills", icon_gear()),
+    "daily": ("Skills", icon_calendar()),
+    "graphs": ("Skills", icon_graphs()),
     "bread": ("Items", bread()),
     "sapphire": ("Items", gem("#3f6fd0")),
     "gold_ring": ("Items", ring()),

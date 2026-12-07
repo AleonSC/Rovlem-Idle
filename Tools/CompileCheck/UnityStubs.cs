@@ -158,6 +158,13 @@ namespace UnityEngine.UIElements
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; }
+    public enum LineJoin { Miter, Bevel, Round }
+    public class Painter2D
+    {
+        public float lineWidth; public Color strokeColor, fillColor; public LineJoin lineJoin;
+        public void BeginPath() { } public void MoveTo(Vector2 p) { } public void LineTo(Vector2 p) { } public void Stroke() { } public void Fill() { } public void ClosePath() { }
+    }
+    public class MeshGenerationContext { public Painter2D painter2D; }
     public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; }
     public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
     public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; }
@@ -186,6 +193,9 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public event System.Action<MeshGenerationContext> generateVisualContent;
+        public void MarkDirtyRepaint() { if (generateVisualContent != null) { } }
+        public Rect contentRect;
         public virtual VisualElement contentContainer { get { return this; } }
         public Hierarchy hierarchy;
         public struct Hierarchy { public void Add(VisualElement child) { } }

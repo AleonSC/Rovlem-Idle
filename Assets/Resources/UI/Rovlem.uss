@@ -795,3 +795,78 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }
+
+/* Top-bar icons and pop-up windows (Window.cs, DailyWindow.cs, GraphsWindow.cs) */
+.top-icons { margin-right: 12px; }
+.top-icon {
+    width: 40px; height: 40px; margin-right: 6px; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    transition-property: scale, border-color; transition-duration: 0.15s;
+}
+.top-icon:hover { border-color: var(--gold); scale: 1.05 1.05; }
+.top-icon.has-claim { border-color: var(--gold); background-color: var(--panel-3); }
+.top-icon.pulse { scale: 1.15 1.15; border-color: var(--gold-bright); }
+.top-icon-badge {
+    position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+    background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.window-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.window-layer {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(5, 4, 3, 0.7); align-items: center; justify-content: center;
+}
+.window { width: 620px; max-width: 94%; max-height: 92%; padding: 20px 22px; border-color: var(--gold-dark); }
+.graphs-window { width: 820px; }
+.window-head { align-items: center; margin-bottom: 12px; }
+.window-head .header-col { flex-grow: 1; margin-left: 12px; }
+.window-close { align-self: flex-start; }
+.window-body { flex-shrink: 1; }
+
+/* Daily tasks */
+.daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }
+.daily-flames { margin-right: 12px; }
+.daily-flame {
+    width: 12px; height: 18px; margin-right: 3px; border-radius: 6px 6px 3px 3px;
+    background-color: #e2512b; border-bottom-width: 6px; border-color: #f59a2f;
+}
+.daily-streak-text { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
+.daily-task { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 10px 12px; transition-property: border-color, background-color; transition-duration: 0.2s; }
+.daily-task.ready { border-color: var(--gold); background-color: var(--panel-3); }
+.daily-task.claimed { opacity: 0.55; }
+.daily-task-col { flex-grow: 1; margin: 0 12px; }
+.daily-task-name { font-size: 15px; -unity-font-style: bold; margin-bottom: 6px; white-space: normal; }
+.daily-bar { height: 10px; }
+.daily-meta { justify-content: space-between; margin-top: 4px; }
+.daily-claim { min-width: 72px; }
+.daily-bonus { align-items: center; padding: 10px 12px; margin-top: 4px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); }
+.daily-bonus-text { flex-grow: 1; margin-left: 8px; white-space: normal; }
+.daily-reset { margin-top: 10px; -unity-text-align: middle-center; }
+
+/* Stats graphs */
+.graphs-controls { justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.graphs-tabs .tab { margin-left: 0; margin-right: 6px; }
+.graphs-ranges { margin: 0; }
+.graphs-ranges .chip { padding: 3px 10px; margin: 0 0 0 6px; }
+.graphs-headline { margin-bottom: 8px; }
+.graphs-stat { margin-right: 28px; }
+.graphs-stat-value { font-size: 22px; -unity-font-style: bold; color: var(--gold-bright); }
+.graphs-frame { height: 260px; padding: 6px 8px 20px 52px; border-radius: 8px; background-color: var(--panel-2); }
+.line-chart { flex-grow: 1; }
+.chart-y { position: absolute; left: -48px; width: 42px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; }
+.chart-y-top { top: 0; }
+.chart-y-mid { top: 50%; }
+.chart-y-zero { bottom: -8px; }
+.chart-x { position: absolute; bottom: -20px; font-size: 11px; color: var(--text-dim); }
+.chart-x-left { left: 0; }
+.chart-x-right { right: 0; }
+.graphs-empty { position: absolute; left: 52px; right: 8px; top: 110px; -unity-text-align: middle-center; white-space: normal; }
+.graphs-legend { flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
+.legend-chip {
+    align-items: center; margin: 0 8px 6px 0; padding: 4px 10px; border-radius: 12px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.legend-chip:hover { border-color: var(--gold-dark); }
+.legend-chip.off { opacity: 0.4; }
+.legend-static:hover { border-color: var(--border); }
+.legend-swatch { width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
+.legend-name { margin-right: 8px; }

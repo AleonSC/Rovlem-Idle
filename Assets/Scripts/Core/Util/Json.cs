@@ -68,6 +68,20 @@ namespace Rovlem.Util
         static void WriteArray(StringBuilder sb, IList list, bool pretty, int indent)
         {
             if (list.Count == 0) { sb.Append("[]"); return; }
+            // Short rows of plain values (history samples, id lists) stay on one line.
+            bool flat = true;
+            foreach (var o in list) if (o is IDictionary || (o is IList && !(o is string))) { flat = false; break; }
+            if (flat)
+            {
+                sb.Append('[');
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (i > 0) sb.Append(pretty ? ", " : ",");
+                    WriteValue(sb, list[i], pretty, indent + 1);
+                }
+                sb.Append(']');
+                return;
+            }
             sb.Append('[');
             for (int i = 0; i < list.Count; i++)
             {

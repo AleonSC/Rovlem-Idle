@@ -36,6 +36,8 @@ static class Tests
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
+        Run("Daily tasks and streaks", DailyTasks);
+        Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
@@ -495,6 +497,89 @@ static class Tests
             foreach (var sec in t.Sections) foreach (var l in sec.Lines)
                 if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
         }
+    }
+
+    static void DailyTasks()
+    {
+        var g = new Game(content, GameState.CreateNew("daily", "D", T0), new SystemRng(3));
+        var now = T0;
+        g.Now = () => now;
+        g.CheckDailies();
+        var d = g.State.Daily;
+        int day0 = Dailies.DayOf(T0);
+        Check(d.Day == day0 && d.Tasks.Count == Dailies.TaskCount && d.Streak == 1, "first day: 3 tasks, streak 1");
+        var skills = new HashSet<string>();
+        foreach (var t in d.Tasks)
+        {
+            Check(t.Amount > 0 && t.RewardCoins > 0 && t.Describe(content).Length > 5, "task sane: " + t.Describe(content));
+            if (t.SkillId != null) Check(skills.Add(t.SkillId), "one task per skill");
+        }
+        // Same profile and day = same tasks.
+        var again = Dailies.Generate(g, day0);
+        Check(again[0].Describe(content) == d.Tasks[0].Describe(content), "tasks are stable for a day");
+
+        // Progress counts the stat's growth since the task was made; claim pays once.
+        var task = d.Tasks[0];
+        Check(!task.Complete(g.State) && Dailies.Claim(g, 0) == 0, "can't claim unfinished");
+        int done = 0;
+        g.DailyTaskDone += t => done++;
+        g.State.Stats.Add(task.StatKey, task.Amount);
+        g.CheckDailies();
+        Check(task.Complete(g.State) && done == 1 && Dailies.Claimable(g.State) == 1, "finished task announced once: " + done);
+        g.CheckDailies();
+        Check(done == 1, "not announced twice");
+        long before = g.State.Bank.Count(ItemIds.Coins);
+        long paid = Dailies.Claim(g, 0);
+        Check(paid == task.RewardCoins && g.State.Bank.Count(ItemIds.Coins) == before + paid, "claim pays the reward (streak 1 = x1)");
+        Check(Dailies.Claim(g, 0) == 0, "claim only once");
+
+        // All three claimed -> bonus.
+        for (int i = 1; i < d.Tasks.Count; i++) { g.State.Stats.Add(d.Tasks[i].StatKey, d.Tasks[i].Amount); Dailies.Claim(g, i); }
+        Check(Dailies.CanClaimBonus(g.State) && Dailies.ClaimBonus(g) > 0 && !Dailies.CanClaimBonus(g.State), "bonus once all are claimed");
+        Check(g.State.Stats.Get(Stat.CoinsFromDailies) > 0, "coins from dailies counted");
+
+        // Saves keep everything.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Daily.Day == day0 && back.Daily.Tasks.Count == 3 && back.Daily.Tasks[0].Claimed && back.Daily.BonusClaimed && back.Daily.Streak == 1, "daily state saved");
+        Check(back.Daily.Tasks[1].Describe(content) == d.Tasks[1].Describe(content), "task saved exactly");
+        Check(back.Daily.BonusCoins == d.BonusCoins && d.BonusCoins == 2 * d.Tasks[0].RewardCoins, "bonus fixed at roll time and saved");
+
+        // Next day: streak 2 and a reward bonus; skipping a day resets it.
+        now = T0.AddDays(1);
+        g.CheckDailies();
+        Check(d.Day == day0 + 1 && d.Streak == 2 && !d.BonusClaimed && d.Tasks.Count == 3 && !d.Tasks[0].Claimed, "next day: new tasks, streak 2");
+        Check(Math.Abs(Dailies.StreakMultiplier(2) - 1.1) < 1e-9 && Math.Abs(Dailies.StreakMultiplier(50) - 2.0) < 1e-9, "streak bonus +10%/day up to x2");
+        now = T0.AddDays(3);
+        g.CheckDailies();
+        Check(d.Streak == 1 && d.BestStreak == 2, "missed a day: streak resets, best kept");
+        Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
+    }
+
+    static void StatsHistory()
+    {
+        var g = new Game(content, GameState.CreateNew("h", "H", T0), new SystemRng(4));
+        g.Now = () => T0;
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        for (int i = 0; i < 3600; i++) g.Tick(1);
+        var h = g.State.History;
+        Check(h.Samples.Count == 6 && Math.Abs(h.Clock - 3600) < 1e-6, "a sample every 10 min: " + h.Samples.Count);
+        var w = h.Window(g.State, content, 3600);
+        int wc = h.SkillIndex("woodcutting");
+        double xph = History.PerHour(w, smp => smp.Xp[wc]);
+        Check(xph > 9000 && xph < 13000, "woodcutting xp/h about 12K: " + xph);
+        Check(w[w.Count - 1].Xp[wc] == g.State.Skill("woodcutting").Xp, "window ends at the live value");
+        // Offline time counts and the cap keeps a week.
+        OfflineProgress.Apply(g, 3 * 3600);
+        Check(h.Samples.Count == 6 + 18 && Math.Abs(h.Clock - 4 * 3600) < 1, "offline time sampled too: " + h.Samples.Count);
+        for (int i = 0; i < 8 * 24 * 6 + 5; i++) g.Tick(600);
+        Check(h.Samples.Count == History.MaxSamples, "keeps 7 days");
+        // Saved and loaded.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).History;
+        Check(back.Samples.Count == h.Samples.Count && Math.Abs(back.Clock - h.Clock) < 1 && back.SkillIds.Count == h.SkillIds.Count, "history saved");
+        var last = h.Samples[h.Samples.Count - 1];
+        var lastBack = back.Samples[back.Samples.Count - 1];
+        Check(Math.Abs(lastBack.Xp[wc] - last.Xp[wc]) < 1 && lastBack.Coins == last.Coins && lastBack.TotalLevel == last.TotalLevel, "sample values saved");
     }
 
     static void FormatHelpers()

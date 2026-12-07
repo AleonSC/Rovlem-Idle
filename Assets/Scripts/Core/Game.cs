@@ -61,6 +61,10 @@ namespace Rovlem
         /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>
         public event Action<string> QueueMessage;
         public event Action<AchievementDef> AchievementUnlocked;
+        /// <summary>A new day: new daily tasks (and the streak moved).</summary>
+        public event Action DailyRolled;
+        /// <summary>A daily task just reached its goal (ready to claim).</summary>
+        public event Action<DailyTask> DailyTaskDone;
 
         /// <summary>Wall clock for pet records; the runner sets it (tests can leave the default).</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -132,8 +136,9 @@ namespace Rovlem
         {
             if (dt <= 0) return;
             if (!IsSimulating) State.PlayTimeSeconds += dt;
+            State.History.Tick(dt, State, Content);
             sinceAchievementCheck += dt;
-            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); }
+            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); }
 
             // When a queue step ends part-way through dt, the rest goes to the next step, so one
             // big tick (offline chunks) gives the same result as many small ones.
@@ -179,6 +184,20 @@ namespace Rovlem
                     State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
                 }
                 if (AchievementUnlocked != null) AchievementUnlocked(a);
+            }
+        }
+
+        // ---------------- Daily tasks ----------------
+
+        /// <summary>Roll a new day's tasks if the date changed, and announce tasks that just finished.</summary>
+        public void CheckDailies()
+        {
+            if (Dailies.Roll(this, Now()) && DailyRolled != null) DailyRolled();
+            foreach (var t in State.Daily.Tasks)
+            {
+                if (t.Announced || !t.Complete(State)) continue;
+                t.Announced = true;
+                if (DailyTaskDone != null) DailyTaskDone(t);
             }
         }
 

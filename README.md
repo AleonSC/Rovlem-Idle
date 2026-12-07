@@ -29,7 +29,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono), CI runs both. `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono), CI runs both. `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs from the real Core. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
@@ -78,6 +78,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
   Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins and your equipped
   food; it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+- **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
+  make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
+  speed, about 15-30 minutes each, one per skill. Progress is a statistic's growth since the task was rolled, so
+  offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
+  (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
+  at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
+- **Stats graphs** (`Core/Stats/History.cs`, top-bar chart → `GraphsWindow`): a sample every 10 min of game time
+  (offline included), the last 7 days kept (~65 KB in a save). Tabs: XP gained per skill (click a skill to hide its
+  line), coins (bank and earned) and total level; ranges 1 h / 6 h / 24 h / 7 d; headline per-hour rates.
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
   code" puts the profile on the clipboard as `ROVLEM1:` + base64 JSON; "Import" adds a pasted code as a new profile
