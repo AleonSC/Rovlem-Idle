@@ -144,16 +144,15 @@ namespace Rovlem
                 if (current == null || left <= 0) break;
                 var action = current;
                 var q = State.QueueActive;
-                bool timed = q != null && q.Limit == QueueLimit.Minutes;
                 double step = left;
                 bool clipped = false;
-                if (timed)
+                if (q != null)
                 {
-                    double toLimit = q.Amount * 60.0 - q.Done;
-                    if (toLimit < step) { step = Math.Max(0, toLimit); clipped = true; }
+                    double toLimit = q.SecondsLeft;
+                    if (toLimit < step) { step = toLimit; clipped = true; }
                 }
                 double used = step - action.Tick(step);
-                if (timed) q.Done = clipped && used >= step ? q.Amount * 60.0 : q.Done + used;
+                if (q != null) q.Elapsed = clipped && used >= step ? q.Minutes * 60.0 : q.Elapsed + used;
                 left -= used;
                 if (current == action && !clipped) break; // still running: all of dt was used
             }
@@ -188,11 +187,36 @@ namespace Rovlem
 
         public bool QueueRunning { get { return State.QueueActive != null; } }
 
-        public void Enqueue(QueueEntry e)
+        /// <summary>Seconds the queue has planned: what's left of the running step plus every waiting one.</summary>
+        public double QueueSecondsPlanned
         {
-            State.Queue.Add(e);
-            if (QueueChanged != null) QueueChanged();
+            get
+            {
+                double t = State.QueueActive != null ? State.QueueActive.SecondsLeft : 0;
+                foreach (var e in State.Queue) t += e.Minutes * 60.0;
+                return t;
+            }
         }
+
+        /// <summary>Whole minutes still free in the 24-hour queue.</summary>
+        public int QueueMinutesFree
+        {
+            get { return Math.Max(0, (int)Math.Floor((QueueEntry.MaxTotalMinutes * 60.0 - QueueSecondsPlanned) / 60.0 + 1e-9)); }
+        }
+
+        /// <summary>Add a step, shortened to fit the 24 hours if needed. False (with why) when the queue is full.</summary>
+        public bool Enqueue(QueueEntry e, out string why)
+        {
+            int free = QueueMinutesFree;
+            if (free < 1) { why = "The queue is full (24 hours planned)"; return false; }
+            e.Minutes = Math.Max(1, Math.Min(e.Minutes, free));
+            State.Queue.Add(e);
+            why = null;
+            if (QueueChanged != null) QueueChanged();
+            return true;
+        }
+
+        public bool Enqueue(QueueEntry e) { string why; return Enqueue(e, out why); }
 
         public void RemoveQueued(int index)
         {
@@ -211,7 +235,7 @@ namespace Rovlem
             if (QueueChanged != null) QueueChanged();
         }
 
-        /// <summary>Queued step: switch to the next kind of limit (until it stops → actions → minutes → level).</summary>
+        /// <summary>Queued step: switch to the next kind of early stop (none → actions → level).</summary>
         public void CycleQueuedLimit(int index)
         {
             if (index < 0 || index >= State.Queue.Count) return;
@@ -219,7 +243,22 @@ namespace Rovlem
             if (QueueChanged != null) QueueChanged();
         }
 
-        /// <summary>Queued step: raise (dir &gt; 0) or lower its limit amount by one step.</summary>
+        /// <summary>Queued step: raise (dir &gt; 0) or lower its time by one step (15 min under an hour, then 1 h),
+        /// never past the 24 hours. Fill (dir = 0) gives it all the free time.</summary>
+        public void StepQueuedMinutes(int index, int dir)
+        {
+            if (index < 0 || index >= State.Queue.Count) return;
+            var e = State.Queue[index];
+            int free = QueueMinutesFree;
+            int m = dir == 0 ? e.Minutes + free : e.Minutes + Math.Sign(dir) * QueueEntry.MinuteStep(e.Minutes, dir);
+            if (dir < 0 && e.Minutes > 60 && m < 60) m = 60;
+            m = Math.Max(Math.Min(15, e.Minutes), Math.Min(e.Minutes + free, m));
+            if (m == e.Minutes) return;
+            e.Minutes = m;
+            if (QueueChanged != null) QueueChanged();
+        }
+
+        /// <summary>Queued step: raise (dir &gt; 0) or lower its early-stop amount by one step.</summary>
         public void StepQueuedAmount(int index, int dir)
         {
             if (index < 0 || index >= State.Queue.Count) return;
@@ -266,6 +305,7 @@ namespace Rovlem
                 var e = State.Queue[0];
                 State.Queue.RemoveAt(0);
                 e.Done = 0;
+                e.Elapsed = 0;
                 if (e.Reached(State)) { Say("Skipped " + e.What(Content) + ": already done"); continue; }
                 string why;
                 fromQueue = true;
