@@ -708,6 +708,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .queue-plan-text { color: var(--text-dim); margin-bottom: 3px; }
 .queue-time { width: 58px; -unity-text-align: middle-center; font-size: 12px; -unity-font-style: bold; }
 .queue-end { margin: 6px 0 0 34px; }
+.queue-warn { white-space: normal; -unity-font-style: normal; }
 .portrait .queue-row { flex-wrap: wrap; }
 .portrait .queue-row .header-col { min-width: 70%; }
 .node-title-row { justify-content: space-between; }

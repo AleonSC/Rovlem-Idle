@@ -66,6 +66,7 @@ static class Tests
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Queue: 24 hours in total", QueueDay);
+        Run("Queue: warns when the early stop won't fit", QueueStopWarning);
         Run("Save: v2 queue gets times", MigrateV2Queue);
         Run("Combat: kill count per fight, food and style", CombatSettings);
         Run("Play time counts live play only", PlayTime);
@@ -1211,6 +1212,32 @@ static class Tests
         Check(g.QueueMinutesFree == 60, "an hour done, an hour free: " + g.QueueMinutesFree);
         Check(g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 60), out why), "room again");
         Check(Format.Minutes(90) == "1h 30m" && Format.Minutes(45) == "45m" && Format.Minutes(1440) == "24h", "minutes text");
+    }
+
+    static void QueueStopWarning()
+    {
+        var g = NewGame();
+        var near = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, 5);
+        Check(g.QueueStopWarning(near) == null, "level 5 fits in an hour");
+        var far = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, 99);
+        string w = g.QueueStopWarning(far);
+        Check(w != null && w.StartsWith("Level 99 needs about ") && w.EndsWith("this step ends after 1h"), "level 99 won't: " + w);
+        Check(g.QueueStopSeconds(far) > 24 * 3600, "level 99 takes days");
+        var acts = QueueEntry.Skill("woodcutting", "tree_normal", 1, QueueLimit.Actions, 1000);
+        Check(g.QueueStopWarning(acts) != null && g.QueueStopWarning(acts).StartsWith("1000 actions"), "1000 actions won't fit in a minute");
+        Check(g.QueueStopWarning(QueueEntry.Skill("woodcutting", "tree_normal", 60)) == null, "no early stop, no warning");
+        Check(g.QueueStopSeconds(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 5000)) < 0, "no estimate for combat");
+        var thief = QueueEntry.Skill("thieving", "npc_farmer", 60, QueueLimit.Actions, 100);
+        Check(g.QueueStopSeconds(thief) > 100 * 2.5, "theft counts failed attempts' stuns");
+
+        // Checked against the real game: the estimate for 10 actions matches running them.
+        var ten = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 10);
+        double est = g.QueueStopSeconds(ten);
+        g.Enqueue(ten);
+        g.StartQueue();
+        double t = 0;
+        while (g.QueueRunning && t < 600) { g.Tick(0.1); t += 0.1; }
+        Check(Math.Abs(t - est) < 1, "estimate " + est + "s, took " + t + "s");
     }
 
     static void MigrateV2Queue()
