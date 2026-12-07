@@ -19,11 +19,17 @@ namespace Rovlem.Unity.UI
 
         static readonly Dictionary<string, Clip> cache = new Dictionary<string, Clip>();
 
+        /// <summary>Static caches survive play mode when domain reload is off: start each run clean.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCache() { cache.Clear(); }
+
         /// <summary>Null if the strip doesn't exist (callers hide the animation then).</summary>
         public static Clip Load(string name)
         {
             Clip clip;
-            if (cache.TryGetValue(name, out clip)) return clip;
+            // Frames made by Sprite.Create die when play mode stops; without a domain reload this cache
+            // outlives them and the element would show nothing. Rebuild if so.
+            if (cache.TryGetValue(name, out clip) && (clip == null || clip.Frames[0] != null)) return clip;
             var tex = Art.Load("Anim", name);
             if (tex != null)
             {
