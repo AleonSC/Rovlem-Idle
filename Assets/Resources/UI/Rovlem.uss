@@ -324,13 +324,23 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-gives { font-size: 12px; color: var(--good); margin-top: 6px; }
 .node-needs { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 /* Pickpocket loot table (SkillPanel.LootTable). Rarity colours are shared with anything that shows a drop. */
-.loot-table { margin-top: 6px; padding: 4px 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
-.loot-title { font-size: 11px; color: var(--text-dim); -unity-font-style: bold; margin-bottom: 2px; }
-.loot-row { align-items: center; min-height: 18px; }
-.loot-row > .icon-small { margin-right: 4px; }
-.loot-name { font-size: 12px; flex-grow: 1; flex-shrink: 1; }
-.loot-qty { font-size: 11px; color: var(--text-dim); width: 34px; -unity-text-align: middle-right; }
-.loot-chance { font-size: 11px; color: var(--text-dim); width: 42px; -unity-text-align: middle-right; }
+.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
+.loot-head { align-items: center; padding: 4px 6px; }
+.loot-head:hover { background-color: #2c251f; }
+.loot-title { font-size: 12px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
+.loot-sub { font-size: 10px; color: var(--text-dim); flex-grow: 1; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+.loot-caret { font-size: 12px; color: var(--gold); transition-property: rotate; transition-duration: 0.12s; }
+.loot-table.open .loot-caret { rotate: 90deg; }
+.loot-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
+.loot-table.open .loot-list { display: flex; }
+.loot-row { align-items: center; min-height: 30px; padding: 2px 0; }
+.loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
+.loot-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.loot-name { font-size: 12px; white-space: normal; }
+.loot-info { align-items: center; }
+.loot-qty { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
+.loot-chance { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
+.loot-info > .rarity { width: auto; -unity-text-align: middle-left; }
 .rarity { font-size: 10px; -unity-font-style: bold; width: 62px; -unity-text-align: middle-right; }
 .rarity-always { color: var(--text-dim); }
 .rarity-common { color: var(--text); }
