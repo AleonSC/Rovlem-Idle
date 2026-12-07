@@ -65,6 +65,8 @@ static class Tests
         Run("Bank: lock and sell all unlocked", BankLockSell);
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
+        Run("Queue: 24 hours in total", QueueDay);
+        Run("Save: v2 queue gets times", MigrateV2Queue);
         Run("Combat: kill count per fight, food and style", CombatSettings);
         Run("Play time counts live play only", PlayTime);
         Run("Content: every system covers every definition", ContentWiredIn);
@@ -1023,9 +1025,9 @@ static class Tests
         g.State.Bank.Add("ore_tin", 3);
         var msgs = new List<string>();
         g.QueueMessage += m => msgs.Add(m);
-        g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", QueueLimit.UntilStops, 0));
-        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", QueueLimit.Actions, 5));
-        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", QueueLimit.Minutes, 1));
+        g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", 60));
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 5));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 1));
         g.StartQueue();
         Check(g.QueueRunning && ((SkillAction)g.CurrentAction).Node.Id == "smelt_bronze", "starts the first step");
         g.Tick(6.01); // 3 bars at 2 s, then out of ores
@@ -1043,8 +1045,8 @@ static class Tests
     {
         var g = NewGame();
         string why;
-        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_oak", QueueLimit.Actions, 5)); // needs level 15
-        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", QueueLimit.Level, 5));
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_oak", 60, QueueLimit.Actions, 5)); // needs level 15
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 120, QueueLimit.Level, 5));
         g.StartQueue();
         Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "skips a step it can't start");
 
@@ -1056,13 +1058,13 @@ static class Tests
 
         g.StartSkill("mining", "rock_copper", out why);
         Check(!g.QueueRunning, "starting something by hand pauses the queue");
-        g.Enqueue(QueueEntry.Combat("chicken", QueueLimit.Actions, 2));
+        g.Enqueue(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 2));
         g.StartQueue();
         Check(g.CurrentAction is CombatAction, "combat step");
         g.StopAction();
         Check(!g.QueueRunning && g.IsIdle, "Stop pauses the queue");
-        g.Enqueue(QueueEntry.Skill("mining", "rock_tin", QueueLimit.UntilStops, 0));
-        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", QueueLimit.UntilStops, 0));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_tin", 60));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 60));
         g.MoveQueued(1, -1);
         Check(g.State.Queue[0].NodeId == "rock_copper", "reorder");
         g.RemoveQueued(0);
@@ -1114,9 +1116,9 @@ static class Tests
     static Game QueueGame()
     {
         var g = NewGame(3);
-        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", QueueLimit.Actions, 5));
-        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", QueueLimit.Minutes, 1));
-        g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", QueueLimit.Actions, 1000));
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 5));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 1));
+        g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 60, QueueLimit.Actions, 1000));
         g.StartQueue();
         return g;
     }
@@ -1153,11 +1155,12 @@ static class Tests
         int changed = 0;
         g.QueueChanged += () => changed++;
         g.Enqueue(QueueEntry.DefaultFor(content.Node("woodcutting", "tree_normal")));
-        Check(g.State.Queue[0].Limit == QueueLimit.Minutes && g.State.Queue[0].Amount == 30, "gathering default: 30 minutes");
+        Check(g.State.Queue[0].Limit == QueueLimit.UntilStops && g.State.Queue[0].Minutes == 60, "gathering default: 1 hour");
         g.Enqueue(QueueEntry.DefaultFor(content.Node("smithing", "smelt_bronze")));
-        Check(g.State.Queue[1].Limit == QueueLimit.UntilStops, "processing default: until it stops");
+        Check(g.State.Queue[1].Limit == QueueLimit.UntilStops && g.State.Queue[1].Minutes == 60, "processing default: 1 hour");
         g.Enqueue(QueueEntry.DefaultFor(content.Monster("chicken")));
-        Check(g.State.Queue[2].IsCombat && g.State.Queue[2].Amount == 50, "combat default: 50 kills");
+        Check(g.State.Queue[2].IsCombat && g.State.Queue[2].Minutes == 60 && g.State.Queue[2].Amount == 50, "combat default: 1 hour or 50 kills");
+        Check(g.State.Queue[2].LimitText() == "1h or 50 kills", "limit text: " + g.State.Queue[2].LimitText());
         changed = 0;
         g.CycleQueuedLimit(1);
         Check(g.State.Queue[1].Limit == QueueLimit.Actions && g.State.Queue[1].Amount == 100 && changed == 1, "cycle to actions, event fired");
@@ -1165,14 +1168,70 @@ static class Tests
         Check(g.State.Queue[1].Amount == 150 && changed == 2, "+50 from 100");
         for (int i = 0; i < 20; i++) g.StepQueuedAmount(1, -1);
         Check(g.State.Queue[1].Amount == 10, "clamped at one step");
-        g.CycleQueuedLimit(1); g.CycleQueuedLimit(1);
+        g.CycleQueuedLimit(1);
         Check(g.State.Queue[1].Limit == QueueLimit.Level && g.State.Queue[1].Amount == 6, "level limit starts 5 above");
-        g.CycleQueuedLimit(2); g.CycleQueuedLimit(2);
+        g.CycleQueuedLimit(1);
+        Check(g.State.Queue[1].Limit == QueueLimit.UntilStops, "back to no early stop");
+        g.CycleQueuedLimit(2);
         Check(g.State.Queue[2].Limit == QueueLimit.UntilStops, "combat skips the level limit");
         changed = 0;
         g.StepQueuedAmount(99, 1);
         g.CycleQueuedLimit(-1);
         Check(changed == 0, "bad index ignored");
+    }
+
+    static void QueueDay()
+    {
+        var g = NewGame();
+        string why;
+        Check(g.QueueMinutesFree == 24 * 60, "empty queue: 24h free");
+        Check(g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 23 * 60), out why), "23h of mining");
+        Check(g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 120), out why) && g.State.Queue[1].Minutes == 60, "shortened to the free hour");
+        Check(!g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 15), out why) && why.Contains("24 hours") && g.State.Queue.Count == 2, "full: " + why);
+        g.StepQueuedMinutes(1, +1);
+        Check(g.State.Queue[1].Minutes == 60, "can't grow past 24h");
+        g.StepQueuedMinutes(0, -1);
+        Check(g.State.Queue[0].Minutes == 22 * 60 && g.QueueMinutesFree == 60, "−1h");
+        g.StepQueuedMinutes(1, 0);
+        Check(g.State.Queue[1].Minutes == 120 && g.QueueMinutesFree == 0, "Max takes the free time");
+        g.StepQueuedMinutes(1, -1);
+        Check(g.State.Queue[1].Minutes == 60, "1h steps down to an hour: " + g.State.Queue[1].Minutes);
+        g.StepQueuedMinutes(1, -1);
+        Check(g.State.Queue[1].Minutes == 45, "then 15 min");
+        for (int i = 0; i < 10; i++) g.StepQueuedMinutes(1, -1);
+        Check(g.State.Queue[1].Minutes == 15, "at least 15 min");
+        g.StepQueuedMinutes(1, +1);
+        Check(g.State.Queue[1].Minutes == 30, "+15 under an hour");
+        g.StepQueuedMinutes(1, 0);
+
+        // The running step only counts what is left of it, so time frees up as it runs.
+        g.StartQueue();
+        Check(g.QueueMinutesFree == 0, "still full when it starts");
+        g.Tick(3600);
+        Check(g.QueueMinutesFree == 60, "an hour done, an hour free: " + g.QueueMinutesFree);
+        Check(g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 60), out why), "room again");
+        Check(Format.Minutes(90) == "1h 30m" && Format.Minutes(45) == "45m" && Format.Minutes(1440) == "24h", "minutes text");
+    }
+
+    static void MigrateV2Queue()
+    {
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 2L;
+        var queue = new List<object>();
+        queue.Add(new Dictionary<string, object> { { "kind", "skill" }, { "skill", "mining" }, { "node", "rock_copper" }, { "limit", "Minutes" }, { "amount", 90L }, { "done", 0.0 } });
+        for (int i = 0; i < 30; i++)
+            queue.Add(new Dictionary<string, object> { { "kind", "skill" }, { "skill", "woodcutting" }, { "node", "tree_normal" }, { "limit", "Actions" }, { "amount", 10L }, { "done", 0.0 } });
+        d["queue"] = queue;
+        d["queueActive"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "fishing" }, { "node", "spot_shrimp" }, { "limit", "Minutes" }, { "amount", 30L }, { "done", 600.0 } };
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.QueueActive != null && s.QueueActive.Minutes == 30 && s.QueueActive.Elapsed == 600 && s.QueueActive.Limit == QueueLimit.UntilStops, "running minutes step keeps its time");
+        Check(s.Queue[0].Minutes == 90 && s.Queue[0].Limit == QueueLimit.UntilStops, "minutes step keeps its time");
+        Check(s.Queue[1].Minutes == 60 && s.Queue[1].Limit == QueueLimit.Actions && s.Queue[1].Amount == 10, "actions step: 1 hour or 10 actions");
+        var g = new Game(content, s);
+        Check(g.QueueSecondsPlanned <= 24 * 3600 + 1e-6 && g.QueueSecondsPlanned > 23 * 3600, "trimmed to 24h: " + g.QueueSecondsPlanned / 3600);
+        var again = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(again.Queue.Count == s.Queue.Count && again.Queue[0].Minutes == 90 && again.QueueActive.Elapsed == 600, "times saved");
     }
 
     static void CombatSettings()
@@ -1183,7 +1242,7 @@ static class Tests
         g.Tick(120);
         var first = (CombatAction)g.CurrentAction;
         Check(first.Kills > 0 && first.Kills == (int)g.State.Stats.Get(Stat.Kills("chicken")), "kills counted for the fight");
-        g.Enqueue(QueueEntry.Combat("chicken", QueueLimit.Actions, 3));
+        g.Enqueue(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 3));
         g.StartQueue();
         Check(((CombatAction)g.CurrentAction).Kills == 0, "a queued fight starts its own count");
 

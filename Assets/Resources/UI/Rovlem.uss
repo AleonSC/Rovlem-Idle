@@ -704,7 +704,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .queue-index { width: 22px; color: var(--gold-dark); -unity-font-style: bold; }
 .queue-limit { margin-right: 10px; }
 .queue-limit-btn { min-width: 130px; }
+.queue-plan { margin-bottom: 10px; }
+.queue-plan-text { color: var(--text-dim); margin-bottom: 3px; }
+.queue-time { width: 58px; -unity-text-align: middle-center; font-size: 12px; -unity-font-style: bold; }
 .queue-end { margin: 6px 0 0 34px; }
+.portrait .queue-row { flex-wrap: wrap; }
+.portrait .queue-row .header-col { min-width: 70%; }
 .node-title-row { justify-content: space-between; }
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
 .queue-add:hover { opacity: 1; }

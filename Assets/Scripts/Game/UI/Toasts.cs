@@ -35,7 +35,8 @@ namespace Rovlem.Unity.UI
         /// <summary>Add a step to the queue and say so.</summary>
         public void Enqueue(Game game, QueueEntry entry)
         {
-            game.Enqueue(entry);
+            string why;
+            if (!game.Enqueue(entry, out why)) { Show(why, "toast-danger", null, null, 2.5f); return; }
             Show("Queued " + entry.What(game.Content) + " (" + entry.LimitText() + ")", "toast-info", null, null, 2f);
         }
 

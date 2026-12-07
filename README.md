@@ -56,8 +56,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
 - **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
-  runs until its limit: until it stops (out of materials, knocked out), N actions/kills, N minutes, or until level N.
-  Then the next step starts. Steps that can't start are skipped with a message. Stop or starting something by hand
+  has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
+  stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
+  left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
+  also ends if its action stops (out of materials, knocked out). Then the next step starts. Steps that can't start are skipped with a message. Stop or starting something by hand
   pauses the queue. It runs offline and is saved.
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.

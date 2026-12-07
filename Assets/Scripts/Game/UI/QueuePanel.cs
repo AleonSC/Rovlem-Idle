@@ -7,9 +7,9 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The action queue: the running step with its progress, then the waiting steps. Each step has a
-    /// limit (until it stops / N actions / N minutes / until level N) you can change, and can be moved
-    /// or removed. Steps are added with "+ Queue" on node and monster cards. Runs offline too.
+    /// The action queue: how much of the 24 hours is planned, the running step with its progress, then the
+    /// waiting steps. Each step has a time (−/+/Max) and an optional early stop (N actions / level N), and
+    /// can be moved or removed. Steps are added with "+ Queue" on node and monster cards. Runs offline too.
     /// </summary>
     public sealed class QueuePanel : Panel
     {
@@ -19,6 +19,9 @@ namespace Rovlem.Unity.UI
         readonly Button startBtn, pauseBtn, clearBtn;
         Bar runningBar;
         Label runningText;
+        readonly Bar planBar;
+        readonly Label planText;
+        long planStamp;
         bool dirty = true;
         long statusStamp;
         readonly System.Action onQueueChanged;
@@ -30,7 +33,7 @@ namespace Rovlem.Unity.UI
             game.QueueChanged += onQueueChanged;
 
             var header = Ui.Header(Art.Badge(Art.Skill("queue"), "Queue", "tone-gold"), "Action queue",
-                "Line up actions; each runs until its limit, then the next starts. Works offline.");
+                "Plan up to 24 hours of actions; each runs for its time, then the next starts. Works offline.");
             var btns = Ui.Div("row", "queue-buttons");
             startBtn = Ui.Btn("Start queue", () => { game.StartQueue(); dirty = true; }, "btn-primary", "btn-small");
             pauseBtn = Ui.Btn("Pause", () => { game.PauseQueue(); dirty = true; }, "btn-secondary", "btn-small");
@@ -40,6 +43,14 @@ namespace Rovlem.Unity.UI
             btns.Add(clearBtn);
             header.Add(btns);
             Root.Add(header);
+
+            var plan = Ui.Div("queue-plan");
+            planText = Ui.Text("", "small", "queue-plan-text");
+            plan.Add(planText);
+            planBar = new Bar("bar-xp");
+            planBar.AddToClassList("tone-gold");
+            plan.Add(planBar);
+            Root.Add(plan);
 
             runningBox = Ui.Div("card", "queue-running");
             Root.Add(runningBox);
@@ -55,24 +66,31 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             if (dirty) { dirty = false; Build(); }
+            double planned = game.QueueSecondsPlanned, max = QueueEntry.MaxTotalMinutes * 60.0;
+            if (new Stamp().Add(Math.Floor(planned / 60)).Changed(ref planStamp))
+            {
+                Ui.SetText(planText, "Planned " + Format.Minutes((int)Math.Ceiling(planned / 60 - 1e-9)) + " of 24h  ·  " + Format.Minutes(game.QueueMinutesFree) + " free");
+                planBar.Set(planned / max);
+                planText.EnableInClassList("danger-text", game.QueueMinutesFree < 1);
+            }
             var q = game.State.QueueActive;
             if (q != null && runningBar != null)
             {
-                runningBar.Set(q.Limit == QueueLimit.UntilStops ? (game.CurrentAction != null ? game.CurrentAction.Progress01 : 0) : q.Progress(game.State));
+                runningBar.Set(q.Progress(game.State));
                 var st = game.State;
-                if (new Stamp().Add(q).Add(Math.Floor(q.Done)).Add(q.Limit == QueueLimit.Level ? st.Level(q.SkillId) : 0).Changed(ref statusStamp))
+                if (new Stamp().Add(q).Add(Math.Floor(q.Elapsed)).Add(Math.Floor(q.Done)).Add(q.Limit == QueueLimit.Level ? st.Level(q.SkillId) : 0).Changed(ref statusStamp))
                     Ui.SetText(runningText, Status(q));
             }
         }
 
         string Status(QueueEntry q)
         {
+            string time = Format.Duration(q.Elapsed) + " / " + Format.Minutes(q.Minutes);
             switch (q.Limit)
             {
-                case QueueLimit.Actions: return Format.Whole(q.Done) + " / " + q.Amount + (q.IsCombat ? " kills" : " actions");
-                case QueueLimit.Minutes: return Format.Duration(q.Done) + " / " + Format.Duration(q.Amount * 60.0);
-                case QueueLimit.Level: return "Level " + game.State.Level(q.SkillId) + " / " + q.Amount;
-                default: return "until it stops";
+                case QueueLimit.Actions: return time + "  ·  " + Format.Whole(q.Done) + " / " + q.Amount + (q.IsCombat ? " kills" : " actions");
+                case QueueLimit.Level: return time + "  ·  level " + game.State.Level(q.SkillId) + " / " + q.Amount;
+                default: return time;
             }
         }
 
@@ -126,9 +144,18 @@ namespace Rovlem.Unity.UI
             if (why != null) c.Add(Ui.Text(why, "danger-text", "small"));
             row.Add(c);
 
-            // Limit: click to cycle the kind; -/+ change the amount.
+            // Time: −/+ in 15 min (under an hour) or 1 h steps; Max takes all the free time.
+            var time = Ui.Div("row", "queue-limit");
+            time.Add(Ui.Btn("−", () => game.StepQueuedMinutes(i, -1), "btn-ghost", "btn-small"));
+            time.Add(Ui.Text(Format.Minutes(e.Minutes), "queue-time"));
+            time.Add(Ui.Btn("+", () => game.StepQueuedMinutes(i, +1), "btn-ghost", "btn-small"));
+            time.Add(Ui.Btn("Max", () => game.StepQueuedMinutes(i, 0), "btn-ghost", "btn-small"));
+            row.Add(time);
+
+            // Early stop: click to cycle the kind; −/+ change the amount.
             var limit = Ui.Div("row", "queue-limit");
-            limit.Add(Ui.Btn(e.LimitText(), () => game.CycleQueuedLimit(i), "btn-secondary", "btn-small", "queue-limit-btn"));
+            string stop = e.StopText();
+            limit.Add(Ui.Btn(stop.Length == 0 ? "No early stop" : "Stop at " + stop.Substring(4), () => game.CycleQueuedLimit(i), "btn-secondary", "btn-small", "queue-limit-btn"));
             if (e.Limit != QueueLimit.UntilStops)
             {
                 limit.Add(Ui.Btn("−", () => game.StepQueuedAmount(i, -1), "btn-ghost", "btn-small"));
