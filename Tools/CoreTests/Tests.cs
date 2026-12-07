@@ -209,6 +209,14 @@ static class Tests
         Check(Math.Abs(a.Duration - 2.7) < 1e-9, "mastery 50 = -10%");
         g.State.Skill("woodcutting").MasteryXp["tree_normal"] = XpTable.XpForLevel(99);
         Check(Math.Abs(a.Duration - 2.4) < 1e-9, "mastery 99 = -20%");
+
+        Check(Mastery.NextMilestone(0) == 25 && Mastery.NextMilestone(25) == 50 && Mastery.NextMilestone(98) == 99
+              && Mastery.NextMilestone(99) == 0, "next milestone");
+        Check(Mastery.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Mastery.Benefits(0, true));
+        Check(Mastery.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Mastery.Benefits(35, false));
+        Check(Mastery.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Mastery.Benefits(54, true));
+        Check(Mastery.MilestoneText(50, true) == "−10% time, keep materials" && Mastery.MilestoneText(50, false) == "−10% time"
+              && Mastery.MilestoneText(99, true) == "−20% time", "milestone text");
     }
 
     static void ActiveClick()

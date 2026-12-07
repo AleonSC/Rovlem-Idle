@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Rovlem.Util;
 
 namespace Rovlem
 {
@@ -166,6 +167,35 @@ namespace Rovlem
         public static double PreserveChance(int masteryLevel)
         {
             return masteryLevel < 50 ? 0 : (masteryLevel - 49) * 0.004;
+        }
+
+        /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
+        public static readonly int[] Milestones = { 25, 50, 75, 99 };
+
+        /// <summary>The next milestone above <paramref name="masteryLevel"/>, or 0 at 99.</summary>
+        public static int NextMilestone(int masteryLevel)
+        {
+            foreach (int m in Milestones) if (m > masteryLevel) return m;
+            return 0;
+        }
+
+        /// <summary>What you have now: "−5% time · 17.5% double · 2% keep", or "No bonus yet".</summary>
+        public static string Benefits(int masteryLevel, bool processing)
+        {
+            var parts = new List<string>();
+            double t = 1 - ActionTimeMultiplier(masteryLevel);
+            if (t > 0) parts.Add("−" + Format.Percent(t) + " time");
+            if (DoubleChance(masteryLevel) > 0) parts.Add(Format.Percent(DoubleChance(masteryLevel)) + " double");
+            if (processing && PreserveChance(masteryLevel) > 0) parts.Add(Format.Percent(PreserveChance(masteryLevel)) + " keep");
+            return parts.Count == 0 ? "No bonus yet" : string.Join(" · ", parts.ToArray());
+        }
+
+        /// <summary>What a milestone unlocks: "−10% time, keep materials".</summary>
+        public static string MilestoneText(int milestone, bool processing)
+        {
+            string s = "−" + Format.Percent(1 - ActionTimeMultiplier(milestone)) + " time";
+            if (processing && milestone == 50) s += ", keep materials";
+            return s;
         }
     }
 }

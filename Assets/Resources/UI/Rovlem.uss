@@ -420,8 +420,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .rarity-uncommon { color: var(--good); }
 .rarity-rare { color: var(--steel); }
 .rarity-veryrare { color: var(--pet); }
-.mastery-row { margin-top: 8px; }
+.mastery-row { margin-top: 8px; justify-content: space-between; align-items: center; }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
+.mastery-perks { font-size: 10px; color: var(--steel-light); }
+.mastery-next { font-size: 10px; color: var(--text-dim); margin-top: 3px; }
 .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;
     -unity-text-align: middle-center;

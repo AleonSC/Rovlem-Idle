@@ -158,7 +158,7 @@ namespace Rovlem.Unity.UI
             public readonly VisualElement Root;
             readonly SkillPanel panel;
             readonly List<Label> haveLabels = new List<Label>();
-            readonly Label masteryText;
+            readonly Label masteryText, masteryPerks, masteryNext;
             readonly Bar masteryBar;
             readonly ActionTimer timer;
             readonly Label status;
@@ -221,9 +221,13 @@ namespace Rovlem.Unity.UI
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
+                masteryPerks = Ui.Text("", "mastery-perks");
+                mrow.Add(masteryPerks);
                 body.Add(mrow);
                 masteryBar = new Bar("bar-thin", "bar-mastery");
                 body.Add(masteryBar);
+                masteryNext = Ui.Text("", "mastery-next");
+                body.Add(masteryNext);
                 Root.Add(body);
 
                 lockText = Ui.Text("Requires level " + node.LevelRequired, "lock-text");
@@ -265,6 +269,11 @@ namespace Rovlem.Unity.UI
                     string odds = Node.Theft == null ? null : Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% · hits " + Node.Theft.MaxHit;
                     timer.SetStats(game.ActionSeconds(Node), Node.Xp, odds);
                     Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
+                    bool processing = Node.Inputs.Count > 0;
+                    Ui.SetText(masteryPerks, Mastery.Benefits(m, processing));
+                    int next = Mastery.NextMilestone(m);
+                    Ui.Show(masteryNext, next > 0);
+                    if (next > 0) Ui.SetText(masteryNext, "Next at " + next + ": " + Mastery.MilestoneText(next, processing));
                 }
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
 
