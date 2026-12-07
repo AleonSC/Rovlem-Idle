@@ -18,6 +18,10 @@ namespace Rovlem
         /// <summary>XP per point of damage dealt (HP is on the x10 scale).</summary>
         public const double StyleXpPerDamage = 0.4;
         public const double HitpointsXpPerDamage = 0.133;
+
+        /// <summary>Total XP (style skill + hitpoints) for one kill. Damage is capped at the monster's remaining HP,
+        /// so every kill deals exactly its Hitpoints.</summary>
+        public static double XpPerKill(MonsterDef m) { return m.Hitpoints * (StyleXpPerDamage + HitpointsXpPerDamage); }
     }
 
     /// <summary>

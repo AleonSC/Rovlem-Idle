@@ -159,7 +159,30 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bar-hp { height: 14px; border-radius: 7px; margin-top: 10px; }
 .bar-action { margin-top: 5px; height: 6px; }
 .bar-mastery > .bar-fill { background-color: var(--steel); }
-.bar-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 0; border-width: 0; }
+
+/* ActionTimer: default stat line of a timed action card (time left, xp right, fill = action progress). */
+.action-timer { height: 20px; margin-top: 6px; border-radius: 5px; border-color: var(--border); }
+.action-timer > .bar-fill { opacity: 0.5; border-radius: 4px; }
+.action-timer-row {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 0 7px;
+}
+.action-timer-stat { flex-direction: row; align-items: center; }
+.action-timer-icon { width: 10px; height: 14px; margin-right: 4px; }
+.action-timer-icon.icon-xp { width: 14px; }
+.action-timer-time { font-size: 11px; -unity-font-style: bold; color: var(--text); }
+.action-timer-xp { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.action-timer-extra { font-size: 10px; color: var(--text-dim); }
+
+/* LevelBadge: level requirement tag in the top-left of a card's art. */
+.level-badge {
+    position: absolute; left: 8px; top: 8px;
+    padding: 1px 6px; border-radius: 4px; border-width: 1px;
+    border-color: var(--gold-dark); background-color: var(--bg-deep);
+    font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.locked .level-badge { border-color: var(--danger); color: var(--danger-text); }
 
 /* ---------------- Text fields ---------------- */
 
@@ -485,6 +508,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-card { width: 300px; margin: 0 14px 14px 0; }
 .monster-card .btn { margin: 10px 0 0 0; align-self: flex-start; }
 .monster-card .badge { width: 72px; height: 72px; }
+.monster-stats { margin-top: 4px; }
 
 /* ---------------- Collection: pets, completion, statistics ---------------- */
 

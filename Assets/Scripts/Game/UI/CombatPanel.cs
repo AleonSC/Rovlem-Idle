@@ -24,6 +24,7 @@ namespace Rovlem.Unity.UI
         readonly List<Button> styleButtons = new List<Button>();
         readonly Label foodText;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
+        readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         long levelsStamp, foodStamp, hpStamp, monsterStamp;
 
         public CombatPanel(Game game, Toasts toasts) : base("panel", "combat-panel")
@@ -124,7 +125,12 @@ namespace Rovlem.Unity.UI
                 top.Add(HoverCard.Attach(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"), WikiKind.Monster, m.Id));
                 var info = Ui.Div("header-col");
                 info.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
-                info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  " + Format.Seconds(m.AttackSeconds) + " attack", "dim", "small"));
+                // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
+                var timer = new ActionTimer("tone-danger");
+                timer.SetStats(GameRules.PlayerAttackSeconds, CombatFormulas.XpPerKill(m));
+                info.Add(timer);
+                monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
+                info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  attacks every " + Format.Seconds(m.AttackSeconds), "dim", "small", "monster-stats"));
                 top.Add(info);
                 card.Add(top);
                 if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops, "per kill"));
@@ -213,6 +219,11 @@ namespace Rovlem.Unity.UI
             foreach (var b in styleButtons) b.EnableInClassList("on", (CombatStyle)b.userData == st.CombatStyle);
             if (new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref foodStamp))
                 Ui.SetText(foodText, Ui.FoodText(game) ?? "None");
+            foreach (var kv in monsterTimers)
+            {
+                bool fighting = ca != null && ca.Monster == kv.Key && ca.MonsterAlive;
+                kv.Value.Set(fighting ? 1 - ca.MonsterHp / kv.Key.Hitpoints : 0);
+            }
             foreach (var kv in fightButtons)
             {
                 bool fighting = ca != null && ca.Monster == kv.Key;

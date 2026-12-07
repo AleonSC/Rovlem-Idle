@@ -1344,6 +1344,22 @@ def ui_assets():
     lock.putpixel((4, 7), dark)
     lock.putpixel((4, 8), dark)
     lock.save(os.path.join(d, "lock.png"))
+    # Action-card stat icons (ActionTimer), shown at 2x: 5x7 hourglass (time) and 7x7 sparkle (xp).
+    wood, glass, sand = hexc("#8a6a2c"), hexc("#cfc3ad"), hexc("#f3cd75")
+    hg = Image.new("RGBA", (5, 7))
+    rows = ["WWWWW", ".GSG.", "..S..", "..G..", "..S..", ".SSS.", "WWWWW"]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                hg.putpixel((x, y), {"W": wood, "G": glass, "S": sand}[ch])
+    hg.save(os.path.join(d, "icon_time.png"))
+    star = Image.new("RGBA", (7, 7))
+    rows = ["...B...", "...B...", "..BYB..", "BBYWYBB", "..BYB..", "...B...", "...B..."]  # 4-point sparkle
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                star.putpixel((x, y), {"B": hexc("#d9ad55"), "Y": sand, "W": hexc("#fff0c4")}[ch])
+    star.save(os.path.join(d, "icon_xp.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):
