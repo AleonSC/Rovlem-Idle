@@ -215,8 +215,16 @@ static class Tests
         Check(Mastery.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Mastery.Benefits(0, true));
         Check(Mastery.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Mastery.Benefits(35, false));
         Check(Mastery.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Mastery.Benefits(54, true));
-        Check(Mastery.MilestoneText(50, true) == "−10% time, keep materials" && Mastery.MilestoneText(50, false) == "−10% time"
-              && Mastery.MilestoneText(99, true) == "−20% time", "milestone text");
+        var c = ContentDb.CreateDefault();
+        foreach (var s in c.SkillList)
+            foreach (var n in s.Nodes)
+            {
+                var tree = Mastery.Tree(n);
+                Check(tree.Count == 5 && tree[0].Level == 1 && tree[4].Level == 99, "tree steps for " + n.Id);
+                bool keeps = tree[2].Lines.Exists(l => l.StartsWith("Keep materials"));
+                Check(keeps == (n.Inputs.Count > 0), "keep-materials step only on recipes: " + n.Id);
+                Check(tree[0].Lines.Exists(l => l.Contains("pickpocket")) == (n.Theft != null), "theft line only on theft: " + n.Id);
+            }
     }
 
     static void ActiveClick()

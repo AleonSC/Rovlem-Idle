@@ -37,8 +37,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
-  Node cards show your current bonuses next to the mastery level and the next milestone under the bar
-  (`Mastery.Benefits` / `NextMilestone` / `MilestoneText`).
+  The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
+  every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
 - **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
