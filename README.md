@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -50,7 +50,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   saved.
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50). Success chance is
   55% at the NPC's level, +1.5% per level above it, +0.3% per mastery level, max 95% (`TheftDef`). Success gives
-  coins plus a rare drop (bread, shrimp, iron bar, sapphire, gold ring) and XP. When caught you get no loot or XP,
+  XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
+  and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
   take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
@@ -91,8 +92,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 
 ## UI
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
-- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. Shared colours are
-  USS variables at the top of `Rovlem.uss`. Skill and item-category colours are in `Theme` (`UiKit.cs`).
+  Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
+- Per-frame text: build a string only when the values behind it change (`Stamp` in `UiKit.cs`), then `Ui.SetText`.
+  Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
+- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
+  only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
+  bars and toasts. Content-keyed colours (skills, item categories) are in `Theme` (`UiKit.cs`).
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
@@ -107,9 +112,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Dev tools (`DevPanel.cs`, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
-- Sidebar: an endless carousel (`Carousel.cs`) with no scrollbar. The list repeats with a ◆ divider, the top and
-  bottom fade out, and gold chevrons scroll 3 entries. Wheel and drag (with fling) also work. Portrait: the bottom
-  tab strip loops sideways. If everything fits, it doesn't loop.
+- Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
+  ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
+  that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
+  tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
   Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
@@ -144,11 +150,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
-- The core tests fail if an item, gathering node, monster or skill has no sprite.
+- The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 ## Adding things
-- **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
-- **New skill**: `ContentDb.Skill(...)` plus nodes. Gathering and processing skills need no new code.
+**New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,
+node, monster, pet, upgrade, achievement) so it works in every system. The core tests enforce it.
+- **Item / node / monster**: add it in `ContentDb`.
+- **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
+  shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
   Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
   `LOOKS` in `anim.py`.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,18 +20,17 @@ namespace Rovlem.Unity.UI
         Bar runningBar;
         Label runningText;
         bool dirty = true;
+        long statusStamp;
+        readonly System.Action onQueueChanged;
 
         public QueuePanel(Game game) : base("panel", "queue-panel")
         {
             this.game = game;
-            game.QueueChanged += () => dirty = true;
+            onQueueChanged = () => dirty = true;
+            game.QueueChanged += onQueueChanged;
 
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill("queue"), "Queue", Theme.Gold));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Action queue", "h1"));
-            col.Add(Ui.Text("Line up actions; each runs until its limit, then the next starts. Works offline.", "dim", "small"));
-            header.Add(col);
+            var header = Ui.Header(Art.Badge(Art.Skill("queue"), "Queue", "tone-gold"), "Action queue",
+                "Line up actions; each runs until its limit, then the next starts. Works offline.");
             var btns = Ui.Div("row", "queue-buttons");
             startBtn = Ui.Btn("Start queue", () => { game.StartQueue(); dirty = true; }, "btn-primary", "btn-small");
             pauseBtn = Ui.Btn("Pause", () => { game.PauseQueue(); dirty = true; }, "btn-secondary", "btn-small");
@@ -43,14 +43,14 @@ namespace Rovlem.Unity.UI
 
             runningBox = Ui.Div("card", "queue-running");
             Root.Add(runningBox);
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             list = Ui.Div("queue-list");
             scroll.Add(list);
             Root.Add(scroll);
         }
 
         public override void OnShow() { dirty = true; }
+        public override void Unbind() { game.QueueChanged -= onQueueChanged; }
 
         public override void Refresh()
         {
@@ -59,7 +59,9 @@ namespace Rovlem.Unity.UI
             if (q != null && runningBar != null)
             {
                 runningBar.Set(q.Limit == QueueLimit.UntilStops ? (game.CurrentAction != null ? game.CurrentAction.Progress01 : 0) : q.Progress(game.State));
-                Ui.SetText(runningText, Status(q));
+                var st = game.State;
+                if (new Stamp().Add(q).Add(Math.Floor(q.Done)).Add(q.Limit == QueueLimit.Level ? st.Level(q.SkillId) : 0).Changed(ref statusStamp))
+                    Ui.SetText(runningText, Status(q));
             }
         }
 
@@ -101,7 +103,9 @@ namespace Rovlem.Unity.UI
                 row.Add(c);
                 runningBox.Add(row);
                 runningBar = new Bar("bar-xp");
-                runningBar.SetColor(q.IsCombat ? Theme.Danger : Theme.Skill(q.SkillId));
+                if (q.IsCombat) runningBar.AddToClassList("tone-danger");
+                else runningBar.SetColor(Theme.Skill(q.SkillId));
+                statusStamp = 0;
                 runningBox.Add(runningBar);
             }
 
@@ -124,11 +128,11 @@ namespace Rovlem.Unity.UI
 
             // Limit: click to cycle the kind; -/+ change the amount.
             var limit = Ui.Div("row", "queue-limit");
-            limit.Add(Ui.Btn(e.LimitText(), () => { CycleLimit(e); }, "btn-secondary", "btn-small", "queue-limit-btn"));
+            limit.Add(Ui.Btn(e.LimitText(), () => game.CycleQueuedLimit(i), "btn-secondary", "btn-small", "queue-limit-btn"));
             if (e.Limit != QueueLimit.UntilStops)
             {
-                limit.Add(Ui.Btn("−", () => Change(e, -1), "btn-ghost", "btn-small"));
-                limit.Add(Ui.Btn("+", () => Change(e, +1), "btn-ghost", "btn-small"));
+                limit.Add(Ui.Btn("−", () => game.StepQueuedAmount(i, -1), "btn-ghost", "btn-small"));
+                limit.Add(Ui.Btn("+", () => game.StepQueuedAmount(i, +1), "btn-ghost", "btn-small"));
             }
             row.Add(limit);
             row.Add(Ui.Btn("▲", () => { game.MoveQueued(i, -1); }, "btn-ghost", "btn-small"));
@@ -148,30 +152,6 @@ namespace Rovlem.Unity.UI
             return null;
         }
 
-        void CycleLimit(QueueEntry e)
-        {
-            switch (e.Limit)
-            {
-                case QueueLimit.UntilStops: e.Limit = QueueLimit.Actions; e.Amount = e.IsCombat ? 50 : 100; break;
-                case QueueLimit.Actions: e.Limit = QueueLimit.Minutes; e.Amount = 30; break;
-                case QueueLimit.Minutes:
-                    if (e.IsCombat) { e.Limit = QueueLimit.UntilStops; e.Amount = 0; }
-                    else { e.Limit = QueueLimit.Level; e.Amount = System.Math.Min(XpTable.MaxLevel, game.State.Level(e.SkillId) + 5); }
-                    break;
-                default: e.Limit = QueueLimit.UntilStops; e.Amount = 0; break;
-            }
-            dirty = true;
-        }
-
-        void Change(QueueEntry e, int dir)
-        {
-            int step = e.Limit == QueueLimit.Actions ? (e.Amount >= 100 ? 50 : 10) : e.Limit == QueueLimit.Minutes ? 15 : 1;
-            int min = e.Limit == QueueLimit.Level ? 2 : step;
-            int max = e.Limit == QueueLimit.Level ? XpTable.MaxLevel : 100000;
-            e.Amount = System.Math.Max(min, System.Math.Min(max, e.Amount + dir * step));
-            dirty = true;
-        }
-
         VisualElement Icon(QueueEntry e, int px)
         {
             Texture2D tex = null;
@@ -184,13 +164,6 @@ namespace Rovlem.Unity.UI
             }
             var icon = Art.Sprite(tex, px, e.What(game.Content), "queue-icon");
             return e.IsCombat ? HoverCard.Attach(icon, WikiKind.Monster, e.MonsterId) : HoverCard.Attach(icon, WikiKind.Node, e.NodeId);
-        }
-
-        /// <summary>"+ Queue" from a card: a sensible default limit for the kind of action.</summary>
-        public static QueueEntry DefaultFor(Game game, NodeDef node)
-        {
-            bool processing = node.Inputs.Count > 0;
-            return QueueEntry.Skill(node.SkillId, node.Id, processing ? QueueLimit.UntilStops : QueueLimit.Minutes, processing ? 0 : 30);
         }
     }
 }

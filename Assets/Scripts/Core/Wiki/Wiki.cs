@@ -283,11 +283,14 @@ namespace Rovlem
             return null;
         }
 
-        static string Pct(double f) { return (f * 100).ToString(f < 0.01 ? "0.0#" : "0.#", CultureInfo.InvariantCulture) + "%"; }
+        static string Pct(double f) { return Format.Percent(f); }
 
-        static string Qty(Drop d) { return "×" + (d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max); }
-
-        static string DropText(Drop d) { return Qty(d) + (d.Chance < 1 ? "  ·  " + Pct(d.Chance) + " chance" : "  ·  always"); }
+        /// <summary>"×2–4  ·  30% chance  ·  Common", or "×3  ·  always".</summary>
+        static string DropText(Drop d)
+        {
+            var r = Rarity.Of(d);
+            return Format.Qty(d) + (r == DropRarity.Always ? "  ·  always" : "  ·  " + Pct(d.Chance) + " chance  ·  " + Rarity.Name(r));
+        }
 
         void ItemPage(WikiPage p, ItemDef it, Game g)
         {
@@ -405,14 +408,21 @@ namespace Rovlem
                     ins.Add(ItemName(i.ItemId), i.Count + " per action  ·  you have " + Format.Compact(have), Find(WikiKind.Item, i.ItemId), have >= i.Count ? ToneGood : ToneBad);
                 }
             }
-            var outs = p.NewSection("Gives");
+            var outs = p.NewSection(n.Theft != null ? "Loot (per successful pickpocket)" : "Gives");
             foreach (var d in n.Outputs)
             {
                 var item = c.Item(d.ItemId);
                 outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
             }
+            // Theft only pays on success, and failures add the stun to the cycle.
+            double perHour = 3600 / g.ActionSeconds(n);
+            if (n.Theft != null)
+            {
+                double win = TheftDef.Chance(n, ss.Level, m);
+                perHour = 3600 * win / (g.ActionSeconds(n) + (1 - win) * n.Theft.StunSeconds);
+            }
             long gp = 0;
-            foreach (var d in n.Outputs) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * 3600 / g.ActionSeconds(n)); }
+            foreach (var d in n.Outputs) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * perHour); }
             if (gp > 0) outs.Add("Selling it all", "about " + Format.Compact(gp) + "g per hour for you");
             o.Add("Mastery 25 / 50 / 75 / 99", "−5% / −10% / −15% / −20% action time");
         }

@@ -159,9 +159,9 @@ namespace Rovlem.Save
         static GameState TryParse(string json)
         {
             if (json == null) return null;
+            // Any failure means "unreadable", so the caller falls back to the backup copy.
             try { return SaveSerializer.FromJson(json); }
-            catch (FormatException) { return null; }
-            catch (InvalidCastException) { return null; }
+            catch (Exception) { return null; }
         }
 
         ProfileSummary Summarize(GameState s)
@@ -229,7 +229,7 @@ namespace Rovlem.Save
                     if (key.StartsWith(ProfilePrefix, StringComparison.Ordinal) && !summaries.Exists(s => ProfilePrefix + s.Id == key))
                         AddFromFile(key);
             }
-            catch (FormatException) { RebuildIndex(); }
+            catch (Exception) { RebuildIndex(); }
         }
 
         void RebuildIndex()

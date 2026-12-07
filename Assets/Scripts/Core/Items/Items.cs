@@ -39,4 +39,37 @@ namespace Rovlem
             ItemId = itemId; Min = min; Max = max; Chance = chance;
         }
     }
+
+    /// <summary>How likely a drop is, by its chance per roll.</summary>
+    public enum DropRarity { Always, Common, Uncommon, Rare, VeryRare }
+
+    public static class Rarity
+    {
+        /// <summary>Always = 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%, Very rare below.</summary>
+        public static DropRarity Of(double chance)
+        {
+            if (chance >= 1) return DropRarity.Always;
+            if (chance >= 0.25) return DropRarity.Common;
+            if (chance >= 0.05) return DropRarity.Uncommon;
+            if (chance >= 0.01) return DropRarity.Rare;
+            return DropRarity.VeryRare;
+        }
+
+        public static DropRarity Of(Drop d) { return Of(d.Chance); }
+
+        public static string Name(DropRarity r)
+        {
+            switch (r)
+            {
+                case DropRarity.Always: return "Always";
+                case DropRarity.Common: return "Common";
+                case DropRarity.Uncommon: return "Uncommon";
+                case DropRarity.Rare: return "Rare";
+                default: return "Very rare";
+            }
+        }
+
+        /// <summary>USS class suffix: "always", "common", "uncommon", "rare", "veryrare".</summary>
+        public static string Key(DropRarity r) { return r.ToString().ToLowerInvariant(); }
+    }
 }

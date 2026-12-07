@@ -32,6 +32,8 @@ namespace Rovlem
         double monsterTimer;  // seconds until the monster's next swing
         double respawnTimer;  // > 0 while waiting for the next spawn
         public double MonsterHp { get; private set; }
+        /// <summary>Kills since this fight started (live and offline).</summary>
+        public int Kills { get; private set; }
 
         public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp) : base(game)
         {
@@ -58,9 +60,8 @@ namespace Rovlem
             get { return 1 - Math.Min(1, playerTimer / GameRules.PlayerAttackSeconds); }
         }
 
-        public override void Tick(double dt)
+        public override double Tick(double dt)
         {
-            Game.State.Stats.Add(Stat.CombatSeconds, dt);
             double remaining = dt;
             while (remaining > 0 && Game.CurrentAction == this)
             {
@@ -81,6 +82,9 @@ namespace Rovlem
                 if (playerTimer <= 0) { playerTimer += GameRules.PlayerAttackSeconds; PlayerAttack(false); }
                 if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += Monster.AttackSeconds; MonsterAttack(); }
             }
+            double unused = Game.CurrentAction == this ? 0 : remaining;
+            Game.State.Stats.Add(Stat.CombatSeconds, dt - unused);
+            return unused;
         }
 
         public override void ActiveClick()
@@ -128,6 +132,7 @@ namespace Rovlem
             {
                 Game.RollDrops(Monster.Drops, 1, null);
                 st.Stats.Add(Stat.Kills(Monster.Id), 1);
+                Kills++;
                 Game.RaiseKilled(Monster.Id);
                 respawnTimer = GameRules.MonsterRespawnSeconds;
             }

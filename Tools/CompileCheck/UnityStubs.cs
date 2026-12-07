@@ -135,7 +135,7 @@ namespace UnityEngine.UIElements
     public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
     public struct Length { public static Length Percent(float v) { return new Length(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
-    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } }
+    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
     public class IStyle
@@ -171,6 +171,8 @@ namespace UnityEngine.UIElements
     public class IPanel { public VisualElement visualTree; }
     public enum TrickleDown { NoTrickleDown, TrickleDown }
     public enum KeyCode { None, F1 }
+    public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
+    public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class VisualElement
     {
@@ -184,11 +186,15 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public virtual VisualElement contentContainer { get { return this; } }
+        public Hierarchy hierarchy;
+        public struct Hierarchy { public void Add(VisualElement child) { } }
         public void BringToFront() { }
         public void Insert(int index, VisualElement child) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }
+        public VisualElement this[int index] { get { return null; } }
         public void AddToClassList(string c) { }
         public void RemoveFromClassList(string c) { }
         public void EnableInClassList(string c, bool on) { }
@@ -202,7 +208,7 @@ namespace UnityEngine.UIElements
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public class TextField : VisualElement { public string value; public int maxLength; }
-    public class ScrollView : VisualElement { public ScrollViewMode mode; public ScrollView() { } public ScrollView(ScrollViewMode m) { } }
+    // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {
         public ThemeStyleSheet themeStyleSheet;
