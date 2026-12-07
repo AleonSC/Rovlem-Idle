@@ -1360,6 +1360,14 @@ def ui_assets():
             if ch != ".":
                 star.putpixel((x, y), {"B": hexc("#d9ad55"), "Y": sand, "W": hexc("#fff0c4")}[ch])
     star.save(os.path.join(d, "icon_xp.png"))
+    # 7x9 medal: opens a node's mastery tree (node cards), shown at 2x.
+    medal = Image.new("RGBA", (7, 9))
+    rows = ["RR...RR", ".RR.RR.", "..RRR..", ".GGGGG.", "GGYYYGG", "GYYWYYG", "GYYYYYG", "GGYYYGG", ".GGGGG."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                medal.putpixel((x, y), {"R": hexc("#6489b3"), "G": hexc("#8a6a2c"), "Y": hexc("#d9ad55"), "W": hexc("#fff0c4")}[ch])
+    medal.save(os.path.join(d, "icon_mastery.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

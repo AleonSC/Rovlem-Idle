@@ -221,6 +221,14 @@ namespace Rovlem.Unity.UI
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
+                var treeBtn = Art.Sprite(Art.Load("Ui", "icon_mastery"), 0, "M", "mastery-tree-btn");
+                treeBtn.tooltip = "Mastery bonuses";
+                treeBtn.RegisterCallback<ClickEvent>(e =>
+                {
+                    e.StopPropagation();
+                    MasteryTree.Open(treeBtn, panel.game, node);
+                });
+                mrow.Add(treeBtn);
                 body.Add(mrow);
                 masteryBar = new Bar("bar-thin", "bar-mastery");
                 body.Add(masteryBar);

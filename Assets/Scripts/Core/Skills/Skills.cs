@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Rovlem.Util;
 
 namespace Rovlem
 {
@@ -167,5 +168,56 @@ namespace Rovlem
         {
             return masteryLevel < 50 ? 0 : (masteryLevel - 49) * 0.004;
         }
+
+        /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
+        public static readonly int[] Milestones = { 25, 50, 75, 99 };
+
+        /// <summary>The next milestone above <paramref name="masteryLevel"/>, or 0 at 99.</summary>
+        public static int NextMilestone(int masteryLevel)
+        {
+            foreach (int m in Milestones) if (m > masteryLevel) return m;
+            return 0;
+        }
+
+        /// <summary>What you have now: "−5% time · 17.5% double · 2% keep", or "No bonus yet".</summary>
+        public static string Benefits(int masteryLevel, bool processing)
+        {
+            var parts = new List<string>();
+            double t = 1 - ActionTimeMultiplier(masteryLevel);
+            if (t > 0) parts.Add("−" + Format.Percent(t) + " time");
+            if (DoubleChance(masteryLevel) > 0) parts.Add(Format.Percent(DoubleChance(masteryLevel)) + " double");
+            if (processing && PreserveChance(masteryLevel) > 0) parts.Add(Format.Percent(PreserveChance(masteryLevel)) + " keep");
+            return parts.Count == 0 ? "No bonus yet" : string.Join(" · ", parts.ToArray());
+        }
+
+        /// <summary>The mastery tree for one node: what each step unlocks, from level 1 to 99 (popup on node cards).</summary>
+        public static List<MasteryStep> Tree(NodeDef node)
+        {
+            bool processing = node.Inputs.Count > 0, theft = node.Theft != null;
+            var steps = new List<MasteryStep>();
+            var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
+            if (theft) first.Add("+" + Format.Percent(GameRules.TheftChancePerMastery) + " pickpocket success per level");
+            steps.Add(new MasteryStep(1, first));
+            foreach (int m in Milestones)
+            {
+                var lines = new List<string> { "−" + Format.Percent(1 - ActionTimeMultiplier(m)) + " action time" };
+                if (processing && m == 50) lines.Add("Keep materials: +" + Format.Percent(PreserveChance(50)) + " per level");
+                if (m == 99)
+                {
+                    lines.Add(Format.Percent(DoubleChance(99)) + " double output");
+                    if (processing) lines.Add(Format.Percent(PreserveChance(99)) + " keep materials");
+                }
+                steps.Add(new MasteryStep(m, lines));
+            }
+            return steps;
+        }
+    }
+
+    /// <summary>One step of a node's mastery tree: the level it unlocks at and what it gives.</summary>
+    public sealed class MasteryStep
+    {
+        public readonly int Level;
+        public readonly List<string> Lines;
+        public MasteryStep(int level, List<string> lines) { Level = level; Lines = lines; }
     }
 }

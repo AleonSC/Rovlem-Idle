@@ -420,8 +420,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .rarity-uncommon { color: var(--good); }
 .rarity-rare { color: var(--steel); }
 .rarity-veryrare { color: var(--pet); }
-.mastery-row { margin-top: 8px; }
+.mastery-row { margin-top: 8px; justify-content: space-between; align-items: center; }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
+.mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
+.mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
 .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;
     -unity-text-align: middle-center;
@@ -597,6 +599,34 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .report-line { margin-top: 8px; }
 .report-pet > Label { margin-left: 10px; }
 .modal-ok { align-self: center; margin: 0; padding: 9px 40px; font-size: 16px; }
+
+/* Popup (UiKit Popup.Open) */
+.popup { width: 380px; padding: 20px 22px; }
+.popup-title { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 10px; }
+.popup-close { align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
+
+/* Mastery tree popup (MasteryTree.cs) */
+.mastery-tree-head { justify-content: space-between; align-items: center; }
+.mastery-tree-now { font-size: 11px; color: var(--steel-light); }
+.mastery-tree .bar-mastery { margin-bottom: 14px; }
+.mastery-step { flex-direction: row; padding-bottom: 12px; }
+.mastery-rail { width: 22px; align-items: center; }
+.mastery-line { position: absolute; top: 8px; bottom: -2px; left: 10px; width: 2px; background-color: var(--border); }
+.mastery-step.reached .mastery-line { background-color: var(--gold-dark); }
+.mastery-step.last .mastery-line { display: none; }
+.mastery-dot {
+    width: 12px; height: 12px; margin-top: 2px; border-radius: 6px; border-width: 2px;
+    border-color: var(--border-light); background-color: var(--well);
+}
+.mastery-step.reached .mastery-dot { border-color: var(--gold-bright); background-color: var(--gold); }
+.mastery-step.next .mastery-dot { border-color: var(--gold-bright); }
+.mastery-step-col { flex-grow: 1; margin-left: 8px; }
+.mastery-step-level { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); letter-spacing: 1px; }
+.mastery-step-line { font-size: 12px; color: var(--text-ghost); }
+.mastery-step.reached .mastery-step-level { color: var(--gold); }
+.mastery-step.reached .mastery-step-line { color: var(--text); }
+.mastery-step.next .mastery-step-level { color: var(--gold-bright); }
+.mastery-step.next .mastery-step-line { color: var(--text-faint); }
 
 /* ---------------- Portrait phones ---------------- */
 
