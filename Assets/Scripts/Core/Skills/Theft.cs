@@ -11,7 +11,7 @@ namespace Rovlem
         public int MaxHit;
         public double StunSeconds = 3;
 
-        /// <summary>55% at the NPC's level, +1.5% per level above it, +0.3% per mastery level, max 95%.</summary>
+        /// <summary>50% at the NPC's level, +1% per level above it, +0.5% per mastery level, up to 100% (then it never fails).</summary>
         public static double Chance(NodeDef node, int level, int mastery)
         {
             double c = GameRules.TheftBaseChance + GameRules.TheftChancePerLevel * Math.Max(0, level - node.LevelRequired)

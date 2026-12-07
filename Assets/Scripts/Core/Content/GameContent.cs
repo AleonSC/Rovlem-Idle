@@ -64,6 +64,23 @@ namespace Rovlem
             return u;
         }
 
+        HashSet<string> materials;
+
+        /// <summary>
+        /// Item something uses up: a recipe input (ores, raw food, logs) or a shop upgrade's material (bars).
+        /// Worked out on first call, so call it only once content is built.
+        /// </summary>
+        public bool IsMaterial(string itemId)
+        {
+            if (materials == null)
+            {
+                materials = new HashSet<string>();
+                foreach (var s in SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) materials.Add(i.ItemId);
+                foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
+            }
+            return itemId != null && materials.Contains(itemId);
+        }
+
         public UpgradeDef Upgrade(string id) { UpgradeDef v; return id != null && upgrades.TryGetValue(id, out v) ? v : null; }
 
         /// <summary>Shop upgrades for a skill, in shop order.</summary>

@@ -49,7 +49,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50). Success chance is
-  55% at the NPC's level, +1.5% per level above it, +0.3% per mastery level, max 95% (`TheftDef`). Success gives
+  50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
+  e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
   and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
   take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
@@ -68,21 +69,28 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
+- **The loop**: every product feeds something.
+  - Gathering feeds processing: ores → Smithing bars; raw shrimp + **1 normal log per action** (fuel) → Cooking (12 XP).
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40 bars).
+  - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
+    and logs, Goblins drop copper/tin/iron ore and bronze bars.
+  - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
     3x speed. Each one appears in the work scene with their own target (tree, rock, anvil...).
-  - **Tools**: bronze (level 1, 250), iron (level 10, 2.5K) and steel (level 25, 15K), bought in order, for −5/−10/−15%
-    action time. Only the best one counts. The scene's axes show the tier.
+  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars) and steel (level 25, 15K +
+    40 steel bars), bought in order, for −5/−10/−15% action time. Cards show the bars you have / need (`UpgradeDef.Materials`). Only the best one counts. The scene's axes show the tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
   - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
 - **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
-  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins and your equipped
-  food; it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
+  food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
+  upgrade uses up (`GameContent.IsMaterial`: ores, coal, logs, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
-  speed, about 15-30 minutes each, one per skill. Progress is a statistic's growth since the task was rolled, so
+  speed, about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.

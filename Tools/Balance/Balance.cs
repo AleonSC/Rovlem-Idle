@@ -82,10 +82,23 @@ static class Balance
 
     static void Rounder(Game g)
     {
-        // Train the lowest non-combat skill that can run right now.
+        // Train the lowest non-combat skill that can run right now. A processing skill short of materials
+        // sends the bot to gather what its best recipe is missing (tin for bronze, normal logs for cooking).
         var order = c.SkillList.Where(s => s.Kind != SkillKind.Combat).OrderBy(s => g.State.Level(s.Id));
         foreach (var s in order)
         {
+            if (s.Kind == SkillKind.Processing && s.Nodes.All(n => g.CanStartSkill(s.Id, n.Id) != null))
+            {
+                var recipe = s.Nodes.Where(n => g.State.Level(s.Id) >= n.LevelRequired).OrderByDescending(n => n.LevelRequired).FirstOrDefault();
+                if (recipe != null)
+                    foreach (var need in recipe.Inputs.Where(i => g.State.Bank.Count(i.ItemId) < i.Count))
+                        foreach (var gs in c.SkillList.Where(x => x.Kind == SkillKind.Gathering))
+                            foreach (var n in gs.Nodes)
+                            {
+                                string w;
+                                if (n.Outputs.Count > 0 && n.Outputs[0].ItemId == need.ItemId && g.StartSkill(gs.Id, n.Id, out w)) return;
+                            }
+            }
             var best = s.Nodes.Where(n => g.CanStartSkill(s.Id, n.Id) == null).OrderByDescending(n => n.Xp / n.ActionSeconds).FirstOrDefault();
             string why;
             if (best != null && g.StartSkill(s.Id, best.Id, out why)) return;
@@ -105,8 +118,7 @@ static class Balance
         Console.WriteLine("== Bot: " + title + " ==");
         var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(1));
         bool thief = pick == Thief;
-        // Keep what processing needs and food: a sensible player doesn't sell their ore before smelting it.
-        foreach (var s in c.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) g.SetLocked(i.ItemId, true);
+        // Sell all keeps materials by default; also keep food.
         foreach (var it in c.ItemList) if (it.Heal > 0) g.SetLocked(it.Id, true);
         Console.WriteLine("{0,4} {1,6} {2,9} {3,9} {4,4}  {5}", "hour", "total", "earned", "coins", "upg", "levels");
         long earned = 0;

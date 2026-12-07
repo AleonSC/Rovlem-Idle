@@ -63,6 +63,7 @@ static class Tests
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
+        Run("Loop: every product feeds something", LoopUses);
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Queue: 24 hours in total", QueueDay);
@@ -795,9 +796,13 @@ static class Tests
         string why;
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bar", "tools need bars too: " + why);
+        g.State.Bank.Add("bar_bronze", 12);
+        g.State.Bank.Add("bar_iron", 25);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
-        Check(g.State.Coins == 1000000 - 250, "coins spent");
+        Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores, logs; not feathers");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
@@ -818,6 +823,8 @@ static class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Bank.Add("bar_bronze", 100);
+        g.State.Bank.Add("bar_iron", 100);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
@@ -914,6 +921,7 @@ static class Tests
         Check(g.DevGive("bar_steel", -1000) == -250 && g.State.Bank.Count("bar_steel") == 0, "remove clamps to owned");
         Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
         g.DevGive(ItemIds.Coins, 1000000);
+        g.DevGive("bar_bronze", 10);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
     }
@@ -951,16 +959,18 @@ static class Tests
         var w = new Wiki(content);
         string text = TipText(w.Page(w.Find(WikiKind.Node, "npc_merchant"), g));
         Check(text.Contains("Loot (per successful pickpocket)|Gold Ring|×1  ·  0.5% chance  ·  Very rare"), "wiki loot rarity: " + text);
-        Check(text.Contains("|Coins|×30–80  ·  always"), "coins always");
+        Check(text.Contains("|Coins|×24–64  ·  always"), "coins always");
     }
 
     static void TheftChance()
     {
         var farmer = content.Node("thieving", "npc_farmer");
-        Check(Math.Abs(TheftDef.Chance(farmer, 1, 1) - (0.55 + 0.003)) < 1e-9, "55% + mastery at the NPC's level");
-        Check(Math.Abs(TheftDef.Chance(farmer, 21, 1) - (0.55 + 0.30 + 0.003)) < 1e-9, "+1.5% per level above");
-        Check(TheftDef.Chance(farmer, 99, 99) == 0.95, "capped at 95%");
+        Check(Math.Abs(TheftDef.Chance(farmer, 1, 1) - (0.50 + 0.005)) < 1e-9, "50% + mastery at the NPC's level");
+        Check(Math.Abs(TheftDef.Chance(farmer, 21, 1) - (0.50 + 0.20 + 0.005)) < 1e-9, "+1% per level above");
+        Check(TheftDef.Chance(farmer, 99, 99) == 1.0, "capped at 100%");
         var noble = content.Node("thieving", "npc_noble");
+        Check(TheftDef.Chance(noble, 99, 99) == 1.0 && TheftDef.Chance(noble, 75, 50) == 1.0, "every NPC reaches 100% (idle-safe)");
+        Check(TheftDef.Chance(noble, 50, 1) < 0.6, "a new NPC is risky");
         Check(noble.Theft != null && noble.LevelRequired == 50, "noble is a mark");
     }
 
@@ -1095,6 +1105,31 @@ static class Tests
         foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
     }
 
+    static void LoopUses()
+    {
+        var cook = content.Node("cooking", "cook_shrimp");
+        bool log = false;
+        foreach (var i in cook.Inputs) if (i.ItemId == "log_normal") log = true;
+        Check(log && cook.Xp == 12, "cooking burns a log per action, 12 xp");
+        foreach (var u in content.UpgradeList)
+            if (u.Kind == UpgradeKind.Tool) Check(u.Materials.Count == 1 && u.Materials[0].ItemId == "bar_" + u.Material, u.Id + " costs its bars");
+        // Combat feeds the other skills: each monster drops coins and at least one material.
+        foreach (var m in content.MonsterList)
+        {
+            bool coins = false, mat = false;
+            foreach (var d in m.Drops) { if (d.ItemId == ItemIds.Coins) coins = true; if (content.IsMaterial(d.ItemId)) mat = true; }
+            Check(coins && mat, m.Id + " drops coins and materials");
+        }
+        // Daily "Make" task hint names what's missing.
+        var g = NewGame();
+        var t = new DailyTask { Kind = DailyKind.Make, SkillId = "cooking", TargetId = "shrimp", Amount = 10 };
+        Check(Dailies.MissingMaterials(g, t) == "Raw Shrimp, Logs", "missing both: " + Dailies.MissingMaterials(g, t));
+        g.State.Bank.Add("raw_shrimp", 1);
+        g.State.Bank.Add("log_normal", 1);
+        Check(Dailies.MissingMaterials(g, t) == null, "nothing missing");
+        Check(Dailies.MissingMaterials(g, new DailyTask { Kind = DailyKind.Train, SkillId = "cooking", Amount = 60 }) == null, "only Make tasks");
+    }
+
     static void BankLockSell()
     {
         var g = NewGame();
@@ -1102,13 +1137,16 @@ static class Tests
         g.State.Bank.Add("bar_bronze", 5);    // 8g
         g.State.Bank.Add("shrimp", 4);        // 3g, food
         g.State.FoodItemId = "shrimp";
+        g.State.Bank.Add("feather", 7);       // 1g, not a material
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
-        Check(g.ValueOfSellAll() == 10, "sell-all value skips locked and food");
-        Check(g.SellAllUnlocked() == 10 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 7, "sell all keeps materials (logs) by default");
+        g.State.SellAllKeepsMaterials = false;
+        Check(g.ValueOfSellAll() == 17, "sell-all value skips locked and food");
+        Check(g.SellAllUnlocked() == 17 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
+        Check(s.LockedItems.Contains("bar_bronze") && !s.SellAllKeepsMaterials, "locks and keep-materials saved");
         g.SetLocked("bar_bronze", false);
         Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
     }

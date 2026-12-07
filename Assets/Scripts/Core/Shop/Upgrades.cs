@@ -14,7 +14,7 @@ namespace Rovlem
     }
 
     /// <summary>
-    /// Something the shop sells for coins that makes a skill faster. Data only: adding a 4th worker
+    /// Something the shop sells for coins (and for tools, bars) that makes a skill faster. Data only: adding a 4th worker
     /// or a new tool tier is one more definition in ContentDb, no code.
     /// </summary>
     public sealed class UpgradeDef
@@ -35,6 +35,8 @@ namespace Rovlem
         public double Value { get; set; }
         /// <summary>Tools: "bronze", "iron", "steel" (art and scene visuals use it).</summary>
         public string Material { get; set; }
+        /// <summary>Items used up when buying, besides coins (tools: bars of their metal).</summary>
+        public readonly List<ItemStack> Materials = new List<ItemStack>();
 
         public UpgradeDef()
         {

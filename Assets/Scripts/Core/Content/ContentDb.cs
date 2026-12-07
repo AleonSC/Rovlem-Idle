@@ -48,19 +48,19 @@ namespace Rovlem
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
-            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(3, 10),
+            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(2, 8),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(8, 20),
+            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(6, 16),
                 new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(15, 40),
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(12, 32),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
                 new Drop("bar_steel", 1, 1, 0.02));
-            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 35, 40, 4, Coins(30, 80),
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 35, 40, 4, Coins(24, 64),
                 new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005));
-            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(80, 200),
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(64, 160),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.02));
 
@@ -71,7 +71,8 @@ namespace Rovlem
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
-            Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 30, "shrimp", new ItemStack("raw_shrimp", 1));
+            // Every cooking action burns a log on the fire.
+            Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1), new ItemStack("log_normal", 1));
 
             // ---- Combat skills ----
             Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
@@ -83,11 +84,17 @@ namespace Rovlem
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
             chicken.Drops.Add(new Drop("feather", 5, 15));
             chicken.Drops.Add(new Drop("bones"));
+            chicken.Drops.Add(new Drop("coins", 1, 6, 0.5));
+            chicken.Drops.Add(new Drop("raw_shrimp", 1, 3, 0.25));
+            chicken.Drops.Add(new Drop("log_normal", 1, 3, 0.25));
 
             var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 25, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
-            goblin.Drops.Add(new Drop("coins", 3, 20, 0.8));
-            goblin.Drops.Add(new Drop("ore_copper", 1, 3, 0.1));
+            goblin.Drops.Add(new Drop("coins", 8, 30, 0.8));
+            goblin.Drops.Add(new Drop("ore_copper", 2, 5, 0.3));
+            goblin.Drops.Add(new Drop("ore_tin", 2, 5, 0.3));
+            goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
+            goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
 
             // ---- Pets: one per skill, found while training it ----
             Pet(c, "pet_woodcutting", "Bark the Beaver", "woodcutting", "Gnaws through logs faster than you can swing.");
@@ -124,17 +131,19 @@ namespace Rovlem
             var skill = c.Skill(skillId);
             string prev = null;
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Cut = 0.05 },
-                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Cut = 0.10 },
-                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Cut = 0.15 } })
+                new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Cut = 0.05, Bars = 10 },
+                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Cut = 0.10, Bars = 25 },
+                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Cut = 0.15, Bars = 40 } })
             {
                 var id = skillId + "_tool_" + t.M;
-                c.AddUpgrade(new UpgradeDef
+                var tu = c.AddUpgrade(new UpgradeDef
                 {
                     Id = id, Name = t.N + " " + tool, SkillId = skillId, Kind = UpgradeKind.Tool, Material = t.M,
                     LevelRequired = t.Lvl, BaseCost = t.Cost, Value = t.Cut, Requires = prev,
                     Description = "-" + System.Math.Round(t.Cut * 100) + "% " + skill.Name + " action time",
                 });
+                // Tools are forged from Smithing's bars: this is what bars are for.
+                tu.Materials.Add(new ItemStack("bar_" + t.M, t.Bars));
                 prev = id;
             }
 

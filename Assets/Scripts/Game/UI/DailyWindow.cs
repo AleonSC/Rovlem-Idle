@@ -25,7 +25,7 @@ namespace Rovlem.Unity.UI
         {
             public VisualElement Root;
             public Bar Bar;
-            public Label Progress, Reward;
+            public Label Progress, Reward, Missing;
             public Button Claim;
         }
 
@@ -70,7 +70,7 @@ namespace Rovlem.Unity.UI
             if (d.Day != builtDay) Build();
 
             var s = new Stamp().Add(d.Streak).Add(d.BestStreak).Add(d.BonusClaimed).Add(st.Stats.Get(Stat.CoinsFromDailies)).Add(st.TotalLevel(game.Content));
-            foreach (var t in d.Tasks) s = s.Add(t.Done(st)).Add(t.Claimed);
+            foreach (var t in d.Tasks) s = s.Add(t.Done(st)).Add(t.Claimed).Add((long)(Dailies.MissingMaterials(game, t) ?? "").GetHashCode());
             if (s.Changed(ref stamp)) Fill();
             Ui.SetText(resetText, "New tasks in " + Format.Duration(Dailies.UntilReset(game.Now()).TotalSeconds) + "  ·  progress counts offline, with workers and the queue");
         }
@@ -102,6 +102,8 @@ namespace Rovlem.Unity.UI
                 meta.Add(r.Progress);
                 meta.Add(r.Reward);
                 col.Add(meta);
+                r.Missing = Ui.Text("", "danger-text", "small", "daily-missing");
+                col.Add(r.Missing);
                 r.Root.Add(col);
                 r.Claim = Ui.Btn("Claim", () => Claim(index), "btn-primary", "btn-small", "daily-claim");
                 r.Root.Add(r.Claim);
@@ -134,6 +136,9 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(r.Reward, (t.Claimed ? "claimed " : "+") + Format.Compact(Dailies.RewardFor(game, t)) + " coins");
                 Ui.SetText(r.Claim, t.Claimed ? "Done" : done ? "Claim" : "…");
                 r.Claim.SetEnabled(done && !t.Claimed);
+                string missing = Dailies.MissingMaterials(game, t);
+                Ui.SetText(r.Missing, missing == null ? "" : "Out of " + missing + ": gather more to keep going");
+                Ui.Show(r.Missing, missing != null);
                 r.Root.EnableInClassList("ready", done && !t.Claimed);
                 r.Root.EnableInClassList("claimed", t.Claimed);
             }

@@ -330,6 +330,11 @@ namespace Rovlem
                     foreach (var i in n.Inputs)
                         if (i.ItemId == it.Id)
                             uses.Add(s.Name + ": " + n.Name, "needs " + i.Count + " per action  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
+            foreach (var u in c.UpgradeList)
+                foreach (var m in u.Materials)
+                    if (m.ItemId == it.Id)
+                        uses.Add("Shop: " + u.Name, m.Count + " needed  ·  " + c.Skill(u.SkillId).Name + " Lv " + u.LevelRequired,
+                            Find(WikiKind.Upgrade, u.Id), st.UpgradeLevel(u.Id) > 0 ? ToneGood : 0);
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
@@ -394,7 +399,7 @@ namespace Rovlem
             {
                 p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught hurts and stuns you.";
                 var t = p.NewSection("Pickpocketing");
-                t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (55% at level " + n.LevelRequired + ", +1.5% per level, +0.3% per mastery, max 95%)");
+                t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (50% at level " + n.LevelRequired + ", +1% per level, +0.5% per mastery, up to 100%)");
                 t.Add("When caught", "1–" + n.Theft.MaxHit + " damage and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
@@ -476,6 +481,12 @@ namespace Rovlem
             }
             o.Add("Owned", u.MaxLevel == 1 ? (lvl > 0 ? "Yes" : "No") : lvl + " / " + u.MaxLevel, null, lvl > 0 ? ToneGood : 0);
             if (lvl < u.MaxLevel) o.Add(u.MaxLevel > 1 ? "Next level costs" : "Costs", Format.Whole(u.CostAt(lvl)) + "g");
+            foreach (var m in u.Materials)
+            {
+                long own = st.Bank.Count(m.ItemId);
+                o.Add("Also costs", Format.Whole(m.Count) + " " + ItemName(m.ItemId) + "  (you have " + Format.Compact(own) + ")",
+                    Find(WikiKind.Item, m.ItemId), lvl > 0 ? 0 : own >= m.Count ? ToneGood : ToneBad);
+            }
             if (u.MaxLevel > 1)
             {
                 long all = 0;

@@ -28,10 +28,10 @@ namespace Rovlem
         public const double PetAverageHours = 30;
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
         // Thieving (TheftDef.Chance)
-        public const double TheftBaseChance = 0.55;
-        public const double TheftChancePerLevel = 0.015;
-        public const double TheftChancePerMastery = 0.003;
-        public const double TheftMaxChance = 0.95;
+        public const double TheftBaseChance = 0.50;
+        public const double TheftChancePerLevel = 0.01;
+        public const double TheftChancePerMastery = 0.005;
+        public const double TheftMaxChance = 1.0;
 
         public const double PetXpBonus = 0.03;
     }

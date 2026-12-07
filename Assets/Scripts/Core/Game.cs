@@ -457,13 +457,20 @@ namespace Rovlem
             else State.LockedItems.Remove(itemId);
         }
 
-        /// <summary>What "Sell all unlocked" would sell: every unlocked item except coins and your combat food.</summary>
+        /// <summary>
+        /// What "Sell all unlocked" would sell: every unlocked item except coins and your combat food, and while
+        /// <see cref="GameState.SellAllKeepsMaterials"/> is on (the default), materials too (<see cref="IsMaterial"/>).
+        /// </summary>
         public bool SellsWithAll(string itemId)
         {
             var item = Content.Item(itemId);
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
-                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId;
+                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId
+                && !(State.SellAllKeepsMaterials && IsMaterial(itemId));
         }
+
+        /// <summary>Used by something: a recipe input (ores, raw food, logs) or a shop upgrade's cost (bars).</summary>
+        public bool IsMaterial(string itemId) { return Content.IsMaterial(itemId); }
 
         public long ValueOfSellAll()
         {
@@ -557,6 +564,11 @@ namespace Rovlem
             if (locked != null) return locked;
             long cost = u.CostAt(lvl);
             if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            foreach (var m in u.Materials)
+            {
+                long have = State.Bank.Count(m.ItemId);
+                if (have < m.Count) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
+            }
             return null;
         }
 
@@ -577,6 +589,7 @@ namespace Rovlem
             var u = Content.Upgrade(upgradeId);
             long cost = u.CostAt(State.UpgradeLevel(u.Id));
             State.Bank.TryRemove(ItemIds.Coins, cost);
+            foreach (var m in u.Materials) State.Bank.TryRemove(m.ItemId, m.Count);
             State.Upgrades[u.Id] = State.UpgradeLevel(u.Id) + 1;
             State.Stats.Add(Stat.CoinsSpent, cost);
             State.Stats.Add(Stat.Bought(u.Id), 1);

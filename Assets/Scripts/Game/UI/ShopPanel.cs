@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Rovlem.Util;
@@ -33,6 +34,7 @@ namespace Rovlem.Unity.UI
         {
             public Button Button;
             public long Cost;
+            public UpgradeDef Upgrade;
         }
 
         sealed class SellRow
@@ -138,19 +140,23 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             // Rebuild only when something that changes a card's layout changed.
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
-            foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
+            foreach (var u in game.Content.UpgradesForSkill(skillId))
+            {
+                sig = sig.Add(st.UpgradeLevel(u.Id));
+                foreach (var m in u.Materials) sig = sig.Add(st.Bank.Count(m.ItemId)); // "12 / 25 Iron Bars"
+            }
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins only change which Buy buttons are enabled.
-            long coins = st.Coins;
-            if (!new Stamp().Add(coins).Changed(ref coinsStamp) && !rebuilt) return;
+            if (!new Stamp().Add(st.Coins).Changed(ref coinsStamp) && !rebuilt) return;
             foreach (var b in buyButtons)
             {
-                bool can = coins >= b.Cost;
+                string why = game.CanBuy(b.Upgrade.Id);
+                bool can = why == null;
                 b.Button.SetEnabled(can);
                 b.Button.EnableInClassList("btn-primary", can);
                 b.Button.EnableInClassList("btn-secondary", !can);
-                b.Button.tooltip = can ? null : "Need " + Format.Compact(b.Cost - coins) + " more coins";
+                b.Button.tooltip = why;
             }
         }
 
@@ -223,8 +229,23 @@ namespace Rovlem.Unity.UI
                 return card;
             }
             long cost = u.CostAt(lvl);
+            if (u.Materials.Count > 0)
+            {
+                // Bars it's forged from: icon, "12 / 25 Iron Bars" (red while short).
+                var mats = Ui.Div("row", "upgrade-mats");
+                foreach (var m in u.Materials)
+                {
+                    long own = game.State.Bank.Count(m.ItemId);
+                    var chip = Ui.Div("row", "upgrade-mat");
+                    chip.Add(ItemIcon.Make(game.Content.Item(m.ItemId), m.ItemId, "upgrade-mat-icon"));
+                    chip.Add(Ui.Text(Format.Compact(Math.Min(own, m.Count)) + " / " + Format.Whole(m.Count) + " " + game.Content.ItemName(m.ItemId),
+                        "small", own >= m.Count ? "good-text" : "danger-text"));
+                    mats.Add(chip);
+                }
+                card.Add(mats);
+            }
             var buy = Ui.Btn("Buy  " + Format.Compact(cost) + "g", () => Buy(u), "buy-btn");
-            buyButtons.Add(new BuyButton { Button = buy, Cost = cost });
+            buyButtons.Add(new BuyButton { Button = buy, Cost = cost, Upgrade = u });
             card.Add(buy);
             return card;
         }

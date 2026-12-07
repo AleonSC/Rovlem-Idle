@@ -184,6 +184,25 @@ namespace Rovlem
             return n;
         }
 
+        /// <summary>
+        /// For a Make task: the inputs you have none of (enough for one action), e.g. "Raw Shrimp, Logs". Null when
+        /// nothing is missing or the task isn't a Make task. The daily window shows it as a hint.
+        /// </summary>
+        public static string MissingMaterials(Game g, DailyTask t)
+        {
+            if (t.Kind != DailyKind.Make || t.Complete(g.State)) return null;
+            var skill = g.Content.Skill(t.SkillId);
+            if (skill == null) return null;
+            foreach (var n in skill.Nodes)
+            {
+                if (n.Inputs.Count == 0 || n.Outputs.Count == 0 || n.Outputs[0].ItemId != t.TargetId) continue;
+                var missing = new List<string>();
+                foreach (var i in n.Inputs) if (g.State.Bank.Count(i.ItemId) < i.Count) missing.Add(g.Content.ItemName(i.ItemId));
+                return missing.Count == 0 ? null : string.Join(", ", missing.ToArray());
+            }
+            return null;
+        }
+
         static void Pay(Game g, long coins)
         {
             g.State.Bank.Add(ItemIds.Coins, coins);
