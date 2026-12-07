@@ -802,7 +802,7 @@ static class Tests
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
         Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
-        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores, logs; not feathers");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && !content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores; not logs or feathers");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
@@ -1108,9 +1108,7 @@ static class Tests
     static void LoopUses()
     {
         var cook = content.Node("cooking", "cook_shrimp");
-        bool log = false;
-        foreach (var i in cook.Inputs) if (i.ItemId == "log_normal") log = true;
-        Check(log && cook.Xp == 12, "cooking burns a log per action, 12 xp");
+        Check(cook.Inputs.Count == 1 && cook.Inputs[0].ItemId == "raw_shrimp" && cook.Xp == 12, "cooking takes only raw food, 12 xp");
         foreach (var u in content.UpgradeList)
             if (u.Kind == UpgradeKind.Tool) Check(u.Materials.Count == 1 && u.Materials[0].ItemId == "bar_" + u.Material, u.Id + " costs its bars");
         // Combat feeds the other skills: each monster drops coins and at least one material.
@@ -1123,9 +1121,8 @@ static class Tests
         // Daily "Make" task hint names what's missing.
         var g = NewGame();
         var t = new DailyTask { Kind = DailyKind.Make, SkillId = "cooking", TargetId = "shrimp", Amount = 10 };
-        Check(Dailies.MissingMaterials(g, t) == "Raw Shrimp, Logs", "missing both: " + Dailies.MissingMaterials(g, t));
+        Check(Dailies.MissingMaterials(g, t) == "Raw Shrimp", "missing raw shrimp: " + Dailies.MissingMaterials(g, t));
         g.State.Bank.Add("raw_shrimp", 1);
-        g.State.Bank.Add("log_normal", 1);
         Check(Dailies.MissingMaterials(g, t) == null, "nothing missing");
         Check(Dailies.MissingMaterials(g, new DailyTask { Kind = DailyKind.Train, SkillId = "cooking", Amount = 60 }) == null, "only Make tasks");
     }
@@ -1138,12 +1135,13 @@ static class Tests
         g.State.Bank.Add("shrimp", 4);        // 3g, food
         g.State.FoodItemId = "shrimp";
         g.State.Bank.Add("feather", 7);       // 1g, not a material
+        g.State.Bank.Add("ore_tin", 3);       // 2g, a material
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
-        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 7, "sell all keeps materials (logs) by default");
+        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 17, "sell all keeps materials (ore) by default");
         g.State.SellAllKeepsMaterials = false;
-        Check(g.ValueOfSellAll() == 17, "sell-all value skips locked and food");
-        Check(g.SellAllUnlocked() == 17 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.ValueOfSellAll() == 23, "sell-all value skips locked and food");
+        Check(g.SellAllUnlocked() == 23 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze") && !s.SellAllKeepsMaterials, "locks and keep-materials saved");

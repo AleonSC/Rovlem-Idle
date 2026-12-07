@@ -67,7 +67,7 @@ namespace Rovlem
         HashSet<string> materials;
 
         /// <summary>
-        /// Item something uses up: a recipe input (ores, raw food, logs) or a shop upgrade's material (bars).
+        /// Item something uses up: a recipe input (ores, raw food) or a shop upgrade's material (bars).
         /// Worked out on first call, so call it only once content is built.
         /// </summary>
         public bool IsMaterial(string itemId)

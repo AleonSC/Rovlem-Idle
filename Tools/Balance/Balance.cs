@@ -83,7 +83,7 @@ static class Balance
     static void Rounder(Game g)
     {
         // Train the lowest non-combat skill that can run right now. A processing skill short of materials
-        // sends the bot to gather what its best recipe is missing (tin for bronze, normal logs for cooking).
+        // sends the bot to gather what its best recipe is missing (tin for bronze, raw shrimp for cooking).
         var order = c.SkillList.Where(s => s.Kind != SkillKind.Combat).OrderBy(s => g.State.Level(s.Id));
         foreach (var s in order)
         {

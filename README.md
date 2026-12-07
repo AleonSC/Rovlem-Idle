@@ -70,7 +70,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **The loop**: every product feeds something.
-  - Gathering feeds processing: ores → Smithing bars; raw shrimp + **1 normal log per action** (fuel) → Cooking (12 XP).
+  - Gathering feeds processing: ores → Smithing bars; raw shrimp → Cooking (12 XP).
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40 bars).
   - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars.
@@ -87,7 +87,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
   Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
-  upgrade uses up (`GameContent.IsMaterial`: ores, coal, logs, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+  upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   speed, about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so

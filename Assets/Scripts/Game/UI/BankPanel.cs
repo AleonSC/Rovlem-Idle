@@ -71,7 +71,7 @@ namespace Rovlem.Unity.UI
             }
             tools.Add(sortRow);
             keepBtn = Ui.Btn("Keep materials", () => { game.State.SellAllKeepsMaterials = !game.State.SellAllKeepsMaterials; MarkKeep(); }, "chip", "bank-keep");
-            keepBtn.tooltip = "Sell all skips ores, logs, raw food and bars: things a skill or the shop uses up.";
+            keepBtn.tooltip = "Sell all skips ores, raw food and bars: things a skill or the shop uses up.";
             tools.Add(keepBtn);
             sellAllBtn = Ui.Btn("Sell all unlocked", SellAllClicked, "btn-danger", "btn-small", "bank-sell-all");
             tools.Add(sellAllBtn);

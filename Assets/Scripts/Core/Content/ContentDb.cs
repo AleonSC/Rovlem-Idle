@@ -71,8 +71,7 @@ namespace Rovlem
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
-            // Every cooking action burns a log on the fire.
-            Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1), new ItemStack("log_normal", 1));
+            Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
 
             // ---- Combat skills ----
             Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");

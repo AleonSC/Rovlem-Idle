@@ -469,7 +469,7 @@ namespace Rovlem
                 && !(State.SellAllKeepsMaterials && IsMaterial(itemId));
         }
 
-        /// <summary>Used by something: a recipe input (ores, raw food, logs) or a shop upgrade's cost (bars).</summary>
+        /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>
         public bool IsMaterial(string itemId) { return Content.IsMaterial(itemId); }
 
         public long ValueOfSellAll()
