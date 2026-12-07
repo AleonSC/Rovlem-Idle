@@ -43,8 +43,7 @@ namespace Rovlem.Unity.UI
 
             runningBox = Ui.Div("card", "queue-running");
             Root.Add(runningBox);
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             list = Ui.Div("queue-list");
             scroll.Add(list);
             Root.Add(scroll);

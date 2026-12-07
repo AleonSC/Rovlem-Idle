@@ -75,8 +75,7 @@ namespace Rovlem.Unity.UI
                 skillChips.Add(chip);
             }
             upgradesView.Add(skillChips);
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
             upgradesView.Add(scroll);
@@ -86,8 +85,7 @@ namespace Rovlem.Unity.UI
             sellView = Ui.Div("shop-view");
             sellSummary = Ui.Text("", "dim", "small", "sell-summary");
             sellView.Add(sellSummary);
-            var sellScroll = new ScrollView();
-            sellScroll.AddToClassList("panel-scroll");
+            var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellScroll.Add(sellList);
             sellView.Add(sellScroll);

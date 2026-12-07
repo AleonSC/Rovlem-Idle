@@ -37,8 +37,7 @@ namespace Rovlem.Unity.UI
             levels = Ui.Text("", "dim", "small");
             col.Add(levels);
 
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             Root.Add(scroll);
 
             // ---- Arena ----

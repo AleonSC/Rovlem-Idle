@@ -19,7 +19,7 @@ namespace Rovlem.Unity.UI
         readonly Label resultCount;
         readonly VisualElement results;
         readonly VisualElement page;
-        readonly ScrollView pageScroll;
+        readonly Carousel pageScroll, resultsScroll;
         readonly Button back;
         readonly List<WikiEntry> history = new List<WikiEntry>();
         string lastQuery;
@@ -49,18 +49,16 @@ namespace Rovlem.Unity.UI
             var left = Ui.Div("wiki-results-col");
             resultCount = Ui.Text("", "dim", "small", "wiki-count");
             left.Add(resultCount);
-            var rs = new ScrollView();
-            rs.AddToClassList("panel-scroll");
+            resultsScroll = new Carousel("panel-scroll");
             results = Ui.Div("wiki-results");
-            rs.Add(results);
-            left.Add(rs);
+            resultsScroll.Add(results);
+            left.Add(resultsScroll);
             split.Add(left);
 
             var right = Ui.Div("card", "wiki-page-card");
             back = Ui.Btn("‹ Back", GoBack, "btn-ghost", "btn-small", "wiki-back");
             right.Add(back);
-            pageScroll = new ScrollView();
-            pageScroll.AddToClassList("panel-scroll");
+            pageScroll = new Carousel("panel-scroll");
             page = Ui.Div("wiki-page");
             pageScroll.Add(page);
             right.Add(pageScroll);
@@ -96,6 +94,7 @@ namespace Rovlem.Unity.UI
         void BuildResults(string q)
         {
             results.Clear();
+            resultsScroll.ScrollToStart();
             var found = wiki.Search(q, MaxResults);
             Ui.SetText(resultCount, q.Trim().Length == 0 ? "Everything (" + wiki.Entries.Count + ")" : found.Count == 0 ? "No matches" : found.Count + (found.Count == MaxResults ? "+" : "") + " results");
             if (found.Count == 0)
@@ -123,6 +122,7 @@ namespace Rovlem.Unity.UI
         void Show(WikiEntry e, bool remember)
         {
             if (remember && current != null && current != e) history.Add(current);
+            if (current != e) pageScroll.ScrollToStart();
             current = e;
             foreach (var r in results.Children()) r.EnableInClassList("selected", r.userData == (object)e);
             BuildPage();
@@ -133,6 +133,7 @@ namespace Rovlem.Unity.UI
             if (history.Count == 0) return;
             current = history[history.Count - 1];
             history.RemoveAt(history.Count - 1);
+            pageScroll.ScrollToStart();
             BuildPage();
         }
 

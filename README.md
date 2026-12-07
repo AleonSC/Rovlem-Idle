@@ -25,7 +25,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -112,9 +112,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Dev tools (`DevPanel.cs`, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
-- Sidebar: an endless carousel (`Carousel.cs`) with no scrollbar. The list repeats with a ◆ divider, the top and
-  bottom fade out, and gold chevrons scroll 3 entries. Wheel and drag (with fling) also work. Portrait: the bottom
-  tab strip loops sideways. If everything fits, it doesn't loop.
+- Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
+  ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
+  that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
+  tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
   Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.

@@ -1263,10 +1263,10 @@ def build(style_name):
 
 
 def ui_assets():
-    """Art/Ui: carousel edge fades (sidebar colour -> transparent) and 12x8 chevrons shown at 2x."""
+    """Art/Ui: carousel edge fades (white -> transparent; USS tints them to the background) and 12x8 chevrons shown at 2x."""
     d = os.path.join(ART, "Ui")
     os.makedirs(d, exist_ok=True)
-    panel = hexc("#1c1815")[:3]
+    panel = (255, 255, 255)
     n = 64
     ramp = [int(255 * (1 - i / (n - 1)) ** 1.6) for i in range(n)]  # opaque at the edge
     for name, size, at in (("fade_top", (1, n), lambda i: (0, i)), ("fade_bottom", (1, n), lambda i: (0, n - 1 - i)),

@@ -15,6 +15,7 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
 - If Game code uses a Unity API the stubs lack, add it to `Tools/CompileCheck/UnityStubs.cs`.
 - UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Rovlem.uss`. Set text with `Ui.SetText`
   (change-only), state with `EnableInClassList`, and put the look in USS, not C#. Portrait rules go under `.portrait`.
+  Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
 - New content (item, skill, node, monster, pet, upgrade, achievement): follow every rule in `CONTENT_RULES.md`. If
   you add a system that content must plug into, add its rule there and a check in `GameContent.Validate()` or the
   `ContentWiredIn` test.

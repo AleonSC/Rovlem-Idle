@@ -28,8 +28,7 @@ namespace Rovlem.Unity.UI
 
             Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Shared by every profile on this device."));
 
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             Root.Add(scroll);
 
             var display = Card(scroll, "Display");

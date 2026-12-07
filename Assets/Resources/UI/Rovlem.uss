@@ -184,17 +184,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-right-width: 1px; border-color: var(--border);
 }
 
-/* Endless carousel (Carousel.cs): 3 copies end to end, wrapped by one copy; faded ends + chevrons. */
+/* Carousel (Carousel.cs): every scrolling list. No scrollbar; wheel, drag or chevrons, stopping at the ends.
+   An end's fade and chevron only show while there is more that way (more-before / more-after).
+   Fades are white ramps tinted to whatever is behind the list. */
 .carousel { flex-grow: 1; overflow: hidden; }
 .carousel-track { position: absolute; left: 0; right: 0; top: 0; }
-.carousel-copy { padding: 0 8px; }
-.carousel-fade { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
-.fade-start { left: 0; right: 0; top: 0; height: 56px; }
-.fade-end { left: 0; right: 0; bottom: 0; height: 56px; }
+.carousel-fade { position: absolute; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--bg); display: none; }
+.fade-start { left: 0; right: 0; top: 0; height: 40px; }
+.fade-end { left: 0; right: 0; bottom: 0; height: 40px; }
 .carousel-chevron {
     position: absolute; left: 50%; width: 26px; height: 26px; margin-left: -13px;
     align-items: center; justify-content: center; border-radius: 13px;
-    border-width: 1px; border-color: rgba(0, 0, 0, 0); opacity: 0.8;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); opacity: 0.8; display: none;
     transition-property: opacity, background-color, border-color; transition-duration: 0.12s;
 }
 .carousel-chevron:hover { opacity: 1; background-color: var(--panel-2); border-color: var(--gold-dark); }
@@ -202,22 +203,23 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .chevron-start { top: 2px; }
 .chevron-end { bottom: 2px; }
 .chevron-icon { width: 24px; height: 16px; -unity-background-scale-mode: stretch-to-fill; }
-.carousel.no-loop .carousel-fade, .carousel.no-loop .carousel-chevron, .carousel.no-loop .carousel-divider { display: none; }
-.carousel-divider { flex-direction: row; align-items: center; justify-content: center; height: 30px; }
-.divider-line { width: 58px; height: 1px; background-color: var(--border); }
-.divider-gem { width: 8px; height: 8px; margin: 0 12px; rotate: 45deg; background-color: var(--gold-dark); }
+.carousel.more-before > .fade-start, .carousel.more-before > .chevron-start,
+.carousel.more-after > .fade-end, .carousel.more-after > .chevron-end { display: flex; }
+.card .carousel-fade { -unity-background-image-tint-color: var(--panel-2); }
 
-.carousel.horizontal .carousel-track { right: auto; bottom: 0; flex-direction: row; }
-.carousel.horizontal .carousel-copy { flex-direction: row; align-items: center; padding: 6px 0; }
-.carousel.horizontal .fade-start { right: auto; bottom: 0; width: 48px; height: auto; }
-.carousel.horizontal .fade-end { left: auto; top: 0; width: 48px; height: auto; }
-.carousel.horizontal .carousel-chevron { left: auto; top: 50%; margin-left: 0; margin-top: -13px; }
-.carousel.horizontal .chevron-start { left: 2px; }
-.carousel.horizontal .chevron-end { right: 2px; bottom: auto; }
+.carousel.horizontal > .carousel-track { right: auto; bottom: 0; flex-direction: row; align-items: center; }
+.carousel.horizontal > .fade-start { right: auto; bottom: 0; width: 48px; height: auto; }
+.carousel.horizontal > .fade-end { left: auto; top: 0; width: 48px; height: auto; }
+.carousel.horizontal > .carousel-chevron { left: auto; top: 50%; margin-left: 0; margin-top: -13px; }
+.carousel.horizontal > .chevron-start { left: 2px; }
+.carousel.horizontal > .chevron-end { right: 2px; bottom: auto; }
 .carousel.horizontal .chevron-icon { width: 16px; height: 24px; }
-.carousel.horizontal .carousel-divider { width: 30px; height: 50px; flex-direction: column; }
-.carousel.horizontal .divider-line { width: 1px; height: 14px; }
-.carousel.horizontal .divider-gem { margin: 6px 0; }
+
+/* Sidebar list */
+.nav-carousel > .carousel-track { padding: 0 8px; }
+.nav-carousel.horizontal > .carousel-track { padding: 6px 0; }
+.nav-carousel > .carousel-fade { -unity-background-image-tint-color: var(--panel); height: 56px; }
+.nav-carousel.horizontal > .carousel-fade { height: auto; }
 .nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
 .nav-icon { margin-right: 10px; }
 .action-icon { margin-right: 10px; }
