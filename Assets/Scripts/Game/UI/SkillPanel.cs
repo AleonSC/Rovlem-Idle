@@ -197,17 +197,7 @@ namespace Rovlem.Unity.UI
                 meta = Ui.Text("", "dim", "small");
                 body.Add(meta);
 
-                if (node.Theft != null) body.Add(LootTable(panel.game.Content, node));
-                else
-                {
-                    var outIds = new List<string>();
-                    foreach (var d in node.Outputs) outIds.Add(d.ItemId);
-                    body.Add(WikiLinks.ItemList(panel.game.Content, "Gives", outIds, i =>
-                    {
-                        var r = Rarity.Of(node.Outputs[i]);
-                        return r == DropRarity.Always ? null : "(" + Rarity.Name(r).ToLowerInvariant() + ")";
-                    }, "node-gives"));
-                }
+                if (node.Outputs.Count > 0) body.Add(LootTable(panel.game.Content, node));
                 if (node.Inputs.Count > 0)
                 {
                     // "Needs 1 Copper Ore (143), 1 Tin Ore (12)": names link to the wiki, counts update live.
@@ -254,14 +244,14 @@ namespace Rovlem.Unity.UI
             /// <summary>Loot tables the player has expanded, by node id. Kept across panel rebuilds; collapsed by default.</summary>
             static readonly HashSet<string> openLoot = new HashSet<string>();
 
-            /// <summary>A pickpocket target's loot behind a clickable "Loot" header. Each row: icon, full name,
+            /// <summary>A node's outputs behind a clickable "Loot" header. Each row: icon, full name,
             /// then amount · chance · rarity on a second line so names never get squeezed.</summary>
             static VisualElement LootTable(GameContent c, NodeDef node)
             {
                 var box = Ui.Div("loot-table");
                 var head = Ui.Div("row", "loot-head");
                 head.Add(Ui.Text("Loot (" + node.Outputs.Count + ")", "loot-title"));
-                head.Add(Ui.Text("per successful pickpocket", "loot-sub"));
+                head.Add(Ui.Text(node.Theft != null ? "per successful pickpocket" : "per action", "loot-sub"));
                 head.Add(Ui.Text("▸", "loot-caret"));
                 box.Add(head);
 
