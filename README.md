@@ -60,7 +60,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
   stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
   left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
-  also ends if its action stops (out of materials, knocked out). Then the next step starts. Steps that can't start are skipped with a message. Stop or starting something by hand
+  also ends if its action stops (out of materials, knocked out). Then the next step starts. If an early stop
+  won't be reached in the step's time at today's speed (`Game.QueueStopSeconds`), the step shows a warning such as
+  "Level 99 needs about 6d 2h; this step ends after 3h". The step still ends on time. Steps that can't start are skipped with a message. Stop or starting something by hand
   pauses the queue. It runs offline and is saved.
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.

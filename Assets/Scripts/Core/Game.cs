@@ -237,6 +237,40 @@ namespace Rovlem
 
         public bool Enqueue(QueueEntry e) { string why; return Enqueue(e, out why); }
 
+        /// <summary>
+        /// About how many seconds a skill step needs to reach its early stop (N actions or level N) at
+        /// today's speed: shop boosts, mastery, pet, and for theft the success chance and stuns. -1 when
+        /// there is no early stop or no estimate (combat, unknown node). Ignores speed-ups along the way.
+        /// </summary>
+        public double QueueStopSeconds(QueueEntry e)
+        {
+            if (e.IsCombat || e.Limit == QueueLimit.UntilStops) return -1;
+            var s = Content.Skill(e.SkillId);
+            var n = s != null ? s.Node(e.NodeId) : null;
+            if (n == null) return -1;
+            double perAttempt = ActionSeconds(n), win = 1;
+            if (n.Theft != null)
+            {
+                win = TheftDef.Chance(n, State.Level(n.SkillId), State.Skill(n.SkillId).MasteryLevel(n.Id));
+                perAttempt += (1 - win) * n.Theft.StunSeconds;
+            }
+            if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;
+            double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
+            if (need <= 0) return 0;
+            var pet = Content.PetForSkill(e.SkillId);
+            double xp = n.Xp * win * (pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1);
+            return xp > 0 ? need / xp * perAttempt : -1;
+        }
+
+        /// <summary>"Level 80 needs about 2d 4h; this step ends after 3h", or null when its time is enough.</summary>
+        public string QueueStopWarning(QueueEntry e)
+        {
+            double need = QueueStopSeconds(e);
+            if (need < 0 || need <= e.SecondsLeft) return null;
+            string goal = e.Limit == QueueLimit.Level ? "Level " + e.Amount : e.Amount + " actions";
+            return goal + " needs about " + Format.Duration(need) + "; this step ends after " + Format.Minutes(e.Minutes);
+        }
+
         public void RemoveQueued(int index)
         {
             if (index < 0 || index >= State.Queue.Count) return;

@@ -18,7 +18,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement list;
         readonly Button startBtn, pauseBtn, clearBtn;
         Bar runningBar;
-        Label runningText;
+        Label runningText, runningWarn;
         readonly Bar planBar;
         readonly Label planText;
         long planStamp;
@@ -79,7 +79,12 @@ namespace Rovlem.Unity.UI
                 runningBar.Set(q.Progress(game.State));
                 var st = game.State;
                 if (new Stamp().Add(q).Add(Math.Floor(q.Elapsed)).Add(Math.Floor(q.Done)).Add(q.Limit == QueueLimit.Level ? st.Level(q.SkillId) : 0).Changed(ref statusStamp))
+                {
                     Ui.SetText(runningText, Status(q));
+                    string warn = game.QueueStopWarning(q);
+                    Ui.SetText(runningWarn, warn ?? "");
+                    Ui.Show(runningWarn, warn != null);
+                }
             }
         }
 
@@ -118,6 +123,8 @@ namespace Rovlem.Unity.UI
                 c.Add(Ui.Text(q.What(game.Content), "h2"));
                 runningText = Ui.Text("", "dim", "small");
                 c.Add(runningText);
+                runningWarn = Ui.Text("", "gold-text", "small", "queue-warn");
+                c.Add(runningWarn);
                 row.Add(c);
                 runningBox.Add(row);
                 runningBar = new Bar("bar-xp");
@@ -142,6 +149,8 @@ namespace Rovlem.Unity.UI
             c.Add(Ui.Text(e.What(game.Content), "card-title"));
             string why = Problem(e);
             if (why != null) c.Add(Ui.Text(why, "danger-text", "small"));
+            string warn = game.QueueStopWarning(e);
+            if (warn != null) c.Add(Ui.Text(warn, "gold-text", "small", "queue-warn"));
             row.Add(c);
 
             // Time: −/+ in 15 min (under an hour) or 1 h steps; Max takes all the free time.
