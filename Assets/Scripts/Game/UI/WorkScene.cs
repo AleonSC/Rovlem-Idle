@@ -146,6 +146,8 @@ namespace Rovlem.Unity.UI
             var l = new Lane { Who = who, Scale = scale, Root = Ui.Div("scene-lane", who == "player" ? "lane-main" : "lane-helper") };
             l.Worker = new AnimSprite(frame, "scene-player");
             l.Tree = new AnimSprite(frame, "scene-tree");
+            // Hovering a target (tree, rock, spot, anvil, fire, NPC) shows the node's card.
+            HoverCard.Attach(l.Tree, () => node != null ? new HoverRef(WikiKind.Node, node.Id) : new HoverRef());
             l.Tree.style.marginLeft = (48 - 26) * scale - frame; // anim.py TREE_OFFSET
             l.Popups = Ui.Div("scene-popups");
             l.Popups.pickingMode = PickingMode.Ignore;

@@ -16,7 +16,8 @@ namespace Rovlem.Unity.UI
     /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters and pets: icon, name, subtitle, a
     /// one-line summary and the short wiki page (<see cref="Wiki.Tip"/>). Attached by <see cref="ItemIcon"/>,
     /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
-    /// hover, follows the pointer, stays on screen, hides on click or when the element leaves the screen.
+    /// hover, follows the pointer, stays on screen, hides on click (back after a pause) or when the element
+    /// leaves the screen.
     /// One card for the whole UI: <see cref="UiRoot"/> calls <see cref="Install"/> and <see cref="Tick"/>.
     /// </summary>
     public static class HoverCard
@@ -71,7 +72,7 @@ namespace Rovlem.Unity.UI
             e.RegisterCallback<PointerEnterEvent>(ev => Enter(e, what, ev.position));
             e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e) { pointer = ev.position; if (shown) Place(); } });
             e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e) Hide(); });
-            e.RegisterCallback<PointerDownEvent>(ev => { if (target == e) Hide(); }, TrickleDown.TrickleDown);
+            e.RegisterCallback<PointerDownEvent>(ev => { if (target == e) Rearm(); }, TrickleDown.TrickleDown);
             return e;
         }
 
@@ -82,6 +83,15 @@ namespace Rovlem.Unity.UI
             pointer = pos;
             showAt = Time.unscaledTime + Delay;
             shown = false;
+            Ui.Show(card, false);
+        }
+
+        /// <summary>A click hides the card; it comes back after the delay once clicking stops
+        /// (e.g. clicking a work-scene target to work faster). Leaving the element ends it.</summary>
+        static void Rearm()
+        {
+            shown = false;
+            showAt = Time.unscaledTime + Delay * 3;
             Ui.Show(card, false);
         }
 
