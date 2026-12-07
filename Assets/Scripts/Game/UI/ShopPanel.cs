@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Rovlem.Util;
@@ -6,8 +7,9 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// The shop: an Upgrades tab (per skill: tool tiers, repeatable know-how, extra workers) and a Sell
-    /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade cards rebuild only when coins,
-    /// owned upgrades or the skill's level change; sell rows only when the set of items changes.
+    /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade cards rebuild only when owned
+    /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
+    /// update when the bank changes.
     /// </summary>
     public sealed class ShopPanel : Panel
     {
@@ -22,31 +24,37 @@ namespace Rovlem.Unity.UI
         readonly Dictionary<string, SellRow> sellRows = new Dictionary<string, SellRow>();
         readonly List<string> shopSkills = new List<string>();
         string skillId;
-        string upgradeSig;
+        long upgradeStamp, coinsStamp;
         bool sellDirty = true;
         bool selling;
+        readonly List<BuyButton> buyButtons = new List<BuyButton>();
+        readonly System.Action<string, long> onBank;
+
+        sealed class BuyButton
+        {
+            public Button Button;
+            public long Cost;
+            public UpgradeDef Upgrade;
+        }
 
         sealed class SellRow
         {
             public VisualElement Root;
             public Label Count;
             public Label Total;
+            public readonly List<Button> Buttons = new List<Button>();
         }
 
         public ShopPanel(Game game, Toasts toasts) : base("panel", "shop-panel")
         {
             this.game = game;
             this.toasts = toasts;
-            game.State.Bank.Changed += (id, delta) => sellDirty = true;
+            onBank = (id, delta) => sellDirty = true;
+            game.State.Bank.Changed += onBank;
             foreach (var s in game.Content.SkillList)
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill("shop"), "Shop", Theme.Gold));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Shop", "h1"));
-            col.Add(Ui.Text("Sell your goods, then spend the coins on faster skills.", "dim", "small"));
-            header.Add(col);
+            var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
             var tabs = Ui.Div("tabs");
             upgradesTab = Ui.Btn("Upgrades", () => SetTab(false), "tab");
             sellTab = Ui.Btn("Sell", () => SetTab(true), "tab");
@@ -69,8 +77,7 @@ namespace Rovlem.Unity.UI
                 skillChips.Add(chip);
             }
             upgradesView.Add(skillChips);
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
             upgradesView.Add(scroll);
@@ -80,8 +87,7 @@ namespace Rovlem.Unity.UI
             sellView = Ui.Div("shop-view");
             sellSummary = Ui.Text("", "dim", "small", "sell-summary");
             sellView.Add(sellSummary);
-            var sellScroll = new ScrollView();
-            sellScroll.AddToClassList("panel-scroll");
+            var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellScroll.Add(sellList);
             sellView.Add(sellScroll);
@@ -97,8 +103,10 @@ namespace Rovlem.Unity.UI
             if (sa != null && shopSkills.Contains(sa.Skill.Id)) SelectSkill(sa.Skill.Id);
             else if (skillId == null && shopSkills.Count > 0) SelectSkill(shopSkills[0]);
             sellDirty = true;
-            upgradeSig = null;
+            upgradeStamp = 0;
         }
+
+        public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
         void SetTab(bool sell)
         {
@@ -108,13 +116,13 @@ namespace Rovlem.Unity.UI
             Ui.Show(upgradesView, !sell);
             Ui.Show(sellView, sell);
             sellDirty = true;
-            upgradeSig = null;
+            upgradeStamp = 0;
         }
 
         void SelectSkill(string id)
         {
             skillId = id;
-            upgradeSig = null;
+            upgradeStamp = 0;
             foreach (var c in skillChips.Children()) c.EnableInClassList("selected", (string)c.userData == id);
         }
 
@@ -130,17 +138,32 @@ namespace Rovlem.Unity.UI
         {
             if (skillId == null) return;
             var st = game.State;
-            // Rebuild only when something that changes a card changed.
-            var sig = st.Coins + "|" + st.Level(skillId);
-            foreach (var u in game.Content.UpgradesForSkill(skillId)) sig += "|" + st.UpgradeLevel(u.Id);
-            if (sig == upgradeSig) return;
-            upgradeSig = sig;
-            BuildUpgrades();
+            // Rebuild only when something that changes a card's layout changed.
+            var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
+            foreach (var u in game.Content.UpgradesForSkill(skillId))
+            {
+                sig = sig.Add(st.UpgradeLevel(u.Id));
+                foreach (var m in u.Materials) sig = sig.Add(st.Bank.Count(m.ItemId)); // "12 / 25 Iron Bars"
+            }
+            bool rebuilt = sig.Changed(ref upgradeStamp);
+            if (rebuilt) BuildUpgrades();
+            // Coins only change which Buy buttons are enabled.
+            if (!new Stamp().Add(st.Coins).Changed(ref coinsStamp) && !rebuilt) return;
+            foreach (var b in buyButtons)
+            {
+                string why = game.CanBuy(b.Upgrade.Id);
+                bool can = why == null;
+                b.Button.SetEnabled(can);
+                b.Button.EnableInClassList("btn-primary", can);
+                b.Button.EnableInClassList("btn-secondary", !can);
+                b.Button.tooltip = why;
+            }
         }
 
         void BuildUpgrades()
         {
             upgradeBody.Clear();
+            buyButtons.Clear();
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
@@ -176,13 +199,13 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             int lvl = st.UpgradeLevel(u.Id);
             bool maxed = lvl >= u.MaxLevel;
-            string why = game.CanBuy(u.Id);
-            bool locked = !maxed && why != null && !why.StartsWith("Need");
+            string lockedWhy = maxed ? null : game.UpgradeLockReason(u.Id);
+            bool locked = lockedWhy != null;
 
             var card = Ui.Div("card", "upgrade-card");
             card.EnableInClassList("owned", maxed);
             card.EnableInClassList("locked", locked);
-            Theme.Tint(card, Theme.Skill(u.SkillId));
+            card.style.borderLeftColor = Theme.Skill(u.SkillId);
 
             var top = Ui.Div("row");
             var icon = Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "upgrade-icon");
@@ -202,13 +225,27 @@ namespace Rovlem.Unity.UI
             }
             if (locked)
             {
-                card.Add(Ui.Text(why, "upgrade-status", "lock-text"));
+                card.Add(Ui.Text(lockedWhy, "upgrade-status", "lock-text"));
                 return card;
             }
             long cost = u.CostAt(lvl);
-            var buy = Ui.Btn("Buy  " + Format.Compact(cost) + "g", () => Buy(u), why == null ? "btn-primary" : "btn-secondary", "buy-btn");
-            buy.SetEnabled(why == null);
-            if (why != null) buy.tooltip = why;
+            if (u.Materials.Count > 0)
+            {
+                // Bars it's forged from: icon, "12 / 25 Iron Bars" (red while short).
+                var mats = Ui.Div("row", "upgrade-mats");
+                foreach (var m in u.Materials)
+                {
+                    long own = game.State.Bank.Count(m.ItemId);
+                    var chip = Ui.Div("row", "upgrade-mat");
+                    chip.Add(ItemIcon.Make(game.Content.Item(m.ItemId), m.ItemId, "upgrade-mat-icon"));
+                    chip.Add(Ui.Text(Format.Compact(Math.Min(own, m.Count)) + " / " + Format.Whole(m.Count) + " " + game.Content.ItemName(m.ItemId),
+                        "small", own >= m.Count ? "good-text" : "danger-text"));
+                    mats.Add(chip);
+                }
+                card.Add(mats);
+            }
+            var buy = Ui.Btn("Buy  " + Format.Compact(cost) + "g", () => Buy(u), "buy-btn");
+            buyButtons.Add(new BuyButton { Button = buy, Cost = cost, Upgrade = u });
             card.Add(buy);
             return card;
         }
@@ -219,8 +256,7 @@ namespace Rovlem.Unity.UI
             if (!game.Buy(u.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
             var msg = u.Kind == UpgradeKind.Worker ? u.Name.Replace("Hire a", "Hired a") + "!" : u.Name + " bought";
             toasts.Show(msg + "  " + game.Content.Skill(u.SkillId).Name + " ×" + game.Boosts(u.SkillId).SpeedMultiplier.ToString("0.##"),
-                "toast-level", Theme.Gold, Art.Upgrade(u));
-            upgradeSig = null;
+                "toast-level", null, Art.Upgrade(u));
         }
 
         /// <summary>"×2.31 speed" pill for skill headers ("" when nothing is bought yet).</summary>
@@ -258,6 +294,9 @@ namespace Rovlem.Unity.UI
                 if (!sellRows.TryGetValue(item.Id, out row)) { row = MakeRow(item); sellRows[item.Id] = row; sellList.Add(row.Root); }
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
+                bool locked = game.State.LockedItems.Contains(item.Id);
+                row.Root.EnableInClassList("locked", locked);
+                foreach (var b in row.Buttons) b.SetEnabled(!locked);
             }
             var gone = new List<string>();
             foreach (var kv in sellRows) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
@@ -279,17 +318,13 @@ namespace Rovlem.Unity.UI
             r.Root.Add(r.Count);
             r.Total = Ui.Text("", "gold-text", "sell-total");
             r.Root.Add(r.Total);
-            r.Root.Add(Ui.Btn("1", () => Sell(item, 1), "btn-secondary", "btn-small"));
-            r.Root.Add(Ui.Btn("10", () => Sell(item, 10), "btn-secondary", "btn-small"));
-            r.Root.Add(Ui.Btn("All", () => Sell(item, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
+            r.Buttons.Add(Ui.Btn("1", () => Sell(item, 1), "btn-secondary", "btn-small"));
+            r.Buttons.Add(Ui.Btn("10", () => Sell(item, 10), "btn-secondary", "btn-small"));
+            r.Buttons.Add(Ui.Btn("All", () => Sell(item, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
+            foreach (var b in r.Buttons) r.Root.Add(b);
             return r;
         }
 
-        void Sell(ItemDef item, long count)
-        {
-            count = System.Math.Min(count, game.State.Bank.Count(item.Id));
-            long coins = game.SellItem(item.Id, count);
-            if (coins > 0) toasts.Show("Sold " + Format.Compact(count) + " " + item.Name + " for " + Format.Compact(coins) + "g", "toast-info", Theme.Gold, Art.Item(ItemIds.Coins));
-        }
+        void Sell(ItemDef item, long count) { toasts.Sell(game, item.Id, count); }
     }
 }

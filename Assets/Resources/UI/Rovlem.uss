@@ -1,8 +1,7 @@
 /* Rovlem Idle: "modern medieval fantasy". Dark stone panels, parchment text, gold accents.
-   Shared colours are here; content colours (skills, item categories) are in UiKit.cs Theme.
-   The palette below is the default Theme cosmetic (theme_stone). Other themes and frames are at the end
-   ("Cosmetics"): use these variables, not hex colours, so every theme can recolour it (a core test checks).
-   Only black shadows and transparent borders are written literally. */
+   Every colour is a variable here (a core test rejects hard-coded ones; only black shadows and transparent
+   borders are literal). The first block is the default Theme cosmetic (theme_stone); other themes and frames
+   are at the end ("Cosmetics") and override these. Skill colours come from content (SkillDef.Color). */
 
 :root, .theme_stone {
     --bg: #12100e;
@@ -19,19 +18,14 @@
     --btn-hover: #3c3229;
     --text: #efe3cc;
     --text-dim: #a8977e;
+    --text-faint: rgba(239, 227, 204, 0.6);
+    --text-ghost: rgba(239, 227, 204, 0.3);
     --gold: #d9ad55;
     --gold-bright: #f3cd75;
     --gold-dark: #8a6a2c;
-    --on-gold: #1c1408;
     --gold-pale: #fff0c4;
+    --on-gold: #1c1408;
     --on-tone: rgba(20, 14, 8, 0.85);
-    --text-faint: rgba(239, 227, 204, 0.6);
-    --text-ghost: rgba(239, 227, 204, 0.3);
-    --silhouette: rgba(8, 6, 5, 0.92);
-    --scrim: rgba(5, 4, 3, 0.75);
-    --scrim-light: rgba(0, 0, 0, 0.45);
-    --scrim-panel: rgba(18, 16, 14, 0.7);
-    --scene-sky: #232b38;
     --danger: #c2483f;
     --danger-light: #e0675e;
     --danger-bright: #ff7a6e;
@@ -43,53 +37,29 @@
     --good: #79a85a;
     --steel: #6489b3;
     --steel-light: #a9c3e0;
-    --tone: var(--gold);
+    --silhouette: rgba(8, 6, 5, 0.92);
+    --scrim: rgba(5, 4, 3, 0.75);
+    --scrim-light: rgba(0, 0, 0, 0.45);
+    --scrim-panel: rgba(18, 16, 14, 0.7);
+    --tooltip-bg: rgba(24, 20, 17, 0.97);
+    --scene-sky: #232b38;
 }
 
-/* Content colours (Theme in UiKit.cs picks one as a tone). A theme may override any of these too. */
+/* Content colours (not per theme, but a theme may override them too). */
 :root {
     --pet: #e7a2a8;
     --pet-light: #ffd9de;
     --pet-bg: #3a2a2c;
-    --skill-woodcutting: #79a85a;
-    --skill-mining: #b07a4f;
-    --skill-fishing: #4f97bd;
-    --skill-smithing: #d0663c;
-    --skill-cooking: #d99a3f;
-    --skill-thieving: #9a72c4;
-    --skill-attack: #c2483f;
-    --skill-strength: #a8743a;
-    --skill-defence: #6489b3;
-    --skill-hitpoints: #c9566b;
+    --flame: #e2512b;
+    --flame-tip: #f59a2f;
     --cat-resource: #7a6a52;
     --cat-bar: #8f8f9a;
     --cat-food: #c0763a;
     --cat-equipment: #6489b3;
+    --cat-currency: #d9ad55;
     --cat-misc: #6f6475;
+    --cat-unknown: #8c7c66;
 }
-
-/* Tones (Theme in UiKit.cs): set --tone; toned parts paint with var(--tone). */
-.tone-gold { --tone: var(--gold); }
-.tone-danger { --tone: var(--danger); }
-.tone-good { --tone: var(--good); }
-.tone-steel { --tone: var(--steel); }
-.tone-dim { --tone: var(--text-dim); }
-.tone-pet { --tone: var(--pet); }
-.tone-skill-woodcutting { --tone: var(--skill-woodcutting); }
-.tone-skill-mining { --tone: var(--skill-mining); }
-.tone-skill-fishing { --tone: var(--skill-fishing); }
-.tone-skill-smithing { --tone: var(--skill-smithing); }
-.tone-skill-cooking { --tone: var(--skill-cooking); }
-.tone-skill-thieving { --tone: var(--skill-thieving); }
-.tone-skill-attack { --tone: var(--skill-attack); }
-.tone-skill-strength { --tone: var(--skill-strength); }
-.tone-skill-defence { --tone: var(--skill-defence); }
-.tone-skill-hitpoints { --tone: var(--skill-hitpoints); }
-.tone-cat-resource { --tone: var(--cat-resource); }
-.tone-cat-bar { --tone: var(--cat-bar); }
-.tone-cat-food { --tone: var(--cat-food); }
-.tone-cat-equipment { --tone: var(--cat-equipment); }
-.tone-cat-misc { --tone: var(--cat-misc); }
 
 /* ---------------- Base ---------------- */
 
@@ -123,7 +93,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     width: 10px; height: 10px;
     border-radius: 5px;
     margin-right: 10px;
-    background-color: var(--tone);
+    background-color: var(--gold);
     flex-shrink: 0;
 }
 
@@ -137,7 +107,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 
 /* Frame cosmetics (see "Cosmetics" at the end). Here, before the card variants, so their states
-   (active, hover, found) still win. */
+   (active, hover, found) still win. ".frame-swatch.<id>" is the Appearance preview. */
 .frame_gilded .card, .frame-swatch.frame_gilded {
     border-width: 2px; border-color: var(--gold-dark); border-top-color: var(--gold); border-radius: 12px;
 }
@@ -183,7 +153,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-color: var(--border-dark);
     overflow: hidden;
 }
-.bar-fill { height: 100%; width: 0; background-color: var(--tone); border-radius: 4px; }
+.bar-fill { height: 100%; width: 0; background-color: var(--gold); border-radius: 4px; }
 .bar-thin { height: 4px; border-width: 0; border-radius: 2px; margin-top: 4px; }
 .bar-xp { height: 10px; margin: 8px 0 4px 0; }
 .bar-hp { height: 14px; border-radius: 7px; margin-top: 10px; }
@@ -265,17 +235,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-right-width: 1px; border-color: var(--border);
 }
 
-/* Endless carousel (Carousel.cs): 3 copies end to end, wrapped by one copy; faded ends + chevrons. */
+/* Carousel (Carousel.cs): every scrolling list. No scrollbar; wheel, drag or chevrons, stopping at the ends.
+   An end's fade and chevron only show while there is more that way (more-before / more-after).
+   Fades are white ramps tinted to whatever is behind the list. */
 .carousel { flex-grow: 1; overflow: hidden; }
 .carousel-track { position: absolute; left: 0; right: 0; top: 0; }
-.carousel-copy { padding: 0 8px; }
-.carousel-fade { position: absolute; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--panel); }
-.fade-start { left: 0; right: 0; top: 0; height: 56px; }
-.fade-end { left: 0; right: 0; bottom: 0; height: 56px; }
+.carousel-fade { position: absolute; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--bg); display: none; }
+.fade-start { left: 0; right: 0; top: 0; height: 40px; }
+.fade-end { left: 0; right: 0; bottom: 0; height: 40px; }
 .carousel-chevron {
     position: absolute; left: 50%; width: 26px; height: 26px; margin-left: -13px;
     align-items: center; justify-content: center; border-radius: 13px;
-    border-width: 1px; border-color: rgba(0, 0, 0, 0); opacity: 0.8;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); opacity: 0.8; display: none;
     transition-property: opacity, background-color, border-color; transition-duration: 0.12s;
 }
 .carousel-chevron:hover { opacity: 1; background-color: var(--panel-2); border-color: var(--gold-dark); }
@@ -283,22 +254,23 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .chevron-start { top: 2px; }
 .chevron-end { bottom: 2px; }
 .chevron-icon { width: 24px; height: 16px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
-.carousel.no-loop .carousel-fade, .carousel.no-loop .carousel-chevron, .carousel.no-loop .carousel-divider { display: none; }
-.carousel-divider { flex-direction: row; align-items: center; justify-content: center; height: 30px; }
-.divider-line { width: 58px; height: 1px; background-color: var(--border); }
-.divider-gem { width: 8px; height: 8px; margin: 0 12px; rotate: 45deg; background-color: var(--gold-dark); }
+.carousel.more-before > .fade-start, .carousel.more-before > .chevron-start,
+.carousel.more-after > .fade-end, .carousel.more-after > .chevron-end { display: flex; }
+.card .carousel-fade { -unity-background-image-tint-color: var(--panel-2); }
 
-.carousel.horizontal .carousel-track { right: auto; bottom: 0; flex-direction: row; }
-.carousel.horizontal .carousel-copy { flex-direction: row; align-items: center; padding: 6px 0; }
-.carousel.horizontal .fade-start { right: auto; bottom: 0; width: 48px; height: auto; }
-.carousel.horizontal .fade-end { left: auto; top: 0; width: 48px; height: auto; }
-.carousel.horizontal .carousel-chevron { left: auto; top: 50%; margin-left: 0; margin-top: -13px; }
-.carousel.horizontal .chevron-start { left: 2px; }
-.carousel.horizontal .chevron-end { right: 2px; bottom: auto; }
+.carousel.horizontal > .carousel-track { right: auto; bottom: 0; flex-direction: row; align-items: center; }
+.carousel.horizontal > .fade-start { right: auto; bottom: 0; width: 48px; height: auto; }
+.carousel.horizontal > .fade-end { left: auto; top: 0; width: 48px; height: auto; }
+.carousel.horizontal > .carousel-chevron { left: auto; top: 50%; margin-left: 0; margin-top: -13px; }
+.carousel.horizontal > .chevron-start { left: 2px; }
+.carousel.horizontal > .chevron-end { right: 2px; bottom: auto; }
 .carousel.horizontal .chevron-icon { width: 16px; height: 24px; }
-.carousel.horizontal .carousel-divider { width: 30px; height: 50px; flex-direction: column; }
-.carousel.horizontal .divider-line { width: 1px; height: 14px; }
-.carousel.horizontal .divider-gem { margin: 6px 0; }
+
+/* Sidebar list */
+.nav-carousel > .carousel-track { padding: 0 8px; }
+.nav-carousel.horizontal > .carousel-track { padding: 6px 0; }
+.nav-carousel > .carousel-fade { -unity-background-image-tint-color: var(--panel); height: 56px; }
+.nav-carousel.horizontal > .carousel-fade { height: auto; }
 .nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
 .nav-icon { margin-right: 10px; }
 .action-icon { margin-right: 10px; }
@@ -331,7 +303,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .badge {
     width: 72px; height: 72px; border-radius: 12px;
     background-color: var(--well);
-    border-width: 1px; border-color: var(--border); border-bottom-width: 3px; border-bottom-color: var(--tone);
+    border-width: 1px; border-color: var(--border); border-bottom-width: 3px;
     align-items: center; justify-content: center;
     flex-shrink: 0;
 }
@@ -387,7 +359,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-art {
     height: 112px;
     background-color: var(--well);
-    border-bottom-width: 3px; border-color: var(--tone);
+    border-bottom-width: 3px;
     align-items: center; justify-content: center;
 }
 .node-sprite {
@@ -399,8 +371,32 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-status { position: absolute; top: 8px; right: 10px; font-size: 10px; letter-spacing: 1px; color: var(--gold-bright); -unity-font-style: bold; }
 .node-body { padding: 10px 12px 14px 12px; }
 .node-title { font-size: 16px; -unity-font-style: bold; margin-bottom: 2px; }
-.node-gives { font-size: 12px; color: var(--good); margin-top: 6px; }
+.card-title { font-size: 15px; -unity-font-style: bold; margin-bottom: 2px; }
 .node-needs { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+/* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
+.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
+.loot-head { align-items: center; padding: 4px 6px; }
+.loot-head:hover { background-color: var(--panel-hover); }
+.loot-title { font-size: 12px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
+.loot-sub { font-size: 10px; color: var(--text-dim); flex-grow: 1; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+.loot-caret { font-size: 12px; color: var(--gold); transition-property: rotate; transition-duration: 0.12s; }
+.loot-table.open .loot-caret { rotate: 90deg; }
+.loot-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
+.loot-table.open .loot-list { display: flex; }
+.loot-row { align-items: center; min-height: 30px; padding: 2px 0; }
+.loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
+.loot-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.loot-name { font-size: 12px; white-space: normal; }
+.loot-info { align-items: center; }
+.loot-qty { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
+.loot-chance { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
+.loot-info > .rarity { width: auto; -unity-text-align: middle-left; }
+.rarity { font-size: 10px; -unity-font-style: bold; width: 62px; -unity-text-align: middle-right; }
+.rarity-always { color: var(--text-dim); }
+.rarity-common { color: var(--text); }
+.rarity-uncommon { color: var(--good); }
+.rarity-rare { color: var(--steel); }
+.rarity-veryrare { color: var(--pet); }
 .mastery-row { margin-top: 8px; }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .lock-text {
@@ -427,7 +423,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
     font-size: 12px; -unity-font-style: bold; color: var(--text);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
 }
-.item-icon.sprite-missing { background-color: var(--tone); }
 .item-icon.sprite-missing .sprite-initials { color: var(--on-tone); }
 .icon-small .sprite-initials { font-size: 11px; }
 .item-detail { width: 260px; margin: 0 0 20px 8px; }
@@ -436,6 +431,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .item-detail .btn { margin: 10px 0 0 0; }
 .sell-row { margin-top: 6px; }
 .sell-row .btn { margin: 4px 6px 0 0; }
+.bank-tools { justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.bank-sort { margin: 0; align-items: center; }
+.bank-sort-label { margin-right: 6px; }
+.bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
+.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
+.item-tile.locked { border-color: var(--gold-dark); }
+.item-lock { position: absolute; left: 5px; top: 5px; }
+.lock-icon { width: 18px; height: 22px; }
+.bank-lock { flex-direction: row; align-items: center; }
+.bank-lock .btn-icon { margin-right: 6px; }
+.sell-row-item.locked { opacity: 0.45; }
 
 /* Combat */
 .arena { flex-direction: row; align-items: center; margin-bottom: 12px; }
@@ -531,7 +537,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out;
 }
 .toast-in { opacity: 1; translate: 0 0; }
-.toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--tone); }
+.toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
 .toast-text { margin-left: 16px; -unity-font-style: bold; }
 .toast-level { border-color: var(--gold); }
 .toast-level .toast-text { color: var(--gold-bright); }
@@ -631,7 +637,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
 .shop-group-head .dim { margin-left: 10px; }
 .upgrade-card { border-left-width: 3px; justify-content: space-between; }
-.card.upgrade-card { border-left-color: var(--tone); }
 .upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }
 .upgrade-card.owned { opacity: 0.75; }
 .upgrade-card.locked { opacity: 0.6; }
@@ -713,7 +718,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .wiki-comma { margin-left: -4px; }
 
 /* ---- F1 dev tools (DevPanel.cs) ---- */
-.dev-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: var(--scrim-light); }
+.dev-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.45); }
 .dev-window { width: 760px; max-width: 94%; height: 640px; max-height: 92%; border-color: var(--steel); border-width: 1px; }
 .dev-head { margin-bottom: 4px; }
 .dev-title { font-size: 16px; letter-spacing: 3px; -unity-font-style: bold; color: var(--steel); margin-right: 12px; }
@@ -744,46 +749,164 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .caught-pop-rise { translate: 0 -30px; opacity: 0; }
 
-/* ---------------- Cosmetics (Core/Cosmetics, AppearancePanel.cs) ----------------
-   The equipped cosmetic ids are classes on .app. A theme is just a set of the palette variables, so
-   it also styles its own preview tile. A frame restyles .card (rules next to .card, so card states still win);
-   its rules also target ".frame-swatch.<id>" so the preview shows it whatever frame is equipped. Add a cosmetic: ContentDb.Cosmetic(...) + rules here. */
+/* ---- Action queue (QueuePanel.cs) ---- */
+.queue-buttons { margin-left: auto; }
+.queue-buttons .btn { margin-left: 6px; }
+.queue-running { margin-bottom: 10px; }
+.queue-running .header-col { margin-left: 12px; }
+.queue-now { font-size: 10px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; }
+.queue-row {
+    flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
+    background-color: var(--panel-2); border-radius: 8px; border-width: 1px; border-color: var(--border);
+}
+.queue-row .header-col { margin-left: 10px; flex-grow: 1; flex-shrink: 1; }
+.queue-row .btn-small { margin-left: 3px; min-width: 30px; }
+.queue-index { width: 22px; color: var(--gold-dark); -unity-font-style: bold; }
+.queue-limit { margin-right: 10px; }
+.queue-limit-btn { min-width: 130px; }
+.queue-plan { margin-bottom: 10px; }
+.queue-plan-text { color: var(--text-dim); margin-bottom: 3px; }
+.queue-time { width: 58px; -unity-text-align: middle-center; font-size: 12px; -unity-font-style: bold; }
+.queue-end { margin: 6px 0 0 34px; }
+.queue-warn { white-space: normal; -unity-font-style: normal; }
+.portrait .queue-row { flex-wrap: wrap; }
+.portrait .queue-row .header-col { min-width: 70%; }
+.node-title-row { justify-content: space-between; }
+.queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
+.queue-add:hover { opacity: 1; }
+
+/* ---- Achievements (AchievementsPanel.cs) ---- */
+.achievement-row {
+    flex-direction: row; align-items: center; padding: 8px 12px; margin-bottom: 4px;
+    background-color: var(--panel-2); border-radius: 8px; border-width: 1px; border-color: var(--border);
+    border-left-width: 3px;
+}
+.achievement-row.unlocked { border-left-color: var(--gold); background-color: var(--panel-3); }
+.achievement-row .header-col { margin-left: 12px; flex-grow: 1; flex-shrink: 1; }
+.achievement-row .bar-thin { margin-top: 6px; }
+.achievement-right { align-items: flex-end; margin-left: 12px; min-width: 90px; }
+
+/* Settings */
+.settings-card { margin: 0 0 12px 0; }
+.settings-row { align-items: center; margin-top: 8px; }
+.settings-row .header-col { flex-grow: 1; }
+.settings-label { font-size: 15px; color: var(--text); }
+.settings-help { margin-top: 6px; }
+.settings-import { flex-grow: 1; margin-right: 6px; }
+.settings-row .btn-small { margin-left: 4px; }
+.settings-msg { margin-top: 6px; color: var(--good); }
+.switch-text { margin-right: 8px; color: var(--text-dim); width: 28px; -unity-text-align: middle-right; }
+.switch {
+    width: 44px; height: 24px; border-radius: 12px; padding: 3px;
+    background-color: var(--panel-3); border-width: 1px; border-color: var(--border);
+    transition-property: background-color, border-color; transition-duration: 0.12s;
+}
+.switch-knob {
+    width: 16px; height: 16px; border-radius: 8px; background-color: var(--text-dim);
+    transition-property: translate, background-color; transition-duration: 0.12s;
+}
+.switch.on { background-color: var(--gold-dark); border-color: var(--gold); }
+.switch.on .switch-knob { translate: 20px 0; background-color: var(--gold-bright); }
+.settings-vol-label { width: 80px; }
+.volume { flex-grow: 1; align-items: flex-end; height: 28px; }
+.volume-seg {
+    width: 14px; margin-right: 4px; border-radius: 2px;
+    background-color: var(--panel-3); border-width: 1px; border-color: var(--border);
+}
+/* Staircase: each segment 2px taller than the last. */
+.volume-seg-0 { height: 8px; } .volume-seg-1 { height: 10px; } .volume-seg-2 { height: 12px; } .volume-seg-3 { height: 14px; }
+.volume-seg-4 { height: 16px; } .volume-seg-5 { height: 18px; } .volume-seg-6 { height: 20px; } .volume-seg-7 { height: 22px; }
+.volume-seg-8 { height: 24px; } .volume-seg-9 { height: 26px; }
+.volume-seg:hover { border-color: var(--gold-dark); }
+.volume-seg.lit { background-color: var(--gold); border-color: var(--gold-bright); }
+.volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border); }
+.volume-pct { width: 40px; -unity-text-align: middle-right; }
+.scene-popup-danger { color: var(--danger); }
+
+/* Item hover card (ItemTooltip.cs) */
+.tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.item-tooltip {
+    position: absolute; padding: 10px 12px;
+    background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
+}
+.tooltip-head { align-items: center; margin-bottom: 6px; }
+.tooltip-head .header-col { margin-left: 8px; }
+.tooltip-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.tooltip-summary { white-space: normal; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+.tooltip-section { font-size: 11px; -unity-font-style: bold; color: var(--gold); margin-top: 8px; margin-bottom: 2px; letter-spacing: 1px; }
+.tooltip-line { flex-direction: row; justify-content: space-between; margin-top: 2px; }
+.tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
+.tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
+.tooltip-foot { margin-top: 8px; font-size: 11px; }
+.tooltip-name-danger { color: var(--danger); }
+.tooltip-icon { flex-shrink: 0; }
+
+/* ---------------- Tones (the fixed palette, for badges, bars and toasts) ---------------- */
+
+.badge.tone-gold { border-bottom-color: var(--gold); }
+.badge.tone-danger { border-bottom-color: var(--danger); }
+.badge.tone-good { border-bottom-color: var(--good); }
+.badge.tone-steel { border-bottom-color: var(--steel); }
+.badge.tone-pet { border-bottom-color: var(--pet); }
+.bar.tone-gold > .bar-fill { background-color: var(--gold); }
+.bar.tone-danger > .bar-fill { background-color: var(--danger); }
+.bar.tone-good > .bar-fill { background-color: var(--good); }
+.bar.tone-steel > .bar-fill { background-color: var(--steel); }
+.bar.tone-pet > .bar-fill { background-color: var(--pet); }
+/* HP bars below 30%. */
+.bar.low > .bar-fill { background-color: var(--danger); }
+.toast-pet .toast-accent { background-color: var(--pet); }
+.toast-dev .toast-accent { background-color: var(--steel); }
+.sprite-missing.unknown-item { background-color: var(--cat-unknown); }
+/* Item category (Theme.Category): the tile behind an item without art. */
+.sprite-missing.tone-cat-resource { background-color: var(--cat-resource); }
+.sprite-missing.tone-cat-bar { background-color: var(--cat-bar); }
+.sprite-missing.tone-cat-food { background-color: var(--cat-food); }
+.sprite-missing.tone-cat-equipment { background-color: var(--cat-equipment); }
+.sprite-missing.tone-cat-currency { background-color: var(--cat-currency); }
+.sprite-missing.tone-cat-misc { background-color: var(--cat-misc); }
+/* Graph legend swatches; the chart lines read their colour from these (GraphsWindow.cs). */
+.legend-swatch.tone-gold { background-color: var(--gold); }
+.legend-swatch.tone-good { background-color: var(--good); }
+
+/* ---------------- Cosmetics (Core/Cosmetics, AppearancePanel.cs, Skin.cs) ----------------
+   The equipped cosmetic ids are classes on .app. A theme is a block of palette variables, so it also styles
+   its own preview tile; it only needs the variables it changes. Frames are next to .card (above).
+   Add a cosmetic: ContentDb.Cosmetic(...) + rules here (a core test checks they exist). */
 
 .theme_ember {
     --bg: #110d0c; --bg-deep: #0a0707; --panel: #1b1412; --panel-2: #261a16; --panel-3: #33221c;
     --panel-hover: #2e1f1a; --panel-active: #36221a; --well: #160f0d;
     --border: #4a2c22; --border-dark: #2e1c16; --border-light: #6e3f2c; --btn-hover: #432a20;
     --text: #f4e0cf; --text-dim: #b08a74;
-    --gold: #e8743a; --gold-bright: #ffa35c; --gold-dark: #8c3f1d; --on-gold: #200b03;
-    --gold-pale: #ffd9b8; --on-tone: rgba(32, 11, 3, 0.85);
     --text-faint: rgba(244, 224, 207, 0.6); --text-ghost: rgba(244, 224, 207, 0.3);
+    --gold: #e8743a; --gold-bright: #ffa35c; --gold-dark: #8c3f1d; --gold-pale: #ffd9b8;
+    --on-gold: #200b03; --on-tone: rgba(32, 11, 3, 0.85);
     --silhouette: rgba(10, 7, 7, 0.92); --scrim: rgba(10, 6, 5, 0.75); --scrim-panel: rgba(27, 20, 18, 0.7);
-    --scene-sky: #2e2020;
-    --tone: var(--gold);
+    --tooltip-bg: rgba(27, 20, 18, 0.97); --scene-sky: #2e2020;
 }
 .theme_frost {
     --bg: #0d1116; --bg-deep: #080b0f; --panel: #151b23; --panel-2: #1c2430; --panel-3: #26303e;
     --panel-hover: #222c39; --panel-active: #243244; --well: #111720;
     --border: #2f3c4d; --border-dark: #1f2833; --border-light: #48596e; --btn-hover: #2d3a4b;
     --text: #e4edf5; --text-dim: #8fa1b4;
-    --gold: #8cc8e8; --gold-bright: #c2e6fa; --gold-dark: #3e6f8c; --on-gold: #06141d;
-    --gold-pale: #e6f6ff; --on-tone: rgba(6, 20, 29, 0.85);
     --text-faint: rgba(228, 237, 245, 0.6); --text-ghost: rgba(228, 237, 245, 0.3);
+    --gold: #8cc8e8; --gold-bright: #c2e6fa; --gold-dark: #3e6f8c; --gold-pale: #e6f6ff;
+    --on-gold: #06141d; --on-tone: rgba(6, 20, 29, 0.85);
     --silhouette: rgba(8, 11, 15, 0.92); --scrim: rgba(5, 8, 12, 0.75); --scrim-panel: rgba(21, 27, 35, 0.7);
-    --scene-sky: #22303f; --danger-wash: #2e1f26; --danger-wash-soft: #2a2430;
-    --tone: var(--gold);
+    --tooltip-bg: rgba(21, 27, 35, 0.97); --scene-sky: #22303f;
+    --danger-wash: #2e1f26; --danger-wash-soft: #2a2430;
 }
 .theme_grove {
     --bg: #0f120d; --bg-deep: #090b08; --panel: #171c14; --panel-2: #1f261b; --panel-3: #2a3324;
     --panel-hover: #252e20; --panel-active: #283421; --well: #131810;
     --border: #36432c; --border-dark: #232c1d; --border-light: #536643; --btn-hover: #33402a;
     --text: #e9ecd6; --text-dim: #9aa585;
-    --gold: #a8c25a; --gold-bright: #cfe27e; --gold-dark: #5a6e2a; --on-gold: #121805;
-    --gold-pale: #eef7c8; --on-tone: rgba(18, 24, 5, 0.85);
     --text-faint: rgba(233, 236, 214, 0.6); --text-ghost: rgba(233, 236, 214, 0.3);
+    --gold: #a8c25a; --gold-bright: #cfe27e; --gold-dark: #5a6e2a; --gold-pale: #eef7c8;
+    --on-gold: #121805; --on-tone: rgba(18, 24, 5, 0.85);
     --silhouette: rgba(9, 11, 8, 0.92); --scrim: rgba(6, 8, 5, 0.75); --scrim-panel: rgba(23, 28, 20, 0.7);
-    --scene-sky: #24302a;
-    --tone: var(--gold);
+    --tooltip-bg: rgba(23, 28, 20, 0.97); --scene-sky: #24302a;
 }
 
 /* Appearance panel */
@@ -808,3 +931,88 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .frame-swatch-line.short { width: 60%; background-color: var(--gold-dark); }
 .cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
 .portrait .cosmetic-card { width: 100%; margin-right: 0; }
+
+/* Last so it wins over any display rule: Ui.Show toggles it. */
+.hidden { display: none; }
+
+/* Top-bar icons and pop-up windows (Window.cs, DailyWindow.cs, GraphsWindow.cs) */
+.top-icons { margin-right: 12px; }
+.top-icon {
+    width: 40px; height: 40px; margin-right: 6px; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    transition-property: scale, border-color; transition-duration: 0.15s;
+}
+.top-icon:hover { border-color: var(--gold); scale: 1.05 1.05; }
+.top-icon.has-claim { border-color: var(--gold); background-color: var(--panel-3); }
+.top-icon.pulse { scale: 1.15 1.15; border-color: var(--gold-bright); }
+.top-icon-badge {
+    position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+    background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.window-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.window-layer {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--scrim); align-items: center; justify-content: center;
+}
+.window { width: 620px; max-width: 94%; max-height: 92%; padding: 20px 22px; border-color: var(--gold-dark); }
+.graphs-window { width: 820px; }
+.window-head { align-items: center; margin-bottom: 12px; }
+.window-head .header-col { flex-grow: 1; margin-left: 12px; }
+.window-close { align-self: flex-start; }
+.window-body { flex-shrink: 1; }
+
+/* Daily tasks */
+.daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }
+.daily-flames { margin-right: 12px; }
+.daily-flame {
+    width: 12px; height: 18px; margin-right: 3px; border-radius: 6px 6px 3px 3px;
+    background-color: var(--flame); border-bottom-width: 6px; border-color: var(--flame-tip);
+}
+.daily-streak-text { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
+.daily-task { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 10px 12px; transition-property: border-color, background-color; transition-duration: 0.2s; }
+.daily-task.ready { border-color: var(--gold); background-color: var(--panel-3); }
+.daily-task.claimed { opacity: 0.55; }
+.daily-task-col { flex-grow: 1; margin: 0 12px; }
+.daily-task-name { font-size: 15px; -unity-font-style: bold; margin-bottom: 6px; white-space: normal; }
+.daily-bar { height: 10px; }
+.daily-meta { justify-content: space-between; margin-top: 4px; }
+.daily-claim { min-width: 72px; }
+.daily-bonus { align-items: center; padding: 10px 12px; margin-top: 4px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); }
+.daily-bonus-text { flex-grow: 1; margin-left: 8px; white-space: normal; }
+.daily-reset { margin-top: 10px; -unity-text-align: middle-center; }
+
+/* Stats graphs */
+.graphs-controls { justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.graphs-tabs .tab { margin-left: 0; margin-right: 6px; }
+.graphs-ranges { margin: 0; }
+.graphs-ranges .chip { padding: 3px 10px; margin: 0 0 0 6px; }
+.graphs-headline { margin-bottom: 8px; }
+.graphs-stat { margin-right: 28px; }
+.graphs-stat-value { font-size: 22px; -unity-font-style: bold; color: var(--gold-bright); }
+.graphs-frame { height: 260px; padding: 6px 8px 20px 52px; border-radius: 8px; background-color: var(--panel-2); }
+.line-chart { flex-grow: 1; }
+.chart-y { position: absolute; left: -48px; width: 42px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; }
+.chart-y-top { top: 0; }
+.chart-y-mid { top: 50%; }
+.chart-y-zero { bottom: -8px; }
+.chart-x { position: absolute; bottom: -20px; font-size: 11px; color: var(--text-dim); }
+.chart-x-left { left: 0; }
+.chart-x-right { right: 0; }
+.graphs-empty { position: absolute; left: 52px; right: 8px; top: 110px; -unity-text-align: middle-center; white-space: normal; }
+.graphs-legend { flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
+.legend-chip {
+    align-items: center; margin: 0 8px 6px 0; padding: 4px 10px; border-radius: 12px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.legend-chip:hover { border-color: var(--gold-dark); }
+.legend-chip.off { opacity: 0.4; }
+.legend-static:hover { border-color: var(--border); }
+.legend-swatch { width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
+.legend-name { margin-right: 8px; }
+
+/* Shop tool bar costs and the bank's keep-materials chip */
+.upgrade-mats { margin-top: 6px; flex-wrap: wrap; }
+.upgrade-mat { align-items: center; margin-right: 10px; }
+.upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
+.bank-keep { margin-left: 8px; }
+.daily-missing { margin-top: 2px; }

@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Procedural sound effects and ambient music for Rovlem Idle (no samples, no downloads).
+
+    python3 Tools/SoundGen/soundgen.py            # writes Assets/Resources/Audio/{Sfx,Music}/*.wav
+    python3 Tools/SoundGen/soundgen.py --list     # names only
+
+Everything is synthesised with numpy from a fixed seed, so a rebuild gives identical files.
+Effects are short mono 22.05 kHz clips; music tracks are seamless loops (notes that run past the
+end wrap round to the start). Never hand-edit the WAVs: change the recipe here and rebuild.
+"""
+import os
+import sys
+import wave
+
+import numpy as np
+
+SR = 22050
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "Assets", "Resources", "Audio")
+rng = np.random.default_rng(7)
+
+
+# ---------------- building blocks ----------------
+
+def t(sec):
+    return np.arange(int(SR * sec)) / SR
+
+
+def env(n, attack=0.005, decay=0.2, curve=1.0):
+    """Fast attack, exponential-ish decay over n samples."""
+    x = np.arange(n) / SR
+    a = np.clip(x / max(attack, 1e-4), 0, 1)
+    d = np.exp(-np.maximum(x - attack, 0) / max(decay, 1e-4) * curve)
+    return a * d
+
+
+def sine(f, sec, phase=0.0):
+    return np.sin(2 * np.pi * f * t(sec) + phase)
+
+
+def noise(sec):
+    return rng.uniform(-1, 1, int(SR * sec))
+
+
+def lowpass(x, cutoff):
+    """One-pole low-pass (cheap and warm)."""
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc = (1 - a) * v + a * acc
+        y[i] = acc
+    return y
+
+
+def highpass(x, cutoff):
+    return x - lowpass(x, cutoff)
+
+
+def bell(f, sec, decay=0.4, partials=((1, 1), (2.76, 0.35), (5.4, 0.15))):
+    n = int(SR * sec)
+    out = np.zeros(n)
+    for ratio, amp in partials:
+        out += amp * sine(f * ratio, sec) * env(n, 0.002, decay / ratio ** 0.5)
+    return out
+
+
+def pluck(f, sec, decay=0.5, bright=0.5):
+    n = int(SR * sec)
+    s = sine(f, sec) + bright * 0.5 * sine(2 * f, sec) + bright * 0.25 * sine(3 * f, sec)
+    return s * env(n, 0.004, decay)
+
+
+def mix(*parts):
+    n = max(len(p) for p in parts)
+    out = np.zeros(n)
+    for p in parts:
+        out[:len(p)] += p
+    return out
+
+
+def at(x, sec, total):
+    """Place clip x at time sec inside a silent buffer of `total` seconds."""
+    out = np.zeros(int(SR * total))
+    i = int(SR * sec)
+    m = min(len(x), len(out) - i)
+    out[i:i + m] += x[:m]
+    return out
+
+
+def note(semis_from_a4):
+    return 440.0 * 2 ** (semis_from_a4 / 12)
+
+
+def normalize(x, peak=0.85):
+    m = np.max(np.abs(x))
+    return x if m == 0 else x * (peak / m)
+
+
+def fade_out(x, sec=0.02):
+    n = min(len(x), int(SR * sec))
+    x = x.copy()
+    x[-n:] *= np.linspace(1, 0, n)
+    return x
+
+
+# ---------------- effects ----------------
+
+def chop():
+    thud = sine(110, 0.18) * env(int(SR * 0.18), 0.002, 0.05)
+    crack = lowpass(noise(0.18), 2500) * env(int(SR * 0.18), 0.001, 0.035)
+    wood = bell(330, 0.18, 0.06, ((1, 1), (1.5, 0.5), (2.3, 0.3)))
+    return mix(thud * 0.9, crack * 1.4, wood * 0.35)
+
+
+def mine():
+    ping = bell(1250, 0.45, 0.18, ((1, 1), (2.4, 0.5), (3.9, 0.35), (6.1, 0.2)))
+    clack = highpass(noise(0.05), 1500) * env(int(SR * 0.05), 0.001, 0.01)
+    return mix(ping * 0.6, clack * 0.8, sine(90, 0.1) * env(int(SR * 0.1), 0.001, 0.03) * 0.5)
+
+
+def fish():
+    sec = 0.6
+    n = int(SR * sec)
+    splash = lowpass(noise(sec), 1800) * env(n, 0.01, 0.12)
+    bubbles = np.zeros(n)
+    for k in range(5):
+        f = rng.uniform(500, 900)
+        start = 0.08 + k * 0.07 + rng.uniform(0, 0.02)
+        b = np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.6, int(SR * 0.05))) / SR) * env(int(SR * 0.05), 0.003, 0.02)
+        bubbles += at(b, start, sec)
+    return mix(splash, bubbles * 0.4)
+
+
+def smith():
+    clang = bell(880, 0.9, 0.35, ((1, 1), (2.05, 0.6), (3.2, 0.4), (4.7, 0.25), (6.8, 0.12)))
+    hit = highpass(noise(0.04), 2000) * env(int(SR * 0.04), 0.0005, 0.008)
+    return mix(clang * 0.55, hit)
+
+
+def cook():
+    sec = 0.7
+    n = int(SR * sec)
+    hiss = highpass(noise(sec), 3000)
+    crackle = np.zeros(n)
+    for _ in range(14):
+        i = rng.integers(0, n - 200)
+        crackle[i:i + 60] += rng.uniform(-1, 1, 60) * np.linspace(1, 0, 60)
+    shape = np.minimum(1, np.arange(n) / (SR * 0.06)) * np.minimum(1, (n - np.arange(n)) / (SR * 0.25))
+    return (hiss * 0.35 + crackle * 0.6) * shape
+
+
+def pickpocket():
+    sec = 0.28
+    n = int(SR * sec)
+    swish = lowpass(highpass(noise(sec), 800), 4000)
+    shape = np.sin(np.pi * np.arange(n) / n) ** 2
+    jingle = at(bell(2093, 0.15, 0.06), 0.16, sec) * 0.25
+    return swish * shape + jingle
+
+
+def caught():
+    sec = 0.5
+    n = int(SR * sec)
+    f = np.linspace(330, 140, n)
+    tone = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.3 * env(n, 0.005, 0.25)
+    thump = sine(70, sec) * env(n, 0.002, 0.08)
+    return mix(lowpass(tone, 1500), thump)
+
+
+def coin():
+    sec = 0.35
+    a = bell(note(14), 0.3, 0.1, ((1, 1), (3, 0.2)))   # B5
+    b = bell(note(19), 0.3, 0.16, ((1, 1), (3, 0.2)))  # E6
+    return mix(a, at(b, 0.07, sec))
+
+
+def levelup():
+    sec = 1.3
+    out = np.zeros(int(SR * sec))
+    for i, s in enumerate((3, 7, 10, 15)):  # C E G C
+        out += at(bell(note(s), 0.9, 0.35), i * 0.09, sec)
+    out += at(bell(note(22), 1.0, 0.5) * 0.5, 0.36, sec)  # G sparkle
+    return out
+
+
+def pet():
+    sec = 0.6
+    out = np.zeros(int(SR * sec))
+    for i, (f0, f1) in enumerate(((900, 1300), (1100, 1600), (1300, 2000))):
+        d = 0.09
+        f = np.linspace(f0, f1, int(SR * d))
+        chirp = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(f), 0.005, 0.04)
+        out += at(chirp, 0.05 + i * 0.12, sec)
+    return out
+
+
+def click():
+    return bell(1800, 0.05, 0.008, ((1, 1),)) * 0.6 + highpass(noise(0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.003) * 0.4
+
+
+def buy():
+    sec = 0.7
+    return mix(coin(), at(bell(note(26), 0.5, 0.25) * 0.6, 0.15, sec))
+
+
+def hit():
+    sec = 0.2
+    n = int(SR * sec)
+    f = np.linspace(160, 60, n)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.001, 0.06)
+    snap = lowpass(noise(sec), 3000) * env(n, 0.0005, 0.02)
+    return mix(body, snap * 0.8)
+
+
+def miss():
+    sec = 0.25
+    n = int(SR * sec)
+    w = lowpass(highpass(noise(sec), 600), 2500)
+    return w * np.sin(np.pi * np.arange(n) / n) ** 3 * 0.8
+
+
+def eat():
+    sec = 0.4
+    out = np.zeros(int(SR * sec))
+    for i in range(3):
+        c = lowpass(noise(0.06), 2200) * env(int(SR * 0.06), 0.002, 0.015)
+        out += at(c, 0.02 + i * 0.11, sec)
+    return out
+
+
+def achievement():
+    sec = 1.6
+    out = np.zeros(int(SR * sec))
+    for i, s in enumerate((-2, 2, 5)):  # G B D
+        out += at(pluck(note(s), 0.5, 0.15, 0.8), i * 0.11, sec) * 0.7
+    for s in (5, 9, 12, 17):  # D-major-ish chord ring
+        out += at(bell(note(s), 1.2, 0.5), 0.36, sec) * 0.45
+    return out
+
+
+def gem():
+    sec = 0.8
+    out = np.zeros(int(SR * sec))
+    for i, s in enumerate((19, 23, 26, 31)):
+        out += at(bell(note(s), 0.5, 0.18), i * 0.05, sec) * 0.6
+    return out
+
+
+SFX = {
+    "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
+    "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
+    "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
+    "gem": gem,
+}
+
+
+# ---------------- music ----------------
+
+def pad(freqs, sec):
+    n = int(SR * sec)
+    x = t(sec)
+    out = np.zeros(n)
+    for f in freqs:
+        for det in (-0.25, 0.25):
+            out += np.sin(2 * np.pi * (f + det) * x) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.11 * x + f))
+    shape = np.minimum(1, x / 1.2) * np.minimum(1, (sec - x) / 1.5)
+    return lowpass(out * shape, 900)
+
+
+def loop_track(chords, bpm, bars_per_chord, scale, seed, pluck_density, bass=True):
+    """Chord pads + sparse pentatonic plucks + soft bass; exactly len(chords)*bars_per_chord bars."""
+    r = np.random.default_rng(seed)
+    beat = 60.0 / bpm
+    bar = beat * 4
+    total = len(chords) * bars_per_chord * bar
+    n = int(SR * total)
+    out = np.zeros(n + SR * 4)  # room for tails, wrapped below
+
+    def add(x, sec):
+        i = int(SR * sec)
+        out[i:i + len(x)] += x
+
+    for ci, chord in enumerate(chords):
+        start = ci * bars_per_chord * bar
+        dur = bars_per_chord * bar
+        add(pad([note(s) / 2 for s in chord], dur + 1.0) * 0.12, start)
+        if bass:
+            for b in range(bars_per_chord):
+                add(pluck(note(chord[0] - 24), bar * 0.9, 0.6, 0.2) * 0.35, start + b * bar)
+                add(pluck(note(chord[0] - 24 + 7), beat * 0.9, 0.35, 0.2) * 0.18, start + b * bar + beat * 2)
+        steps = bars_per_chord * 8
+        for k in range(steps):
+            if r.random() < pluck_density:
+                s = scale[r.integers(0, len(scale))]
+                add(pluck(note(s), 1.4, 0.45, 0.4) * r.uniform(0.12, 0.2), start + k * beat / 2)
+    # wrap tails into the start so the loop is seamless
+    tail = out[n:]
+    out = out[:n]
+    out[:len(tail)] += tail
+    return normalize(out, 0.6)
+
+
+def music_skills():
+    # D major-ish, relaxed: D  Bm  G  A
+    return loop_track([(5, 9, 12), (2, 5, 9), (-2, 2, 5), (0, 4, 7)], 84, 2, [12, 14, 16, 19, 21, 24, 26], 11, 0.32)
+
+
+def music_combat():
+    # A minor, a touch more urgent: Am F C G
+    return loop_track([(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)], 104, 2, [12, 15, 17, 19, 22, 24], 23, 0.45)
+
+
+MUSIC = {"music_skills": music_skills, "music_combat": music_combat}
+
+
+# ---------------- output ----------------
+
+def write_wav(path, x):
+    x = np.clip(x, -1, 1)
+    data = (x * 32767).astype("<i2").tobytes()
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(data)
+
+
+def build():
+    for folder, table, peak, fade in (("Sfx", SFX, 0.8, True), ("Music", MUSIC, None, False)):
+        d = os.path.join(OUT, folder)
+        os.makedirs(d, exist_ok=True)
+        for name, fn in table.items():
+            x = fn()
+            if peak:
+                x = normalize(x, peak)
+            if fade:
+                x = fade_out(x)
+            write_wav(os.path.join(d, name + ".wav"), x)
+            print("%-6s %-14s %5.2fs" % (folder, name, len(x) / SR))
+
+
+if __name__ == "__main__":
+    if "--list" in sys.argv:
+        print("\n".join(list(SFX) + list(MUSIC)))
+    else:
+        build()

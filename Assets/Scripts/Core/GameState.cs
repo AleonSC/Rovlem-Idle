@@ -52,6 +52,22 @@ namespace Rovlem
 
         public long Coins { get { return Bank.Count(ItemIds.Coins); } }
 
+        /// <summary>Action queue: steps waiting to run, and the step running now (null = queue paused/idle).</summary>
+        public readonly List<QueueEntry> Queue = new List<QueueEntry>();
+        public QueueEntry QueueActive;
+
+        /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
+        public readonly HashSet<string> LockedItems = new HashSet<string>();
+        /// <summary>"Sell all" leaves materials (ores, raw food, bars) alone. On by default; saved as "keepMaterials".</summary>
+        public bool SellAllKeepsMaterials = true;
+
+        /// <summary>Unlocked achievements: id -> when.</summary>
+        public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
+        /// <summary>Today's daily tasks and the login streak (Dailies.cs).</summary>
+        public readonly DailyState Daily = new DailyState();
+        /// <summary>Samples for the stats graphs (History.cs).</summary>
+        public readonly History History = new History();
+
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
 

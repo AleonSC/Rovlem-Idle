@@ -26,11 +26,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (endless sidebar list), `WikiLinks` (clickable names), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `UiKit` (builders, `Bar`, `Theme` colours). |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono), CI runs both. `ArtGen/artgen.py` makes the sprites. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono), CI runs both. `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs from the real Core. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
@@ -50,27 +50,77 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50). Success chance is
-  55% at the NPC's level, +1.5% per level above it, +0.3% per mastery level, max 95% (`TheftDef`). Success gives
-  coins plus a rare drop (bread, shrimp, iron bar, sapphire, gold ring) and XP. When caught you get no loot or XP,
+  50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
+  e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
+  XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
+  and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
   take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
+- **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
+  has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
+  stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
+  left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
+  also ends if its action stops (out of materials, knocked out). Then the next step starts. If an early stop
+  won't be reached in the step's time at today's speed (`Game.QueueStopSeconds`), the step shows a warning such as
+  "Level 99 needs about 6d 2h; this step ends after 3h". The step still ends on time. Steps that can't start are skipped with a message. Stop or starting something by hand
+  pauses the queue. It runs offline and is saved.
+- **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
+  pets get theirs automatically.
+  - Skill levels 10/25/50/75/99, and 100/1K/10K actions per skill.
+  - Total level and mastery milestones.
+  - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
+  - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
+    announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
+- **The loop**: every product feeds something.
+  - Gathering feeds processing: ores → Smithing bars; raw shrimp → Cooking (12 XP).
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40 bars).
+  - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
+    and logs, Goblins drop copper/tin/iron ore and bronze bars.
+  - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
-    3x speed. Each one appears in the work scene with their own tree.
-  - **Tools**: bronze (level 1, 250), iron (level 10, 2.5K) and steel (level 25, 15K), bought in order, for −5/−10/−15%
-    action time. Only the best one counts. The scene's axes show the tier.
+    3x speed. Each one appears in the work scene with their own target (tree, rock, anvil...).
+  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars) and steel (level 25, 15K +
+    40 steel bars), bought in order, for −5/−10/−15% action time. Cards show the bars you have / need (`UpgradeDef.Materials`). Only the best one counts. The scene's axes show the tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
   - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
+- **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
+  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
+  food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
+  upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+- **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
+  make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
+  speed, about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
+  offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
+  (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
+  at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
+- **Stats graphs** (`Core/Stats/History.cs`, top-bar chart → `GraphsWindow`): a sample every 10 min of game time
+  (offline included), the last 7 days kept (~65 KB in a save). Tabs: XP gained per skill (click a skill to hide its
+  line), coins (bank and earned) and total level; ranges 1 h / 6 h / 24 h / 7 d; headline per-hour rates.
+- **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
+  toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
+  code" puts the profile on the clipboard as `ROVLEM1:` + base64 JSON; "Import" adds a pasted code as a new profile
+  (new id, name + "(imported)") and opens it. Bad codes and full slots show a message instead.
+- **Sound** (`AudioManager.cs`, spawned with the runner): every completed action plays its skill's sound (chop, mine,
+  fish, smith, cook, pickpocket; "caught" on a failed theft), plus coins, level-ups, pets, purchases, achievements,
+  hits/misses, eating and button clicks. Music loops the calm skills track and cross-fades to the combat track while
+  fighting. All of it is generated by `python3 Tools/SoundGen/soundgen.py` into `Resources/Audio/{Sfx,Music}`
+  (fixed seed, never hand-edit the WAVs). Silent during offline catch-up; each effect plays at most every 0.06 s.
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save. If a save is corrupt, the
   game loads the backup. The index file is rebuilt if it's missing.
 
 ## UI
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
-- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. Shared colours are
-  USS variables at the top of `Rovlem.uss`. Skill and item-category colours are USS variables too (`--skill-<id>`, `--cat-<category>`); `Theme` (`UiKit.cs`) picks them as tone classes.
+  Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
+- Per-frame text: build a string only when the values behind it change (`Stamp` in `UiKit.cs`), then `Ui.SetText`.
+  Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
+- Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
+  only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
+  bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
+  (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
@@ -86,25 +136,38 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
-  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. C# never sets colours: `Theme` (`UiKit.cs`)
-  returns a tone class (`Theme.Skill(id)`, `Theme.Gold`, ...) that sets `--tone` from the palette, and bars, badges,
-  toast accents, dots and card edges paint with `var(--tone)`. Use `Bar.SetTone` / `Theme.Tint`. Every USS colour is a palette
-  variable (only black shadows and transparent borders are literal); a core test rejects new hard-coded colours.
-  Sprites and the work-scene background art are not recoloured.
+  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. Every palette colour follows the theme
+  (USS variables and tone classes; graph lines read their legend swatch). Skill colours (content), sprites and the
+  work-scene art stay the same in every theme.
 , press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
-- Sidebar: an endless carousel (`Carousel.cs`) with no scrollbar. The list repeats with a ◆ divider, the top and
-  bottom fade out, and gold chevrons scroll 3 entries. Wheel and drag (with fling) also work. Portrait: the bottom
-  tab strip loops sideways. If everything fits, it doesn't loop.
+- Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
+  ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
+  that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
+  tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
   Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
-- Work scene (`WorkScene.cs`): animated banner at the top of the Woodcutting panel. Hired workers get their own
-  smaller lane and take turns landing the actions. The player's axe winds up with
-  the action's progress and lands when the log drops. The tree shakes and wood chips fly, and the loot pops up.
-  Every 5th log the tree falls, leaving a stump, and regrows. Click the scene to swing faster, or to start chopping.
-  A skill gets a scene when `bg_<skill>` and `<node>_idle/chop/fall/stump/grow` strips exist.
+- Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
+  smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
+  action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.
+  - Woodcutting: axe, chips fly; every 5th log the tree falls and regrows. Mining: pickaxe in a lantern-lit tunnel;
+    every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
+    Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
+    Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
+  - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
+    `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
+- Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
+  the short wiki page (`Wiki.Tip`):
+  - Items (icons and names everywhere): sell price, healing, owned, locked/food, top 3 sources and uses.
+  - Nodes (skill cards, work-scene targets, queue, top-bar action icon): skill, level needed, your action time, XP, mastery, needs and
+    gives; thieving NPCs add success chance and what happens when caught.
+  - Monsters (combat list, the fight, queue, completion log): stats, your kills, top drops.
+  - Pets (pets panel, completion log, welcome-back): skill, bonus, drop rate, when found. Unfound pets and
+    unkilled monsters in the completion log show no card (no spoilers).
+  - Wiki links get one too. It appears after 0.25 s, follows the pointer, flips to stay on screen, hides on click
+    and comes back 0.75 s after you stop clicking.
 - Art: 32x32 pixel sprites shown at 32/64/96 px (`Art.cs`). Node sprites wobble on every action and click;
   fighters shake when hit. Anything without a sprite falls back to coloured initials.
 
@@ -114,21 +177,24 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   and a contact sheet to `Tools/ArtGen/out/`.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
-  `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames.
+  `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
+  `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
-- The core tests fail if an item, gathering node, monster or skill has no sprite.
+- The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 ## Adding things
-- **Item / node / monster**: add it in `ContentDb`. `GameContent.Validate()` (run by the tests) catches bad ids.
-- **New skill**: `ContentDb.Skill(...)` plus nodes. Its colour: add the id to `Theme.skillTones` and
-  `--skill-<id>` + `.tone-skill-<id>` to `Rovlem.uss` (without them it shows gold). Gathering and processing skills need no new code.
+**New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,
+node, monster, pet, upgrade, achievement) so it works in every system. The core tests enforce it.
+- **Item / node / monster**: add it in `ContentDb`.
+- **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
+  shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
   Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
   `LOOKS` in `anim.py`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
-  ("Cosmetics"): a theme sets every palette variable from `:root`; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
-  New USS should use the palette variables, not hex, so themes reach it.
+  ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
+  See [`CONTENT_RULES.md`](CONTENT_RULES.md).
 - **Cosmetic slot** (e.g. fonts, backgrounds, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
   (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview`.
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Rovlem
@@ -37,6 +38,18 @@ namespace Rovlem
         public readonly List<ItemDef> ItemList = new List<ItemDef>();
         public readonly List<PetDef> PetList = new List<PetDef>();
         public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
+        public readonly List<AchievementDef> AchievementList = new List<AchievementDef>();
+        readonly Dictionary<string, AchievementDef> achievements = new Dictionary<string, AchievementDef>();
+
+        public AchievementDef AddAchievement(AchievementDef a)
+        {
+            if (achievements.ContainsKey(a.Id)) throw new ArgumentException("Duplicate achievement " + a.Id);
+            achievements[a.Id] = a;
+            AchievementList.Add(a);
+            return a;
+        }
+
+        public AchievementDef Achievement(string id) { AchievementDef v; return id != null && achievements.TryGetValue(id, out v) ? v : null; }
         readonly Dictionary<string, UpgradeDef> upgrades = new Dictionary<string, UpgradeDef>();
         readonly Dictionary<string, List<UpgradeDef>> upgradesBySkill = new Dictionary<string, List<UpgradeDef>>();
         static readonly List<UpgradeDef> noUpgrades = new List<UpgradeDef>();
@@ -49,6 +62,23 @@ namespace Rovlem
             if (!upgradesBySkill.TryGetValue(u.SkillId, out list)) upgradesBySkill[u.SkillId] = list = new List<UpgradeDef>();
             list.Add(u);
             return u;
+        }
+
+        HashSet<string> materials;
+
+        /// <summary>
+        /// Item something uses up: a recipe input (ores, raw food) or a shop upgrade's material (bars).
+        /// Worked out on first call, so call it only once content is built.
+        /// </summary>
+        public bool IsMaterial(string itemId)
+        {
+            if (materials == null)
+            {
+                materials = new HashSet<string>();
+                foreach (var s in SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) materials.Add(i.ItemId);
+                foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
+            }
+            return itemId != null && materials.Contains(itemId);
         }
 
         public UpgradeDef Upgrade(string id) { UpgradeDef v; return id != null && upgrades.TryGetValue(id, out v) ? v : null; }
@@ -109,44 +139,124 @@ namespace Rovlem
         }
 
         /// <summary>Broken references and duplicate ids; empty when the content is consistent.</summary>
+        /// <summary>
+        /// Content rules: every definition must plug into every system (see README "Adding content").
+        /// Returns one line per problem; the core tests require none. File checks (art, sounds) are in the tests.
+        /// </summary>
         public List<string> Validate()
         {
             var errors = new List<string>();
+            Action<bool, string> need = (ok, msg) => { if (!ok) errors.Add(msg); };
+            var ids = new HashSet<string>();
+            Action<string, string> unique = (kind, id) =>
+            {
+                need(!string.IsNullOrEmpty(id), kind + " with no id");
+                need(id == null || ids.Add(kind + ":" + id), kind + " id used twice: " + id);
+                need(id == null || id == id.ToLowerInvariant() && id.IndexOf(' ') < 0, kind + " id must be lower_snake_case: " + id);
+            };
+
+            // ---- Items ----
+            foreach (var it in ItemList)
+            {
+                unique("item", it.Id);
+                need(!string.IsNullOrEmpty(it.Name), it.Id + ": item needs a name");
+                need(it.Category == ItemCategory.Currency || it.SellValue > 0, it.Id + ": needs a SellValue > 0 (shop, bank value, wiki)");
+                need((it.Category == ItemCategory.Food) == (it.Heal > 0), it.Id + ": Food items need Heal > 0, and only Food heals");
+                need(Completion.Sources(this, it.Id).Count > 0, it.Id + ": nothing gives this item (node output or monster drop), so the completion log can't be finished");
+            }
+
+            // ---- Skills and nodes ----
+            var nodeIds = new HashSet<string>();
             foreach (var s in SkillList)
             {
-                var seen = new HashSet<string>();
-                if (s.Kind == SkillKind.Combat && s.Nodes.Count > 0) errors.Add(s.Id + ": combat skills have no nodes");
+                unique("skill", s.Id);
+                need(!string.IsNullOrEmpty(s.Name), s.Id + ": skill needs a name");
+                need(IsHexColor(s.Color), s.Id + ": skill needs Color \"#rrggbb\"");
+                need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
+                need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
+                if (s.Kind == SkillKind.Combat)
+                {
+                    need(s.Nodes.Count == 0, s.Id + ": combat skills have no nodes");
+                    continue;
+                }
+                need(s.Nodes.Count > 0, s.Id + ": skill has no nodes");
+                need(!string.IsNullOrEmpty(s.Verb) && !string.IsNullOrEmpty(s.Phrase), s.Id + ": skill needs a scene Verb and Phrase");
+                need(!string.IsNullOrEmpty(s.Sound), s.Id + ": skill needs a Sound");
+                need(HasAchievement("act_" + s.Id + "_100"), s.Id + ": no action achievements");
+                bool hasTool = false, hasKnowhow = false, hasWorker = false;
+                foreach (var u in UpgradesForSkill(s.Id))
+                {
+                    if (u.Kind == UpgradeKind.Tool) { hasTool = true; need(!string.IsNullOrEmpty(u.Material), u.Id + ": tool needs a Material (scene art)"); }
+                    if (u.Kind == UpgradeKind.Efficiency) hasKnowhow = true;
+                    if (u.Kind == UpgradeKind.Worker) hasWorker = true;
+                }
+                need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, know-how and workers (ContentDb.Upgrades)");
+                bool startable = false;
                 foreach (var n in s.Nodes)
                 {
-                    if (!seen.Add(n.Id)) errors.Add(s.Id + ": duplicate node " + n.Id);
-                    if (n.ActionSeconds <= 0) errors.Add(n.Id + ": ActionSeconds must be > 0");
-                    if (s.Kind == SkillKind.Processing && n.Inputs.Count == 0) errors.Add(n.Id + ": processing node has no inputs");
-                    foreach (var i in n.Inputs) if (Item(i.ItemId) == null) errors.Add(n.Id + ": unknown input " + i.ItemId);
-                    foreach (var o in n.Outputs) if (Item(o.ItemId) == null) errors.Add(n.Id + ": unknown output " + o.ItemId);
+                    need(nodeIds.Add(n.Id), n.Id + ": node id used twice (node ids are global: wiki, queue, stats)");
+                    need(n.SkillId == s.Id, n.Id + ": add nodes with SkillDef.AddNode");
+                    need(!string.IsNullOrEmpty(n.Name), n.Id + ": node needs a name");
+                    need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
+                    need(n.Xp > 0, n.Id + ": Xp must be > 0");
+                    need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
+                    need(n.Outputs.Count > 0, n.Id + ": node gives nothing");
+                    if (n.LevelRequired == 1) startable = true;
+                    if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
+                    else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
+                    if (n.Theft != null) need(n.Theft.MaxHit > 0 && n.Theft.StunSeconds > 0, n.Id + ": theft needs MaxHit and StunSeconds > 0");
+                    foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
+                    foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }
+                need(startable, s.Id + ": no level 1 node, so the skill can't be started");
             }
+
+            // ---- Monsters ----
             foreach (var m in MonsterList)
             {
-                if (m.Hitpoints <= 0) errors.Add(m.Id + ": Hitpoints must be > 0");
-                foreach (var d in m.Drops) if (Item(d.ItemId) == null) errors.Add(m.Id + ": unknown drop " + d.ItemId);
+                unique("monster", m.Id);
+                need(!string.IsNullOrEmpty(m.Name), m.Id + ": monster needs a name");
+                need(m.Hitpoints > 0 && m.MaxHit > 0 && m.AttackSeconds > 0, m.Id + ": Hitpoints, MaxHit and AttackSeconds must be > 0");
+                need(m.Drops.Count > 0, m.Id + ": monster drops nothing");
+                need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
+                foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
             }
+
+            // ---- Pets ----
             var petSkills = new HashSet<string>();
             foreach (var p in PetList)
             {
-                if (Skill(p.SkillId) == null) errors.Add(p.Id + ": unknown skill " + p.SkillId);
-                if (!petSkills.Add(p.SkillId)) errors.Add(p.Id + ": skill " + p.SkillId + " already has a pet");
+                unique("pet", p.Id);
+                need(p.Id.StartsWith("pet_", StringComparison.Ordinal), p.Id + ": pet ids start with pet_");
+                need(!string.IsNullOrEmpty(p.Name) && !string.IsNullOrEmpty(p.Flavour), p.Id + ": pet needs a name and flavour text");
+                need(Skill(p.SkillId) != null, p.Id + ": unknown skill " + p.SkillId);
+                need(petSkills.Add(p.SkillId), p.Id + ": skill " + p.SkillId + " already has a pet");
+                need(p.XpBonus > 0, p.Id + ": XpBonus must be > 0");
             }
+
+            // ---- Shop ----
             foreach (var u in UpgradeList)
             {
-                if (Skill(u.SkillId) == null) errors.Add(u.Id + ": unknown skill " + u.SkillId);
-                if (u.Requires != null && Upgrade(u.Requires) == null) errors.Add(u.Id + ": requires unknown " + u.Requires);
-                if (u.BaseCost <= 0 || u.MaxLevel < 1) errors.Add(u.Id + ": needs a cost and MaxLevel >= 1");
-                if (u.Kind == UpgradeKind.Tool && (u.Value <= 0 || u.Value >= 0.9)) errors.Add(u.Id + ": tool cut must be in (0, 0.9)");
+                unique("upgrade", u.Id);
+                need(!string.IsNullOrEmpty(u.Name) && !string.IsNullOrEmpty(u.Description), u.Id + ": upgrade needs a name and description");
+                need(Skill(u.SkillId) != null, u.Id + ": unknown skill " + u.SkillId);
+                need(u.Requires == null || Upgrade(u.Requires) != null, u.Id + ": requires unknown " + u.Requires);
+                need(u.BaseCost > 0 && u.MaxLevel >= 1, u.Id + ": needs a cost and MaxLevel >= 1");
+                if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value < 0.9, u.Id + ": tool cut must be in (0, 0.9)");
             }
-            var cosmeticIds = new HashSet<string>();
+
+            // ---- Achievements ----
+            foreach (var a in AchievementList)
+            {
+                unique("achievement", a.Id);
+                need(a.Target > 0 && a.Value != null, a.Id + ": achievement needs a Target > 0 and a Value");
+                need(a.SkillId == null || Skill(a.SkillId) != null, a.Id + ": unknown skill " + a.SkillId);
+            }
+
+            // ---- Cosmetics ----
             foreach (var c in CosmeticList)
             {
-                if (!cosmeticIds.Add(c.Id)) errors.Add(c.Id + ": duplicate cosmetic");
+                unique("cosmetic", c.Id);
                 if (c.IsDefault && c.Cost != 0) errors.Add(c.Id + ": a default cosmetic is free");
                 if (c.Cost < 0) errors.Add(c.Id + ": negative cost");
             }
@@ -156,9 +266,30 @@ namespace Rovlem
                 foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) defaults++;
                 if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
+
             foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
-                if (Skill(id) == null) errors.Add("missing required skill " + id);
+                need(Skill(id) != null, "missing required skill " + id);
+            need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
             return errors;
+        }
+
+        void CheckDrop(Action<bool, string> need, string owner, Drop d)
+        {
+            need(Item(d.ItemId) != null, owner + ": unknown item " + d.ItemId);
+            need(d.Chance > 0 && d.Chance <= 1 && d.Min >= 1 && d.Max >= d.Min, owner + ": drop " + d.ItemId + " needs 0 < Chance <= 1 and 1 <= Min <= Max");
+        }
+
+        bool HasAchievement(string id)
+        {
+            foreach (var a in AchievementList) if (a.Id == id) return true;
+            return false;
+        }
+
+        static bool IsHexColor(string c)
+        {
+            if (c == null || c.Length != 7 || c[0] != '#') return false;
+            for (int i = 1; i < 7; i++) if (Uri.IsHexDigit(c[i]) == false) return false;
+            return true;
         }
     }
 }

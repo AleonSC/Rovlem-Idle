@@ -168,14 +168,14 @@ namespace Rovlem.Unity
             GUILayout.BeginHorizontal();
             GUILayout.Label("Style:", GUILayout.Width(40));
             foreach (CombatStyle style in Enum.GetValues(typeof(CombatStyle)))
-                if (GUILayout.Toggle(st.CombatStyle == style, style.ToString(), "button")) st.CombatStyle = style;
+                if (GUILayout.Toggle(st.CombatStyle == style, style.ToString(), "button")) g.SetCombatStyle(style);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label("Food:", GUILayout.Width(40));
-            if (GUILayout.Toggle(st.FoodItemId == null, "None", "button")) st.FoodItemId = null;
+            if (GUILayout.Toggle(st.FoodItemId == null, "None", "button")) g.SetFood(null);
             foreach (var it in Runner.Content.ItemList)
                 if (it.Heal > 0 && GUILayout.Toggle(st.FoodItemId == it.Id, it.Name + " (" + st.Bank.Count(it.Id) + ")", "button"))
-                    st.FoodItemId = it.Id;
+                    g.SetFood(it.Id);
             GUILayout.EndHorizontal();
             foreach (var m in Runner.Content.MonsterList)
             {

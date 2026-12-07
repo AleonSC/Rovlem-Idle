@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Animation strips for the work scene (woodcutting), built from the same shapes as artgen.py.
+"""Animation strips for the skill work scenes, built from the same shapes as artgen.py.
 
 Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/Anim/:
-  <tree>_idle (4)  <tree>_chop (4)  <tree>_fall (8)  <tree>_stump (1)  <tree>_grow (4)   48x48 frames
-  player_chop (7)  player_idle (2)                                                        48x48 frames
-  bg_woodcutting (1)                                                                      128x48, tiles horizontally
-Frame count = strip width / strip height (backgrounds are a single frame of any width).
+  <node>_idle  <node>_hit                      every node (tree, rock, fishing spot, anvil, fire, NPC)
+  <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
+  <node>_alert                                 thieving NPCs (you got caught)
+  <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal
+  bg_<skill> (1)                               128x48, tiles horizontally
+All frames are 48x48. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
 Usage: python3 Tools/ArtGen/anim.py [preview]   (artgen.py build also runs this)
 """
@@ -115,7 +117,7 @@ def tree_clips(tree_id):
                  (hx - 1 * t, hy - 4 * t + t * t * 0.8, 1), (hx - 4 * t, hy - 2 * t + t * t * 0.7, 1)], shade(chip_c, 1.2))
         dots(f, [(PIVOT[0] + 6 - t, 10 + 4 * t, 2), (PIVOT[0] - 8 + t, 6 + 5 * t, 1)], shade(leaf_c, 1.15))
         chop.append(f)
-    clips["chop"] = chop
+    clips["hit"] = chop
 
     # Fall to the right, hinged at the cut; roots and shadow stay as the stump. Dust puff on landing.
     cut = int(32 * 0.80)
@@ -135,10 +137,224 @@ def tree_clips(tree_id):
         under = stump.copy()
         under.alpha_composite(f)
         f.paste(under)
-    clips["fall"] = fall
-    clips["stump"] = [stump]
-    clips["grow"] = [place(scale_from_base(layer, s)) for s in (0.3, 0.55, 0.8, 1.0)]
+    clips["deplete"] = fall
+    clips["empty"] = [stump]
+    clips["respawn"] = [place(scale_from_base(layer, s)) for s in (0.3, 0.55, 0.8, 1.0)]
     return clips
+
+
+def node_layer(node_id):
+    return render(artgen.SUBJECTS[node_id][1], STYLES["pixel"])
+
+
+def item_small(item_id, px):
+    return render(artgen.SUBJECTS[item_id][1], STYLES["pixel"]).resize((px, px), Image.NEAREST)
+
+
+def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
+    """Particles flying out from (cx, cy) at step t (1..)."""
+    rnd = random.Random(seed)
+    pts = []
+    for k in range(n):
+        ang = math.radians(rnd.uniform(200, 340))  # upwards fan
+        sp = speed * rnd.uniform(0.6, 1.2)
+        x = cx + math.cos(ang) * sp * t
+        y = cy + math.sin(ang) * sp * t + grav * t * t
+        pts.append((x, y, size if k % 2 == 0 else 1))
+    for i, c in enumerate(colors):
+        dots(f, pts[i::len(colors)], c)
+
+
+# Rocks: (ore colour for chips and glints)
+ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634"}
+
+
+def rock_clips(rock_id):
+    layer = node_layer(rock_id)
+    ore = hexc(ROCKS[rock_id])
+    grey = hexc("#8a8580")
+    clips = {}
+    idle = []
+    for i in range(4):
+        f = place(layer)
+        if i == 2:  # glint
+            d = ImageDraw.Draw(f)
+            gx, gy = PIVOT[0] + 3, PIVOT[1] - 14
+            for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+                d.point((gx + dx, gy + dy), fill=(255, 250, 220, 255 if dx == dy == 0 else 170))
+        idle.append(f)
+    clips["idle"] = idle
+    hit = []
+    for i, shake in enumerate((-1, 1, 0, 0)):
+        f = place(layer, dx=shake)
+        burst(f, PIVOT[0] - 6, PIVOT[1] - 12, i + 1, [shade(ore, 1.1), grey], n=6, seed=3)
+        hit.append(f)
+    clips["hit"] = hit
+    dep = []
+    for i, sc in enumerate((1.0, 0.92, 0.75, 0.55, 0.35, 0.2)):
+        f = place(scale_from_base(layer, sc), dx=(i % 2) * 2 - 1 if i < 3 else 0)
+        dots(f, [(PIVOT[0] - 10 + i * 3, PIVOT[1] - 4 - i, 3), (PIVOT[0] + 4 + i * 2, PIVOT[1] - 6 - i, 2),
+                 (PIVOT[0] - 4, PIVOT[1] - 8 - i * 2, 2)], (170, 160, 140, 220 - i * 25))
+        dep.append(f)
+    clips["deplete"] = dep
+    rubble = frame()
+    d = ImageDraw.Draw(rubble)
+    for x, y, w in ((PIVOT[0] - 9, PIVOT[1] - 3, 5), (PIVOT[0] - 3, PIVOT[1] - 4, 6), (PIVOT[0] + 4, PIVOT[1] - 2, 4)):
+        d.rectangle([x - 1, y - 1, x + w, y + 3], fill=OUTLINE)
+        d.rectangle([x, y, x + w - 1, y + 2], fill=grey)
+        d.point((x + 1, y), fill=shade(grey, 1.3))
+    clips["empty"] = [rubble]
+    clips["respawn"] = [place(scale_from_base(layer, sc)) for sc in (0.3, 0.55, 0.8, 1.0)]
+    return clips
+
+
+def spot_clips(spot_id, catch_item):
+    """Fishing spot: ripples and a bobbing float; a catch is a splash with the fish leaping out."""
+    layer = node_layer(spot_id)
+    fish = item_small(catch_item, 12)
+    water_hi = (190, 225, 240, 200)
+    clips = {}
+    bob = (PIVOT[0] - 2, PIVOT[1] - 9)
+
+    def floaty(f, dy):
+        d = ImageDraw.Draw(f)
+        x, y = bob[0], bob[1] + dy
+        d.rectangle([x - 1, y - 2, x + 1, y + 1], fill=OUTLINE)
+        d.point((x, y - 1), fill=hexc("#e04a3a"))
+        d.point((x, y), fill=hexc("#f4efe6"))
+
+    idle = []
+    for i in range(4):
+        f = place(layer)
+        d = ImageDraw.Draw(f)
+        rr = 2 + i * 2
+        d.ellipse([bob[0] - rr, bob[1] + 1 - rr // 3, bob[0] + rr, bob[1] + 1 + rr // 3], outline=(water_hi[0], water_hi[1], water_hi[2], 200 - i * 45))
+        floaty(f, 1 if i % 2 else 0)
+        idle.append(f)
+    clips["idle"] = idle
+    hit = []
+    arc = ((0, -4), (3, -11), (7, -14), (11, -11), (14, -4))
+    for i, (ax, ay) in enumerate(arc):
+        f = place(layer)
+        burst(f, bob[0], bob[1], i + 1, [water_hi, (255, 255, 255, 230)], n=8, speed=2.2, seed=5)
+        f.alpha_composite(fish.rotate(-i * 35, resample=Image.NEAREST), (bob[0] - 6 + ax, bob[1] - 6 + ay))
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
+def anvil_frame(bar_item, glow=0.0):
+    f = frame()
+    d = ImageDraw.Draw(f)
+    cx, base = PIVOT[0], PIVOT[1]
+    iron, dark = hexc("#4b4f57"), hexc("#2c2f35")
+    d.rectangle([cx - 6, base - 6, cx + 5, base], fill=OUTLINE)
+    d.rectangle([cx - 5, base - 5, cx + 4, base - 1], fill=dark)  # stump/stand
+    d.polygon([(cx - 13, base - 14), (cx + 12, base - 14), (cx + 9, base - 9), (cx - 7, base - 9), (cx - 9, base - 11)], fill=OUTLINE)
+    d.polygon([(cx - 12, base - 13), (cx + 11, base - 13), (cx + 8, base - 10), (cx - 7, base - 10), (cx - 9, base - 12)], fill=iron)
+    d.line([(cx - 11, base - 13), (cx + 10, base - 13)], fill=shade(iron, 1.4))
+    d.rectangle([cx - 4, base - 9, cx + 3, base - 6], fill=iron)
+    bar = item_small(bar_item, 14)
+    if glow > 0:
+        tint = Image.new("RGBA", bar.size, (255, 140, 40, int(110 * glow)))
+        bar = Image.composite(Image.alpha_composite(bar, tint), bar, bar.split()[3])
+    f.alpha_composite(bar, (cx - 7, base - 25))
+    return f
+
+
+def anvil_clips(bar_item):
+    clips = {"idle": [anvil_frame(bar_item, 0.6), anvil_frame(bar_item, 1.0)]}
+    hit = []
+    for i in range(4):
+        f = anvil_frame(bar_item, 1.0)
+        burst(f, PIVOT[0] - 5, PIVOT[1] - 17, i + 1, [hexc("#ffd36a"), hexc("#ff8a2a"), (255, 255, 230, 255)], n=9, speed=3.2, grav=0.6, size=1, seed=9)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
+def fire_frame(flick, flare=0.0, steam_t=-1):
+    f = frame()
+    d = ImageDraw.Draw(f)
+    cx, base = PIVOT[0], PIVOT[1]
+    for x0, x1, y in ((cx - 12, cx + 10, base - 2), (cx - 10, cx + 12, base - 4)):  # crossed logs
+        d.line([(x0, y + 1), (x1, y - 1)], fill=OUTLINE, width=4)
+        d.line([(x0 + 1, y + 1), (x1 - 1, y - 1)], fill=hexc("#7a5130"), width=2)
+    for i, (dx, sx) in enumerate(((-7, 0.8), (-1, 1.15), (5, 0.9))):  # stones
+        d.ellipse([cx + dx * 2 - 3, base - 2, cx + dx * 2 + 2, base + 2], fill=hexc("#6f6a64") if i != 1 else hexc("#5c5853"))
+    h = 1.0 + flare * 0.6
+    for (dx, height, w), col in (((-3, 13, 5), "#e2512b"), ((2, 16, 5), "#e2512b"), ((0, 12, 4), "#f59a2f"), ((-1, 7, 3), "#ffe27a")):
+        hh = height * h + flick[(dx + 3) % len(flick)]
+        x = cx + dx
+        d.polygon([(x - w, base - 4), (x + w, base - 4), (x + 1, base - 4 - hh), (x - 1, base - 4 - hh * 0.8)], fill=hexc(col))
+    if steam_t >= 0:
+        for k in range(3):
+            y = base - 20 - steam_t * 3 - k * 4
+            d.ellipse([cx - 4 + k * 3, y, cx + k * 3, y + 3], fill=(220, 220, 220, max(0, 170 - steam_t * 35 - k * 30)))
+    return f
+
+
+def fire_clips():
+    clips = {"idle": [fire_frame(fl) for fl in ((0, 1, 0, -1), (1, -1, 1, 0), (-1, 0, 1, 1), (0, 1, -1, 0))]}
+    clips["hit"] = [fire_frame((0, 1, 0, -1), flare=fl, steam_t=i) for i, fl in enumerate((1.0, 0.8, 0.5, 0.2))]
+    return clips
+
+
+def npc_clips(npc_id):
+    layer = node_layer(npc_id)
+    clips = {"idle": [place(layer), place(layer, dy=1)]}
+    hit = []
+    for i, dx in enumerate((1, 1, 0)):
+        f = place(layer, dx=dx)
+        if i < 2:  # the purse comes away: a gold glint at the hip
+            d = ImageDraw.Draw(f)
+            gx, gy = PIVOT[0] - 7 - i * 2, PIVOT[1] - 12 - i
+            d.rectangle([gx - 1, gy - 1, gx + 2, gy + 2], fill=OUTLINE)
+            d.rectangle([gx, gy, gx + 1, gy + 1], fill=hexc("#f3cd75"))
+        hit.append(f)
+    clips["hit"] = hit
+    alert = []
+    for i, dy in enumerate((-2, -1, 0, 0)):
+        f = place(layer, dy=dy)
+        d = ImageDraw.Draw(f)
+        if i != 3:
+            x, y = PIVOT[0] + 1, 3 + dy
+            d.rectangle([x - 2, y - 1, x + 2, y + 9], fill=OUTLINE)
+            d.rectangle([x - 1, y, x + 1, y + 5], fill=hexc("#e04a3a"))
+            d.rectangle([x - 1, y + 7, x + 1, y + 8], fill=hexc("#e04a3a"))
+        alert.append(f)
+    clips["alert"] = alert
+    return clips
+
+
+def target_clips(skill, node_id):
+    """Every clip for one node of a skill's work scene."""
+    if skill == "woodcutting":
+        return tree_clips(node_id)
+    if skill == "mining":
+        return rock_clips(node_id)
+    if skill == "fishing":
+        return spot_clips(node_id, SPOT_CATCH[node_id])
+    if skill == "smithing":
+        return anvil_clips(RECIPE_OUTPUT[node_id])
+    if skill == "cooking":
+        return fire_clips()
+    if skill == "thieving":
+        return npc_clips(node_id)
+    raise KeyError(skill)
+
+
+# Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
+SCENE_NODES = {
+    "woodcutting": list(TREES),
+    "mining": list(ROCKS),
+    "fishing": ["spot_shrimp"],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel"],
+    "cooking": ["cook_shrimp"],
+    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble"],
+}
+SPOT_CATCH = {"spot_shrimp": "raw_shrimp"}
+RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel"}
 
 
 # ---------------------------------------------------------------- player
@@ -153,8 +369,8 @@ LOOKS = {
 AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
 
 
-def player_pose(axe_deg, bob=0, who="player", metal=None):
-    """Worker facing right, holding an axe. axe_deg: 0 = straight forward, 90 = straight up."""
+def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
+    """Worker facing right, holding the skill's tool. axe_deg: 0 = straight forward, 90 = straight up."""
     look = LOOKS[who]
     hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
     steel = hexc(AXE_METALS[metal])
@@ -175,18 +391,50 @@ def player_pose(axe_deg, bob=0, who="player", metal=None):
             c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
             c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
         c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
-        # Arm + axe swing around the shoulder.
+        # Arm + tool swing around the shoulder.
         sx, sy = 0.36, 0.60 + b
         a = math.radians(axe_deg)
-        hx, hy = sx + math.cos(a) * 0.14, sy - math.sin(a) * 0.14
-        tx, ty = sx + math.cos(a) * 0.50, sy - math.sin(a) * 0.50
+        ca, sa = math.cos(a), math.sin(a)
+        px, py = sa, ca  # perpendicular (towards the ground when the tool points forward)
+        wood = hexc("#7a5130")
+        if tool == "steal":  # empty hand reaching out
+            hx, hy = sx + ca * 0.30, sy - sa * 0.30
+            c.line([(sx, sy), (hx, hy)], skin, 0.06)
+            c.line([(sx, sy), (sx + ca * 0.16, sy - sa * 0.16)], cloth, 0.07)  # sleeve
+            c.circle(hx, hy, 0.04, skin)
+            return
+        hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        c.line([(hx - math.cos(a) * 0.04, hy + math.sin(a) * 0.04), (tx, ty)], hexc("#7a5130"), 0.045)
-        # Axe head: a blade perpendicular to the handle at its tip, pointing "down" relative to the swing.
-        px, py = math.sin(a), math.cos(a)  # perpendicular (towards the ground when the axe points forward)
-        bx, by = tx - math.cos(a) * 0.10, ty + math.sin(a) * 0.10
-        c.poly([(tx, ty), (bx, by), (bx + px * 0.13, by + py * 0.13), (tx + px * 0.15, ty + py * 0.15)], steel)
-        c.line([(tx + px * 0.02, ty + py * 0.02), (tx + px * 0.15, ty + py * 0.15)], shade(steel, 1.45), 0.02)
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66}[tool]
+        tx, ty = sx + ca * length, sy - sa * length
+        if tool == "fish":
+            c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
+            c.line([(hx + ca * 0.10, hy - sa * 0.10), (hx + ca * 0.16, hy - sa * 0.16)], steel, 0.04)  # reel
+            c.line([(tx, ty), (0.79, 0.72)], (225, 225, 215, 200), 0.012)  # line down to the float (spot_clips bob)
+        elif tool == "cook":
+            c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], hexc("#2c2f35"), 0.04)
+            c.ellipse(tx - 0.02, ty - 0.035, tx + 0.20, ty + 0.035, OUTLINE)  # pan, always level
+            c.ellipse(tx - 0.01, ty - 0.025, tx + 0.19, ty + 0.02, hexc("#3f434b"))
+            c.ellipse(tx + 0.04, ty - 0.035, tx + 0.13, ty, hexc("#e8946a"))  # food in the pan
+        else:
+            c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.045)
+            if tool == "chop":
+                # Axe head: a blade perpendicular to the handle at its tip, pointing "down" relative to the swing.
+                bx, by = tx - ca * 0.10, ty + sa * 0.10
+                c.poly([(tx, ty), (bx, by), (bx + px * 0.13, by + py * 0.13), (tx + px * 0.15, ty + py * 0.15)], steel)
+                c.line([(tx + px * 0.02, ty + py * 0.02), (tx + px * 0.15, ty + py * 0.15)], shade(steel, 1.45), 0.02)
+            elif tool == "mine":
+                # Pickaxe: a curved head across the handle, long point forward-down, short spike back.
+                c.poly([(tx - px * 0.05, ty - py * 0.05), (tx + px * 0.17 - ca * 0.05, ty + py * 0.17 + sa * 0.05),
+                        (tx + px * 0.02, ty + py * 0.02)], steel)
+                c.poly([(tx - px * 0.02, ty - py * 0.02), (tx - px * 0.11 - ca * 0.03, ty - py * 0.11 + sa * 0.03),
+                        (tx + px * 0.01, ty + py * 0.03)], shade(steel, 0.8))
+                c.line([(tx, ty), (tx + px * 0.14, ty + py * 0.14)], shade(steel, 1.4), 0.015)
+            else:  # smith: a hammer block
+                bx, by = tx - ca * 0.02, ty + sa * 0.02
+                c.poly([(bx - px * 0.07, by - py * 0.07), (bx + px * 0.09, by + py * 0.09),
+                        (bx + px * 0.09 + ca * 0.08, by + py * 0.09 - sa * 0.08), (bx - px * 0.07 + ca * 0.08, by - py * 0.07 - sa * 0.08)], steel)
+                c.line([(bx + px * 0.09, by + py * 0.09), (bx + px * 0.09 + ca * 0.08, by + py * 0.09 - sa * 0.08)], shade(steel, 1.4), 0.02)
         c.circle(hx, hy, 0.03, skin)
     return draw
 
@@ -197,14 +445,26 @@ def render48(fn):
 
 
 # Wind-up over the action, swing and impact on completion (UI maps progress -> frame, see WorkScene.cs).
-PLAYER_CHOP = (-25, 20, 70, 115, 45, -12, -30)  # ready, raise, raise, high, swing, impact, recover
-PLAYER_IDLE = ((-60, 0), (-60, 1))
+# Every verb has 7 frames with the same meaning: ready, raise, raise, high, swing, impact, recover.
+PLAYER_CHOP = (-25, 20, 70, 115, 45, -12, -30)
+VERB_POSES = {
+    "chop": PLAYER_CHOP,
+    "mine": (-20, 25, 75, 118, 50, -18, -32),
+    "smith": (-20, 15, 55, 95, 40, -15, -25),
+    "fish": (40, 44, 48, 52, 58, 80, 66),     # tension builds, then a yank up on the catch
+    "cook": (2, 6, 10, 6, 2, 28, 12),         # gentle shuffling, then a flip
+    "steal": (-70, -60, -48, -36, -20, -4, -45),  # creep the hand towards the pocket
+}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75}
+# Skill -> verb (WorkScene.cs has the same table).
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal"}
 
 
-def player_clips(who="player", metal=None):
+def player_clips(who="player", metal=None, verb="chop"):
+    idle = VERB_IDLE[verb]
     return {
-        "chop": [render48(player_pose(a, 0, who, metal)) for a in PLAYER_CHOP],
-        "idle": [render48(player_pose(a, bob, who, metal)) for a, bob in PLAYER_IDLE],
+        verb: [render48(player_pose(a, 0, who, metal, verb)) for a in VERB_POSES[verb]],
+        verb + "_idle": [render48(player_pose(idle, bob, who, metal, verb)) for bob in (0, 1)],
     }
 
 
@@ -246,6 +506,153 @@ def background_woodcutting(w=128, h=48):
     return img
 
 
+def _sky(img, bands):
+    d = ImageDraw.Draw(img)
+    for i, c in enumerate(bands):
+        d.rectangle([0, i * 6, img.width, img.height], fill=hexc(c))
+    return d
+
+
+def background_mining(w=128, h=48):
+    """Lantern-lit mine tunnel: stone wall, timber props, gravel floor."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#1d1a19", "#23201e", "#292523", "#2e2a27"])
+    rnd = random.Random(8)
+    for row in range(5):  # irregular stone blocks
+        y = 4 + row * 7
+        x = -(row * 5) % 13
+        while x < w:
+            bw = rnd.randint(9, 15)
+            c = hexc(rnd.choice(["#3a3431", "#403936", "#36302d"]))
+            d.rectangle([x, y, x + bw - 2, y + 5], fill=c)
+            d.line([(x, y), (x + bw - 2, y)], fill=shade(c, 1.2))
+            x += bw
+    for px in (20, 84):  # timber props + beam
+        d.rectangle([px, 6, px + 3, h - 8], fill=hexc("#5a3d24"))
+        d.line([(px, 6), (px, h - 8)], fill=hexc("#7a5532"))
+        d.rectangle([px + 4, 8, px + 6, 10], fill=hexc("#2a2420"))
+        d.ellipse([px + 4, 10, px + 9, 15], fill=hexc("#f2c25a"))  # lantern
+        d.point((px + 6, 12), fill=hexc("#fff2b8"))
+        glow = Image.new("RGBA", (w, h))
+        ImageDraw.Draw(glow).ellipse([px - 10, 0, px + 24, 26], fill=(242, 180, 80, 26))
+        img.alpha_composite(glow)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 4, w, 6], fill=hexc("#4a3320"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#3d3631"))
+    d.rectangle([0, h - 8, w, h - 7], fill=hexc("#57504a"))
+    for x in range(0, w, 4):
+        d.point((x + (x * 3) % 4, h - 5 + (x % 3)), fill=hexc("#6a625b"))
+    for x in range(10, w, 37):  # ore glints in the wall
+        d.point((x, 16 + (x % 11)), fill=hexc("#d0844a"))
+    return img
+
+
+def background_fishing(w=128, h=48):
+    """Evening lake from a wooden pier."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2b3550", "#3a4260", "#59506a", "#8a6670"])
+    tau = 2 * math.pi / w
+    for x in range(w):  # far shore
+        y = int(24 + 2 * math.sin(x * tau * 3) + 1.5 * math.sin(x * tau * 7 + 2))
+        d.line([(x, y), (x, 29)], fill=hexc("#273240"))
+    d.rectangle([0, 29, w, h], fill=hexc("#2c4a63"))
+    for y, c in ((30, "#4a7090"), (33, "#3b6080"), (37, "#355a78")):
+        for x in range((y * 7) % 9, w, 9):
+            d.line([(x, y), (x + 3, y)], fill=hexc(c))
+    d.rectangle([0, h - 9, w, h - 4], fill=hexc("#6b4a2e"))  # pier planks
+    for x in range(0, w, 8):
+        d.line([(x, h - 9), (x, h - 4)], fill=hexc("#4a3220"))
+    d.line([(0, h - 9), (w, h - 9)], fill=hexc("#8a6440"))
+    for x in range(4, w, 32):  # posts in the water
+        d.rectangle([x, h - 4, x + 2, h], fill=hexc("#4a3220"))
+    return img
+
+
+def background_smithing(w=128, h=48):
+    """Forge: brick wall, a glowing furnace mouth, stone floor."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2a1d18", "#2f211b", "#33241d", "#36261f"])
+    for row in range(7):
+        y = row * 6
+        for x in range(-((row % 2) * 6), w, 12):
+            d.rectangle([x + 1, y + 1, x + 10, y + 4], fill=hexc("#4a2f25" if (x // 12 + row) % 3 else "#53352a"))
+    fx = 64
+    d.rectangle([fx - 14, 10, fx + 14, h - 8], fill=hexc("#3a3532"))  # furnace
+    d.rectangle([fx - 12, 12, fx + 12, 14], fill=hexc("#4c4642"))
+    d.ellipse([fx - 8, 20, fx + 8, h - 10], fill=hexc("#1a1210"))
+    d.ellipse([fx - 6, 24, fx + 6, h - 10], fill=hexc("#e2512b"))
+    d.ellipse([fx - 4, 28, fx + 4, h - 10], fill=hexc("#f59a2f"))
+    d.ellipse([fx - 2, 32, fx + 2, h - 10], fill=hexc("#ffe27a"))
+    glow = Image.new("RGBA", (w, h))
+    ImageDraw.Draw(glow).ellipse([fx - 34, 4, fx + 34, h + 20], fill=(245, 130, 50, 30))
+    img.alpha_composite(glow)
+    d = ImageDraw.Draw(img)
+    for tx, ln in ((14, 9), (20, 12), (104, 10), (110, 8)):  # tools on the wall
+        d.line([(tx, 8), (tx, 8 + ln)], fill=hexc("#6a4a30"))
+        d.rectangle([tx - 2, 8 + ln, tx + 2, 10 + ln], fill=hexc("#8c8a86"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#3a3532"))
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#57504a"))
+    for x in range(0, w, 16):
+        d.line([(x, h - 7), (x, h)], fill=hexc("#2c2826"))
+    return img
+
+
+def background_cooking(w=128, h=48):
+    """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#3a2a1f", "#3f2e22", "#433125", "#463427"])
+    for x in range(0, w, 8):
+        d.line([(x, 0), (x, h - 8)], fill=hexc("#33251b"))
+    wx = 88
+    d.rectangle([wx, 8, wx + 20, 24], fill=hexc("#2a1d15"))
+    d.rectangle([wx + 2, 10, wx + 18, 22], fill=hexc("#22304a"))
+    d.point((wx + 6, 13), fill=hexc("#f3efe0"))
+    d.point((wx + 14, 16), fill=hexc("#cfd8e8"))
+    d.ellipse([wx + 11, 11, wx + 15, 15], fill=hexc("#f0e6b8"))  # moon
+    d.line([(wx + 10, 10), (wx + 10, 22)], fill=hexc("#2a1d15"))
+    d.line([(wx + 2, 16), (wx + 18, 16)], fill=hexc("#2a1d15"))
+    d.rectangle([8, 14, 56, 15], fill=hexc("#6b4a2e"))  # shelf
+    for i, (px, col) in enumerate(((12, "#8c8a86"), (22, "#b4643a"), (33, "#6f7f8f"), (45, "#c58a45"))):
+        hh = 5 + i % 2 * 2
+        d.rectangle([px, 14 - hh, px + 6, 13], fill=hexc(col))
+        d.line([(px, 14 - hh), (px + 6, 14 - hh)], fill=shade(hexc(col), 1.3))
+    for x in (64, 70, 76):  # hanging herbs
+        d.line([(x, 0), (x, 6)], fill=hexc("#5a3d24"))
+        d.ellipse([x - 2, 6, x + 2, 11], fill=hexc("#5f9a43"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#5a3d26"))
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#7a5532"))
+    for x in range(0, w, 12):
+        d.line([(x, h - 7), (x, h)], fill=hexc("#45301e"))
+    return img
+
+
+def background_thieving(w=128, h=48):
+    """Town street at dusk: house fronts with lit windows and cobbles."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2a2f48", "#353656", "#4a3f5e", "#5d4a62"])
+    houses = ((0, 34, "#6b5546", "#4a2f2a"), (34, 30, "#5a6070", "#3a2f3a"), (64, 36, "#7a6a50", "#5a2f22"), (100, 28, "#5a5048", "#3a3442"))
+    for x0, hw, wall, roof in houses:
+        top = 10 + (x0 * 7) % 6
+        d.rectangle([x0, top, x0 + hw - 2, h - 8], fill=hexc(wall))
+        d.polygon([(x0 - 2, top), (x0 + hw // 2 - 1, top - 8), (x0 + hw, top)], fill=hexc(roof))
+        for wx in range(x0 + 4, x0 + hw - 6, 10):
+            lit = (wx * 13) % 3 != 0
+            d.rectangle([wx, top + 5, wx + 4, top + 10], fill=hexc("#f2c25a" if lit else "#2a2a38"))
+            d.line([(wx + 2, top + 5), (wx + 2, top + 10)], fill=hexc("#3a2a20"))
+        d.rectangle([x0 + hw // 2 - 3, h - 16, x0 + hw // 2 + 2, h - 8], fill=hexc("#3a2a20"))  # door
+    d.rectangle([0, h - 8, w, h], fill=hexc("#5a5550"))
+    for row in range(3):
+        for x in range(-(row % 2) * 3, w, 6):
+            d.rectangle([x, h - 8 + row * 3, x + 4, h - 7 + row * 3], fill=hexc("#6e6862" if (x + row) % 4 else "#64605a"))
+    return img
+
+
+BACKGROUNDS = {
+    "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
+    "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
+}
+
+
 # ---------------------------------------------------------------- output
 
 def strip(frames):
@@ -257,18 +664,23 @@ def strip(frames):
 
 def build():
     os.makedirs(ANIM, exist_ok=True)
+    for old in os.listdir(ANIM):  # clips are all generated: clear renamed ones
+        if old.endswith(".png"):
+            os.remove(os.path.join(ANIM, old))
     n = 0
-    for tree_id in TREES:
-        for name, frames in tree_clips(tree_id).items():
-            strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (tree_id, name)))
-            n += 1
-    for who in LOOKS:
-        for metal in AXE_METALS:
-            for name, frames in player_clips(who, metal).items():
-                strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
+    for skill, nodes in SCENE_NODES.items():
+        for node_id in nodes:
+            for name, frames in target_clips(skill, node_id).items():
+                strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (node_id, name)))
                 n += 1
-    background_woodcutting().save(os.path.join(ANIM, "bg_woodcutting.png"))
-    print("built %d animation strips + 1 background" % n)
+        verb = SKILL_VERB[skill]
+        for who in LOOKS:
+            for metal in AXE_METALS:
+                for name, frames in player_clips(who, metal, verb).items():
+                    strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
+                    n += 1
+        BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
+    print("built %d animation strips + %d backgrounds" % (n, len(BACKGROUNDS)))
 
 
 def workers_preview(tree_id="tree_normal", out_name="workers_preview.png"):
@@ -327,9 +739,9 @@ def preview(tree_id="tree_normal", action_s=3.0, fps=12, actions=6, scale=3):
             impact_t = t
             popups.append(t)
             if done % 5 == 0:
-                tree_clip, tree_t = "fall", 0.0
+                tree_clip, tree_t = "deplete", 0.0
             elif tree_clip == "idle":
-                tree_clip, tree_t = "chop", 0.0
+                tree_clip, tree_t = "hit", 0.0
 
         # Player frame from progress (same mapping as WorkScene.cs).
         since = t - impact_t
@@ -341,13 +753,13 @@ def preview(tree_id="tree_normal", action_s=3.0, fps=12, actions=6, scale=3):
             pf = 0 if progress < 0.2 else 1 if progress < 0.4 else 2 if progress < 0.6 else 3 if progress < 0.88 else 4
 
         # Tree clip playback (fps per clip as in WorkScene.cs).
-        rates = {"idle": 3, "chop": 14, "fall": 12, "stump": 1, "grow": 8}
+        rates = {"idle": 3, "hit": 14, "deplete": 12, "empty": 1, "respawn": 8}
         seq = clips[tree_clip]
         idx = int(tree_t * rates[tree_clip])
         if tree_clip == "idle":
             idx %= len(seq)
-        elif idx >= len(seq) or (tree_clip == "stump" and tree_t > 0.5):
-            nxt = {"chop": "idle", "fall": "stump", "stump": "grow", "grow": "idle"}[tree_clip]
+        elif idx >= len(seq) or (tree_clip == "empty" and tree_t > 0.5):
+            nxt = {"hit": "idle", "deplete": "empty", "empty": "respawn", "respawn": "idle"}[tree_clip]
             tree_clip, tree_t, idx = nxt, 0.0, 0
             seq = clips[tree_clip]
         tf = seq[min(idx, len(seq) - 1)]
@@ -370,7 +782,7 @@ def preview(tree_id="tree_normal", action_s=3.0, fps=12, actions=6, scale=3):
     path = os.path.join(artgen.OUT, "chop_preview.gif")
     frames[0].save(path, save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0, disposal=2)
     sheet = Image.new("RGBA", (F * 8 * 2, F * 6 * 2), hexc("#12100e"))
-    rows = [clips["idle"], clips["chop"], clips["fall"], clips["stump"] + clips["grow"], player_clips()["chop"], player_clips()["idle"]]
+    rows = [clips["idle"], clips["hit"], clips["deplete"], clips["empty"] + clips["respawn"], player_clips()["chop"], player_clips()["chop_idle"]]
     for r, row in enumerate(rows):
         for i, fr in enumerate(row):
             sheet.alpha_composite(fr.resize((F * 2, F * 2), Image.NEAREST), (i * F * 2, r * F * 2))
@@ -378,9 +790,38 @@ def preview(tree_id="tree_normal", action_s=3.0, fps=12, actions=6, scale=3):
     print(path)
 
 
+def scenes_preview(out_name="scenes_preview.png", scale=3):
+    """Each skill's scene at the moment of impact and mid-wind-up, as WorkScene.cs lays it out (one lane)."""
+    rows = []
+    for skill, nodes in SCENE_NODES.items():
+        verb = SKILL_VERB[skill]
+        bg = BACKGROUNDS[skill]()
+        poses = player_clips("player", "iron", verb)[verb]
+        targets = target_clips(skill, nodes[0])
+        w = 128 * 2
+        img = Image.new("RGBA", (w, 48))
+        img.alpha_composite(bg, (0, 0))
+        img.alpha_composite(bg, (128, 0))
+        for k, (pf, tf) in enumerate(((3, targets["idle"][0]), (5, targets["hit"][1]))):
+            x = 8 + k * 128
+            img.alpha_composite(poses[pf], (x, 0))
+            img.alpha_composite(tf, (x + TREE_OFFSET, 0))
+        rows.append(img.resize((w * scale, 48 * scale), Image.NEAREST))
+    sheet = Image.new("RGBA", (rows[0].width, sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
+    y = 0
+    for r in rows:
+        sheet.alpha_composite(r, (0, y))
+        y += r.height + 6
+    path = os.path.join(artgen.OUT, out_name)
+    sheet.save(path)
+    print(path)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         preview()
+    elif len(sys.argv) > 1 and sys.argv[1] == "scenes":
+        scenes_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "workers":
         workers_preview()
     else:

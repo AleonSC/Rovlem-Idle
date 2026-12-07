@@ -9,6 +9,7 @@ namespace UnityEngine
         public string name;
         public static void Destroy(Object o) { }
         public static void DontDestroyOnLoad(Object o) { }
+        public static T FindAnyObjectByType<T>() where T : Object { return null; }
     }
     public class GameObject : Object
     {
@@ -44,8 +45,30 @@ namespace UnityEngine
         public void SetTrigger(string n) { }
     }
     public static class Application { public static string persistentDataPath; }
+    public class AudioClip : Object { }
+    public class AudioListener : Behaviour { }
+    public class AudioSource : Behaviour
+    {
+        public AudioClip clip; public bool loop; public float volume, pitch; public bool isPlaying;
+        public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
+    }
+    public static class Random { public static float Range(float a, float b) { return a; } }
+    public static class GUIUtility { public static string systemCopyBuffer { get; set; } }
+    public static class PlayerPrefs
+    {
+        public static int GetInt(string k, int d) { return d; }
+        public static float GetFloat(string k, float d) { return d; }
+        public static string GetString(string k, string d) { return d; }
+        public static void SetInt(string k, int v) { }
+        public static void SetFloat(string k, float v) { }
+        public static void SetString(string k, string v) { }
+        public static void DeleteKey(string k) { }
+        public static void Save() { }
+    }
     public static class Mathf
     {
+        public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
+        public static float MoveTowards(float a, float b, float d) { return a; }
         public static float Abs(float v) { return Math.Abs(v); }
         public static float Max(float a, float b) { return Math.Max(a, b); }
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -72,7 +95,7 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
     public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } }
-    public struct Vector3 { public float x, y, z; }
+    public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
     public class GUIStyle { public static implicit operator GUIStyle(string s) { return new GUIStyle(); } }
     public class GUILayoutOption { }
     public static class GUI { public static bool enabled; }
@@ -112,9 +135,10 @@ namespace UnityEngine.UIElements
     public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
     public struct Length { public static Length Percent(float v) { return new Length(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
-    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } }
+    public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
+    public class IResolvedStyle { public Color backgroundColor; }
     public class IStyle
     {
         public StyleLength width, height, left, top, right, bottom, marginLeft;
@@ -128,12 +152,22 @@ namespace UnityEngine.UIElements
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
-    public class EventBase { public void StopPropagation() { } }
+    public class EventBase { public void StopPropagation() { } public IEventHandler target; }
+    public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; }
+    public enum LineJoin { Miter, Bevel, Round }
+    public class Painter2D
+    {
+        public float lineWidth; public Color strokeColor, fillColor; public LineJoin lineJoin;
+        public void BeginPath() { } public void MoveTo(Vector2 p) { } public void LineTo(Vector2 p) { } public void Stroke() { } public void Fill() { } public void ClosePath() { }
+    }
+    public class MeshGenerationContext { public Painter2D painter2D; }
+    public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; }
+    public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
     public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; }
     public static class PointerCaptureHelper
     {
@@ -145,12 +179,15 @@ namespace UnityEngine.UIElements
     public class IPanel { public VisualElement visualTree; }
     public enum TrickleDown { NoTrickleDown, TrickleDown }
     public enum KeyCode { None, F1 }
+    public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
+    public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class VisualElement
     {
         public string name, tooltip;
         public object userData;
         public IStyle style = new IStyle();
+        public IResolvedStyle resolvedStyle = new IResolvedStyle();
         public VisualElementStyleSheetSet styleSheets = new VisualElementStyleSheetSet();
         public PickingMode pickingMode;
         public IPanel panel;
@@ -158,9 +195,18 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public event System.Action<MeshGenerationContext> generateVisualContent;
+        public void MarkDirtyRepaint() { if (generateVisualContent != null) { } }
+        public Rect contentRect;
+        public virtual VisualElement contentContainer { get { return this; } }
+        public Hierarchy hierarchy;
+        public struct Hierarchy { public void Add(VisualElement child) { } }
+        public void BringToFront() { }
+        public void Insert(int index, VisualElement child) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }
+        public VisualElement this[int index] { get { return null; } }
         public void AddToClassList(string c) { }
         public void RemoveFromClassList(string c) { }
         public void EnableInClassList(string c, bool on) { }
@@ -174,7 +220,7 @@ namespace UnityEngine.UIElements
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public class TextField : VisualElement { public string value; public int maxLength; }
-    public class ScrollView : VisualElement { public ScrollViewMode mode; public ScrollView() { } public ScrollView(ScrollViewMode m) { } }
+    // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {
         public ThemeStyleSheet themeStyleSheet;

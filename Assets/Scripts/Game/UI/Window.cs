@@ -1,0 +1,54 @@
+using UnityEngine.UIElements;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// A centred pop-up window over the game (daily tasks, stats graphs): dimmed backdrop, a card with an icon,
+    /// title, subtitle and close button, and a <see cref="Body"/> to fill. Clicking the backdrop closes it.
+    /// <see cref="Refresh"/> runs every frame while it's open.
+    /// </summary>
+    public abstract class Window : Panel
+    {
+        protected readonly VisualElement Body;
+        protected readonly Label Subtitle;
+        public bool IsOpen { get; private set; }
+
+        protected Window(string iconId, string title, string extraClass) : base("window-layer")
+        {
+            var card = Ui.Div("card", "window", extraClass);
+            card.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            Root.RegisterCallback<ClickEvent>(e => Close());
+
+            var head = Ui.Div("row", "window-head");
+            head.Add(Art.Badge(Art.Skill(iconId), title, "tone-gold"));
+            var col = Ui.Div("header-col");
+            col.Add(Ui.Text(title, "h1"));
+            Subtitle = Ui.Text("", "dim", "small");
+            col.Add(Subtitle);
+            head.Add(col);
+            head.Add(Ui.Btn("✕", Close, "btn-ghost", "btn-small", "window-close"));
+            card.Add(head);
+
+            Body = Ui.Div("window-body");
+            card.Add(Body);
+            Root.Add(card);
+            Ui.Show(Root, false);
+        }
+
+        public void Toggle() { if (IsOpen) Close(); else Open(); }
+
+        public void Open()
+        {
+            IsOpen = true;
+            Ui.Show(Root, true);
+            Root.BringToFront();
+            OnShow();
+        }
+
+        public void Close()
+        {
+            IsOpen = false;
+            Ui.Show(Root, false);
+        }
+    }
+}

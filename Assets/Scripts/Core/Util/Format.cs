@@ -8,9 +8,13 @@ namespace Rovlem.Util
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>9,999 / 12.3K / 4.56M / 7.89B</summary>
+        /// <summary>Setting: show every number in full (12,345,678) instead of 12.3M.</summary>
+        public static bool FullNumbers;
+
+        /// <summary>9,999 / 12.3K / 4.56M / 7.89B (or the full number when <see cref="FullNumbers"/> is on).</summary>
         public static string Compact(double n)
         {
+            if (FullNumbers) return (n < 0 ? "-" : "") + Whole(Math.Abs(n));
             double a = Math.Abs(n);
             string sign = n < 0 ? "-" : "";
             if (a < 10000) return sign + Math.Floor(a).ToString("N0", Inv);
@@ -40,6 +44,13 @@ namespace Rovlem.Util
             return t.Seconds + "s";
         }
 
+        /// <summary>A planned time in whole minutes: "45m", "1h", "1h 30m", "24h".</summary>
+        public static string Minutes(int minutes)
+        {
+            if (minutes < 60) return Math.Max(0, minutes) + "m";
+            return minutes / 60 + "h" + (minutes % 60 > 0 ? " " + minutes % 60 + "m" : "");
+        }
+
         /// <summary>just now / 5m ago / 3h ago / 2d ago</summary>
         public static string Ago(DateTime thenUtc, DateTime nowUtc)
         {
@@ -52,5 +63,11 @@ namespace Rovlem.Util
 
         /// <summary>Seconds with one decimal: "2.7s".</summary>
         public static string Seconds(double s) { return s.ToString("0.0#", Inv) + "s"; }
+
+        /// <summary>A 0..1 chance as a percent: "30%", "2.5%", "0.25%".</summary>
+        public static string Percent(double f) { return (f * 100).ToString(f < 0.01 ? "0.0#" : "0.#", Inv) + "%"; }
+
+        /// <summary>A drop's amount: "×3" or "×2–4".</summary>
+        public static string Qty(Drop d) { return "×" + (d.Min == d.Max ? d.Min.ToString(Inv) : d.Min.ToString(Inv) + "–" + d.Max.ToString(Inv)); }
     }
 }

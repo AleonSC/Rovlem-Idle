@@ -28,6 +28,7 @@ static class Tests
         Run("Newer save version is refused", NewerVersion);
         Run("Profiles: create/list/load/delete", Profiles);
         Run("Profiles: slot limit", ProfileLimit);
+        Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
         Run("Offline progress via save/load", OfflineViaSave);
@@ -35,9 +36,13 @@ static class Tests
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
+        Run("Daily tasks and streaks", DailyTasks);
+        Run("Stats history for graphs", StatsHistory);
+        Run("Wiki: item tooltips", ItemTips);
+        Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("All content has art", ContentArt);
-        Run("Every skill and theme has its USS colours", UssColours);
+        Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
         Run("Pets: drop, bonus, never twice", PetsDrop);
@@ -52,8 +57,23 @@ static class Tests
         Run("Wiki: pages", WikiPages);
         Run("Dev tool: spawn items", DevSpawn);
         Run("Thieving: success chance", TheftChance);
+        Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving offline", TheftOffline);
+        Run("Queue: steps run in order", QueueSteps);
+        Run("Queue: skip, pause, save, offline", QueueMore);
+        Run("Achievements: unlock, reward once, save", AchievementsUnlock);
+        Run("Bank: lock and sell all unlocked", BankLockSell);
+        Run("Loop: every product feeds something", LoopUses);
+        Run("Queue: big ticks match small ticks", QueueTickSize);
+        Run("Queue: edit limits through Game", QueueEdit);
+        Run("Queue: 24 hours in total", QueueDay);
+        Run("Queue: warns when the early stop won't fit", QueueStopWarning);
+        Run("Save: v2 queue gets times", MigrateV2Queue);
+        Run("Combat: kill count per fight, food and style", CombatSettings);
+        Run("Play time counts live play only", PlayTime);
+        Run("Content: every system covers every definition", ContentWiredIn);
+        Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
 
@@ -308,6 +328,34 @@ static class Tests
         Check(!pm.CanCreate && threw, "third profile refused");
     }
 
+    static void ProfileExportImport()
+    {
+        var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0), 3);
+        var s = pm.Create("A very long player name");
+        s.Bank.Add("coins", 1234);
+        s.LockedItems.Add("logs_normal");
+        pm.Save(s);
+        string code = ProfileManager.Export(s);
+        Check(code.StartsWith(ProfileManager.ExportPrefix), "export prefix");
+        var imp = pm.Import(code);
+        Check(imp.ProfileId != s.ProfileId, "import gets a new id");
+        Check(imp.ProfileName.EndsWith("(imported)") && imp.ProfileName.Length <= 24, "import name: " + imp.ProfileName);
+        Check(pm.List().Count == 2, "import listed");
+        var back = pm.Load(imp.ProfileId);
+        Check(back.Bank.Count("coins") == 1234 && back.LockedItems.Contains("logs_normal"), "import keeps bank and locks");
+        Check(pm.Load(s.ProfileId).Bank.Count("coins") == 1234, "original untouched");
+        string err = null;
+        try { pm.Import("hello"); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("isn't"), "garbage refused");
+        err = null;
+        try { pm.Import(ProfileManager.ExportPrefix + "!!!"); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("damaged"), "damaged refused");
+        pm.Import(code);
+        err = null;
+        try { pm.Import(code); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("slots"), "full slots refused");
+    }
+
     static void CorruptFallback()
     {
         var store = new MemorySaveStorage();
@@ -400,6 +448,147 @@ static class Tests
         finally { Directory.Delete(dir, true); }
     }
 
+    static void ItemTips()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "P", T0));
+        var wiki = new Wiki(content);
+        g.State.Bank.Add("ore_copper", 12);
+        g.SetLocked("ore_copper", true);
+        var tip = wiki.ItemTip("ore_copper", g);
+        Check(tip != null && tip.Entry.Name == "Copper Ore", "tip for copper ore");
+        var lines = new List<string>();
+        foreach (var sec in tip.Sections) foreach (var l in sec.Lines) lines.Add(sec.Title + "|" + l.Label + "|" + l.Value);
+        string all = string.Join("\n", lines.ToArray());
+        Check(all.Contains("Overview|Sells for"), "sell price: " + all);
+        Check(all.Contains("In your bank|12"), "owned: " + all);
+        Check(all.Contains("Locked"), "locked: " + all);
+        Check(all.Contains("Where to get it|Mining: Copper Rock"), "source: " + all);
+        Check(all.Contains("Used for|Smithing: Bronze Bar"), "use: " + all);
+        Check(!all.Contains("Obtained in total") && !all.Contains("Completion log"), "trimmed overview");
+        foreach (var sec in tip.Sections) Check(sec.Lines.Count <= 4, "at most 3 + more in " + sec.Title);
+        Check(wiki.ItemTip("nope", g) == null, "unknown item");
+        var bread = wiki.ItemTip("bread", g);
+        bool heals = false;
+        foreach (var sec in bread.Sections) foreach (var l in sec.Lines) if (l.Label == "Heals") heals = true;
+        Check(heals, "food shows healing");
+    }
+
+    static string TipText(WikiPage tip)
+    {
+        var lines = new List<string>();
+        foreach (var sec in tip.Sections) foreach (var l in sec.Lines) lines.Add(sec.Title + "|" + l.Label + "|" + l.Value);
+        return string.Join("\n", lines.ToArray());
+    }
+
+    static void OtherTips()
+    {
+        var g = new Game(content, GameState.CreateNew("p", "P", T0));
+        var wiki = new Wiki(content);
+        var node = wiki.Tip(WikiKind.Node, "rock_copper", g);
+        string n = TipText(node);
+        Check(n.Contains("Overview|Level needed|1") && n.Contains("Overview|Action time") && n.Contains("Gives|Copper Ore"), "node tip: " + n);
+        Check(!n.Contains("Times done") && !n.Contains("Mastery 25"), "node tip trimmed");
+        var recipe = TipText(wiki.Tip(WikiKind.Node, "smelt_bronze", g));
+        Check(recipe.Contains("Needs|Copper Ore") && recipe.Contains("Needs|Tin Ore"), "recipe needs: " + recipe);
+        var thief = TipText(wiki.Tip(WikiKind.Node, "npc_guard", g));
+        Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
+        var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
+        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|25") && mon.Contains("Drops|"), "monster tip: " + mon);
+        var pet = TipText(wiki.Tip(WikiKind.Pet, "pet_mining", g));
+        Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
+        Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
+        foreach (var e in wiki.Entries)
+        {
+            var t = wiki.Tip(e.Kind, e.Id, g);
+            if (t == null) continue;
+            foreach (var sec in t.Sections) foreach (var l in sec.Lines)
+                if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
+        }
+    }
+
+    static void DailyTasks()
+    {
+        var g = new Game(content, GameState.CreateNew("daily", "D", T0), new SystemRng(3));
+        var now = T0;
+        g.Now = () => now;
+        g.CheckDailies();
+        var d = g.State.Daily;
+        int day0 = Dailies.DayOf(T0);
+        Check(d.Day == day0 && d.Tasks.Count == Dailies.TaskCount && d.Streak == 1, "first day: 3 tasks, streak 1");
+        var skills = new HashSet<string>();
+        foreach (var t in d.Tasks)
+        {
+            Check(t.Amount > 0 && t.RewardCoins > 0 && t.Describe(content).Length > 5, "task sane: " + t.Describe(content));
+            if (t.SkillId != null) Check(skills.Add(t.SkillId), "one task per skill");
+        }
+        // Same profile and day = same tasks.
+        var again = Dailies.Generate(g, day0);
+        Check(again[0].Describe(content) == d.Tasks[0].Describe(content), "tasks are stable for a day");
+
+        // Progress counts the stat's growth since the task was made; claim pays once.
+        var task = d.Tasks[0];
+        Check(!task.Complete(g.State) && Dailies.Claim(g, 0) == 0, "can't claim unfinished");
+        int done = 0;
+        g.DailyTaskDone += t => done++;
+        g.State.Stats.Add(task.StatKey, task.Amount);
+        g.CheckDailies();
+        Check(task.Complete(g.State) && done == 1 && Dailies.Claimable(g.State) == 1, "finished task announced once: " + done);
+        g.CheckDailies();
+        Check(done == 1, "not announced twice");
+        long before = g.State.Bank.Count(ItemIds.Coins);
+        long paid = Dailies.Claim(g, 0);
+        Check(paid == task.RewardCoins && g.State.Bank.Count(ItemIds.Coins) == before + paid, "claim pays the reward (streak 1 = x1)");
+        Check(Dailies.Claim(g, 0) == 0, "claim only once");
+
+        // All three claimed -> bonus.
+        for (int i = 1; i < d.Tasks.Count; i++) { g.State.Stats.Add(d.Tasks[i].StatKey, d.Tasks[i].Amount); Dailies.Claim(g, i); }
+        Check(Dailies.CanClaimBonus(g.State) && Dailies.ClaimBonus(g) > 0 && !Dailies.CanClaimBonus(g.State), "bonus once all are claimed");
+        Check(g.State.Stats.Get(Stat.CoinsFromDailies) > 0, "coins from dailies counted");
+
+        // Saves keep everything.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Daily.Day == day0 && back.Daily.Tasks.Count == 3 && back.Daily.Tasks[0].Claimed && back.Daily.BonusClaimed && back.Daily.Streak == 1, "daily state saved");
+        Check(back.Daily.Tasks[1].Describe(content) == d.Tasks[1].Describe(content), "task saved exactly");
+        Check(back.Daily.BonusCoins == d.BonusCoins && d.BonusCoins == 2 * d.Tasks[0].RewardCoins, "bonus fixed at roll time and saved");
+
+        // Next day: streak 2 and a reward bonus; skipping a day resets it.
+        now = T0.AddDays(1);
+        g.CheckDailies();
+        Check(d.Day == day0 + 1 && d.Streak == 2 && !d.BonusClaimed && d.Tasks.Count == 3 && !d.Tasks[0].Claimed, "next day: new tasks, streak 2");
+        Check(Math.Abs(Dailies.StreakMultiplier(2) - 1.1) < 1e-9 && Math.Abs(Dailies.StreakMultiplier(50) - 2.0) < 1e-9, "streak bonus +10%/day up to x2");
+        now = T0.AddDays(3);
+        g.CheckDailies();
+        Check(d.Streak == 1 && d.BestStreak == 2, "missed a day: streak resets, best kept");
+        Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
+    }
+
+    static void StatsHistory()
+    {
+        var g = new Game(content, GameState.CreateNew("h", "H", T0), new SystemRng(4));
+        g.Now = () => T0;
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        for (int i = 0; i < 3600; i++) g.Tick(1);
+        var h = g.State.History;
+        Check(h.Samples.Count == 6 && Math.Abs(h.Clock - 3600) < 1e-6, "a sample every 10 min: " + h.Samples.Count);
+        var w = h.Window(g.State, content, 3600);
+        int wc = h.SkillIndex("woodcutting");
+        double xph = History.PerHour(w, smp => smp.Xp[wc]);
+        Check(xph > 9000 && xph < 13000, "woodcutting xp/h about 12K: " + xph);
+        Check(w[w.Count - 1].Xp[wc] == g.State.Skill("woodcutting").Xp, "window ends at the live value");
+        // Offline time counts and the cap keeps a week.
+        OfflineProgress.Apply(g, 3 * 3600);
+        Check(h.Samples.Count == 6 + 18 && Math.Abs(h.Clock - 4 * 3600) < 1, "offline time sampled too: " + h.Samples.Count);
+        for (int i = 0; i < 8 * 24 * 6 + 5; i++) g.Tick(600);
+        Check(h.Samples.Count == History.MaxSamples, "keeps 7 days");
+        // Saved and loaded.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).History;
+        Check(back.Samples.Count == h.Samples.Count && Math.Abs(back.Clock - h.Clock) < 1 && back.SkillIds.Count == h.SkillIds.Count, "history saved");
+        var last = h.Samples[h.Samples.Count - 1];
+        var lastBack = back.Samples[back.Samples.Count - 1];
+        Check(Math.Abs(lastBack.Xp[wc] - last.Xp[wc]) < 1 && lastBack.Coins == last.Coins && lastBack.TotalLevel == last.TotalLevel, "sample values saved");
+    }
+
     static void FormatHelpers()
     {
         Check(Format.Compact(9999) == "9,999", "9,999: " + Format.Compact(9999));
@@ -410,6 +599,10 @@ static class Tests
         Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
         Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
         Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
+        Format.FullNumbers = true;
+        string full = Format.Compact(12345678);
+        Format.FullNumbers = false;
+        Check(full == "12,345,678", "full numbers: " + full);
     }
 
     static void Selling()
@@ -438,13 +631,30 @@ static class Tests
             if (sk.Kind == SkillKind.Gathering)
                 foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
         }
-        // Skills with a work scene (a background strip) need every clip for every node.
+        // Every non-combat skill has a work scene: background, worker clips per tool tier, and each node's clips
+        // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
         foreach (var sk in content.SkillList)
         {
-            if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) continue;
+            if (sk.Kind == SkillKind.Combat) continue;
+            string verb = sk.Verb;
+            if (verb == null) { missing.Add("scene verb for " + sk.Id); continue; }
+            if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) missing.Add("Anim/bg_" + sk.Id);
             foreach (var n in sk.Nodes)
-                foreach (var clip in new[] { "idle", "chop", "fall", "stump", "grow" })
+            {
+                var clips = new List<string> { "idle", "hit" };
+                if (sk.Depletes) clips.AddRange(new[] { "deplete", "empty", "respawn" });
+                if (n.Theft != null) clips.Add("alert");
+                foreach (var clip in clips)
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            }
+            foreach (var who in new[] { "player", "worker2", "worker3" })
+                foreach (var name in new[] { verb, verb + "_idle" })
+                {
+                    if (!File.Exists(art + "Anim/" + who + "_" + name + ".png")) missing.Add("Anim/" + who + "_" + name);
+                    foreach (var u in content.UpgradeList)
+                        if (u.Kind == UpgradeKind.Tool && u.SkillId == sk.Id && !File.Exists(art + "Anim/" + who + "_" + name + "_" + u.Material + ".png"))
+                            missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
+                }
         }
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
         // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
@@ -452,12 +662,9 @@ static class Tests
         {
             string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
-            if (u.Kind == UpgradeKind.Tool && u.SkillId == "woodcutting")
-                foreach (var who in new[] { "player", "worker2", "worker3" })
-                    if (!File.Exists(art + "Anim/" + who + "_chop_" + u.Material + ".png")) missing.Add("Anim/" + who + "_chop_" + u.Material);
         }
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
-        foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_idle" })
+        foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
@@ -593,9 +800,13 @@ static class Tests
         string why;
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bar", "tools need bars too: " + why);
+        g.State.Bank.Add("bar_bronze", 12);
+        g.State.Bank.Add("bar_iron", 25);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
-        Check(g.State.Coins == 1000000 - 250, "coins spent");
+        Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && !content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores; not logs or feathers");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
@@ -616,6 +827,8 @@ static class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Bank.Add("bar_bronze", 100);
+        g.State.Bank.Add("bar_iron", 100);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
@@ -666,10 +879,10 @@ static class Tests
 
     static void UssColours()
     {
-        // Theme (UiKit.cs) hands out ".tone-skill-<id>" classes; Rovlem.uss must define them and their variable.
+        // Every cosmetic and item category has its rules; skill colours come from content (SkillDef.Color).
         var uss = File.ReadAllText("Assets/Resources/UI/Rovlem.uss");
-        foreach (var sk in content.SkillList)
-            Check(uss.Contains(".tone-skill-" + sk.Id + " {") && uss.Contains("--skill-" + sk.Id + ":"), "USS colour for skill " + sk.Id);
+        foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
+            Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
         foreach (var c in content.CosmeticList)
             Check(c.IsDefault || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
 
@@ -785,6 +998,7 @@ static class Tests
         Check(g.DevGive("bar_steel", -1000) == -250 && g.State.Bank.Count("bar_steel") == 0, "remove clamps to owned");
         Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
         g.DevGive(ItemIds.Coins, 1000000);
+        g.DevGive("bar_bronze", 10);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
     }
@@ -797,13 +1011,43 @@ static class Tests
         public int Range(int a, int b) { return b; }
     }
 
+    static void TheftLoot()
+    {
+        Check(Rarity.Of(1) == DropRarity.Always && Rarity.Of(0.25) == DropRarity.Common && Rarity.Of(0.2499) == DropRarity.Uncommon, "common from 25%");
+        Check(Rarity.Of(0.05) == DropRarity.Uncommon && Rarity.Of(0.01) == DropRarity.Rare && Rarity.Of(0.005) == DropRarity.VeryRare, "rare from 1%");
+        Check(Rarity.Name(DropRarity.VeryRare) == "Very rare" && Rarity.Key(DropRarity.VeryRare) == "veryrare", "names and keys");
+        Check(Format.Percent(0.3) == "30%" && Format.Percent(0.005) == "0.5%" && Format.Qty(new Drop("x", 2, 4)) == "×2–4" && Format.Qty(new Drop("x", 3, 3)) == "×3", "percent and qty");
+
+        // Every mark pays coins always, plus at least two chance drops, at least one of them rare or rarer.
+        foreach (var n in content.Skill("thieving").Nodes)
+        {
+            bool coins = false; int chance = 0; bool rare = false;
+            foreach (var d in n.Outputs)
+            {
+                if (d.ItemId == ItemIds.Coins && Rarity.Of(d) == DropRarity.Always) coins = true;
+                if (d.Chance < 1) chance++;
+                if (Rarity.Of(d) >= DropRarity.Rare) rare = true;
+            }
+            Check(coins && chance >= 2 && rare, n.Id + ": coins, 2+ chance drops, a rare one");
+        }
+
+        // The wiki shows each drop's rarity, under a loot heading.
+        var g = NewGame();
+        var w = new Wiki(content);
+        string text = TipText(w.Page(w.Find(WikiKind.Node, "npc_merchant"), g));
+        Check(text.Contains("Loot (per successful pickpocket)|Gold Ring|×1  ·  0.5% chance  ·  Very rare"), "wiki loot rarity: " + text);
+        Check(text.Contains("|Coins|×24–64  ·  always"), "coins always");
+    }
+
     static void TheftChance()
     {
         var farmer = content.Node("thieving", "npc_farmer");
-        Check(Math.Abs(TheftDef.Chance(farmer, 1, 1) - (0.55 + 0.003)) < 1e-9, "55% + mastery at the NPC's level");
-        Check(Math.Abs(TheftDef.Chance(farmer, 21, 1) - (0.55 + 0.30 + 0.003)) < 1e-9, "+1.5% per level above");
-        Check(TheftDef.Chance(farmer, 99, 99) == 0.95, "capped at 95%");
+        Check(Math.Abs(TheftDef.Chance(farmer, 1, 1) - (0.50 + 0.005)) < 1e-9, "50% + mastery at the NPC's level");
+        Check(Math.Abs(TheftDef.Chance(farmer, 21, 1) - (0.50 + 0.20 + 0.005)) < 1e-9, "+1% per level above");
+        Check(TheftDef.Chance(farmer, 99, 99) == 1.0, "capped at 100%");
         var noble = content.Node("thieving", "npc_noble");
+        Check(TheftDef.Chance(noble, 99, 99) == 1.0 && TheftDef.Chance(noble, 75, 50) == 1.0, "every NPC reaches 100% (idle-safe)");
+        Check(TheftDef.Chance(noble, 50, 1) < 0.6, "a new NPC is risky");
         Check(noble.Theft != null && noble.LevelRequired == 50, "noble is a mark");
     }
 
@@ -824,7 +1068,7 @@ static class Tests
         g.StartSkill("thieving", "npc_farmer", out why);
         double max = PlayerHealth.Max(g.State);
         g.Tick(2.5);
-        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Coins == 0 && g.State.Skill("thieving").Xp == 0, "fail: hurt, no loot");
+        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 && g.State.Skill("thieving").Xp == 0, "fail: hurt, no loot");
         var sa = (SkillAction)g.CurrentAction;
         Check(Math.Abs(sa.StunLeft - 3) < 1e-9 && sa.Progress01 == 0, "stunned 3 s");
         g.ActiveClick();
@@ -860,4 +1104,404 @@ static class Tests
         Check(coins > 0 && r.Xp.ContainsKey("thieving"), "offline thieving earns coins and xp");
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) > 0, "some attempts fail at level 1");
     }
+
+    static void QueueSteps()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("ore_copper", 3);
+        g.State.Bank.Add("ore_tin", 3);
+        var msgs = new List<string>();
+        g.QueueMessage += m => msgs.Add(m);
+        g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", 60));
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 5));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 1));
+        g.StartQueue();
+        Check(g.QueueRunning && ((SkillAction)g.CurrentAction).Node.Id == "smelt_bronze", "starts the first step");
+        g.Tick(6.01); // 3 bars at 2 s, then out of ores
+        Check(g.State.Bank.Count("bar_bronze") >= 3, "smelted everything");
+        Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "moved on when out of materials");
+        for (int i = 0; i < 20; i++) g.Tick(1);
+        Check(g.State.Bank.Count("log_normal") == 5 || g.State.Bank.Count("log_normal") == 6, "5 chops then moved on: " + g.State.Bank.Count("log_normal"));
+        Check(((SkillAction)g.CurrentAction).Node.Id == "rock_copper", "now mining");
+        for (int i = 0; i < 70; i++) g.Tick(1);
+        Check(g.IsIdle && !g.QueueRunning && g.State.Queue.Count == 0, "idle after the last step");
+        Check(msgs.Contains("Queue finished"), "finished message");
+    }
+
+    static void QueueMore()
+    {
+        var g = NewGame();
+        string why;
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_oak", 60, QueueLimit.Actions, 5)); // needs level 15
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 120, QueueLimit.Level, 5));
+        g.StartQueue();
+        Check(((SkillAction)g.CurrentAction).Node.Id == "tree_normal", "skips a step it can't start");
+
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.QueueActive != null && s.QueueActive.Limit == QueueLimit.Level && s.QueueActive.Amount == 5, "running step saved");
+        var g2 = new Game(content, s, new SystemRng(1));
+        OfflineProgress.Apply(g2, 3600);
+        Check(s.Level("woodcutting") >= 5 && g2.IsIdle && !g2.QueueRunning, "offline runs until level 5, then stops");
+
+        g.StartSkill("mining", "rock_copper", out why);
+        Check(!g.QueueRunning, "starting something by hand pauses the queue");
+        g.Enqueue(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 2));
+        g.StartQueue();
+        Check(g.CurrentAction is CombatAction, "combat step");
+        g.StopAction();
+        Check(!g.QueueRunning && g.IsIdle, "Stop pauses the queue");
+        g.Enqueue(QueueEntry.Skill("mining", "rock_tin", 60));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 60));
+        g.MoveQueued(1, -1);
+        Check(g.State.Queue[0].NodeId == "rock_copper", "reorder");
+        g.RemoveQueued(0);
+        Check(g.State.Queue.Count == 1 && g.State.Queue[0].NodeId == "rock_tin", "remove");
+    }
+
+    static void AchievementsUnlock()
+    {
+        Check(content.AchievementList.Count > 50, "plenty of achievements: " + content.AchievementList.Count);
+        Check(content.Achievement("lvl_thieving_99") != null && content.Achievement("kill_goblin_100") != null, "made for every skill and monster");
+        var g = NewGame();
+        g.Now = () => T0;
+        var got = new List<string>();
+        g.AchievementUnlocked += a => got.Add(a.Id);
+        g.Tick(1);
+        Check(got.TrueForAll(x => x.Contains("hitpoints")), "only Hitpoints 10 (you start there) on a fresh profile");
+        got.Clear();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(25);
+        long coins = g.State.Coins;
+        g.Tick(1);
+        Check(got.Contains("lvl_mining_10") && got.Contains("lvl_mining_25") && !got.Contains("lvl_mining_50"), "level achievements: " + string.Join(",", got.ToArray()));
+        Check(g.State.Coins == coins + 100 + 1000, "rewards paid: " + (g.State.Coins - coins));
+        int n = got.Count;
+        g.Tick(5);
+        Check(got.Count == n, "never twice");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Achievements.ContainsKey("lvl_mining_25") && s.Achievements["lvl_mining_25"] == T0, "saved with date");
+        foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
+    }
+
+    static void LoopUses()
+    {
+        var cook = content.Node("cooking", "cook_shrimp");
+        Check(cook.Inputs.Count == 1 && cook.Inputs[0].ItemId == "raw_shrimp" && cook.Xp == 12, "cooking takes only raw food, 12 xp");
+        foreach (var u in content.UpgradeList)
+            if (u.Kind == UpgradeKind.Tool) Check(u.Materials.Count == 1 && u.Materials[0].ItemId == "bar_" + u.Material, u.Id + " costs its bars");
+        // Combat feeds the other skills: each monster drops coins and at least one material.
+        foreach (var m in content.MonsterList)
+        {
+            bool coins = false, mat = false;
+            foreach (var d in m.Drops) { if (d.ItemId == ItemIds.Coins) coins = true; if (content.IsMaterial(d.ItemId)) mat = true; }
+            Check(coins && mat, m.Id + " drops coins and materials");
+        }
+        // Daily "Make" task hint names what's missing.
+        var g = NewGame();
+        var t = new DailyTask { Kind = DailyKind.Make, SkillId = "cooking", TargetId = "shrimp", Amount = 10 };
+        Check(Dailies.MissingMaterials(g, t) == "Raw Shrimp", "missing raw shrimp: " + Dailies.MissingMaterials(g, t));
+        g.State.Bank.Add("raw_shrimp", 1);
+        Check(Dailies.MissingMaterials(g, t) == null, "nothing missing");
+        Check(Dailies.MissingMaterials(g, new DailyTask { Kind = DailyKind.Train, SkillId = "cooking", Amount = 60 }) == null, "only Make tasks");
+    }
+
+    static void BankLockSell()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);   // 1g
+        g.State.Bank.Add("bar_bronze", 5);    // 8g
+        g.State.Bank.Add("shrimp", 4);        // 3g, food
+        g.State.FoodItemId = "shrimp";
+        g.State.Bank.Add("feather", 7);       // 1g, not a material
+        g.State.Bank.Add("ore_tin", 3);       // 2g, a material
+        g.SetLocked("bar_bronze", true);
+        Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
+        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 17, "sell all keeps materials (ore) by default");
+        g.State.SellAllKeepsMaterials = false;
+        Check(g.ValueOfSellAll() == 23, "sell-all value skips locked and food");
+        Check(g.SellAllUnlocked() == 23 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.LockedItems.Contains("bar_bronze") && !s.SellAllKeepsMaterials, "locks and keep-materials saved");
+        g.SetLocked("bar_bronze", false);
+        Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
+    }
+
+    static Game QueueGame()
+    {
+        var g = NewGame(3);
+        g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 5));
+        g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 1));
+        g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 60, QueueLimit.Actions, 1000));
+        g.StartQueue();
+        return g;
+    }
+
+    static void QueueTickSize()
+    {
+        var small = QueueGame();
+        for (int i = 0; i < 1500; i++) small.Tick(0.1);
+        var big = QueueGame();
+        big.Tick(150);
+        var mixed = QueueGame();
+        mixed.Tick(13.7); mixed.Tick(61); mixed.Tick(75.3);
+        foreach (var id in new[] { "log_normal", "ore_copper" })
+        {
+            long a = small.State.Bank.Count(id), b = big.State.Bank.Count(id), c = mixed.State.Bank.Count(id);
+            Check(a > 0 && Math.Abs(a - b) <= 1 && Math.Abs(a - c) <= 1, id + ": small " + a + ", big " + b + ", mixed " + c);
+        }
+        Check(Math.Abs(small.State.Stats.Get(Stat.SkillSeconds("fishing")) - big.State.Stats.Get(Stat.SkillSeconds("fishing"))) < 3.01,
+            "the leftover goes on to the third step");
+        double total = 0;
+        foreach (var sk in new[] { "woodcutting", "mining", "fishing" }) total += big.State.Stats.Get(Stat.SkillSeconds(sk));
+        Check(Math.Abs(total - 150) < 1e-6, "no time lost between steps: " + total);
+        Check(Math.Abs(big.State.Stats.Get(Stat.SkillSeconds("mining")) - 60) < 1e-6, "minutes step runs exactly its minute");
+
+        // Offline (60 s chunks) loses nothing at step changes either.
+        var off = QueueGame();
+        OfflineProgress.Apply(off, 150);
+        Check(Math.Abs(off.State.Bank.Count("ore_copper") - small.State.Bank.Count("ore_copper")) <= 1, "offline matches live");
+    }
+
+    static void QueueEdit()
+    {
+        var g = NewGame();
+        int changed = 0;
+        g.QueueChanged += () => changed++;
+        g.Enqueue(QueueEntry.DefaultFor(content.Node("woodcutting", "tree_normal")));
+        Check(g.State.Queue[0].Limit == QueueLimit.UntilStops && g.State.Queue[0].Minutes == 60, "gathering default: 1 hour");
+        g.Enqueue(QueueEntry.DefaultFor(content.Node("smithing", "smelt_bronze")));
+        Check(g.State.Queue[1].Limit == QueueLimit.UntilStops && g.State.Queue[1].Minutes == 60, "processing default: 1 hour");
+        g.Enqueue(QueueEntry.DefaultFor(content.Monster("chicken")));
+        Check(g.State.Queue[2].IsCombat && g.State.Queue[2].Minutes == 60 && g.State.Queue[2].Amount == 50, "combat default: 1 hour or 50 kills");
+        Check(g.State.Queue[2].LimitText() == "1h or 50 kills", "limit text: " + g.State.Queue[2].LimitText());
+        changed = 0;
+        g.CycleQueuedLimit(1);
+        Check(g.State.Queue[1].Limit == QueueLimit.Actions && g.State.Queue[1].Amount == 100 && changed == 1, "cycle to actions, event fired");
+        g.StepQueuedAmount(1, +1);
+        Check(g.State.Queue[1].Amount == 150 && changed == 2, "+50 from 100");
+        for (int i = 0; i < 20; i++) g.StepQueuedAmount(1, -1);
+        Check(g.State.Queue[1].Amount == 10, "clamped at one step");
+        g.CycleQueuedLimit(1);
+        Check(g.State.Queue[1].Limit == QueueLimit.Level && g.State.Queue[1].Amount == 6, "level limit starts 5 above");
+        g.CycleQueuedLimit(1);
+        Check(g.State.Queue[1].Limit == QueueLimit.UntilStops, "back to no early stop");
+        g.CycleQueuedLimit(2);
+        Check(g.State.Queue[2].Limit == QueueLimit.UntilStops, "combat skips the level limit");
+        changed = 0;
+        g.StepQueuedAmount(99, 1);
+        g.CycleQueuedLimit(-1);
+        Check(changed == 0, "bad index ignored");
+    }
+
+    static void QueueDay()
+    {
+        var g = NewGame();
+        string why;
+        Check(g.QueueMinutesFree == 24 * 60, "empty queue: 24h free");
+        Check(g.Enqueue(QueueEntry.Skill("mining", "rock_copper", 23 * 60), out why), "23h of mining");
+        Check(g.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 120), out why) && g.State.Queue[1].Minutes == 60, "shortened to the free hour");
+        Check(!g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 15), out why) && why.Contains("24 hours") && g.State.Queue.Count == 2, "full: " + why);
+        g.StepQueuedMinutes(1, +1);
+        Check(g.State.Queue[1].Minutes == 60, "can't grow past 24h");
+        g.StepQueuedMinutes(0, -1);
+        Check(g.State.Queue[0].Minutes == 22 * 60 && g.QueueMinutesFree == 60, "−1h");
+        g.StepQueuedMinutes(1, 0);
+        Check(g.State.Queue[1].Minutes == 120 && g.QueueMinutesFree == 0, "Max takes the free time");
+        g.StepQueuedMinutes(1, -1);
+        Check(g.State.Queue[1].Minutes == 60, "1h steps down to an hour: " + g.State.Queue[1].Minutes);
+        g.StepQueuedMinutes(1, -1);
+        Check(g.State.Queue[1].Minutes == 45, "then 15 min");
+        for (int i = 0; i < 10; i++) g.StepQueuedMinutes(1, -1);
+        Check(g.State.Queue[1].Minutes == 15, "at least 15 min");
+        g.StepQueuedMinutes(1, +1);
+        Check(g.State.Queue[1].Minutes == 30, "+15 under an hour");
+        g.StepQueuedMinutes(1, 0);
+
+        // The running step only counts what is left of it, so time frees up as it runs.
+        g.StartQueue();
+        Check(g.QueueMinutesFree == 0, "still full when it starts");
+        g.Tick(3600);
+        Check(g.QueueMinutesFree == 60, "an hour done, an hour free: " + g.QueueMinutesFree);
+        Check(g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 60), out why), "room again");
+        Check(Format.Minutes(90) == "1h 30m" && Format.Minutes(45) == "45m" && Format.Minutes(1440) == "24h", "minutes text");
+    }
+
+    static void QueueStopWarning()
+    {
+        var g = NewGame();
+        var near = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, 5);
+        Check(g.QueueStopWarning(near) == null, "level 5 fits in an hour");
+        var far = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, 99);
+        string w = g.QueueStopWarning(far);
+        Check(w != null && w.StartsWith("Level 99 needs about ") && w.EndsWith("this step ends after 1h"), "level 99 won't: " + w);
+        Check(g.QueueStopSeconds(far) > 24 * 3600, "level 99 takes days");
+        var acts = QueueEntry.Skill("woodcutting", "tree_normal", 1, QueueLimit.Actions, 1000);
+        Check(g.QueueStopWarning(acts) != null && g.QueueStopWarning(acts).StartsWith("1000 actions"), "1000 actions won't fit in a minute");
+        Check(g.QueueStopWarning(QueueEntry.Skill("woodcutting", "tree_normal", 60)) == null, "no early stop, no warning");
+        Check(g.QueueStopSeconds(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 5000)) < 0, "no estimate for combat");
+        var thief = QueueEntry.Skill("thieving", "npc_farmer", 60, QueueLimit.Actions, 100);
+        Check(g.QueueStopSeconds(thief) > 100 * 2.5, "theft counts failed attempts' stuns");
+
+        // Checked against the real game: the estimate for 10 actions matches running them.
+        var ten = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 10);
+        double est = g.QueueStopSeconds(ten);
+        g.Enqueue(ten);
+        g.StartQueue();
+        double t = 0;
+        while (g.QueueRunning && t < 600) { g.Tick(0.1); t += 0.1; }
+        Check(Math.Abs(t - est) < 1, "estimate " + est + "s, took " + t + "s");
+    }
+
+    static void MigrateV2Queue()
+    {
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 2L;
+        var queue = new List<object>();
+        queue.Add(new Dictionary<string, object> { { "kind", "skill" }, { "skill", "mining" }, { "node", "rock_copper" }, { "limit", "Minutes" }, { "amount", 90L }, { "done", 0.0 } });
+        for (int i = 0; i < 30; i++)
+            queue.Add(new Dictionary<string, object> { { "kind", "skill" }, { "skill", "woodcutting" }, { "node", "tree_normal" }, { "limit", "Actions" }, { "amount", 10L }, { "done", 0.0 } });
+        d["queue"] = queue;
+        d["queueActive"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "fishing" }, { "node", "spot_shrimp" }, { "limit", "Minutes" }, { "amount", 30L }, { "done", 600.0 } };
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.QueueActive != null && s.QueueActive.Minutes == 30 && s.QueueActive.Elapsed == 600 && s.QueueActive.Limit == QueueLimit.UntilStops, "running minutes step keeps its time");
+        Check(s.Queue[0].Minutes == 90 && s.Queue[0].Limit == QueueLimit.UntilStops, "minutes step keeps its time");
+        Check(s.Queue[1].Minutes == 60 && s.Queue[1].Limit == QueueLimit.Actions && s.Queue[1].Amount == 10, "actions step: 1 hour or 10 actions");
+        var g = new Game(content, s);
+        Check(g.QueueSecondsPlanned <= 24 * 3600 + 1e-6 && g.QueueSecondsPlanned > 23 * 3600, "trimmed to 24h: " + g.QueueSecondsPlanned / 3600);
+        var again = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(again.Queue.Count == s.Queue.Count && again.Queue[0].Minutes == 90 && again.QueueActive.Elapsed == 600, "times saved");
+    }
+
+    static void CombatSettings()
+    {
+        var g = NewGame(5);
+        string why;
+        g.StartCombat("chicken", out why);
+        g.Tick(120);
+        var first = (CombatAction)g.CurrentAction;
+        Check(first.Kills > 0 && first.Kills == (int)g.State.Stats.Get(Stat.Kills("chicken")), "kills counted for the fight");
+        g.Enqueue(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 3));
+        g.StartQueue();
+        Check(((CombatAction)g.CurrentAction).Kills == 0, "a queued fight starts its own count");
+
+        g.SetCombatStyle(CombatStyle.Strength);
+        Check(g.State.CombatStyle == CombatStyle.Strength, "style");
+        Check(!g.SetFood("log_normal") && g.State.FoodItemId == null, "logs aren't food");
+        g.State.Bank.Add("shrimp", 2);
+        g.State.Bank.Add("bread", 1);
+        g.CycleFood();
+        string firstFood = g.State.FoodItemId;
+        g.CycleFood();
+        Check(firstFood != null && g.State.FoodItemId != null && g.State.FoodItemId != firstFood, "cycles through owned food");
+        g.CycleFood();
+        Check(g.State.FoodItemId == null, "then back to none");
+        Check(PlayerHealth.Current(g.State) <= PlayerHealth.Max(g.State), "current hp");
+    }
+
+    static void PlayTime()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(10);
+        Check(Math.Abs(g.State.PlayTimeSeconds - 10) < 1e-9, "live ticks count");
+        OfflineProgress.Apply(g, 3600);
+        Check(Math.Abs(g.State.PlayTimeSeconds - 10) < 1e-9, "offline time doesn't");
+        Check(ReferenceEquals(Stat.SkillSeconds("woodcutting"), Stat.SkillSeconds("woodcutting")), "stat keys are cached");
+    }
+
+
+    /// <summary>
+    /// The README "Adding content" rules that need files or a running game: sounds, wiki, hover cards,
+    /// completion log, achievement icons, saves, and that every node and monster can actually be played.
+    /// </summary>
+    static void ContentWiredIn()
+    {
+        var missing = new List<string>();
+        foreach (var sk in content.SkillList)
+            if (sk.Sound != null && !File.Exists("Assets/Resources/Audio/Sfx/" + sk.Sound + ".wav")) missing.Add("Sfx/" + sk.Sound + " (soundgen.py)");
+        foreach (var a in content.AchievementList)
+        {
+            string icon = a.SkillId ?? a.IconId;
+            if (icon == null || !File.Exists("Assets/Resources/Art/Skills/" + icon + ".png")) missing.Add("achievement icon for " + a.Id);
+        }
+        Check(missing.Count == 0, "missing files: " + string.Join(", ", missing.ToArray()));
+
+        // Wiki: every definition has a page and can be found by name; items, nodes, monsters and pets have hover cards.
+        var w = new Wiki(content);
+        var g = NewGame();
+        var defs = new List<KeyValuePair<WikiKind, KeyValuePair<string, string>>>();
+        Action<WikiKind, string, string> add = (k, id, name) => defs.Add(new KeyValuePair<WikiKind, KeyValuePair<string, string>>(k, new KeyValuePair<string, string>(id, name)));
+        foreach (var it in content.ItemList) add(WikiKind.Item, it.Id, it.Name);
+        foreach (var sk in content.SkillList) { add(WikiKind.Skill, sk.Id, sk.Name); foreach (var n in sk.Nodes) add(WikiKind.Node, n.Id, n.Name); }
+        foreach (var m in content.MonsterList) add(WikiKind.Monster, m.Id, m.Name);
+        foreach (var p in content.PetList) add(WikiKind.Pet, p.Id, p.Name);
+        foreach (var u in content.UpgradeList) add(WikiKind.Upgrade, u.Id, u.Name);
+        foreach (var d in defs)
+        {
+            var e = w.Find(d.Key, d.Value.Key);
+            Check(e != null, "wiki entry for " + d.Key + " " + d.Value.Key);
+            if (e == null) continue;
+            bool found = false;
+            foreach (var r in w.Search(d.Value.Value, 500)) if (r.Kind == d.Key && r.Id == d.Value.Key) found = true;
+            Check(found, "wiki search finds " + d.Value.Value);
+            if (d.Key == WikiKind.Skill || d.Key == WikiKind.Upgrade) continue; // no hover cards by design
+            var tip = w.Tip(d.Key, d.Value.Key, g);
+            Check(tip != null && tip.Sections.Count > 0, "hover card for " + d.Key + " " + d.Value.Key);
+        }
+
+        // Completion log counts everything.
+        var c = Completion.Of(content, g.State);
+        Check(c.Items.Total == content.ItemList.Count && c.Pets.Total == content.PetList.Count && c.Monsters.Total == content.MonsterList.Count, "completion log totals");
+
+        // Every node can be started and trained (inputs given), and every monster fought.
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.Nodes)
+            {
+                var ng = NewGame();
+                ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
+                foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
+                ng.DevGive("shrimp", 100);
+                ng.SetFood("shrimp");
+                string why;
+                Check(ng.StartSkill(sk.Id, n.Id, out why), "start " + n.Id + ": " + why);
+                ng.Tick(n.ActionSeconds * 20);
+                Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) + ng.State.Stats.Get(Stat.SkillFails(sk.Id)) > 0, n.Id + " completes actions");
+            }
+        foreach (var m in content.MonsterList)
+        {
+            var mg = NewGame();
+            string why;
+            Check(mg.StartCombat(m.Id, out why), "fight " + m.Id + ": " + why);
+            mg.Tick(5);
+        }
+
+        // Every item survives a save.
+        var sg = NewGame();
+        foreach (var it in content.ItemList) sg.DevGive(it.Id, 7);
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(sg.State));
+        foreach (var it in content.ItemList) Check(back.Bank.Count(it.Id) == sg.State.Bank.Count(it.Id), "save keeps " + it.Id);
+    }
+
+    /// <summary>A skill and item added with only an id and name: Validate lists everything still missing.</summary>
+    static void ContentRulesCatchGaps()
+    {
+        var c = ContentDb.CreateDefault();
+        var s = c.AddSkill(new SkillDef { Id = "farming", Name = "Farming", Kind = SkillKind.Gathering });
+        s.AddNode(new NodeDef { Id = "patch_potato", Name = "Potato Patch", LevelRequired = 5, Xp = 0 });
+        c.AddItem(new ItemDef { Id = "potato", Name = "Potato", Category = ItemCategory.Food });
+        c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
+        var errors = string.Join("\n", c.Validate().ToArray());
+        foreach (var want in new[] {
+            "farming: skill needs Color", "farming: skill needs a pet", "farming: no level achievements",
+            "farming: skill needs a scene Verb", "farming: skill needs a Sound", "farming: skill needs shop upgrades",
+            "farming: no level 1 node", "patch_potato: Xp must be > 0", "patch_potato: node gives nothing",
+            "potato: needs a SellValue", "potato: Food items need Heal", "potato: nothing gives this item",
+            "rat: monster drops nothing", "rat: no kill achievement" })
+            Check(errors.Contains(want), "expected: " + want);
+        c.AddItem(new ItemDef { Id = "potato", Name = "Potato 2", SellValue = 1 });
+        Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: potato"), "duplicate ids caught");
+    }
+
 }

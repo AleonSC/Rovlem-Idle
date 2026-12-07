@@ -7,6 +7,13 @@ namespace Rovlem
     {
         public static double Max(GameState s) { return CombatFormulas.PlayerMaxHp(s.Level(SkillIds.Hitpoints)); }
 
+        /// <summary>HP now (a stored negative means full).</summary>
+        public static double Current(GameState s) { return s.PlayerHp < 0 ? Max(s) : s.PlayerHp; }
+
+        /// <summary>Below the share of max HP the UI warns at.</summary>
+        public static bool IsLow(GameState s) { return Current(s) < Max(s) * LowFraction; }
+        public const double LowFraction = 0.3;
+
         /// <summary>A fresh profile (or one revived) starts at full HP.</summary>
         public static void Ensure(GameState s) { if (s.PlayerHp < 0) s.PlayerHp = Max(s); }
 

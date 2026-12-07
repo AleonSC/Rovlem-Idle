@@ -223,17 +223,74 @@ namespace Rovlem
             return p;
         }
 
+        // Overview rows a hover card keeps, per kind (null = every row). Other sections keep their first few rows.
+        static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
+        {
+            { WikiKind.Item, new[] { "Sells for", "Heals", "In your bank" } },
+            { WikiKind.Node, new[] { "Skill", "Level needed", "Action time", "XP per action", "Mastery" } },
+            { WikiKind.Monster, null },
+            { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
+        };
+
+        /// <summary>
+        /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
+        /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
+        /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
+        /// Null for an unknown entry or a kind without cards (skills, upgrades).
+        /// </summary>
+        public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
+        {
+            string[] rows;
+            if (!TipRows.TryGetValue(kind, out rows)) return null;
+            var e = Find(kind, id);
+            if (e == null) return null;
+            var full = Page(e, game);
+            var tip = new WikiPage { Entry = e, Summary = full.Summary };
+            foreach (var sec in full.Sections)
+            {
+                var keep = tip.NewSection(sec.Title);
+                if (sec.Title == "Overview" || sec.Title == "Stats")
+                {
+                    foreach (var l in sec.Lines)
+                        if (rows == null || Array.IndexOf(rows, l.Label) >= 0) keep.Lines.Add(Short(l));
+                    if (kind == WikiKind.Item && game.State.LockedItems.Contains(id)) keep.Add("Locked", "won't be sold", null, ToneGood);
+                    if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
+                    continue;
+                }
+                for (int i = 0; i < sec.Lines.Count && i < perSection; i++) keep.Lines.Add(Short(sec.Lines[i]));
+                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", "see the wiki");
+            }
+            tip.Sections.RemoveAll(x => x.Lines.Count == 0);
+            return tip;
+        }
+
+        /// <summary>Hover card for an item (see <see cref="Tip"/>).</summary>
+        public WikiPage ItemTip(string itemId, Game game, int perSection = 3) { return Tip(WikiKind.Item, itemId, game, perSection); }
+
+        const int TipValueMax = 44;
+
+        static WikiLine Short(WikiLine l)
+        {
+            if (l.Value == null || l.Value.Length <= TipValueMax) return l;
+            int cut = l.Value.IndexOf(" (", StringComparison.Ordinal);
+            if (cut <= 0) return l;
+            return new WikiLine(l.Label, l.Value.Substring(0, cut).TrimEnd(), l.Link, l.Tone);
+        }
+
         NodeDef FindNode(string id)
         {
             foreach (var s in c.SkillList) { var n = s.Node(id); if (n != null) return n; }
             return null;
         }
 
-        static string Pct(double f) { return (f * 100).ToString(f < 0.01 ? "0.0#" : "0.#", CultureInfo.InvariantCulture) + "%"; }
+        static string Pct(double f) { return Format.Percent(f); }
 
-        static string Qty(Drop d) { return "×" + (d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max); }
-
-        static string DropText(Drop d) { return Qty(d) + (d.Chance < 1 ? "  ·  " + Pct(d.Chance) + " chance" : "  ·  always"); }
+        /// <summary>"×2–4  ·  30% chance  ·  Common", or "×3  ·  always".</summary>
+        static string DropText(Drop d)
+        {
+            var r = Rarity.Of(d);
+            return Format.Qty(d) + (r == DropRarity.Always ? "  ·  always" : "  ·  " + Pct(d.Chance) + " chance  ·  " + Rarity.Name(r));
+        }
 
         void ItemPage(WikiPage p, ItemDef it, Game g)
         {
@@ -273,6 +330,11 @@ namespace Rovlem
                     foreach (var i in n.Inputs)
                         if (i.ItemId == it.Id)
                             uses.Add(s.Name + ": " + n.Name, "needs " + i.Count + " per action  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
+            foreach (var u in c.UpgradeList)
+                foreach (var m in u.Materials)
+                    if (m.ItemId == it.Id)
+                        uses.Add("Shop: " + u.Name, m.Count + " needed  ·  " + c.Skill(u.SkillId).Name + " Lv " + u.LevelRequired,
+                            Find(WikiKind.Upgrade, u.Id), st.UpgradeLevel(u.Id) > 0 ? ToneGood : 0);
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
@@ -337,7 +399,7 @@ namespace Rovlem
             {
                 p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught hurts and stuns you.";
                 var t = p.NewSection("Pickpocketing");
-                t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (55% at level " + n.LevelRequired + ", +1.5% per level, +0.3% per mastery, max 95%)");
+                t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (50% at level " + n.LevelRequired + ", +1% per level, +0.5% per mastery, up to 100%)");
                 t.Add("When caught", "1–" + n.Theft.MaxHit + " damage and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
@@ -351,14 +413,21 @@ namespace Rovlem
                     ins.Add(ItemName(i.ItemId), i.Count + " per action  ·  you have " + Format.Compact(have), Find(WikiKind.Item, i.ItemId), have >= i.Count ? ToneGood : ToneBad);
                 }
             }
-            var outs = p.NewSection("Gives");
+            var outs = p.NewSection(n.Theft != null ? "Loot (per successful pickpocket)" : "Gives");
             foreach (var d in n.Outputs)
             {
                 var item = c.Item(d.ItemId);
                 outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
             }
+            // Theft only pays on success, and failures add the stun to the cycle.
+            double perHour = 3600 / g.ActionSeconds(n);
+            if (n.Theft != null)
+            {
+                double win = TheftDef.Chance(n, ss.Level, m);
+                perHour = 3600 * win / (g.ActionSeconds(n) + (1 - win) * n.Theft.StunSeconds);
+            }
             long gp = 0;
-            foreach (var d in n.Outputs) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * 3600 / g.ActionSeconds(n)); }
+            foreach (var d in n.Outputs) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * perHour); }
             if (gp > 0) outs.Add("Selling it all", "about " + Format.Compact(gp) + "g per hour for you");
             o.Add("Mastery 25 / 50 / 75 / 99", "−5% / −10% / −15% / −20% action time");
         }
@@ -412,6 +481,12 @@ namespace Rovlem
             }
             o.Add("Owned", u.MaxLevel == 1 ? (lvl > 0 ? "Yes" : "No") : lvl + " / " + u.MaxLevel, null, lvl > 0 ? ToneGood : 0);
             if (lvl < u.MaxLevel) o.Add(u.MaxLevel > 1 ? "Next level costs" : "Costs", Format.Whole(u.CostAt(lvl)) + "g");
+            foreach (var m in u.Materials)
+            {
+                long own = st.Bank.Count(m.ItemId);
+                o.Add("Also costs", Format.Whole(m.Count) + " " + ItemName(m.ItemId) + "  (you have " + Format.Compact(own) + ")",
+                    Find(WikiKind.Item, m.ItemId), lvl > 0 ? 0 : own >= m.Count ? ToneGood : ToneBad);
+            }
             if (u.MaxLevel > 1)
             {
                 long all = 0;

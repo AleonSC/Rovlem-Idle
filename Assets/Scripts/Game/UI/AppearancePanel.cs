@@ -19,15 +19,9 @@ namespace Rovlem.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
-            var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill("appearance"), "Appearance", Theme.Gold));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Appearance", "h1"));
-            col.Add(Ui.Text("Change how the game looks. Purely cosmetic.", "dim", "small"));
-            header.Add(col);
-            Root.Add(header);
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            Root.Add(Ui.Header(Art.Badge(Art.Skill("appearance"), "Appearance", "tone-gold"), "Appearance",
+                "Change how the game looks. Purely cosmetic."));
+            var scroll = new Carousel("panel-scroll");
             list = Ui.Div();
             scroll.Add(list);
             Root.Add(scroll);
@@ -123,7 +117,7 @@ namespace Rovlem.Unity.UI
             string why;
             if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
             game.EquipCosmetic(c.Id);
-            toasts.Show("Unlocked " + c.Name, "toast-level", Theme.Gold, Art.Skill("appearance"));
+            toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
         }
     }
 }

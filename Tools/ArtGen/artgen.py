@@ -896,6 +896,78 @@ def icon_palette():
     return draw
 
 
+def icon_queue():
+    """Action queue: a scroll list with numbered steps and an arrow."""
+    paper = hexc("#e8d6ae")
+
+    def draw(c):
+        c.rect(0.14, 0.12, 0.70, 0.88, paper)
+        c.rect(0.14, 0.12, 0.70, 0.18, shade(paper, 0.8))
+        for i, y in enumerate((0.30, 0.48, 0.66)):
+            c.circle(0.24, y, 0.05, hexc("#d9ad55") if i == 0 else shade(paper, 0.6))
+            c.line([(0.34, y), (0.62, y)], shade(paper, 0.55), 0.04)
+        c.poly([(0.74, 0.34), (0.92, 0.50), (0.74, 0.66)], hexc("#79a85a"))
+        c.rect(0.66, 0.44, 0.76, 0.56, hexc("#79a85a"))
+    return draw
+
+
+def icon_trophy():
+    gold = hexc("#e2b23f")
+
+    def draw(c):
+        c.ellipse(0.06, 0.20, 0.34, 0.50, shade(gold, 0.7))  # handles
+        c.ellipse(0.66, 0.20, 0.94, 0.50, shade(gold, 0.7))
+        c.ellipse(0.12, 0.26, 0.28, 0.44, (0, 0, 0, 0))
+        c.poly([(0.22, 0.12), (0.78, 0.12), (0.70, 0.50), (0.50, 0.62), (0.30, 0.50)], gold)
+        c.poly([(0.50, 0.12), (0.78, 0.12), (0.70, 0.50), (0.50, 0.62)], shade(gold, 0.8))
+        c.rect(0.44, 0.60, 0.56, 0.76, shade(gold, 0.75))
+        c.rect(0.28, 0.76, 0.72, 0.90, hexc("#6b4426"))
+        c.circle(0.40, 0.28, 0.05, shade(gold, 1.5))
+    return draw
+
+
+def icon_calendar():
+    """Daily tasks: a calendar page with a check mark."""
+    red, paper = hexc("#c2483f"), hexc("#efe3c8")
+
+    def draw(c):
+        c.rect(0.14, 0.18, 0.86, 0.90, paper)
+        c.rect(0.14, 0.18, 0.86, 0.36, red)
+        c.rect(0.14, 0.32, 0.86, 0.36, shade(red, 0.75))
+        c.rect(0.28, 0.10, 0.36, 0.26, hexc("#6f6a64"))  # rings
+        c.rect(0.64, 0.10, 0.72, 0.26, hexc("#6f6a64"))
+        c.rect(0.14, 0.84, 0.86, 0.90, shade(paper, 0.8))
+        c.line([(0.32, 0.62), (0.45, 0.75), (0.70, 0.46)], hexc("#4f8a35"), 0.09)
+    return draw
+
+
+def icon_graphs():
+    """Stats graphs: bars with a rising line."""
+    def draw(c):
+        c.rect(0.12, 0.86, 0.90, 0.92, hexc("#a8977e"))  # axis
+        c.rect(0.12, 0.14, 0.18, 0.92, hexc("#a8977e"))
+        for x, h, col in ((0.24, 0.28, "#4f97bd"), (0.42, 0.44, "#79a85a"), (0.60, 0.36, "#d99a3f"), (0.76, 0.60, "#9a72c4")):
+            c.rect(x, 0.86 - h, x + 0.12, 0.86, hexc(col))
+        c.line([(0.22, 0.62), (0.44, 0.48), (0.62, 0.52), (0.86, 0.18)], hexc("#f3cd75"), 0.06)
+        c.circle(0.86, 0.18, 0.05, hexc("#f3cd75"))
+    return draw
+
+
+def icon_gear():
+    steel = hexc("#a9b0ba")
+
+    def draw(c):
+        import math as _m
+        for k in range(8):
+            a = k * _m.pi / 4
+            x, y = 0.5 + _m.cos(a) * 0.34, 0.5 + _m.sin(a) * 0.34
+            c.circle(x, y, 0.09, shade(steel, 0.8))
+        c.circle(0.5, 0.5, 0.32, steel)
+        c.circle(0.5, 0.5, 0.12, hexc("#26201b"))
+        c.circle(0.42, 0.40, 0.05, shade(steel, 1.4))
+    return draw
+
+
 def icon_shop():
     """Market stall with an awning."""
     red, cream, wood = hexc("#a8413a"), hexc("#efe3cc"), hexc("#7a5130")
@@ -1124,6 +1196,11 @@ SUBJECTS = {
     "completion": ("Skills", icon_book_check()),
     "statistics": ("Skills", icon_chart()),
     "shop": ("Skills", icon_shop()),
+    "queue": ("Skills", icon_queue()),
+    "achievements": ("Skills", icon_trophy()),
+    "settings": ("Skills", icon_gear()),
+    "daily": ("Skills", icon_calendar()),
+    "graphs": ("Skills", icon_graphs()),
     "bread": ("Items", bread()),
     "sapphire": ("Items", gem("#3f6fd0")),
     "gold_ring": ("Items", ring()),
@@ -1233,8 +1310,8 @@ def build(style_name):
 
 
 def ui_assets():
-    """Art/Ui: carousel edge fades (opaque -> transparent) and 12x8 chevrons shown at 2x.
-    Drawn white: Rovlem.uss tints them with the theme's colours (-unity-background-image-tint-color)."""
+    """Art/Ui: carousel edge fades (white -> transparent; USS tints them to the background) and 12x8 chevrons
+    shown at 2x (white; USS tints them gold)."""
     d = os.path.join(ART, "Ui")
     os.makedirs(d, exist_ok=True)
     panel = (255, 255, 255)
@@ -1246,16 +1323,27 @@ def ui_assets():
         for i, a in enumerate(ramp):
             img.putpixel(at(i), panel + (a,))
         img.save(os.path.join(d, name + ".png"))
-    gold = (255, 255, 255, 255)
+    white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold
     up = Image.new("RGBA", (12, 8))
     for k in range(6):  # 2px-thick "^", rows 1..6
         for x in (5 - k, 6 - k, 5 + k, 6 + k):
-            up.putpixel((x, k + 1), gold)
+            up.putpixel((x, k + 1), white)
     up.save(os.path.join(d, "chevron_up.png"))
     up.transpose(Image.FLIP_TOP_BOTTOM).save(os.path.join(d, "chevron_down.png"))
     left = up.rotate(90, expand=True)
     left.save(os.path.join(d, "chevron_left.png"))
     left.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, "chevron_right.png"))
+    # 9x11 padlock (bank: locked items never sell with "Sell all").
+    lock = Image.new("RGBA", (9, 11))
+    dark, body = hexc("#5e4a22"), hexc("#d9ad55")
+    for x, y in ((2, 1), (2, 2), (2, 3), (2, 4), (6, 1), (6, 2), (6, 3), (6, 4), (3, 0), (4, 0), (5, 0)):
+        lock.putpixel((x, y), hexc("#c9c2b4"))
+    for y in range(5, 11):
+        for x in range(0, 9):
+            lock.putpixel((x, y), dark if y in (5, 10) or x in (0, 8) else body)
+    lock.putpixel((4, 7), dark)
+    lock.putpixel((4, 8), dark)
+    lock.save(os.path.join(d, "lock.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

@@ -60,8 +60,7 @@ namespace Rovlem.Unity.UI
             tools.Add(removeToggle);
             win.Add(tools);
 
-            var scroll = new ScrollView();
-            scroll.AddToClassList("dev-scroll");
+            var scroll = new Carousel("dev-scroll");
             grid = Ui.Div("item-grid", "dev-grid");
             scroll.Add(grid);
             win.Add(scroll);
@@ -144,13 +143,13 @@ namespace Rovlem.Unity.UI
         {
             long done = game.DevGive(itemId, n);
             if (done == 0) return;
-            toasts.Show((done > 0 ? "+" : "−") + Format.Compact(Math.Abs(done)) + " " + game.Content.ItemName(itemId), "toast-info", Theme.Steel, Art.Item(itemId), 1.5f);
+            toasts.Show((done > 0 ? "+" : "−") + Format.Compact(Math.Abs(done)) + " " + game.Content.ItemName(itemId), "toast-dev", null, Art.Item(itemId), 1.5f);
         }
 
         void GiveEverything()
         {
             foreach (var it in game.Content.ItemList) if (it.Id != ItemIds.Coins) game.DevGive(it.Id, 100);
-            toasts.Show("+100 of every item", "toast-info", Theme.Steel, null, 1.5f);
+            toasts.Show("+100 of every item", "toast-dev", null, null, 1.5f);
         }
     }
 }

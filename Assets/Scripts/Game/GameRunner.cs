@@ -34,6 +34,7 @@ namespace Rovlem.Unity
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            Settings.Load();
 
             Content = ContentDb.CreateDefault();
             foreach (var e in Content.Validate()) Debug.LogError("[Content] " + e);
@@ -107,7 +108,6 @@ namespace Rovlem.Unity
             if (Game == null) return;
             if (skipNextFrame) { skipNextFrame = false; return; }
             double dt = Time.unscaledDeltaTime;
-            Game.State.PlayTimeSeconds += dt;
             Game.Tick(dt);
             autosaveTimer += dt;
             if (autosaveTimer >= GameRules.AutosaveSeconds) Save();
@@ -140,6 +140,7 @@ namespace Rovlem.Unity
             if (GameRunner.Instance != null) return;
             var go = new GameObject("Rovlem");
             go.AddComponent<GameRunner>();
+            go.AddComponent<AudioManager>();
             go.AddComponent<UI.UiRoot>();
         }
     }

@@ -12,7 +12,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -38,7 +38,44 @@ namespace Rovlem.Save
                     d["stats"] = stats;
                     d["pets"] = new Dictionary<string, object>();
                 },
+                // v2 -> v3: every queue step has a time, and the whole queue fits in 24 hours. "N minutes" steps
+                // keep their time; other steps get an hour and keep their limit as an early stop. Steps past
+                // the 24 hours are shortened, or dropped once nothing is left.
+                [2] = d =>
+                {
+                    double left = QueueEntry.MaxTotalMinutes * 60.0;
+                    var active = Json.GetObject(d, "queueActive");
+                    if (active != null) { MigrateQueueStep(active); left -= Math.Max(0, Json.GetDouble(active, "minutes") * 60 - Json.GetDouble(active, "elapsed")); }
+                    var queue = Json.GetArray(d, "queue");
+                    if (queue == null) return;
+                    var kept = new List<object>();
+                    foreach (var o in queue)
+                    {
+                        var e = o as Dictionary<string, object>;
+                        if (e == null) continue;
+                        MigrateQueueStep(e);
+                        long m = Math.Min(Json.GetLong(e, "minutes"), (long)Math.Floor(left / 60));
+                        if (m < 1) continue;
+                        e["minutes"] = m;
+                        left -= m * 60;
+                        kept.Add(e);
+                    }
+                    d["queue"] = kept;
+                },
             };
+
+        static void MigrateQueueStep(Dictionary<string, object> e)
+        {
+            if (Json.GetString(e, "limit") == "Minutes")
+            {
+                e["minutes"] = (long)Json.GetInt(e, "amount");
+                e["elapsed"] = Json.GetDouble(e, "done");
+                e["limit"] = "UntilStops";
+                e["amount"] = 0L;
+                e["done"] = 0.0;
+            }
+            else e["minutes"] = 60L;
+        }
 
         public static string ToJson(GameState s)
         {
@@ -90,6 +127,45 @@ namespace Rovlem.Save
             var ups = new Dictionary<string, object>();
             foreach (var kv in s.Upgrades) ups[kv.Key] = (long)kv.Value;
             d["upgrades"] = ups;
+
+            d["locked"] = new List<object>(s.LockedItems);
+            d["keepMaterials"] = s.SellAllKeepsMaterials;
+
+            var ach = new Dictionary<string, object>();
+            foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
+            d["achievements"] = ach;
+
+            var dl = s.Daily;
+            var tasks = new List<object>();
+            foreach (var t in dl.Tasks)
+                tasks.Add(new Dictionary<string, object>
+                {
+                    { "kind", t.Kind.ToString() }, { "skill", t.SkillId }, { "target", t.TargetId }, { "amount", t.Amount },
+                    { "baseline", t.Baseline }, { "reward", t.RewardCoins }, { "claimed", t.Claimed }, { "announced", t.Announced },
+                });
+            var h = s.History;
+            var samples = new List<object>();
+            foreach (var smp in h.Samples)
+            {
+                var row = new List<object> { Math.Round(smp.T, 1), smp.Coins, smp.Earned, (long)smp.TotalLevel };
+                foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
+                samples.Add(row);
+            }
+            d["history"] = new Dictionary<string, object>
+            {
+                { "clock", Math.Round(h.Clock, 1) }, { "skills", new List<object>(h.SkillIds) }, { "samples", samples },
+            };
+
+            d["daily"] = new Dictionary<string, object>
+            {
+                { "day", (long)dl.Day }, { "streak", (long)dl.Streak }, { "best", (long)dl.BestStreak },
+                { "lastLogin", (long)dl.LastLoginDay }, { "bonus", dl.BonusClaimed }, { "bonusCoins", dl.BonusCoins }, { "tasks", tasks },
+            };
+
+            var queue = new List<object>();
+            foreach (var e in s.Queue) queue.Add(QueueToJson(e));
+            d["queue"] = queue;
+            if (s.QueueActive != null) d["queueActive"] = QueueToJson(s.QueueActive);
 
             // Additive: saves without it load with only the defaults, so no version bump.
             var ownedIds = new List<string>(s.Cosmetics.Owned);
@@ -204,6 +280,65 @@ namespace Rovlem.Save
                     }
             }
 
+            var locked = Json.GetArray(d, "locked");
+            if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
+            s.SellAllKeepsMaterials = Json.GetBool(d, "keepMaterials", true);
+
+            var ach = Json.GetObject(d, "achievements");
+            if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);
+
+            var hist = Json.GetObject(d, "history");
+            if (hist != null)
+            {
+                s.History.Clock = Json.GetDouble(hist, "clock");
+                var ids = Json.GetArray(hist, "skills");
+                if (ids != null) foreach (var o in ids) if (o is string) s.History.SkillIds.Add((string)o);
+                var rows = Json.GetArray(hist, "samples");
+                if (rows != null)
+                    foreach (var o in rows)
+                    {
+                        var r = o as List<object>;
+                        if (r == null || r.Count < 4) continue;
+                        var xp = new double[s.History.SkillIds.Count];
+                        for (int i = 0; i < xp.Length && 4 + i < r.Count; i++) xp[i] = Num(r[4 + i]);
+                        s.History.Samples.Add(new HistorySample { T = Num(r[0]), Coins = (long)Num(r[1]), Earned = (long)Num(r[2]), TotalLevel = (int)Num(r[3]), Xp = xp });
+                    }
+            }
+
+            var daily = Json.GetObject(d, "daily");
+            if (daily != null)
+            {
+                s.Daily.Day = Json.GetInt(daily, "day", -1);
+                s.Daily.Streak = Json.GetInt(daily, "streak");
+                s.Daily.BestStreak = Json.GetInt(daily, "best");
+                s.Daily.LastLoginDay = Json.GetInt(daily, "lastLogin", -1);
+                s.Daily.BonusClaimed = Json.GetBool(daily, "bonus");
+                s.Daily.BonusCoins = Json.GetLong(daily, "bonusCoins");
+                var tl = Json.GetArray(daily, "tasks");
+                if (tl != null)
+                    foreach (var o in tl)
+                    {
+                        var e = o as Dictionary<string, object>;
+                        DailyKind kind;
+                        if (e == null || !Enum.TryParse(Json.GetString(e, "kind", ""), out kind)) continue;
+                        s.Daily.Tasks.Add(new DailyTask
+                        {
+                            Kind = kind, SkillId = Json.GetString(e, "skill"), TargetId = Json.GetString(e, "target"),
+                            Amount = Json.GetLong(e, "amount"), Baseline = Json.GetDouble(e, "baseline"),
+                            RewardCoins = Json.GetLong(e, "reward"), Claimed = Json.GetBool(e, "claimed"), Announced = Json.GetBool(e, "announced"),
+                        });
+                    }
+            }
+
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null)
+                foreach (var o in queue)
+                {
+                    var e = QueueFromJson(o as Dictionary<string, object>);
+                    if (e != null) s.Queue.Add(e);
+                }
+            s.QueueActive = QueueFromJson(Json.GetObject(d, "queueActive"));
+
             var c = Json.GetObject(d, "combat");
             if (c != null)
             {
@@ -215,6 +350,30 @@ namespace Rovlem.Save
             return s;
         }
 
+        static Dictionary<string, object> QueueToJson(QueueEntry e)
+        {
+            return new Dictionary<string, object>
+            {
+                { "kind", e.Kind }, { "skill", e.SkillId }, { "node", e.NodeId }, { "monster", e.MonsterId },
+                { "minutes", (long)e.Minutes }, { "elapsed", e.Elapsed },
+                { "limit", e.Limit.ToString() }, { "amount", (long)e.Amount }, { "done", e.Done },
+            };
+        }
+
+        static QueueEntry QueueFromJson(Dictionary<string, object> o)
+        {
+            if (o == null) return null;
+            QueueLimit limit;
+            if (!Enum.TryParse(Json.GetString(o, "limit", "UntilStops"), out limit)) limit = QueueLimit.UntilStops;
+            return new QueueEntry
+            {
+                Kind = Json.GetString(o, "kind", ActionSave.KindSkill), SkillId = Json.GetString(o, "skill"),
+                NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"),
+                Minutes = Json.GetInt(o, "minutes"), Elapsed = Json.GetDouble(o, "elapsed"),
+                Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
+            };
+        }
+
         static string Time(DateTime t) { return t.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture); }
 
         static DateTime ParseTime(string s)
@@ -223,6 +382,14 @@ namespace Rovlem.Save
             if (s != null && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out t))
                 return DateTime.SpecifyKind(t, DateTimeKind.Utc);
             return DateTime.UtcNow;
+        }
+
+        static double Num(object o)
+        {
+            if (o is long) return (long)o;
+            if (o is double) return (double)o;
+            if (o is int) return (int)o;
+            return 0;
         }
     }
 }

@@ -15,11 +15,11 @@ namespace Rovlem.Unity.UI
 
         public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; }
 
-        public void Show(string text, string cls, string tone = null, Texture2D icon = null, float lifetime = Lifetime)
+        public void Show(string text, string cls, Color? accent = null, Texture2D icon = null, float lifetime = Lifetime)
         {
             var t = Ui.Div("toast", cls);
             var bar = Ui.Div("toast-accent");
-            Theme.Tint(bar, tone);
+            if (accent.HasValue) bar.style.backgroundColor = accent.Value;
             t.Add(bar);
             if (icon != null) t.Add(Art.Sprite(icon, Art.Px2, "", "toast-icon"));
             t.Add(Ui.Text(text, "toast-text"));
@@ -30,6 +30,25 @@ namespace Rovlem.Unity.UI
             UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
             UiRoot.After(lifetime, () => t.RemoveFromClassList("toast-in"));
             UiRoot.After(lifetime + 0.4f, () => t.RemoveFromHierarchy());
+        }
+
+        /// <summary>Add a step to the queue and say so.</summary>
+        public void Enqueue(Game game, QueueEntry entry)
+        {
+            string why;
+            if (!game.Enqueue(entry, out why)) { Show(why, "toast-danger", null, null, 2.5f); return; }
+            Show("Queued " + entry.What(game.Content) + " (" + entry.LimitText() + ")", "toast-info", null, null, 2f);
+        }
+
+        /// <summary>Sell and say so (nothing shown if nothing sold).</summary>
+        public long Sell(Game game, string itemId, long count)
+        {
+            count = Math.Min(count, game.State.Bank.Count(itemId));
+            long coins = game.SellItem(itemId, count);
+            if (coins > 0)
+                Show("Sold " + Format.Compact(count) + " " + game.Content.ItemName(itemId) + " for " + Format.Compact(coins) + "g",
+                    "toast-info", null, Art.Item(ItemIds.Coins));
+            return coins;
         }
 
         public override void Refresh() { }
@@ -79,7 +98,7 @@ namespace Rovlem.Unity.UI
                 {
                     var row = Ui.Div("report-row");
                     var dot = Ui.Div("dot");
-                    Theme.Tint(dot, Theme.Skill(kv.Key));
+                    dot.style.backgroundColor = Theme.Skill(kv.Key);
                     row.Add(dot);
                     row.Add(Ui.Text(c.Skill(kv.Key).Name, "report-name"));
                     row.Add(Ui.Text("+" + Format.Compact(kv.Value) + " xp", "good-text"));
@@ -94,8 +113,19 @@ namespace Rovlem.Unity.UI
                 foreach (var p in r.Pets)
                 {
                     var row = Ui.Div("report-row", "report-pet");
-                    row.Add(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name));
+                    row.Add(HoverCard.Attach(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name), WikiKind.Pet, p.Id));
                     row.Add(Ui.Text(p.Name + " joined you", "gold-text"));
+                    body.Add(row);
+                }
+            }
+            if (r.Achievements.Count > 0)
+            {
+                body.Add(Ui.Text("Achievements", "modal-section"));
+                foreach (var a in r.Achievements)
+                {
+                    var row = Ui.Div("report-row");
+                    row.Add(Art.Sprite(Art.Skill("achievements"), Art.Px1, a.Name));
+                    row.Add(Ui.Text(a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "gold-text"));
                     body.Add(row);
                 }
             }
@@ -120,16 +150,24 @@ namespace Rovlem.Unity.UI
         }
     }
 
-    /// <summary>Item sprite (64 px for "icon-large", 32 px for "icon-small"); initials tile if the art is missing.</summary>
+    /// <summary>Item sprite (64 px for "icon-large", 32 px for "icon-small"); initials tile if the art is missing.
+    /// Hovering it shows the item's <see cref="HoverCard"/>.</summary>
     public static class ItemIcon
     {
         public static VisualElement Make(ItemDef item, string fallbackId, string sizeClass)
+        {
+            return HoverCard.Attach(Plain(item, fallbackId, sizeClass), WikiKind.Item, item != null ? item.Id : fallbackId);
+        }
+
+        /// <summary>The sprite alone, without a hover card (used inside the card itself).</summary>
+        public static VisualElement Plain(ItemDef item, string fallbackId, string sizeClass)
         {
             string id = item != null ? item.Id : fallbackId;
             var tex = Art.Item(id);
             int px = sizeClass == "icon-small" ? Art.Px1 : Art.Px2;
             var icon = Art.Sprite(tex, px, item != null ? item.Name : fallbackId, "item-icon", sizeClass);
-            if (tex == null) Theme.Tint(icon, item != null ? Theme.Category(item.Category) : Theme.Dim);
+            if (tex == null && item != null) icon.AddToClassList(Theme.Category(item.Category));
+            else if (tex == null) icon.AddToClassList("unknown-item");
             return icon;
         }
     }

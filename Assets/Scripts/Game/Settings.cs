@@ -1,0 +1,59 @@
+using System;
+using UnityEngine;
+using Rovlem.Util;
+
+namespace Rovlem.Unity
+{
+    /// <summary>
+    /// Device settings (not per profile), kept in PlayerPrefs. Change them through the setters so
+    /// <see cref="Changed"/> fires (the audio and number formatting listen).
+    /// </summary>
+    public static class Settings
+    {
+        public static event Action Changed;
+
+        // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, muted;
+        static float masterVolume, musicVolume, sfxVolume;
+
+        public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
+        public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
+        public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
+        public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
+        public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
+        /// <summary>0..1</summary>
+        public static float MasterVolume { get { return masterVolume; } set { masterVolume = Mathf.Clamp01(value); SetF("masterVolume", masterVolume); } }
+        public static float MusicVolume { get { return musicVolume; } set { musicVolume = Mathf.Clamp01(value); SetF("musicVolume", musicVolume); } }
+        public static float SfxVolume { get { return sfxVolume; } set { sfxVolume = Mathf.Clamp01(value); SetF("sfxVolume", sfxVolume); } }
+
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume" };
+
+        /// <summary>Read saved settings (startup and after a reset).</summary>
+        public static void Load()
+        {
+            fullNumbers = Get("fullNumbers", false);
+            confirmSellAll = Get("confirmSellAll", true);
+            levelToasts = Get("levelToasts", true);
+            queueToasts = Get("queueToasts", true);
+            muted = Get("muted", false);
+            masterVolume = GetF("masterVolume", 0.8f);
+            musicVolume = GetF("musicVolume", 0.5f);
+            sfxVolume = GetF("sfxVolume", 0.8f);
+            Format.FullNumbers = fullNumbers;
+        }
+
+        public static void ResetAll()
+        {
+            foreach (var k in Keys) PlayerPrefs.DeleteKey(Key(k));
+            PlayerPrefs.Save();
+            Load();
+            if (Changed != null) Changed();
+        }
+
+        static string Key(string k) { return "rovlem." + k; }
+        static bool Get(string k, bool def) { return PlayerPrefs.GetInt(Key(k), def ? 1 : 0) == 1; }
+        static float GetF(string k, float def) { return Mathf.Clamp01(PlayerPrefs.GetFloat(Key(k), def)); }
+        static void Set(string k, bool v) { PlayerPrefs.SetInt(Key(k), v ? 1 : 0); PlayerPrefs.Save(); if (Changed != null) Changed(); }
+        static void SetF(string k, float v) { PlayerPrefs.SetFloat(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
+    }
+}

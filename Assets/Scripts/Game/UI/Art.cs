@@ -47,13 +47,16 @@ namespace Rovlem.Unity.UI
             return tex;
         }
 
-        /// <summary>A px-sized sprite element, or an initials label if there's no texture.</summary>
+        /// <summary>A px-sized sprite element, or an initials label if there's no texture. px 0: size comes from USS.</summary>
         public static VisualElement Sprite(Texture2D tex, int px, string fallbackName, params string[] classes)
         {
             var e = Ui.Div(classes);
             e.AddToClassList("sprite");
-            e.style.width = px;
-            e.style.height = px;
+            if (px > 0)
+            {
+                e.style.width = px;
+                e.style.height = px;
+            }
             if (tex != null) e.style.backgroundImage = new StyleBackground(tex);
             else
             {
@@ -71,12 +74,20 @@ namespace Rovlem.Unity.UI
             e.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
         }
 
-        /// <summary>Rounded dark tile with a toned bottom edge holding a 2x sprite (panel headers, cards).</summary>
+        /// <summary>Rounded dark tile with a coloured bottom edge holding a 2x sprite (panel headers, cards).</summary>
+        public static VisualElement Badge(Texture2D tex, string fallbackName, Color edge, string extraClass = null)
+        {
+            var b = Badge(tex, fallbackName, (string)null, extraClass);
+            b.style.borderBottomColor = edge;
+            return b;
+        }
+
+        /// <summary>Badge whose edge colour comes from a USS tone class ("tone-gold", "tone-danger", ...).</summary>
         public static VisualElement Badge(Texture2D tex, string fallbackName, string tone, string extraClass = null)
         {
             var b = Ui.Div("badge");
+            if (tone != null) b.AddToClassList(tone);
             if (extraClass != null) b.AddToClassList(extraClass);
-            Theme.Tint(b, tone);
             b.Add(Sprite(tex, Px2, fallbackName));
             return b;
         }

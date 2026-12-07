@@ -38,12 +38,17 @@ namespace Rovlem
             get { return Node.Theft == null ? 1 : TheftDef.Chance(Node, Game.State.Level(Skill.Id), MasteryLevel); }
         }
 
-        public override void Tick(double dt)
+        public override double Tick(double dt)
         {
-            Game.State.Stats.Add(Stat.SkillSeconds(Skill.Id), dt);
+            var key = Stat.SkillSeconds(Skill.Id);
+            Game.State.Stats.Add(key, dt); // before completing, so a pet found now records the time
             if (Node.Theft != null) PlayerHealth.Regen(Game.State, dt);
             elapsed += dt;
             Advance(false);
+            // Ended part-way: whatever is past the last completed action wasn't used.
+            double unused = Game.CurrentAction == this ? 0 : System.Math.Min(dt, System.Math.Max(0, elapsed));
+            Game.State.Stats.Add(key, -unused);
+            return unused;
         }
 
         public override void ActiveClick()

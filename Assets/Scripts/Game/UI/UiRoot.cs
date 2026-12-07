@@ -53,10 +53,21 @@ namespace Rovlem.Unity.UI
             app = Ui.Div("app");
             root.Add(app);
             skin = new Skin(app);
+            HoverCard.Install(root);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
             keys.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.F1) ToggleDev(); }, TrickleDown.TrickleDown);
+            // Every button clicks (one listener for the whole UI).
+            root.RegisterCallback<ClickEvent>(e =>
+            {
+                for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
+                    if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("volume-seg"))
+                    {
+                        if (AudioManager.Instance != null) AudioManager.Instance.Play("click", 0.5f, 0.05f);
+                        return;
+                    }
+            }, TrickleDown.TrickleDown);
 
             profileScreen = new ProfileScreen(Runner);
             gameScreen = new GameScreen(Runner);
@@ -65,7 +76,12 @@ namespace Rovlem.Unity.UI
             if (Runner.Game != null) ShowGame(); else ShowProfiles();
         }
 
-        void ShowProfiles() { Show(profileScreen); }
+        void ShowProfiles()
+        {
+            HoverCard.Bind(null);
+            gameScreen.Bind(null); // let go of the closed profile's Game
+            Show(profileScreen);
+        }
 
         void ShowGame()
         {
@@ -100,6 +116,7 @@ namespace Rovlem.Unity.UI
             UpdateOrientation();
             skin.Apply(current == gameScreen ? Runner.Game : null);
             if (current != null) current.Refresh();
+            HoverCard.Tick();
         }
 
         void RunTimers()
