@@ -114,6 +114,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
 - Per-frame text: build a string only when the values behind it change (`Stamp` in `UiKit.cs`), then `Ui.SetText`.
   Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
+- Action cards (default style): time and xp sit in an `ActionTimer` (`UiKit.cs`), a bar that fills with the
+  action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
+  requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
+  `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
   only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts. Content-keyed colours (skills, item categories) are in `Theme` (`UiKit.cs`).

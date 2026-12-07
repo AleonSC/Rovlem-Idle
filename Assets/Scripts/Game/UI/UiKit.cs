@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Rovlem.Util;
 
 namespace Rovlem.Unity.UI
 {
@@ -39,6 +40,10 @@ namespace Rovlem.Unity.UI
         {
             if (b.text != text) b.text = text;
         }
+
+        /// <summary>"LV 5" tag for the top-left of a card's art: the default way to show a level requirement.
+        /// Put it inside a positioned art box; a <c>.locked</c> card turns it red.</summary>
+        public static Label LevelBadge(int level) { return Text("LV " + level, "level-badge"); }
 
         /// <summary>Show or hide with the USS "hidden" class (change-only, no inline style).</summary>
         public static void Show(VisualElement e, bool show) { e.EnableInClassList("hidden", !show); }
@@ -91,7 +96,47 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>Rounded progress bar: a track with a fill whose width follows Set(0..1).</summary>
-    public sealed class Bar : VisualElement
+    /// <summary>
+    /// Default stat line for any timed action card: a bar that fills with the action's progress, with
+    /// "[hourglass] 1.93s" on the left and "[star] +7 xp" on the right. Pair it with <see cref="Ui.LevelBadge"/>
+    /// in the card's art for the level requirement. Call <see cref="SetStats"/> when the stats change and
+    /// <see cref="Bar.Set"/> every frame (0 when idle).
+    /// </summary>
+    public sealed class ActionTimer : Bar
+    {
+        readonly Label time, xp, extra;
+
+        public ActionTimer(params string[] classes) : base(classes)
+        {
+            AddToClassList("action-timer");
+            var row = Ui.Div("action-timer-row");
+            var left = Ui.Div("action-timer-stat");
+            left.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Time", "action-timer-icon", "icon-time"));
+            time = Ui.Text("", "action-timer-time");
+            left.Add(time);
+            row.Add(left);
+            extra = Ui.Text("", "action-timer-extra");
+            Ui.Show(extra, false);
+            row.Add(extra);
+            var right = Ui.Div("action-timer-stat");
+            right.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "Xp", "action-timer-icon", "icon-xp"));
+            xp = Ui.Text("", "action-timer-xp");
+            right.Add(xp);
+            row.Add(right);
+            Add(row);
+        }
+
+        /// <summary><paramref name="extraText"/>: optional short middle text (e.g. "72%" success); null hides it.</summary>
+        public void SetStats(double seconds, double xpGain, string extraText = null)
+        {
+            Ui.SetText(time, Format.Seconds(seconds));
+            Ui.SetText(xp, "+" + Format.Whole(xpGain) + " xp");
+            Ui.Show(extra, !string.IsNullOrEmpty(extraText));
+            if (!string.IsNullOrEmpty(extraText)) Ui.SetText(extra, extraText);
+        }
+    }
+
+    public class Bar : VisualElement
     {
         readonly VisualElement fill;
         double last = -1;

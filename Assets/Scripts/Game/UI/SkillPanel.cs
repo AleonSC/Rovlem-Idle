@@ -157,11 +157,10 @@ namespace Rovlem.Unity.UI
             public readonly NodeDef Node;
             public readonly VisualElement Root;
             readonly SkillPanel panel;
-            readonly Label meta;
             readonly List<Label> haveLabels = new List<Label>();
             readonly Label masteryText;
             readonly Bar masteryBar;
-            readonly Bar progress;
+            readonly ActionTimer timer;
             readonly Label status;
             readonly Label lockText;
             readonly VisualElement sprite;
@@ -179,6 +178,7 @@ namespace Rovlem.Unity.UI
                 art.style.borderBottomColor = color;
                 sprite = HoverCard.Attach(Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite"), WikiKind.Node, node.Id);
                 art.Add(sprite);
+                art.Add(Ui.LevelBadge(node.LevelRequired));
                 status = Ui.Text("", "node-status");
                 art.Add(status);
                 Root.Add(art);
@@ -194,8 +194,9 @@ namespace Rovlem.Unity.UI
                 });
                 titleRow.Add(qBtn);
                 body.Add(titleRow);
-                meta = Ui.Text("", "dim", "small");
-                body.Add(meta);
+                timer = new ActionTimer();
+                timer.SetColor(color);
+                body.Add(timer);
 
                 if (node.Theft != null) body.Add(LootTable(panel.game.Content, node));
                 else
@@ -232,10 +233,6 @@ namespace Rovlem.Unity.UI
                 masteryBar = new Bar("bar-thin", "bar-mastery");
                 body.Add(masteryBar);
                 Root.Add(body);
-
-                progress = new Bar("bar-progress");
-                progress.SetColor(color);
-                Root.Add(progress);
 
                 lockText = Ui.Text("Requires level " + node.LevelRequired, "lock-text");
                 Root.Add(lockText);
@@ -283,8 +280,7 @@ namespace Rovlem.Unity.UI
                 Root.EnableInClassList("active", active);
                 Root.EnableInClassList("short", !locked && !canAfford);
                 Ui.Show(lockText, locked);
-                Ui.Show(progress, active);
-                if (active) progress.Set(sa.Progress01);
+                timer.Set(active ? sa.Progress01 : 0);
                 bool stunned = active && sa.StunLeft > 0;
                 Root.EnableInClassList("stunned", stunned);
                 if (stunned) Ui.SetText(status, "STUNNED " + sa.StunLeft.ToString("0.0") + "s");
@@ -293,9 +289,8 @@ namespace Rovlem.Unity.UI
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
                 {
-                    double secs = game.ActionSeconds(Node);
-                    string odds = Node.Theft == null ? "" : "  ·  " + Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success  ·  hits " + Node.Theft.MaxHit;
-                    Ui.SetText(meta, Format.Seconds(secs) + "  ·  " + Format.Whole(Node.Xp) + " xp  ·  Lv " + Node.LevelRequired + odds);
+                    string odds = Node.Theft == null ? null : Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% · hits " + Node.Theft.MaxHit;
+                    timer.SetStats(game.ActionSeconds(Node), Node.Xp, odds);
                     Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
