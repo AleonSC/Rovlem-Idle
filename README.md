@@ -118,6 +118,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
+  Monster cards use it too: monster attack speed, `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
+  (no level badge: monsters have no level requirement).
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
   only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts. Content-keyed colours (skills, item categories) are in `Theme` (`UiKit.cs`).

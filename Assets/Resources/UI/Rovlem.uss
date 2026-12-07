@@ -448,6 +448,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-card { width: 300px; margin: 0 14px 14px 0; }
 .monster-card .btn { margin: 10px 0 0 0; align-self: flex-start; }
 .monster-card .badge { width: 72px; height: 72px; }
+.monster-stats { margin-top: 4px; }
 
 /* ---------------- Collection: pets, completion, statistics ---------------- */
 

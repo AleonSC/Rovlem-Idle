@@ -226,8 +226,15 @@ static class Tests
         g.MonsterKilled += m => kills++;
         g.CombatHit += h => { if (h.ByPlayer && h.Hit) hits++; };
         string why;
+        double xp0 = g.State.Skill(SkillIds.Attack).Xp + g.State.Skill(SkillIds.Hitpoints).Xp;
         Check(g.StartCombat("chicken", out why), "start combat");
         g.Tick(600);
+        var ca = (CombatAction)g.CurrentAction;
+        double partial = ca.MonsterAlive ? ca.Monster.Hitpoints - ca.MonsterHp : 0;
+        double gained = g.State.Skill(SkillIds.Attack).Xp + g.State.Skill(SkillIds.Hitpoints).Xp - xp0;
+        double expect = kills * CombatFormulas.XpPerKill(ca.Monster)
+                        + partial * (CombatFormulas.StyleXpPerDamage + CombatFormulas.HitpointsXpPerDamage);
+        Check(Math.Abs(gained - expect) < 1e-6, "XpPerKill matches xp gained: " + gained + " vs " + expect);
         Check(kills > 10, "kills in 10 min: " + kills);
         Check(g.State.Bank.Count("feather") >= kills * 5 && g.State.Bank.Count("bones") == kills, "loot per kill");
         Check(g.State.Skill(SkillIds.Attack).Xp > 0, "attack xp (style)");
