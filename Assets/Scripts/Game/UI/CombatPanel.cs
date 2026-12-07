@@ -127,10 +127,7 @@ namespace Rovlem.Unity.UI
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  " + Format.Seconds(m.AttackSeconds) + " attack", "dim", "small"));
                 top.Add(info);
                 card.Add(top);
-                var dropIds = new List<string>();
-                foreach (var d in m.Drops) dropIds.Add(d.ItemId);
-                card.Add(WikiLinks.ItemList(game.Content, "Drops", dropIds,
-                    i => m.Drops[i].Chance < 1 ? "(" + Math.Round(m.Drops[i].Chance * 100) + "%)" : null, "node-gives"));
+                if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops, "per kill"));
                 var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
                 card.Add(fight);
                 card.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));

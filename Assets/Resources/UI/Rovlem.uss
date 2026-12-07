@@ -321,9 +321,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-body { padding: 10px 12px 14px 12px; }
 .node-title { font-size: 16px; -unity-font-style: bold; margin-bottom: 2px; }
 .card-title { font-size: 15px; -unity-font-style: bold; margin-bottom: 2px; }
-.node-gives { font-size: 12px; color: var(--good); margin-top: 6px; }
 .node-needs { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
-/* Pickpocket loot table (SkillPanel.LootTable). Rarity colours are shared with anything that shows a drop. */
+/* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
 .loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
 .loot-head { align-items: center; padding: 4px 6px; }
 .loot-head:hover { background-color: #2c251f; }

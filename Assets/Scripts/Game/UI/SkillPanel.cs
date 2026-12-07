@@ -197,7 +197,9 @@ namespace Rovlem.Unity.UI
                 meta = Ui.Text("", "dim", "small");
                 body.Add(meta);
 
-                if (node.Outputs.Count > 0) body.Add(LootTable(panel.game.Content, node));
+                if (node.Outputs.Count > 0)
+                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs,
+                        node.Theft != null ? "per successful pickpocket" : "per action"));
                 if (node.Inputs.Count > 0)
                 {
                     // "Needs 1 Copper Ore (143), 1 Tin Ore (12)": names link to the wiki, counts update live.
@@ -239,51 +241,6 @@ namespace Rovlem.Unity.UI
             {
                 Ui.Pulse(Root, "caught", 0.35f);
                 Ui.FloatUp(Root, Ui.Text("Caught! −" + damage, "caught-pop"), "caught-pop-rise", 1.1f);
-            }
-
-            /// <summary>Loot tables the player has expanded, by node id. Kept across panel rebuilds; collapsed by default.</summary>
-            static readonly HashSet<string> openLoot = new HashSet<string>();
-
-            /// <summary>A node's outputs behind a clickable "Loot" header. Each row: icon, full name,
-            /// then amount · chance · rarity on a second line so names never get squeezed.</summary>
-            static VisualElement LootTable(GameContent c, NodeDef node)
-            {
-                var box = Ui.Div("loot-table");
-                var head = Ui.Div("row", "loot-head");
-                head.Add(Ui.Text("Loot (" + node.Outputs.Count + ")", "loot-title"));
-                head.Add(Ui.Text(node.Theft != null ? "per successful pickpocket" : "per action", "loot-sub"));
-                head.Add(Ui.Text("▸", "loot-caret"));
-                box.Add(head);
-
-                var list = Ui.Div("loot-list");
-                foreach (var d in node.Outputs)
-                {
-                    var r = Rarity.Of(d);
-                    var row = Ui.Div("row", "loot-row");
-                    row.Add(ItemIcon.Make(c.Item(d.ItemId), d.ItemId, "icon-small"));
-                    var col = Ui.Div("loot-col");
-                    col.Add(WikiLinks.Item(c, d.ItemId, "loot-name"));
-                    var info = Ui.Div("row", "loot-info");
-                    info.Add(Ui.Text(Format.Qty(d), "loot-qty"));
-                    info.Add(Ui.Text(Format.Percent(d.Chance), "loot-chance"));
-                    info.Add(Ui.Text(Rarity.Name(r), "rarity", "rarity-" + Rarity.Key(r)));
-                    col.Add(info);
-                    row.Add(col);
-                    list.Add(row);
-                }
-                box.Add(list);
-
-                box.EnableInClassList("open", openLoot.Contains(node.Id));
-                head.RegisterCallback<ClickEvent>(e =>
-                {
-                    e.StopPropagation(); // don't start/stop the action
-                    bool open = !openLoot.Remove(node.Id);
-                    if (open) openLoot.Add(node.Id);
-                    box.EnableInClassList("open", open);
-                });
-                // Clicking an item name inside the open list shouldn't toggle the action either.
-                list.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-                return box;
             }
 
             /// <param name="statsChanged">Level, XP or upgrades changed: rebuild the speed/odds line.</param>
