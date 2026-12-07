@@ -879,6 +879,23 @@ def icon_wiki():
     return draw
 
 
+def icon_palette():
+    """Painter's palette with paint blobs and a brush (Appearance menu)."""
+    wood = hexc("#b0824e")
+
+    def draw(c):
+        c.circle(0.46, 0.54, 0.38, shade(wood, 0.7))
+        c.circle(0.46, 0.52, 0.36, wood)
+        c.circle(0.60, 0.70, 0.08, (0, 0, 0, 0))  # thumb hole
+        for x, y, col in ((0.26, 0.40, "#c2483f"), (0.42, 0.28, "#d9ad55"), (0.62, 0.34, "#4f97bd"), (0.30, 0.62, "#79a85a")):
+            c.circle(x, y, 0.08, hexc(col))
+            c.circle(x - 0.02, y - 0.02, 0.025, shade(hexc(col), 1.4))
+        c.line([(0.70, 0.86), (0.94, 0.30)], hexc("#7a5130"), 0.06)  # brush
+        c.line([(0.90, 0.40), (0.96, 0.22)], hexc("#efe3cc"), 0.07)
+        c.circle(0.97, 0.18, 0.035, hexc("#9a72c4"))
+    return draw
+
+
 def icon_queue():
     """Action queue: a scroll list with numbered steps and an arrow."""
     paper = hexc("#e8d6ae")
@@ -1198,6 +1215,7 @@ SUBJECTS = {
     "thieving_tool_iron": ("Upgrades", tool_gloves(METALS["iron"])),
     "thieving_tool_steel": ("Upgrades", tool_gloves(METALS["steel"])),
     "wiki": ("Skills", icon_wiki()),
+    "appearance": ("Skills", icon_palette()),
     "knowhow": ("Upgrades", icon_knowhow()),
     "worker2": ("Upgrades", worker_head("#3f6b3a", "#8a6a3a")),
     "worker3": ("Upgrades", worker_head("#34507a", "#5a5048")),
@@ -1292,7 +1310,8 @@ def build(style_name):
 
 
 def ui_assets():
-    """Art/Ui: carousel edge fades (white -> transparent; USS tints them to the background) and 12x8 chevrons shown at 2x."""
+    """Art/Ui: carousel edge fades (white -> transparent; USS tints them to the background) and 12x8 chevrons
+    shown at 2x (white; USS tints them gold)."""
     d = os.path.join(ART, "Ui")
     os.makedirs(d, exist_ok=True)
     panel = (255, 255, 255)
@@ -1304,11 +1323,11 @@ def ui_assets():
         for i, a in enumerate(ramp):
             img.putpixel(at(i), panel + (a,))
         img.save(os.path.join(d, name + ".png"))
-    gold = hexc("#d9ad55")
+    white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold
     up = Image.new("RGBA", (12, 8))
     for k in range(6):  # 2px-thick "^", rows 1..6
         for x in (5 - k, 6 - k, 5 + k, 6 + k):
-            up.putpixel((x, k + 1), gold)
+            up.putpixel((x, k + 1), white)
     up.save(os.path.join(d, "chevron_up.png"))
     up.transpose(Image.FLIP_TOP_BOTTOM).save(os.path.join(d, "chevron_down.png"))
     left = up.rotate(90, expand=True)
@@ -1316,7 +1335,7 @@ def ui_assets():
     left.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, "chevron_right.png"))
     # 9x11 padlock (bank: locked items never sell with "Sell all").
     lock = Image.new("RGBA", (9, 11))
-    dark, body = hexc("#5e4a22"), gold
+    dark, body = hexc("#5e4a22"), hexc("#d9ad55")
     for x, y in ((2, 1), (2, 2), (2, 3), (2, 4), (6, 1), (6, 2), (6, 3), (6, 4), (3, 0), (4, 0), (5, 0)):
         lock.putpixel((x, y), hexc("#c9c2b4"))
     for y in range(5, 11):

@@ -24,6 +24,7 @@ namespace Rovlem.Unity.UI
         VisualElement app;
         ProfileScreen profileScreen;
         GameScreen gameScreen;
+        Skin skin;
         Panel current;
         bool? portrait;
 
@@ -51,6 +52,7 @@ namespace Rovlem.Unity.UI
 
             app = Ui.Div("app");
             root.Add(app);
+            skin = new Skin(app);
             HoverCard.Install(root);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
@@ -112,6 +114,7 @@ namespace Rovlem.Unity.UI
 #endif
             RunTimers();
             UpdateOrientation();
+            skin.Apply(current == gameScreen ? Runner.Game : null);
             if (current != null) current.Refresh();
             HoverCard.Tick();
         }

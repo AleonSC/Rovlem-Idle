@@ -138,6 +138,7 @@ namespace UnityEngine.UIElements
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
+    public class IResolvedStyle { public Color backgroundColor; }
     public class IStyle
     {
         public StyleLength width, height, left, top, right, bottom, marginLeft;
@@ -186,6 +187,7 @@ namespace UnityEngine.UIElements
         public string name, tooltip;
         public object userData;
         public IStyle style = new IStyle();
+        public IResolvedStyle resolvedStyle = new IResolvedStyle();
         public VisualElementStyleSheetSet styleSheets = new VisualElementStyleSheetSet();
         public PickingMode pickingMode;
         public IPanel panel;

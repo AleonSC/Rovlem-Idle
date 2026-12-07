@@ -41,6 +41,8 @@ namespace Rovlem
         public readonly Dictionary<string, PetRecord> Pets = new Dictionary<string, PetRecord>();
         /// <summary>Shop upgrades owned: id -> level (1 for one-off upgrades).</summary>
         public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
+        /// <summary>Interface cosmetics unlocked and equipped.</summary>
+        public readonly CosmeticState Cosmetics = new CosmeticState();
 
         public int UpgradeLevel(string upgradeId)
         {

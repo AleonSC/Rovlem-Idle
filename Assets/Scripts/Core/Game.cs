@@ -58,6 +58,8 @@ namespace Rovlem
         public event Action ActiveClicked;
         public event Action<PetDef> PetFound;
         public event Action<UpgradeDef> UpgradeBought;
+        /// <summary>A cosmetic was unlocked or equipped (the UI re-skins on its own; this is for toasts).</summary>
+        public event Action<CosmeticDef> CosmeticsChanged;
         /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>
         public event Action<string> QueueMessage;
         public event Action<AchievementDef> AchievementUnlocked;
@@ -628,6 +630,70 @@ namespace Rovlem
             State.Stats.Add(Stat.CoinsSpent, cost);
             State.Stats.Add(Stat.Bought(u.Id), 1);
             if (UpgradeBought != null) UpgradeBought(u);
+            return true;
+        }
+
+        // ---------------- Cosmetics ----------------
+
+        public bool OwnsCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            return c != null && (c.IsDefault || State.Cosmetics.Owned.Contains(c.Id));
+        }
+
+        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default.</summary>
+        public CosmeticDef EquippedCosmetic(CosmeticSlot slot)
+        {
+            string id;
+            if (State.Cosmetics.Equipped.TryGetValue(slot, out id))
+            {
+                var c = Content.Cosmetic(id);
+                if (c != null && c.Slot == slot && OwnsCosmetic(c.Id)) return c;
+            }
+            return Content.DefaultCosmetic(slot);
+        }
+
+        /// <summary>Null if it can be bought now, else why not.</summary>
+        public string CanBuyCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            if (c == null) return "Unknown cosmetic";
+            if (OwnsCosmetic(c.Id)) return "Owned";
+            if (c.Cost <= 0) return "Not for sale";
+            if (State.Coins < c.Cost) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        public bool BuyCosmetic(string cosmeticId, out string reason)
+        {
+            reason = CanBuyCosmetic(cosmeticId);
+            if (reason != null) return false;
+            var c = Content.Cosmetic(cosmeticId);
+            State.Bank.TryRemove(ItemIds.Coins, c.Cost);
+            State.Stats.Add(Stat.CoinsSpent, c.Cost);
+            State.Stats.Add(Stat.CosmeticBought(c.Id), 1);
+            UnlockCosmetic(c.Id);
+            return true;
+        }
+
+        /// <summary>Grant a cosmetic for free (hook for achievements, events, ...). False if unknown or already owned.</summary>
+        public bool UnlockCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            if (c == null || OwnsCosmetic(c.Id)) return false;
+            State.Cosmetics.Owned.Add(c.Id);
+            if (CosmeticsChanged != null) CosmeticsChanged(c);
+            return true;
+        }
+
+        /// <summary>Wear an owned cosmetic in its slot.</summary>
+        public bool EquipCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            if (c == null || !OwnsCosmetic(c.Id)) return false;
+            if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
+            else State.Cosmetics.Equipped[c.Slot] = c.Id;
+            if (CosmeticsChanged != null) CosmeticsChanged(c);
             return true;
         }
 

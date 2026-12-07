@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Cosmetics: one section per slot, a card per cosmetic with a live preview and Buy / Equip.
+    /// Rules are in Game (BuyCosmetic, EquipCosmetic); the look is in Rovlem.uss ("Cosmetics").
+    /// </summary>
+    public sealed class AppearancePanel : Panel
+    {
+        readonly Game game;
+        readonly Toasts toasts;
+        readonly VisualElement list;
+        string builtFor;
+
+        public AppearancePanel(Game game, Toasts toasts) : base("panel", "appearance-panel")
+        {
+            this.game = game;
+            this.toasts = toasts;
+            Root.Add(Ui.Header(Art.Badge(Art.Skill("appearance"), "Appearance", "tone-gold"), "Appearance",
+                "Change how the game looks. Purely cosmetic."));
+            var scroll = new Carousel("panel-scroll");
+            list = Ui.Div();
+            scroll.Add(list);
+            Root.Add(scroll);
+        }
+
+        public override void OnShow() { builtFor = null; }
+
+        public override void Refresh()
+        {
+            // Rebuild only when what a card shows changes: owned, equipped or affordable.
+            var sb = new System.Text.StringBuilder();
+            foreach (var c in game.Content.CosmeticList)
+                sb.Append(game.OwnsCosmetic(c.Id) ? 'o' : game.CanBuyCosmetic(c.Id) == null ? 'b' : '-')
+                  .Append(game.EquippedCosmetic(c.Slot) == c ? 'e' : '.');
+            var stamp = sb.ToString();
+            if (stamp == builtFor) return;
+            builtFor = stamp;
+            Build();
+        }
+
+        void Build()
+        {
+            list.Clear();
+            foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
+            {
+                var items = game.Content.CosmeticsFor(slot);
+                if (items.Count == 0) continue;
+                list.Add(Ui.Text(SlotTitle(slot), "section-title"));
+                var grid = Ui.Div("card-grid");
+                foreach (var c in items) grid.Add(Card(c));
+                list.Add(grid);
+            }
+        }
+
+        static string SlotTitle(CosmeticSlot slot)
+        {
+            switch (slot)
+            {
+                case CosmeticSlot.Theme: return "THEMES";
+                case CosmeticSlot.Frame: return "FRAMES";
+                default: return slot.ToString().ToUpperInvariant();
+            }
+        }
+
+        VisualElement Card(CosmeticDef c)
+        {
+            bool owned = game.OwnsCosmetic(c.Id);
+            bool equipped = game.EquippedCosmetic(c.Slot) == c;
+            var card = Ui.Div("card", "cosmetic-card");
+            card.EnableInClassList("equipped", equipped);
+            card.Add(Preview(c));
+
+            var body = Ui.Div("node-body");
+            body.Add(Ui.Text(c.Name, "node-title"));
+            body.Add(Ui.Text(c.Description, "dim", "small"));
+            if (equipped) body.Add(Ui.Text("Equipped", "cosmetic-tag"));
+            else if (owned) body.Add(Ui.Btn("Equip", () => game.EquipCosmetic(c.Id), "btn-small"));
+            else if (c.Cost > 0)
+            {
+                var why = game.CanBuyCosmetic(c.Id);
+                var buy = Ui.Btn("Buy " + Format.Compact(c.Cost) + "g", () => Buy(c), "btn-small", "btn-primary");
+                buy.SetEnabled(why == null);
+                if (why != null) buy.tooltip = why;
+                body.Add(buy);
+            }
+            else body.Add(Ui.Text("Unlocked elsewhere", "dim", "small"));
+            card.Add(body);
+            return card;
+        }
+
+        /// <summary>Theme: swatches inside an element carrying the theme class, so they read its variables.
+        /// Frame: a mini card styled by ".frame-swatch.&lt;id&gt;".</summary>
+        static VisualElement Preview(CosmeticDef c)
+        {
+            if (c.Slot == CosmeticSlot.Theme)
+            {
+                var p = Ui.Div("cosmetic-preview", c.Id);
+                foreach (var s in new[] { "swatch-panel", "swatch-text", "swatch-gold", "swatch-good" })
+                    p.Add(Ui.Div("theme-swatch", s));
+                return p;
+            }
+            var frame = Ui.Div("cosmetic-preview");
+            var mini = Ui.Div("frame-swatch", c.Id);
+            mini.Add(Ui.Div("frame-swatch-line", "short"));
+            mini.Add(Ui.Div("frame-swatch-line"));
+            mini.Add(Ui.Div("frame-swatch-line"));
+            frame.Add(mini);
+            return frame;
+        }
+
+        void Buy(CosmeticDef c)
+        {
+            string why;
+            if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            game.EquipCosmetic(c.Id);
+            toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
+        }
+    }
+}
