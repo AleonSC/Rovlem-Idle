@@ -57,8 +57,7 @@ namespace Rovlem.Unity.UI
             Root.Add(LogUi.Header("pets", "Pets", "tone-pet", out sub, out bar));
             Root.Add(Ui.Text("Each skill has a pet, found very rarely while training it (about one per "
                 + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill.", "hint"));
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             grid = Ui.Div("card-grid");
             scroll.Add(grid);
             Root.Add(scroll);
@@ -150,8 +149,7 @@ namespace Rovlem.Unity.UI
             this.game = game;
             Root.Add(LogUi.Header("completion", "Completion log", "tone-good", out sub, out bar));
             var split = Ui.Div("bank-split");
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             body = Ui.Div("log-body");
             scroll.Add(body);
             split.Add(scroll);
@@ -305,8 +303,7 @@ namespace Rovlem.Unity.UI
             Root.Add(LogUi.Header("statistics", "Statistics", "tone-steel", out sub, out bar));
             Ui.Show(bar, false);
             Ui.SetText(sub, "Lifetime totals for " + game.State.ProfileName);
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             body = Ui.Div("log-body");
             scroll.Add(body);
             Root.Add(scroll);

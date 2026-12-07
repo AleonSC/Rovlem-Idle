@@ -54,8 +54,7 @@ namespace Rovlem.Unity.UI
             Root.Add(chips);
             MarkChips();
 
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             list = Ui.Div("achievement-list");
             scroll.Add(list);
             Root.Add(scroll);

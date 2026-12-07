@@ -60,8 +60,7 @@ namespace Rovlem.Unity.UI
             tools.Add(removeToggle);
             win.Add(tools);
 
-            var scroll = new ScrollView();
-            scroll.AddToClassList("dev-scroll");
+            var scroll = new Carousel("dev-scroll");
             grid = Ui.Div("item-grid", "dev-grid");
             scroll.Add(grid);
             win.Add(scroll);

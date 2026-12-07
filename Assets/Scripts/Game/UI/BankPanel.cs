@@ -76,8 +76,7 @@ namespace Rovlem.Unity.UI
             MarkSort();
 
             var split = Ui.Div("bank-split");
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             grid = Ui.Div("item-grid");
             scroll.Add(grid);
             emptyText = Ui.Text("Your bank is empty. Everything you gather ends up here.", "dim", "empty-text");

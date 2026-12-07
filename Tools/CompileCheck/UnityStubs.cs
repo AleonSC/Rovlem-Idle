@@ -171,6 +171,8 @@ namespace UnityEngine.UIElements
     public class IPanel { public VisualElement visualTree; }
     public enum TrickleDown { NoTrickleDown, TrickleDown }
     public enum KeyCode { None, F1 }
+    public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
+    public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class VisualElement
     {
@@ -184,6 +186,9 @@ namespace UnityEngine.UIElements
         public int childCount;
         public Rect layout;
         public void Add(VisualElement child) { }
+        public virtual VisualElement contentContainer { get { return this; } }
+        public Hierarchy hierarchy;
+        public struct Hierarchy { public void Add(VisualElement child) { } }
         public void BringToFront() { }
         public void Insert(int index, VisualElement child) { }
         public void Clear() { }
@@ -203,7 +208,7 @@ namespace UnityEngine.UIElements
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public class TextField : VisualElement { public string value; public int maxLength; }
-    public class ScrollView : VisualElement { public ScrollViewMode mode; public ScrollView() { } public ScrollView(ScrollViewMode m) { } }
+    // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {
         public ThemeStyleSheet themeStyleSheet;

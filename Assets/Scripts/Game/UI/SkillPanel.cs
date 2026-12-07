@@ -76,8 +76,7 @@ namespace Rovlem.Unity.UI
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.", "hint"));
 
-            var scroll = new ScrollView();
-            scroll.AddToClassList("panel-scroll");
+            var scroll = new Carousel("panel-scroll");
             var grid = Ui.Div("card-grid");
             foreach (var n in skill.Nodes)
             {

@@ -56,7 +56,7 @@ namespace Rovlem.Unity.UI
         TextField topSearch;
         string lastTopSearch = "";
 
-        /// <summary>One sidebar entry; the carousel shows it several times, so it holds every copy's elements.</summary>
+        /// <summary>One sidebar entry and its elements.</summary>
         sealed class NavItem
         {
             public string Key;
@@ -146,7 +146,7 @@ namespace Rovlem.Unity.UI
             // ---- Body ----
             var body = Ui.Div("body");
             sidebar = Ui.Div("sidebar");
-            carousel = new Carousel(FillNav, "nav-carousel");
+            carousel = new Carousel("nav-carousel");
             sidebar.Add(carousel);
             content = Ui.Div("content");
             body.Add(sidebar);
@@ -208,10 +208,11 @@ namespace Rovlem.Unity.UI
         {
             navItems.Clear();
             navByKey.Clear();
-            carousel.Rebuild();
+            carousel.Content.Clear();
+            FillNav(carousel.Content);
         }
 
-        /// <summary>One copy of the sidebar list; the carousel calls this once per copy.</summary>
+        /// <summary>The sidebar list.</summary>
         void FillNav(VisualElement copy)
         {
             if (game == null) return;
@@ -229,12 +230,6 @@ namespace Rovlem.Unity.UI
             AddNav(copy, StatsKey, null, "Statistics");
             AddNav(copy, WikiKey, null, "Wiki");
             AddNav(copy, SettingsKey, null, "Settings");
-            // Marks where the list starts over.
-            var divider = Ui.Div("carousel-divider");
-            divider.Add(Ui.Div("divider-line"));
-            divider.Add(Ui.Div("divider-gem"));
-            divider.Add(Ui.Div("divider-line"));
-            copy.Add(divider);
         }
 
         void Section(VisualElement copy, string title, SkillKind kind)
@@ -469,7 +464,7 @@ namespace Rovlem.Unity.UI
                 n.SetClass("active", active);
             }
 
-            carousel.Tick(Time.unscaledDeltaTime);
+            Carousel.TickAll(Time.unscaledDeltaTime);
             if (shown != null) shown.Refresh();
             toasts.Refresh();
             modal.Refresh();
