@@ -44,6 +44,13 @@ namespace Rovlem.Util
             return t.Seconds + "s";
         }
 
+        /// <summary>A planned time in whole minutes: "45m", "1h", "1h 30m", "24h".</summary>
+        public static string Minutes(int minutes)
+        {
+            if (minutes < 60) return Math.Max(0, minutes) + "m";
+            return minutes / 60 + "h" + (minutes % 60 > 0 ? " " + minutes % 60 + "m" : "");
+        }
+
         /// <summary>just now / 5m ago / 3h ago / 2d ago</summary>
         public static string Ago(DateTime thenUtc, DateTime nowUtc)
         {

@@ -12,7 +12,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -38,7 +38,44 @@ namespace Rovlem.Save
                     d["stats"] = stats;
                     d["pets"] = new Dictionary<string, object>();
                 },
+                // v2 -> v3: every queue step has a time, and the whole queue fits in 24 hours. "N minutes" steps
+                // keep their time; other steps get an hour and keep their limit as an early stop. Steps past
+                // the 24 hours are shortened, or dropped once nothing is left.
+                [2] = d =>
+                {
+                    double left = QueueEntry.MaxTotalMinutes * 60.0;
+                    var active = Json.GetObject(d, "queueActive");
+                    if (active != null) { MigrateQueueStep(active); left -= Math.Max(0, Json.GetDouble(active, "minutes") * 60 - Json.GetDouble(active, "elapsed")); }
+                    var queue = Json.GetArray(d, "queue");
+                    if (queue == null) return;
+                    var kept = new List<object>();
+                    foreach (var o in queue)
+                    {
+                        var e = o as Dictionary<string, object>;
+                        if (e == null) continue;
+                        MigrateQueueStep(e);
+                        long m = Math.Min(Json.GetLong(e, "minutes"), (long)Math.Floor(left / 60));
+                        if (m < 1) continue;
+                        e["minutes"] = m;
+                        left -= m * 60;
+                        kept.Add(e);
+                    }
+                    d["queue"] = kept;
+                },
             };
+
+        static void MigrateQueueStep(Dictionary<string, object> e)
+        {
+            if (Json.GetString(e, "limit") == "Minutes")
+            {
+                e["minutes"] = (long)Json.GetInt(e, "amount");
+                e["elapsed"] = Json.GetDouble(e, "done");
+                e["limit"] = "UntilStops";
+                e["amount"] = 0L;
+                e["done"] = 0.0;
+            }
+            else e["minutes"] = 60L;
+        }
 
         public static string ToJson(GameState s)
         {
@@ -222,6 +259,7 @@ namespace Rovlem.Save
             return new Dictionary<string, object>
             {
                 { "kind", e.Kind }, { "skill", e.SkillId }, { "node", e.NodeId }, { "monster", e.MonsterId },
+                { "minutes", (long)e.Minutes }, { "elapsed", e.Elapsed },
                 { "limit", e.Limit.ToString() }, { "amount", (long)e.Amount }, { "done", e.Done },
             };
         }
@@ -235,6 +273,7 @@ namespace Rovlem.Save
             {
                 Kind = Json.GetString(o, "kind", ActionSave.KindSkill), SkillId = Json.GetString(o, "skill"),
                 NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"),
+                Minutes = Json.GetInt(o, "minutes"), Elapsed = Json.GetDouble(o, "elapsed"),
                 Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
             };
         }
