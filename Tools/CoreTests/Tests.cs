@@ -42,6 +42,7 @@ static class Tests
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("All content has art", ContentArt);
+        Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
         Run("Pets: drop, bonus, never twice", PetsDrop);
@@ -67,11 +68,14 @@ static class Tests
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Queue: 24 hours in total", QueueDay);
+        Run("Queue: warns when the early stop won't fit", QueueStopWarning);
         Run("Save: v2 queue gets times", MigrateV2Queue);
         Run("Combat: kill count per fight, food and style", CombatSettings);
         Run("Play time counts live play only", PlayTime);
         Run("Content: every system covers every definition", ContentWiredIn);
         Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
+        Run("Cosmetics: own, buy, equip", CosmeticsRules);
+        Run("Cosmetics: save round trip and bad data", CosmeticsSave);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -809,7 +813,7 @@ static class Tests
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
         Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
-        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores, logs; not feathers");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && !content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores; not logs or feathers");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
@@ -878,6 +882,79 @@ static class Tests
         var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
         d.Remove("upgrades");
         Check(SaveSerializer.FromJson(Json.Write(d)).Upgrades.Count == 0, "older saves load with no upgrades");
+    }
+
+    static void UssColours()
+    {
+        // Every cosmetic and item category has its rules; skill colours come from content (SkillDef.Color).
+        var uss = File.ReadAllText("Assets/Resources/UI/Rovlem.uss");
+        foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
+            Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
+        foreach (var c in content.CosmeticList)
+            Check(c.IsDefault || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+
+        // Colours live in variables so themes reach them: outside "--name: value;" declarations only
+        // black (shadows) and transparent rgba are allowed. A variable must not point at itself.
+        var rx = System.Text.RegularExpressions.RegexOptions.Singleline;
+        var rules = System.Text.RegularExpressions.Regex.Replace(uss, @"/\*.*?\*/", "", rx);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(rules, @"(--[\w-]+)\s*:\s*var\(\1\)"))
+            Check(false, "USS variable refers to itself: " + m.Value);
+        rules = System.Text.RegularExpressions.Regex.Replace(rules, @"--[\w-]+\s*:[^;]*;", "");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(rules, @"#[0-9a-fA-F]{3,8}\b|rgba\((?!0, 0, 0,)[^)]*\)"))
+            Check(false, "hard-coded USS colour " + m.Value + " (use a palette variable)");
+    }
+
+    static void CosmeticsRules()
+    {
+        var g = NewGame();
+        foreach (CosmeticSlot slot in Enum.GetValues(typeof(CosmeticSlot)))
+        {
+            var def = g.EquippedCosmetic(slot);
+            Check(def != null && def.IsDefault && g.OwnsCosmetic(def.Id), slot + ": default equipped and owned");
+        }
+        string why;
+        Check(!g.EquipCosmetic("theme_ember"), "can't equip what you don't own");
+        Check(!g.BuyCosmetic("theme_ember", out why) && why.StartsWith("Need"), "too poor: " + why);
+        Check(g.CanBuyCosmetic("theme_stone") == "Owned", "default is owned");
+
+        g.State.Bank.Add(ItemIds.Coins, 60000);
+        Check(g.BuyCosmetic("theme_ember", out why), "buy: " + why);
+        Check(g.State.Coins == 10000, "cost taken: " + g.State.Coins);
+        Check(g.State.Stats.Get(Stat.CoinsSpent) == 50000 && g.State.Stats.Get(Stat.CosmeticBought("theme_ember")) == 1, "counted in stats");
+        Check(g.CanBuyCosmetic("theme_ember") == "Owned", "no double buy");
+        Check(g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_stone", "buying doesn't equip");
+
+        int changes = 0;
+        g.CosmeticsChanged += c => changes++;
+        Check(g.EquipCosmetic("theme_ember") && g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_ember", "equip");
+        Check(g.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "other slot untouched");
+        Check(g.EquipCosmetic("theme_stone") && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Theme), "default clears the slot");
+        Check(g.UnlockCosmetic("frame_gilded") && !g.UnlockCosmetic("frame_gilded"), "grant once");
+        Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
+        Check(changes == 4, "change events: " + changes);
+    }
+
+    static void CosmeticsSave()
+    {
+        var g = NewGame();
+        g.UnlockCosmetic("theme_frost");
+        g.EquipCosmetic("theme_frost");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Cosmetics.Owned.Contains("theme_frost") && s.Cosmetics.Equipped[CosmeticSlot.Theme] == "theme_frost", "round trip");
+
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d.Remove("cosmetics");
+        var old = new Game(content, SaveSerializer.FromJson(Json.Write(d)), new SystemRng(1));
+        Check(old.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "older saves load with defaults");
+
+        // Removed or unowned cosmetics fall back to the default instead of breaking the UI.
+        var bad = NewGame();
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "theme_gone";
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Frame] = "frame_iron";
+        Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault && bad.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "invalid equips fall back");
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "frame_gilded";
+        bad.UnlockCosmetic("frame_gilded");
+        Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "wrong-slot equip falls back");
     }
 
     static WikiEntry First(Wiki w, string q) { var r = w.Search(q); return r.Count > 0 ? r[0] : null; }
@@ -1115,9 +1192,7 @@ static class Tests
     static void LoopUses()
     {
         var cook = content.Node("cooking", "cook_shrimp");
-        bool log = false;
-        foreach (var i in cook.Inputs) if (i.ItemId == "log_normal") log = true;
-        Check(log && cook.Xp == 12, "cooking burns a log per action, 12 xp");
+        Check(cook.Inputs.Count == 1 && cook.Inputs[0].ItemId == "raw_shrimp" && cook.Xp == 12, "cooking takes only raw food, 12 xp");
         foreach (var u in content.UpgradeList)
             if (u.Kind == UpgradeKind.Tool) Check(u.Materials.Count == 1 && u.Materials[0].ItemId == "bar_" + u.Material, u.Id + " costs its bars");
         // Combat feeds the other skills: each monster drops coins and at least one material.
@@ -1130,9 +1205,8 @@ static class Tests
         // Daily "Make" task hint names what's missing.
         var g = NewGame();
         var t = new DailyTask { Kind = DailyKind.Make, SkillId = "cooking", TargetId = "shrimp", Amount = 10 };
-        Check(Dailies.MissingMaterials(g, t) == "Raw Shrimp, Logs", "missing both: " + Dailies.MissingMaterials(g, t));
+        Check(Dailies.MissingMaterials(g, t) == "Raw Shrimp", "missing raw shrimp: " + Dailies.MissingMaterials(g, t));
         g.State.Bank.Add("raw_shrimp", 1);
-        g.State.Bank.Add("log_normal", 1);
         Check(Dailies.MissingMaterials(g, t) == null, "nothing missing");
         Check(Dailies.MissingMaterials(g, new DailyTask { Kind = DailyKind.Train, SkillId = "cooking", Amount = 60 }) == null, "only Make tasks");
     }
@@ -1145,12 +1219,13 @@ static class Tests
         g.State.Bank.Add("shrimp", 4);        // 3g, food
         g.State.FoodItemId = "shrimp";
         g.State.Bank.Add("feather", 7);       // 1g, not a material
+        g.State.Bank.Add("ore_tin", 3);       // 2g, a material
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
-        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 7, "sell all keeps materials (logs) by default");
+        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 17, "sell all keeps materials (ore) by default");
         g.State.SellAllKeepsMaterials = false;
-        Check(g.ValueOfSellAll() == 17, "sell-all value skips locked and food");
-        Check(g.SellAllUnlocked() == 17 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.ValueOfSellAll() == 23, "sell-all value skips locked and food");
+        Check(g.SellAllUnlocked() == 23 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze") && !s.SellAllKeepsMaterials, "locks and keep-materials saved");
@@ -1256,6 +1331,32 @@ static class Tests
         Check(g.QueueMinutesFree == 60, "an hour done, an hour free: " + g.QueueMinutesFree);
         Check(g.Enqueue(QueueEntry.Skill("fishing", "spot_shrimp", 60), out why), "room again");
         Check(Format.Minutes(90) == "1h 30m" && Format.Minutes(45) == "45m" && Format.Minutes(1440) == "24h", "minutes text");
+    }
+
+    static void QueueStopWarning()
+    {
+        var g = NewGame();
+        var near = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, 5);
+        Check(g.QueueStopWarning(near) == null, "level 5 fits in an hour");
+        var far = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Level, 99);
+        string w = g.QueueStopWarning(far);
+        Check(w != null && w.StartsWith("Level 99 needs about ") && w.EndsWith("this step ends after 1h"), "level 99 won't: " + w);
+        Check(g.QueueStopSeconds(far) > 24 * 3600, "level 99 takes days");
+        var acts = QueueEntry.Skill("woodcutting", "tree_normal", 1, QueueLimit.Actions, 1000);
+        Check(g.QueueStopWarning(acts) != null && g.QueueStopWarning(acts).StartsWith("1000 actions"), "1000 actions won't fit in a minute");
+        Check(g.QueueStopWarning(QueueEntry.Skill("woodcutting", "tree_normal", 60)) == null, "no early stop, no warning");
+        Check(g.QueueStopSeconds(QueueEntry.Combat("chicken", 60, QueueLimit.Actions, 5000)) < 0, "no estimate for combat");
+        var thief = QueueEntry.Skill("thieving", "npc_farmer", 60, QueueLimit.Actions, 100);
+        Check(g.QueueStopSeconds(thief) > 100 * 2.5, "theft counts failed attempts' stuns");
+
+        // Checked against the real game: the estimate for 10 actions matches running them.
+        var ten = QueueEntry.Skill("woodcutting", "tree_normal", 60, QueueLimit.Actions, 10);
+        double est = g.QueueStopSeconds(ten);
+        g.Enqueue(ten);
+        g.StartQueue();
+        double t = 0;
+        while (g.QueueRunning && t < 600) { g.Tick(0.1); t += 0.1; }
+        Check(Math.Abs(t - est) < 1, "estimate " + est + "s, took " + t + "s");
     }
 
     static void MigrateV2Queue()

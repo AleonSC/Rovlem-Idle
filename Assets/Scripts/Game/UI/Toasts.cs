@@ -166,7 +166,7 @@ namespace Rovlem.Unity.UI
             var tex = Art.Item(id);
             int px = sizeClass == "icon-small" ? Art.Px1 : Art.Px2;
             var icon = Art.Sprite(tex, px, item != null ? item.Name : fallbackId, "item-icon", sizeClass);
-            if (tex == null && item != null) icon.style.backgroundColor = Theme.Category(item.Category);
+            if (tex == null && item != null) icon.AddToClassList(Theme.Category(item.Category));
             else if (tex == null) icon.AddToClassList("unknown-item");
             return icon;
         }

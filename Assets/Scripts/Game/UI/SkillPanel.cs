@@ -198,17 +198,9 @@ namespace Rovlem.Unity.UI
                 timer.SetColor(color);
                 body.Add(timer);
 
-                if (node.Theft != null) body.Add(LootTable(panel.game.Content, node));
-                else
-                {
-                    var outIds = new List<string>();
-                    foreach (var d in node.Outputs) outIds.Add(d.ItemId);
-                    body.Add(WikiLinks.ItemList(panel.game.Content, "Gives", outIds, i =>
-                    {
-                        var r = Rarity.Of(node.Outputs[i]);
-                        return r == DropRarity.Always ? null : "(" + Rarity.Name(r).ToLowerInvariant() + ")";
-                    }, "node-gives"));
-                }
+                if (node.Outputs.Count > 0)
+                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs,
+                        node.Theft != null ? "per successful pickpocket" : "per action"));
                 if (node.Inputs.Count > 0)
                 {
                     // "Needs 1 Copper Ore (143), 1 Tin Ore (12)": names link to the wiki, counts update live.
@@ -249,25 +241,6 @@ namespace Rovlem.Unity.UI
             }
 
             /// <param name="statsChanged">Level, XP or upgrades changed: rebuild the speed/odds line.</param>
-            /// <summary>A pickpocket target's loot: icon, name, amount, chance and rarity per row.</summary>
-            static VisualElement LootTable(GameContent c, NodeDef node)
-            {
-                var box = Ui.Div("loot-table");
-                box.Add(Ui.Text("Loot per successful pickpocket", "loot-title"));
-                foreach (var d in node.Outputs)
-                {
-                    var r = Rarity.Of(d);
-                    var row = Ui.Div("row", "loot-row");
-                    row.Add(ItemIcon.Make(c.Item(d.ItemId), d.ItemId, "icon-small"));
-                    row.Add(WikiLinks.Item(c, d.ItemId, "loot-name"));
-                    row.Add(Ui.Text(Format.Qty(d), "loot-qty"));
-                    row.Add(Ui.Text(Format.Percent(d.Chance), "loot-chance"));
-                    row.Add(Ui.Text(Rarity.Name(r), "rarity", "rarity-" + Rarity.Key(r)));
-                    box.Add(row);
-                }
-                return box;
-            }
-
             public void Refresh(SkillState ss, bool statsChanged)
             {
                 var game = panel.game;

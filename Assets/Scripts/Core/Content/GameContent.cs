@@ -67,7 +67,7 @@ namespace Rovlem
         HashSet<string> materials;
 
         /// <summary>
-        /// Item something uses up: a recipe input (ores, raw food, logs) or a shop upgrade's material (bars).
+        /// Item something uses up: a recipe input (ores, raw food) or a shop upgrade's material (bars).
         /// Worked out on first call, so call it only once content is built.
         /// </summary>
         public bool IsMaterial(string itemId)
@@ -89,6 +89,27 @@ namespace Rovlem
             List<UpgradeDef> list;
             return skillId != null && upgradesBySkill.TryGetValue(skillId, out list) ? list : noUpgrades;
         }
+        public readonly List<CosmeticDef> CosmeticList = new List<CosmeticDef>();
+        readonly Dictionary<string, CosmeticDef> cosmetics = new Dictionary<string, CosmeticDef>();
+
+        public CosmeticDef AddCosmetic(CosmeticDef c) { cosmetics[c.Id] = c; CosmeticList.Add(c); return c; }
+        public CosmeticDef Cosmetic(string id) { CosmeticDef v; return id != null && cosmetics.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>The slot's default look (null only if content is broken; Validate catches it).</summary>
+        public CosmeticDef DefaultCosmetic(CosmeticSlot slot)
+        {
+            foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) return c;
+            return null;
+        }
+
+        /// <summary>Every cosmetic for a slot, in content order.</summary>
+        public List<CosmeticDef> CosmeticsFor(CosmeticSlot slot)
+        {
+            var list = new List<CosmeticDef>();
+            foreach (var c in CosmeticList) if (c.Slot == slot) list.Add(c);
+            return list;
+        }
+
         readonly Dictionary<string, PetDef> pets = new Dictionary<string, PetDef>();
         readonly Dictionary<string, PetDef> petBySkill = new Dictionary<string, PetDef>();
 
@@ -230,6 +251,20 @@ namespace Rovlem
                 unique("achievement", a.Id);
                 need(a.Target > 0 && a.Value != null, a.Id + ": achievement needs a Target > 0 and a Value");
                 need(a.SkillId == null || Skill(a.SkillId) != null, a.Id + ": unknown skill " + a.SkillId);
+            }
+
+            // ---- Cosmetics ----
+            foreach (var c in CosmeticList)
+            {
+                unique("cosmetic", c.Id);
+                if (c.IsDefault && c.Cost != 0) errors.Add(c.Id + ": a default cosmetic is free");
+                if (c.Cost < 0) errors.Add(c.Id + ": negative cost");
+            }
+            foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
+            {
+                int defaults = 0;
+                foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) defaults++;
+                if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
 
             foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })

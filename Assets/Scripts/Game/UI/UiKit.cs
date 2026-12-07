@@ -219,17 +219,10 @@ namespace Rovlem.Unity.UI
             return c;
         }
 
-        public static Color Category(ItemCategory cat)
+        /// <summary>USS tone class for an item category ("tone-cat-food"): the tile behind an item without art.</summary>
+        public static string Category(ItemCategory cat)
         {
-            switch (cat)
-            {
-                case ItemCategory.Resource: return Hex("#7a6a52");
-                case ItemCategory.Bar: return Hex("#8f8f9a");
-                case ItemCategory.Food: return Hex("#c0763a");
-                case ItemCategory.Equipment: return Hex("#6489b3");
-                case ItemCategory.Currency: return Hex("#d9ad55");
-                default: return Hex("#6f6475");
-            }
+            return "tone-cat-" + cat.ToString().ToLowerInvariant();
         }
 
         /// <summary>Two-letter placeholder icon text until item art exists ("Oak Logs" -> "OL").</summary>

@@ -15,6 +15,8 @@ namespace Rovlem.Unity.UI
         public sealed class Series
         {
             public Color Color;
+            /// <summary>If set, the line takes this element's resolved background colour (a themed legend swatch).</summary>
+            public VisualElement Swatch;
             public readonly List<Vector2> Points = new List<Vector2>(); // x = seconds from range start, y = value
         }
 
@@ -85,7 +87,7 @@ namespace Rovlem.Unity.UI
             foreach (var s in Lines)
             {
                 if (s.Points.Count < 2) continue;
-                p.strokeColor = s.Color;
+                p.strokeColor = s.Swatch != null ? s.Swatch.resolvedStyle.backgroundColor : s.Color;
                 p.BeginPath();
                 for (int i = 0; i < s.Points.Count; i++)
                 {
@@ -221,8 +223,8 @@ namespace Rovlem.Unity.UI
             }
             else if (tab == Tab.Coins)
             {
-                var bank = new LineChart.Series { Color = Theme.Hex("#d9ad55") };
-                var earned = new LineChart.Series { Color = Theme.Hex("#79a85a") };
+                var bank = new LineChart.Series { Swatch = Legend("tone-gold", "Coins in the bank") };
+                var earned = new LineChart.Series { Swatch = Legend("tone-good", "Coins earned in this range (selling, thieving, drops, rewards)") };
                 foreach (var s in w)
                 {
                     bank.Points.Add(new Vector2((float)(s.T - t0), s.Coins));
@@ -233,19 +235,16 @@ namespace Rovlem.Unity.UI
                 Stat2("Earned", Format.Compact(w[w.Count - 1].Earned - w[0].Earned));
                 Stat2("Coins per hour", Format.Compact(History.PerHour(w, s => s.Earned)));
                 Stat2("In the bank", Format.Compact(w[w.Count - 1].Coins));
-                Legend("#d9ad55", "Coins in the bank");
-                Legend("#79a85a", "Coins earned in this range (selling, thieving, drops, rewards)");
                 chart.Redraw(v => Format.Compact(v), "-" + RangeNames[range]);
             }
             else
             {
-                var lvl = new LineChart.Series { Color = Theme.Hex("#d9ad55") };
+                var lvl = new LineChart.Series { Swatch = Legend("tone-gold", "Total level (all skills)") };
                 foreach (var s in w) lvl.Points.Add(new Vector2((float)(s.T - t0), s.TotalLevel));
                 chart.Lines.Add(lvl);
                 int gained = w[w.Count - 1].TotalLevel - w[0].TotalLevel;
                 Stat2("Total level", w[w.Count - 1].TotalLevel.ToString());
                 Stat2("Levels gained", "+" + gained);
-                Legend("#d9ad55", "Total level (all skills)");
                 chart.Redraw(v => Math.Round(v).ToString(), "-" + RangeNames[range]);
             }
         }
@@ -260,14 +259,15 @@ namespace Rovlem.Unity.UI
             headline.Add(b);
         }
 
-        void Legend(string hex, string text)
+        /// <summary>Legend row with a swatch coloured by a USS tone class; returns the swatch for the line's colour.</summary>
+        VisualElement Legend(string tone, string text)
         {
             var chip = Ui.Div("row", "legend-chip", "legend-static");
-            var sw = Ui.Div("legend-swatch");
-            sw.style.backgroundColor = Theme.Hex(hex);
+            var sw = Ui.Div("legend-swatch", tone);
             chip.Add(sw);
             chip.Add(Ui.Text(text, "legend-name"));
             legend.Add(chip);
+            return sw;
         }
     }
 }

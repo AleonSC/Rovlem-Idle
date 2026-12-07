@@ -21,11 +21,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
+| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -60,7 +61,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
   stop (N actions/kills or level N). The whole queue fits in **24 hours** (`QueueEntry.MaxTotalMinutes`): what's
   left of the running step plus every waiting step. "+ Queue" shortens a step to fit, or refuses when full. A step
-  also ends if its action stops (out of materials, knocked out). Then the next step starts. Steps that can't start are skipped with a message. Stop or starting something by hand
+  also ends if its action stops (out of materials, knocked out). Then the next step starts. If an early stop
+  won't be reached in the step's time at today's speed (`Game.QueueStopSeconds`), the step shows a warning such as
+  "Level 99 needs about 6d 2h; this step ends after 3h". The step still ends on time. Steps that can't start are skipped with a message. Stop or starting something by hand
   pauses the queue. It runs offline and is saved.
 - **Achievements** (`Core/Achievements`, `AchievementsPanel`): built from the content, so new skills, monsters and
   pets get theirs automatically.
@@ -70,7 +73,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **The loop**: every product feeds something.
-  - Gathering feeds processing: ores → Smithing bars; raw shrimp + **1 normal log per action** (fuel) → Cooking (12 XP).
+  - Gathering feeds processing: ores → Smithing bars; raw shrimp → Cooking (12 XP).
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40 bars).
   - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars.
@@ -87,7 +90,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
   Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
-  upgrade uses up (`GameContent.IsMaterial`: ores, coal, logs, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
+  upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   speed, about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
@@ -122,7 +125,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (no level badge: monsters have no level requirement).
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
   only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
-  bars and toasts. Content-keyed colours (skills, item categories) are in `Theme` (`UiKit.cs`).
+  bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
+  (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
   the sidebar becomes a bottom tab strip and cards go full width.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
@@ -134,7 +138,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action time, XP and XP/h, mastery, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
   upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
-- Dev tools (`DevPanel.cs`, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
+- Cosmetics (sidebar → Appearance, `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
+  default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
+  (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
+  USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
+  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. Every palette colour follows the theme
+  (USS variables and tone classes; graph lines read their legend swatch). Skill colours (content), sprites and the
+  work-scene art stay the same in every theme.
+, press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
 - Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
@@ -187,6 +198,11 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
   Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
   `LOOKS` in `anim.py`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
+- **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
+  ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
+  See [`CONTENT_RULES.md`](CONTENT_RULES.md).
+- **Cosmetic slot** (e.g. fonts, backgrounds, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
+  (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview`.
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.

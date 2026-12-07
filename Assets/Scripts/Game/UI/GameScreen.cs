@@ -56,6 +56,7 @@ namespace Rovlem.Unity.UI
         const string QueueKey = "#queue";
         const string AchievementsKey = "#achievements";
         const string SettingsKey = "#settings";
+        const string AppearanceKey = "#appearance";
         readonly GameRunner runner;
         GameAction shownAction;
         TextField topSearch;
@@ -267,6 +268,7 @@ namespace Rovlem.Unity.UI
             AddNav(copy, AchievementsKey, null, "Achievements");
             AddNav(copy, StatsKey, null, "Statistics");
             AddNav(copy, WikiKey, null, "Wiki");
+            AddNav(copy, AppearanceKey, null, "Appearance");
             AddNav(copy, SettingsKey, null, "Settings");
         }
 
@@ -330,6 +332,7 @@ namespace Rovlem.Unity.UI
                 else if (key == QueueKey) p = new QueuePanel(game);
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
                 else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
+                else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }

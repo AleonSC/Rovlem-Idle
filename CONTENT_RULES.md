@@ -97,6 +97,13 @@ pass. Finish the content instead.
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.
 - [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
 
+## Cosmetic
+- [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `theme_<name>` / `frame_<name>`.
+      Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked only by `Game.UnlockCosmetic`.
+- [ ] Its rules in `Rovlem.uss`: a theme is a `.theme_<name> { --var: … }` block in "Cosmetics"; a frame is
+      `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card`. The id is the USS class.
+- [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.
+
 ## New system or stat (not content)
 - [ ] Game rules go in Core, and time moves only through `Game.Tick`, so the system also works offline.
 - [ ] New saved state goes in `GameState` and `SaveSerializer`, with a migration if old saves need one.

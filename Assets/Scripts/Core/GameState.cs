@@ -41,6 +41,8 @@ namespace Rovlem
         public readonly Dictionary<string, PetRecord> Pets = new Dictionary<string, PetRecord>();
         /// <summary>Shop upgrades owned: id -> level (1 for one-off upgrades).</summary>
         public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
+        /// <summary>Interface cosmetics unlocked and equipped.</summary>
+        public readonly CosmeticState Cosmetics = new CosmeticState();
 
         public int UpgradeLevel(string upgradeId)
         {
@@ -56,7 +58,7 @@ namespace Rovlem
 
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
-        /// <summary>"Sell all" leaves materials (ores, raw food, logs, bars) alone. On by default; saved as "keepMaterials".</summary>
+        /// <summary>"Sell all" leaves materials (ores, raw food, bars) alone. On by default; saved as "keepMaterials".</summary>
         public bool SellAllKeepsMaterials = true;
 
         /// <summary>Unlocked achievements: id -> when.</summary>
