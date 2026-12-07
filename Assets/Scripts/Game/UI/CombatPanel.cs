@@ -125,12 +125,12 @@ namespace Rovlem.Unity.UI
                 top.Add(HoverCard.Attach(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"), WikiKind.Monster, m.Id));
                 var info = Ui.Div("header-col");
                 info.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
-                // Default action-card stat line: monster attack speed and xp per kill; fills as the kill progresses.
+                // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
                 var timer = new ActionTimer("tone-danger");
-                timer.SetStats(m.AttackSeconds, CombatFormulas.XpPerKill(m));
+                timer.SetStats(GameRules.PlayerAttackSeconds, CombatFormulas.XpPerKill(m));
                 info.Add(timer);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
-                info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit, "dim", "small", "monster-stats"));
+                info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  attacks every " + Format.Seconds(m.AttackSeconds), "dim", "small", "monster-stats"));
                 top.Add(info);
                 card.Add(top);
                 var dropIds = new List<string>();
