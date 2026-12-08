@@ -2148,7 +2148,7 @@ def backgrounds():
 # ---------------------------------------------------------------- cursors
 
 CURSOR_PAL = {"K": "#1a120c", "G": "#d9ad55", "Y": "#f3cd75", "W": "#fff0c4", "D": "#8a6a2c", "S": "#a9b3be",
-              "s": "#6b747e", "B": "#8a5a32", "R": "#c2483f", "O": "#f59a2f", "F": "#ffd27a", "C": "#22e4ff",
+              "s": "#6b747e", "B": "#8a5a32", "b": "#5e3b1f", "R": "#c2483f", "O": "#f59a2f", "F": "#ffd27a", "C": "#22e4ff",
               "c": "#cffbff", "k": "#06141a", "P": "#ff3df0", "E": "#79a85a", "Q": "#efe3cc", "q": "#a8977e",
               "w": "#ffffff"}
 _ARROW = ["K...............", "KK..............", "KYK.............", "KYGK............", "KYGGK...........",
@@ -2211,6 +2211,63 @@ def _rune_ring(frame, frames=8):
     return img
 
 
+def _outlined(px):
+    """16x16 grid from {(x, y): colour}, with a K outline on every empty cell touching a filled one (4-way), so
+    diagonal tools stay straight 45-degree staircases."""
+    g = [["."] * 16 for _ in range(16)]
+    for (x, y), c in px.items():
+        if 0 <= x < 16 and 0 <= y < 16: g[y][x] = c
+    out = [r[:] for r in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == "." and any(0 <= x+dx < 16 and 0 <= y+dy < 16 and g[y+dy][x+dx] != "." for dx, dy in ((1,0),(-1,0),(0,1),(0,-1))):
+                out[y][x] = "K"
+    return ["".join(r) for r in out]
+
+
+def _cursor_sword():
+    p = {}
+    for i in range(0, 10): p[(i, i)] = "W"
+    for i in range(1, 10): p[(i - 1, i)] = "S"
+    for k in range(-2, 3): p[(10 + k, 10 - k)] = "D"         # guard, perpendicular, centred on the blade end
+    for i in range(11, 14): p[(i, i)] = "B"                 # grip
+    p[(14, 14)] = "D"                                       # pommel
+    return _outlined(p)
+
+
+def _cursor_quill():
+    p = {}
+    # vane: a band along the diagonal, widest in the middle, on the lower-left side
+    for s in range(0, 26):              # s = x + y
+        w = [0,0,1,1,2,2,3,3,3,3,3,3,3,3,3,2,2,2,1,1,0,0,0,0,0,0][s]
+        for d in range(0, w + 1):       # d = y - x
+            if (s - d) % 2: continue
+            x, y = (s - d) // 2, (s + d) // 2
+            p[(x, y)] = "q" if d == 0 and s < 20 else "Q"
+    for i in range(10, 15): p[(i, i)] = "q"                  # bare shaft
+    p[(0, 0)] = "q"
+    return _outlined(p)
+
+
+def _cursor_pickaxe():
+    """Handle from bottom-left up to the head; the head is a solid crescent bowing up-right, its points at the
+    top-left (the hotspot) and the bottom-right."""
+    p = {}
+    for i in range(0, 9): p[(1 + i, 14 - i)] = "b" if i % 3 == 2 else "B"
+    P0, C, P2 = (1.5, 2.0), (12.5, 2.5), (13.0, 13.5)
+    for n in range(0, 201):
+        t = n / 200.0
+        x = (1-t)**2*P0[0] + 2*(1-t)*t*C[0] + t*t*P2[0]
+        y = (1-t)**2*P0[1] + 2*(1-t)*t*C[1] + t*t*P2[1]
+        r = 0.5 + 0.6 * math.sin(math.pi * t)        # thin points, thick middle
+        for yy in range(int(y - 2), int(y + 3)):
+            for xx in range(int(x - 2), int(x + 3)):
+                if (xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2 <= r * r:
+                    # lighter on the outer (up-right) edge, shade on the inner edge
+                    p[(xx, yy)] = "S" if (xx + 0.5 - x) - (yy + 0.5 - y) > -0.3 else "s"
+    return _outlined(p)
+
+
 def _cursor_frames():
     """id -> list of frames (first = still). Hover variants are '<id>_hover'."""
     neon = _recolor(_ARROW, {"K": "C", "Y": "k", "G": "k"})
@@ -2219,19 +2276,10 @@ def _cursor_frames():
         "cursor_gilded_arrow": [_grid_img(_ARROW)],
         "cursor_gauntlet": [_grid_img(_HAND)],
         "cursor_gauntlet_hover": [_grid_img(_recolor(_HAND, {"S": "G", "s": "D", "D": "Y"}))],
-        "cursor_sword": [_grid_img(["KK..............", "KWK.............", "KSWK............", ".KSWK...........",
-                                    "..KSWK..........", "...KSWK.........", "....KSWK........", ".....KSWK.......",
-                                    "......KSWK.KK...", ".......KSWKDK...", "........KSWDK...", ".........KDDK...",
-                                    "........KDDKBK..", "........KKKKBBK.", ".............KBK", "..............KK"])],
-        "cursor_quill": [_grid_img(["K...............", "KK..............", ".KqK............", ".KQQK...........",
-                                    "..KQQQK.........", "..KqQQQK........", "...KqQQQKK......", "...KqQQQQQK.....",
-                                    "....KqQQQQQK....", ".....KqQQQQQK...", "......KKqQQQQK..", "........KKqQQQK.",
-                                    "..........KKqQK.", "............KKQK", "..............KK", "................"])],
+        "cursor_sword": [_grid_img(_cursor_sword())],
+        "cursor_quill": [_grid_img(_cursor_quill())],
         "cursor_wand": [_grid_img(_stamp(_WAND, star, 0, 0)) for star in _WAND_STARS],
-        "cursor_pickaxe": [_grid_img(["K...............", "KSK.............", ".KSK............", ".KSSK...........",
-                                      "..KSSKKK........", "..KSSSSSK.......", "...KKKSSSK......", ".....KBKSSK.....",
-                                      "......KBK.KSK...", ".......KBK.KSK..", "........KBK.KK..", ".........KBK....",
-                                      "..........KBK...", "...........KBK..", "............KBK.", ".............KK."])],
+        "cursor_pickaxe": [_grid_img(_cursor_pickaxe())],
         "cursor_torch": [_grid_img(_stamp(_TORCH, f, 0, 0)) for f in _FLAMES],
         "cursor_glove": [_grid_img(_recolor(_HAND, {"S": "w", "s": "Q", "D": "E"}))],
         "cursor_neon_arrow": [_grid_img(neon)],
