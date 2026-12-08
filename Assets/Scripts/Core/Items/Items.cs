@@ -9,8 +9,8 @@ namespace Rovlem
 
     public enum ItemCategory { Resource, Bar, Food, Equipment, Currency, Misc }
 
-    /// <summary>A bank tab the player made: a name, an item whose sprite is its icon, and the items filed in it.
-    /// An item is in at most one custom tab; it still shows under All and its category tab.</summary>
+    /// <summary>A bank tab the player made: a name, an item whose sprite is its icon, and its item slots in order
+    /// (placeholders included). An item is in at most one tab; All shows every tab's slots, then the untabbed ones.</summary>
     public sealed class BankTab
     {
         public string Name;

@@ -65,6 +65,10 @@ namespace Rovlem
         public readonly HashSet<string> LockedItems = new HashSet<string>();
         /// <summary>The player's own bank tabs, in order (Game.AddBankTab and friends).</summary>
         public readonly List<BankTab> BankTabs = new List<BankTab>();
+        /// <summary>Slot order of the items in no custom tab (placeholders included). Game.NormalizeBank keeps it whole.</summary>
+        public readonly List<string> BankOrder = new List<string>();
+        /// <summary>Keep an item's slot as a ghost when it runs out, so it comes back in the same place.</summary>
+        public bool BankPlaceholders = true;
 
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
