@@ -32,7 +32,7 @@ namespace Rovlem.Unity.UI
         enum SortBy { Default, Name, Value, Count, Category }
         SortBy sort;
         readonly VisualElement sortRow;
-        readonly Button sellAllBtn, keepBtn;
+        readonly Button sellAllBtn;
         float confirmUntil = -1;
 
         sealed class Tile
@@ -70,14 +70,10 @@ namespace Rovlem.Unity.UI
                 sortRow.Add(chip);
             }
             tools.Add(sortRow);
-            keepBtn = Ui.Btn("Keep materials", () => { game.State.SellAllKeepsMaterials = !game.State.SellAllKeepsMaterials; MarkKeep(); }, "chip", "bank-keep");
-            keepBtn.tooltip = "Sell all skips ores, raw food and bars: things a skill or the shop uses up.";
-            tools.Add(keepBtn);
             sellAllBtn = Ui.Btn("Sell all unlocked", SellAllClicked, "btn-danger", "btn-small", "bank-sell-all");
             tools.Add(sellAllBtn);
             Root.Add(tools);
             MarkSort();
-            MarkKeep();
 
             var split = Ui.Div("bank-split");
             var scroll = new Carousel("panel-scroll");
@@ -201,13 +197,6 @@ namespace Rovlem.Unity.UI
         {
             var it = game.Content.Item(st.ItemId);
             return it != null ? it.SellValue * st.Count : 0;
-        }
-
-        void MarkKeep()
-        {
-            keepBtn.EnableInClassList("selected", game.State.SellAllKeepsMaterials);
-            Ui.SetText(keepBtn, (game.State.SellAllKeepsMaterials ? "✓ " : "") + "Keep materials");
-            UpdateSellAll();
         }
 
         void UpdateSellAll()

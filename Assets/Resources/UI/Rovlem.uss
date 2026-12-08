@@ -1064,9 +1064,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .legend-swatch { width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
 .legend-name { margin-right: 8px; }
 
-/* Shop tool bar costs and the bank's keep-materials chip */
+/* Shop tool bar costs */
 .upgrade-mats { margin-top: 6px; flex-wrap: wrap; }
 .upgrade-mat { align-items: center; margin-right: 10px; }
 .upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
-.bank-keep { margin-left: 8px; }
 .daily-missing { margin-top: 2px; }
