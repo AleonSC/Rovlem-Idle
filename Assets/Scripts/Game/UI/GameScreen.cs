@@ -63,6 +63,7 @@ namespace Rovlem.Unity.UI
         const string SettingsKey = "#settings";
         const string AppearanceKey = "#appearance";
         readonly GameRunner runner;
+        readonly AchievementFx achievementFx;
         GameAction shownAction;
         TextField topSearch;
         string lastTopSearch = "";
@@ -188,6 +189,8 @@ namespace Rovlem.Unity.UI
             body.Add(content);
             Root.Add(body);
 
+            achievementFx = new AchievementFx(AchievementsNavItem);
+            Root.Add(achievementFx.Root);
             toasts = new Toasts();
             Root.Add(toasts.Root);
             modal = new OfflineModal(runner);
@@ -225,6 +228,7 @@ namespace Rovlem.Unity.UI
                 game.DailyRolled -= OnDailyRolled;
                 game.DailyTaskDone -= OnDailyTaskDone;
             }
+            achievementFx.Clear();
             windowHost.Clear();
             dailyWindow = null;
             graphsWindow = null;
@@ -461,7 +465,24 @@ namespace Rovlem.Unity.UI
         void OnAchievement(AchievementDef a)
         {
             if (game.IsSimulating) return; // the welcome-back window lists offline ones
-            toasts.Show("Achievement: " + a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "toast-level", null, Art.Skill("achievements"), 5f);
+            achievementFx.Play(a);
+        }
+
+        /// <summary>The sidebar's Achievements item on screen (the one inside the sidebar's view), for the unlock animation.</summary>
+        VisualElement AchievementsNavItem()
+        {
+            NavItem item;
+            if (!navByKey.TryGetValue(AchievementsKey, out item)) return null;
+            var view = sidebar.worldBound;
+            VisualElement any = null;
+            foreach (var r in item.Roots)
+            {
+                if (r.panel == null) continue;
+                var b = r.worldBound;
+                if (b.y + b.height > view.y && b.y < view.y + view.height && b.x + b.width > view.x && b.x < view.x + view.width) return r;
+                if (any == null) any = r;
+            }
+            return any;
         }
 
         void OnDailyRolled()
@@ -495,6 +516,7 @@ namespace Rovlem.Unity.UI
 
         public override void Refresh()
         {
+            achievementFx.Tick();
             if (game == null) return;
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);

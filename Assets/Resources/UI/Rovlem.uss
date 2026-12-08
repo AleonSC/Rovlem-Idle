@@ -45,6 +45,7 @@
     --hero-wall-tint: #3a3330;
     --hero-glow: rgba(217, 173, 85, 0.18);
     --brand-shadow: #5a3f14;
+    --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
     --scene-sky: #232b38;
 }
@@ -488,6 +489,42 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .nav-col > .row { justify-content: space-between; }
 .nav-label { font-size: 14px; }
 .nav-level { font-size: 12px; color: var(--text-dim); -unity-font-style: bold; }
+
+/* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
+
+.ach-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ach-plaque {
+    position: absolute; left: 50%; bottom: 24px; width: 540px; height: 110px; margin-left: -270px;
+    flex-direction: row; align-items: center; padding: 0 22px; overflow: hidden;
+    background-color: var(--panel-2); border-width: 2px; border-color: var(--gold-dark); border-radius: 12px;
+}
+.ach-shine { position: absolute; top: -20px; bottom: -20px; left: 0; width: 70px; background-color: var(--shine); rotate: 20deg; }
+.ach-icon {
+    width: 68px; height: 68px; margin-right: 18px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-radius: 10px; border-bottom-width: 3px; border-color: var(--gold);
+}
+.ach-icon-sprite { width: 48px; height: 48px; }
+.ach-col { flex-grow: 1; flex-shrink: 1; }
+.ach-label { font-size: 11px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold); margin: 0; padding: 0; }
+.ach-name { font-size: 21px; -unity-font-style: bold; color: var(--text); margin: 1px 0; padding: 0; }
+.ach-desc { font-size: 13px; color: var(--text-dim); margin: 0; padding: 0; }
+.ach-reward { flex-direction: row; align-items: center; margin-top: 3px; opacity: 0; }
+.ach-coin { margin-right: 6px; }
+.ach-reward-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin: 0; padding: 0; }
+.ach-stamp-box { width: 132px; height: 64px; flex-shrink: 0; align-items: center; justify-content: center; }
+.ach-stamp {
+    width: 124px; height: 52px; rotate: -14deg; opacity: 0;
+    -unity-text-align: middle-center; font-size: 18px; -unity-font-style: bold; letter-spacing: 3px; color: var(--danger-light);
+    border-width: 3px; border-color: var(--danger); border-radius: 8px;
+}
+.ach-flyer {
+    position: absolute; width: 68px; height: 68px; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-radius: 34px; border-width: 3px; border-color: var(--gold);
+}
+.portrait .ach-plaque { width: auto; left: 12px; right: 12px; margin-left: 0; bottom: 96px; height: 100px; padding: 0 14px; }
+.portrait .ach-stamp-box { width: 96px; }
+.portrait .ach-stamp { width: 92px; font-size: 14px; letter-spacing: 1px; }
+.nav-item.nav-achieved { background-color: var(--panel-active); border-left-color: var(--gold-bright); }
 
 /* ---------------- Content panels ---------------- */
 
