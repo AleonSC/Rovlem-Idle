@@ -1078,6 +1078,41 @@ def icon_calendar():
     return draw
 
 
+def icon_food():
+    """Food picker: a roast drumstick on a plate."""
+    meat, bone, plate = hexc("#b0602e"), hexc("#efe3c8"), hexc("#8f8478")
+
+    def draw(c):
+        c.ellipse(0.06, 0.62, 0.94, 0.92, shade(plate, 0.7))
+        c.ellipse(0.06, 0.58, 0.94, 0.86, plate)
+        c.ellipse(0.16, 0.62, 0.84, 0.82, shade(plate, 1.25))
+        c.line([(0.52, 0.48), (0.82, 0.20)], bone, 0.10)  # bone
+        c.circle(0.84, 0.14, 0.07, bone)
+        c.circle(0.90, 0.22, 0.07, bone)
+        c.ellipse(0.14, 0.30, 0.64, 0.74, shade(meat, 0.7))
+        c.ellipse(0.16, 0.28, 0.60, 0.68, meat)
+        c.ellipse(0.24, 0.34, 0.42, 0.48, shade(meat, 1.45))  # glaze
+    return draw
+
+
+def icon_armour():
+    """Gear picker: a steel breastplate with gold trim."""
+    steel, gold = hexc("#a9b0ba"), hexc("#d9a83f")
+
+    def draw(c):
+        body = [(0.20, 0.16), (0.38, 0.12), (0.50, 0.22), (0.62, 0.12), (0.80, 0.16),
+                (0.90, 0.40), (0.78, 0.46), (0.76, 0.88), (0.24, 0.88), (0.22, 0.46), (0.10, 0.40)]
+        c.poly(body, shade(steel, 0.6))
+        c.poly([(0.24, 0.20), (0.38, 0.17), (0.50, 0.27), (0.62, 0.17), (0.76, 0.20),
+                (0.84, 0.38), (0.72, 0.42), (0.71, 0.84), (0.29, 0.84), (0.28, 0.42), (0.16, 0.38)], steel)
+        c.rect(0.48, 0.30, 0.52, 0.84, shade(steel, 0.75))  # centre ridge
+        c.poly([(0.30, 0.24), (0.44, 0.30), (0.40, 0.50), (0.30, 0.46)], shade(steel, 1.35))  # shine
+        c.rect(0.29, 0.74, 0.71, 0.80, gold)  # belt
+        c.rect(0.46, 0.72, 0.54, 0.82, shade(gold, 1.3))
+        c.line([(0.38, 0.17), (0.50, 0.27), (0.62, 0.17)], gold, 0.05)  # collar
+    return draw
+
+
 def icon_graphs():
     """Stats graphs: bars with a rising line."""
     def draw(c):
@@ -2155,6 +2190,8 @@ SUBJECTS = {
     "settings": ("Skills", icon_gear()),
     "daily": ("Skills", icon_calendar()),
     "graphs": ("Skills", icon_graphs()),
+    "food": ("Skills", icon_food()),
+    "gear": ("Skills", icon_armour()),
     "bread": ("Items", bread()),
     "sapphire": ("Items", gem("#3f6fd0")),
     "gold_ring": ("Items", ring()),

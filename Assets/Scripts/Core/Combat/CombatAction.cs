@@ -43,11 +43,13 @@ namespace Rovlem
             return HitChance(Rating(m.AttackLevel), eva);
         }
 
-        /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree.</summary>
+        /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree and its shop training
+        /// (Melee Training).</summary>
         public static double AttackSeconds(GameContent c, GameState s)
         {
             string style = CombatStyle.Of(c, s);
-            return CombatStyle.AttackSeconds(style) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)));
+            return CombatStyle.AttackSeconds(style) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)))
+                / SkillBoosts.Of(c, s, style).SpeedMultiplier;
         }
 
         /// <summary>Chance a hit is critical (skill tree).</summary>
@@ -80,9 +82,9 @@ namespace Rovlem
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
         }
 
-        /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill and to Hitpoints.</summary>
+        /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill and half that to Hitpoints.</summary>
         public const double StyleXpPerDamage = 0.4;
-        public const double HitpointsXpPerDamage = 0.133;
+        public const double HitpointsXpPerDamage = 0.2;
 
         /// <summary>Total XP (style + hitpoints) for one kill, before pets, totems and talents. Damage is capped at
         /// the monster's remaining HP, so every kill deals exactly its Hitpoints.</summary>

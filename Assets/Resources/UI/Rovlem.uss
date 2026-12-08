@@ -607,6 +607,24 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
+/* Folding group of node cards (smithing: one per metal) */
+.node-group { margin-bottom: 10px; }
+.node-group-head {
+    align-items: center; margin: 0 14px 10px 0; padding: 7px 10px;
+    background-color: var(--well);
+    border-width: 1px; border-color: var(--border); border-radius: 6px;
+}
+.node-group-head:hover { background-color: var(--panel-hover); }
+.node-group-head > .icon-small { margin-right: 6px; flex-shrink: 0; }
+.node-group-caret { margin-right: 8px; }
+.node-group-title { font-size: 14px; color: var(--gold); letter-spacing: 1px; -unity-font-style: bold; }
+.node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+.node-group-grid { display: none; padding-bottom: 4px; }
+.node-group.open .node-group-grid { display: flex; }
+.node-group.open .node-group-caret { rotate: 90deg; }
+.node-group.active .node-group-head { border-color: var(--gold); }
+.node-group.locked .node-group-title { color: var(--text-dim); }
+
 /* Node cards */
 .node-card {
     width: 230px; margin: 0 14px 14px 0; padding: 0;
@@ -1951,10 +1969,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .loadout-hint { margin-top: 4px; white-space: normal; }
 .loadout-head { align-items: center; margin: 4px 0 8px 0; }
 .loadout-totals { flex-grow: 1; }
-.loadout-slots { flex-wrap: wrap; }
+.loadout-doll {
+    align-self: center; align-items: center; padding: 10px 18px; margin-bottom: 6px; border-radius: 12px;
+    background-color: var(--panel-2);
+}
+.loadout-doll-row { justify-content: center; }
+.loadout-slot-gap { width: 76px; height: 76px; margin: 3px 5px; }
 .loadout-slot {
-    width: 70px; align-items: center; padding: 6px 2px; margin: 0 6px 6px 0; border-radius: 8px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+    width: 76px; height: 76px; align-items: center; justify-content: center; margin: 3px 5px; border-radius: 8px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border);
     transition-property: border-color, scale; transition-duration: 0.15s;
 }
 .loadout-slot:hover { border-color: var(--border-light); scale: 1.04 1.04; }
@@ -1963,7 +1986,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .loadout-slot .gear-slot-empty { width: 48px; height: 48px; }
 .loadout-slot-name { margin-top: 2px; -unity-text-align: middle-center; }
 .loadout-slot.empty .loadout-slot-name { color: var(--text-dim); }
-.portrait .loadout-slot { width: 22%; }
+.portrait .loadout-slot, .portrait .loadout-slot-gap { width: 68px; height: 68px; }
 
 /* Daily tasks */
 .daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }

@@ -530,6 +530,7 @@ upgrade inscription_worker2
 upgrade inscription_worker3
 upgrade inscription_worker4
 upgrade inscription_worker5
+upgrade melee_knowhow
 upgrade mining_knowhow
 upgrade mining_tool_bronze
 upgrade mining_tool_duskite

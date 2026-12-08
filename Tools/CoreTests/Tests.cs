@@ -23,6 +23,7 @@ static class Tests
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
+        Run("Smithing recipes are grouped by metal", SmithingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
@@ -54,6 +55,7 @@ static class Tests
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
         Run("Auto-eat raises FoodEaten", FoodEatenEvent);
+        Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
@@ -119,6 +121,7 @@ static class Tests
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
+        Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -247,6 +250,21 @@ static class Tests
         Check(!g.StartSkill("woodcutting", "tree_oak", out why) && why.Contains("level 15"), "oak needs 15");
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
         Check(g.StartSkill("woodcutting", "tree_oak", out why), "oak ok at 15");
+    }
+
+    static void SmithingGroups()
+    {
+        var c = content;
+        int bars = 0;
+        foreach (var n in c.Skill("smithing").Nodes)
+        {
+            // A smelt is filed under the bar it makes, a gear recipe under the bar it uses.
+            string bar = n.Id.StartsWith("smelt_") ? n.Outputs[0].ItemId : n.Inputs[0].ItemId;
+            if (n.Id.StartsWith("smelt_")) bars++;
+            Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
+        }
+        Check(bars == 5, "one smelt per metal");
+        foreach (var n in c.Skill("woodcutting").Nodes) Check(n.Group == null, "woodcutting has no groups");
     }
 
     static void SmithingChain()
@@ -1110,6 +1128,29 @@ static class Tests
         g.State.PlayerHp = 1;
         PlayerHealth.AutoEat(g);
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
+    }
+
+    static void MeleeTraining()
+    {
+        Func<int, double> swingsIn10Min = levels =>
+        {
+            var g = NewGame(9);
+            g.State.Bank.Add(ItemIds.Coins, 100000000);
+            string why;
+            for (int i = 0; i < levels; i++) Check(g.Buy("melee_knowhow", out why), "buy training " + i + ": " + why);
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.PlayerAttackSeconds / (1 + 0.05 * levels)) < 1e-9, "swing time at " + levels);
+            g.StartCombat("chicken", out why);
+            g.Tick(600);
+            return g.State.Stats.Get(Stat.SkillActions(SkillIds.Melee));
+        };
+        double slow = swingsIn10Min(0), fast = swingsIn10Min(20);
+        Check(fast > slow * 1.6, "20 levels swing about twice as often: " + slow + " -> " + fast);
+        var t = NewGame(9);
+        Check(t.CanBuy("melee_knowhow") != null && content.UpgradesForSkill(SkillIds.Hitpoints).Count == 0, "costs coins; hitpoints has no shop line");
+        var sk = content.Monster("skeleton");
+        double before = CombatFormulas.SecondsPerKill(content, t.State, sk);
+        t.State.Upgrades["melee_knowhow"] = 20;
+        Check(CombatFormulas.SecondsPerKill(content, t.State, sk) < before, "kill estimate uses the swing time");
     }
 
     static void StatsHistory()
@@ -2583,7 +2624,7 @@ static class Tests
         Check(g.CanBuyOvertime("woodcutting") == "Hire a worker first" && !g.BuyOvertime("woodcutting", out why), "needs a hired worker");
         g.Buy("woodcutting_worker2", out why);
         long cost = g.OvertimeCost("woodcutting");
-        Check(cost == 750, "a shift costs 3% of the workers' hire price: " + cost);
+        Check(cost == 300, "a shift costs 3% of the workers' hire price: " + cost);
         long coins = g.State.Coins;
         Check(g.BuyOvertime("woodcutting", out why), "buy a shift: " + why);
         Check(g.State.Coins == coins - cost && g.State.Stats.Get(Stat.OvertimeCoins) == cost && g.State.Stats.Get(Stat.OvertimeShifts) == 1, "paid and counted");
@@ -3047,4 +3088,16 @@ static class Tests
         Check(Math.Abs(Talents.Bonus(content, r1.State, SkillIds.Melee, TalentEffect.Regen) - 1.0) < 1e-9 && Talents.Bonus(content, r0.State, SkillIds.Melee, TalentEffect.Regen) == 0, "second wind: +100% regen at rank 4");
     }
 
+
+    static void MusicSlots()
+    {
+        Check(string.Join(",", MusicTracks.For(null)) == "menu,gameplay", "no profile = menu, then gameplay");
+        var g = NewGame();
+        Check(string.Join(",", MusicTracks.For(g)) == "gameplay", "idle = gameplay");
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start woodcutting: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "skill_woodcutting,gameplay", "skill track, then gameplay");
+        Check(g.StartCombat("chicken", out why), "start combat: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
+    }
 }

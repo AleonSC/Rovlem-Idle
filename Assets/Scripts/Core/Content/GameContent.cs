@@ -245,6 +245,9 @@ namespace Rovlem
                 if (s.Kind == SkillKind.Combat)
                 {
                     need(s.Nodes.Count == 0, s.Id + ": combat skills have no nodes");
+                    foreach (var u in UpgradesForSkill(s.Id))
+                        need(u.Kind == UpgradeKind.Efficiency, u.Id + ": combat skills only take repeatable speed upgrades (ContentDb.Training)");
+                    if (s.Id == SkillIds.Melee) need(UpgradesForSkill(s.Id).Count > 0, "melee needs its Training upgrade (ContentDb.Training)");
                     continue;
                 }
                 need(s.Nodes.Count > 0, s.Id + ": skill has no nodes");
@@ -272,6 +275,7 @@ namespace Rovlem
                     need(n.Id != null && IsSnakeCase(n.Id), n.Id + ": node id must be lower_snake_case (it names sprites and stats)");
                     need(n.SkillId == s.Id, n.Id + ": add nodes with SkillDef.AddNode");
                     need(!string.IsNullOrEmpty(n.Name), n.Id + ": node needs a name");
+                    need(n.Group != "" && (n.Group == null) == (s.Nodes[0].Group == null), n.Id + ": give every node of a skill a Group (its skill panel header), or none of them");
                     need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
                     need(n.Xp > 0, n.Id + ": Xp must be > 0");
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
