@@ -440,20 +440,46 @@ def player():
 
 # ---- skill / UI icons
 
+def _skill_tool_xf(pts):
+    """Shared placement for the skill tool icons: scaled to 86% about the centre so blades keep off the edge."""
+    return [(0.50 + 0.86 * (x - 0.55), 0.51 + 0.86 * (y - 0.50)) for x, y in pts]
+
+
+def _skill_tool_handle(c, X):
+    wood, dark, light = hexc("#7a5130"), hexc("#5a3b1f"), hexc("#a8774a")
+    c.line(X([(0.18, 0.92), (0.64, 0.14)]), wood, 0.10)
+    c.line(X([(0.20, 0.86), (0.60, 0.18)]), light, 0.03)
+    c.poly(X([(0.15, 0.88), (0.25, 0.94), (0.21, 0.99), (0.11, 0.93)]), dark)  # pommel
+
+
 def icon_axe():
+    """Woodcutting: a slanted bearded axe (bolder than the tool_axe upgrade sprites)."""
+    steel, dark, light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
+
     def draw(c):
-        c.line([(0.24, 0.88), (0.66, 0.20)], hexc("#7a5130"), 0.07)
-        c.poly([(0.50, 0.18), (0.80, 0.10), (0.90, 0.40), (0.62, 0.42)], hexc("#a9b0ba"))
-        c.poly([(0.62, 0.42), (0.90, 0.40), (0.84, 0.30), (0.64, 0.34)], hexc("#7d848e"))
-        c.line([(0.80, 0.12), (0.90, 0.38)], hexc("#e6ebf0"), 0.025)
+        X = _skill_tool_xf
+        _skill_tool_handle(c, X)
+        c.poly(X([(0.46, 0.10), (0.70, 0.12), (0.94, 0.04), (0.98, 0.40), (0.86, 0.56), (0.80, 0.34), (0.62, 0.36), (0.44, 0.30)]), steel)
+        c.poly(X([(0.80, 0.34), (0.86, 0.56), (0.98, 0.40), (0.90, 0.36)]), dark)  # beard
+        c.line(X([(0.94, 0.06), (0.97, 0.40)]), light, 0.035)  # edge
+        c.poly(X([(0.46, 0.10), (0.58, 0.10), (0.56, 0.34), (0.44, 0.30)]), dark)  # socket
     return draw
 
 
 def icon_pickaxe():
+    """Mining: a slanted heavy pickaxe, same handle and placement as icon_axe."""
+    steel, dark, light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
+
     def draw(c):
-        c.line([(0.22, 0.88), (0.62, 0.30)], hexc("#7a5130"), 0.07)
-        c.line([(0.14, 0.34), (0.40, 0.16), (0.66, 0.18), (0.88, 0.40)], hexc("#7d848e"), 0.10)
-        c.line([(0.14, 0.32), (0.40, 0.14), (0.66, 0.16), (0.88, 0.38)], hexc("#a9b0ba"), 0.06)
+        X = _skill_tool_xf
+        _skill_tool_handle(c, X)
+        # Curved head across the top of the handle: thick in the middle, tapering to points.
+        c.poly(X([(0.14, 0.30), (0.30, 0.12), (0.52, 0.02), (0.74, 0.06), (0.96, 0.24), (1.00, 0.46),
+                  (0.86, 0.32), (0.70, 0.22), (0.56, 0.22), (0.40, 0.26)]), steel)
+        c.poly(X([(0.14, 0.30), (0.40, 0.26), (0.56, 0.22), (0.70, 0.22), (0.86, 0.32), (1.00, 0.46),
+                  (0.84, 0.26), (0.68, 0.16), (0.52, 0.16), (0.34, 0.20)]), dark)  # underside
+        c.line(X([(0.32, 0.12), (0.52, 0.04), (0.74, 0.08), (0.94, 0.25)]), light, 0.03)  # top edge
+        c.poly(X([(0.52, 0.04), (0.66, 0.06), (0.66, 0.24), (0.54, 0.24)]), dark)  # socket
     return draw
 
 
