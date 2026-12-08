@@ -21,13 +21,14 @@ namespace Rovlem.Unity.UI
         readonly VisualElement upgradeBody;
         readonly VisualElement sellList;
         readonly Label sellSummary;
-        readonly Dictionary<string, SellRow> sellRows = new Dictionary<string, SellRow>();
+        readonly KeyedRows<SellRow> sellRows;
         readonly List<string> shopSkills = new List<string>();
         string skillId;
         long upgradeStamp, coinsStamp;
         bool sellDirty = true;
         bool selling;
         readonly List<BuyButton> buyButtons = new List<BuyButton>();
+        readonly List<MatLabel> matLabels = new List<MatLabel>();
         readonly System.Action<string, long> onBank;
 
         sealed class BuyButton
@@ -35,6 +36,14 @@ namespace Rovlem.Unity.UI
             public Button Button;
             public long Cost;
             public UpgradeDef Upgrade;
+        }
+
+        /// <summary>"12 / 25 Iron Bars" on an upgrade card, updated in place as the bank fills.</summary>
+        sealed class MatLabel
+        {
+            public Label Label;
+            public string ItemId;
+            public long Need;
         }
 
         sealed class SellRow
@@ -89,6 +98,7 @@ namespace Rovlem.Unity.UI
             sellView.Add(sellSummary);
             var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
+            sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
             sellScroll.Add(sellList);
             sellView.Add(sellScroll);
             Root.Add(sellView);
@@ -138,17 +148,23 @@ namespace Rovlem.Unity.UI
         {
             if (skillId == null) return;
             var st = game.State;
-            // Rebuild only when something that changes a card's layout changed.
+            // Rebuild only when something that changes a card's layout changed (not on every item gained,
+            // which would eat clicks mid-press).
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
-            foreach (var u in game.Content.UpgradesForSkill(skillId))
-            {
-                sig = sig.Add(st.UpgradeLevel(u.Id));
-                foreach (var m in u.Materials) sig = sig.Add(st.Bank.Count(m.ItemId)); // "12 / 25 Iron Bars"
-            }
+            foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
-            // Coins only change which Buy buttons are enabled.
-            if (!new Stamp().Add(st.Coins).Changed(ref coinsStamp) && !rebuilt) return;
+            // Coins and materials (capped at what's needed) only change the "12 / 25" labels and which Buy buttons are enabled.
+            var have = new Stamp().Add(st.Coins);
+            foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
+            if (!have.Changed(ref coinsStamp) && !rebuilt) return;
+            foreach (var m in matLabels)
+            {
+                long own = st.Bank.Count(m.ItemId);
+                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need) + " " + game.Content.ItemName(m.ItemId));
+                m.Label.EnableInClassList("good-text", own >= m.Need);
+                m.Label.EnableInClassList("danger-text", own < m.Need);
+            }
             foreach (var b in buyButtons)
             {
                 string why = game.CanBuy(b.Upgrade.Id);
@@ -164,6 +180,7 @@ namespace Rovlem.Unity.UI
         {
             upgradeBody.Clear();
             buyButtons.Clear();
+            matLabels.Clear();
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
@@ -235,11 +252,11 @@ namespace Rovlem.Unity.UI
                 var mats = Ui.Div("row", "upgrade-mats");
                 foreach (var m in u.Materials)
                 {
-                    long own = game.State.Bank.Count(m.ItemId);
                     var chip = Ui.Div("row", "upgrade-mat");
                     chip.Add(ItemIcon.Make(game.Content.Item(m.ItemId), m.ItemId, "upgrade-mat-icon"));
-                    chip.Add(Ui.Text(Format.Compact(Math.Min(own, m.Count)) + " / " + Format.Whole(m.Count) + " " + game.Content.ItemName(m.ItemId),
-                        "small", own >= m.Count ? "good-text" : "danger-text"));
+                    var label = Ui.Text("", "small"); // text and colour set by RefreshUpgrades
+                    matLabels.Add(new MatLabel { Label = label, ItemId = m.ItemId, Need = m.Count });
+                    chip.Add(label);
                     mats.Add(chip);
                 }
                 card.Add(mats);
@@ -283,27 +300,23 @@ namespace Rovlem.Unity.UI
             sellDirty = false;
             var bank = game.State.Bank;
             long total = 0;
-            var seen = new HashSet<string>();
+            sellRows.Begin();
             foreach (var stack in bank.Items)
             {
                 var item = game.Content.Item(stack.ItemId);
                 if (item == null || item.Category == ItemCategory.Currency || item.SellValue <= 0) continue;
-                seen.Add(item.Id);
                 total += item.SellValue * stack.Count;
-                SellRow row;
-                if (!sellRows.TryGetValue(item.Id, out row)) { row = MakeRow(item); sellRows[item.Id] = row; sellList.Add(row.Root); }
+                var row = sellRows.Get(item.Id);
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 row.Root.EnableInClassList("locked", locked);
                 foreach (var b in row.Buttons) b.SetEnabled(!locked);
             }
-            var gone = new List<string>();
-            foreach (var kv in sellRows) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
-            foreach (var id in gone) { sellRows[id].Root.RemoveFromHierarchy(); sellRows.Remove(id); }
-            Ui.SetText(sellSummary, seen.Count == 0
+            sellRows.End();
+            Ui.SetText(sellSummary, sellRows.Count == 0
                 ? "Nothing to sell yet. Gather something first."
-                : seen.Count + " items  ·  everything is worth " + Format.Compact(total) + " coins");
+                : sellRows.Count + " items  ·  everything is worth " + Format.Compact(total) + " coins");
         }
 
         SellRow MakeRow(ItemDef item)

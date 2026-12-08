@@ -27,6 +27,7 @@ namespace Rovlem.Unity.UI
         readonly Label coinText;
         long shownCoins = -1;
         long totalStamp, totemStamp;
+        int lastClaim = -1;
         // Active XP totems (Crafting): one chip per kind, hidden when none is active.
         readonly Dictionary<TotemKind, VisualElement> totemChips = new Dictionary<TotemKind, VisualElement>();
         readonly Dictionary<TotemKind, Label> totemTexts = new Dictionary<TotemKind, Label>();
@@ -230,6 +231,7 @@ namespace Rovlem.Unity.UI
             game = g;
             shownCoins = -1;
             totalStamp = 0;
+            lastClaim = -1;
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
             HoverCard.Bind(g);
             dev.Bind(g);
@@ -461,6 +463,7 @@ namespace Rovlem.Unity.UI
 
         void OnDailyRolled()
         {
+            if (game.IsSimulating) return; // the badge shows it
             var d = game.State.Daily;
             toasts.Show("New daily tasks!" + (d.Streak > 1 ? "  Day " + d.Streak + " streak" : ""), "toast-level", null, Art.Skill("daily"), 5f);
         }
@@ -497,9 +500,13 @@ namespace Rovlem.Unity.UI
             RefreshCoins(st.Coins);
             RefreshTotems(st);
             int claim = Dailies.Claimable(st);
-            Ui.SetText(dailyBadge, claim > 0 ? claim.ToString() : "");
-            Ui.Show(dailyBadge, claim > 0);
-            dailyButton.EnableInClassList("has-claim", claim > 0);
+            if (claim != lastClaim)
+            {
+                lastClaim = claim;
+                Ui.SetText(dailyBadge, claim > 0 ? claim.ToString() : "");
+                Ui.Show(dailyBadge, claim > 0);
+                dailyButton.EnableInClassList("has-claim", claim > 0);
+            }
             if (dailyWindow != null) dailyWindow.Refresh();
             if (graphsWindow != null) graphsWindow.Refresh();
             string q = topSearch.value ?? "";

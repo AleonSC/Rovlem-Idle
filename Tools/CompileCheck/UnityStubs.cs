@@ -156,6 +156,7 @@ namespace UnityEngine.UIElements
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
         public float borderTopLeftRadius, borderLeftWidth;
+        public DisplayStyle display;
     }
     public class IStyle
     {
@@ -176,7 +177,8 @@ namespace UnityEngine.UIElements
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
-    public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; }
+    public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; public int pressedButtons; }
+    public class PointerCaptureOutEvent : EventBase<PointerCaptureOutEvent> { }
     public enum LineJoin { Miter, Bevel, Round }
     public class Painter2D
     {

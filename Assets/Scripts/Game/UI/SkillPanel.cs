@@ -199,8 +199,7 @@ namespace Rovlem.Unity.UI
                 body.Add(timer);
 
                 if (node.Outputs.Count > 0)
-                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs,
-                        node.Theft != null ? "per successful pickpocket" : "per action"));
+                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs));
                 if (node.Inputs.Count > 0)
                 {
                     // "Needs 1 Copper Ore (143), 1 Tin Ore (12)": names link to the wiki, counts update live.

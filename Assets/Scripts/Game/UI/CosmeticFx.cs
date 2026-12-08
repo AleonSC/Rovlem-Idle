@@ -10,7 +10,7 @@ namespace Rovlem.Unity.UI
     {
         None,
         // Edges (frames and buttons)
-        Trail, Comets, Prism, Glow, GlowSteady, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora, Rivets,
+        Trail, Comets, Prism, Glow, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora,
         // Text jitter: no drawing, CosmeticFx toggles ".fx-glitch" on the app
         Glitch,
         // Backgrounds (fill the content area, behind the panels)
@@ -33,8 +33,8 @@ namespace Rovlem.Unity.UI
             { "frame_prism", FxKind.Prism }, { "frame_flicker", FxKind.Flicker }, { "frame_circuit", FxKind.Corners },
             { "frame_marquee", FxKind.Marquee }, { "frame_pulse_ring", FxKind.Ripple }, { "frame_scanline", FxKind.Sheen },
             { "frame_double_tube", FxKind.Tube }, { "frame_aurora", FxKind.Aurora }, { "frame_gilded_trail", FxKind.Trail },
-            { "button_rune", FxKind.Glow }, { "button_neon_outline", FxKind.GlowSteady }, { "button_neon_fill", FxKind.Glow },
-            { "button_neon_trail", FxKind.Trail }, { "button_glitch", FxKind.Glitch }, { "button_iron", FxKind.Rivets },
+            { "button_rune", FxKind.Glow }, { "button_neon_fill", FxKind.Glow },
+            { "button_neon_trail", FxKind.Trail }, { "button_glitch", FxKind.Glitch },
             { "button_shine", FxKind.Sheen },
             { "bg_embers", FxKind.Embers }, { "bg_night_sky", FxKind.Stars }, { "bg_synthwave", FxKind.Grid },
             { "bg_hex", FxKind.HexSweep }, { "bg_neon_rain", FxKind.Rain },
@@ -57,9 +57,12 @@ namespace Rovlem.Unity.UI
         static void ResetLive() { Live.Clear(); }
 
         const float ScanEvery = 0.2f;
+        /// <summary>Decorative motion repaints at most this often (about 20 fps), not every frame.</summary>
+        const float RepaintEvery = 0.05f;
+        static readonly CosmeticSlot[] FxSlots = { CosmeticSlot.Frame, CosmeticSlot.Button, CosmeticSlot.Background };
         readonly VisualElement app;
         readonly Dictionary<CosmeticSlot, string> equipped = new Dictionary<CosmeticSlot, string>();
-        float nextScan;
+        float nextScan, nextRepaint;
         bool glitchOn;
 
         public CosmeticFx(VisualElement app) { this.app = app; }
@@ -78,7 +81,7 @@ namespace Rovlem.Unity.UI
         {
             Now = Time.unscaledTime;
             bool changed = false;
-            foreach (var slot in new[] { CosmeticSlot.Frame, CosmeticSlot.Button, CosmeticSlot.Background })
+            foreach (var slot in FxSlots)
             {
                 var def = game != null ? game.EquippedCosmetic(slot) : null;
                 string id = def != null ? def.Id : null;
@@ -96,12 +99,14 @@ namespace Rovlem.Unity.UI
             }
 
             bool glitch = KindOf(equipped[CosmeticSlot.Button]) == FxKind.Glitch;
+            bool repaint = Now >= nextRepaint;
+            if (repaint) nextRepaint = Now + RepaintEvery;
             for (int i = Live.Count - 1; i >= 0; i--)
             {
                 var layer = Live[i];
                 if (layer.Slot != null) layer.SetCosmetic(equipped[layer.Slot.Value]);
                 if (layer.Kind == FxKind.Glitch) glitch = true;
-                if (layer.Animated) layer.MarkDirtyRepaint();
+                if (repaint && layer.Animated && layer.HostVisible()) layer.MarkDirtyRepaint();
             }
             // Glitch: two short jolts every 3 s.
             float g = Now % 3f;
@@ -143,10 +148,12 @@ namespace Rovlem.Unity.UI
         /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
         public readonly CosmeticSlot? Slot;
         public FxKind Kind { get; private set; }
-        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Rivets && Kind != FxKind.Glitch; } }
+        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
         string cosmeticId;
         readonly List<Vector2> pts = new List<Vector2>();
         readonly List<float> cum = new List<float>();
+        readonly Vector2[] cornerCentres = new Vector2[4];
+        static readonly float[] CornerStart = { -90f, 0f, 90f, 180f };
 
         public FxLayer(CosmeticSlot? slot, bool fill)
         {
@@ -157,6 +164,34 @@ namespace Rovlem.Unity.UI
             generateVisualContent += Draw;
             RegisterCallback<AttachToPanelEvent>(e => { if (!CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this); });
             RegisterCallback<DetachFromPanelEvent>(e => CosmeticFx.Live.Remove(this));
+        }
+
+        /// <summary>
+        /// False when nobody can see the host: detached, hidden (display none, itself or an ancestor), too small to
+        /// draw in, or scrolled out of a carousel / off the panel. Such layers skip their repaint.
+        /// </summary>
+        public bool HostVisible()
+        {
+            var host = parent;
+            if (host == null || panel == null) return false;
+            var b = host.worldBound;
+            if (float.IsNaN(b.width) || float.IsNaN(b.height) || b.width < 4 || b.height < 4) return false;
+            float x0 = b.x, y0 = b.y, x1 = b.x + b.width, y1 = b.y + b.height;
+            for (var e = host; e != null; e = e.parent)
+            {
+                if (e.resolvedStyle.display == DisplayStyle.None) return false;
+                if (e is Carousel || e.parent == null)
+                {
+                    // A carousel clips its list; the root is the panel's visible area.
+                    var clip = e.worldBound;
+                    x0 = Mathf.Max(x0, clip.x);
+                    y0 = Mathf.Max(y0, clip.y);
+                    x1 = Mathf.Min(x1, clip.x + clip.width);
+                    y1 = Mathf.Min(y1, clip.y + clip.height);
+                    if (x1 <= x0 || y1 <= y0) return false;
+                }
+            }
+            return true;
         }
 
         public void SetCosmetic(string id)
@@ -193,11 +228,10 @@ namespace Rovlem.Unity.UI
                     break;
                 case FxKind.Prism: Prism(p, box, r, bw, t); break;
                 case FxKind.Glow: Glow(p, box, r, a, 0.6f + 0.4f * Mathf.Sin(t * 2.4f)); break;
-                case FxKind.GlowSteady: Glow(p, box, r, a, 0.8f); break;
                 case FxKind.Flicker:
                 {
                     float f = FlickerLevel(t);
-                    Ring(p, box, r, bw * 0.5f, With(a, f), 2f);
+                    Ring(p, box, r, bw * 0.5f, Theme.With(a, f), 2f);
                     Glow(p, box, r, a, f);
                     break;
                 }
@@ -207,21 +241,20 @@ namespace Rovlem.Unity.UI
                     for (int k = 0; k < 2; k++)
                     {
                         float ph = (t / 2.2f + k * 0.5f) % 1f;
-                        Ring(p, box, r, 2f + ph * 12f, With(a, (1f - ph) * 0.8f), 2f);
+                        Ring(p, box, r, 2f + ph * 12f, Theme.With(a, (1f - ph) * 0.8f), 2f);
                     }
                     break;
                 case FxKind.Sheen: Sheen(p, box, a, t); break;
                 case FxKind.Tube:
                 {
                     float hum = 0.85f + 0.15f * Mathf.Sin(t * 7f);
-                    Ring(p, box, r, bw + 4f, With(b, hum), 2f);
-                    Ring(p, box, r, bw + 4f, With(b, 0.25f * hum), 6f);
-                    Ring(p, box, r, bw + 1.5f, With(a, 0.35f * hum), 3f);
+                    Ring(p, box, r, bw + 4f, Theme.With(b, hum), 2f);
+                    Ring(p, box, r, bw + 4f, Theme.With(b, 0.25f * hum), 6f);
+                    Ring(p, box, r, bw + 1.5f, Theme.With(a, 0.35f * hum), 3f);
                     Glow(p, box, r, a, 0.5f * hum);
                     break;
                 }
                 case FxKind.Aurora: Aurora(p, box, r, t); break;
-                case FxKind.Rivets: Rivets(p, box, a, b); break;
                 case FxKind.Embers: Embers(p, box, t, a, b, c); break;
                 case FxKind.Stars: Stars(p, box, t, a, b); break;
                 case FxKind.Grid: Grid(p, box, t, a, b); break;
@@ -239,8 +272,9 @@ namespace Rovlem.Unity.UI
             float rr = Mathf.Max(0f, Mathf.Min(radius - inset, Mathf.Min(x1 - x0, y1 - y0) / 2f));
             const int arc = 5;
             // Corner centres clockwise from top-right, each with its start angle (0 = +x, y grows down).
-            var cs = new[] { new Vector2(x1 - rr, y0 + rr), new Vector2(x1 - rr, y1 - rr), new Vector2(x0 + rr, y1 - rr), new Vector2(x0 + rr, y0 + rr) };
-            var start = new[] { -90f, 0f, 90f, 180f };
+            var cs = cornerCentres;
+            cs[0] = new Vector2(x1 - rr, y0 + rr); cs[1] = new Vector2(x1 - rr, y1 - rr); cs[2] = new Vector2(x0 + rr, y1 - rr); cs[3] = new Vector2(x0 + rr, y0 + rr);
+            var start = CornerStart;
             pts.Add(new Vector2(x0 + rr, y0));
             for (int k = 0; k < 4; k++)
                 for (int i = 0; i <= arc; i++)
@@ -310,8 +344,8 @@ namespace Rovlem.Unity.UI
                 float k0 = (float)i / n, k1 = (float)(i + 1) / n;
                 float s0 = h - len + len * k0, s1 = h - len + len * k1 + 0.5f;
                 float alpha = k1 * k1;
-                StrokeRange(p, s0 + total, s1 + total, With(tail, alpha * 0.3f), 7f);
-                StrokeRange(p, s0 + total, s1 + total, With(Color.Lerp(tail, head, k1), alpha), 2.5f);
+                StrokeRange(p, s0 + total, s1 + total, Theme.With(tail, alpha * 0.3f), 7f);
+                StrokeRange(p, s0 + total, s1 + total, Theme.With(Color.Lerp(tail, head, k1), alpha), 2.5f);
             }
         }
 
@@ -324,7 +358,7 @@ namespace Rovlem.Unity.UI
             {
                 var col = Hue((float)i / n + t * 0.12f);
                 float s0 = total * i / n, s1 = total * (i + 1) / n + 0.5f;
-                StrokeRange(p, s0, s1, With(col, 0.25f), 7f);
+                StrokeRange(p, s0, s1, Theme.With(col, 0.25f), 7f);
                 StrokeRange(p, s0, s1, col, 2.5f);
             }
         }
@@ -334,8 +368,8 @@ namespace Rovlem.Unity.UI
         {
             for (int k = 0; k < 4; k++)
             {
-                Ring(p, box, radius, 1f + k * 2f, With(col, 0.32f * level * (1f - k / 4f)), 2.5f);
-                Ring(p, box, radius, -2f - k * 2.5f, With(col, 0.3f * level * (1f - k / 4f)), 3f);
+                Ring(p, box, radius, 1f + k * 2f, Theme.With(col, 0.32f * level * (1f - k / 4f)), 2.5f);
+                Ring(p, box, radius, -2f - k * 2.5f, Theme.With(col, 0.3f * level * (1f - k / 4f)), 3f);
             }
         }
 
@@ -359,7 +393,7 @@ namespace Rovlem.Unity.UI
             };
             foreach (var width in new[] { 6f, 2f })
             {
-                p.strokeColor = width > 2f ? With(col, 0.3f) : col;
+                p.strokeColor = width > 2f ? Theme.With(col, 0.3f) : col;
                 p.lineWidth = width;
                 p.lineJoin = LineJoin.Miter;
                 foreach (var l in corners)
@@ -379,7 +413,7 @@ namespace Rovlem.Unity.UI
             float total = Length, step = 18f, dash = 10f, shift = (t * 40f) % step;
             for (float s = shift - step; s < total; s += step)
             {
-                StrokeRange(p, s + total, s + dash + total, With(col, 0.3f), 6f);
+                StrokeRange(p, s + total, s + dash + total, Theme.With(col, 0.3f), 6f);
                 StrokeRange(p, s + total, s + dash + total, col, 2.5f);
             }
         }
@@ -397,7 +431,7 @@ namespace Rovlem.Unity.UI
                 float k = (i + 0.5f) / n;
                 float alpha = col.a * (1f - Mathf.Abs(k * 2f - 1f)) * 0.5f;
                 float xa = cx - w / 2f + w * i / n, xb = xa + w / n;
-                Quad(p, box, xa + skew, xb + skew, xa - skew, xb - skew, With(col, alpha));
+                Quad(p, box, xa + skew, xb + skew, xa - skew, xb - skew, Theme.With(col, alpha));
             }
         }
 
@@ -427,19 +461,8 @@ namespace Rovlem.Unity.UI
                 for (int i = 0; i < n; i++)
                 {
                     var col = Hue(0.45f + 0.5f * Mathf.Sin((float)i / n * Mathf.PI * 2f + t * 0.6f) * 0.5f + t * 0.03f);
-                    StrokeRange(p, total * i / n, total * (i + 1) / n + 0.5f, With(col, ring == 1 ? 0.22f : 0.35f), ring == 1 ? 5f : 3f);
+                    StrokeRange(p, total * i / n, total * (i + 1) / n + 0.5f, Theme.With(col, ring == 1 ? 0.22f : 0.35f), ring == 1 ? 5f : 3f);
                 }
-            }
-        }
-
-        static void Rivets(Painter2D p, Rect box, Color head, Color rim)
-        {
-            const float s = 3f, m = 4f;
-            foreach (var c in new[] { new Vector2(box.x + m, box.y + m), new Vector2(box.x + box.width - m - s, box.y + m),
-                                      new Vector2(box.x + m, box.y + box.height - m - s), new Vector2(box.x + box.width - m - s, box.y + box.height - m - s) })
-            {
-                Square(p, c.x - 1f, c.y - 1f, s + 2f, rim);
-                Square(p, c.x, c.y, s, head);
             }
         }
 
@@ -449,7 +472,7 @@ namespace Rovlem.Unity.UI
         {
             // Warm light along the bottom, in steps (pixel bands).
             for (int i = 0; i < 6; i++)
-                Rect(p, box.x, box.y + box.height - (i + 1) * 14f, box.width, 14f, With(b, 0.06f * (6 - i) / 6f));
+                Rect(p, box.x, box.y + box.height - (i + 1) * 14f, box.width, 14f, Theme.With(b, 0.06f * (6 - i) / 6f));
             int n = Mathf.Clamp((int)(box.width * box.height / 9000f), 12, 120);
             for (int i = 0; i < n; i++)
             {
@@ -458,7 +481,7 @@ namespace Rovlem.Unity.UI
                 float x = box.x + H(i, 3) * box.width + Mathf.Sin(t * (0.6f + H(i, 4)) + i) * 8f;
                 float life = Mathf.Clamp01((y - box.y) / box.height);
                 var col = i % 3 == 0 ? c : i % 3 == 1 ? a : b;
-                Square(p, x, y, H(i, 5) > 0.7f ? 3f : 2f, With(col, life * 0.9f));
+                Square(p, x, y, H(i, 5) > 0.7f ? 3f : 2f, Theme.With(col, life * 0.9f));
             }
         }
 
@@ -470,7 +493,7 @@ namespace Rovlem.Unity.UI
                 float tw = 0.5f + 0.5f * Mathf.Sin(t * (0.8f + H(i, 6) * 2f) + H(i, 7) * 6.28f);
                 var col = H(i, 8) > 0.6f ? b : a;
                 float size = H(i, 9) > 0.85f ? 3f : 2f;
-                Square(p, box.x + H(i, 10) * box.width, box.y + H(i, 11) * box.height, size, With(col, 0.25f + 0.75f * tw));
+                Square(p, box.x + H(i, 10) * box.width, box.y + H(i, 11) * box.height, size, Theme.With(col, 0.25f + 0.75f * tw));
             }
         }
 
@@ -478,8 +501,8 @@ namespace Rovlem.Unity.UI
         static void Grid(Painter2D p, Rect box, float t, Color line, Color sun)
         {
             float hz = box.y + box.height * 0.45f, bottom = box.y + box.height, mid = box.x + box.width / 2f;
-            Rect(p, box.x, hz, box.width, bottom - hz, With(sun, 0.6f));
-            for (int i = 0; i < 4; i++) Rect(p, box.x, hz - (i + 1) * 4f, box.width, 4f, With(line, 0.12f * (4 - i) / 4f));
+            Rect(p, box.x, hz, box.width, bottom - hz, Theme.With(sun, 0.6f));
+            for (int i = 0; i < 4; i++) Rect(p, box.x, hz - (i + 1) * 4f, box.width, 4f, Theme.With(line, 0.12f * (4 - i) / 4f));
             p.lineWidth = 1.5f;
             // Horizontal lines: depth z from far to near, moving toward the viewer.
             float phase = (t * 0.8f) % 1f, depth = bottom - hz;
@@ -489,13 +512,13 @@ namespace Rovlem.Unity.UI
                 if (z < 0.15f) continue;
                 float y = hz + depth * 0.6f / z;
                 if (y > bottom) continue;
-                p.strokeColor = With(line, Mathf.Clamp01(0.9f / z) * 0.7f);
+                p.strokeColor = Theme.With(line, Mathf.Clamp01(0.9f / z) * 0.7f);
                 p.BeginPath(); p.MoveTo(new Vector2(box.x, y)); p.LineTo(new Vector2(box.x + box.width, y)); p.Stroke();
             }
             // Lines to the vanishing point.
             float spread = box.width * 0.12f;
             int m = (int)(box.width / spread) + 6;
-            p.strokeColor = With(line, 0.45f);
+            p.strokeColor = Theme.With(line, 0.45f);
             for (int i = -m; i <= m; i++)
             {
                 p.BeginPath();
@@ -503,7 +526,7 @@ namespace Rovlem.Unity.UI
                 p.LineTo(new Vector2(mid + i * spread, bottom));
                 p.Stroke();
             }
-            Rect(p, box.x, hz - 1f, box.width, 2f, With(line, 0.9f));
+            Rect(p, box.x, hz - 1f, box.width, 2f, Theme.With(line, 0.9f));
         }
 
         static void Sweep(Painter2D p, Rect box, float t, Color col)
@@ -516,7 +539,7 @@ namespace Rovlem.Unity.UI
             {
                 float k = (i + 0.5f) / n;
                 float x = cx - w / 2f + w * i / n;
-                Quad(p, box, x, x + w / n, x, x + w / n, With(col, 0.1f * (1f - Mathf.Abs(k * 2f - 1f))));
+                Quad(p, box, x, x + w / n, x, x + w / n, Theme.With(col, 0.1f * (1f - Mathf.Abs(k * 2f - 1f))));
             }
         }
 
@@ -531,9 +554,9 @@ namespace Rovlem.Unity.UI
                 float x = box.x + (i + H(i, 15)) * box.width / n;
                 var col = H(i, 16) > 0.7f ? b : a;
                 // Brighter at the leading (lower) end.
-                p.strokeColor = With(col, 0.15f);
+                p.strokeColor = Theme.With(col, 0.15f);
                 p.BeginPath(); p.MoveTo(new Vector2(x, y)); p.LineTo(new Vector2(x, y + len * 0.6f)); p.Stroke();
-                p.strokeColor = With(col, 0.6f);
+                p.strokeColor = Theme.With(col, 0.6f);
                 p.BeginPath(); p.MoveTo(new Vector2(x, y + len * 0.6f)); p.LineTo(new Vector2(x, y + len)); p.Stroke();
             }
         }
@@ -553,8 +576,6 @@ namespace Rovlem.Unity.UI
         }
 
         static void Square(Painter2D p, float x, float y, float s, Color col) { Rect(p, Mathf.Round(x), Mathf.Round(y), s, s, col); }
-
-        static Color With(Color c, float alpha) { return new Color(c.r, c.g, c.b, c.a * Mathf.Clamp01(alpha)); }
 
         static float Dist(Vector2 a, Vector2 b) { float dx = a.x - b.x, dy = a.y - b.y; return Mathf.Sqrt(dx * dx + dy * dy); }
 

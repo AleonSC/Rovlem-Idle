@@ -90,7 +90,6 @@
     --iron-light: #8a949f;
     --iron-dark: #1b1f24;
     --iron-text: #eef3f8;
-    --rivet: #c3ccd6;
     --rune-bg: #1a1630;
     --pixel-ink: #0f1a08;
     --pixel-ink-blue: #0a1422;
@@ -403,7 +402,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--scene-sky);
 }
 .scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
-.scene-bg-tile { height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
+/* One 128x48 background at the scene's 3x scale (WorkScene.MainScale). */
+.scene-bg-tile { width: 384px; height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
 .scene-stage { position: absolute; left: 40px; bottom: 0; height: 144px; flex-direction: row; align-items: flex-end; }
 .scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .scene-popup {
@@ -456,10 +456,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-needs { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 /* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
 .loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
-.loot-head { align-items: center; padding: 4px 6px; }
+.loot-head { align-items: center; justify-content: center; padding: 4px 6px; }
 .loot-head:hover { background-color: var(--panel-hover); }
 .loot-title { font-size: 12px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
-.loot-sub { font-size: 10px; color: var(--text-dim); flex-grow: 1; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
 .loot-caret { font-size: 12px; color: var(--gold); transition-property: rotate; transition-duration: 0.12s; }
 .loot-table.open .loot-caret { rotate: 90deg; }
 .loot-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
@@ -665,8 +664,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--scrim);
     align-items: center; justify-content: center;
 }
-.modal { width: 520px; max-width: 94%; padding: 24px; border-color: var(--gold-dark); }
-.modal-body { margin: 8px 0 16px 0; }
+.modal { width: 520px; max-width: 94%; max-height: 92%; padding: 24px; border-color: var(--gold-dark); }
+/* The report scrolls (Carousel sized to its content) once the modal hits max-height; Collect never shrinks away. */
+.modal-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; margin: 8px 0 16px 0; }
+.modal > .h1, .modal-ok { flex-shrink: 0; }
 .modal-section { font-size: 12px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 14px 0 6px 0; }
 .report-row { flex-direction: row; align-items: center; margin: 3px 0; }
 .report-name { width: 130px; }
@@ -981,7 +982,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Item hover card (ItemTooltip.cs) */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
-    position: absolute; padding: 10px 12px;
+    position: absolute; width: 300px; padding: 10px 12px;
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
 .tooltip-head { align-items: center; margin-bottom: 6px; }
@@ -1064,109 +1065,224 @@ Label { padding: 0; margin: 0; white-space: normal; }
     --tooltip-bg: rgba(23, 28, 20, 0.97); --scene-sky: #24302a;
 }
 
-/* Button cosmetics: ".button_x .btn" is every button, ".btn-primary" the main one; ".btn-swatch.button_x" is the
-   Appearance preview (not a .btn, so the equipped look never reaches it). Danger and toggle buttons are
-   re-asserted after this block so they keep their meaning. Moving parts (glow, trail, shine, glitch): CosmeticFx. */
+/* Button cosmetics: 9-sliced pixel sprites (Art/Buttons/<id>_<primary|plain>[_hover|_pressed], ArtGen buttons(),
+   slices as in its BUTTONS table) drawn at 2x. ".button_x .btn" is every button, ".btn-primary" the main one;
+   ".btn-swatch.button_x" is the Appearance preview (not a .btn, so the equipped look never reaches it). Greyscale
+   sprites are tinted so they follow the theme; for those the plain face is the element's background colour.
+   Danger and toggle buttons are re-asserted after this block. Moving parts (glow, trail, shine, glitch): CosmeticFx. */
 .button_gilded .btn, .btn-swatch.button_gilded {
-    background-color: var(--panel-3); color: var(--gold-bright); border-radius: 8px;
-    border-width: 1px 1px 3px 1px; border-color: var(--gold-dark);
+    background-image: resource("Art/Buttons/button_gilded_plain");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: var(--panel-3); border-width: 0; border-radius: 4px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--gold-bright); -unity-background-image-tint-color: var(--gold);
 }
+.button_gilded .btn:hover { background-image: resource("Art/Buttons/button_gilded_plain_hover"); }
+.button_gilded .btn:active { background-image: resource("Art/Buttons/button_gilded_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
 .button_gilded .btn-primary, .btn-swatch.primary.button_gilded {
-    background-color: var(--gold); color: var(--on-gold); border-color: var(--gold-pale); border-bottom-color: var(--gold-dark);
+    background-image: resource("Art/Buttons/button_gilded_primary");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--on-gold); -unity-background-image-tint-color: var(--gold);
 }
-.button_gilded .btn:hover { background-color: var(--btn-hover); border-color: var(--gold); }
-.button_gilded .btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); border-bottom-color: var(--gold-dark); }
-.button_gilded .btn:active { scale: 1 1; translate: 0 2px; }
+.button_gilded .btn-primary:hover { background-image: resource("Art/Buttons/button_gilded_primary_hover"); }
+.button_gilded .btn-primary:active { background-image: resource("Art/Buttons/button_gilded_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_wax_seal .btn, .btn-swatch.button_wax_seal {
-    background-color: rgba(0, 0, 0, 0); color: var(--wax-light); border-radius: 18px; border-width: 2px; border-color: var(--wax);
+    background-image: resource("Art/Buttons/button_wax_seal_plain");
+    -unity-slice-left: 7; -unity-slice-top: 5; -unity-slice-right: 7; -unity-slice-bottom: 7; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 8px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--wax-light);
 }
+.button_wax_seal .btn:hover { background-image: resource("Art/Buttons/button_wax_seal_plain_hover"); }
+.button_wax_seal .btn:active { background-image: resource("Art/Buttons/button_wax_seal_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
 .button_wax_seal .btn-primary, .btn-swatch.primary.button_wax_seal {
-    background-color: var(--wax); color: var(--danger-text); border-color: var(--wax-light); border-bottom-color: var(--wax-dark);
-    -unity-font-style: bold-and-italic;
+    background-image: resource("Art/Buttons/button_wax_seal_primary");
+    -unity-slice-left: 7; -unity-slice-top: 5; -unity-slice-right: 7; -unity-slice-bottom: 7; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 8px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--danger-text); -unity-font-style: bold-and-italic;
 }
-.button_wax_seal .btn:hover { background-color: var(--danger-wash); border-color: var(--wax-light); }
-.button_wax_seal .btn-primary:hover { background-color: var(--wax-light); }
+.button_wax_seal .btn-primary:hover { background-image: resource("Art/Buttons/button_wax_seal_primary_hover"); }
+.button_wax_seal .btn-primary:active { background-image: resource("Art/Buttons/button_wax_seal_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_stone .btn, .btn-swatch.button_stone {
-    background-color: var(--panel-3); color: var(--text-dim); border-radius: 6px;
-    border-width: 2px 1px 4px 1px; border-color: var(--border-dark); border-top-color: var(--border-light); border-bottom-color: var(--bg-deep);
+    background-image: resource("Art/Buttons/button_stone_plain");
+    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 2px; scale: 1 1;
+    padding: 5px 18px 11px 18px; color: var(--text); -unity-background-image-tint-color: var(--text-dim);
 }
-.button_stone .btn-primary, .btn-swatch.primary.button_stone { background-color: var(--border-light); color: var(--text); border-top-color: var(--text-dim); }
-.button_stone .btn:hover { background-color: var(--btn-hover); border-color: var(--border-dark); border-top-color: var(--border-light); border-bottom-color: var(--bg-deep); }
-.button_stone .btn:active { scale: 1 1; translate: 0 3px; }
+.button_stone .btn:hover { background-image: resource("Art/Buttons/button_stone_plain_hover"); }
+.button_stone .btn:active { background-image: resource("Art/Buttons/button_stone_plain_pressed"); padding-top: 7px; padding-bottom: 9px; }
+.button_stone .btn-primary, .btn-swatch.primary.button_stone {
+    background-image: resource("Art/Buttons/button_stone_primary");
+    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 2px; scale: 1 1;
+    padding: 5px 18px 11px 18px; color: var(--bg-deep); -unity-background-image-tint-color: var(--text);
+}
+.button_stone .btn-primary:hover { background-image: resource("Art/Buttons/button_stone_primary_hover"); }
+.button_stone .btn-primary:active { background-image: resource("Art/Buttons/button_stone_primary_pressed"); padding-top: 7px; padding-bottom: 9px; }
 
 .button_scroll .btn, .btn-swatch.button_scroll {
     background-color: rgba(0, 0, 0, 0); color: var(--gold); border-radius: 0; border-width: 0 0 1px 0; border-color: var(--gold-dark);
-    -unity-font-style: italic;
-}
-.button_scroll .btn-primary, .btn-swatch.primary.button_scroll {
-    background-color: var(--parchment); color: var(--parchment-ink); border-radius: 3px;
-    border-width: 1px 6px 1px 6px; border-color: var(--parchment-roll); -unity-font-style: bold-and-italic;
+    -unity-font-style: italic; scale: 1 1;
 }
 .button_scroll .btn:hover { color: var(--gold-bright); border-color: var(--gold); background-color: rgba(0, 0, 0, 0); }
-.button_scroll .btn-primary:hover { background-color: var(--parchment-light); color: var(--parchment-ink); border-color: var(--parchment-roll); }
+.button_scroll .btn-primary, .btn-swatch.primary.button_scroll {
+    background-image: resource("Art/Buttons/button_scroll_primary");
+    -unity-slice-left: 7; -unity-slice-top: 4; -unity-slice-right: 7; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--parchment-ink); -unity-font-style: bold-and-italic;
+}
+.button_scroll .btn-primary:hover { background-image: resource("Art/Buttons/button_scroll_primary_hover"); }
+.button_scroll .btn-primary:active { background-image: resource("Art/Buttons/button_scroll_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_iron .btn, .btn-swatch.button_iron {
-    background-color: var(--iron-dark); color: var(--steel-light); border-radius: 3px;
-    border-width: 2px; border-color: var(--iron); border-top-color: var(--iron-light); padding-left: 20px; padding-right: 20px;
+    background-image: resource("Art/Buttons/button_iron_plain");
+    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--steel-light);
 }
-.button_iron .btn-primary, .btn-swatch.primary.button_iron { background-color: var(--iron); color: var(--iron-text); border-color: var(--iron-dark); border-top-color: var(--iron-light); }
-.button_iron .btn:hover { background-color: var(--iron); border-color: var(--iron-light); }
-.button_iron .btn-primary:hover { background-color: var(--iron-light); border-color: var(--iron-dark); }
+.button_iron .btn:hover { background-image: resource("Art/Buttons/button_iron_plain_hover"); }
+.button_iron .btn:active { background-image: resource("Art/Buttons/button_iron_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
+.button_iron .btn-primary, .btn-swatch.primary.button_iron {
+    background-image: resource("Art/Buttons/button_iron_primary");
+    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--iron-text);
+}
+.button_iron .btn-primary:hover { background-image: resource("Art/Buttons/button_iron_primary_hover"); }
+.button_iron .btn-primary:active { background-image: resource("Art/Buttons/button_iron_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
 .button_rune .btn, .btn-swatch.button_rune {
-    background-color: rgba(0, 0, 0, 0); color: var(--neon-violet-pale); border-color: var(--neon-violet); border-radius: 8px;
+    background-image: resource("Art/Buttons/button_rune_plain");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-violet-pale);
     letter-spacing: 2px; text-shadow: 0 0 6px var(--neon-violet);
 }
-.button_rune .btn-primary, .btn-swatch.primary.button_rune { background-color: var(--rune-bg); color: var(--neon-violet-pale); border-color: var(--neon-violet); }
-.button_rune .btn:hover { background-color: var(--rune-bg); border-color: var(--neon-violet-pale); }
+.button_rune .btn:hover { background-image: resource("Art/Buttons/button_rune_plain_hover"); }
+.button_rune .btn:active { background-image: resource("Art/Buttons/button_rune_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
+.button_rune .btn-primary, .btn-swatch.primary.button_rune {
+    background-image: resource("Art/Buttons/button_rune_primary");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-violet-pale);
+}
+.button_rune .btn-primary:hover { background-image: resource("Art/Buttons/button_rune_primary_hover"); }
+.button_rune .btn-primary:active { background-image: resource("Art/Buttons/button_rune_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_neon_outline .btn, .btn-swatch.button_neon_outline {
-    background-color: rgba(0, 0, 0, 0); color: var(--neon-pink-pale); border-width: 2px; border-color: var(--neon-pink);
+    background-image: resource("Art/Buttons/button_neon_outline_plain");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-pink-pale);
     text-shadow: 0 0 6px var(--neon-pink);
 }
-.button_neon_outline .btn-primary, .btn-swatch.primary.button_neon_outline { color: var(--neon-cyan-pale); border-color: var(--neon-cyan); text-shadow: 0 0 6px var(--neon-cyan); }
-.button_neon_outline .btn:hover { background-color: var(--neon-pink-wash); border-color: var(--neon-pink-soft); }
-.button_neon_outline .btn-primary:hover { background-color: var(--neon-cyan-wash); border-color: var(--neon-cyan-pale); }
+.button_neon_outline .btn:hover { background-image: resource("Art/Buttons/button_neon_outline_plain_hover"); }
+.button_neon_outline .btn:active { background-image: resource("Art/Buttons/button_neon_outline_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
+.button_neon_outline .btn-primary, .btn-swatch.primary.button_neon_outline {
+    background-image: resource("Art/Buttons/button_neon_outline_primary");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-cyan-pale); text-shadow: 0 0 6px var(--neon-cyan);
+}
+.button_neon_outline .btn-primary:hover { background-image: resource("Art/Buttons/button_neon_outline_primary_hover"); }
+.button_neon_outline .btn-primary:active { background-image: resource("Art/Buttons/button_neon_outline_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_neon_fill .btn, .btn-swatch.button_neon_fill {
-    background-color: rgba(0, 0, 0, 0); color: var(--neon-pink-soft); border-width: 2px; border-color: var(--neon-pink); border-radius: 18px;
+    background-image: resource("Art/Buttons/button_neon_fill_plain");
+    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 10px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-pink-soft);
+    text-shadow: 0 0 6px var(--neon-pink);
 }
-.button_neon_fill .btn-primary, .btn-swatch.primary.button_neon_fill { background-color: var(--neon-pink); color: var(--neon-on-pink); border-color: var(--neon-pink-soft); }
-.button_neon_fill .btn:hover { background-color: var(--neon-pink-wash); border-color: var(--neon-pink-soft); }
-.button_neon_fill .btn-primary:hover { background-color: var(--neon-pink-soft); }
+.button_neon_fill .btn:hover { background-image: resource("Art/Buttons/button_neon_fill_plain_hover"); }
+.button_neon_fill .btn:active { background-image: resource("Art/Buttons/button_neon_fill_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
+.button_neon_fill .btn-primary, .btn-swatch.primary.button_neon_fill {
+    background-image: resource("Art/Buttons/button_neon_fill_primary");
+    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 10px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-on-pink); text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.button_neon_fill .btn-primary:hover { background-image: resource("Art/Buttons/button_neon_fill_primary_hover"); }
+.button_neon_fill .btn-primary:active { background-image: resource("Art/Buttons/button_neon_fill_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
-.button_neon_trail .btn, .btn-swatch.button_neon_trail { background-color: var(--neon-ink); color: var(--neon-cyan-pale); border-width: 2px; border-color: var(--neon-cyan-dim); }
-.button_neon_trail .btn-primary, .btn-swatch.primary.button_neon_trail { color: var(--gold-pale); border-color: var(--gold-dark); }
-.button_neon_trail .btn:hover { background-color: var(--neon-cyan-wash); border-color: var(--neon-cyan-dim); }
+.button_neon_trail .btn, .btn-swatch.button_neon_trail {
+    background-image: resource("Art/Buttons/button_neon_trail_plain");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--neon-cyan-pale);
+}
+.button_neon_trail .btn:hover { background-image: resource("Art/Buttons/button_neon_trail_plain_hover"); }
+.button_neon_trail .btn:active { background-image: resource("Art/Buttons/button_neon_trail_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
+.button_neon_trail .btn-primary, .btn-swatch.primary.button_neon_trail {
+    background-image: resource("Art/Buttons/button_neon_trail_primary");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--gold-pale);
+}
+.button_neon_trail .btn-primary:hover { background-image: resource("Art/Buttons/button_neon_trail_primary_hover"); }
+.button_neon_trail .btn-primary:active { background-image: resource("Art/Buttons/button_neon_trail_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_glitch .btn, .btn-swatch.button_glitch {
-    background-color: var(--neon-ink); color: var(--text); border-width: 2px; border-color: var(--text-dim); border-radius: 0;
+    background-image: resource("Art/Buttons/button_glitch_plain");
+    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--text);
     letter-spacing: 1px; text-shadow: 2px 0 0 var(--neon-pink);
 }
-.button_glitch .btn-primary, .btn-swatch.primary.button_glitch { border-color: var(--text); }
-.button_glitch .btn:hover { background-color: var(--text); color: var(--neon-ink); }
-.fx-glitch.button_glitch .btn, .fx-glitch .btn-swatch.button_glitch { translate: 2px 0; text-shadow: -3px 1px 0 var(--neon-cyan); }
+.button_glitch .btn:hover { background-image: resource("Art/Buttons/button_glitch_plain_hover"); }
+.button_glitch .btn:active { background-image: resource("Art/Buttons/button_glitch_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
+.button_glitch .btn-primary, .btn-swatch.primary.button_glitch {
+    background-image: resource("Art/Buttons/button_glitch_primary");
+    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 8px 18px 8px 18px; color: var(--text);
+}
+.button_glitch .btn-primary:hover { background-image: resource("Art/Buttons/button_glitch_primary_hover"); }
+.button_glitch .btn-primary:active { background-image: resource("Art/Buttons/button_glitch_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
 
 .button_pixel .btn, .btn-swatch.button_pixel {
-    background-color: var(--steel); color: var(--pixel-ink-blue); border-radius: 0;
-    border-width: 3px 3px 5px 3px; border-color: var(--pixel-ink-blue);
+    background-image: resource("Art/Buttons/button_pixel_plain");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--pixel-ink-blue);
 }
-.button_pixel .btn-primary, .btn-swatch.primary.button_pixel { background-color: var(--good); color: var(--pixel-ink); border-color: var(--pixel-ink); }
-.button_pixel .btn:hover { background-color: var(--steel-light); border-color: var(--pixel-ink-blue); }
-.button_pixel .btn-primary:hover { background-color: var(--good); border-color: var(--pixel-ink); color: var(--text); }
-.button_pixel .btn:active { scale: 1 1; translate: 0 2px; }
+.button_pixel .btn:hover { background-image: resource("Art/Buttons/button_pixel_plain_hover"); }
+.button_pixel .btn:active { background-image: resource("Art/Buttons/button_pixel_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
+.button_pixel .btn-primary, .btn-swatch.primary.button_pixel {
+    background-image: resource("Art/Buttons/button_pixel_primary");
+    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--pixel-ink);
+}
+.button_pixel .btn-primary:hover { background-image: resource("Art/Buttons/button_pixel_primary_hover"); }
+.button_pixel .btn-primary:active { background-image: resource("Art/Buttons/button_pixel_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
 
-.button_shine .btn, .btn-swatch.button_shine { background-color: var(--panel-3); color: var(--gold-bright); border-color: var(--gold-dark); overflow: hidden; }
-.button_shine .btn-primary, .btn-swatch.primary.button_shine { background-color: var(--gold); color: var(--on-gold); border-color: var(--gold-bright); }
-.button_shine .btn:hover { background-color: var(--btn-hover); border-color: var(--gold); }
-.button_shine .btn-primary:hover { background-color: var(--gold-bright); }
+.button_shine .btn, .btn-swatch.button_shine {
+    background-image: resource("Art/Buttons/button_shine_plain");
+    -unity-slice-left: 6; -unity-slice-top: 8; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: var(--panel-3); border-width: 0; border-radius: 6px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--gold-bright); -unity-background-image-tint-color: var(--gold);
+}
+.button_shine .btn:hover { background-image: resource("Art/Buttons/button_shine_plain_hover"); }
+.button_shine .btn:active { background-image: resource("Art/Buttons/button_shine_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
+.button_shine .btn-primary, .btn-swatch.primary.button_shine {
+    background-image: resource("Art/Buttons/button_shine_primary");
+    -unity-slice-left: 6; -unity-slice-top: 8; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
+    padding: 6px 18px 10px 18px; color: var(--on-gold); -unity-background-image-tint-color: var(--gold);
+}
+.button_shine .btn-primary:hover { background-image: resource("Art/Buttons/button_shine_primary_hover"); }
+.button_shine .btn-primary:active { background-image: resource("Art/Buttons/button_shine_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
+
+.fx-glitch.button_glitch .btn, .fx-glitch .btn-swatch.button_glitch { translate: 2px 0; text-shadow: -3px 1px 0 var(--neon-cyan); }
+/* Small buttons keep their size under every button cosmetic. */
+.app .btn.btn-small { padding: 4px 11px; }
 
 /* Danger and toggle buttons mean something: they keep their colours under every button cosmetic. */
-.app .btn.btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.app .btn.btn-danger { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .app .btn.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
-.app .btn.btn-toggle.on { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); }
+.app .btn.btn-toggle.on { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); }
 /* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
@@ -1216,10 +1332,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .fx-frame_double_tube { color: var(--neon-pink); border-left-color: var(--neon-cyan); }
 .fx-frame_gilded_trail { color: var(--gold); border-left-color: var(--gold-pale); }
 .fx-button_rune { color: var(--neon-violet); }
-.fx-button_neon_outline { color: var(--neon-cyan); }
 .fx-button_neon_fill { color: var(--neon-pink); }
 .fx-button_neon_trail { color: var(--neon-cyan); border-left-color: var(--neon-cyan-pale); }
-.fx-button_iron { color: var(--rivet); border-left-color: var(--iron-dark); }
 .fx-button_shine { color: var(--sheen); }
 .fx-bg_embers { color: var(--neon-amber); border-left-color: var(--flame); border-right-color: var(--gold-pale); }
 .fx-bg_night_sky { color: var(--text); border-left-color: var(--steel-light); }

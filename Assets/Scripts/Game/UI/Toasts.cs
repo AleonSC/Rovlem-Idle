@@ -59,6 +59,7 @@ namespace Rovlem.Unity.UI
     {
         readonly GameRunner runner;
         readonly VisualElement body;
+        readonly Carousel scroll;
         OfflineReport shownReport;
 
         public OfflineModal(GameRunner runner) : base("modal-layer")
@@ -66,8 +67,11 @@ namespace Rovlem.Unity.UI
             this.runner = runner;
             var dialog = Ui.Div("card", "modal");
             dialog.Add(Ui.Text("Welcome back", "h1"));
-            body = Ui.Div("modal-body");
-            dialog.Add(body);
+            // A long report scrolls (Carousel sized to its content) once the dialog hits its max-height; Collect stays visible.
+            scroll = new Carousel("modal-scroll") { FitContent = true };
+            body = scroll.Content;
+            body.AddToClassList("modal-body");
+            dialog.Add(scroll);
             dialog.Add(Ui.Btn("Collect", () => runner.PendingOfflineReport = null, "btn-primary", "modal-ok"));
             Root.Add(dialog);
             Ui.Show(Root, false);
@@ -80,6 +84,7 @@ namespace Rovlem.Unity.UI
             if (r == null || r == shownReport) return;
             shownReport = r;
             Build(r, runner.Game.Content);
+            scroll.ScrollToStart();
         }
 
         void Build(OfflineReport r, GameContent c)

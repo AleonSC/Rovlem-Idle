@@ -180,7 +180,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
   a **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
-  **button** restyles `.btn` / `.btn-primary` (danger and toggle buttons keep their colours). Invalid or unowned equips fall back to the default.
+  **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger and toggle buttons keep their colours). Invalid or unowned equips fall back to the default.
   Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxLayer`
   (`CosmeticFx.cs`): a Painter2D overlay in each card or button, or behind the content area, that follows the
   equipped id and takes its colours from `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
