@@ -124,7 +124,7 @@ namespace Rovlem.Unity.UI
     /// "[hourglass] 1.93s" on the left and "[star] +7 xp" on the right. Pair it with <see cref="Ui.LevelBadge"/>
     /// in the card's art for the level requirement. Call <see cref="SetStats"/> when the stats change and
     /// <see cref="Bar.Set"/> every frame (0 when idle). Add the "action-timer-inline" class for the compact
-    /// "time / xp" box that sits beside a card's title.
+    /// "time / xp" box that sits under a card's title.
     /// </summary>
     public sealed class ActionTimer : Bar
     {
