@@ -104,7 +104,7 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class HeaderAttribute : Attribute { public HeaderAttribute(string h) { } }
     [AttributeUsage(AttributeTargets.Field)] public class SerializeField : Attribute { }
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
-    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; }
+    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } }
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } }
@@ -147,7 +147,11 @@ namespace UnityEngine.UIElements
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
     public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize }
     public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
-    public struct Length { public static Length Percent(float v) { return new Length(); } }
+    public struct Length { public static Length Percent(float v) { return new Length(); } public static implicit operator Length(float f) { return new Length(); } }
+    public struct Translate { public Translate(Length x, Length y) { } }
+    public struct Scale { public Scale(Vector2 s) { } }
+    public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } }
+    public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
@@ -163,6 +167,8 @@ namespace UnityEngine.UIElements
         public StyleLength width, height, left, top, right, bottom, marginLeft;
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor;
         public StyleFloat opacity;
+        public StyleTranslate translate;
+        public StyleScale scale;
         public StyleEnum<DisplayStyle> display;
         public StyleBackground backgroundImage;
     }

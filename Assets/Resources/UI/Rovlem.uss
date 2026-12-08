@@ -324,6 +324,67 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .slot-empty:hover { border-color: var(--border); }
 .slot-empty .slot-portrait { background-color: rgba(0, 0, 0, 0); }
 
+/* ---------------- Transitions (Transitions.cs sets the motion) ---------------- */
+
+.transitions { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* Launch splash: embers, dropping letters, blocky bar. */
+.splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.splash-embers {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.5;
+    background-color: var(--bg-ember); background-image: resource("Art/Backgrounds/bg_embers"); background-size: 128px 128px; background-repeat: repeat repeat;
+}
+.splash-center { align-items: center; }
+.splash-title { flex-direction: row; margin-left: 22px; }
+.splash-letter { font-size: 84px; -unity-font-style: bold; color: var(--gold); margin-right: 22px; text-shadow: 0 4px 0 var(--brand-shadow); opacity: 0; }
+.splash-subtitle { font-size: 16px; color: var(--text-dim); letter-spacing: 6px; -unity-font-style: italic; margin-top: 4px; opacity: 0; }
+.splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
+.splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
+.splash-tip { font-size: 13px; color: var(--text-dim); margin-top: 14px; opacity: 0; }
+
+/* Keep doors: each half shows its part of one full-width wall, so they meet without a seam. */
+.door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.door-left { left: 0; }
+.door-right { right: 0; }
+.door-wall {
+    position: absolute; top: 0; bottom: 0; width: 200%;
+    background-color: var(--bg-deep); background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--hero-wall-tint);
+}
+.door-left .door-wall { left: 0; }
+.door-right .door-wall { left: -100%; }
+.door-seal {
+    position: absolute; left: 50%; top: 9%; width: 112px; height: 112px; margin-left: -56px;
+    align-items: center; justify-content: center; border-radius: 56px;
+    background-color: var(--panel); border-width: 3px; border-color: var(--gold);
+}
+.door-seal-sprite { width: 84px; height: 84px; }
+.door-info { position: absolute; left: 50%; top: 9%; width: 480px; margin-left: -240px; margin-top: 132px; }
+.door-title { font-size: 26px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.door-subtitle { font-size: 14px; color: var(--text-dim); -unity-text-align: middle-center; margin: 4px 0 12px 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.door-bar { height: 6px; margin-bottom: 12px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 3px; overflow: hidden; }
+.door-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
+.door-row {
+    flex-direction: row; align-items: center; margin-bottom: 6px; padding: 7px 12px;
+    background-color: var(--scrim); border-width: 1px; border-color: var(--border); border-radius: 6px;
+    opacity: 0; translate: 0 8px; transition-property: opacity, translate; transition-duration: 0.25s;
+}
+.door-row.shown { opacity: 1; translate: 0 0; }
+.door-row-icon { width: 24px; height: 24px; margin-right: 10px; }
+.door-row-text { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: var(--text); white-space: normal; }
+.door-row-value { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); margin-left: 10px; }
+.door-row-badge {
+    font-size: 10px; -unity-font-style: bold; letter-spacing: 1px; margin-left: 8px; padding: 2px 6px; border-radius: 4px;
+    background-color: var(--gold); color: var(--on-gold);
+}
+.door-row-warn .door-row-text { color: var(--danger-light); }
+.door-row-extra .door-row-text { color: var(--gold-bright); font-size: 13px; }
+.door-items { flex-wrap: wrap; }
+.door-item { flex-direction: row; align-items: center; margin-right: 12px; }
+.door-item-count { font-size: 13px; -unity-font-style: bold; color: var(--text); margin-left: 4px; }
+.door-item-more { font-size: 12px; color: var(--text-dim); }
+.btn.door-collect { align-self: center; margin: 8px 0 0 0; width: 200px; height: 44px; font-size: 16px; letter-spacing: 3px; }
+
 /* ---------------- Game screen: top bar ---------------- */
 
 .game-screen { flex-direction: column; }
@@ -804,6 +865,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .hero-skills { margin-bottom: 14px; }
 .portrait .btn.hero-continue { width: 220px; height: 48px; font-size: 18px; }
 .portrait .hero-stat { white-space: normal; -unity-text-align: middle-center; }
+.portrait .splash-letter { font-size: 48px; margin-right: 10px; }
+.portrait .splash-title { margin-left: 10px; }
+.portrait .splash-bar { width: 240px; }
+.portrait .door-info { width: 92%; left: 4%; margin-left: 0; }
 .portrait .profile-side { width: auto; flex-grow: 1; padding: 18px 16px 16px 16px; }
 .portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
 .portrait .topbar-brand { display: none; }

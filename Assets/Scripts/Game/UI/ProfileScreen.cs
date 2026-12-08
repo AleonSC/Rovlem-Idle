@@ -13,6 +13,7 @@ namespace Rovlem.Unity.UI
     public sealed class ProfileScreen : Panel
     {
         readonly GameRunner runner;
+        readonly Transitions transitions;
         readonly VisualElement heroInfo;
         readonly Label slotsTitle;
         readonly VisualElement slots;
@@ -20,9 +21,10 @@ namespace Rovlem.Unity.UI
         string selectedId;
         string confirmDeleteId;
 
-        public ProfileScreen(GameRunner runner) : base("screen", "profile-screen")
+        public ProfileScreen(GameRunner runner, Transitions transitions) : base("screen", "profile-screen")
         {
             this.runner = runner;
+            this.transitions = transitions;
 
             var hero = Ui.Div("profile-hero");
             var brand = Ui.Div("brand");
@@ -103,7 +105,9 @@ namespace Rovlem.Unity.UI
                 }
                 heroInfo.Add(chips);
             }
-            heroInfo.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY", () => Try(() => runner.LoadProfile(id)), "btn-primary", "hero-continue"));
+            var name = p.Name;
+            heroInfo.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
+                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
             heroInfo.Add(Ui.Text((p.Activity ?? "Idle") + "  ·  " + Format.Duration(p.PlayTimeSeconds) + " played  ·  last played "
                 + Format.Ago(p.LastSavedUtc, DateTime.UtcNow), "hero-stat"));
         }
@@ -152,14 +156,19 @@ namespace Rovlem.Unity.UI
             field.textEdition.placeholder = "Name your adventurer…";
             field.textEdition.hidePlaceholderOnFocus = true;
             slot.Add(field);
-            slot.Add(Ui.Btn("BEGIN", () => Try(() => runner.CreateProfile(field.value)), "btn-primary"));
+            slot.Add(Ui.Btn("BEGIN", () =>
+            {
+                var name = field.value;
+                transitions.EnterGame(name == null ? null : name.Trim(), true, () => Try(() => runner.CreateProfile(name)));
+            }, "btn-primary"));
             return slot;
         }
 
-        void Try(Action a)
+        /// <summary>Runs a load; on failure shows the message under the slots and returns false.</summary>
+        bool Try(Action a)
         {
-            try { a(); Ui.SetText(error, ""); }
-            catch (Exception e) { Ui.SetText(error, e.Message); UnityEngine.Debug.LogException(e); }
+            try { a(); Ui.SetText(error, ""); return true; }
+            catch (Exception e) { Ui.SetText(error, e.Message); UnityEngine.Debug.LogException(e); return false; }
         }
     }
 }

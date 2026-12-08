@@ -27,6 +27,7 @@ namespace Rovlem.Unity.UI
         Skin skin;
         CosmeticFx fx;
         CursorSkin cursor;
+        Transitions transitions;
         Panel current;
         bool? portrait;
         bool narrow;
@@ -74,11 +75,13 @@ namespace Rovlem.Unity.UI
                     }
             }, TrickleDown.TrickleDown);
 
-            profileScreen = new ProfileScreen(Runner);
+            transitions = new Transitions(Runner);
+            app.Add(transitions.Root);
+            profileScreen = new ProfileScreen(Runner, transitions);
             gameScreen = new GameScreen(Runner);
             Runner.GameLoaded += g => ShowGame();
             Runner.GameUnloaded += ShowProfiles;
-            if (Runner.Game != null) ShowGame(); else ShowProfiles();
+            if (Runner.Game != null) ShowGame(); else { ShowProfiles(); transitions.PlaySplash(); }
         }
 
         void ShowProfiles()
@@ -100,6 +103,7 @@ namespace Rovlem.Unity.UI
             if (current != null) current.Root.RemoveFromHierarchy();
             current = panel;
             app.Add(panel.Root);
+            transitions.Root.BringToFront(); // transitions stay over every screen
             panel.OnShow();
         }
 
@@ -123,6 +127,7 @@ namespace Rovlem.Unity.UI
             fx.Tick(current == gameScreen ? Runner.Game : null);
             cursor.Tick(current == gameScreen ? Runner.Game : null);
             if (current != null) current.Refresh();
+            transitions.Tick();
             HoverCard.Tick();
         }
 

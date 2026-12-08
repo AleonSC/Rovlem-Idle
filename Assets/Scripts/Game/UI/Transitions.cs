@@ -1,0 +1,321 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
+    /// <list type="bullet">
+    /// <item>Launch splash: embers, ROVLEM letters dropping in, a blocky loading bar, then a fade to the profile screen.</item>
+    /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close, the profile loads behind them,
+    /// a seal and "Welcome back" show (with the offline report, if there is one), then the doors open on the game.</item>
+    /// </list>
+    /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
+    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Rovlem.uss ("Transitions"). Click skips the splash.
+    /// </summary>
+    public sealed class Transitions
+    {
+        public readonly VisualElement Root;
+        readonly GameRunner runner;
+
+        // Splash
+        const float SplashLength = 2.9f;
+        readonly VisualElement splash, splashSub, splashBar, splashBarFill, splashTip;
+        readonly List<Label> letters = new List<Label>();
+        float splashStart = -1;
+
+        // Doors
+        enum Doors { Idle, Closing, Shut, Opening }
+        const float DoorSeconds = 0.5f;
+        readonly VisualElement doorLeft, doorRight, seal, info, rows, barFill;
+        readonly Label title, subtitle;
+        readonly Button collect;
+        Doors doors = Doors.Idle;
+        float phaseStart;
+        string enterName;
+        bool enterNew, hasReport;
+        Func<bool> load;
+        int rowsShown;
+
+        public bool Busy { get { return splashStart >= 0 || doors != Doors.Idle; } }
+
+        public Transitions(GameRunner runner)
+        {
+            this.runner = runner;
+            Root = Ui.Div("transitions");
+            Root.pickingMode = PickingMode.Ignore;
+
+            // ---- Splash ----
+            splash = Ui.Div("splash");
+            var embers = Ui.Div("splash-embers");
+            CosmeticFx.Pin(embers, "bg_embers");
+            splash.Add(embers);
+            var center = Ui.Div("splash-center");
+            var word = Ui.Div("splash-title");
+            foreach (char ch in "ROVLEM")
+            {
+                var l = Ui.Text(ch.ToString(), "splash-letter");
+                letters.Add(l);
+                word.Add(l);
+            }
+            center.Add(word);
+            splashSub = Ui.Text("an idle adventure", "splash-subtitle");
+            center.Add(splashSub);
+            splashBar = Ui.Div("splash-bar");
+            splashBarFill = Ui.Div("splash-bar-fill");
+            splashBar.Add(splashBarFill);
+            center.Add(splashBar);
+            splashTip = Ui.Text("Stoking the forge…", "splash-tip");
+            center.Add(splashTip);
+            splash.Add(center);
+            splash.RegisterCallback<ClickEvent>(e => { if (splashStart >= 0) splashStart = Math.Min(splashStart, Time.unscaledTime - (SplashLength - 0.3f)); });
+            Ui.Show(splash, false);
+            Root.Add(splash);
+
+            // ---- Doors: each half holds a double-width wall, offset so the two halves read as one wall (no seam). ----
+            doorLeft = Door("door-left");
+            doorRight = Door("door-right");
+            Root.Add(doorLeft);
+            Root.Add(doorRight);
+
+            seal = Ui.Div("door-seal");
+            seal.Add(Art.Sprite(Art.Character("player"), 0, "Player", "door-seal-sprite"));
+            Root.Add(seal);
+
+            info = Ui.Div("door-info");
+            title = Ui.Text("", "door-title");
+            subtitle = Ui.Text("", "door-subtitle");
+            var bar = Ui.Div("door-bar");
+            barFill = Ui.Div("door-bar-fill");
+            bar.Add(barFill);
+            rows = Ui.Div("door-rows");
+            collect = Ui.Btn("Collect", Open, "btn-primary", "door-collect");
+            info.Add(title);
+            info.Add(subtitle);
+            info.Add(bar);
+            info.Add(rows);
+            info.Add(collect);
+            Root.Add(info);
+            HideDoors();
+        }
+
+        static VisualElement Door(string side)
+        {
+            var d = Ui.Div("door", side);
+            d.Add(Ui.Div("door-wall"));
+            return d;
+        }
+
+        // ---------------- Splash ----------------
+
+        public void PlaySplash()
+        {
+            splashStart = Time.unscaledTime;
+            Ui.Show(splash, true);
+            Root.pickingMode = PickingMode.Position;
+            TickSplash(0);
+        }
+
+        void TickSplash(float t)
+        {
+            for (int i = 0; i < letters.Count; i++)
+            {
+                float k = Clamp01((t - 0.25f - 0.1f * i) / 0.45f);
+                letters[i].style.opacity = k;
+                letters[i].style.translate = new Translate(0, (1 - BackOut(k)) * -40f);
+            }
+            splashSub.style.opacity = Clamp01((t - 1.0f) / 0.35f);
+            float bar = Clamp01((t - 0.9f) / 1.5f);
+            splashBar.style.opacity = Clamp01((t - 0.8f) / 0.2f);
+            splashTip.style.opacity = Clamp01((t - 1.0f) / 0.35f);
+            splashBarFill.style.width = Length.Percent(Mathf.Floor(bar * 12f) / 12f * 100f); // 12 blocky steps
+            splash.style.opacity = 1f - Clamp01((t - (SplashLength - 0.4f)) / 0.4f);
+            if (t >= SplashLength)
+            {
+                splashStart = -1;
+                Ui.Show(splash, false);
+                if (doors == Doors.Idle) Root.pickingMode = PickingMode.Ignore;
+            }
+        }
+
+        // ---------------- Doors ----------------
+
+        /// <summary>
+        /// Close the doors, run <paramref name="loadProfile"/> behind them (false = it failed and showed its own
+        /// error: the doors just open again), then greet <paramref name="name"/> and open on the game.
+        /// </summary>
+        public void EnterGame(string name, bool isNew, Func<bool> loadProfile)
+        {
+            if (doors != Doors.Idle) return;
+            enterName = string.IsNullOrEmpty(name) ? "adventurer" : name;
+            enterNew = isNew;
+            load = loadProfile;
+            SetPhase(Doors.Closing);
+            Root.pickingMode = PickingMode.Position;
+            Ui.Show(doorLeft, true);
+            Ui.Show(doorRight, true);
+            SetDoors(0);
+        }
+
+        void SetPhase(Doors p) { doors = p; phaseStart = Time.unscaledTime; }
+
+        void TickDoors(float t)
+        {
+            switch (doors)
+            {
+                case Doors.Closing:
+                    SetDoors(EaseInOut(Clamp01(t / DoorSeconds)));
+                    if (t >= DoorSeconds) Shut();
+                    break;
+                case Doors.Shut:
+                    float pop = Clamp01(t / 0.25f);
+                    seal.style.scale = new Scale(Vector2.one * BackOut(pop));
+                    info.style.opacity = Clamp01((t - 0.1f) / 0.25f);
+                    float barK = Clamp01((t - 0.15f) / (hasReport ? 0.8f : 0.5f));
+                    barFill.style.width = Length.Percent(barK * 100f);
+                    if (barK >= 1f)
+                    {
+                        // Report rows appear one after another, then Collect; no report: open on our own.
+                        int want = Math.Min(rows.childCount, (int)((t - 0.95f) / 0.22f) + 1);
+                        for (; rowsShown < want; rowsShown++) rows[rowsShown].AddToClassList("shown");
+                        if (hasReport && rowsShown >= rows.childCount) Ui.Show(collect, true);
+                        if (!hasReport && t >= 1.0f) Open();
+                    }
+                    break;
+                case Doors.Opening:
+                    float k = Clamp01(t / DoorSeconds);
+                    float fade = 1f - Clamp01(t / 0.2f);
+                    seal.style.opacity = fade;
+                    info.style.opacity = fade;
+                    SetDoors(1f - EaseInOut(k));
+                    if (k >= 1f)
+                    {
+                        HideDoors();
+                        doors = Doors.Idle;
+                        if (splashStart < 0) Root.pickingMode = PickingMode.Ignore;
+                    }
+                    break;
+            }
+        }
+
+        void Shut()
+        {
+            bool ok = load != null && load();
+            load = null;
+            if (!ok) { SetPhase(Doors.Opening); return; }
+
+            // The doors show the offline report in place of the "Welcome back" modal.
+            var report = runner.PendingOfflineReport;
+            runner.PendingOfflineReport = null;
+            hasReport = report != null;
+            Ui.SetText(title, (enterNew ? "Welcome, " : "Welcome back, ") + enterName);
+            string sub = enterNew ? "Your adventure begins" : "Your adventure continues";
+            if (report != null)
+            {
+                sub = "You were away for " + Format.Duration(report.SecondsAway);
+                if (report.Capped) sub += " (only " + GameRules.OfflineCapHours + "h counts)";
+            }
+            Ui.SetText(subtitle, sub);
+            BuildRows(report);
+            seal.style.opacity = 1;
+            seal.style.scale = new Scale(Vector2.zero);
+            info.style.opacity = 0;
+            barFill.style.width = Length.Percent(0);
+            Ui.Show(seal, true);
+            Ui.Show(info, true);
+            Ui.Show(collect, false);
+            SetPhase(Doors.Shut);
+        }
+
+        void Open()
+        {
+            if (doors != Doors.Shut) return;
+            SetPhase(Doors.Opening);
+        }
+
+        void BuildRows(OfflineReport r)
+        {
+            rows.Clear();
+            rowsShown = 0;
+            if (r == null || runner.Game == null) return;
+            var c = runner.Game.Content;
+            if (r.StopReason != null)
+                rows.Add(Row(null, "Stopped after " + Format.Duration(r.SecondsSimulated) + ": " + r.StopReason, null, null, "door-row-warn"));
+
+            var xp = new List<KeyValuePair<string, double>>(r.Xp);
+            xp.Sort((a, b) => b.Value.CompareTo(a.Value));
+            for (int i = 0; i < xp.Count && i < 4; i++)
+            {
+                var skill = c.Skill(xp[i].Key);
+                int[] lv;
+                string badge = r.Levels.TryGetValue(xp[i].Key, out lv) ? "LEVEL " + lv[1] : null;
+                rows.Add(Row(Art.Sprite(Art.Skill(xp[i].Key), 0, skill != null ? skill.Name : xp[i].Key, "door-row-icon"),
+                    skill != null ? skill.Name : xp[i].Key, "+" + Format.Compact(xp[i].Value) + " xp", badge, null));
+            }
+
+            var gained = Ui.Div("door-items");
+            int shown = 0, more = 0;
+            foreach (var kv in r.Items)
+            {
+                if (kv.Value <= 0) continue;
+                if (shown >= 6) { more++; continue; }
+                var chip = Ui.Div("door-item");
+                chip.Add(ItemIcon.Plain(c.Item(kv.Key), kv.Key, "icon-small"));
+                chip.Add(Ui.Text("+" + Format.Compact(kv.Value), "door-item-count"));
+                gained.Add(chip);
+                shown++;
+            }
+            if (more > 0) gained.Add(Ui.Text("+" + more + " more", "door-item-more"));
+            if (shown > 0) { gained.AddToClassList("door-row"); rows.Add(gained); }
+
+            var extras = new List<string>();
+            if (r.Kills > 0) extras.Add(r.Kills + " monsters defeated");
+            foreach (var p in r.Pets) extras.Add(p.Name + " joined you");
+            foreach (var a in r.Achievements) extras.Add(a.Name);
+            if (extras.Count > 0) rows.Add(Row(null, string.Join("  ·  ", extras.ToArray()), null, null, "door-row-extra"));
+        }
+
+        static VisualElement Row(VisualElement icon, string text, string value, string badge, string extra)
+        {
+            var row = Ui.Div("door-row");
+            if (extra != null) row.AddToClassList(extra);
+            if (icon != null) row.Add(icon);
+            row.Add(Ui.Text(text, "door-row-text"));
+            if (value != null) row.Add(Ui.Text(value, "door-row-value"));
+            if (badge != null) row.Add(Ui.Text(badge, "door-row-badge"));
+            return row;
+        }
+
+        /// <summary>0 = open (each half off its side), 1 = shut.</summary>
+        void SetDoors(float k)
+        {
+            doorLeft.style.translate = new Translate(Length.Percent(-100f * (1 - k)), 0);
+            doorRight.style.translate = new Translate(Length.Percent(100f * (1 - k)), 0);
+        }
+
+        void HideDoors()
+        {
+            Ui.Show(doorLeft, false);
+            Ui.Show(doorRight, false);
+            Ui.Show(seal, false);
+            Ui.Show(info, false);
+        }
+
+        // ---------------- Loop ----------------
+
+        /// <summary>Every frame from UiRoot.</summary>
+        public void Tick()
+        {
+            float now = Time.unscaledTime;
+            if (splashStart >= 0) TickSplash(now - splashStart);
+            if (doors != Doors.Idle) TickDoors(now - phaseStart);
+        }
+
+        static float Clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+        static float EaseInOut(float k) { return k * k * (3 - 2 * k); }
+        static float BackOut(float k) { const float s = 1.70158f; k -= 1; return k * k * ((s + 1) * k + s) + 1; }
+    }
+}
