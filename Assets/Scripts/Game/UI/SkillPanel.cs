@@ -214,7 +214,7 @@ namespace Rovlem.Unity.UI
                     theft.Add(Ui.Text("/", "theft-sep"));
                     var hit = Ui.Div("theft-stat");
                     hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Hit", "theft-icon"));
-                    hit.Add(Ui.Text("hits " + node.Theft.MaxHit, "theft-hit"));
+                    hit.Add(Ui.Text("hits " + node.Theft.MinHit + "–" + node.Theft.MaxHit, "theft-hit"));
                     theft.Add(hit);
                     body.Add(theft);
                 }

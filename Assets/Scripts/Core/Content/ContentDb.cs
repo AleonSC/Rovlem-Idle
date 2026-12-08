@@ -90,28 +90,28 @@ namespace Rovlem
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
-            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 10, 3, Coins(1, 3),
+            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 18, 3, Coins(2, 6),
+            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 6),
                 new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 30, 4, Coins(3, 9),
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 9),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
                 new Drop("bar_steel", 1, 1, 0.02));
-            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 40, 4, Coins(5, 15),
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(5, 15),
                 new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005));
-            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 60, 5, Coins(8, 20),
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(8, 20),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.02));
-            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 90, 5, Coins(15, 35),
+            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(15, 35),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
                 new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01));
-            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 120, 6, Coins(25, 60),
+            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(25, 60),
                 new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.12), new Drop("bar_starsteel", 1, 1, 0.05),
                 new Drop("gold_ring", 1, 1, 0.02));
-            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 140, 6, Coins(60, 120),
+            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(60, 120),
                 new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
                 new Drop("moonray", 1, 1, 0.15));
 
@@ -511,12 +511,12 @@ namespace Rovlem
 
         static Drop Coins(int min, int max) { return new Drop(ItemIds.Coins, min, max); }
 
-        /// <summary>A pickpocket target: loot on success; on failure 1..maxHit damage and a stun.</summary>
-        static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int maxHit, double stun, params Drop[] loot)
+        /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit damage (mastery-weighted) and a stun.</summary>
+        static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, params Drop[] loot)
         {
             var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
             n.Outputs.AddRange(loot);
-            n.Theft = new TheftDef { MaxHit = maxHit, StunSeconds = stun };
+            n.Theft = new TheftDef { MinHit = minHit, MaxHit = maxHit, StunSeconds = stun };
             return n;
         }
 

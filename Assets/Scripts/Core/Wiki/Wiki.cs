@@ -492,7 +492,7 @@ namespace Rovlem
                 p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught hurts and stuns you.";
                 var t = p.NewSection("Pickpocketing");
                 t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (50% at level " + n.LevelRequired + ", +1% per level, +0.5% per mastery, up to 100%)");
-                t.Add("When caught", "1–" + n.Theft.MaxHit + " damage and stunned for " + Format.Seconds(n.Theft.StunSeconds));
+                t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " damage (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
 

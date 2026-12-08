@@ -225,7 +225,7 @@ namespace Rovlem
                     if (n.LevelRequired == 1) startable = true;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
                     else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
-                    if (n.Theft != null) need(n.Theft.MaxHit > 0 && n.Theft.StunSeconds > 0, n.Id + ": theft needs MaxHit and StunSeconds > 0");
+                    if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }

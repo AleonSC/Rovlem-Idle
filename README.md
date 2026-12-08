@@ -85,7 +85,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
   and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
-  take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
+  take min..max-hit damage (e.g. Farmer 2–10) and are stunned 3–5 s. The hit leans high on a new NPC and
+  low once mastered (`TheftDef.RollHit`: roll^3 at mastery 99, roll^(1/3) at mastery 1; average ~75% → ~25% up the range). You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
 - **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step

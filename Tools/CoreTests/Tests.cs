@@ -73,6 +73,7 @@ static class Tests
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
+        Run("Thieving: hit range leans low with mastery", TheftHitRange);
         Run("Thieving offline", TheftOffline);
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: skip, pause, save, offline", QueueMore);
@@ -1518,6 +1519,28 @@ static class Tests
         Check(noble.Theft != null && noble.LevelRequired == 50, "noble is a mark");
     }
 
+    static void TheftHitRange()
+    {
+        var t = content.Node("thieving", "npc_farmer").Theft;
+        Check(t.MinHit == 2 && t.MaxHit == 10, "farmer hits 2-10");
+        foreach (int m in new[] { 1, 50, 99 })
+        {
+            Check(t.RollHit(0, m) == t.MinHit && t.RollHit(0.999999, m) == t.MaxHit, "roll covers min..max at mastery " + m);
+            int prev = 0;
+            for (double u = 0; u < 1; u += 0.01) { int h = t.RollHit(u, m); Check(h >= prev && h >= t.MinHit && h <= t.MaxHit, "monotonic, in range"); prev = h; }
+        }
+        Check(t.RollHit(0.5, 1) > t.RollHit(0.5, 50) && t.RollHit(0.5, 50) > t.RollHit(0.5, 99), "same roll hits lower with mastery");
+        double a1 = t.AverageHit(1), a50 = t.AverageHit(50), a99 = t.AverageHit(99);
+        Check(a1 > a50 && a50 > a99, "average falls with mastery: " + a1 + " " + a50 + " " + a99);
+        Check(Math.Abs(a50 - 6) < 0.2, "mid mastery is about even: " + a50);
+        // Average matches sampling.
+        double sum = 0; int n = 100000;
+        for (int i = 0; i < n; i++) sum += t.RollHit((i + 0.5) / n, 99);
+        Check(Math.Abs(sum / n - a99) < 0.01, "AverageHit matches the roll: " + sum / n + " vs " + a99);
+        foreach (var node in content.Skill("thieving").Nodes)
+            Check(node.Theft.MinHit >= 1 && node.Theft.MinHit < node.Theft.MaxHit, node.Id + ": real range");
+    }
+
     static void TheftPlay()
     {
         // Always succeed: coins and XP every 2.5 s.
@@ -1528,7 +1551,7 @@ static class Tests
         g.Tick(10);
         Check(g.State.Coins >= 4 * 1 && g.State.Skill("thieving").Xp == 4 * 6, "4 successes: coins and xp");
 
-        // Always fail: no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
+        // Always fail (roll 0.999 at mastery 1): no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
         g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
         int fails = 0, hurt = 0;
         g.ActionCompleted += i => { if (i.Failed) { fails++; hurt += i.Damage; } };
