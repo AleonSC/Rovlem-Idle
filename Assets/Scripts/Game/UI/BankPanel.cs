@@ -233,7 +233,7 @@ namespace Rovlem.Unity.UI
             detailCard.Clear();
             detailCount = game.State.Bank.Count(selectedId);
             var item = game.Content.Item(selectedId);
-            var tip = HoverCard.ItemTip(selectedId);
+            var tip = HoverCard.Tip(WikiKind.Item, selectedId);
             if (tip != null) HoverCard.Fill(detailCard, tip, ItemIcon.Make(item, selectedId, "icon-large"));
         }
 

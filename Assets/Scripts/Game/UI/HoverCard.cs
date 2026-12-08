@@ -147,10 +147,10 @@ namespace Rovlem.Unity.UI
             return true;
         }
 
-        /// <summary>The loaded game's simple item card (the same one as on hover), or null.</summary>
-        public static WikiPage ItemTip(string itemId)
+        /// <summary>The loaded game's simple card for (kind, id), the same one as on hover, or null.</summary>
+        public static WikiPage Tip(WikiKind kind, string id)
         {
-            return wiki == null || game == null ? null : wiki.Tip(WikiKind.Item, itemId, game);
+            return wiki == null || game == null ? null : wiki.Tip(kind, id, game);
         }
 
         /// <summary>Lay out a card: icon, name and subtitle, summary, then each section's rows. Used by the
