@@ -1319,6 +1319,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
    second and "border-right-color" the third (no border is drawn). */
 .fx-layer { position: absolute; left: -12px; top: -12px; right: -12px; bottom: -12px; }
 .fx-layer.fx-fill { left: 0; top: 0; right: 0; bottom: 0; }
+/* Holds a .fx-<id> class inside .app so buttons and labels (FxText) can read its colours; never visible. */
+.fx-probe { position: absolute; width: 0; height: 0; visibility: hidden; }
 .fx-frame_neon_trail { color: var(--neon-cyan); border-left-color: var(--neon-cyan-pale); }
 .fx-frame_back_glow { color: var(--neon-pink); }
 .fx-frame_twin_comets { color: var(--neon-pink); border-left-color: var(--neon-cyan); }
