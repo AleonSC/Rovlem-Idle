@@ -16,16 +16,27 @@ namespace Rovlem
             return accuracy / (2 * (evasion + 1));
         }
 
-        /// <summary>Your max hit now: Strength level plus gear.</summary>
+        /// <summary>The spell each swing casts, or null when fighting in melee.</summary>
+        public static SpellDef Casting(GameContent c, GameState s)
+        {
+            return s.CombatStyle == CombatStyle.Magic ? Spells.Active(c, s) : null;
+        }
+
+        /// <summary>Your max hit now: the spell's in Magic style, else Strength level plus gear.</summary>
         public static int PlayerMaxHit(GameContent c, GameState s)
         {
+            var sp = Casting(c, s);
+            if (sp != null) return sp.MaxHit;
             return PlayerMaxHit(s.Level(SkillIds.Strength), Gear.Totals(c, s).Strength);
         }
 
-        /// <summary>Chance each of your swings hits this monster (Attack level and gear accuracy vs its Defence).</summary>
+        /// <summary>Chance each of your swings hits this monster: Attack level and gear accuracy (Magic: Magic level and
+        /// the spell's accuracy) vs its Defence.</summary>
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
         {
-            return HitChance(Rating(s.Level(SkillIds.Attack), Gear.Totals(c, s).Accuracy), Rating(m.DefenceLevel));
+            var sp = Casting(c, s);
+            double acc = sp != null ? Rating(s.Level(SkillIds.Magic), sp.Accuracy) : Rating(s.Level(SkillIds.Attack), Gear.Totals(c, s).Accuracy);
+            return HitChance(acc, Rating(m.DefenceLevel));
         }
 
         /// <summary>Chance each of its swings hits you (its Attack vs your Defence level and gear defence).</summary>
@@ -140,6 +151,13 @@ namespace Rovlem
         {
             if (!MonsterAlive) return;
             var st = Game.State;
+            var spell = CombatFormulas.Casting(Game.Content, st);
+            if (spell != null)
+            {
+                // Every cast uses its glyphs, hit or miss. Out of glyphs: the fight stops.
+                if (!st.Bank.TryRemoveAll(spell.Glyphs)) { Game.StopAction("Out of glyphs for " + spell.Name); return; }
+                st.Stats.Add(Stat.SpellsCast, 1);
+            }
             double chance = CombatFormulas.PlayerHitChance(Game.Content, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
             if (hit.Hit)
@@ -195,6 +213,7 @@ namespace Rovlem
             {
                 case CombatStyle.Strength: return SkillIds.Strength;
                 case CombatStyle.Defence: return SkillIds.Defence;
+                case CombatStyle.Magic: return SkillIds.Magic;
                 default: return SkillIds.Attack;
             }
         }

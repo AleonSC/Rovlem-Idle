@@ -39,7 +39,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
-- **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
+- **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence/Magic) + Hitpoints. Auto-eats the chosen food.
+- **Magic** (`Core/Combat/Spells.cs`, `ContentDb.MagicSpells`): the Magic style casts the picked spell on every swing.
+  Each cast uses its glyphs (Inscription), hit or miss; out of glyphs, the fight stops (and won't start). Accuracy is
+  Magic level + the spell's bonus, max hit is the spell's: Strength and weapons don't count, armour does. Spells: Air
+  Bolt (1), Water Bolt (10), Earth Bolt (20), Fire Bolt (30), Storm Blast (45), Frost Blast (60), Void Wave (75),
+  Soul Surge (90), max hit 25 to 210. Pick one in Combat → Spell (chips show casts left). Saved as `"spell"` in
+  `"combat"`; a spell above your level falls back to Air Bolt.
   Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
   Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
@@ -83,8 +89,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
   Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
   **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
-  (birch 1, oak 2, yew 3, silverbark 4, elder 6; `ContentDb.Barks`). XP is per action. Glyphs are the future
-  ammo for Magic; for now they sell.
+  (birch 1, oak 2, yew 3, silverbark 4, elder 6; `ContentDb.Barks`). XP is per action. Glyphs are Magic's
+  ammo (see Combat).
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).

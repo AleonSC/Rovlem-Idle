@@ -21,6 +21,7 @@ namespace Rovlem
         public const string Strength = "strength";
         public const string Defence = "defence";
         public const string Hitpoints = "hitpoints";
+        public const string Magic = "magic";
     }
 
     public sealed class SkillDef

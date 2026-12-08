@@ -380,6 +380,7 @@ namespace Rovlem.Unity.UI
                 return total == 0 ? "-" : LogUi.Pct(h / total) + "  (" + Format.Whole(total) + " swings)";
             });
             Row(cb, "Damage dealt", () => Format.Whole(s.Get(Stat.DamageDealt)));
+            Row(cb, "Spells cast", () => Format.Whole(s.Get(Stat.SpellsCast)));
             Row(cb, "Damage taken", () => Format.Whole(s.Get(Stat.DamageTaken)));
             Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)) + "  (" + Format.Whole(s.Get(Stat.HpHealed)) + " HP healed)");
             Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));

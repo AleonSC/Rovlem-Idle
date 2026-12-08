@@ -109,6 +109,7 @@ namespace Rovlem
         {
             var m = Content.Monster(monsterId);
             reason = m == null ? "Unknown monster " + monsterId : null;
+            if (reason == null) reason = MissingGlyphs();
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, GameRules.PlayerAttackSeconds, -1));
@@ -601,6 +602,24 @@ namespace Rovlem
         // ---------------- Combat settings ----------------
 
         public void SetCombatStyle(CombatStyle style) { State.CombatStyle = style; }
+
+        /// <summary>Pick the spell the Magic style casts. Null if picked, else why not (unknown, Magic level too low).</summary>
+        public string SetSpell(string spellId)
+        {
+            var sp = Content.Spell(spellId);
+            if (sp == null) return "Unknown spell";
+            if (State.Level(SkillIds.Magic) < sp.Level) return sp.Name + " needs Magic level " + sp.Level;
+            State.SpellId = sp.Id;
+            return null;
+        }
+
+        /// <summary>Magic style without the glyphs for one cast: why combat can't start. Null otherwise.</summary>
+        public string MissingGlyphs()
+        {
+            var sp = CombatFormulas.Casting(Content, State);
+            if (sp == null || State.Bank.HasAll(sp.Glyphs)) return null;
+            return sp.Name + " needs " + Spells.Cost(Content, sp) + " per cast";
+        }
 
         /// <summary>Items that can be combat food right now: they heal and are in the bank.</summary>
         public List<ItemDef> FoodChoices()

@@ -1772,6 +1772,47 @@ def pet_octopus():
     return draw
 
 
+# ---------------------------------------------------------------- magic
+
+def icon_staff():
+    """Magic: a wooden staff topped with a glowing violet orb."""
+    def draw(c):
+        c.line([(0.20, 0.92), (0.62, 0.36)], hexc("#6b4426"), 0.08)
+        c.line([(0.22, 0.86), (0.58, 0.38)], hexc("#8a5a32"), 0.025)
+        c.poly([(0.56, 0.40), (0.60, 0.28), (0.70, 0.34)], hexc("#6b4426"))  # claw around the orb
+        c.circle(0.70, 0.26, 0.17, hexc("#6a3fb0"))
+        c.circle(0.70, 0.26, 0.12, hexc("#9b6ae0"))
+        c.circle(0.65, 0.21, 0.045, hexc("#e6d4ff"))
+        for x, y in ((0.40, 0.12), (0.90, 0.48), (0.88, 0.08)):  # sparks
+            c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc("#e6d4ff"))
+    return draw
+
+
+def pet_owl():
+    body, belly, dark = hexc("#8a6a4a"), hexc("#d8c4a0"), hexc("#4a3423")
+
+    def draw(c):
+        c.ellipse(0.24, 0.30, 0.76, 0.90, body)
+        c.ellipse(0.34, 0.50, 0.66, 0.88, belly)
+        for y in (0.60, 0.70, 0.80):
+            c.line([(0.42, y), (0.58, y)], shade(belly, 0.8), 0.02)  # chest bars
+        c.poly([(0.26, 0.34), (0.30, 0.16), (0.40, 0.30)], body)  # ear tufts
+        c.poly([(0.74, 0.34), (0.70, 0.16), (0.60, 0.30)], body)
+        c.circle(0.40, 0.40, 0.09, (245, 236, 210, 255))  # face discs
+        c.circle(0.60, 0.40, 0.09, (245, 236, 210, 255))
+        c.circle(0.40, 0.40, 0.045, hexc("#e2b23f"))
+        c.circle(0.60, 0.40, 0.045, hexc("#e2b23f"))
+        c.circle(0.40, 0.40, 0.02, (20, 14, 10, 255))
+        c.circle(0.60, 0.40, 0.02, (20, 14, 10, 255))
+        c.poly([(0.47, 0.46), (0.53, 0.46), (0.50, 0.54)], hexc("#e8a533"))  # beak
+        c.poly([(0.30, 0.14), (0.50, -0.02), (0.70, 0.14)], hexc("#6a3fb0"))  # wizard hat
+        c.rect(0.28, 0.12, 0.72, 0.16, hexc("#4f2f88"))
+        c.rect(0.48, 0.04, 0.52, 0.08, hexc("#f2d23c"))  # star
+        c.line([(0.36, 0.90), (0.36, 0.96)], dark, 0.03)
+        c.line([(0.64, 0.90), (0.64, 0.96)], dark, 0.03)
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -1935,6 +1976,8 @@ SUBJECTS = {
     **{"bark_" + b: ("Items", bark(*v)) for b, v in BARKS.items()},
     **{"glyph_" + g: ("Items", glyph(g)) for g in GLYPHS},
     "inscription": ("Skills", icon_quill()),
+    "magic": ("Skills", icon_staff()),
+    "pet_magic": ("Pets", pet_owl()),
     "pet_inscription": ("Pets", pet_octopus()),
     **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
 }
