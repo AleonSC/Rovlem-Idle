@@ -62,6 +62,8 @@ namespace Rovlem.Unity.UI
             {
                 case CosmeticSlot.Theme: return "THEMES";
                 case CosmeticSlot.Frame: return "FRAMES";
+                case CosmeticSlot.Background: return "BACKGROUNDS";
+                case CosmeticSlot.Button: return "BUTTONS";
                 default: return slot.ToString().ToUpperInvariant();
             }
         }
@@ -93,7 +95,9 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Theme: swatches inside an element carrying the theme class, so they read its variables.
-        /// Frame: a mini card styled by ".frame-swatch.&lt;id&gt;".</summary>
+        /// Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
+        /// Button: a main and a plain button styled by ".btn-swatch.&lt;id&gt;" (not .btn, so the equipped look
+        /// doesn't reach them). Moving cosmetics get a pinned <see cref="CosmeticFx"/> layer.</summary>
         static VisualElement Preview(CosmeticDef c)
         {
             if (c.Slot == CosmeticSlot.Theme)
@@ -104,10 +108,29 @@ namespace Rovlem.Unity.UI
                 return p;
             }
             var frame = Ui.Div("cosmetic-preview");
+            if (c.Slot == CosmeticSlot.Background)
+            {
+                var tile = Ui.Div("bg-swatch", c.Id);
+                CosmeticFx.Pin(tile, c.Id, true);
+                frame.Add(tile);
+                return frame;
+            }
+            if (c.Slot == CosmeticSlot.Button)
+            {
+                frame.AddToClassList("cosmetic-buttons");
+                foreach (var b in new[] { Ui.Text("Chop", "btn-swatch", "primary", c.Id), Ui.Text("Sell", "btn-swatch", c.Id) })
+                {
+                    b.pickingMode = PickingMode.Ignore;
+                    CosmeticFx.Pin(b, c.Id, false);
+                    frame.Add(b);
+                }
+                return frame;
+            }
             var mini = Ui.Div("frame-swatch", c.Id);
             mini.Add(Ui.Div("frame-swatch-line", "short"));
             mini.Add(Ui.Div("frame-swatch-line"));
             mini.Add(Ui.Div("frame-swatch-line"));
+            CosmeticFx.Pin(mini, c.Id, false);
             frame.Add(mini);
             return frame;
         }
