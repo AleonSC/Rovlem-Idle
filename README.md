@@ -143,7 +143,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
-  - Speed = workers × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
+  - **Overtime** (card under the strips, `Game.BuyOvertime`): with at least one hired worker, pay for 1 h shifts
+    (up to 8 h booked). Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
+    that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
+    skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
+    (additive). Tuning in `GameRules.Overtime*`.
+  - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
   Count, Category) and the **Placeholders** switch over the grid; a lock toggle per item (padlock on its tile). The

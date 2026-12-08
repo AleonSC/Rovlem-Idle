@@ -1163,6 +1163,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .boost-summary .header-col { margin-left: 12px; }
 /* Upgrades: one strip of tiles per group; the selected tile's details sit in the bar under the list. */
 .shop-strips { padding: 0; }
+.overtime-card { flex-direction: row; align-items: center; margin-top: 12px; }
+.overtime-card.active { border-color: var(--gold); }
+.overtime-icon { width: 64px; height: 64px; flex-shrink: 0; }
+.overtime-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px; }
+.overtime-col .dim { white-space: normal; margin-top: 2px; }
+.overtime-left { margin-top: 6px; color: var(--text-dim); }
+.overtime-card.active .overtime-left { color: var(--gold); -unity-font-style: bold; }
+.overtime-bar { margin-top: 4px; height: 6px; }
+.overtime-card .buy-wrap { align-self: center; }
+.portrait .overtime-card { flex-wrap: wrap; }
+.portrait .overtime-icon { width: 48px; height: 48px; }
 .shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
 .shop-strip:first-child { border-top-width: 0; }
 .shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }

@@ -61,6 +61,8 @@ namespace Rovlem
         public event Action ActiveClicked;
         public event Action<PetDef> PetFound;
         public event Action<UpgradeDef> UpgradeBought;
+        /// <summary>A skill's overtime ran out (skill id).</summary>
+        public event Action<string> OvertimeEnded;
         /// <summary>A cosmetic was unlocked or equipped (the UI re-skins on its own; this is for toasts).</summary>
         public event Action<CosmeticDef> CosmeticsChanged;
         /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>

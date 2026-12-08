@@ -77,6 +77,54 @@ namespace Rovlem
             return true;
         }
 
+        // ---------------- Overtime ----------------
+        // Pay a skill's hired workers for a shift of overtime: each works faster until it runs out. The time only
+        // runs down while that skill is trained (SkillAction.Tick), so offline too.
+
+        /// <summary>Coins for one shift: a share of what the skill's hired workers cost. 0 with no workers.</summary>
+        public long OvertimeCost(string skillId)
+        {
+            long paid = 0;
+            foreach (var u in Content.UpgradesForSkill(skillId))
+                if (u.Kind == UpgradeKind.Worker && State.UpgradeLevel(u.Id) > 0) paid += u.CostAt(0);
+            return (long)Math.Round(paid * GameRules.OvertimeCostShare);
+        }
+
+        /// <summary>Null if a shift can be bought now, else why not.</summary>
+        public string CanBuyOvertime(string skillId)
+        {
+            if (Boosts(skillId).Hired == 0) return "Hire a worker first";
+            if (State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds > GameRules.OvertimeMaxSeconds + 1e-6)
+                return "Up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h can be booked";
+            long cost = OvertimeCost(skillId);
+            if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        public bool BuyOvertime(string skillId, out string reason)
+        {
+            reason = CanBuyOvertime(skillId);
+            if (reason != null) return false;
+            long cost = OvertimeCost(skillId);
+            State.Bank.TryRemove(ItemIds.Coins, cost);
+            State.Overtime[skillId] = State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds;
+            State.Stats.Add(Stat.CoinsSpent, cost);
+            State.Stats.Add(Stat.OvertimeCoins, cost);
+            State.Stats.Add(Stat.OvertimeShifts, 1);
+            return true;
+        }
+
+        /// <summary>Uses up overtime while the skill is trained. Raises OvertimeEnded when it runs out.</summary>
+        internal void SpendOvertime(string skillId, double seconds)
+        {
+            double left = State.OvertimeLeft(skillId);
+            if (left <= 0 || seconds <= 0) return;
+            left -= seconds;
+            if (left > 1e-9) { State.Overtime[skillId] = left; return; }
+            State.Overtime.Remove(skillId);
+            if (OvertimeEnded != null) OvertimeEnded(skillId);
+        }
+
         // ---------------- Cosmetics ----------------
 
         public bool OwnsCosmetic(string cosmeticId)

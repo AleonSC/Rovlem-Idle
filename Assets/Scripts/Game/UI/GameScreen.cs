@@ -230,6 +230,7 @@ namespace Rovlem.Unity.UI
                 game.MasteryLevelUp -= OnMasteryLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
+                game.OvertimeEnded -= OnOvertimeEnded;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
                 game.DailyRolled -= OnDailyRolled;
@@ -257,6 +258,7 @@ namespace Rovlem.Unity.UI
             game.MasteryLevelUp += OnMasteryLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
+            game.OvertimeEnded += OnOvertimeEnded;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
             game.DailyRolled += OnDailyRolled;
@@ -392,6 +394,12 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating || stopReason == null) return;
             toasts.Show(stopReason, "toast-danger");
+        }
+
+        void OnOvertimeEnded(string skillId)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show(game.Content.Skill(skillId).Name + " overtime is over. Book more in the Shop", "toast-info", null, Art.Skill(skillId));
         }
 
         void OnPetFound(PetDef pet)
