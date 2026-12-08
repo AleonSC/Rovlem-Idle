@@ -29,7 +29,7 @@ namespace Rovlem.Unity.UI
             { "cursor_sword", new Look(0, 0, 0, Effect.None) },
             { "cursor_quill", new Look(0, 0, 0, Effect.InkBlot) },
             { "cursor_wand", new Look(4, 4, 5, Effect.Sparks) },
-            { "cursor_pickaxe", new Look(0, 0, 0, Effect.None) },
+            { "cursor_pickaxe", new Look(2, 2, 0, Effect.None) },
             { "cursor_torch", new Look(2, 1, 8, Effect.None) },
             { "cursor_glove", new Look(9, 1, 0, Effect.None) },
             { "cursor_neon_arrow", new Look(0, 0, 0, Effect.None) },
