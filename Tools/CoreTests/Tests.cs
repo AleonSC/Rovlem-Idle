@@ -646,8 +646,15 @@ static class Tests
         Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
         var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
         Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|25") && mon.Contains("Drops|"), "monster tip: " + mon);
+        var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
+        Check(monTip.Subtitle == "Monster" && monTip.Summary == null, "monster card subtitle/summary");
+        Check(!mon.Contains("Attack level") && !mon.Contains("Your kills"), "simple monster tip: " + mon);
+        foreach (var sec in monTip.Sections)
+            if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);
         var pet = TipText(wiki.Tip(WikiKind.Pet, "pet_mining", g));
         Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
+        var petTip = wiki.Tip(WikiKind.Pet, "pet_mining", g);
+        Check(petTip.Subtitle == "Pet" && petTip.Summary == null && !pet.Contains("Overview|Skill"), "simple pet tip: " + pet);
         Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
         foreach (var e in wiki.Entries)
         {
