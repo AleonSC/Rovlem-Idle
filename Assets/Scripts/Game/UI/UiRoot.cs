@@ -57,7 +57,7 @@ namespace Rovlem.Unity.UI
             root.Add(app);
             skin = new Skin(app);
             fx = new CosmeticFx(app);
-            HoverCard.Install(root);
+            HoverCard.Install(app); // inside .app so the colour theme reaches it
             cursor = new CursorSkin(root, app);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.

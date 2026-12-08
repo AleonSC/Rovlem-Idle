@@ -37,7 +37,8 @@ namespace Rovlem.Unity.UI
         static Vector2 pointer;
         static bool shown;
 
-        /// <summary>Create the card on top of everything (called once by UiRoot).</summary>
+        /// <summary>Create the card on top of everything (called once by UiRoot). <paramref name="root"/> is the
+        /// themed ".app" element, so the card follows the equipped colour theme.</summary>
         public static void Install(VisualElement root)
         {
             layer = Ui.Div("tooltip-layer");
@@ -131,7 +132,7 @@ namespace Rovlem.Unity.UI
             var name = Ui.Text(tip.Entry.Name, "tooltip-name");
             if (r.Kind == WikiKind.Monster) name.AddToClassList("tooltip-name-danger");
             col.Add(name);
-            col.Add(Ui.Text(tip.Entry.Subtitle ?? "", "dim", "small"));
+            col.Add(Ui.Text(tip.Subtitle ?? tip.Entry.Subtitle ?? "", "dim", "small"));
             head.Add(col);
             card.Add(head);
             if (!string.IsNullOrEmpty(tip.Summary)) card.Add(Ui.Text(tip.Summary, "tooltip-summary"));
@@ -141,11 +142,13 @@ namespace Rovlem.Unity.UI
                 foreach (var l in s.Lines)
                 {
                     var row = Ui.Div("tooltip-line");
-                    row.Add(Ui.Text(l.Label, "tooltip-label"));
-                    var v = Ui.Text(l.Value, "tooltip-value");
+                    var label = Ui.Text(l.Label, "tooltip-label");
+                    row.Add(label);
+                    // A bare name ("Fishing: Shrimp Spot") carries its own tone; otherwise the value does.
+                    var v = string.IsNullOrEmpty(l.Value) ? label : Ui.Text(l.Value, "tooltip-value");
                     if (l.Tone == Wiki.ToneGood) v.AddToClassList("good-text");
                     else if (l.Tone == Wiki.ToneBad) v.AddToClassList("danger-text");
-                    row.Add(v);
+                    if (v != label) row.Add(v);
                     card.Add(row);
                 }
             }
