@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -146,6 +146,22 @@ namespace Rovlem.Save
                     var hp = skills != null ? Json.GetObject(skills, SkillIds.Hitpoints) : null;
                     if (hp == null) return;
                     hp["xp"] = Math.Max(0, Json.GetDouble(hp, "xp") - XpTable.XpForLevel(GameRules.OldStartingHitpointsLevel));
+                },
+                // v5 -> v6: bird nests are searched from the bank, so the Crafting node that did it is gone. An action
+                // or queue step on it is dropped (you go idle), and so is its mastery. Crafting XP earned is kept.
+                [5] = d =>
+                {
+                    const string node = "search_bird_nest";
+                    var a = Json.GetObject(d, "action");
+                    if (a != null && Json.GetString(a, "node") == node) d.Remove("action");
+                    var active = Json.GetObject(d, "queueActive");
+                    if (active != null && Json.GetString(active, "node") == node) d.Remove("queueActive");
+                    var queue = Json.GetArray(d, "queue");
+                    if (queue != null) queue.RemoveAll(o => Json.GetString(o as Dictionary<string, object>, "node") == node);
+                    var skills = Json.GetObject(d, "skills");
+                    var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
+                    var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+                    if (mastery != null) mastery.Remove(node);
                 },
             };
 

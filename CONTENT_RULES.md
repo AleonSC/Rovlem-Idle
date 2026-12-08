@@ -40,6 +40,9 @@ pass. Finish the content instead.
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear. Add it in
       `ContentDb.CraftingRecipes` and its recipe id in `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
+- [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
+      `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
+      checks the drops).
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
 ## Skill (gathering or processing)

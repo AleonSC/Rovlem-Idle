@@ -55,6 +55,7 @@ namespace Rovlem
         // Items
         public static string ItemGained(string itemId) { return Key("item.gained.", itemId); }
         public static string ItemSold(string itemId) { return Key("item.sold.", itemId); }
+        public static string ItemSearched(string itemId) { return Key("item.searched.", itemId); }
         public const string CoinsFromSales = "coins.fromSales";
         public const string CoinsSpent = "coins.spent";
         public const string CoinsFromAchievements = "coins.fromAchievements";

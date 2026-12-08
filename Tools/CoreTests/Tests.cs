@@ -112,6 +112,7 @@ static class Tests
         Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
+        Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
@@ -2151,6 +2152,27 @@ static class Tests
         Check(again.Queue.Count == s.Queue.Count && again.Queue[0].Minutes == 90 && again.QueueActive.Elapsed == 600, "times saved");
     }
 
+    static void MigrateV5NestNode()
+    {
+        // The Crafting node that searched nests is gone: actions, queue steps and mastery on it are dropped.
+        var st = GameState.CreateNew("old", "Old", T0);
+        st.Skill("crafting").Xp = 500;
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 5L;
+        Func<string, Dictionary<string, object>> step = node => new Dictionary<string, object> {
+            { "kind", "skill" }, { "skill", "crafting" }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "search_bird_nest" }, { "timer", 0.5 } };
+        d["queueActive"] = step("search_bird_nest");
+        d["queue"] = new List<object> { step("search_bird_nest"), step("craft_totem_normal") };
+        var craft = Json.GetObject(Json.GetObject(d, "skills"), "crafting");
+        craft["mastery"] = new Dictionary<string, object> { { "search_bird_nest", 100.0 }, { "craft_totem_normal", 50.0 } };
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.CurrentAction == null && s.QueueActive == null, "action and running step dropped");
+        Check(s.Queue.Count == 1 && s.Queue[0].NodeId == "craft_totem_normal", "other steps kept");
+        Check(!s.Skill("crafting").MasteryXp.ContainsKey("search_bird_nest") && s.Skill("crafting").MasteryXp.ContainsKey("craft_totem_normal") && s.Skill("crafting").Xp == 500,
+            "its mastery goes, Crafting XP stays");
+    }
+
     static void CombatSettings()
     {
         var g = NewGame(5);
@@ -2699,14 +2721,20 @@ static class Tests
             Check(f.Totem.XpBonus > prev && f.Totem.XpBonus * f.Totem.Charges > 0, w + " beats the log before");
             prev = f.Totem.XpBonus;
         }
-        // Searching nests gives feathers and sometimes gems (lucky rng: every chance hits).
+        // Searching nests from the bank (no skill or level) gives feathers and sometimes gems (lucky rng: every chance hits).
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
-        g.State.Skill("crafting").Xp = XpTable.XpForLevel(10);
-        g.State.Bank.Add("bird_nest", 2);
+        g.State.Bank.Add("bird_nest", 3);
+        Check(content.Item("bird_nest").Contents != null && g.CanSearchItem("bird_nest") == null, "nests are searched from the bank at level 1");
+        foreach (var sk in content.SkillList) foreach (var n in sk.Nodes) Check(n.Inputs.TrueForAll(i => i.ItemId != "bird_nest"), "no skill node uses nests: " + n.Id);
+        var got = new List<ItemStack>();
+        Check(g.SearchItem("bird_nest", 2, got) == 2 && g.State.Bank.Count("bird_nest") == 1, "two searched, one left");
+        Check(g.State.Bank.Count("feather") >= 10 && g.State.Bank.Count("sapphire") == 2 && g.State.Bank.Count("gold_ring") == 2, "feathers and gems");
+        Check(got.Count == 3 && got.Find(x => x.ItemId == "sapphire").Count == 2, "what came out, one entry per item");
+        Check(g.State.Stats.Get(Stat.ItemSearched("bird_nest")) == 2 && g.State.Skill("crafting").Xp == 0, "counted, no XP");
+        Check(g.SearchItem("bird_nest", 99) == 1 && g.SearchItem("bird_nest", 1) == 0 && g.CanSearchItem("bird_nest") != null, "stops when out");
+        Check(g.SearchItem("feather", 1) == 0, "only searchable items");
+        Check(Completion.Sources(content, "sapphire").Contains("Searching: Bird Nest"), "completion log names the nest");
         string why;
-        Check(g.StartSkill("crafting", "search_bird_nest", out why), "search nests: " + why);
-        g.Tick(10);
-        Check(g.State.Bank.Count("feather") > 0 && g.State.Bank.Count("sapphire") > 0 && g.IsIdle, "feathers and gems, stops when out");
         // Jewellery: crafted, then worn in its own slots alongside a full set.
         var j = NewGame();
         j.State.Skill("crafting").Xp = XpTable.XpForLevel(40);

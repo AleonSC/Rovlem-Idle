@@ -55,6 +55,10 @@ namespace Rovlem
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);
+            foreach (var it in c.ItemList)
+                if (it.Contents != null)
+                    foreach (var d in it.Contents)
+                        if (d.ItemId == itemId && !list.Contains("Searching: " + it.Name)) list.Add("Searching: " + it.Name);
             if (itemId == ItemIds.Coins) list.Add("Selling items");
             return list;
         }

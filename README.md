@@ -94,9 +94,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Use one from the bank (`Game.UseTotem`); one of each kind is active, the same totem adds its charges, a different
     one replaces it. Charges are spent in `SkillAction`/`CombatAction`, so offline too. Saved as `"totems"`. The top
     bar shows each active totem with its charges left.
-  - **Search Bird Nest** (10): feathers, and sometimes a sapphire or gold ring.
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
+  - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
+    `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
 - **Woodcutting** trees: Normal (1), Oak (15), Willow (30), Maple (45), Yew (60), Ironwood (75), Elderwood (90).
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),

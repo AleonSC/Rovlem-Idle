@@ -96,6 +96,19 @@ namespace Rovlem.Unity.UI
             return coins;
         }
 
+        /// <summary>Search items from the bank (bird nests) and say what came out (nothing shown if none searched).</summary>
+        public long Search(Game game, string itemId, long count)
+        {
+            var gained = new List<ItemStack>();
+            long n = game.SearchItem(itemId, count, gained);
+            if (n <= 0) return 0;
+            var what = new List<string>();
+            foreach (var g in gained) what.Add(Format.Compact(g.Count) + " " + game.Content.ItemName(g.ItemId));
+            Show("Searched " + Format.Compact(n) + " " + game.Content.ItemName(itemId) + ": " + (what.Count > 0 ? string.Join(", ", what.ToArray()) : "nothing"),
+                "toast-info", null, Art.Item(itemId));
+            return n;
+        }
+
         public override void Refresh() { }
     }
 

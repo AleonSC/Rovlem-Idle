@@ -25,7 +25,10 @@ namespace Rovlem
             Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
             Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 70);
             Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 120);
-            Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30); // worth less than searching it (Crafting)
+            // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems).
+            // Worth less than searching it.
+            Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
+                new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02) };
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
@@ -455,7 +458,7 @@ namespace Rovlem
 
         /// <summary>
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, a bow (Ranged) and a staff
-        /// (Magic) per log, bird nest searching, metal amulets and the sapphire ring. Items are added here too, so the recipes and what they make stay together.
+        /// (Magic) per log, metal amulets and the sapphire ring. Items are added here too, so the recipes and what they make stay together.
         /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting)
         {
@@ -505,13 +508,6 @@ namespace Rovlem
                     Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra));
                 }
             }
-
-            // Searching nests: feathers always, sometimes a gem or a ring (the steady source of jewellery gems).
-            var nest = crafting.AddNode(new NodeDef { Id = "search_bird_nest", Name = "Search Bird Nest", LevelRequired = 10, ActionSeconds = 1.5, Xp = 20 });
-            nest.Inputs.Add(new ItemStack("bird_nest", 1));
-            nest.Outputs.Add(new Drop("feather", 5, 10));
-            nest.Outputs.Add(new Drop("sapphire", 1, 1, 0.10));
-            nest.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
 
             // Amulets: 2 bars + sapphires, worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
