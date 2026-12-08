@@ -232,55 +232,42 @@ namespace Rovlem.Unity.UI
         {
             detail.Clear();
             var st = game.State;
-            var content = game.Content;
             if (selected == null) { detail.Add(Ui.Text("Select an entry", "dim")); return; }
             string kind = selected.Substring(0, selected.IndexOf(':'));
             string id = selected.Substring(kind.Length + 1);
 
-            if (kind == "item")
+            // The same simple card as on hover, plus a "Completion log" row (pets: their "Found" row). Undiscovered items and pets keep
+            // their secret: "???" for the name, and for items only where to get them.
+            WikiKind wk = kind == "item" ? WikiKind.Item : kind == "pet" ? WikiKind.Pet : WikiKind.Monster;
+            bool has = kind == "item" ? Completion.HasItem(st, id) : kind == "pet" ? Completion.HasPet(st, id) : Completion.HasKilled(st, id);
+            var tip = HoverCard.Tip(wk, id);
+            if (tip == null) return;
+            bool secret = !has && wk != WikiKind.Monster;
+            var page = new WikiPage
             {
-                var it = content.Item(id);
-                bool has = Completion.HasItem(st, id);
-                DetailTop(Art.Item(id), has ? it.Name : "???", it.Category.ToString(), has);
-                if (has) detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), WikiKind.Item, id, null, false));
-                if (has)
-                {
-                    detail.Add(Ui.Text("Obtained: " + Format.Whole(st.Stats.Get(Stat.ItemGained(id))), "detail-line"));
-                    double sold = st.Stats.Get(Stat.ItemSold(id));
-                    if (sold > 0) detail.Add(Ui.Text("Sold: " + Format.Whole(sold), "detail-line"));
-                }
-                detail.Add(Ui.Text("Found by", "modal-section"));
-                foreach (var src in Completion.Sources(content, id)) detail.Add(Ui.Text(src, "dim"));
-            }
-            else if (kind == "pet")
+                Entry = new WikiEntry { Kind = tip.Entry.Kind, Id = id, Name = secret ? "???" : tip.Entry.Name },
+                Subtitle = tip.Subtitle, Summary = tip.Summary,
+            };
+            foreach (var sec in tip.Sections)
             {
-                var p = content.Pet(id);
-                bool has = Completion.HasPet(st, id);
-                var skill = content.Skill(p.SkillId);
-                DetailTop(Art.Load("Pets", id), has ? p.Name : "???", skill.Name + " pet", has);
-                detail.Add(Ui.Text("Found while training " + skill.Name + ".", "detail-line"));
-                detail.Add(Ui.Text("+" + Math.Round(p.XpBonus * 100) + "% " + skill.Name + " XP", has ? "good-text" : "dim"));
+                if (secret && wk == WikiKind.Item && sec.Title != "Where to get it") continue;
+                page.Sections.Add(sec);
             }
-            else
-            {
-                var m = content.Monster(id);
-                bool has = Completion.HasKilled(st, id);
-                DetailTop(Art.Monster(id), m.Name, m.Hitpoints + " HP", has);
-                detail.Add(Ui.Text("Killed: " + Format.Whole(st.Stats.Get(Stat.Kills(id))), "detail-line"));
-            }
-        }
+            var log = new WikiSection("Overview");
+            if (wk == WikiKind.Item && has) log.Add("Obtained in total", Format.Whole(st.Stats.Get(Stat.ItemGained(id))));
+            if (wk == WikiKind.Monster) log.Add("Killed", Format.Whole(st.Stats.Get(Stat.Kills(id))));
+            if (wk != WikiKind.Pet) // a pet's card already has its "Found" row
+                log.Add("Completion log", has ? "Logged" : "Not yet", null, has ? Wiki.ToneGood : Wiki.ToneBad);
+            // After the card's own top rows (Overview / Stats), before its lists.
+            int at = page.Sections.Count > 0 && (page.Sections[0].Title == "Overview" || page.Sections[0].Title == "Stats") ? 1 : 0;
+            page.Sections.Insert(at, log);
 
-        void DetailTop(Texture2D tex, string name, string sub, bool found)
-        {
-            var top = Ui.Div("row");
-            var sprite = Art.Sprite(tex, Art.Px2, name, "log-sprite");
-            sprite.EnableInClassList("locked-sprite", !found);
-            top.Add(sprite);
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(name, "h2"));
-            col.Add(Ui.Text(found ? sub + "  ·  logged" : sub + "  ·  not yet", found ? "good-text" : "dim"));
-            top.Add(col);
-            detail.Add(top);
+            var tex = wk == WikiKind.Item ? Art.Item(id) : wk == WikiKind.Pet ? Art.Load("Pets", id) : Art.Monster(id);
+            var sprite = Art.Sprite(tex, Art.Px2, page.Entry.Name, "log-sprite");
+            sprite.EnableInClassList("locked-sprite", !has);
+            HoverCard.Fill(detail, page, sprite, wk == WikiKind.Monster);
+            if (has || wk == WikiKind.Monster)
+                detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), wk, id, null, false));
         }
     }
 
