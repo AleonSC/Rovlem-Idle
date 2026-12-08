@@ -194,7 +194,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .btn-secondary { background-color: var(--panel-3); border-color: var(--gold-dark); color: var(--gold-bright); }
 .btn-ghost { background-color: rgba(0, 0, 0, 0); border-color: var(--border-light); color: var(--text-dim); }
 .btn-ghost:hover { color: var(--text); background-color: var(--panel-3); }
-.btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); }
+.btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-bright); }
 .btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
 .btn-toggle { color: var(--text-dim); }
 .btn-toggle.on { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); }
@@ -244,7 +244,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-color: var(--gold-dark); background-color: var(--bg-deep);
     font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright);
 }
-.locked .level-badge { border-color: var(--danger); color: var(--danger-text); }
+.locked .level-badge { border-color: var(--danger); color: var(--danger-bright); }
 
 /* ---------------- Text fields ---------------- */
 
@@ -488,7 +488,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
     justify-content: center; align-items: center;
 }
 .mastery-bar .mastery-text { font-size: 14px; color: var(--steel-light); margin-right: 5px; }
-.node-odds { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+/* Thieving: success / max hit box, styled like the ActionTimer box above it. */
+.theft-stats {
+    height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 5px;
+}
+.theft-stat { flex-direction: row; align-items: center; }
+.theft-sep { font-size: 11px; color: var(--text-faint); margin: 0 5px; }
+.theft-icon { width: 14px; height: 14px; margin-right: 4px; }
+.theft-success { font-size: 11px; -unity-font-style: bold; color: var(--good); }
+.theft-hit { font-size: 11px; -unity-font-style: bold; color: var(--danger-bright); }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }

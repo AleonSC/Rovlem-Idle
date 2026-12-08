@@ -1934,6 +1934,21 @@ def ui_assets():
             if ch != ".":
                 medal.putpixel((x, y), {"R": hexc("#6489b3"), "G": hexc("#8a6a2c"), "Y": hexc("#d9ad55"), "W": hexc("#fff0c4")}[ch])
     medal.save(os.path.join(d, "icon_mastery.png"))
+    # Thieving stat icons (node cards), shown at 2x: 7x7 green tick (success chance) and 7x7 red heart (max hit).
+    tick = Image.new("RGBA", (7, 7))
+    rows = [".......", "......L", ".....LG", "L...LG.", "GL.LG..", ".GLG...", "..G...."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                tick.putpixel((x, y), {"L": hexc("#a6e08a"), "G": hexc("#5fae4a")}[ch])
+    tick.save(os.path.join(d, "icon_success.png"))
+    heart = Image.new("RGBA", (7, 7))
+    rows = [".RR.RR.", "RWRRRRR", "RRRRRRD", "RRRRRRD", ".RRRRD.", "..RRD..", "...D..."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                heart.putpixel((x, y), {"R": hexc("#c9566b"), "D": hexc("#93384b"), "W": hexc("#f3a3b0")}[ch])
+    heart.save(os.path.join(d, "icon_hit.png"))
 
 
 # ---------------------------------------------------------------- background tiles

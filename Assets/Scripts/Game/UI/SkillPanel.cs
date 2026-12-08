@@ -162,7 +162,7 @@ namespace Rovlem.Unity.UI
             readonly Bar masteryBar;
             readonly ActionTimer timer;
             readonly Label status;
-            readonly Label odds;
+            readonly Label odds; // thieving only
             readonly Label lockText;
             readonly VisualElement sprite;
             long masteryStamp, haveStamp;
@@ -198,9 +198,22 @@ namespace Rovlem.Unity.UI
                 timer.SetColor(color);
                 titleRow.Add(timer);
                 body.Add(titleRow);
-                odds = Ui.Text("", "node-odds");
-                Ui.Show(odds, node.Theft != null);
-                body.Add(odds);
+                if (node.Theft != null)
+                {
+                    // Thieving: "[tick] 60% success / [heart] hits 10" box under the time / xp box.
+                    var theft = Ui.Div("row", "theft-stats");
+                    var ok = Ui.Div("theft-stat");
+                    ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
+                    odds = Ui.Text("", "theft-success");
+                    ok.Add(odds);
+                    theft.Add(ok);
+                    theft.Add(Ui.Text("/", "theft-sep"));
+                    var hit = Ui.Div("theft-stat");
+                    hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Hit", "theft-icon"));
+                    hit.Add(Ui.Text("hits " + node.Theft.MaxHit, "theft-hit"));
+                    theft.Add(hit);
+                    body.Add(theft);
+                }
 
                 if (node.Outputs.Count > 0)
                     body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs));
@@ -276,7 +289,7 @@ namespace Rovlem.Unity.UI
                 {
                     timer.SetStats(game.ActionSeconds(Node), Node.Xp);
                     if (Node.Theft != null)
-                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success · hits " + Node.Theft.MaxHit);
+                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
                     Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
