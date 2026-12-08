@@ -242,12 +242,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .action-box:hover { border-color: var(--gold-dark); }
 .action-box.pulse { scale: 0.985 0.985; border-color: var(--gold); }
 .action-box.idle .dot { background-color: var(--text-dim); }
-.action-col { flex-grow: 1; }
-.action-text { -unity-font-style: bold; }
+.action-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.action-text { -unity-font-style: bold; flex-shrink: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .action-hint { margin-left: 10px; font-size: 11px; color: var(--text-dim); -unity-font-style: italic; }
 .topbar-right { flex-direction: row; align-items: center; }
 .who { margin-right: 6px; align-items: flex-end; }
-.who-name { -unity-font-style: bold; color: var(--gold-bright); }
+.who-name { -unity-font-style: bold; color: var(--gold-bright); max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Narrow landscape (4:3, 16:10): UiRoot sets .narrow when the canvas is under 1500 px wide. */
+.narrow .topbar-brand, .narrow .action-hint { display: none; }
+.narrow .top-search { width: 150px; }
 
 /* ---------------- Game screen: sidebar ---------------- */
 
@@ -504,7 +507,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-miss { color: var(--text-dim); font-size: 16px; }
 .combat-settings { max-width: 620px; }
 .settings-row { margin: 4px 0; }
-.settings-label { width: 60px; color: var(--text-dim); font-size: 13px; }
+/* Scoped: the Settings panel has its own .settings-label (no fixed width). */
+.combat-settings .settings-label { width: 60px; }
 .settings-row .btn { margin-left: 0; margin-right: 6px; }
 .food-text { flex-grow: 1; }
 .monster-card { width: 300px; margin: 0 14px 14px 0; }
@@ -546,8 +550,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stat-cell { font-size: 13px; }
 .stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-.portrait .stat-cell-num { width: 52px; font-size: 11px; }
-.portrait .stat-cell-name { width: 110px; }
+/* Portrait: icon only for the skill (the name doesn't fit next to 7 columns). */
+.portrait .stat-cell-num { width: 54px; font-size: 10px; }
+.portrait .stat-cell-name { width: 40px; }
+.portrait .stat-cell-name > Label { display: none; }
+.portrait .stat-table-head .stat-cell { font-size: 10px; letter-spacing: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
 
 /* ---------------- Toasts ---------------- */
@@ -642,7 +649,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .sidebar { width: auto; height: 74px; border-right-width: 0; border-top-width: 1px; }
 .portrait .nav-section { display: none; }
 .portrait .nav-icon { margin-right: 6px; }
-.portrait .nav-item { width: 124px; margin-right: 4px; border-left-width: 0; border-bottom-width: 3px; }
+.portrait .nav-item { width: auto; min-width: 96px; flex-shrink: 0; margin-right: 4px; border-left-width: 0; border-bottom-width: 3px; }
+.portrait .nav-label, .portrait .nav-level { white-space: nowrap; }
+.portrait .nav-level { margin-left: 8px; }
 .portrait .nav-item.selected { border-bottom-color: var(--gold); }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
@@ -824,6 +833,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .queue-end { margin: 6px 0 0 34px; }
 .queue-warn { white-space: normal; -unity-font-style: normal; }
 .portrait .queue-row { flex-wrap: wrap; }
+/* Portrait: Start/Pause/Clear go under the title. */
+.portrait .queue-panel > .panel-header { flex-wrap: wrap; }
+.portrait .queue-panel > .panel-header > .header-col { flex-basis: 0; }
+.portrait .queue-buttons { width: 100%; margin: 8px 0 0 0; justify-content: flex-end; }
 .portrait .queue-row .header-col { min-width: 70%; }
 .node-title-row { justify-content: space-between; }
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
@@ -1013,7 +1026,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .window-head { align-items: center; margin-bottom: 12px; }
 .window-head .header-col { flex-grow: 1; margin-left: 12px; }
 .window-close { align-self: flex-start; }
-.window-body { flex-shrink: 1; }
+/* Body scrolls (Carousel sized to its content) once the window hits max-height. */
+.window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 
 /* Daily tasks */
 .daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }

@@ -27,6 +27,7 @@ namespace Rovlem.Unity.UI
         Skin skin;
         Panel current;
         bool? portrait;
+        bool narrow;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -134,6 +135,9 @@ namespace Rovlem.Unity.UI
         void UpdateOrientation()
         {
             bool p = Screen.height > Screen.width;
+            // Landscape canvas is 900 px tall, so its width is 900 x aspect: under 1500 (4:3, 16:10) the top bar is slimmed.
+            bool n = !p && Screen.height > 0 && Screen.width * 900f / Screen.height < 1500f;
+            if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
             if (portrait == p) return;
             portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.

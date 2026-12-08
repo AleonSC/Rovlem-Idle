@@ -50,6 +50,13 @@ namespace Rovlem.Unity.UI
         /// <summary>True from a drag past the threshold until the next press.</summary>
         public bool Dragged { get; private set; }
 
+        /// <summary>
+        /// Vertical only: the carousel is as tall as its list (the track is absolute, so it has no height of its own)
+        /// and only scrolls when a parent's max-height squeezes it. For lists in windows sized by their content.
+        /// </summary>
+        public bool FitContent;
+        float fitHeight = -1;
+
         /// <summary>Pixels one chevron click scrolls (about three items).</summary>
         public float Step = 150f;
 
@@ -188,6 +195,11 @@ namespace Rovlem.Unity.UI
             {
                 float onScreen = horizontal ? root.layout.width - worldBound.x : root.layout.height - worldBound.y;
                 if (!float.IsNaN(onScreen) && onScreen > 0) view = Mathf.Min(view, onScreen);
+            }
+            if (FitContent && !horizontal && !float.IsNaN(length) && Mathf.Abs(length - fitHeight) > 0.5f)
+            {
+                fitHeight = length;
+                style.height = length;
             }
             lastLength = length;
             lastView = view;

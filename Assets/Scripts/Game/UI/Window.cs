@@ -29,8 +29,11 @@ namespace Rovlem.Unity.UI
             head.Add(Ui.Btn("✕", Close, "btn-ghost", "btn-small", "window-close"));
             card.Add(head);
 
-            Body = Ui.Div("window-body");
-            card.Add(Body);
+            // The body scrolls once the card reaches its max-height (e.g. the graphs legend on a short portrait screen).
+            var scroll = new Carousel("window-scroll") { FitContent = true };
+            Body = scroll.Content;
+            Body.AddToClassList("window-body");
+            card.Add(scroll);
             Root.Add(card);
             Ui.Show(Root, false);
         }
