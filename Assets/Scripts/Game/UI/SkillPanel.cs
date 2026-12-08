@@ -163,6 +163,8 @@ namespace Rovlem.Unity.UI
             readonly ActionTimer timer;
             readonly Label status;
             readonly Label odds; // thieving only
+            /// <summary>Needs boxes the player folded, by node id (open by default). Kept across panel rebuilds.</summary>
+            static readonly HashSet<string> foldedNeeds = new HashSet<string>();
             readonly Label lockText;
             readonly VisualElement sprite;
             long masteryStamp, haveStamp;
@@ -217,10 +219,25 @@ namespace Rovlem.Unity.UI
 
                 if (node.Inputs.Count > 0)
                 {
-                    // Needs box: one line per input, "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the
-                    // bank count goes green or red live.
+                    // Needs box: a "Needs ▾" header (click to fold, open by default) over one line per input,
+                    // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
                     var needs = Ui.Div("node-needs");
-                    needs.Add(Ui.Text("NEEDS", "node-needs-head"));
+                    var head = Ui.Div("row", "loot-head", "node-needs-head");
+                    head.Add(Ui.Text("Needs", "loot-title"));
+                    head.Add(Ui.Text("▸", "loot-caret"));
+                    needs.Add(head);
+                    var needList = Ui.Div("node-needs-list");
+                    needs.Add(needList);
+                    string key = node.Id;
+                    needs.EnableInClassList("open", !foldedNeeds.Contains(key));
+                    head.RegisterCallback<ClickEvent>(e =>
+                    {
+                        e.StopPropagation(); // a click on the header shouldn't start/stop the card's action
+                        bool open = foldedNeeds.Remove(key);
+                        if (!open) foldedNeeds.Add(key);
+                        needs.EnableInClassList("open", open);
+                    });
+                    needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                     foreach (var input in node.Inputs)
                     {
                         var line = Ui.Div("row", "node-need");
@@ -230,7 +247,7 @@ namespace Rovlem.Unity.UI
                         var have = Ui.Text("", "node-need-have");
                         haveLabels.Add(have);
                         line.Add(have);
-                        needs.Add(line);
+                        needList.Add(line);
                     }
                     body.Add(needs);
                 }
@@ -285,7 +302,7 @@ namespace Rovlem.Unity.UI
                 bool stunned = active && sa.StunLeft > 0;
                 Root.EnableInClassList("stunned", stunned);
                 if (stunned) Ui.SetText(status, "STUNNED " + sa.StunLeft.ToString("0.0") + "s");
-                else Ui.SetText(status, active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
+                else Ui.SetText(status, active ? "WORKING" : "");
 
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)

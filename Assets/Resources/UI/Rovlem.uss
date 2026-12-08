@@ -461,12 +461,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-body { padding: 10px 12px 14px 12px; }
 .node-title { font-size: 16px; -unity-font-style: bold; margin-bottom: 2px; }
 .card-title { font-size: 15px; -unity-font-style: bold; margin-bottom: 2px; }
-/* Needs box (inputs), between the time / xp box and the Loot header. */
+/* Needs box (inputs), collapsible like Loot and open by default; between the time / xp box and the Loot header. */
 .node-needs {
-    margin-top: 6px; padding: 3px 6px 4px 6px; align-items: center;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 5px;
+    margin-top: 6px; background-color: var(--bg-deep);
+    border-width: 1px; border-color: var(--border); border-radius: 5px;
 }
-.node-needs-head { font-size: 9px; letter-spacing: 1px; color: var(--text-faint); -unity-font-style: bold; }
+.node-needs-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
+.node-needs.open .node-needs-list { display: flex; }
+.node-needs.open .loot-caret { rotate: 90deg; }
 .node-need { align-items: center; justify-content: center; }
 .node-need > .icon-small { margin-right: 4px; flex-shrink: 0; }
 .node-need-count { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-right: 4px; }
