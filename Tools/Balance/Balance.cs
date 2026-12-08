@@ -19,6 +19,7 @@ static class Balance
         Sinks();
         Upgrades();
         Combat();
+        Styles();
         Bot("Focused: trains one skill at a time, lowest first, best node; sells everything every 10 min; buys any upgrade it can", hours, Rounder);
         Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, Thief);
         return 0;
@@ -78,6 +79,46 @@ static class Balance
         Console.WriteLine("== Upgrade prices (per skill) ==");
         foreach (var u in c.UpgradeList.Where(x => x.SkillId == "woodcutting"))
             Console.WriteLine("{0,-28} lvl {1,2}  {2,8}g{3}", u.Id, u.LevelRequired, u.BaseCost, u.Repeatable ? "  (x" + u.CostGrowth + " per level, max " + u.MaxLevel + ")" : "");
+        Console.WriteLine();
+    }
+
+    /// <summary>The three combat styles side by side: 1h per monster at its level with the style's weapon for that
+    /// level, the armour of the level, and optionally 1 skill point per 3 levels spent down the first column.</summary>
+    static void Styles()
+    {
+        Console.WriteLine("== Styles: 1h per monster, weapon + armour of the level; 'tree' = skill points spent down the first column ==");
+        Console.WriteLine("{0,-12} {1,4} {2,-7} {3,-5} {4,-16} {5,5} {6,6} {7,6} {8,7} {9,5} {10,6}", "monster", "lvl", "style", "tree", "weapon", "hit%", "maxhit", "kills", "xp/h", "food", "deaths");
+        var setups = new[] {
+            new { M = "chicken", L = 1 }, new { M = "bandit", L = 12 }, new { M = "skeleton", L = 25 }, new { M = "troll", L = 40 },
+            new { M = "stone_golem", L = 60 }, new { M = "frost_giant", L = 80 }, new { M = "elder_drake", L = 90 } };
+        foreach (var su in setups)
+            foreach (var style in CombatStyle.Skills)
+                foreach (bool tree in new[] { false, true })
+                {
+                    var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3));
+                    foreach (var sk in new[] { style, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(su.L);
+                    foreach (var it in c.ItemList)
+                    {
+                        if (it.Equip == null || it.Equip.Level > su.L) continue;
+                        if (it.Equip.Slot == EquipSlot.Weapon ? it.Equip.SkillId != style : c.Node("smithing", "smith_" + it.Id) == null) continue;
+                        g.State.Bank.Add(it.Id, 1);
+                    }
+                    g.EquipBest();
+                    var weapon = c.Item(Gear.Worn(g.State, EquipSlot.Weapon));
+                    if (tree) foreach (var t in c.TalentsFor(style)) while (g.LearnTalent(t.Id)) { }
+                    string food = su.L >= 80 ? "moonray" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 20 ? "trout" : "shrimp";
+                    g.State.Bank.Add(food, 1000000);
+                    g.SetFood(food);
+                    var m = c.Monster(su.M);
+                    double hit = CombatFormulas.PlayerHitChance(c, g.State, m);
+                    int maxHit = CombatFormulas.PlayerMaxHit(c, g.State);
+                    double xp0 = 0; foreach (var sk in g.State.Skills.Values) xp0 += sk.Xp;
+                    string why;
+                    for (int t = 0; t < 3600; t++) { if (g.IsIdle) g.StartCombat(su.M, out why); g.Tick(1); }
+                    double xp = -xp0; foreach (var sk in g.State.Skills.Values) xp += sk.Xp;
+                    Console.WriteLine("{0,-12} {1,4} {2,-7} {3,-5} {4,-16} {5,5:0} {6,6} {7,6} {8,7:0} {9,5} {10,6}", su.M, su.L, style, tree ? "yes" : "no",
+                        weapon != null ? weapon.Id : "none", hit * 100, maxHit, g.State.Stats.Get(Stat.Kills(su.M)), xp, g.State.Stats.Get(Stat.FoodEaten), g.State.Stats.Get(Stat.Deaths));
+                }
         Console.WriteLine();
     }
 

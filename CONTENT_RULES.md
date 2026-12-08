@@ -10,6 +10,7 @@ automatically. The rules below cover what they can't.
 - `GameContent.Validate()`: the data rules.
 - `ContentArt`: the sprites and animations.
 - `ContentWiredIn`: sounds, wiki, hover cards, playability and saves.
+- `ContentArt` also checks each talent effect's icon.
 - `ShippedIds`: no id in `Tools/CoreTests/shipped_ids.txt` may disappear, and new ids must be added to it.
 
 A failure says what is missing and where to add it. Don't add exceptions to these checks to make new content
@@ -31,8 +32,12 @@ pass. Finish the content instead.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
-      (at least one bonus; melee gear needs `SkillIds.Melee`). A new smithed piece or metal goes in
+      (at least one bonus). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
+      needs accuracy or strength; armour and jewellery pass `null` (any style can wear them) and armour needs
+      defence. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
+- [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
+      `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear. Add it in
       `ContentDb.CraftingRecipes` and its recipe id in `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
@@ -64,6 +69,18 @@ pass. Finish the content instead.
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)`. No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
+- [ ] A new **combat style** (like Ranged or Magic): add its id to `CombatStyle.Skills` with an attack speed and
+      damage multiplier, a level 1 weapon, and a skill tree in `ContentDb.SkillTrees` (`Validate` checks both). Add a
+      row check in `Tools/Balance` (Styles table) so its damage per second stays near the others.
+
+## Talent (skill tree box)
+- [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's `Tree(...)`. Three per column, top
+      to bottom; each needs 3 ranks in the one above. The id gets the skill's prefix (`melee_might`).
+- [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
+      double loot; a tree has at least as many ranks as a level 99 player has points.
+- [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` in `artgen.py`. A new effect also needs its
+      rule in `CombatFormulas` / `CombatAction`, its text in `Talents.Describe`, and a test.
+- Automatic: skill tree popup, wiki skill page, saves.
 
 ## Node (tree, rock, recipe, pickpocket target)
 - [ ] Use the helpers: `Node(...)` (gathering), `Recipe(...)` (processing, needs inputs) or `Mark(...)`

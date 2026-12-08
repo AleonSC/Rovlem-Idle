@@ -1708,6 +1708,202 @@ def pet_magpie():
         c.circle(0.10, 0.44, 0.03, hexc("#e2b23f"))  # shiny thing
         _eye(c, 0.28, 0.30)
     return draw
+# ---------------------------------------------------------------- ranged, magic and skill trees
+
+STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
+              "ironwood": "#a9c3e0", "elderwood": "#c08af0"}
+
+
+def _bow(c, wood, arrow=False):
+    w = hexc(wood)
+    limb = [(0.20, 0.14), (0.46, 0.14), (0.70, 0.30), (0.84, 0.54), (0.84, 0.82)]
+    c.line([(0.20, 0.14), (0.84, 0.82)], hexc("#e6dcc4"), 0.03)  # string
+    c.line(limb, shade(w, 0.7), 0.11)
+    c.line(limb, w, 0.07)
+    c.line([(0.62, 0.24), (0.76, 0.38)], shade(w, 1.5), 0.05)  # grip wrap
+    c.circle(0.20, 0.14, 0.04, shade(w, 1.4))
+    c.circle(0.84, 0.82, 0.04, shade(w, 1.4))
+    if arrow:
+        c.line([(0.30, 0.74), (0.74, 0.28)], hexc("#c9a678"), 0.035)
+        c.poly([(0.84, 0.18), (0.66, 0.24), (0.78, 0.36)], hexc("#c9ced6"))
+        c.poly([(0.22, 0.82), (0.24, 0.66), (0.38, 0.80)], hexc("#c2483f"))
+
+
+def bow(wood):
+    def draw(c):
+        _bow(c, wood)
+    return draw
+
+
+def icon_bow():
+    def draw(c):
+        _bow(c, "#8a5a32", arrow=True)
+    return draw
+
+
+def _staff_item(c, wood, gem, sparks=False):
+    w, g = hexc(wood), hexc(gem)
+    c.line([(0.22, 0.92), (0.62, 0.34)], shade(w, 0.7), 0.10)
+    c.line([(0.22, 0.92), (0.62, 0.34)], w, 0.06)
+    c.line([(0.54, 0.40), (0.56, 0.22)], shade(w, 1.3), 0.05)  # prongs holding the gem
+    c.line([(0.66, 0.42), (0.82, 0.36)], shade(w, 1.3), 0.05)
+    c.circle(0.70, 0.24, 0.13, g)
+    c.circle(0.73, 0.27, 0.09, shade(g, 0.75))
+    c.circle(0.66, 0.20, 0.035, shade(g, 1.7))
+    if sparks:
+        for x, y, r in ((0.28, 0.22, 0.06), (0.90, 0.58, 0.05), (0.40, 0.56, 0.04)):
+            c.poly([(x, y - r * 1.6), (x + r * 0.5, y), (x, y + r * 1.6), (x - r * 0.5, y)], hexc("#fff0c4"))
+            c.poly([(x - r * 1.6, y), (x, y - r * 0.5), (x + r * 1.6, y), (x, y + r * 0.5)], hexc("#fff0c4"))
+
+
+def staff(wood, gem):
+    def draw(c):
+        _staff_item(c, wood, gem)
+    return draw
+
+
+def icon_staff():
+    def draw(c):
+        _staff_item(c, "#6b4426", "#8a8af0", sparks=True)
+    return draw
+
+
+def pet_falcon():
+    body, wing, chest, beak = hexc("#8a6a4a"), hexc("#5a4630"), hexc("#efe2c8"), hexc("#e8b23a")
+
+    def draw(c):
+        c.poly([(0.66, 0.70), (0.96, 0.86), (0.72, 0.90)], wing)  # tail
+        c.ellipse(0.26, 0.34, 0.76, 0.92, body)
+        c.ellipse(0.50, 0.42, 0.82, 0.84, wing)
+        c.ellipse(0.28, 0.52, 0.54, 0.90, chest)
+        for y in (0.62, 0.72, 0.82):
+            c.line([(0.34, y), (0.46, y)], shade(body, 0.8), 0.025)
+        c.circle(0.40, 0.30, 0.19, body)
+        c.poly([(0.22, 0.28), (0.08, 0.36), (0.20, 0.42), (0.26, 0.38)], beak)
+        c.poly([(0.30, 0.22), (0.44, 0.20), (0.40, 0.26)], shade(body, 0.6))  # brow
+        _eye(c, 0.34, 0.29, 0.04)
+        c.line([(0.42, 0.92), (0.40, 0.99)], beak, 0.03)
+        c.line([(0.58, 0.92), (0.60, 0.99)], beak, 0.03)
+    return draw
+
+
+def pet_owl():
+    body, belly, wing, beak = hexc("#6a5a9a"), hexc("#cfc4ea"), hexc("#4a3f74"), hexc("#e8b23a")
+
+    def draw(c):
+        c.poly([(0.24, 0.26), (0.26, 0.04), (0.42, 0.18)], body)  # ear tufts
+        c.poly([(0.58, 0.18), (0.74, 0.04), (0.76, 0.26)], body)
+        c.ellipse(0.18, 0.14, 0.82, 0.94, body)
+        c.ellipse(0.32, 0.50, 0.68, 0.92, belly)
+        c.ellipse(0.10, 0.44, 0.30, 0.84, wing)
+        c.ellipse(0.70, 0.44, 0.90, 0.84, wing)
+        c.circle(0.37, 0.36, 0.13, hexc("#f4efe0"))
+        c.circle(0.63, 0.36, 0.13, hexc("#f4efe0"))
+        c.circle(0.37, 0.36, 0.06, (20, 14, 10, 255))
+        c.circle(0.63, 0.36, 0.06, (20, 14, 10, 255))
+        c.circle(0.35, 0.34, 0.02, (255, 255, 255, 255))
+        c.circle(0.61, 0.34, 0.02, (255, 255, 255, 255))
+        c.poly([(0.45, 0.44), (0.55, 0.44), (0.50, 0.56)], beak)
+        c.poly([(0.50, 0.00), (0.53, 0.07), (0.60, 0.08), (0.54, 0.12), (0.50, 0.10)], hexc("#f3cd75"))  # spark
+    return draw
+
+
+def _star(c, cx, cy, r_out, r_in, n, col, rot=-90):
+    pts = []
+    for i in range(n * 2):
+        a = math.radians(rot + i * 180.0 / n)
+        r = r_out if i % 2 == 0 else r_in
+        pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+    c.poly(pts, col)
+
+
+def talent_accuracy():
+    def draw(c):
+        c.circle(0.50, 0.50, 0.42, hexc("#c2483f"))
+        c.circle(0.50, 0.50, 0.31, hexc("#f4efe0"))
+        c.circle(0.50, 0.50, 0.20, hexc("#c2483f"))
+        c.circle(0.50, 0.50, 0.09, hexc("#f3cd75"))
+    return draw
+
+
+def talent_maxhit():
+    def draw(c):
+        _star(c, 0.50, 0.50, 0.46, 0.24, 8, hexc("#e8842e"))
+        _star(c, 0.50, 0.50, 0.30, 0.15, 8, hexc("#f3cd75"), rot=-67)
+        c.circle(0.50, 0.50, 0.10, hexc("#fff0c4"))
+    return draw
+
+
+def talent_evasion():
+    steel = hexc("#6489b3")
+
+    def draw(c):
+        c.poly([(0.14, 0.12), (0.86, 0.12), (0.84, 0.52), (0.50, 0.94), (0.16, 0.52)], hexc("#c9d6e4"))
+        c.poly([(0.21, 0.19), (0.79, 0.19), (0.77, 0.50), (0.50, 0.85), (0.23, 0.50)], steel)
+        c.poly([(0.50, 0.19), (0.79, 0.19), (0.77, 0.50), (0.50, 0.85)], shade(steel, 0.78))
+        c.line([(0.34, 0.50), (0.46, 0.62), (0.68, 0.34)], hexc("#f4efe0"), 0.07)  # tick: a hit turned away
+    return draw
+
+
+def talent_speed():
+    def draw(c):
+        c.poly([(0.58, 0.04), (0.20, 0.56), (0.44, 0.56), (0.36, 0.96), (0.80, 0.40), (0.54, 0.40)], hexc("#f3cd75"))
+        c.poly([(0.58, 0.04), (0.42, 0.26), (0.54, 0.40), (0.80, 0.40), (0.54, 0.40)], hexc("#fff0c4"))
+    return draw
+
+
+def talent_crit():
+    def draw(c):
+        c.circle(0.50, 0.50, 0.40, hexc("#8a2a2a"))
+        c.circle(0.50, 0.50, 0.30, hexc("#c2483f"))
+        _star(c, 0.50, 0.50, 0.48, 0.10, 4, hexc("#fff0c4"))
+        _star(c, 0.50, 0.50, 0.26, 0.08, 4, hexc("#f3cd75"), rot=-45)
+    return draw
+
+
+def talent_lifesteal():
+    red = hexc("#c2483f")
+
+    def draw(c):
+        c.poly([(0.50, 0.04), (0.78, 0.56), (0.22, 0.56)], red)
+        c.circle(0.50, 0.62, 0.29, red)
+        c.ellipse(0.52, 0.44, 0.78, 0.90, shade(red, 0.75))
+        c.circle(0.40, 0.56, 0.07, hexc("#ffd9d4"))
+    return draw
+
+
+def talent_regen():
+    green = hexc("#79a85a")
+
+    def draw(c):
+        c.circle(0.34, 0.38, 0.20, green)
+        c.circle(0.66, 0.38, 0.20, green)
+        c.poly([(0.15, 0.44), (0.50, 0.88), (0.85, 0.44), (0.50, 0.40)], green)
+        c.poly([(0.50, 0.40), (0.85, 0.44), (0.50, 0.88)], shade(green, 0.78))
+        c.rect(0.44, 0.30, 0.56, 0.66, hexc("#f4efe0"))
+        c.rect(0.32, 0.42, 0.68, 0.54, hexc("#f4efe0"))
+    return draw
+
+
+def talent_loot():
+    sack = hexc("#8a5a32")
+
+    def draw(c):
+        c.poly([(0.36, 0.30), (0.30, 0.10), (0.50, 0.18), (0.70, 0.10), (0.64, 0.30)], shade(sack, 1.2))
+        c.ellipse(0.16, 0.28, 0.84, 0.94, sack)
+        c.ellipse(0.50, 0.34, 0.84, 0.94, shade(sack, 0.78))
+        c.rect(0.34, 0.26, 0.66, 0.33, hexc("#e6dcc4"))
+        c.circle(0.50, 0.62, 0.15, hexc("#e2b23f"))
+        c.circle(0.50, 0.62, 0.09, hexc("#f3cd75"))
+    return draw
+
+
+def talent_xp():
+    def draw(c):
+        _star(c, 0.50, 0.54, 0.46, 0.20, 5, hexc("#d9ad55"))
+        _star(c, 0.50, 0.54, 0.28, 0.12, 5, hexc("#f3cd75"))
+    return draw
+
 
 SUBJECTS = {
     # Items (one per ItemDef id)
@@ -1866,6 +2062,16 @@ SUBJECTS = {
     **{("bone_totem_" if bone else "totem_") + w: ("Items", totem(col, bone)) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
     **{"%s_amulet" % m: ("Items", amulet(METALS[m])) for m in METALS},
     "sapphire_ring": ("Items", sapphire_ring()),
+    # Ranged and Magic: skill icons, pets, a bow and a staff per wood, and one icon per skill-tree effect
+    "ranged": ("Skills", icon_bow()),
+    "magic": ("Skills", icon_staff()),
+    "pet_ranged": ("Pets", pet_falcon()),
+    "pet_magic": ("Pets", pet_owl()),
+    **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
+    **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
+    **{name: ("Talents", fn()) for name, fn in (
+        ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
+        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

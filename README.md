@@ -16,7 +16,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle melee, drops, death. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -39,19 +39,32 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
-- **Combat**: idle. Trains Melee (accuracy, max hit and evasion) + Hitpoints. Auto-eats the chosen food.
+- **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
+  - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
+    ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
+    is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** (your best
+    style) and gear defence, whatever you hold.
+  - **Skill trees** (`Talents.cs`, Combat → Skill trees → `SkillTree.cs` popup): one per style, 9 talents in three
+    columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
+    3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
+    lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
+    (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
   Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
   Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
-  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Melee level needed).
+  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own
+  style, armour and jewellery in any one style).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
+  - Crafting makes a bow (8 logs + feathers) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
+    1/10/20/40/60/75/85. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
-    Combat → Equipment (best `Gear.Score` per slot that your levels allow). Click a slot to take the item off.
+    Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
+    the same style). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
@@ -60,7 +73,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   forward and back can't be repeated. A frame longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is
   run as offline time too.
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
-  of training whatever the node, and can only drop once. Combat swings roll for the style skill's pet and the
+  of training whatever the node, and can only drop once. Combat attacks roll for the style skill's pet and the
   Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. No visuals yet beyond the icon.
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.

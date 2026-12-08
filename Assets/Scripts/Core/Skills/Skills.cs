@@ -10,7 +10,7 @@ namespace Rovlem
         Gathering,
         /// <summary>Nodes turn input items into output items (smithing, cooking).</summary>
         Processing,
-        /// <summary>No nodes; trained by fighting (melee, hitpoints).</summary>
+        /// <summary>No nodes; trained by fighting (melee, ranged, magic, hitpoints).</summary>
         Combat,
     }
 
@@ -19,6 +19,9 @@ namespace Rovlem
     {
         /// <summary>Melee: one skill for accuracy, max hit and evasion (was Attack, Strength and Defence before save v4).</summary>
         public const string Melee = "melee";
+        /// <summary>Ranged (bows) and Magic (staves): the other two combat styles (CombatStyle.cs).</summary>
+        public const string Ranged = "ranged";
+        public const string Magic = "magic";
         public const string Hitpoints = "hitpoints";
     }
 

@@ -163,7 +163,7 @@ namespace Rovlem.Unity
         void DrawCombat(Game g)
         {
             var st = g.State;
-            GUILayout.Label("Combat   Melee " + st.Level(SkillIds.Melee) + "  Hitpoints " + st.Level(SkillIds.Hitpoints));
+            GUILayout.Label("Combat   Melee " + st.Level(SkillIds.Melee) + "  Ranged " + st.Level(SkillIds.Ranged) + "  Magic " + st.Level(SkillIds.Magic) + "  Hitpoints " + st.Level(SkillIds.Hitpoints));
             GUILayout.BeginHorizontal();
             GUILayout.Label("Food:", GUILayout.Width(40));
             if (GUILayout.Toggle(st.FoodItemId == null, "None", "button")) g.SetFood(null);

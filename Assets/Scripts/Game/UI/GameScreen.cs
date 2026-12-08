@@ -384,6 +384,8 @@ namespace Rovlem.Unity.UI
             var skill = game.Content.Skill(skillId);
             toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
                 (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
+            if (CombatStyle.IsStyle(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
+                toasts.Show("New " + skill.Name + " skill point: Combat → Skill trees", "toast-info", null, Art.Skill(skillId));
         }
 
         void OnMasteryLevelUp(string skillId, string nodeId, int level)

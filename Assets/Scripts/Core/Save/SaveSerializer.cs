@@ -301,6 +301,10 @@ namespace Rovlem.Save
             foreach (var kv in s.Totems)
                 if (kv.Value.Charges > 0) totems[kv.Key.ToString()] = new Dictionary<string, object> { { "item", kv.Value.ItemId }, { "charges", (long)kv.Value.Charges } };
             d["totems"] = totems;
+            // Additive too: saves without it load with every skill point unspent.
+            var talents = new Dictionary<string, object>();
+            foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
+            d["talents"] = talents;
             return Json.Write(d);
         }
 
@@ -493,6 +497,13 @@ namespace Rovlem.Save
                 {
                     EquipSlot slot;
                     if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Equipment[slot] = (string)kv.Value;
+                }
+            var tal = Json.GetObject(d, "talents");
+            if (tal != null)
+                foreach (var kv in tal)
+                {
+                    int rank = Json.GetInt(tal, kv.Key);
+                    if (rank > 0) s.Talents[kv.Key] = rank;
                 }
             var tot = Json.GetObject(d, "totems");
             if (tot != null)

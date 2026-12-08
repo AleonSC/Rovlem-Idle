@@ -34,6 +34,8 @@ namespace Rovlem.Unity.UI
         public static Texture2D Monster(string id) { return Load("Monsters", id); }
         public static Texture2D Skill(string id) { return Load("Skills", id); }
         public static Texture2D Character(string id) { return Load("Characters", id); }
+        /// <summary>Skill tree talents share one icon per effect (Tools/ArtGen "Talents").</summary>
+        public static Texture2D Talent(TalentEffect effect) { return Load("Talents", Talents.IconId(effect)); }
 
         /// <summary>Tools have their own sprite; know-how shares a scroll; workers show worker2/worker3 (Tools/ArtGen).</summary>
         public static Texture2D Upgrade(UpgradeDef u)

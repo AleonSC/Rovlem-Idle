@@ -104,6 +104,10 @@ static class Tests
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
+        Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
+        Run("Combat styles: bows and staves in every wood", StyleWeapons);
+        Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
+        Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -306,7 +310,7 @@ static class Tests
         double partial = ca.MonsterAlive ? ca.Monster.Hitpoints - ca.MonsterHp : 0;
         double gained = g.State.Skill(SkillIds.Melee).Xp + g.State.Skill(SkillIds.Hitpoints).Xp - xp0;
         double expect = kills * CombatFormulas.XpPerKill(ca.Monster)
-                        + partial * (CombatFormulas.MeleeXpPerDamage + CombatFormulas.HitpointsXpPerDamage);
+                        + partial * (CombatFormulas.StyleXpPerDamage + CombatFormulas.HitpointsXpPerDamage);
         Check(Math.Abs(gained - expect) < 1e-6, "XpPerKill matches xp gained: " + gained + " vs " + expect);
         Check(kills > 10, "kills in 10 min: " + kills);
         Check(g.State.Bank.Count("feather") >= kills * 5 && g.State.Bank.Count("bones") == kills, "loot per kill");
@@ -1040,6 +1044,9 @@ static class Tests
                 }
         }
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        // Skill tree talents share one icon per effect.
+        foreach (var t in content.TalentList)
+            if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));
         // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
         foreach (var u in content.UpgradeList)
         {
@@ -2069,6 +2076,7 @@ static class Tests
         foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
         foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
         foreach (var x in c.CosmeticList) ids.Add("cosmetic " + x.Id);
+        foreach (var x in c.TalentList) ids.Add("talent " + x.Id);
         return ids;
     }
 
@@ -2123,9 +2131,13 @@ static class Tests
         c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
         c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
+        c2.AddTalent(new TalentDef { Id = "cooking_fast", SkillId = "cooking", Name = "", Value = 0 });
+        c2.AddTalent(new TalentDef { Id = "melee_twin", SkillId = SkillIds.Melee, Name = "Twin", Value = 0.01, Row = 0, Col = 0, Requires = "melee_nope" });
         errors = string.Join("\n", c2.Validate().ToArray());
         foreach (var want in new[] {
-            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need SkillId Melee", "str_plate: armour needs SkillId Melee",
+            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour and jewellery have no SkillId", "str_plate: armour needs a defence bonus",
+            "cooking_fast: talent needs a name", "cooking_fast: talents belong to a combat style", "cooking_fast: talent needs a Value",
+            "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
             "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
             Check(errors.Contains(want), "expected: " + want);
     }
@@ -2453,6 +2465,238 @@ static class Tests
         Check(Gear.Worn(j.State, EquipSlot.Amulet) == "iron_amulet" && Gear.Worn(j.State, EquipSlot.Ring) == "sapphire_ring", "own slots");
         var t = Gear.Totals(content, j.State);
         Check(t.Defence == 8 && t.Strength == content.Item("iron_sword").Equip.Strength + 2 + 2, "ring and amulet bonuses add up: " + t.Strength);
+    }
+
+    static void CombatStyles()
+    {
+        var g = NewGame(3);
+        string why;
+        Check(CombatStyle.Of(content, g.State) == SkillIds.Melee, "bare hands are melee");
+        foreach (var id in new[] { "bow_normal", "staff_normal", "bronze_sword" }) g.State.Bank.Add(id, 1);
+        Check(g.Equip("bow_normal", out why), "wear a bow at Ranged 1: " + why);
+        Check(CombatStyle.Of(content, g.State) == SkillIds.Ranged, "a bow is ranged");
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.RangedAttackSeconds) < 1e-9, "ranged attack speed");
+        int swings = 0;
+        g.CombatHit += h => { if (h.ByPlayer) { swings++; Check(h.StyleId == CombatStyle.Of(content, g.State), "hit names its style"); } };
+        g.StartCombat("chicken", out why);
+        g.Tick(300);
+        var st = g.State;
+        Check(st.Skill(SkillIds.Ranged).Xp > 0 && st.Skill(SkillIds.Hitpoints).Xp > 0, "ranged and hitpoints train");
+        Check(st.Skill(SkillIds.Melee).Xp == 0 && st.Skill(SkillIds.Magic).Xp == 0, "the other styles don't");
+        Check(st.Stats.Get(Stat.SkillActions(SkillIds.Ranged)) == swings && st.Stats.Get(Stat.SkillActions(SkillIds.Melee)) == 0, "attacks counted for the style");
+        Check(Math.Abs(st.Stats.Get(Stat.SkillSeconds(SkillIds.Ranged)) - swings * GameRules.RangedAttackSeconds) < 1e-6, "time trained uses the style's speed");
+        // Swap to a staff mid-fight: the fight goes on in Magic.
+        double ranged = st.Skill(SkillIds.Ranged).Xp;
+        Check(g.Equip("staff_normal"), "wear a staff");
+        g.Tick(300);
+        Check(st.Skill(SkillIds.Magic).Xp > 0 && st.Skill(SkillIds.Ranged).Xp == ranged && !g.IsIdle, "now magic trains");
+        var ca = (CombatAction)g.CurrentAction;
+        Check(Math.Abs(ca.AttackSeconds - GameRules.MagicAttackSeconds) < 1e-9 && ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "magic attack speed");
+        // A quicker weapon doesn't wait out the slow one's swing.
+        g.Equip("bow_normal");
+        g.Tick(0.01);
+        Check(ca.PlayerSwing01 >= 0 && ca.PlayerSwing01 <= 1, "swing bar stays in range after a swap");
+        // Equip best never switches style; with no weapon it picks one.
+        Check(g.EquipBest() == 0 && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "equip best keeps the bow");
+        g.Unequip(EquipSlot.Weapon);
+        Check(g.EquipBest() == 1 && Gear.Worn(st, EquipSlot.Weapon) != null, "equip best arms empty hands");
+        // Offline uses the same path.
+        var off = NewGame(3);
+        off.State.Bank.Add("staff_normal", 1);
+        off.Equip("staff_normal");
+        off.StartCombat("chicken", out why);
+        var loaded = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(off.State)), new SystemRng(4));
+        OfflineProgress.Apply(loaded, 1800);
+        Check(loaded.State.Skill(SkillIds.Magic).Xp > 0 && loaded.State.Skill(SkillIds.Melee).Xp == 0, "magic trains offline");
+
+        // Weapons need their own style; armour needs any one style (combat level).
+        var a = NewGame();
+        a.State.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(20);
+        foreach (var id in new[] { "steel_helmet", "steel_sword", "bow_willow", "staff_willow", "duskite_helmet" }) a.State.Bank.Add(id, 1);
+        Check(CombatStyle.Level(a.State) == 20, "combat level is the best style");
+        Check(a.Equip("steel_helmet", out why), "armour with Ranged 20: " + why);
+        Check(!a.Equip("steel_sword", out why) && why == "Requires Melee level 20", "sword still needs Melee: " + why);
+        Check(!a.Equip("staff_willow", out why) && why == "Requires Magic level 20", "staff needs Magic: " + why);
+        Check(!a.Equip("duskite_helmet", out why) && why == "Requires Melee, Ranged or Magic level 40", "armour names all three: " + why);
+        Check(a.Equip("bow_willow", out why), "bow with Ranged 20");
+        // Monsters roll against your combat level, whatever you hold.
+        var m = content.Monster("skeleton");
+        double taken = CombatFormulas.MonsterHitChance(content, a.State, m);
+        a.Unequip(EquipSlot.Weapon);
+        Check(Math.Abs(CombatFormulas.MonsterHitChance(content, a.State, m) - taken) < 1e-12, "evasion doesn't depend on the weapon");
+
+        // The three styles deal about the same per second with the level 60 weapon of each.
+        double melee = 0;
+        foreach (var w in new[] { "starsteel_sword", "bow_yew", "staff_yew" })
+        {
+            var d = NewGame();
+            foreach (var id in CombatStyle.Skills) d.State.Skill(id).Xp = XpTable.XpForLevel(60);
+            d.State.Bank.Add(w, 1);
+            Check(d.Equip(w, out why), "wear " + w + ": " + why);
+            double dps = CombatFormulas.AverageHit(content, d.State) / CombatFormulas.AttackSeconds(content, d.State);
+            if (melee == 0) melee = dps;
+            Check(Math.Abs(dps / melee - 1) < 0.15, w + " damage per second near melee's: " + dps + " vs " + melee);
+        }
+        // Ranged is the accurate one, magic the hard hitter.
+        Check(content.Item("bow_yew").Equip.Accuracy > content.Item("starsteel_sword").Equip.Accuracy
+            && content.Item("staff_yew").Equip.Strength > content.Item("starsteel_sword").Equip.Strength, "bows are accurate, staves hit hard");
+    }
+
+    static void StyleWeapons()
+    {
+        foreach (var kind in new[] { "bow_", "staff_" })
+        {
+            string style = kind == "bow_" ? SkillIds.Ranged : SkillIds.Magic;
+            int prev = 0, prevLevel = 0;
+            foreach (var w in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
+            {
+                var it = content.Item(kind + w);
+                var recipe = content.Node("crafting", "craft_" + kind + w);
+                Check(it != null && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == style, kind + w + " is a " + style + " weapon");
+                Check(recipe != null && recipe.Inputs[0].ItemId == "log_" + w, kind + w + " is crafted from its logs");
+                if (it == null) continue;
+                Check(Gear.Score(it.Equip) > prev && it.Equip.Level > prevLevel, kind + w + " beats the wood before");
+                prev = Gear.Score(it.Equip);
+                prevLevel = it.Equip.Level;
+            }
+            Check(content.Item(kind + "normal").Equip.Level == 1, "the first " + kind + " needs level 1");
+        }
+        // Craft one and fight with it.
+        var g = NewGame(2);
+        g.State.Skill("crafting").Xp = XpTable.XpForLevel(10);
+        g.State.Bank.Add("log_normal", 8); g.State.Bank.Add("feather", 5);
+        string why;
+        Check(g.StartSkill("crafting", "craft_bow_normal", out why), "craft a bow: " + why);
+        g.Tick(4.5);
+        Check(g.State.Bank.Count("bow_normal") >= 1 && g.Equip("bow_normal"), "made and worn");
+        // New skills came with pets, achievements and a wiki page listing the tree.
+        foreach (var id in new[] { SkillIds.Ranged, SkillIds.Magic })
+        {
+            Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
+            var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
+            bool tree = false, weapons = false;
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 7; }
+            Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
+        }
+        Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");
+    }
+
+    static void SkillTreeRules()
+    {
+        Check(Talents.PointsEarned(1) == 0 && Talents.PointsEarned(3) == 1 && Talents.PointsEarned(99) == 33, "a point every 3 levels");
+        Check(Talents.NextPointLevel(1) == 3 && Talents.NextPointLevel(3) == 6 && Talents.NextPointLevel(99) == 0, "next point level");
+        foreach (var id in CombatStyle.Skills)
+        {
+            var tree = content.TalentsFor(id);
+            int ranks = 0;
+            foreach (var t in tree) ranks += t.MaxRank;
+            Check(tree.Count == 9 && ranks > Talents.PointsEarned(99), id + " tree: 9 talents, more ranks than points (a choice)");
+        }
+        var g = NewGame();
+        var st = g.State;
+        string why;
+        int changes = 0;
+        g.TalentsChanged += () => changes++;
+        Check(!g.LearnTalent("melee_might", out why) && why == "No skill points: the next one is at Melee level 3", "no points at level 1: " + why);
+        Check(!g.LearnTalent("nope", out why), "unknown talent");
+        st.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
+        Check(Talents.PointsFree(content, st, SkillIds.Melee) == 10 && Talents.PointsFree(content, st, SkillIds.Magic) == 0, "points are per style");
+        Check(!g.LearnTalent("melee_weapon_mastery", out why) && why == "Needs Might rank 3", "needs the talent above: " + why);
+        Check(!g.LearnTalent("magic_arcane_power", out why), "melee points don't buy magic talents");
+        for (int i = 0; i < 5; i++) Check(g.LearnTalent("melee_might", out why), "might rank " + (i + 1) + ": " + why);
+        Check(!g.LearnTalent("melee_might", out why) && why == "Already at rank 5", "max rank: " + why);
+        for (int i = 0; i < 5; i++) Check(g.LearnTalent("melee_weapon_mastery", out why), "weapon mastery: " + why);
+        Check(Talents.PointsFree(content, st, SkillIds.Melee) == 0 && Talents.PointsSpent(content, st, SkillIds.Melee) == 10 && changes == 10, "ten spent");
+        Check(!g.LearnTalent("melee_iron_skin", out why) && why.StartsWith("No skill points"), "out of points: " + why);
+        Check(st.Stats.Get(Stat.TalentRanks) == 10, "stat counts ranks");
+
+        // Saved, and bad data is dropped or harmless.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
+        Check(Talents.Rank(back, "melee_might") == 5 && Talents.Rank(back, "melee_weapon_mastery") == 5 && back.Talents.Count == 2, "talents saved");
+        st.Talents["gone_talent"] = 4;
+        st.Talents["melee_frenzy"] = -2;
+        back = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
+        Check(Talents.PointsSpent(content, back, SkillIds.Melee) == 10 && Talents.Rank(back, "melee_frenzy") == 0, "unknown ids and negative ranks don't count");
+        st.Talents.Remove("gone_talent"); st.Talents.Remove("melee_frenzy");
+        var old = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v3.json"));
+        Check(old.Talents.Count == 0, "old saves load with no talents");
+
+        // Reset gives every point back.
+        Check(g.ResetTalents(SkillIds.Magic) == 0 && changes == 10, "nothing to reset in another tree");
+        Check(g.ResetTalents(SkillIds.Melee) == 10 && st.Talents.Count == 0 && Talents.PointsFree(content, st, SkillIds.Melee) == 10 && changes == 11, "reset refunds");
+        Check(Talents.Describe(TalentEffect.Speed, 0.06) == "−6% attack time" && content.Talent("melee_might").Describe(0) == "+4% max hit", "descriptions");
+    }
+
+    static void SkillTreeCombat()
+    {
+        var g = NewGame();
+        var st = g.State;
+        foreach (var id in CombatStyle.Skills) st.Skill(id).Xp = XpTable.XpForLevel(45); // 15 points each
+        var m = content.Monster("skeleton");
+        int hit0 = CombatFormulas.PlayerMaxHit(content, st);
+        double acc0 = CombatFormulas.PlayerHitChance(content, st, m), eva0 = CombatFormulas.MonsterHitChance(content, st, m);
+        double kill0 = CombatFormulas.SecondsPerKill(content, st, m);
+        for (int i = 0; i < 5; i++) g.LearnTalent("melee_might");
+        Check(CombatFormulas.PlayerMaxHit(content, st) == (int)Math.Floor(hit0 * 1.2 + 1e-9), "might: +20% max hit");
+        for (int i = 0; i < 3; i++) g.LearnTalent("melee_weapon_mastery");
+        Check(CombatFormulas.PlayerHitChance(content, st, m) > acc0, "weapon mastery: more hits");
+        for (int i = 0; i < 4; i++) g.LearnTalent("melee_frenzy");
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - GameRules.PlayerAttackSeconds * 0.92) < 1e-9, "frenzy: -8% attack time");
+        for (int i = 0; i < 3; i++) g.LearnTalent("melee_iron_skin");
+        Check(CombatFormulas.MonsterHitChance(content, st, m) < eva0, "iron skin: hit less");
+        Check(CombatFormulas.SecondsPerKill(content, st, m) < kill0 && Talents.PointsFree(content, st, SkillIds.Melee) == 0, "faster kills");
+        // Only the tree of the style in use applies.
+        for (int i = 0; i < 5; i++) g.LearnTalent("ranged_steady_aim");
+        Check(CombatFormulas.PlayerMaxHit(content, st) == (int)Math.Floor(hit0 * 1.2 + 1e-9), "ranged talents don't touch melee");
+        st.Bank.Add("bow_normal", 1);
+        g.Equip("bow_normal");
+        int bowHit = (int)Math.Floor(CombatFormulas.PlayerMaxHit(st.Level(SkillIds.Ranged), content.Item("bow_normal").Equip.Strength) * GameRules.RangedDamage + 1e-9);
+        Check(CombatFormulas.PlayerMaxHit(content, st) == bowHit, "with a bow the melee tree is off: " + CombatFormulas.PlayerMaxHit(content, st) + " vs " + bowHit);
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - GameRules.RangedAttackSeconds) < 1e-9, "and so is frenzy");
+
+        // XP talent: same rolls, 10% more style xp (hitpoints xp unchanged).
+        var plain = NewGame(9);
+        var wise = NewGame(9);
+        string why;
+        foreach (var x in new[] { plain, wise })
+        {
+            x.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(99); // maxed, so the extra xp can't change the rolls
+            x.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(99);
+            if (x == wise) for (int i = 0; i < 5; i++) Check(x.LearnTalent("melee_veteran", out why), "veteran: " + why);
+            x.StartCombat("chicken", out why);
+            x.Tick(600);
+        }
+        double start = XpTable.XpForLevel(99);
+        Check(Math.Abs((wise.State.Skill(SkillIds.Melee).Xp - start) / (plain.State.Skill(SkillIds.Melee).Xp - start) - 1.1) < 1e-9, "veteran: +10% melee xp");
+        Check(Math.Abs(wise.State.Skill(SkillIds.Hitpoints).Xp - plain.State.Skill(SkillIds.Hitpoints).Xp) < 1e-9, "hitpoints xp unchanged");
+
+        // Crits, lifesteal and double loot, with every roll succeeding. Works offline too (same path).
+        var l = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        foreach (var id in new[] { SkillIds.Melee, SkillIds.Hitpoints }) l.State.Skill(id).Xp = XpTable.XpForLevel(60); // 20 points
+        foreach (var t in new[] { "melee_veteran", "melee_veteran", "melee_veteran", "melee_plunder", "melee_plunder", "melee_plunder",
+            "melee_brutality", "melee_brutality", "melee_iron_skin", "melee_iron_skin", "melee_iron_skin", "melee_bloodthirst", "melee_bloodthirst" })
+            Check(l.LearnTalent(t, out why), t + ": " + why);
+        Check(Math.Abs(CombatFormulas.CritChance(content, l.State) - 0.04) < 1e-9, "brutality: 4% crits");
+        int crits = 0, biggest = 0;
+        l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; biggest = Math.Max(biggest, h.Damage); } };
+        PlayerHealth.Ensure(l.State);
+        PlayerHealth.Hurt(l.State, 3000);
+        l.StartCombat("troll", out why);
+        OfflineProgress.Apply(l, 600);
+        double kills = l.State.Stats.Get(Stat.Kills("troll"));
+        Check(kills > 0 && crits > 0 && l.State.Stats.Get(Stat.Crits) == crits, "crits land and are counted: " + crits);
+        Check(biggest == CombatFormulas.CritHit(content, l.State) && biggest > CombatFormulas.PlayerMaxHit(content, l.State), "a crit deals 150% of max hit: " + biggest);
+        Check(l.State.Stats.Get(Stat.DoubleLoot) == kills && l.State.Stats.Get(Stat.ItemGained("bones")) == kills * 2 * 2, "plunder doubles the loot: " + l.State.Stats.Get(Stat.ItemGained("bones")));
+        Check(l.State.Stats.Get(Stat.HpLeeched) > 0, "bloodthirst heals");
+        // Second Wind: more regen while fighting.
+        var r0 = NewGame(1); var r1 = NewGame(1);
+        foreach (var x in new[] { r0, r1 })
+        {
+            foreach (var id in new[] { SkillIds.Melee, SkillIds.Hitpoints }) x.State.Skill(id).Xp = XpTable.XpForLevel(60);
+            if (x == r1) foreach (var t in new[] { "melee_iron_skin", "melee_iron_skin", "melee_iron_skin", "melee_bloodthirst", "melee_bloodthirst", "melee_bloodthirst",
+                "melee_second_wind", "melee_second_wind", "melee_second_wind", "melee_second_wind" }) Check(x.LearnTalent(t, out why), t + ": " + why);
+        }
+        Check(Math.Abs(Talents.Bonus(content, r1.State, SkillIds.Melee, TalentEffect.Regen) - 1.0) < 1e-9 && Talents.Bonus(content, r0.State, SkillIds.Melee, TalentEffect.Regen) == 0, "second wind: +100% regen at rank 4");
     }
 
 }
