@@ -767,7 +767,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .locked-sprite { -unity-background-image-tint-color: var(--silhouette); }
 .inline-icon { margin-right: 8px; }
-.flavour { font-size: 12px; -unity-font-style: italic; color: var(--text-dim); margin: 6px 0; }
 .log-body { padding-bottom: 20px; }
 .log-section { margin: 0 14px 14px 0; }
 .log-section-head { justify-content: space-between; }
