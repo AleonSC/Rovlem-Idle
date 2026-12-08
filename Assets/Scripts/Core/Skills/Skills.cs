@@ -10,16 +10,15 @@ namespace Rovlem
         Gathering,
         /// <summary>Nodes turn input items into output items (smithing, cooking).</summary>
         Processing,
-        /// <summary>No nodes; trained by fighting (attack, strength, defence, hitpoints).</summary>
+        /// <summary>No nodes; trained by fighting (melee, hitpoints).</summary>
         Combat,
     }
 
     /// <summary>Ids the code relies on directly. Everything else is data.</summary>
     public static class SkillIds
     {
-        public const string Attack = "attack";
-        public const string Strength = "strength";
-        public const string Defence = "defence";
+        /// <summary>Melee: one skill for accuracy, max hit and evasion (was Attack, Strength and Defence before save v4).</summary>
+        public const string Melee = "melee";
         public const string Hitpoints = "hitpoints";
     }
 

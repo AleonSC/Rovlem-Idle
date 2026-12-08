@@ -5,8 +5,8 @@ namespace Rovlem
     /// <summary>Player and monster stats derived from levels and worn gear (<see cref="Gear"/>).</summary>
     public static class CombatFormulas
     {
-        public static int PlayerMaxHp(int hitpointsLevel) { return hitpointsLevel * 10; }
-        public static int PlayerMaxHit(int strengthLevel, int gearStrength = 0) { return 10 + (int)Math.Floor(strengthLevel * 1.3) + gearStrength; }
+        public static int PlayerMaxHp(int hitpointsLevel) { return hitpointsLevel * GameRules.HpPerHitpointsLevel; }
+        public static int PlayerMaxHit(int meleeLevel, int gearStrength = 0) { return 10 + (int)Math.Floor(meleeLevel * 1.3) + gearStrength; }
         /// <summary>Accuracy or evasion rating: level, scaled by a gear bonus (+64 doubles it). Monsters have no bonus.</summary>
         public static double Rating(int level, int bonus = 0) { return (level + 8) * (64.0 + bonus); }
 
@@ -16,22 +16,22 @@ namespace Rovlem
             return accuracy / (2 * (evasion + 1));
         }
 
-        /// <summary>Your max hit now: Strength level plus gear.</summary>
+        /// <summary>Your max hit now: Melee level plus gear.</summary>
         public static int PlayerMaxHit(GameContent c, GameState s)
         {
-            return PlayerMaxHit(s.Level(SkillIds.Strength), Gear.Totals(c, s).Strength);
+            return PlayerMaxHit(s.Level(SkillIds.Melee), Gear.Totals(c, s).Strength);
         }
 
-        /// <summary>Chance each of your swings hits this monster (Attack level and gear accuracy vs its Defence).</summary>
+        /// <summary>Chance each of your swings hits this monster (Melee level and gear accuracy vs its Defence).</summary>
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
         {
-            return HitChance(Rating(s.Level(SkillIds.Attack), Gear.Totals(c, s).Accuracy), Rating(m.DefenceLevel));
+            return HitChance(Rating(s.Level(SkillIds.Melee), Gear.Totals(c, s).Accuracy), Rating(m.DefenceLevel));
         }
 
-        /// <summary>Chance each of its swings hits you (its Attack vs your Defence level and gear defence).</summary>
+        /// <summary>Chance each of its swings hits you (its Attack vs your Melee level and gear defence).</summary>
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m)
         {
-            return HitChance(Rating(m.AttackLevel), Rating(s.Level(SkillIds.Defence), Gear.Totals(c, s).Defence));
+            return HitChance(Rating(m.AttackLevel), Rating(s.Level(SkillIds.Melee), Gear.Totals(c, s).Defence));
         }
 
         /// <summary>Average seconds per kill at your current stats, respawn included (no clicks).</summary>
@@ -43,12 +43,12 @@ namespace Rovlem
         }
 
         /// <summary>XP per point of damage dealt (HP is on the x10 scale).</summary>
-        public const double StyleXpPerDamage = 0.4;
+        public const double MeleeXpPerDamage = 0.4;
         public const double HitpointsXpPerDamage = 0.133;
 
-        /// <summary>Total XP (style skill + hitpoints) for one kill. Damage is capped at the monster's remaining HP,
+        /// <summary>Total XP (melee + hitpoints) for one kill. Damage is capped at the monster's remaining HP,
         /// so every kill deals exactly its Hitpoints.</summary>
-        public static double XpPerKill(MonsterDef m) { return m.Hitpoints * (StyleXpPerDamage + HitpointsXpPerDamage); }
+        public static double XpPerKill(MonsterDef m) { return m.Hitpoints * (MeleeXpPerDamage + HitpointsXpPerDamage); }
     }
 
     /// <summary>
@@ -146,18 +146,17 @@ namespace Rovlem
             {
                 hit.Damage = (int)Math.Min(MonsterHp, Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(Game.Content, st)));
                 MonsterHp -= hit.Damage;
-                Game.AddXp(StyleSkill(st.CombatStyle), hit.Damage * CombatFormulas.StyleXpPerDamage);
+                Game.AddXp(SkillIds.Melee, hit.Damage * CombatFormulas.MeleeXpPerDamage);
                 Game.AddXp(SkillIds.Hitpoints, hit.Damage * CombatFormulas.HitpointsXpPerDamage);
                 st.Stats.Add(Stat.DamageDealt, hit.Damage);
             }
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
-            // Each swing trains the style skill and hitpoints, so it rolls for both pets.
-            string style = StyleSkill(st.CombatStyle);
-            st.Stats.Add(Stat.SkillActions(style), 1);
-            st.Stats.Add(Stat.SkillSeconds(style), GameRules.PlayerAttackSeconds);
+            // Each swing trains melee and hitpoints, so it rolls for both pets.
+            st.Stats.Add(Stat.SkillActions(SkillIds.Melee), 1);
+            st.Stats.Add(Stat.SkillSeconds(SkillIds.Melee), GameRules.PlayerAttackSeconds);
             st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
             st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), GameRules.PlayerAttackSeconds);
-            Game.RollPet(style, GameRules.PlayerAttackSeconds);
+            Game.RollPet(SkillIds.Melee, GameRules.PlayerAttackSeconds);
             Game.RollPet(SkillIds.Hitpoints, GameRules.PlayerAttackSeconds);
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
@@ -188,16 +187,6 @@ namespace Rovlem
         }
 
         void AutoEat() { PlayerHealth.AutoEat(Game); }
-
-        static string StyleSkill(CombatStyle style)
-        {
-            switch (style)
-            {
-                case CombatStyle.Strength: return SkillIds.Strength;
-                case CombatStyle.Defence: return SkillIds.Defence;
-                default: return SkillIds.Attack;
-            }
-        }
 
         public override ActionSave Capture()
         {

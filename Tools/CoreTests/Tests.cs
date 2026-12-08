@@ -62,6 +62,7 @@ static class Tests
         Run("Pets drop offline", PetsOffline);
         Run("Save: stats and pets round trip", SaveStatsPets);
         Run("Save: v1 migrates and seeds the logs", MigrateV1);
+        Run("Hitpoints starts at 1, 100 HP a level", HitpointsStartAndMaxHp);
         Run("Shop: buy rules and costs", ShopBuy);
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
@@ -73,12 +74,14 @@ static class Tests
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
+        Run("Thieving: hit range leans low with mastery", TheftHitRange);
         Run("Thieving offline", TheftOffline);
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
         Run("Bank: custom tabs", BankCustomTabs);
+        Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
@@ -296,20 +299,19 @@ static class Tests
         g.MonsterKilled += m => kills++;
         g.CombatHit += h => { if (h.ByPlayer && h.Hit) hits++; };
         string why;
-        double xp0 = g.State.Skill(SkillIds.Attack).Xp + g.State.Skill(SkillIds.Hitpoints).Xp;
+        double xp0 = g.State.Skill(SkillIds.Melee).Xp + g.State.Skill(SkillIds.Hitpoints).Xp;
         Check(g.StartCombat("chicken", out why), "start combat");
         g.Tick(600);
         var ca = (CombatAction)g.CurrentAction;
         double partial = ca.MonsterAlive ? ca.Monster.Hitpoints - ca.MonsterHp : 0;
-        double gained = g.State.Skill(SkillIds.Attack).Xp + g.State.Skill(SkillIds.Hitpoints).Xp - xp0;
+        double gained = g.State.Skill(SkillIds.Melee).Xp + g.State.Skill(SkillIds.Hitpoints).Xp - xp0;
         double expect = kills * CombatFormulas.XpPerKill(ca.Monster)
-                        + partial * (CombatFormulas.StyleXpPerDamage + CombatFormulas.HitpointsXpPerDamage);
+                        + partial * (CombatFormulas.MeleeXpPerDamage + CombatFormulas.HitpointsXpPerDamage);
         Check(Math.Abs(gained - expect) < 1e-6, "XpPerKill matches xp gained: " + gained + " vs " + expect);
         Check(kills > 10, "kills in 10 min: " + kills);
         Check(g.State.Bank.Count("feather") >= kills * 5 && g.State.Bank.Count("bones") == kills, "loot per kill");
-        Check(g.State.Skill(SkillIds.Attack).Xp > 0, "attack xp (style)");
-        Check(g.State.Skill(SkillIds.Strength).Xp == 0, "no strength xp on attack style");
-        Check(g.State.Skill(SkillIds.Hitpoints).Xp > XpTable.XpForLevel(10), "hitpoints xp");
+        Check(g.State.Skill(SkillIds.Melee).Xp > 0, "melee xp");
+        Check(g.State.Skill(SkillIds.Hitpoints).Xp > 0, "hitpoints xp");
         Check(!g.IsIdle, "still fighting chickens");
     }
 
@@ -340,7 +342,6 @@ static class Tests
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.Tick(31);
-        g.State.CombatStyle = CombatStyle.Defence;
         g.State.FoodItemId = "shrimp";
         g.State.PlayTimeSeconds = 123.5;
         g.SyncState();
@@ -349,9 +350,9 @@ static class Tests
         Check(s.ProfileId == "p1" && s.ProfileName == "Test" && s.CreatedUtc == T0, "header");
         Check(s.Bank.Count("log_normal") == g.State.Bank.Count("log_normal"), "bank");
         Check(s.Skill("woodcutting").Xp == 100 && s.Skill("woodcutting").GetMasteryXp("tree_normal") == g.State.Skill("woodcutting").GetMasteryXp("tree_normal"), "skills + mastery");
-        Check(s.Level(SkillIds.Hitpoints) == 10, "hitpoints level kept");
+        Check(s.Level(SkillIds.Hitpoints) == 1, "hitpoints level kept");
         Check(s.CurrentAction != null && s.CurrentAction.NodeId == "tree_normal" && Math.Abs(s.CurrentAction.Timer - 1) < 1e-9, "action + timer");
-        Check(s.CombatStyle == CombatStyle.Defence && s.FoodItemId == "shrimp" && s.PlayTimeSeconds == 123.5, "settings");
+        Check(s.FoodItemId == "shrimp" && s.PlayTimeSeconds == 123.5, "settings");
         var g2 = new Game(content, s);
         Check(!g2.IsIdle && g2.CurrentAction.Describe == "Woodcutting: Normal Tree", "action resumes");
     }
@@ -393,6 +394,15 @@ static class Tests
         Check(pm2.Load(b.ProfileId).ProfileName == "Robert", "rename");
         pm2.Delete(a.ProfileId);
         Check(pm2.List().Count == 1 && !store.Exists("profile_" + a.ProfileId), "delete");
+    }
+
+    static void HitpointsStartAndMaxHp()
+    {
+        var g = NewGame();
+        Check(g.State.Level(SkillIds.Hitpoints) == 1, "hitpoints starts at 1: " + g.State.Level(SkillIds.Hitpoints));
+        Check(PlayerHealth.Max(g.State) == 100, "100 HP at level 1");
+        g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(5);
+        Check(PlayerHealth.Max(g.State) == 500, "100 HP a level: " + PlayerHealth.Max(g.State));
     }
 
     static void ProfileTopSkills()
@@ -648,7 +658,7 @@ static class Tests
         var thief = TipText(wiki.Tip(WikiKind.Node, "npc_guard", g));
         Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
         var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
-        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|25") && mon.Contains("Drops|"), "monster tip: " + mon);
+        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|50") && mon.Contains("Drops|"), "monster tip: " + mon);
         var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
         Check(monTip.Subtitle == "Monster" && monTip.Summary == null, "monster card subtitle/summary");
         Check(!mon.Contains("Attack level") && !mon.Contains("Your kills"), "simple monster tip: " + mon);
@@ -773,8 +783,7 @@ static class Tests
         Check(Math.Abs(c2.MonsterSwing01 - swing) < 1e-6 && swing > 0.4, "monster swing kept: " + c2.MonsterSwing01 + " vs " + swing);
         // Kill a chicken, save while it respawns.
         var g3 = NewGame();
-        g3.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(60);
-        g3.State.Skill(SkillIds.Strength).Xp = XpTable.XpForLevel(60);
+        g3.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(60);
         g3.StartCombat("chicken", out why);
         var c3 = (CombatAction)g3.CurrentAction;
         for (int i = 0; i < 2000 && c3.MonsterAlive; i++) g3.Tick(0.01);
@@ -820,8 +829,8 @@ static class Tests
         Check(s.PlayerHp == 0 && PlayerHealth.Current(s) == 0, "lethal hit reads as 0, not full");
     }
 
-    // Tools/CoreTests/Saves/v1.json and v2.json were written by the game at those versions (built from the
-    // commits before 671eb8b and 3bc54d0). Never regenerate them with today's code.
+    // Tools/CoreTests/Saves/v1.json, v2.json and v3.json were written by the game at those versions (built from the
+    // commits before 671eb8b and 3bc54d0, and v3 from the one before Melee replaced Attack/Strength/Defence). Never regenerate them with today's code.
     static void RealOldSaves()
     {
         var v1 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v1.json"));
@@ -831,7 +840,7 @@ static class Tests
         Check(v1.Stats.Get(Stat.ItemGained("log_normal")) == 101 && v1.Stats.Get(Stat.SkillXp("woodcutting")) == 1000, "v1: logs seeded from bank and skills");
         var a = v1.CurrentAction;
         Check(a != null && a.Kind == ActionSave.KindCombat && a.MonsterId == "chicken" && a.Timer == 1.5 && a.MonsterHp == 20, "v1: combat action");
-        Check(Math.Abs(v1.PlayerHp - 98.45) < 1e-9 && v1.CombatStyle == CombatStyle.Attack, "v1: combat settings");
+        Check(Math.Abs(v1.PlayerHp - 98.45) < 1e-9, "v1: combat hp");
         var g1 = new Game(content, v1);
         Check(!g1.IsIdle && ((CombatAction)g1.CurrentAction).MonsterAlive, "v1: fight resumes");
 
@@ -844,6 +853,25 @@ static class Tests
         var g2 = new Game(content, v2);
         g2.Tick(1);
         Check(!g2.IsIdle && g2.QueueRunning, "v2: queue keeps running");
+
+        // v3 -> v4: Attack, Strength and Defence merge into Melee.
+        var v3 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v3.json"));
+        Check(Math.Abs(v3.Skill(SkillIds.Melee).Xp - (13363 + 8626 + 5230)) < 1e-6, "v3: melee xp is the three added up: " + v3.Skill(SkillIds.Melee).Xp);
+        Check(!v3.Skills.ContainsKey("attack") && !v3.Skills.ContainsKey("strength") && !v3.Skills.ContainsKey("defence"), "v3: old skills gone");
+        Check(Math.Abs(v3.Stats.Get(Stat.SkillXp(SkillIds.Melee)) - 1544) < 1e-6 && v3.Stats.Get(Stat.SkillActions(SkillIds.Melee)) == 339
+            && v3.Stats.Get(Stat.SkillActions("strength")) == 0, "v3: skill stats merged");
+        Check(v3.Pets.Count == 1 && v3.Pets.ContainsKey("pet_melee") && v3.Pets["pet_melee"].SkillActions == 625, "v3: earliest pet becomes pet_melee");
+        Check(v3.Achievements.ContainsKey("lvl_melee_10") && v3.Achievements.ContainsKey("lvl_melee_25") && !v3.Achievements.ContainsKey("lvl_attack_10")
+            && v3.Achievements.ContainsKey("lvl_hitpoints_10"), "v3: level achievements become Melee's");
+        int mi = v3.History.SkillIndex(SkillIds.Melee);
+        Check(v3.History.SkillIds.Count == 9 && mi >= 0 && v3.History.SkillIndex("attack") < 0, "v3: history columns merged");
+        foreach (var smp in v3.History.Samples) Check(smp.Xp.Length == 9, "v3: sample width");
+        var g3 = new Game(content, v3);
+        g3.Tick(1);
+        Check(!g3.IsIdle && v3.Level(SkillIds.Melee) == 36, "v3: fight resumes at Melee " + v3.Level(SkillIds.Melee));
+        // v4 -> v5: Hitpoints starts at 1, so the old free level-10 XP is taken off.
+        double hpXp = v3.Skill(SkillIds.Hitpoints).Xp;
+        Check(hpXp >= 0 && v3.Level(SkillIds.Hitpoints) < 10, "v4: hitpoints start removed: " + hpXp);
         // And they save at the current version.
         Check(SaveSerializer.ToJson(v2).Contains("\"version\": " + SaveSerializer.CurrentVersion), "re-saved at current version");
     }
@@ -1065,7 +1093,7 @@ static class Tests
         c.Tick(300);
         var cs = c.State.Stats;
         Check(cs.Get(Stat.Kills("chicken")) > 0 && cs.Get(Stat.Kills("chicken")) == cs.Get(Stat.ItemGained("bones")), "kills = bones");
-        Check(cs.Get(Stat.Hits) + cs.Get(Stat.Misses) == cs.Get(Stat.SkillActions(SkillIds.Attack)), "every swing counted");
+        Check(cs.Get(Stat.Hits) + cs.Get(Stat.Misses) == cs.Get(Stat.SkillActions(SkillIds.Melee)), "every swing counted");
         Check(cs.Get(Stat.DamageDealt) > 0 && Math.Abs(cs.Get(Stat.CombatSeconds) - 300) < 1e-6, "damage + time");
     }
 
@@ -1117,7 +1145,7 @@ static class Tests
         string why;
         g.StartCombat("chicken", out why);
         g.Tick(2.5);
-        Check(g.State.Pets.ContainsKey("pet_attack") && g.State.Pets.ContainsKey("pet_hitpoints"), "combat drops style + hitpoints pets");
+        Check(g.State.Pets.ContainsKey("pet_melee") && g.State.Pets.ContainsKey("pet_hitpoints"), "combat drops melee + hitpoints pets");
         Check(!g.State.Pets.ContainsKey("pet_strength"), "not other styles");
     }
 
@@ -1505,6 +1533,28 @@ static class Tests
         Check(noble.Theft != null && noble.LevelRequired == 50, "noble is a mark");
     }
 
+    static void TheftHitRange()
+    {
+        var t = content.Node("thieving", "npc_farmer").Theft;
+        Check(t.MinHit == 2 && t.MaxHit == 10, "farmer hits 2-10");
+        foreach (int m in new[] { 1, 50, 99 })
+        {
+            Check(t.RollHit(0, m) == t.MinHit && t.RollHit(0.999999, m) == t.MaxHit, "roll covers min..max at mastery " + m);
+            int prev = 0;
+            for (double u = 0; u < 1; u += 0.01) { int h = t.RollHit(u, m); Check(h >= prev && h >= t.MinHit && h <= t.MaxHit, "monotonic, in range"); prev = h; }
+        }
+        Check(t.RollHit(0.5, 1) > t.RollHit(0.5, 50) && t.RollHit(0.5, 50) > t.RollHit(0.5, 99), "same roll hits lower with mastery");
+        double a1 = t.AverageHit(1), a50 = t.AverageHit(50), a99 = t.AverageHit(99);
+        Check(a1 > a50 && a50 > a99, "average falls with mastery: " + a1 + " " + a50 + " " + a99);
+        Check(Math.Abs(a50 - 6) < 0.2, "mid mastery is about even: " + a50);
+        // Average matches sampling.
+        double sum = 0; int n = 100000;
+        for (int i = 0; i < n; i++) sum += t.RollHit((i + 0.5) / n, 99);
+        Check(Math.Abs(sum / n - a99) < 0.01, "AverageHit matches the roll: " + sum / n + " vs " + a99);
+        foreach (var node in content.Skill("thieving").Nodes)
+            Check(node.Theft.MinHit >= 1 && node.Theft.MinHit < node.Theft.MaxHit, node.Id + ": real range");
+    }
+
     static void TheftPlay()
     {
         // Always succeed: coins and XP every 2.5 s.
@@ -1515,7 +1565,7 @@ static class Tests
         g.Tick(10);
         Check(g.State.Coins >= 4 * 1 && g.State.Skill("thieving").Xp == 4 * 6, "4 successes: coins and xp");
 
-        // Always fail: no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
+        // Always fail (roll 0.999 at mastery 1): no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
         g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
         int fails = 0, hurt = 0;
         g.ActionCompleted += i => { if (i.Failed) { fails++; hurt += i.Damage; } };
@@ -1621,7 +1671,7 @@ static class Tests
         var got = new List<string>();
         g.AchievementUnlocked += a => got.Add(a.Id);
         g.Tick(1);
-        Check(got.TrueForAll(x => x.Contains("hitpoints")), "only Hitpoints 10 (you start there) on a fresh profile");
+        Check(got.Count == 0, "nothing unlocks on a fresh profile: " + string.Join(",", got));
         got.Clear();
         g.State.Skill("mining").Xp = XpTable.XpForLevel(25);
         long coins = g.State.Coins;
@@ -1685,6 +1735,45 @@ static class Tests
         Check(g.RemoveBankTab(0) && g.State.BankTabs.Count == 1 && g.BankTabOf("log_normal") == -1, "removing a tab unfiles its items");
         for (int i = 0; i < Game.MaxBankTabs; i++) g.AddBankTab("t", null);
         Check(g.State.BankTabs.Count == Game.MaxBankTabs, "tab limit");
+    }
+
+    static void BankSlotsAndPlaceholders()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("ore_copper", 5);
+        g.State.Bank.Add("bar_bronze", 2);
+        var slots = g.BankSlots(-1);
+        int baseCount = slots.Count;
+        Check(slots.Contains("log_normal") && slots.Contains("bar_bronze"), "every item gets a slot");
+        g.MoveBankItem("bar_bronze", -1, 0);
+        Check(g.BankSlots(-1)[0] == "bar_bronze", "dragged to the front");
+        int logAt = g.BankSlots(-1).IndexOf("log_normal");
+        g.MoveBankItem("bar_bronze", -1, logAt + 1);
+        var after = g.BankSlots(-1);
+        Check(after.IndexOf("bar_bronze") == after.IndexOf("log_normal") + 1, "dragged to just after logs");
+        g.AddBankTab("Ores", "ore_copper");
+        g.MoveBankItem("ore_copper", 0, 0);
+        Check(g.BankTabOf("ore_copper") == 0 && !g.BankSlots(-1).Contains("ore_copper"), "dragged into a tab");
+        Check(g.BankAllSlots()[0] == "ore_copper" && g.BankAllSlots().Count == baseCount, "All lists tabs first, nothing twice");
+
+        g.State.Bank.TryRemove("ore_copper", 5);
+        Check(g.BankSlots(0).Contains("ore_copper") && g.IsBankPlaceholder("ore_copper"), "ran out: placeholder keeps the slot");
+        g.State.Bank.Add("ore_copper", 3);
+        Check(g.BankSlots(0)[0] == "ore_copper" && !g.IsBankPlaceholder("ore_copper") && !g.BankSlots(-1).Contains("ore_copper"), "refills its old slot");
+        g.State.Bank.TryRemove("ore_copper", 3);
+        Check(g.RemoveBankPlaceholder("ore_copper") && !g.BankSlots(0).Contains("ore_copper"), "placeholder removed");
+        Check(!g.RemoveBankPlaceholder("log_normal"), "a real stack isn't a placeholder");
+        g.State.Bank.TryRemove("bar_bronze", 2);
+        Check(g.IsBankPlaceholder("bar_bronze"), "another placeholder");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.BankOrder.Contains("bar_bronze") && s.BankPlaceholders, "slots and setting saved");
+        g.SetBankPlaceholders(false);
+        Check(!g.BankSlots(-1).Contains("bar_bronze") && !g.State.BankPlaceholders, "turning placeholders off clears them");
+        g.State.Bank.TryRemove("log_normal", 10);
+        Check(!g.BankSlots(-1).Contains("log_normal"), "with placeholders off, a slot goes when the item runs out");
+        g.AddBankTab("B", null);
+        Check(g.MoveBankTabTo(1, 0) && g.State.BankTabs[0].Name == "B", "tab dragged to the front");
     }
 
     static void BankLockSell()
@@ -1869,8 +1958,6 @@ static class Tests
         g.StartQueue();
         Check(((CombatAction)g.CurrentAction).Kills == 0, "a queued fight starts its own count");
 
-        g.SetCombatStyle(CombatStyle.Strength);
-        Check(g.State.CombatStyle == CombatStyle.Strength, "style");
         Check(!g.SetFood("log_normal") && g.State.FoodItemId == null, "logs aren't food");
         g.State.Bank.Add("shrimp", 2);
         g.State.Bank.Add("bread", 1);
@@ -2030,15 +2117,15 @@ static class Tests
         s = c2.Skill("woodcutting");
         s.AddNode(new NodeDef { Id = "Tree-Big", Name = "Big", LevelRequired = 1, Xp = 1, ActionSeconds = 1 });
         c2.AddItem(new ItemDef { Id = "def_sword", Name = "Def Sword", Category = ItemCategory.Equipment, SellValue = 1,
-            Equip = new EquipStats { Slot = EquipSlot.Weapon, Defence = 5, SkillId = SkillIds.Defence } });
+            Equip = new EquipStats { Slot = EquipSlot.Weapon, Defence = 5, SkillId = SkillIds.Hitpoints } });
         c2.AddItem(new ItemDef { Id = "str_plate", Name = "Str Plate", Category = ItemCategory.Equipment, SellValue = 1,
-            Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Strength } });
+            Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Hitpoints } });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
         c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
         errors = string.Join("\n", c2.Validate().ToArray());
         foreach (var want in new[] {
-            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need Attack", "str_plate: armour needs Defence",
+            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need SkillId Melee", "str_plate: armour needs SkillId Melee",
             "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
             Check(errors.Contains(want), "expected: " + want);
     }
@@ -2055,8 +2142,8 @@ static class Tests
         g.EquipmentChanged += () => changes++;
         Check(g.Equip("bronze_sword", out why), "wear bronze sword: " + why);
         Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 1, "sword leaves the bank");
-        Check(!g.Equip("iron_sword", out why) && why == "Requires Attack level 10", "iron needs Attack 10: " + why);
-        g.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(10);
+        Check(!g.Equip("iron_sword", out why) && why == "Requires Melee level 10", "iron needs Melee 10: " + why);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(10);
         Check(g.Equip("iron_sword", out why), "wear iron sword");
         Check(g.State.Bank.Count("bronze_sword") == 2 && !g.State.Bank.Has("iron_sword"), "swap puts the old one back");
         Check(g.Unequip(EquipSlot.Weapon) && g.State.Bank.Count("iron_sword") == 1 && Gear.Worn(g.State, EquipSlot.Weapon) == null, "unequip");
@@ -2070,10 +2157,10 @@ static class Tests
         // Equip best: highest score you can wear, per slot.
         var b = NewGame();
         foreach (var id in new[] { "bronze_helmet", "iron_helmet", "steel_helmet", "bronze_platebody", "bronze_shield", "steel_sword" }) b.State.Bank.Add(id, 1);
-        b.State.Skill(SkillIds.Defence).Xp = XpTable.XpForLevel(12);
+        b.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(12);
         Check(b.EquipBest() == 3, "head, body, shield changed");
         Check(Gear.Worn(b.State, EquipSlot.Head) == "iron_helmet", "best helmet you can wear: " + Gear.Worn(b.State, EquipSlot.Head));
-        Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "steel sword needs Attack 20");
+        Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "steel sword needs Melee 20");
         Check(b.EquipBest() == 0, "nothing better left");
         var t = Gear.Totals(content, b.State);
         Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence && t.Accuracy == 0, "totals add up");
@@ -2083,7 +2170,7 @@ static class Tests
     {
         var bare = NewGame();
         var geared = NewGame();
-        foreach (var sk in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
+        foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints })
         {
             bare.State.Skill(sk).Xp = XpTable.XpForLevel(25);
             geared.State.Skill(sk).Xp = XpTable.XpForLevel(25);
@@ -2177,7 +2264,7 @@ static class Tests
         var g = NewGame();
         g.State.Skill("mining").Xp = XpTable.XpForLevel(70);
         g.State.Skill("smithing").Xp = XpTable.XpForLevel(80);
-        g.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(60);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(60);
         string why;
         Check(g.StartSkill("mining", "rock_starsteel", out why), "mine starsteel: " + why);
         g.Tick(70);
@@ -2238,7 +2325,7 @@ static class Tests
             Func<bool, Game> make = geared =>
             {
                 var g = NewGame(11);
-                foreach (var sk in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(lvl);
+                foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(lvl);
                 if (geared)
                 {
                     foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add("starsteel_" + p, 1);
@@ -2288,7 +2375,7 @@ static class Tests
         Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 10 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
         Check(a.Charges == def.Charges - 10, "a charge per action: " + a.Charges);
         Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 10 * def.XpBonus) < 1e-6, "totem xp counted");
-        Check(Totems.Bonus(content, g.State, SkillIds.Attack) == 0, "skilling totem doesn't boost combat");
+        Check(Totems.Bonus(content, g.State, SkillIds.Melee) == 0, "skilling totem doesn't boost combat");
         // Same totem stacks charges; a different one replaces.
         g.UseTotem("totem_oak");
         Check(Totems.Active(g.State, TotemKind.Skilling).Charges == 2 * def.Charges - 10, "same totem stacks");
@@ -2355,13 +2442,12 @@ static class Tests
         // Jewellery: crafted, then worn in its own slots alongside a full set.
         var j = NewGame();
         j.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
-        j.State.Skill(SkillIds.Defence).Xp = XpTable.XpForLevel(30);
+        j.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
         j.State.Bank.Add("bar_iron", 2); j.State.Bank.Add("sapphire", 3); j.State.Bank.Add("gold_ring", 1);
         Check(j.StartSkill("crafting", "craft_iron_amulet", out why), "craft amulet: " + why);
         j.Tick(4.5);
         Check(j.StartSkill("crafting", "craft_sapphire_ring", out why), "craft ring: " + why);
         j.Tick(5.5);
-        j.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(10);
         j.State.Bank.Add("iron_sword", 1);
         Check(j.EquipBest() == 3, "sword, amulet and ring worn");
         Check(Gear.Worn(j.State, EquipSlot.Amulet) == "iron_amulet" && Gear.Worn(j.State, EquipSlot.Ring) == "sapphire_ring", "own slots");

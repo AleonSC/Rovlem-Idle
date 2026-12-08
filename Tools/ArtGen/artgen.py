@@ -1760,9 +1760,7 @@ SUBJECTS = {
     "fishing": ("Skills", icon_fish()),
     "smithing": ("Skills", icon_anvil()),
     "cooking": ("Skills", icon_pot()),
-    "attack": ("Skills", icon_sword()),
-    "strength": ("Skills", icon_mace()),
-    "defence": ("Skills", icon_shield()),
+    "melee": ("Skills", icon_sword()),
     "hitpoints": ("Skills", icon_heart()),
     "bank": ("Skills", icon_chest()),
     "combat": ("Skills", icon_crossed_swords()),
@@ -1826,9 +1824,7 @@ SUBJECTS = {
     "pet_fishing": ("Pets", pet_otter()),
     "pet_smithing": ("Pets", pet_salamander()),
     "pet_cooking": ("Pets", pet_raccoon()),
-    "pet_attack": ("Pets", pet_wolf()),
-    "pet_strength": ("Pets", pet_boar()),
-    "pet_defence": ("Pets", pet_tortoise()),
+    "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
     # Gear (smithed in three metals, plus monster-only pieces) and the higher monsters
     **{"%s_%s" % (m, piece): ("Items", fn(GEAR_METALS[m]))

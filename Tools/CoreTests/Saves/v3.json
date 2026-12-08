@@ -1,0 +1,198 @@
+{
+  "version": 3,
+  "profileId": "v3sample",
+  "profileName": "Swordhand",
+  "createdUtc": "2026-11-01T12:00:00.0000000Z",
+  "lastSavedUtc": "2026-11-01T12:00:00.0000000Z",
+  "clockHighUtc": "2026-11-01T12:00:00.0000000Z",
+  "playTimeSeconds": 1200,
+  "bank": [
+    {
+      "id": "coins",
+      "n": 9299
+    },
+    {
+      "id": "feather",
+      "n": 1993
+    },
+    {
+      "id": "bones",
+      "n": 193
+    },
+    {
+      "id": "log_normal",
+      "n": 105
+    },
+    {
+      "id": "raw_shrimp",
+      "n": 111
+    }
+  ],
+  "skills": {
+    "hitpoints": {
+      "xp": 1667.3800000000078,
+      "mastery": {}
+    },
+    "attack": {
+      "xp": 13363,
+      "mastery": {}
+    },
+    "strength": {
+      "xp": 8625.9999999999964,
+      "mastery": {}
+    },
+    "defence": {
+      "xp": 5230,
+      "mastery": {}
+    },
+    "woodcutting": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "mining": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "fishing": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "thieving": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "smithing": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "cooking": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "crafting": {
+      "xp": 0,
+      "mastery": {}
+    }
+  },
+  "action": {
+    "kind": "combat",
+    "skill": null,
+    "node": null,
+    "monster": "chicken",
+    "timer": 1.9999999999999742,
+    "monsterHp": 20,
+    "monsterTimer": 1.9999999999999742,
+    "respawn": 0
+  },
+  "stats": {
+    "skill.xp.strength": 784,
+    "skill.xp.hitpoints": 513.38000000000136,
+    "combat.damageDealt": 3860,
+    "combat.hits": 295,
+    "skill.actions.strength": 169,
+    "skill.seconds.strength": 405.599999999999,
+    "skill.actions.hitpoints": 339,
+    "skill.seconds.hitpoints": 813.59999999999513,
+    "combat.misses": 44,
+    "combat.seconds": 1200,
+    "coins.fromAchievements": 9000,
+    "item.gained.feather": 1993,
+    "item.gained.bones": 193,
+    "item.gained.coins": 299,
+    "item.gained.log_normal": 105,
+    "combat.kills.chicken": 193,
+    "item.gained.raw_shrimp": 111,
+    "combat.damageTaken": 46,
+    "skill.xp.defence": 759.99999999999989,
+    "skill.actions.defence": 170,
+    "skill.seconds.defence": 407.999999999999
+  },
+  "pets": {
+    "pet_strength": {
+      "found": "2026-11-01T14:00:00.0000000Z",
+      "seconds": 3000,
+      "actions": 1250,
+      "offline": false
+    },
+    "pet_attack": {
+      "found": "2026-11-01T13:00:00.0000000Z",
+      "seconds": 1500,
+      "actions": 625,
+      "offline": false
+    }
+  },
+  "upgrades": {},
+  "locked": [],
+  "achievements": {
+    "lvl_attack_10": "2026-12-08T06:42:26.4570370Z",
+    "lvl_attack_25": "2026-12-08T06:42:26.4581690Z",
+    "lvl_strength_10": "2026-12-08T06:42:26.4581710Z",
+    "lvl_strength_25": "2026-12-08T06:42:26.4581720Z",
+    "lvl_defence_10": "2026-12-08T06:42:26.4583160Z",
+    "lvl_hitpoints_10": "2026-12-08T06:42:26.4583180Z",
+    "total_50": "2026-12-08T06:42:26.4584020Z",
+    "kills_10": "2026-12-08T06:42:26.4708630Z",
+    "kills_100": "2026-12-08T06:42:26.4852200Z",
+    "kill_chicken_100": "2026-12-08T06:42:26.4852240Z"
+  },
+  "history": {
+    "clock": 1200,
+    "skills": ["woodcutting", "mining", "fishing", "thieving", "smithing", "cooking", "crafting", "attack", "strength", "defence", "hitpoints"],
+    "samples": [
+      [5, 0, 0, 92, 0, 0, 0, 0, 0, 0, 0, 13363, 7846.8, 4470, 1155.6],
+      [605, 7648, 7648, 93, 0, 0, 0, 0, 0, 0, 0, 13363, 8626, 4475.6, 1416.5]
+    ]
+  },
+  "daily": {
+    "day": 2533,
+    "streak": 1,
+    "best": 1,
+    "lastLogin": 2533,
+    "bonus": false,
+    "bonusCoins": 3980,
+    "tasks": [
+      {
+        "kind": "Train",
+        "skill": "thieving",
+        "target": null,
+        "amount": 1800,
+        "baseline": 0,
+        "reward": 1990,
+        "claimed": false,
+        "announced": false
+      },
+      {
+        "kind": "Kill",
+        "skill": null,
+        "target": "skeleton",
+        "amount": 10,
+        "baseline": 0,
+        "reward": 1990,
+        "claimed": false,
+        "announced": false
+      },
+      {
+        "kind": "Gather",
+        "skill": "mining",
+        "target": "ore_copper",
+        "amount": 400,
+        "baseline": 0,
+        "reward": 1990,
+        "claimed": false,
+        "announced": false
+      }
+    ]
+  },
+  "queue": [],
+  "cosmetics": {
+    "owned": [],
+    "equipped": {}
+  },
+  "combat": {
+    "style": "Defence",
+    "food": null,
+    "hp": 120
+  },
+  "equipment": {},
+  "totems": {}
+}

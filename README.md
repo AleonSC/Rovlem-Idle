@@ -39,12 +39,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
-- **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
+- **Combat**: idle. Trains Melee (accuracy, max hit and evasion) + Hitpoints. Auto-eats the chosen food.
   Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
   Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
-  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
+  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Melee level needed).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
@@ -85,7 +85,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
   and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
-  take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
+  take min..max-hit damage (e.g. Farmer 2–10) and are stunned 3–5 s. The hit leans high on a new NPC and
+  low once mastered (`TheftDef.RollHit`: roll^3 at mastery 99, roll^(1/3) at mastery 1; average ~75% → ~25% up the range). You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
 - **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
@@ -130,15 +131,19 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
   - Speed = workers × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
-- **Bank tools**: category tabs (All, Resources, Bars, Food, Equipment, Misc; coins only under All) with counts, a
-  totals strip (items, value, locked) in the header, search and sort chips (Default, Name, Value, Count, Category)
-  over the grid, and a lock toggle per item (padlock on its tile). The detail card shows the count on the item's icon.
-  **Custom tabs** (`State.BankTabs`, saved as `"bankTabs"`): up to `Game.MaxBankTabs` player-made tabs after the
-  built-in ones, each a name (16 chars) and an item sprite as its icon, made with "+" and changed with "Edit tab"
-  (rename, icon, move, delete). The detail card's "Tab" chips file the item in one custom tab (an item is in at most
-  one); it still shows under All and its category. "Sell all" on a custom tab sells only what's filed there.
+- **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
+  Count, Category) and the **Placeholders** switch over the grid; a lock toggle per item (padlock on its tile). The
+  detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
+  (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
+  dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
+  tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
+  slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
+  "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
+  tab with it (touch: hold the tile first). **Placeholders** (`"bankPlaceholders"`, on by default): an item that runs
+  out keeps its slot as a ghost tile and refills it when it comes back; "Remove placeholder" in its card clears one,
+  and switching placeholders off clears them all.
   Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
-  (`Game.SellAllUnlocked(category)`), everything else except coins, your equipped
+  (`Game.SellAllUnlocked()` on All, `Game.SellAllInBankTab(i)` on a player tab), everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or

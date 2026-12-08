@@ -31,32 +31,32 @@ namespace Rovlem
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
-            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 30;
+            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
             Item(c, "raw_trout", "Raw Trout", ItemCategory.Resource, 6);
-            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 60;
+            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 480;
             Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
-            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 100;
+            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 1000;
             Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
-            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 160;
+            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 1600;
             Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
-            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 240;
+            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
-            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 40;
+            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 80;
             Item(c, "sapphire", "Sapphire", ItemCategory.Misc, 150);
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
-            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, SkillIds.Defence, 30);
-            Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Attack, 40);
-            Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, SkillIds.Defence, 50);
-            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, SkillIds.Defence, 55);
-            Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Attack, 65);
-            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, SkillIds.Defence, 75);
-            Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Attack, 85);
+            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, SkillIds.Melee, 30);
+            Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Melee, 40);
+            Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, SkillIds.Melee, 50);
+            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, SkillIds.Melee, 55);
+            Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
+            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, SkillIds.Melee, 75);
+            Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
@@ -90,28 +90,28 @@ namespace Rovlem
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
-            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 10, 3, Coins(1, 3),
+            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 18, 3, Coins(2, 6),
+            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 6),
                 new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 30, 4, Coins(3, 9),
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 9),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
                 new Drop("bar_steel", 1, 1, 0.02));
-            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 40, 4, Coins(5, 15),
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(5, 15),
                 new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005));
-            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 60, 5, Coins(8, 20),
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(8, 20),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.02));
-            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 90, 5, Coins(15, 35),
+            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(15, 35),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
                 new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01));
-            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 120, 6, Coins(25, 60),
+            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(25, 60),
                 new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.12), new Drop("bar_starsteel", 1, 1, 0.05),
                 new Drop("gold_ring", 1, 1, 0.02));
-            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 140, 6, Coins(60, 120),
+            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(60, 120),
                 new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
                 new Drop("moonray", 1, 1, 0.15));
 
@@ -137,9 +137,7 @@ namespace Rovlem
             CraftingRecipes(c, crafting);
 
             // ---- Combat skills ----
-            Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
-            Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat, "#a8743a");
-            Skill(c, SkillIds.Defence, "Defence", SkillKind.Combat, "#6489b3");
+            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f");
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b");
 
             // ---- Monsters (HP is x10 scale like the player's) ----
@@ -150,7 +148,7 @@ namespace Rovlem
             chicken.Drops.Add(new Drop("raw_shrimp", 1, 3, 0.25));
             chicken.Drops.Add(new Drop("log_normal", 1, 3, 0.25));
 
-            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 25, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
+            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 50, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
             goblin.Drops.Add(new Drop("coins", 8, 30, 0.8));
             goblin.Drops.Add(new Drop("ore_copper", 2, 5, 0.3));
@@ -159,7 +157,7 @@ namespace Rovlem
             goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
 
             // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
-            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 35, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
+            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 175, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
             bandit.Drops.Add(new Drop("bones"));
             bandit.Drops.Add(new Drop("coins", 15, 50, 0.8));
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
@@ -168,7 +166,7 @@ namespace Rovlem
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
 
-            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 55, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
+            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
             skeleton.Drops.Add(new Drop("coins", 20, 60, 0.6));
             skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
@@ -176,7 +174,7 @@ namespace Rovlem
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
 
-            var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 85, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
+            var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 820, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 40, 120, 0.8));
             troll.Drops.Add(new Drop("log_willow", 3, 8, 0.3));
@@ -184,7 +182,7 @@ namespace Rovlem
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
 
-            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 120, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
+            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(new Drop("feather", 10, 20, 0.6));
             wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
@@ -195,7 +193,7 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
-            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 150, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 100, 260, 0.8));
             golem.Drops.Add(new Drop("coal", 4, 10, 0.5));
             golem.Drops.Add(new Drop("ore_duskite", 2, 5, 0.3));
@@ -203,14 +201,14 @@ namespace Rovlem
             golem.Drops.Add(new Drop("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
 
-            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 180, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 1800, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 140, 340, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(new Drop("raw_glimmerfin", 2, 5, 0.25));
             wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 220, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 2200, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 200, 480, 0.85));
             giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
@@ -218,7 +216,7 @@ namespace Rovlem
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
 
-            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 280, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 2800, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 300, 750, 0.9));
@@ -235,9 +233,7 @@ namespace Rovlem
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
-            Pet(c, SkillIds.Attack, "Fang the Wolf Pup", SkillIds.Attack, "Bites first, asks questions never.");
-            Pet(c, SkillIds.Strength, "Brute the Boar", SkillIds.Strength, "Charges at anything, including walls.");
-            Pet(c, SkillIds.Defence, "Shellby the Tortoise", SkillIds.Defence, "Has never once been in a hurry.");
+            Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
@@ -386,7 +382,7 @@ namespace Rovlem
         sealed class GearRecipe { public ItemDef Item; public string Bar; public int Bars, Level; public double XpPerBar; }
 
         /// <summary>
-        /// Sword, helmet, shield, platelegs and platebody in each metal. Weapons need Attack, armour Defence, at the
+        /// Sword, helmet, shield, platelegs and platebody in each metal. All need Melee, at the
         /// tier's level (1/10/20/40/60). Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
@@ -410,7 +406,7 @@ namespace Rovlem
                     double mult = t.Mult;
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
-                        p.Slot == EquipSlot.Weapon ? SkillIds.Attack : SkillIds.Defence, t.Wear);
+                        SkillIds.Melee, t.Wear);
                     recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
                 }
             }
@@ -456,7 +452,7 @@ namespace Rovlem
             nest.Outputs.Add(new Drop("sapphire", 1, 1, 0.10));
             nest.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
 
-            // Amulets: 2 bars + sapphires, worn in the Amulet slot (Attack level of the metal's gear).
+            // Amulets: 2 bars + sapphires, worn in the Amulet slot (Melee level of the metal's gear).
             var amulets = new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 20, Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
                 new { M = "iron", N = "Iron", Lvl = 35, Gems = 1, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
@@ -468,11 +464,11 @@ namespace Rovlem
             {
                 string bar = "bar_" + a.M;
                 var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * gem) * 1.15)),
-                    EquipSlot.Amulet, a.Acc, a.Str, 0, SkillIds.Attack, a.Wear);
+                    EquipSlot.Amulet, a.Acc, a.Str, 0, SkillIds.Melee, a.Wear);
                 Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack("sapphire", a.Gems));
             }
             var ring = Wear(Item(c, "sapphire_ring", "Sapphire Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * gem) * 1.15)),
-                EquipSlot.Ring, 0, 2, 8, SkillIds.Defence, 30);
+                EquipSlot.Ring, 0, 2, 8, SkillIds.Melee, 30);
             Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2));
         }
 
@@ -515,12 +511,12 @@ namespace Rovlem
 
         static Drop Coins(int min, int max) { return new Drop(ItemIds.Coins, min, max); }
 
-        /// <summary>A pickpocket target: loot on success; on failure 1..maxHit damage and a stun.</summary>
-        static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int maxHit, double stun, params Drop[] loot)
+        /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit damage (mastery-weighted) and a stun.</summary>
+        static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, params Drop[] loot)
         {
             var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
             n.Outputs.AddRange(loot);
-            n.Theft = new TheftDef { MaxHit = maxHit, StunSeconds = stun };
+            n.Theft = new TheftDef { MinHit = minHit, MaxHit = maxHit, StunSeconds = stun };
             return n;
         }
 

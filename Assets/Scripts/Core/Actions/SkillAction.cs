@@ -134,7 +134,7 @@ namespace Rovlem
             PlayerHealth.Ensure(st);
             info.Failed = true;
             info.Xp = 0;
-            info.Damage = Game.Rng.Range(1, System.Math.Max(1, Node.Theft.MaxHit));
+            info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).MasteryLevel(Node.Id));
             PlayerHealth.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);

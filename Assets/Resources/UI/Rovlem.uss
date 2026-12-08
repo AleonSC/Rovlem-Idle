@@ -726,20 +726,27 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-tab-editor { margin: 0 8px 10px 0; padding: 10px 12px; }
 .bank-editor-title { font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 6px; }
 .bank-editor-row { align-items: center; margin-bottom: 8px; }
-.bank-editor-label { width: 44px; }
-.bank-editor-name { width: 220px; font-size: 15px; }
-.bank-icon-carousel { flex-grow: 1; flex-shrink: 1; height: 44px; }
-.bank-icon-row { flex-direction: row; }
-.bank-icon-choice {
-    width: 40px; height: 40px; margin: 0 4px 0 0; padding: 0; align-items: center; justify-content: center;
-    border-radius: 6px; border-width: 2px; border-color: var(--border-dark); background-color: var(--well);
+.bank-editor-icon {
+    width: 56px; height: 56px; margin-right: 12px; align-items: center; justify-content: center; flex-shrink: 0;
+    border-radius: 8px; border-width: 2px; border-color: var(--gold); background-color: var(--well);
 }
-.bank-icon-choice:hover { border-color: var(--border-light); }
-.bank-icon-choice.selected { border-color: var(--gold); background-color: var(--panel-active); }
+.bank-editor-noicon { font-size: 22px; -unity-font-style: bold; color: var(--text-dim); }
+.bank-editor-col { flex-grow: 1; flex-shrink: 1; }
+.bank-editor-name { width: 240px; font-size: 15px; margin: 0 0 4px 0; }
+.bank-picking .item-tile:hover { border-color: var(--gold); scale: 1.08 1.08; }
 .bank-editor-buttons { flex-wrap: wrap; }
 .bank-editor-buttons .btn { margin: 0 6px 0 0; }
 .bank-editor-delete { margin-left: auto; }
 .bank-file-row { align-items: center; margin: 10px 0 0 0; }
+.item-tile.placeholder { opacity: 0.35; background-color: rgba(0, 0, 0, 0); }
+.item-tile.drag-source, .bank-tab.drag-source { opacity: 0.3; }
+.item-tile.drop-target { border-color: var(--gold-bright); border-width: 2px; scale: 1.06 1.06; }
+.bank-tab.drop-target { background-color: var(--panel-active); border-color: var(--gold-bright); }
+.bank-drag-ghost {
+    position: absolute; padding: 4px; border-radius: 8px; flex-direction: row; align-items: center;
+    background-color: var(--panel-3); border-width: 2px; border-color: var(--gold); opacity: 0.92;
+}
+.bank-placeholder-chip { margin: 0 0 0 8px; padding: 3px 10px; }
 .bank-file-label { margin-right: 6px; }
 .bank-file-row .chip { padding: 3px 10px; }
 .bank-file-row .chip > .icon-small { margin-right: 4px; }
