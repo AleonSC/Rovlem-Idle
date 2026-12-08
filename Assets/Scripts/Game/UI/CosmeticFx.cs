@@ -83,8 +83,8 @@ namespace Rovlem.Unity.UI
                 var def = game != null ? game.EquippedCosmetic(slot) : null;
                 string id = def != null ? def.Id : null;
                 string old;
-                equipped.TryGetValue(slot, out old);
-                if (old != id) { equipped[slot] = id; changed = true; }
+                // Always store the key, even for null (no game yet), so the lookups below can't throw.
+                if (!equipped.TryGetValue(slot, out old) || old != id) { equipped[slot] = id; changed = true; }
             }
 
             if (changed || Now >= nextScan)
