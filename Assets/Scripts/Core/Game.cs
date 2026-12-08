@@ -55,6 +55,8 @@ namespace Rovlem
         public event Action<CombatHitInfo> CombatHit;
         /// <summary>(monsterId)</summary>
         public event Action<string> MonsterKilled;
+        /// <summary>A fighting area opened (Areas.cs).</summary>
+        public event Action<AreaDef> AreaOpened;
         /// <summary>Fires when an action starts or stops; argument is the stop reason or null.</summary>
         public event Action<string> ActionChanged;
         /// <summary>Fires on every click that hit the current action (for click feedback).</summary>
@@ -83,6 +85,7 @@ namespace Rovlem
             Content = content;
             State = state;
             Rng = rng ?? new SystemRng();
+            Areas.Refresh(content, state);
             RestoreAction();
         }
 
@@ -115,7 +118,7 @@ namespace Rovlem
         public bool StartCombat(string monsterId, out string reason)
         {
             var m = Content.Monster(monsterId);
-            reason = m == null ? "Unknown monster " + monsterId : null;
+            reason = m == null ? "Unknown monster " + monsterId : Areas.Locked(Content, State, m);
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
@@ -302,6 +305,13 @@ namespace Rovlem
 
         // ---------------- Dev tools ----------------
 
+        /// <summary>Dev tool: open every fighting area.</summary>
+        public void DevOpenAllAreas()
+        {
+            foreach (var a in Content.AreaList)
+                if (State.Areas.Add(a.Id) && AreaOpened != null) AreaOpened(a);
+        }
+
         /// <summary>
         /// Dev tool: put items straight in the bank. Not counted as obtained (completion log, statistics);
         /// tracked under "dev.spawned.&lt;id&gt;" instead. Negative counts remove.
@@ -360,6 +370,7 @@ namespace Rovlem
         internal void RaiseKilled(string monsterId)
         {
             if (MonsterKilled != null) MonsterKilled(monsterId);
+            foreach (var a in Areas.Refresh(Content, State)) if (AreaOpened != null) AreaOpened(a);
             var q = State.QueueActive;
             CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
         }

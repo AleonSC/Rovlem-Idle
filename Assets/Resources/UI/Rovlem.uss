@@ -837,6 +837,29 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-card-art { border-bottom-color: var(--danger); }
 .monster-stats { margin-top: 4px; }
 .monster-odds { margin-top: 2px; color: var(--text); }
+.monster-card .btn-locked { margin: 10px 0 0 0; align-self: flex-start; background-color: var(--panel-3); border-color: var(--border); color: var(--text-faint); }
+.monster-card.locked .node-sprite { opacity: 0.45; }
+
+/* Route map (Combat): areas from town outward; locked ones dim with kill progress, the fight's area glows red. */
+.route { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 12px 0; }
+.route-link { width: 14px; height: 3px; margin: 0 2px 28px 2px; background-color: var(--border-light); border-radius: 2px; }
+.route-stop {
+    width: 92px; padding: 6px 4px; margin: 0 0 8px 0; align-items: center;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border); border-radius: 10px;
+}
+.route-stop:hover { background-color: var(--panel-hover); border-color: var(--border-light); }
+.route-stop.selected { border-color: var(--gold); background-color: var(--panel-active); }
+.route-stop.here { border-bottom-width: 3px; border-bottom-color: var(--danger); }
+.route-icon { width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 20px; background-color: var(--well); }
+.route-sprite { width: 32px; height: 32px; }
+.route-lock { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 7px; background-color: var(--panel-3); border-width: 2px; border-color: var(--text-dim); display: none; }
+.route-stop.locked .route-sprite { opacity: 0.3; }
+.route-stop.locked .route-lock { display: flex; }
+.route-stop.locked .route-name { color: var(--text-dim); }
+.route-name { font-size: 11px; -unity-text-align: middle-center; white-space: normal; margin-top: 4px; color: var(--text); -unity-font-style: bold; }
+.route-sub { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
+.area-head { margin: 4px 0 10px 2px; }
+.area-lock { color: var(--danger-light); margin-top: 2px; }
 
 /* Combat styles: a chip per style (gold = the one your weapon uses), with unspent skill points in a gold dot */
 .style-card { max-width: 620px; }
@@ -1101,6 +1124,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .nav-item.selected { border-bottom-color: var(--gold); }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
+.portrait .route-stop { width: 76px; }
+.portrait .route-link { width: 6px; }
 .portrait .bank-split { flex-direction: column; }
 .portrait .item-detail { width: auto; margin: 8px 0 12px 0; }
 .portrait .search-field { width: 120px; }

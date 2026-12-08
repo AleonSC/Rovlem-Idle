@@ -105,6 +105,10 @@ pass. Finish the content instead.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Sprite: `Monsters/<id>`.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
+- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
+      area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` of the previous area's last
+      monster (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
+      are saved).
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.

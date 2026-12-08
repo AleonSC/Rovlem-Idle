@@ -41,6 +41,7 @@ static class Tests
         Run("Offline: simulated clock for dates and the daily reset", OfflineClock);
         Run("Thieving: big ticks heal like small ones", TheftRegenTickSize);
         Run("Combat: monster swing and respawn survive a save", CombatTimersSaved);
+        Run("Combat: areas open in order, from the Training Yard outward", AreasOpenInOrder);
         Run("Player HP never stores below 0", HpFloor);
         Run("Offline: clock forward-then-back can't be repeated", ClockTamper);
         Run("Offline progress via save/load", OfflineViaSave);
@@ -136,7 +137,10 @@ static class Tests
 
     static Game NewGame(int seed = 1)
     {
-        return new Game(content, GameState.CreateNew("p1", "Test", T0), new SystemRng(seed));
+        // Every area open, so tests can fight anything; AreasOpenInOrder covers the locks.
+        var g = new Game(content, GameState.CreateNew("p1", "Test", T0), new SystemRng(seed));
+        g.DevOpenAllAreas();
+        return g;
     }
 
     // ---------------------------------------------------------------
@@ -322,6 +326,37 @@ static class Tests
         Check(g.State.Skill(SkillIds.Melee).Xp > 0, "melee xp");
         Check(g.State.Skill(SkillIds.Hitpoints).Xp > 0, "hitpoints xp");
         Check(!g.IsIdle, "still fighting chickens");
+    }
+
+    static void AreasOpenInOrder()
+    {
+        // A new player starts in the Training Yard; the outskirts are locked.
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(4));
+        string why;
+        Check(Areas.IsOpen(g.State, content.Area("training_yard")) && !Areas.IsOpen(g.State, content.Area("town_outskirts")), "only the yard is open");
+        Check(!g.StartCombat("chicken", out why) && why.Contains("Town Outskirts is locked") && why.Contains("Armoured Dummy (0/20)"), "chicken locked: " + why);
+        Check(g.QueueProblem(QueueEntry.DefaultFor(content.Monster("chicken"))) != null, "queue warns about a locked area");
+        Check(g.StartCombat("straw_dummy", out why), "dummies are open: " + why);
+        Check(content.Monster("straw_dummy").MaxHit < content.Monster("chicken").MaxHit, "dummies barely hit back");
+
+        // Beat 20 armoured dummies (no food needed) and the outskirts open, live or offline, with an event.
+        var opened = new List<string>();
+        g.AreaOpened += a => opened.Add(a.Id);
+        Check(g.StartCombat("armoured_dummy", out why), "armoured dummy: " + why);
+        for (int i = 0; i < 3600 && !Areas.IsOpen(g.State, content.Area("town_outskirts")); i++) g.Tick(1);
+        Check(Areas.IsOpen(g.State, content.Area("town_outskirts")) && opened.Count == 1 && opened[0] == "town_outskirts", "outskirts opened: " + string.Join(",", opened.ToArray()));
+        Check(g.State.Stats.Get(Stat.Kills("armoured_dummy")) >= 20 && g.State.Stats.Get(Stat.Deaths) == 0, "no deaths at the dummies");
+        Check(!Areas.IsOpen(g.State, content.Area("forest_road")), "one area at a time");
+        Check(g.StartCombat("chicken", out why), "chicken now: " + why);
+
+        // Saved; and an old save with kills deep in the list opens everything up to there.
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(Areas.IsOpen(back.State, content.Area("town_outskirts")), "open areas saved");
+        var old = GameState.CreateNew("p", "T", T0);
+        old.Stats.Add(Stat.Kills("troll"), 3);
+        var og = new Game(content, old);
+        Check(Areas.IsOpen(og.State, content.Area("troll_hills")) && Areas.IsOpen(og.State, content.Area("town_outskirts")) && !Areas.IsOpen(og.State, content.Area("wyvern_crags")), "old save keeps the areas it reached");
+        Check(Areas.Progress(g.State, content.Area("forest_road")) == 0 && Areas.Progress(g.State, content.Area("town_outskirts")) == 20, "progress capped at the target");
     }
 
     static void CombatDeath()
@@ -1246,7 +1281,7 @@ static class Tests
         g.StartCombat("chicken", out why);
         g.Tick(120);
         Check(Completion.HasKilled(g.State, "chicken") && Completion.Of(content, g.State).Monsters.Found == 1, "chicken logged");
-        Check(Completion.Sources(content, "ore_copper").Count == 2, "copper: mining + goblin");
+        Check(Completion.Sources(content, "ore_copper").Count == 3, "copper: mining + armoured dummy + goblin");
     }
 
     static void PetsDrop()
@@ -1274,7 +1309,7 @@ static class Tests
     {
         Check(Math.Abs(PetChance.PerAction(3) - 3.0 / (30 * 3600)) < 1e-15, "3s action chance");
         Check(Math.Abs(1 / PetChance.PerAction(3) * 3 / 3600 - 30) < 1e-9, "30h average");
-        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); g.DevOpenAllAreas();
         string why;
         g.StartCombat("chicken", out why);
         g.Tick(2.5);
@@ -2198,6 +2233,7 @@ static class Tests
         foreach (var x in c.ItemList) ids.Add("item " + x.Id);
         foreach (var x in c.SkillList) { ids.Add("skill " + x.Id); foreach (var n in x.Nodes) ids.Add("node " + n.Id); }
         foreach (var x in c.MonsterList) ids.Add("monster " + x.Id);
+        foreach (var x in c.AreaList) ids.Add("area " + x.Id);
         foreach (var x in c.PetList) ids.Add("pet " + x.Id);
         foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
         foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
@@ -2854,7 +2890,7 @@ static class Tests
         Check(Math.Abs(wise.State.Skill(SkillIds.Hitpoints).Xp - plain.State.Skill(SkillIds.Hitpoints).Xp) < 1e-9, "hitpoints xp unchanged");
 
         // Crits, lifesteal and double loot, with every roll succeeding. Works offline too (same path).
-        var l = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        var l = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); l.DevOpenAllAreas();
         foreach (var id in new[] { SkillIds.Melee, SkillIds.Hitpoints }) l.State.Skill(id).Xp = XpTable.XpForLevel(60); // 20 points
         foreach (var t in new[] { "melee_veteran", "melee_veteran", "melee_veteran", "melee_plunder", "melee_plunder", "melee_plunder",
             "melee_brutality", "melee_brutality", "melee_iron_skin", "melee_iron_skin", "melee_iron_skin", "melee_bloodthirst", "melee_bloodthirst" })

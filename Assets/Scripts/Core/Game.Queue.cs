@@ -80,7 +80,7 @@ namespace Rovlem
         /// <summary>Why a waiting step would be skipped if it started now (unknown, level too low, no materials), or null.</summary>
         public string QueueProblem(QueueEntry e)
         {
-            if (e.IsCombat) return Content.Monster(e.MonsterId) == null ? "Unknown monster" : null;
+            if (e.IsCombat) { var m = Content.Monster(e.MonsterId); return m == null ? "Unknown monster" : Areas.Locked(Content, State, m); }
             return CanStartSkill(e.SkillId, e.NodeId);
         }
 

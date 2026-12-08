@@ -90,6 +90,8 @@ namespace Rovlem
         public readonly Dictionary<string, int> Talents = new Dictionary<string, int>();
         /// <summary>Active XP totems (Crafting), one per kind, with charges left.</summary>
         public readonly Dictionary<TotemKind, ActiveTotem> Totems = new Dictionary<TotemKind, ActiveTotem>();
+        /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>
+        public readonly HashSet<string> Areas = new HashSet<string>();
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
 

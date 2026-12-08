@@ -7,7 +7,8 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Idle combat: combat levels, the style your weapon sets and the three skill trees, the arena (player vs monster with HP and swing bars, floating
-    /// damage numbers, click the monster to attack sooner), food choice, and the monster list.
+    /// damage numbers, click the monster to attack sooner), food choice, the route map of areas from town outward
+    /// (Areas.cs), and the selected area's monsters.
     /// </summary>
     public sealed class CombatPanel : Panel
     {
@@ -31,7 +32,20 @@ namespace Rovlem.Unity.UI
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
         readonly List<KeyValuePair<string, Label>> stylePoints = new List<KeyValuePair<string, Label>>();
-        long styleStamp;
+        long styleStamp, areaStamp;
+        // Route map: one stop per area, town outward. The monster list shows the selected area only.
+        readonly List<AreaStop> stops = new List<AreaStop>();
+        readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
+        readonly Label areaTitle, areaFlavour, areaLock;
+        AreaDef selectedArea;
+        string followedMonster;
+
+        sealed class AreaStop
+        {
+            public AreaDef Area;
+            public VisualElement Root;
+            public Label Sub;
+        }
         long levelsStamp, foodStamp, hpStamp, monsterStamp, gearStamp;
         int gearVersion = 1;
 
@@ -166,13 +180,44 @@ namespace Rovlem.Unity.UI
             gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Wear gear from the bank or with Equip best.", "dim", "small", "gear-hint"));
             scroll.Add(gear);
 
-            // ---- Monsters ----
-            scroll.Add(Ui.Text("Monsters", "section-title"));
+            // ---- Route map: areas from town outward ----
+            scroll.Add(Ui.Text("Route from town", "section-title"));
+            var route = Ui.Div("route");
+            for (int i = 0; i < game.Content.AreaList.Count; i++)
+            {
+                var a = game.Content.AreaList[i];
+                if (i > 0) route.Add(Ui.Div("route-link"));
+                var stop = new AreaStop { Area = a, Root = Ui.Div("route-stop") };
+                var icon = Ui.Div("route-icon");
+                icon.Add(Art.Sprite(a.MonsterIds.Count > 0 ? Art.Monster(a.MonsterIds[0]) : null, Art.Px1, a.Name, "route-sprite"));
+                icon.Add(Ui.Div("route-lock"));
+                stop.Root.Add(icon);
+                stop.Root.Add(Ui.Text(a.Name, "route-name"));
+                stop.Sub = Ui.Text("", "route-sub");
+                stop.Root.Add(stop.Sub);
+                var area = a;
+                stop.Root.RegisterCallback<ClickEvent>(e => { selectedArea = area; areaStamp = 0; });
+                HoverCard.Hint(stop.Root, a.Flavour);
+                route.Add(stop.Root);
+                stops.Add(stop);
+            }
+            scroll.Add(route);
+
+            // ---- Monsters of the selected area ----
+            var areaHead = Ui.Div("area-head");
+            areaTitle = Ui.Text("", "node-title");
+            areaHead.Add(areaTitle);
+            areaFlavour = Ui.Text("", "dim", "small");
+            areaHead.Add(areaFlavour);
+            areaLock = Ui.Text("", "small", "area-lock");
+            areaHead.Add(areaLock);
+            scroll.Add(areaHead);
             var list = Ui.Div("card-grid");
             foreach (var m in game.Content.MonsterList)
             {
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
+                monsterCards.Add(new KeyValuePair<MonsterDef, VisualElement>(m, card));
                 // Same layout as skill node cards: art with "+ Queue" top-right, then the title with the time / xp box under it.
                 var art = Ui.Div("node-art", "monster-card-art");
                 art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px3, m.Name, "node-sprite"), WikiKind.Monster, m.Id));
@@ -266,6 +311,7 @@ namespace Rovlem.Unity.UI
         {
             var ca = game.CurrentAction as CombatAction;
             if (ca != null && ca.Monster == m) { game.StopAction(); return; }
+            // A locked monster's button explains why instead of starting.
             string reason;
             if (!game.StartCombat(m.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
@@ -352,7 +398,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(monsterArtText, "?");
                 monsterHp.Set(0);
                 monsterSwing.Set(0);
-                Ui.SetText(monsterHpText, "Pick a monster below");
+                Ui.SetText(monsterHpText, "Pick a foe on the route below");
                 Ui.SetText(killsText, "");
                 monsterStamp = 0;
             }
@@ -364,12 +410,60 @@ namespace Rovlem.Unity.UI
                 bool fighting = ca != null && ca.Monster == kv.Key && ca.MonsterAlive;
                 kv.Value.Set(fighting ? 1 - ca.MonsterHp / kv.Key.Hitpoints : 0);
             }
+            RefreshRoute(ca);
             foreach (var kv in fightButtons)
             {
                 bool fighting = ca != null && ca.Monster == kv.Key;
-                Ui.SetText(kv.Value, fighting ? "Retreat" : "Fight");
+                bool locked = !fighting && Areas.Locked(c, st, kv.Key) != null;
+                Ui.SetText(kv.Value, fighting ? "Retreat" : locked ? "Locked" : "Fight");
                 kv.Value.EnableInClassList("btn-danger", fighting);
-                kv.Value.EnableInClassList("btn-primary", !fighting);
+                kv.Value.EnableInClassList("btn-primary", !fighting && !locked);
+                kv.Value.EnableInClassList("btn-locked", locked);
+            }
+        }
+
+        /// <summary>Route stops (open, locked with progress, where you fight) and which monster cards show. The selection
+        /// follows the fight when it changes; otherwise it starts on the furthest open area.</summary>
+        void RefreshRoute(CombatAction ca)
+        {
+            var c = game.Content;
+            var st = game.State;
+            string fighting = ca != null ? ca.Monster.Id : null;
+            if (fighting != followedMonster)
+            {
+                followedMonster = fighting;
+                var here = c.AreaOf(fighting);
+                if (here != null) selectedArea = here;
+            }
+            if (selectedArea == null)
+                foreach (var a in c.AreaList) if (Areas.IsOpen(st, a)) selectedArea = a;
+            var fightArea = c.AreaOf(fighting);
+            long progress = 0;
+            foreach (var s in stops) progress = progress * 31 + Areas.Progress(st, s.Area) + (Areas.IsOpen(st, s.Area) ? 1000 : 0);
+            if (!new Stamp().Add(selectedArea).Add(fightArea).Add(progress).Changed(ref areaStamp)) return;
+
+            foreach (var s in stops)
+            {
+                var a = s.Area;
+                bool open = Areas.IsOpen(st, a);
+                s.Root.EnableInClassList("locked", !open);
+                s.Root.EnableInClassList("selected", a == selectedArea);
+                s.Root.EnableInClassList("here", a == fightArea);
+                Ui.SetText(s.Sub, open ? (a.Leagues == 0 ? "In town" : a.Leagues + " league" + (a.Leagues == 1 ? "" : "s"))
+                    : Areas.Progress(st, a) + " / " + a.UnlockKills);
+            }
+            if (selectedArea == null) return;
+            Ui.SetText(areaTitle, selectedArea.Name + (selectedArea.Leagues == 0 ? "  ·  in town" : "  ·  " + selectedArea.Leagues + " league" + (selectedArea.Leagues == 1 ? "" : "s") + " from town"));
+            Ui.SetText(areaFlavour, selectedArea.Flavour);
+            var gate = c.Monster(selectedArea.UnlockMonsterId);
+            bool lockedArea = !Areas.IsOpen(st, selectedArea);
+            Ui.SetText(areaLock, lockedArea && gate != null
+                ? "Locked: defeat " + selectedArea.UnlockKills + " " + gate.Name + " to travel here (" + Areas.Progress(st, selectedArea) + "/" + selectedArea.UnlockKills + ")" : "");
+            Ui.Show(areaLock, lockedArea);
+            foreach (var kv in monsterCards)
+            {
+                Ui.Show(kv.Value, c.AreaOf(kv.Key.Id) == selectedArea);
+                kv.Value.EnableInClassList("locked", lockedArea);
             }
         }
     }

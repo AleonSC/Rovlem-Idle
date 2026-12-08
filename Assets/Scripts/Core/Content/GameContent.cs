@@ -146,6 +146,21 @@ namespace Rovlem
         public SkillDef AddSkill(SkillDef skill) { skills[skill.Id] = skill; SkillList.Add(skill); return skill; }
         public MonsterDef AddMonster(MonsterDef m) { monsters[m.Id] = m; MonsterList.Add(m); return m; }
 
+        /// <summary>Fighting areas, nearest to town first (Areas.cs).</summary>
+        public readonly List<AreaDef> AreaList = new List<AreaDef>();
+        readonly Dictionary<string, AreaDef> areas = new Dictionary<string, AreaDef>();
+        readonly Dictionary<string, AreaDef> areaByMonster = new Dictionary<string, AreaDef>();
+        public AreaDef AddArea(AreaDef a)
+        {
+            areas[a.Id] = a;
+            AreaList.Add(a);
+            foreach (var m in a.MonsterIds) if (!areaByMonster.ContainsKey(m)) areaByMonster[m] = a;
+            return a;
+        }
+        public AreaDef Area(string id) { AreaDef v; return id != null && areas.TryGetValue(id, out v) ? v : null; }
+        /// <summary>The area a monster lives in (null if none).</summary>
+        public AreaDef AreaOf(string monsterId) { AreaDef v; return monsterId != null && areaByMonster.TryGetValue(monsterId, out v) ? v : null; }
+
         public ItemDef Item(string id) { ItemDef v; return id != null && items.TryGetValue(id, out v) ? v : null; }
         public SkillDef Skill(string id) { SkillDef v; return id != null && skills.TryGetValue(id, out v) ? v : null; }
         public MonsterDef Monster(string id) { MonsterDef v; return id != null && monsters.TryGetValue(id, out v) ? v : null; }
@@ -268,6 +283,33 @@ namespace Rovlem
                 need(m.Drops.Count > 0, m.Id + ": monster drops nothing");
                 need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
+                need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
+            }
+
+            // ---- Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before ----
+            int next = 0;
+            var placed = new HashSet<string>();
+            for (int i = 0; i < AreaList.Count; i++)
+            {
+                var a = AreaList[i];
+                unique("area", a.Id);
+                need(!string.IsNullOrEmpty(a.Name) && !string.IsNullOrEmpty(a.Flavour), a.Id + ": area needs a name and flavour text");
+                need(a.MonsterIds.Count > 0, a.Id + ": area has no monsters");
+                need(i == 0 || a.Leagues > AreaList[i - 1].Leagues, a.Id + ": areas go further from town (Leagues) in order");
+                foreach (var id in a.MonsterIds)
+                {
+                    need(Monster(id) != null, a.Id + ": unknown monster " + id);
+                    need(placed.Add(id), id + ": monster is in more than one area");
+                    need(next < MonsterList.Count && MonsterList[next].Id == id, a.Id + ": list monsters in the same order as MonsterList (" + id + ")");
+                    next++;
+                }
+                if (i == 0) need(a.UnlockMonsterId == null, a.Id + ": the first area is always open");
+                else
+                {
+                    var prev = AreaList[i - 1];
+                    need(a.UnlockKills > 0 && prev.MonsterIds.Count > 0 && a.UnlockMonsterId == prev.MonsterIds[prev.MonsterIds.Count - 1],
+                        a.Id + ": opens on UnlockKills > 0 of the last monster of " + prev.Id);
+                }
             }
 
             // ---- Pets ----

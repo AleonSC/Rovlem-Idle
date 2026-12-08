@@ -548,8 +548,16 @@ namespace Rovlem
         void MonsterPage(WikiPage p, MonsterDef m, Game g)
         {
             var st = g.State;
-            p.Summary = m.Name + " is a monster you can fight in Combat.";
+            var area = c.AreaOf(m.Id);
+            p.Summary = m.Name + " is a monster you can fight in Combat" + (area != null ? ", in the " + area.Name + "." : ".");
             var o = p.NewSection("Stats");
+            if (area != null)
+            {
+                string lockedWhy = Areas.Locked(c, st, m);
+                o.Add("Area", area.Name + (area.Leagues > 0 ? " (" + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town)" : " (in town)"),
+                    null, lockedWhy == null ? 0 : ToneBad);
+                if (lockedWhy != null) o.Add("Locked", lockedWhy.Substring(lockedWhy.IndexOf(':') + 2), null, ToneBad);
+            }
             o.Add("Hitpoints", m.Hitpoints.ToString());
             o.Add("Max hit", m.MaxHit.ToString());
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
