@@ -98,10 +98,19 @@ pass. Finish the content instead.
 - [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
 
 ## Cosmetic
-- [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `theme_<name>` / `frame_<name>`.
-      Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked only by `Game.UnlockCosmetic`.
-- [ ] Its rules in `Rovlem.uss`: a theme is a `.theme_<name> { --var: … }` block in "Cosmetics"; a frame is
-      `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card`. The id is the USS class.
+- [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `theme_<name>` / `frame_<name>` /
+      `bg_<name>` / `button_<name>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
+      only by `Game.UnlockCosmetic`.
+- [ ] Its rules in `Rovlem.uss` (the id is the USS class on `.app`), including its Appearance preview:
+  - Theme: a `.theme_<name> { --var: … }` block in "Cosmetics".
+  - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card`.
+  - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
+    tile in `BACKGROUNDS` in `Tools/ArtGen/artgen.py`.
+  - Button: `.button_<name> .btn` and `.button_<name> .btn-primary`, each paired with `.btn-swatch.button_<name>`
+    (`.btn-swatch.primary.button_<name>`). Danger and toggle buttons are re-asserted after the block: keep that.
+- [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/CosmeticFx.cs`) and colour
+      it with `.fx-<id> { color; border-left-color; border-right-color }` in "Cosmetics". A new kind of motion is a
+      new `FxKind` and a case in `FxLayer.Draw`.
 - [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.
 
 ## New system or stat (not content)

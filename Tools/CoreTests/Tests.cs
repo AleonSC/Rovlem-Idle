@@ -686,6 +686,9 @@ static class Tests
             string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
         }
+        // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
+            if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
@@ -908,6 +911,27 @@ static class Tests
             Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
         foreach (var c in content.CosmeticList)
             Check(c.IsDefault || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+        // Each slot's Appearance preview (AppearancePanel.Preview) is styled by its own selector.
+        var preview = new Dictionary<CosmeticSlot, string>
+        {
+            { CosmeticSlot.Frame, ".frame-swatch." }, { CosmeticSlot.Background, ".bg-swatch." }, { CosmeticSlot.Button, ".btn-swatch." },
+        };
+        foreach (var c in content.CosmeticList)
+        {
+            string sel;
+            if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
+            if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
+                Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
+        }
+        // CosmeticFx (moving cosmetics) names real cosmetics.
+        var fx = File.ReadAllText("Assets/Scripts/Game/UI/CosmeticFx.cs");
+        int fxIds = 0;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(fx, @"\{ ""(\w+)"", FxKind\.(\w+) \}"))
+        {
+            fxIds++;
+            Check(content.Cosmetic(m.Groups[1].Value) != null, "CosmeticFx names unknown cosmetic " + m.Groups[1].Value);
+        }
+        Check(fxIds > 0, "CosmeticFx kinds found");
 
         // Colours live in variables so themes reach them: outside "--name: value;" declarations only
         // black (shadows) and transparent rgba are allowed. A variable must not point at itself.
@@ -948,6 +972,14 @@ static class Tests
         Check(g.UnlockCosmetic("frame_gilded") && !g.UnlockCosmetic("frame_gilded"), "grant once");
         Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
         Check(changes == 4, "change events: " + changes);
+        g.UnlockCosmetic("bg_night_sky");
+        g.UnlockCosmetic("button_neon_fill");
+        Check(g.EquipCosmetic("bg_night_sky") && g.EquipCosmetic("button_neon_fill"), "equip background and button");
+        Check(g.EquippedCosmetic(CosmeticSlot.Background).Id == "bg_night_sky" && g.EquippedCosmetic(CosmeticSlot.Button).Id == "button_neon_fill"
+              && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
+        Check(!g.EquipCosmetic("bg_embers"), "can't equip an unowned background");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky" && back.Cosmetics.Equipped[CosmeticSlot.Button] == "button_neon_fill", "new slots saved");
     }
 
     static void CosmeticsSave()
@@ -1238,13 +1270,11 @@ static class Tests
         g.State.Bank.Add("ore_tin", 3);       // 2g, a material
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
-        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 17, "sell all keeps materials (ore) by default");
-        g.State.SellAllKeepsMaterials = false;
         Check(g.ValueOfSellAll() == 23, "sell-all value skips locked and food");
         Check(g.SellAllUnlocked() == 23 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(s.LockedItems.Contains("bar_bronze") && !s.SellAllKeepsMaterials, "locks and keep-materials saved");
+        Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
         g.SetLocked("bar_bronze", false);
         Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
     }
