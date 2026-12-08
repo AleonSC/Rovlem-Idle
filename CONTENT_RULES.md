@@ -91,7 +91,12 @@ pass. Finish the content instead.
 - [ ] `LevelRequired` is 1–99, `ActionSeconds > 0`, `Xp > 0`, and there is at least one output.
 - [ ] Gathering nodes take no inputs. Processing nodes need at least one input, and every input item must have
       a source.
+- [ ] A recipe that takes any one of several materials (Inscription's bark) lists them in `NodeDef.Materials`
+      (item + `Yield`, worst first) and puts the first one in `Inputs[0]`. Read inputs through `Game.Inputs(node)` /
+      `Game.HasInputs(node)`, never `node.Inputs`, wherever the picked material matters (checked by `Validate()`).
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
+- [ ] `Group` (optional): the folding header the skill panel files the node under. Smithing groups by metal
+      ("Bronze": the bar and everything made from it). A skill's nodes all have one or none do (`Validate` checks).
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
@@ -125,6 +130,8 @@ pass. Finish the content instead.
 - [ ] Has a name and description, `BaseCost > 0`, and `MaxLevel ≥ 1`. `Requires` must name a real upgrade.
       Tools need a speed in (0, 1] (tiers stack) and a `Material`. Thrift/Surplus: processing skills only, at most
       50% when maxed.
+- [ ] Combat skills take only repeatable speed upgrades (`UpgradeKind.Efficiency`, see `ContentDb.Training`): no
+      tools or workers. Melee's speeds up the swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
 - [ ] Icons:
   - Tools: `Upgrades/<id>`.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.

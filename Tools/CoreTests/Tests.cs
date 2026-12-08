@@ -23,6 +23,7 @@ static class Tests
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
+        Run("Smithing recipes are grouped by metal", SmithingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
@@ -54,6 +55,7 @@ static class Tests
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
         Run("Auto-eat raises FoodEaten", FoodEatenEvent);
+        Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
@@ -113,10 +115,13 @@ static class Tests
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
+        Run("Inscription: any bark, better bark makes more glyphs, pick is saved", InscriptionBark);
+
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
+        Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -245,6 +250,21 @@ static class Tests
         Check(!g.StartSkill("woodcutting", "tree_oak", out why) && why.Contains("level 15"), "oak needs 15");
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
         Check(g.StartSkill("woodcutting", "tree_oak", out why), "oak ok at 15");
+    }
+
+    static void SmithingGroups()
+    {
+        var c = content;
+        int bars = 0;
+        foreach (var n in c.Skill("smithing").Nodes)
+        {
+            // A smelt is filed under the bar it makes, a gear recipe under the bar it uses.
+            string bar = n.Id.StartsWith("smelt_") ? n.Outputs[0].ItemId : n.Inputs[0].ItemId;
+            if (n.Id.StartsWith("smelt_")) bars++;
+            Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
+        }
+        Check(bars == 5, "one smelt per metal");
+        foreach (var n in c.Skill("woodcutting").Nodes) Check(n.Group == null, "woodcutting has no groups");
     }
 
     static void SmithingChain()
@@ -1108,6 +1128,29 @@ static class Tests
         g.State.PlayerHp = 1;
         PlayerHealth.AutoEat(g);
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
+    }
+
+    static void MeleeTraining()
+    {
+        Func<int, double> swingsIn10Min = levels =>
+        {
+            var g = NewGame(9);
+            g.State.Bank.Add(ItemIds.Coins, 100000000);
+            string why;
+            for (int i = 0; i < levels; i++) Check(g.Buy("melee_knowhow", out why), "buy training " + i + ": " + why);
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.PlayerAttackSeconds / (1 + 0.05 * levels)) < 1e-9, "swing time at " + levels);
+            g.StartCombat("chicken", out why);
+            g.Tick(600);
+            return g.State.Stats.Get(Stat.SkillActions(SkillIds.Melee));
+        };
+        double slow = swingsIn10Min(0), fast = swingsIn10Min(20);
+        Check(fast > slow * 1.6, "20 levels swing about twice as often: " + slow + " -> " + fast);
+        var t = NewGame(9);
+        Check(t.CanBuy("melee_knowhow") != null && content.UpgradesForSkill(SkillIds.Hitpoints).Count == 0, "costs coins; hitpoints has no shop line");
+        var sk = content.Monster("skeleton");
+        double before = CombatFormulas.SecondsPerKill(content, t.State, sk);
+        t.State.Upgrades["melee_knowhow"] = 20;
+        Check(CombatFormulas.SecondsPerKill(content, t.State, sk) < before, "kill estimate uses the swing time");
     }
 
     static void StatsHistory()
@@ -2601,7 +2644,7 @@ static class Tests
         Check(g.CanBuyOvertime("woodcutting") == "Hire a worker first" && !g.BuyOvertime("woodcutting", out why), "needs a hired worker");
         g.Buy("woodcutting_worker2", out why);
         long cost = g.OvertimeCost("woodcutting");
-        Check(cost == 750, "a shift costs 3% of the workers' hire price: " + cost);
+        Check(cost == 300, "a shift costs 3% of the workers' hire price: " + cost);
         long coins = g.State.Coins;
         Check(g.BuyOvertime("woodcutting", out why), "buy a shift: " + why);
         Check(g.State.Coins == coins - cost && g.State.Stats.Get(Stat.OvertimeCoins) == cost && g.State.Stats.Get(Stat.OvertimeShifts) == 1, "paid and counted");
@@ -2749,6 +2792,45 @@ static class Tests
         Check(Gear.Worn(j.State, EquipSlot.Amulet) == "iron_amulet" && Gear.Worn(j.State, EquipSlot.Ring) == "sapphire_ring", "own slots");
         var t = Gear.Totals(content, j.State);
         Check(t.Defence == 8 && t.Strength == content.Item("iron_sword").Equip.Strength + 2 + 2, "ring and amulet bonuses add up: " + t.Strength);
+    }
+
+    static void InscriptionBark()
+    {
+        // Bark: Birch and Silverbark trees always give it, other trees sometimes; every bark is a material.
+        var birch = content.Node("woodcutting", "tree_birch"); var silver = content.Node("woodcutting", "tree_silverbark");
+        Check(birch.Outputs[0].ItemId == "bark_birch" && birch.Outputs[0].Chance >= 1, "birch tree gives birch bark");
+        Check(silver.Outputs[0].ItemId == "bark_silver" && silver.LevelRequired > birch.LevelRequired, "silverbark tree is the high bark tree");
+        int prevYield = 0;
+        foreach (var b in ContentDb.Barks)
+        {
+            Check(content.IsMaterial(b.ItemId) && b.Yield > prevYield, b.ItemId + " is a material and beats the bark before");
+            prevYield = b.Yield;
+        }
+        foreach (var s in content.Skill("inscription").Nodes)
+            Check(s.Materials.Count == ContentDb.Barks.Length && s.Inputs[0].ItemId == "bark_birch", s.Id + " takes any bark");
+
+        // Fire needs 2 bark: 1 birch isn't enough; elder bark makes 6 glyphs per action until it runs out.
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); // no doubles or keeps
+        g.State.Skill("inscription").Xp = XpTable.XpForLevel(30);
+        g.State.Bank.Add("bark_birch", 1);
+        g.State.Bank.Add("bark_elder", 4);
+        var fire = content.Node("inscription", "inscribe_fire");
+        string why;
+        Check(g.Material(fire).ItemId == "bark_birch" && g.Yield(fire) == 1, "first bark by default");
+        Check(!g.StartSkill("inscription", "inscribe_fire", out why), "1 birch bark isn't enough");
+        Check(!g.SetMaterial("inscription", "inscribe_fire", "log_oak") && !g.SetMaterial("inscription", "nope", "bark_elder"), "only real options");
+        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_elder") && g.Yield(fire) == 6, "pick elder bark");
+        Check(g.StartSkill("inscription", "inscribe_fire", out why), "start with elder bark: " + why);
+        g.Tick(fire.ActionSeconds + 0.01);
+        Check(g.State.Bank.Count("glyph_fire") == 6 && g.State.Bank.Count("bark_elder") == 2 && g.State.Bank.Count("bark_birch") == 1, "6 glyphs for 2 elder bark");
+        var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        string pick;
+        Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_elder", "the pick is saved");
+        g.Tick(fire.ActionSeconds + 0.01);
+        Check(g.State.Bank.Count("glyph_fire") == 12 && g.IsIdle, "stops when the picked bark runs out (birch is left)");
+        var t = new DailyTask { Kind = DailyKind.Make, SkillId = "inscription", TargetId = "glyph_fire", Amount = 100 };
+        Check(Dailies.MissingMaterials(g, t) == "Elder Bark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
+        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_birch") && !g.State.NodeMaterials.ContainsKey("inscribe_fire"), "the default needs no save entry");
     }
 
     static void CombatStyles()
@@ -2983,4 +3065,16 @@ static class Tests
         Check(Math.Abs(Talents.Bonus(content, r1.State, SkillIds.Melee, TalentEffect.Regen) - 1.0) < 1e-9 && Talents.Bonus(content, r0.State, SkillIds.Melee, TalentEffect.Regen) == 0, "second wind: +100% regen at rank 4");
     }
 
+
+    static void MusicSlots()
+    {
+        Check(string.Join(",", MusicTracks.For(null)) == "menu,gameplay", "no profile = menu, then gameplay");
+        var g = NewGame();
+        Check(string.Join(",", MusicTracks.For(g)) == "gameplay", "idle = gameplay");
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start woodcutting: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "skill_woodcutting,gameplay", "skill track, then gameplay");
+        Check(g.StartCombat("chicken", out why), "start combat: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
+    }
 }

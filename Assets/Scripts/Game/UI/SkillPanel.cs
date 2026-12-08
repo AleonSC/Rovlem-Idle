@@ -18,6 +18,7 @@ namespace Rovlem.Unity.UI
         readonly Label xpText;
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
+        readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly WorkScene scene;
         readonly Label boostText;
         // Thieving: HP and food, since getting caught hurts.
@@ -81,14 +82,23 @@ namespace Rovlem.Unity.UI
                 : "Click the active node to work faster.", "hint"));
 
             var scroll = new Carousel("panel-scroll");
-            var grid = Ui.Div("card-grid");
+            // Nodes with a Group (smithing: the metal) go under a header per group that folds; the rest share one grid.
+            VisualElement grid = null;
             foreach (var n in skill.Nodes)
             {
                 var card = new NodeCard(this, n);
                 cards.Add(card);
-                grid.Add(card.Root);
+                if (n.Group == null)
+                {
+                    if (grid == null) { grid = Ui.Div("card-grid"); scroll.Add(grid); }
+                    grid.Add(card.Root);
+                    continue;
+                }
+                NodeGroup g = null;
+                foreach (var x in groups) if (x.Name == n.Group) g = x;
+                if (g == null) { g = new NodeGroup(this, n); groups.Add(g); scroll.Add(g.Root); }
+                g.Add(card);
             }
-            scroll.Add(grid);
             if (style)
             {
                 // Combat styles have no nodes: their page is the skill tree.
@@ -154,6 +164,7 @@ namespace Rovlem.Unity.UI
                     Ui.SetText(hpText, Ui.HpText(st) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
             }
             foreach (var c in cards) c.Refresh(ss, headChanged);
+            foreach (var g in groups) g.Refresh(ss, headChanged);
             scene.Refresh();
         }
 
@@ -179,12 +190,80 @@ namespace Rovlem.Unity.UI
             if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
 
+        /// <summary>A folding header ("[bar] Bronze · 6 recipes ▸") over the cards of one NodeDef.Group.</summary>
+        sealed class NodeGroup
+        {
+            public readonly string Name;
+            public readonly VisualElement Root;
+            readonly VisualElement grid;
+            readonly Label info;
+            readonly List<NodeCard> cards = new List<NodeCard>();
+            readonly Game game;
+            /// <summary>Groups the player folded, as "skill/group" (open by default). Kept across panel rebuilds.</summary>
+            static readonly HashSet<string> folded = new HashSet<string>();
+
+            public NodeGroup(SkillPanel panel, NodeDef first)
+            {
+                Name = first.Group;
+                game = panel.game;
+                Root = Ui.Div("node-group");
+                var head = Ui.Div("row", "node-group-head");
+                head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
+                // The icon is what the group's first node makes: for a metal, its bar.
+                if (first.Outputs.Count > 0)
+                {
+                    string id = first.Outputs[0].ItemId;
+                    head.Add(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"));
+                }
+                head.Add(Ui.Text(Name, "node-group-title"));
+                info = Ui.Text("", "node-group-info");
+                head.Add(info);
+                Root.Add(head);
+                grid = Ui.Div("card-grid", "node-group-grid");
+                Root.Add(grid);
+                string key = first.SkillId + "/" + Name;
+                Root.EnableInClassList("open", !folded.Contains(key));
+                head.RegisterCallback<ClickEvent>(e =>
+                {
+                    bool open = folded.Remove(key);
+                    if (!open) folded.Add(key);
+                    Root.EnableInClassList("open", open);
+                });
+            }
+
+            public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
+
+            public void Refresh(SkillState ss, bool statsChanged)
+            {
+                // Lit while the current action is one of its cards, so a folded group still shows where the work is.
+                var sa = game.CurrentAction as SkillAction;
+                bool active = false;
+                foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
+                Root.EnableInClassList("active", active);
+                if (!statsChanged) return;
+                int unlocked = 0, lowest = int.MaxValue;
+                foreach (var c in cards)
+                {
+                    if (ss.Level >= c.Node.LevelRequired) unlocked++;
+                    lowest = Math.Min(lowest, c.Node.LevelRequired);
+                }
+                Root.EnableInClassList("locked", unlocked == 0);
+                Ui.SetText(info, unlocked == 0 ? "from level " + lowest
+                    : unlocked == cards.Count ? cards.Count + " recipes"
+                    : unlocked + " / " + cards.Count + " unlocked");
+            }
+        }
+
         sealed class NodeCard
         {
             public readonly NodeDef Node;
             public readonly VisualElement Root;
             readonly SkillPanel panel;
             readonly List<Label> haveLabels = new List<Label>();
+            readonly List<string> haveItems = new List<string>(); // item per haveLabels entry
+            readonly List<long> haveNeed = new List<long>();
+            // Material picker (NodeDef.Materials): one chip per option, the picked one highlighted.
+            readonly List<VisualElement> materialChips = new List<VisualElement>();
             readonly Label masteryText;
             readonly Bar masteryBar;
             readonly ActionTimer timer;
@@ -265,14 +344,42 @@ namespace Rovlem.Unity.UI
                         needs.EnableInClassList("open", open);
                     });
                     needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-                    foreach (var input in node.Inputs)
+                    var content = panel.game.Content;
+                    if (node.Materials.Count > 0)
                     {
+                        // "2 × any of": a chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
+                        // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
+                        needList.Add(Ui.Text(node.Inputs[0].Count + " × any of", "node-need-count"));
+                        var pick = Ui.Div("row", "material-pick");
+                        foreach (var opt in node.Materials)
+                        {
+                            var o = opt;
+                            var chip = Ui.Div("row", "material-chip");
+                            HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action");
+                            chip.Add(ItemIcon.Make(content.Item(o.ItemId), o.ItemId, "icon-small"));
+                            chip.Add(Ui.Text("×" + o.Yield, "material-chip-yield"));
+                            var have = Ui.Text("", "node-need-have");
+                            haveLabels.Add(have); haveItems.Add(o.ItemId); haveNeed.Add(node.Inputs[0].Count);
+                            chip.Add(have);
+                            chip.RegisterCallback<ClickEvent>(e =>
+                            {
+                                e.StopPropagation();
+                                panel.game.SetMaterial(node.SkillId, node.Id, o.ItemId);
+                            });
+                            materialChips.Add(chip);
+                            pick.Add(chip);
+                        }
+                        needList.Add(pick);
+                    }
+                    for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++)
+                    {
+                        var input = node.Inputs[k];
                         var line = Ui.Div("row", "node-need");
-                        line.Add(ItemIcon.Make(panel.game.Content.Item(input.ItemId), input.ItemId, "icon-small"));
+                        line.Add(ItemIcon.Make(content.Item(input.ItemId), input.ItemId, "icon-small"));
                         line.Add(Ui.Text(input.Count + " ×", "node-need-count"));
-                        line.Add(WikiLinks.Item(panel.game.Content, input.ItemId, "node-need-name"));
+                        line.Add(WikiLinks.Item(content, input.ItemId, "node-need-name"));
                         var have = Ui.Text("", "node-need-have");
-                        haveLabels.Add(have);
+                        haveLabels.Add(have); haveItems.Add(input.ItemId); haveNeed.Add(input.Count);
                         line.Add(have);
                         needList.Add(line);
                     }
@@ -320,7 +427,7 @@ namespace Rovlem.Unity.UI
                 bool locked = ss.Level < Node.LevelRequired;
                 var sa = game.CurrentAction as SkillAction;
                 bool active = sa != null && sa.Node == Node;
-                bool canAfford = game.State.Bank.HasAll(Node.Inputs);
+                bool canAfford = game.HasInputs(Node);
 
                 Root.EnableInClassList("locked", locked);
                 Root.EnableInClassList("active", active);
@@ -346,15 +453,20 @@ namespace Rovlem.Unity.UI
 
                 if (haveLabels.Count > 0)
                 {
-                    var have = new Stamp();
-                    for (int i = 0; i < haveLabels.Count; i++) have = have.Add(game.State.Bank.Count(Node.Inputs[i].ItemId));
+                    var picked = game.Material(Node);
+                    var have = new Stamp().Add(picked != null ? Node.Materials.IndexOf(picked) : -1);
+                    for (int i = 0; i < haveLabels.Count; i++) have = have.Add(game.State.Bank.Count(haveItems[i]));
                     if (have.Changed(ref haveStamp))
+                    {
                         for (int i = 0; i < haveLabels.Count; i++)
                         {
-                            long n = game.State.Bank.Count(Node.Inputs[i].ItemId);
+                            long n = game.State.Bank.Count(haveItems[i]);
                             Ui.SetText(haveLabels[i], "(" + Format.Compact(n) + ")");
-                            haveLabels[i].EnableInClassList("short", n < Node.Inputs[i].Count);
+                            haveLabels[i].EnableInClassList("short", n < haveNeed[i]);
                         }
+                        for (int i = 0; i < materialChips.Count; i++)
+                            materialChips[i].EnableInClassList("picked", Node.Materials[i] == picked);
+                    }
                 }
             }
         }

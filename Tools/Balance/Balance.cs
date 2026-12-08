@@ -1,6 +1,7 @@
 // Balance report: plays the real Core with simple bots and prints the numbers behind the gameplay loop.
 //   Tools/Balance/run.sh [hours]
-// Sections: per-node rates, item sinks (what each item is for), and hour-by-hour bot playthroughs.
+// Sections: per-node rates, item sinks (what each item is for), and hour-by-hour bot playthroughs
+// (an all-rounder, three specialists and a fighter).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,8 +21,11 @@ static class Balance
         Upgrades();
         Combat();
         Styles();
-        Bot("Focused: trains one skill at a time, lowest first, best node; sells everything every 10 min; buys any upgrade it can", hours, Rounder);
-        Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, Thief);
+        Bot("All-rounder: trains its lowest skill on its best node; every 30 min sells what isn't food, gear or its 1000-a-piece stock of materials and buys any upgrade it can", hours, Rounder, null, 1800);
+        Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, g => Only(g, "thieving"), "thieving", 600);
+        Bot("Woodcutter: only woodcutting, best tree; sells its logs every 10 min; buys woodcutting upgrades", hours, g => Only(g, "woodcutting"), "woodcutting", 600);
+        Bot("Miner-smith: mines for its best bar, smelts it, sells the bars every 10 min; buys mining and smithing upgrades", hours, MinerSmith, "mining,smithing", 600);
+        Bot("Fighter: fights the toughest monster at or under its Melee level, wears the best gear it finds, fishes and cooks when short of food; buys melee upgrades", hours, Fighter, "melee,hitpoints", 1800);
         return 0;
     }
 
@@ -64,11 +68,14 @@ static class Balance
         foreach (var it in c.ItemList)
         {
             var uses = new List<string>();
-            foreach (var s in c.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) if (i.ItemId == it.Id) uses.Add(n.Id);
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.Inputs.Exists(i => i.ItemId == it.Id) || n.Materials.Exists(m => m.ItemId == it.Id)) uses.Add(n.Id);
             if (it.Heal > 0) uses.Add("food");
             if (it.Id == ItemIds.Coins) uses.Add("shop");
             if (it.Equip != null) uses.Add("gear (" + it.Equip.Slot + ")");
             foreach (var u in c.UpgradeList) foreach (var m in u.Materials) if (m.ItemId == it.Id && !uses.Contains("tools")) uses.Add("tools");
+            if (it.Totem != null) uses.Add("totem (+" + Format.Percent(it.Totem.XpBonus) + " xp)");
             Console.WriteLine("{0,-12} {1,5}g  {2}", it.Id, it.SellValue, uses.Count == 0 ? "SELL ONLY" : string.Join(", ", uses.ToArray()));
         }
         Console.WriteLine();
@@ -227,21 +234,71 @@ static class Balance
         return c.SkillList.Any(s => s.Kind == SkillKind.Gathering && s.Nodes.Any(n => n.Theft == null && n.Outputs.Any(o => o.ItemId == itemId && o.Chance >= 1)));
     }
 
-    static void Thief(Game g)
+    /// <summary>One skill, its highest node that can start.</summary>
+    static void Only(Game g, string skillId)
     {
-        var s = c.Skill("thieving");
+        var s = c.Skill(skillId);
         var best = s.Nodes.Where(n => g.CanStartSkill(s.Id, n.Id) == null).OrderByDescending(n => n.LevelRequired).FirstOrDefault();
         string why;
         if (best != null) g.StartSkill(s.Id, best.Id, out why);
     }
 
-    static void Bot(string title, double hours, Action<Game> pick)
+    /// <summary>Smelts its best bar while it has the ores for 200 of them, else mines whichever ore it is shortest of.</summary>
+    static void MinerSmith(Game g)
+    {
+        var smith = c.Skill("smithing");
+        var bar = smith.Nodes.Where(n => n.Id.StartsWith("smelt_") && g.State.Level("smithing") >= n.LevelRequired
+            && n.Inputs.All(i => OreNode(i.ItemId) != null && g.State.Level("mining") >= OreNode(i.ItemId).LevelRequired))
+            .OrderByDescending(n => n.LevelRequired).First();
+        string why;
+        var shortOf = bar.Inputs.OrderBy(i => (double)g.State.Bank.Count(i.ItemId) / i.Count).First();
+        if (g.State.Bank.Count(shortOf.ItemId) >= shortOf.Count * 200) g.StartSkill("smithing", bar.Id, out why);
+        else g.StartSkill("mining", OreNode(shortOf.ItemId).Id, out why);
+    }
+
+    static NodeDef OreNode(string itemId)
+    {
+        return c.Skill("mining").Nodes.FirstOrDefault(n => n.Outputs.Count > 0 && n.Outputs[0].ItemId == itemId);
+    }
+
+    /// <summary>Fights when it has 60+ food (the best it owns); otherwise cooks its best raw fish, or fishes for some.</summary>
+    static void Fighter(Game g)
+    {
+        g.EquipBest();
+        var food = g.FoodChoices().OrderByDescending(f => f.Heal).FirstOrDefault(f => g.State.Bank.Count(f.Id) >= 60);
+        string why;
+        if (food != null)
+        {
+            g.SetFood(food.Id);
+            int melee = g.State.Level(SkillIds.Melee);
+            var foe = c.MonsterList.Where(m => m.AttackLevel <= melee).OrderByDescending(m => m.Hitpoints).FirstOrDefault() ?? c.MonsterList[0];
+            g.StartCombat(foe.Id, out why);
+            return;
+        }
+        var cook = c.Skill("cooking").Nodes.Where(n => g.State.Level("cooking") >= n.LevelRequired && n.Inputs.All(i => g.State.Bank.Count(i.ItemId) >= i.Count * 60))
+            .OrderByDescending(n => n.LevelRequired).FirstOrDefault();
+        if (cook != null) { g.StartSkill("cooking", cook.Id, out why); return; }
+        // The best fish it can both catch and cook.
+        var spot = c.Skill("fishing").Nodes.Where(n => g.State.Level("fishing") >= n.LevelRequired
+            && c.Skill("cooking").Nodes.Any(k => g.State.Level("cooking") >= k.LevelRequired && k.Inputs.Any(i => i.ItemId == n.Outputs[0].ItemId)))
+            .OrderByDescending(n => n.LevelRequired).First();
+        g.StartSkill("fishing", spot.Id, out why);
+    }
+
+    /// <param name="buys">Comma-separated skills whose upgrades it buys; null = all.</param>
+    const long KeepStock = 1000;
+
+    static void Bot(string title, double hours, Action<Game> pick, string buys, double decideEvery)
     {
         Console.WriteLine("== Bot: " + title + " ==");
         var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(1));
-        bool thief = pick == Thief;
-        // Sell all keeps materials by default; also keep food.
-        foreach (var it in c.ItemList) if (it.Heal > 0) g.SetLocked(it.Id, true);
+        var buySkills = buys == null ? null : buys.Split(',');
+        bool specialist = buySkills != null;
+        // "Sell all" sells everything unlocked. Everyone keeps food and gear; the all-rounder and the fighter also
+        // keep materials (they use them), while single-skill bots sell what they make.
+        foreach (var it in c.ItemList)
+            if (it.Heal > 0 || it.Equip != null || ((pick == Rounder || pick == Fighter) && g.IsMaterial(it.Id))
+                || (pick == MinerSmith && OreNode(it.Id) != null)) g.SetLocked(it.Id, true);
         Console.WriteLine("{0,4} {1,6} {2,9} {3,9} {4,4}  {5}", "hour", "total", "earned", "coins", "upg", "levels");
         long earned = 0;
         var firsts = new SortedDictionary<double, string>();
@@ -253,9 +310,17 @@ static class Balance
             if (t >= nextDecision || g.IsIdle)
             {
                 earned += g.SellAllUnlocked();
+                // Kept materials: sell what is over a working stock, as a player would.
+                foreach (var it in c.ItemList)
+                    if (it.Heal <= 0 && it.Equip == null && g.State.LockedItems.Contains(it.Id) && g.State.Bank.Count(it.Id) > KeepStock)
+                    {
+                        g.SetLocked(it.Id, false);
+                        earned += g.SellItem(it.Id, g.State.Bank.Count(it.Id) - KeepStock);
+                        g.SetLocked(it.Id, true);
+                    }
                 foreach (var u in c.UpgradeList.OrderBy(x => x.CostAt(g.State.UpgradeLevel(x.Id))))
                 {
-                    if (thief && u.SkillId != "thieving") continue;
+                    if (specialist && Array.IndexOf(buySkills, u.SkillId) < 0) continue;
                     string why;
                     if (g.CanBuy(u.Id) == null && g.Buy(u.Id, out why) && !bought.Contains(u.Id))
                     {
@@ -265,20 +330,22 @@ static class Balance
                 }
                 g.StopAction();
                 pick(g);
-                nextDecision = t + (thief ? 600 : 1800);
+                nextDecision = t + decideEvery;
             }
             g.Tick(1);
             t += 1;
             if (++step % 3600 == 0)
             {
-                var lv = string.Join(" ", c.SkillList.Where(s => s.Kind != SkillKind.Combat).Select(s => s.Id.Substring(0, 2) + g.State.Level(s.Id)).ToArray());
+                var lv = string.Join(" ", c.SkillList.Select(s => s.Id.Substring(0, 2) + g.State.Level(s.Id)).ToArray());
                 int ups = 0; foreach (var kv in g.State.Upgrades) ups += kv.Value;
                 Console.WriteLine("{0,4} {1,6} {2,9} {3,9} {4,4}  {5}", step / 3600, g.State.TotalLevel(c), Format.Compact(earned), Format.Compact(g.State.Bank.Count(ItemIds.Coins)), ups, lv);
             }
         }
         Console.WriteLine("first purchases: " + string.Join(", ", firsts.Take(12).Select(kv => kv.Value + " @" + kv.Key.ToString("0.0") + "h").ToArray()));
-        Console.WriteLine("achievements: {0}/{1}, knocked out: {2}, caught: {3}", g.State.Achievements.Count, c.AchievementList.Count,
-            g.State.Stats.Get(Stat.KnockedOut), g.State.Stats.Get(Stat.SkillFails("thieving")));
+        Console.WriteLine("workers hired: " + string.Join(", ", firsts.Where(kv => kv.Value.StartsWith("Hire")).Select(kv => kv.Value.Substring(7) + " @" + kv.Key.ToString("0") + "h").ToArray()));
+        double kills = g.State.Stats.SumPrefix("combat.kills.");
+        Console.WriteLine("achievements: {0}/{1}, knocked out: {2}, caught: {3}, kills: {4}, deaths: {5}", g.State.Achievements.Count, c.AchievementList.Count,
+            g.State.Stats.Get(Stat.KnockedOut), g.State.Stats.Get(Stat.SkillFails("thieving")), kills, g.State.Stats.Get(Stat.Deaths));
         Console.WriteLine();
     }
 }

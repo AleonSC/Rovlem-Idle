@@ -30,10 +30,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs from the real Core. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
+  A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
+  the gear made from it).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
@@ -99,7 +101,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
-- **Woodcutting** trees: Normal (1), Oak (15), Willow (30), Maple (45), Yew (60), Ironwood (75), Elderwood (90).
+- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Maple (45), Yew (60), Silverbark (70),
+  Ironwood (75), Elderwood (90). Birch and Silverbark give bark instead of logs; Oak/Willow sometimes drop Oak Bark,
+  Maple/Yew Yew Bark, Ironwood/Elderwood Elder Bark.
+- **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
+  Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
+  **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
+  (birch 1, oak 2, yew 3, silverbark 4, elder 6; `ContentDb.Barks`). XP is per action. Glyphs are the future
+  ammo for Magic; for now they sell.
+  - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
+    slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
+    the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
   Archmage (80), Royal Treasurer (90). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
@@ -140,7 +152,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
-  - **Workers**: 2nd (level 15, 25K), 3rd (level 40, 250K), 4th (level 60, 1M) and 5th (level 80, 4M). Each extra
+  - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars), steel (level 25, 15K +
@@ -148,6 +160,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
+  - **Melee Training** (combat's only shop line, `ContentDb.Training`): know-how for Melee, +5% attack speed per
+    level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
@@ -190,9 +204,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (new id, name + "(imported)") and opens it. Bad codes and full slots show a message instead.
 - **Sound** (`AudioManager.cs`, spawned with the runner): every completed action plays its skill's sound (chop, mine,
   fish, smith, cook, pickpocket; "caught" on a failed theft), plus coins, level-ups, pets, purchases, achievements,
-  hits/misses, eating and button clicks. Music loops the calm skills track and cross-fades to the combat track while
-  fighting. All of it is generated by `python3 Tools/SoundGen/soundgen.py` into `Resources/Audio/{Sfx,Music}`
-  (fixed seed, never hand-edit the WAVs). Silent during offline catch-up; each effect plays at most every 0.06 s.
+  hits/misses, eating and button clicks. Effects are generated by `python3 Tools/SoundGen/soundgen.py` into
+  `Resources/Audio/Sfx` (fixed seed, never hand-edit the WAVs). Silent during offline catch-up; each effect plays at
+  most every 0.06 s.
+- **Music** (`Core/Audio/MusicTracks.cs` picks the slot, `AudioManager` plays it, cross-fading 1.5 s on change).
+  Slots: `menu` (profile picker), `gameplay` (idle, default), `combat`, and `skill_<id>` (e.g. `skill_mining`).
+  A slot with no track falls back to `gameplay`. To set your own tracks, either:
+  - drop a clip (wav/ogg/mp3) named after the slot into `Assets/Resources/Audio/Music/` (e.g. `menu.ogg`,
+    `skill_woodcutting.mp3`), or
+  - create Assets → Create → Rovlem → Music Library, save it as `Assets/Resources/Audio/MusicLibrary.asset` and
+    drag clips into its slots (wins over files).
+  The shipped `gameplay`/`combat` tracks come from `soundgen.py`; replace them the same way.
 - **Profiles**: up to 5. Each one is its own file plus a `.bak` of the last good save, swapped in atomically. If a
   save is corrupt, the game loads the backup, moves the bad file to `.corrupt-<ticks>` and tells the player. A save
   from a newer game version is refused, never replaced by its backup. The index file is rebuilt if it's missing.
@@ -206,7 +228,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
-  Monster cards use it too: your attack speed (`GameRules.PlayerAttackSeconds`), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
+  Monster cards use it too: your attack speed (`CombatFormulas.AttackSeconds`), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
   (no level badge: monsters have no level requirement).
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
   only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,

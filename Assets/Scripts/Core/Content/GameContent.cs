@@ -76,7 +76,12 @@ namespace Rovlem
             if (materials == null)
             {
                 materials = new HashSet<string>();
-                foreach (var s in SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) materials.Add(i.ItemId);
+                foreach (var s in SkillList)
+                    foreach (var n in s.Nodes)
+                    {
+                        foreach (var i in n.Inputs) materials.Add(i.ItemId);
+                        foreach (var m in n.Materials) materials.Add(m.ItemId);
+                    }
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
                 foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
             }
@@ -245,6 +250,9 @@ namespace Rovlem
                 if (s.Kind == SkillKind.Combat)
                 {
                     need(s.Nodes.Count == 0, s.Id + ": combat skills have no nodes");
+                    foreach (var u in UpgradesForSkill(s.Id))
+                        need(u.Kind == UpgradeKind.Efficiency, u.Id + ": combat skills only take repeatable speed upgrades (ContentDb.Training)");
+                    if (s.Id == SkillIds.Melee) need(UpgradesForSkill(s.Id).Count > 0, "melee needs its Training upgrade (ContentDb.Training)");
                     continue;
                 }
                 need(s.Nodes.Count > 0, s.Id + ": skill has no nodes");
@@ -272,6 +280,7 @@ namespace Rovlem
                     need(n.Id != null && IsSnakeCase(n.Id), n.Id + ": node id must be lower_snake_case (it names sprites and stats)");
                     need(n.SkillId == s.Id, n.Id + ": add nodes with SkillDef.AddNode");
                     need(!string.IsNullOrEmpty(n.Name), n.Id + ": node needs a name");
+                    need(n.Group != "" && (n.Group == null) == (s.Nodes[0].Group == null), n.Id + ": give every node of a skill a Group (its skill panel header), or none of them");
                     need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
                     need(n.Xp > 0, n.Id + ": Xp must be > 0");
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
@@ -281,6 +290,13 @@ namespace Rovlem
                     else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
+                    if (n.Materials.Count > 0)
+                    {
+                        need(n.Inputs.Count > 0 && n.Inputs[0].ItemId == n.Materials[0].ItemId, n.Id + ": Inputs[0] must be the first material option");
+                        var seen = new HashSet<string>();
+                        foreach (var m in n.Materials)
+                            need(Item(m.ItemId) != null && m.Yield >= 1 && seen.Add(m.ItemId), n.Id + ": bad material option " + m.ItemId);
+                    }
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }
                 need(startable, s.Id + ": no level 1 node, so the skill can't be started");
