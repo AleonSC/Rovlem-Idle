@@ -21,7 +21,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
-| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame) and `CosmeticState` (owned + equipped, saved). |
+| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
@@ -144,7 +144,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
-  a **frame** restyles `.card`. Invalid or unowned equips fall back to the default. Every palette colour follows the theme
+  a **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
+  **button** restyles `.btn` / `.btn-primary` (danger and toggle buttons keep their colours). Invalid or unowned equips fall back to the default.
+  Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxLayer`
+  (`CosmeticFx.cs`): a Painter2D overlay in each card or button, or behind the content area, that follows the
+  equipped id and takes its colours from `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic. Every palette colour follows the theme
   (USS variables and tone classes; graph lines read their legend swatch). Skill colours (content), sprites and the
   work-scene art stay the same in every theme.
 , press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
@@ -182,7 +186,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## Art
 - All sprites are drawn by `Tools/ArtGen/artgen.py` from shapes (no hand-made files), so they can be edited and remade.
   `python3 Tools/ArtGen/artgen.py build` writes `Assets/Resources/Art/{Items,Nodes,Monsters,Characters,Skills}/<id>.png`
-  and a contact sheet to `Tools/ArtGen/out/`.
+  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
+  seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
@@ -203,8 +208,9 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
   ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
-- **Cosmetic slot** (e.g. fonts, backgrounds, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
-  (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview`.
+- **Cosmetic slot** (e.g. fonts, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
+  (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview` (and a preview
+  selector in the `UssColours` test). If it can move, scan its elements in `CosmeticFx.Tick`.
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
