@@ -637,7 +637,11 @@ static class Tests
         Check(n.Contains("Overview|Level needed|1") && n.Contains("Overview|Action time") && n.Contains("Gives|Copper Ore"), "node tip: " + n);
         Check(!n.Contains("Times done") && !n.Contains("Mastery 25"), "node tip trimmed");
         var recipe = TipText(wiki.Tip(WikiKind.Node, "smelt_bronze", g));
-        Check(recipe.Contains("Needs|Copper Ore") && recipe.Contains("Needs|Tin Ore"), "recipe needs: " + recipe);
+        Check(recipe.Contains("Needs|1 × Copper Ore|") && recipe.Contains("Needs|1 × Tin Ore|"), "recipe needs: " + recipe);
+        // Simple node cards: skill as subtitle, no summary, bare loot names, no "Selling it all".
+        var nodeTip = wiki.Tip(WikiKind.Node, "rock_copper", g);
+        Check(nodeTip.Subtitle == "Mining" && nodeTip.Summary == null, "node card subtitle/summary");
+        Check(n.Contains("Gives|Copper Ore|") && !n.Contains("Gives|Copper Ore|×") && !n.Contains("Selling it all") && !n.Contains("Overview|Skill"), "simple node tip: " + n);
         var thief = TipText(wiki.Tip(WikiKind.Node, "npc_guard", g));
         Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
         var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
