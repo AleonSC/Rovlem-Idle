@@ -63,6 +63,9 @@ namespace Rovlem
         public readonly List<QueueEntry> Queue = new List<QueueEntry>();
         public QueueEntry QueueActive;
 
+        /// <summary>Recipes with a material choice (NodeDef.Materials): node id -> the material picked. No entry = first option.</summary>
+        public readonly Dictionary<string, string> NodeMaterials = new Dictionary<string, string>();
+
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
 

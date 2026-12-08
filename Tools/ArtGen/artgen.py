@@ -207,7 +207,8 @@ def shrimp(body):
     return draw
 
 
-def tree(leaf, trunk="#6b4426", shape="round"):
+def tree(leaf, trunk="#6b4426", shape="round", marks=None, sparkle=None):
+    """marks: dark streaks on the trunk (birch); sparkle: glints in the crown (silverbark)."""
     leaf, trunk = hexc(leaf), hexc(trunk)
 
     def draw(c):
@@ -216,34 +217,45 @@ def tree(leaf, trunk="#6b4426", shape="round"):
         c.poly([(0.50, 0.92), (0.51, 0.55), (0.53, 0.55), (0.56, 0.92)], shade(trunk, 0.7))
         c.poly([(0.40, 0.93), (0.45, 0.86), (0.48, 0.93)], trunk)
         c.poly([(0.52, 0.93), (0.56, 0.86), (0.62, 0.93)], shade(trunk, 0.8))
-        if shape == "pine":  # tall conifer: stacked tiers
-            for y0, w in ((0.62, 0.34), (0.44, 0.28), (0.26, 0.20)):
-                c.poly([(0.50 - w, y0), (0.50, y0 - 0.26), (0.50 + w, y0)], shade(leaf, 0.75))
-                c.poly([(0.50 - w + 0.03, y0 - 0.02), (0.50, y0 - 0.26), (0.50 + w - 0.03, y0 - 0.02)], leaf)
-                c.poly([(0.50 - w + 0.06, y0 - 0.04), (0.50, y0 - 0.24), (0.50, y0 - 0.04)], shade(leaf, 1.2))
-            c.poly([(0.47, 0.02), (0.50, -0.04), (0.53, 0.02)], leaf)
-            return
-        if shape == "willow":
-            c.ellipse(0.18, 0.10, 0.82, 0.58, shade(leaf, 0.8))
-            for i in range(9):
-                x = 0.20 + i * 0.075
-                c.line([(x, 0.30), (x - 0.02, 0.78 - abs(4 - i) * 0.04)], shade(leaf, 0.85 + (i % 2) * 0.2), 0.05)
-            c.ellipse(0.24, 0.10, 0.76, 0.46, leaf)
-            c.ellipse(0.32, 0.14, 0.56, 0.30, shade(leaf, 1.3))
-            return
-        blobs = [(0.32, 0.46, 0.17), (0.68, 0.46, 0.17), (0.50, 0.30, 0.21), (0.36, 0.28, 0.14), (0.64, 0.28, 0.14), (0.50, 0.50, 0.16)]
-        if shape == "oak":
-            blobs = [(0.26, 0.44, 0.17), (0.74, 0.44, 0.17), (0.50, 0.28, 0.22), (0.32, 0.26, 0.16), (0.68, 0.26, 0.16), (0.50, 0.50, 0.18)]
-        for x, y, r in blobs:
-            c.circle(x, y + 0.03, r, shade(leaf, 0.70))
-        for x, y, r in blobs:
-            c.circle(x, y, r * 0.93, leaf)
-        for x, y, r in blobs[2:5]:
-            c.circle(x - r * 0.3, y - r * 0.3, r * 0.45, shade(leaf, 1.22))
-        if shape == "oak":
-            for x, y in ((0.30, 0.48), (0.62, 0.40), (0.48, 0.56)):
-                c.circle(x, y, 0.025, hexc("#a06a2c"))
+        if marks:
+            for y, x0, x1 in ((0.62, 0.46, 0.51), (0.72, 0.49, 0.55), (0.82, 0.45, 0.50)):
+                c.line([(x0, y), (x1, y)], hexc(marks), 0.03)
+        _crown(c, leaf, shape)
+        if sparkle:
+            for x, y in ((0.34, 0.30), (0.62, 0.22), (0.68, 0.46), (0.44, 0.48)):
+                c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc(sparkle))
     return draw
+
+
+def _crown(c, leaf, shape):
+    """Leaves for tree(): pine tiers, willow fronds, or round/oak blobs."""
+    if shape == "pine":  # tall conifer: stacked tiers
+        for y0, w in ((0.62, 0.34), (0.44, 0.28), (0.26, 0.20)):
+            c.poly([(0.50 - w, y0), (0.50, y0 - 0.26), (0.50 + w, y0)], shade(leaf, 0.75))
+            c.poly([(0.50 - w + 0.03, y0 - 0.02), (0.50, y0 - 0.26), (0.50 + w - 0.03, y0 - 0.02)], leaf)
+            c.poly([(0.50 - w + 0.06, y0 - 0.04), (0.50, y0 - 0.24), (0.50, y0 - 0.04)], shade(leaf, 1.2))
+        c.poly([(0.47, 0.02), (0.50, -0.04), (0.53, 0.02)], leaf)
+        return
+    if shape == "willow":
+        c.ellipse(0.18, 0.10, 0.82, 0.58, shade(leaf, 0.8))
+        for i in range(9):
+            x = 0.20 + i * 0.075
+            c.line([(x, 0.30), (x - 0.02, 0.78 - abs(4 - i) * 0.04)], shade(leaf, 0.85 + (i % 2) * 0.2), 0.05)
+        c.ellipse(0.24, 0.10, 0.76, 0.46, leaf)
+        c.ellipse(0.32, 0.14, 0.56, 0.30, shade(leaf, 1.3))
+        return
+    blobs = [(0.32, 0.46, 0.17), (0.68, 0.46, 0.17), (0.50, 0.30, 0.21), (0.36, 0.28, 0.14), (0.64, 0.28, 0.14), (0.50, 0.50, 0.16)]
+    if shape == "oak":
+        blobs = [(0.26, 0.44, 0.17), (0.74, 0.44, 0.17), (0.50, 0.28, 0.22), (0.32, 0.26, 0.16), (0.68, 0.26, 0.16), (0.50, 0.50, 0.18)]
+    for x, y, r in blobs:
+        c.circle(x, y + 0.03, r, shade(leaf, 0.70))
+    for x, y, r in blobs:
+        c.circle(x, y, r * 0.93, leaf)
+    for x, y, r in blobs[2:5]:
+        c.circle(x - r * 0.3, y - r * 0.3, r * 0.45, shade(leaf, 1.22))
+    if shape == "oak":
+        for x, y in ((0.30, 0.48), (0.62, 0.40), (0.48, 0.56)):
+            c.circle(x, y, 0.025, hexc("#a06a2c"))
 
 
 def chicken():
@@ -1650,6 +1662,116 @@ def pet_magpie():
         _eye(c, 0.28, 0.30)
     return draw
 
+# ---------------------------------------------------------------- inscription
+
+# Bark: outer colour, inner (curled) colour, mark colour, and an optional glow for the magic barks.
+BARKS = {"birch": ("#ece6da", "#d8a86a", "#2a2622", None), "oak": ("#6e4a2a", "#c99a5c", "#4a3020", None),
+         "yew": ("#7a3f2a", "#e09a6a", "#4f2618", None), "silver": ("#c8d0dc", "#9fb4d8", "#8a96a8", "#f2f8ff"),
+         "elder": ("#4a3a5a", "#c8a8e0", "#2f2440", "#e6c8ff")}
+
+
+def bark(outer, inner, mark, glow=None):
+    """A strip of bark peeled off the tree, curling up at the right end."""
+    o, i, m = hexc(outer), hexc(inner), hexc(mark)
+
+    def draw(c):
+        c.poly([(0.10, 0.70), (0.62, 0.30), (0.74, 0.46), (0.22, 0.86)], o)
+        c.poly([(0.16, 0.82), (0.70, 0.42), (0.74, 0.46), (0.22, 0.86)], shade(o, 0.75))  # underside
+        c.circle(0.72, 0.34, 0.15, shade(i, 0.8))  # the curl, inner side out
+        c.circle(0.72, 0.34, 0.10, i)
+        c.circle(0.74, 0.32, 0.05, shade(i, 0.75))
+        for x0, y0 in ((0.24, 0.66), (0.38, 0.56), (0.50, 0.46)):
+            c.line([(x0, y0), (x0 + 0.07, y0 + 0.05)], m, 0.03)  # streaks across the strip
+        if glow:
+            for x, y in ((0.30, 0.60), (0.56, 0.42)):
+                c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc(glow))
+    return draw
+
+
+# Glyph element colours (ContentDb.InscriptionRecipes).
+GLYPHS = {"air": "#8fb4d8", "water": "#4f97d8", "earth": "#7aa04a", "fire": "#ee6a2a", "storm": "#f2d23c",
+          "frost": "#8fe0f0", "void": "#9a5ad8", "soul": "#f06a9a"}
+
+
+def glyph(element):
+    """A square bark tablet with the element's sign glowing on it."""
+    g = hexc(GLYPHS[element])
+    tab = hexc("#c9a46a")
+
+    def draw(c):
+        c.rect(0.16, 0.18, 0.84, 0.86, shade(tab, 0.7))
+        c.rect(0.16, 0.14, 0.80, 0.82, tab)
+        c.rect(0.22, 0.20, 0.74, 0.76, shade(tab, 1.12))
+        w = 0.05
+        if element == "air":  # three wind lines
+            for y, x1 in ((0.36, 0.66), (0.48, 0.60), (0.60, 0.66)):
+                c.line([(0.30, y), (x1, y)], g, w)
+        elif element == "water":  # droplet
+            c.poly([(0.48, 0.24), (0.64, 0.52), (0.32, 0.52)], g)
+            c.circle(0.48, 0.56, 0.16, g)
+        elif element == "earth":  # triangle with a bar (alchemy sign)
+            c.poly([(0.30, 0.30), (0.66, 0.30), (0.48, 0.66)], g)
+            c.poly([(0.38, 0.36), (0.58, 0.36), (0.48, 0.54)], shade(tab, 1.12))
+            c.line([(0.28, 0.42), (0.68, 0.42)], g, w)
+        elif element == "fire":  # flame
+            c.poly([(0.48, 0.22), (0.66, 0.56), (0.56, 0.70), (0.40, 0.70), (0.30, 0.56)], g)
+            c.poly([(0.48, 0.42), (0.56, 0.60), (0.40, 0.60)], hexc("#ffd36a"))
+        elif element == "storm":  # lightning bolt
+            c.poly([(0.54, 0.22), (0.34, 0.50), (0.48, 0.50), (0.40, 0.74), (0.64, 0.42), (0.50, 0.42), (0.60, 0.22)], g)
+        elif element == "frost":  # snowflake
+            for (x0, y0), (x1, y1) in (((0.48, 0.24), (0.48, 0.72)), ((0.28, 0.36), (0.68, 0.60)), ((0.28, 0.60), (0.68, 0.36))):
+                c.line([(x0, y0), (x1, y1)], g, w)
+        elif element == "void":  # ring around a dark core
+            c.circle(0.48, 0.48, 0.18, g)
+            c.circle(0.48, 0.48, 0.10, hexc("#1c1428"))
+        else:  # soul: a flame-like wisp with an eye
+            c.circle(0.48, 0.54, 0.16, g)
+            c.poly([(0.36, 0.48), (0.48, 0.22), (0.60, 0.48)], g)
+            c.circle(0.48, 0.54, 0.06, hexc("#fff0f6"))
+    return draw
+
+
+def icon_quill():
+    def draw(c):
+        c.poly([(0.10, 0.80), (0.56, 0.62), (0.62, 0.74), (0.16, 0.92)], hexc("#ece6da"))  # birch bark sheet
+        c.line([(0.22, 0.80), (0.46, 0.71)], hexc("#6f86d6"), 0.03)  # inked glyph line
+        c.poly([(0.88, 0.06), (0.60, 0.30), (0.46, 0.56), (0.54, 0.58), (0.74, 0.34)], hexc("#efe8da"))  # feather
+        c.poly([(0.88, 0.06), (0.74, 0.34), (0.54, 0.58), (0.66, 0.40)], hexc("#c9c0ae"))
+        c.line([(0.50, 0.57), (0.40, 0.72)], hexc("#2a2622"), 0.03)  # nib
+        c.circle(0.40, 0.72, 0.025, hexc("#6f86d6"))  # ink drop
+    return draw
+
+
+def tool_stylus(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.20, 0.84), (0.66, 0.30)], hexc("#7a5130"), 0.08)  # wooden shaft
+        c.line([(0.22, 0.78), (0.60, 0.33)], shade(hexc("#7a5130"), 1.3), 0.02)
+        c.rect(0.60, 0.22, 0.72, 0.36, m)  # metal ferrule
+        c.poly([(0.66, 0.24), (0.86, 0.08), (0.72, 0.32)], m)  # nib
+        c.line([(0.70, 0.24), (0.84, 0.10)], shade(m, 1.5), 0.02)
+    return draw
+
+
+def pet_octopus():
+    body, dark = hexc("#7a5ad0"), hexc("#4f3a8a")
+
+    def draw(c):
+        for i in range(5):  # tentacles curling out
+            x = 0.22 + i * 0.14
+            c.line([(x, 0.60), (x - 0.04 + (i % 2) * 0.08, 0.84), (x + 0.04, 0.92)], shade(body, 0.85), 0.07)
+        c.ellipse(0.20, 0.16, 0.80, 0.70, body)
+        c.ellipse(0.26, 0.20, 0.56, 0.40, shade(body, 1.3))  # shine
+        for x in (0.26, 0.44, 0.62):
+            c.circle(x + 0.04, 0.56, 0.025, dark)  # spots
+        _eye(c, 0.40, 0.42, 0.05)
+        _eye(c, 0.60, 0.42, 0.05)
+        c.line([(0.86, 0.20), (0.92, 0.44)], hexc("#2a2622"), 0.03)  # a quill held up
+        c.poly([(0.84, 0.06), (0.80, 0.22), (0.90, 0.22)], hexc("#efe8da"))
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -1807,6 +1929,14 @@ SUBJECTS = {
     **{("bone_totem_" if bone else "totem_") + w: ("Items", totem(col, bone)) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
     **{"%s_amulet" % m: ("Items", amulet(METALS[m])) for m in METALS},
     "sapphire_ring": ("Items", sapphire_ring()),
+    # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
+    "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
+    "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
+    **{"bark_" + b: ("Items", bark(*v)) for b, v in BARKS.items()},
+    **{"glyph_" + g: ("Items", glyph(g)) for g in GLYPHS},
+    "inscription": ("Skills", icon_quill()),
+    "pet_inscription": ("Pets", pet_octopus()),
+    **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

@@ -27,10 +27,12 @@ ANIM = os.path.join(artgen.ART, "Anim")
 # Trees in the scene: (leaf colour, chip colour = cut wood)
 TREES = {
     "tree_normal": ("#5f9a43", "#dcb47c"),
+    "tree_birch": ("#8fc45a", "#ece6da"),
     "tree_oak": ("#4a7d34", "#c99a5c"),
     "tree_willow": ("#9aab4a", "#d6cc8a"),
     "tree_maple": ("#d0692e", "#e0b070"),
     "tree_yew": ("#2f5a3a", "#c88a5a"),
+    "tree_silverbark": ("#a8c8e0", "#c8d0dc"),
     "tree_ironwood": ("#5f7f8a", "#a8aeb8"),
     "tree_elderwood": ("#9a72c4", "#c8a8e0"),
 }
@@ -306,6 +308,38 @@ def bench_clips(item):
     return clips
 
 
+def desk_frame(item, glow=0.0):
+    """Scribe's writing desk: a slanted top with the glyph tablet on it, glowing as it is finished."""
+    f = frame()
+    d = ImageDraw.Draw(f)
+    cx, base = PIVOT[0], PIVOT[1]
+    wood, dark = hexc("#5a3b2a"), hexc("#3a261a")
+    d.polygon([(cx - 13, base - 10), (cx + 12, base - 15), (cx + 12, base - 11), (cx - 13, base - 6)], fill=OUTLINE)
+    d.polygon([(cx - 12, base - 10), (cx + 11, base - 14), (cx + 11, base - 12), (cx - 12, base - 8)], fill=wood)
+    for lx in (cx - 10, cx + 9):  # legs
+        d.rectangle([lx - 1, base - 9, lx + 1, base], fill=OUTLINE)
+        d.line([(lx, base - 9), (lx, base - 1)], fill=dark)
+    d.rectangle([cx + 6, base - 19, cx + 10, base - 14], fill=OUTLINE)  # ink pot
+    d.rectangle([cx + 7, base - 18, cx + 9, base - 15], fill=hexc("#2a3a6a"))
+    piece = item_small(item, 14)
+    if glow > 0:
+        tint = Image.new("RGBA", piece.size, (150, 170, 255, int(120 * glow)))
+        piece = Image.composite(Image.alpha_composite(piece, tint), piece, piece.split()[3])
+    f.alpha_composite(piece, (cx - 9, base - 26))
+    return f
+
+
+def desk_clips(item):
+    clips = {"idle": [desk_frame(item), desk_frame(item, 0.3)]}
+    hit = []
+    for i in range(4):
+        f = desk_frame(item, 1.0 - i * 0.25)
+        burst(f, PIVOT[0] - 2, PIVOT[1] - 19, i + 1, [hexc("#b8c8ff"), hexc("#6f86d6"), (255, 255, 255, 255)], n=8, speed=2.2, grav=-0.2, size=1, seed=7)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 def fire_frame(flick, flare=0.0, steam_t=-1):
     f = frame()
     d = ImageDraw.Draw(f)
@@ -374,6 +408,8 @@ def target_clips(skill, node_id):
         return fire_clips()
     if skill == "crafting":
         return bench_clips(CRAFT_SHOW.get(node_id, node_id[len("craft_"):]))
+    if skill == "inscription":
+        return desk_clips("glyph_" + node_id[len("inscribe_"):])
     if skill == "thieving":
         return npc_clips(node_id)
     raise KeyError(skill)
@@ -396,6 +432,7 @@ SCENE_NODES = {
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR],
     "cooking": ["cook_shrimp", "cook_trout", "cook_salmon", "cook_glimmerfin", "cook_moonray"],
     "crafting": CRAFT_NODES,
+    "inscription": ["inscribe_" + g for g in artgen.GLYPHS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
@@ -453,7 +490,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "inscribe": 0.24}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "fish":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
@@ -464,6 +501,11 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.04)
             c.line([(gx, gy), (tx, ty)], steel, 0.035)
             c.line([(gx, gy), (tx, ty)], shade(steel, 1.4), 0.012)
+        elif tool == "inscribe":  # quill: feather vane, metal nib (the tool tier)
+            c.line([(hx - ca * 0.06, hy + sa * 0.06), (tx, ty)], hexc("#efe8da"), 0.03)
+            vx, vy = hx - ca * 0.06, hy + sa * 0.06
+            c.line([(vx, vy), (hx + ca * 0.08 + px * 0.03, hy - sa * 0.08 + py * 0.03)], hexc("#efe8da"), 0.06)
+            c.line([(tx - ca * 0.05, ty + sa * 0.05), (tx, ty)], steel, 0.03)
         elif tool == "cook":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], hexc("#2c2f35"), 0.04)
             c.ellipse(tx - 0.02, ty - 0.035, tx + 0.20, ty + 0.035, OUTLINE)  # pan, always level
@@ -508,10 +550,11 @@ VERB_POSES = {
     "cook": (2, 6, 10, 6, 2, 28, 12),         # gentle shuffling, then a flip
     "steal": (-70, -60, -48, -36, -20, -4, -45),  # creep the hand towards the pocket
     "carve": (-30, -18, -5, 10, -10, -40, -25),   # small strokes, then a firm cut down
+    "inscribe": (-30, -22, -30, -22, -14, -38, -28),  # quick pen strokes, then a flourish down
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "inscribe": -40}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "inscription": "inscribe"}
 
 
 def player_clips(who="player", metal=None, verb="chop"):
@@ -675,6 +718,38 @@ def background_crafting(w=128, h=48):
     return img
 
 
+def background_inscription(w=128, h=48):
+    """Scriptorium at night: stone wall, bookshelves, candles and a starry arched window."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#25243a", "#2a2940", "#2e2d45", "#323049"])
+    for y in range(4, h - 8, 7):  # stone courses
+        off = (y // 7) % 2 * 8
+        for x in range(-off, w, 16):
+            d.rectangle([x, y, x + 15, y + 6], outline=hexc("#24233a"))
+    for sx in (6, 100):  # bookshelves
+        d.rectangle([sx, 8, sx + 22, h - 8], fill=hexc("#3a2a20"))
+        for row in range(3):
+            y = 11 + row * 10
+            d.line([(sx, y + 7), (sx + 22, y + 7)], fill=hexc("#5a3b2a"))
+            for k, col in enumerate(("#8a2f3a", "#34507a", "#5f7a3a", "#c9a13a", "#6a3f7a")):
+                bx = sx + 2 + k * 4
+                d.rectangle([bx, y + 1 + (k + row) % 2, bx + 2, y + 6], fill=hexc(col))
+    wx = 58  # arched window with stars
+    d.rectangle([wx, 12, wx + 14, 28], fill=hexc("#1a1a2e"))
+    d.ellipse([wx, 6, wx + 14, 18], fill=hexc("#1a1a2e"))
+    for px, py in ((wx + 4, 12), (wx + 10, 17), (wx + 6, 23)):
+        d.point((px, py), fill=hexc("#e8e8ff"))
+    for cx in (44, 88):  # candles
+        d.rectangle([cx - 1, 22, cx + 1, 28], fill=hexc("#efe8da"))
+        d.point((cx, 20), fill=hexc("#ffd36a"))
+        d.point((cx, 21), fill=hexc("#ff8a2a"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#3a3532"))
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#57504a"))
+    for x in range(0, w, 16):
+        d.line([(x, h - 7), (x, h)], fill=hexc("#2c2826"))
+    return img
+
+
 def background_cooking(w=128, h=48):
     """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
     img = Image.new("RGBA", (w, h))
@@ -728,7 +803,7 @@ def background_thieving(w=128, h=48):
 BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
-    "crafting": background_crafting,
+    "crafting": background_crafting, "inscription": background_inscription,
 }
 
 

@@ -77,7 +77,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
-- **Woodcutting** trees: Normal (1), Oak (15), Willow (30), Maple (45), Yew (60), Ironwood (75), Elderwood (90).
+- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Maple (45), Yew (60), Silverbark (70),
+  Ironwood (75), Elderwood (90). Birch and Silverbark give bark instead of logs; Oak/Willow sometimes drop Oak Bark,
+  Maple/Yew Yew Bark, Ironwood/Elderwood Elder Bark.
+- **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
+  Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
+  **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
+  (birch 1, oak 2, yew 3, silverbark 4, elder 6; `ContentDb.Barks`). XP is per action. Glyphs are the future
+  ammo for Magic; for now they sell.
+  - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
+    slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
+    the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
   Archmage (80), Royal Treasurer (90). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is

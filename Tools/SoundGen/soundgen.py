@@ -260,11 +260,23 @@ def carve():
     return out
 
 
+def inscribe():
+    """Three quick quill scratches, then a soft chime as the glyph takes. Own fixed seed, like carve()."""
+    r = np.random.default_rng(33)
+    sec = 0.45
+    out = np.zeros(int(SR * sec))
+    for start in (0.0, 0.07, 0.14):
+        n = int(SR * 0.06)
+        out += at(lowpass(highpass(r.uniform(-1, 1, n), 2500), 7000) * env(n, 0.003, 0.025) * 0.6, start, sec)
+    out += at(bell(1320, 0.25, decay=0.15) * 0.25, 0.20, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve,
+    "gem": gem, "carve": carve, "inscribe": inscribe,
 }
 
 

@@ -203,7 +203,7 @@ namespace Rovlem
             {
                 if (n.Inputs.Count == 0 || n.Outputs.Count == 0 || n.Outputs[0].ItemId != t.TargetId) continue;
                 var missing = new List<string>();
-                foreach (var i in n.Inputs) if (g.State.Bank.Count(i.ItemId) < i.Count) missing.Add(g.Content.ItemName(i.ItemId));
+                foreach (var i in g.Inputs(n)) if (g.State.Bank.Count(i.ItemId) < i.Count) missing.Add(g.Content.ItemName(i.ItemId));
                 return missing.Count == 0 ? null : string.Join(", ", missing.ToArray());
             }
             return null;

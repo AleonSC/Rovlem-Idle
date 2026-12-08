@@ -81,7 +81,7 @@ namespace Rovlem
                 foreach (var s in c.SkillList)
                     foreach (var n in s.Nodes)
                         foreach (var i in n.Inputs)
-                            if (i.ItemId == it.Id) kw += " " + s.Name + " " + n.Name;
+                            if (i.ItemId == it.Id || UsesMaterial(n, it.Id)) { kw += " " + s.Name + " " + n.Name; break; }
                 Add(WikiKind.Item, it.Id, it.Name, it.Category + " · sells for " + it.SellValue + "g", PrimarySkill(it.Id), kw);
             }
             foreach (var s in c.SkillList)
@@ -92,6 +92,7 @@ namespace Rovlem
                     var kw = s.Name + " node " + (s.Kind == SkillKind.Processing ? "recipe " : "");
                     foreach (var o in n.Outputs) kw += " " + ItemName(o.ItemId);
                     foreach (var i in n.Inputs) kw += " " + ItemName(i.ItemId);
+                    foreach (var mo in n.Materials) kw += " " + ItemName(mo.ItemId);
                     Add(WikiKind.Node, n.Id, n.Name, s.Name + (s.Kind == SkillKind.Processing ? " recipe" : "") + " · level " + n.LevelRequired, s.Id, kw);
                 }
             }
@@ -130,6 +131,13 @@ namespace Rovlem
         {
             WikiEntry e;
             return id != null && byKey.TryGetValue(kind + ":" + id, out e) ? e : null;
+        }
+
+        /// <summary>The item is one of the node's material options (NodeDef.Materials).</summary>
+        static bool UsesMaterial(NodeDef n, string itemId)
+        {
+            foreach (var m in n.Materials) if (m.ItemId == itemId) return true;
+            return false;
         }
 
         string ItemName(string id) { var it = c.Item(id); return it != null ? it.Name : id; }
@@ -351,9 +359,14 @@ namespace Rovlem
             var uses = new WikiSection("Used for");
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
+                {
                     foreach (var i in n.Inputs)
-                        if (i.ItemId == it.Id)
+                        if (i.ItemId == it.Id && !UsesMaterial(n, it.Id))
                             uses.Add(s.Name + ": " + n.Name, "needs " + i.Count + " per action  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
+                    foreach (var mo in n.Materials)
+                        if (mo.ItemId == it.Id)
+                            uses.Add(s.Name + ": " + n.Name, n.Inputs[0].Count + " per action, makes " + mo.Yield + "x  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
+                }
             foreach (var u in c.UpgradeList)
                 foreach (var m in u.Materials)
                     if (m.ItemId == it.Id)
@@ -432,8 +445,20 @@ namespace Rovlem
             if (n.Inputs.Count > 0)
             {
                 var ins = p.NewSection("Needs");
-                foreach (var i in n.Inputs)
+                if (n.Materials.Count > 0)
                 {
+                    // Any one of the options (picked on the recipe's card); better ones make more per action.
+                    var picked = g.Material(n);
+                    foreach (var mo in n.Materials)
+                    {
+                        long have = st.Bank.Count(mo.ItemId);
+                        ins.Add(ItemName(mo.ItemId), n.Inputs[0].Count + " per action, makes " + mo.Yield + "x" + (mo == picked ? "  ·  in use" : "") + "  ·  you have " + Format.Compact(have),
+                            Find(WikiKind.Item, mo.ItemId), have >= n.Inputs[0].Count ? ToneGood : ToneBad);
+                    }
+                }
+                for (int k = n.Materials.Count > 0 ? 1 : 0; k < n.Inputs.Count; k++)
+                {
+                    var i = n.Inputs[k];
                     long have = st.Bank.Count(i.ItemId);
                     ins.Add(ItemName(i.ItemId), i.Count + " per action  ·  you have " + Format.Compact(have), Find(WikiKind.Item, i.ItemId), have >= i.Count ? ToneGood : ToneBad);
                 }
@@ -445,7 +470,8 @@ namespace Rovlem
                 outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
             }
             // Theft only pays on success, and failures add the stun to the cycle.
-            double perHour = 3600 / g.ActionSeconds(n);
+            double perHour = 3600 / g.ActionSeconds(n) * g.Yield(n);
+            if (n.Materials.Count > 0) outs.Add("Per action", g.Yield(n) + "x with " + ItemName(g.Material(n).ItemId) + " (pick the material on the recipe's card)");
             if (n.Theft != null)
             {
                 double win = TheftDef.Chance(n, ss.Level, m);

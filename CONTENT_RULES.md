@@ -70,6 +70,9 @@ pass. Finish the content instead.
 - [ ] `LevelRequired` is 1–99, `ActionSeconds > 0`, `Xp > 0`, and there is at least one output.
 - [ ] Gathering nodes take no inputs. Processing nodes need at least one input, and every input item must have
       a source.
+- [ ] A recipe that takes any one of several materials (Inscription's bark) lists them in `NodeDef.Materials`
+      (item + `Yield`, worst first) and puts the first one in `Inputs[0]`. Read inputs through `Game.Inputs(node)` /
+      `Game.HasInputs(node)`, never `node.Inputs`, wherever the picked material matters (checked by `Validate()`).
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
