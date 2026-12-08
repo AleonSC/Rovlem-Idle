@@ -19,9 +19,13 @@ namespace Rovlem
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
             Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
+            Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
             Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
+            Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
+            Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
             Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 30;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
@@ -50,6 +54,8 @@ namespace Rovlem
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
             Node(mining, "rock_iron", "Iron Rock", 15, 4.0, 14, "ore_iron");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
+            Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
+            Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
@@ -78,6 +84,8 @@ namespace Rovlem
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1));
             Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1));
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
+            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2));
+            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3));
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars));
 
@@ -136,6 +144,7 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
+            wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.12));
             wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
@@ -176,7 +185,7 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Tool tiers (bronze/iron/steel), repeatable know-how, and extra workers for one skill.
+        /// Tool tiers (bronze/iron/steel/duskite/starsteel), repeatable know-how, and extra workers for one skill.
         /// Worker tiers are a list: add a 4th worker by adding a row here.
         /// </summary>
         static void Upgrades(GameContent c, string skillId, string tool, string worker)
@@ -186,7 +195,9 @@ namespace Rovlem
             foreach (var t in new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Cut = 0.05, Bars = 10 },
                 new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Cut = 0.10, Bars = 25 },
-                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Cut = 0.15, Bars = 40 } })
+                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Cut = 0.15, Bars = 40 },
+                new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Cut = 0.20, Bars = 60 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Cut = 0.25, Bars = 80 } })
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
@@ -227,17 +238,19 @@ namespace Rovlem
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. Weapons need Attack, armour Defence, at the
-        /// tier's level (1/10/20). Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// tier's level (1/10/20/40/60). Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
         {
             var recipes = new List<GearRecipe>();
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Wear = 1, Smith = 2, BarValue = 8, Xp = 8.0, Step = 1 },
-                new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Step = 2 },
-                new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Step = 3 } })
+                new { M = "bronze", N = "Bronze", Wear = 1, Smith = 2, BarValue = 8, Xp = 8.0, Mult = 1.0 },
+                new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Mult = 1.75 },
+                new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Mult = 2.75 },
+                new { M = "duskite", N = "Duskite", Wear = 40, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.0 },
+                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 } })
             {
-                // Piece: slot, bars, accuracy/strength/defence at bronze (iron x1.75, steel x2.75 rounded).
+                // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
                     new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0 },
                     new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = 0, Str = 0, Def = 4 },
@@ -245,7 +258,7 @@ namespace Rovlem
                     new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = 0, Str = 0, Def = 6 },
                     new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = 0, Str = 0, Def = 10 } })
                 {
-                    double mult = t.Step == 1 ? 1 : t.Step == 2 ? 1.75 : 2.75;
+                    double mult = t.Mult;
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
                         p.Slot == EquipSlot.Weapon ? SkillIds.Attack : SkillIds.Defence, t.Wear);

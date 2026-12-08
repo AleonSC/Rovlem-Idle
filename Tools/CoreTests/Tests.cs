@@ -79,6 +79,7 @@ static class Tests
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
+        Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -1596,7 +1597,7 @@ static class Tests
         foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
         {
             int prev = 0;
-            foreach (var metal in new[] { "bronze", "iron", "steel" })
+            foreach (var metal in Metals)
             {
                 var it = content.Item(metal + "_" + piece);
                 var n = content.Node("smithing", "smith_" + metal + "_" + piece);
@@ -1630,6 +1631,55 @@ static class Tests
         Check(SaveSerializer.FromJson(json).Equipment.Count == 0, "unknown slot ignored");
         back.Equipment[EquipSlot.Head] = "no_such_item";
         Check(Gear.Totals(content, back).Defence == content.Item("bronze_shield").Equip.Defence, "unknown item adds nothing");
+    }
+
+    static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel" };
+
+    static void MetalTiers()
+    {
+        // Each metal is a full tier: a bar from Smithing, gear, and a tool for every gather/process skill,
+        // and each tier unlocks later and costs more than the one before.
+        int prevSmelt = 0, prevWear = 0;
+        long prevCost = 0;
+        foreach (var metal in Metals)
+        {
+            var bar = content.Item("bar_" + metal);
+            var smelt = content.Node("smithing", "smelt_" + metal);
+            Check(bar != null && smelt != null && smelt.Outputs[0].ItemId == bar.Id, metal + " bar is smelted");
+            if (smelt == null) continue;
+            Check(smelt.LevelRequired >= prevSmelt, metal + " smelts after the metal before");
+            prevSmelt = smelt.LevelRequired;
+            int wear = content.Item(metal + "_sword").Equip.Level;
+            Check(wear > prevWear || metal == "bronze", metal + " gear is worn later than the tier before");
+            prevWear = wear;
+            foreach (var sk in content.SkillList)
+            {
+                if (sk.Kind == SkillKind.Combat) continue;
+                var tool = content.Upgrade(sk.Id + "_tool_" + metal);
+                Check(tool != null && tool.Material == metal, sk.Id + " has a " + metal + " tool");
+                if (tool == null) continue;
+                if (sk.Id == "woodcutting") { Check(tool.BaseCost > prevCost, metal + " tool costs more"); prevCost = tool.BaseCost; }
+            }
+        }
+        // The new ores come from Mining, from level 1 up the chain works: mine, smelt, smith, wear.
+        var g = NewGame();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(70);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(80);
+        g.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(60);
+        string why;
+        Check(g.StartSkill("mining", "rock_starsteel", out why), "mine starsteel: " + why);
+        g.Tick(70);
+        long ore = g.State.Bank.Count("ore_starsteel");
+        Check(ore >= 10, "starsteel ore mined: " + ore);
+        g.State.Bank.Add("coal", ore * 3);
+        Check(g.StartSkill("smithing", "smelt_starsteel", out why), "smelt starsteel: " + why);
+        g.Tick(3.5 * ore + 1);
+        Check(g.State.Bank.Count("bar_starsteel") >= ore, "bars smelted: " + g.State.Bank.Count("bar_starsteel"));
+        Check(g.StartSkill("smithing", "smith_starsteel_sword", out why), "smith a starsteel sword: " + why);
+        g.Tick(3);
+        Check(g.Equip("starsteel_sword", out why), "wear it: " + why);
+        // Steel gear still loses to the new tiers: a duskite or starsteel set beats steel.
+        Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
     }
 
 }

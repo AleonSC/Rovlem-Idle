@@ -91,8 +91,9 @@ static class Balance
             new { M = "goblin", L = 5, Gear = "bronze" },
             new { M = "bandit", L = 12, Gear = "iron" },
             new { M = "skeleton", L = 25, Gear = "steel" },
-            new { M = "troll", L = 40, Gear = "steel" },
-            new { M = "wyvern", L = 55, Gear = "steel+drops" },
+            new { M = "troll", L = 40, Gear = "duskite" },
+            new { M = "wyvern", L = 55, Gear = "duskite+drops" },
+            new { M = "wyvern", L = 65, Gear = "starsteel" },
         };
         foreach (var su in setups)
         {

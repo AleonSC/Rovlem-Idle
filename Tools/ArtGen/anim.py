@@ -166,7 +166,8 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 
 # Rocks: (ore colour for chips and glints)
-ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634"}
+ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634",
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0"}
 
 
 def rock_clips(rock_id):
@@ -345,19 +346,20 @@ def target_clips(skill, node_id):
 
 
 # Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
-GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
 SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS),
     "fishing": ["spot_shrimp"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel"] + ["smith_" + g for g in GEAR],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR],
     "cooking": ["cook_shrimp"],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp"}
-RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel"}
+RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
+                 "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
 RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR})
 
 
@@ -370,7 +372,7 @@ LOOKS = {
     "worker3": dict(cloth="#34507a", hat="#5a5048", skin="#c48e64", helmet=False),
 }
 # Axe head per shop tool tier; None = the starting axe (dull grey).
-AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
 
 
 def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):

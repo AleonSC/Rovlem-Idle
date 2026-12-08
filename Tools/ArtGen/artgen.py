@@ -765,7 +765,7 @@ def icon_chart():
 
 # ---------------------------------------------------------------- shop (tools, know-how, workers)
 
-METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
 
 
 def tool_axe(metal):
@@ -1152,7 +1152,7 @@ def tool_gloves(metal):
 
 # ---------------------------------------------------------------- gear and higher monsters
 
-GEAR_METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+GEAR_METALS = METALS
 
 
 def gear_sword(metal):
@@ -1345,6 +1345,10 @@ SUBJECTS = {
     "bar_bronze": ("Items", bar("#c98a3d")),
     "bar_iron": ("Items", bar("#9aa0a8")),
     "bar_steel": ("Items", bar("#7f97b4")),
+    "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
+    "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
+    "bar_duskite": ("Items", bar("#6e52a0")),
+    "bar_starsteel": ("Items", bar("#5cc8cc")),
     "raw_shrimp": ("Items", shrimp("#d9a39a")),
     "shrimp": ("Items", shrimp("#ee7a45")),
     "feather": ("Items", feather()),
@@ -1358,6 +1362,8 @@ SUBJECTS = {
     "rock_tin": ("Nodes", rock_node("#6d6762", "#cfd6de")),
     "rock_iron": ("Nodes", rock_node("#6d6762", "#a8563c")),
     "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
+    "rock_duskite": ("Nodes", rock_node("#4f4a55", "#8a68c0")),
+    "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
     "chicken": ("Monsters", chicken()),
@@ -1417,6 +1423,11 @@ SUBJECTS = {
     "cooking_tool_bronze": ("Upgrades", tool_pan(METALS["bronze"])),
     "cooking_tool_iron": ("Upgrades", tool_pan(METALS["iron"])),
     "cooking_tool_steel": ("Upgrades", tool_pan(METALS["steel"])),
+    # Tool tiers past steel, for every skill
+    **{"%s_tool_%s" % (sk, m): ("Upgrades", fn(METALS[m]))
+       for m in ("duskite", "starsteel")
+       for sk, fn in (("woodcutting", tool_axe), ("mining", tool_pickaxe), ("fishing", tool_harpoon),
+                      ("smithing", tool_hammer), ("cooking", tool_pan), ("thieving", tool_gloves))},
     # Pets (one per skill, id pet_<skill>)
     "pet_woodcutting": ("Pets", pet_beaver()),
     "pet_mining": ("Pets", pet_mole()),

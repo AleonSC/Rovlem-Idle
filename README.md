@@ -46,8 +46,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron and steel (wear at level
-    1/10/20). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern).
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
+    (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern).
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
@@ -87,7 +87,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **The loop**: every product feeds something.
   - Gathering feeds processing: ores → Smithing bars; raw shrimp → Cooking (12 XP).
-  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40 bars).
+  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (15), iron + 2 coal → steel (30),
+    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70). Wyverns also drop duskite ore.
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40, duskite 60,
+    starsteel 80 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
   - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
@@ -96,8 +99,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
     3x speed. Each one appears in the work scene with their own target (tree, rock, anvil...).
-  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars) and steel (level 25, 15K +
-    40 steel bars), bought in order, for −5/−10/−15% action time. Cards show the bars you have / need (`UpgradeDef.Materials`). Only the best one counts. The scene's axes show the tier.
+  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars), steel (level 25, 15K +
+    40 steel bars), duskite (level 50, 120K + 60 bars) and starsteel (level 70, 750K + 80 bars), bought in order, for
+    −5/−10/−15/−20/−25% action time. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
+    (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). Only the best one counts. The scene's axes show the tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
   - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.

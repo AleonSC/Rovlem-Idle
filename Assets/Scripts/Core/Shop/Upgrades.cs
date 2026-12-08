@@ -33,7 +33,7 @@ namespace Rovlem
         public int MaxLevel { get; set; }
         /// <summary>Tool: action time cut (0.10 = -10%). Efficiency: speed per level. Worker: workers added.</summary>
         public double Value { get; set; }
-        /// <summary>Tools: "bronze", "iron", "steel" (art and scene visuals use it).</summary>
+        /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel" (art and scene visuals use it).</summary>
         public string Material { get; set; }
         /// <summary>Items used up when buying, besides coins (tools: bars of their metal).</summary>
         public readonly List<ItemStack> Materials = new List<ItemStack>();
