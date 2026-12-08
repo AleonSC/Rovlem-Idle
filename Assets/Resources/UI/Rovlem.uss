@@ -701,7 +701,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-editor-delete { margin-left: auto; }
 .bank-file-row { align-items: center; margin: 10px 0 0 0; }
 .item-tile.placeholder { opacity: 0.35; background-color: rgba(0, 0, 0, 0); }
-.item-tile.drag-source, .bank-tab.drag-source { opacity: 0.3; }
+.item-tile.drag-source { opacity: 0.3; }
+.bank-tab.tab-dragging { background-color: var(--panel-3); border-color: var(--gold); scale: 1.05 1.05; }
 .item-tile.drop-target { border-color: var(--gold-bright); border-width: 2px; scale: 1.06 1.06; }
 .bank-tab.drop-target { background-color: var(--panel-active); border-color: var(--gold-bright); }
 .bank-drag-ghost {
