@@ -229,7 +229,7 @@ namespace Rovlem
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
             { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
-            { WikiKind.Node, new[] { "Skill", "Level needed", "Action time", "XP per action", "Mastery" } },
+            { WikiKind.Node, new[] { "Level needed", "Action time", "XP per action", "Mastery" } },
             { WikiKind.Monster, null },
             { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
         };
@@ -238,8 +238,8 @@ namespace Rovlem
         /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
         /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
         /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
-        /// Items are simpler: the category as subtitle, no summary, and sources/uses as bare names
-        /// ("Fishing: Shrimp Spot") with no detail.
+        /// Items and nodes are simpler: a one-word subtitle (category / skill), no summary, and lists as bare names
+        /// ("Fishing: Shrimp Spot", "10 × Logs") with no detail. Pickpocketing odds keep their values.
         /// Null for an unknown entry or a kind without cards (skills, upgrades).
         /// </summary>
         public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
@@ -250,8 +250,11 @@ namespace Rovlem
             if (e == null) return null;
             var full = Page(e, game);
             bool item = kind == WikiKind.Item;
-            var tip = new WikiPage { Entry = e, Summary = item ? null : full.Summary };
+            var node = kind == WikiKind.Node ? FindNode(id) : null;
+            bool simple = item || node != null;
+            var tip = new WikiPage { Entry = e, Summary = simple ? null : full.Summary };
             if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
+            if (node != null) tip.Subtitle = c.Skill(node.SkillId) != null ? c.Skill(node.SkillId).Name : null;
             foreach (var sec in full.Sections)
             {
                 var keep = tip.NewSection(sec.Title);
@@ -263,12 +266,22 @@ namespace Rovlem
                     if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
                     continue;
                 }
-                for (int i = 0; i < sec.Lines.Count && i < perSection; i++)
+                bool bare = simple && sec.Title != "Pickpocketing";
+                var lines = sec.Lines;
+                if (node != null && sec.Title == "Needs")
                 {
-                    var l = sec.Lines[i];
-                    keep.Lines.Add(item ? new WikiLine(l.Label, "", l.Link, l.Tone) : Short(l));
+                    lines = new List<WikiLine>();
+                    foreach (var i in node.Inputs)
+                        lines.Add(new WikiLine(i.Count + " × " + ItemName(i.ItemId), "", Find(WikiKind.Item, i.ItemId),
+                            game.State.Bank.Count(i.ItemId) >= i.Count ? 0 : ToneBad));
                 }
-                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", item ? "" : "see the wiki");
+                if (node != null) lines = lines.FindAll(l => l.Label != "Selling it all");
+                for (int i = 0; i < lines.Count && i < perSection; i++)
+                {
+                    var l = lines[i];
+                    keep.Lines.Add(bare ? new WikiLine(l.Label, "", l.Link, l.Tone) : Short(l));
+                }
+                if (lines.Count > perSection) keep.Add("+" + (lines.Count - perSection) + " more", bare ? "" : "see the wiki");
             }
             tip.Sections.RemoveAll(x => x.Lines.Count == 0);
             return tip;
