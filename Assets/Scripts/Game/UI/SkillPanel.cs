@@ -162,7 +162,7 @@ namespace Rovlem.Unity.UI
             readonly Bar masteryBar;
             readonly ActionTimer timer;
             readonly Label status;
-            readonly Label odds;
+            readonly Label odds; // thieving only
             readonly Label lockText;
             readonly VisualElement sprite;
             long masteryStamp, haveStamp;
@@ -198,28 +198,44 @@ namespace Rovlem.Unity.UI
                 timer.SetColor(color);
                 titleRow.Add(timer);
                 body.Add(titleRow);
-                odds = Ui.Text("", "node-odds");
-                Ui.Show(odds, node.Theft != null);
-                body.Add(odds);
+                if (node.Theft != null)
+                {
+                    // Thieving: "[tick] 60% success / [heart] hits 10" box under the time / xp box.
+                    var theft = Ui.Div("row", "theft-stats");
+                    var ok = Ui.Div("theft-stat");
+                    ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
+                    odds = Ui.Text("", "theft-success");
+                    ok.Add(odds);
+                    theft.Add(ok);
+                    theft.Add(Ui.Text("/", "theft-sep"));
+                    var hit = Ui.Div("theft-stat");
+                    hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Hit", "theft-icon"));
+                    hit.Add(Ui.Text("hits " + node.Theft.MaxHit, "theft-hit"));
+                    theft.Add(hit);
+                    body.Add(theft);
+                }
 
-                if (node.Outputs.Count > 0)
-                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs));
                 if (node.Inputs.Count > 0)
                 {
-                    // "Needs 1 Copper Ore (143), 1 Tin Ore (12)": names link to the wiki, counts update live.
-                    var needs = Ui.Div("wiki-name-list", "node-needs");
-                    needs.Add(Ui.Text("Needs", "wiki-name-plain"));
-                    for (int i = 0; i < node.Inputs.Count; i++)
+                    // Needs box: one line per input, "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the
+                    // bank count goes green or red live.
+                    var needs = Ui.Div("node-needs");
+                    needs.Add(Ui.Text("NEEDS", "node-needs-head"));
+                    foreach (var input in node.Inputs)
                     {
-                        if (i > 0) needs.Add(Ui.Text(",", "wiki-name-plain", "wiki-comma"));
-                        needs.Add(Ui.Text(node.Inputs[i].Count.ToString(), "wiki-name-plain"));
-                        needs.Add(WikiLinks.Item(panel.game.Content, node.Inputs[i].ItemId));
-                        var have = Ui.Text("", "wiki-name-plain");
+                        var line = Ui.Div("row", "node-need");
+                        line.Add(ItemIcon.Make(panel.game.Content.Item(input.ItemId), input.ItemId, "icon-small"));
+                        line.Add(Ui.Text(input.Count + " ×", "node-need-count"));
+                        line.Add(WikiLinks.Item(panel.game.Content, input.ItemId, "node-need-name"));
+                        var have = Ui.Text("", "node-need-have");
                         haveLabels.Add(have);
-                        needs.Add(have);
+                        line.Add(have);
+                        needs.Add(line);
                     }
                     body.Add(needs);
                 }
+                if (node.Outputs.Count > 0)
+                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs));
 
                 // Mastery bar with "Mastery 51 [tree]" centred on it.
                 masteryBar = new Bar("bar-mastery", "mastery-bar");
@@ -276,7 +292,7 @@ namespace Rovlem.Unity.UI
                 {
                     timer.SetStats(game.ActionSeconds(Node), Node.Xp);
                     if (Node.Theft != null)
-                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success · hits " + Node.Theft.MaxHit);
+                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
                     Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
@@ -287,7 +303,11 @@ namespace Rovlem.Unity.UI
                     for (int i = 0; i < haveLabels.Count; i++) have = have.Add(game.State.Bank.Count(Node.Inputs[i].ItemId));
                     if (have.Changed(ref haveStamp))
                         for (int i = 0; i < haveLabels.Count; i++)
-                            Ui.SetText(haveLabels[i], "(" + Format.Compact(game.State.Bank.Count(Node.Inputs[i].ItemId)) + ")");
+                        {
+                            long n = game.State.Bank.Count(Node.Inputs[i].ItemId);
+                            Ui.SetText(haveLabels[i], "(" + Format.Compact(n) + ")");
+                            haveLabels[i].EnableInClassList("short", n < Node.Inputs[i].Count);
+                        }
                 }
             }
         }
