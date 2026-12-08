@@ -278,6 +278,34 @@ def anvil_clips(bar_item):
     return clips
 
 
+def bench_frame(item, lift=0):
+    """Carving bench: a wooden table with the piece being made on it."""
+    f = frame()
+    d = ImageDraw.Draw(f)
+    cx, base = PIVOT[0], PIVOT[1]
+    wood, dark = hexc("#8a5a32"), hexc("#5a3b1f")
+    d.rectangle([cx - 13, base - 13, cx + 12, base - 9], fill=OUTLINE)
+    d.rectangle([cx - 12, base - 12, cx + 11, base - 10], fill=wood)
+    d.line([(cx - 12, base - 12), (cx + 11, base - 12)], fill=shade(wood, 1.3))
+    for lx in (cx - 10, cx + 8):  # legs
+        d.rectangle([lx - 1, base - 9, lx + 1, base], fill=OUTLINE)
+        d.line([(lx, base - 9), (lx, base - 1)], fill=dark)
+    piece = item_small(item, 14)
+    f.alpha_composite(piece, (cx - 7, base - 25 - lift))
+    return f
+
+
+def bench_clips(item):
+    clips = {"idle": [bench_frame(item), bench_frame(item)]}
+    hit = []
+    for i in range(4):
+        f = bench_frame(item, lift=1 if i == 0 else 0)
+        burst(f, PIVOT[0] - 4, PIVOT[1] - 16, i + 1, [hexc("#e6c88a"), hexc("#c99a5c"), hexc("#f4e2b8")], n=8, speed=2.6, grav=0.7, size=1, seed=4)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 def fire_frame(flick, flare=0.0, steam_t=-1):
     f = frame()
     d = ImageDraw.Draw(f)
@@ -344,6 +372,8 @@ def target_clips(skill, node_id):
         return anvil_clips(RECIPE_OUTPUT[node_id])
     if skill == "cooking":
         return fire_clips()
+    if skill == "crafting":
+        return bench_clips(CRAFT_SHOW.get(node_id, node_id[len("craft_"):]))
     if skill == "thieving":
         return npc_clips(node_id)
     raise KeyError(skill)
@@ -352,6 +382,12 @@ def target_clips(skill, node_id):
 # Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 
+# Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>; searching a nest shows the nest.
+TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
+CRAFT_NODES = (["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")] + ["search_bird_nest"]
+               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"])
+CRAFT_SHOW = {"search_bird_nest": "bird_nest"}
+
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
 SCENE_NODES = {
     "woodcutting": list(TREES),
@@ -359,6 +395,7 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_trout", "spot_salmon", "spot_glimmerfin", "spot_moonray"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR],
     "cooking": ["cook_shrimp", "cook_trout", "cook_salmon", "cook_glimmerfin", "cook_moonray"],
+    "crafting": CRAFT_NODES,
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
@@ -416,12 +453,17 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "fish":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
             c.line([(hx + ca * 0.10, hy - sa * 0.10), (hx + ca * 0.16, hy - sa * 0.16)], steel, 0.04)  # reel
             c.line([(tx, ty), (0.79, 0.72)], (225, 225, 215, 200), 0.012)  # line down to the float (spot_clips bob)
+        elif tool == "carve":  # short knife: wooden grip, metal blade
+            gx, gy = hx + ca * 0.10, hy - sa * 0.10
+            c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.04)
+            c.line([(gx, gy), (tx, ty)], steel, 0.035)
+            c.line([(gx, gy), (tx, ty)], shade(steel, 1.4), 0.012)
         elif tool == "cook":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], hexc("#2c2f35"), 0.04)
             c.ellipse(tx - 0.02, ty - 0.035, tx + 0.20, ty + 0.035, OUTLINE)  # pan, always level
@@ -465,10 +507,11 @@ VERB_POSES = {
     "fish": (40, 44, 48, 52, 58, 80, 66),     # tension builds, then a yank up on the catch
     "cook": (2, 6, 10, 6, 2, 28, 12),         # gentle shuffling, then a flip
     "steal": (-70, -60, -48, -36, -20, -4, -45),  # creep the hand towards the pocket
+    "carve": (-30, -18, -5, 10, -10, -40, -25),   # small strokes, then a firm cut down
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve"}
 
 
 def player_clips(who="player", metal=None, verb="chop"):
@@ -608,6 +651,30 @@ def background_smithing(w=128, h=48):
     return img
 
 
+def background_crafting(w=128, h=48):
+    """Carver's workshop: plank wall, a rack of logs, hanging tools, shavings on the floor."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2f2a22", "#332d24", "#373027", "#3a3329"])
+    for x in range(0, w, 10):
+        d.line([(x, 0), (x, h - 8)], fill=hexc("#2a251e"))
+    for i, (lx, col) in enumerate(((10, "#8a5a32"), (16, "#6e4a2a"), (13, "#7a7444"))):  # log rack
+        y = 22 + i * 5 - (i == 2) * 10
+        d.rectangle([lx - 6, y, lx + 6, y + 3], fill=hexc(col))
+        d.ellipse([lx + 4, y, lx + 7, y + 3], fill=hexc("#dcb47c"))
+    for tx, ln in ((96, 8), (102, 11), (108, 7)):  # hanging knives and chisels
+        d.line([(tx, 6), (tx, 6 + ln)], fill=hexc("#6a4a30"))
+        d.line([(tx, 6 + ln), (tx, 10 + ln)], fill=hexc("#c9ced6"))
+    d.rectangle([60, 10, 76, 24], fill=hexc("#24201a"))  # small window
+    d.rectangle([62, 12, 74, 22], fill=hexc("#22304a"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#4a3a2a"))
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#6a5238"))
+    rnd = random.Random(12)
+    for _ in range(18):  # shavings
+        x, y = rnd.randrange(0, w), rnd.randrange(h - 7, h - 1)
+        d.point((x, y), fill=hexc("#c99a5c"))
+    return img
+
+
 def background_cooking(w=128, h=48):
     """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
     img = Image.new("RGBA", (w, h))
@@ -661,6 +728,7 @@ def background_thieving(w=128, h=48):
 BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
+    "crafting": background_crafting,
 }
 
 

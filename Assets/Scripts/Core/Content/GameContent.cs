@@ -168,6 +168,9 @@ namespace Rovlem
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel && Skill(it.Equip.SkillId) != null, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel + " in a real skill");
                 }
+                if (it.Totem != null)
+                    need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,
+                        it.Id + ": totems need an XpBonus and Charges > 0, and are Misc items (not food or gear)");
                 need(Completion.Sources(this, it.Id).Count > 0, it.Id + ": nothing gives this item (node output or monster drop), so the completion log can't be finished");
             }
 

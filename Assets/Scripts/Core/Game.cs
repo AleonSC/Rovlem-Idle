@@ -440,6 +440,12 @@ namespace Rovlem
             if (amount <= 0) return;
             var pet = Content.PetForSkill(skillId);
             if (pet != null && State.Pets.ContainsKey(pet.Id)) amount *= 1 + pet.XpBonus;
+            double totem = Totems.Bonus(Content, State, skillId);
+            if (totem > 0)
+            {
+                State.Stats.Add(Stat.TotemXp, amount * totem); // the extra XP the totem gave
+                amount *= 1 + totem;
+            }
             var s = State.Skill(skillId);
             int before = s.Level;
             s.Xp += amount;
@@ -623,6 +629,50 @@ namespace Rovlem
                 if (best != null && best.Id != Gear.Worn(State, slot) && Equip(best.Id)) changed++;
             }
             return changed;
+        }
+
+        // ---------------- Totems ----------------
+
+        /// <summary>Raised when a totem is used, runs out, or its charges change (UI refresh).</summary>
+        public event Action TotemsChanged;
+
+        /// <summary>Null if this item can be used as a totem now, else why not.</summary>
+        public string CanUseTotem(string itemId)
+        {
+            var it = Content.Item(itemId);
+            if (it == null || it.Totem == null) return "Not a totem";
+            if (!State.Bank.Has(itemId)) return "Not in your bank";
+            return null;
+        }
+
+        /// <summary>
+        /// Use a totem from the bank. The same totem adds its charges to the active one; a different one replaces it
+        /// (the old one's charges are lost).
+        /// </summary>
+        public bool UseTotem(string itemId, out string reason)
+        {
+            reason = CanUseTotem(itemId);
+            if (reason != null) return false;
+            var def = Content.Item(itemId).Totem;
+            State.Bank.TryRemove(itemId, 1);
+            var cur = Totems.Active(State, def.Kind);
+            if (cur != null && cur.ItemId == itemId) cur.Charges += def.Charges;
+            else State.Totems[def.Kind] = new ActiveTotem { ItemId = itemId, Charges = def.Charges };
+            State.Stats.Add(Stat.TotemsUsed, 1);
+            if (TotemsChanged != null) TotemsChanged();
+            return true;
+        }
+
+        public bool UseTotem(string itemId) { string why; return UseTotem(itemId, out why); }
+
+        /// <summary>One successful action (skilling) or kill (combat): the active totem of that kind loses a charge.</summary>
+        internal void SpendTotem(TotemKind kind)
+        {
+            var a = Totems.Active(State, kind);
+            if (a == null) return;
+            a.Charges--;
+            if (a.Charges <= 0) State.Totems.Remove(kind);
+            if (a.Charges <= 0 && TotemsChanged != null) TotemsChanged();
         }
 
         // ---------------- Dev tools ----------------

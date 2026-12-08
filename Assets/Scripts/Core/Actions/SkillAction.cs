@@ -97,6 +97,7 @@ namespace Rovlem
             if (info.Preserved) stats.Add(Stat.SkillPreserved(Skill.Id), 1);
 
             Game.AddXp(Skill.Id, Node.Xp);
+            Game.SpendTotem(TotemKind.Skilling);
             Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction);
             Game.RollPet(Skill.Id, Node.ActionSeconds);
             Game.RaiseCompleted(info);

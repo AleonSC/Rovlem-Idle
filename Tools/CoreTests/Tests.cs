@@ -82,6 +82,8 @@ static class Tests
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
+        Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
+        Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -835,7 +837,7 @@ static class Tests
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
         Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
-        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && !content.IsMaterial("log_normal") && !content.IsMaterial("feather"), "materials: bars, ores; not logs or feathers");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
@@ -1236,18 +1238,18 @@ static class Tests
     static void BankLockSell()
     {
         var g = NewGame();
-        g.State.Bank.Add("log_normal", 10);   // 1g
+        g.State.Bank.Add("log_normal", 10);   // 1g, a material (Crafting totems)
         g.State.Bank.Add("bar_bronze", 5);    // 8g
         g.State.Bank.Add("shrimp", 4);        // 3g, food
         g.State.FoodItemId = "shrimp";
-        g.State.Bank.Add("feather", 7);       // 1g, not a material
+        g.State.Bank.Add("bronze_sword", 1);  // 10g, not a material
         g.State.Bank.Add("ore_tin", 3);       // 2g, a material
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
-        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 17, "sell all keeps materials (ore) by default");
+        Check(g.State.SellAllKeepsMaterials && g.ValueOfSellAll() == 10, "sell all keeps materials (ore, logs) by default");
         g.State.SellAllKeepsMaterials = false;
-        Check(g.ValueOfSellAll() == 23, "sell-all value skips locked and food");
-        Check(g.SellAllUnlocked() == 23 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.ValueOfSellAll() == 26, "sell-all value skips locked and food");
+        Check(g.SellAllUnlocked() == 26 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze") && !s.SellAllKeepsMaterials, "locks and keep-materials saved");
@@ -1755,6 +1757,108 @@ static class Tests
             }
             Check(unique, m + " has a very rare gear drop");
         }
+    }
+
+    static void TotemRules()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.UseTotem("totem_oak", out why) && why == "Not in your bank", "need one: " + why);
+        Check(!g.UseTotem("log_oak", out why) && why == "Not a totem", "logs aren't totems");
+        g.State.Bank.Add("totem_oak", 2);
+        g.State.Bank.Add("totem_normal", 1);
+        g.State.Bank.Add("bone_totem_normal", 1);
+        int changes = 0;
+        g.TotemsChanged += () => changes++;
+        Check(g.UseTotem("totem_oak", out why), "use oak totem: " + why);
+        var a = Totems.Active(g.State, TotemKind.Skilling);
+        var def = content.Item("totem_oak").Totem;
+        Check(a != null && a.ItemId == "totem_oak" && a.Charges == def.Charges && g.State.Bank.Count("totem_oak") == 1, "active with full charges, one used up");
+        // Skilling XP gets the bonus; combat XP doesn't.
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(30); // 10 chops
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 10 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
+        Check(a.Charges == def.Charges - 10, "a charge per action: " + a.Charges);
+        Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 10 * def.XpBonus) < 1e-6, "totem xp counted");
+        Check(Totems.Bonus(content, g.State, SkillIds.Attack) == 0, "skilling totem doesn't boost combat");
+        // Same totem stacks charges; a different one replaces.
+        g.UseTotem("totem_oak");
+        Check(Totems.Active(g.State, TotemKind.Skilling).Charges == 2 * def.Charges - 10, "same totem stacks");
+        g.UseTotem("totem_normal");
+        Check(Totems.Active(g.State, TotemKind.Skilling).ItemId == "totem_normal" && Totems.Active(g.State, TotemKind.Skilling).Charges == content.Item("totem_normal").Totem.Charges, "different totem replaces");
+        Check(g.State.Stats.Get(Stat.TotemsUsed) == 3, "uses counted");
+        // Runs out after its charges.
+        g.Tick(3 * 100);
+        Check(Totems.Active(g.State, TotemKind.Skilling) == null && !g.State.Totems.ContainsKey(TotemKind.Skilling), "runs out: " + changes);
+        Check(changes == 4, "event on use and on running out: " + changes);
+        // Combat totem: spent per kill, boosts combat XP only.
+        Check(g.UseTotem("bone_totem_normal"), "use bone totem");
+        Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.05 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
+        g.StartCombat("chicken", out why);
+        g.Tick(300);
+        double kills = g.State.Stats.Get(Stat.Kills("chicken"));
+        Check(kills > 0 && Totems.Active(g.State, TotemKind.Combat).Charges == 100 - kills, "a charge per kill");
+        // Saved; bad entries dropped.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        var bt = Totems.Active(back, TotemKind.Combat);
+        Check(bt != null && bt.ItemId == "bone_totem_normal" && bt.Charges == 100 - kills, "totem saved");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"Combat\":", "\"Nope\":")).Totems.Count == 0, "unknown kind ignored");
+        // Failed thefts don't use charges.
+        var t = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 });
+        t.State.Bank.Add("totem_normal", 1);
+        t.UseTotem("totem_normal");
+        t.State.Bank.Add("shrimp", 1000);
+        t.SetFood("shrimp");
+        t.StartSkill("thieving", "npc_farmer", out why);
+        t.Tick(20);
+        Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Active(t.State, TotemKind.Skilling).Charges == 100, "fails don't spend charges");
+        // Offline (one big tick) spends the same as many small ones.
+        var big = NewGame(); var small = NewGame();
+        foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 1); x.UseTotem("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
+        big.Tick(300); // 100 of the willow totem's 150 charges
+        for (int i = 0; i < 300; i++) small.Tick(1);
+        Check(Totems.Active(big.State, TotemKind.Skilling).Charges == Totems.Active(small.State, TotemKind.Skilling).Charges
+              && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches");
+    }
+
+    static void CraftingUses()
+    {
+        // Every item that was sell-only before Crafting is now used by a recipe.
+        foreach (var id in new[] { "log_normal", "log_oak", "log_willow", "log_maple", "log_yew", "log_ironwood", "log_elderwood", "feather", "bones", "bird_nest", "sapphire", "gold_ring" })
+            Check(content.IsMaterial(id), id + " has a use");
+        // Each log makes both totems; better logs make better totems.
+        double prev = 0;
+        foreach (var w in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
+        {
+            var f = content.Item("totem_" + w); var b = content.Item("bone_totem_" + w);
+            Check(f != null && f.Totem.Kind == TotemKind.Skilling && b != null && b.Totem.Kind == TotemKind.Combat, w + " totems");
+            if (f == null) continue;
+            Check(f.Totem.XpBonus > prev && f.Totem.XpBonus * f.Totem.Charges > 0, w + " beats the log before");
+            prev = f.Totem.XpBonus;
+        }
+        // Searching nests gives feathers and sometimes gems (lucky rng: every chance hits).
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        g.State.Skill("crafting").Xp = XpTable.XpForLevel(10);
+        g.State.Bank.Add("bird_nest", 2);
+        string why;
+        Check(g.StartSkill("crafting", "search_bird_nest", out why), "search nests: " + why);
+        g.Tick(10);
+        Check(g.State.Bank.Count("feather") > 0 && g.State.Bank.Count("sapphire") > 0 && g.IsIdle, "feathers and gems, stops when out");
+        // Jewellery: crafted, then worn in its own slots alongside a full set.
+        var j = NewGame();
+        j.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
+        j.State.Skill(SkillIds.Defence).Xp = XpTable.XpForLevel(30);
+        j.State.Bank.Add("bar_iron", 2); j.State.Bank.Add("sapphire", 3); j.State.Bank.Add("gold_ring", 1);
+        Check(j.StartSkill("crafting", "craft_iron_amulet", out why), "craft amulet: " + why);
+        j.Tick(4.5);
+        Check(j.StartSkill("crafting", "craft_sapphire_ring", out why), "craft ring: " + why);
+        j.Tick(5.5);
+        j.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(10);
+        j.State.Bank.Add("iron_sword", 1);
+        Check(j.EquipBest() == 3, "sword, amulet and ring worn");
+        Check(Gear.Worn(j.State, EquipSlot.Amulet) == "iron_amulet" && Gear.Worn(j.State, EquipSlot.Ring) == "sapphire_ring", "own slots");
+        var t = Gear.Totals(content, j.State);
+        Check(t.Defence == 8 && t.Strength == content.Item("iron_sword").Equip.Strength + 2 + 2, "ring and amulet bonuses add up: " + t.Strength);
     }
 
 }

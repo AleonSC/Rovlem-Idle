@@ -183,6 +183,10 @@ namespace Rovlem.Save
             var gear = new Dictionary<string, object>();
             foreach (var kv in s.Equipment) gear[kv.Key.ToString()] = kv.Value;
             d["equipment"] = gear;
+            var totems = new Dictionary<string, object>();
+            foreach (var kv in s.Totems)
+                if (kv.Value.Charges > 0) totems[kv.Key.ToString()] = new Dictionary<string, object> { { "item", kv.Value.ItemId }, { "charges", (long)kv.Value.Charges } };
+            d["totems"] = totems;
             return Json.Write(d);
         }
 
@@ -357,6 +361,16 @@ namespace Rovlem.Save
                 {
                     EquipSlot slot;
                     if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Equipment[slot] = (string)kv.Value;
+                }
+            var tot = Json.GetObject(d, "totems");
+            if (tot != null)
+                foreach (var kv in tot)
+                {
+                    TotemKind kind;
+                    var e = kv.Value as Dictionary<string, object>;
+                    int charges = Json.GetInt(e, "charges");
+                    if (e != null && charges > 0 && Enum.TryParse(kv.Key, out kind))
+                        s.Totems[kind] = new ActiveTotem { ItemId = Json.GetString(e, "item"), Charges = charges };
                 }
             return s;
         }

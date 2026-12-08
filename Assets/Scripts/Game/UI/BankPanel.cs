@@ -296,6 +296,22 @@ namespace Rovlem.Unity.UI
                 equip.SetEnabled(why == null);
                 detail.Add(equip);
             }
+            if (item.Totem != null)
+            {
+                detail.Add(Ui.Text(Totems.Describe(item.Totem), "good-text"));
+                var act = Totems.Active(game.State, item.Totem.Kind);
+                var actItem = act != null ? game.Content.Item(act.ItemId) : null;
+                if (actItem != null)
+                    detail.Add(Ui.Text("Active now: " + actItem.Name + ", " + Format.Whole(act.Charges) + " " + Totems.Unit(item.Totem.Kind) + " left"
+                        + (act.ItemId == item.Id ? " (using this adds its charges)" : " (using this replaces it)"), "dim", "small"));
+                detail.Add(Ui.Btn("Use totem", () =>
+                {
+                    string reason;
+                    if (game.UseTotem(item.Id, out reason)) toasts.Show(item.Name + ": " + Totems.Describe(item.Totem), "toast-level", null, Art.Item(item.Id));
+                    else toasts.Show(reason, "toast-danger");
+                    dirty = detailDirty = true;
+                }, "btn-primary", "btn-small"));
+            }
             if (item.Category != ItemCategory.Currency && !locked)
             {
                 var sell = Ui.Div("row", "sell-row");

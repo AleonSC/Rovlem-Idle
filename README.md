@@ -14,7 +14,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
-| `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. |
+| `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
 | `Core/Combat/` | `CombatAction`: idle melee, drops, death. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
@@ -43,7 +43,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
   Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
-- **Gear** (`Core/Combat/Equipment.cs`): five slots (Weapon, Shield, Head, Body, Legs). An item is gear when it has
+- **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
@@ -64,6 +64,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
+- **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
+  - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
+    totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 100 to 250 successful actions or kills.
+    Use one from the bank (`Game.UseTotem`); one of each kind is active, the same totem adds its charges, a different
+    one replaces it. Charges are spent in `SkillAction`/`CombatAction`, so offline too. Saved as `"totems"`. The top
+    bar shows each active totem with its charges left.
+  - **Search Bird Nest** (10): feathers, and sometimes a sapphire or gold ring.
+  - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
+    Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
+  - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
 - **Woodcutting** trees: Normal (1), Oak (15), Willow (30), Maple (45), Yew (60), Ironwood (75), Elderwood (90).
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
   Archmage (80), Royal Treasurer (90). Tuned so that at 100% success each mark earns about twice the best gathering

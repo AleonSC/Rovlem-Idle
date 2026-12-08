@@ -162,6 +162,7 @@ namespace Rovlem
             {
                 Game.RollDrops(Monster.Drops, 1, null);
                 st.Stats.Add(Stat.Kills(Monster.Id), 1);
+                Game.SpendTotem(TotemKind.Combat);
                 Kills++;
                 Game.RaiseKilled(Monster.Id);
                 respawnTimer = GameRules.MonsterRespawnSeconds;

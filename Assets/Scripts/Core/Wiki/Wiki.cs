@@ -226,7 +226,7 @@ namespace Rovlem
         // Overview rows a hover card keeps, per kind (null = every row). Other sections keep their first few rows.
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
-            { WikiKind.Item, new[] { "Sells for", "Heals", "Worn on", "Bonuses", "Requires", "In your bank" } },
+            { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
             { WikiKind.Node, new[] { "Skill", "Level needed", "Action time", "XP per action", "Mastery" } },
             { WikiKind.Monster, null },
             { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
@@ -304,6 +304,11 @@ namespace Rovlem
             o.Add("Category", it.Category.ToString());
             if (it.Category != ItemCategory.Currency) o.Add("Sells for", it.SellValue + "g each");
             if (it.Heal > 0) o.Add("Heals", it.Heal + " HP when eaten in combat");
+            if (it.Totem != null)
+            {
+                var act = Totems.Active(st, it.Totem.Kind);
+                o.Add("Totem", Totems.Describe(it.Totem) + (act != null && act.ItemId == it.Id ? "  ·  active, " + Format.Whole(act.Charges) + " left" : ""), null, act != null && act.ItemId == it.Id ? ToneGood : 0);
+            }
             if (it.Equip != null)
             {
                 var e = it.Equip;
@@ -344,6 +349,7 @@ namespace Rovlem
                     if (m.ItemId == it.Id)
                         uses.Add("Shop: " + u.Name, m.Count + " needed  ·  " + c.Skill(u.SkillId).Name + " Lv " + u.LevelRequired,
                             Find(WikiKind.Upgrade, u.Id), st.UpgradeLevel(u.Id) > 0 ? ToneGood : 0);
+            if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)

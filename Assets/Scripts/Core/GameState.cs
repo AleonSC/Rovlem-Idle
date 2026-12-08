@@ -78,6 +78,8 @@ namespace Rovlem
         public double PlayerHp = -1;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>
         public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
+        /// <summary>Active XP totems (Crafting), one per kind, with charges left.</summary>
+        public readonly Dictionary<TotemKind, ActiveTotem> Totems = new Dictionary<TotemKind, ActiveTotem>();
 
         public SkillState Skill(string skillId)
         {

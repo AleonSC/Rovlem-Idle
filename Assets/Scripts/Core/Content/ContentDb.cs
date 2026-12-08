@@ -18,7 +18,7 @@ namespace Rovlem
             Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
             Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 70);
             Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 120);
-            Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 50);
+            Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30); // worth less than searching it (Crafting)
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
@@ -132,6 +132,10 @@ namespace Rovlem
             Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
 
+            // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
+            var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
+            CraftingRecipes(c, crafting);
+
             // ---- Combat skills ----
             Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
             Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat, "#a8743a");
@@ -182,6 +186,7 @@ namespace Rovlem
 
             var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 120, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
+            wyvern.Drops.Add(new Drop("feather", 10, 20, 0.6));
             wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
             wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.12));
@@ -215,6 +220,7 @@ namespace Rovlem
 
             var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 280, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
+            drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 300, 750, 0.9));
             drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
@@ -228,6 +234,7 @@ namespace Rovlem
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
+            Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
             Pet(c, SkillIds.Attack, "Fang the Wolf Pup", SkillIds.Attack, "Bites first, asks questions never.");
             Pet(c, SkillIds.Strength, "Brute the Boar", SkillIds.Strength, "Charges at anything, including walls.");
             Pet(c, SkillIds.Defence, "Shellby the Tortoise", SkillIds.Defence, "Has never once been in a hurry.");
@@ -240,6 +247,7 @@ namespace Rovlem
             Upgrades(c, "smithing", "Hammer", "smith");
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Gloves", "pickpocket");
+            Upgrades(c, "crafting", "Knife", "crafter");
 
             // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
@@ -338,6 +346,65 @@ namespace Rovlem
                 }
             }
             return recipes;
+        }
+
+        /// <summary>
+        /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, bird nest searching, metal
+        /// amulets and the sapphire ring. Items are added here too, so the recipes and what they make stay together.
+        /// </summary>
+        static void CraftingRecipes(GameContent c, SkillDef crafting)
+        {
+            // Totems: 10 logs + feathers or bones. Better logs: bigger bonus, more charges.
+            var logs = new[] {
+                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 100, Xp = 10.0, Extra = 5 },
+                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 125, Xp = 20.0, Extra = 6 },
+                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 150, Xp = 32.0, Extra = 8 },
+                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 175, Xp = 48.0, Extra = 10 },
+                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 200, Xp = 68.0, Extra = 12 },
+                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 225, Xp = 90.0, Extra = 15 },
+                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 250, Xp = 120.0, Extra = 20 } };
+            foreach (var t in logs)
+            {
+                int logValue = c.Item(t.Log).SellValue;
+                foreach (var kind in new[] { TotemKind.Skilling, TotemKind.Combat })
+                {
+                    bool combat = kind == TotemKind.Combat;
+                    string extra = combat ? "bones" : "feather";
+                    string id = (combat ? "bone_totem_" : "totem_") + t.Id;
+                    var it = Item(c, id, t.N + (combat ? " Bone Totem" : " Totem"), ItemCategory.Misc,
+                        (int)Math.Round((10 * logValue + t.Extra * c.Item(extra).SellValue) * 1.2));
+                    it.Totem = new TotemDef { Kind = kind, XpBonus = t.Bonus, Charges = t.Charges };
+                    // Bone totems unlock a few levels after the feather totem of the same log (never past 90).
+                    Recipe(crafting, "craft_" + id, it.Name, combat ? Math.Min(90, t.Lvl + 3) : t.Lvl, 4.0, t.Xp, id,
+                        new ItemStack(t.Log, 10), new ItemStack(extra, t.Extra));
+                }
+            }
+
+            // Searching nests: feathers always, sometimes a gem or a ring (the steady source of jewellery gems).
+            var nest = crafting.AddNode(new NodeDef { Id = "search_bird_nest", Name = "Search Bird Nest", LevelRequired = 10, ActionSeconds = 1.5, Xp = 20 });
+            nest.Inputs.Add(new ItemStack("bird_nest", 1));
+            nest.Outputs.Add(new Drop("feather", 5, 10));
+            nest.Outputs.Add(new Drop("sapphire", 1, 1, 0.10));
+            nest.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
+
+            // Amulets: 2 bars + sapphires, worn in the Amulet slot (Attack level of the metal's gear).
+            var amulets = new[] {
+                new { M = "bronze", N = "Bronze", Lvl = 20, Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
+                new { M = "iron", N = "Iron", Lvl = 35, Gems = 1, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
+                new { M = "steel", N = "Steel", Lvl = 50, Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
+                new { M = "duskite", N = "Duskite", Lvl = 65, Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gems = 3, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 } };
+            int gem = c.Item("sapphire").SellValue;
+            foreach (var a in amulets)
+            {
+                string bar = "bar_" + a.M;
+                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * gem) * 1.15)),
+                    EquipSlot.Amulet, a.Acc, a.Str, 0, SkillIds.Attack, a.Wear);
+                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack("sapphire", a.Gems));
+            }
+            var ring = Wear(Item(c, "sapphire_ring", "Sapphire Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * gem) * 1.15)),
+                EquipSlot.Ring, 0, 2, 8, SkillIds.Defence, 30);
+            Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2));
         }
 
         static ItemDef Wear(ItemDef it, EquipSlot slot, int accuracy, int strength, int defence, string skillId, int level)

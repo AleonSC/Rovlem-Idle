@@ -26,7 +26,11 @@ namespace Rovlem.Unity.UI
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
-        long totalStamp;
+        long totalStamp, totemStamp;
+        // Active XP totems (Crafting): one chip per kind, hidden when none is active.
+        readonly Dictionary<TotemKind, VisualElement> totemChips = new Dictionary<TotemKind, VisualElement>();
+        readonly Dictionary<TotemKind, Label> totemTexts = new Dictionary<TotemKind, Label>();
+        readonly Dictionary<TotemKind, VisualElement> totemIcons = new Dictionary<TotemKind, VisualElement>();
 
         // Sidebar + content
         readonly VisualElement sidebar;
@@ -127,6 +131,21 @@ namespace Rovlem.Unity.UI
             coinBox.tooltip = "Coins: click to open the shop";
             coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
             top.Add(coinBox);
+
+            foreach (var kind in Totems.Kinds)
+            {
+                var chip = Ui.Div("totem-chip", kind == TotemKind.Combat ? "tone-danger" : "tone-good");
+                var icon = Art.Sprite(null, Art.Px1, "", "totem-icon");
+                chip.Add(icon);
+                var text = Ui.Text("", "totem-text");
+                chip.Add(text);
+                chip.RegisterCallback<ClickEvent>(e => { if (game != null) Select(BankKey); });
+                totemChips[kind] = chip;
+                totemTexts[kind] = text;
+                totemIcons[kind] = icon;
+                Ui.Show(chip, false);
+                top.Add(chip);
+            }
 
             // Wiki search: typing here opens the wiki with the same query.
             var searchBox = Ui.Div("top-search");
@@ -386,6 +405,28 @@ namespace Rovlem.Unity.UI
             ((WikiPanel)panels[WikiKey]).Open(kind, id);
         }
 
+        void RefreshTotems(GameState st)
+        {
+            var stamp = new Stamp();
+            foreach (var kind in Totems.Kinds)
+            {
+                var a = Totems.Active(st, kind);
+                stamp.Add(a != null ? (long)a.Charges : -1L).Add(a != null ? a.ItemId : null);
+            }
+            if (!stamp.Changed(ref totemStamp)) return;
+            foreach (var kind in Totems.Kinds)
+            {
+                var a = Totems.Active(st, kind);
+                var it = a != null ? game.Content.Item(a.ItemId) : null;
+                Ui.Show(totemChips[kind], it != null && it.Totem != null);
+                if (it == null || it.Totem == null) continue;
+                Art.Set(totemIcons[kind], Art.Item(it.Id));
+                Ui.SetText(totemTexts[kind], "+" + Format.Percent(it.Totem.XpBonus) + "  ·  " + Format.Whole(a.Charges));
+                totemChips[kind].tooltip = it.Name + ": +" + Format.Percent(it.Totem.XpBonus) + " " + (kind == TotemKind.Combat ? "combat" : "skilling")
+                    + " XP for " + Format.Whole(a.Charges) + " more " + Totems.Unit(kind) + ". Use more from the bank.";
+            }
+        }
+
         void RefreshCoins(long coins)
         {
             if (coins == shownCoins) return;
@@ -452,6 +493,7 @@ namespace Rovlem.Unity.UI
             int total = st.TotalLevel(game.Content);
             if (new Stamp().Add(total).Changed(ref totalStamp)) Ui.SetText(totalLevel, "Total level " + total);
             RefreshCoins(st.Coins);
+            RefreshTotems(st);
             int claim = Dailies.Claimable(st);
             Ui.SetText(dailyBadge, claim > 0 ? claim.ToString() : "");
             Ui.Show(dailyBadge, claim > 0);

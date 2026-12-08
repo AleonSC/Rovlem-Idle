@@ -161,7 +161,9 @@ static class Balance
         {
             if (s.Kind == SkillKind.Processing && s.Nodes.All(n => g.CanStartSkill(s.Id, n.Id) != null))
             {
-                var recipe = s.Nodes.Where(n => g.State.Level(s.Id) >= n.LevelRequired).OrderByDescending(n => n.LevelRequired).FirstOrDefault();
+                // Best recipe whose inputs all come from a gathering node (bones and gems don't).
+                var recipe = s.Nodes.Where(n => g.State.Level(s.Id) >= n.LevelRequired && n.Inputs.All(i => Gatherable(i.ItemId)))
+                    .OrderByDescending(n => n.LevelRequired).FirstOrDefault();
                 if (recipe != null)
                     foreach (var need in recipe.Inputs.Where(i => g.State.Bank.Count(i.ItemId) < i.Count))
                         foreach (var gs in c.SkillList.Where(x => x.Kind == SkillKind.Gathering))
@@ -175,6 +177,11 @@ static class Balance
             string why;
             if (best != null && g.StartSkill(s.Id, best.Id, out why)) return;
         }
+    }
+
+    static bool Gatherable(string itemId)
+    {
+        return c.SkillList.Any(s => s.Kind == SkillKind.Gathering && s.Nodes.Any(n => n.Theft == null && n.Outputs.Any(o => o.ItemId == itemId && o.Chance >= 1)));
     }
 
     static void Thief(Game g)

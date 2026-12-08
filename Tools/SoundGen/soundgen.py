@@ -247,11 +247,24 @@ def gem():
     return out
 
 
+def carve():
+    """Two quick knife strokes on wood. Own fixed seed, so adding it doesn't change the other sounds."""
+    r = np.random.default_rng(21)
+    sec = 0.32
+    out = np.zeros(int(SR * sec))
+    for start in (0.0, 0.14):
+        n = int(SR * 0.12)
+        scrape = lowpass(highpass(r.uniform(-1, 1, n), 1200), 5000) * env(n, 0.004, 0.05)
+        knock = sine(240, 0.12) * env(n, 0.001, 0.02)
+        out += at(scrape * 0.9 + knock * 0.4, start, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem,
+    "gem": gem, "carve": carve,
 }
 
 

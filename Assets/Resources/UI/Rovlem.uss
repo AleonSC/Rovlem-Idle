@@ -692,6 +692,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .coin-pop-rise { translate: 0 -26px; opacity: 0; }
 .portrait .coin-box { margin-right: 6px; }
 
+/* Active XP totems (GameScreen): a small chip per kind next to the coins */
+.totem-chip {
+    flex-direction: row; align-items: center; height: 40px; padding: 0 10px 0 4px; margin-right: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.totem-chip.tone-good { border-color: var(--good); }
+.totem-chip.tone-danger { border-color: var(--danger); }
+.totem-chip:hover { background-color: var(--panel-hover); }
+.totem-text { margin-left: 2px; font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.portrait .totem-chip { margin-right: 4px; }
+
 .tabs { flex-direction: row; margin-left: auto; }
 .tab { margin-left: 6px; padding: 6px 16px; border-radius: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); color: var(--text-dim); }
 .tab:hover { color: var(--text); }

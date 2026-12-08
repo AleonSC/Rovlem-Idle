@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>Where a piece of gear is worn. One item per slot.</summary>
-    public enum EquipSlot { Weapon, Shield, Head, Body, Legs }
+    public enum EquipSlot { Weapon, Shield, Head, Body, Legs, Amulet, Ring }
 
     /// <summary>
     /// Combat bonuses of a wearable item (<see cref="ItemDef.Equip"/>). Accuracy and Defence scale the hit and
