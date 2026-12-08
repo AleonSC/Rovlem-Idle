@@ -30,7 +30,7 @@ namespace Rovlem.Unity.UI
         Transitions transitions;
         Panel current;
         bool? portrait;
-        bool narrow;
+        bool narrow, shortScreen;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -149,6 +149,9 @@ namespace Rovlem.Unity.UI
             // Landscape canvas is 900 px tall, so its width is 900 x aspect: under 1500 (4:3, 16:10) the top bar is slimmed.
             bool n = !p && Screen.height > 0 && Screen.width * 900f / Screen.height < 1500f;
             if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
+            // Portrait canvas is 480 px wide, so its height is 480 / aspect: under 760 (3:4 tablets) the screens are squeezed.
+            bool s = p && Screen.width > 0 && Screen.height * 480f / Screen.width < 760f;
+            if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short", s); }
             if (portrait == p) return;
             portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.

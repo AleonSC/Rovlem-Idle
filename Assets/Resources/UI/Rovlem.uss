@@ -317,6 +317,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .slot-delete { font-size: 14px; color: var(--text-ghost); padding: 6px 8px; border-radius: 6px; }
 .slot-delete:hover { color: var(--danger-bright); background-color: var(--danger-wash); }
 .slot-confirm { flex-direction: row; align-items: center; }
+/* Confirming a delete: the question and buttons take their own line, so the name keeps its width. */
+.slot.confirming { flex-wrap: wrap; }
+.slot.confirming .slot-confirm { width: 100%; margin-top: 8px; padding-left: 62px; }
+.slot-confirm .danger-text { flex-grow: 1; }
 .slot-new, .slot-empty { background-color: rgba(0, 0, 0, 0); border-color: var(--border); }
 .slot-new:hover { border-color: var(--border); }
 .slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
@@ -324,6 +328,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .slot-empty { opacity: 0.4; }
 .slot-empty:hover { border-color: var(--border); }
 .slot-empty .slot-portrait { background-color: rgba(0, 0, 0, 0); }
+/* Narrow landscape (4:3, 5:4; UiRoot sets .narrow): slimmer hero padding, character and slot list, so the
+   name, skills and Continue keep ~400 px. */
+.narrow .profile-hero { padding: 48px 40px 56px 40px; }
+.narrow .hero-stage, .narrow .hero-sprite { width: 160px; height: 160px; }
+.narrow .hero-stage { margin-right: 28px; }
+.narrow .profile-side { width: 400px; padding: 80px 32px 32px 28px; }
 
 /* ---------------- Transitions (Transitions.cs sets the motion) ---------------- */
 
@@ -873,6 +883,20 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .splash-bar { width: 240px; }
 .portrait .door-info { width: 92%; left: 4%; margin-left: 0; }
 .portrait .profile-side { width: auto; flex-grow: 1; padding: 18px 16px 16px 16px; }
+/* Short portrait (3:4 tablets; UiRoot sets .short under 760 px tall): a compact hero so ~3 slots show. */
+.short .profile-hero { padding: 14px 16px 12px 16px; }
+.short .brand { margin-bottom: 6px; }
+.short .brand-title { font-size: 32px; letter-spacing: 6px; }
+.short .brand-subtitle { display: none; }
+.short .hero-stage, .short .hero-sprite { width: 96px; height: 96px; }
+.short .hero-stage { margin-bottom: 6px; }
+.short .hero-glow { height: 14px; }
+.short .hero-name { font-size: 22px; }
+.short .hero-level { margin: 2px 0 8px 2px; }
+.short .hero-skills { margin-bottom: 8px; }
+.short .btn.hero-continue { height: 40px; font-size: 16px; }
+.short .hero-stat { margin-top: 6px; }
+.short .profile-side { padding-top: 12px; }
 .portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
 .portrait .topbar-brand { display: none; }
 .portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }
