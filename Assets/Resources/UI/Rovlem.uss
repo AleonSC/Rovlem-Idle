@@ -1044,7 +1044,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .button_gilded .btn:hover { background-color: var(--btn-hover); border-color: var(--gold); }
 .button_gilded .btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); border-bottom-color: var(--gold-dark); }
-.button_gilded .btn:active { scale: 1 1; translate: 0 2px; border-bottom-width: 1px; }
+.button_gilded .btn:active { scale: 1 1; translate: 0 2px; }
 
 .button_wax_seal .btn, .btn-swatch.button_wax_seal {
     background-color: rgba(0, 0, 0, 0); color: var(--wax-light); border-radius: 18px; border-width: 2px; border-color: var(--wax);
@@ -1062,7 +1062,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .button_stone .btn-primary, .btn-swatch.primary.button_stone { background-color: var(--border-light); color: var(--text); border-top-color: var(--text-dim); }
 .button_stone .btn:hover { background-color: var(--btn-hover); border-color: var(--border-dark); border-top-color: var(--border-light); border-bottom-color: var(--bg-deep); }
-.button_stone .btn:active { scale: 1 1; translate: 0 3px; border-bottom-width: 1px; }
+.button_stone .btn:active { scale: 1 1; translate: 0 3px; }
 
 .button_scroll .btn, .btn-swatch.button_scroll {
     background-color: rgba(0, 0, 0, 0); color: var(--gold); border-radius: 0; border-width: 0 0 1px 0; border-color: var(--gold-dark);
@@ -1124,7 +1124,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .button_pixel .btn-primary, .btn-swatch.primary.button_pixel { background-color: var(--good); color: var(--pixel-ink); border-color: var(--pixel-ink); }
 .button_pixel .btn:hover { background-color: var(--steel-light); border-color: var(--pixel-ink-blue); }
 .button_pixel .btn-primary:hover { background-color: var(--good); border-color: var(--pixel-ink); color: var(--text); }
-.button_pixel .btn:active { scale: 1 1; translate: 0 2px; border-bottom-width: 3px; }
+.button_pixel .btn:active { scale: 1 1; translate: 0 2px; }
 
 .button_shine .btn, .btn-swatch.button_shine { background-color: var(--panel-3); color: var(--gold-bright); border-color: var(--gold-dark); overflow: hidden; }
 .button_shine .btn-primary, .btn-swatch.primary.button_shine { background-color: var(--gold); color: var(--on-gold); border-color: var(--gold-bright); }
@@ -1135,6 +1135,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .app .btn.btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .app .btn.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
 .app .btn.btn-toggle.on { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); }
+/* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
+.app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); -unity-font-style: bold; }
+.app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.app .btn.btn-danger.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); }
+/* Iron's wide padding is for normal buttons: compact ones keep their own (it would otherwise beat them). */
+.button_iron .btn-small { padding-left: 11px; padding-right: 11px; }
+.button_iron .queue-add { padding-left: 8px; padding-right: 8px; }
+.button_iron .tab { padding-left: 16px; padding-right: 16px; }
+.button_iron .chip { padding-left: 4px; padding-right: 12px; }
+.button_iron .bank-sort .chip, .button_iron .graphs-ranges .chip { padding-left: 10px; padding-right: 10px; }
+.button_iron .modal-ok { padding-left: 40px; padding-right: 40px; }
+.button_iron .popup-close { padding-left: 28px; padding-right: 28px; }
 
 /* Background cosmetics: a pixel tile (Art/Backgrounds/<id>, ArtGen) behind the content area, drawn at 2x.
    ".bg-swatch.<id>" is the Appearance preview. Moving layers (embers, stars, grid, sweep, rain): CosmeticFx. */
