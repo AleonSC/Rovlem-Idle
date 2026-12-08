@@ -318,20 +318,20 @@ namespace Rovlem.Unity.UI
             // ---- General ----
             var gen = Card("General");
             Row(gen, "Time played", () => Format.Duration(st.PlayTimeSeconds));
-            Row(gen, "Time away (counted)", () => Format.Duration(s.Get(Stat.OfflineSeconds)) + " in " + Format.Whole(s.Get(Stat.OfflineSessions)) + " visits");
+            Row(gen, "Time away", () => Format.Duration(s.Get(Stat.OfflineSeconds)));
             Row(gen, "Profile created", () => st.CreatedUtc.ToLocalTime().ToString("d MMM yyyy"));
             Row(gen, "Total level", () => st.TotalLevel(c).ToString());
             Row(gen, "Total XP", () => Format.Whole(TotalXp()));
             Row(gen, "Items obtained", () => Format.Whole(Sum("item.gained.")));
             Row(gen, "Coins from selling", () => Format.Whole(s.Get(Stat.CoinsFromSales)));
-            Row(gen, "Clicks (active play)", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)));
+            Row(gen, "Clicks", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)));
             Row(gen, "Pets found", () => st.Pets.Count + " / " + c.PetList.Count);
             Row(gen, "Completion", () => LogUi.Pct(Completion.Of(c, st).Overall.Fraction));
 
             // ---- Skills table ----
             var sk = Card("Skills");
             var head = Ui.Div("stat-table-row", "stat-table-head");
-            foreach (var h in new[] { "Skill", "Level", "Actions", "Time", "XP", "Doubles", "Kept", "Clicks" })
+            foreach (var h in new[] { "Skill", "Level", "Actions", "Time" })
                 head.Add(Ui.Text(h, "stat-cell", h == "Skill" ? "stat-cell-name" : "stat-cell-num"));
             sk.Add(head);
             foreach (var skill in c.SkillList)
@@ -345,10 +345,6 @@ namespace Rovlem.Unity.UI
                 Cell(row, () => st.Level(id).ToString());
                 Cell(row, () => Format.Compact(s.Get(Stat.SkillActions(id))));
                 Cell(row, () => Format.Duration(s.Get(Stat.SkillSeconds(id))));
-                Cell(row, () => Format.Compact(st.Skill(id).Xp));
-                Cell(row, () => Format.Compact(s.Get(Stat.SkillDoubles(id))));
-                Cell(row, () => Format.Compact(s.Get(Stat.SkillPreserved(id))));
-                Cell(row, () => Format.Compact(s.Get(Stat.SkillClicks(id))));
                 sk.Add(row);
             }
 
@@ -359,21 +355,21 @@ namespace Rovlem.Unity.UI
             foreach (var m in c.MonsterList)
             {
                 var id = m.Id;
-                Row(cb, "   " + m.Name, () => Format.Whole(s.Get(Stat.Kills(id))));
+                Row(cb, m.Name, () => Format.Whole(s.Get(Stat.Kills(id))));
             }
             Row(cb, "Hit rate", () =>
             {
                 double h = s.Get(Stat.Hits), total = h + s.Get(Stat.Misses);
-                return total == 0 ? "-" : LogUi.Pct(h / total) + "  (" + Format.Whole(total) + " swings)";
+                return total == 0 ? "-" : LogUi.Pct(h / total);
             });
             Row(cb, "Damage dealt", () => Format.Whole(s.Get(Stat.DamageDealt)));
             Row(cb, "Damage taken", () => Format.Whole(s.Get(Stat.DamageTaken)));
-            Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)) + "  (" + Format.Whole(s.Get(Stat.HpHealed)) + " HP healed)");
+            Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)));
             Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));
-            Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)) + "  (" + Format.Compact(s.Get(Stat.TotemXp)) + " bonus XP, all skills)");
+            Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));
 
             // ---- Items ----
-            var it = Card("Items");
+            var it = Card("Items obtained");
             bool any = false;
             foreach (var item in c.ItemList)
             {
@@ -387,11 +383,7 @@ namespace Rovlem.Unity.UI
                 row.Add(name);
                 var v = Ui.Text("", "stat-value");
                 row.Add(v);
-                rows.Add(new KeyValuePair<Label, Func<string>>(v, () =>
-                {
-                    double sold = s.Get(Stat.ItemSold(id));
-                    return Format.Whole(s.Get(Stat.ItemGained(id))) + " obtained" + (sold > 0 ? "  ·  " + Format.Whole(sold) + " sold" : "");
-                }));
+                rows.Add(new KeyValuePair<Label, Func<string>>(v, () => Format.Whole(s.Get(Stat.ItemGained(id)))));
                 it.Add(row);
             }
             if (!any) it.Add(Ui.Text("Nothing obtained yet.", "dim"));
@@ -416,7 +408,7 @@ namespace Rovlem.Unity.UI
         VisualElement Card(string title)
         {
             var card = Ui.Div("card", "log-section");
-            card.Add(Ui.Text(title, "h2", "log-section-title"));
+            card.Add(Ui.Text(title.ToUpperInvariant(), "tooltip-section", "log-section-title")); // same headings as the cards
             body.Add(card);
             return card;
         }

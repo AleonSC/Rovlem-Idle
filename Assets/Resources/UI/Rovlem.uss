@@ -788,17 +788,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .pet-card.found { border-color: var(--gold-dark); }
 .pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
 .pet-card .node-body > Label { margin-top: 4px; }
-.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
-.stat-name { color: var(--text-dim); flex-direction: row; align-items: center; }
-.stat-value { -unity-font-style: bold; -unity-text-align: middle-right; }
+/* Statistics: simple label / value rows, like the hover cards (dim label, plain value, no rules between). */
+.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 3px 2px; }
+.stat-name { color: var(--text-dim); font-size: 13px; flex-direction: row; align-items: center; }
+.stat-value { color: var(--text); font-size: 13px; -unity-text-align: middle-right; }
 .stat-table-row { flex-direction: row; align-items: center; padding: 4px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
 .stat-table-head { border-color: var(--border-light); }
 .stat-table-head .stat-cell { color: var(--gold); font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; }
 .stat-cell { font-size: 13px; }
 .stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px
-   (4 px to spare for the thicker frame cosmetics). */
+/* Portrait: name without the icon, slimmer card padding, so the columns fit in 480 px. */
 .portrait .log-section { padding: 8px; }
 .portrait .stat-cell-num { width: 52px; font-size: 10px; }
 .portrait .stat-cell-name { width: 70px; font-size: 11px; }
