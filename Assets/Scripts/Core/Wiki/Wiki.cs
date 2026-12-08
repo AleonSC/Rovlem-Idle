@@ -263,7 +263,7 @@ namespace Rovlem
             if (upgrade != null)
             {
                 var us = c.Skill(upgrade.SkillId);
-                string type = upgrade.Kind == UpgradeKind.Tool ? "Tool" : upgrade.Kind == UpgradeKind.Worker ? "Worker" : "Know-how";
+                string type = UpgradeDef.KindName(upgrade.Kind);
                 tip.Subtitle = type + (us != null ? " · " + us.Name : "");
             }
             if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
@@ -484,8 +484,8 @@ namespace Rovlem
             o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
             o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
             o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action");
-            o.Add("Double output chance", Pct(Mastery.DoubleChance(m)));
-            if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(Mastery.PreserveChance(m)));
+            o.Add("Double output chance", Pct(g.DoubleChance(n)) + "  (mastery + shop)");
+            if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(g.KeepChance(n)) + "  (mastery + shop)");
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
@@ -567,7 +567,7 @@ namespace Rovlem
             p.Summary = u.Description + ".";
             var o = p.NewSection("Overview");
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
-            o.Add("Type", u.Kind == UpgradeKind.Tool ? "Tool (only your best tool counts)" : u.Kind == UpgradeKind.Worker ? "Worker" : "Know-how (repeatable)");
+            o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
             if (u.Requires != null)
             {
@@ -588,7 +588,10 @@ namespace Rovlem
                 for (int i = lvl; i < u.MaxLevel; i++) all += u.CostAt(i);
                 o.Add("Cost to max", Format.Whole(all) + "g");
             }
-            o.Add("Your " + s.Name + " speed", "×" + g.Boosts(s.Id).SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
+            var b = g.Boosts(s.Id);
+            if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Pct(b.KeepChance));
+            else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop double chance", Pct(b.DoubleChance));
+            else o.Add("Your " + s.Name + " speed", "×" + b.SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
         static string Article(string word)

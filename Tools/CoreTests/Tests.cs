@@ -65,6 +65,8 @@ static class Tests
         Run("Shop: buy rules and costs", ShopBuy);
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
+        Run("Shop: five tools stack to +50%, five workers", ShopToolsAndWorkersMax);
+        Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
         Run("Dev tool: spawn items", DevSpawn);
@@ -997,7 +999,9 @@ static class Tests
                 foreach (var clip in clips)
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
             }
-            foreach (var who in new[] { "player", "worker2", "worker3" })
+            var whos = new List<string> { "player" };
+            foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Worker) whos.Add(u.Id.Substring(u.Id.LastIndexOf('_') + 1));
+            foreach (var who in whos)
                 foreach (var name in new[] { verb, verb + "_idle" })
                 {
                     if (!File.Exists(art + "Anim/" + who + "_" + name + ".png")) missing.Add("Anim/" + who + "_" + name);
@@ -1010,7 +1014,8 @@ static class Tests
         // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
         foreach (var u in content.UpgradeList)
         {
-            string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
+            string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow"
+                : u.Kind == UpgradeKind.Thrift ? "thrift" : u.Kind == UpgradeKind.Surplus ? "surplus" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
             if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
         }
         // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
@@ -1202,16 +1207,62 @@ static class Tests
         g.Buy("woodcutting_tool_bronze", out why);
         g.Buy("woodcutting_tool_iron", out why);
         var b = g.Boosts("woodcutting");
-        Check(b.Tool != null && b.Tool.Material == "iron" && Math.Abs(b.ToolCut - 0.10) < 1e-9, "best tool counts, not the sum");
+        Check(b.Tool != null && b.Tool.Material == "iron" && b.Tools == 2 && Math.Abs(b.ToolBonus - 0.20) < 1e-9, "tools stack: bronze + iron = +20%");
         g.Buy("woodcutting_knowhow", out why);
-        Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 3 * 1.05 / 0.9) < 1e-9, "multiplier = workers x know-how / tool");
+        Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 3 * 1.05 * 1.2) < 1e-9, "multiplier = workers x know-how x tools");
         Check(g.Boosts("mining").SpeedMultiplier == 1, "other skills untouched");
 
         // 30 s of 3 s chops at 3.5x speed: 35 chops
         int done = 0;
         g.ActionCompleted += info => done++;
         g.Tick(30.001); // float slack on the last chop
-        Check(done == 35, "35 chops in 30 s, got " + done);
+        Check(done == 37, "37 chops in 30 s at 3.78x, got " + done);
+    }
+
+    static void ShopToolsAndWorkersMax()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 100000000);
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 100);
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
+        string why;
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
+            Check(g.Buy("mining_tool_" + m, out why), "buy " + m + " pickaxe: " + why);
+        for (int n = 2; n <= 5; n++) Check(g.Buy("mining_worker" + n, out why), "hire worker " + n + ": " + why);
+        var b = g.Boosts("mining");
+        Check(Math.Abs(b.ToolBonus - 0.5) < 1e-9 && b.Tool.Material == "starsteel", "all five tools = +50%, starsteel shown");
+        Check(b.Workers == 5 && Math.Abs(b.SpeedMultiplier - 5 * 1.5) < 1e-9, "5 workers x 1.5 tools = 7.5x");
+        Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
+    }
+
+    static void ShopProcessingUpgrades()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 100000000);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(30);
+        string why;
+        Check(content.Upgrade("woodcutting_thrift") == null && content.Upgrade("woodcutting_surplus") == null, "gathering has no thrift/surplus");
+        var node = content.Skill("smithing").Nodes[0];
+        double baseDouble = g.DoubleChance(node); // mastery's own
+        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.DoubleChance(1)) < 1e-9, "only mastery's chances without upgrades");
+        for (int i = 0; i < 10; i++) g.Buy("smithing_thrift", out why);
+        for (int i = 0; i < 10; i++) g.Buy("smithing_surplus", out why);
+        Check(g.State.UpgradeLevel("smithing_thrift") == 10 && g.State.UpgradeLevel("smithing_surplus") == 10, "both maxed");
+        Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.DoubleChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
+        Check(g.KeepChance(content.Skill("mining").Nodes[0]) == 0, "gathering nodes never keep inputs");
+
+        // 2000 smelts: about 20% keep their ore (mastery's keep only starts at 50) and at least 25% double
+        // (mastery adds its own 0.5% per level as it grows).
+        g.State.Bank.Add("ore_copper", 2000);
+        g.State.Bank.Add("ore_tin", 2000);
+        g.StartSkill("smithing", "smelt_bronze", out why);
+        int actions = 0, kept = 0, doubled = 0;
+        g.ActionCompleted += info => { actions++; if (info.Preserved) kept++; if (info.Doubled) doubled++; };
+        while (actions < 2000 && g.CurrentAction != null) g.Tick(1);
+        Check(actions >= 2000, "2000 smelts done, got " + actions);
+        Check(kept > 340 && kept < 460, "~400 of 2000 smelts kept their ore, got " + kept);
+        Check(doubled > 440, "at least ~25% of smelts doubled, got " + doubled);
+        Check(2000 - g.State.Bank.Count("ore_copper") == actions - kept, "kept smelts use no ore");
     }
 
     static void ShopSaveOffline()
@@ -1618,7 +1669,10 @@ static class Tests
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
         Check(g.ValueOfSellAll() == 26, "sell-all value skips locked and food");
-        Check(g.SellAllUnlocked() == 26 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.ValueOfSellAll(ItemCategory.Equipment) == 10 && g.ValueOfSellAll(ItemCategory.Bar) == 0, "sell-all value per category");
+        Check(g.SellAllUnlocked(ItemCategory.Equipment) == 10 && g.State.Bank.Count("log_normal") == 10, "category sell-all leaves other tabs");
+        Check(g.ValueOfSellAll() == 16, "rest still sells");
+        Check(g.SellAllUnlocked() == 16 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze"), "locks saved");

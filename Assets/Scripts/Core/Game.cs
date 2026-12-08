@@ -520,21 +520,28 @@ namespace Rovlem
         /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>
         public bool IsMaterial(string itemId) { return Content.IsMaterial(itemId); }
 
-        public long ValueOfSellAll()
+        /// <summary>Coins <see cref="SellAllUnlocked"/> would earn; <paramref name="category"/> limits it to one category (a bank tab).</summary>
+        public long ValueOfSellAll(ItemCategory? category = null)
         {
             long v = 0;
-            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId)) v += st.Count * Content.Item(st.ItemId).SellValue;
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId, category)) v += st.Count * Content.Item(st.ItemId).SellValue;
             return v;
         }
 
-        /// <summary>Sell everything <see cref="SellsWithAll"/> allows; returns coins earned.</summary>
-        public long SellAllUnlocked()
+        /// <summary>Sell everything <see cref="SellsWithAll"/> allows, optionally only in one category; returns coins earned.</summary>
+        public long SellAllUnlocked(ItemCategory? category = null)
         {
             var ids = new List<string>();
-            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId)) ids.Add(st.ItemId);
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId, category)) ids.Add(st.ItemId);
             long coins = 0;
             foreach (var id in ids) coins += SellItem(id, State.Bank.Count(id));
             return coins;
+        }
+
+        bool SellsWithAll(string itemId, ItemCategory? category)
+        {
+            if (!SellsWithAll(itemId)) return false;
+            return category == null || Content.Item(itemId).Category == category.Value;
         }
 
         // ---------------- Combat settings ----------------
@@ -710,6 +717,21 @@ namespace Rovlem
         {
             double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
             return node.ActionSeconds * m / Boosts(node.SkillId).SpeedMultiplier;
+        }
+
+        /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
+        public double KeepChance(NodeDef node)
+        {
+            if (node.Inputs.Count == 0) return 0;
+            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance);
+        }
+
+        /// <summary>Chance to double an action's output: mastery plus the shop's Surplus.</summary>
+        public double DoubleChance(NodeDef node)
+        {
+            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance);
         }
 
         /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>

@@ -105,11 +105,11 @@ namespace Rovlem
 
             if (Node.Inputs.Count > 0)
             {
-                info.Preserved = Game.Rng.NextDouble() < Mastery.PreserveChance(mastery);
+                info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
                 if (!info.Preserved) bank.TryRemoveAll(Node.Inputs);
             }
 
-            info.Doubled = Game.Rng.NextDouble() < Mastery.DoubleChance(mastery);
+            info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
             Game.RollDrops(Node.Outputs, info.Doubled ? 2 : 1, info.Gained);
 
             var stats = Game.State.Stats;

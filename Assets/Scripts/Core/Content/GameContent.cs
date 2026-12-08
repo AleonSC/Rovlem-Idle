@@ -197,14 +197,20 @@ namespace Rovlem
                 need(!string.IsNullOrEmpty(s.Verb) && !string.IsNullOrEmpty(s.Phrase), s.Id + ": skill needs a scene Verb and Phrase");
                 need(!string.IsNullOrEmpty(s.Sound), s.Id + ": skill needs a Sound");
                 need(HasAchievement("act_" + s.Id + "_100"), s.Id + ": no action achievements");
-                bool hasTool = false, hasKnowhow = false, hasWorker = false;
+                bool hasTool = false, hasKnowhow = false, hasWorker = false, hasThrift = false, hasSurplus = false;
                 foreach (var u in UpgradesForSkill(s.Id))
                 {
                     if (u.Kind == UpgradeKind.Tool) { hasTool = true; need(!string.IsNullOrEmpty(u.Material), u.Id + ": tool needs a Material (scene art)"); }
                     if (u.Kind == UpgradeKind.Efficiency) hasKnowhow = true;
                     if (u.Kind == UpgradeKind.Worker) hasWorker = true;
+                    if (u.Kind == UpgradeKind.Thrift) hasThrift = true;
+                    if (u.Kind == UpgradeKind.Surplus) hasSurplus = true;
                 }
                 need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, know-how and workers (ContentDb.Upgrades)");
+                bool processing = s.Kind == SkillKind.Processing;
+                need(hasThrift == processing && hasSurplus == processing, s.Id + (processing
+                    ? ": processing skill needs Thrift and Surplus upgrades (ContentDb.Upgrades)"
+                    : ": only processing skills have Thrift and Surplus"));
                 bool startable = false;
                 foreach (var n in s.Nodes)
                 {
@@ -257,7 +263,9 @@ namespace Rovlem
                 need(Skill(u.SkillId) != null, u.Id + ": unknown skill " + u.SkillId);
                 need(u.Requires == null || Upgrade(u.Requires) != null, u.Id + ": requires unknown " + u.Requires);
                 need(u.BaseCost > 0 && u.MaxLevel >= 1, u.Id + ": needs a cost and MaxLevel >= 1");
-                if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value < 0.9, u.Id + ": tool cut must be in (0, 0.9)");
+                if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value <= 1, u.Id + ": tool speed must be in (0, 1]");
+                if (u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus)
+                    need(u.Value > 0 && u.Value * u.MaxLevel <= 0.5, u.Id + ": chance per level must be > 0 and at most 50% when maxed");
                 var req = u.Requires == null ? null : Upgrade(u.Requires);
                 need(req == null || req.SkillId == u.SkillId, u.Id + ": requires " + u.Requires + " from another skill");
                 // Walk the chain: a loop makes every upgrade in it impossible to buy.
