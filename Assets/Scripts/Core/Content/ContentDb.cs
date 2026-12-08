@@ -31,20 +31,20 @@ namespace Rovlem
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
-            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 30;
+            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
             Item(c, "raw_trout", "Raw Trout", ItemCategory.Resource, 6);
-            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 60;
+            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 480;
             Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
-            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 100;
+            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 1000;
             Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
-            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 160;
+            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 1600;
             Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
-            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 240;
+            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
-            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 40;
+            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 80;
             Item(c, "sapphire", "Sapphire", ItemCategory.Misc, 150);
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
 
@@ -148,7 +148,7 @@ namespace Rovlem
             chicken.Drops.Add(new Drop("raw_shrimp", 1, 3, 0.25));
             chicken.Drops.Add(new Drop("log_normal", 1, 3, 0.25));
 
-            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 25, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
+            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 50, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
             goblin.Drops.Add(new Drop("coins", 8, 30, 0.8));
             goblin.Drops.Add(new Drop("ore_copper", 2, 5, 0.3));
@@ -157,7 +157,7 @@ namespace Rovlem
             goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
 
             // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
-            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 35, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
+            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 175, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
             bandit.Drops.Add(new Drop("bones"));
             bandit.Drops.Add(new Drop("coins", 15, 50, 0.8));
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
@@ -166,7 +166,7 @@ namespace Rovlem
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
 
-            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 55, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
+            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
             skeleton.Drops.Add(new Drop("coins", 20, 60, 0.6));
             skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
@@ -174,7 +174,7 @@ namespace Rovlem
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
 
-            var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 85, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
+            var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 820, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 40, 120, 0.8));
             troll.Drops.Add(new Drop("log_willow", 3, 8, 0.3));
@@ -182,7 +182,7 @@ namespace Rovlem
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
 
-            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 120, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
+            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(new Drop("feather", 10, 20, 0.6));
             wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
@@ -193,7 +193,7 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
-            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 150, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 100, 260, 0.8));
             golem.Drops.Add(new Drop("coal", 4, 10, 0.5));
             golem.Drops.Add(new Drop("ore_duskite", 2, 5, 0.3));
@@ -201,14 +201,14 @@ namespace Rovlem
             golem.Drops.Add(new Drop("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
 
-            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 180, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 1800, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 140, 340, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(new Drop("raw_glimmerfin", 2, 5, 0.25));
             wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 220, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 2200, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 200, 480, 0.85));
             giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
@@ -216,7 +216,7 @@ namespace Rovlem
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
 
-            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 280, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 2800, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 300, 750, 0.9));
