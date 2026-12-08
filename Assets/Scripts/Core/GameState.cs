@@ -35,6 +35,9 @@ namespace Rovlem
         public string ProfileName;
         public DateTime CreatedUtc;
         public DateTime LastSavedUtc;
+        /// <summary>Latest wall-clock time any save has seen. Offline time counts from here, so turning the
+        /// clock forward and back again can't be repeated for another 24 hours.</summary>
+        public DateTime ClockHighUtc;
         public double PlayTimeSeconds;
 
         public readonly Bank Bank = new Bank();
@@ -112,6 +115,7 @@ namespace Rovlem
                 ProfileName = name,
                 CreatedUtc = nowUtc,
                 LastSavedUtc = nowUtc,
+                ClockHighUtc = nowUtc,
             };
             s.Skill(SkillIds.Hitpoints);
             return s;

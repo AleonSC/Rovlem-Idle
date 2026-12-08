@@ -92,6 +92,7 @@ namespace Rovlem.Save
             d["profileName"] = s.ProfileName;
             d["createdUtc"] = Time(s.CreatedUtc);
             d["lastSavedUtc"] = Time(s.LastSavedUtc);
+            d["clockHighUtc"] = Time(s.ClockHighUtc);
             d["playTimeSeconds"] = s.PlayTimeSeconds;
 
             var bank = new List<object>();
@@ -222,6 +223,9 @@ namespace Rovlem.Save
                 PlayTimeSeconds = Json.GetDouble(d, "playTimeSeconds"),
             };
             if (string.IsNullOrEmpty(s.ProfileId)) throw new FormatException("Save has no profileId");
+            // Additive: older saves start the high-water mark at their last save.
+            var high = Json.GetString(d, "clockHighUtc");
+            s.ClockHighUtc = high != null ? ParseTime(high) : s.LastSavedUtc;
 
             var bank = Json.GetArray(d, "bank");
             if (bank != null)

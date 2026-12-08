@@ -41,6 +41,7 @@ static class Tests
         Run("Thieving: big ticks heal like small ones", TheftRegenTickSize);
         Run("Combat: monster swing and respawn survive a save", CombatTimersSaved);
         Run("Player HP never stores below 0", HpFloor);
+        Run("Offline: clock forward-then-back can't be repeated", ClockTamper);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
@@ -713,6 +714,30 @@ static class Tests
         var old = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g3.State).Replace("\"respawn\"", "\"x1\"").Replace("\"monsterTimer\"", "\"x2\"")));
         var c5 = (CombatAction)old.CurrentAction;
         Check(c5.MonsterAlive && c5.MonsterSwing01 == 0, "older save defaults");
+    }
+
+    static void ClockTamper()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var s = pm.Create("A");
+        clock.Advance(TimeSpan.FromHours(2));
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 7200, "normal absence counts");
+        // Forward a day, play, save; then back to the real time.
+        clock.Advance(TimeSpan.FromHours(24));
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(-24));
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 0, "clock set back: nothing");
+        pm.Save(s); // saved at the real time again
+        clock.Advance(TimeSpan.FromHours(24)); // forward to the same future again
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 0, "same jump again earns nothing");
+        clock.Advance(TimeSpan.FromHours(1));
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 3600, "real time past the mark counts");
+        var back = pm.Load(s.ProfileId);
+        Check(back.ClockHighUtc == T0.AddHours(26), "high-water mark saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(back).Replace("\"clockHighUtc\"", "\"x\""));
+        Check(old.ClockHighUtc == old.LastSavedUtc, "older saves start the mark at their last save");
     }
 
     static void HpFloor()

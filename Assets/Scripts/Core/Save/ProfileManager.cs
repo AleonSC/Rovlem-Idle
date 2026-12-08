@@ -101,6 +101,7 @@ namespace Rovlem.Save
         public void Save(GameState state)
         {
             state.LastSavedUtc = clock.UtcNow;
+            if (state.LastSavedUtc > state.ClockHighUtc) state.ClockHighUtc = state.LastSavedUtc;
             storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state));
             Upsert(Summarize(state));
             LastProfileId = state.ProfileId;

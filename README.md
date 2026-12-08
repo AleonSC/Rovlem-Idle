@@ -55,7 +55,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
-  live play, so offline and online give the same results.
+  live play, so offline and online give the same results. Dates (daily reset, achievement and pet dates) follow
+  simulated time. Time counts from the latest clock any save has seen (`ClockHighUtc`), so setting the clock
+  forward and back can't be repeated. A frame longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is
+  run as offline time too.
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
   of training whatever the node, and can only drop once. Combat swings roll for the style skill's pet and the
   Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. No visuals yet beyond the icon.

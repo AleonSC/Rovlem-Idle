@@ -93,7 +93,7 @@ namespace Rovlem.Unity
         /// <summary>Runs the time since the last save, then saves so it can't be counted twice.</summary>
         void CatchUpOffline()
         {
-            CatchUpOffline((clock.UtcNow - Game.State.LastSavedUtc).TotalSeconds);
+            CatchUpOffline(OfflineProgress.SecondsAway(Game.State, clock.UtcNow));
         }
 
         void CatchUpOffline(double away)

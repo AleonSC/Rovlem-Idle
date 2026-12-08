@@ -34,6 +34,16 @@ namespace Rovlem
         /// <summary>Simulated in chunks so long absences stay responsive to future per-chunk rules.</summary>
         const double ChunkSeconds = 60;
 
+        /// <summary>
+        /// Seconds of offline time earned by now: since the last save, but never before the latest clock any
+        /// save has seen. Setting the clock back can't add time; going forward then back can't be repeated.
+        /// </summary>
+        public static double SecondsAway(GameState s, DateTime nowUtc)
+        {
+            var from = s.LastSavedUtc > s.ClockHighUtc ? s.LastSavedUtc : s.ClockHighUtc;
+            return Math.Max(0, (nowUtc - from).TotalSeconds);
+        }
+
         public static OfflineReport Apply(Game game, double secondsAway, double capSeconds = GameRules.OfflineCapHours * 3600)
         {
             var report = new OfflineReport { SecondsAway = Math.Max(0, secondsAway) };
