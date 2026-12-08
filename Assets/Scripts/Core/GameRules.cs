@@ -53,5 +53,15 @@ namespace Rovlem
         public const double TheftHitSkew = 3.0;
 
         public const double PetXpBonus = 0.03;
+
+        // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
+        /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>
+        public const double OvertimeWorkerBonus = 0.5;
+        /// <summary>One purchase buys this much overtime. It only runs down while the skill is being trained.</summary>
+        public const double OvertimeShiftSeconds = 3600;
+        /// <summary>Most overtime a skill can have banked.</summary>
+        public const double OvertimeMaxSeconds = 8 * 3600;
+        /// <summary>A shift costs this share of what the skill's hired workers cost to hire (all four: ~158K).</summary>
+        public const double OvertimeCostShare = 0.03;
     }
 }

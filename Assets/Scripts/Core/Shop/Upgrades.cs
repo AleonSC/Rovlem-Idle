@@ -87,10 +87,21 @@ namespace Rovlem
         public double EfficiencyBonus;
         public double KeepChance;
         public double DoubleChance;
+        /// <summary>Overtime is running: each hired worker works GameRules.OvertimeWorkerBonus faster.</summary>
+        public bool Overtime;
+
+        /// <summary>Hired workers (not counting you).</summary>
+        public int Hired { get { return Math.Max(0, Workers - 1); } }
+
+        /// <summary>Workers' combined output: you count 1, each hired worker 1 (1.5 on overtime).</summary>
+        public double WorkerPower
+        {
+            get { return 1 + Hired * (Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1); }
+        }
 
         public double SpeedMultiplier
         {
-            get { return Math.Max(1, Workers) * (1 + EfficiencyBonus) * (1 + ToolBonus); }
+            get { return WorkerPower * (1 + EfficiencyBonus) * (1 + ToolBonus); }
         }
 
         public static SkillBoosts Of(GameContent content, GameState state, string skillId)
@@ -122,6 +133,7 @@ namespace Rovlem
                         break;
                 }
             }
+            b.Overtime = b.Hired > 0 && state.OvertimeLeft(skillId) > 0;
             return b;
         }
     }

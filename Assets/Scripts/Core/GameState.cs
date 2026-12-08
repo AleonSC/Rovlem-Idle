@@ -92,6 +92,14 @@ namespace Rovlem
         public readonly Dictionary<TotemKind, ActiveTotem> Totems = new Dictionary<TotemKind, ActiveTotem>();
         /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>
         public readonly HashSet<string> Areas = new HashSet<string>();
+        /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
+        public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
+
+        public double OvertimeLeft(string skillId)
+        {
+            double s;
+            return skillId != null && Overtime.TryGetValue(skillId, out s) && s > 0 ? s : 0;
+        }
 
         public SkillState Skill(string skillId)
         {
