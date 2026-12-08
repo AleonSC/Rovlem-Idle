@@ -47,6 +47,8 @@ namespace Rovlem
         public WikiEntry Entry;
         /// <summary>One or two sentences describing it.</summary>
         public string Summary;
+        /// <summary>Line under the name; null = the entry's subtitle. Item hover cards set just the category.</summary>
+        public string Subtitle;
         public readonly List<WikiSection> Sections = new List<WikiSection>();
 
         internal WikiSection NewSection(string title)
@@ -236,6 +238,8 @@ namespace Rovlem
         /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
         /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
         /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
+        /// Items are simpler: the category as subtitle, no summary, and sources/uses as bare names
+        /// ("Fishing: Shrimp Spot") with no detail.
         /// Null for an unknown entry or a kind without cards (skills, upgrades).
         /// </summary>
         public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
@@ -245,7 +249,9 @@ namespace Rovlem
             var e = Find(kind, id);
             if (e == null) return null;
             var full = Page(e, game);
-            var tip = new WikiPage { Entry = e, Summary = full.Summary };
+            bool item = kind == WikiKind.Item;
+            var tip = new WikiPage { Entry = e, Summary = item ? null : full.Summary };
+            if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
             foreach (var sec in full.Sections)
             {
                 var keep = tip.NewSection(sec.Title);
@@ -257,8 +263,12 @@ namespace Rovlem
                     if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
                     continue;
                 }
-                for (int i = 0; i < sec.Lines.Count && i < perSection; i++) keep.Lines.Add(Short(sec.Lines[i]));
-                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", "see the wiki");
+                for (int i = 0; i < sec.Lines.Count && i < perSection; i++)
+                {
+                    var l = sec.Lines[i];
+                    keep.Lines.Add(item ? new WikiLine(l.Label, "", l.Link, l.Tone) : Short(l));
+                }
+                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", item ? "" : "see the wiki");
             }
             tip.Sections.RemoveAll(x => x.Lines.Count == 0);
             return tip;
@@ -354,7 +364,6 @@ namespace Rovlem
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
-            else if (it.SellValue > 0 && it.Category != ItemCategory.Currency) uses.Add("Selling", it.SellValue + "g each in the shop");
             if (uses.Lines.Count > 0) p.Sections.Add(uses);
         }
 
