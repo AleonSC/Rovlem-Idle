@@ -5,7 +5,8 @@ namespace Rovlem.Unity
 {
     /// <summary>
     /// Plays the generated sounds (Resources/Audio, made by Tools/SoundGen/soundgen.py) for game events and
-    /// loops ambient music: the skills track normally and the combat track while fighting, cross-faded.
+    /// loops music: the slot from <see cref="MusicTracks"/> (menu, gameplay, combat, skill_&lt;id&gt;), cross-faded.
+    /// Each slot's clip comes from the optional <see cref="MusicLibrary"/> asset, else Resources/Audio/Music/&lt;slot&gt;.
     /// Volumes and mute come from <see cref="Settings"/>. Silent during offline catch-up, and each effect is
     /// rate-limited so fast actions don't machine-gun. Spawned by <see cref="GameBootstrap"/>.
     /// </summary>
@@ -21,9 +22,12 @@ namespace Rovlem.Unity
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
         readonly AudioSource[] voices = new AudioSource[Voices];
-        AudioSource musicA, musicB;
+        AudioSource musicOn, musicOff; // playing track, and the one fading out
+        float musicOnFade, musicOffFade;
+        MusicLibrary library;
+        GameAction musicFor;
+        bool musicResolved;
         int nextVoice;
-        float musicMix; // 0 = skills track, 1 = combat track
         Game game;
 
         void Awake()
@@ -33,8 +37,9 @@ namespace Rovlem.Unity
             // Sound needs a listener; scenes without a camera have none.
             if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             for (int i = 0; i < Voices; i++) voices[i] = gameObject.AddComponent<AudioSource>();
-            musicA = MusicSource("music_skills");
-            musicB = MusicSource("music_combat");
+            musicOn = MusicSource();
+            musicOff = MusicSource();
+            library = Resources.Load<MusicLibrary>("Audio/MusicLibrary");
             Settings.Changed += ApplyVolumes;
             ApplyVolumes();
         }
@@ -55,26 +60,36 @@ namespace Rovlem.Unity
             Bind(null);
         }
 
-        AudioSource MusicSource(string name)
+        AudioSource MusicSource()
         {
             var s = gameObject.AddComponent<AudioSource>();
-            s.clip = Clip("Music/" + name);
             s.loop = true;
             s.volume = 0;
-            if (s.clip != null) s.Play();
             return s;
         }
 
-        AudioClip Clip(string path)
+        AudioClip Clip(string path, bool warn = true)
         {
             AudioClip c;
             if (!clips.TryGetValue(path, out c))
             {
                 c = Resources.Load<AudioClip>("Audio/" + path);
-                if (c == null) Debug.LogWarning("[Audio] missing Audio/" + path);
+                if (c == null && warn) Debug.LogWarning("[Audio] missing Audio/" + path);
                 clips[path] = c;
             }
             return c;
+        }
+
+        /// <summary>First slot in <see cref="MusicTracks.For"/> that has a clip (library first, then file).</summary>
+        AudioClip MusicClip()
+        {
+            foreach (var key in MusicTracks.For(game))
+            {
+                var c = library != null ? library.For(key) : null;
+                if (c == null) c = Clip("Music/" + key, false);
+                if (c != null) return c;
+            }
+            return null;
         }
 
         void Bind(Game g)
@@ -91,6 +106,7 @@ namespace Rovlem.Unity
                 game.State.Bank.Changed -= OnBank;
             }
             game = g;
+            musicResolved = false;
             if (game != null)
             {
                 game.ActionCompleted += OnCompleted;
@@ -160,12 +176,29 @@ namespace Rovlem.Unity
 
         void UpdateMusic(float dt)
         {
-            bool fighting = game != null && game.CurrentAction is CombatAction;
-            float target = fighting ? 1f : 0f;
-            musicMix = Mathf.MoveTowards(musicMix, target, dt / FadeSeconds);
+            var action = game != null ? game.CurrentAction : null;
+            if (!musicResolved || action != musicFor)
+            {
+                musicResolved = true;
+                musicFor = action;
+                var clip = MusicClip();
+                if (clip != musicOn.clip)
+                {
+                    // Swap: the playing track fades out, the new one starts from the top and fades in.
+                    var t = musicOff; musicOff = musicOn; musicOn = t;
+                    musicOffFade = musicOnFade;
+                    musicOnFade = 0;
+                    musicOn.Stop();
+                    musicOn.clip = clip;
+                    if (clip != null) musicOn.Play();
+                }
+            }
+            musicOnFade = Mathf.MoveTowards(musicOnFade, 1f, dt / FadeSeconds);
+            musicOffFade = Mathf.MoveTowards(musicOffFade, 0f, dt / FadeSeconds);
+            if (musicOffFade <= 0 && musicOff.clip != null) { musicOff.Stop(); musicOff.clip = null; }
             float vol = Settings.Muted ? 0f : Settings.MasterVolume * Settings.MusicVolume * 0.6f;
-            musicA.volume = vol * (1f - musicMix);
-            musicB.volume = vol * musicMix;
+            musicOn.volume = vol * musicOnFade;
+            musicOff.volume = vol * musicOffFade;
         }
     }
 }

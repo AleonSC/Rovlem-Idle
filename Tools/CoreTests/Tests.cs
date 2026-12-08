@@ -120,6 +120,7 @@ static class Tests
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
+        Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -3036,4 +3037,16 @@ static class Tests
         Check(Math.Abs(Talents.Bonus(content, r1.State, SkillIds.Melee, TalentEffect.Regen) - 1.0) < 1e-9 && Talents.Bonus(content, r0.State, SkillIds.Melee, TalentEffect.Regen) == 0, "second wind: +100% regen at rank 4");
     }
 
+
+    static void MusicSlots()
+    {
+        Check(string.Join(",", MusicTracks.For(null)) == "menu,gameplay", "no profile = menu, then gameplay");
+        var g = NewGame();
+        Check(string.Join(",", MusicTracks.For(g)) == "gameplay", "idle = gameplay");
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start woodcutting: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "skill_woodcutting,gameplay", "skill track, then gameplay");
+        Check(g.StartCombat("chicken", out why), "start combat: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
+    }
 }
