@@ -77,7 +77,7 @@ static class Balance
     {
         Console.WriteLine("== Upgrade prices (per skill) ==");
         foreach (var u in c.UpgradeList.Where(x => x.SkillId == "woodcutting"))
-            Console.WriteLine("{0,-28} lvl {1,2}  {2,8}g{3}", u.Id, u.LevelRequired, u.BaseCost, u.Kind == UpgradeKind.Efficiency ? "  (x" + u.CostGrowth + " per level, max " + u.MaxLevel + ")" : "");
+            Console.WriteLine("{0,-28} lvl {1,2}  {2,8}g{3}", u.Id, u.LevelRequired, u.BaseCost, u.Repeatable ? "  (x" + u.CostGrowth + " per level, max " + u.MaxLevel + ")" : "");
         Console.WriteLine();
     }
 
@@ -217,7 +217,7 @@ static class Balance
                     if (g.CanBuy(u.Id) == null && g.Buy(u.Id, out why) && !bought.Contains(u.Id))
                     {
                         bought.Add(u.Id);
-                        if (u.Kind != UpgradeKind.Efficiency || g.State.UpgradeLevel(u.Id) == 1) firsts[t / 3600 + bought.Count * 1e-9] = u.Name;
+                        if (!u.Repeatable || g.State.UpgradeLevel(u.Id) == 1) firsts[t / 3600 + bought.Count * 1e-9] = u.Name;
                     }
                 }
                 g.StopAction();

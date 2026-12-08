@@ -712,6 +712,21 @@ namespace Rovlem
             return node.ActionSeconds * m / Boosts(node.SkillId).SpeedMultiplier;
         }
 
+        /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
+        public double KeepChance(NodeDef node)
+        {
+            if (node.Inputs.Count == 0) return 0;
+            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance);
+        }
+
+        /// <summary>Chance to double an action's output: mastery plus the shop's Surplus.</summary>
+        public double DoubleChance(NodeDef node)
+        {
+            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance);
+        }
+
         /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>
         public string CanBuy(string upgradeId)
         {

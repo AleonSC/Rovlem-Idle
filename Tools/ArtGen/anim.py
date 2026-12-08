@@ -412,6 +412,8 @@ LOOKS = {
     "player": dict(cloth="#7a2f2a", hat="#a9b0ba", skin="#e0b48e", helmet=True),
     "worker2": dict(cloth="#3f6b3a", hat="#8a6a3a", skin="#d9a878", helmet=False),
     "worker3": dict(cloth="#34507a", hat="#5a5048", skin="#c48e64", helmet=False),
+    "worker4": dict(cloth="#9a5a2a", hat="#3f3a36", skin="#a8704a", helmet=False),
+    "worker5": dict(cloth="#6a3f7a", hat="#b8954a", skin="#ecc39c", helmet=False),
 }
 # Axe head per shop tool tier; None = the starting axe (dull grey).
 AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
@@ -763,30 +765,39 @@ def build():
 
 
 def workers_preview(tree_id="tree_normal", out_name="workers_preview.png"):
-    """WorkScene with 1/2/3 workers for each axe tier, laid out as WorkScene.cs does (main 3x, helpers 2x)."""
+    """WorkScene with 1-5 workers, laid out as WorkScene.PlaceLanes does (equal gaps, or equal overlaps when they
+    don't fit; main 3x in front, helpers 2x and 14px back). Rows: a 1000px landscape strip, then 456px portrait."""
     bg = background_woodcutting()
     tree = tree_clips(tree_id)["idle"][0]
+    helpers = [w for w in LOOKS if w != "player"]
     rows = []
-    for workers, metal in ((1, None), (2, "bronze"), (3, "iron"), (3, "steel")):
-        w, h = 680, 144
+    for workers, metal, w in ((1, None, 1000), (2, "bronze", 1000), (3, "iron", 1000), (4, "steel", 1000),
+                              (5, "starsteel", 1000), (5, "duskite", 456)):
+        h = 144
         img = Image.new("RGBA", (w, h))
         for x in range(0, w, bg.width * 3):
             img.alpha_composite(bg.resize((bg.width * 3, bg.height * 3), Image.NEAREST), (x, 0))
-        x = 40
-        for i in range(workers):
-            who = "player" if i == 0 else ("worker2", "worker3")[(i - 1) % 2]
+        stage_l, stage_w = (12, w - 24) if w > 500 else (4, w - 8)
+        widths = [(48 - TREE_OFFSET + 48) * (3 if i == 0 else 2) for i in range(workers)]
+        spare = stage_w - sum(widths)
+        fits = spare >= 0 or workers == 1
+        gap = spare / (workers + 1) if fits else spare / (workers - 1)
+        x, lefts = (gap if fits else 0), []
+        for lw in widths:
+            lefts.append(stage_l + int(x))
+            x += lw + gap
+        for i in range(workers):  # in lane order: each helper is drawn over the previous lane's target
+            who = "player" if i == 0 else helpers[(i - 1) % len(helpers)]
             sc = 3 if i == 0 else 2
             lift = 0 if i == 0 else 14
-            if i > 0:
-                x += 18
+            x = lefts[i]
             pose = player_clips(who, metal)["chop"][3 if i % 2 == 0 else 5]
             fr = 48 * sc
             y = h - fr - lift
             img.alpha_composite(pose.resize((fr, fr), Image.NEAREST), (x, y))
-            img.alpha_composite(tree.resize((fr, fr), Image.NEAREST), (x + TREE_OFFSET * sc, y))
-            x += TREE_OFFSET * sc + fr
+            img.alpha_composite(tree.resize((fr, fr), Image.NEAREST), (x + (48 - TREE_OFFSET) * sc, y))
         rows.append(img)
-    sheet = Image.new("RGBA", (rows[0].width, sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
+    sheet = Image.new("RGBA", (max(r.width for r in rows), sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
     y = 0
     for r in rows:
         sheet.alpha_composite(r, (0, y))

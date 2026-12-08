@@ -159,7 +159,7 @@ namespace UnityEngine.UIElements
     public class IResolvedStyle
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
-        public float borderTopLeftRadius, borderLeftWidth;
+        public float borderTopLeftRadius, borderLeftWidth, width;
         public DisplayStyle display;
     }
     public class IStyle
@@ -208,6 +208,7 @@ namespace UnityEngine.UIElements
     public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
+    public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
     public class VisualElement
     {
         public string name, tooltip;

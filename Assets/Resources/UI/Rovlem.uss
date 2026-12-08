@@ -524,7 +524,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
 /* One 128x48 background at the scene's 3x scale (WorkScene.MainScale). */
 .scene-bg-tile { width: 384px; height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
-.scene-stage { position: absolute; left: 40px; bottom: 0; height: 144px; flex-direction: row; align-items: flex-end; }
+/* Lanes spread across the full strip with equal gaps (WorkScene.PlaceLanes). */
+.scene-stage { position: absolute; left: 12px; right: 12px; bottom: 0; height: 144px; }
 .scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .scene-popup {
     position: absolute; top: 40px;
@@ -534,7 +535,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .scene-popup-rise { translate: 0 -44px; opacity: 0; }
 .scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-caption {
-    position: absolute; right: 12px; bottom: 8px;
+    position: absolute; right: 12px; top: 8px;
     padding: 3px 10px; border-radius: 8px;
     background-color: var(--scrim-panel);
     font-size: 12px; color: var(--text);
@@ -565,8 +566,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .level-pop-rise { translate: 0 -34px; opacity: 0; }
 
-.portrait .scene-stage { left: 8px; }
-.portrait .scene-caption { left: 8px; right: auto; top: 8px; bottom: auto; }
+.portrait .scene-stage { left: 4px; right: 4px; }
+.portrait .scene-caption { left: 8px; right: auto; }
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
@@ -1045,8 +1046,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-row-item .btn-small { margin-left: 4px; min-width: 40px; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
-.scene-lane { flex-direction: row; align-items: flex-end; }
-.lane-helper { margin-left: 18px; margin-bottom: 14px; }
+.scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }
+.lane-helper { bottom: 14px; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 .top-search {

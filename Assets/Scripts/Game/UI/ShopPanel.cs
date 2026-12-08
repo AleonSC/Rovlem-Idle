@@ -193,8 +193,10 @@ namespace Rovlem.Unity.UI
             upgradeBody.Add(summary);
 
             Group("Workers", "Each worker joins you in the scene and works as fast as you.", UpgradeKind.Worker);
-            Group("Tools", "Better tools cut action time. Only your best tool counts.", UpgradeKind.Tool);
-            Group("Know-how", "Repeatable. Each level is +5% speed and costs more.", UpgradeKind.Efficiency);
+            Group("Tools", "Every tool you own stacks: each tier adds speed.", UpgradeKind.Tool);
+            Group("Know-how", "Repeatable. Each level adds speed and costs more.", UpgradeKind.Efficiency);
+            Group("Thrift", "Repeatable. A chance to keep a recipe's materials.", UpgradeKind.Thrift);
+            Group("Surplus", "Repeatable. A chance to make double output.", UpgradeKind.Surplus);
         }
 
         void Group(string title, string hint, UpgradeKind kind)
@@ -287,8 +289,10 @@ namespace Rovlem.Unity.UI
         {
             var parts = new List<string>();
             parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers");
-            parts.Add(b.Tool != null ? b.Tool.Name + " (-" + System.Math.Round(b.ToolCut * 100) + "% time)" : "Starter tool");
-            parts.Add("Know-how " + b.EfficiencyLevels + " (+" + System.Math.Round(b.EfficiencyBonus * 100) + "%)");
+            parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
+            parts.Add("Know-how " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
+            if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
+            if (b.DoubleChance > 0) parts.Add(Format.Percent(b.DoubleChance) + " double");
             return string.Join("  ·  ", parts.ToArray());
         }
 
