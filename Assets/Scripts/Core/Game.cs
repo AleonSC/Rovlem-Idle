@@ -101,7 +101,7 @@ namespace Rovlem
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
             if (State.Level(skillId) < node.LevelRequired) return "Requires " + skill.Name + " level " + node.LevelRequired;
-            if (!State.Bank.HasAll(node.Inputs)) return "Missing materials";
+            if (!HasInputs(node)) return "Missing materials";
             return null;
         }
 

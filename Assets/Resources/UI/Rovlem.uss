@@ -649,6 +649,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-need-name { font-size: 12px; flex-shrink: 1; white-space: normal; }
 .node-need-have { font-size: 11px; color: var(--good); margin-left: 4px; }
 .node-need-have.short { color: var(--danger-bright); }
+/* Material picker (Inscription's bark): a chip per option; the one in use has a gold edge. */
+.material-pick { flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.material-chip {
+    align-items: center; padding: 1px 4px; margin: 2px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
+}
+.material-chip:hover { background-color: var(--panel-hover); }
+.material-chip.picked { border-color: var(--gold); background-color: var(--panel-hover); }
+.material-chip > .icon-small { margin-right: 2px; flex-shrink: 0; }
+.material-chip-yield { font-size: 11px; -unity-font-style: bold; color: var(--gold); }
+.material-chip .node-need-have { margin-left: 2px; }
 /* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
 .loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
 .loot-head { align-items: center; justify-content: center; padding: 4px 6px; }

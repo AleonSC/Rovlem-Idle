@@ -245,6 +245,10 @@ namespace Rovlem.Save
             d["bankOrder"] = new List<object>(s.BankOrder);
             d["bankPlaceholders"] = s.BankPlaceholders;
 
+            var mats = new Dictionary<string, object>();
+            foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
+            d["materials"] = mats;
+
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
             d["achievements"] = ach;
@@ -437,6 +441,9 @@ namespace Rovlem.Save
             var bankOrder = Json.GetArray(d, "bankOrder");
             if (bankOrder != null) foreach (var o in bankOrder) if (o is string) s.BankOrder.Add((string)o);
             s.BankPlaceholders = Json.GetBool(d, "bankPlaceholders", true);
+
+            var mats = Json.GetObject(d, "materials");
+            if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
 
             var ach = Json.GetObject(d, "achievements");
             if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);

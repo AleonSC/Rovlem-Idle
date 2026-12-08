@@ -78,6 +78,12 @@ namespace Rovlem
         public readonly List<Drop> Outputs = new List<Drop>();
         /// <summary>Pickpocket target (Thieving): success roll, damage and stun on failure. Null for normal nodes.</summary>
         public TheftDef Theft;
+        /// <summary>
+        /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
+        /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is
+        /// multiplied by the picked material's Yield. Empty for normal nodes.
+        /// </summary>
+        public readonly List<MaterialOption> Materials = new List<MaterialOption>();
 
         public NodeDef()
         {
@@ -86,6 +92,14 @@ namespace Rovlem
         }
 
         public double MasteryXpPerAction { get { return MasteryXp > 0 ? MasteryXp : Math.Max(1, ActionSeconds * 3); } }
+    }
+
+    /// <summary>One material a recipe can be made from (NodeDef.Materials), and how many outputs it gives per action.</summary>
+    public sealed class MaterialOption
+    {
+        public readonly string ItemId;
+        public readonly int Yield;
+        public MaterialOption(string itemId, int yield) { ItemId = itemId; Yield = yield; }
     }
 
     /// <summary>Saved progress in one skill: skill XP plus mastery XP per node.</summary>

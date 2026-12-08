@@ -64,7 +64,9 @@ static class Balance
         foreach (var it in c.ItemList)
         {
             var uses = new List<string>();
-            foreach (var s in c.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) if (i.ItemId == it.Id) uses.Add(n.Id);
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.Inputs.Exists(i => i.ItemId == it.Id) || n.Materials.Exists(m => m.ItemId == it.Id)) uses.Add(n.Id);
             if (it.Heal > 0) uses.Add("food");
             if (it.Id == ItemIds.Coins) uses.Add("shop");
             if (it.Equip != null) uses.Add("gear (" + it.Equip.Slot + ")");

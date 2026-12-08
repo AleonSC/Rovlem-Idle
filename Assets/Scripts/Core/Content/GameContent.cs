@@ -75,7 +75,12 @@ namespace Rovlem
             if (materials == null)
             {
                 materials = new HashSet<string>();
-                foreach (var s in SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) materials.Add(i.ItemId);
+                foreach (var s in SkillList)
+                    foreach (var n in s.Nodes)
+                    {
+                        foreach (var i in n.Inputs) materials.Add(i.ItemId);
+                        foreach (var m in n.Materials) materials.Add(m.ItemId);
+                    }
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
             }
             return itemId != null && materials.Contains(itemId);
@@ -269,6 +274,13 @@ namespace Rovlem
                     else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
+                    if (n.Materials.Count > 0)
+                    {
+                        need(n.Inputs.Count > 0 && n.Inputs[0].ItemId == n.Materials[0].ItemId, n.Id + ": Inputs[0] must be the first material option");
+                        var seen = new HashSet<string>();
+                        foreach (var m in n.Materials)
+                            need(Item(m.ItemId) != null && m.Yield >= 1 && seen.Add(m.ItemId), n.Id + ": bad material option " + m.ItemId);
+                    }
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }
                 need(startable, s.Id + ": no level 1 node, so the skill can't be started");

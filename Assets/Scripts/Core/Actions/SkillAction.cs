@@ -105,7 +105,7 @@ namespace Rovlem
         void Complete(bool fromClick)
         {
             var bank = Game.State.Bank;
-            if (!bank.HasAll(Node.Inputs)) { Game.StopAction("Out of materials"); return; }
+            if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
 
             int mastery = MasteryLevel;
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp, FromClick = fromClick };
@@ -119,11 +119,11 @@ namespace Rovlem
             if (Node.Inputs.Count > 0)
             {
                 info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
-                if (!info.Preserved) bank.TryRemoveAll(Node.Inputs);
+                if (!info.Preserved) bank.TryRemoveAll(Game.Inputs(Node));
             }
 
             info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
-            Game.RollDrops(Node.Outputs, info.Doubled ? 2 : 1, info.Gained);
+            Game.RollDrops(Node.Outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
 
             var stats = Game.State.Stats;
             stats.Add(Stat.SkillActions(Skill.Id), 1);
@@ -137,7 +137,7 @@ namespace Rovlem
             Game.RollPet(Skill.Id, Node.ActionSeconds);
             Game.RaiseCompleted(info);
 
-            if (!bank.HasAll(Node.Inputs)) Game.StopAction("Out of materials");
+            if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
         }
 
         /// <summary>Failed pickpocket: no loot or XP, take a hit, get stunned; knocked out at 0 HP.</summary>

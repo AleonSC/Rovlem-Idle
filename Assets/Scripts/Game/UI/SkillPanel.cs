@@ -185,6 +185,10 @@ namespace Rovlem.Unity.UI
             public readonly VisualElement Root;
             readonly SkillPanel panel;
             readonly List<Label> haveLabels = new List<Label>();
+            readonly List<string> haveItems = new List<string>(); // item per haveLabels entry
+            readonly List<long> haveNeed = new List<long>();
+            // Material picker (NodeDef.Materials): one chip per option, the picked one highlighted.
+            readonly List<VisualElement> materialChips = new List<VisualElement>();
             readonly Label masteryText;
             readonly Bar masteryBar;
             readonly ActionTimer timer;
@@ -265,14 +269,42 @@ namespace Rovlem.Unity.UI
                         needs.EnableInClassList("open", open);
                     });
                     needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-                    foreach (var input in node.Inputs)
+                    var content = panel.game.Content;
+                    if (node.Materials.Count > 0)
                     {
+                        // "2 × any of": a chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
+                        // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
+                        needList.Add(Ui.Text(node.Inputs[0].Count + " × any of", "node-need-count"));
+                        var pick = Ui.Div("row", "material-pick");
+                        foreach (var opt in node.Materials)
+                        {
+                            var o = opt;
+                            var chip = Ui.Div("row", "material-chip");
+                            HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action");
+                            chip.Add(ItemIcon.Make(content.Item(o.ItemId), o.ItemId, "icon-small"));
+                            chip.Add(Ui.Text("×" + o.Yield, "material-chip-yield"));
+                            var have = Ui.Text("", "node-need-have");
+                            haveLabels.Add(have); haveItems.Add(o.ItemId); haveNeed.Add(node.Inputs[0].Count);
+                            chip.Add(have);
+                            chip.RegisterCallback<ClickEvent>(e =>
+                            {
+                                e.StopPropagation();
+                                panel.game.SetMaterial(node.SkillId, node.Id, o.ItemId);
+                            });
+                            materialChips.Add(chip);
+                            pick.Add(chip);
+                        }
+                        needList.Add(pick);
+                    }
+                    for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++)
+                    {
+                        var input = node.Inputs[k];
                         var line = Ui.Div("row", "node-need");
-                        line.Add(ItemIcon.Make(panel.game.Content.Item(input.ItemId), input.ItemId, "icon-small"));
+                        line.Add(ItemIcon.Make(content.Item(input.ItemId), input.ItemId, "icon-small"));
                         line.Add(Ui.Text(input.Count + " ×", "node-need-count"));
-                        line.Add(WikiLinks.Item(panel.game.Content, input.ItemId, "node-need-name"));
+                        line.Add(WikiLinks.Item(content, input.ItemId, "node-need-name"));
                         var have = Ui.Text("", "node-need-have");
-                        haveLabels.Add(have);
+                        haveLabels.Add(have); haveItems.Add(input.ItemId); haveNeed.Add(input.Count);
                         line.Add(have);
                         needList.Add(line);
                     }
@@ -320,7 +352,7 @@ namespace Rovlem.Unity.UI
                 bool locked = ss.Level < Node.LevelRequired;
                 var sa = game.CurrentAction as SkillAction;
                 bool active = sa != null && sa.Node == Node;
-                bool canAfford = game.State.Bank.HasAll(Node.Inputs);
+                bool canAfford = game.HasInputs(Node);
 
                 Root.EnableInClassList("locked", locked);
                 Root.EnableInClassList("active", active);
@@ -346,15 +378,20 @@ namespace Rovlem.Unity.UI
 
                 if (haveLabels.Count > 0)
                 {
-                    var have = new Stamp();
-                    for (int i = 0; i < haveLabels.Count; i++) have = have.Add(game.State.Bank.Count(Node.Inputs[i].ItemId));
+                    var picked = game.Material(Node);
+                    var have = new Stamp().Add(picked != null ? Node.Materials.IndexOf(picked) : -1);
+                    for (int i = 0; i < haveLabels.Count; i++) have = have.Add(game.State.Bank.Count(haveItems[i]));
                     if (have.Changed(ref haveStamp))
+                    {
                         for (int i = 0; i < haveLabels.Count; i++)
                         {
-                            long n = game.State.Bank.Count(Node.Inputs[i].ItemId);
+                            long n = game.State.Bank.Count(haveItems[i]);
                             Ui.SetText(haveLabels[i], "(" + Format.Compact(n) + ")");
-                            haveLabels[i].EnableInClassList("short", n < Node.Inputs[i].Count);
+                            haveLabels[i].EnableInClassList("short", n < haveNeed[i]);
                         }
+                        for (int i = 0; i < materialChips.Count; i++)
+                            materialChips[i].EnableInClassList("picked", Node.Materials[i] == picked);
+                    }
                 }
             }
         }
