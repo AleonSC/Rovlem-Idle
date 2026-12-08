@@ -377,7 +377,9 @@ namespace Rovlem.Unity.UI
         void OnLevelUp(string skillId, int level)
         {
             if (game.IsSimulating || !Settings.LevelToasts) return;
-            toasts.Show(game.Content.Skill(skillId).Name + " level " + level + "!", "toast-level", Theme.Skill(skillId));
+            var skill = game.Content.Skill(skillId);
+            toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
+                (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
         }
 
         void OnMasteryLevelUp(string skillId, string nodeId, int level)

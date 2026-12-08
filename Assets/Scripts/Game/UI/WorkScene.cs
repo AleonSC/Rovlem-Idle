@@ -92,9 +92,10 @@ namespace Rovlem.Unity.UI
 
             Root.RegisterCallback<ClickEvent>(e => Click());
             game.ActionCompleted += OnCompleted;
+            game.LevelUp += OnLevelUp;
         }
 
-        public override void Unbind() { game.ActionCompleted -= OnCompleted; }
+        public override void Unbind() { game.ActionCompleted -= OnCompleted; game.LevelUp -= OnLevelUp; }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -172,6 +173,33 @@ namespace Rovlem.Unity.UI
             if (info.Failed) { Caught(lane, info.Damage); return; }
             sessionLogs++;
             Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+        }
+
+        // Level-up burst around the player: the scene flashes gold, a ring and sparks burst out, "LEVEL n" floats up.
+        // Motion is USS transitions (".level-*" in Rovlem.uss) started a frame after each piece is added.
+        static readonly Vector2[] SparkDirs =
+        {
+            new Vector2(0, -1), new Vector2(0.7f, -0.7f), new Vector2(1, 0), new Vector2(0.7f, 0.7f), new Vector2(0, 1),
+            new Vector2(-0.7f, 0.7f), new Vector2(-1, 0), new Vector2(-0.7f, -0.7f), new Vector2(0.35f, -1.1f), new Vector2(-0.4f, -1.05f),
+        };
+
+        void OnLevelUp(string skillId, int level)
+        {
+            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            var layer = lanes[0].Popups;
+
+            var flash = Ui.Div("level-flash");
+            Ui.FloatUp(Root, flash, "level-flash-out", 0.7f);
+            var ring = Ui.Div("level-ring");
+            Ui.FloatUp(layer, ring, "level-ring-go", 0.8f);
+            foreach (var d in SparkDirs)
+            {
+                var spark = Ui.Div("level-spark");
+                Ui.FloatUp(layer, spark, "level-spark-go", 0.8f);
+                var to = d * 95f;
+                UiRoot.After(0.02f, () => spark.style.translate = new Translate(to.x, to.y));
+            }
+            Ui.FloatUp(layer, Ui.Text("LEVEL " + level, "level-pop"), "level-pop-rise", 1.8f);
         }
 
         void Caught(Lane lane, int damage)
