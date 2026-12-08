@@ -4,19 +4,22 @@ using UnityEngine.UIElements;
 
 namespace Rovlem.Unity.UI
 {
-    /// <summary>What a hover card shows: a wiki kind (item, node, monster, pet) and its id, or an achievement
-    /// (<see cref="ForAchievement"/>). Id null = nothing.</summary>
+    /// <summary>Things with hover cards that aren't wiki entries.</summary>
+    public enum HoverExtra { None, Achievement, Cosmetic }
+
+    /// <summary>What a hover card shows: a wiki kind (item, node, monster, pet, ...) and its id, or an
+    /// achievement / cosmetic (<see cref="Extra"/>). Id null = nothing.</summary>
     public struct HoverRef
     {
         public WikiKind Kind;
         public string Id;
-        public bool Achievement;
-        public HoverRef(WikiKind kind, string id) { Kind = kind; Id = id; Achievement = false; }
-        public static HoverRef ForAchievement(string id) { return new HoverRef { Id = id, Achievement = true }; }
+        public HoverExtra Extra;
+        public HoverRef(WikiKind kind, string id) { Kind = kind; Id = id; Extra = HoverExtra.None; }
+        public HoverRef(HoverExtra extra, string id) { Kind = WikiKind.Item; Id = id; Extra = extra; }
     }
 
     /// <summary>
-    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters, pets, shop upgrades, skills and achievements: icon, name, subtitle, a
+    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters, pets, shop upgrades, skills, achievements and cosmetics: icon, name, subtitle, a
     /// one-line summary and the short wiki page (<see cref="Wiki.Tip"/>). Attached by <see cref="ItemIcon"/>,
     /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
     /// hover, follows the pointer, stays on screen, hides on click (back after a pause) or when the element
@@ -69,10 +72,10 @@ namespace Rovlem.Unity.UI
             return Attach(e, () => r);
         }
 
-        /// <summary>Show an achievement's card while the pointer is over <paramref name="e"/>.</summary>
-        public static T AttachAchievement<T>(T e, string achievementId) where T : VisualElement
+        /// <summary>Show an achievement's or cosmetic's card while the pointer is over <paramref name="e"/>.</summary>
+        public static T Attach<T>(T e, HoverExtra extra, string id) where T : VisualElement
         {
-            var r = HoverRef.ForAchievement(achievementId);
+            var r = new HoverRef(extra, id);
             return Attach(e, () => r);
         }
 
@@ -133,14 +136,16 @@ namespace Rovlem.Unity.UI
         static bool Build(HoverRef r)
         {
             if (r.Id == null) return false;
-            var tip = r.Achievement ? wiki.AchievementTip(r.Id, game) : wiki.Tip(r.Kind, r.Id, game);
+            var tip = r.Extra == HoverExtra.Achievement ? wiki.AchievementTip(r.Id, game)
+                : r.Extra == HoverExtra.Cosmetic ? wiki.CosmeticTip(r.Id, game)
+                : wiki.Tip(r.Kind, r.Id, game);
             if (tip == null) return false;
             card.Clear();
             var head = Ui.Div("row", "tooltip-head");
             head.Add(Icon(r));
             var col = Ui.Div("header-col");
             var name = Ui.Text(tip.Entry.Name, "tooltip-name");
-            if (!r.Achievement && r.Kind == WikiKind.Monster) name.AddToClassList("tooltip-name-danger");
+            if (r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster) name.AddToClassList("tooltip-name-danger");
             col.Add(name);
             col.Add(Ui.Text(tip.Subtitle ?? tip.Entry.Subtitle ?? "", "dim", "small"));
             head.Add(col);
@@ -169,7 +174,8 @@ namespace Rovlem.Unity.UI
 
         static VisualElement Icon(HoverRef r)
         {
-            if (r.Achievement)
+            if (r.Extra == HoverExtra.Cosmetic) return Art.Sprite(Art.Skill("appearance"), Art.Px1, r.Id, "tooltip-icon");
+            if (r.Extra == HoverExtra.Achievement)
             {
                 var a = game.Content.Achievement(r.Id);
                 return Art.Sprite(Art.Skill(a != null ? a.IconId : "achievements"), Art.Px1, r.Id, "tooltip-icon");

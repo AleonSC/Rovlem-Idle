@@ -128,7 +128,7 @@ namespace Rovlem.Unity.UI
         {
             DateTime when;
             bool has = st.Achievements.TryGetValue(a.Id, out when);
-            var row = HoverCard.AttachAchievement(Ui.Div("achievement-row"), a.Id);
+            var row = HoverCard.Attach(Ui.Div("achievement-row"), HoverExtra.Achievement, a.Id);
             row.EnableInClassList("unlocked", has);
             var icon = Art.Sprite(Art.Skill(a.IconId), Art.Px1, a.Name, "achievement-icon");
             if (!has) icon.AddToClassList("locked-sprite");
