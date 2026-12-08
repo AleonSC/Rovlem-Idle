@@ -663,6 +663,12 @@ static class Tests
             Check(utText.Contains("Overview|Level needed") && !utText.Contains("Overview|Skill") && !utText.Contains("Overview|Type") && !utText.Contains("speed|"), "simple upgrade tip: " + utText);
             break;
         }
+        var ach = content.AchievementList[0];
+        var achTip = wiki.AchievementTip(ach.Id, g);
+        string at = TipText(achTip);
+        Check(achTip.Entry.Name == ach.Name && achTip.Subtitle == ach.Category + " achievement" && achTip.Summary == ach.Description, "achievement card head");
+        Check(at.Contains("Overview|Progress|") && (ach.RewardCoins == 0 || at.Contains("Overview|Reward|")), "achievement card rows: " + at);
+        Check(wiki.AchievementTip("nope", g) == null, "no card for unknown achievement");
         var skillTip = wiki.Tip(WikiKind.Skill, "mining", g);
         string sk = TipText(skillTip);
         Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
