@@ -76,6 +76,8 @@ namespace Rovlem
         public double MasteryXp { get; set; }
         public readonly List<ItemStack> Inputs = new List<ItemStack>();
         public readonly List<Drop> Outputs = new List<Drop>();
+        /// <summary>Heading the skill panel files this node under ("Bronze"); null for none. All of a skill's nodes have one, or none do.</summary>
+        public string Group { get; set; }
         /// <summary>Pickpocket target (Thieving): success roll, damage and stun on failure. Null for normal nodes.</summary>
         public TheftDef Theft;
         /// <summary>

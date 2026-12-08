@@ -34,6 +34,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
+  A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
+  the gear made from it).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
