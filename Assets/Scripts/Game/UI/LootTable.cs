@@ -5,7 +5,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// A drop list behind a clickable "Loot (N) ▸" header, used by skill and monster cards. Each row: icon, full
+    /// A drop list behind a clickable, centered "Loot ▸" header, used by skill and monster cards. Each row: icon, full
     /// name, then amount · chance · rarity on a second line so names never get squeezed. Collapsed by default.
     /// </summary>
     public static class LootTable
@@ -13,12 +13,11 @@ namespace Rovlem.Unity.UI
         /// <summary>Expanded tables by key ("node:id", "monster:id"). Kept across panel rebuilds.</summary>
         static readonly HashSet<string> open = new HashSet<string>();
 
-        public static VisualElement Make(GameContent c, string key, IList<Drop> drops, string subtitle)
+        public static VisualElement Make(GameContent c, string key, IList<Drop> drops)
         {
             var box = Ui.Div("loot-table");
             var head = Ui.Div("row", "loot-head");
-            head.Add(Ui.Text("Loot (" + drops.Count + ")", "loot-title"));
-            head.Add(Ui.Text(subtitle, "loot-sub"));
+            head.Add(Ui.Text("Loot", "loot-title"));
             head.Add(Ui.Text("▸", "loot-caret"));
             box.Add(head);
 

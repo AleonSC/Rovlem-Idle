@@ -169,7 +169,7 @@ namespace Rovlem.Unity.UI
                 oddsTexts.Add(new KeyValuePair<MonsterDef, Label>(m, odds));
                 top.Add(info);
                 card.Add(top);
-                if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops, "per kill"));
+                if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
                 var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
                 card.Add(fight);
                 card.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
