@@ -7,7 +7,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// In-game wiki: type anything, results update as you type (left), the chosen page shows on the
     /// right with every fact from <see cref="Wiki"/>. Linked rows open that page; Back walks the history.
-    /// The page re-renders twice a second so your own numbers (owned, kills, mastery) stay live.
+    /// Twice a second the page's values (owned, kills, mastery) update in place; it is rebuilt only when its layout changes.
     /// </summary>
     public sealed class WikiPanel : Panel
     {
@@ -25,7 +25,9 @@ namespace Rovlem.Unity.UI
         string lastQuery;
         WikiEntry current;
         float nextPageRefresh;
-        string pageSig;
+        long pageStamp;
+        /// <summary>The value label of every line on the page, in order, so live numbers update in place.</summary>
+        readonly List<Label> pageValues = new List<Label>();
 
         public WikiPanel(Game game) : base("panel", "wiki-panel")
         {
@@ -143,19 +145,29 @@ namespace Rovlem.Unity.UI
             Ui.Show(back, history.Count > 0);
             if (current == null)
             {
-                pageSig = null;
+                pageStamp = 0;
+                pageValues.Clear();
                 page.Clear();
                 page.Add(Ui.Text("Pick something on the left, or start typing.", "dim", "empty-text"));
                 return;
             }
             var p = wiki.Page(current, game);
-            // Only rebuild when something on the page changed (keeps hover and scroll steady).
-            var sb = new System.Text.StringBuilder(current.Kind + current.Id);
-            foreach (var s in p.Sections) foreach (var l in s.Lines) sb.Append('|').Append(l.Value);
-            var sig = sb.ToString();
-            if (sig == pageSig) return;
-            pageSig = sig;
+            // Rebuild only when the page's layout changed (sections, lines, labels, links); otherwise just update
+            // the values in place (keeps hover, clicks and scroll steady).
+            var sig = new Stamp().Add(current).Add((long)(p.Summary ?? "").GetHashCode()).Add((long)p.Sections.Count);
+            foreach (var s in p.Sections)
+            {
+                sig = sig.Add((long)(s.Title ?? "").GetHashCode()).Add((long)s.Lines.Count);
+                foreach (var l in s.Lines) sig = sig.Add((long)(l.Label ?? "").GetHashCode()).Add(l.Link);
+            }
+            if (!sig.Changed(ref pageStamp))
+            {
+                int i = 0;
+                foreach (var s in p.Sections) foreach (var l in s.Lines) SetValue(pageValues[i++], l);
+                return;
+            }
             page.Clear();
+            pageValues.Clear();
             var top = Ui.Div("row", "wiki-page-head");
             var badge = current.SkillId != null
                 ? Art.Badge(IconTexture(current), current.Name, Theme.Skill(current.SkillId))
@@ -182,9 +194,9 @@ namespace Rovlem.Unity.UI
                         row.RegisterCallback<ClickEvent>(ev => Show(line.Link, true));
                     }
                     row.Add(Ui.Text(l.Label, "wiki-label"));
-                    var v = Ui.Text(l.Value, "wiki-value");
-                    if (l.Tone == Wiki.ToneGood) v.AddToClassList("good-text");
-                    else if (l.Tone == Wiki.ToneBad) v.AddToClassList("danger-text");
+                    var v = Ui.Text("", "wiki-value");
+                    SetValue(v, l);
+                    pageValues.Add(v);
                     row.Add(v);
                     if (l.Link != null) row.Add(Ui.Text("›", "wiki-chevron"));
                     page.Add(row);
@@ -192,26 +204,15 @@ namespace Rovlem.Unity.UI
             }
         }
 
+        static void SetValue(Label v, WikiLine l)
+        {
+            Ui.SetText(v, l.Value);
+            v.EnableInClassList("good-text", l.Tone == Wiki.ToneGood);
+            v.EnableInClassList("danger-text", l.Tone == Wiki.ToneBad);
+        }
+
         VisualElement Icon(WikiEntry e, int px) { return Art.Sprite(IconTexture(e), px, e.Name, "wiki-icon"); }
 
-        Texture2D IconTexture(WikiEntry e)
-        {
-            Texture2D tex = null;
-            switch (e.Kind)
-            {
-                case WikiKind.Item: tex = Art.Item(e.Id); break;
-                case WikiKind.Skill: tex = Art.Skill(e.Id); break;
-                case WikiKind.Monster: tex = Art.Monster(e.Id); break;
-                case WikiKind.Pet: tex = Art.Load("Pets", e.Id); break;
-                case WikiKind.Node:
-                    foreach (var s in game.Content.SkillList) { var n = s.Node(e.Id); if (n != null) tex = Art.Node(n); }
-                    break;
-                case WikiKind.Upgrade:
-                    var u = game.Content.Upgrade(e.Id);
-                    if (u != null) tex = Art.Upgrade(u);
-                    break;
-            }
-            return tex;
-        }
+        Texture2D IconTexture(WikiEntry e) { return Art.ForWiki(game.Content, e.Kind, e.Id); }
     }
 }

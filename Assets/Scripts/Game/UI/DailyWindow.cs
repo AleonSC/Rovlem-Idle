@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
@@ -20,6 +21,7 @@ namespace Rovlem.Unity.UI
         readonly List<Row> rows = new List<Row>();
         int builtDay = -2;
         long stamp;
+        float nextCheck;
 
         sealed class Row
         {
@@ -60,7 +62,7 @@ namespace Rovlem.Unity.UI
             Body.Add(resetText);
         }
 
-        public override void OnShow() { builtDay = -2; stamp = 0; Refresh(); }
+        public override void OnShow() { builtDay = -2; stamp = 0; nextCheck = 0; Refresh(); }
 
         public override void Refresh()
         {
@@ -68,6 +70,9 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             var d = st.Daily;
             if (d.Day != builtDay) Build();
+            // Progress, missing materials and the countdown are checked twice a second (or right after a claim).
+            if (Time.unscaledTime < nextCheck) return;
+            nextCheck = Time.unscaledTime + 0.5f;
 
             var s = new Stamp().Add(d.Streak).Add(d.BestStreak).Add(d.BonusClaimed).Add(st.Stats.Get(Stat.CoinsFromDailies)).Add(st.TotalLevel(game.Content));
             foreach (var t in d.Tasks) s = s.Add(t.Done(st)).Add(t.Claimed).Add((long)(Dailies.MissingMaterials(game, t) ?? "").GetHashCode());
@@ -112,6 +117,7 @@ namespace Rovlem.Unity.UI
             }
             if (rows.Count == 0) list.Add(Ui.Text("Your first tasks arrive in a moment.", "dim", "empty-text"));
             stamp = 0;
+            nextCheck = 0;
         }
 
         void Fill()
@@ -155,6 +161,7 @@ namespace Rovlem.Unity.UI
             long coins = Dailies.Claim(game, index);
             if (coins > 0) toasts.Show("Daily task: +" + Format.Compact(coins) + " coins", "toast-level", null, Art.Skill("daily"));
             stamp = 0;
+            nextCheck = 0;
         }
 
         void ClaimBonus()
@@ -162,6 +169,7 @@ namespace Rovlem.Unity.UI
             long coins = Dailies.ClaimBonus(game);
             if (coins > 0) toasts.Show("All daily tasks done: +" + Format.Compact(coins) + " coins", "toast-level", null, Art.Skill("daily"), 5f);
             stamp = 0;
+            nextCheck = 0;
         }
     }
 }

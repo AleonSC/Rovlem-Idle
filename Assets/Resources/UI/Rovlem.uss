@@ -402,7 +402,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--scene-sky);
 }
 .scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
-.scene-bg-tile { height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
+/* One 128x48 background at the scene's 3x scale (WorkScene.MainScale). */
+.scene-bg-tile { width: 384px; height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
 .scene-stage { position: absolute; left: 40px; bottom: 0; height: 144px; flex-direction: row; align-items: flex-end; }
 .scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .scene-popup {
@@ -663,8 +664,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--scrim);
     align-items: center; justify-content: center;
 }
-.modal { width: 520px; max-width: 94%; padding: 24px; border-color: var(--gold-dark); }
-.modal-body { margin: 8px 0 16px 0; }
+.modal { width: 520px; max-width: 94%; max-height: 92%; padding: 24px; border-color: var(--gold-dark); }
+/* The report scrolls (Carousel sized to its content) once the modal hits max-height; Collect never shrinks away. */
+.modal-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; margin: 8px 0 16px 0; }
+.modal > .h1, .modal-ok { flex-shrink: 0; }
 .modal-section { font-size: 12px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 14px 0 6px 0; }
 .report-row { flex-direction: row; align-items: center; margin: 3px 0; }
 .report-name { width: 130px; }
@@ -979,7 +982,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Item hover card (ItemTooltip.cs) */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
-    position: absolute; padding: 10px 12px;
+    position: absolute; width: 300px; padding: 10px 12px;
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
 .tooltip-head { align-items: center; margin-bottom: 6px; }

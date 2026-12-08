@@ -200,10 +200,12 @@ namespace Rovlem.Unity.UI
             toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
         }
 
-        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change.</summary>
+        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change
+        /// (max HP too: it decides which monsters are marked dangerous).</summary>
         void RefreshGear(int att, int str, int def)
         {
-            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Changed(ref gearStamp)) return;
+            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Add(PlayerHealth.Max(game.State))
+                .Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
             bool better = false;

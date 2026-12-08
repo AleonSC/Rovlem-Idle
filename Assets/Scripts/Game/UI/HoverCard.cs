@@ -24,7 +24,8 @@ namespace Rovlem.Unity.UI
     {
         const float Delay = 0.25f;
         const float Offset = 18f;
-        const float Width = 300f;
+        /// <summary>Until the card has been laid out (its width is in Rovlem.uss, .item-tooltip).</summary>
+        const float FallbackWidth = 300f;
 
         static VisualElement layer, card;
         static Game game;
@@ -43,7 +44,6 @@ namespace Rovlem.Unity.UI
             layer.pickingMode = PickingMode.Ignore;
             card = Ui.Div("card", "item-tooltip");
             card.pickingMode = PickingMode.Ignore;
-            card.style.width = Width;
             layer.Add(card);
             root.Add(layer);
             Ui.Show(card, false);
@@ -156,17 +156,8 @@ namespace Rovlem.Unity.UI
 
         static VisualElement Icon(HoverRef r)
         {
-            Texture2D tex = null;
-            switch (r.Kind)
-            {
-                case WikiKind.Item: return ItemIcon.Plain(game.Content.Item(r.Id), r.Id, "icon-small");
-                case WikiKind.Monster: tex = Art.Monster(r.Id); break;
-                case WikiKind.Pet: tex = Art.Load("Pets", r.Id); break;
-                case WikiKind.Node:
-                    foreach (var s in game.Content.SkillList) { var n = s.Node(r.Id); if (n != null) tex = Art.Node(n); }
-                    break;
-            }
-            return Art.Sprite(tex, Art.Px1, r.Id, "tooltip-icon");
+            if (r.Kind == WikiKind.Item) return ItemIcon.Plain(game.Content.Item(r.Id), r.Id, "icon-small");
+            return Art.Sprite(Art.ForWiki(game.Content, r.Kind, r.Id), Art.Px1, r.Id, "tooltip-icon");
         }
 
         /// <summary>The card must never take the hover from the element under it.</summary>
@@ -181,8 +172,9 @@ namespace Rovlem.Unity.UI
         {
             float w = layer.layout.width, h = layer.layout.height;
             float ch = float.IsNaN(card.layout.height) || card.layout.height <= 0 ? 220f : card.layout.height;
+            float cw = float.IsNaN(card.layout.width) || card.layout.width <= 0 ? FallbackWidth : card.layout.width;
             float x = pointer.x + Offset, y = pointer.y + Offset;
-            if (w > 0 && x + Width > w - 8) x = pointer.x - Offset - Width;
+            if (w > 0 && x + cw > w - 8) x = pointer.x - Offset - cw;
             if (h > 0 && y + ch > h - 8) y = Mathf.Max(8f, h - 8 - ch);
             card.style.left = Mathf.Max(8f, x);
             card.style.top = Mathf.Max(8f, y);

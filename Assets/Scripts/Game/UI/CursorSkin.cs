@@ -198,7 +198,7 @@ namespace Rovlem.Unity.UI
             {
                 float k = 1f - (float)i / TrailLength;
                 float s = 2f + 4f * k;
-                Box(p, trail[i].x - s / 2f, trail[i].y - s / 2f, s, With(i % 2 == 0 ? a : b, 0.7f * k));
+                Box(p, trail[i].x - s / 2f, trail[i].y - s / 2f, s, Theme.With(i % 2 == 0 ? a : b, 0.7f * k));
             }
             float now = Time.unscaledTime;
             foreach (var c in clicks)
@@ -207,7 +207,7 @@ namespace Rovlem.Unity.UI
                 switch (Fx)
                 {
                     case CursorSkin.Effect.Ring:
-                        p.strokeColor = With(a, 1f - t);
+                        p.strokeColor = Theme.With(a, 1f - t);
                         p.lineWidth = 2f;
                         Circle(p, c.Key, 4f + t * 18f);
                         break;
@@ -216,14 +216,14 @@ namespace Rovlem.Unity.UI
                         {
                             float ang = i * 1.7f, r = i == 0 ? 0f : 3f + i;
                             float s = i == 0 ? 5f : 2f;
-                            Box(p, c.Key.x + Mathf.Cos(ang) * r - s / 2f, c.Key.y + Mathf.Sin(ang) * r - s / 2f, s, With(a, 1f - t));
+                            Box(p, c.Key.x + Mathf.Cos(ang) * r - s / 2f, c.Key.y + Mathf.Sin(ang) * r - s / 2f, s, Theme.With(a, 1f - t));
                         }
                         break;
                     case CursorSkin.Effect.Sparks:
                         for (int i = 0; i < 6; i++)
                         {
                             float ang = i * Mathf.PI / 3f + 0.3f, r = 4f + t * 16f;
-                            Box(p, c.Key.x + Mathf.Cos(ang) * r - 1.5f, c.Key.y + Mathf.Sin(ang) * r - 1.5f, 3f, With(i % 2 == 0 ? a : b, 1f - t));
+                            Box(p, c.Key.x + Mathf.Cos(ang) * r - 1.5f, c.Key.y + Mathf.Sin(ang) * r - 1.5f, 3f, Theme.With(i % 2 == 0 ? a : b, 1f - t));
                         }
                         break;
                 }
@@ -254,7 +254,5 @@ namespace Rovlem.Unity.UI
             }
             p.Stroke();
         }
-
-        static Color With(Color c, float alpha) { return new Color(c.r, c.g, c.b, c.a * Mathf.Clamp01(alpha)); }
     }
 }
