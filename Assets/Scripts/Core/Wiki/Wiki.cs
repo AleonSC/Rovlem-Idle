@@ -82,11 +82,14 @@ namespace Rovlem
                     foreach (var n in s.Nodes)
                         foreach (var i in n.Inputs)
                             if (i.ItemId == it.Id || UsesMaterial(n, it.Id)) { kw += " " + s.Name + " " + n.Name; break; }
+                foreach (var sp in c.SpellList) foreach (var gl in sp.Glyphs) if (gl.ItemId == it.Id) kw += " magic spell " + sp.Name;
                 Add(WikiKind.Item, it.Id, it.Name, it.Category + " · sells for " + it.SellValue + "g", PrimarySkill(it.Id), kw);
             }
             foreach (var s in c.SkillList)
             {
-                Add(WikiKind.Skill, s.Id, s.Name, s.Kind + " skill", s.Id, "skill " + s.Kind);
+                var skw = "skill " + s.Kind;
+                if (s.Id == SkillIds.Magic) foreach (var sp in c.SpellList) skw += " spell " + sp.Name;
+                Add(WikiKind.Skill, s.Id, s.Name, s.Kind + " skill", s.Id, skw);
                 foreach (var n in s.Nodes)
                 {
                     var kw = s.Name + " node " + (s.Kind == SkillKind.Processing ? "recipe " : "");
@@ -441,6 +444,11 @@ namespace Rovlem
                     if (m.ItemId == it.Id)
                         uses.Add("Shop: " + u.Name, m.Count + " needed  ·  " + c.Skill(u.SkillId).Name + " Lv " + u.LevelRequired,
                             Find(WikiKind.Upgrade, u.Id), st.UpgradeLevel(u.Id) > 0 ? ToneGood : 0);
+            foreach (var sp in c.SpellList)
+                foreach (var gl in sp.Glyphs)
+                    if (gl.ItemId == it.Id)
+                        uses.Add("Magic: " + sp.Name, gl.Count + " per cast  ·  Magic Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
+                            st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
             if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -481,6 +489,16 @@ namespace Rovlem
                     int rank = Talents.Rank(st, t.Id);
                     var req = c.Talent(t.Requires);
                     ts.Add(t.Name + "  " + rank + "/" + t.MaxRank, t.Describe(1) + " per rank" + (req != null ? "  ·  needs " + req.Name + " " + t.RequiresRank : ""), null, rank > 0 ? ToneGood : 0);
+                }
+                if (s.Id == SkillIds.Magic && c.SpellList.Count > 0)
+                {
+                    var picked = Spells.Picked(c, st);
+                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription)");
+                    foreach (var sp in c.SpellList)
+                    {
+                        bool ok = ss.Level >= sp.Level;
+                        sps.Add(sp.Name + (sp == picked ? "  (picked)" : ""), "Lv " + sp.Level + "  ·  " + Spells.Describe(c, sp), null, ok ? (sp == picked ? ToneGood : 0) : ToneBad);
+                    }
                 }
             }
 

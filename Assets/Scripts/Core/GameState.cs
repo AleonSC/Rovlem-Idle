@@ -85,6 +85,8 @@ namespace Rovlem
 
         /// <summary>Food auto-eaten in combat; null = none.</summary>
         public string FoodItemId;
+        /// <summary>Spell the Magic style casts (<see cref="Spells"/>); null for none.</summary>
+        public string SpellId;
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>

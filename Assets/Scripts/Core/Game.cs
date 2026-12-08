@@ -76,6 +76,9 @@ namespace Rovlem
         public event Action DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;
+        /// <summary>The picked spell ran out of glyphs mid-fight (once per run-out): attacks go on with the plain staff.</summary>
+        public event Action<SpellDef> SpellOut;
+        internal void RaiseSpellOut(SpellDef sp) { if (SpellOut != null) SpellOut(sp); }
 
         /// <summary>Clock for dates (achievements, pets, the daily reset). Offline catch-up points it at simulated time.</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
