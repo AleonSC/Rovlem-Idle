@@ -232,14 +232,16 @@ namespace Rovlem
             { WikiKind.Node, new[] { "Level needed", "Action time", "XP per action", "Mastery" } },
             { WikiKind.Monster, new[] { "Hitpoints", "Max hit", "Attacks every", "Time per kill" } },
             { WikiKind.Pet, new[] { "Bonus", "Drop rate", "Found" } },
+            { WikiKind.Upgrade, new[] { "Level needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
         };
 
         /// <summary>
         /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
         /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
         /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
-        /// Every card is simple: a one-word subtitle (category / skill / "Monster" / "Pet"), no summary, and lists as bare names
-        /// ("Fishing: Shrimp Spot", "10 × Logs") with no detail. Pickpocketing odds keep their values.
+        /// Every card is simple: a short subtitle (category / skill / "Monster" / "Pet" / upgrade type + skill), no summary, and lists as bare names
+        /// ("Fishing: Shrimp Spot", "10 × Logs") with no detail. Pickpocketing odds keep their values. Upgrades keep
+        /// their description as the summary: it is what they do.
         /// Null for an unknown entry or a kind without cards (skills, upgrades).
         /// </summary>
         public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
@@ -253,8 +255,15 @@ namespace Rovlem
             var node = kind == WikiKind.Node ? FindNode(id) : null;
             bool monster = kind == WikiKind.Monster;
             bool pet = kind == WikiKind.Pet;
+            var upgrade = kind == WikiKind.Upgrade ? c.Upgrade(id) : null;
             bool simple = item || node != null || monster || pet;
             var tip = new WikiPage { Entry = e, Summary = simple ? null : full.Summary };
+            if (upgrade != null)
+            {
+                var us = c.Skill(upgrade.SkillId);
+                string type = upgrade.Kind == UpgradeKind.Tool ? "Tool" : upgrade.Kind == UpgradeKind.Worker ? "Worker" : "Know-how";
+                tip.Subtitle = type + (us != null ? " · " + us.Name : "");
+            }
             if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
             if (node != null) tip.Subtitle = c.Skill(node.SkillId) != null ? c.Skill(node.SkillId).Name : null;
             if (monster) tip.Subtitle = "Monster";

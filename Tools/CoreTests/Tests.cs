@@ -655,6 +655,14 @@ static class Tests
         Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
         var petTip = wiki.Tip(WikiKind.Pet, "pet_mining", g);
         Check(petTip.Subtitle == "Pet" && petTip.Summary == null && !pet.Contains("Overview|Skill"), "simple pet tip: " + pet);
+        foreach (var u in content.UpgradeList)
+        {
+            var ut = wiki.Tip(WikiKind.Upgrade, u.Id, g);
+            string utText = TipText(ut);
+            Check(ut != null && ut.Summary == u.Description + "." && ut.Subtitle != null && ut.Subtitle.Contains(content.Skill(u.SkillId).Name), "upgrade card for " + u.Id);
+            Check(utText.Contains("Overview|Level needed") && !utText.Contains("Overview|Skill") && !utText.Contains("Overview|Type") && !utText.Contains("speed|"), "simple upgrade tip: " + utText);
+            break;
+        }
         Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
         foreach (var e in wiki.Entries)
         {
