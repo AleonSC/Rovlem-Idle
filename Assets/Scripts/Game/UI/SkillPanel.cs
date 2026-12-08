@@ -35,7 +35,7 @@ namespace Rovlem.Unity.UI
             var color = Theme.Skill(skill.Id);
 
             var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill(skill.Id), skill.Name, color));
+            header.Add(HoverCard.Attach(Art.Badge(Art.Skill(skill.Id), skill.Name, color), WikiKind.Skill, skill.Id));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));

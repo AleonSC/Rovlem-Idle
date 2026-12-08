@@ -663,7 +663,11 @@ static class Tests
             Check(utText.Contains("Overview|Level needed") && !utText.Contains("Overview|Skill") && !utText.Contains("Overview|Type") && !utText.Contains("speed|"), "simple upgrade tip: " + utText);
             break;
         }
-        Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
+        var skillTip = wiki.Tip(WikiKind.Skill, "mining", g);
+        string sk = TipText(skillTip);
+        Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
+        Check(sk.Contains("Overview|Your level|") && !sk.Contains("Overview|Type") && sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Nodes|Copper Rock|Lv"), "simple skill tip: " + sk);
+        Check(wiki.Tip(WikiKind.Monster, "nope", g) == null && wiki.Tip(WikiKind.Skill, "nope", g) == null, "no tip for unknowns");
         foreach (var e in wiki.Entries)
         {
             var t = wiki.Tip(e.Kind, e.Id, g);
