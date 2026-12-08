@@ -344,17 +344,21 @@ def target_clips(skill, node_id):
     raise KeyError(skill)
 
 
+# Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
+GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
 SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS),
     "fishing": ["spot_shrimp"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel"],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel"] + ["smith_" + g for g in GEAR],
     "cooking": ["cook_shrimp"],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel"}
+RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR})
 
 
 # ---------------------------------------------------------------- player

@@ -76,6 +76,8 @@ namespace Rovlem
         public string FoodItemId;
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
+        /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>
+        public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
 
         public SkillState Skill(string skillId)
         {

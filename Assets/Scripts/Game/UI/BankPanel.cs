@@ -279,6 +279,23 @@ namespace Rovlem.Unity.UI
                 detail.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
                     () => { game.SetFood(isFood ? null : item.Id); dirty = detailDirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
             }
+            if (item.Equip != null)
+            {
+                var e = item.Equip;
+                var sk = game.Content.Skill(e.SkillId);
+                detail.Add(Ui.Text(Gear.SlotName(e.Slot) + ": " + Gear.Describe(e), "good-text"));
+                string why = game.CanEquip(item.Id);
+                detail.Add(Ui.Text("Requires " + (sk != null ? sk.Name : e.SkillId) + " level " + e.Level, "dim", "small"));
+                var equip = Ui.Btn(why == null ? "Equip" : why, () =>
+                {
+                    string reason;
+                    if (game.Equip(item.Id, out reason)) toasts.Show("Equipped " + item.Name, "toast-info", null, Art.Item(item.Id));
+                    else toasts.Show(reason, "toast-danger");
+                    dirty = detailDirty = true;
+                }, why == null ? "btn-primary" : "btn-ghost", "btn-small");
+                equip.SetEnabled(why == null);
+                detail.Add(equip);
+            }
             if (item.Category != ItemCategory.Currency && !locked)
             {
                 var sell = Ui.Div("row", "sell-row");

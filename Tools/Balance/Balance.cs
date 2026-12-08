@@ -18,6 +18,7 @@ static class Balance
         Rates();
         Sinks();
         Upgrades();
+        Combat();
         Bot("Focused: trains one skill at a time, lowest first, best node; sells everything every 10 min; buys any upgrade it can", hours, Rounder);
         Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, Thief);
         return 0;
@@ -65,6 +66,8 @@ static class Balance
             foreach (var s in c.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) if (i.ItemId == it.Id) uses.Add(n.Id);
             if (it.Heal > 0) uses.Add("food");
             if (it.Id == ItemIds.Coins) uses.Add("shop");
+            if (it.Equip != null) uses.Add("gear (" + it.Equip.Slot + ")");
+            foreach (var u in c.UpgradeList) foreach (var m in u.Materials) if (m.ItemId == it.Id && !uses.Contains("tools")) uses.Add("tools");
             Console.WriteLine("{0,-12} {1,5}g  {2}", it.Id, it.SellValue, uses.Count == 0 ? "SELL ONLY" : string.Join(", ", uses.ToArray()));
         }
         Console.WriteLine();
@@ -76,6 +79,64 @@ static class Balance
         foreach (var u in c.UpgradeList.Where(x => x.SkillId == "woodcutting"))
             Console.WriteLine("{0,-28} lvl {1,2}  {2,8}g{3}", u.Id, u.LevelRequired, u.BaseCost, u.Kind == UpgradeKind.Efficiency ? "  (x" + u.CostGrowth + " per level, max " + u.MaxLevel + ")" : "");
         Console.WriteLine();
+    }
+
+    /// <summary>One hour against each monster at a fitting level (all combat skills) and gear, eating shrimp.</summary>
+    static void Combat()
+    {
+        Console.WriteLine("== Combat: 1h per monster (all combat levels = lvl; gear worn; shrimp food) ==");
+        Console.WriteLine("{0,-10} {1,4} {2,-34} {3,5} {4,5} {5,6} {6,7} {7,7} {8,5} {9,6}", "monster", "lvl", "gear", "hit%", "hurt%", "kills", "xp/h", "gp/h", "food", "deaths");
+        var setups = new[] {
+            new { M = "chicken", L = 1, Gear = "" },
+            new { M = "goblin", L = 5, Gear = "bronze" },
+            new { M = "bandit", L = 12, Gear = "iron" },
+            new { M = "skeleton", L = 25, Gear = "steel" },
+            new { M = "troll", L = 40, Gear = "steel" },
+            new { M = "wyvern", L = 55, Gear = "steel+drops" },
+        };
+        foreach (var su in setups)
+        {
+            foreach (var gearMetal in su.Gear == "" ? new[] { "" } : new[] { "", su.Gear })
+            {
+                var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3));
+                foreach (var sk in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
+                    g.State.Skill(sk).Xp = XpTable.XpForLevel(Math.Max(sk == SkillIds.Hitpoints ? 10 : 1, su.L));
+                if (gearMetal != "")
+                {
+                    string metal = gearMetal.Split('+')[0];
+                    foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add(metal + "_" + piece, 1);
+                    if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) g.State.Bank.Add(id, 1);
+                    g.EquipBest();
+                }
+                g.State.Bank.Add("shrimp", 1000000);
+                g.SetFood("shrimp");
+                var m = c.Monster(su.M);
+                string worn = string.Join(",", Gear.Slots.Select(sl => Gear.Worn(g.State, sl)).Where(x => x != null).Select(x => x.Split('_')[0]).Distinct().ToArray());
+                double hit = CombatFormulas.PlayerHitChance(c, g.State, m), hurt = CombatFormulas.MonsterHitChance(c, g.State, m);
+                double xp0 = 0; foreach (var sk in g.State.Skills.Values) xp0 += sk.Xp;
+                string why;
+                for (int t = 0; t < 3600; t++) { if (g.IsIdle) g.StartCombat(su.M, out why); g.Tick(1); }
+                double xp = -xp0; foreach (var sk in g.State.Skills.Values) xp += sk.Xp;
+                long gp = 0;
+                foreach (var st in g.State.Bank.Items) if (st.ItemId != "shrimp") gp += st.Count * c.Item(st.ItemId).SellValue;
+                Console.WriteLine("{0,-10} {1,4} {2,-34} {3,5:0} {4,5:0} {5,6} {6,7:0} {7,7:0} {8,5} {9,6}", su.M, su.L, worn == "" ? "none" : worn,
+                    hit * 100, hurt * 100, g.State.Stats.Get(Stat.Kills(su.M)), xp, gp - LeftoverGear(g, gearMetal), g.State.Stats.Get(Stat.FoodEaten), g.State.Stats.Get(Stat.Deaths));
+            }
+        }
+        Console.WriteLine("gp/h = drops at sell value, plus any achievement coins unlocked in the hour (e.g. 100 kills).");
+        Console.WriteLine();
+    }
+
+    /// <summary>Value of the starting gear still in the bank (EquipBest leaves pieces it couldn't wear).</summary>
+    static long LeftoverGear(Game g, string gearMetal)
+    {
+        if (gearMetal == "") return 0;
+        long v = 0;
+        string metal = gearMetal.Split('+')[0];
+        foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+            v += Math.Min(1, g.State.Bank.Count(metal + "_" + piece)) * c.Item(metal + "_" + piece).SellValue;
+        if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;
+        return v;
     }
 
     // ---------------- bots ----------------

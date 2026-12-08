@@ -558,6 +558,73 @@ namespace Rovlem
             SetFood(i + 1 < foods.Count ? foods[i + 1].Id : null);
         }
 
+        // ---------------- Equipment ----------------
+
+        /// <summary>Raised when gear is put on or taken off.</summary>
+        public event Action EquipmentChanged;
+
+        /// <summary>Null if this item can be put on now (in the bank and your levels allow it), else why not.</summary>
+        public string CanEquip(string itemId)
+        {
+            string why = Gear.CanWear(Content, State, itemId);
+            if (why != null) return why;
+            if (!State.Bank.Has(itemId)) return "Not in your bank";
+            return null;
+        }
+
+        /// <summary>Wear an item from the bank; whatever was in its slot goes back to the bank.</summary>
+        public bool Equip(string itemId, out string reason)
+        {
+            reason = CanEquip(itemId);
+            if (reason != null) return false;
+            var slot = Content.Item(itemId).Equip.Slot;
+            State.Bank.TryRemove(itemId, 1);
+            string old = Gear.Worn(State, slot);
+            if (old != null) State.Bank.Add(old, 1);
+            State.Equipment[slot] = itemId;
+            if (EquipmentChanged != null) EquipmentChanged();
+            return true;
+        }
+
+        public bool Equip(string itemId) { string why; return Equip(itemId, out why); }
+
+        /// <summary>Take off what's in a slot and put it back in the bank. False if the slot was empty.</summary>
+        public bool Unequip(EquipSlot slot)
+        {
+            string old = Gear.Worn(State, slot);
+            if (old == null) return false;
+            State.Equipment.Remove(slot);
+            State.Bank.Add(old, 1);
+            if (EquipmentChanged != null) EquipmentChanged();
+            return true;
+        }
+
+        /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.</summary>
+        public ItemDef BestFor(EquipSlot slot)
+        {
+            var worn = Content.Item(Gear.Worn(State, slot));
+            ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
+            foreach (var st in State.Bank.Items)
+            {
+                var it = Content.Item(st.ItemId);
+                if (it == null || it.Equip == null || it.Equip.Slot != slot || Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (best == null || Gear.Score(it.Equip) > Gear.Score(best.Equip)) best = it;
+            }
+            return best;
+        }
+
+        /// <summary>Wear the best item you can for every slot. Returns how many slots changed.</summary>
+        public int EquipBest()
+        {
+            int changed = 0;
+            foreach (var slot in Gear.Slots)
+            {
+                var best = BestFor(slot);
+                if (best != null && best.Id != Gear.Worn(State, slot) && Equip(best.Id)) changed++;
+            }
+            return changed;
+        }
+
         // ---------------- Dev tools ----------------
 
         /// <summary>

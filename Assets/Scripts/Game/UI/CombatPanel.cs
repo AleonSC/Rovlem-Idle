@@ -25,13 +25,20 @@ namespace Rovlem.Unity.UI
         readonly Label foodText;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
-        long levelsStamp, foodStamp, hpStamp, monsterStamp;
+        readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
+        readonly Dictionary<EquipSlot, VisualElement> slotBoxes = new Dictionary<EquipSlot, VisualElement>();
+        readonly Label gearTotals;
+        readonly Button equipBestBtn;
+        long levelsStamp, foodStamp, hpStamp, monsterStamp, gearStamp;
+        int gearVersion = 1;
 
         public CombatPanel(Game game, Toasts toasts) : base("panel", "combat-panel")
         {
             this.game = game;
             this.toasts = toasts;
             game.CombatHit += OnHit;
+            game.EquipmentChanged += OnGearChanged;
+            game.State.Bank.Changed += OnBankChanged;
 
             VisualElement col;
             Root.Add(Ui.Header(Art.Badge(Art.Skill("combat"), "Combat", "tone-danger"), "Combat", out col));
@@ -114,6 +121,31 @@ namespace Rovlem.Unity.UI
             settings.Add(foodRow);
             scroll.Add(settings);
 
+            // ---- Equipment: one box per slot (click to take off), totals, and "Equip best" ----
+            var gear = Ui.Div("card", "gear-card");
+            var gearHead = Ui.Div("row", "gear-head");
+            var gearCol = Ui.Div("header-col");
+            gearCol.Add(Ui.Text("Equipment", "node-title"));
+            gearTotals = Ui.Text("", "dim", "small");
+            gearCol.Add(gearTotals);
+            gearHead.Add(gearCol);
+            equipBestBtn = Ui.Btn("Equip best", EquipBest, "btn-secondary", "btn-small");
+            equipBestBtn.tooltip = "Wear the best gear in your bank that your levels allow.";
+            gearHead.Add(equipBestBtn);
+            gear.Add(gearHead);
+            var slots = Ui.Div("gear-slots");
+            foreach (var slot in Gear.Slots)
+            {
+                var sl = slot;
+                var box = Ui.Div("gear-slot");
+                box.RegisterCallback<ClickEvent>(e => { if (game.Unequip(sl)) toasts.Show("Took off your " + Gear.SlotName(sl).ToLowerInvariant() + " gear", "toast-info"); });
+                slotBoxes[slot] = box;
+                slots.Add(box);
+            }
+            gear.Add(slots);
+            gear.Add(Ui.Text("Smith gear from bars, or get rare pieces from monsters. Wear it from the bank or with Equip best.", "dim", "small", "gear-hint"));
+            scroll.Add(gear);
+
             // ---- Monsters ----
             scroll.Add(Ui.Text("Monsters", "section-title"));
             var list = Ui.Div("card-grid");
@@ -131,6 +163,10 @@ namespace Rovlem.Unity.UI
                 info.Add(timer);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  attacks every " + Format.Seconds(m.AttackSeconds), "dim", "small", "monster-stats"));
+                info.Add(Ui.Text("Attack " + m.AttackLevel + "  ·  Defence " + m.DefenceLevel, "dim", "small"));
+                var odds = Ui.Text("", "small", "monster-odds");
+                info.Add(odds);
+                oddsTexts.Add(new KeyValuePair<MonsterDef, Label>(m, odds));
                 top.Add(info);
                 card.Add(top);
                 if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops, "per kill"));
@@ -143,7 +179,60 @@ namespace Rovlem.Unity.UI
             scroll.Add(list);
         }
 
-        public override void Unbind() { game.CombatHit -= OnHit; }
+        public override void Unbind()
+        {
+            game.CombatHit -= OnHit;
+            game.EquipmentChanged -= OnGearChanged;
+            game.State.Bank.Changed -= OnBankChanged;
+        }
+
+        void OnGearChanged() { gearVersion++; }
+
+        void OnBankChanged(string itemId, long delta)
+        {
+            var it = game.Content.Item(itemId);
+            if (it != null && it.Equip != null) gearVersion++;
+        }
+
+        void EquipBest()
+        {
+            int n = game.EquipBest();
+            toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
+        }
+
+        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change.</summary>
+        void RefreshGear(int att, int str, int def)
+        {
+            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Changed(ref gearStamp)) return;
+            var c = game.Content;
+            var st = game.State;
+            bool better = false;
+            foreach (var kv in slotBoxes)
+            {
+                var box = kv.Value;
+                box.Clear();
+                var worn = c.Item(Gear.Worn(st, kv.Key));
+                var best = game.BestFor(kv.Key);
+                bool up = best != null && (worn == null || best.Id != worn.Id);
+                better |= up;
+                box.EnableInClassList("empty", worn == null);
+                box.EnableInClassList("upgrade", up);
+                if (worn != null) box.Add(ItemIcon.Make(worn, worn.Id, "icon-large"));
+                else box.Add(Ui.Div("gear-slot-empty"));
+                box.Add(Ui.Text(worn != null ? worn.Name : Gear.SlotName(kv.Key), "small", "gear-slot-name"));
+                box.tooltip = worn != null ? Gear.Describe(worn.Equip) + "\nClick to take off" : up ? "You have a " + best.Name + " for this slot" : "Empty";
+            }
+            equipBestBtn.EnableInClassList("btn-primary", better);
+            equipBestBtn.EnableInClassList("btn-secondary", !better);
+            var t = Gear.Totals(c, st);
+            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            foreach (var kv in oddsTexts)
+            {
+                double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);
+                Ui.SetText(kv.Value, "You hit " + Format.Percent(hit) + "  ·  it hits " + Format.Percent(taken) + "  ·  ~" + Format.Seconds(Math.Round(CombatFormulas.SecondsPerKill(c, st, kv.Key))) + " per kill");
+                kv.Value.EnableInClassList("danger-text", taken > 0.5 && kv.Key.MaxHit * 2 >= PlayerHealth.Max(st));
+            }
+        }
 
         void StartFight(MonsterDef m)
         {
@@ -177,6 +266,7 @@ namespace Rovlem.Unity.UI
             int att = st.Level(SkillIds.Attack), str = st.Level(SkillIds.Strength), def = st.Level(SkillIds.Defence), hpl = st.Level(SkillIds.Hitpoints);
             if (new Stamp().Add(att).Add(str).Add(def).Add(hpl).Changed(ref levelsStamp))
                 Ui.SetText(levels, "Attack " + att + "  ·  Strength " + str + "  ·  Defence " + def + "  ·  Hitpoints " + hpl);
+            RefreshGear(att, str, def);
 
             var ca = game.CurrentAction as CombatAction;
             double maxHp = PlayerHealth.Max(st);

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace Rovlem
 {
     /// <summary>Starter content: enough of each skill kind to exercise every system. Placeholder numbers.</summary>
@@ -27,6 +30,12 @@ namespace Rovlem
             Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 40;
             Item(c, "sapphire", "Sapphire", ItemCategory.Misc, 150);
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
+
+            // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
+            var gearRecipes = SmithedGear(c);
+            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, SkillIds.Defence, 30);
+            Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Attack, 40);
+            Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, SkillIds.Defence, 50);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
@@ -69,6 +78,8 @@ namespace Rovlem
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1));
             Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1));
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
+            // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
+            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars));
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
@@ -94,6 +105,40 @@ namespace Rovlem
             goblin.Drops.Add(new Drop("ore_tin", 2, 5, 0.3));
             goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
             goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
+
+            // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
+            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 35, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
+            bandit.Drops.Add(new Drop("bones"));
+            bandit.Drops.Add(new Drop("coins", 15, 50, 0.8));
+            bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
+            bandit.Drops.Add(new Drop("ore_iron", 2, 4, 0.25));
+            bandit.Drops.Add(new Drop("bar_iron", 1, 2, 0.08));
+            bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
+            bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
+
+            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 55, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
+            skeleton.Drops.Add(new Drop("bones", 2, 4));
+            skeleton.Drops.Add(new Drop("coins", 20, 60, 0.6));
+            skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
+            skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
+            skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
+            skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
+
+            var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 85, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
+            troll.Drops.Add(new Drop("bones", 2, 3));
+            troll.Drops.Add(new Drop("coins", 40, 120, 0.8));
+            troll.Drops.Add(new Drop("log_willow", 3, 8, 0.3));
+            troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
+            troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
+            troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
+
+            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 120, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
+            wyvern.Drops.Add(new Drop("bones", 3, 5));
+            wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
+            wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
+            wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
+            wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
+            wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
 
             // ---- Pets: one per skill, found while training it ----
             Pet(c, "pet_woodcutting", "Bark the Beaver", "woodcutting", "Gnaws through logs faster than you can swing.");
@@ -176,6 +221,44 @@ namespace Rovlem
                 });
                 prev = id;
             }
+        }
+
+        sealed class GearRecipe { public ItemDef Item; public string Bar; public int Bars, Level; public double XpPerBar; }
+
+        /// <summary>
+        /// Sword, helmet, shield, platelegs and platebody in each metal. Weapons need Attack, armour Defence, at the
+        /// tier's level (1/10/20). Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// </summary>
+        static List<GearRecipe> SmithedGear(GameContent c)
+        {
+            var recipes = new List<GearRecipe>();
+            foreach (var t in new[] {
+                new { M = "bronze", N = "Bronze", Wear = 1, Smith = 2, BarValue = 8, Xp = 8.0, Step = 1 },
+                new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Step = 2 },
+                new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Step = 3 } })
+            {
+                // Piece: slot, bars, accuracy/strength/defence at bronze (iron x1.75, steel x2.75 rounded).
+                foreach (var p in new[] {
+                    new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0 },
+                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = 0, Str = 0, Def = 4 },
+                    new { Id = "shield", N = "Shield", Slot = EquipSlot.Shield, Bars = 2, Acc = 0, Str = 0, Def = 8 },
+                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = 0, Str = 0, Def = 6 },
+                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = 0, Str = 0, Def = 10 } })
+                {
+                    double mult = t.Step == 1 ? 1 : t.Step == 2 ? 1.75 : 2.75;
+                    var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
+                    Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
+                        p.Slot == EquipSlot.Weapon ? SkillIds.Attack : SkillIds.Defence, t.Wear);
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
+                }
+            }
+            return recipes;
+        }
+
+        static ItemDef Wear(ItemDef it, EquipSlot slot, int accuracy, int strength, int defence, string skillId, int level)
+        {
+            it.Equip = new EquipStats { Slot = slot, Accuracy = accuracy, Strength = strength, Defence = defence, SkillId = skillId, Level = level };
+            return it;
         }
 
         static CosmeticDef Cosmetic(GameContent c, string id, string name, CosmeticSlot slot, long cost, string description, bool isDefault = false)

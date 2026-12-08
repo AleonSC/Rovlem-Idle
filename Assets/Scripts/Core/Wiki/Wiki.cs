@@ -226,7 +226,7 @@ namespace Rovlem
         // Overview rows a hover card keeps, per kind (null = every row). Other sections keep their first few rows.
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
-            { WikiKind.Item, new[] { "Sells for", "Heals", "In your bank" } },
+            { WikiKind.Item, new[] { "Sells for", "Heals", "Worn on", "Bonuses", "Requires", "In your bank" } },
             { WikiKind.Node, new[] { "Skill", "Level needed", "Action time", "XP per action", "Mastery" } },
             { WikiKind.Monster, null },
             { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
@@ -297,12 +297,21 @@ namespace Rovlem
             var st = g.State;
             p.Summary = it.Id == ItemIds.Coins
                 ? "The currency. Earned by selling items and spent in the shop."
+                : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
                 : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : ".");
 
             var o = p.NewSection("Overview");
             o.Add("Category", it.Category.ToString());
             if (it.Category != ItemCategory.Currency) o.Add("Sells for", it.SellValue + "g each");
             if (it.Heal > 0) o.Add("Heals", it.Heal + " HP when eaten in combat");
+            if (it.Equip != null)
+            {
+                var e = it.Equip;
+                o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
+                o.Add("Bonuses", Gear.Describe(e));
+                var sk = c.Skill(e.SkillId);
+                o.Add("Requires", (sk != null ? sk.Name : e.SkillId) + " level " + e.Level, Find(WikiKind.Skill, e.SkillId), st.Level(e.SkillId) >= e.Level ? 0 : ToneBad);
+            }
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
             o.Add("Obtained in total", Format.Whole(st.Stats.Get(Stat.ItemGained(it.Id))));
@@ -335,6 +344,7 @@ namespace Rovlem
                     if (m.ItemId == it.Id)
                         uses.Add("Shop: " + u.Name, m.Count + " needed  ·  " + c.Skill(u.SkillId).Name + " Lv " + u.LevelRequired,
                             Find(WikiKind.Upgrade, u.Id), st.UpgradeLevel(u.Id) > 0 ? ToneGood : 0);
+            if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
@@ -442,6 +452,9 @@ namespace Rovlem
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());
+            o.Add("You hit it", Pct(CombatFormulas.PlayerHitChance(c, st, m)) + " of swings, up to " + CombatFormulas.PlayerMaxHit(c, st));
+            o.Add("It hits you", Pct(CombatFormulas.MonsterHitChance(c, st, m)) + " of swings");
+            o.Add("Time per kill", "about " + Format.Seconds(CombatFormulas.SecondsPerKill(c, st, m)) + " at your levels and gear");
             double kills = st.Stats.Get(Stat.Kills(m.Id));
             o.Add("Your kills", Format.Whole(kills), null, kills > 0 ? ToneGood : 0);
             var dr = p.NewSection("Drops");

@@ -2,17 +2,44 @@ using System;
 
 namespace Rovlem
 {
-    /// <summary>Player and monster stats derived from levels. Gear bonuses plug in here later.</summary>
+    /// <summary>Player and monster stats derived from levels and worn gear (<see cref="Gear"/>).</summary>
     public static class CombatFormulas
     {
         public static int PlayerMaxHp(int hitpointsLevel) { return hitpointsLevel * 10; }
-        public static int PlayerMaxHit(int strengthLevel) { return 10 + (int)Math.Floor(strengthLevel * 1.3); }
-        public static double Rating(int level) { return (level + 8) * 64.0; }
+        public static int PlayerMaxHit(int strengthLevel, int gearStrength = 0) { return 10 + (int)Math.Floor(strengthLevel * 1.3) + gearStrength; }
+        /// <summary>Accuracy or evasion rating: level, scaled by a gear bonus (+64 doubles it). Monsters have no bonus.</summary>
+        public static double Rating(int level, int bonus = 0) { return (level + 8) * (64.0 + bonus); }
 
         public static double HitChance(double accuracy, double evasion)
         {
             if (accuracy > evasion) return 1 - (evasion + 2) / (2 * (accuracy + 1));
             return accuracy / (2 * (evasion + 1));
+        }
+
+        /// <summary>Your max hit now: Strength level plus gear.</summary>
+        public static int PlayerMaxHit(GameContent c, GameState s)
+        {
+            return PlayerMaxHit(s.Level(SkillIds.Strength), Gear.Totals(c, s).Strength);
+        }
+
+        /// <summary>Chance each of your swings hits this monster (Attack level and gear accuracy vs its Defence).</summary>
+        public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
+        {
+            return HitChance(Rating(s.Level(SkillIds.Attack), Gear.Totals(c, s).Accuracy), Rating(m.DefenceLevel));
+        }
+
+        /// <summary>Chance each of its swings hits you (its Attack vs your Defence level and gear defence).</summary>
+        public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m)
+        {
+            return HitChance(Rating(m.AttackLevel), Rating(s.Level(SkillIds.Defence), Gear.Totals(c, s).Defence));
+        }
+
+        /// <summary>Average seconds per kill at your current stats, respawn included (no clicks).</summary>
+        public static double SecondsPerKill(GameContent c, GameState s, MonsterDef m)
+        {
+            double perSwing = PlayerHitChance(c, s, m) * (1 + PlayerMaxHit(c, s)) / 2.0;
+            if (perSwing <= 0) return double.PositiveInfinity;
+            return Math.Ceiling(m.Hitpoints / perSwing) * GameRules.PlayerAttackSeconds + GameRules.MonsterRespawnSeconds;
         }
 
         /// <summary>XP per point of damage dealt (HP is on the x10 scale).</summary>
@@ -111,12 +138,11 @@ namespace Rovlem
         {
             if (!MonsterAlive) return;
             var st = Game.State;
-            double chance = CombatFormulas.HitChance(
-                CombatFormulas.Rating(st.Level(SkillIds.Attack)), CombatFormulas.Rating(Monster.DefenceLevel));
+            double chance = CombatFormulas.PlayerHitChance(Game.Content, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
             if (hit.Hit)
             {
-                hit.Damage = (int)Math.Min(MonsterHp, Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(st.Level(SkillIds.Strength))));
+                hit.Damage = (int)Math.Min(MonsterHp, Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(Game.Content, st)));
                 MonsterHp -= hit.Damage;
                 Game.AddXp(StyleSkill(st.CombatStyle), hit.Damage * CombatFormulas.StyleXpPerDamage);
                 Game.AddXp(SkillIds.Hitpoints, hit.Damage * CombatFormulas.HitpointsXpPerDamage);
@@ -145,8 +171,7 @@ namespace Rovlem
         void MonsterAttack()
         {
             var st = Game.State;
-            double chance = CombatFormulas.HitChance(
-                CombatFormulas.Rating(Monster.AttackLevel), CombatFormulas.Rating(st.Level(SkillIds.Defence)));
+            double chance = CombatFormulas.MonsterHitChance(Game.Content, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = false, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
             if (hit.Hit)
             {

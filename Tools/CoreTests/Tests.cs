@@ -76,6 +76,9 @@ static class Tests
         Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
+        Run("Gear: equip, swap, unequip, requirements", GearEquip);
+        Run("Gear: bonuses change combat", GearCombat);
+        Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -1525,6 +1528,108 @@ static class Tests
             Check(errors.Contains(want), "expected: " + want);
         c.AddItem(new ItemDef { Id = "potato", Name = "Potato 2", SellValue = 1 });
         Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: potato"), "duplicate ids caught");
+    }
+
+    static void GearEquip()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.Equip("bronze_sword", out why) && why == "Not in your bank", "can't wear what you don't have: " + why);
+        Check(!g.Equip("log_normal", out why) && why == "Can't be worn", "logs can't be worn");
+        g.State.Bank.Add("bronze_sword", 2);
+        g.State.Bank.Add("iron_sword", 1);
+        int changes = 0;
+        g.EquipmentChanged += () => changes++;
+        Check(g.Equip("bronze_sword", out why), "wear bronze sword: " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 1, "sword leaves the bank");
+        Check(!g.Equip("iron_sword", out why) && why == "Requires Attack level 10", "iron needs Attack 10: " + why);
+        g.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(10);
+        Check(g.Equip("iron_sword", out why), "wear iron sword");
+        Check(g.State.Bank.Count("bronze_sword") == 2 && !g.State.Bank.Has("iron_sword"), "swap puts the old one back");
+        Check(g.Unequip(EquipSlot.Weapon) && g.State.Bank.Count("iron_sword") == 1 && Gear.Worn(g.State, EquipSlot.Weapon) == null, "unequip");
+        Check(!g.Unequip(EquipSlot.Weapon), "empty slot");
+        Check(changes == 3, "event per change: " + changes);
+        // Worn gear can't be sold; equipping doesn't count as obtaining.
+        g.Equip("iron_sword");
+        Check(g.SellItem("iron_sword", 1) == 0, "worn gear isn't for sale");
+        Check(g.State.Stats.Get(Stat.ItemGained("iron_sword")) == 0, "no obtained stat from equipping");
+
+        // Equip best: highest score you can wear, per slot.
+        var b = NewGame();
+        foreach (var id in new[] { "bronze_helmet", "iron_helmet", "steel_helmet", "bronze_platebody", "bronze_shield", "steel_sword" }) b.State.Bank.Add(id, 1);
+        b.State.Skill(SkillIds.Defence).Xp = XpTable.XpForLevel(12);
+        Check(b.EquipBest() == 3, "head, body, shield changed");
+        Check(Gear.Worn(b.State, EquipSlot.Head) == "iron_helmet", "best helmet you can wear: " + Gear.Worn(b.State, EquipSlot.Head));
+        Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "steel sword needs Attack 20");
+        Check(b.EquipBest() == 0, "nothing better left");
+        var t = Gear.Totals(content, b.State);
+        Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence && t.Accuracy == 0, "totals add up");
+    }
+
+    static void GearCombat()
+    {
+        var bare = NewGame();
+        var geared = NewGame();
+        foreach (var sk in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
+        {
+            bare.State.Skill(sk).Xp = XpTable.XpForLevel(25);
+            geared.State.Skill(sk).Xp = XpTable.XpForLevel(25);
+        }
+        foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("steel_" + p, 1); }
+        Check(geared.EquipBest() == 5, "full steel worn");
+        var sk2 = content.Monster("skeleton");
+        Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("steel_sword").Equip.Strength, "sword adds max hit");
+        Check(CombatFormulas.PlayerHitChance(content, geared.State, sk2) > CombatFormulas.PlayerHitChance(content, bare.State, sk2), "accuracy helps");
+        Check(CombatFormulas.MonsterHitChance(content, geared.State, sk2) < CombatFormulas.MonsterHitChance(content, bare.State, sk2) * 0.7, "armour helps a lot");
+        Check(CombatFormulas.SecondsPerKill(content, geared.State, sk2) < CombatFormulas.SecondsPerKill(content, bare.State, sk2), "faster kills");
+        // Played out: the same 30 minutes with the same rolls kill more with gear.
+        string why;
+        foreach (var g in new[] { bare, geared }) { g.State.Bank.Add("shrimp", 5000); g.SetFood("shrimp"); g.StartCombat("skeleton", out why); g.Tick(1800); }
+        double kb = bare.State.Stats.Get(Stat.Kills("skeleton")), kg = geared.State.Stats.Get(Stat.Kills("skeleton"));
+        Check(kg > kb * 1.3, "gear kills more: " + kg + " vs " + kb);
+        Check(geared.State.Stats.Get(Stat.FoodEaten) < bare.State.Stats.Get(Stat.FoodEaten), "and eats less");
+    }
+
+    static void GearContent()
+    {
+        // Every metal makes every piece, from its own bars, and the piece is better than the metal before it.
+        foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+        {
+            int prev = 0;
+            foreach (var metal in new[] { "bronze", "iron", "steel" })
+            {
+                var it = content.Item(metal + "_" + piece);
+                var n = content.Node("smithing", "smith_" + metal + "_" + piece);
+                Check(it != null && it.Equip != null && n != null && n.Inputs[0].ItemId == "bar_" + metal && n.Outputs[0].ItemId == it.Id, metal + " " + piece + " is smithed from its bars");
+                if (it == null || it.Equip == null) continue;
+                Check(Gear.Score(it.Equip) > prev, it.Id + " beats the tier before");
+                prev = Gear.Score(it.Equip);
+                Check(it.SellValue > n.Inputs[0].Count * content.Item(n.Inputs[0].ItemId).SellValue, it.Id + " sells for more than its bars");
+            }
+        }
+        // Monster-only gear: dropped, not smithed, and each higher monster is tougher than the one before.
+        foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" })
+        {
+            var src = Completion.Sources(content, id);
+            Check(src.Count > 0, id + " has a source");
+            foreach (var sk in content.SkillList) foreach (var n in sk.Nodes) foreach (var o in n.Outputs) Check(o.ItemId != id, id + " is monster-only");
+        }
+        MonsterDef last = null;
+        foreach (var m in content.MonsterList)
+        {
+            if (last != null) Check(m.Hitpoints > last.Hitpoints && m.AttackLevel >= last.AttackLevel, m.Id + " is tougher than " + last.Id);
+            last = m;
+        }
+        // Worn gear survives a save; bad slots and unknown items are dropped harmlessly.
+        var g = NewGame();
+        g.State.Bank.Add("bronze_shield", 1);
+        g.Equip("bronze_shield");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Gear.Worn(back, EquipSlot.Shield) == "bronze_shield" && !back.Bank.Has("bronze_shield"), "worn gear saved");
+        var json = SaveSerializer.ToJson(g.State).Replace("\"Shield\"", "\"Cape\"");
+        Check(SaveSerializer.FromJson(json).Equipment.Count == 0, "unknown slot ignored");
+        back.Equipment[EquipSlot.Head] = "no_such_item";
+        Check(Gear.Totals(content, back).Defence == content.Item("bronze_shield").Equip.Defence, "unknown item adds nothing");
     }
 
 }

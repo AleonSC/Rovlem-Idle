@@ -162,6 +162,12 @@ namespace Rovlem
                 need(!string.IsNullOrEmpty(it.Name), it.Id + ": item needs a name");
                 need(it.Category == ItemCategory.Currency || it.SellValue > 0, it.Id + ": needs a SellValue > 0 (shop, bank value, wiki)");
                 need((it.Category == ItemCategory.Food) == (it.Heal > 0), it.Id + ": Food items need Heal > 0, and only Food heals");
+                need((it.Category == ItemCategory.Equipment) == (it.Equip != null), it.Id + ": Equipment items need Equip stats (ContentDb.Wear), and only Equipment has them");
+                if (it.Equip != null)
+                {
+                    need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
+                    need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel && Skill(it.Equip.SkillId) != null, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel + " in a real skill");
+                }
                 need(Completion.Sources(this, it.Id).Count > 0, it.Id + ": nothing gives this item (node output or monster drop), so the completion log can't be finished");
             }
 

@@ -16,7 +16,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle melee, drops, death. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). |
+| `Core/Combat/` | `CombatAction`: idle melee, drops, death. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -40,6 +40,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
 - **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
+  Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern. Each monster card shows your odds
+  ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
+- **Gear** (`Core/Combat/Equipment.cs`): five slots (Weapon, Shield, Head, Body, Legs). An item is gear when it has
+  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
+  - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
+    max hit.
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron and steel (wear at level
+    1/10/20). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern).
+  - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
+    Combat → Equipment (best `Gear.Score` per slot that your levels allow). Click a slot to take the item off.
+    Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
   live play, so offline and online give the same results.
@@ -77,8 +88,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **The loop**: every product feeds something.
   - Gathering feeds processing: ores → Smithing bars; raw shrimp → Cooking (12 XP).
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40 bars).
+  - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
   - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
-    and logs, Goblins drop copper/tin/iron ore and bronze bars.
+    and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:

@@ -28,6 +28,9 @@ pass. Finish the content instead.
 - [ ] `Food` ⇔ `Heal > 0`. Food is what combat and thieving auto-eat.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
+- [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
+      (at least one bonus; weapons need Attack, armour Defence). A new smithed piece or metal goes in
+      `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
 ## Skill (gathering or processing)
@@ -79,7 +82,10 @@ pass. Finish the content instead.
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Sprite: `Monsters/<id>`.
-- Automatic: combat list, queue, wiki and hover card, completion log, statistics.
+- [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
+- [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
+- Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
+  `Tools/Balance/Balance.cs` to see its rates.
 
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.

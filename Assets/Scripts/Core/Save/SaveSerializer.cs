@@ -179,6 +179,10 @@ namespace Rovlem.Save
             {
                 { "style", s.CombatStyle.ToString() }, { "food", s.FoodItemId }, { "hp", s.PlayerHp },
             };
+            // Additive: saves without it load with nothing worn, so no version bump.
+            var gear = new Dictionary<string, object>();
+            foreach (var kv in s.Equipment) gear[kv.Key.ToString()] = kv.Value;
+            d["equipment"] = gear;
             return Json.Write(d);
         }
 
@@ -347,6 +351,13 @@ namespace Rovlem.Save
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
             }
+            var gear = Json.GetObject(d, "equipment");
+            if (gear != null)
+                foreach (var kv in gear)
+                {
+                    EquipSlot slot;
+                    if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Equipment[slot] = (string)kv.Value;
+                }
             return s;
         }
 

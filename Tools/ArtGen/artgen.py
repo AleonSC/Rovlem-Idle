@@ -1149,6 +1149,189 @@ def tool_gloves(metal):
     return draw
 
 
+
+# ---------------------------------------------------------------- gear and higher monsters
+
+GEAR_METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4"}
+
+
+def gear_sword(metal):
+    def draw(c):
+        _sword(c, (0.20, 0.82), (0.84, 0.16), blade=metal)
+    return draw
+
+
+def gear_helmet(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.ellipse(0.18, 0.20, 0.82, 0.84, m)  # dome
+        c.rect(0.18, 0.52, 0.82, 0.84, m)
+        c.ellipse(0.50, 0.20, 0.82, 0.84, shade(m, 0.8))
+        c.rect(0.50, 0.52, 0.82, 0.84, shade(m, 0.8))
+        c.rect(0.30, 0.50, 0.70, 0.58, (28, 22, 18, 255))  # eye slit
+        c.rect(0.47, 0.50, 0.53, 0.76, shade(m, 0.65))  # nose guard
+        c.line([(0.50, 0.16), (0.50, 0.34)], shade(m, 1.35), 0.05)  # crest ridge
+        c.ellipse(0.26, 0.26, 0.40, 0.40, shade(m, 1.4))
+    return draw
+
+
+def gear_shield(metal, face=None, boss=None):
+    m = hexc(metal)
+    face = hexc(face) if face else shade(m, 0.85)
+    boss = hexc(boss) if boss else shade(m, 1.3)
+
+    def draw(c):
+        c.poly([(0.16, 0.14), (0.84, 0.14), (0.82, 0.54), (0.50, 0.92), (0.18, 0.54)], m)
+        c.poly([(0.22, 0.20), (0.78, 0.20), (0.76, 0.52), (0.50, 0.84), (0.24, 0.52)], face)
+        c.poly([(0.50, 0.20), (0.78, 0.20), (0.76, 0.52), (0.50, 0.84)], shade(face, 0.8))
+        c.circle(0.50, 0.44, 0.09, boss)
+        c.circle(0.47, 0.41, 0.03, shade(boss, 1.4))
+    return draw
+
+
+def gear_platelegs(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.rect(0.24, 0.14, 0.76, 0.30, shade(m, 0.75))  # belt
+        c.rect(0.24, 0.20, 0.76, 0.24, hexc("#6b4426"))
+        c.poly([(0.24, 0.28), (0.48, 0.28), (0.46, 0.90), (0.26, 0.90)], m)
+        c.poly([(0.52, 0.28), (0.76, 0.28), (0.74, 0.90), (0.54, 0.90)], shade(m, 0.8))
+        c.ellipse(0.28, 0.52, 0.44, 0.64, shade(m, 1.3))  # knee plates
+        c.ellipse(0.56, 0.52, 0.72, 0.64, shade(m, 1.05))
+    return draw
+
+
+def gear_platebody(metal):
+    m = hexc(metal)
+
+    def draw(c):
+        c.poly([(0.10, 0.22), (0.30, 0.14), (0.70, 0.14), (0.90, 0.22), (0.84, 0.46), (0.74, 0.42),
+                (0.72, 0.88), (0.28, 0.88), (0.26, 0.42), (0.16, 0.46)], m)
+        c.poly([(0.50, 0.14), (0.70, 0.14), (0.90, 0.22), (0.84, 0.46), (0.74, 0.42), (0.72, 0.88), (0.50, 0.88)], shade(m, 0.8))
+        c.poly([(0.38, 0.14), (0.50, 0.26), (0.62, 0.14)], (28, 22, 18, 255))  # neck
+        c.line([(0.50, 0.30), (0.50, 0.84)], shade(m, 0.62), 0.03)
+        c.line([(0.30, 0.62), (0.70, 0.62)], shade(m, 0.62), 0.03)
+        c.ellipse(0.30, 0.30, 0.44, 0.44, shade(m, 1.35))
+    return draw
+
+
+def bone_helmet():
+    ivory = hexc("#e6dcc4")
+
+    def draw(c):
+        c.ellipse(0.18, 0.18, 0.82, 0.82, ivory)  # skull dome
+        c.rect(0.18, 0.50, 0.82, 0.80, ivory)
+        c.ellipse(0.50, 0.18, 0.82, 0.82, shade(ivory, 0.82))
+        c.rect(0.50, 0.50, 0.82, 0.80, shade(ivory, 0.82))
+        c.ellipse(0.28, 0.46, 0.44, 0.62, (28, 22, 18, 255))  # eye sockets
+        c.ellipse(0.56, 0.46, 0.72, 0.62, (28, 22, 18, 255))
+        for x in (0.34, 0.44, 0.54, 0.64):  # teeth
+            c.rect(x, 0.72, x + 0.06, 0.82, shade(ivory, 1.1))
+        c.poly([(0.16, 0.30), (0.04, 0.10), (0.26, 0.24)], shade(ivory, 0.9))  # horns
+        c.poly([(0.84, 0.30), (0.96, 0.10), (0.74, 0.24)], shade(ivory, 0.75))
+    return draw
+
+
+def troll_club():
+    wood = hexc("#7a5130")
+
+    def draw(c):
+        c.line([(0.20, 0.86), (0.46, 0.50)], shade(wood, 0.85), 0.08)  # handle
+        c.circle(0.20, 0.86, 0.05, hexc("#4a3423"))
+        c.poly([(0.40, 0.56), (0.52, 0.30), (0.70, 0.12), (0.88, 0.24), (0.80, 0.44), (0.56, 0.62)], wood)
+        c.poly([(0.70, 0.12), (0.88, 0.24), (0.80, 0.44), (0.62, 0.48)], shade(wood, 0.75))
+        for x, y in ((0.58, 0.30), (0.72, 0.22), (0.66, 0.44), (0.80, 0.36)):  # spikes
+            c.poly([(x - 0.04, y), (x, y - 0.08), (x + 0.04, y)], hexc("#c9ced6"))
+        c.line([(0.40, 0.56), (0.56, 0.62)], hexc("#4a3423"), 0.03)  # strap
+    return draw
+
+
+def wyvern():
+    scale, belly, wing = hexc("#4f8a6a"), hexc("#c9b26a"), hexc("#356150")
+
+    def draw(c):
+        c.ellipse(0.18, 0.88, 0.82, 0.96, (0, 0, 0, 70))
+        c.poly([(0.50, 0.40), (0.06, 0.12), (0.14, 0.42), (0.04, 0.46), (0.30, 0.60)], wing)  # wings
+        c.poly([(0.56, 0.40), (0.96, 0.10), (0.90, 0.40), (0.98, 0.46), (0.70, 0.60)], shade(wing, 0.8))
+        c.line([(0.62, 0.78), (0.84, 0.84), (0.94, 0.74)], scale, 0.06)  # tail
+        c.poly([(0.92, 0.70), (0.99, 0.74), (0.92, 0.79)], shade(scale, 0.7))
+        c.ellipse(0.30, 0.46, 0.70, 0.86, scale)  # body
+        c.ellipse(0.38, 0.56, 0.62, 0.84, belly)
+        c.rect(0.36, 0.80, 0.44, 0.92, shade(scale, 0.7))
+        c.rect(0.56, 0.80, 0.64, 0.92, shade(scale, 0.7))
+        c.line([(0.48, 0.52), (0.40, 0.30)], scale, 0.10)  # neck
+        c.ellipse(0.24, 0.16, 0.50, 0.34, scale)  # head
+        c.poly([(0.26, 0.24), (0.10, 0.30), (0.28, 0.32)], shade(scale, 0.85))  # snout
+        c.poly([(0.40, 0.18), (0.46, 0.06), (0.48, 0.20)], belly)  # horn
+        c.circle(0.34, 0.22, 0.03, hexc("#f2d23c"))
+        c.circle(0.34, 0.22, 0.012, (20, 14, 10, 255))
+    return draw
+
+
+def skeleton():
+    bone, dark = hexc("#e6dcc4"), (28, 22, 18, 255)
+
+    def draw(c):
+        c.ellipse(0.24, 0.88, 0.76, 0.96, (0, 0, 0, 70))
+        c.line([(0.44, 0.62), (0.40, 0.92)], bone, 0.05)  # legs
+        c.line([(0.56, 0.62), (0.60, 0.92)], shade(bone, 0.85), 0.05)
+        c.ellipse(0.38, 0.56, 0.62, 0.66, shade(bone, 0.9))  # pelvis
+        c.line([(0.50, 0.36), (0.50, 0.60)], bone, 0.05)  # spine
+        for y in (0.40, 0.46, 0.52):  # ribs
+            c.line([(0.38, y), (0.62, y)], bone, 0.035)
+        c.line([(0.38, 0.38), (0.24, 0.62)], bone, 0.04)  # arms
+        c.line([(0.62, 0.38), (0.74, 0.58)], shade(bone, 0.85), 0.04)
+        _sword(c, (0.74, 0.62), (0.92, 0.24), blade="#8a8f96", guard="#5a4a3a")
+        c.ellipse(0.36, 0.10, 0.64, 0.36, bone)  # skull
+        c.ellipse(0.50, 0.10, 0.64, 0.36, shade(bone, 0.85))
+        c.circle(0.44, 0.22, 0.04, dark)
+        c.circle(0.56, 0.22, 0.04, dark)
+        c.rect(0.44, 0.30, 0.56, 0.34, dark)
+    return draw
+
+
+def troll():
+    skin, cloth = hexc("#7d8a6a"), hexc("#6a4a2e")
+
+    def draw(c):
+        c.ellipse(0.14, 0.88, 0.86, 0.97, (0, 0, 0, 70))
+        c.rect(0.32, 0.76, 0.44, 0.92, shade(skin, 0.75))  # legs
+        c.rect(0.56, 0.76, 0.68, 0.92, shade(skin, 0.75))
+        c.ellipse(0.16, 0.30, 0.84, 0.84, skin)  # hulking body
+        c.ellipse(0.50, 0.30, 0.84, 0.84, shade(skin, 0.82))
+        c.rect(0.24, 0.62, 0.76, 0.78, cloth)  # loincloth
+        c.line([(0.20, 0.44), (0.10, 0.74)], skin, 0.09)  # arms
+        c.line([(0.80, 0.44), (0.88, 0.66)], shade(skin, 0.82), 0.09)
+        c.line([(0.88, 0.70), (0.96, 0.30)], hexc("#5a3b1f"), 0.07)  # club
+        c.circle(0.96, 0.26, 0.07, hexc("#6b4426"))
+        c.circle(0.50, 0.24, 0.16, skin)  # small head
+        c.ellipse(0.42, 0.26, 0.58, 0.36, shade(skin, 0.82))
+        c.circle(0.45, 0.22, 0.025, (20, 14, 10, 255))
+        c.circle(0.55, 0.22, 0.025, (20, 14, 10, 255))
+        c.poly([(0.44, 0.33), (0.46, 0.38), (0.48, 0.33)], hexc("#f0ead8"))  # tusks
+        c.poly([(0.52, 0.33), (0.54, 0.38), (0.56, 0.33)], hexc("#f0ead8"))
+    return draw
+
+
+def bandit():
+    base = npc("#4a3a2e", skin="#d0a07a", hat=_hood, prop=_dagger)
+
+    def draw(c):
+        base(c)
+        c.rect(0.38, 0.38, 0.62, 0.44, hexc("#2a2420"))  # face mask
+    return draw
+
+
+def _hood(c):
+    hood = hexc("#3a302a")
+    c.poly([(0.32, 0.36), (0.36, 0.18), (0.50, 0.12), (0.64, 0.18), (0.68, 0.36), (0.62, 0.26), (0.38, 0.26)], hood)
+
+
+def _dagger(c):
+    _sword(c, (0.72, 0.74), (0.86, 0.48), blade="#c9ced6", guard="#5a4a3a")
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -1244,6 +1427,18 @@ SUBJECTS = {
     "pet_strength": ("Pets", pet_boar()),
     "pet_defence": ("Pets", pet_tortoise()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
+    # Gear (smithed in three metals, plus monster-only pieces) and the higher monsters
+    **{"%s_%s" % (m, piece): ("Items", fn(GEAR_METALS[m]))
+       for m in GEAR_METALS
+       for piece, fn in (("sword", gear_sword), ("helmet", gear_helmet), ("shield", gear_shield),
+                         ("platelegs", gear_platelegs), ("platebody", gear_platebody))},
+    "bone_helmet": ("Items", bone_helmet()),
+    "troll_club": ("Items", troll_club()),
+    "wyvern_shield": ("Items", gear_shield("#356150", face="#4f8a6a", boss="#c9b26a")),
+    "bandit": ("Monsters", bandit()),
+    "skeleton": ("Monsters", skeleton()),
+    "troll": ("Monsters", troll()),
+    "wyvern": ("Monsters", wyvern()),
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

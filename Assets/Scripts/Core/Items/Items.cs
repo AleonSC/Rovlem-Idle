@@ -17,6 +17,8 @@ namespace Rovlem
         public int SellValue { get; set; }
         /// <summary>HP restored when eaten (Food only).</summary>
         public int Heal { get; set; }
+        /// <summary>Wearable gear (Equipment only): slot, bonuses and level needed. Null for everything else.</summary>
+        public EquipStats Equip { get; set; }
     }
 
     public struct ItemStack
