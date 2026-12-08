@@ -544,6 +544,89 @@ namespace Rovlem
             return category == null || Content.Item(itemId).Category == category.Value;
         }
 
+        // ---------------- Custom bank tabs ----------------
+
+        public const int MaxBankTabs = 10;
+        public const int MaxBankTabName = 16;
+
+        /// <summary>Trimmed, at most <see cref="MaxBankTabName"/> characters; blank becomes "Tab N".</summary>
+        public static string CleanBankTabName(string name, int number)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length > MaxBankTabName) name = name.Substring(0, MaxBankTabName).TrimEnd();
+            return name.Length == 0 ? "Tab " + number : name;
+        }
+
+        /// <summary>Add a tab; returns its index, or -1 when there are already <see cref="MaxBankTabs"/>.</summary>
+        public int AddBankTab(string name, string iconId)
+        {
+            if (State.BankTabs.Count >= MaxBankTabs) return -1;
+            State.BankTabs.Add(new BankTab { Name = CleanBankTabName(name, State.BankTabs.Count + 1), IconId = Content.Item(iconId) != null ? iconId : null });
+            return State.BankTabs.Count - 1;
+        }
+
+        public bool EditBankTab(int index, string name, string iconId)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return false;
+            var t = State.BankTabs[index];
+            t.Name = CleanBankTabName(name, index + 1);
+            t.IconId = Content.Item(iconId) != null ? iconId : null;
+            return true;
+        }
+
+        /// <summary>Delete a tab; its items just go back to being untabbed.</summary>
+        public bool RemoveBankTab(int index)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return false;
+            State.BankTabs.RemoveAt(index);
+            return true;
+        }
+
+        /// <summary>Swap a tab with its neighbour (<paramref name="dir"/> -1 = left, 1 = right).</summary>
+        public bool MoveBankTab(int index, int dir)
+        {
+            int j = index + dir;
+            if (index < 0 || index >= State.BankTabs.Count || j < 0 || j >= State.BankTabs.Count) return false;
+            var t = State.BankTabs[index];
+            State.BankTabs[index] = State.BankTabs[j];
+            State.BankTabs[j] = t;
+            return true;
+        }
+
+        /// <summary>The custom tab an item is filed in, or -1.</summary>
+        public int BankTabOf(string itemId)
+        {
+            for (int i = 0; i < State.BankTabs.Count; i++) if (State.BankTabs[i].Items.Contains(itemId)) return i;
+            return -1;
+        }
+
+        /// <summary>File an item in a tab (taking it out of any other), or -1 to take it out of all.</summary>
+        public void SetItemBankTab(string itemId, int index)
+        {
+            if (Content.Item(itemId) == null) return;
+            foreach (var t in State.BankTabs) t.Items.Remove(itemId);
+            if (index >= 0 && index < State.BankTabs.Count) State.BankTabs[index].Items.Add(itemId);
+        }
+
+        /// <summary>Coins <see cref="SellAllInBankTab"/> would earn.</summary>
+        public long ValueOfSellAllInBankTab(int index)
+        {
+            long v = 0;
+            if (index < 0 || index >= State.BankTabs.Count) return 0;
+            foreach (var id in State.BankTabs[index].Items) if (SellsWithAll(id)) v += State.Bank.Count(id) * Content.Item(id).SellValue;
+            return v;
+        }
+
+        /// <summary>"Sell all" on a custom tab: everything in it that <see cref="SellsWithAll"/> allows.</summary>
+        public long SellAllInBankTab(int index)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return 0;
+            long coins = 0;
+            foreach (var id in new List<string>(State.BankTabs[index].Items))
+                if (SellsWithAll(id)) coins += SellItem(id, State.Bank.Count(id));
+            return coins;
+        }
+
         // ---------------- Combat settings ----------------
 
         public void SetCombatStyle(CombatStyle style) { State.CombatStyle = style; }
