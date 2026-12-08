@@ -11,8 +11,11 @@ static class Tests
     static int passed, failed;
     static string current;
 
-    static int Main()
+    static bool updateShipped;
+
+    static int Main(string[] args)
     {
+        updateShipped = Array.IndexOf(args, "--update-shipped") >= 0;
         Run("XpTable", XpCurve);
         Run("Bank", BankBasics);
         Run("Json round trip", JsonRoundTrip);
@@ -81,6 +84,7 @@ static class Tests
         Run("Play time counts live play only", PlayTime);
         Run("Content: every system covers every definition", ContentWiredIn);
         Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
+        Run("Content: shipped ids are never renamed or removed", ShippedIds);
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
@@ -161,6 +165,31 @@ static class Tests
         bool threw = false;
         try { Json.Parse("{\"a\":1,}"); } catch (FormatException) { threw = true; }
         Check(threw, "rejects bad json");
+
+        var e = Json.ParseObject("{\"u\":\"\\u00e9\\u0041\\n\", \"x\": 1e-7, \"y\": 1E+20, \"z\": -2.5e3, \"c\": \"\\u0001\"}");
+        Check((string)e["u"] == "\u00e9A\n", "\\u escapes");
+        Check(Math.Abs((double)e["x"] - 1e-7) < 1e-20 && (double)e["y"] == 1e20 && (double)e["z"] == -2500, "exponent numbers");
+        Check((string)Json.ParseObject(Json.Write(new Dictionary<string, object> { { "c", "\u0001\u001f" } }))["c"] == "\u0001\u001f", "control chars round trip");
+        Check(Json.GetInt(new Dictionary<string, object> { { "v", 4294967299L } }, "v") == int.MaxValue, "GetInt clamps, never wraps");
+        Check(Json.GetLong(new Dictionary<string, object> { { "v", 1e30 } }, "v") == long.MaxValue, "GetLong clamps huge doubles");
+        // Deep nesting is refused cleanly instead of overflowing the stack.
+        threw = false;
+        try { Json.Parse(new string('[', 100000)); } catch (FormatException) { threw = true; }
+        Check(threw, "deep nesting refused");
+        Check(Json.Parse(new string('[', Json.MaxDepth) + new string(']', Json.MaxDepth)) != null, "max depth allowed");
+        // Saves don't depend on the player's locale (comma decimals).
+        var culture = System.Threading.Thread.CurrentThread.CurrentCulture;
+        try
+        {
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+            var g = NewGame();
+            g.State.PlayerHp = 12.75;
+            g.State.PlayTimeSeconds = 1234.5;
+            var json = SaveSerializer.ToJson(g.State);
+            var b2 = SaveSerializer.FromJson(json);
+            Check(b2.PlayerHp == 12.75 && b2.PlayTimeSeconds == 1234.5 && json.Contains("1234.5"), "save round trip under de-DE");
+        }
+        finally { System.Threading.Thread.CurrentThread.CurrentCulture = culture; }
     }
 
     static void ContentValidates()
@@ -1724,6 +1753,45 @@ static class Tests
     }
 
     /// <summary>A skill and item added with only an id and name: Validate lists everything still missing.</summary>
+    const string ShippedFile = "Tools/CoreTests/shipped_ids.txt";
+
+    /// <summary>"kind id" for every id a save can store.</summary>
+    static SortedSet<string> SaveableIds(GameContent c)
+    {
+        var ids = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var x in c.ItemList) ids.Add("item " + x.Id);
+        foreach (var x in c.SkillList) { ids.Add("skill " + x.Id); foreach (var n in x.Nodes) ids.Add("node " + n.Id); }
+        foreach (var x in c.MonsterList) ids.Add("monster " + x.Id);
+        foreach (var x in c.PetList) ids.Add("pet " + x.Id);
+        foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
+        foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
+        foreach (var x in c.CosmeticList) ids.Add("cosmetic " + x.Id);
+        return ids;
+    }
+
+    static void ShippedIds()
+    {
+        var now = SaveableIds(content);
+        var shipped = new SortedSet<string>(StringComparer.Ordinal);
+        if (File.Exists(ShippedFile))
+            foreach (var line in File.ReadAllLines(ShippedFile))
+                if (line.Trim().Length > 0 && !line.StartsWith("#")) shipped.Add(line.Trim());
+        foreach (var id in shipped)
+            Check(now.Contains(id), "shipped " + id + " is gone: saves store it. Put it back, or add a save migration that renames it and remove the line");
+        var added = new List<string>();
+        foreach (var id in now) if (!shipped.Contains(id)) added.Add(id);
+        if (updateShipped && added.Count > 0)
+        {
+            shipped.UnionWith(added);
+            var lines = new List<string> { "# Every id saves can store. Tools/CoreTests/run.sh fails if one disappears (CONTENT_RULES.md).",
+                "# New content: run Tools/CoreTests/run.sh --update-shipped and commit this file." };
+            lines.AddRange(shipped);
+            File.WriteAllLines(ShippedFile, lines.ToArray());
+            Console.WriteLine("Added " + added.Count + " ids to " + ShippedFile);
+        }
+        else Check(added.Count == 0, added.Count + " new ids not in " + ShippedFile + " (first: " + (added.Count > 0 ? added[0] : "") + "). Run Tools/CoreTests/run.sh --update-shipped and commit it");
+    }
+
     static void ContentRulesCatchGaps()
     {
         var c = ContentDb.CreateDefault();
@@ -1741,6 +1809,22 @@ static class Tests
             Check(errors.Contains(want), "expected: " + want);
         c.AddItem(new ItemDef { Id = "potato", Name = "Potato 2", SellValue = 1 });
         Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: potato"), "duplicate ids caught");
+
+        var c2 = ContentDb.CreateDefault();
+        s = c2.Skill("woodcutting");
+        s.AddNode(new NodeDef { Id = "Tree-Big", Name = "Big", LevelRequired = 1, Xp = 1, ActionSeconds = 1 });
+        c2.AddItem(new ItemDef { Id = "def_sword", Name = "Def Sword", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Weapon, Defence = 5, SkillId = SkillIds.Defence } });
+        c2.AddItem(new ItemDef { Id = "str_plate", Name = "Str Plate", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Strength } });
+        c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
+        c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
+        c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
+        errors = string.Join("\n", c2.Validate().ToArray());
+        foreach (var want in new[] {
+            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need Attack", "str_plate: armour needs Defence",
+            "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
+            Check(errors.Contains(want), "expected: " + want);
     }
 
     static void GearEquip()

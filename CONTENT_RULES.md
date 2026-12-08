@@ -10,6 +10,7 @@ automatically. The rules below cover what they can't.
 - `GameContent.Validate()`: the data rules.
 - `ContentArt`: the sprites and animations.
 - `ContentWiredIn`: sounds, wiki, hover cards, playability and saves.
+- `ShippedIds`: no id in `Tools/CoreTests/shipped_ids.txt` may disappear, and new ids must be added to it.
 
 A failure says what is missing and where to add it. Don't add exceptions to these checks to make new content
 pass. Finish the content instead.
@@ -21,7 +22,8 @@ pass. Finish the content instead.
 - [ ] Has a sprite, drawn in `Tools/ArtGen/artgen.py` (`SUBJECTS`, file name = id). Run
       `python3 Tools/ArtGen/artgen.py build` and send the contact sheet to the owner.
 - [ ] Never rename or remove an id that has shipped. Saves store ids. If you must, add a save migration
-      (`SaveSerializer`).
+      (`SaveSerializer`) and remove its line from `Tools/CoreTests/shipped_ids.txt`.
+- [ ] Record new ids: run `Tools/CoreTests/run.sh --update-shipped` and commit `shipped_ids.txt`.
 
 ## Item
 - [ ] `ContentDb.Item(...)`: id, name, category, `SellValue > 0` (only `Currency` may be 0).

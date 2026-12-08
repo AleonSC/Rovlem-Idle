@@ -152,7 +152,7 @@ namespace Rovlem
             {
                 need(!string.IsNullOrEmpty(id), kind + " with no id");
                 need(id == null || ids.Add(kind + ":" + id), kind + " id used twice: " + id);
-                need(id == null || id == id.ToLowerInvariant() && id.IndexOf(' ') < 0, kind + " id must be lower_snake_case: " + id);
+                need(id == null || IsSnakeCase(id), kind + " id must be lower_snake_case: " + id);
             };
 
             // ---- Items ----
@@ -166,6 +166,11 @@ namespace Rovlem
                 if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
+                    var e = it.Equip;
+                    if (e.Slot == EquipSlot.Weapon)
+                        need(e.SkillId == SkillIds.Attack && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need Attack: SkillId Attack and an accuracy or strength bonus");
+                    else if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring)
+                        need(e.SkillId == SkillIds.Defence && e.Defence > 0, it.Id + ": armour needs Defence: SkillId Defence and a defence bonus");
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel && Skill(it.Equip.SkillId) != null, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel + " in a real skill");
                 }
                 if (it.Totem != null)
@@ -204,6 +209,7 @@ namespace Rovlem
                 foreach (var n in s.Nodes)
                 {
                     need(nodeIds.Add(n.Id), n.Id + ": node id used twice (node ids are global: wiki, queue, stats)");
+                    need(n.Id != null && IsSnakeCase(n.Id), n.Id + ": node id must be lower_snake_case (it names sprites and stats)");
                     need(n.SkillId == s.Id, n.Id + ": add nodes with SkillDef.AddNode");
                     need(!string.IsNullOrEmpty(n.Name), n.Id + ": node needs a name");
                     need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
@@ -236,7 +242,7 @@ namespace Rovlem
             foreach (var p in PetList)
             {
                 unique("pet", p.Id);
-                need(p.Id.StartsWith("pet_", StringComparison.Ordinal), p.Id + ": pet ids start with pet_");
+                need(p.Id != null && p.Id.StartsWith("pet_", StringComparison.Ordinal), p.Id + ": pet ids start with pet_");
                 need(!string.IsNullOrEmpty(p.Name) && !string.IsNullOrEmpty(p.Flavour), p.Id + ": pet needs a name and flavour text");
                 need(Skill(p.SkillId) != null, p.Id + ": unknown skill " + p.SkillId);
                 need(petSkills.Add(p.SkillId), p.Id + ": skill " + p.SkillId + " already has a pet");
@@ -252,6 +258,12 @@ namespace Rovlem
                 need(u.Requires == null || Upgrade(u.Requires) != null, u.Id + ": requires unknown " + u.Requires);
                 need(u.BaseCost > 0 && u.MaxLevel >= 1, u.Id + ": needs a cost and MaxLevel >= 1");
                 if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value < 0.9, u.Id + ": tool cut must be in (0, 0.9)");
+                var req = u.Requires == null ? null : Upgrade(u.Requires);
+                need(req == null || req.SkillId == u.SkillId, u.Id + ": requires " + u.Requires + " from another skill");
+                // Walk the chain: a loop makes every upgrade in it impossible to buy.
+                var seen = new HashSet<string> { u.Id };
+                for (var r = req; r != null; r = r.Requires == null ? null : Upgrade(r.Requires))
+                    if (!seen.Add(r.Id)) { errors.Add(u.Id + ": Requires chain loops back on itself"); break; }
             }
 
             // ---- Achievements ----
@@ -266,6 +278,9 @@ namespace Rovlem
             foreach (var c in CosmeticList)
             {
                 unique("cosmetic", c.Id);
+                need(!string.IsNullOrEmpty(c.Name), c.Id + ": cosmetic needs a name");
+                string prefix = CosmeticPrefix(c.Slot);
+                need(c.Id != null && c.Id.StartsWith(prefix, StringComparison.Ordinal), c.Id + ": " + c.Slot + " ids start with " + prefix + " (it's the USS class)");
                 if (c.IsDefault && c.Cost != 0) errors.Add(c.Id + ": a default cosmetic is free");
                 if (c.Cost < 0) errors.Add(c.Id + ": negative cost");
             }
@@ -292,6 +307,25 @@ namespace Rovlem
         {
             foreach (var a in AchievementList) if (a.Id == id) return true;
             return false;
+        }
+
+        static bool IsSnakeCase(string id)
+        {
+            if (id.Length == 0 || id[0] == '_' || id[id.Length - 1] == '_' || id.Contains("__")) return false;
+            foreach (char ch in id) if (!(ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' || ch == '_')) return false;
+            return true;
+        }
+
+        public static string CosmeticPrefix(CosmeticSlot slot)
+        {
+            switch (slot)
+            {
+                case CosmeticSlot.Theme: return "theme_";
+                case CosmeticSlot.Frame: return "frame_";
+                case CosmeticSlot.Background: return "bg_";
+                case CosmeticSlot.Button: return "button_";
+                default: return "cursor_";
+            }
         }
 
         static bool IsHexColor(string c)
