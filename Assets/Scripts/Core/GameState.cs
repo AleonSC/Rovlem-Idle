@@ -58,8 +58,6 @@ namespace Rovlem
 
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
-        /// <summary>"Sell all" leaves materials (ores, raw food, bars) alone. On by default; saved as "keepMaterials".</summary>
-        public bool SellAllKeepsMaterials = true;
 
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();

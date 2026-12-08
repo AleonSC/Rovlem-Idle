@@ -25,8 +25,11 @@ namespace Rovlem.Unity.UI
         ProfileScreen profileScreen;
         GameScreen gameScreen;
         Skin skin;
+        CosmeticFx fx;
+        CursorSkin cursor;
         Panel current;
         bool? portrait;
+        bool narrow;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -53,7 +56,9 @@ namespace Rovlem.Unity.UI
             app = Ui.Div("app");
             root.Add(app);
             skin = new Skin(app);
+            fx = new CosmeticFx(app);
             HoverCard.Install(root);
+            cursor = new CursorSkin(root, app);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
@@ -115,6 +120,8 @@ namespace Rovlem.Unity.UI
             RunTimers();
             UpdateOrientation();
             skin.Apply(current == gameScreen ? Runner.Game : null);
+            fx.Tick(current == gameScreen ? Runner.Game : null);
+            cursor.Tick(current == gameScreen ? Runner.Game : null);
             if (current != null) current.Refresh();
             HoverCard.Tick();
         }
@@ -134,6 +141,9 @@ namespace Rovlem.Unity.UI
         void UpdateOrientation()
         {
             bool p = Screen.height > Screen.width;
+            // Landscape canvas is 900 px tall, so its width is 900 x aspect: under 1500 (4:3, 16:10) the top bar is slimmed.
+            bool n = !p && Screen.height > 0 && Screen.width * 900f / Screen.height < 1500f;
+            if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
             if (portrait == p) return;
             portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.

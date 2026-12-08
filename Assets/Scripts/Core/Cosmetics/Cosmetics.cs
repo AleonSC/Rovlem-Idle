@@ -12,6 +12,12 @@ namespace Rovlem
         Theme,
         /// <summary>Card and panel edges.</summary>
         Frame,
+        /// <summary>The texture behind the content area.</summary>
+        Background,
+        /// <summary>Button look (plain and main buttons; danger and toggle buttons keep their colours).</summary>
+        Button,
+        /// <summary>Mouse pointer (a pixel sprite; the default is the system pointer).</summary>
+        Cursor,
     }
 
     /// <summary>

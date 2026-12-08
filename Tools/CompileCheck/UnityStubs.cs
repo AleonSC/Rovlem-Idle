@@ -22,7 +22,12 @@ namespace UnityEngine
     public class Transform : Component { public void SetParent(Transform t) { } }
     public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject { return null; } }
     public static class Resources { public static T Load<T>(string path) where T : Object { return null; } }
-    public struct Color { public float r, g, b, a; public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public struct Color
+    {
+        public float r, g, b, a;
+        public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
+        public static Color Lerp(Color x, Color y, float t) { return x; }
+    }
     public struct Vector2Int { public Vector2Int(int x, int y) { } }
     public enum FilterMode { Point, Bilinear, Trilinear }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
@@ -76,6 +81,12 @@ namespace UnityEngine
         public static float Round(float v) { return (float)Math.Round(v); }
         public static float Min(float a, float b) { return Math.Min(a, b); }
         public static float Clamp(float v, float a, float b) { return Math.Max(a, Math.Min(b, v)); }
+        public static int Clamp(int v, int a, int b) { return Math.Max(a, Math.Min(b, v)); }
+        public static float Sin(float v) { return (float)Math.Sin(v); }
+        public static float Cos(float v) { return (float)Math.Cos(v); }
+        public static float Sqrt(float v) { return (float)Math.Sqrt(v); }
+        public static float Floor(float v) { return (float)Math.Floor(v); }
+        public const float PI = (float)Math.PI, Deg2Rad = (float)(Math.PI / 180);
     }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
     public static class Screen { public static int width, height; }
@@ -93,7 +104,9 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Field)] public class HeaderAttribute : Attribute { public HeaderAttribute(string h) { } }
     [AttributeUsage(AttributeTargets.Field)] public class SerializeField : Attribute { }
     [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
-    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } }
+    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; }
+    public enum CursorMode { Auto, ForceSoftware }
+    public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } }
     public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
     public class GUIStyle { public static implicit operator GUIStyle(string s) { return new GUIStyle(); } }
@@ -128,6 +141,7 @@ namespace UnityEngine.Events
 
 namespace UnityEngine.UIElements
 {
+    public struct Cursor { }
     public enum DisplayStyle { Flex, None }
     public enum PickingMode { Position, Ignore }
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
@@ -138,7 +152,11 @@ namespace UnityEngine.UIElements
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
-    public class IResolvedStyle { public Color backgroundColor; }
+    public class IResolvedStyle
+    {
+        public Color backgroundColor, color, borderLeftColor, borderRightColor;
+        public float borderTopLeftRadius, borderLeftWidth;
+    }
     public class IStyle
     {
         public StyleLength width, height, left, top, right, bottom, marginLeft;
@@ -202,6 +220,8 @@ namespace UnityEngine.UIElements
         public Hierarchy hierarchy;
         public struct Hierarchy { public void Add(VisualElement child) { } }
         public void BringToFront() { }
+        public void SendToBack() { }
+        public int IndexOf(VisualElement child) { return 0; }
         public void Insert(int index, VisualElement child) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
@@ -217,6 +237,11 @@ namespace UnityEngine.UIElements
         public Rect worldBound;
     }
     public class TextElement : VisualElement { public string text; }
+    public class UQueryBuilder<T> where T : VisualElement { public void ForEach(Action<T> f) { } }
+    public static class UQueryExtensions
+    {
+        public static UQueryBuilder<VisualElement> Query(this VisualElement e, string name = null, string className = null) { return new UQueryBuilder<VisualElement>(); }
+    }
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
     public class TextField : VisualElement { public string value; public int maxLength; }
@@ -236,7 +261,7 @@ namespace UnityEngine.UIElements
 namespace UnityEditor
 {
     public class AssetImporter : UnityEngine.Object { }
-    public enum TextureImporterType { Default, NormalMap, GUI, Sprite }
+    public enum TextureImporterType { Default, NormalMap, GUI, Sprite, Cursor }
     public enum TextureImporterCompression { Uncompressed, Compressed, CompressedHQ, CompressedLQ }
     public enum TextureImporterNPOTScale { None, ToNearest, ToLarger, ToSmaller }
     public class TextureImporter : AssetImporter

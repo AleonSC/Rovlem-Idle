@@ -500,15 +500,13 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// What "Sell all unlocked" would sell: every unlocked item except coins and your combat food, and while
-        /// <see cref="GameState.SellAllKeepsMaterials"/> is on (the default), materials too (<see cref="IsMaterial"/>).
+        /// What "Sell all unlocked" would sell: every unlocked item except coins and your combat food.
         /// </summary>
         public bool SellsWithAll(string itemId)
         {
             var item = Content.Item(itemId);
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
-                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId
-                && !(State.SellAllKeepsMaterials && IsMaterial(itemId));
+                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId;
         }
 
         /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>
