@@ -653,6 +653,8 @@ static class Tests
             if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);
         var pet = TipText(wiki.Tip(WikiKind.Pet, "pet_mining", g));
         Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
+        var petTip = wiki.Tip(WikiKind.Pet, "pet_mining", g);
+        Check(petTip.Subtitle == "Pet" && petTip.Summary == null && !pet.Contains("Overview|Skill"), "simple pet tip: " + pet);
         Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
         foreach (var e in wiki.Entries)
         {
