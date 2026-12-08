@@ -153,26 +153,29 @@ namespace Rovlem.Unity.UI
             {
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
-                var top = Ui.Div("row");
-                top.Add(HoverCard.Attach(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"), WikiKind.Monster, m.Id));
-                var info = Ui.Div("header-col");
-                info.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
+                // Same layout as skill node cards: art with "+ Queue" top-right, then title with the time / xp box.
+                var art = Ui.Div("node-art", "monster-card-art");
+                art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px3, m.Name, "node-sprite"), WikiKind.Monster, m.Id));
+                art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
+                card.Add(art);
+                var info = Ui.Div("node-body");
+                var titleRow = Ui.Div("row", "node-title-row");
+                titleRow.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
                 // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
-                var timer = new ActionTimer("tone-danger");
+                var timer = new ActionTimer("tone-danger", "action-timer-inline");
                 timer.SetStats(GameRules.PlayerAttackSeconds, CombatFormulas.XpPerKill(m));
-                info.Add(timer);
+                titleRow.Add(timer);
+                info.Add(titleRow);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  attacks every " + Format.Seconds(m.AttackSeconds), "dim", "small", "monster-stats"));
                 info.Add(Ui.Text("Attack " + m.AttackLevel + "  ·  Defence " + m.DefenceLevel, "dim", "small"));
                 var odds = Ui.Text("", "small", "monster-odds");
                 info.Add(odds);
                 oddsTexts.Add(new KeyValuePair<MonsterDef, Label>(m, odds));
-                top.Add(info);
-                card.Add(top);
-                if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
+                if (m.Drops.Count > 0) info.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
                 var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
-                card.Add(fight);
-                card.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
+                info.Add(fight);
+                card.Add(info);
                 fightButtons.Add(new KeyValuePair<MonsterDef, Button>(m, fight));
                 list.Add(card);
             }

@@ -579,9 +579,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .combat-settings .settings-label { width: 60px; }
 .settings-row .btn { margin-left: 0; margin-right: 6px; }
 .food-text { flex-grow: 1; }
-.monster-card { width: 300px; margin: 0 14px 14px 0; }
-.monster-card .btn { margin: 10px 0 0 0; align-self: flex-start; }
-.monster-card .badge { width: 72px; height: 72px; }
+.monster-card { width: 300px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
+.monster-card .btn-primary { margin: 10px 0 0 0; align-self: flex-start; }
+.monster-card-art { border-bottom-color: var(--danger); }
 .monster-stats { margin-top: 4px; }
 .monster-odds { margin-top: 2px; color: var(--text); }
 
