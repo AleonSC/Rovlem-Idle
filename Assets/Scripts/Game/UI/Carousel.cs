@@ -90,6 +90,9 @@ namespace Rovlem.Unity.UI
             RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
             RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
             RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
+            // A press can lose its release: a button under it captures the pointer, or the item is rebuilt by its
+            // own click (buying a cosmetic). Then end the press, so the list never sticks to the mouse.
+            RegisterCallback<PointerCaptureOutEvent>(e => EndPress());
             RegisterCallback<ClickEvent>(e => { if (Dragged) e.StopPropagation(); }, TrickleDown.TrickleDown);
             RegisterCallback<AttachToPanelEvent>(e => { if (!live.Contains(this)) live.Add(this); });
             RegisterCallback<DetachFromPanelEvent>(e => live.Remove(this));
@@ -139,6 +142,7 @@ namespace Rovlem.Unity.UI
         void OnMove(PointerMoveEvent e)
         {
             if (!pressing || e.pointerId != pointerId) return;
+            if (e.pressedButtons == 0) { EndPress(); return; } // released somewhere we didn't hear about
             float pos = Axis(e.position);
             if (!Dragged)
             {
@@ -163,6 +167,13 @@ namespace Rovlem.Unity.UI
             pressing = false;
             if (this.HasPointerCapture(pointerId)) this.ReleasePointer(pointerId);
             if (Dragged) target = Mathf.Clamp(offset + velocity * 0.25f, 0, max); // fling
+        }
+
+        void EndPress()
+        {
+            if (!pressing) return;
+            pressing = false;
+            if (this.HasPointerCapture(pointerId)) this.ReleasePointer(pointerId);
         }
 
         float Axis(Vector3 p) { return horizontal ? p.x : p.y; }

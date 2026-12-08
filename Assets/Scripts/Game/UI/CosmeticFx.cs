@@ -10,7 +10,7 @@ namespace Rovlem.Unity.UI
     {
         None,
         // Edges (frames and buttons)
-        Trail, Comets, Prism, Glow, GlowSteady, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora, Rivets,
+        Trail, Comets, Prism, Glow, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora,
         // Text jitter: no drawing, CosmeticFx toggles ".fx-glitch" on the app
         Glitch,
         // Backgrounds (fill the content area, behind the panels)
@@ -33,8 +33,8 @@ namespace Rovlem.Unity.UI
             { "frame_prism", FxKind.Prism }, { "frame_flicker", FxKind.Flicker }, { "frame_circuit", FxKind.Corners },
             { "frame_marquee", FxKind.Marquee }, { "frame_pulse_ring", FxKind.Ripple }, { "frame_scanline", FxKind.Sheen },
             { "frame_double_tube", FxKind.Tube }, { "frame_aurora", FxKind.Aurora }, { "frame_gilded_trail", FxKind.Trail },
-            { "button_rune", FxKind.Glow }, { "button_neon_outline", FxKind.GlowSteady }, { "button_neon_fill", FxKind.Glow },
-            { "button_neon_trail", FxKind.Trail }, { "button_glitch", FxKind.Glitch }, { "button_iron", FxKind.Rivets },
+            { "button_rune", FxKind.Glow }, { "button_neon_fill", FxKind.Glow },
+            { "button_neon_trail", FxKind.Trail }, { "button_glitch", FxKind.Glitch },
             { "button_shine", FxKind.Sheen },
             { "bg_embers", FxKind.Embers }, { "bg_night_sky", FxKind.Stars }, { "bg_synthwave", FxKind.Grid },
             { "bg_hex", FxKind.HexSweep }, { "bg_neon_rain", FxKind.Rain },
@@ -143,7 +143,7 @@ namespace Rovlem.Unity.UI
         /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
         public readonly CosmeticSlot? Slot;
         public FxKind Kind { get; private set; }
-        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Rivets && Kind != FxKind.Glitch; } }
+        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
         string cosmeticId;
         readonly List<Vector2> pts = new List<Vector2>();
         readonly List<float> cum = new List<float>();
@@ -193,7 +193,6 @@ namespace Rovlem.Unity.UI
                     break;
                 case FxKind.Prism: Prism(p, box, r, bw, t); break;
                 case FxKind.Glow: Glow(p, box, r, a, 0.6f + 0.4f * Mathf.Sin(t * 2.4f)); break;
-                case FxKind.GlowSteady: Glow(p, box, r, a, 0.8f); break;
                 case FxKind.Flicker:
                 {
                     float f = FlickerLevel(t);
@@ -221,7 +220,6 @@ namespace Rovlem.Unity.UI
                     break;
                 }
                 case FxKind.Aurora: Aurora(p, box, r, t); break;
-                case FxKind.Rivets: Rivets(p, box, a, b); break;
                 case FxKind.Embers: Embers(p, box, t, a, b, c); break;
                 case FxKind.Stars: Stars(p, box, t, a, b); break;
                 case FxKind.Grid: Grid(p, box, t, a, b); break;
@@ -429,17 +427,6 @@ namespace Rovlem.Unity.UI
                     var col = Hue(0.45f + 0.5f * Mathf.Sin((float)i / n * Mathf.PI * 2f + t * 0.6f) * 0.5f + t * 0.03f);
                     StrokeRange(p, total * i / n, total * (i + 1) / n + 0.5f, With(col, ring == 1 ? 0.22f : 0.35f), ring == 1 ? 5f : 3f);
                 }
-            }
-        }
-
-        static void Rivets(Painter2D p, Rect box, Color head, Color rim)
-        {
-            const float s = 3f, m = 4f;
-            foreach (var c in new[] { new Vector2(box.x + m, box.y + m), new Vector2(box.x + box.width - m - s, box.y + m),
-                                      new Vector2(box.x + m, box.y + box.height - m - s), new Vector2(box.x + box.width - m - s, box.y + box.height - m - s) })
-            {
-                Square(p, c.x - 1f, c.y - 1f, s + 2f, rim);
-                Square(p, c.x, c.y, s, head);
             }
         }
 

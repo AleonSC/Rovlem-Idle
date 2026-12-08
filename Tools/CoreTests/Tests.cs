@@ -689,6 +689,11 @@ static class Tests
         // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
             if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
+        // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Button))
+            if (!c.IsDefault)
+                foreach (var state in new[] { "", "_hover", "_pressed" })
+                    if (!File.Exists(art + "Buttons/" + c.Id + "_primary" + state + ".png")) missing.Add("Buttons/" + c.Id + "_primary" + state);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             if (!c.IsDefault && !File.Exists(art + "Cursors/" + c.Id + ".png")) missing.Add("Cursors/" + c.Id);
@@ -929,6 +934,9 @@ static class Tests
         {
             string sel;
             if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
+            if (!c.IsDefault && c.Slot == CosmeticSlot.Button)
+                foreach (var state in new[] { "", "_hover", "_pressed" })
+                    Check(uss.Contains("resource(\"Art/Buttons/" + c.Id + "_primary" + state + "\")"), "USS sprite for " + c.Id + "_primary" + state);
             if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
                 Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
         }
