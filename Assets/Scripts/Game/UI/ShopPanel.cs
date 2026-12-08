@@ -227,9 +227,9 @@ namespace Rovlem.Unity.UI
             var top = Ui.Div("row");
             var icon = Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "upgrade-icon");
             if (locked) icon.AddToClassList("locked-sprite");
-            top.Add(icon);
+            top.Add(HoverCard.Attach(icon, WikiKind.Upgrade, u.Id));
             var col = Ui.Div("header-col");
-            col.Add(Ui.Text(u.Name, "card-title"));
+            col.Add(HoverCard.Attach(Ui.Text(u.Name, "card-title"), WikiKind.Upgrade, u.Id));
             col.Add(Ui.Text(u.Description, "dim", "small"));
             if (u.MaxLevel > 1) col.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "gold-text", "small"));
             top.Add(col);

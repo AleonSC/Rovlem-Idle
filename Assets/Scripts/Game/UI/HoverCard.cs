@@ -13,7 +13,7 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters and pets: icon, name, subtitle, a
+    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters, pets and shop upgrades: icon, name, subtitle, a
     /// one-line summary and the short wiki page (<see cref="Wiki.Tip"/>). Attached by <see cref="ItemIcon"/>,
     /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
     /// hover, follows the pointer, stays on screen, hides on click (back after a pause) or when the element
