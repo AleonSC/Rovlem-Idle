@@ -107,6 +107,7 @@ static class Tests
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
+        Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
@@ -2489,6 +2490,63 @@ static class Tests
             }
             Check(unique, m + " has a very rare gear drop");
         }
+    }
+
+    static void OvertimeRules()
+    {
+        Func<Game> make = () =>
+        {
+            var x = NewGame();
+            x.State.Bank.Add(ItemIds.Coins, 10000000);
+            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+            return x;
+        };
+        var g = make();
+        string why;
+        Check(g.CanBuyOvertime("woodcutting") == "Hire a worker first" && !g.BuyOvertime("woodcutting", out why), "needs a hired worker");
+        g.Buy("woodcutting_worker2", out why);
+        long cost = g.OvertimeCost("woodcutting");
+        Check(cost == 750, "a shift costs 3% of the workers' hire price: " + cost);
+        long coins = g.State.Coins;
+        Check(g.BuyOvertime("woodcutting", out why), "buy a shift: " + why);
+        Check(g.State.Coins == coins - cost && g.State.Stats.Get(Stat.OvertimeCoins) == cost && g.State.Stats.Get(Stat.OvertimeShifts) == 1, "paid and counted");
+        Check(g.State.OvertimeLeft("woodcutting") == 3600, "one hour booked");
+        Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 2.5) < 1e-9, "hired worker at 1.5x: 2 workers -> x2.5");
+        Check(g.Boosts("mining").SpeedMultiplier == 1 && !g.Boosts("mining").Overtime, "other skills untouched");
+        // Idle or training something else doesn't use it.
+        g.Tick(500);
+        g.StartSkill("mining", "rock_copper", out why);
+        g.Tick(500);
+        Check(g.State.OvertimeLeft("woodcutting") == 3600, "only runs down while woodcutting");
+        // Cap.
+        for (int i = 0; i < 7; i++) g.BuyOvertime("woodcutting", out why);
+        Check(g.State.OvertimeLeft("woodcutting") == 8 * 3600 && g.CanBuyOvertime("woodcutting").StartsWith("Up to"), "8h cap: " + g.CanBuyOvertime("woodcutting"));
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.OvertimeLeft("woodcutting") == 8 * 3600 && back.OvertimeLeft("mining") == 0, "saved");
+
+        // Runs out mid-tick at the exact moment: one big tick = many small ones.
+        var big = make();
+        var small = make();
+        int ended = 0;
+        big.OvertimeEnded += id => ended++;
+        foreach (var x in new[] { big, small })
+        {
+            x.Buy("woodcutting_worker2", out why);
+            x.BuyOvertime("woodcutting", out why);
+            x.StartSkill("woodcutting", "tree_normal", out why);
+        }
+        big.Tick(5000);
+        for (int i = 0; i < 10000; i++) small.Tick(0.5);
+        double nb = big.State.Stats.Get(Stat.SkillActions("woodcutting")), ns = small.State.Stats.Get(Stat.SkillActions("woodcutting"));
+        var plain = make();
+        plain.Buy("woodcutting_worker2", out why);
+        plain.StartSkill("woodcutting", "tree_normal", out why);
+        plain.Tick(5000);
+        double np = plain.State.Stats.Get(Stat.SkillActions("woodcutting"));
+        Check(nb > np * 1.15 && nb < np * 1.25, "overtime for 3600 of 5000s gives ~+18% actions: " + nb + " vs " + np);
+        Check(Math.Abs(nb - ns) <= 1, "small ticks match: " + ns);
+        Check(big.State.OvertimeLeft("woodcutting") == 0 && !big.State.Overtime.ContainsKey("woodcutting") && ended == 1, "ran out once: " + ended);
+        Check(Math.Abs(big.State.Stats.Get(Stat.SkillSeconds("woodcutting")) - 5000) < 1e-6, "seconds trained still exact");
     }
 
     static void TotemRules()

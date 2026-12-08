@@ -305,6 +305,10 @@ namespace Rovlem.Save
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
             d["talents"] = talents;
+            // Additive: saves without it load with no overtime.
+            var overtime = new Dictionary<string, object>();
+            foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
+            d["overtime"] = overtime;
             return Json.Write(d);
         }
 
@@ -514,6 +518,13 @@ namespace Rovlem.Save
                     int charges = Json.GetInt(e, "charges");
                     if (e != null && charges > 0 && Enum.TryParse(kv.Key, out kind))
                         s.Totems[kind] = new ActiveTotem { ItemId = Json.GetString(e, "item"), Charges = charges };
+                }
+            var ot = Json.GetObject(d, "overtime");
+            if (ot != null)
+                foreach (var kv in ot)
+                {
+                    double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(ot, kv.Key));
+                    if (left > 0) s.Overtime[kv.Key] = left;
                 }
             return s;
         }

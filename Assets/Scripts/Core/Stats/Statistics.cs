@@ -98,5 +98,7 @@ namespace Rovlem
         public const string PetsFound = "pets.found";
         public const string TotemsUsed = "totems.used";
         public const string TotemXp = "totems.xp";
+        public const string OvertimeShifts = "overtime.shifts";
+        public const string OvertimeCoins = "overtime.coins";
     }
 }

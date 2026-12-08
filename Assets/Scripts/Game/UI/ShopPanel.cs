@@ -33,6 +33,11 @@ namespace Rovlem.Unity.UI
         readonly VisualElement detail;
         string selectedId;
         readonly System.Action<string, long> onBank;
+        // Overtime card (null when the skill has no workers to pay).
+        Label overtimeLeft;
+        Bar overtimeBar;
+        Button overtimeBuy;
+        VisualElement overtimeWrap, overtimeCard;
 
         sealed class BuyButton
         {
@@ -166,8 +171,10 @@ namespace Rovlem.Unity.UI
             // which would eat clicks mid-press).
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
+            sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
+            RefreshOvertime();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -213,6 +220,7 @@ namespace Rovlem.Unity.UI
             Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
             Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
             upgradeBody.Add(strips);
+            BuildOvertime();
 
             if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
             ShowDetail();
@@ -365,6 +373,64 @@ namespace Rovlem.Unity.UI
                 "toast-level", null, Art.Upgrade(u));
         }
 
+        // ---------------- Overtime ----------------
+        // Pay the hired workers for an hour of overtime at a time: they work faster until it runs out.
+
+        void BuildOvertime()
+        {
+            overtimeCard = null;
+            UpgradeDef firstWorker = null;
+            foreach (var u in game.Content.UpgradesForSkill(skillId))
+                if (u.Kind == UpgradeKind.Worker) { firstWorker = u; break; }
+            if (firstWorker == null) return;
+
+            var skill = game.Content.Skill(skillId);
+            overtimeCard = Ui.Div("card", "overtime-card");
+            overtimeCard.Add(Art.Sprite(Art.Upgrade(firstWorker), Art.Px2, "Overtime", "overtime-icon"));
+            var col = Ui.Div("overtime-col");
+            col.Add(Ui.Text("Overtime", "h2"));
+            col.Add(Ui.Text("Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
+                + skill.Name + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
+            overtimeLeft = Ui.Text("", "small", "overtime-left");
+            col.Add(overtimeLeft);
+            overtimeBar = new Bar("overtime-bar");
+            col.Add(overtimeBar);
+            overtimeCard.Add(col);
+            overtimeBuy = Ui.Btn("", BuyOvertime, "shop-detail-buy");
+            overtimeWrap = Ui.Div("buy-wrap");
+            overtimeWrap.Add(overtimeBuy);
+            overtimeCard.Add(overtimeWrap);
+            upgradeBody.Add(overtimeCard);
+        }
+
+        void RefreshOvertime()
+        {
+            if (overtimeCard == null) return;
+            double left = game.State.OvertimeLeft(skillId);
+            var b = game.Boosts(skillId);
+            overtimeCard.EnableInClassList("active", b.Overtime);
+            Ui.SetText(overtimeLeft, b.Hired == 0 ? "Hire a worker to offer overtime"
+                : left <= 0 ? "Not booked"
+                : Format.Duration(left) + " left  ·  " + b.Hired + (b.Hired == 1 ? " worker" : " workers") + " on overtime");
+            overtimeBar.Set(left / GameRules.OvertimeMaxSeconds);
+            long cost = game.OvertimeCost(skillId);
+            Ui.SetText(overtimeBuy, cost <= 0 ? "+1h" : "+1h  " + Format.Compact(cost) + "g");
+            string why = game.CanBuyOvertime(skillId);
+            bool can = why == null;
+            overtimeBuy.SetEnabled(can);
+            overtimeBuy.EnableInClassList("btn-primary", can);
+            overtimeBuy.EnableInClassList("btn-secondary", !can);
+            HoverCard.Hint(overtimeWrap, why);
+        }
+
+        void BuyOvertime()
+        {
+            string why;
+            if (!game.BuyOvertime(skillId, out why)) { toasts.Show(why, "toast-danger"); return; }
+            toasts.Show("Overtime booked: " + Format.Duration(game.State.OvertimeLeft(skillId)) + "  " + game.Content.Skill(skillId).Name
+                + " ×" + game.Boosts(skillId).SpeedMultiplier.ToString("0.##"), "toast-level", null, Art.Skill(skillId));
+        }
+
         /// <summary>After buying the last level of u: the next upgrade of its kind not yet maxed, else none (rebuild picks).</summary>
         string NextInGroup(UpgradeDef u)
         {
@@ -387,7 +453,7 @@ namespace Rovlem.Unity.UI
         static string BoostBreakdown(SkillBoosts b)
         {
             var parts = new List<string>();
-            parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers");
+            parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
             parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
             parts.Add("Know-how " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
             if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
