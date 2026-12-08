@@ -669,6 +669,14 @@ static class Tests
         Check(achTip.Entry.Name == ach.Name && achTip.Subtitle == ach.Category + " achievement" && achTip.Summary == ach.Description, "achievement card head");
         Check(at.Contains("Overview|Progress|") && (ach.RewardCoins == 0 || at.Contains("Overview|Reward|")), "achievement card rows: " + at);
         Check(wiki.AchievementTip("nope", g) == null, "no card for unknown achievement");
+        foreach (var cos in content.CosmeticList)
+        {
+            var ct = wiki.CosmeticTip(cos.Id, g);
+            string cText = TipText(ct);
+            Check(ct.Entry.Name == cos.Name && ct.Subtitle == cos.Slot.ToString() && ct.Summary == cos.Description, "cosmetic card head " + cos.Id);
+            Check(cos.IsDefault ? cText.Contains("Status|Equipped") : cos.Cost > 0 ? cText.Contains("Overview|Costs|") : cText.Contains("Status|"), "cosmetic card rows " + cos.Id + ": " + cText);
+        }
+        Check(wiki.CosmeticTip("nope", g) == null, "no card for unknown cosmetic");
         var skillTip = wiki.Tip(WikiKind.Skill, "mining", g);
         string sk = TipText(skillTip);
         Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);

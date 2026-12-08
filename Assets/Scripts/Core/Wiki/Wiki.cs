@@ -324,6 +324,23 @@ namespace Rovlem
             return tip;
         }
 
+        /// <summary>
+        /// Hover card for a cosmetic (cosmetics aren't wiki entries): the slot as subtitle, the description as
+        /// summary, then whether you have it (equipped / owned) or what it costs. Null for an unknown id.
+        /// </summary>
+        public WikiPage CosmeticTip(string id, Game game)
+        {
+            var cos = c.Cosmetic(id);
+            if (cos == null) return null;
+            var tip = new WikiPage { Entry = new WikiEntry { Id = cos.Id, Name = cos.Name }, Subtitle = cos.Slot.ToString(), Summary = cos.Description };
+            var o = tip.NewSection("Overview");
+            if (game.EquippedCosmetic(cos.Slot) == cos) o.Add("Status", "Equipped", null, ToneGood);
+            else if (game.OwnsCosmetic(cos.Id)) o.Add("Status", "Owned", null, ToneGood);
+            else if (cos.Cost > 0) o.Add("Costs", Format.Compact(cos.Cost) + "g", null, game.State.Coins >= cos.Cost ? 0 : ToneBad);
+            else o.Add("Status", "Unlocked elsewhere");
+            return tip;
+        }
+
         /// <summary>Hover card for an item (see <see cref="Tip"/>).</summary>
         public WikiPage ItemTip(string itemId, Game game, int perSection = 3) { return Tip(WikiKind.Item, itemId, game, perSection); }
 

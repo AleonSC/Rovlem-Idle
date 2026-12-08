@@ -76,7 +76,7 @@ namespace Rovlem.Unity.UI
         {
             bool owned = game.OwnsCosmetic(c.Id);
             bool equipped = game.EquippedCosmetic(c.Slot) == c;
-            var card = Ui.Div("card", "cosmetic-card");
+            var card = HoverCard.Attach(Ui.Div("card", "cosmetic-card"), HoverExtra.Cosmetic, c.Id);
             if (c.Slot == CosmeticSlot.Cursor && !c.IsDefault)
             {
                 card.AddToClassList("cursor-try"); // hover the card to try the cursor (CursorSkin)
