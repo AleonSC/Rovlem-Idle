@@ -1774,17 +1774,20 @@ def pet_octopus():
 
 # ---------------------------------------------------------------- magic
 
-def icon_staff():
-    """Magic: a wooden staff topped with a glowing violet orb."""
+def icon_staff(wood="#6b4426", orb="#9b6ae0", sparks=True):
+    """A wooden staff topped with a glowing orb (Magic's icon; Crafting's staffs in each log and glyph colour)."""
+    w, o = hexc(wood), hexc(orb)
+
     def draw(c):
-        c.line([(0.20, 0.92), (0.62, 0.36)], hexc("#6b4426"), 0.08)
-        c.line([(0.22, 0.86), (0.58, 0.38)], hexc("#8a5a32"), 0.025)
-        c.poly([(0.56, 0.40), (0.60, 0.28), (0.70, 0.34)], hexc("#6b4426"))  # claw around the orb
-        c.circle(0.70, 0.26, 0.17, hexc("#6a3fb0"))
-        c.circle(0.70, 0.26, 0.12, hexc("#9b6ae0"))
-        c.circle(0.65, 0.21, 0.045, hexc("#e6d4ff"))
-        for x, y in ((0.40, 0.12), (0.90, 0.48), (0.88, 0.08)):  # sparks
-            c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc("#e6d4ff"))
+        c.line([(0.20, 0.92), (0.62, 0.36)], w, 0.08)
+        c.line([(0.22, 0.86), (0.58, 0.38)], shade(w, 1.3), 0.025)
+        c.poly([(0.56, 0.40), (0.60, 0.28), (0.70, 0.34)], w)  # claw around the orb
+        c.circle(0.70, 0.26, 0.17, shade(o, 0.65))
+        c.circle(0.70, 0.26, 0.12, o)
+        c.circle(0.65, 0.21, 0.045, shade(o, 1.8))
+        if sparks:
+            for x, y in ((0.40, 0.12), (0.90, 0.48), (0.88, 0.08)):
+                c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, shade(o, 1.8))
     return draw
 
 
@@ -1980,6 +1983,9 @@ SUBJECTS = {
     "inscription": ("Skills", icon_quill()),
     "magic": ("Skills", icon_staff()),
     "pet_magic": ("Pets", pet_owl()),
+    # Crafting's staffs: log wood, orb in the colour of the glyph they're made with
+    **{"staff_" + w: ("Items", icon_staff(TOTEM_WOOD[w], GLYPHS[g], sparks=w == "elderwood"))
+       for w, g in (("oak", "air"), ("willow", "water"), ("maple", "earth"), ("yew", "fire"), ("ironwood", "frost"), ("elderwood", "void"))},
     "pet_inscription": ("Pets", pet_octopus()),
     **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
 }

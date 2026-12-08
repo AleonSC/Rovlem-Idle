@@ -421,7 +421,8 @@ GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starst
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>; searching a nest shows the nest.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")] + ["search_bird_nest"]
-               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"])
+               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
+               + ["craft_staff_" + w for w in TOTEM_LOGS[1:]])
 CRAFT_SHOW = {"search_bird_nest": "bird_nest"}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).

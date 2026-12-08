@@ -99,6 +99,7 @@ static class Tests
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Inscription: any bark, better bark makes more glyphs, pick is saved", InscriptionBark);
         Run("Magic: casts use glyphs, aim with Magic, train Magic, stop when out", MagicCombat);
+        Run("Staffs: crafted from logs and glyphs, boost spells, Equip best follows the style", Staffs);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -2299,6 +2300,42 @@ static class Tests
         // A spell your level no longer allows (edited save) falls back to the first one.
         saved.SpellId = "soul_surge";
         Check(Spells.Active(content, saved).Id == "air_bolt", "fallback to Air Bolt");
+    }
+
+
+    static void Staffs()
+    {
+        // One staff per log from oak up, each better than the last, made in Crafting from logs + glyphs.
+        int prev = 0;
+        foreach (var w in new[] { "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
+        {
+            var it = content.Item("staff_" + w);
+            var n = content.Node("crafting", "craft_staff_" + w);
+            Check(it != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == SkillIds.Magic, w + " staff is a Magic weapon");
+            Check(n != null && n.Inputs[0].ItemId == "log_" + w && n.Inputs[1].ItemId.StartsWith("glyph_"), w + " staff: logs + glyphs");
+            Check(Gear.Score(it.Equip, true) > prev && Gear.Score(it.Equip, false) == 0, w + " staff beats the one before, nothing for melee");
+            prev = Gear.Score(it.Equip, true);
+        }
+
+        var g = NewGame();
+        g.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(50);
+        g.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(50);
+        g.SetCombatStyle(CombatStyle.Magic);
+        g.SetSpell("fire_bolt");
+        var golem = content.Monster("stone_golem");
+        double chance = CombatFormulas.PlayerHitChance(content, g.State, golem);
+        g.State.Bank.Add("staff_yew", 1);
+        g.State.Bank.Add("steel_sword", 1);
+        Check(g.Equip("staff_yew"), "wear the yew staff at Magic 50");
+        Check(CombatFormulas.PlayerMaxHit(content, g.State) == (int)Math.Floor(75 * 1.16), "+16% Fire Bolt max hit: " + CombatFormulas.PlayerMaxHit(content, g.State));
+        Check(CombatFormulas.PlayerHitChance(content, g.State, golem) > chance, "staff aims spells better");
+        Check(g.BestFor(EquipSlot.Weapon).Id == "staff_yew", "Magic style: the staff is best");
+        g.SetCombatStyle(CombatStyle.Attack);
+        Check(g.BestFor(EquipSlot.Weapon).Id == "steel_sword", "melee: the sword is best");
+        Check(CombatFormulas.PlayerMaxHit(content, g.State) == CombatFormulas.PlayerMaxHit(g.State.Level(SkillIds.Strength), 0), "staff adds nothing to melee");
+        var low = NewGame();
+        low.State.Bank.Add("staff_elderwood", 1);
+        Check(!low.Equip("staff_elderwood"), "elderwood staff needs Magic 80");
     }
 
 }

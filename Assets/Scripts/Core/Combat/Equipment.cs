@@ -16,7 +16,11 @@ namespace Rovlem
         public int Accuracy;
         public int Strength;
         public int Defence;
-        /// <summary>Skill whose level is needed to wear it: Attack for weapons, Defence for armour.</summary>
+        /// <summary>Magic style only (staffs): added to the spell's accuracy.</summary>
+        public int MagicAccuracy;
+        /// <summary>Magic style only (staffs): +% spell max hit.</summary>
+        public int MagicDamage;
+        /// <summary>Skill whose level is needed to wear it: Attack for weapons (Magic for staffs), Defence for armour.</summary>
         public string SkillId;
         public int Level = 1;
     }
@@ -24,7 +28,7 @@ namespace Rovlem
     /// <summary>The bonuses of everything worn, added up.</summary>
     public struct GearTotals
     {
-        public int Accuracy, Strength, Defence;
+        public int Accuracy, Strength, Defence, MagicAccuracy, MagicDamage;
     }
 
     /// <summary>Gear rules: what is worn, what can be worn, and the totals combat uses.</summary>
@@ -49,6 +53,8 @@ namespace Rovlem
                 t.Accuracy += it.Equip.Accuracy;
                 t.Strength += it.Equip.Strength;
                 t.Defence += it.Equip.Defence;
+                t.MagicAccuracy += it.Equip.MagicAccuracy;
+                t.MagicDamage += it.Equip.MagicDamage;
             }
             return t;
         }
@@ -67,8 +73,16 @@ namespace Rovlem
             return null;
         }
 
-        /// <summary>How good a piece is, to pick the best one per slot (max hit counts double: it's worth more per point).</summary>
-        public static int Score(EquipStats e) { return e == null ? 0 : e.Accuracy + e.Strength * 2 + e.Defence; }
+        /// <summary>How good a piece is, to pick the best one per slot (max hit counts double: it's worth more per point).
+        /// Only the bonuses your style uses count: melee ones, or magic ones in the Magic style. Defence always counts.</summary>
+        public static int Score(EquipStats e, bool magic)
+        {
+            if (e == null) return 0;
+            return (magic ? e.MagicAccuracy + e.MagicDamage * 2 : e.Accuracy + e.Strength * 2) + e.Defence;
+        }
+
+        /// <summary>Every bonus, whatever the style (content checks, tier comparisons).</summary>
+        public static int Score(EquipStats e) { return Score(e, false) + Score(e, true) - (e == null ? 0 : e.Defence); }
 
         /// <summary>Short stat line: "+22 accuracy · +11 max hit · +14 defence".</summary>
         public static string Describe(EquipStats e)
@@ -77,6 +91,8 @@ namespace Rovlem
             if (e.Accuracy != 0) parts.Add("+" + e.Accuracy + " accuracy");
             if (e.Strength != 0) parts.Add("+" + e.Strength + " max hit");
             if (e.Defence != 0) parts.Add("+" + e.Defence + " defence");
+            if (e.MagicAccuracy != 0) parts.Add("+" + e.MagicAccuracy + " magic accuracy");
+            if (e.MagicDamage != 0) parts.Add("+" + e.MagicDamage + "% spell damage");
             return string.Join("  ·  ", parts.ToArray());
         }
 

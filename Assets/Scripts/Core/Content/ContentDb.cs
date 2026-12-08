@@ -152,6 +152,7 @@ namespace Rovlem
             // ---- Inscription: writes magic glyphs on bark. Any bark works; better bark gives more glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
             InscriptionRecipes(c, inscription);
+            StaffRecipes(c, crafting); // after the glyphs they need
 
             // ---- Combat skills ----
             Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
@@ -526,6 +527,28 @@ namespace Rovlem
                 var sp = c.AddSpell(new SpellDef { Id = s.Id, Name = s.N, Level = s.Lvl, MaxHit = s.Max, Accuracy = s.Acc });
                 sp.Glyphs.Add(new ItemStack("glyph_" + s.Base, s.BaseN));
                 if (s.Own != "") sp.Glyphs.Add(new ItemStack("glyph_" + s.Own, 1));
+            }
+        }
+
+        /// <summary>
+        /// Crafting: magic staffs, one per log from oak up. Logs + glyphs; worn in the Weapon slot (Magic level), they add
+        /// magic accuracy and % spell damage. They do nothing for melee, so you swap staff and sword with your style.
+        /// </summary>
+        static void StaffRecipes(GameContent c, SkillDef crafting)
+        {
+            foreach (var t in new[] {
+                new { W = "oak", N = "Oak", Lvl = 20, Glyph = "air", Wear = 1, Acc = 8, Dmg = 5, Xp = 40.0 },
+                new { W = "willow", N = "Willow", Lvl = 35, Glyph = "water", Wear = 20, Acc = 14, Dmg = 8, Xp = 70.0 },
+                new { W = "maple", N = "Maple", Lvl = 50, Glyph = "earth", Wear = 35, Acc = 22, Dmg = 12, Xp = 110.0 },
+                new { W = "yew", N = "Yew", Lvl = 60, Glyph = "fire", Wear = 50, Acc = 32, Dmg = 16, Xp = 150.0 },
+                new { W = "ironwood", N = "Ironwood", Lvl = 70, Glyph = "frost", Wear = 65, Acc = 44, Dmg = 20, Xp = 200.0 },
+                new { W = "elderwood", N = "Elderwood", Lvl = 85, Glyph = "void", Wear = 80, Acc = 58, Dmg = 25, Xp = 260.0 } })
+            {
+                string log = "log_" + t.W, glyph = "glyph_" + t.Glyph;
+                var it = Item(c, "staff_" + t.W, t.N + " Staff", ItemCategory.Equipment,
+                    (int)Math.Round((6 * c.Item(log).SellValue + 20 * c.Item(glyph).SellValue) * 1.15));
+                it.Equip = new EquipStats { Slot = EquipSlot.Weapon, MagicAccuracy = t.Acc, MagicDamage = t.Dmg, SkillId = SkillIds.Magic, Level = t.Wear };
+                Recipe(crafting, "craft_" + it.Id, it.Name, t.Lvl, 5.0, t.Xp, it.Id, new ItemStack(log, 6), new ItemStack(glyph, 20));
             }
         }
 

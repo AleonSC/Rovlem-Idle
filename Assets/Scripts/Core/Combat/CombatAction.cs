@@ -22,11 +22,11 @@ namespace Rovlem
             return s.CombatStyle == CombatStyle.Magic ? Spells.Active(c, s) : null;
         }
 
-        /// <summary>Your max hit now: the spell's in Magic style, else Strength level plus gear.</summary>
+        /// <summary>Your max hit now: the spell's in Magic style (plus staff % damage), else Strength level plus gear.</summary>
         public static int PlayerMaxHit(GameContent c, GameState s)
         {
             var sp = Casting(c, s);
-            if (sp != null) return sp.MaxHit;
+            if (sp != null) return (int)Math.Floor(sp.MaxHit * (1 + Gear.Totals(c, s).MagicDamage / 100.0));
             return PlayerMaxHit(s.Level(SkillIds.Strength), Gear.Totals(c, s).Strength);
         }
 
@@ -35,7 +35,7 @@ namespace Rovlem
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
         {
             var sp = Casting(c, s);
-            double acc = sp != null ? Rating(s.Level(SkillIds.Magic), sp.Accuracy) : Rating(s.Level(SkillIds.Attack), Gear.Totals(c, s).Accuracy);
+            double acc = sp != null ? Rating(s.Level(SkillIds.Magic), sp.Accuracy + Gear.Totals(c, s).MagicAccuracy) : Rating(s.Level(SkillIds.Attack), Gear.Totals(c, s).Accuracy);
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 

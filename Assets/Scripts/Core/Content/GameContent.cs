@@ -177,10 +177,12 @@ namespace Rovlem
                 need((it.Category == ItemCategory.Equipment) == (it.Equip != null), it.Id + ": Equipment items need Equip stats (ContentDb.Wear), and only Equipment has them");
                 if (it.Equip != null)
                 {
-                    need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
+                    need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength, defence or magic)");
                     var e = it.Equip;
                     if (e.Slot == EquipSlot.Weapon)
-                        need(e.SkillId == SkillIds.Attack && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need Attack: SkillId Attack and an accuracy or strength bonus");
+                        need((e.SkillId == SkillIds.Attack && (e.Accuracy > 0 || e.Strength > 0))
+                            || (e.SkillId == SkillIds.Magic && (e.MagicAccuracy > 0 || e.MagicDamage > 0)),
+                            it.Id + ": weapons need Attack (SkillId Attack, accuracy or strength) or, for staffs, Magic (SkillId Magic, a magic bonus)");
                     else if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring)
                         need(e.SkillId == SkillIds.Defence && e.Defence > 0, it.Id + ": armour needs Defence: SkillId Defence and a defence bonus");
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel && Skill(it.Equip.SkillId) != null, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel + " in a real skill");
