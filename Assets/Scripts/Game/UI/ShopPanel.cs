@@ -209,18 +209,25 @@ namespace Rovlem.Unity.UI
             summary.Add(Art.Badge(Art.Skill(skillId), skill.Name, Theme.Skill(skillId)));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(skill.Name + " speed  ×" + b.SpeedMultiplier.ToString("0.##"), "h2"));
-            col.Add(Ui.Text(BoostBreakdown(b), "dim", "small"));
+            col.Add(Ui.Text(skill.Kind == SkillKind.Combat
+                ? "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every " + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State))
+                : BoostBreakdown(b), "dim", "small"));
             summary.Add(col);
             upgradeBody.Add(summary);
 
             var strips = Ui.Div("card", "shop-strips");
-            Strip(strips, "Tools", "+10% speed each, all stack", UpgradeKind.Tool);
-            Strip(strips, "Workers", "Each works as fast as you", UpgradeKind.Worker);
-            Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
-            Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
-            Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
+            if (skill.Kind == SkillKind.Combat)
+                Strip(strips, "Training", "Repeatable: each level attacks faster", UpgradeKind.Efficiency);
+            else
+            {
+                Strip(strips, "Tools", "+10% speed each, all stack", UpgradeKind.Tool);
+                Strip(strips, "Workers", "Each works as fast as you", UpgradeKind.Worker);
+                Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
+                Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
+                Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
+            }
             upgradeBody.Add(strips);
-            BuildOvertime();
+            if (skill.Kind != SkillKind.Combat) BuildOvertime();
 
             if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
             ShowDetail();

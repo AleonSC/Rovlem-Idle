@@ -303,6 +303,7 @@ namespace Rovlem
             Upgrades(c, "thieving", "Gloves", "pickpocket");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
+            Training(c);
 
             // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
@@ -375,6 +376,17 @@ namespace Rovlem
         /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (double output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
+        /// <summary>Combat's shop line: Melee Training, repeatable attack speed (priced like know-how).</summary>
+        static void Training(GameContent c)
+        {
+            c.AddUpgrade(new UpgradeDef
+            {
+                Id = "melee_knowhow", Name = "Melee Training", SkillId = SkillIds.Melee, Kind = UpgradeKind.Efficiency,
+                BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
+                Description = "+5% attack speed per level",
+            });
+        }
+
         static void Upgrades(GameContent c, string skillId, string tool, string worker)
         {
             var skill = c.Skill(skillId);
@@ -407,10 +419,10 @@ namespace Rovlem
 
             prev = null;
             foreach (var w in new[] {
-                new { N = 2, Name = "Second", Lvl = 15, Cost = 25000L },
-                new { N = 3, Name = "Third", Lvl = 40, Cost = 250000L },
-                new { N = 4, Name = "Fourth", Lvl = 60, Cost = 1000000L },
-                new { N = 5, Name = "Fifth", Lvl = 80, Cost = 4000000L } })
+                new { N = 2, Name = "Second", Lvl = 15, Cost = 10000L },
+                new { N = 3, Name = "Third", Lvl = 40, Cost = 100000L },
+                new { N = 4, Name = "Fourth", Lvl = 60, Cost = 400000L },
+                new { N = 5, Name = "Fifth", Lvl = 80, Cost = 1500000L } })
             {
                 var id = skillId + "_worker" + w.N;
                 c.AddUpgrade(new UpgradeDef

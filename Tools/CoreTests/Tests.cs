@@ -54,6 +54,7 @@ static class Tests
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
         Run("Auto-eat raises FoodEaten", FoodEatenEvent);
+        Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
@@ -1109,6 +1110,29 @@ static class Tests
         g.State.PlayerHp = 1;
         PlayerHealth.AutoEat(g);
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
+    }
+
+    static void MeleeTraining()
+    {
+        Func<int, double> swingsIn10Min = levels =>
+        {
+            var g = NewGame(9);
+            g.State.Bank.Add(ItemIds.Coins, 100000000);
+            string why;
+            for (int i = 0; i < levels; i++) Check(g.Buy("melee_knowhow", out why), "buy training " + i + ": " + why);
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.PlayerAttackSeconds / (1 + 0.05 * levels)) < 1e-9, "swing time at " + levels);
+            g.StartCombat("chicken", out why);
+            g.Tick(600);
+            return g.State.Stats.Get(Stat.SkillActions(SkillIds.Melee));
+        };
+        double slow = swingsIn10Min(0), fast = swingsIn10Min(20);
+        Check(fast > slow * 1.6, "20 levels swing about twice as often: " + slow + " -> " + fast);
+        var t = NewGame(9);
+        Check(t.CanBuy("melee_knowhow") != null && content.UpgradesForSkill(SkillIds.Hitpoints).Count == 0, "costs coins; hitpoints has no shop line");
+        var sk = content.Monster("skeleton");
+        double before = CombatFormulas.SecondsPerKill(content, t.State, sk);
+        t.State.Upgrades["melee_knowhow"] = 20;
+        Check(CombatFormulas.SecondsPerKill(content, t.State, sk) < before, "kill estimate uses the swing time");
     }
 
     static void StatsHistory()
@@ -2581,7 +2605,7 @@ static class Tests
         Check(g.CanBuyOvertime("woodcutting") == "Hire a worker first" && !g.BuyOvertime("woodcutting", out why), "needs a hired worker");
         g.Buy("woodcutting_worker2", out why);
         long cost = g.OvertimeCost("woodcutting");
-        Check(cost == 750, "a shift costs 3% of the workers' hire price: " + cost);
+        Check(cost == 300, "a shift costs 3% of the workers' hire price: " + cost);
         long coins = g.State.Coins;
         Check(g.BuyOvertime("woodcutting", out why), "buy a shift: " + why);
         Check(g.State.Coins == coins - cost && g.State.Stats.Get(Stat.OvertimeCoins) == cost && g.State.Stats.Get(Stat.OvertimeShifts) == 1, "paid and counted");

@@ -125,6 +125,8 @@ pass. Finish the content instead.
 - [ ] Has a name and description, `BaseCost > 0`, and `MaxLevel ≥ 1`. `Requires` must name a real upgrade.
       Tools need a speed in (0, 1] (tiers stack) and a `Material`. Thrift/Surplus: processing skills only, at most
       50% when maxed.
+- [ ] Combat skills take only repeatable speed upgrades (`UpgradeKind.Efficiency`, see `ContentDb.Training`): no
+      tools or workers. Melee's speeds up the swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
 - [ ] Icons:
   - Tools: `Upgrades/<id>`.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
