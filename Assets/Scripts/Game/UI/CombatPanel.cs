@@ -132,7 +132,7 @@ namespace Rovlem.Unity.UI
                 var pts = Ui.Text("", "style-points");
                 chip.Add(pts);
                 chip.RegisterCallback<ClickEvent>(e => SkillTree.Open(chip, game, skillId));
-                chip.tooltip = "Open the " + sk.Name + " skill tree";
+                HoverCard.Hint(chip, "Open the " + sk.Name + " skill tree");
                 chips.Add(chip);
                 styleChips.Add(new KeyValuePair<string, VisualElement>(id, chip));
                 styleLabels.Add(new KeyValuePair<string, Label>(id, label));
@@ -150,7 +150,7 @@ namespace Rovlem.Unity.UI
             gearCol.Add(gearTotals);
             gearHead.Add(gearCol);
             equipBestBtn = Ui.Btn("Equip best", EquipBest, "btn-secondary", "btn-small");
-            equipBestBtn.tooltip = "Wear the best gear in your bank that your levels allow.";
+            HoverCard.Hint(equipBestBtn, "Wear the best gear in your bank that your levels allow.");
             gearHead.Add(equipBestBtn);
             gear.Add(gearHead);
             var slots = Ui.Div("gear-slots");
@@ -246,7 +246,7 @@ namespace Rovlem.Unity.UI
                 if (worn != null) box.Add(ItemIcon.Make(worn, worn.Id, "icon-large"));
                 else box.Add(Ui.Div("gear-slot-empty"));
                 box.Add(Ui.Text(worn != null ? worn.Name : Gear.SlotName(kv.Key), "small", "gear-slot-name"));
-                box.tooltip = worn != null ? Gear.Describe(worn.Equip) + "\nClick to take off" : up ? "You have a " + best.Name + " for this slot" : "Empty";
+                HoverCard.Hint(box, worn != null ? Gear.Describe(worn.Equip) + "\nClick to take off" : up ? "You have a " + best.Name + " for this slot" : "Empty");
             }
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
@@ -258,7 +258,7 @@ namespace Rovlem.Unity.UI
             {
                 double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);
                 Ui.SetText(kv.Value, "You hit " + Format.Percent(hit) + "  ·  it hits " + Format.Percent(taken) + "  ·  ~" + Format.Seconds(Math.Round(CombatFormulas.SecondsPerKill(c, st, kv.Key))) + " per kill");
-                kv.Value.EnableInClassList("danger-text", taken > 0.5 && kv.Key.MaxHit * 2 >= PlayerHealth.Max(st));
+                kv.Value.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, kv.Key));
             }
         }
 
@@ -324,8 +324,8 @@ namespace Rovlem.Unity.UI
             double hp = PlayerHealth.Current(st);
             playerHp.Set(hp / maxHp);
             playerHp.EnableInClassList("low", PlayerHealth.IsLow(st));
-            if (new Stamp().Add((long)Math.Ceiling(hp)).Add(maxHp).Changed(ref hpStamp))
-                Ui.SetText(playerHpText, (int)Math.Ceiling(hp) + " / " + (int)maxHp + " HP");
+            if (new Stamp().Add(PlayerHealth.Shown(st)).Add(maxHp).Changed(ref hpStamp))
+                Ui.SetText(playerHpText, Ui.HpText(st) + " HP");
             playerSwing.Set(ca != null ? ca.PlayerSwing01 : 0);
 
             arena.EnableInClassList("idle", ca == null);

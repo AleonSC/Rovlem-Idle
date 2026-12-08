@@ -4,5 +4,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p Tools/Balance/out
-mcs -nologo -out:Tools/Balance/out/Balance.exe $(find Assets/Scripts/Core -name '*.cs') Tools/Balance/Balance.cs
+mcs -warnaserror -nologo -out:Tools/Balance/out/Balance.exe $(find Assets/Scripts/Core -name '*.cs') Tools/Balance/Balance.cs
 mono Tools/Balance/out/Balance.exe "$@"

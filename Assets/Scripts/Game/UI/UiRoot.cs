@@ -126,6 +126,7 @@ namespace Rovlem.Unity.UI
             skin.Apply(current == gameScreen ? Runner.Game : null);
             fx.Tick(current == gameScreen ? Runner.Game : null);
             cursor.Tick(current == gameScreen ? Runner.Game : null);
+            Carousel.TickAll(Time.unscaledDeltaTime); // every screen's lists, the profile picker's included
             if (current != null) current.Refresh();
             transitions.Tick();
             HoverCard.Tick();
@@ -151,7 +152,7 @@ namespace Rovlem.Unity.UI
             if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
             // Portrait canvas is 480 px wide, so its height is 480 / aspect: under 760 (3:4 tablets) the screens are squeezed.
             bool s = p && Screen.width > 0 && Screen.height * 480f / Screen.width < 760f;
-            if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short", s); }
+            if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short-screen", s); }
             if (portrait == p) return;
             portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.

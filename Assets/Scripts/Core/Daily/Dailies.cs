@@ -118,20 +118,24 @@ namespace Rovlem
             return 1 + StreakBonusPerDay * Math.Min(StreakBonusMaxDays, Math.Max(0, streak - 1));
         }
 
-        /// <summary>New day? Update the streak and roll tasks. True when something changed.</summary>
+        /// <summary>
+        /// New day? Update the streak and roll tasks. True when something changed. Days only move forward: a
+        /// clock set back keeps today's tasks and streak, so going forward and back can't be repeated for
+        /// fresh tasks (the same rule as <see cref="GameState.ClockHighUtc"/> for offline time).
+        /// </summary>
         public static bool Roll(Game g, DateTime utc)
         {
             var d = g.State.Daily;
             int day = DayOf(utc);
             // The streak counts days the player actually played: offline catch-up can roll a day's
             // tasks (in simulated time) but isn't a login.
-            if (!g.IsSimulating && day != d.LastLoginDay)
+            if (!g.IsSimulating && day > d.LastLoginDay)
             {
                 d.Streak = d.LastLoginDay == day - 1 ? d.Streak + 1 : 1;
                 d.LastLoginDay = day;
                 d.BestStreak = Math.Max(d.BestStreak, d.Streak);
             }
-            if (day == d.Day) return false;
+            if (day <= d.Day) return false;
             d.Day = day;
             d.BonusClaimed = false;
             d.Tasks.Clear();

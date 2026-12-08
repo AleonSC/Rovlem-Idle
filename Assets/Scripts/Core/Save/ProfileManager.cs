@@ -85,6 +85,15 @@ namespace Rovlem.Save
         /// </summary>
         public GameState Load(string id)
         {
+            var state = Read(id);
+            LastProfileId = id;
+            WriteIndex();
+            return state;
+        }
+
+        /// <summary>Reads a profile (backup fallback and quarantine included) without marking it as last played.</summary>
+        GameState Read(string id)
+        {
             string key = ProfilePrefix + id;
             string mainText = storage.Read(key);
             GameState state = null;
@@ -102,8 +111,6 @@ namespace Rovlem.Save
                     LoadWarning = "Your latest save was damaged, so the previous save was loaded. A little progress may be lost.";
                 }
             }
-            LastProfileId = id;
-            WriteIndex();
             return state;
         }
 
@@ -120,7 +127,7 @@ namespace Rovlem.Save
 
         public void Rename(string id, string newName)
         {
-            var state = Load(id);
+            var state = Read(id); // not Load: renaming a profile doesn't make it the last played one
             state.ProfileName = CleanName(newName);
             // Keep LastSavedUtc so renaming doesn't eat offline time.
             var lastSaved = state.LastSavedUtc;

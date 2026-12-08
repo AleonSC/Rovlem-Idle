@@ -36,7 +36,7 @@ namespace Rovlem.Unity.UI
             head.Add(col);
             var reset = Ui.Btn("Reset", () => { game.ResetTalents(skill.Id); Fill(body, game, skill, "Points refunded"); }, "btn-ghost", "btn-small");
             reset.SetEnabled(spent > 0);
-            reset.tooltip = "Take every point back. Free.";
+            HoverCard.Hint(reset, "Take every point back. Free.");
             head.Add(reset);
             body.Add(head);
             var note = Ui.Text(active ? "Active: you are fighting with " + skill.Name + "."
@@ -76,8 +76,8 @@ namespace Rovlem.Unity.UI
                 tile.Add(Ui.Text(t.Name, "talent-name"));
                 tile.Add(Ui.Text(rank > 0 ? t.Describe(rank) : t.Describe(1) + " per rank", "talent-desc"));
                 if (!open) tile.Add(Ui.Text("Needs " + need.Name + " " + t.RequiresRank, "talent-need"));
-                tile.tooltip = t.Name + ": " + t.Describe(1) + " per rank, up to " + t.Describe(t.MaxRank)
-                    + (why != null ? "\n" + why : "\nClick to spend a point");
+                HoverCard.Hint(tile, t.Name + ": " + t.Describe(1) + " per rank, up to " + t.Describe(t.MaxRank)
+                    + (why != null ? "\n" + why : "\nClick to spend a point"));
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     string reason;

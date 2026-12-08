@@ -10,6 +10,9 @@ namespace Rovlem
         /// <summary>HP now (a stored negative means full).</summary>
         public static double Current(GameState s) { return s.PlayerHp < 0 ? Max(s) : s.PlayerHp; }
 
+        /// <summary>HP as the UI shows it: rounded up, so it never reads 0 while you're still standing.</summary>
+        public static long Shown(GameState s) { return (long)Math.Ceiling(Current(s)); }
+
         /// <summary>Below the share of max HP the UI warns at.</summary>
         public static bool IsLow(GameState s) { return Current(s) < Max(s) * LowFraction; }
         public const double LowFraction = 0.3;
@@ -53,6 +56,7 @@ namespace Rovlem
                 st.PlayerHp = Math.Min(max, st.PlayerHp + food.Heal);
                 st.Stats.Add(Stat.FoodEaten, 1);
                 st.Stats.Add(Stat.HpHealed, st.PlayerHp - before);
+                game.RaiseFoodEaten(food);
             }
         }
     }

@@ -12,7 +12,8 @@ namespace Rovlem.Unity.UI
     public static class Art
     {
         public const int Px1 = 32, Px2 = 64, Px3 = 96;
-        static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
+        /// <summary>folder -> id -> texture (null when there is none), so a cached lookup builds no key string.</summary>
+        static readonly Dictionary<string, Dictionary<string, Texture2D>> cache = new Dictionary<string, Dictionary<string, Texture2D>>();
 
         /// <summary>Static caches survive play mode when domain reload is off: start each run clean.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -21,12 +22,13 @@ namespace Rovlem.Unity.UI
         public static Texture2D Load(string folder, string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
-            string key = folder + "/" + id;
+            Dictionary<string, Texture2D> byId;
+            if (!cache.TryGetValue(folder, out byId)) cache[folder] = byId = new Dictionary<string, Texture2D>();
             Texture2D tex;
-            if (cache.TryGetValue(key, out tex)) return tex;
-            tex = Resources.Load<Texture2D>("Art/" + key);
+            if (byId.TryGetValue(id, out tex)) return tex;
+            tex = Resources.Load<Texture2D>("Art/" + folder + "/" + id);
             if (tex != null) tex.filterMode = FilterMode.Point; // in case the importer rule didn't run
-            cache[key] = tex;
+            byId[id] = tex;
             return tex;
         }
 
@@ -90,6 +92,20 @@ namespace Rovlem.Unity.UI
             {
                 e.AddToClassList("sprite-missing");
                 e.Add(Ui.Text(Theme.Initials(fallbackName), "sprite-initials"));
+            }
+            return e;
+        }
+
+        /// <summary>A sprite element with nothing in it yet, for icons filled in later with <see cref="Set"/>
+        /// (no initials placeholder).</summary>
+        public static VisualElement Slot(int px, params string[] classes)
+        {
+            var e = Ui.Div(classes);
+            e.AddToClassList("sprite");
+            if (px > 0)
+            {
+                e.style.width = px;
+                e.style.height = px;
             }
             return e;
         }

@@ -87,6 +87,7 @@ namespace Rovlem.Unity
                 game.PetFound -= OnPet;
                 game.UpgradeBought -= OnBought;
                 game.AchievementUnlocked -= OnAchievement;
+                game.FoodEaten -= OnEat;
                 game.State.Bank.Changed -= OnBank;
             }
             game = g;
@@ -98,6 +99,7 @@ namespace Rovlem.Unity
                 game.PetFound += OnPet;
                 game.UpgradeBought += OnBought;
                 game.AchievementUnlocked += OnAchievement;
+                game.FoodEaten += OnEat;
                 game.State.Bank.Changed += OnBank;
             }
         }
@@ -130,8 +132,9 @@ namespace Rovlem.Unity
         {
             if (Quiet) return;
             if (itemId == ItemIds.Coins && delta > 0) Play("coin", 0.6f);
-            else if (delta == -1 && game.State.FoodItemId == itemId && game.CurrentAction is CombatAction) Play("eat", 0.7f);
         }
+
+        void OnEat(ItemDef food) { if (!Quiet) Play("eat", 0.7f); }
 
         // ---------------- playback ----------------
 

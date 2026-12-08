@@ -25,7 +25,7 @@ namespace Rovlem.Unity.UI
         readonly Button removeToggle;
         long amount = 100;
         bool removing;
-        string lastSearch;
+        string lastSearch = "", lastTyped;
         int bankVersion, builtVersion = -1;
 
         public bool Visible { get; private set; }
@@ -116,8 +116,9 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             if (!Visible || game == null) return;
-            string q = (search.value ?? "").Trim().ToLowerInvariant();
-            if (q != lastSearch || builtVersion != bankVersion) { lastSearch = q; Build(q); }
+            string typed = search.value ?? "";
+            if (typed != lastTyped) { lastTyped = typed; lastSearch = typed.Trim().ToLowerInvariant(); builtVersion = -1; }
+            if (builtVersion != bankVersion) Build(lastSearch);
             if (Time.frameCount % 10 == 0) Ui.SetText(debugText, debugLine());
         }
 
@@ -130,7 +131,7 @@ namespace Rovlem.Unity.UI
                 if (q.Length > 0 && !it.Name.ToLowerInvariant().Contains(q) && !it.Id.Contains(q)) continue;
                 var item = it;
                 var tile = Ui.Div("item-tile", "dev-tile");
-                tile.tooltip = it.Name + (removing ? ": click to remove " : ": click to add ") + Format.Whole(amount);
+                HoverCard.Hint(tile, it.Name + (removing ? ": click to remove " : ": click to add ") + Format.Whole(amount));
                 tile.Add(ItemIcon.Make(it, it.Id, "icon-large"));
                 tile.Add(Ui.Text(Format.Compact(game.State.Bank.Count(it.Id)), "item-count"));
                 tile.Add(Ui.Text(it.Name, "dev-tile-name"));

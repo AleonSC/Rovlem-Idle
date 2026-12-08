@@ -13,3 +13,7 @@ jobs:
         run: Tools/CompileCheck/check.sh
       - name: Core tests
         run: Tools/CoreTests/run.sh
+      - name: Balance tool builds and runs (it uses the real Core)
+        run: Tools/Balance/run.sh 1 > /dev/null
+      - name: Sprites match the generator (no hand-edited PNGs)
+        run: pip install --quiet pillow && python3 Tools/ArtGen/check.py

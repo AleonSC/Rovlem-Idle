@@ -5,11 +5,6 @@ using Rovlem.Util;
 
 namespace Rovlem.Save
 {
-    /// <summary>
-    /// GameState &lt;-&gt; JSON. Every save carries "version"; older saves run through
-    /// <see cref="Migrations"/> step by step before being read, so old profiles keep loading.
-    /// To change the format: bump <see cref="CurrentVersion"/>, add a migration from the old number.
-    /// </summary>
     /// <summary>The save is fine but was written by a newer build: never treat it as corrupt.</summary>
     public sealed class SaveTooNewException : FormatException
     {
@@ -17,6 +12,11 @@ namespace Rovlem.Save
         public SaveTooNewException(long version) : base("Save is from a newer game version (" + version + ")") { Version = version; }
     }
 
+    /// <summary>
+    /// GameState &lt;-&gt; JSON. Every save carries "version"; older saves run through
+    /// <see cref="Migrations"/> step by step before being read, so old profiles keep loading.
+    /// To change the format: bump <see cref="CurrentVersion"/>, add a migration from the old number.
+    /// </summary>
     public static class SaveSerializer
     {
         public const int CurrentVersion = 5;
@@ -549,6 +549,7 @@ namespace Rovlem.Save
             DateTime t;
             if (s != null && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out t))
                 return DateTime.SpecifyKind(t, DateTimeKind.Utc);
+            // A missing or unreadable date counts as "now": the safe side for lastSavedUtc (no offline time granted).
             return DateTime.UtcNow;
         }
 

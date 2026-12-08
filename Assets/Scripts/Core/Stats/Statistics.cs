@@ -24,6 +24,14 @@ namespace Rovlem
 
         public void Set(string key, double value) { counters[key] = value; }
 
+        /// <summary>The total of every counter whose key starts with <paramref name="prefix"/> ("item.sold." = items sold).</summary>
+        public double SumPrefix(string prefix)
+        {
+            double t = 0;
+            foreach (var kv in counters) if (kv.Key.StartsWith(prefix, System.StringComparison.Ordinal)) t += kv.Value;
+            return t;
+        }
+
         public IEnumerable<KeyValuePair<string, double>> All { get { return counters; } }
         public int Count { get { return counters.Count; } }
     }

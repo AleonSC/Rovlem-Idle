@@ -47,6 +47,7 @@
     --brand-shadow: #5a3f14;
     --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
+    --chart-grid: rgba(255, 255, 255, 0.08);
     --scene-sky: #232b38;
 }
 
@@ -201,8 +202,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .btn-ghost:hover { color: var(--text); background-color: var(--panel-3); }
 .btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-bright); }
 .btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
-.btn-toggle { color: var(--text-dim); }
-.btn-toggle.on { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 
 /* ---------------- Bars ---------------- */
 
@@ -663,12 +662,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
 .loot-name { font-size: 12px; flex-shrink: 1; }
 .loot-info { font-size: 11px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
-.rarity { font-size: 10px; -unity-font-style: bold; width: 62px; -unity-text-align: middle-right; }
-.rarity-always { color: var(--text-dim); }
-.rarity-common { color: var(--text); }
-.rarity-uncommon { color: var(--good); }
-.rarity-rare { color: var(--steel); }
-.rarity-veryrare { color: var(--pet); }
 .mastery-bar { height: 22px; margin-top: 8px; border-radius: 5px; }
 .mastery-bar > .bar-fill { opacity: 0.45; }
 .mastery-bar:hover { border-color: var(--steel-light); }
@@ -691,7 +684,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
-.lock-text {
+.node-card .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
@@ -1078,20 +1071,20 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .splash-bar { width: 240px; }
 .portrait .door-info { width: 92%; left: 4%; margin-left: 0; }
 .portrait .profile-side { width: auto; flex-grow: 1; padding: 18px 16px 16px 16px; }
-/* Short portrait (3:4 tablets; UiRoot sets .short under 760 px tall): a compact hero so ~3 slots show. */
-.short .profile-hero { padding: 14px 16px 12px 16px; }
-.short .brand { margin-bottom: 6px; }
-.short .brand-title { font-size: 32px; letter-spacing: 6px; }
-.short .brand-subtitle { display: none; }
-.short .hero-stage, .short .hero-sprite { width: 96px; height: 96px; }
-.short .hero-stage { margin-bottom: 6px; }
-.short .hero-glow { height: 14px; }
-.short .hero-name { font-size: 22px; }
-.short .hero-level { margin: 2px 0 8px 2px; }
-.short .hero-skills { margin-bottom: 8px; }
-.short .btn.hero-continue { height: 40px; font-size: 16px; }
-.short .hero-stat { margin-top: 6px; }
-.short .profile-side { padding-top: 12px; }
+/* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a compact hero so ~3 slots show. */
+.portrait.short-screen .profile-hero { padding: 14px 16px 12px 16px; }
+.portrait.short-screen .brand { margin-bottom: 6px; }
+.portrait.short-screen .brand-title { font-size: 32px; letter-spacing: 6px; }
+.portrait.short-screen .brand-subtitle { display: none; }
+.portrait.short-screen .hero-stage, .portrait.short-screen .hero-sprite { width: 96px; height: 96px; }
+.portrait.short-screen .hero-stage { margin-bottom: 6px; }
+.portrait.short-screen .hero-glow { height: 14px; }
+.portrait.short-screen .hero-name { font-size: 22px; }
+.portrait.short-screen .hero-level { margin: 2px 0 8px 2px; }
+.portrait.short-screen .hero-skills { margin-bottom: 8px; }
+.portrait.short-screen .btn.hero-continue { height: 40px; font-size: 16px; }
+.portrait.short-screen .hero-stat { margin-top: 6px; }
+.portrait.short-screen .profile-side { padding-top: 12px; }
 .portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
 .portrait .topbar-brand { display: none; }
 .portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }
@@ -1206,6 +1199,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-tile { width: 84px; }
 .portrait .shop-detail { flex-wrap: wrap; }
 .portrait .shop-detail-icon { width: 64px; height: 64px; }
+/* Wraps a Buy button so its hint (why it can't be bought) still shows while the button is disabled. */
+.buy-wrap { align-self: flex-start; }
+.shop-detail .buy-wrap { align-self: center; }
 .boost-pill {
     margin-left: auto; padding: 4px 10px; border-radius: 10px; background-color: var(--panel-3);
     border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright); -unity-font-style: bold;
@@ -1393,12 +1389,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .volume-pct { width: 40px; -unity-text-align: middle-right; }
 .scene-popup-danger { color: var(--danger); }
 
-/* Item hover card (ItemTooltip.cs) */
+/* Hover card (HoverCard.cs) */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
     position: absolute; width: 300px; padding: 10px 12px;
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
+/* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text. */
+.item-tooltip.hint { width: auto; max-width: 300px; padding: 6px 10px; }
+.tooltip-hint { white-space: normal; font-size: 12px; color: var(--text); }
 .tooltip-head { align-items: center; margin-bottom: 6px; }
 .tooltip-head .header-col { margin-left: 8px; }
 .tooltip-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
@@ -1699,7 +1698,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Danger and toggle buttons mean something: they keep their colours under every button cosmetic. */
 .app .btn.btn-danger { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .app .btn.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
-.app .btn.btn-toggle.on { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 /* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
@@ -1731,7 +1729,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .button_scroll .btn.btn-primary.btn-small { padding: 3px 18px 7px 18px; }
 .button_scroll .btn.btn-primary.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
 /* Danger and toggled-on buttons drop the sprite, so they keep the plain small padding. */
-.app .btn.btn-danger.btn-small, .app .btn.btn-toggle.on.btn-small { padding: 4px 11px; }
+.app .btn.btn-danger.btn-small { padding: 4px 11px; }
 /* Iron's wide padding is for normal buttons: compact ones keep their own (it would otherwise beat them). */
 .button_iron .queue-add { padding-left: 8px; padding-right: 8px; }
 .button_iron .tab { padding-left: 16px; padding-right: 16px; }
@@ -1902,6 +1900,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .graphs-stat-value { font-size: 22px; -unity-font-style: bold; color: var(--gold-bright); }
 .graphs-frame { height: 260px; padding: 6px 8px 20px 52px; border-radius: 8px; background-color: var(--panel-2); }
 .line-chart { flex-grow: 1; }
+/* Never drawn: LineChart reads its background colour for the grid lines. */
+.chart-grid { position: absolute; width: 0; height: 0; visibility: hidden; background-color: var(--chart-grid); }
 .chart-y { position: absolute; left: -48px; width: 42px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; }
 .chart-y-top { top: 0; }
 .chart-y-mid { top: 50%; }

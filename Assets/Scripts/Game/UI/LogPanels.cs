@@ -407,12 +407,7 @@ namespace Rovlem.Unity.UI
             return t;
         }
 
-        double Sum(string prefix)
-        {
-            double t = 0;
-            foreach (var kv in game.State.Stats.All) if (kv.Key.StartsWith(prefix, StringComparison.Ordinal)) t += kv.Value;
-            return t;
-        }
+        double Sum(string prefix) { return game.State.Stats.SumPrefix(prefix); }
 
         VisualElement Card(string title)
         {

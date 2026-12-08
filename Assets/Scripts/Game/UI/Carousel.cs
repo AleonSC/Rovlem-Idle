@@ -182,11 +182,11 @@ namespace Rovlem.Unity.UI
         float Axis(Vector3 p) { return horizontal ? p.x : p.y; }
         float Cross(Vector3 p) { return horizontal ? p.y : p.x; }
 
-        /// <summary>Text boxes (and anything marked <c>no-drag</c>) keep their own drags.</summary>
+        /// <summary>Text boxes keep their own drags (selecting text).</summary>
         static bool IsControl(VisualElement e)
         {
             for (; e != null; e = e.parent)
-                if (e is TextField || e.ClassListContains("no-drag")) return true;
+                if (e is TextField) return true;
             return false;
         }
 

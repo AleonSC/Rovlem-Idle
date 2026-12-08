@@ -24,6 +24,8 @@ namespace Rovlem.Unity.UI
     /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
     /// hover, follows the pointer, stays on screen, hides on click (back after a pause) or when the element
     /// leaves the screen.
+    /// The same card also shows plain one-line hints (<see cref="Hint{T}(T, string)"/>): Unity's own
+    /// <c>tooltip</c> only works in the editor, so nothing in the UI uses it.
     /// One card for the whole UI: <see cref="UiRoot"/> calls <see cref="Install"/> and <see cref="Tick"/>.
     /// </summary>
     public static class HoverCard
@@ -39,6 +41,11 @@ namespace Rovlem.Unity.UI
         static GameContent wikiFor;
         static VisualElement target;
         static Func<HoverRef> source;
+        static Func<string> hintSource;
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, HintHolder> hints =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, HintHolder>();
+
+        sealed class HintHolder { public string Text; }
         static float showAt = -1;
         static Vector2 pointer;
         static bool shown;
@@ -79,11 +86,38 @@ namespace Rovlem.Unity.UI
             return Attach(e, () => r);
         }
 
+        /// <summary>
+        /// A plain text hint while the pointer is over <paramref name="e"/> (works on the profile picker too).
+        /// Call again to change the text; null or empty shows nothing. Disabled elements get no pointer
+        /// events, so put the hint on an enabled parent when the reason for being disabled is the hint.
+        /// </summary>
+        public static T Hint<T>(T e, string text) where T : VisualElement
+        {
+            HintHolder h;
+            if (!hints.TryGetValue(e, out h))
+            {
+                h = new HintHolder();
+                hints.Add(e, h);
+                var holder = h;
+                Listen(e, null, () => holder.Text);
+            }
+            if (h.Text != text)
+            {
+                h.Text = text;
+                if (target == e) Rearm(); // rebuilt with the new text after the delay
+            }
+            return e;
+        }
+
         /// <summary>For elements whose subject changes (the top bar's action icon, the fight's monster).</summary>
         public static T Attach<T>(T e, Func<HoverRef> what) where T : VisualElement
         {
-            e.tooltip = null; // Unity's own tooltip would only show in the editor anyway
-            e.RegisterCallback<PointerEnterEvent>(ev => Enter(e, what, ev.position));
+            return Listen(e, what, null);
+        }
+
+        static T Listen<T>(T e, Func<HoverRef> what, Func<string> hint) where T : VisualElement
+        {
+            e.RegisterCallback<PointerEnterEvent>(ev => { Enter(e, what, ev.position); hintSource = hint; });
             e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e) { pointer = ev.position; if (shown) Place(); } });
             e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e) Hide(); });
             e.RegisterCallback<PointerDownEvent>(ev => { if (target == e) Rearm(); }, TrickleDown.TrickleDown);
@@ -113,6 +147,7 @@ namespace Rovlem.Unity.UI
         {
             target = null;
             source = null;
+            hintSource = null;
             showAt = -1;
             shown = false;
             if (card != null) Ui.Show(card, false);
@@ -122,15 +157,25 @@ namespace Rovlem.Unity.UI
         public static void Tick()
         {
             if (target == null || card == null) return;
-            if (game == null || target.panel == null) { Hide(); return; }
+            if ((game == null && hintSource == null) || target.panel == null) { Hide(); return; }
             if (!shown && Time.unscaledTime >= showAt)
             {
-                if (!Build(source())) { Hide(); return; }
+                if (!(hintSource != null ? BuildHint(hintSource()) : Build(source()))) { Hide(); return; }
                 shown = true;
                 Ui.Show(card, true);
                 layer.BringToFront();
                 Place();
             }
+        }
+
+        static bool BuildHint(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            card.Clear();
+            card.EnableInClassList("hint", true);
+            card.Add(Ui.Text(text, "tooltip-hint"));
+            NoPicking(card);
+            return true;
         }
 
         static bool Build(HoverRef r)
@@ -141,6 +186,7 @@ namespace Rovlem.Unity.UI
                 : wiki.Tip(r.Kind, r.Id, game);
             if (tip == null) return false;
             card.Clear();
+            card.EnableInClassList("hint", false);
             Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster);
             card.Add(Ui.Text("Full details in the wiki", "dim", "small", "tooltip-foot"));
             NoPicking(card);
