@@ -48,7 +48,7 @@ namespace Rovlem.Unity.UI
             xpText = Ui.Text("", "dim", "small");
             col.Add(xpText);
             header.Add(col);
-            boostText = Ui.Text("", "boost-pill");
+            boostText = Ui.Text("", "boost-pill", "hidden");
             boostText.tooltip = "Speed from the shop: workers, tools and know-how";
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
@@ -115,7 +115,9 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(xpText, lvl >= XpTable.MaxLevel
                     ? Format.Whole(ss.Xp) + " xp · max level"
                     : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
-                Ui.SetText(boostText, ShopPanel.BoostSummary(game.Boosts(skill.Id)));
+                string boost = ShopPanel.BoostSummary(game.Boosts(skill.Id));
+                Ui.SetText(boostText, boost);
+                Ui.Show(boostText, boost.Length > 0);
             }
             if (hasTheft)
             {
