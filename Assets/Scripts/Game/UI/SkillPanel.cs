@@ -261,7 +261,8 @@ namespace Rovlem.Unity.UI
                 mrow.Add(masteryText);
                 var treeBtn = Art.Sprite(Art.Load("Ui", "icon_mastery"), 0, "M", "mastery-tree-btn");
                 treeBtn.tooltip = "Mastery bonuses";
-                treeBtn.RegisterCallback<ClickEvent>(e =>
+                // The whole bar opens the mastery tree, not just the icon.
+                masteryBar.RegisterCallback<ClickEvent>(e =>
                 {
                     e.StopPropagation();
                     MasteryTree.Open(treeBtn, panel.game, node);
