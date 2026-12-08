@@ -174,7 +174,7 @@ namespace Rovlem.Unity.UI
                 slots.Add(box);
             }
             gear.Add(slots);
-            gear.Add(Ui.Text("Smith gear from bars, craft staffs for Magic, or get rare pieces from monsters. Wear it from the bank or with Equip best.", "dim", "small", "gear-hint"));
+            gear.Add(Ui.Text("Smith gear from bars, or get rare pieces from monsters. Wear it from the bank or with Equip best.", "dim", "small", "gear-hint"));
             scroll.Add(gear);
 
             // ---- Monsters ----
@@ -262,7 +262,7 @@ namespace Rovlem.Unity.UI
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
             var t = Gear.Totals(c, st);
-            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + (spell != null ? (spell.Accuracy + t.MagicAccuracy) + " (" + spell.Name + (t.MagicAccuracy > 0 ? " + staff" : "") + ")" : t.Accuracy.ToString()) + "  ·  defence +" + t.Defence);
+            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + (spell != null ? spell.Accuracy + " (" + spell.Name + ")" : t.Accuracy.ToString()) + "  ·  defence +" + t.Defence);
             foreach (var kv in oddsTexts)
             {
                 double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);

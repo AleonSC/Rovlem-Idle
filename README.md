@@ -46,9 +46,6 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Bolt (1), Water Bolt (10), Earth Bolt (20), Fire Bolt (30), Storm Blast (45), Frost Blast (60), Void Wave (75),
   Soul Surge (90), max hit 25 to 210. Pick one in Combat → Spell (chips show casts left). Saved as `"spell"` in
   `"combat"`; a spell above your level falls back to Air Bolt.
-  - **Staffs** (Crafting 20-85, `ContentDb.StaffRecipes`): 6 logs + 20 glyphs, oak to elderwood. Worn in the Weapon
-    slot at Magic 1/20/35/50/65/80: +8 to +58 magic accuracy and +5% to +25% spell max hit (`EquipStats.MagicAccuracy`,
-    `MagicDamage`). Nothing for melee; Equip best picks a staff in the Magic style and a sword otherwise.
   Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
   Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.

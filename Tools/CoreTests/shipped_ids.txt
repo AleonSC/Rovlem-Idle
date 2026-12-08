@@ -261,12 +261,6 @@ item salmon
 item sapphire
 item sapphire_ring
 item shrimp
-item staff_elderwood
-item staff_ironwood
-item staff_maple
-item staff_oak
-item staff_willow
-item staff_yew
 item starsteel_amulet
 item starsteel_helmet
 item starsteel_platebody
@@ -316,12 +310,6 @@ node craft_bronze_amulet
 node craft_duskite_amulet
 node craft_iron_amulet
 node craft_sapphire_ring
-node craft_staff_elderwood
-node craft_staff_ironwood
-node craft_staff_maple
-node craft_staff_oak
-node craft_staff_willow
-node craft_staff_yew
 node craft_starsteel_amulet
 node craft_steel_amulet
 node craft_totem_elderwood

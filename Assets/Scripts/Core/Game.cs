@@ -694,14 +694,13 @@ namespace Rovlem
         /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.</summary>
         public ItemDef BestFor(EquipSlot slot)
         {
-            bool magic = State.CombatStyle == CombatStyle.Magic; // a staff for magic, a sword otherwise
             var worn = Content.Item(Gear.Worn(State, slot));
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
                 if (it == null || it.Equip == null || it.Equip.Slot != slot || Gear.CanWear(Content, State, it.Id) != null) continue;
-                if (best == null || Gear.Score(it.Equip, magic) > Gear.Score(best.Equip, magic)) best = it;
+                if (best == null || Gear.Score(it.Equip) > Gear.Score(best.Equip)) best = it;
             }
             return best;
         }
