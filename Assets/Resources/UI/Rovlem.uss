@@ -699,8 +699,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stat-cell { font-size: 13px; }
 .stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px. */
-.portrait .log-section { padding: 10px; }
+/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px
+   (4 px to spare for the thicker frame cosmetics). */
+.portrait .log-section { padding: 8px; }
 .portrait .stat-cell-num { width: 52px; font-size: 10px; }
 .portrait .stat-cell-name { width: 70px; font-size: 11px; }
 .portrait .stat-cell-name > .inline-icon { display: none; }
@@ -875,6 +876,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
 .shop-group-head .dim { margin-left: 10px; }
 .upgrade-card { border-left-width: 3px; justify-content: space-between; }
+/* The skill-colour stripe beats frame cosmetics that set a border width. */
+.app .card.upgrade-card { border-left-width: 3px; }
 /* Keeps its thick left edge under frame cosmetics that set border-width (they'd otherwise beat .upgrade-card). */
 .app .upgrade-card { border-left-width: 3px; }
 .upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }

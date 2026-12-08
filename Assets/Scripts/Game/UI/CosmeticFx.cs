@@ -226,7 +226,18 @@ namespace Rovlem.Unity.UI
             if (box.width < 4 || box.height < 4) return;
             var c = probe.resolvedStyle;
             FxDraw.Paint(ctx.painter2D, Kind, box, host.resolvedStyle.borderTopLeftRadius,
-                Mathf.Max(1f, host.resolvedStyle.borderLeftWidth), c.color, c.borderLeftColor, c.borderRightColor, CosmeticFx.Now);
+                Mathf.Max(1f, host.resolvedStyle.borderLeftWidth), c.color, c.borderLeftColor, c.borderRightColor, CosmeticFx.Now,
+                Clips(host));
+        }
+
+        /// <summary>Cards with <c>overflow: hidden</c> in Rovlem.uss (to round their art's corners): anything drawn
+        /// outside them is cut off, so their glows go inward instead. Keep in step with the USS.</summary>
+        static readonly string[] clippingCards = { "node-card", "monster-card", "pet-card", "cosmetic-card" };
+
+        static bool Clips(VisualElement e)
+        {
+            foreach (var c in clippingCards) if (e.ClassListContains(c)) return true;
+            return false;
         }
     }
 
@@ -240,7 +251,8 @@ namespace Rovlem.Unity.UI
 
         /// <summary>Draw <paramref name="kind"/> in <paramref name="box"/> (local space) with corner radius
         /// <paramref name="r"/>, border width <paramref name="bw"/> and colours a, b, c.</summary>
-        internal static void Paint(Painter2D p, FxKind kind, Rect box, float r, float bw, Color a, Color b, Color c, float t)
+        internal static void Paint(Painter2D p, FxKind kind, Rect box, float r, float bw, Color a, Color b, Color c, float t,
+            bool clipped = false)
         {
             switch (kind)
             {
@@ -250,12 +262,12 @@ namespace Rovlem.Unity.UI
                     Comet(p, box, r, bw, t * 0.42f + 0.5f, b, b);
                     break;
                 case FxKind.Prism: Prism(p, box, r, bw, t); break;
-                case FxKind.Glow: Glow(p, box, r, a, 0.6f + 0.4f * Mathf.Sin(t * 2.4f)); break;
+                case FxKind.Glow: Glow(p, box, r, a, 0.6f + 0.4f * Mathf.Sin(t * 2.4f), clipped); break;
                 case FxKind.Flicker:
                 {
                     float f = FlickerLevel(t);
                     Ring(p, box, r, bw * 0.5f, Theme.With(a, f), 2f);
-                    Glow(p, box, r, a, f);
+                    Glow(p, box, r, a, f, clipped);
                     break;
                 }
                 case FxKind.Corners: Corners(p, box, a, 3f + 2f * Mathf.Sin(t * 2.6f)); break;
@@ -274,10 +286,10 @@ namespace Rovlem.Unity.UI
                     Ring(p, box, r, bw + 4f, Theme.With(b, hum), 2f);
                     Ring(p, box, r, bw + 4f, Theme.With(b, 0.25f * hum), 6f);
                     Ring(p, box, r, bw + 1.5f, Theme.With(a, 0.35f * hum), 3f);
-                    Glow(p, box, r, a, 0.5f * hum);
+                    Glow(p, box, r, a, 0.5f * hum, clipped);
                     break;
                 }
-                case FxKind.Aurora: Aurora(p, box, r, t); break;
+                case FxKind.Aurora: Aurora(p, box, r, t, clipped); break;
                 case FxKind.Embers: Embers(p, box, t, a, b, c); break;
                 case FxKind.Stars: Stars(p, box, t, a, b); break;
                 case FxKind.Grid: Grid(p, box, t, a, b); break;
@@ -386,13 +398,14 @@ namespace Rovlem.Unity.UI
             }
         }
 
-        /// <summary>Soft light along the edge: rings fading inward, plus outward (shown where the host doesn't clip).</summary>
-        static void Glow(Painter2D p, Rect box, float radius, Color col, float level)
+        /// <summary>Soft light along the edge: rings fading inward, plus outward. On a <paramref name="clipped"/> host the
+        /// outward half would be cut off, so it goes inward too (a deeper inner glow).</summary>
+        static void Glow(Painter2D p, Rect box, float radius, Color col, float level, bool clipped)
         {
             for (int k = 0; k < 4; k++)
             {
                 Ring(p, box, radius, 1f + k * 2f, Theme.With(col, 0.32f * level * (1f - k / 4f)), 2.5f);
-                Ring(p, box, radius, -2f - k * 2.5f, Theme.With(col, 0.3f * level * (1f - k / 4f)), 3f);
+                Ring(p, box, radius, clipped ? 9f + k * 2.5f : -2f - k * 2.5f, Theme.With(col, 0.3f * level * (1f - k / 4f)), 3f);
             }
         }
 
@@ -474,11 +487,11 @@ namespace Rovlem.Unity.UI
             p.Fill();
         }
 
-        static void Aurora(Painter2D p, Rect box, float radius, float t)
+        static void Aurora(Painter2D p, Rect box, float radius, float t, bool clipped)
         {
             for (int ring = 0; ring < 3; ring++)
             {
-                Outline(box, radius, ring < 2 ? 2f + ring * 3f : -4f);
+                Outline(box, radius, ring < 2 ? 2f + ring * 3f : clipped ? 11f : -4f);
                 float total = Length;
                 const int n = 24;
                 for (int i = 0; i < n; i++)
