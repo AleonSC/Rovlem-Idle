@@ -550,10 +550,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stat-cell { font-size: 13px; }
 .stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-/* Portrait: icon only for the skill (the name doesn't fit next to 7 columns). */
-.portrait .stat-cell-num { width: 54px; font-size: 10px; }
-.portrait .stat-cell-name { width: 40px; }
-.portrait .stat-cell-name > Label { display: none; }
+/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px. */
+.portrait .log-section { padding: 10px; }
+.portrait .stat-cell-num { width: 52px; font-size: 10px; }
+.portrait .stat-cell-name { width: 70px; font-size: 11px; }
+.portrait .stat-cell-name > .inline-icon { display: none; }
 .portrait .stat-table-head .stat-cell { font-size: 10px; letter-spacing: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
 
