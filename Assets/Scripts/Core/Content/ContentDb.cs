@@ -161,6 +161,19 @@ namespace Rovlem
             Cosmetic(c, "button_glitch", "Glitch", CosmeticSlot.Button, 150000, "Split pink and cyan text that jitters now and then.");
             Cosmetic(c, "button_pixel", "8-bit", CosmeticSlot.Button, 75000, "Chunky pixel blocks to match the sprites.");
             Cosmetic(c, "button_shine", "Shine Sweep", CosmeticSlot.Button, 100000, "Gold with a glint that sweeps across.");
+            Cosmetic(c, "cursor_system", "System pointer", CosmeticSlot.Cursor, 0, "Your computer's own pointer.", true);
+            Cosmetic(c, "cursor_gilded_arrow", "Gilded Arrow", CosmeticSlot.Cursor, 50000, "The classic pointer in polished gold.");
+            Cosmetic(c, "cursor_gauntlet", "Iron Gauntlet", CosmeticSlot.Cursor, 75000, "A plated fist with one finger out. Turns gold over buttons.");
+            Cosmetic(c, "cursor_sword", "Sword", CosmeticSlot.Cursor, 75000, "Point with the tip of a blade.");
+            Cosmetic(c, "cursor_quill", "Quill", CosmeticSlot.Cursor, 100000, "A scribe's feather. Leaves an ink blot on click.");
+            Cosmetic(c, "cursor_wand", "Wand", CosmeticSlot.Cursor, 150000, "A twinkling star tip that sparks on click.");
+            Cosmetic(c, "cursor_pickaxe", "Pickaxe", CosmeticSlot.Cursor, 75000, "The miner's tool, tip first.");
+            Cosmetic(c, "cursor_torch", "Torch", CosmeticSlot.Cursor, 150000, "A flickering flame lights the way.");
+            Cosmetic(c, "cursor_glove", "8-bit Glove", CosmeticSlot.Cursor, 75000, "A white retro glove with a green cuff.");
+            Cosmetic(c, "cursor_neon_arrow", "Neon Arrow", CosmeticSlot.Cursor, 100000, "A cyan tube outline.");
+            Cosmetic(c, "cursor_crosshair", "Neon Crosshair", CosmeticSlot.Cursor, 150000, "A pink reticle that pulses on every click.");
+            Cosmetic(c, "cursor_comet", "Comet", CosmeticSlot.Cursor, 200000, "A bright arrow that leaves a trail as it moves.");
+            Cosmetic(c, "cursor_rune_ring", "Rune Ring", CosmeticSlot.Cursor, 200000, "A violet reticle with runes, slowly turning.");
 
             // Last, so every skill, monster and pet above gets its achievements.
             Achievements.AddDefaults(c);

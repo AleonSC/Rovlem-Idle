@@ -16,6 +16,8 @@ namespace Rovlem
         Background,
         /// <summary>Button look (plain and main buttons; danger and toggle buttons keep their colours).</summary>
         Button,
+        /// <summary>Mouse pointer (a pixel sprite; the default is the system pointer).</summary>
+        Cursor,
     }
 
     /// <summary>

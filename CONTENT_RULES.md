@@ -108,6 +108,9 @@ pass. Finish the content instead.
     tile in `BACKGROUNDS` in `Tools/ArtGen/artgen.py`.
   - Button: `.button_<name> .btn` and `.button_<name> .btn-primary`, each paired with `.btn-swatch.button_<name>`
     (`.btn-swatch.primary.button_<name>`). Danger and toggle buttons are re-asserted after the block: keep that.
+  - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `artgen.py` (`Art/Cursors/<id>`, extra frames
+    `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
+    (`Game/UI/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
 - [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in "Cosmetics". A new kind of motion is a
       new `FxKind` and a case in `FxLayer.Draw`.

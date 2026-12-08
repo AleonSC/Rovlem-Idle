@@ -26,6 +26,7 @@ namespace Rovlem.Unity.UI
         GameScreen gameScreen;
         Skin skin;
         CosmeticFx fx;
+        CursorSkin cursor;
         Panel current;
         bool? portrait;
         bool narrow;
@@ -57,6 +58,7 @@ namespace Rovlem.Unity.UI
             skin = new Skin(app);
             fx = new CosmeticFx(app);
             HoverCard.Install(root);
+            cursor = new CursorSkin(root);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
@@ -119,6 +121,7 @@ namespace Rovlem.Unity.UI
             UpdateOrientation();
             skin.Apply(current == gameScreen ? Runner.Game : null);
             fx.Tick(current == gameScreen ? Runner.Game : null);
+            cursor.Tick(current == gameScreen ? Runner.Game : null);
             if (current != null) current.Refresh();
             HoverCard.Tick();
         }
