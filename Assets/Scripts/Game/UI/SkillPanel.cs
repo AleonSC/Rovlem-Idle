@@ -70,7 +70,11 @@ namespace Rovlem.Unity.UI
                 Root.Add(hp);
             }
 
-            Root.Add(Ui.Text(hasTheft
+            bool style = CombatStyle.IsStyle(skill.Id);
+            Root.Add(Ui.Text(style
+                ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
+                : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
+                : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
@@ -85,6 +89,16 @@ namespace Rovlem.Unity.UI
                 grid.Add(card.Root);
             }
             scroll.Add(grid);
+            if (style)
+            {
+                // Combat styles have no nodes: their page is the skill tree.
+                var treeCard = Ui.Div("card", "skilltree-card");
+                treeCard.Add(Ui.Text("Skill tree", "node-title"));
+                tree = SkillTree.Build(game, skill);
+                treeCard.Add(tree);
+                scroll.Add(treeCard);
+                game.EquipmentChanged += RedrawTree;
+            }
             Root.Add(scroll);
 
             onCompleted = info =>
@@ -98,14 +112,25 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
+            if (tree != null) game.EquipmentChanged -= RedrawTree;
             scene.Unbind();
         }
+
+        VisualElement tree;
+        int treeLevel = -1;
+
+        void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
 
         public override void Refresh()
         {
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;
+            if (tree != null && lvl != treeLevel)
+            {
+                if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
+                treeLevel = lvl;
+            }
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
             // Upgrades and levels change the speed shown on every card, so they redo the cards' text too.
             bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Changed(ref headStamp);

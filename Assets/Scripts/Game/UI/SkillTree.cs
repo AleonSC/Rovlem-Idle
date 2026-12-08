@@ -12,10 +12,19 @@ namespace Rovlem.Unity.UI
         {
             var skill = game.Content.Skill(skillId);
             if (skill == null) return;
+            Popup.Open(from, skill.Name + " skill tree", Build(game, skill), "skilltree-popup");
+        }
+
+        /// <summary>The tree as an element to put anywhere (the Melee, Ranged and Magic pages show it inline).</summary>
+        public static VisualElement Build(Game game, SkillDef skill)
+        {
             var body = Ui.Div("skilltree");
             Fill(body, game, skill, null);
-            Popup.Open(from, skill.Name + " skill tree", body, "skilltree-popup");
+            return body;
         }
+
+        /// <summary>Redraw a tree made by <see cref="Build"/> (after a level-up or a weapon change).</summary>
+        public static void Redraw(VisualElement body, Game game, SkillDef skill) { Fill(body, game, skill, null); }
 
         static void Fill(VisualElement body, Game game, SkillDef skill, string message)
         {
