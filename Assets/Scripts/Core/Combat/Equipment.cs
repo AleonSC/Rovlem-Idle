@@ -16,7 +16,7 @@ namespace Rovlem
         public int Accuracy;
         public int Strength;
         public int Defence;
-        /// <summary>Skill whose level is needed to wear it: Attack for weapons, Defence for armour.</summary>
+        /// <summary>Skill whose level is needed to wear it (Melee for now).</summary>
         public string SkillId;
         public int Level = 1;
     }

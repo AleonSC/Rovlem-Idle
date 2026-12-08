@@ -163,13 +163,7 @@ namespace Rovlem.Unity
         void DrawCombat(Game g)
         {
             var st = g.State;
-            GUILayout.Label("Combat   Attack " + st.Level(SkillIds.Attack) + "  Strength " + st.Level(SkillIds.Strength)
-                + "  Defence " + st.Level(SkillIds.Defence) + "  Hitpoints " + st.Level(SkillIds.Hitpoints));
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Style:", GUILayout.Width(40));
-            foreach (CombatStyle style in Enum.GetValues(typeof(CombatStyle)))
-                if (GUILayout.Toggle(st.CombatStyle == style, style.ToString(), "button")) g.SetCombatStyle(style);
-            GUILayout.EndHorizontal();
+            GUILayout.Label("Combat   Melee " + st.Level(SkillIds.Melee) + "  Hitpoints " + st.Level(SkillIds.Hitpoints));
             GUILayout.BeginHorizontal();
             GUILayout.Label("Food:", GUILayout.Width(40));
             if (GUILayout.Toggle(st.FoodItemId == null, "None", "button")) g.SetFood(null);

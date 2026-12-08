@@ -103,7 +103,7 @@ static class Balance
             foreach (var gearMetal in su.Gear == "" ? new[] { "" } : new[] { "", su.Gear })
             {
                 var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3));
-                foreach (var sk in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
+                foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints })
                     g.State.Skill(sk).Xp = XpTable.XpForLevel(Math.Max(sk == SkillIds.Hitpoints ? 10 : 1, su.L));
                 if (gearMetal != "")
                 {

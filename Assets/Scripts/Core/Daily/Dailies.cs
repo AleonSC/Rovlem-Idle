@@ -243,9 +243,9 @@ namespace Rovlem
                 pool.Add(new DailyTask { Kind = DailyKind.Train, SkillId = skill.Id, Amount = 60L * (rnd.Next(3) == 0 ? 30 : rnd.Next(2) == 0 ? 20 : 15), RewardCoins = reward });
             }
             pool.Add(new DailyTask { Kind = DailyKind.Sell, Amount = Nice(300 + 40.0 * s.TotalLevel(c)), RewardCoins = reward });
-            // Fight something you can beat: the toughest monster at or below your combat levels.
+            // Fight something you can beat: the toughest monster at or below your Melee level.
             MonsterDef foe = null;
-            int combat = Math.Max(s.Level(SkillIds.Attack), s.Level(SkillIds.Defence));
+            int combat = s.Level(SkillIds.Melee);
             foreach (var m in c.MonsterList) if (m.AttackLevel <= combat + 3 && (foe == null || m.Hitpoints > foe.Hitpoints)) foe = m;
             // Roughly 10-15 minutes of fighting: a kill takes about HP/4 seconds plus the respawn.
             if (foe != null) pool.Add(new DailyTask { Kind = DailyKind.Kill, TargetId = foe.Id, Amount = Nice(Math.Max(5, 600 / (foe.Hitpoints / 4.0 + GameRules.MonsterRespawnSeconds))), RewardCoins = reward });

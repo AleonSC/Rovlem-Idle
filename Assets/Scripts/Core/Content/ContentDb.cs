@@ -50,13 +50,13 @@ namespace Rovlem
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
-            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, SkillIds.Defence, 30);
-            Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Attack, 40);
-            Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, SkillIds.Defence, 50);
-            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, SkillIds.Defence, 55);
-            Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Attack, 65);
-            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, SkillIds.Defence, 75);
-            Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Attack, 85);
+            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, SkillIds.Melee, 30);
+            Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Melee, 40);
+            Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, SkillIds.Melee, 50);
+            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, SkillIds.Melee, 55);
+            Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
+            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, SkillIds.Melee, 75);
+            Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
@@ -137,9 +137,7 @@ namespace Rovlem
             CraftingRecipes(c, crafting);
 
             // ---- Combat skills ----
-            Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
-            Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat, "#a8743a");
-            Skill(c, SkillIds.Defence, "Defence", SkillKind.Combat, "#6489b3");
+            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f");
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b");
 
             // ---- Monsters (HP is x10 scale like the player's) ----
@@ -235,9 +233,7 @@ namespace Rovlem
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
-            Pet(c, SkillIds.Attack, "Fang the Wolf Pup", SkillIds.Attack, "Bites first, asks questions never.");
-            Pet(c, SkillIds.Strength, "Brute the Boar", SkillIds.Strength, "Charges at anything, including walls.");
-            Pet(c, SkillIds.Defence, "Shellby the Tortoise", SkillIds.Defence, "Has never once been in a hurry.");
+            Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
@@ -386,7 +382,7 @@ namespace Rovlem
         sealed class GearRecipe { public ItemDef Item; public string Bar; public int Bars, Level; public double XpPerBar; }
 
         /// <summary>
-        /// Sword, helmet, shield, platelegs and platebody in each metal. Weapons need Attack, armour Defence, at the
+        /// Sword, helmet, shield, platelegs and platebody in each metal. All need Melee, at the
         /// tier's level (1/10/20/40/60). Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
@@ -410,7 +406,7 @@ namespace Rovlem
                     double mult = t.Mult;
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
-                        p.Slot == EquipSlot.Weapon ? SkillIds.Attack : SkillIds.Defence, t.Wear);
+                        SkillIds.Melee, t.Wear);
                     recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
                 }
             }
@@ -456,7 +452,7 @@ namespace Rovlem
             nest.Outputs.Add(new Drop("sapphire", 1, 1, 0.10));
             nest.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
 
-            // Amulets: 2 bars + sapphires, worn in the Amulet slot (Attack level of the metal's gear).
+            // Amulets: 2 bars + sapphires, worn in the Amulet slot (Melee level of the metal's gear).
             var amulets = new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 20, Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
                 new { M = "iron", N = "Iron", Lvl = 35, Gems = 1, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
@@ -468,11 +464,11 @@ namespace Rovlem
             {
                 string bar = "bar_" + a.M;
                 var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * gem) * 1.15)),
-                    EquipSlot.Amulet, a.Acc, a.Str, 0, SkillIds.Attack, a.Wear);
+                    EquipSlot.Amulet, a.Acc, a.Str, 0, SkillIds.Melee, a.Wear);
                 Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack("sapphire", a.Gems));
             }
             var ring = Wear(Item(c, "sapphire_ring", "Sapphire Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * gem) * 1.15)),
-                EquipSlot.Ring, 0, 2, 8, SkillIds.Defence, 30);
+                EquipSlot.Ring, 0, 2, 8, SkillIds.Melee, 30);
             Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2));
         }
 

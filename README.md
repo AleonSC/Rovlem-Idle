@@ -39,12 +39,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
-- **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
+- **Combat**: idle. Trains Melee (accuracy, max hit and evasion) + Hitpoints. Auto-eats the chosen food.
   Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
   Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
-  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
+  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Melee level needed).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel

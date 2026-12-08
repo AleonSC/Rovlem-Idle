@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace Rovlem
 {
-    public enum CombatStyle { Attack, Strength, Defence }
-
     /// <summary>What the player was doing when saved, so it resumes (and runs offline) on load.</summary>
     public sealed class ActionSave
     {
@@ -76,7 +74,6 @@ namespace Rovlem
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
 
-        public CombatStyle CombatStyle = CombatStyle.Attack;
         /// <summary>Food auto-eaten in combat; null = none.</summary>
         public string FoodItemId;
         /// <summary>Current HP; negative = full.</summary>

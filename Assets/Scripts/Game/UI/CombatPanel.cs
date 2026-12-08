@@ -7,7 +7,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Idle combat: combat levels, the arena (player vs monster with HP and swing bars, floating
-    /// damage numbers, click the monster to attack sooner), style and food choice, and the monster list.
+    /// damage numbers, click the monster to attack sooner), food choice, and the monster list.
     /// </summary>
     public sealed class CombatPanel : Panel
     {
@@ -21,7 +21,6 @@ namespace Rovlem.Unity.UI
         readonly Label playerHpText, monsterName, monsterHpText, monsterArtText, killsText;
         readonly VisualElement playerSprite, monsterSprite;
         readonly VisualElement monsterCard, playerCard, monsterSplats, playerSplats;
-        readonly List<Button> styleButtons = new List<Button>();
         readonly Label foodText;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
@@ -102,17 +101,6 @@ namespace Rovlem.Unity.UI
 
             // ---- Settings ----
             var settings = Ui.Div("card", "combat-settings");
-            var styleRow = Ui.Div("row", "settings-row");
-            styleRow.Add(Ui.Text("Train", "settings-label"));
-            foreach (CombatStyle style in Enum.GetValues(typeof(CombatStyle)))
-            {
-                var s = style;
-                var b = Ui.Btn(s.ToString(), () => game.SetCombatStyle(s), "btn-toggle", "btn-small");
-                b.userData = s;
-                styleButtons.Add(b);
-                styleRow.Add(b);
-            }
-            settings.Add(styleRow);
             var foodRow = Ui.Div("row", "settings-row");
             foodRow.Add(Ui.Text("Food", "settings-label"));
             foodText = Ui.Text("", "food-text");
@@ -205,9 +193,9 @@ namespace Rovlem.Unity.UI
 
         /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change
         /// (max HP too: it decides which monsters are marked dangerous).</summary>
-        void RefreshGear(int att, int str, int def)
+        void RefreshGear(int melee)
         {
-            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Add(PlayerHealth.Max(game.State))
+            if (!new Stamp().Add((long)gearVersion).Add((long)melee).Add(PlayerHealth.Max(game.State))
                 .Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
@@ -268,10 +256,10 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             var st = game.State;
-            int att = st.Level(SkillIds.Attack), str = st.Level(SkillIds.Strength), def = st.Level(SkillIds.Defence), hpl = st.Level(SkillIds.Hitpoints);
-            if (new Stamp().Add(att).Add(str).Add(def).Add(hpl).Changed(ref levelsStamp))
-                Ui.SetText(levels, "Attack " + att + "  ·  Strength " + str + "  ·  Defence " + def + "  ·  Hitpoints " + hpl);
-            RefreshGear(att, str, def);
+            int mel = st.Level(SkillIds.Melee), hpl = st.Level(SkillIds.Hitpoints);
+            if (new Stamp().Add(mel).Add(hpl).Changed(ref levelsStamp))
+                Ui.SetText(levels, "Melee " + mel + "  ·  Hitpoints " + hpl);
+            RefreshGear(mel);
 
             var ca = game.CurrentAction as CombatAction;
             double maxHp = PlayerHealth.Max(st);
@@ -311,7 +299,6 @@ namespace Rovlem.Unity.UI
                 monsterStamp = 0;
             }
 
-            foreach (var b in styleButtons) b.EnableInClassList("on", (CombatStyle)b.userData == st.CombatStyle);
             if (new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref foodStamp))
                 Ui.SetText(foodText, Ui.FoodText(game) ?? "None");
             foreach (var kv in monsterTimers)

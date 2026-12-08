@@ -168,9 +168,9 @@ namespace Rovlem
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
                     var e = it.Equip;
                     if (e.Slot == EquipSlot.Weapon)
-                        need(e.SkillId == SkillIds.Attack && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need Attack: SkillId Attack and an accuracy or strength bonus");
+                        need(e.SkillId == SkillIds.Melee && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need SkillId Melee and an accuracy or strength bonus");
                     else if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring)
-                        need(e.SkillId == SkillIds.Defence && e.Defence > 0, it.Id + ": armour needs Defence: SkillId Defence and a defence bonus");
+                        need(e.SkillId == SkillIds.Melee && e.Defence > 0, it.Id + ": armour needs SkillId Melee and a defence bonus");
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel && Skill(it.Equip.SkillId) != null, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel + " in a real skill");
                 }
                 if (it.Totem != null)
@@ -299,7 +299,7 @@ namespace Rovlem
                 if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
 
-            foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
+            foreach (var id in new[] { SkillIds.Melee, SkillIds.Hitpoints })
                 need(Skill(id) != null, "missing required skill " + id);
             need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
             return errors;

@@ -546,8 +546,6 @@ namespace Rovlem
 
         // ---------------- Combat settings ----------------
 
-        public void SetCombatStyle(CombatStyle style) { State.CombatStyle = style; }
-
         /// <summary>Items that can be combat food right now: they heal and are in the bank.</summary>
         public List<ItemDef> FoodChoices()
         {
