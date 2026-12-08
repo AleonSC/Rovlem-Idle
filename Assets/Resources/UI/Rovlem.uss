@@ -231,7 +231,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .action-timer-xp { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
 .action-timer-extra { font-size: 10px; color: var(--text-dim); }
 .action-timer-sep { display: none; font-size: 11px; color: var(--text-faint); margin: 0 5px; }
-/* Inline: a compact "time / xp" box beside a card title. */
+/* Inline: a compact "time / xp" box under a card title. */
 .action-timer-inline { height: 20px; margin-top: 0; flex-shrink: 0; width: auto; }
 .action-timer-inline > .action-timer-row { position: relative; justify-content: center; padding: 0 6px; height: 100%; }
 .action-timer-inline .action-timer-sep { display: flex; }
@@ -939,8 +939,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .queue-panel > .panel-header > .header-col { flex-basis: 0; }
 .portrait .queue-buttons { width: 100%; margin: 8px 0 0 0; justify-content: flex-end; }
 .portrait .queue-row .header-col { min-width: 70%; }
-.node-title-row { justify-content: space-between; align-items: center; }
-.node-title-row > .node-title { flex-shrink: 1; white-space: normal; margin-right: 6px; margin-bottom: 0; }
+/* Title centred, with the time / xp box centred under it. */
+.node-title-row { flex-direction: column; align-items: center; }
+.node-title-row > .node-title { white-space: normal; -unity-text-align: middle-center; margin-bottom: 4px; }
 .node-art > .queue-add { position: absolute; top: 6px; right: 6px; }
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
 .queue-add:hover { opacity: 1; }

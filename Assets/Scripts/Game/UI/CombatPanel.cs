@@ -153,7 +153,7 @@ namespace Rovlem.Unity.UI
             {
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
-                // Same layout as skill node cards: art with "+ Queue" top-right, then title with the time / xp box.
+                // Same layout as skill node cards: art with "+ Queue" top-right, then the title with the time / xp box under it.
                 var art = Ui.Div("node-art", "monster-card-art");
                 art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px3, m.Name, "node-sprite"), WikiKind.Monster, m.Id));
                 art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
