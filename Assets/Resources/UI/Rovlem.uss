@@ -25,6 +25,7 @@
     --gold-dark: #8a6a2c;
     --gold-pale: #fff0c4;
     --on-gold: #1c1408;
+    --on-gold-dark: #fff6e2; /* text on --gold-dark (selected tabs, toggles on): 4.5:1 or better */
     --on-tone: rgba(20, 14, 8, 0.85);
     --danger: #c2483f;
     --danger-light: #e0675e;
@@ -200,7 +201,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-bright); }
 .btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
 .btn-toggle { color: var(--text-dim); }
-.btn-toggle.on { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); }
+.btn-toggle.on { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 
 /* ---------------- Bars ---------------- */
 
@@ -924,7 +925,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tabs { flex-direction: row; margin-left: auto; }
 .tab { margin-left: 6px; padding: 6px 16px; border-radius: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); color: var(--text-dim); }
 .tab:hover { color: var(--text); }
-.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); -unity-font-style: bold; }
+.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .shop-view { flex-grow: 1; }
 
 .chip-row { flex-direction: row; flex-wrap: wrap; margin: 0 0 10px 0; }
@@ -1190,6 +1191,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
    Add a cosmetic: ContentDb.Cosmetic(...) + rules here (a core test checks they exist). */
 
 .theme_ember {
+    --on-gold-dark: #f4e0cf;
     --bg: #110d0c; --bg-deep: #0a0707; --panel: #1b1412; --panel-2: #261a16; --panel-3: #33221c;
     --panel-hover: #2e1f1a; --panel-active: #36221a; --well: #160f0d;
     --border: #4a2c22; --border-dark: #2e1c16; --border-light: #6e3f2c; --btn-hover: #432a20;
@@ -1201,6 +1203,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     --tooltip-bg: rgba(27, 20, 18, 0.97); --scene-sky: #2e2020;
 }
 .theme_frost {
+    --on-gold-dark: #e6f6ff;
     --bg: #0d1116; --bg-deep: #080b0f; --panel: #151b23; --panel-2: #1c2430; --panel-3: #26303e;
     --panel-hover: #222c39; --panel-active: #243244; --well: #111720;
     --border: #2f3c4d; --border-dark: #1f2833; --border-light: #48596e; --btn-hover: #2d3a4b;
@@ -1213,6 +1216,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     --danger-wash: #2e1f26; --danger-wash-soft: #2a2430;
 }
 .theme_grove {
+    --on-gold-dark: #eef7c8;
     --bg: #0f120d; --bg-deep: #090b08; --panel: #171c14; --panel-2: #1f261b; --panel-3: #2a3324;
     --panel-hover: #252e20; --panel-active: #283421; --well: #131810;
     --border: #36432c; --border-dark: #232c1d; --border-light: #536643; --btn-hover: #33402a;
@@ -1441,9 +1445,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Danger and toggle buttons mean something: they keep their colours under every button cosmetic. */
 .app .btn.btn-danger { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .app .btn.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
-.app .btn.btn-toggle.on { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); }
+.app .btn.btn-toggle.on { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 /* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
-.app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); -unity-font-style: bold; }
+.app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
 .app .btn.btn-danger.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); }
 /* Small buttons under a sprite cosmetic: clear the sprite's 2x corner slices (so text doesn't sit on the rim) and
