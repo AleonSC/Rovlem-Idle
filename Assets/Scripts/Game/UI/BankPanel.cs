@@ -10,7 +10,9 @@ namespace Rovlem.Unity.UI
     /// Every item the player owns as a tile grid, with search, total value, and a detail card for the
     /// selected item (sell one/half/all, lock, set as combat food). Sort chips order the grid; "Sell all
     /// unlocked" sells everything not locked (asks first unless turned off in Settings). Tiles are kept
-    /// and updated in place when the bank changes; the detail card rebuilds only for a new selection.
+    /// and updated in place when the bank changes. The detail card is the item's simple card (as on hover)
+    /// with the item's buttons under it. It rebuilds for a new selection; only the card part rebuilds when the
+    /// item's count changes, so the buttons stay put while you click them.
     /// </summary>
     public sealed class BankPanel : Panel
     {
@@ -26,7 +28,8 @@ namespace Rovlem.Unity.UI
         readonly List<VisualElement> order = new List<VisualElement>();
         readonly Action<string, long> onBank;
         bool dirty = true, detailDirty = true;
-        Label ownedText, worthText;
+        long detailCount = -1;
+        VisualElement detailCard;
         string lastSearch = "";
         string selectedId;
         enum SortBy { Default, Name, Value, Count, Category }
@@ -218,35 +221,36 @@ namespace Rovlem.Unity.UI
             dirty = true;
         }
 
-        /// <summary>The detail card's counts, without rebuilding its buttons.</summary>
+        /// <summary>Rebuild the card part when the selected item's count changed (its "In your bank" row).</summary>
         void UpdateDetailCounts()
         {
+            if (selectedId == null || detailCard == null) return;
+            if (game.State.Bank.Count(selectedId) != detailCount) FillDetailCard();
+        }
+
+        void FillDetailCard()
+        {
+            detailCard.Clear();
+            detailCount = game.State.Bank.Count(selectedId);
             var item = game.Content.Item(selectedId);
-            if (item == null || ownedText == null) return;
-            long count = game.State.Bank.Count(item.Id);
-            Ui.SetText(ownedText, "Owned: " + Format.Whole(count));
-            if (worthText != null) Ui.SetText(worthText, "Sells for " + item.SellValue + " each (" + Format.Compact(item.SellValue * count) + " total)");
+            var tip = HoverCard.ItemTip(selectedId);
+            if (tip != null) HoverCard.Fill(detailCard, tip, ItemIcon.Make(item, selectedId, "icon-large"));
         }
 
         void BuildDetail()
         {
             detail.Clear();
-            ownedText = worthText = null;
+            detailCard = null;
             var item = game.Content.Item(selectedId);
             if (item == null)
             {
                 detail.Add(Ui.Text("Select an item", "dim"));
                 return;
             }
-            var top = Ui.Div("row");
-            top.Add(ItemIcon.Make(item, item.Id, "icon-large"));
-            var col = Ui.Div("header-col");
-            col.Add(WikiLinks.Item(game.Content, item.Id, "h2"));
-            col.Add(Ui.Text(item.Category.ToString(), "dim", "small"));
-            top.Add(col);
-            detail.Add(top);
-            ownedText = Ui.Text("", "detail-line");
-            detail.Add(ownedText);
+            // Same simple card as on hover (category, sell price, bank count, sources, uses), then the buttons.
+            detailCard = Ui.Div("item-detail-card");
+            detail.Add(detailCard);
+            FillDetailCard();
             if (openWiki != null) detail.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
             bool locked = game.State.LockedItems.Contains(item.Id);
             if (item.Category != ItemCategory.Currency)
@@ -255,23 +259,16 @@ namespace Rovlem.Unity.UI
                     () => { game.SetLocked(item.Id, !locked); dirty = detailDirty = true; }, locked ? "btn-primary" : "btn-ghost", "btn-small", "bank-lock");
                 lockBtn.Insert(0, LockIcon("btn-icon"));
                 detail.Add(lockBtn);
-                worthText = Ui.Text("", "detail-line");
-                detail.Add(worthText);
             }
             if (item.Heal > 0)
             {
-                detail.Add(Ui.Text("Heals " + item.Heal + " HP", "good-text"));
                 bool isFood = game.State.FoodItemId == item.Id;
                 detail.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
                     () => { game.SetFood(isFood ? null : item.Id); dirty = detailDirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
             }
             if (item.Equip != null)
             {
-                var e = item.Equip;
-                var sk = game.Content.Skill(e.SkillId);
-                detail.Add(Ui.Text(Gear.SlotName(e.Slot) + ": " + Gear.Describe(e), "good-text"));
                 string why = game.CanEquip(item.Id);
-                detail.Add(Ui.Text("Requires " + (sk != null ? sk.Name : e.SkillId) + " level " + e.Level, "dim", "small"));
                 var equip = Ui.Btn(why == null ? "Equip" : why, () =>
                 {
                     string reason;
@@ -284,7 +281,6 @@ namespace Rovlem.Unity.UI
             }
             if (item.Totem != null)
             {
-                detail.Add(Ui.Text(Totems.Describe(item.Totem), "good-text"));
                 var act = Totems.Active(game.State, item.Totem.Kind);
                 var actItem = act != null ? game.Content.Item(act.ItemId) : null;
                 if (actItem != null)
@@ -306,7 +302,6 @@ namespace Rovlem.Unity.UI
                 sell.Add(Ui.Btn("Sell all", () => toasts.Sell(game, item.Id, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
                 detail.Add(sell);
             }
-            UpdateDetailCounts();
         }
     }
 }

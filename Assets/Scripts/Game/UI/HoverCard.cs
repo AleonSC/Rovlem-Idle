@@ -141,19 +141,35 @@ namespace Rovlem.Unity.UI
                 : wiki.Tip(r.Kind, r.Id, game);
             if (tip == null) return false;
             card.Clear();
+            Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster);
+            card.Add(Ui.Text("Full details in the wiki", "dim", "small", "tooltip-foot"));
+            NoPicking(card);
+            return true;
+        }
+
+        /// <summary>The loaded game's simple item card (the same one as on hover), or null.</summary>
+        public static WikiPage ItemTip(string itemId)
+        {
+            return wiki == null || game == null ? null : wiki.Tip(WikiKind.Item, itemId, game);
+        }
+
+        /// <summary>Lay out a card: icon, name and subtitle, summary, then each section's rows. Used by the
+        /// hover card and by panels that show the same card in place (the bank's detail card).</summary>
+        public static void Fill(VisualElement into, WikiPage tip, VisualElement icon, bool danger = false)
+        {
             var head = Ui.Div("row", "tooltip-head");
-            head.Add(Icon(r));
+            head.Add(icon);
             var col = Ui.Div("header-col");
             var name = Ui.Text(tip.Entry.Name, "tooltip-name");
-            if (r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster) name.AddToClassList("tooltip-name-danger");
+            if (danger) name.AddToClassList("tooltip-name-danger");
             col.Add(name);
             col.Add(Ui.Text(tip.Subtitle ?? tip.Entry.Subtitle ?? "", "dim", "small"));
             head.Add(col);
-            card.Add(head);
-            if (!string.IsNullOrEmpty(tip.Summary)) card.Add(Ui.Text(tip.Summary, "tooltip-summary"));
+            into.Add(head);
+            if (!string.IsNullOrEmpty(tip.Summary)) into.Add(Ui.Text(tip.Summary, "tooltip-summary"));
             foreach (var s in tip.Sections)
             {
-                if (s.Title != "Overview" && s.Title != "Stats") card.Add(Ui.Text(s.Title.ToUpperInvariant(), "tooltip-section"));
+                if (s.Title != "Overview" && s.Title != "Stats") into.Add(Ui.Text(s.Title.ToUpperInvariant(), "tooltip-section"));
                 foreach (var l in s.Lines)
                 {
                     var row = Ui.Div("tooltip-line");
@@ -164,12 +180,9 @@ namespace Rovlem.Unity.UI
                     if (l.Tone == Wiki.ToneGood) v.AddToClassList("good-text");
                     else if (l.Tone == Wiki.ToneBad) v.AddToClassList("danger-text");
                     if (v != label) row.Add(v);
-                    card.Add(row);
+                    into.Add(row);
                 }
             }
-            card.Add(Ui.Text("Full details in the wiki", "dim", "small", "tooltip-foot"));
-            NoPicking(card);
-            return true;
         }
 
         static VisualElement Icon(HoverRef r)

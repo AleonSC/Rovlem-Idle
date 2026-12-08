@@ -646,6 +646,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .icon-small .sprite-initials { font-size: 11px; }
 .item-detail { width: 260px; margin: 0 0 20px 8px; }
 .item-detail > .row { margin-bottom: 10px; }
+.item-detail-card { margin-bottom: 4px; }
 .detail-line { margin-top: 6px; }
 .item-detail .btn { margin: 10px 0 0 0; }
 .sell-row { margin-top: 6px; }
