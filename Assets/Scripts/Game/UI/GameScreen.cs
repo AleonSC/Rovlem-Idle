@@ -335,6 +335,7 @@ namespace Rovlem.Unity.UI
             }
             root.Add(dot);
             root.Add(col);
+            if (skillId != null) HoverCard.Attach(root, WikiKind.Skill, skillId);
             root.RegisterCallback<ClickEvent>(e => { if (!carousel.Dragged) Select(key); });
             item.Roots.Add(root);
             copy.Add(root);
