@@ -28,6 +28,15 @@ namespace Rovlem
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
             Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 30;
+            // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
+            Item(c, "raw_trout", "Raw Trout", ItemCategory.Resource, 6);
+            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 60;
+            Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
+            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 100;
+            Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
+            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 160;
+            Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
+            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 240;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
@@ -40,6 +49,10 @@ namespace Rovlem
             Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, SkillIds.Defence, 30);
             Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Attack, 40);
             Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, SkillIds.Defence, 50);
+            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, SkillIds.Defence, 55);
+            Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Attack, 65);
+            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, SkillIds.Defence, 75);
+            Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Attack, 85);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
@@ -59,6 +72,10 @@ namespace Rovlem
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
+            Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout");
+            Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon");
+            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin");
+            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray");
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
@@ -91,6 +108,10 @@ namespace Rovlem
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
+            Recipe(cooking, "cook_trout", "Trout", 20, 2.5, 26, "trout", new ItemStack("raw_trout", 1));
+            Recipe(cooking, "cook_salmon", "Salmon", 40, 3.0, 40, "salmon", new ItemStack("raw_salmon", 1));
+            Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
+            Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
 
             // ---- Combat skills ----
             Skill(c, SkillIds.Attack, "Attack", SkillKind.Combat, "#c2483f");
@@ -148,6 +169,38 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
+
+            // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 150, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            golem.Drops.Add(new Drop("coins", 100, 260, 0.8));
+            golem.Drops.Add(new Drop("coal", 4, 10, 0.5));
+            golem.Drops.Add(new Drop("ore_duskite", 2, 5, 0.3));
+            golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
+            golem.Drops.Add(new Drop("sapphire", 1, 2, 0.05));
+            golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
+
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 180, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            wraith.Drops.Add(new Drop("coins", 140, 340, 0.85));
+            wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
+            wraith.Drops.Add(new Drop("raw_glimmerfin", 2, 5, 0.25));
+            wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
+            wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
+
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 220, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            giant.Drops.Add(new Drop("bones", 3, 6));
+            giant.Drops.Add(new Drop("coins", 200, 480, 0.85));
+            giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
+            giant.Drops.Add(new Drop("raw_moonray", 2, 4, 0.2));
+            giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
+            giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
+
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 280, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            drake.Drops.Add(new Drop("bones", 4, 8));
+            drake.Drops.Add(new Drop("coins", 300, 750, 0.9));
+            drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
+            drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
+            drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
+            drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
 
             // ---- Pets: one per skill, found while training it ----
             Pet(c, "pet_woodcutting", "Bark the Beaver", "woodcutting", "Gnaws through logs faster than you can swing.");

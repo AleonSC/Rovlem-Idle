@@ -80,6 +80,8 @@ static class Tests
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
+        Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
+        Run("Late monsters: beatable with the matching gear and food", LateMonsters);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -1680,6 +1682,79 @@ static class Tests
         Check(g.Equip("starsteel_sword", out why), "wear it: " + why);
         // Steel gear still loses to the new tiers: a duskite or starsteel set beats steel.
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
+    }
+
+    static readonly string[] Fish = { "shrimp", "trout", "salmon", "glimmerfin", "moonray" };
+
+    static void FoodLadder()
+    {
+        int prevHeal = 0, prevLevel = 0;
+        foreach (var f in Fish)
+        {
+            var food = content.Item(f);
+            var spot = content.Node("fishing", "spot_" + f);
+            var cook = content.Node("cooking", "cook_" + f);
+            Check(food != null && spot != null && cook != null, f + ": spot, recipe and food");
+            if (food == null || spot == null || cook == null) continue;
+            Check(spot.Outputs[0].ItemId == "raw_" + f && cook.Inputs[0].ItemId == "raw_" + f && cook.Outputs[0].ItemId == f, f + " chain: fish raw, cook it");
+            Check(food.Heal > prevHeal && spot.LevelRequired > prevLevel - 1 && cook.LevelRequired == spot.LevelRequired, f + " heals more and unlocks later");
+            prevHeal = food.Heal;
+            prevLevel = spot.LevelRequired + 1;
+        }
+        // Fish it, cook it, eat it in a fight.
+        var g = NewGame();
+        g.State.Skill("fishing").Xp = XpTable.XpForLevel(80);
+        g.State.Skill("cooking").Xp = XpTable.XpForLevel(80);
+        string why;
+        Check(g.StartSkill("fishing", "spot_moonray", out why), "fish moonray: " + why);
+        g.Tick(80);
+        Check(g.State.Bank.Count("raw_moonray") >= 10, "moonray caught");
+        Check(g.StartSkill("cooking", "cook_moonray", out why), "cook it");
+        g.Tick(400);
+        Check(g.IsIdle && g.State.Bank.Count("moonray") >= 10, "cooked until out: " + g.State.Bank.Count("moonray"));
+        Check(g.SetFood("moonray") && g.FoodChoices().Exists(it => it.Id == "moonray"), "moonray is combat food");
+    }
+
+    static void LateMonsters()
+    {
+        // At the monster's level with starsteel and the best fish, an hour of fighting has no deaths;
+        // with no gear and no food you lose. Every late monster has a rare gear drop only it gives.
+        foreach (var m in new[] { "stone_golem", "wraith", "frost_giant", "elder_drake" })
+        {
+            var md = content.Monster(m);
+            Check(md != null, m + " exists");
+            if (md == null) continue;
+            int lvl = md.AttackLevel;
+            Func<bool, Game> make = geared =>
+            {
+                var g = NewGame(11);
+                foreach (var sk in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(lvl);
+                if (geared)
+                {
+                    foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add("starsteel_" + p, 1);
+                    g.EquipBest();
+                    g.State.Bank.Add("moonray", 100000);
+                    g.SetFood("moonray");
+                }
+                return g;
+            };
+            var good = make(true);
+            string why;
+            good.StartCombat(m, out why);
+            good.Tick(3600);
+            Check(good.State.Stats.Get(Stat.Deaths) == 0 && good.State.Stats.Get(Stat.Kills(m)) >= 15, m + ": geared and fed, no deaths: " + good.State.Stats.Get(Stat.Kills(m)) + " kills");
+            var bad = make(false);
+            bad.StartCombat(m, out why);
+            bad.Tick(3600);
+            Check(bad.State.Stats.Get(Stat.Deaths) > 0, m + ": no gear and no food loses");
+            bool unique = false;
+            foreach (var d in md.Drops)
+            {
+                var it = content.Item(d.ItemId);
+                if (it != null && it.Equip != null && Rarity.Of(d) == DropRarity.VeryRare) unique = true;
+            }
+            Check(unique, m + " has a very rare gear drop");
+        }
     }
 
 }

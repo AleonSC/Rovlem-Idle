@@ -84,7 +84,7 @@ static class Balance
     /// <summary>One hour against each monster at a fitting level (all combat skills) and gear, eating shrimp.</summary>
     static void Combat()
     {
-        Console.WriteLine("== Combat: 1h per monster (all combat levels = lvl; gear worn; shrimp food) ==");
+        Console.WriteLine("== Combat: 1h per monster (all combat levels = lvl; gear worn; best fish for the level as food) ==");
         Console.WriteLine("{0,-10} {1,4} {2,-34} {3,5} {4,5} {5,6} {6,7} {7,7} {8,5} {9,6}", "monster", "lvl", "gear", "hit%", "hurt%", "kills", "xp/h", "gp/h", "food", "deaths");
         var setups = new[] {
             new { M = "chicken", L = 1, Gear = "" },
@@ -93,7 +93,10 @@ static class Balance
             new { M = "skeleton", L = 25, Gear = "steel" },
             new { M = "troll", L = 40, Gear = "duskite" },
             new { M = "wyvern", L = 55, Gear = "duskite+drops" },
-            new { M = "wyvern", L = 65, Gear = "starsteel" },
+            new { M = "stone_golem", L = 60, Gear = "starsteel" },
+            new { M = "wraith", L = 70, Gear = "starsteel+late" },
+            new { M = "frost_giant", L = 80, Gear = "starsteel+late" },
+            new { M = "elder_drake", L = 90, Gear = "starsteel+late" },
         };
         foreach (var su in setups)
         {
@@ -107,10 +110,13 @@ static class Balance
                     string metal = gearMetal.Split('+')[0];
                     foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add(metal + "_" + piece, 1);
                     if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) g.State.Bank.Add(id, 1);
+                    if (gearMetal.Contains("+late")) foreach (var id in LateDrops) g.State.Bank.Add(id, 1);
                     g.EquipBest();
                 }
-                g.State.Bank.Add("shrimp", 1000000);
-                g.SetFood("shrimp");
+                foreach (var a in c.AchievementList) g.State.Achievements[a.Id] = new DateTime(2026, 1, 1); // gp/h = drops only
+                string food = su.L >= 80 ? "moonray" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 20 ? "trout" : "shrimp";
+                g.State.Bank.Add(food, 1000000);
+                g.SetFood(food);
                 var m = c.Monster(su.M);
                 string worn = string.Join(",", Gear.Slots.Select(sl => Gear.Worn(g.State, sl)).Where(x => x != null).Select(x => x.Split('_')[0]).Distinct().ToArray());
                 double hit = CombatFormulas.PlayerHitChance(c, g.State, m), hurt = CombatFormulas.MonsterHitChance(c, g.State, m);
@@ -119,14 +125,17 @@ static class Balance
                 for (int t = 0; t < 3600; t++) { if (g.IsIdle) g.StartCombat(su.M, out why); g.Tick(1); }
                 double xp = -xp0; foreach (var sk in g.State.Skills.Values) xp += sk.Xp;
                 long gp = 0;
-                foreach (var st in g.State.Bank.Items) if (st.ItemId != "shrimp") gp += st.Count * c.Item(st.ItemId).SellValue;
+                foreach (var st in g.State.Bank.Items) if (st.ItemId != food) gp += st.Count * c.Item(st.ItemId).SellValue;
                 Console.WriteLine("{0,-10} {1,4} {2,-34} {3,5:0} {4,5:0} {5,6} {6,7:0} {7,7:0} {8,5} {9,6}", su.M, su.L, worn == "" ? "none" : worn,
                     hit * 100, hurt * 100, g.State.Stats.Get(Stat.Kills(su.M)), xp, gp - LeftoverGear(g, gearMetal), g.State.Stats.Get(Stat.FoodEaten), g.State.Stats.Get(Stat.Deaths));
             }
         }
-        Console.WriteLine("gp/h = drops at sell value, plus any achievement coins unlocked in the hour (e.g. 100 kills).");
+        Console.WriteLine("gp/h = drops at sell value (achievements marked done first, so their coins don't count).");
         Console.WriteLine();
     }
+
+    /// <summary>Rare late drops worn from the wraith up (whatever the levels allow).</summary>
+    static readonly string[] LateDrops = { "golem_helm", "wyvern_shield", "wraith_blade", "frostplate", "drakefang" };
 
     /// <summary>Value of the starting gear still in the bank (EquipBest leaves pieces it couldn't wear).</summary>
     static long LeftoverGear(Game g, string gearMetal)
@@ -137,6 +146,7 @@ static class Balance
         foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
             v += Math.Min(1, g.State.Bank.Count(metal + "_" + piece)) * c.Item(metal + "_" + piece).SellValue;
         if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;
+        if (gearMetal.Contains("+late")) foreach (var id in LateDrops) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;
         return v;
     }
 

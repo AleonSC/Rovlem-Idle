@@ -40,14 +40,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
 - **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
-  Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern. Each monster card shows your odds
+  Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
+  Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
 - **Gear** (`Core/Combat/Equipment.cs`): five slots (Weapon, Shield, Head, Body, Legs). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
-    (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern).
+    (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
+    Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
@@ -86,7 +88,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
     announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **The loop**: every product feeds something.
-  - Gathering feeds processing: ores → Smithing bars; raw shrimp → Cooking (12 XP).
+  - Gathering feeds processing: ores → Smithing bars; raw fish → Cooking.
+  - **Food ladder** (Fishing and Cooking at the same level): shrimp (1, heals 30), trout (20, 60), salmon (40, 100),
+    glimmerfin (60, 160), moonray (80, 240). Late monsters also drop raw glimmerfin and moonray.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (15), iron + 2 coal → steel (30),
     duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70). Wyverns also drop duskite ore.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40, duskite 60,

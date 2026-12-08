@@ -352,12 +352,13 @@ GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starst
 SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS),
-    "fishing": ["spot_shrimp"],
+    "fishing": ["spot_shrimp", "spot_trout", "spot_salmon", "spot_glimmerfin", "spot_moonray"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR],
-    "cooking": ["cook_shrimp"],
+    "cooking": ["cook_shrimp", "cook_trout", "cook_salmon", "cook_glimmerfin", "cook_moonray"],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble"],
 }
-SPOT_CATCH = {"spot_shrimp": "raw_shrimp"}
+SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
+              "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
 RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR})
