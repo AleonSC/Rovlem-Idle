@@ -140,7 +140,7 @@ namespace Rovlem.Unity.UI
             else
             {
                 var del = Ui.Text("✕", "slot-delete");
-                del.tooltip = "Delete " + p.Name;
+                HoverCard.Hint(del, "Delete " + p.Name);
                 del.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); confirmDeleteId = id; Rebuild(); });
                 slot.Add(del);
             }

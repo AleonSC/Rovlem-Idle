@@ -34,6 +34,12 @@ namespace Rovlem
             return HitChance(Rating(m.AttackLevel), Rating(s.Level(SkillIds.Melee), Gear.Totals(c, s).Defence));
         }
 
+        /// <summary>A fight to warn about: it hits more often than not, and two max hits would knock you out.</summary>
+        public static bool IsDangerous(GameContent c, GameState s, MonsterDef m)
+        {
+            return MonsterHitChance(c, s, m) > 0.5 && m.MaxHit * 2 >= PlayerHealth.Max(s);
+        }
+
         /// <summary>Average seconds per kill at your current stats, respawn included (no clicks).</summary>
         public static double SecondsPerKill(GameContent c, GameState s, MonsterDef m)
         {

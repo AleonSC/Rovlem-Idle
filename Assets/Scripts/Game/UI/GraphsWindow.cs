@@ -24,12 +24,16 @@ namespace Rovlem.Unity.UI
         public double XSpan = 3600;
         double yMax = 1;
         readonly Label yTop, yMid, xLeft, xRight;
-        static readonly Color Grid = new Color(1f, 1f, 1f, 0.08f);
+        /// <summary>Hidden element whose USS background colour (.chart-grid) is the grid line colour, so themes can set it.</summary>
+        readonly VisualElement gridProbe;
 
         public LineChart()
         {
             AddToClassList("line-chart");
             generateVisualContent += Draw;
+            gridProbe = Ui.Div("chart-grid");
+            gridProbe.pickingMode = PickingMode.Ignore;
+            Add(gridProbe);
             yTop = Label("chart-y", "chart-y-top");
             yMid = Label("chart-y", "chart-y-mid");
             Label("chart-y", "chart-y-zero").text = "0";
@@ -73,7 +77,7 @@ namespace Rovlem.Unity.UI
             var p = ctx.painter2D;
             float left = 0, top = 6, w = r.width, h = r.height - 6;
             p.lineWidth = 1;
-            p.strokeColor = Grid;
+            p.strokeColor = gridProbe.resolvedStyle.backgroundColor;
             for (int i = 0; i <= 4; i++)
             {
                 float y = top + h * i / 4f;

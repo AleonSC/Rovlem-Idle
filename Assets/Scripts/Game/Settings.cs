@@ -6,7 +6,7 @@ namespace Rovlem.Unity
 {
     /// <summary>
     /// Device settings (not per profile), kept in PlayerPrefs. Change them through the setters so
-    /// <see cref="Changed"/> fires (the audio and number formatting listen).
+    /// <see cref="Changed"/> fires (the audio listens; number formatting follows <see cref="Format.Version"/>).
     /// </summary>
     public static class Settings
     {

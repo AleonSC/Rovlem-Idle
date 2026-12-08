@@ -26,6 +26,8 @@ namespace Rovlem.Unity.UI
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
+        int seenCatchUps = -1;
+        string shownSaveError;
         long totalStamp, totemStamp;
         int lastClaim = -1;
         // Active XP totems (Crafting): one chip per kind, hidden when none is active.
@@ -73,9 +75,10 @@ namespace Rovlem.Unity.UI
         {
             public string Key;
             public string SkillId;
-            public readonly List<VisualElement> Roots = new List<VisualElement>();
-            public readonly List<Label> Levels = new List<Label>();
-            public readonly List<Bar> Xps = new List<Bar>();
+            public VisualElement Root;
+            public Label Level;
+            /// <summary>Skills only.</summary>
+            public Bar Xp;
             long last = long.MinValue;
 
             /// <summary>True when the value behind the level text changed since last frame.</summary>
@@ -86,9 +89,9 @@ namespace Rovlem.Unity.UI
                 return true;
             }
 
-            public void SetLevel(string text) { foreach (var l in Levels) Ui.SetText(l, text); }
-            public void SetXp(double p) { foreach (var b in Xps) b.Set(p); }
-            public void SetClass(string cls, bool on) { foreach (var r in Roots) r.EnableInClassList(cls, on); }
+            public void SetLevel(string text) { Ui.SetText(Level, text); }
+            public void SetXp(double p) { if (Xp != null) Xp.Set(p); }
+            public void SetClass(string cls, bool on) { Root.EnableInClassList(cls, on); }
         }
 
         public GameScreen(GameRunner runner) : base("screen", "game-screen")
@@ -100,8 +103,7 @@ namespace Rovlem.Unity.UI
 
             actionBox = Ui.Div("action-box");
             actionBox.RegisterCallback<ClickEvent>(e => ClickAction());
-            actionIcon = Art.Sprite(null, Art.Px1, "", "action-icon");
-            actionIcon.Clear();
+            actionIcon = Art.Slot(Art.Px1, "action-icon");
             HoverCard.Attach(actionIcon, () =>
             {
                 if (game == null) return new HoverRef();
@@ -130,14 +132,14 @@ namespace Rovlem.Unity.UI
             coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
             coinText = Ui.Text("0", "coin-text");
             coinBox.Add(coinText);
-            coinBox.tooltip = "Coins: click to open the shop";
+            HoverCard.Hint(coinBox, "Coins: click to open the shop");
             coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
             top.Add(coinBox);
 
             foreach (var kind in Totems.Kinds)
             {
                 var chip = Ui.Div("totem-chip", kind == TotemKind.Combat ? "tone-danger" : "tone-good");
-                var icon = Art.Sprite(null, Art.Px1, "", "totem-icon");
+                var icon = Art.Slot(Art.Px1, "totem-icon");
                 chip.Add(icon);
                 var text = Ui.Text("", "totem-text");
                 chip.Add(text);
@@ -154,7 +156,7 @@ namespace Rovlem.Unity.UI
             searchBox.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Wiki", "top-search-icon"));
             topSearch = new TextField { value = "" };
             topSearch.AddToClassList("top-search-field");
-            topSearch.tooltip = "Search the wiki";
+            HoverCard.Hint(searchBox, "Search the wiki");
             searchBox.Add(topSearch);
             top.Add(searchBox);
 
@@ -174,8 +176,13 @@ namespace Rovlem.Unity.UI
             whoCol.Add(profileName);
             whoCol.Add(totalLevel);
             who.Add(whoCol);
-            who.Add(Ui.Btn("Save", () => { runner.Save(); toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
-            who.Add(Ui.Btn("Profiles", () => runner.UnloadProfile(), "btn-ghost", "btn-small"));
+            who.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
+            who.Add(Ui.Btn("Profiles", () =>
+            {
+                runner.UnloadProfile();
+                // Still here: the save failed. The runner lets a second press leave without saving.
+                if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
+            }, "btn-ghost", "btn-small"));
             top.Add(who);
             Root.Add(top);
 
@@ -206,7 +213,7 @@ namespace Rovlem.Unity.UI
         {
             var b = Ui.Div("top-icon");
             b.Add(Art.Sprite(Art.Skill(iconId), Art.Px1, title, "top-icon-sprite"));
-            b.tooltip = title;
+            HoverCard.Hint(b, title);
             b.RegisterCallback<ClickEvent>(e => onClick());
             row.Add(b);
             return b;
@@ -234,6 +241,7 @@ namespace Rovlem.Unity.UI
             graphsWindow = null;
             game = g;
             shownCoins = -1;
+            shownSaveError = null;
             totalStamp = 0;
             lastClaim = -1;
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
@@ -274,75 +282,59 @@ namespace Rovlem.Unity.UI
         {
             navItems.Clear();
             navByKey.Clear();
-            carousel.Content.Clear();
-            FillNav(carousel.Content);
-        }
-
-        /// <summary>The sidebar list.</summary>
-        void FillNav(VisualElement copy)
-        {
+            var list = carousel.Content;
+            list.Clear();
             if (game == null) return;
-            AddNav(copy, BankKey, null, "Bank");
-            AddNav(copy, ShopKey, null, "Shop");
-            AddNav(copy, QueueKey, null, "Queue");
-            AddNav(copy, CombatKey, null, "Combat");
-            Section(copy, "Gathering", SkillKind.Gathering);
-            Section(copy, "Processing", SkillKind.Processing);
-            Section(copy, "Combat skills", SkillKind.Combat);
-            copy.Add(Ui.Text("Collection", "nav-section"));
-            AddNav(copy, PetsKey, null, "Pets");
-            AddNav(copy, CompletionKey, null, "Completion log");
-            AddNav(copy, AchievementsKey, null, "Achievements");
-            AddNav(copy, StatsKey, null, "Statistics");
-            AddNav(copy, WikiKey, null, "Wiki");
-            AddNav(copy, AppearanceKey, null, "Appearance");
-            AddNav(copy, SettingsKey, null, "Settings");
+            AddNav(list, BankKey, null, "Bank");
+            AddNav(list, ShopKey, null, "Shop");
+            AddNav(list, QueueKey, null, "Queue");
+            AddNav(list, CombatKey, null, "Combat");
+            Section(list, "Gathering", SkillKind.Gathering);
+            Section(list, "Processing", SkillKind.Processing);
+            Section(list, "Combat skills", SkillKind.Combat);
+            list.Add(Ui.Text("Collection", "nav-section"));
+            AddNav(list, PetsKey, null, "Pets");
+            AddNav(list, CompletionKey, null, "Completion log");
+            AddNav(list, AchievementsKey, null, "Achievements");
+            AddNav(list, StatsKey, null, "Statistics");
+            AddNav(list, WikiKey, null, "Wiki");
+            AddNav(list, AppearanceKey, null, "Appearance");
+            AddNav(list, SettingsKey, null, "Settings");
         }
 
-        void Section(VisualElement copy, string title, SkillKind kind)
+        void Section(VisualElement list, string title, SkillKind kind)
         {
             bool any = false;
             foreach (var s in game.Content.SkillList)
             {
                 if (s.Kind != kind) continue;
-                if (!any) copy.Add(Ui.Text(title, "nav-section"));
+                if (!any) list.Add(Ui.Text(title, "nav-section"));
                 any = true;
-                AddNav(copy, s.Id, s.Id, s.Name);
+                AddNav(list, s.Id, s.Id, s.Name);
             }
         }
 
-        void AddNav(VisualElement copy, string key, string skillId, string label)
+        void AddNav(VisualElement list, string key, string skillId, string label)
         {
-            NavItem item;
-            if (!navByKey.TryGetValue(key, out item))
-            {
-                item = new NavItem { Key = key, SkillId = skillId };
-                navByKey[key] = item;
-                navItems.Add(item);
-            }
-            var root = Ui.Div("nav-item");
-            string iconId = skillId ?? key.Substring(1);
-            var dot = Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon");
+            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item"), Level = Ui.Text("", "nav-level") };
+            navByKey[key] = item;
+            navItems.Add(item);
             var col = Ui.Div("nav-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(label, "nav-label"));
-            var level = Ui.Text("", "nav-level");
-            item.Levels.Add(level);
-            row.Add(level);
+            row.Add(item.Level);
             col.Add(row);
             if (skillId != null)
             {
-                var xp = new Bar("bar-thin");
-                xp.SetColor(Theme.Skill(skillId));
-                item.Xps.Add(xp);
-                col.Add(xp);
+                item.Xp = new Bar("bar-thin");
+                item.Xp.SetColor(Theme.Skill(skillId));
+                col.Add(item.Xp);
             }
-            root.Add(dot);
-            root.Add(col);
-            if (skillId != null) HoverCard.Attach(root, WikiKind.Skill, skillId);
-            root.RegisterCallback<ClickEvent>(e => { if (!carousel.Dragged) Select(key); });
-            item.Roots.Add(root);
-            copy.Add(root);
+            item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
+            item.Root.Add(col);
+            if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
+            item.Root.RegisterCallback<ClickEvent>(e => Select(key)); // the carousel swallows the click that ends a drag
+            list.Add(item.Root);
         }
 
         void Select(string key)
@@ -390,7 +382,7 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating) return;
             var node = game.Content.Node(skillId, nodeId);
-            if (level % 10 == 0 || level == 25 || level == 50 || level == 75 || level == 99)
+            if (Mastery.WorthAnnouncing(level))
                 toasts.Show((node != null ? node.Name : nodeId) + " mastery " + level, "toast-mastery", Theme.Skill(skillId));
         }
 
@@ -433,8 +425,8 @@ namespace Rovlem.Unity.UI
                 if (it == null || it.Totem == null) continue;
                 Art.Set(totemIcons[kind], Art.Item(it.Id));
                 Ui.SetText(totemTexts[kind], "+" + Format.Percent(it.Totem.XpBonus) + "  ·  " + Format.Whole(a.Charges));
-                totemChips[kind].tooltip = it.Name + ": +" + Format.Percent(it.Totem.XpBonus) + " " + (kind == TotemKind.Combat ? "combat" : "skilling")
-                    + " XP for " + Format.Whole(a.Charges) + " more " + Totems.Unit(kind) + ". Use more from the bank.";
+                HoverCard.Hint(totemChips[kind], it.Name + ": +" + Format.Percent(it.Totem.XpBonus) + " " + (kind == TotemKind.Combat ? "combat" : "skilling")
+                    + " XP for " + Format.Whole(a.Charges) + " more " + Totems.Unit(kind) + ". Use more from the bank.");
             }
         }
 
@@ -444,7 +436,7 @@ namespace Rovlem.Unity.UI
             long delta = shownCoins < 0 ? 0 : coins - shownCoins;
             shownCoins = coins;
             Ui.SetText(coinText, Format.Whole(coins));
-            if (delta == 0 || game.IsSimulating) return;
+            if (delta == 0) return;
             var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
             Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);
             Ui.Pulse(coinBox, "pulse", 0.2f);
@@ -468,21 +460,11 @@ namespace Rovlem.Unity.UI
             achievementFx.Play(a);
         }
 
-        /// <summary>The sidebar's Achievements item on screen (the one inside the sidebar's view), for the unlock animation.</summary>
+        /// <summary>The sidebar's Achievements item, for the unlock animation (null on the profile picker).</summary>
         VisualElement AchievementsNavItem()
         {
             NavItem item;
-            if (!navByKey.TryGetValue(AchievementsKey, out item)) return null;
-            var view = sidebar.worldBound;
-            VisualElement any = null;
-            foreach (var r in item.Roots)
-            {
-                if (r.panel == null) continue;
-                var b = r.worldBound;
-                if (b.y + b.height > view.y && b.y < view.y + view.height && b.x + b.width > view.x && b.x < view.x + view.width) return r;
-                if (any == null) any = r;
-            }
-            return any;
+            return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
         }
 
         void OnDailyRolled()
@@ -522,8 +504,15 @@ namespace Rovlem.Unity.UI
             Ui.SetText(profileName, st.ProfileName);
             int total = st.TotalLevel(game.Content);
             if (new Stamp().Add(total).Changed(ref totalStamp)) Ui.SetText(totalLevel, "Total level " + total);
+            // Offline catch-up runs between frames: its coins aren't a live gain, so no "+N" pop for them.
+            if (runner.CatchUps != seenCatchUps) { seenCatchUps = runner.CatchUps; shownCoins = -1; }
             RefreshCoins(st.Coins);
             RefreshTotems(st);
+            if (runner.SaveError != shownSaveError)
+            {
+                shownSaveError = runner.SaveError;
+                if (shownSaveError != null) toasts.Show("Couldn't save: " + shownSaveError + ". Trying again shortly.", "toast-danger", null, null, 10f);
+            }
             int claim = Dailies.Claimable(st);
             if (claim != lastClaim)
             {
@@ -600,7 +589,6 @@ namespace Rovlem.Unity.UI
                 n.SetClass("active", active);
             }
 
-            Carousel.TickAll(Time.unscaledDeltaTime);
             if (shown != null) shown.Refresh();
             toasts.Refresh();
             modal.Refresh();

@@ -49,6 +49,10 @@ static class Tests
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
         Run("Daily tasks and streaks", DailyTasks);
+        Run("Daily: a clock set back can't re-roll tasks", DailyClockBack);
+        Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
+        Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
+        Run("Auto-eat raises FoodEaten", FoodEatenEvent);
         Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
@@ -829,8 +833,8 @@ static class Tests
         Check(s.PlayerHp == 0 && PlayerHealth.Current(s) == 0, "lethal hit reads as 0, not full");
     }
 
-    // Tools/CoreTests/Saves/v1.json, v2.json and v3.json were written by the game at those versions (built from the
-    // commits before 671eb8b and 3bc54d0, and v3 from the one before Melee replaced Attack/Strength/Defence). Never regenerate them with today's code.
+    // Tools/CoreTests/Saves/v1.json to v4.json were written by the game at those versions (built from the
+    // commits before 671eb8b and 3bc54d0, v3 from the one before Melee replaced Attack/Strength/Defence, v4 from the one before 623d484). Never regenerate them with today's code.
     static void RealOldSaves()
     {
         var v1 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v1.json"));
@@ -872,6 +876,14 @@ static class Tests
         // v4 -> v5: Hitpoints starts at 1, so the old free level-10 XP is taken off.
         double hpXp = v3.Skill(SkillIds.Hitpoints).Xp;
         Check(hpXp >= 0 && v3.Level(SkillIds.Hitpoints) < 10, "v4: hitpoints start removed: " + hpXp);
+        // A real v4 save: Hitpoints 11 from the old free level 10 plus fighting. Only the fighting XP is kept.
+        var v4 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v4.json"));
+        Check(v4.ProfileId == "v4sample" && v4.Stats.Get(Stat.Kills("chicken")) == 127 && v4.Bank.Count("coins") == 7325, "v4: profile, kills, bank");
+        Check(Math.Abs(v4.Skill(SkillIds.Hitpoints).Xp - (1493.549 - XpTable.XpForLevel(GameRules.OldStartingHitpointsLevel))) < 1e-6, "v4: free hitpoints start removed: " + v4.Skill(SkillIds.Hitpoints).Xp);
+        Check(Math.Abs(v4.Skill(SkillIds.Melee).Xp - 1021.2) < 1e-6 && v4.FoodItemId == "shrimp", "v4: melee xp and food kept");
+        var g4 = new Game(content, v4);
+        g4.Tick(1);
+        Check(!g4.IsIdle && g4.CurrentAction is CombatAction && PlayerHealth.Current(v4) <= PlayerHealth.Max(v4), "v4: fight resumes, hp within the new maximum");
         // And they save at the current version.
         Check(SaveSerializer.ToJson(v2).Contains("\"version\": " + SaveSerializer.CurrentVersion), "re-saved at current version");
     }
@@ -940,6 +952,119 @@ static class Tests
         g.CheckDailies();
         Check(d.Streak == 1 && d.BestStreak == 2, "missed a day: streak resets, best kept");
         Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
+    }
+
+    static void DailyClockBack()
+    {
+        var g = new Game(content, GameState.CreateNew("daily2", "D", T0), new SystemRng(3));
+        var now = T0.AddDays(5);
+        g.Now = () => now;
+        g.CheckDailies();
+        var d = g.State.Daily;
+        int day = d.Day;
+        string first = d.Tasks[0].Describe(content);
+        d.Tasks[0].Claimed = true;
+        // Back three days, then forward again: same day, same tasks, same streak. Nothing to farm.
+        now = T0.AddDays(2);
+        int rolled = 0;
+        g.DailyRolled += () => rolled++;
+        g.CheckDailies();
+        Check(d.Day == day && d.Tasks[0].Claimed && d.Tasks[0].Describe(content) == first && d.Streak == 1 && d.LastLoginDay == day, "clock back: tasks and streak stay");
+        now = T0.AddDays(5);
+        g.CheckDailies();
+        Check(rolled == 0 && d.Tasks[0].Claimed && d.Streak == 1, "forward again to the same day: no new tasks, no streak");
+        now = T0.AddDays(6);
+        g.CheckDailies();
+        Check(rolled == 1 && d.Day == day + 1 && !d.Tasks[0].Claimed && d.Streak == 2, "a real new day still rolls");
+    }
+
+    static void RenameKeepsLastPlayed()
+    {
+        var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0), 3);
+        var a = pm.Create("Ann");
+        var b = pm.Create("Bob");
+        pm.Load(a.ProfileId);
+        pm.Rename(b.ProfileId, "Robert");
+        Check(pm.LastProfileId == a.ProfileId, "renaming another profile keeps the last played one");
+        Check(pm.Load(b.ProfileId).ProfileName == "Robert" && pm.LastProfileId == b.ProfileId, "loading still marks it");
+    }
+
+    static void AuditHelpers()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("ore_copper", 5);
+        g.State.Bank.Add(ItemIds.Coins, 999);
+        long want = 10 * content.Item("log_normal").SellValue + 5 * content.Item("ore_copper").SellValue;
+        g.SetLocked("log_normal", true);
+        Check(g.BankValue() == want && want > 0, "bank value counts locked items, not coins: " + g.BankValue());
+
+        // Dropping onto a slot takes it; the rest shift along (from before or after).
+        g.State.Bank.Add("bar_bronze", 2);
+        g.MoveBankItemOnto("bar_bronze", "log_normal");
+        var slots = g.BankSlots(-1);
+        Check(slots.IndexOf("bar_bronze") + 1 == slots.IndexOf("log_normal"), "dropped onto logs from behind: sits just before them");
+        g.MoveBankItemOnto("bar_bronze", "ore_copper");
+        slots = g.BankSlots(-1);
+        Check(slots.IndexOf("bar_bronze") == slots.IndexOf("ore_copper") + 1 || slots.IndexOf("bar_bronze") + 1 == slots.IndexOf("ore_copper"), "dropped onto ore: next to it");
+        g.AddBankTab("Ores", "ore_copper");
+        g.MoveBankItem("ore_copper", 0, -1);
+        g.MoveBankItemOnto("bar_bronze", "ore_copper");
+        Check(g.BankTabOf("bar_bronze") == 0 && g.BankSlots(0)[0] == "bar_bronze", "dropped onto an item in a tab: joins that tab, in its slot");
+
+        // Queue steps: what would be skipped.
+        var hard = content.Skill("woodcutting").Nodes[content.Skill("woodcutting").Nodes.Count - 1];
+        Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = hard.Id }).Contains("level " + hard.LevelRequired), "queue problem: level");
+        Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = "tree_normal" }) == null, "queue problem: fine");
+        Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = "nope" }) != null
+            && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "nope" }) != null
+            && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "chicken" }) == null, "queue problem: unknown node or monster");
+
+        // HP text rounds up, so it never reads 0 while alive.
+        PlayerHealth.Ensure(g.State);
+        g.State.PlayerHp = 9.4;
+        Check(PlayerHealth.Shown(g.State) == 10, "9.4 hp shows as 10");
+        g.State.PlayerHp = 0.01;
+        Check(PlayerHealth.Shown(g.State) == 1, "0.01 hp shows as 1");
+        g.State.PlayerHp = 0;
+        Check(PlayerHealth.Shown(g.State) == 0, "0 hp shows as 0");
+
+        Check(Mastery.WorthAnnouncing(10) && Mastery.WorthAnnouncing(25) && Mastery.WorthAnnouncing(75) && Mastery.WorthAnnouncing(99)
+            && !Mastery.WorthAnnouncing(11) && !Mastery.WorthAnnouncing(98), "mastery levels worth a toast");
+
+        var s = new Statistics();
+        s.Add(Stat.Kills("chicken"), 3);
+        s.Add(Stat.Kills("goblin"), 4);
+        s.Add(Stat.CombatClicks, 9);
+        Check(s.SumPrefix("combat.kills.") == 7, "sum of a stat prefix: " + s.SumPrefix("combat.kills."));
+
+        // A weak player against the toughest monster is in danger; against a chicken, not.
+        var chicken = content.Monster("chicken");
+        MonsterDef worst = chicken;
+        foreach (var m in content.MonsterList) if (m.MaxHit > worst.MaxHit) worst = m;
+        Check(CombatFormulas.IsDangerous(content, g.State, worst) && !CombatFormulas.IsDangerous(content, g.State, chicken), "danger warning: " + worst.Name + " yes, chicken no");
+
+        // The format version moves when the setting does, so stamped UI text is rebuilt.
+        bool was = Format.FullNumbers;
+        int v = Format.Version;
+        Format.FullNumbers = !was;
+        Check(Format.Version == v + 1, "format version bumps on change");
+        Format.FullNumbers = !was;
+        Check(Format.Version == v + 1, "and not when set to the same value");
+        Format.FullNumbers = was;
+    }
+
+    static void FoodEatenEvent()
+    {
+        var g = NewGame(5);
+        g.State.Bank.Add("shrimp", 50);
+        Check(g.SetFood("shrimp"), "shrimp is food");
+        int eaten = 0;
+        g.FoodEaten += f => { if (f.Id == "shrimp") eaten++; };
+        PlayerHealth.Ensure(g.State);
+        g.State.PlayerHp = 1;
+        PlayerHealth.AutoEat(g);
+        Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
     }
 
     static void StatsHistory()

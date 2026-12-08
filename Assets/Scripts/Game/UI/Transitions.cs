@@ -40,8 +40,6 @@ namespace Rovlem.Unity.UI
         Func<bool> load;
         int rowsShown;
 
-        public bool Busy { get { return splashStart >= 0 || doors != Doors.Idle; } }
-
         public Transitions(GameRunner runner)
         {
             this.runner = runner;

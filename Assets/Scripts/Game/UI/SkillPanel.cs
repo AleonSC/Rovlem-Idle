@@ -49,7 +49,7 @@ namespace Rovlem.Unity.UI
             col.Add(xpText);
             header.Add(col);
             boostText = Ui.Text("", "boost-pill", "hidden");
-            boostText.tooltip = "Speed from the shop: workers, tools and know-how";
+            HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
 
@@ -125,8 +125,8 @@ namespace Rovlem.Unity.UI
                 double hp = PlayerHealth.Current(st);
                 hpBar.Set(hp / max);
                 hpBar.EnableInClassList("low", PlayerHealth.IsLow(st));
-                if (new Stamp().Add(Math.Floor(hp)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
-                    Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
+                if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
+                    Ui.SetText(hpText, Ui.HpText(st) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
             }
             foreach (var c in cards) c.Refresh(ss, headChanged);
             scene.Refresh();
@@ -169,7 +169,7 @@ namespace Rovlem.Unity.UI
             static readonly HashSet<string> foldedNeeds = new HashSet<string>();
             readonly Label lockText;
             readonly VisualElement sprite;
-            long masteryStamp, haveStamp;
+            long masteryStamp, haveStamp, statusStamp;
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -262,7 +262,7 @@ namespace Rovlem.Unity.UI
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
                 var treeBtn = Art.Sprite(Art.Load("Ui", "icon_mastery"), 0, "M", "mastery-tree-btn");
-                treeBtn.tooltip = "Mastery bonuses";
+                HoverCard.Hint(treeBtn, "Mastery bonuses");
                 // The whole bar opens the mastery tree, not just the icon.
                 masteryBar.RegisterCallback<ClickEvent>(e =>
                 {
@@ -304,8 +304,10 @@ namespace Rovlem.Unity.UI
                 timer.Set(active ? sa.Progress01 : 0);
                 bool stunned = active && sa.StunLeft > 0;
                 Root.EnableInClassList("stunned", stunned);
-                if (stunned) Ui.SetText(status, "STUNNED " + sa.StunLeft.ToString("0.0") + "s");
-                else Ui.SetText(status, active ? "WORKING" : "");
+                // Text only when the shown tenth of a second changes, not every frame.
+                long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : -2;
+                if (new Stamp().Add(tenths).Changed(ref statusStamp))
+                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : "");
 
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)

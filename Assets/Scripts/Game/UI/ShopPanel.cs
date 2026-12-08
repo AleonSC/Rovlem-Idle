@@ -34,7 +34,7 @@ namespace Rovlem.Unity.UI
         sealed class BuyButton
         {
             public Button Button;
-            public long Cost;
+            public VisualElement Wrap;
             public UpgradeDef Upgrade;
         }
 
@@ -172,7 +172,7 @@ namespace Rovlem.Unity.UI
                 b.Button.SetEnabled(can);
                 b.Button.EnableInClassList("btn-primary", can);
                 b.Button.EnableInClassList("btn-secondary", !can);
-                b.Button.tooltip = why;
+                HoverCard.Hint(b.Wrap, why); // on the wrapper: a disabled button gets no pointer events
             }
         }
 
@@ -264,8 +264,10 @@ namespace Rovlem.Unity.UI
                 card.Add(mats);
             }
             var buy = Ui.Btn("Buy  " + Format.Compact(cost) + "g", () => Buy(u), "buy-btn");
-            buyButtons.Add(new BuyButton { Button = buy, Cost = cost, Upgrade = u });
-            card.Add(buy);
+            var wrap = Ui.Div("buy-wrap");
+            wrap.Add(buy);
+            buyButtons.Add(new BuyButton { Button = buy, Wrap = wrap, Upgrade = u });
+            card.Add(wrap);
             return card;
         }
 
@@ -303,13 +305,12 @@ namespace Rovlem.Unity.UI
             if (!sellDirty) return;
             sellDirty = false;
             var bank = game.State.Bank;
-            long total = 0;
+            long total = game.BankValue();
             sellRows.Begin();
             foreach (var stack in bank.Items)
             {
                 var item = game.Content.Item(stack.ItemId);
                 if (item == null || item.Category == ItemCategory.Currency || item.SellValue <= 0) continue;
-                total += item.SellValue * stack.Count;
                 var row = sellRows.Get(item.Id);
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");

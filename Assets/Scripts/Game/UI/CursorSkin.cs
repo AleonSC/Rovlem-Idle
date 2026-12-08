@@ -102,6 +102,8 @@ namespace Rovlem.Unity.UI
             root.RegisterCallback<PointerDownEvent>(e => overlay.Click(new Vector2(e.position.x, e.position.y)), TrickleDown.TrickleDown);
         }
 
+        string hoverOf, hoverId;
+
         /// <summary>Every frame from UiRoot. <paramref name="game"/> null = the default (system pointer).</summary>
         public void Tick(Game game)
         {
@@ -120,7 +122,8 @@ namespace Rovlem.Unity.UI
             Texture2D tex = null;
             if (overButton)
             {
-                var hover = Frames(id + "_hover");
+                if (hoverOf != id) { hoverOf = id; hoverId = id + "_hover"; } // built once per cursor, not every frame
+                var hover = Frames(hoverId);
                 if (hover.Length > 0) tex = hover[0];
             }
             if (tex == null && f.Length > 0) tex = f[look.Fps > 0 ? (int)(Time.unscaledTime * look.Fps) % f.Length : 0];

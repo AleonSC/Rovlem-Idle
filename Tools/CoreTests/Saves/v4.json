@@ -1,0 +1,193 @@
+{
+  "version": 4,
+  "profileId": "v4sample",
+  "profileName": "Level Ten",
+  "createdUtc": "2026-11-20T09:00:00.0000000Z",
+  "lastSavedUtc": "2026-11-20T10:00:00.0000000Z",
+  "clockHighUtc": "2026-11-20T09:00:00.0000000Z",
+  "playTimeSeconds": 3300,
+  "bank": [
+    {
+      "id": "coins",
+      "n": 7325
+    },
+    {
+      "id": "shrimp",
+      "n": 249
+    },
+    {
+      "id": "feather",
+      "n": 1274
+    },
+    {
+      "id": "bones",
+      "n": 127
+    },
+    {
+      "id": "raw_shrimp",
+      "n": 50
+    },
+    {
+      "id": "log_normal",
+      "n": 52
+    }
+  ],
+  "skills": {
+    "hitpoints": {
+      "xp": 1493.5489999999943,
+      "mastery": {}
+    },
+    "fishing": {
+      "xp": 2250,
+      "mastery": {
+        "spot_shrimp": 2700
+      }
+    },
+    "woodcutting": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "mining": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "thieving": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "smithing": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "cooking": {
+      "xp": 2844,
+      "mastery": {
+        "cook_shrimp": 1422
+      }
+    },
+    "crafting": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "melee": {
+      "xp": 1021.1999999999998,
+      "mastery": {}
+    }
+  },
+  "action": {
+    "kind": "combat",
+    "skill": null,
+    "node": null,
+    "monster": "chicken",
+    "timer": 2.0000000000205387,
+    "monsterHp": 7,
+    "monsterTimer": 2.0000000000205387,
+    "respawn": 0
+  },
+  "stats": {
+    "skill.seconds.fishing": 900,
+    "item.gained.raw_shrimp": 287,
+    "skill.actions.fishing": 225,
+    "node.actions.spot_shrimp": 225,
+    "skill.xp.fishing": 2250,
+    "skill.doubles.fishing": 12,
+    "coins.fromAchievements": 7100,
+    "skill.seconds.cooking": 474,
+    "item.gained.shrimp": 249,
+    "skill.actions.cooking": 237,
+    "node.actions.cook_shrimp": 237,
+    "skill.xp.cooking": 2844,
+    "skill.doubles.cooking": 12,
+    "skill.xp.melee": 1021.1999999999998,
+    "skill.xp.hitpoints": 339.54900000000026,
+    "combat.damageDealt": 2553,
+    "combat.hits": 381,
+    "skill.actions.melee": 644,
+    "skill.seconds.melee": 1545.6000000000129,
+    "skill.actions.hitpoints": 644,
+    "skill.seconds.hitpoints": 1545.6000000000129,
+    "combat.misses": 263,
+    "combat.damageTaken": 571,
+    "item.gained.feather": 1274,
+    "item.gained.bones": 127,
+    "item.gained.coins": 225,
+    "combat.kills.chicken": 127,
+    "item.gained.log_normal": 52,
+    "combat.seconds": 1800
+  },
+  "pets": {},
+  "upgrades": {},
+  "locked": [],
+  "bankTabs": [],
+  "achievements": {
+    "lvl_fishing_10": "2026-11-20T09:00:00.0000000Z",
+    "act_fishing_100": "2026-11-20T09:00:00.0000000Z",
+    "lvl_hitpoints_10": "2026-11-20T09:00:00.0000000Z",
+    "lvl_cooking_10": "2026-11-20T09:00:00.0000000Z",
+    "act_cooking_100": "2026-11-20T09:00:00.0000000Z",
+    "total_50": "2026-11-20T09:00:00.0000000Z",
+    "kills_10": "2026-11-20T09:00:00.0000000Z",
+    "kills_100": "2026-11-20T09:00:00.0000000Z",
+    "kill_chicken_100": "2026-11-20T09:00:00.0000000Z"
+  },
+  "history": {
+    "clock": 3300,
+    "skills": ["woodcutting", "mining", "fishing", "thieving", "smithing", "cooking", "crafting", "melee", "hitpoints"],
+    "samples": [
+      [900, 0, 0, 31, 0, 0, 2250, 0, 0, 0, 0, 0, 1154],
+      [1500, 300, 300, 46, 0, 0, 2250, 0, 0, 2844, 0, 0, 1154],
+      [3300, 725, 725, 55, 0, 0, 2250, 0, 0, 2844, 0, 1021.2, 1493.5]
+    ]
+  },
+  "daily": {
+    "day": 2515,
+    "streak": 1,
+    "best": 1,
+    "lastLogin": 2515,
+    "bonus": false,
+    "bonusCoins": 1540,
+    "tasks": [
+      {
+        "kind": "Train",
+        "skill": "crafting",
+        "target": null,
+        "amount": 1200,
+        "baseline": 0,
+        "reward": 770,
+        "claimed": false,
+        "announced": false
+      },
+      {
+        "kind": "Make",
+        "skill": "smithing",
+        "target": "bar_bronze",
+        "amount": 900,
+        "baseline": 0,
+        "reward": 770,
+        "claimed": false,
+        "announced": false
+      },
+      {
+        "kind": "Gather",
+        "skill": "woodcutting",
+        "target": "log_normal",
+        "amount": 500,
+        "baseline": 0,
+        "reward": 770,
+        "claimed": false,
+        "announced": false
+      }
+    ]
+  },
+  "queue": [],
+  "cosmetics": {
+    "owned": [],
+    "equipped": {}
+  },
+  "combat": {
+    "food": "shrimp",
+    "hp": 110
+  },
+  "equipment": {},
+  "totems": {}
+}

@@ -16,6 +16,7 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
 - UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Rovlem.uss`. Set text with `Ui.SetText`
   (change-only), state with `EnableInClassList`, and put the look in USS, not C#. Portrait rules go under `.portrait`.
   Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
+  Hover text uses `HoverCard.Hint(element, text)`, never `element.tooltip` (Unity only shows that in the editor).
   Cards for timed actions show time/xp with `ActionTimer` (fills with progress) and the level requirement with
   `Ui.LevelBadge` in the art: don't write a plain "1.9s · 7 xp · Lv 1" line.
 - New content (item, skill, node, monster, pet, upgrade, achievement): follow every rule in `CONTENT_RULES.md`. If
