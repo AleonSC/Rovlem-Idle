@@ -106,8 +106,8 @@ namespace Rovlem.Unity.UI
         /// <summary>Theme: swatches inside an element carrying the theme class, so they read its variables.
         /// Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
         /// Button: a main and a plain button styled by ".btn-swatch.&lt;id&gt;" (not .btn, so the equipped look
-        /// doesn't reach them). Cursor: its sprite; hovering the card shows it (CursorSkin). Moving cosmetics get a
-        /// pinned <see cref="CosmeticFx"/> layer.</summary>
+        /// doesn't reach them). Cursor: its sprite; hovering the card shows it (CursorSkin). Moving cosmetics are
+        /// pinned with <see cref="CosmeticFx.Pin"/>.</summary>
         static VisualElement Preview(CosmeticDef c)
         {
             if (c.Slot == CosmeticSlot.Theme)
@@ -121,7 +121,7 @@ namespace Rovlem.Unity.UI
             if (c.Slot == CosmeticSlot.Background)
             {
                 var tile = Ui.Div("bg-swatch", c.Id);
-                CosmeticFx.Pin(tile, c.Id, true);
+                CosmeticFx.Pin(tile, c.Id);
                 frame.Add(tile);
                 return frame;
             }
@@ -138,7 +138,7 @@ namespace Rovlem.Unity.UI
                 foreach (var b in new[] { Ui.Text("Chop", "btn-swatch", "primary", c.Id), Ui.Text("Sell", "btn-swatch", c.Id) })
                 {
                     b.pickingMode = PickingMode.Ignore;
-                    CosmeticFx.Pin(b, c.Id, false);
+                    CosmeticFx.Pin(b, c.Id);
                     frame.Add(b);
                 }
                 return frame;
@@ -147,7 +147,7 @@ namespace Rovlem.Unity.UI
             mini.Add(Ui.Div("frame-swatch-line", "short"));
             mini.Add(Ui.Div("frame-swatch-line"));
             mini.Add(Ui.Div("frame-swatch-line"));
-            CosmeticFx.Pin(mini, c.Id, false);
+            CosmeticFx.Pin(mini, c.Id);
             frame.Add(mini);
             return frame;
         }

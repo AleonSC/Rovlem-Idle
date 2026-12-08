@@ -184,9 +184,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
   a **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
   **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger and toggle buttons keep their colours). Invalid or unowned equips fall back to the default.
-  Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxLayer`
-  (`CosmeticFx.cs`): a Painter2D overlay in each card or button, or behind the content area, that follows the
-  equipped id and takes its colours from `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
+  Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
+  (`CosmeticFx.cs`): Painter2D drawing from each card's, button's or the content area's own `generateVisualContent`
+  (never a child element: that would break text sizing and clipping), following the equipped id, with colours from
+  `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
   A **cursor** is a 32x32 sprite (`Art/Cursors`) set as the hardware cursor by `CursorSkin`, with animation frames,
   a hover sprite over buttons, and a trail or click effect drawn in a top overlay; hover a cursor's Appearance card to try it. Every palette colour follows the theme
   (USS variables and tone classes; graph lines read their legend swatch). Skill colours (content), sprites and the
