@@ -62,6 +62,7 @@ static class Tests
         Run("Pets drop offline", PetsOffline);
         Run("Save: stats and pets round trip", SaveStatsPets);
         Run("Save: v1 migrates and seeds the logs", MigrateV1);
+        Run("Hitpoints starts at 1, 100 HP a level", HitpointsStartAndMaxHp);
         Run("Shop: buy rules and costs", ShopBuy);
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
@@ -308,7 +309,7 @@ static class Tests
         Check(kills > 10, "kills in 10 min: " + kills);
         Check(g.State.Bank.Count("feather") >= kills * 5 && g.State.Bank.Count("bones") == kills, "loot per kill");
         Check(g.State.Skill(SkillIds.Melee).Xp > 0, "melee xp");
-        Check(g.State.Skill(SkillIds.Hitpoints).Xp > XpTable.XpForLevel(10), "hitpoints xp");
+        Check(g.State.Skill(SkillIds.Hitpoints).Xp > 0, "hitpoints xp");
         Check(!g.IsIdle, "still fighting chickens");
     }
 
@@ -347,7 +348,7 @@ static class Tests
         Check(s.ProfileId == "p1" && s.ProfileName == "Test" && s.CreatedUtc == T0, "header");
         Check(s.Bank.Count("log_normal") == g.State.Bank.Count("log_normal"), "bank");
         Check(s.Skill("woodcutting").Xp == 100 && s.Skill("woodcutting").GetMasteryXp("tree_normal") == g.State.Skill("woodcutting").GetMasteryXp("tree_normal"), "skills + mastery");
-        Check(s.Level(SkillIds.Hitpoints) == 10, "hitpoints level kept");
+        Check(s.Level(SkillIds.Hitpoints) == 1, "hitpoints level kept");
         Check(s.CurrentAction != null && s.CurrentAction.NodeId == "tree_normal" && Math.Abs(s.CurrentAction.Timer - 1) < 1e-9, "action + timer");
         Check(s.FoodItemId == "shrimp" && s.PlayTimeSeconds == 123.5, "settings");
         var g2 = new Game(content, s);
@@ -391,6 +392,15 @@ static class Tests
         Check(pm2.Load(b.ProfileId).ProfileName == "Robert", "rename");
         pm2.Delete(a.ProfileId);
         Check(pm2.List().Count == 1 && !store.Exists("profile_" + a.ProfileId), "delete");
+    }
+
+    static void HitpointsStartAndMaxHp()
+    {
+        var g = NewGame();
+        Check(g.State.Level(SkillIds.Hitpoints) == 1, "hitpoints starts at 1: " + g.State.Level(SkillIds.Hitpoints));
+        Check(PlayerHealth.Max(g.State) == 100, "100 HP at level 1");
+        g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(5);
+        Check(PlayerHealth.Max(g.State) == 500, "100 HP a level: " + PlayerHealth.Max(g.State));
     }
 
     static void ProfileTopSkills()
@@ -646,7 +656,7 @@ static class Tests
         var thief = TipText(wiki.Tip(WikiKind.Node, "npc_guard", g));
         Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
         var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
-        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|25") && mon.Contains("Drops|"), "monster tip: " + mon);
+        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|50") && mon.Contains("Drops|"), "monster tip: " + mon);
         var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
         Check(monTip.Subtitle == "Monster" && monTip.Summary == null, "monster card subtitle/summary");
         Check(!mon.Contains("Attack level") && !mon.Contains("Your kills"), "simple monster tip: " + mon);
@@ -857,6 +867,9 @@ static class Tests
         var g3 = new Game(content, v3);
         g3.Tick(1);
         Check(!g3.IsIdle && v3.Level(SkillIds.Melee) == 36, "v3: fight resumes at Melee " + v3.Level(SkillIds.Melee));
+        // v4 -> v5: Hitpoints starts at 1, so the old free level-10 XP is taken off.
+        double hpXp = v3.Skill(SkillIds.Hitpoints).Xp;
+        Check(hpXp >= 0 && v3.Level(SkillIds.Hitpoints) < 10, "v4: hitpoints start removed: " + hpXp);
         // And they save at the current version.
         Check(SaveSerializer.ToJson(v2).Contains("\"version\": " + SaveSerializer.CurrentVersion), "re-saved at current version");
     }
@@ -1634,7 +1647,7 @@ static class Tests
         var got = new List<string>();
         g.AchievementUnlocked += a => got.Add(a.Id);
         g.Tick(1);
-        Check(got.TrueForAll(x => x.Contains("hitpoints")), "only Hitpoints 10 (you start there) on a fresh profile");
+        Check(got.Count == 0, "nothing unlocks on a fresh profile: " + string.Join(",", got));
         got.Clear();
         g.State.Skill("mining").Xp = XpTable.XpForLevel(25);
         long coins = g.State.Coins;

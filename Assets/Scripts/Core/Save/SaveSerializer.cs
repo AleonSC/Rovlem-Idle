@@ -19,7 +19,7 @@ namespace Rovlem.Save
 
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -137,6 +137,15 @@ namespace Rovlem.Save
 
                     var combat = Json.GetObject(d, "combat");
                     if (combat != null) combat.Remove("style");
+                },
+                // v4 -> v5: Hitpoints starts at level 1 (100 HP a level) instead of 10 (10 HP a level).
+                // Take away the old free start so only XP earned by fighting is kept.
+                [4] = d =>
+                {
+                    var skills = Json.GetObject(d, "skills");
+                    var hp = skills != null ? Json.GetObject(skills, SkillIds.Hitpoints) : null;
+                    if (hp == null) return;
+                    hp["xp"] = Math.Max(0, Json.GetDouble(hp, "xp") - XpTable.XpForLevel(GameRules.OldStartingHitpointsLevel));
                 },
             };
 

@@ -91,7 +91,6 @@ namespace Rovlem
             if (!Skills.TryGetValue(skillId, out s))
             {
                 s = new SkillState(skillId);
-                if (skillId == SkillIds.Hitpoints) s.Xp = XpTable.XpForLevel(GameRules.StartingHitpointsLevel);
                 Skills[skillId] = s;
             }
             return s;

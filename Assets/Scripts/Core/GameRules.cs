@@ -23,7 +23,10 @@ namespace Rovlem
         public const double AutoEatThreshold = 0.4;
         /// <summary>Share of max HP regenerated per second while fighting.</summary>
         public const double HpRegenPerSecond = 0.005;
-        public const int StartingHitpointsLevel = 10;
+        /// <summary>Max HP per Hitpoints level (Hitpoints starts at 1).</summary>
+        public const int HpPerHitpointsLevel = 100;
+        /// <summary>Hitpoints used to start at this level (10 HP each); v4 saves are shifted down by it.</summary>
+        public const int OldStartingHitpointsLevel = 10;
 
         // Pets
         /// <summary>Average hours of training a skill to find its pet (chance per action scales with action time).</summary>

@@ -229,15 +229,14 @@ namespace Rovlem.Save
             };
         }
 
-        /// <summary>The profile's best skills: levelled past their start, highest first, ties in content order.</summary>
+        /// <summary>The profile's best skills: levelled past 1, highest first, ties in content order.</summary>
         public static List<SkillLevel> TopSkills(GameState s, GameContent content)
         {
             var list = new List<SkillLevel>();
             foreach (var sk in content.SkillList)
             {
-                int start = sk.Id == SkillIds.Hitpoints ? GameRules.StartingHitpointsLevel : 1;
                 int lvl = s.Level(sk.Id);
-                if (lvl > start) list.Add(new SkillLevel(sk.Id, lvl));
+                if (lvl > 1) list.Add(new SkillLevel(sk.Id, lvl));
             }
             // Stable: List.Sort isn't, so sort on (level, content order).
             var order = new Dictionary<string, int>();
