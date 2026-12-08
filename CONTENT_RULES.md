@@ -127,7 +127,7 @@ pass. Finish the content instead.
     (`Game/UI/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
 - [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in "Cosmetics". A new kind of motion is a
-      new `FxKind` and a case in `FxLayer.Draw`.
+      new `FxKind` and a case in `FxDraw.Paint`.
 - [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.
 
 ## New system or stat (not content)
