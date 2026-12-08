@@ -1285,8 +1285,35 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--text); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
 .app .btn.btn-danger.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); }
+/* Small buttons under a sprite cosmetic: clear the sprite's 2x corner slices (so text doesn't sit on the rim) and
+   keep its bevel offset and press shift. Scroll's plain look is an underline, so only its primary needs room. */
+.button_gilded .btn.btn-small { padding: 3px 14px 7px 14px; }
+.button_gilded .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
+.button_wax_seal .btn.btn-small { padding: 3px 18px 7px 18px; }
+.button_wax_seal .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
+.button_stone .btn.btn-small { padding: 3px 14px 7px 14px; }
+.button_stone .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
+.button_iron .btn.btn-small { padding: 3px 16px 7px 16px; }
+.button_iron .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
+.button_rune .btn.btn-small { padding: 5px 14px 5px 14px; }
+.button_rune .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
+.button_neon_outline .btn.btn-small { padding: 5px 14px 5px 14px; }
+.button_neon_outline .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
+.button_neon_fill .btn.btn-small { padding: 5px 18px 5px 18px; }
+.button_neon_fill .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
+.button_neon_trail .btn.btn-small { padding: 5px 14px 5px 14px; }
+.button_neon_trail .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
+.button_glitch .btn.btn-small { padding: 5px 14px 5px 14px; }
+.button_glitch .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
+.button_pixel .btn.btn-small { padding: 3px 14px 7px 14px; }
+.button_pixel .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
+.button_shine .btn.btn-small { padding: 4px 16px 8px 16px; }
+.button_shine .btn.btn-small:active { padding-top: 6px; padding-bottom: 6px; }
+.button_scroll .btn.btn-primary.btn-small { padding: 3px 18px 7px 18px; }
+.button_scroll .btn.btn-primary.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
+/* Danger and toggled-on buttons drop the sprite, so they keep the plain small padding. */
+.app .btn.btn-danger.btn-small, .app .btn.btn-toggle.on.btn-small { padding: 4px 11px; }
 /* Iron's wide padding is for normal buttons: compact ones keep their own (it would otherwise beat them). */
-.button_iron .btn-small { padding-left: 11px; padding-right: 11px; }
 .button_iron .queue-add { padding-left: 8px; padding-right: 8px; }
 .button_iron .tab { padding-left: 16px; padding-right: 16px; }
 .button_iron .chip { padding-left: 4px; padding-right: 12px; }
