@@ -368,7 +368,11 @@ namespace Rovlem.Unity.UI
                 return total == 0 ? "-" : LogUi.Pct(h / total);
             });
             Row(cb, "Damage dealt", () => Format.Whole(s.Get(Stat.DamageDealt)));
+            Row(cb, "Critical hits", () => Format.Whole(s.Get(Stat.Crits)));
             Row(cb, "Damage taken", () => Format.Whole(s.Get(Stat.DamageTaken)));
+            Row(cb, "HP healed by lifesteal", () => Format.Whole(s.Get(Stat.HpLeeched)));
+            Row(cb, "Double loot kills", () => Format.Whole(s.Get(Stat.DoubleLoot)));
+            Row(cb, "Skill points spent", () => Format.Whole(s.Get(Stat.TalentRanks)));
             Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)));
             Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));
             Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));

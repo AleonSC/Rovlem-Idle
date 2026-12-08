@@ -26,6 +26,9 @@ namespace Rovlem
         public bool Hit;
         public int Damage;
         public string MonsterId;
+        /// <summary>Player attacks: the style used (a combat style skill id) and whether it was a critical hit.</summary>
+        public string StyleId;
+        public bool Crit;
     }
 
     /// <summary>
@@ -111,7 +114,7 @@ namespace Rovlem
             reason = m == null ? "Unknown monster " + monsterId : null;
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
-            SetAction(new CombatAction(this, m, GameRules.PlayerAttackSeconds, -1));
+            SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
             return true;
         }
 
@@ -796,15 +799,18 @@ namespace Rovlem
             return true;
         }
 
-        /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.</summary>
+        /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.
+        /// A worn weapon is only replaced by one of its own style, so "Equip best" never switches how you fight.</summary>
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
+            string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
                 if (it == null || it.Equip == null || it.Equip.Slot != slot || Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (style != null && it.Equip.SkillId != style) continue;
                 if (best == null || Gear.Score(it.Equip) > Gear.Score(best.Equip)) best = it;
             }
             return best;
@@ -820,6 +826,40 @@ namespace Rovlem
                 if (best != null && best.Id != Gear.Worn(State, slot) && Equip(best.Id)) changed++;
             }
             return changed;
+        }
+
+        // ---------------- Skill trees ----------------
+
+        /// <summary>Raised when a talent rank is bought or a tree is reset.</summary>
+        public event Action TalentsChanged;
+
+        /// <summary>Null if a rank of this talent can be bought now, else why not.</summary>
+        public string CanLearnTalent(string talentId) { return Talents.CanLearn(Content, State, talentId); }
+
+        /// <summary>Spend one of the style's skill points on a rank.</summary>
+        public bool LearnTalent(string talentId, out string reason)
+        {
+            reason = CanLearnTalent(talentId);
+            if (reason != null) return false;
+            State.Talents[talentId] = Talents.Rank(State, talentId) + 1;
+            State.Stats.Add(Stat.TalentRanks, 1);
+            if (TalentsChanged != null) TalentsChanged();
+            return true;
+        }
+
+        public bool LearnTalent(string talentId) { string why; return LearnTalent(talentId, out why); }
+
+        /// <summary>Take every point back out of one style's tree (free). Returns the points refunded.</summary>
+        public int ResetTalents(string skillId)
+        {
+            int refunded = 0;
+            foreach (var t in Content.TalentsFor(skillId))
+            {
+                refunded += Talents.Rank(State, t.Id);
+                State.Talents.Remove(t.Id);
+            }
+            if (refunded > 0 && TalentsChanged != null) TalentsChanged();
+            return refunded;
         }
 
         // ---------------- Totems ----------------

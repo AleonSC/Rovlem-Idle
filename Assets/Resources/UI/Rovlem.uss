@@ -845,6 +845,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-stats { margin-top: 4px; }
 .monster-odds { margin-top: 2px; color: var(--text); }
 
+/* Combat styles: a chip per style (gold = the one your weapon uses), with unspent skill points in a gold dot */
+.style-card { max-width: 620px; }
+.style-chips { margin: 8px 0 0 0; }
+.style-chip { padding-right: 10px; }
+.style-points {
+    margin-left: 8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+    background-color: var(--gold); color: var(--on-gold); font-size: 12px; -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+.splat-crit { font-size: 26px; color: var(--gold-bright); }
+
 /* Equipment: one box per slot; gold edge when the bank has something better for it */
 .gear-card { max-width: 620px; }
 .gear-head { align-items: center; margin-bottom: 8px; }
@@ -989,6 +1000,39 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .popup { width: 380px; padding: 20px 22px; }
 .popup-title { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 10px; }
 .popup-close { align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
+
+/* Skill tree popup (SkillTree.cs): three columns of talents, linked top to bottom */
+.skilltree-popup { width: 560px; }
+.skilltree-head { align-items: center; }
+.skilltree-head .header-col { flex-grow: 1; margin-left: 12px; }
+.skilltree-points { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.skilltree-points.none { color: var(--text-dim); }
+.skilltree-note { margin: 8px 0 12px 0; color: var(--text-dim); }
+.skilltree-note.active { color: var(--good); }
+.skilltree-grid { flex-direction: row; justify-content: space-between; }
+.skilltree-col { width: 31%; align-items: center; }
+.talent-link { width: 2px; height: 14px; background-color: var(--border); }
+.talent-link.open { background-color: var(--gold-dark); }
+.talent {
+    width: 100%; padding: 8px; border-radius: 10px; border-width: 1px; border-color: var(--border);
+    background-color: var(--well);
+}
+.talent:hover { background-color: var(--panel-hover); }
+.talent.learned { border-color: var(--gold-dark); background-color: var(--panel-2); }
+.talent.can { border-color: var(--gold); }
+.talent.maxed { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.talent.locked { opacity: 0.55; }
+.talent-top { align-items: center; justify-content: space-between; }
+.talent-icon { width: 32px; height: 32px; }
+.talent-rank { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
+.talent.learned .talent-rank { color: var(--gold); }
+.talent.maxed .talent-rank { color: var(--gold-bright); }
+.talent-name { margin-top: 4px; font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.talent-desc { font-size: 11px; color: var(--text-faint); white-space: normal; }
+.talent.learned .talent-desc { color: var(--steel-light); }
+.talent-need { font-size: 11px; color: var(--danger-light); white-space: normal; }
+.skilltree-status { margin-top: 10px; color: var(--danger-light); -unity-text-align: middle-center; }
+.portrait .talent { padding: 6px; }
 
 /* Mastery tree popup (MasteryTree.cs) */
 .mastery-tree-head { justify-content: space-between; align-items: center; }

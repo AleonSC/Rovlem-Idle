@@ -391,8 +391,10 @@ namespace Rovlem
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
-                var sk = c.Skill(e.SkillId);
-                o.Add("Requires", (sk != null ? sk.Name : e.SkillId) + " level " + e.Level, Find(WikiKind.Skill, e.SkillId), st.Level(e.SkillId) >= e.Level ? 0 : ToneBad);
+                if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
+                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
+                        + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
+                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
             }
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
@@ -449,6 +451,25 @@ namespace Rovlem
             if (c.UpgradesForSkill(s.Id).Count > 0) o.Add("Shop speed", "×" + g.Boosts(s.Id).SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
             var pet = c.PetForSkill(s.Id);
             if (pet != null) o.Add("Pet", pet.Name + (st.Pets.ContainsKey(pet.Id) ? "  ·  found" : "  ·  not found yet"), Find(WikiKind.Pet, pet.Id), st.Pets.ContainsKey(pet.Id) ? ToneGood : 0);
+
+            if (CombatStyle.IsStyle(s.Id))
+            {
+                p.Summary = s.Name + " is a combat style: wear a " + s.Name + " weapon to fight with it. It trains by fighting.";
+                o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id)) + "  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
+                o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
+                    + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);
+                var ws = p.NewSection("Weapons");
+                foreach (var it in c.ItemList)
+                    if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == s.Id)
+                        ws.Add(it.Name, "Lv " + it.Equip.Level + "  ·  " + Gear.Describe(it.Equip), Find(WikiKind.Item, it.Id), ss.Level >= it.Equip.Level ? 0 : ToneBad);
+                var ts = p.NewSection("Skill tree (Combat → Skill trees)");
+                foreach (var t in c.TalentsFor(s.Id))
+                {
+                    int rank = Talents.Rank(st, t.Id);
+                    var req = c.Talent(t.Requires);
+                    ts.Add(t.Name + "  " + rank + "/" + t.MaxRank, t.Describe(1) + " per rank" + (req != null ? "  ·  needs " + req.Name + " " + t.RequiresRank : ""), null, rank > 0 ? ToneGood : 0);
+                }
+            }
 
             if (s.Nodes.Count > 0)
             {
@@ -534,7 +555,9 @@ namespace Rovlem
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());
-            o.Add("You hit it", Pct(CombatFormulas.PlayerHitChance(c, st, m)) + " of swings, up to " + CombatFormulas.PlayerMaxHit(c, st));
+            var style = c.Skill(CombatStyle.Of(c, st));
+            o.Add("You hit it", Pct(CombatFormulas.PlayerHitChance(c, st, m)) + " of attacks, up to " + CombatFormulas.PlayerMaxHit(c, st)
+                + (style != null ? " with " + style.Name : ""));
             o.Add("It hits you", Pct(CombatFormulas.MonsterHitChance(c, st, m)) + " of swings");
             o.Add("Time per kill", "about " + Format.Seconds(CombatFormulas.SecondsPerKill(c, st, m)) + " at your levels and gear");
             double kills = st.Stats.Get(Stat.Kills(m.Id));

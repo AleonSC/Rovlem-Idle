@@ -16,7 +16,8 @@ namespace Rovlem
         public int Accuracy;
         public int Strength;
         public int Defence;
-        /// <summary>Skill whose level is needed to wear it (Melee for now).</summary>
+        /// <summary>Weapons: the combat style it fights with (Melee, Ranged or Magic), whose level it needs.
+        /// Armour and jewellery: null, they need <see cref="Level"/> in any one style (<see cref="CombatStyle.Level"/>).</summary>
         public string SkillId;
         public int Level = 1;
     }
@@ -59,12 +60,15 @@ namespace Rovlem
             var it = c.Item(itemId);
             if (it == null || it.Equip == null) return "Can't be worn";
             var e = it.Equip;
-            if (e.SkillId != null && s.Level(e.SkillId) < e.Level)
-            {
-                var sk = c.Skill(e.SkillId);
-                return "Requires " + (sk != null ? sk.Name : e.SkillId) + " level " + e.Level;
-            }
-            return null;
+            int have = e.SkillId != null ? s.Level(e.SkillId) : CombatStyle.Level(s);
+            return have < e.Level ? "Requires " + Requirement(c, e) : null;
+        }
+
+        /// <summary>"Ranged level 20", or for armour "Melee, Ranged or Magic level 20".</summary>
+        public static string Requirement(GameContent c, EquipStats e)
+        {
+            var sk = c.Skill(e.SkillId);
+            return (e.SkillId == null ? CombatStyle.AnyName(c) : sk != null ? sk.Name : e.SkillId) + " level " + e.Level;
         }
 
         /// <summary>How good a piece is, to pick the best one per slot (max hit counts double: it's worth more per point).</summary>

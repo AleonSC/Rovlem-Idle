@@ -16,43 +16,73 @@ namespace Rovlem
             return accuracy / (2 * (evasion + 1));
         }
 
-        /// <summary>Your max hit now: Melee level plus gear.</summary>
+        static double Talent(GameContent c, GameState s, string style, TalentEffect effect) { return Talents.Bonus(c, s, style, effect); }
+
+        /// <summary>Your max hit now: the style's level plus gear, times the style's damage and its skill tree.</summary>
         public static int PlayerMaxHit(GameContent c, GameState s)
         {
-            return PlayerMaxHit(s.Level(SkillIds.Melee), Gear.Totals(c, s).Strength);
+            string style = CombatStyle.Of(c, s);
+            int flat = PlayerMaxHit(s.Level(style), Gear.Totals(c, s).Strength);
+            return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
         }
 
-        /// <summary>Chance each of your swings hits this monster (Melee level and gear accuracy vs its Defence).</summary>
+        /// <summary>Chance each of your attacks hits this monster (the style's level and gear accuracy vs its Defence).</summary>
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
         {
-            return HitChance(Rating(s.Level(SkillIds.Melee), Gear.Totals(c, s).Accuracy), Rating(m.DefenceLevel));
+            string style = CombatStyle.Of(c, s);
+            double acc = Rating(s.Level(style), Gear.Totals(c, s).Accuracy) * (1 + Talent(c, s, style, TalentEffect.Accuracy));
+            return HitChance(acc, Rating(m.DefenceLevel));
         }
 
-        /// <summary>Chance each of its swings hits you (its Attack vs your Melee level and gear defence).</summary>
+        /// <summary>Chance each of its swings hits you (its Attack vs your combat level and gear defence).</summary>
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m)
         {
-            return HitChance(Rating(m.AttackLevel), Rating(s.Level(SkillIds.Melee), Gear.Totals(c, s).Defence));
+            double eva = Rating(CombatStyle.Level(s), Gear.Totals(c, s).Defence) * (1 + Talent(c, s, CombatStyle.Of(c, s), TalentEffect.Evasion));
+            return HitChance(Rating(m.AttackLevel), eva);
+        }
+
+        /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree.</summary>
+        public static double AttackSeconds(GameContent c, GameState s)
+        {
+            string style = CombatStyle.Of(c, s);
+            return CombatStyle.AttackSeconds(style) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)));
+        }
+
+        /// <summary>Chance a hit is critical (skill tree).</summary>
+        public static double CritChance(GameContent c, GameState s)
+        {
+            return Math.Min(1, Talent(c, s, CombatStyle.Of(c, s), TalentEffect.Crit));
+        }
+
+        /// <summary>Damage of a critical hit.</summary>
+        public static int CritHit(GameContent c, GameState s) { return (int)Math.Floor(PlayerMaxHit(c, s) * GameRules.CritDamage + 1e-9); }
+
+        /// <summary>Average damage of an attack that hits (before the monster's remaining HP caps it).</summary>
+        public static double AverageHit(GameContent c, GameState s)
+        {
+            double crit = CritChance(c, s);
+            return (1 - crit) * (1 + PlayerMaxHit(c, s)) / 2.0 + crit * CritHit(c, s);
         }
 
         /// <summary>Average seconds per kill at your current stats, respawn included (no clicks).</summary>
         public static double SecondsPerKill(GameContent c, GameState s, MonsterDef m)
         {
-            double perSwing = PlayerHitChance(c, s, m) * (1 + PlayerMaxHit(c, s)) / 2.0;
+            double perSwing = PlayerHitChance(c, s, m) * AverageHit(c, s);
             if (perSwing <= 0) return double.PositiveInfinity;
-            return Math.Ceiling(m.Hitpoints / perSwing) * GameRules.PlayerAttackSeconds + GameRules.MonsterRespawnSeconds;
+            return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
         }
 
-        /// <summary>XP per point of damage dealt (HP is on the x10 scale).</summary>
-        public const double MeleeXpPerDamage = 0.4;
+        /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill and to Hitpoints.</summary>
+        public const double StyleXpPerDamage = 0.4;
         public const double HitpointsXpPerDamage = 0.133;
 
-        /// <summary>Total XP (melee + hitpoints) for one kill. Damage is capped at the monster's remaining HP,
-        /// so every kill deals exactly its Hitpoints.</summary>
-        public static double XpPerKill(MonsterDef m) { return m.Hitpoints * (MeleeXpPerDamage + HitpointsXpPerDamage); }
+        /// <summary>Total XP (style + hitpoints) for one kill, before pets, totems and talents. Damage is capped at
+        /// the monster's remaining HP, so every kill deals exactly its Hitpoints.</summary>
+        public static double XpPerKill(MonsterDef m) { return m.Hitpoints * (StyleXpPerDamage + HitpointsXpPerDamage); }
     }
 
     /// <summary>
-    /// Idle melee: player and monster swing on their own timers until one dies. Killed monsters
+    /// Idle combat in the style of your weapon (<see cref="CombatStyle"/>): player and monster swing on their own timers until one dies. Killed monsters
     /// drop loot into the bank and respawn; on death the fight stops and HP refills.
     /// Ticking is exact for any dt (events are processed in time order), so offline uses it as-is.
     /// </summary>
@@ -80,6 +110,8 @@ namespace Rovlem
         public override string Describe { get { return "Combat: " + Monster.Name; } }
         public bool MonsterAlive { get { return respawnTimer <= 0; } }
         public double MaxHp { get { return PlayerHealth.Max(Game.State); } }
+        /// <summary>Seconds between your attacks right now (style and skill tree).</summary>
+        public double AttackSeconds { get { return CombatFormulas.AttackSeconds(Game.Content, Game.State); } }
 
         /// <summary>0..1 through the player's swing.</summary>
         public double PlayerSwing01 { get { return Progress01; } }
@@ -90,12 +122,14 @@ namespace Rovlem
 
         public override double Progress01
         {
-            get { return 1 - Math.Min(1, playerTimer / GameRules.PlayerAttackSeconds); }
+            get { return 1 - Math.Min(1, playerTimer / AttackSeconds); }
         }
 
         public override double Tick(double dt)
         {
             double remaining = dt;
+            // A quicker weapon put on mid-swing doesn't wait out the old one's time.
+            playerTimer = Math.Min(playerTimer, AttackSeconds);
             while (remaining > 0 && Game.CurrentAction == this)
             {
                 if (respawnTimer > 0)
@@ -112,7 +146,7 @@ namespace Rovlem
                 monsterTimer -= step;
                 remaining -= step;
                 Regen(step);
-                if (playerTimer <= 0) { playerTimer += GameRules.PlayerAttackSeconds; PlayerAttack(false); }
+                if (playerTimer <= 0) { playerTimer += AttackSeconds; PlayerAttack(false); }
                 if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += Monster.AttackSeconds; MonsterAttack(); }
             }
             double unused = Game.CurrentAction == this ? 0 : remaining;
@@ -123,11 +157,16 @@ namespace Rovlem
         public override void ActiveClick()
         {
             if (!MonsterAlive) return;
-            playerTimer -= GameRules.PlayerAttackSeconds * GameRules.ActiveClickFraction;
-            if (playerTimer <= 0) { playerTimer += GameRules.PlayerAttackSeconds; PlayerAttack(true); }
+            double swing = AttackSeconds;
+            playerTimer = Math.Min(playerTimer, swing) - swing * GameRules.ActiveClickFraction;
+            if (playerTimer <= 0) { playerTimer += swing; PlayerAttack(true); }
         }
 
-        void Regen(double seconds) { PlayerHealth.Regen(Game.State, seconds); }
+        void Regen(double seconds)
+        {
+            double more = Talents.Bonus(Game.Content, Game.State, CombatStyle.Of(Game.Content, Game.State), TalentEffect.Regen);
+            PlayerHealth.Regen(Game.State, seconds * (1 + more));
+        }
 
         void Spawn()
         {
@@ -140,28 +179,46 @@ namespace Rovlem
         {
             if (!MonsterAlive) return;
             var st = Game.State;
-            double chance = CombatFormulas.PlayerHitChance(Game.Content, st, Monster);
-            var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
+            var c = Game.Content;
+            string style = CombatStyle.Of(c, st);
+            double swing = CombatFormulas.AttackSeconds(c, st);
+            double chance = CombatFormulas.PlayerHitChance(c, st, Monster);
+            var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = Game.Rng.NextDouble() < chance };
             if (hit.Hit)
             {
-                hit.Damage = (int)Math.Min(MonsterHp, Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(Game.Content, st)));
+                // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
+                double crit = CombatFormulas.CritChance(c, st);
+                hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
+                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st) : Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(c, st));
+                hit.Damage = (int)Math.Min(MonsterHp, rolled);
                 MonsterHp -= hit.Damage;
-                Game.AddXp(SkillIds.Melee, hit.Damage * CombatFormulas.MeleeXpPerDamage);
+                Game.AddXp(style, hit.Damage * CombatFormulas.StyleXpPerDamage * (1 + Talents.Bonus(c, st, style, TalentEffect.Xp)));
                 Game.AddXp(SkillIds.Hitpoints, hit.Damage * CombatFormulas.HitpointsXpPerDamage);
                 st.Stats.Add(Stat.DamageDealt, hit.Damage);
+                if (hit.Crit) st.Stats.Add(Stat.Crits, 1);
+                double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal);
+                if (leech > 0)
+                {
+                    double before = st.PlayerHp;
+                    st.PlayerHp = Math.Min(PlayerHealth.Max(st), st.PlayerHp + hit.Damage * leech);
+                    st.Stats.Add(Stat.HpLeeched, st.PlayerHp - before);
+                }
             }
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
-            // Each swing trains melee and hitpoints, so it rolls for both pets.
-            st.Stats.Add(Stat.SkillActions(SkillIds.Melee), 1);
-            st.Stats.Add(Stat.SkillSeconds(SkillIds.Melee), GameRules.PlayerAttackSeconds);
+            // Each attack trains the style and hitpoints, so it rolls for both pets.
+            st.Stats.Add(Stat.SkillActions(style), 1);
+            st.Stats.Add(Stat.SkillSeconds(style), swing);
             st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
-            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), GameRules.PlayerAttackSeconds);
-            Game.RollPet(SkillIds.Melee, GameRules.PlayerAttackSeconds);
-            Game.RollPet(SkillIds.Hitpoints, GameRules.PlayerAttackSeconds);
+            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
+            Game.RollPet(style, swing);
+            Game.RollPet(SkillIds.Hitpoints, swing);
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {
-                Game.RollDrops(Monster.Drops, 1, null);
+                double twice = Talents.Bonus(c, st, style, TalentEffect.Loot);
+                bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
+                if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
+                Game.RollDrops(Monster.Drops, doubled ? 2 : 1, null);
                 st.Stats.Add(Stat.Kills(Monster.Id), 1);
                 Game.SpendTotem(TotemKind.Combat);
                 Kills++;

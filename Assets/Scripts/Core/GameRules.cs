@@ -17,7 +17,19 @@ namespace Rovlem
         public const double ActiveClickFraction = 0.15;
 
         // Combat
+        /// <summary>Seconds between Melee attacks (also bare hands). Ranged and Magic have their own.</summary>
         public const double PlayerAttackSeconds = 2.4;
+        /// <summary>Ranged: quicker, lighter hits. Magic: slow, heavy hits. Damage per second is about the same.</summary>
+        public const double RangedAttackSeconds = 2.0;
+        public const double RangedDamage = 0.85;
+        public const double MagicAttackSeconds = 3.0;
+        public const double MagicDamage = 1.25;
+        /// <summary>A critical hit (skill trees) deals this much of your max hit.</summary>
+        public const double CritDamage = 1.5;
+        /// <summary>Levels in a combat style per skill point for its tree.</summary>
+        public const int LevelsPerSkillPoint = 3;
+        /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
+        public const double MaxTalentSpeed = 0.5;
         public const double MonsterRespawnSeconds = 2.0;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;

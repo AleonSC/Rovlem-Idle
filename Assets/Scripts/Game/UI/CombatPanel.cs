@@ -6,7 +6,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Idle combat: combat levels, the arena (player vs monster with HP and swing bars, floating
+    /// Idle combat: combat levels, the style your weapon sets and the three skill trees, the arena (player vs monster with HP and swing bars, floating
     /// damage numbers, click the monster to attack sooner), food choice, and the monster list.
     /// </summary>
     public sealed class CombatPanel : Panel
@@ -26,8 +26,12 @@ namespace Rovlem.Unity.UI
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
         readonly Dictionary<EquipSlot, VisualElement> slotBoxes = new Dictionary<EquipSlot, VisualElement>();
-        readonly Label gearTotals;
+        readonly Label gearTotals, styleText;
         readonly Button equipBestBtn;
+        readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
+        readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
+        readonly List<KeyValuePair<string, Label>> stylePoints = new List<KeyValuePair<string, Label>>();
+        long styleStamp;
         long levelsStamp, foodStamp, hpStamp, monsterStamp, gearStamp;
         int gearVersion = 1;
 
@@ -37,6 +41,7 @@ namespace Rovlem.Unity.UI
             this.toasts = toasts;
             game.CombatHit += OnHit;
             game.EquipmentChanged += OnGearChanged;
+            game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
 
             VisualElement col;
@@ -109,6 +114,33 @@ namespace Rovlem.Unity.UI
             settings.Add(foodRow);
             scroll.Add(settings);
 
+            // ---- Combat style and skill trees: one chip per style (opens its tree), gold dot when points are unspent ----
+            var styles = Ui.Div("card", "style-card");
+            styles.Add(Ui.Text("Skill trees", "node-title"));
+            styleText = Ui.Text("", "dim", "small");
+            styles.Add(styleText);
+            var chips = Ui.Div("chip-row", "style-chips");
+            foreach (var id in CombatStyle.Skills)
+            {
+                var sk = game.Content.Skill(id);
+                if (sk == null) continue;
+                string skillId = id;
+                var chip = Ui.Div("chip", "style-chip");
+                chip.Add(Art.Sprite(Art.Skill(id), Art.Px1, sk.Name, "chip-icon"));
+                var label = Ui.Text("", "chip-label");
+                chip.Add(label);
+                var pts = Ui.Text("", "style-points");
+                chip.Add(pts);
+                chip.RegisterCallback<ClickEvent>(e => SkillTree.Open(chip, game, skillId));
+                chip.tooltip = "Open the " + sk.Name + " skill tree";
+                chips.Add(chip);
+                styleChips.Add(new KeyValuePair<string, VisualElement>(id, chip));
+                styleLabels.Add(new KeyValuePair<string, Label>(id, label));
+                stylePoints.Add(new KeyValuePair<string, Label>(id, pts));
+            }
+            styles.Add(chips);
+            scroll.Add(styles);
+
             // ---- Equipment: one box per slot (click to take off), totals, and "Equip best" ----
             var gear = Ui.Div("card", "gear-card");
             var gearHead = Ui.Div("row", "gear-head");
@@ -131,7 +163,7 @@ namespace Rovlem.Unity.UI
                 slots.Add(box);
             }
             gear.Add(slots);
-            gear.Add(Ui.Text("Smith gear from bars, or get rare pieces from monsters. Wear it from the bank or with Equip best.", "dim", "small", "gear-hint"));
+            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Wear gear from the bank or with Equip best.", "dim", "small", "gear-hint"));
             scroll.Add(gear);
 
             // ---- Monsters ----
@@ -151,7 +183,7 @@ namespace Rovlem.Unity.UI
                 titleRow.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
                 // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
                 var timer = new ActionTimer("tone-danger", "action-timer-inline");
-                timer.SetStats(GameRules.PlayerAttackSeconds, CombatFormulas.XpPerKill(m));
+                timer.SetStats(CombatFormulas.AttackSeconds(game.Content, game.State), CombatFormulas.XpPerKill(m));
                 titleRow.Add(timer);
                 info.Add(titleRow);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
@@ -174,6 +206,7 @@ namespace Rovlem.Unity.UI
         {
             game.CombatHit -= OnHit;
             game.EquipmentChanged -= OnGearChanged;
+            game.TalentsChanged -= OnGearChanged;
             game.State.Bank.Changed -= OnBankChanged;
         }
 
@@ -191,11 +224,11 @@ namespace Rovlem.Unity.UI
             toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
         }
 
-        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change
-        /// (max HP too: it decides which monsters are marked dangerous).</summary>
-        void RefreshGear(int melee)
+        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear, talents or levels
+        /// change (max HP too: it decides which monsters are marked dangerous).</summary>
+        void RefreshGear(long levels)
         {
-            if (!new Stamp().Add((long)gearVersion).Add((long)melee).Add(PlayerHealth.Max(game.State))
+            if (!new Stamp().Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State))
                 .Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
@@ -218,7 +251,9 @@ namespace Rovlem.Unity.UI
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
             var t = Gear.Totals(c, st);
-            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            double swing = CombatFormulas.AttackSeconds(c, st);
+            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            foreach (var kv in monsterTimers) kv.Value.SetStats(swing, CombatFormulas.XpPerKill(kv.Key));
             foreach (var kv in oddsTexts)
             {
                 double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);
@@ -246,7 +281,8 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating || Root.panel == null) return;
             var layer = h.ByPlayer ? monsterSplats : playerSplats;
-            var splat = Ui.Text(h.Hit ? h.Damage.ToString() : "miss", "splat", h.Hit ? (h.ByPlayer ? "splat-dealt" : "splat-taken") : "splat-miss");
+            var splat = Ui.Text(h.Hit ? h.Damage + (h.Crit ? "!" : "") : "miss", "splat", h.Hit ? (h.ByPlayer ? "splat-dealt" : "splat-taken") : "splat-miss");
+            splat.EnableInClassList("splat-crit", h.Crit);
             splat.style.left = Length.Percent(25 + (float)rand.NextDouble() * 40);
             Ui.FloatUp(layer, splat, "splat-rise", 0.9f);
             if (h.Hit && !h.ByPlayer) { Ui.Pulse(playerCard, "hurt", 0.15f); Ui.Pulse(playerSprite, "struck", 0.08f); }
@@ -256,10 +292,32 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             var st = game.State;
-            int mel = st.Level(SkillIds.Melee), hpl = st.Level(SkillIds.Hitpoints);
-            if (new Stamp().Add(mel).Add(hpl).Changed(ref levelsStamp))
-                Ui.SetText(levels, "Melee " + mel + "  ·  Hitpoints " + hpl);
-            RefreshGear(mel);
+            var c = game.Content;
+            int hpl = st.Level(SkillIds.Hitpoints);
+            long styleLevels = 0;
+            foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
+            if (new Stamp().Add(styleLevels).Add(hpl).Changed(ref levelsStamp))
+            {
+                var parts = new List<string>();
+                foreach (var id in CombatStyle.Skills) parts.Add(c.Skill(id).Name + " " + st.Level(id));
+                parts.Add("Hitpoints " + hpl);
+                Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));
+            }
+            RefreshGear(styleLevels);
+            string style = CombatStyle.Of(c, st);
+            if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
+            {
+                Ui.SetText(styleText, "Fighting with " + c.Skill(style).Name + " (your weapon decides). One skill point every "
+                    + GameRules.LevelsPerSkillPoint + " levels of a style, for its tree.");
+                foreach (var kv in styleChips) kv.Value.EnableInClassList("selected", kv.Key == style);
+                foreach (var kv in styleLabels) Ui.SetText(kv.Value, c.Skill(kv.Key).Name + " " + st.Level(kv.Key));
+                foreach (var kv in stylePoints)
+                {
+                    int free = Talents.PointsFree(c, st, kv.Key);
+                    Ui.SetText(kv.Value, free > 0 ? free.ToString() : "");
+                    Ui.Show(kv.Value, free > 0);
+                }
+            }
 
             var ca = game.CurrentAction as CombatAction;
             double maxHp = PlayerHealth.Max(st);
