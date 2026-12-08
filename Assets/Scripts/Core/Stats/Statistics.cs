@@ -24,6 +24,14 @@ namespace Rovlem
 
         public void Set(string key, double value) { counters[key] = value; }
 
+        /// <summary>The total of every counter whose key starts with <paramref name="prefix"/> ("item.sold." = items sold).</summary>
+        public double SumPrefix(string prefix)
+        {
+            double t = 0;
+            foreach (var kv in counters) if (kv.Key.StartsWith(prefix, System.StringComparison.Ordinal)) t += kv.Value;
+            return t;
+        }
+
         public IEnumerable<KeyValuePair<string, double>> All { get { return counters; } }
         public int Count { get { return counters.Count; } }
     }
@@ -78,6 +86,11 @@ namespace Rovlem
         public const string FoodEaten = "combat.foodEaten";
         public const string HpHealed = "combat.hpHealed";
         public const string CombatClicks = "combat.clicks";
+        /// <summary>Skill tree procs: critical hits, HP healed by lifesteal, kills that dropped double loot.</summary>
+        public const string Crits = "combat.crits";
+        public const string HpLeeched = "combat.hpLeeched";
+        public const string DoubleLoot = "combat.doubleLoot";
+        public const string TalentRanks = "combat.talentRanks";
 
         // General
         public const string OfflineSeconds = "offline.seconds";
@@ -85,5 +98,7 @@ namespace Rovlem
         public const string PetsFound = "pets.found";
         public const string TotemsUsed = "totems.used";
         public const string TotemXp = "totems.xp";
+        public const string OvertimeShifts = "overtime.shifts";
+        public const string OvertimeCoins = "overtime.coins";
     }
 }

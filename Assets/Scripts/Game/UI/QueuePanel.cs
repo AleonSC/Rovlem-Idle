@@ -203,15 +203,12 @@ namespace Rovlem.Unity.UI
             Ui.Show(n.Warn, warn != null);
         }
 
-        /// <summary>Why a step would be skipped right now (level or materials), or null.</summary>
+        /// <summary>Why a step would be skipped right now, or null. Missing materials aren't a problem yet:
+        /// an earlier step may make them.</summary>
         string Problem(QueueEntry e)
         {
-            if (e.IsCombat) return null;
-            var s = game.Content.Skill(e.SkillId);
-            var n = s != null ? s.Node(e.NodeId) : null;
-            if (n == null) return "Unknown";
-            if (game.State.Level(e.SkillId) < n.LevelRequired) return "Needs level " + n.LevelRequired + " (will be skipped)";
-            return null;
+            string why = game.QueueProblem(e);
+            return why == null || why == "Missing materials" ? null : why + " (will be skipped)";
         }
 
         VisualElement Icon(QueueEntry e, int px)

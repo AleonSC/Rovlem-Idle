@@ -40,16 +40,7 @@ namespace UnityEngine
     public class Texture2D : Texture { }
     public class Behaviour : Component { public bool enabled; }
     public class MonoBehaviour : Behaviour { }
-    public class Collider2D : Behaviour { }
-    public class AnimatorControllerParameter { public string name; }
-    public class Animator : Behaviour
-    {
-        public AnimatorControllerParameter[] parameters;
-        public void SetBool(string n, bool v) { }
-        public void SetFloat(string n, float v) { }
-        public void SetTrigger(string n) { }
-    }
-    public static class Application { public static string persistentDataPath; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -100,39 +91,11 @@ namespace UnityEngine
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad, SubsystemRegistration }
     [AttributeUsage(AttributeTargets.Method)] public class RuntimeInitializeOnLoadMethodAttribute : Attribute
     { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
-    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)] public class RequireComponent : Attribute { public RequireComponent(Type t) { } }
-    [AttributeUsage(AttributeTargets.Field)] public class HeaderAttribute : Attribute { public HeaderAttribute(string h) { } }
-    [AttributeUsage(AttributeTargets.Field)] public class SerializeField : Attribute { }
-    [AttributeUsage(AttributeTargets.Field)] public class TooltipAttribute : Attribute { public TooltipAttribute(string t) { } }
-    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; }
+    public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } }
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
     public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } }
     public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
-    public class GUIStyle { public static implicit operator GUIStyle(string s) { return new GUIStyle(); } }
-    public class GUILayoutOption { }
-    public static class GUI { public static bool enabled; }
-    public static class GUILayout
-    {
-        public static void BeginArea(Rect r) { }
-        public static void EndArea() { }
-        public static void Label(string t, params GUILayoutOption[] o) { }
-        public static bool Button(string t, params GUILayoutOption[] o) { return false; }
-        public static bool Toggle(bool v, string t, GUIStyle s, params GUILayoutOption[] o) { return v; }
-        public static string TextField(string t, int max, params GUILayoutOption[] o) { return t; }
-        public static void BeginHorizontal(params GUILayoutOption[] o) { }
-        public static void BeginHorizontal(GUIStyle s, params GUILayoutOption[] o) { }
-        public static void EndHorizontal() { }
-        public static void BeginVertical(params GUILayoutOption[] o) { }
-        public static void BeginVertical(GUIStyle s, params GUILayoutOption[] o) { }
-        public static void EndVertical() { }
-        public static Vector2 BeginScrollView(Vector2 p, params GUILayoutOption[] o) { return p; }
-        public static void EndScrollView() { }
-        public static void Space(float px) { }
-        public static void FlexibleSpace() { }
-        public static GUILayoutOption Width(float w) { return null; }
-        public static GUILayoutOption Height(float h) { return null; }
-    }
 }
 namespace UnityEngine.Events
 {
@@ -147,7 +110,11 @@ namespace UnityEngine.UIElements
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
     public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize }
     public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
-    public struct Length { public static Length Percent(float v) { return new Length(); } }
+    public struct Length { public static Length Percent(float v) { return new Length(); } public static implicit operator Length(float f) { return new Length(); } }
+    public struct Translate { public Translate(Length x, Length y) { } }
+    public struct Scale { public Scale(Vector2 s) { } }
+    public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } }
+    public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
@@ -155,7 +122,7 @@ namespace UnityEngine.UIElements
     public class IResolvedStyle
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
-        public float borderTopLeftRadius, borderLeftWidth;
+        public float borderTopLeftRadius, borderLeftWidth, width;
         public DisplayStyle display;
     }
     public class IStyle
@@ -163,6 +130,8 @@ namespace UnityEngine.UIElements
         public StyleLength width, height, left, top, right, bottom, marginLeft;
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor;
         public StyleFloat opacity;
+        public StyleTranslate translate;
+        public StyleScale scale;
         public StyleEnum<DisplayStyle> display;
         public StyleBackground backgroundImage;
     }
@@ -176,7 +145,7 @@ namespace UnityEngine.UIElements
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
-    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
+    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; public int pressedButtons; }
     public class PointerCaptureOutEvent : EventBase<PointerCaptureOutEvent> { }
     public enum LineJoin { Miter, Bevel, Round }
@@ -196,15 +165,18 @@ namespace UnityEngine.UIElements
         public static bool HasPointerCapture(this VisualElement e, int id) { return false; }
     }
     public delegate void EventCallback<in TEventType>(TEventType evt);
-    public class IPanel { public VisualElement visualTree; }
+    public class IPanel { public VisualElement visualTree; public VisualElement Pick(Vector2 point) { return null; } }
     public enum TrickleDown { NoTrickleDown, TrickleDown }
     public enum KeyCode { None, F1 }
     public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
+    public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
     public class VisualElement
     {
-        public string name, tooltip;
+        public string name; // no "tooltip": Unity only shows it in the editor, so the UI uses HoverCard.Hint
+        public void Focus() { }
+        public bool enabledSelf;
         public object userData;
         public IStyle style = new IStyle();
         public IResolvedStyle resolvedStyle = new IResolvedStyle();
@@ -234,19 +206,22 @@ namespace UnityEngine.UIElements
         public void EnableInClassList(string c, bool on) { }
         public bool ClassListContains(string c) { return false; }
         public void SetEnabled(bool v) { }
+        public bool enabledInHierarchy;
         public void RegisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
         public void RegisterCallback<T>(EventCallback<T> cb, TrickleDown t) where T : EventBase<T>, new() { }
         public Rect worldBound;
     }
     public class TextElement : VisualElement { public string text; }
-    public class UQueryBuilder<T> where T : VisualElement { public void ForEach(Action<T> f) { } }
+    public struct UQueryState<T> where T : VisualElement { public void ForEach(Action<T> f) { } }
+    public class UQueryBuilder<T> where T : VisualElement { public void ForEach(Action<T> f) { } public UQueryState<T> Build() { return new UQueryState<T>(); } }
     public static class UQueryExtensions
     {
         public static UQueryBuilder<VisualElement> Query(this VisualElement e, string name = null, string className = null) { return new UQueryBuilder<VisualElement>(); }
     }
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
-    public class TextField : VisualElement { public string value; public int maxLength; }
+    public interface ITextEdition { string placeholder { get; set; } bool hidePlaceholderOnFocus { get; set; } }
+    public class TextField : VisualElement { public string value; public int maxLength; public ITextEdition textEdition; }
     // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {

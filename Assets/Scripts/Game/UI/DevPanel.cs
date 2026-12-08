@@ -7,9 +7,10 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// F1 dev tool: spawn any item into your bank. Pick an amount, then click items (shift-free: the
+    /// F1 dev tool. Items tab: spawn any item into your bank. Pick an amount, then click items (shift-free: the
     /// amount stays selected). "Remove" mode takes items away instead. Spawns don't count towards the
     /// completion log or statistics (see Game.DevGive). Also shows the sidebar carousel's live numbers.
+    /// Skills tab: max or reset skill levels (Game.DevSetLevel). The header toggles infinite resources.
     /// </summary>
     public sealed class DevPanel : Panel
     {
@@ -22,10 +23,13 @@ namespace Rovlem.Unity.UI
         readonly VisualElement amountRow;
         readonly VisualElement grid;
         readonly Label debugText;
-        readonly Button removeToggle;
+        readonly Button removeToggle, infiniteToggle, itemsTab, skillsTab;
+        readonly VisualElement itemsView, skillsView, skillList;
+        readonly List<KeyValuePair<string, Label>> levelLabels = new List<KeyValuePair<string, Label>>();
+        bool showSkills;
         long amount = 100;
         bool removing;
-        string lastSearch;
+        string lastSearch = "", lastTyped;
         int bankVersion, builtVersion = -1;
 
         public bool Visible { get; private set; }
@@ -39,10 +43,21 @@ namespace Rovlem.Unity.UI
             var head = Ui.Div("row", "dev-head");
             head.Add(Ui.Text("DEV TOOLS", "dev-title"));
             head.Add(Ui.Text("F1 to close", "dim", "small"));
+            var tabs = Ui.Div("tabs", "dev-tabs");
+            itemsTab = Ui.Btn("Items", () => SetTab(false), "tab");
+            skillsTab = Ui.Btn("Skills", () => SetTab(true), "tab");
+            tabs.Add(itemsTab);
+            tabs.Add(skillsTab);
+            head.Add(tabs);
+            infiniteToggle = Ui.Btn("Infinite resources", ToggleInfinite, "btn-ghost", "btn-small", "dev-infinite");
+            HoverCard.Hint(infiniteToggle, "Skills, upgrades, food and totems need nothing and spend nothing. Not saved.");
+            head.Add(infiniteToggle);
             head.Add(Ui.Btn("✕", () => SetVisible(false), "btn-ghost", "btn-small", "dev-close"));
             win.Add(head);
 
-            win.Add(Ui.Text("Spawn items", "modal-section"));
+            itemsView = Ui.Div("dev-view");
+            win.Add(itemsView);
+            itemsView.Add(Ui.Text("Spawn items", "modal-section"));
             var tools = Ui.Div("row", "dev-tools");
             search = new TextField { value = "" };
             search.AddToClassList("search-field");
@@ -58,24 +73,37 @@ namespace Rovlem.Unity.UI
             tools.Add(amountRow);
             removeToggle = Ui.Btn("Remove mode", () => { removing = !removing; MarkAmounts(); }, "btn-ghost", "btn-small");
             tools.Add(removeToggle);
-            win.Add(tools);
+            itemsView.Add(tools);
 
             var scroll = new Carousel("dev-scroll");
             grid = Ui.Div("item-grid", "dev-grid");
             scroll.Add(grid);
-            win.Add(scroll);
+            itemsView.Add(scroll);
 
             var quick = Ui.Div("row", "dev-quick");
             quick.Add(Ui.Btn("+1M coins", () => Give(ItemIds.Coins, 1000000), "btn-primary", "btn-small"));
             quick.Add(Ui.Btn("+100 of everything", GiveEverything, "btn-secondary", "btn-small"));
-            win.Add(quick);
+            quick.Add(Ui.Btn("Open all areas", () => game.DevOpenAllAreas(), "btn-secondary", "btn-small"));
+            itemsView.Add(quick);
 
-            win.Add(Ui.Text("Sidebar carousel", "modal-section"));
+            itemsView.Add(Ui.Text("Sidebar carousel", "modal-section"));
             debugText = Ui.Text("", "dim", "small", "dev-debug");
-            win.Add(debugText);
+            itemsView.Add(debugText);
+
+            skillsView = Ui.Div("dev-view");
+            var allRow = Ui.Div("row", "dev-quick");
+            allRow.Add(Ui.Btn("Max all skills", () => SetAll(XpTable.MaxLevel), "btn-primary", "btn-small"));
+            allRow.Add(Ui.Btn("Reset all skills", () => SetAll(1), "btn-secondary", "btn-small"));
+            skillsView.Add(allRow);
+            var skillScroll = new Carousel("dev-scroll");
+            skillList = Ui.Div("dev-skills");
+            skillScroll.Add(skillList);
+            skillsView.Add(skillScroll);
+            win.Add(skillsView);
 
             Root.Add(win);
             MarkAmounts();
+            SetTab(false);
             Ui.Show(Root, false);
         }
 
@@ -86,6 +114,65 @@ namespace Rovlem.Unity.UI
             builtVersion = -1;
             if (game != null) game.State.Bank.Changed += OnBank;
             if (game == null) SetVisible(false);
+            BuildSkills();
+            MarkInfinite();
+        }
+
+        void SetTab(bool skills)
+        {
+            showSkills = skills;
+            itemsTab.EnableInClassList("selected", !skills);
+            skillsTab.EnableInClassList("selected", skills);
+            Ui.Show(itemsView, !skills);
+            Ui.Show(skillsView, skills);
+            builtVersion = -1;
+        }
+
+        void ToggleInfinite()
+        {
+            if (game == null) return;
+            game.DevInfiniteResources = !game.DevInfiniteResources;
+            MarkInfinite();
+            toasts.Show("Infinite resources " + (game.DevInfiniteResources ? "on" : "off"), "toast-dev", null, null, 1.5f);
+        }
+
+        void MarkInfinite()
+        {
+            bool on = game != null && game.DevInfiniteResources;
+            infiniteToggle.EnableInClassList("selected", on);
+            Ui.SetText(infiniteToggle, "Infinite resources: " + (on ? "ON" : "OFF"));
+        }
+
+        void BuildSkills()
+        {
+            skillList.Clear();
+            levelLabels.Clear();
+            if (game == null) return;
+            foreach (var sk in game.Content.SkillList)
+            {
+                string id = sk.Id;
+                var row = Ui.Div("row", "dev-skill");
+                row.Add(Art.Sprite(Art.Skill(id), Art.Px1, sk.Name, "chip-icon"));
+                row.Add(Ui.Text(sk.Name, "dev-skill-name"));
+                var lvl = Ui.Text("", "dev-skill-level");
+                row.Add(lvl);
+                levelLabels.Add(new KeyValuePair<string, Label>(id, lvl));
+                row.Add(Ui.Btn("Max", () => SetLevel(id, XpTable.MaxLevel), "btn-secondary", "btn-small"));
+                row.Add(Ui.Btn("Reset", () => SetLevel(id, 1), "btn-ghost", "btn-small"));
+                skillList.Add(row);
+            }
+        }
+
+        void SetLevel(string skillId, int level)
+        {
+            game.DevSetLevel(skillId, level);
+            toasts.Show(game.Content.Skill(skillId).Name + " → level " + game.State.Level(skillId), "toast-dev", null, Art.Skill(skillId), 1.5f);
+        }
+
+        void SetAll(int level)
+        {
+            game.DevSetAllLevels(level);
+            toasts.Show("All skills → level " + level, "toast-dev", null, null, 1.5f);
         }
 
         void OnBank(string id, long delta) { bankVersion++; }
@@ -116,8 +203,14 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             if (!Visible || game == null) return;
-            string q = (search.value ?? "").Trim().ToLowerInvariant();
-            if (q != lastSearch || builtVersion != bankVersion) { lastSearch = q; Build(q); }
+            if (showSkills)
+            {
+                foreach (var kv in levelLabels) Ui.SetText(kv.Value, "Lv " + game.State.Level(kv.Key));
+                return;
+            }
+            string typed = search.value ?? "";
+            if (typed != lastTyped) { lastTyped = typed; lastSearch = typed.Trim().ToLowerInvariant(); builtVersion = -1; }
+            if (builtVersion != bankVersion) Build(lastSearch);
             if (Time.frameCount % 10 == 0) Ui.SetText(debugText, debugLine());
         }
 
@@ -130,7 +223,7 @@ namespace Rovlem.Unity.UI
                 if (q.Length > 0 && !it.Name.ToLowerInvariant().Contains(q) && !it.Id.Contains(q)) continue;
                 var item = it;
                 var tile = Ui.Div("item-tile", "dev-tile");
-                tile.tooltip = it.Name + (removing ? ": click to remove " : ": click to add ") + Format.Whole(amount);
+                HoverCard.Hint(tile, it.Name + (removing ? ": click to remove " : ": click to add ") + Format.Whole(amount));
                 tile.Add(ItemIcon.Make(it, it.Id, "icon-large"));
                 tile.Add(Ui.Text(Format.Compact(game.State.Bank.Count(it.Id)), "item-count"));
                 tile.Add(Ui.Text(it.Name, "dev-tile-name"));

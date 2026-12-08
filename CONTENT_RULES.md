@@ -10,6 +10,7 @@ automatically. The rules below cover what they can't.
 - `GameContent.Validate()`: the data rules.
 - `ContentArt`: the sprites and animations.
 - `ContentWiredIn`: sounds, wiki, hover cards, playability and saves.
+- `ContentArt` also checks each talent effect's icon.
 - `ShippedIds`: no id in `Tools/CoreTests/shipped_ids.txt` may disappear, and new ids must be added to it.
 
 A failure says what is missing and where to add it. Don't add exceptions to these checks to make new content
@@ -31,8 +32,12 @@ pass. Finish the content instead.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
-      (at least one bonus; weapons need Attack, armour Defence). A new smithed piece or metal goes in
+      (at least one bonus). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
+      needs accuracy or strength; armour and jewellery pass `null` (any style can wear them) and armour needs
+      defence. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
+- [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
+      `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear. Add it in
       `ContentDb.CraftingRecipes` and its recipe id in `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
@@ -48,13 +53,14 @@ pass. Finish the content instead.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
-      know-how and workers. Add tool icons at `Upgrades/<upgradeId>`.
+      know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
+      `Upgrades/<upgradeId>`.
 - [ ] Skill icon: `Skills/<id>`.
 - [ ] Work scene (`anim.py`):
   - `BACKGROUNDS[skill]` gives `Anim/bg_<skill>`.
   - `SCENE_NODES[skill]` lists its nodes.
   - A pose for the verb in `VERB_POSES` and `VERB_IDLE`.
-  - Worker clips: `<who>_<verb>[_idle][_<material>]` for player, worker2 and worker3.
+  - Worker clips: `<who>_<verb>[_idle][_<material>]` for the player and every worker (worker2-worker5).
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
@@ -63,6 +69,18 @@ pass. Finish the content instead.
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)`. No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
+- [ ] A new **combat style** (like Ranged or Magic): add its id to `CombatStyle.Skills` with an attack speed and
+      damage multiplier, a level 1 weapon, and a skill tree in `ContentDb.SkillTrees` (`Validate` checks both). Add a
+      row check in `Tools/Balance` (Styles table) so its damage per second stays near the others.
+
+## Talent (skill tree box)
+- [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's `Tree(...)`. Three per column, top
+      to bottom; each needs 3 ranks in the one above. The id gets the skill's prefix (`melee_might`).
+- [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
+      double loot; a tree has at least as many ranks as a level 99 player has points.
+- [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` in `artgen.py`. A new effect also needs its
+      rule in `CombatFormulas` / `CombatAction`, its text in `Talents.Describe`, and a test.
+- Automatic: skill tree popup, wiki skill page, saves.
 
 ## Node (tree, rock, recipe, pickpocket target)
 - [ ] Use the helpers: `Node(...)` (gathering), `Recipe(...)` (processing, needs inputs) or `Mark(...)`
@@ -90,6 +108,10 @@ pass. Finish the content instead.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Sprite: `Monsters/<id>`.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
+- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
+      area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` of the previous area's last
+      monster (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
+      are saved).
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
@@ -101,10 +123,12 @@ pass. Finish the content instead.
 ## Shop upgrade
 - [ ] Prefer adding a row to the lists in `ContentDb.Upgrades` (a new tool tier or worker) over a one-off.
 - [ ] Has a name and description, `BaseCost > 0`, and `MaxLevel ≥ 1`. `Requires` must name a real upgrade.
-      Tools need a cut in (0, 0.9) and a `Material`.
+      Tools need a speed in (0, 1] (tiers stack) and a `Material`. Thrift/Surplus: processing skills only, at most
+      50% when maxed.
 - [ ] Icons:
   - Tools: `Upgrades/<id>`.
-  - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` for the scene.
+  - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
+  - Thrift / Surplus: shared `Upgrades/thrift` and `Upgrades/surplus`.
 
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.

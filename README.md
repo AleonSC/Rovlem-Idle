@@ -10,13 +10,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | Path | What |
 |---|---|
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Rovlem`. Tested without Unity. |
-| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. |
+| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment, totems), `Game.Shop.cs` (upgrades, cosmetics). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle melee, drops, death. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -25,12 +25,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
-| `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit), `NodeView` (clickable node + animator hooks), `DebugHud` (old IMGUI, not spawned). |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `GameScreen` (top bar, sidebar, toasts, modal), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards), `DevPanel` (F1), `SkillPanel`, `BankPanel`, `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono), CI runs both. `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs from the real Core. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs from the real Core. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
@@ -39,19 +39,40 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
   every step from `Mastery.Tree(node)`, reached ones lit and the next one highlighted.
-- **Combat**: idle. Style picks which skill trains (Attack/Strength/Defence) + Hitpoints. Auto-eats the chosen food.
-  Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
-  Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
+- **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
+  - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
+    ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
+    is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** (your best
+    style) and gear defence, whatever you hold.
+  - **Skill trees** (`Talents.cs`, drawn by `SkillTree.cs`): shown on the Melee, Ranged and Magic pages in the
+    sidebar, and as a popup from the style chips in Combat. One per style, 9 talents in three
+    columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
+    3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
+    lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
+    (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
+  - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
+    opens after N kills of the last monster of the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
+    Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
+    Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
+    (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
+    Drake); 25 kills each after the yard. The last four need duskite/starsteel gear and good food.
+    `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
+    Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
+    keep what they reached. Combat shows a route map: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
-  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the Attack/Defence level needed).
+  `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own
+  style, armour and jewellery in any one style).
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
+  - Crafting makes a bow (8 logs + feathers) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
+    1/10/20/40/60/75/85. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
-    Combat → Equipment (best `Gear.Score` per slot that your levels allow). Click a slot to take the item off.
+    Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
+    the same style). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
@@ -60,7 +81,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   forward and back can't be repeated. A frame longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is
   run as offline time too.
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
-  of training whatever the node, and can only drop once. Combat swings roll for the style skill's pet and the
+  of training whatever the node, and can only drop once. Combat attacks roll for the style skill's pet and the
   Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. No visuals yet beyond the icon.
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
@@ -93,9 +114,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
   50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
-  XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
-  and rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`); the wiki shows the same plus gold per hour. When caught you get no loot or XP,
-  take 1..max-hit damage and are stunned 3–5 s. You auto-eat your combat food and regen HP. At 0 HP you're knocked
+  XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
+  the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot or XP,
+  take min..max-hit damage (e.g. Farmer 2–10) and are stunned 3–5 s. The hit leans high on a new NPC and
+  low once mastered (`TheftDef.RollHit`: roll^3 at mastery 99, roll^(1/3) at mastery 1; average ~75% → ~25% up the range). You auto-eat your combat food and regen HP. At 0 HP you're knocked
   out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
 - **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
@@ -127,17 +149,37 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
-  - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
-    3x speed. Each one appears in the work scene with their own target (tree, rock, anvil...).
+  - **Workers**: 2nd (level 15, 25K), 3rd (level 40, 250K), 4th (level 60, 1M) and 5th (level 80, 4M). Each extra
+    worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
+    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars), steel (level 25, 15K +
-    40 steel bars), duskite (level 50, 120K + 60 bars) and starsteel (level 70, 750K + 80 bars), bought in order, for
-    −5/−10/−15/−20/−25% action time. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
-    (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). Only the best one counts. The scene's axes show the tier.
+    40 steel bars), duskite (level 50, 120K + 60 bars) and starsteel (level 70, 750K + 80 bars), bought in order,
+    +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
+    (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
-  - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
+  - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
+    per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
+    8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
+  - **Overtime** (card under the strips, `Game.BuyOvertime`): with at least one hired worker, pay for 1 h shifts
+    (up to 8 h booked). Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
+    that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
+    skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
+    (additive). Tuning in `GameRules.Overtime*`.
+  - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
-- **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
-  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
+- **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
+  Count, Category) and the **Placeholders** switch over the grid; a lock toggle per item (padlock on its tile). The
+  detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
+  (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
+  dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
+  tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
+  slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
+  "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
+  tab with it (touch: hold the tile first). **Placeholders** (`"bankPlaceholders"`, on by default): an item that runs
+  out keeps its slot as a ghost tile and refills it when it comes back; "Remove placeholder" in its card clears one,
+  and switching placeholders off clears them all.
+  Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
+  (`Game.SellAllUnlocked()` on All, `Game.SellAllInBankTab(i)` on a player tab), everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
@@ -146,6 +188,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
+  Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
+  repeated for fresh tasks.
 - **Stats graphs** (`Core/Stats/History.cs`, top-bar chart → `GraphsWindow`): a sample every 10 min of game time
   (offline included), the last 7 days kept (~65 KB in a save). Tabs: XP gained per skill (click a skill to hide its
   line), coins (bank and earned) and total level; ranges 1 h / 6 h / 24 h / 7 d; headline per-hour rates.
@@ -193,7 +237,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
   a **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
-  **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger and toggle buttons keep their colours). Invalid or unowned equips fall back to the default.
+  **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
   Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
   (`CosmeticFx.cs`): Painter2D drawing from each card's, button's or the content area's own `generateVisualContent`
   (never a child element: that would break text sizing and clipping), following the equipped id, with colours from
@@ -205,13 +249,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 , press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
+  Skills tab: max or reset one skill or all (`Game.DevSetLevel`; refunds skill points over the new level, no
+  level-up events). Header toggle **Infinite resources** (`Bank.Infinite`, not saved): `Has`/`TryRemove` pass
+  without spending, so skills, upgrades, food and totems are free. Moves and sales use `Bank.Take`, which is real.
 - Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
   that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
-- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
-  Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
+- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one strip of small tiles per group (Tools, Workers,
+  Know-how, + Thrift/Surplus) and a detail bar for the selected tile (description, bars, Buy), and a Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
   action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.
@@ -222,7 +269,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
-  the short wiki page (`Wiki.Tip`):
+  the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
+  the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.
   - Items (icons and names everywhere): sell price, healing, owned, locked/food, top 3 sources and uses.
   - Nodes (skill cards, work-scene targets, queue, top-bar action icon): skill, level needed, your action time, XP, mastery, needs and
     gives; thieving NPCs add success chance and what happens when caught.
@@ -252,9 +300,9 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **Item / node / monster**: add it in `ContentDb`.
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
-- **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
-  Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
-  `LOOKS` in `anim.py`.
+- **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
+  Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
+  `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `WorkScene.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
   ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
@@ -266,8 +314,6 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
 - **Art for new content**: add a subject to `SUBJECTS` in `artgen.py` (id → folder + draw function) and run `build`.
-- **Visuals**: put `NodeView` on a sprite with a Collider2D. Optional Animator parameters: `Working`, `Progress`,
-  `Hit`, `Complete`.
 
 ## Check changes
 ```bash

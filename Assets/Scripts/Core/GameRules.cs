@@ -17,13 +17,28 @@ namespace Rovlem
         public const double ActiveClickFraction = 0.15;
 
         // Combat
+        /// <summary>Seconds between Melee attacks (also bare hands). Ranged and Magic have their own.</summary>
         public const double PlayerAttackSeconds = 2.4;
+        /// <summary>Ranged: quicker, lighter hits. Magic: slow, heavy hits. Damage per second is about the same.</summary>
+        public const double RangedAttackSeconds = 2.0;
+        public const double RangedDamage = 0.85;
+        public const double MagicAttackSeconds = 3.0;
+        public const double MagicDamage = 1.25;
+        /// <summary>A critical hit (skill trees) deals this much of your max hit.</summary>
+        public const double CritDamage = 1.5;
+        /// <summary>Levels in a combat style per skill point for its tree.</summary>
+        public const int LevelsPerSkillPoint = 3;
+        /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
+        public const double MaxTalentSpeed = 0.5;
         public const double MonsterRespawnSeconds = 2.0;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;
         /// <summary>Share of max HP regenerated per second while fighting.</summary>
         public const double HpRegenPerSecond = 0.005;
-        public const int StartingHitpointsLevel = 10;
+        /// <summary>Max HP per Hitpoints level (Hitpoints starts at 1).</summary>
+        public const int HpPerHitpointsLevel = 100;
+        /// <summary>Hitpoints used to start at this level (10 HP each); v4 saves are shifted down by it.</summary>
+        public const int OldStartingHitpointsLevel = 10;
 
         // Pets
         /// <summary>Average hours of training a skill to find its pet (chance per action scales with action time).</summary>
@@ -34,7 +49,19 @@ namespace Rovlem
         public const double TheftChancePerLevel = 0.01;
         public const double TheftChancePerMastery = 0.005;
         public const double TheftMaxChance = 1.0;
+        /// <summary>Hit roll skew (TheftDef.HitSkew): mastery 1 uses u^(1/3) (avg ~75% up the range), mastery 99 u^3 (~25%).</summary>
+        public const double TheftHitSkew = 3.0;
 
         public const double PetXpBonus = 0.03;
+
+        // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
+        /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>
+        public const double OvertimeWorkerBonus = 0.5;
+        /// <summary>One purchase buys this much overtime. It only runs down while the skill is being trained.</summary>
+        public const double OvertimeShiftSeconds = 3600;
+        /// <summary>Most overtime a skill can have banked.</summary>
+        public const double OvertimeMaxSeconds = 8 * 3600;
+        /// <summary>A shift costs this share of what the skill's hired workers cost to hire (all four: ~158K).</summary>
+        public const double OvertimeCostShare = 0.03;
     }
 }

@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using Rovlem.Util;
+
+namespace Rovlem
+{
+    /// <summary>Shop upgrades (and the speed, keep and double chances they give) and cosmetics.</summary>
+    public sealed partial class Game
+    {
+        // ---------------- Shop ----------------
+
+        public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
+
+        /// <summary>Seconds per action for a node after mastery and shop boosts.</summary>
+        public double ActionSeconds(NodeDef node)
+        {
+            double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
+            return node.ActionSeconds * m / Boosts(node.SkillId).SpeedMultiplier;
+        }
+
+        /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
+        public double KeepChance(NodeDef node)
+        {
+            if (node.Inputs.Count == 0) return 0;
+            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance);
+        }
+
+        /// <summary>Chance to double an action's output: mastery plus the shop's Surplus.</summary>
+        public double DoubleChance(NodeDef node)
+        {
+            int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance);
+        }
+
+        /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>
+        public string CanBuy(string upgradeId)
+        {
+            var u = Content.Upgrade(upgradeId);
+            if (u == null) return "Unknown upgrade";
+            int lvl = State.UpgradeLevel(u.Id);
+            if (lvl >= u.MaxLevel) return u.MaxLevel == 1 ? "Owned" : "Maxed";
+            var locked = UpgradeLockReason(upgradeId);
+            if (locked != null) return locked;
+            long cost = u.CostAt(lvl);
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            foreach (var m in u.Materials)
+            {
+                long have = State.Bank.Count(m.ItemId);
+                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
+            }
+            return null;
+        }
+
+        /// <summary>Why an upgrade is locked (previous tier or skill level missing), or null. Ignores cost.</summary>
+        public string UpgradeLockReason(string upgradeId)
+        {
+            var u = Content.Upgrade(upgradeId);
+            if (u == null) return "Unknown upgrade";
+            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
+            if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired;
+            return null;
+        }
+
+        public bool Buy(string upgradeId, out string reason)
+        {
+            reason = CanBuy(upgradeId);
+            if (reason != null) return false;
+            var u = Content.Upgrade(upgradeId);
+            long cost = u.CostAt(State.UpgradeLevel(u.Id));
+            State.Bank.TryRemove(ItemIds.Coins, cost);
+            foreach (var m in u.Materials) State.Bank.TryRemove(m.ItemId, m.Count);
+            State.Upgrades[u.Id] = State.UpgradeLevel(u.Id) + 1;
+            State.Stats.Add(Stat.CoinsSpent, cost);
+            State.Stats.Add(Stat.Bought(u.Id), 1);
+            if (UpgradeBought != null) UpgradeBought(u);
+            return true;
+        }
+
+        // ---------------- Overtime ----------------
+        // Pay a skill's hired workers for a shift of overtime: each works faster until it runs out. The time only
+        // runs down while that skill is trained (SkillAction.Tick), so offline too.
+
+        /// <summary>Coins for one shift: a share of what the skill's hired workers cost. 0 with no workers.</summary>
+        public long OvertimeCost(string skillId)
+        {
+            long paid = 0;
+            foreach (var u in Content.UpgradesForSkill(skillId))
+                if (u.Kind == UpgradeKind.Worker && State.UpgradeLevel(u.Id) > 0) paid += u.CostAt(0);
+            return (long)Math.Round(paid * GameRules.OvertimeCostShare);
+        }
+
+        /// <summary>Null if a shift can be bought now, else why not.</summary>
+        public string CanBuyOvertime(string skillId)
+        {
+            if (Boosts(skillId).Hired == 0) return "Hire a worker first";
+            if (State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds > GameRules.OvertimeMaxSeconds + 1e-6)
+                return "Up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h can be booked";
+            long cost = OvertimeCost(skillId);
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        public bool BuyOvertime(string skillId, out string reason)
+        {
+            reason = CanBuyOvertime(skillId);
+            if (reason != null) return false;
+            long cost = OvertimeCost(skillId);
+            State.Bank.TryRemove(ItemIds.Coins, cost);
+            State.Overtime[skillId] = State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds;
+            State.Stats.Add(Stat.CoinsSpent, cost);
+            State.Stats.Add(Stat.OvertimeCoins, cost);
+            State.Stats.Add(Stat.OvertimeShifts, 1);
+            return true;
+        }
+
+        /// <summary>Uses up overtime while the skill is trained. Raises OvertimeEnded when it runs out.</summary>
+        internal void SpendOvertime(string skillId, double seconds)
+        {
+            double left = State.OvertimeLeft(skillId);
+            if (left <= 0 || seconds <= 0) return;
+            left -= seconds;
+            if (left > 1e-9) { State.Overtime[skillId] = left; return; }
+            State.Overtime.Remove(skillId);
+            if (OvertimeEnded != null) OvertimeEnded(skillId);
+        }
+
+        // ---------------- Cosmetics ----------------
+
+        public bool OwnsCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            return c != null && (c.IsDefault || State.Cosmetics.Owned.Contains(c.Id));
+        }
+
+        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default.</summary>
+        public CosmeticDef EquippedCosmetic(CosmeticSlot slot)
+        {
+            string id;
+            if (State.Cosmetics.Equipped.TryGetValue(slot, out id))
+            {
+                var c = Content.Cosmetic(id);
+                if (c != null && c.Slot == slot && OwnsCosmetic(c.Id)) return c;
+            }
+            return Content.DefaultCosmetic(slot);
+        }
+
+        /// <summary>Null if it can be bought now, else why not.</summary>
+        public string CanBuyCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            if (c == null) return "Unknown cosmetic";
+            if (OwnsCosmetic(c.Id)) return "Owned";
+            if (c.Cost <= 0) return "Not for sale";
+            if (!State.Bank.Has(ItemIds.Coins, c.Cost)) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        public bool BuyCosmetic(string cosmeticId, out string reason)
+        {
+            reason = CanBuyCosmetic(cosmeticId);
+            if (reason != null) return false;
+            var c = Content.Cosmetic(cosmeticId);
+            State.Bank.TryRemove(ItemIds.Coins, c.Cost);
+            State.Stats.Add(Stat.CoinsSpent, c.Cost);
+            State.Stats.Add(Stat.CosmeticBought(c.Id), 1);
+            UnlockCosmetic(c.Id);
+            return true;
+        }
+
+        /// <summary>Grant a cosmetic for free (hook for achievements, events, ...). False if unknown or already owned.</summary>
+        public bool UnlockCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            if (c == null || OwnsCosmetic(c.Id)) return false;
+            State.Cosmetics.Owned.Add(c.Id);
+            if (CosmeticsChanged != null) CosmeticsChanged(c);
+            return true;
+        }
+
+        /// <summary>Wear an owned cosmetic in its slot.</summary>
+        public bool EquipCosmetic(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            if (c == null || !OwnsCosmetic(c.Id)) return false;
+            if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
+            else State.Cosmetics.Equipped[c.Slot] = c.Id;
+            if (CosmeticsChanged != null) CosmeticsChanged(c);
+            return true;
+        }
+    }
+}

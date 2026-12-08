@@ -76,7 +76,7 @@ namespace Rovlem.Unity.UI
         {
             bool owned = game.OwnsCosmetic(c.Id);
             bool equipped = game.EquippedCosmetic(c.Slot) == c;
-            var card = Ui.Div("card", "cosmetic-card");
+            var card = HoverCard.Attach(Ui.Div("card", "cosmetic-card"), HoverExtra.Cosmetic, c.Id);
             if (c.Slot == CosmeticSlot.Cursor && !c.IsDefault)
             {
                 card.AddToClassList("cursor-try"); // hover the card to try the cursor (CursorSkin)
@@ -95,8 +95,10 @@ namespace Rovlem.Unity.UI
                 var why = game.CanBuyCosmetic(c.Id);
                 var buy = Ui.Btn("Buy " + Format.Compact(c.Cost) + "g", () => Buy(c), "btn-small", "btn-primary");
                 buy.SetEnabled(why == null);
-                if (why != null) buy.tooltip = why;
-                body.Add(buy);
+                var wrap = Ui.Div("buy-wrap"); // holds the hint: a disabled button gets no pointer events
+                wrap.Add(buy);
+                HoverCard.Hint(wrap, why);
+                body.Add(wrap);
             }
             else body.Add(Ui.Text("Unlocked elsewhere", "dim", "small"));
             card.Add(body);

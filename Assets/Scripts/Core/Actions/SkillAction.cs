@@ -40,6 +40,19 @@ namespace Rovlem
 
         public override double Tick(double dt)
         {
+            // Overtime changes the speed when it runs out, so run up to that moment first: one big offline tick
+            // then gives the same result as many small live ones.
+            double overtime = Game.State.OvertimeLeft(Skill.Id);
+            if (overtime <= 0 || Game.Boosts(Skill.Id).Hired == 0) return TickAtSpeed(dt);
+            double first = System.Math.Min(dt, overtime);
+            double unused = TickAtSpeed(first);
+            Game.SpendOvertime(Skill.Id, first - unused);
+            if (first >= dt || Game.CurrentAction != this) return unused + (dt - first);
+            return TickAtSpeed(dt - first);
+        }
+
+        double TickAtSpeed(double dt)
+        {
             var key = Stat.SkillSeconds(Skill.Id);
             Game.State.Stats.Add(key, dt); // before completing, so a pet found now records the time
             double rest = 0;
@@ -105,11 +118,11 @@ namespace Rovlem
 
             if (Node.Inputs.Count > 0)
             {
-                info.Preserved = Game.Rng.NextDouble() < Mastery.PreserveChance(mastery);
+                info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
                 if (!info.Preserved) bank.TryRemoveAll(Game.Inputs(Node));
             }
 
-            info.Doubled = Game.Rng.NextDouble() < Mastery.DoubleChance(mastery);
+            info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
             Game.RollDrops(Node.Outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
 
             var stats = Game.State.Stats;
@@ -134,7 +147,7 @@ namespace Rovlem
             PlayerHealth.Ensure(st);
             info.Failed = true;
             info.Xp = 0;
-            info.Damage = Game.Rng.Range(1, System.Math.Max(1, Node.Theft.MaxHit));
+            info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).MasteryLevel(Node.Id));
             PlayerHealth.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);

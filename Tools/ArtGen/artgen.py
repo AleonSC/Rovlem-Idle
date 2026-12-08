@@ -277,6 +277,75 @@ def chicken():
     return draw
 
 
+def _dummy_post(c, wood):
+    """Shared base of the training dummies: a post in a little mound, and a crossbar for arms."""
+    c.ellipse(0.24, 0.88, 0.76, 0.96, (0, 0, 0, 70))
+    c.ellipse(0.32, 0.82, 0.68, 0.94, hexc("#6b5a3c"))  # mound
+    c.rect(0.46, 0.30, 0.54, 0.90, wood)  # post
+    c.rect(0.50, 0.30, 0.54, 0.90, shade(wood, 0.8))
+
+
+def straw_dummy():
+    straw, wood, rope = hexc("#d9b85a"), hexc("#8a6034"), hexc("#7a5a2e")
+
+    def draw(c):
+        _dummy_post(c, wood)
+        c.line([(0.16, 0.42), (0.84, 0.42)], wood, 0.05)  # arms
+        for x in (0.14, 0.86):  # straw tufts at the hands
+            c.poly([(x - 0.06, 0.36), (x + 0.06, 0.36), (x + 0.04, 0.50), (x - 0.04, 0.50)], straw)
+        c.ellipse(0.32, 0.34, 0.68, 0.74, straw)  # body sack
+        c.ellipse(0.52, 0.34, 0.68, 0.74, shade(straw, 0.82))
+        c.line([(0.34, 0.50), (0.66, 0.50)], rope, 0.025)  # rope belt
+        for x in (0.38, 0.46, 0.56, 0.62):  # loose straws at the hem
+            c.line([(x, 0.70), (x - 0.02, 0.80)], shade(straw, 0.9), 0.02)
+        c.circle(0.50, 0.22, 0.13, straw)  # head
+        c.ellipse(0.50, 0.10, 0.63, 0.35, shade(straw, 0.84))
+        c.line([(0.44, 0.20), (0.48, 0.24)], rope, 0.02)  # stitched eyes
+        c.line([(0.48, 0.20), (0.44, 0.24)], rope, 0.02)
+        c.line([(0.54, 0.20), (0.58, 0.24)], rope, 0.02)
+        c.line([(0.58, 0.20), (0.54, 0.24)], rope, 0.02)
+    return draw
+
+
+def wooden_dummy():
+    wood, light = hexc("#9a6a3a"), hexc("#b8854e")
+
+    def draw(c):
+        _dummy_post(c, shade(wood, 0.85))
+        c.line([(0.14, 0.40), (0.36, 0.48)], light, 0.07)  # peg arms
+        c.line([(0.86, 0.40), (0.64, 0.48)], shade(light, 0.85), 0.07)
+        c.ellipse(0.34, 0.32, 0.66, 0.78, light)  # carved torso
+        c.ellipse(0.52, 0.32, 0.66, 0.78, shade(light, 0.82))
+        for y in (0.44, 0.56, 0.68):  # wood grain
+            c.line([(0.40, y), (0.58, y + 0.02)], shade(light, 0.75), 0.015)
+        c.circle(0.50, 0.22, 0.12, light)  # head
+        c.ellipse(0.50, 0.10, 0.62, 0.34, shade(light, 0.82))
+        c.circle(0.50, 0.22, 0.05, hexc("#c23a2a"))  # painted target
+        c.circle(0.50, 0.22, 0.02, hexc("#efe8da"))
+    return draw
+
+
+def armoured_dummy():
+    wood, iron, bronze = hexc("#8a6034"), hexc("#9aa0a8"), hexc("#c08a3e")
+
+    def draw(c):
+        _dummy_post(c, wood)
+        c.line([(0.14, 0.40), (0.86, 0.40)], wood, 0.05)  # arms
+        _sword(c, (0.84, 0.44), (0.96, 0.14), blade="#b8a07a", guard="#6b4426")  # wooden practice sword
+        c.ellipse(0.06, 0.40, 0.26, 0.66, bronze)  # small round shield
+        c.ellipse(0.06, 0.40, 0.16, 0.66, shade(bronze, 1.18))
+        c.circle(0.16, 0.53, 0.025, shade(bronze, 0.7))
+        c.poly([(0.32, 0.34), (0.68, 0.34), (0.64, 0.76), (0.36, 0.76)], iron)  # dented breastplate
+        c.poly([(0.50, 0.34), (0.68, 0.34), (0.64, 0.76), (0.50, 0.76)], shade(iron, 0.82))
+        c.line([(0.40, 0.48), (0.46, 0.54)], shade(iron, 0.6), 0.02)  # dent
+        c.line([(0.36, 0.64), (0.64, 0.64)], shade(iron, 0.7), 0.02)
+        c.ellipse(0.36, 0.08, 0.64, 0.34, iron)  # helmet
+        c.ellipse(0.50, 0.08, 0.64, 0.34, shade(iron, 0.82))
+        c.rect(0.40, 0.20, 0.60, 0.23, (28, 22, 18, 255))  # visor slit
+        c.line([(0.50, 0.08), (0.50, 0.02)], hexc("#c23a2a"), 0.03)  # plume
+    return draw
+
+
 def _perp(p0, p1, w):
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
     L = math.hypot(dx, dy) or 1
@@ -452,21 +521,51 @@ def player():
 
 # ---- skill / UI icons
 
-def icon_axe():
+def _skill_tool_xf(pts):
+    """Shared placement for the skill tool icons: scaled to 86% about the centre so blades keep off the edge."""
+    return [(0.50 + 0.86 * (x - 0.55), 0.51 + 0.86 * (y - 0.50)) for x, y in pts]
+
+
+def _skill_tool_handle(c, X):
+    wood, dark, light = hexc("#7a5130"), hexc("#5a3b1f"), hexc("#a8774a")
+    c.line(X([(0.18, 0.92), (0.64, 0.14)]), wood, 0.10)
+    c.line(X([(0.20, 0.86), (0.60, 0.18)]), light, 0.03)
+    c.poly(X([(0.15, 0.88), (0.25, 0.94), (0.21, 0.99), (0.11, 0.93)]), dark)  # pommel
+
+
+def _axe_head(steel, dark, light):
     def draw(c):
-        c.line([(0.24, 0.88), (0.66, 0.20)], hexc("#7a5130"), 0.07)
-        c.poly([(0.50, 0.18), (0.80, 0.10), (0.90, 0.40), (0.62, 0.42)], hexc("#a9b0ba"))
-        c.poly([(0.62, 0.42), (0.90, 0.40), (0.84, 0.30), (0.64, 0.34)], hexc("#7d848e"))
-        c.line([(0.80, 0.12), (0.90, 0.38)], hexc("#e6ebf0"), 0.025)
+        X = _skill_tool_xf
+        _skill_tool_handle(c, X)
+        c.poly(X([(0.46, 0.10), (0.70, 0.12), (0.94, 0.04), (0.98, 0.40), (0.86, 0.56), (0.80, 0.34), (0.62, 0.36), (0.44, 0.30)]), steel)
+        c.poly(X([(0.80, 0.34), (0.86, 0.56), (0.98, 0.40), (0.90, 0.36)]), dark)  # beard
+        c.line(X([(0.94, 0.06), (0.97, 0.40)]), light, 0.035)  # edge
+        c.poly(X([(0.46, 0.10), (0.58, 0.10), (0.56, 0.34), (0.44, 0.30)]), dark)  # socket
     return draw
+
+
+def _pickaxe_head(steel, dark, light):
+    def draw(c):
+        X = _skill_tool_xf
+        _skill_tool_handle(c, X)
+        # Curved head across the top of the handle: thick in the middle, tapering to points.
+        c.poly(X([(0.14, 0.30), (0.30, 0.12), (0.52, 0.02), (0.74, 0.06), (0.96, 0.24), (1.00, 0.46),
+                  (0.86, 0.32), (0.70, 0.22), (0.56, 0.22), (0.40, 0.26)]), steel)
+        c.poly(X([(0.14, 0.30), (0.40, 0.26), (0.56, 0.22), (0.70, 0.22), (0.86, 0.32), (1.00, 0.46),
+                  (0.84, 0.26), (0.68, 0.16), (0.52, 0.16), (0.34, 0.20)]), dark)  # underside
+        c.line(X([(0.32, 0.12), (0.52, 0.04), (0.74, 0.08), (0.94, 0.25)]), light, 0.03)  # top edge
+        c.poly(X([(0.52, 0.04), (0.66, 0.06), (0.66, 0.24), (0.54, 0.24)]), dark)  # socket
+    return draw
+
+
+def icon_axe():
+    """Woodcutting: a slanted bearded axe. The shop's tool_axe tiers reuse this shape in their metal."""
+    return _axe_head(hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0"))
 
 
 def icon_pickaxe():
-    def draw(c):
-        c.line([(0.22, 0.88), (0.62, 0.30)], hexc("#7a5130"), 0.07)
-        c.line([(0.14, 0.34), (0.40, 0.16), (0.66, 0.18), (0.88, 0.40)], hexc("#7d848e"), 0.10)
-        c.line([(0.14, 0.32), (0.40, 0.14), (0.66, 0.16), (0.88, 0.38)], hexc("#a9b0ba"), 0.06)
-    return draw
+    """Mining: a slanted heavy pickaxe, same handle and placement as icon_axe."""
+    return _pickaxe_head(hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0"))
 
 
 def icon_fish():
@@ -792,24 +891,12 @@ METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite":
 
 def tool_axe(metal):
     m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.24, 0.88), (0.66, 0.20)], hexc("#7a5130"), 0.07)
-        c.poly([(0.50, 0.18), (0.80, 0.10), (0.90, 0.40), (0.62, 0.42)], m)
-        c.poly([(0.62, 0.42), (0.90, 0.40), (0.84, 0.30), (0.64, 0.34)], shade(m, 0.72))
-        c.line([(0.80, 0.12), (0.90, 0.38)], shade(m, 1.5), 0.025)
-    return draw
+    return _axe_head(m, shade(m, 0.66), shade(m, 1.4))
 
 
 def tool_pickaxe(metal):
     m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.22, 0.88), (0.62, 0.30)], hexc("#7a5130"), 0.07)
-        c.line([(0.14, 0.34), (0.40, 0.16), (0.66, 0.18), (0.88, 0.40)], shade(m, 0.72), 0.10)
-        c.line([(0.14, 0.32), (0.40, 0.14), (0.66, 0.16), (0.88, 0.38)], m, 0.06)
-        c.circle(0.86, 0.38, 0.03, shade(m, 1.5))
-    return draw
+    return _pickaxe_head(m, shade(m, 0.66), shade(m, 1.4))
 
 
 def tool_harpoon(metal):
@@ -862,6 +949,34 @@ def icon_knowhow():
         c.line([(0.54, 0.74), (0.92, 0.18)], hexc("#efe3cc"), 0.06)  # quill
         c.line([(0.54, 0.74), (0.60, 0.66)], ink, 0.04)
         c.poly([(0.30, 0.66), (0.40, 0.62), (0.36, 0.74)], hexc("#d9ad55"))  # wax seal
+    return draw
+
+
+def icon_thrift():
+    """Ore lump with a green arrow curling back to it: a chance to keep a recipe's materials."""
+    ore, arrow = hexc("#8a6a52"), hexc("#79c25a")
+
+    def draw(c):
+        c.poly([(0.20, 0.82), (0.16, 0.60), (0.32, 0.44), (0.58, 0.46), (0.72, 0.62), (0.66, 0.84)], ore)
+        c.poly([(0.42, 0.46), (0.58, 0.46), (0.72, 0.62), (0.66, 0.84), (0.48, 0.84)], shade(ore, 0.75))
+        c.circle(0.32, 0.60, 0.05, hexc("#d98a4a"))
+        c.circle(0.52, 0.70, 0.04, hexc("#d98a4a"))
+        c.line([(0.30, 0.30), (0.44, 0.14), (0.68, 0.12), (0.84, 0.26), (0.86, 0.46)], arrow, 0.07)
+        c.poly([(0.74, 0.42), (0.96, 0.42), (0.85, 0.58)], arrow)  # arrow head, pointing back at the ore
+    return draw
+
+
+def icon_surplus():
+    """Two bars stacked with a gold plus: a chance to make double output."""
+    bar, plus = hexc("#c9d6e4"), hexc("#f0c94a")
+
+    def draw(c):
+        for dy in (0.0, -0.20):
+            c.poly([(0.10, 0.84 + dy), (0.20, 0.66 + dy), (0.68, 0.66 + dy), (0.78, 0.84 + dy)], bar)
+            c.poly([(0.20, 0.66 + dy), (0.68, 0.66 + dy), (0.64, 0.60 + dy), (0.24, 0.60 + dy)], shade(bar, 1.15))
+            c.rect(0.10, 0.84 + dy, 0.78, 0.88 + dy, shade(bar, 0.6))
+        c.rect(0.76, 0.08, 0.86, 0.40, plus)
+        c.rect(0.65, 0.19, 0.97, 0.29, plus)
     return draw
 
 
@@ -1164,17 +1279,22 @@ def ring():
 
 
 def icon_mask():
-    """Thieving: a domino mask over a coin pouch."""
+    """Thieving: a domino mask over a heap of coins."""
+    gold, gold_d, gold_l = hexc("#e2b23f"), hexc("#a8781e"), hexc("#fff0a8")
+    mask = hexc("#2a2230")
+
     def draw(c):
-        c.circle(0.50, 0.66, 0.26, hexc("#8a6a3a"))
-        c.rect(0.40, 0.36, 0.60, 0.44, hexc("#5a3b1f"))
-        c.circle(0.50, 0.70, 0.07, hexc("#e2b23f"))
-        mask = hexc("#2a2230")
-        c.poly([(0.06, 0.24), (0.50, 0.30), (0.94, 0.24), (0.88, 0.46), (0.62, 0.50), (0.50, 0.42), (0.38, 0.50), (0.12, 0.46)], mask)
-        c.ellipse(0.20, 0.32, 0.40, 0.42, hexc("#efe3cc"))
-        c.ellipse(0.60, 0.32, 0.80, 0.42, hexc("#efe3cc"))
-        c.circle(0.32, 0.37, 0.03, mask)
-        c.circle(0.68, 0.37, 0.03, mask)
+        c.poly([(0.08, 0.92), (0.22, 0.70), (0.40, 0.60), (0.60, 0.60), (0.78, 0.70), (0.92, 0.92)], gold_d)
+        c.poly([(0.12, 0.88), (0.24, 0.70), (0.40, 0.62), (0.60, 0.62), (0.76, 0.70), (0.88, 0.88)], gold)
+        for x, y in ((0.30, 0.74), (0.50, 0.66), (0.66, 0.76), (0.42, 0.84), (0.60, 0.88), (0.22, 0.86), (0.78, 0.86)):
+            c.ellipse(x - 0.07, y - 0.03, x + 0.07, y + 0.03, gold_d)
+            c.ellipse(x - 0.06, y - 0.035, x + 0.05, y + 0.01, gold_l)
+        y = -0.02
+        c.poly([(0.06, 0.24 + y), (0.50, 0.30 + y), (0.94, 0.24 + y), (0.88, 0.46 + y), (0.62, 0.50 + y), (0.50, 0.42 + y), (0.38, 0.50 + y), (0.12, 0.46 + y)], mask)
+        c.ellipse(0.20, 0.32 + y, 0.40, 0.42 + y, hexc("#efe3cc"))
+        c.ellipse(0.60, 0.32 + y, 0.80, 0.42 + y, hexc("#efe3cc"))
+        c.circle(0.32, 0.37 + y, 0.03, mask)
+        c.circle(0.68, 0.37 + y, 0.03, mask)
     return draw
 
 
@@ -1661,6 +1781,202 @@ def pet_magpie():
         c.circle(0.10, 0.44, 0.03, hexc("#e2b23f"))  # shiny thing
         _eye(c, 0.28, 0.30)
     return draw
+# ---------------------------------------------------------------- ranged, magic and skill trees
+
+STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
+              "ironwood": "#a9c3e0", "elderwood": "#c08af0"}
+
+
+def _bow(c, wood, arrow=False):
+    w = hexc(wood)
+    limb = [(0.20, 0.14), (0.46, 0.14), (0.70, 0.30), (0.84, 0.54), (0.84, 0.82)]
+    c.line([(0.20, 0.14), (0.84, 0.82)], hexc("#e6dcc4"), 0.03)  # string
+    c.line(limb, shade(w, 0.7), 0.11)
+    c.line(limb, w, 0.07)
+    c.line([(0.62, 0.24), (0.76, 0.38)], shade(w, 1.5), 0.05)  # grip wrap
+    c.circle(0.20, 0.14, 0.04, shade(w, 1.4))
+    c.circle(0.84, 0.82, 0.04, shade(w, 1.4))
+    if arrow:
+        c.line([(0.30, 0.74), (0.74, 0.28)], hexc("#c9a678"), 0.035)
+        c.poly([(0.84, 0.18), (0.66, 0.24), (0.78, 0.36)], hexc("#c9ced6"))
+        c.poly([(0.22, 0.82), (0.24, 0.66), (0.38, 0.80)], hexc("#c2483f"))
+
+
+def bow(wood):
+    def draw(c):
+        _bow(c, wood)
+    return draw
+
+
+def icon_bow():
+    def draw(c):
+        _bow(c, "#8a5a32", arrow=True)
+    return draw
+
+
+def _staff_item(c, wood, gem, sparks=False):
+    w, g = hexc(wood), hexc(gem)
+    c.line([(0.22, 0.92), (0.62, 0.34)], shade(w, 0.7), 0.10)
+    c.line([(0.22, 0.92), (0.62, 0.34)], w, 0.06)
+    c.line([(0.54, 0.40), (0.56, 0.22)], shade(w, 1.3), 0.05)  # prongs holding the gem
+    c.line([(0.66, 0.42), (0.82, 0.36)], shade(w, 1.3), 0.05)
+    c.circle(0.70, 0.24, 0.13, g)
+    c.circle(0.73, 0.27, 0.09, shade(g, 0.75))
+    c.circle(0.66, 0.20, 0.035, shade(g, 1.7))
+    if sparks:
+        for x, y, r in ((0.28, 0.22, 0.06), (0.90, 0.58, 0.05), (0.40, 0.56, 0.04)):
+            c.poly([(x, y - r * 1.6), (x + r * 0.5, y), (x, y + r * 1.6), (x - r * 0.5, y)], hexc("#fff0c4"))
+            c.poly([(x - r * 1.6, y), (x, y - r * 0.5), (x + r * 1.6, y), (x, y + r * 0.5)], hexc("#fff0c4"))
+
+
+def staff(wood, gem):
+    def draw(c):
+        _staff_item(c, wood, gem)
+    return draw
+
+
+def icon_staff():
+    def draw(c):
+        _staff_item(c, "#6b4426", "#8a8af0", sparks=True)
+    return draw
+
+
+def pet_falcon():
+    body, wing, chest, beak = hexc("#8a6a4a"), hexc("#5a4630"), hexc("#efe2c8"), hexc("#e8b23a")
+
+    def draw(c):
+        c.poly([(0.66, 0.70), (0.96, 0.86), (0.72, 0.90)], wing)  # tail
+        c.ellipse(0.26, 0.34, 0.76, 0.92, body)
+        c.ellipse(0.50, 0.42, 0.82, 0.84, wing)
+        c.ellipse(0.28, 0.52, 0.54, 0.90, chest)
+        for y in (0.62, 0.72, 0.82):
+            c.line([(0.34, y), (0.46, y)], shade(body, 0.8), 0.025)
+        c.circle(0.40, 0.30, 0.19, body)
+        c.poly([(0.22, 0.28), (0.08, 0.36), (0.20, 0.42), (0.26, 0.38)], beak)
+        c.poly([(0.30, 0.22), (0.44, 0.20), (0.40, 0.26)], shade(body, 0.6))  # brow
+        _eye(c, 0.34, 0.29, 0.04)
+        c.line([(0.42, 0.92), (0.40, 0.99)], beak, 0.03)
+        c.line([(0.58, 0.92), (0.60, 0.99)], beak, 0.03)
+    return draw
+
+
+def pet_owl():
+    body, belly, wing, beak = hexc("#6a5a9a"), hexc("#cfc4ea"), hexc("#4a3f74"), hexc("#e8b23a")
+
+    def draw(c):
+        c.poly([(0.24, 0.26), (0.26, 0.04), (0.42, 0.18)], body)  # ear tufts
+        c.poly([(0.58, 0.18), (0.74, 0.04), (0.76, 0.26)], body)
+        c.ellipse(0.18, 0.14, 0.82, 0.94, body)
+        c.ellipse(0.32, 0.50, 0.68, 0.92, belly)
+        c.ellipse(0.10, 0.44, 0.30, 0.84, wing)
+        c.ellipse(0.70, 0.44, 0.90, 0.84, wing)
+        c.circle(0.37, 0.36, 0.13, hexc("#f4efe0"))
+        c.circle(0.63, 0.36, 0.13, hexc("#f4efe0"))
+        c.circle(0.37, 0.36, 0.06, (20, 14, 10, 255))
+        c.circle(0.63, 0.36, 0.06, (20, 14, 10, 255))
+        c.circle(0.35, 0.34, 0.02, (255, 255, 255, 255))
+        c.circle(0.61, 0.34, 0.02, (255, 255, 255, 255))
+        c.poly([(0.45, 0.44), (0.55, 0.44), (0.50, 0.56)], beak)
+        c.poly([(0.50, 0.00), (0.53, 0.07), (0.60, 0.08), (0.54, 0.12), (0.50, 0.10)], hexc("#f3cd75"))  # spark
+    return draw
+
+
+def _star(c, cx, cy, r_out, r_in, n, col, rot=-90):
+    pts = []
+    for i in range(n * 2):
+        a = math.radians(rot + i * 180.0 / n)
+        r = r_out if i % 2 == 0 else r_in
+        pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+    c.poly(pts, col)
+
+
+def talent_accuracy():
+    def draw(c):
+        c.circle(0.50, 0.50, 0.42, hexc("#c2483f"))
+        c.circle(0.50, 0.50, 0.31, hexc("#f4efe0"))
+        c.circle(0.50, 0.50, 0.20, hexc("#c2483f"))
+        c.circle(0.50, 0.50, 0.09, hexc("#f3cd75"))
+    return draw
+
+
+def talent_maxhit():
+    def draw(c):
+        _star(c, 0.50, 0.50, 0.46, 0.24, 8, hexc("#e8842e"))
+        _star(c, 0.50, 0.50, 0.30, 0.15, 8, hexc("#f3cd75"), rot=-67)
+        c.circle(0.50, 0.50, 0.10, hexc("#fff0c4"))
+    return draw
+
+
+def talent_evasion():
+    steel = hexc("#6489b3")
+
+    def draw(c):
+        c.poly([(0.14, 0.12), (0.86, 0.12), (0.84, 0.52), (0.50, 0.94), (0.16, 0.52)], hexc("#c9d6e4"))
+        c.poly([(0.21, 0.19), (0.79, 0.19), (0.77, 0.50), (0.50, 0.85), (0.23, 0.50)], steel)
+        c.poly([(0.50, 0.19), (0.79, 0.19), (0.77, 0.50), (0.50, 0.85)], shade(steel, 0.78))
+        c.line([(0.34, 0.50), (0.46, 0.62), (0.68, 0.34)], hexc("#f4efe0"), 0.07)  # tick: a hit turned away
+    return draw
+
+
+def talent_speed():
+    def draw(c):
+        c.poly([(0.58, 0.04), (0.20, 0.56), (0.44, 0.56), (0.36, 0.96), (0.80, 0.40), (0.54, 0.40)], hexc("#f3cd75"))
+        c.poly([(0.58, 0.04), (0.42, 0.26), (0.54, 0.40), (0.80, 0.40), (0.54, 0.40)], hexc("#fff0c4"))
+    return draw
+
+
+def talent_crit():
+    def draw(c):
+        c.circle(0.50, 0.50, 0.40, hexc("#8a2a2a"))
+        c.circle(0.50, 0.50, 0.30, hexc("#c2483f"))
+        _star(c, 0.50, 0.50, 0.48, 0.10, 4, hexc("#fff0c4"))
+        _star(c, 0.50, 0.50, 0.26, 0.08, 4, hexc("#f3cd75"), rot=-45)
+    return draw
+
+
+def talent_lifesteal():
+    red = hexc("#c2483f")
+
+    def draw(c):
+        c.poly([(0.50, 0.04), (0.78, 0.56), (0.22, 0.56)], red)
+        c.circle(0.50, 0.62, 0.29, red)
+        c.ellipse(0.52, 0.44, 0.78, 0.90, shade(red, 0.75))
+        c.circle(0.40, 0.56, 0.07, hexc("#ffd9d4"))
+    return draw
+
+
+def talent_regen():
+    green = hexc("#79a85a")
+
+    def draw(c):
+        c.circle(0.34, 0.38, 0.20, green)
+        c.circle(0.66, 0.38, 0.20, green)
+        c.poly([(0.15, 0.44), (0.50, 0.88), (0.85, 0.44), (0.50, 0.40)], green)
+        c.poly([(0.50, 0.40), (0.85, 0.44), (0.50, 0.88)], shade(green, 0.78))
+        c.rect(0.44, 0.30, 0.56, 0.66, hexc("#f4efe0"))
+        c.rect(0.32, 0.42, 0.68, 0.54, hexc("#f4efe0"))
+    return draw
+
+
+def talent_loot():
+    sack = hexc("#8a5a32")
+
+    def draw(c):
+        c.poly([(0.36, 0.30), (0.30, 0.10), (0.50, 0.18), (0.70, 0.10), (0.64, 0.30)], shade(sack, 1.2))
+        c.ellipse(0.16, 0.28, 0.84, 0.94, sack)
+        c.ellipse(0.50, 0.34, 0.84, 0.94, shade(sack, 0.78))
+        c.rect(0.34, 0.26, 0.66, 0.33, hexc("#e6dcc4"))
+        c.circle(0.50, 0.62, 0.15, hexc("#e2b23f"))
+        c.circle(0.50, 0.62, 0.09, hexc("#f3cd75"))
+    return draw
+
+
+def talent_xp():
+    def draw(c):
+        _star(c, 0.50, 0.54, 0.46, 0.20, 5, hexc("#d9ad55"))
+        _star(c, 0.50, 0.54, 0.28, 0.12, 5, hexc("#f3cd75"))
+    return draw
+
 
 # ---------------------------------------------------------------- inscription
 
@@ -1814,6 +2130,9 @@ SUBJECTS = {
     "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
+    "straw_dummy": ("Monsters", straw_dummy()),
+    "wooden_dummy": ("Monsters", wooden_dummy()),
+    "armoured_dummy": ("Monsters", armoured_dummy()),
     "chicken": ("Monsters", chicken()),
     "goblin": ("Monsters", goblin()),
     "player": ("Characters", player()),
@@ -1823,9 +2142,7 @@ SUBJECTS = {
     "fishing": ("Skills", icon_fish()),
     "smithing": ("Skills", icon_anvil()),
     "cooking": ("Skills", icon_pot()),
-    "attack": ("Skills", icon_sword()),
-    "strength": ("Skills", icon_mace()),
-    "defence": ("Skills", icon_shield()),
+    "melee": ("Skills", icon_sword()),
     "hitpoints": ("Skills", icon_heart()),
     "bank": ("Skills", icon_chest()),
     "combat": ("Skills", icon_crossed_swords()),
@@ -1859,6 +2176,10 @@ SUBJECTS = {
     "knowhow": ("Upgrades", icon_knowhow()),
     "worker2": ("Upgrades", worker_head("#3f6b3a", "#8a6a3a")),
     "worker3": ("Upgrades", worker_head("#34507a", "#5a5048")),
+    "worker4": ("Upgrades", worker_head("#9a5a2a", "#3f3a36")),
+    "worker5": ("Upgrades", worker_head("#6a3f7a", "#b8954a")),
+    "thrift": ("Upgrades", icon_thrift()),
+    "surplus": ("Upgrades", icon_surplus()),
     "woodcutting_tool_bronze": ("Upgrades", tool_axe(METALS["bronze"])),
     "woodcutting_tool_iron": ("Upgrades", tool_axe(METALS["iron"])),
     "woodcutting_tool_steel": ("Upgrades", tool_axe(METALS["steel"])),
@@ -1885,9 +2206,7 @@ SUBJECTS = {
     "pet_fishing": ("Pets", pet_otter()),
     "pet_smithing": ("Pets", pet_salamander()),
     "pet_cooking": ("Pets", pet_raccoon()),
-    "pet_attack": ("Pets", pet_wolf()),
-    "pet_strength": ("Pets", pet_boar()),
-    "pet_defence": ("Pets", pet_tortoise()),
+    "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
     # Gear (smithed in three metals, plus monster-only pieces) and the higher monsters
     **{"%s_%s" % (m, piece): ("Items", fn(GEAR_METALS[m]))
@@ -1937,6 +2256,16 @@ SUBJECTS = {
     "inscription": ("Skills", icon_quill()),
     "pet_inscription": ("Pets", pet_octopus()),
     **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
+    # Ranged and Magic: skill icons, pets, a bow and a staff per wood, and one icon per skill-tree effect
+    "ranged": ("Skills", icon_bow()),
+    "magic": ("Skills", icon_staff()),
+    "pet_ranged": ("Pets", pet_falcon()),
+    "pet_magic": ("Pets", pet_owl()),
+    **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
+    **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
+    **{name: ("Talents", fn()) for name, fn in (
+        ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
+        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]
@@ -2278,7 +2607,7 @@ def backgrounds():
 # ---------------------------------------------------------------- cursors
 
 CURSOR_PAL = {"K": "#1a120c", "G": "#d9ad55", "Y": "#f3cd75", "W": "#fff0c4", "D": "#8a6a2c", "S": "#a9b3be",
-              "s": "#6b747e", "B": "#8a5a32", "R": "#c2483f", "O": "#f59a2f", "F": "#ffd27a", "C": "#22e4ff",
+              "s": "#6b747e", "B": "#8a5a32", "b": "#5e3b1f", "R": "#c2483f", "O": "#f59a2f", "F": "#ffd27a", "C": "#22e4ff",
               "c": "#cffbff", "k": "#06141a", "P": "#ff3df0", "E": "#79a85a", "Q": "#efe3cc", "q": "#a8977e",
               "w": "#ffffff"}
 _ARROW = ["K...............", "KK..............", "KYK.............", "KYGK............", "KYGGK...........",
@@ -2341,6 +2670,63 @@ def _rune_ring(frame, frames=8):
     return img
 
 
+def _outlined(px):
+    """16x16 grid from {(x, y): colour}, with a K outline on every empty cell touching a filled one (4-way), so
+    diagonal tools stay straight 45-degree staircases."""
+    g = [["."] * 16 for _ in range(16)]
+    for (x, y), c in px.items():
+        if 0 <= x < 16 and 0 <= y < 16: g[y][x] = c
+    out = [r[:] for r in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == "." and any(0 <= x+dx < 16 and 0 <= y+dy < 16 and g[y+dy][x+dx] != "." for dx, dy in ((1,0),(-1,0),(0,1),(0,-1))):
+                out[y][x] = "K"
+    return ["".join(r) for r in out]
+
+
+def _cursor_sword():
+    p = {}
+    for i in range(0, 10): p[(i, i)] = "W"
+    for i in range(1, 10): p[(i - 1, i)] = "S"
+    for k in range(-2, 3): p[(10 + k, 10 - k)] = "D"         # guard, perpendicular, centred on the blade end
+    for i in range(11, 14): p[(i, i)] = "B"                 # grip
+    p[(14, 14)] = "D"                                       # pommel
+    return _outlined(p)
+
+
+def _cursor_quill():
+    p = {}
+    # vane: a band along the diagonal, widest in the middle, on the lower-left side
+    for s in range(0, 26):              # s = x + y
+        w = [0,0,1,1,2,2,3,3,3,3,3,3,3,3,3,2,2,2,1,1,0,0,0,0,0,0][s]
+        for d in range(0, w + 1):       # d = y - x
+            if (s - d) % 2: continue
+            x, y = (s - d) // 2, (s + d) // 2
+            p[(x, y)] = "q" if d == 0 and s < 20 else "Q"
+    for i in range(10, 15): p[(i, i)] = "q"                  # bare shaft
+    p[(0, 0)] = "q"
+    return _outlined(p)
+
+
+def _cursor_pickaxe():
+    """Handle from bottom-left up to the head; the head is a solid crescent bowing up-right, its points at the
+    top-left (the hotspot) and the bottom-right."""
+    p = {}
+    for i in range(0, 9): p[(1 + i, 14 - i)] = "b" if i % 3 == 2 else "B"
+    P0, C, P2 = (1.5, 2.0), (12.5, 2.5), (13.0, 13.5)
+    for n in range(0, 201):
+        t = n / 200.0
+        x = (1-t)**2*P0[0] + 2*(1-t)*t*C[0] + t*t*P2[0]
+        y = (1-t)**2*P0[1] + 2*(1-t)*t*C[1] + t*t*P2[1]
+        r = 0.5 + 0.6 * math.sin(math.pi * t)        # thin points, thick middle
+        for yy in range(int(y - 2), int(y + 3)):
+            for xx in range(int(x - 2), int(x + 3)):
+                if (xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2 <= r * r:
+                    # lighter on the outer (up-right) edge, shade on the inner edge
+                    p[(xx, yy)] = "S" if (xx + 0.5 - x) - (yy + 0.5 - y) > -0.3 else "s"
+    return _outlined(p)
+
+
 def _cursor_frames():
     """id -> list of frames (first = still). Hover variants are '<id>_hover'."""
     neon = _recolor(_ARROW, {"K": "C", "Y": "k", "G": "k"})
@@ -2349,19 +2735,10 @@ def _cursor_frames():
         "cursor_gilded_arrow": [_grid_img(_ARROW)],
         "cursor_gauntlet": [_grid_img(_HAND)],
         "cursor_gauntlet_hover": [_grid_img(_recolor(_HAND, {"S": "G", "s": "D", "D": "Y"}))],
-        "cursor_sword": [_grid_img(["KK..............", "KWK.............", "KSWK............", ".KSWK...........",
-                                    "..KSWK..........", "...KSWK.........", "....KSWK........", ".....KSWK.......",
-                                    "......KSWK.KK...", ".......KSWKDK...", "........KSWDK...", ".........KDDK...",
-                                    "........KDDKBK..", "........KKKKBBK.", ".............KBK", "..............KK"])],
-        "cursor_quill": [_grid_img(["K...............", "KK..............", ".KqK............", ".KQQK...........",
-                                    "..KQQQK.........", "..KqQQQK........", "...KqQQQKK......", "...KqQQQQQK.....",
-                                    "....KqQQQQQK....", ".....KqQQQQQK...", "......KKqQQQQK..", "........KKqQQQK.",
-                                    "..........KKqQK.", "............KKQK", "..............KK", "................"])],
+        "cursor_sword": [_grid_img(_cursor_sword())],
+        "cursor_quill": [_grid_img(_cursor_quill())],
         "cursor_wand": [_grid_img(_stamp(_WAND, star, 0, 0)) for star in _WAND_STARS],
-        "cursor_pickaxe": [_grid_img(["K...............", "KSK.............", ".KSK............", ".KSSK...........",
-                                      "..KSSKKK........", "..KSSSSSK.......", "...KKKSSSK......", ".....KBKSSK.....",
-                                      "......KBK.KSK...", ".......KBK.KSK..", "........KBK.KK..", ".........KBK....",
-                                      "..........KBK...", "...........KBK..", "............KBK.", ".............KK."])],
+        "cursor_pickaxe": [_grid_img(_cursor_pickaxe())],
         "cursor_torch": [_grid_img(_stamp(_TORCH, f, 0, 0)) for f in _FLAMES],
         "cursor_glove": [_grid_img(_recolor(_HAND, {"S": "w", "s": "Q", "D": "E"}))],
         "cursor_neon_arrow": [_grid_img(neon)],

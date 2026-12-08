@@ -35,7 +35,7 @@ namespace Rovlem.Unity.UI
             var color = Theme.Skill(skill.Id);
 
             var header = Ui.Div("panel-header");
-            header.Add(Art.Badge(Art.Skill(skill.Id), skill.Name, color));
+            header.Add(HoverCard.Attach(Art.Badge(Art.Skill(skill.Id), skill.Name, color), WikiKind.Skill, skill.Id));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
@@ -48,8 +48,8 @@ namespace Rovlem.Unity.UI
             xpText = Ui.Text("", "dim", "small");
             col.Add(xpText);
             header.Add(col);
-            boostText = Ui.Text("", "boost-pill");
-            boostText.tooltip = "Speed from the shop: workers, tools and know-how";
+            boostText = Ui.Text("", "boost-pill", "hidden");
+            HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
 
@@ -70,7 +70,11 @@ namespace Rovlem.Unity.UI
                 Root.Add(hp);
             }
 
-            Root.Add(Ui.Text(hasTheft
+            bool style = CombatStyle.IsStyle(skill.Id);
+            Root.Add(Ui.Text(style
+                ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
+                : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
+                : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
@@ -85,6 +89,16 @@ namespace Rovlem.Unity.UI
                 grid.Add(card.Root);
             }
             scroll.Add(grid);
+            if (style)
+            {
+                // Combat styles have no nodes: their page is the skill tree.
+                var treeCard = Ui.Div("card", "skilltree-card");
+                treeCard.Add(Ui.Text("Skill tree", "node-title"));
+                tree = SkillTree.Build(game, skill);
+                treeCard.Add(tree);
+                scroll.Add(treeCard);
+                game.EquipmentChanged += RedrawTree;
+            }
             Root.Add(scroll);
 
             onCompleted = info =>
@@ -98,14 +112,25 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
+            if (tree != null) game.EquipmentChanged -= RedrawTree;
             scene.Unbind();
         }
+
+        VisualElement tree;
+        int treeLevel = -1;
+
+        void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
 
         public override void Refresh()
         {
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;
+            if (tree != null && lvl != treeLevel)
+            {
+                if (treeLevel >= 0) RedrawTree(); // a level-up may bring a skill point
+                treeLevel = lvl;
+            }
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
             // Upgrades and levels change the speed shown on every card, so they redo the cards' text too.
             bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Changed(ref headStamp);
@@ -115,7 +140,9 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(xpText, lvl >= XpTable.MaxLevel
                     ? Format.Whole(ss.Xp) + " xp · max level"
                     : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
-                Ui.SetText(boostText, ShopPanel.BoostSummary(game.Boosts(skill.Id)));
+                string boost = ShopPanel.BoostSummary(game.Boosts(skill.Id));
+                Ui.SetText(boostText, boost);
+                Ui.Show(boostText, boost.Length > 0);
             }
             if (hasTheft)
             {
@@ -123,8 +150,8 @@ namespace Rovlem.Unity.UI
                 double hp = PlayerHealth.Current(st);
                 hpBar.Set(hp / max);
                 hpBar.EnableInClassList("low", PlayerHealth.IsLow(st));
-                if (new Stamp().Add(Math.Floor(hp)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
-                    Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
+                if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
+                    Ui.SetText(hpText, Ui.HpText(st) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
             }
             foreach (var c in cards) c.Refresh(ss, headChanged);
             scene.Refresh();
@@ -167,9 +194,11 @@ namespace Rovlem.Unity.UI
             readonly ActionTimer timer;
             readonly Label status;
             readonly Label odds; // thieving only
+            /// <summary>Needs boxes the player folded, by node id (open by default). Kept across panel rebuilds.</summary>
+            static readonly HashSet<string> foldedNeeds = new HashSet<string>();
             readonly Label lockText;
             readonly VisualElement sprite;
-            long masteryStamp, haveStamp;
+            long masteryStamp, haveStamp, statusStamp;
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -214,29 +243,44 @@ namespace Rovlem.Unity.UI
                     theft.Add(Ui.Text("/", "theft-sep"));
                     var hit = Ui.Div("theft-stat");
                     hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Hit", "theft-icon"));
-                    hit.Add(Ui.Text("hits " + node.Theft.MaxHit, "theft-hit"));
+                    hit.Add(Ui.Text("hits " + node.Theft.MinHit + "–" + node.Theft.MaxHit, "theft-hit"));
                     theft.Add(hit);
                     body.Add(theft);
                 }
 
                 if (node.Inputs.Count > 0)
                 {
-                    // Needs box: one line per input, "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the
-                    // bank count goes green or red live.
+                    // Needs box: a "Needs ▾" header (click to fold, open by default) over one line per input,
+                    // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
                     var needs = Ui.Div("node-needs");
-                    needs.Add(Ui.Text("NEEDS", "node-needs-head"));
+                    var head = Ui.Div("row", "loot-head", "node-needs-head");
+                    head.Add(Ui.Text("Needs", "loot-title"));
+                    head.Add(Ui.Text("▸", "loot-caret"));
+                    needs.Add(head);
+                    var needList = Ui.Div("node-needs-list");
+                    needs.Add(needList);
+                    string key = node.Id;
+                    needs.EnableInClassList("open", !foldedNeeds.Contains(key));
+                    head.RegisterCallback<ClickEvent>(e =>
+                    {
+                        e.StopPropagation(); // a click on the header shouldn't start/stop the card's action
+                        bool open = foldedNeeds.Remove(key);
+                        if (!open) foldedNeeds.Add(key);
+                        needs.EnableInClassList("open", open);
+                    });
+                    needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                     var content = panel.game.Content;
                     if (node.Materials.Count > 0)
                     {
                         // "2 × any of": a chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
                         // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
-                        needs.Add(Ui.Text(node.Inputs[0].Count + " × any of", "node-need-count"));
+                        needList.Add(Ui.Text(node.Inputs[0].Count + " × any of", "node-need-count"));
                         var pick = Ui.Div("row", "material-pick");
                         foreach (var opt in node.Materials)
                         {
                             var o = opt;
                             var chip = Ui.Div("row", "material-chip");
-                            chip.tooltip = content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action";
+                            HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action");
                             chip.Add(ItemIcon.Make(content.Item(o.ItemId), o.ItemId, "icon-small"));
                             chip.Add(Ui.Text("×" + o.Yield, "material-chip-yield"));
                             var have = Ui.Text("", "node-need-have");
@@ -250,7 +294,7 @@ namespace Rovlem.Unity.UI
                             materialChips.Add(chip);
                             pick.Add(chip);
                         }
-                        needs.Add(pick);
+                        needList.Add(pick);
                     }
                     for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++)
                     {
@@ -262,7 +306,7 @@ namespace Rovlem.Unity.UI
                         var have = Ui.Text("", "node-need-have");
                         haveLabels.Add(have); haveItems.Add(input.ItemId); haveNeed.Add(input.Count);
                         line.Add(have);
-                        needs.Add(line);
+                        needList.Add(line);
                     }
                     body.Add(needs);
                 }
@@ -275,8 +319,9 @@ namespace Rovlem.Unity.UI
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
                 var treeBtn = Art.Sprite(Art.Load("Ui", "icon_mastery"), 0, "M", "mastery-tree-btn");
-                treeBtn.tooltip = "Mastery bonuses";
-                treeBtn.RegisterCallback<ClickEvent>(e =>
+                HoverCard.Hint(treeBtn, "Mastery bonuses");
+                // The whole bar opens the mastery tree, not just the icon.
+                masteryBar.RegisterCallback<ClickEvent>(e =>
                 {
                     e.StopPropagation();
                     MasteryTree.Open(treeBtn, panel.game, node);
@@ -316,8 +361,10 @@ namespace Rovlem.Unity.UI
                 timer.Set(active ? sa.Progress01 : 0);
                 bool stunned = active && sa.StunLeft > 0;
                 Root.EnableInClassList("stunned", stunned);
-                if (stunned) Ui.SetText(status, "STUNNED " + sa.StunLeft.ToString("0.0") + "s");
-                else Ui.SetText(status, active ? "WORKING" : (!locked && !canAfford ? "NO MATERIALS" : ""));
+                // Text only when the shown tenth of a second changes, not every frame.
+                long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : -2;
+                if (new Stamp().Add(tenths).Changed(ref statusStamp))
+                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : "");
 
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)

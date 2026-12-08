@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace Rovlem
 {
-    public enum CombatStyle { Attack, Strength, Defence }
-
     /// <summary>What the player was doing when saved, so it resumes (and runs offline) on load.</summary>
     public sealed class ActionSave
     {
@@ -68,6 +66,12 @@ namespace Rovlem
 
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
+        /// <summary>The player's own bank tabs, in order (Game.AddBankTab and friends).</summary>
+        public readonly List<BankTab> BankTabs = new List<BankTab>();
+        /// <summary>Slot order of the items in no custom tab (placeholders included). Game.NormalizeBank keeps it whole.</summary>
+        public readonly List<string> BankOrder = new List<string>();
+        /// <summary>Keep an item's slot as a ghost when it runs out, so it comes back in the same place.</summary>
+        public bool BankPlaceholders = true;
 
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
@@ -79,15 +83,26 @@ namespace Rovlem
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
 
-        public CombatStyle CombatStyle = CombatStyle.Attack;
         /// <summary>Food auto-eaten in combat; null = none.</summary>
         public string FoodItemId;
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>
         public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
+        /// <summary>Skill tree ranks bought, by talent id (Talents.cs).</summary>
+        public readonly Dictionary<string, int> Talents = new Dictionary<string, int>();
         /// <summary>Active XP totems (Crafting), one per kind, with charges left.</summary>
         public readonly Dictionary<TotemKind, ActiveTotem> Totems = new Dictionary<TotemKind, ActiveTotem>();
+        /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>
+        public readonly HashSet<string> Areas = new HashSet<string>();
+        /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
+        public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
+
+        public double OvertimeLeft(string skillId)
+        {
+            double s;
+            return skillId != null && Overtime.TryGetValue(skillId, out s) && s > 0 ? s : 0;
+        }
 
         public SkillState Skill(string skillId)
         {
@@ -95,7 +110,6 @@ namespace Rovlem
             if (!Skills.TryGetValue(skillId, out s))
             {
                 s = new SkillState(skillId);
-                if (skillId == SkillIds.Hitpoints) s.Xp = XpTable.XpForLevel(GameRules.StartingHitpointsLevel);
                 Skills[skillId] = s;
             }
             return s;

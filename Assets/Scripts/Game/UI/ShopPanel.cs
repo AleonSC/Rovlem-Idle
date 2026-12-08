@@ -6,8 +6,8 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The shop: an Upgrades tab (per skill: tool tiers, repeatable know-how, extra workers) and a Sell
-    /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade cards rebuild only when owned
+    /// The shop: an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail bar for the selected one) and a Sell
+    /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
     /// </summary>
@@ -29,12 +29,20 @@ namespace Rovlem.Unity.UI
         bool selling;
         readonly List<BuyButton> buyButtons = new List<BuyButton>();
         readonly List<MatLabel> matLabels = new List<MatLabel>();
+        readonly List<Tile> tiles = new List<Tile>();
+        readonly VisualElement detail;
+        string selectedId;
         readonly System.Action<string, long> onBank;
+        // Overtime card (null when the skill has no workers to pay).
+        Label overtimeLeft;
+        Bar overtimeBar;
+        Button overtimeBuy;
+        VisualElement overtimeWrap, overtimeCard;
 
         sealed class BuyButton
         {
             public Button Button;
-            public long Cost;
+            public VisualElement Wrap;
             public UpgradeDef Upgrade;
         }
 
@@ -44,6 +52,12 @@ namespace Rovlem.Unity.UI
             public Label Label;
             public string ItemId;
             public long Need;
+        }
+
+        sealed class Tile
+        {
+            public VisualElement Root;
+            public UpgradeDef Upgrade;
         }
 
         sealed class SellRow
@@ -90,6 +104,8 @@ namespace Rovlem.Unity.UI
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
             upgradesView.Add(scroll);
+            detail = Ui.Div("card", "shop-detail");
+            upgradesView.Add(detail);
             Root.Add(upgradesView);
 
             // ---- Sell ----
@@ -131,6 +147,7 @@ namespace Rovlem.Unity.UI
 
         void SelectSkill(string id)
         {
+            if (skillId != id) selectedId = null;
             skillId = id;
             upgradeStamp = 0;
             foreach (var c in skillChips.Children()) c.EnableInClassList("selected", (string)c.userData == id);
@@ -143,19 +160,23 @@ namespace Rovlem.Unity.UI
         }
 
         // ---------------- Upgrades ----------------
+        // One strip of small tiles per group (name + price/state only, so text always fits), and a detail
+        // bar under the strips showing the selected upgrade's description, materials and Buy button.
 
         void RefreshUpgrades()
         {
             if (skillId == null) return;
             var st = game.State;
-            // Rebuild only when something that changes a card's layout changed (not on every item gained,
+            // Rebuild only when something that changes a tile's state changed (not on every item gained,
             // which would eat clicks mid-press).
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
+            sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
-            // Coins and materials (capped at what's needed) only change the "12 / 25" labels and which Buy buttons are enabled.
-            var have = new Stamp().Add(st.Coins);
+            RefreshOvertime();
+            // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
+            var have = new Stamp().Add(st.Coins).Add(selectedId);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
             if (!have.Changed(ref coinsStamp) && !rebuilt) return;
             foreach (var m in matLabels)
@@ -165,6 +186,7 @@ namespace Rovlem.Unity.UI
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
+            foreach (var t in tiles) t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
             foreach (var b in buyButtons)
             {
                 string why = game.CanBuy(b.Upgrade.Id);
@@ -172,15 +194,14 @@ namespace Rovlem.Unity.UI
                 b.Button.SetEnabled(can);
                 b.Button.EnableInClassList("btn-primary", can);
                 b.Button.EnableInClassList("btn-secondary", !can);
-                b.Button.tooltip = why;
+                HoverCard.Hint(b.Wrap, why); // on the wrapper: a disabled button gets no pointer events
             }
         }
 
         void BuildUpgrades()
         {
             upgradeBody.Clear();
-            buyButtons.Clear();
-            matLabels.Clear();
+            tiles.Clear();
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
@@ -192,61 +213,128 @@ namespace Rovlem.Unity.UI
             summary.Add(col);
             upgradeBody.Add(summary);
 
-            Group("Workers", "Each worker joins you in the scene and works as fast as you.", UpgradeKind.Worker);
-            Group("Tools", "Better tools cut action time. Only your best tool counts.", UpgradeKind.Tool);
-            Group("Know-how", "Repeatable. Each level is +5% speed and costs more.", UpgradeKind.Efficiency);
+            var strips = Ui.Div("card", "shop-strips");
+            Strip(strips, "Tools", "+10% speed each, all stack", UpgradeKind.Tool);
+            Strip(strips, "Workers", "Each works as fast as you", UpgradeKind.Worker);
+            Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
+            Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
+            Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
+            upgradeBody.Add(strips);
+            BuildOvertime();
+
+            if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
+            ShowDetail();
         }
 
-        void Group(string title, string hint, UpgradeKind kind)
+        void Strip(VisualElement parent, string title, string hint, UpgradeKind kind)
         {
             var list = new List<UpgradeDef>();
             foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
             if (list.Count == 0) return;
-            var head = Ui.Div("row", "shop-group-head");
-            head.Add(Ui.Text(title, "h2"));
+            var row = Ui.Div("shop-strip");
+            var head = Ui.Div("shop-strip-head");
+            head.Add(Ui.Text(title, "card-title"));
             head.Add(Ui.Text(hint, "dim", "small"));
-            upgradeBody.Add(head);
-            var grid = Ui.Div("card-grid");
-            foreach (var u in list) grid.Add(UpgradeCard(u));
-            upgradeBody.Add(grid);
+            row.Add(head);
+            var track = Ui.Div("shop-strip-tiles");
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (i > 0) track.Add(Ui.Text("›", "shop-tile-arrow"));
+                track.Add(MakeTile(list[i]));
+            }
+            row.Add(track);
+            parent.Add(row);
         }
 
-        VisualElement UpgradeCard(UpgradeDef u)
+        VisualElement MakeTile(UpgradeDef u)
         {
             var st = game.State;
             int lvl = st.UpgradeLevel(u.Id);
             bool maxed = lvl >= u.MaxLevel;
-            string lockedWhy = maxed ? null : game.UpgradeLockReason(u.Id);
-            bool locked = lockedWhy != null;
+            bool locked = !maxed && game.UpgradeLockReason(u.Id) != null;
 
-            var card = Ui.Div("card", "upgrade-card");
-            card.EnableInClassList("owned", maxed);
-            card.EnableInClassList("locked", locked);
-            card.style.borderLeftColor = Theme.Skill(u.SkillId);
-
-            var top = Ui.Div("row");
-            var icon = Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "upgrade-icon");
+            var root = Ui.Div("shop-tile");
+            root.EnableInClassList("owned", maxed);
+            root.EnableInClassList("locked", locked);
+            root.EnableInClassList("selected", u.Id == selectedId);
+            var icon = Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "shop-tile-icon");
             if (locked) icon.AddToClassList("locked-sprite");
-            top.Add(icon);
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(u.Name, "card-title"));
+            root.Add(icon);
+            root.Add(Ui.Text(ShortName(u), "shop-tile-name"));
+            string state = maxed ? (u.MaxLevel == 1 ? "Owned" : "Maxed")
+                : locked ? "Locked"
+                : Format.Compact(u.CostAt(lvl)) + "g";
+            root.Add(Ui.Text(state, "shop-tile-state"));
+            var id = u.Id;
+            root.RegisterCallback<ClickEvent>(e => Select(id));
+            tiles.Add(new Tile { Root = root, Upgrade = u });
+            return root;
+        }
+
+        /// <summary>What fits on a tile: "Bronze", "Fourth", "Lv 3 / 20".</summary>
+        string ShortName(UpgradeDef u)
+        {
+            if (u.MaxLevel > 1) return "Lv " + game.State.UpgradeLevel(u.Id) + " / " + u.MaxLevel;
+            if (u.Kind == UpgradeKind.Tool && !string.IsNullOrEmpty(u.Material))
+                return char.ToUpperInvariant(u.Material[0]) + u.Material.Substring(1);
+            const string hire = "Hire a ";
+            if (u.Name.StartsWith(hire))
+            {
+                var word = u.Name.Substring(hire.Length).Split(' ')[0];
+                return char.ToUpperInvariant(word[0]) + word.Substring(1);
+            }
+            return u.Name;
+        }
+
+        Tile FindTile(string id)
+        {
+            foreach (var t in tiles) if (t.Upgrade.Id == id) return t;
+            return null;
+        }
+
+        /// <summary>The first upgrade you could buy now, else the first not yet owned, else the first.</summary>
+        string DefaultSelection()
+        {
+            if (tiles.Count == 0) return null;
+            foreach (var t in tiles) if (game.CanBuy(t.Upgrade.Id) == null) return t.Upgrade.Id;
+            foreach (var t in tiles)
+                if (game.State.UpgradeLevel(t.Upgrade.Id) < t.Upgrade.MaxLevel && game.UpgradeLockReason(t.Upgrade.Id) == null)
+                    return t.Upgrade.Id;
+            foreach (var t in tiles) if (game.State.UpgradeLevel(t.Upgrade.Id) < t.Upgrade.MaxLevel) return t.Upgrade.Id;
+            return tiles[0].Upgrade.Id;
+        }
+
+        void Select(string id)
+        {
+            selectedId = id;
+            foreach (var t in tiles) t.Root.EnableInClassList("selected", t.Upgrade.Id == id);
+            ShowDetail();
+            coinsStamp = 0;
+        }
+
+        void ShowDetail()
+        {
+            detail.Clear();
+            buyButtons.Clear();
+            matLabels.Clear();
+            var t = selectedId == null ? null : FindTile(selectedId);
+            Ui.Show(detail, t != null);
+            if (t == null) return;
+            var u = t.Upgrade;
+            var st = game.State;
+            int lvl = st.UpgradeLevel(u.Id);
+            bool maxed = lvl >= u.MaxLevel;
+            string lockedWhy = maxed ? null : game.UpgradeLockReason(u.Id);
+
+            var icon = Art.Sprite(Art.Upgrade(u), Art.Px3, u.Name, "shop-detail-icon");
+            if (lockedWhy != null) icon.AddToClassList("locked-sprite");
+            detail.Add(HoverCard.Attach(icon, WikiKind.Upgrade, u.Id));
+            var col = Ui.Div("shop-detail-col");
+            col.Add(HoverCard.Attach(Ui.Text(u.Name, "h2"), WikiKind.Upgrade, u.Id));
             col.Add(Ui.Text(u.Description, "dim", "small"));
             if (u.MaxLevel > 1) col.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "gold-text", "small"));
-            top.Add(col);
-            card.Add(top);
-
-            if (maxed)
-            {
-                card.Add(Ui.Text(u.MaxLevel == 1 ? "OWNED" : "MAXED", "upgrade-status", "good-text"));
-                return card;
-            }
-            if (locked)
-            {
-                card.Add(Ui.Text(lockedWhy, "upgrade-status", "lock-text"));
-                return card;
-            }
-            long cost = u.CostAt(lvl);
-            if (u.Materials.Count > 0)
+            if (lockedWhy != null) col.Add(Ui.Text(lockedWhy, "shop-detail-lock"));
+            else if (!maxed && u.Materials.Count > 0)
             {
                 // Bars it's forged from: icon, "12 / 25 Iron Bars" (red while short).
                 var mats = Ui.Div("row", "upgrade-mats");
@@ -259,21 +347,100 @@ namespace Rovlem.Unity.UI
                     chip.Add(label);
                     mats.Add(chip);
                 }
-                card.Add(mats);
+                col.Add(mats);
             }
-            var buy = Ui.Btn("Buy  " + Format.Compact(cost) + "g", () => Buy(u), "buy-btn");
-            buyButtons.Add(new BuyButton { Button = buy, Cost = cost, Upgrade = u });
-            card.Add(buy);
-            return card;
+            detail.Add(col);
+
+            if (maxed) detail.Add(Ui.Text(u.MaxLevel == 1 ? "OWNED" : "MAXED", "shop-detail-status", "good-text"));
+            else if (lockedWhy == null)
+            {
+                long cost = u.CostAt(lvl);
+                var buy = Ui.Btn("Buy  " + Format.Compact(cost) + "g", () => Buy(u), "shop-detail-buy");
+                var wrap = Ui.Div("buy-wrap");
+                wrap.Add(buy);
+                buyButtons.Add(new BuyButton { Button = buy, Wrap = wrap, Upgrade = u });
+                detail.Add(wrap);
+            }
         }
 
         void Buy(UpgradeDef u)
         {
             string why;
             if (!game.Buy(u.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            if (game.State.UpgradeLevel(u.Id) >= u.MaxLevel) selectedId = NextInGroup(u);
             var msg = u.Kind == UpgradeKind.Worker ? u.Name.Replace("Hire a", "Hired a") + "!" : u.Name + " bought";
             toasts.Show(msg + "  " + game.Content.Skill(u.SkillId).Name + " ×" + game.Boosts(u.SkillId).SpeedMultiplier.ToString("0.##"),
                 "toast-level", null, Art.Upgrade(u));
+        }
+
+        // ---------------- Overtime ----------------
+        // Pay the hired workers for an hour of overtime at a time: they work faster until it runs out.
+
+        void BuildOvertime()
+        {
+            overtimeCard = null;
+            UpgradeDef firstWorker = null;
+            foreach (var u in game.Content.UpgradesForSkill(skillId))
+                if (u.Kind == UpgradeKind.Worker) { firstWorker = u; break; }
+            if (firstWorker == null) return;
+
+            var skill = game.Content.Skill(skillId);
+            overtimeCard = Ui.Div("card", "overtime-card");
+            overtimeCard.Add(Art.Sprite(Art.Upgrade(firstWorker), Art.Px2, "Overtime", "overtime-icon"));
+            var col = Ui.Div("overtime-col");
+            col.Add(Ui.Text("Overtime", "h2"));
+            col.Add(Ui.Text("Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
+                + skill.Name + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
+            overtimeLeft = Ui.Text("", "small", "overtime-left");
+            col.Add(overtimeLeft);
+            overtimeBar = new Bar("overtime-bar");
+            col.Add(overtimeBar);
+            overtimeCard.Add(col);
+            overtimeBuy = Ui.Btn("", BuyOvertime, "shop-detail-buy");
+            overtimeWrap = Ui.Div("buy-wrap");
+            overtimeWrap.Add(overtimeBuy);
+            overtimeCard.Add(overtimeWrap);
+            upgradeBody.Add(overtimeCard);
+        }
+
+        void RefreshOvertime()
+        {
+            if (overtimeCard == null) return;
+            double left = game.State.OvertimeLeft(skillId);
+            var b = game.Boosts(skillId);
+            overtimeCard.EnableInClassList("active", b.Overtime);
+            Ui.SetText(overtimeLeft, b.Hired == 0 ? "Hire a worker to offer overtime"
+                : left <= 0 ? "Not booked"
+                : Format.Duration(left) + " left  ·  " + b.Hired + (b.Hired == 1 ? " worker" : " workers") + " on overtime");
+            overtimeBar.Set(left / GameRules.OvertimeMaxSeconds);
+            long cost = game.OvertimeCost(skillId);
+            Ui.SetText(overtimeBuy, cost <= 0 ? "+1h" : "+1h  " + Format.Compact(cost) + "g");
+            string why = game.CanBuyOvertime(skillId);
+            bool can = why == null;
+            overtimeBuy.SetEnabled(can);
+            overtimeBuy.EnableInClassList("btn-primary", can);
+            overtimeBuy.EnableInClassList("btn-secondary", !can);
+            HoverCard.Hint(overtimeWrap, why);
+        }
+
+        void BuyOvertime()
+        {
+            string why;
+            if (!game.BuyOvertime(skillId, out why)) { toasts.Show(why, "toast-danger"); return; }
+            toasts.Show("Overtime booked: " + Format.Duration(game.State.OvertimeLeft(skillId)) + "  " + game.Content.Skill(skillId).Name
+                + " ×" + game.Boosts(skillId).SpeedMultiplier.ToString("0.##"), "toast-level", null, Art.Skill(skillId));
+        }
+
+        /// <summary>After buying the last level of u: the next upgrade of its kind not yet maxed, else none (rebuild picks).</summary>
+        string NextInGroup(UpgradeDef u)
+        {
+            bool after = false;
+            foreach (var o in game.Content.UpgradesForSkill(u.SkillId))
+            {
+                if (o.Id == u.Id) { after = true; continue; }
+                if (after && o.Kind == u.Kind && game.State.UpgradeLevel(o.Id) < o.MaxLevel) return o.Id;
+            }
+            return null;
         }
 
         /// <summary>"×2.31 speed" pill for skill headers ("" when nothing is bought yet).</summary>
@@ -286,9 +453,11 @@ namespace Rovlem.Unity.UI
         static string BoostBreakdown(SkillBoosts b)
         {
             var parts = new List<string>();
-            parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers");
-            parts.Add(b.Tool != null ? b.Tool.Name + " (-" + System.Math.Round(b.ToolCut * 100) + "% time)" : "Starter tool");
-            parts.Add("Know-how " + b.EfficiencyLevels + " (+" + System.Math.Round(b.EfficiencyBonus * 100) + "%)");
+            parts.Add(b.Workers == 1 ? "1 worker (you)" : b.Workers + " workers" + (b.Overtime ? " on overtime (×" + b.WorkerPower.ToString("0.##") + ")" : ""));
+            parts.Add(b.Tools == 0 ? "Starter tool" : b.Tools + (b.Tools == 1 ? " tool" : " tools") + " (+" + Format.Percent(b.ToolBonus) + ")");
+            parts.Add("Know-how " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")");
+            if (b.KeepChance > 0) parts.Add(Format.Percent(b.KeepChance) + " keep");
+            if (b.DoubleChance > 0) parts.Add(Format.Percent(b.DoubleChance) + " double");
             return string.Join("  ·  ", parts.ToArray());
         }
 
@@ -299,13 +468,12 @@ namespace Rovlem.Unity.UI
             if (!sellDirty) return;
             sellDirty = false;
             var bank = game.State.Bank;
-            long total = 0;
+            long total = game.BankValue();
             sellRows.Begin();
             foreach (var stack in bank.Items)
             {
                 var item = game.Content.Item(stack.ItemId);
                 if (item == null || item.Category == ItemCategory.Currency || item.SellValue <= 0) continue;
-                total += item.SellValue * stack.Count;
                 var row = sellRows.Get(item.Id);
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");

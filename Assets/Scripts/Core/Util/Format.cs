@@ -9,7 +9,15 @@ namespace Rovlem.Util
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         /// <summary>Setting: show every number in full (12,345,678) instead of 12.3M.</summary>
-        public static bool FullNumbers;
+        public static bool FullNumbers
+        {
+            get { return fullNumbers; }
+            set { if (fullNumbers != value) { fullNumbers = value; Version++; } }
+        }
+        static bool fullNumbers;
+
+        /// <summary>Goes up whenever a format setting changes, so UI text built with the old format can be rebuilt.</summary>
+        public static int Version { get; private set; }
 
         /// <summary>9,999 / 12.3K / 4.56M / 7.89B (or the full number when <see cref="FullNumbers"/> is on).</summary>
         public static string Compact(double n)

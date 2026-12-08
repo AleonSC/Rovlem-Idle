@@ -118,20 +118,24 @@ namespace Rovlem
             return 1 + StreakBonusPerDay * Math.Min(StreakBonusMaxDays, Math.Max(0, streak - 1));
         }
 
-        /// <summary>New day? Update the streak and roll tasks. True when something changed.</summary>
+        /// <summary>
+        /// New day? Update the streak and roll tasks. True when something changed. Days only move forward: a
+        /// clock set back keeps today's tasks and streak, so going forward and back can't be repeated for
+        /// fresh tasks (the same rule as <see cref="GameState.ClockHighUtc"/> for offline time).
+        /// </summary>
         public static bool Roll(Game g, DateTime utc)
         {
             var d = g.State.Daily;
             int day = DayOf(utc);
             // The streak counts days the player actually played: offline catch-up can roll a day's
             // tasks (in simulated time) but isn't a login.
-            if (!g.IsSimulating && day != d.LastLoginDay)
+            if (!g.IsSimulating && day > d.LastLoginDay)
             {
                 d.Streak = d.LastLoginDay == day - 1 ? d.Streak + 1 : 1;
                 d.LastLoginDay = day;
                 d.BestStreak = Math.Max(d.BestStreak, d.Streak);
             }
-            if (day == d.Day) return false;
+            if (day <= d.Day) return false;
             d.Day = day;
             d.BonusClaimed = false;
             d.Tasks.Clear();
@@ -243,10 +247,10 @@ namespace Rovlem
                 pool.Add(new DailyTask { Kind = DailyKind.Train, SkillId = skill.Id, Amount = 60L * (rnd.Next(3) == 0 ? 30 : rnd.Next(2) == 0 ? 20 : 15), RewardCoins = reward });
             }
             pool.Add(new DailyTask { Kind = DailyKind.Sell, Amount = Nice(300 + 40.0 * s.TotalLevel(c)), RewardCoins = reward });
-            // Fight something you can beat: the toughest monster at or below your combat levels.
+            // Fight something you can beat: the toughest monster in an open area at or below your combat level (best style).
             MonsterDef foe = null;
-            int combat = Math.Max(s.Level(SkillIds.Attack), s.Level(SkillIds.Defence));
-            foreach (var m in c.MonsterList) if (m.AttackLevel <= combat + 3 && (foe == null || m.Hitpoints > foe.Hitpoints)) foe = m;
+            int combat = CombatStyle.Level(s);
+            foreach (var m in c.MonsterList) if (m.AttackLevel <= combat + 3 && Areas.Locked(c, s, m) == null && (foe == null || m.Hitpoints > foe.Hitpoints)) foe = m;
             // Roughly 10-15 minutes of fighting: a kill takes about HP/4 seconds plus the respawn.
             if (foe != null) pool.Add(new DailyTask { Kind = DailyKind.Kill, TargetId = foe.Id, Amount = Nice(Math.Max(5, 600 / (foe.Hitpoints / 4.0 + GameRules.MonsterRespawnSeconds))), RewardCoins = reward });
 

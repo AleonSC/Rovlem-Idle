@@ -12,8 +12,9 @@ namespace Rovlem.Unity.UI
     /// spot, hammer a bar on the anvil, cook over a fire, pickpocket an NPC. A skill shows its scene when
     /// "bg_&lt;skillId&gt;", "player_&lt;verb&gt;" and its nodes' "&lt;nodeId&gt;_idle" strips exist (Tools/ArtGen/anim.py).
     ///
-    /// Workers bought in the shop each get a lane (worker + own target) beside the player's, drawn a
-    /// little smaller and further back. Completions go round the lanes, so each worker lands every
+    /// Workers bought in the shop (up to 4) each get a lane (worker + own target), drawn a little smaller and
+    /// further back. Lanes spread evenly across the strip with equal gaps (on narrow screens they overlap
+    /// evenly, each worker in front of the previous lane's target). Completions go round the lanes, so each worker lands every
     /// Nth action and winds up over N actions: the scene shows the same speed as the progress bar.
     /// Everyone's tool shows the best tier bought ("player_mine_iron", see anim.py).
     ///
@@ -27,9 +28,11 @@ namespace Rovlem.Unity.UI
     {
         // Must match Tools/ArtGen/anim.py: 48px frames, tree offset so the axe meets the trunk.
         const int MainScale = 3, HelperScale = 2;
+        /// <summary>A lane is the worker frame plus the target drawn TREE_OFFSET px in: 22 + 48 px per scale.</summary>
+        const int LaneUnits = 48 - 26 + 48;
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
-        static readonly string[] HelperLooks = { "worker2", "worker3" };
+        static readonly string[] HelperLooks = { "worker2", "worker3", "worker4", "worker5" };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 
@@ -86,15 +89,17 @@ namespace Rovlem.Unity.UI
             Root.Add(tiles);
 
             stage = Ui.Div("scene-stage");
+            stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
             caption = Ui.Text("", "scene-caption");
             Root.Add(caption);
 
             Root.RegisterCallback<ClickEvent>(e => Click());
             game.ActionCompleted += OnCompleted;
+            game.LevelUp += OnLevelUp;
         }
 
-        public override void Unbind() { game.ActionCompleted -= OnCompleted; }
+        public override void Unbind() { game.ActionCompleted -= OnCompleted; game.LevelUp -= OnLevelUp; }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -137,6 +142,30 @@ namespace Rovlem.Unity.UI
                 l.Chop = WorkerClip(l.Who, verb);
                 l.Idle = WorkerClip(l.Who, verb + "_idle");
             }
+            PlaceLanes();
+        }
+
+        /// <summary>
+        /// Spreads the lanes evenly: equal gaps between them and at both ends. When they don't fit (portrait, 5 lanes)
+        /// they pin to both edges and overlap by the same amount each; lanes are drawn in order, so every worker
+        /// stands in front of the previous lane's target and stays visible.
+        /// </summary>
+        void PlaceLanes()
+        {
+            float w = stage.resolvedStyle.width;
+            if (float.IsNaN(w) || w <= 0 || lanes.Count == 0) return;
+            int n = lanes.Count;
+            float total = 0;
+            foreach (var l in lanes) total += LaneUnits * l.Scale;
+            float spare = w - total;
+            bool fits = spare >= 0 || n == 1;
+            float gap = fits ? spare / (n + 1) : spare / (n - 1);
+            float x = fits ? gap : 0;
+            foreach (var l in lanes)
+            {
+                l.Root.style.left = x;
+                x += LaneUnits * l.Scale + gap;
+            }
         }
 
         Lane NewLane(string who, int scale)
@@ -172,6 +201,33 @@ namespace Rovlem.Unity.UI
             if (info.Failed) { Caught(lane, info.Damage); return; }
             sessionLogs++;
             Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+        }
+
+        // Level-up burst around the player: the scene flashes gold, a ring and sparks burst out, "LEVEL n" floats up.
+        // Motion is USS transitions (".level-*" in Rovlem.uss) started a frame after each piece is added.
+        static readonly Vector2[] SparkDirs =
+        {
+            new Vector2(0, -1), new Vector2(0.7f, -0.7f), new Vector2(1, 0), new Vector2(0.7f, 0.7f), new Vector2(0, 1),
+            new Vector2(-0.7f, 0.7f), new Vector2(-1, 0), new Vector2(-0.7f, -0.7f), new Vector2(0.35f, -1.1f), new Vector2(-0.4f, -1.05f),
+        };
+
+        void OnLevelUp(string skillId, int level)
+        {
+            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            var layer = lanes[0].Popups;
+
+            var flash = Ui.Div("level-flash");
+            Ui.FloatUp(Root, flash, "level-flash-out", 0.7f);
+            var ring = Ui.Div("level-ring");
+            Ui.FloatUp(layer, ring, "level-ring-go", 0.8f);
+            foreach (var d in SparkDirs)
+            {
+                var spark = Ui.Div("level-spark");
+                Ui.FloatUp(layer, spark, "level-spark-go", 0.8f);
+                var to = d * 95f;
+                UiRoot.After(0.02f, () => spark.style.translate = new Translate(to.x, to.y));
+            }
+            Ui.FloatUp(layer, Ui.Text("LEVEL " + level, "level-pop"), "level-pop-rise", 1.8f);
         }
 
         void Caught(Lane lane, int damage)

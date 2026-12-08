@@ -94,6 +94,30 @@ namespace Rovlem
             List<UpgradeDef> list;
             return skillId != null && upgradesBySkill.TryGetValue(skillId, out list) ? list : noUpgrades;
         }
+        public readonly List<TalentDef> TalentList = new List<TalentDef>();
+        readonly Dictionary<string, TalentDef> talents = new Dictionary<string, TalentDef>();
+        readonly Dictionary<string, List<TalentDef>> talentsBySkill = new Dictionary<string, List<TalentDef>>();
+        static readonly List<TalentDef> noTalents = new List<TalentDef>();
+
+        public TalentDef AddTalent(TalentDef t)
+        {
+            talents[t.Id] = t;
+            TalentList.Add(t);
+            List<TalentDef> list;
+            if (!talentsBySkill.TryGetValue(t.SkillId, out list)) talentsBySkill[t.SkillId] = list = new List<TalentDef>();
+            list.Add(t);
+            return t;
+        }
+
+        public TalentDef Talent(string id) { TalentDef v; return id != null && talents.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>A combat style's skill tree, in content order.</summary>
+        public List<TalentDef> TalentsFor(string skillId)
+        {
+            List<TalentDef> list;
+            return skillId != null && talentsBySkill.TryGetValue(skillId, out list) ? list : noTalents;
+        }
+
         public readonly List<CosmeticDef> CosmeticList = new List<CosmeticDef>();
         readonly Dictionary<string, CosmeticDef> cosmetics = new Dictionary<string, CosmeticDef>();
 
@@ -126,6 +150,21 @@ namespace Rovlem
         public ItemDef AddItem(ItemDef item) { items[item.Id] = item; ItemList.Add(item); return item; }
         public SkillDef AddSkill(SkillDef skill) { skills[skill.Id] = skill; SkillList.Add(skill); return skill; }
         public MonsterDef AddMonster(MonsterDef m) { monsters[m.Id] = m; MonsterList.Add(m); return m; }
+
+        /// <summary>Fighting areas, nearest to town first (Areas.cs).</summary>
+        public readonly List<AreaDef> AreaList = new List<AreaDef>();
+        readonly Dictionary<string, AreaDef> areas = new Dictionary<string, AreaDef>();
+        readonly Dictionary<string, AreaDef> areaByMonster = new Dictionary<string, AreaDef>();
+        public AreaDef AddArea(AreaDef a)
+        {
+            areas[a.Id] = a;
+            AreaList.Add(a);
+            foreach (var m in a.MonsterIds) if (!areaByMonster.ContainsKey(m)) areaByMonster[m] = a;
+            return a;
+        }
+        public AreaDef Area(string id) { AreaDef v; return id != null && areas.TryGetValue(id, out v) ? v : null; }
+        /// <summary>The area a monster lives in (null if none).</summary>
+        public AreaDef AreaOf(string monsterId) { AreaDef v; return monsterId != null && areaByMonster.TryGetValue(monsterId, out v) ? v : null; }
 
         public ItemDef Item(string id) { ItemDef v; return id != null && items.TryGetValue(id, out v) ? v : null; }
         public SkillDef Skill(string id) { SkillDef v; return id != null && skills.TryGetValue(id, out v) ? v : null; }
@@ -173,10 +212,13 @@ namespace Rovlem
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
                     var e = it.Equip;
                     if (e.Slot == EquipSlot.Weapon)
-                        need(e.SkillId == SkillIds.Attack && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need Attack: SkillId Attack and an accuracy or strength bonus");
-                    else if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring)
-                        need(e.SkillId == SkillIds.Defence && e.Defence > 0, it.Id + ": armour needs Defence: SkillId Defence and a defence bonus");
-                    need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel && Skill(it.Equip.SkillId) != null, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel + " in a real skill");
+                        need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Ranged or Magic) and an accuracy or strength bonus");
+                    else
+                    {
+                        need(e.SkillId == null, it.Id + ": armour and jewellery have no SkillId (any combat style can wear them)");
+                        if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring) need(e.Defence > 0, it.Id + ": armour needs a defence bonus");
+                    }
+                    need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel);
                 }
                 if (it.Totem != null)
                     need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,
@@ -202,14 +244,20 @@ namespace Rovlem
                 need(!string.IsNullOrEmpty(s.Verb) && !string.IsNullOrEmpty(s.Phrase), s.Id + ": skill needs a scene Verb and Phrase");
                 need(!string.IsNullOrEmpty(s.Sound), s.Id + ": skill needs a Sound");
                 need(HasAchievement("act_" + s.Id + "_100"), s.Id + ": no action achievements");
-                bool hasTool = false, hasKnowhow = false, hasWorker = false;
+                bool hasTool = false, hasKnowhow = false, hasWorker = false, hasThrift = false, hasSurplus = false;
                 foreach (var u in UpgradesForSkill(s.Id))
                 {
                     if (u.Kind == UpgradeKind.Tool) { hasTool = true; need(!string.IsNullOrEmpty(u.Material), u.Id + ": tool needs a Material (scene art)"); }
                     if (u.Kind == UpgradeKind.Efficiency) hasKnowhow = true;
                     if (u.Kind == UpgradeKind.Worker) hasWorker = true;
+                    if (u.Kind == UpgradeKind.Thrift) hasThrift = true;
+                    if (u.Kind == UpgradeKind.Surplus) hasSurplus = true;
                 }
                 need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, know-how and workers (ContentDb.Upgrades)");
+                bool processing = s.Kind == SkillKind.Processing;
+                need(hasThrift == processing && hasSurplus == processing, s.Id + (processing
+                    ? ": processing skill needs Thrift and Surplus upgrades (ContentDb.Upgrades)"
+                    : ": only processing skills have Thrift and Surplus"));
                 bool startable = false;
                 foreach (var n in s.Nodes)
                 {
@@ -224,7 +272,7 @@ namespace Rovlem
                     if (n.LevelRequired == 1) startable = true;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
                     else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
-                    if (n.Theft != null) need(n.Theft.MaxHit > 0 && n.Theft.StunSeconds > 0, n.Id + ": theft needs MaxHit and StunSeconds > 0");
+                    if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)
                     {
@@ -247,6 +295,33 @@ namespace Rovlem
                 need(m.Drops.Count > 0, m.Id + ": monster drops nothing");
                 need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
+                need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
+            }
+
+            // ---- Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before ----
+            int next = 0;
+            var placed = new HashSet<string>();
+            for (int i = 0; i < AreaList.Count; i++)
+            {
+                var a = AreaList[i];
+                unique("area", a.Id);
+                need(!string.IsNullOrEmpty(a.Name) && !string.IsNullOrEmpty(a.Flavour), a.Id + ": area needs a name and flavour text");
+                need(a.MonsterIds.Count > 0, a.Id + ": area has no monsters");
+                need(i == 0 || a.Leagues > AreaList[i - 1].Leagues, a.Id + ": areas go further from town (Leagues) in order");
+                foreach (var id in a.MonsterIds)
+                {
+                    need(Monster(id) != null, a.Id + ": unknown monster " + id);
+                    need(placed.Add(id), id + ": monster is in more than one area");
+                    need(next < MonsterList.Count && MonsterList[next].Id == id, a.Id + ": list monsters in the same order as MonsterList (" + id + ")");
+                    next++;
+                }
+                if (i == 0) need(a.UnlockMonsterId == null, a.Id + ": the first area is always open");
+                else
+                {
+                    var prev = AreaList[i - 1];
+                    need(a.UnlockKills > 0 && prev.MonsterIds.Count > 0 && a.UnlockMonsterId == prev.MonsterIds[prev.MonsterIds.Count - 1],
+                        a.Id + ": opens on UnlockKills > 0 of the last monster of " + prev.Id);
+                }
             }
 
             // ---- Pets ----
@@ -269,13 +344,56 @@ namespace Rovlem
                 need(Skill(u.SkillId) != null, u.Id + ": unknown skill " + u.SkillId);
                 need(u.Requires == null || Upgrade(u.Requires) != null, u.Id + ": requires unknown " + u.Requires);
                 need(u.BaseCost > 0 && u.MaxLevel >= 1, u.Id + ": needs a cost and MaxLevel >= 1");
-                if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value < 0.9, u.Id + ": tool cut must be in (0, 0.9)");
+                if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value <= 1, u.Id + ": tool speed must be in (0, 1]");
+                if (u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus)
+                    need(u.Value > 0 && u.Value * u.MaxLevel <= 0.5, u.Id + ": chance per level must be > 0 and at most 50% when maxed");
                 var req = u.Requires == null ? null : Upgrade(u.Requires);
                 need(req == null || req.SkillId == u.SkillId, u.Id + ": requires " + u.Requires + " from another skill");
                 // Walk the chain: a loop makes every upgrade in it impossible to buy.
                 var seen = new HashSet<string> { u.Id };
                 for (var r = req; r != null; r = r.Requires == null ? null : Upgrade(r.Requires))
                     if (!seen.Add(r.Id)) { errors.Add(u.Id + ": Requires chain loops back on itself"); break; }
+            }
+
+            // ---- Skill trees ----
+            foreach (var t in TalentList)
+            {
+                unique("talent", t.Id);
+                need(!string.IsNullOrEmpty(t.Name), t.Id + ": talent needs a name");
+                need(CombatStyle.IsStyle(t.SkillId) && Skill(t.SkillId) != null, t.Id + ": talents belong to a combat style skill (Melee, Ranged or Magic)");
+                need(t.Value > 0 && t.MaxRank >= 1, t.Id + ": talent needs a Value > 0 and MaxRank >= 1");
+                var req = t.Requires == null ? null : Talent(t.Requires);
+                need(t.Requires == null || req != null, t.Id + ": requires unknown talent " + t.Requires);
+                if (req != null)
+                {
+                    need(req.SkillId == t.SkillId, t.Id + ": requires " + t.Requires + " from another tree");
+                    need(t.RequiresRank >= 1 && t.RequiresRank <= req.MaxRank, t.Id + ": RequiresRank must be 1.." + req.MaxRank);
+                    need(req.Row < t.Row, t.Id + ": must sit in a row below " + t.Requires);
+                }
+                var seen = new HashSet<string> { t.Id };
+                for (var r = req; r != null; r = r.Requires == null ? null : Talent(r.Requires))
+                    if (!seen.Add(r.Id)) { errors.Add(t.Id + ": Requires chain loops back on itself"); break; }
+                foreach (var o in TalentsFor(t.SkillId))
+                    need(o == t || o.Row != t.Row || o.Col != t.Col, t.Id + ": shares its tree box (row " + t.Row + ", col " + t.Col + ") with " + o.Id);
+            }
+            foreach (var id in CombatStyle.Skills)
+            {
+                need(TalentsFor(id).Count > 0, id + ": combat style needs a skill tree (ContentDb.SkillTrees)");
+                double speed = 0, crit = 0, loot = 0;
+                int ranks = 0;
+                bool weapon = false;
+                foreach (var t in TalentsFor(id))
+                {
+                    ranks += t.MaxRank;
+                    if (t.Effect == TalentEffect.Speed) speed += t.Value * t.MaxRank;
+                    if (t.Effect == TalentEffect.Crit) crit += t.Value * t.MaxRank;
+                    if (t.Effect == TalentEffect.Loot) loot += t.Value * t.MaxRank;
+                }
+                need(speed <= GameRules.MaxTalentSpeed && crit <= 0.5 && loot <= 0.5, id + ": a maxed tree gives at most 50% attack speed, crits and double loot");
+                need(ranks >= Talents.PointsEarned(XpTable.MaxLevel), id + ": the tree has fewer ranks than a level " + XpTable.MaxLevel + " player has points");
+                foreach (var it in ItemList)
+                    if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == id && it.Equip.Level == 1) weapon = true;
+                need(weapon, id + ": combat style needs a level 1 weapon, or it can't be started");
             }
 
             // ---- Achievements ----
@@ -303,8 +421,8 @@ namespace Rovlem
                 if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
 
-            foreach (var id in new[] { SkillIds.Attack, SkillIds.Strength, SkillIds.Defence, SkillIds.Hitpoints })
-                need(Skill(id) != null, "missing required skill " + id);
+            foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })
+                need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);
             need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
             return errors;
         }

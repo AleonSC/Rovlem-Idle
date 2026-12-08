@@ -60,17 +60,24 @@ namespace Rovlem.Unity
         public void LoadProfile(string profileId)
         {
             UnloadProfile();
+            if (Game != null) throw new InvalidOperationException("The open profile couldn't be saved: " + SaveError);
             var state = Profiles.Load(profileId);
             Game = new Game(Content, state);
+            Game.Now = () => clock.UtcNow; // one clock for saves, offline time and the game's dates
+            leaveUnsaved = false;
             CatchUpOffline();
             GameLoaded?.Invoke(Game);
         }
 
-        /// <summary>Saves and returns to the profile picker.</summary>
+        /// <summary>
+        /// Saves and returns to the profile picker. If the save fails the profile stays open (<see cref="SaveError"/>
+        /// says why); asking again leaves anyway, so a full disk can't trap the player in a profile.
+        /// </summary>
         public void UnloadProfile()
         {
             if (Game == null) return;
-            Save();
+            if (!Save() && !leaveUnsaved) { leaveUnsaved = true; return; }
+            leaveUnsaved = false;
             Game = null;
             PendingOfflineReport = null;
             GameUnloaded?.Invoke();
@@ -78,16 +85,36 @@ namespace Rovlem.Unity
 
         public void DeleteProfile(string profileId)
         {
-            if (Game != null && Game.State.ProfileId == profileId) { Game = null; GameUnloaded?.Invoke(); }
+            if (Game != null && Game.State.ProfileId == profileId) { Game = null; PendingOfflineReport = null; GameUnloaded?.Invoke(); }
             Profiles.Delete(profileId);
         }
 
-        public void Save()
+        /// <summary>Why the last save failed (disk full, file locked), or null when it worked.</summary>
+        public string SaveError { get; private set; }
+        /// <summary>Goes up after every offline catch-up, so the UI can skip "what changed" effects for it.</summary>
+        public int CatchUps { get; private set; }
+        bool leaveUnsaved;
+
+        /// <summary>Writes the profile. False (and <see cref="SaveError"/> set) if it couldn't be written;
+        /// the game keeps running and the next autosave tries again.</summary>
+        public bool Save()
         {
-            if (Game == null) return;
-            Game.SyncState();
-            Profiles.Save(Game.State);
+            if (Game == null) return true;
             autosaveTimer = 0;
+            Game.SyncState();
+            try
+            {
+                Profiles.Save(Game.State);
+                SaveError = null;
+                leaveUnsaved = false;
+                return true;
+            }
+            catch (Exception e)
+            {
+                if (SaveError == null) Debug.LogError("[Save] " + e);
+                SaveError = e.Message;
+                return false;
+            }
         }
 
         /// <summary>Runs the time since the last save, then saves so it can't be counted twice.</summary>
@@ -102,6 +129,7 @@ namespace Rovlem.Unity
             if (report.SecondsAway >= GameRules.OfflineReportMinSeconds && report.HasAnything)
                 PendingOfflineReport = report;
             Save();
+            CatchUps++;
             skipNextFrame = true; // the frame after a long pause can carry the paused time in deltaTime
         }
 

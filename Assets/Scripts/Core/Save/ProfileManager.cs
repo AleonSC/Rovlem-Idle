@@ -15,6 +15,15 @@ namespace Rovlem.Save
         public int TotalLevel;
         /// <summary>"Woodcutting: Oak Tree", or null when idle.</summary>
         public string Activity;
+        /// <summary>Highest-levelled skills above their starting level, best first (at most <see cref="ProfileManager.TopSkillCount"/>).</summary>
+        public List<SkillLevel> TopSkills = new List<SkillLevel>();
+    }
+
+    public struct SkillLevel
+    {
+        public string SkillId;
+        public int Level;
+        public SkillLevel(string skillId, int level) { SkillId = skillId; Level = level; }
     }
 
     /// <summary>
@@ -26,6 +35,7 @@ namespace Rovlem.Save
     {
         const string IndexKey = "profiles";
         const string ProfilePrefix = "profile_";
+        public const int TopSkillCount = 4;
 
         readonly ISaveStorage storage;
         readonly GameContent content;
@@ -75,6 +85,15 @@ namespace Rovlem.Save
         /// </summary>
         public GameState Load(string id)
         {
+            var state = Read(id);
+            LastProfileId = id;
+            WriteIndex();
+            return state;
+        }
+
+        /// <summary>Reads a profile (backup fallback and quarantine included) without marking it as last played.</summary>
+        GameState Read(string id)
+        {
             string key = ProfilePrefix + id;
             string mainText = storage.Read(key);
             GameState state = null;
@@ -92,8 +111,6 @@ namespace Rovlem.Save
                     LoadWarning = "Your latest save was damaged, so the previous save was loaded. A little progress may be lost.";
                 }
             }
-            LastProfileId = id;
-            WriteIndex();
             return state;
         }
 
@@ -110,7 +127,7 @@ namespace Rovlem.Save
 
         public void Rename(string id, string newName)
         {
-            var state = Load(id);
+            var state = Read(id); // not Load: renaming a profile doesn't make it the last played one
             state.ProfileName = CleanName(newName);
             // Keep LastSavedUtc so renaming doesn't eat offline time.
             var lastSaved = state.LastSavedUtc;
@@ -215,7 +232,25 @@ namespace Rovlem.Save
                 PlayTimeSeconds = s.PlayTimeSeconds,
                 TotalLevel = s.TotalLevel(content),
                 Activity = activity,
+                TopSkills = TopSkills(s, content),
             };
+        }
+
+        /// <summary>The profile's best skills: levelled past 1, highest first, ties in content order.</summary>
+        public static List<SkillLevel> TopSkills(GameState s, GameContent content)
+        {
+            var list = new List<SkillLevel>();
+            foreach (var sk in content.SkillList)
+            {
+                int lvl = s.Level(sk.Id);
+                if (lvl > 1) list.Add(new SkillLevel(sk.Id, lvl));
+            }
+            // Stable: List.Sort isn't, so sort on (level, content order).
+            var order = new Dictionary<string, int>();
+            for (int i = 0; i < content.SkillList.Count; i++) order[content.SkillList[i].Id] = i;
+            list.Sort((a, b) => a.Level != b.Level ? b.Level.CompareTo(a.Level) : order[a.SkillId].CompareTo(order[b.SkillId]));
+            if (list.Count > TopSkillCount) list.RemoveRange(TopSkillCount, list.Count - TopSkillCount);
+            return list;
         }
 
         void Upsert(ProfileSummary sum)
@@ -240,7 +275,10 @@ namespace Rovlem.Save
                     var e = o as Dictionary<string, object>;
                     var id = Json.GetString(e, "id");
                     if (id == null || !storage.Exists(ProfilePrefix + id)) continue;
-                    summaries.Add(new ProfileSummary
+                    var skills = Json.GetArray(e, "skills");
+                    // Indexes from before top skills were stored: read them from the profile once.
+                    if (skills == null) { AddFromFile(ProfilePrefix + id); continue; }
+                    var sum = new ProfileSummary
                     {
                         Id = id,
                         Name = Json.GetString(e, "name", "Player"),
@@ -249,7 +287,14 @@ namespace Rovlem.Save
                         PlayTimeSeconds = Json.GetDouble(e, "play"),
                         TotalLevel = Json.GetInt(e, "total"),
                         Activity = Json.GetString(e, "activity"),
-                    });
+                    };
+                    foreach (var so in skills)
+                    {
+                        var pair = so as List<object>;
+                        if (pair == null || pair.Count < 2 || !(pair[0] is string)) continue;
+                        sum.TopSkills.Add(new SkillLevel((string)pair[0], (int)Convert.ToInt64(pair[1])));
+                    }
+                    summaries.Add(sum);
                 }
                 // Pick up profile files the index doesn't know about (e.g. copied in by hand).
                 foreach (var key in storage.Keys())
@@ -280,11 +325,15 @@ namespace Rovlem.Save
         {
             var arr = new List<object>();
             foreach (var s in summaries)
+            {
+                var skills = new List<object>();
+                foreach (var k in s.TopSkills) skills.Add(new List<object> { k.SkillId, (long)k.Level });
                 arr.Add(new Dictionary<string, object>
                 {
                     { "id", s.Id }, { "name", s.Name }, { "created", s.CreatedUtc.Ticks }, { "saved", s.LastSavedUtc.Ticks },
-                    { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity },
+                    { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity }, { "skills", skills },
                 });
+            }
             storage.Write(IndexKey, Json.Write(new Dictionary<string, object> { { "last", LastProfileId }, { "profiles", arr } }));
         }
     }

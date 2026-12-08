@@ -48,7 +48,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement grid;
         int builtFor = -1;
         float nextTick;
-        /// <summary>Missing pets' "Trained ..." lines, updated in place once a second.</summary>
+        /// <summary>Missing pets' "Trained" values, updated in place once a second.</summary>
         readonly List<KeyValuePair<Label, string>> trainedLines = new List<KeyValuePair<Label, string>>();
 
         public PetsPanel(Game game) : base("panel", "pets-panel")
@@ -81,7 +81,7 @@ namespace Rovlem.Unity.UI
             if (UnityEngine.Time.unscaledTime < nextTick) return;
             nextTick = UnityEngine.Time.unscaledTime + 1f;
             foreach (var kv in trainedLines)
-                Ui.SetText(kv.Key, "Trained " + Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))) + " · average find " + GameRules.PetAverageHours + "h");
+                Ui.SetText(kv.Key, Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))));
         }
 
         void Build()
@@ -99,34 +99,39 @@ namespace Rovlem.Unity.UI
                 card.EnableInClassList("found", has);
 
                 var art = Ui.Div("pet-art");
-                var sprite = HoverCard.Attach(Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, pet.Name, "pet-sprite"), WikiKind.Pet, pet.Id);
+                // Hover card only once found: it shows the pet's name.
+                var sprite = Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, has ? pet.Name : "???", "pet-sprite");
+                if (has) HoverCard.Attach(sprite, WikiKind.Pet, pet.Id);
                 sprite.EnableInClassList("locked-sprite", !has);
                 art.Add(sprite);
                 card.Add(art);
 
+                // Simple card: name, skill, then label / value rows like the hover cards.
                 var body = Ui.Div("node-body");
                 body.Add(Ui.Text(has ? pet.Name : "???", "node-title"));
-                var skillRow = Ui.Div("row");
-                skillRow.Add(Art.Sprite(Art.Skill(skill.Id), Art.Px1, skill.Name, "inline-icon"));
-                skillRow.Add(Ui.Text(skill.Name + " pet", "dim", "small"));
-                body.Add(skillRow);
-                body.Add(Ui.Text("+" + Math.Round(pet.XpBonus * 100) + "% " + skill.Name + " XP", has ? "good-text" : "dim"));
-                if (has)
-                {
-                    body.Add(Ui.Text("\"" + pet.Flavour + "\"", "flavour"));
-                    body.Add(Ui.Text("Found " + Format.Ago(rec.FoundUtc, now) + (rec.FoundOffline ? " (while away)" : "")
-                        + " after " + Format.Duration(rec.SkillSeconds) + " of " + skill.Name
-                        + " (" + Format.Compact(rec.SkillActions) + " actions)", "dim", "small"));
-                }
+                body.Add(Ui.Text(skill.Name, "dim", "small"));
+                var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% XP");
+                if (has) bonus.AddToClassList("good-text");
+                if (has) Line(body, "Found", Format.Ago(rec.FoundUtc, now)).AddToClassList("good-text");
                 else
                 {
-                    var trained = Ui.Text("", "dim", "small");
-                    trainedLines.Add(new KeyValuePair<Label, string>(trained, skill.Id));
-                    body.Add(trained);
+                    Line(body, "Found", "Not yet").AddToClassList("danger-text");
+                    trainedLines.Add(new KeyValuePair<Label, string>(Line(body, "Trained", ""), skill.Id));
                 }
                 card.Add(body);
                 grid.Add(card);
             }
+        }
+
+        /// <summary>A "label  value" row (hover-card style); returns the value label.</summary>
+        static Label Line(VisualElement into, string label, string value)
+        {
+            var row = Ui.Div("tooltip-line");
+            row.Add(Ui.Text(label, "tooltip-label"));
+            var v = Ui.Text(value, "tooltip-value");
+            row.Add(v);
+            into.Add(row);
+            return v;
         }
     }
 
@@ -232,55 +237,42 @@ namespace Rovlem.Unity.UI
         {
             detail.Clear();
             var st = game.State;
-            var content = game.Content;
             if (selected == null) { detail.Add(Ui.Text("Select an entry", "dim")); return; }
             string kind = selected.Substring(0, selected.IndexOf(':'));
             string id = selected.Substring(kind.Length + 1);
 
-            if (kind == "item")
+            // The same simple card as on hover, plus a "Completion log" row (pets: their "Found" row). Undiscovered items and pets keep
+            // their secret: "???" for the name, and for items only where to get them.
+            WikiKind wk = kind == "item" ? WikiKind.Item : kind == "pet" ? WikiKind.Pet : WikiKind.Monster;
+            bool has = kind == "item" ? Completion.HasItem(st, id) : kind == "pet" ? Completion.HasPet(st, id) : Completion.HasKilled(st, id);
+            var tip = HoverCard.Tip(wk, id);
+            if (tip == null) return;
+            bool secret = !has && wk != WikiKind.Monster;
+            var page = new WikiPage
             {
-                var it = content.Item(id);
-                bool has = Completion.HasItem(st, id);
-                DetailTop(Art.Item(id), has ? it.Name : "???", it.Category.ToString(), has);
-                if (has) detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), WikiKind.Item, id, null, false));
-                if (has)
-                {
-                    detail.Add(Ui.Text("Obtained: " + Format.Whole(st.Stats.Get(Stat.ItemGained(id))), "detail-line"));
-                    double sold = st.Stats.Get(Stat.ItemSold(id));
-                    if (sold > 0) detail.Add(Ui.Text("Sold: " + Format.Whole(sold), "detail-line"));
-                }
-                detail.Add(Ui.Text("Found by", "modal-section"));
-                foreach (var src in Completion.Sources(content, id)) detail.Add(Ui.Text(src, "dim"));
-            }
-            else if (kind == "pet")
+                Entry = new WikiEntry { Kind = tip.Entry.Kind, Id = id, Name = secret ? "???" : tip.Entry.Name },
+                Subtitle = tip.Subtitle, Summary = tip.Summary,
+            };
+            foreach (var sec in tip.Sections)
             {
-                var p = content.Pet(id);
-                bool has = Completion.HasPet(st, id);
-                var skill = content.Skill(p.SkillId);
-                DetailTop(Art.Load("Pets", id), has ? p.Name : "???", skill.Name + " pet", has);
-                detail.Add(Ui.Text("Found while training " + skill.Name + ".", "detail-line"));
-                detail.Add(Ui.Text("+" + Math.Round(p.XpBonus * 100) + "% " + skill.Name + " XP", has ? "good-text" : "dim"));
+                if (secret && wk == WikiKind.Item && sec.Title != "Where to get it") continue;
+                page.Sections.Add(sec);
             }
-            else
-            {
-                var m = content.Monster(id);
-                bool has = Completion.HasKilled(st, id);
-                DetailTop(Art.Monster(id), m.Name, m.Hitpoints + " HP", has);
-                detail.Add(Ui.Text("Killed: " + Format.Whole(st.Stats.Get(Stat.Kills(id))), "detail-line"));
-            }
-        }
+            var log = new WikiSection("Overview");
+            if (wk == WikiKind.Item && has) log.Add("Obtained in total", Format.Whole(st.Stats.Get(Stat.ItemGained(id))));
+            if (wk == WikiKind.Monster) log.Add("Killed", Format.Whole(st.Stats.Get(Stat.Kills(id))));
+            if (wk != WikiKind.Pet) // a pet's card already has its "Found" row
+                log.Add("Completion log", has ? "Logged" : "Not yet", null, has ? Wiki.ToneGood : Wiki.ToneBad);
+            // After the card's own top rows (Overview / Stats), before its lists.
+            int at = page.Sections.Count > 0 && (page.Sections[0].Title == "Overview" || page.Sections[0].Title == "Stats") ? 1 : 0;
+            page.Sections.Insert(at, log);
 
-        void DetailTop(Texture2D tex, string name, string sub, bool found)
-        {
-            var top = Ui.Div("row");
-            var sprite = Art.Sprite(tex, Art.Px2, name, "log-sprite");
-            sprite.EnableInClassList("locked-sprite", !found);
-            top.Add(sprite);
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(name, "h2"));
-            col.Add(Ui.Text(found ? sub + "  ·  logged" : sub + "  ·  not yet", found ? "good-text" : "dim"));
-            top.Add(col);
-            detail.Add(top);
+            var tex = wk == WikiKind.Item ? Art.Item(id) : wk == WikiKind.Pet ? Art.Load("Pets", id) : Art.Monster(id);
+            var sprite = Art.Sprite(tex, Art.Px2, page.Entry.Name, "log-sprite");
+            sprite.EnableInClassList("locked-sprite", !has);
+            HoverCard.Fill(detail, page, sprite, wk == WikiKind.Monster);
+            if (has || wk == WikiKind.Monster)
+                detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), wk, id, null, false));
         }
     }
 
@@ -331,20 +323,22 @@ namespace Rovlem.Unity.UI
             // ---- General ----
             var gen = Card("General");
             Row(gen, "Time played", () => Format.Duration(st.PlayTimeSeconds));
-            Row(gen, "Time away (counted)", () => Format.Duration(s.Get(Stat.OfflineSeconds)) + " in " + Format.Whole(s.Get(Stat.OfflineSessions)) + " visits");
+            Row(gen, "Time away", () => Format.Duration(s.Get(Stat.OfflineSeconds)));
             Row(gen, "Profile created", () => st.CreatedUtc.ToLocalTime().ToString("d MMM yyyy"));
             Row(gen, "Total level", () => st.TotalLevel(c).ToString());
             Row(gen, "Total XP", () => Format.Whole(TotalXp()));
             Row(gen, "Items obtained", () => Format.Whole(Sum("item.gained.")));
             Row(gen, "Coins from selling", () => Format.Whole(s.Get(Stat.CoinsFromSales)));
-            Row(gen, "Clicks (active play)", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)));
+            Row(gen, "Overtime booked", () => Format.Whole(s.Get(Stat.OvertimeShifts)) + "h");
+            Row(gen, "Coins paid for overtime", () => Format.Whole(s.Get(Stat.OvertimeCoins)));
+            Row(gen, "Clicks", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)));
             Row(gen, "Pets found", () => st.Pets.Count + " / " + c.PetList.Count);
             Row(gen, "Completion", () => LogUi.Pct(Completion.Of(c, st).Overall.Fraction));
 
             // ---- Skills table ----
             var sk = Card("Skills");
             var head = Ui.Div("stat-table-row", "stat-table-head");
-            foreach (var h in new[] { "Skill", "Level", "Actions", "Time", "XP", "Doubles", "Kept", "Clicks" })
+            foreach (var h in new[] { "Skill", "Level", "Actions", "Time" })
                 head.Add(Ui.Text(h, "stat-cell", h == "Skill" ? "stat-cell-name" : "stat-cell-num"));
             sk.Add(head);
             foreach (var skill in c.SkillList)
@@ -358,10 +352,6 @@ namespace Rovlem.Unity.UI
                 Cell(row, () => st.Level(id).ToString());
                 Cell(row, () => Format.Compact(s.Get(Stat.SkillActions(id))));
                 Cell(row, () => Format.Duration(s.Get(Stat.SkillSeconds(id))));
-                Cell(row, () => Format.Compact(st.Skill(id).Xp));
-                Cell(row, () => Format.Compact(s.Get(Stat.SkillDoubles(id))));
-                Cell(row, () => Format.Compact(s.Get(Stat.SkillPreserved(id))));
-                Cell(row, () => Format.Compact(s.Get(Stat.SkillClicks(id))));
                 sk.Add(row);
             }
 
@@ -372,21 +362,25 @@ namespace Rovlem.Unity.UI
             foreach (var m in c.MonsterList)
             {
                 var id = m.Id;
-                Row(cb, "   " + m.Name, () => Format.Whole(s.Get(Stat.Kills(id))));
+                Row(cb, m.Name, () => Format.Whole(s.Get(Stat.Kills(id))));
             }
             Row(cb, "Hit rate", () =>
             {
                 double h = s.Get(Stat.Hits), total = h + s.Get(Stat.Misses);
-                return total == 0 ? "-" : LogUi.Pct(h / total) + "  (" + Format.Whole(total) + " swings)";
+                return total == 0 ? "-" : LogUi.Pct(h / total);
             });
             Row(cb, "Damage dealt", () => Format.Whole(s.Get(Stat.DamageDealt)));
+            Row(cb, "Critical hits", () => Format.Whole(s.Get(Stat.Crits)));
             Row(cb, "Damage taken", () => Format.Whole(s.Get(Stat.DamageTaken)));
-            Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)) + "  (" + Format.Whole(s.Get(Stat.HpHealed)) + " HP healed)");
+            Row(cb, "HP healed by lifesteal", () => Format.Whole(s.Get(Stat.HpLeeched)));
+            Row(cb, "Double loot kills", () => Format.Whole(s.Get(Stat.DoubleLoot)));
+            Row(cb, "Skill points spent", () => Format.Whole(s.Get(Stat.TalentRanks)));
+            Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)));
             Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));
-            Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)) + "  (" + Format.Compact(s.Get(Stat.TotemXp)) + " bonus XP, all skills)");
+            Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));
 
             // ---- Items ----
-            var it = Card("Items");
+            var it = Card("Items obtained");
             bool any = false;
             foreach (var item in c.ItemList)
             {
@@ -400,11 +394,7 @@ namespace Rovlem.Unity.UI
                 row.Add(name);
                 var v = Ui.Text("", "stat-value");
                 row.Add(v);
-                rows.Add(new KeyValuePair<Label, Func<string>>(v, () =>
-                {
-                    double sold = s.Get(Stat.ItemSold(id));
-                    return Format.Whole(s.Get(Stat.ItemGained(id))) + " obtained" + (sold > 0 ? "  ·  " + Format.Whole(sold) + " sold" : "");
-                }));
+                rows.Add(new KeyValuePair<Label, Func<string>>(v, () => Format.Whole(s.Get(Stat.ItemGained(id)))));
                 it.Add(row);
             }
             if (!any) it.Add(Ui.Text("Nothing obtained yet.", "dim"));
@@ -419,17 +409,12 @@ namespace Rovlem.Unity.UI
             return t;
         }
 
-        double Sum(string prefix)
-        {
-            double t = 0;
-            foreach (var kv in game.State.Stats.All) if (kv.Key.StartsWith(prefix, StringComparison.Ordinal)) t += kv.Value;
-            return t;
-        }
+        double Sum(string prefix) { return game.State.Stats.SumPrefix(prefix); }
 
         VisualElement Card(string title)
         {
             var card = Ui.Div("card", "log-section");
-            card.Add(Ui.Text(title, "h2", "log-section-title"));
+            card.Add(Ui.Text(title.ToUpperInvariant(), "tooltip-section", "log-section-title")); // same headings as the cards
             body.Add(card);
             return card;
         }

@@ -26,6 +26,9 @@ namespace Rovlem
         public bool Hit;
         public int Damage;
         public string MonsterId;
+        /// <summary>Player attacks: the style used (a combat style skill id) and whether it was a critical hit.</summary>
+        public string StyleId;
+        public bool Crit;
     }
 
     /// <summary>
@@ -33,7 +36,7 @@ namespace Rovlem
     /// raises events the Unity layer turns into visuals (tree shakes, hit splats, level-up popups).
     /// Time only moves through <see cref="Tick"/>, so offline progress is the same code path.
     /// </summary>
-    public sealed class Game
+    public sealed partial class Game
     {
         public readonly GameContent Content;
         public readonly GameState State;
@@ -52,17 +55,23 @@ namespace Rovlem
         public event Action<CombatHitInfo> CombatHit;
         /// <summary>(monsterId)</summary>
         public event Action<string> MonsterKilled;
+        /// <summary>A fighting area opened (Areas.cs).</summary>
+        public event Action<AreaDef> AreaOpened;
         /// <summary>Fires when an action starts or stops; argument is the stop reason or null.</summary>
         public event Action<string> ActionChanged;
         /// <summary>Fires on every click that hit the current action (for click feedback).</summary>
         public event Action ActiveClicked;
         public event Action<PetDef> PetFound;
         public event Action<UpgradeDef> UpgradeBought;
+        /// <summary>A skill's overtime ran out (skill id).</summary>
+        public event Action<string> OvertimeEnded;
         /// <summary>A cosmetic was unlocked or equipped (the UI re-skins on its own; this is for toasts).</summary>
         public event Action<CosmeticDef> CosmeticsChanged;
         /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>
         public event Action<string> QueueMessage;
         public event Action<AchievementDef> AchievementUnlocked;
+        /// <summary>Auto-eat used one of the chosen food (combat or thieving).</summary>
+        public event Action<ItemDef> FoodEaten;
         /// <summary>A new day: new daily tasks (and the streak moved).</summary>
         public event Action DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
@@ -76,6 +85,7 @@ namespace Rovlem
             Content = content;
             State = state;
             Rng = rng ?? new SystemRng();
+            Areas.Refresh(content, state);
             RestoreAction();
         }
 
@@ -108,10 +118,10 @@ namespace Rovlem
         public bool StartCombat(string monsterId, out string reason)
         {
             var m = Content.Monster(monsterId);
-            reason = m == null ? "Unknown monster " + monsterId : null;
+            reason = m == null ? "Unknown monster " + monsterId : Areas.Locked(Content, State, m);
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
-            SetAction(new CombatAction(this, m, GameRules.PlayerAttackSeconds, -1));
+            SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
             return true;
         }
 
@@ -205,199 +215,6 @@ namespace Rovlem
             }
         }
 
-        // ---------------- Action queue ----------------
-
-        bool fromQueue;
-
-        public bool QueueRunning { get { return State.QueueActive != null; } }
-
-        /// <summary>Seconds the queue has planned: what's left of the running step plus every waiting one.</summary>
-        public double QueueSecondsPlanned
-        {
-            get
-            {
-                double t = State.QueueActive != null ? State.QueueActive.SecondsLeft : 0;
-                foreach (var e in State.Queue) t += e.Minutes * 60.0;
-                return t;
-            }
-        }
-
-        /// <summary>Whole minutes still free in the 24-hour queue.</summary>
-        public int QueueMinutesFree
-        {
-            get { return Math.Max(0, (int)Math.Floor((QueueEntry.MaxTotalMinutes * 60.0 - QueueSecondsPlanned) / 60.0 + 1e-9)); }
-        }
-
-        /// <summary>Add a step, shortened to fit the 24 hours if needed. False (with why) when the queue is full.</summary>
-        public bool Enqueue(QueueEntry e, out string why)
-        {
-            int free = QueueMinutesFree;
-            if (free < 1) { why = "The queue is full (24 hours planned)"; return false; }
-            e.Minutes = Math.Max(1, Math.Min(e.Minutes, free));
-            State.Queue.Add(e);
-            why = null;
-            if (QueueChanged != null) QueueChanged();
-            return true;
-        }
-
-        public bool Enqueue(QueueEntry e) { string why; return Enqueue(e, out why); }
-
-        /// <summary>
-        /// About how many seconds a skill step needs to reach its early stop (N actions or level N) at
-        /// today's speed: shop boosts, mastery, pet, and for theft the success chance and stuns. -1 when
-        /// there is no early stop or no estimate (combat, unknown node). Ignores speed-ups along the way.
-        /// </summary>
-        public double QueueStopSeconds(QueueEntry e)
-        {
-            if (e.IsCombat || e.Limit == QueueLimit.UntilStops) return -1;
-            var s = Content.Skill(e.SkillId);
-            var n = s != null ? s.Node(e.NodeId) : null;
-            if (n == null) return -1;
-            double perAttempt = ActionSeconds(n), win = 1;
-            if (n.Theft != null)
-            {
-                win = TheftDef.Chance(n, State.Level(n.SkillId), State.Skill(n.SkillId).MasteryLevel(n.Id));
-                perAttempt += (1 - win) * n.Theft.StunSeconds;
-            }
-            if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;
-            double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
-            if (need <= 0) return 0;
-            double xp = n.Xp * win * PetXpMultiplier(e.SkillId);
-            return xp > 0 ? need / xp * perAttempt : -1;
-        }
-
-        /// <summary>"Level 80 needs about 2d 4h; this step ends after 3h", or null when its time is enough.</summary>
-        public string QueueStopWarning(QueueEntry e)
-        {
-            double need = QueueStopSeconds(e);
-            if (need < 0 || need <= e.SecondsLeft) return null;
-            string goal = e.Limit == QueueLimit.Level ? "Level " + e.Amount : e.Amount + " actions";
-            return goal + " needs about " + Format.Duration(need) + "; this step ends after " + Format.Minutes(e.Minutes);
-        }
-
-        public void RemoveQueued(int index)
-        {
-            if (index < 0 || index >= State.Queue.Count) return;
-            State.Queue.RemoveAt(index);
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        public void MoveQueued(int index, int delta)
-        {
-            int to = index + delta;
-            if (index < 0 || index >= State.Queue.Count || to < 0 || to >= State.Queue.Count) return;
-            var e = State.Queue[index];
-            State.Queue.RemoveAt(index);
-            State.Queue.Insert(to, e);
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        /// <summary>Queued step: switch to the next kind of early stop (none → actions → level).</summary>
-        public void CycleQueuedLimit(int index)
-        {
-            if (index < 0 || index >= State.Queue.Count) return;
-            State.Queue[index].CycleLimit(State);
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        /// <summary>Queued step: raise (dir &gt; 0) or lower its time by one step (15 min under an hour, then 1 h),
-        /// never past the 24 hours. Fill (dir = 0) gives it all the free time.</summary>
-        public void StepQueuedMinutes(int index, int dir)
-        {
-            if (index < 0 || index >= State.Queue.Count) return;
-            var e = State.Queue[index];
-            int free = QueueMinutesFree;
-            int m = dir == 0 ? e.Minutes + free : e.Minutes + Math.Sign(dir) * QueueEntry.MinuteStep(e.Minutes, dir);
-            if (dir < 0 && e.Minutes > 60 && m < 60) m = 60;
-            m = Math.Max(Math.Min(15, e.Minutes), Math.Min(e.Minutes + free, m));
-            if (m == e.Minutes) return;
-            e.Minutes = m;
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        /// <summary>Queued step: raise (dir &gt; 0) or lower its early-stop amount by one step.</summary>
-        public void StepQueuedAmount(int index, int dir)
-        {
-            if (index < 0 || index >= State.Queue.Count) return;
-            State.Queue[index].StepAmount(dir);
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        public void ClearQueue()
-        {
-            State.Queue.Clear();
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        /// <summary>Start the next queued step now (replaces whatever is running).</summary>
-        public void StartQueue()
-        {
-            if (State.Queue.Count == 0) return;
-            NextInQueue();
-        }
-
-        /// <summary>Stop following the queue; the current action keeps running.</summary>
-        public void PauseQueue()
-        {
-            State.QueueActive = null;
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        public event Action QueueChanged;
-
-        /// <summary>After a tick or click: move on when the running step hit its limit or stopped.</summary>
-        void ProcessQueue()
-        {
-            var q = State.QueueActive;
-            if (q == null) return;
-            if (current == null || q.Reached(State)) NextInQueue();
-        }
-
-        void NextInQueue()
-        {
-            var finished = State.QueueActive;
-            State.QueueActive = null;
-            while (State.Queue.Count > 0)
-            {
-                var e = State.Queue[0];
-                State.Queue.RemoveAt(0);
-                e.Done = 0;
-                e.Elapsed = 0;
-                if (e.Reached(State)) { Say("Skipped " + e.What(Content) + ": already done"); continue; }
-                string why;
-                fromQueue = true;
-                bool ok = e.IsCombat ? StartCombat(e.MonsterId, out why) : StartSkill(e.SkillId, e.NodeId, out why);
-                fromQueue = false;
-                if (!ok) { Say("Skipped " + e.What(Content) + ": " + why); continue; }
-                State.QueueActive = e;
-                Say("Queue: " + e.What(Content) + " (" + e.LimitText() + ")");
-                if (QueueChanged != null) QueueChanged();
-                return;
-            }
-            if (finished != null)
-            {
-                if (current != null && finished.Reached(State)) StopAction(null);
-                else if (current == null && ActionChanged != null) ActionChanged(null);
-                Say("Queue finished");
-            }
-            if (QueueChanged != null) QueueChanged();
-        }
-
-        void Say(string msg) { if (QueueMessage != null) QueueMessage(msg); }
-
-        /// <summary>Count an action towards the running step; stop the action once the limit is hit.</summary>
-        void CountForQueue(bool matches)
-        {
-            var q = State.QueueActive;
-            if (q == null || !matches) return;
-            if (q.Limit == QueueLimit.Actions) q.Done++;
-            if (q.Reached(State) && current != null)
-            {
-                current = null; // ends the action's loop; ProcessQueue starts the next step
-                State.CurrentAction = null;
-            }
-        }
-
         /// <summary>
         /// Active play: the player clicked the thing they're working on (tree, rock, monster).
         /// Returns false if there is nothing to click.
@@ -486,263 +303,14 @@ namespace Rovlem
             }
         }
 
-        /// <summary>Sell up to count of an item for its SellValue in coins. Returns coins gained.</summary>
-        public long SellItem(string itemId, long count)
-        {
-            var item = Content.Item(itemId);
-            if (item == null || item.Category == ItemCategory.Currency || count <= 0 || State.LockedItems.Contains(itemId)) return 0;
-            count = Math.Min(count, State.Bank.Count(itemId));
-            if (count <= 0 || !State.Bank.TryRemove(itemId, count)) return 0;
-            long coins = count * item.SellValue;
-            GainItem(ItemIds.Coins, coins);
-            State.Stats.Add(Stat.ItemSold(itemId), count);
-            State.Stats.Add(Stat.CoinsFromSales, coins);
-            if (State.FoodItemId == itemId && !State.Bank.Has(itemId)) State.FoodItemId = null;
-            return coins;
-        }
-
-        // ---------------- Material choice (NodeDef.Materials, e.g. which bark Inscription uses) ----------------
-
-        /// <summary>The material a recipe uses now: the player's pick, else its first option. Null for normal nodes.</summary>
-        public MaterialOption Material(NodeDef node)
-        {
-            if (node.Materials.Count == 0) return null;
-            string id;
-            if (State.NodeMaterials.TryGetValue(node.Id, out id))
-                foreach (var m in node.Materials) if (m.ItemId == id) return m;
-            return node.Materials[0];
-        }
-
-        /// <summary>Pick the material a recipe uses, from its next action on. False if it isn't one of the recipe's options.</summary>
-        public bool SetMaterial(string skillId, string nodeId, string itemId)
-        {
-            var node = Content.Node(skillId, nodeId);
-            if (node == null || itemId == null) return false;
-            foreach (var m in node.Materials)
-                if (m.ItemId == itemId)
-                {
-                    if (m == node.Materials[0]) State.NodeMaterials.Remove(nodeId); // the default needs no save entry
-                    else State.NodeMaterials[nodeId] = itemId;
-                    return true;
-                }
-            return false;
-        }
-
-        /// <summary>Outputs per action from the picked material (1 for normal nodes).</summary>
-        public int Yield(NodeDef node)
-        {
-            var m = Material(node);
-            return m == null ? 1 : m.Yield;
-        }
-
-        /// <summary>Input <paramref name="i"/> of a node as it is used now: the material slot holds the picked material.</summary>
-        public ItemStack Input(NodeDef node, int i)
-        {
-            var s = node.Inputs[i];
-            if (i == 0 && node.Materials.Count > 0) s.ItemId = Material(node).ItemId;
-            return s;
-        }
-
-        /// <summary>What one action of the node uses up now (see <see cref="Input"/>).</summary>
-        public IList<ItemStack> Inputs(NodeDef node)
-        {
-            if (node.Materials.Count == 0) return node.Inputs;
-            var list = new List<ItemStack>(node.Inputs.Count);
-            for (int i = 0; i < node.Inputs.Count; i++) list.Add(Input(node, i));
-            return list;
-        }
-
-        public bool HasInputs(NodeDef node)
-        {
-            for (int i = 0; i < node.Inputs.Count; i++)
-            {
-                var s = Input(node, i);
-                if (!State.Bank.Has(s.ItemId, s.Count)) return false;
-            }
-            return true;
-        }
-
-        public void SetLocked(string itemId, bool locked)
-        {
-            if (locked) State.LockedItems.Add(itemId);
-            else State.LockedItems.Remove(itemId);
-        }
-
-        /// <summary>
-        /// What "Sell all unlocked" would sell: every unlocked item except coins and your combat food.
-        /// </summary>
-        public bool SellsWithAll(string itemId)
-        {
-            var item = Content.Item(itemId);
-            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
-                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId;
-        }
-
-        /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>
-        public bool IsMaterial(string itemId) { return Content.IsMaterial(itemId); }
-
-        public long ValueOfSellAll()
-        {
-            long v = 0;
-            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId)) v += st.Count * Content.Item(st.ItemId).SellValue;
-            return v;
-        }
-
-        /// <summary>Sell everything <see cref="SellsWithAll"/> allows; returns coins earned.</summary>
-        public long SellAllUnlocked()
-        {
-            var ids = new List<string>();
-            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId)) ids.Add(st.ItemId);
-            long coins = 0;
-            foreach (var id in ids) coins += SellItem(id, State.Bank.Count(id));
-            return coins;
-        }
-
-        // ---------------- Combat settings ----------------
-
-        public void SetCombatStyle(CombatStyle style) { State.CombatStyle = style; }
-
-        /// <summary>Items that can be combat food right now: they heal and are in the bank.</summary>
-        public List<ItemDef> FoodChoices()
-        {
-            var list = new List<ItemDef>();
-            foreach (var it in Content.ItemList)
-                if (it.Heal > 0 && State.Bank.Has(it.Id)) list.Add(it);
-            return list;
-        }
-
-        /// <summary>Choose the food auto-eaten in combat and thieving (null = none). False if it can't be eaten.</summary>
-        public bool SetFood(string itemId)
-        {
-            if (itemId != null)
-            {
-                var it = Content.Item(itemId);
-                if (it == null || it.Heal <= 0) return false;
-            }
-            State.FoodItemId = itemId;
-            return true;
-        }
-
-        /// <summary>Step through none → each owned food → none.</summary>
-        public void CycleFood()
-        {
-            var foods = FoodChoices();
-            int i = foods.FindIndex(f => f.Id == State.FoodItemId);
-            SetFood(i + 1 < foods.Count ? foods[i + 1].Id : null);
-        }
-
-        // ---------------- Equipment ----------------
-
-        /// <summary>Raised when gear is put on or taken off.</summary>
-        public event Action EquipmentChanged;
-
-        /// <summary>Null if this item can be put on now (in the bank and your levels allow it), else why not.</summary>
-        public string CanEquip(string itemId)
-        {
-            string why = Gear.CanWear(Content, State, itemId);
-            if (why != null) return why;
-            if (!State.Bank.Has(itemId)) return "Not in your bank";
-            return null;
-        }
-
-        /// <summary>Wear an item from the bank; whatever was in its slot goes back to the bank.</summary>
-        public bool Equip(string itemId, out string reason)
-        {
-            reason = CanEquip(itemId);
-            if (reason != null) return false;
-            var slot = Content.Item(itemId).Equip.Slot;
-            State.Bank.TryRemove(itemId, 1);
-            string old = Gear.Worn(State, slot);
-            if (old != null) State.Bank.Add(old, 1);
-            State.Equipment[slot] = itemId;
-            if (EquipmentChanged != null) EquipmentChanged();
-            return true;
-        }
-
-        public bool Equip(string itemId) { string why; return Equip(itemId, out why); }
-
-        /// <summary>Take off what's in a slot and put it back in the bank. False if the slot was empty.</summary>
-        public bool Unequip(EquipSlot slot)
-        {
-            string old = Gear.Worn(State, slot);
-            if (old == null) return false;
-            State.Equipment.Remove(slot);
-            State.Bank.Add(old, 1);
-            if (EquipmentChanged != null) EquipmentChanged();
-            return true;
-        }
-
-        /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.</summary>
-        public ItemDef BestFor(EquipSlot slot)
-        {
-            var worn = Content.Item(Gear.Worn(State, slot));
-            ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
-            foreach (var st in State.Bank.Items)
-            {
-                var it = Content.Item(st.ItemId);
-                if (it == null || it.Equip == null || it.Equip.Slot != slot || Gear.CanWear(Content, State, it.Id) != null) continue;
-                if (best == null || Gear.Score(it.Equip) > Gear.Score(best.Equip)) best = it;
-            }
-            return best;
-        }
-
-        /// <summary>Wear the best item you can for every slot. Returns how many slots changed.</summary>
-        public int EquipBest()
-        {
-            int changed = 0;
-            foreach (var slot in Gear.Slots)
-            {
-                var best = BestFor(slot);
-                if (best != null && best.Id != Gear.Worn(State, slot) && Equip(best.Id)) changed++;
-            }
-            return changed;
-        }
-
-        // ---------------- Totems ----------------
-
-        /// <summary>Raised when a totem is used, runs out, or its charges change (UI refresh).</summary>
-        public event Action TotemsChanged;
-
-        /// <summary>Null if this item can be used as a totem now, else why not.</summary>
-        public string CanUseTotem(string itemId)
-        {
-            var it = Content.Item(itemId);
-            if (it == null || it.Totem == null) return "Not a totem";
-            if (!State.Bank.Has(itemId)) return "Not in your bank";
-            return null;
-        }
-
-        /// <summary>
-        /// Use a totem from the bank. The same totem adds its charges to the active one; a different one replaces it
-        /// (the old one's charges are lost).
-        /// </summary>
-        public bool UseTotem(string itemId, out string reason)
-        {
-            reason = CanUseTotem(itemId);
-            if (reason != null) return false;
-            var def = Content.Item(itemId).Totem;
-            State.Bank.TryRemove(itemId, 1);
-            var cur = Totems.Active(State, def.Kind);
-            if (cur != null && cur.ItemId == itemId) cur.Charges += def.Charges;
-            else State.Totems[def.Kind] = new ActiveTotem { ItemId = itemId, Charges = def.Charges };
-            State.Stats.Add(Stat.TotemsUsed, 1);
-            if (TotemsChanged != null) TotemsChanged();
-            return true;
-        }
-
-        public bool UseTotem(string itemId) { string why; return UseTotem(itemId, out why); }
-
-        /// <summary>One successful action (skilling) or kill (combat): the active totem of that kind loses a charge.</summary>
-        internal void SpendTotem(TotemKind kind)
-        {
-            var a = Totems.Active(State, kind);
-            if (a == null) return;
-            a.Charges--;
-            if (a.Charges <= 0) State.Totems.Remove(kind);
-            if (a.Charges <= 0 && TotemsChanged != null) TotemsChanged();
-        }
-
         // ---------------- Dev tools ----------------
+
+        /// <summary>Dev tool: open every fighting area.</summary>
+        public void DevOpenAllAreas()
+        {
+            foreach (var a in Content.AreaList)
+                if (State.Areas.Add(a.Id) && AreaOpened != null) AreaOpened(a);
+        }
 
         /// <summary>
         /// Dev tool: put items straight in the bank. Not counted as obtained (completion log, statistics);
@@ -753,132 +321,38 @@ namespace Rovlem
             if (Content.Item(itemId) == null || count == 0) return 0;
             if (count < 0)
             {
-                long take = Math.Min(-count, State.Bank.Count(itemId));
-                State.Bank.TryRemove(itemId, take);
-                return -take;
+                return -State.Bank.Take(itemId, -count);
             }
             State.Bank.Add(itemId, count);
             State.Stats.Add(Stat.DevSpawned(itemId), count);
             return count;
         }
 
-        // ---------------- Shop ----------------
-
-        public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
-
-        /// <summary>Seconds per action for a node after mastery and shop boosts.</summary>
-        public double ActionSeconds(NodeDef node)
+        /// <summary>Dev tool: checks for items and coins always pass and nothing is spent. Not saved.</summary>
+        public bool DevInfiniteResources
         {
-            double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
-            return node.ActionSeconds * m / Boosts(node.SkillId).SpeedMultiplier;
+            get { return State.Bank.Infinite; }
+            set { State.Bank.Infinite = value; }
         }
 
-        /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>
-        public string CanBuy(string upgradeId)
+        /// <summary>
+        /// Dev tool: set a skill to a level (1 resets it, <see cref="XpTable.MaxLevel"/> maxes it) without level-up
+        /// events. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
+        /// </summary>
+        public void DevSetLevel(string skillId, int level)
         {
-            var u = Content.Upgrade(upgradeId);
-            if (u == null) return "Unknown upgrade";
-            int lvl = State.UpgradeLevel(u.Id);
-            if (lvl >= u.MaxLevel) return u.MaxLevel == 1 ? "Owned" : "Maxed";
-            var locked = UpgradeLockReason(upgradeId);
-            if (locked != null) return locked;
-            long cost = u.CostAt(lvl);
-            if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
-            foreach (var m in u.Materials)
-            {
-                long have = State.Bank.Count(m.ItemId);
-                if (have < m.Count) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
-            }
-            return null;
+            if (Content.Skill(skillId) == null) return;
+            level = Math.Max(1, Math.Min(XpTable.MaxLevel, level));
+            State.Skill(skillId).Xp = level <= 1 ? 0 : XpTable.XpForLevel(level);
+            if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
+                foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);
+            if (skillId == SkillIds.Hitpoints && State.PlayerHp > PlayerHealth.Max(State)) State.PlayerHp = PlayerHealth.Max(State);
         }
 
-        /// <summary>Why an upgrade is locked (previous tier or skill level missing), or null. Ignores cost.</summary>
-        public string UpgradeLockReason(string upgradeId)
+        /// <summary>Dev tool: <see cref="DevSetLevel"/> for every skill.</summary>
+        public void DevSetAllLevels(int level)
         {
-            var u = Content.Upgrade(upgradeId);
-            if (u == null) return "Unknown upgrade";
-            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
-            if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired;
-            return null;
-        }
-
-        public bool Buy(string upgradeId, out string reason)
-        {
-            reason = CanBuy(upgradeId);
-            if (reason != null) return false;
-            var u = Content.Upgrade(upgradeId);
-            long cost = u.CostAt(State.UpgradeLevel(u.Id));
-            State.Bank.TryRemove(ItemIds.Coins, cost);
-            foreach (var m in u.Materials) State.Bank.TryRemove(m.ItemId, m.Count);
-            State.Upgrades[u.Id] = State.UpgradeLevel(u.Id) + 1;
-            State.Stats.Add(Stat.CoinsSpent, cost);
-            State.Stats.Add(Stat.Bought(u.Id), 1);
-            if (UpgradeBought != null) UpgradeBought(u);
-            return true;
-        }
-
-        // ---------------- Cosmetics ----------------
-
-        public bool OwnsCosmetic(string cosmeticId)
-        {
-            var c = Content.Cosmetic(cosmeticId);
-            return c != null && (c.IsDefault || State.Cosmetics.Owned.Contains(c.Id));
-        }
-
-        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default.</summary>
-        public CosmeticDef EquippedCosmetic(CosmeticSlot slot)
-        {
-            string id;
-            if (State.Cosmetics.Equipped.TryGetValue(slot, out id))
-            {
-                var c = Content.Cosmetic(id);
-                if (c != null && c.Slot == slot && OwnsCosmetic(c.Id)) return c;
-            }
-            return Content.DefaultCosmetic(slot);
-        }
-
-        /// <summary>Null if it can be bought now, else why not.</summary>
-        public string CanBuyCosmetic(string cosmeticId)
-        {
-            var c = Content.Cosmetic(cosmeticId);
-            if (c == null) return "Unknown cosmetic";
-            if (OwnsCosmetic(c.Id)) return "Owned";
-            if (c.Cost <= 0) return "Not for sale";
-            if (State.Coins < c.Cost) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
-            return null;
-        }
-
-        public bool BuyCosmetic(string cosmeticId, out string reason)
-        {
-            reason = CanBuyCosmetic(cosmeticId);
-            if (reason != null) return false;
-            var c = Content.Cosmetic(cosmeticId);
-            State.Bank.TryRemove(ItemIds.Coins, c.Cost);
-            State.Stats.Add(Stat.CoinsSpent, c.Cost);
-            State.Stats.Add(Stat.CosmeticBought(c.Id), 1);
-            UnlockCosmetic(c.Id);
-            return true;
-        }
-
-        /// <summary>Grant a cosmetic for free (hook for achievements, events, ...). False if unknown or already owned.</summary>
-        public bool UnlockCosmetic(string cosmeticId)
-        {
-            var c = Content.Cosmetic(cosmeticId);
-            if (c == null || OwnsCosmetic(c.Id)) return false;
-            State.Cosmetics.Owned.Add(c.Id);
-            if (CosmeticsChanged != null) CosmeticsChanged(c);
-            return true;
-        }
-
-        /// <summary>Wear an owned cosmetic in its slot.</summary>
-        public bool EquipCosmetic(string cosmeticId)
-        {
-            var c = Content.Cosmetic(cosmeticId);
-            if (c == null || !OwnsCosmetic(c.Id)) return false;
-            if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
-            else State.Cosmetics.Equipped[c.Slot] = c.Id;
-            if (CosmeticsChanged != null) CosmeticsChanged(c);
-            return true;
+            foreach (var s in Content.SkillList) DevSetLevel(s.Id, level);
         }
 
         /// <summary>Put items in the bank and count them for the statistics and completion logs.</summary>
@@ -916,10 +390,12 @@ namespace Rovlem
             var q = State.QueueActive;
             CountForQueue(q != null && !q.IsCombat && q.SkillId == info.SkillId && q.NodeId == info.NodeId);
         }
+        internal void RaiseFoodEaten(ItemDef food) { if (FoodEaten != null) FoodEaten(food); }
         internal void RaiseHit(CombatHitInfo info) { if (CombatHit != null) CombatHit(info); }
         internal void RaiseKilled(string monsterId)
         {
             if (MonsterKilled != null) MonsterKilled(monsterId);
+            foreach (var a in Areas.Refresh(Content, State)) if (AreaOpened != null) AreaOpened(a);
             var q = State.QueueActive;
             CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
         }

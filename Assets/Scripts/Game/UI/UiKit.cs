@@ -87,6 +87,12 @@ namespace Rovlem.Unity.UI
             return food == null ? null : food.Name + " ×" + Rovlem.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + food.Heal + ")";
         }
 
+        /// <summary>"94 / 100": current HP (rounded up, see <see cref="PlayerHealth.Shown"/>) over the maximum.</summary>
+        public static string HpText(GameState s)
+        {
+            return Rovlem.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Rovlem.Util.Format.Whole(PlayerHealth.Max(s));
+        }
+
         /// <summary>Adds the class for a moment, for one-shot USS transitions (click pulse, flash).</summary>
         public static void Pulse(VisualElement e, string cls, float seconds = 0.12f)
         {
@@ -258,10 +264,13 @@ namespace Rovlem.Unity.UI
         public Stamp Add(bool v) { return Add(v ? 1L : 2L); }
         /// <summary>By reference (which item, which action), not by value.</summary>
         public Stamp Add(object o) { return Add(o == null ? 3L : (long)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o)); }
+        /// <summary>True when the stamped values differ from last time, or the number format setting changed
+        /// since (so text stamped with "12.3K" is rebuilt as "12,345").</summary>
         public bool Changed(ref long last)
         {
-            if (h == last) return false;
-            last = h;
+            long now = unchecked(h * 31 + Rovlem.Util.Format.Version);
+            if (now == last) return false;
+            last = now;
             return true;
         }
     }
@@ -281,7 +290,7 @@ namespace Rovlem.Unity.UI
             if (skillColors.TryGetValue(skillId ?? "", out c)) return c;
             var runner = GameRunner.Instance;
             var skill = runner != null && runner.Content != null ? runner.Content.Skill(skillId) : null;
-            c = Hex(skill != null && skill.Color != null ? skill.Color : "#d9ad55");
+            c = Hex(skill != null && skill.Color != null ? skill.Color : SkillDef.DefaultColor);
             if (skill != null) skillColors[skillId] = c;
             return c;
         }

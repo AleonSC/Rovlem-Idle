@@ -1,0 +1,269 @@
+using System;
+using System.Collections.Generic;
+using Rovlem.Util;
+
+namespace Rovlem
+{
+    /// <summary>Selling, and the bank's custom tabs and slot order.</summary>
+    public sealed partial class Game
+    {
+        /// <summary>Sell up to count of an item for its SellValue in coins. Returns coins gained.</summary>
+        public long SellItem(string itemId, long count)
+        {
+            var item = Content.Item(itemId);
+            if (item == null || item.Category == ItemCategory.Currency || count <= 0 || State.LockedItems.Contains(itemId)) return 0;
+            count = Math.Min(count, State.Bank.Count(itemId));
+            if (count <= 0 || State.Bank.Take(itemId, count) != count) return 0;
+            long coins = count * item.SellValue;
+            GainItem(ItemIds.Coins, coins);
+            State.Stats.Add(Stat.ItemSold(itemId), count);
+            State.Stats.Add(Stat.CoinsFromSales, coins);
+            if (State.FoodItemId == itemId && State.Bank.Count(itemId) <= 0) State.FoodItemId = null;
+            return coins;
+        }
+
+        /// <summary>What everything sellable in the bank is worth (locked items and food included, coins not).</summary>
+        public long BankValue()
+        {
+            long v = 0;
+            foreach (var st in State.Bank.Items)
+            {
+                var item = Content.Item(st.ItemId);
+                if (item != null && item.Category != ItemCategory.Currency && st.Count > 0) v += item.SellValue * st.Count;
+            }
+            return v;
+        }
+
+        public void SetLocked(string itemId, bool locked)
+        {
+            if (locked) State.LockedItems.Add(itemId);
+            else State.LockedItems.Remove(itemId);
+        }
+
+        /// <summary>
+        /// What "Sell all unlocked" would sell: every unlocked item except coins and your combat food.
+        /// </summary>
+        public bool SellsWithAll(string itemId)
+        {
+            var item = Content.Item(itemId);
+            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
+                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId;
+        }
+
+        /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>
+        public bool IsMaterial(string itemId) { return Content.IsMaterial(itemId); }
+
+        /// <summary>Coins <see cref="SellAllUnlocked"/> would earn; <paramref name="category"/> limits it to one category (a bank tab).</summary>
+        public long ValueOfSellAll(ItemCategory? category = null)
+        {
+            long v = 0;
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId, category)) v += st.Count * Content.Item(st.ItemId).SellValue;
+            return v;
+        }
+
+        /// <summary>Sell everything <see cref="SellsWithAll"/> allows, optionally only in one category; returns coins earned.</summary>
+        public long SellAllUnlocked(ItemCategory? category = null)
+        {
+            var ids = new List<string>();
+            foreach (var st in State.Bank.Items) if (SellsWithAll(st.ItemId, category)) ids.Add(st.ItemId);
+            long coins = 0;
+            foreach (var id in ids) coins += SellItem(id, State.Bank.Count(id));
+            return coins;
+        }
+
+        bool SellsWithAll(string itemId, ItemCategory? category)
+        {
+            if (!SellsWithAll(itemId)) return false;
+            return category == null || Content.Item(itemId).Category == category.Value;
+        }
+
+        // ---------------- Custom bank tabs ----------------
+
+        public const int MaxBankTabs = 10;
+        public const int MaxBankTabName = 16;
+
+        /// <summary>Trimmed, at most <see cref="MaxBankTabName"/> characters; blank becomes "Tab N".</summary>
+        public static string CleanBankTabName(string name, int number)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length > MaxBankTabName) name = name.Substring(0, MaxBankTabName).TrimEnd();
+            return name.Length == 0 ? "Tab " + number : name;
+        }
+
+        /// <summary>Add a tab; returns its index, or -1 when there are already <see cref="MaxBankTabs"/>.</summary>
+        public int AddBankTab(string name, string iconId)
+        {
+            if (State.BankTabs.Count >= MaxBankTabs) return -1;
+            State.BankTabs.Add(new BankTab { Name = CleanBankTabName(name, State.BankTabs.Count + 1), IconId = Content.Item(iconId) != null ? iconId : null });
+            return State.BankTabs.Count - 1;
+        }
+
+        public bool EditBankTab(int index, string name, string iconId)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return false;
+            var t = State.BankTabs[index];
+            t.Name = CleanBankTabName(name, index + 1);
+            t.IconId = Content.Item(iconId) != null ? iconId : null;
+            return true;
+        }
+
+        /// <summary>Delete a tab; its items (and placeholders) go to the end of the untabbed slots.</summary>
+        public bool RemoveBankTab(int index)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return false;
+            State.BankOrder.AddRange(State.BankTabs[index].Items);
+            State.BankTabs.RemoveAt(index);
+            return true;
+        }
+
+        /// <summary>Move a tab from one place to another (drag and drop).</summary>
+        public bool MoveBankTabTo(int from, int to)
+        {
+            var list = State.BankTabs;
+            if (from < 0 || from >= list.Count || to < 0 || to >= list.Count) return false;
+            if (from == to) return true;
+            var t = list[from];
+            list.RemoveAt(from);
+            list.Insert(to, t);
+            return true;
+        }
+
+        /// <summary>Swap a tab with its neighbour (<paramref name="dir"/> -1 = left, 1 = right).</summary>
+        public bool MoveBankTab(int index, int dir)
+        {
+            int j = index + dir;
+            if (index < 0 || index >= State.BankTabs.Count || j < 0 || j >= State.BankTabs.Count) return false;
+            var t = State.BankTabs[index];
+            State.BankTabs[index] = State.BankTabs[j];
+            State.BankTabs[j] = t;
+            return true;
+        }
+
+        /// <summary>The custom tab an item is filed in, or -1.</summary>
+        public int BankTabOf(string itemId)
+        {
+            for (int i = 0; i < State.BankTabs.Count; i++) if (State.BankTabs[i].Items.Contains(itemId)) return i;
+            return -1;
+        }
+
+        /// <summary>File an item at the end of a tab, or -1 for the untabbed slots.</summary>
+        public void SetItemBankTab(string itemId, int index) { MoveBankItem(itemId, index, -1); }
+
+        /// <summary>The slot list of a custom tab, or of the untabbed items for -1 (read <see cref="BankSlots"/> instead).</summary>
+        List<string> SlotList(int tab)
+        {
+            return tab >= 0 && tab < State.BankTabs.Count ? State.BankTabs[tab].Items : State.BankOrder;
+        }
+
+        /// <summary>
+        /// Put an item in a tab's slots (-1 = untabbed) before position <paramref name="index"/> of that list as it
+        /// is now (-1 or past the end = last). Takes it out of wherever it was. Drag and drop in the bank uses this.
+        /// </summary>
+        public void MoveBankItem(string itemId, int tab, int index)
+        {
+            if (Content.Item(itemId) == null) return;
+            NormalizeBank();
+            var target = SlotList(tab);
+            int old = target.IndexOf(itemId);
+            foreach (var t in State.BankTabs) t.Items.Remove(itemId);
+            State.BankOrder.Remove(itemId);
+            if (old >= 0 && index > old) index--;
+            if (index < 0 || index > target.Count) index = target.Count;
+            target.Insert(index, itemId);
+        }
+
+        /// <summary>Drop an item onto another item's slot: it takes that slot, in that item's tab, and the rest shift along.</summary>
+        public void MoveBankItemOnto(string itemId, string ontoId)
+        {
+            int tab = BankTabOf(ontoId);
+            var slots = BankSlots(tab);
+            int at = slots.IndexOf(ontoId), from = slots.IndexOf(itemId);
+            MoveBankItem(itemId, tab, from >= 0 && from < at ? at + 1 : at);
+        }
+
+        /// <summary>
+        /// Bring the slot lists in line with the bank: every item you have gets a slot (new ones at the end of the
+        /// untabbed slots); a slot whose item ran out stays as a placeholder while <see cref="GameState.BankPlaceholders"/>
+        /// is on, else it goes; duplicates and unknown items are dropped.
+        /// </summary>
+        public void NormalizeBank()
+        {
+            var seen = new HashSet<string>();
+            var lists = new List<List<string>>();
+            foreach (var t in State.BankTabs) lists.Add(t.Items);
+            lists.Add(State.BankOrder);
+            foreach (var list in lists)
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var id = list[i];
+                    bool keep = id != null && Content.Item(id) != null && !seen.Contains(id)
+                        && (State.Bank.Count(id) > 0 || State.BankPlaceholders);
+                    if (keep) seen.Add(id);
+                    else list.RemoveAt(i--);
+                }
+            foreach (var st in State.Bank.Items)
+                if (st.Count > 0 && !seen.Contains(st.ItemId) && Content.Item(st.ItemId) != null)
+                {
+                    seen.Add(st.ItemId);
+                    State.BankOrder.Add(st.ItemId);
+                }
+        }
+
+        /// <summary>A tab's slots in order (-1 = untabbed), placeholders included (count 0).</summary>
+        public List<string> BankSlots(int tab)
+        {
+            NormalizeBank();
+            return new List<string>(SlotList(tab));
+        }
+
+        /// <summary>The All view: every custom tab's slots in tab order, then the untabbed ones.</summary>
+        public List<string> BankAllSlots()
+        {
+            NormalizeBank();
+            var all = new List<string>();
+            foreach (var t in State.BankTabs) all.AddRange(t.Items);
+            all.AddRange(State.BankOrder);
+            return all;
+        }
+
+        public bool IsBankPlaceholder(string itemId)
+        {
+            return State.Bank.Count(itemId) <= 0 && (BankTabOf(itemId) >= 0 || State.BankOrder.Contains(itemId));
+        }
+
+        /// <summary>Clear a placeholder's slot. Returns false if the item isn't a placeholder.</summary>
+        public bool RemoveBankPlaceholder(string itemId)
+        {
+            if (!IsBankPlaceholder(itemId)) return false;
+            foreach (var t in State.BankTabs) t.Items.Remove(itemId);
+            State.BankOrder.Remove(itemId);
+            return true;
+        }
+
+        /// <summary>Placeholders on or off; turning them off clears every placeholder.</summary>
+        public void SetBankPlaceholders(bool on)
+        {
+            State.BankPlaceholders = on;
+            NormalizeBank();
+        }
+
+        /// <summary>Coins <see cref="SellAllInBankTab"/> would earn.</summary>
+        public long ValueOfSellAllInBankTab(int index)
+        {
+            long v = 0;
+            if (index < 0 || index >= State.BankTabs.Count) return 0;
+            foreach (var id in State.BankTabs[index].Items) if (SellsWithAll(id)) v += State.Bank.Count(id) * Content.Item(id).SellValue;
+            return v;
+        }
+
+        /// <summary>"Sell all" on a custom tab: everything in it that <see cref="SellsWithAll"/> allows.</summary>
+        public long SellAllInBankTab(int index)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return 0;
+            long coins = 0;
+            foreach (var id in new List<string>(State.BankTabs[index].Items))
+                if (SellsWithAll(id)) coins += SellItem(id, State.Bank.Count(id));
+            return coins;
+        }
+    }
+}

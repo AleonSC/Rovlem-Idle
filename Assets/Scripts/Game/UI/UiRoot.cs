@@ -27,9 +27,10 @@ namespace Rovlem.Unity.UI
         Skin skin;
         CosmeticFx fx;
         CursorSkin cursor;
+        Transitions transitions;
         Panel current;
         bool? portrait;
-        bool narrow;
+        bool narrow, shortScreen;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -74,11 +75,13 @@ namespace Rovlem.Unity.UI
                     }
             }, TrickleDown.TrickleDown);
 
-            profileScreen = new ProfileScreen(Runner);
+            transitions = new Transitions(Runner);
+            app.Add(transitions.Root);
+            profileScreen = new ProfileScreen(Runner, transitions);
             gameScreen = new GameScreen(Runner);
             Runner.GameLoaded += g => ShowGame();
             Runner.GameUnloaded += ShowProfiles;
-            if (Runner.Game != null) ShowGame(); else ShowProfiles();
+            if (Runner.Game != null) ShowGame(); else { ShowProfiles(); transitions.PlaySplash(); }
         }
 
         void ShowProfiles()
@@ -100,6 +103,7 @@ namespace Rovlem.Unity.UI
             if (current != null) current.Root.RemoveFromHierarchy();
             current = panel;
             app.Add(panel.Root);
+            transitions.Root.BringToFront(); // transitions stay over every screen
             panel.OnShow();
         }
 
@@ -122,7 +126,9 @@ namespace Rovlem.Unity.UI
             skin.Apply(current == gameScreen ? Runner.Game : null);
             fx.Tick(current == gameScreen ? Runner.Game : null);
             cursor.Tick(current == gameScreen ? Runner.Game : null);
+            Carousel.TickAll(Time.unscaledDeltaTime); // every screen's lists, the profile picker's included
             if (current != null) current.Refresh();
+            transitions.Tick();
             HoverCard.Tick();
         }
 
@@ -144,6 +150,9 @@ namespace Rovlem.Unity.UI
             // Landscape canvas is 900 px tall, so its width is 900 x aspect: under 1500 (4:3, 16:10) the top bar is slimmed.
             bool n = !p && Screen.height > 0 && Screen.width * 900f / Screen.height < 1500f;
             if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
+            // Portrait canvas is 480 px wide, so its height is 480 / aspect: under 760 (3:4 tablets) the screens are squeezed.
+            bool s = p && Screen.width > 0 && Screen.height * 480f / Screen.width < 760f;
+            if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short-screen", s); }
             if (portrait == p) return;
             portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.

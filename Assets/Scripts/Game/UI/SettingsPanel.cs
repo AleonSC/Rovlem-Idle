@@ -157,7 +157,17 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(importMsg, "Imported as \"" + state.ProfileName + "\". Opening it...");
                 importMsg.EnableInClassList("danger-text", false);
                 var id = state.ProfileId;
-                UiRoot.After(0.6f, () => runner.LoadProfile(id));
+                var from = runner.Game;
+                UiRoot.After(0.6f, () =>
+                {
+                    if (runner.Game != from) return; // the player went somewhere else meanwhile
+                    try { runner.LoadProfile(id); }
+                    catch (InvalidOperationException e)
+                    {
+                        Ui.SetText(importMsg, e.Message);
+                        importMsg.EnableInClassList("danger-text", true);
+                    }
+                });
             }
             catch (InvalidOperationException e)
             {

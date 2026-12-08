@@ -29,7 +29,7 @@ namespace Rovlem.Unity.UI
             { "cursor_sword", new Look(0, 0, 0, Effect.None) },
             { "cursor_quill", new Look(0, 0, 0, Effect.InkBlot) },
             { "cursor_wand", new Look(4, 4, 5, Effect.Sparks) },
-            { "cursor_pickaxe", new Look(0, 0, 0, Effect.None) },
+            { "cursor_pickaxe", new Look(2, 2, 0, Effect.None) },
             { "cursor_torch", new Look(2, 1, 8, Effect.None) },
             { "cursor_glove", new Look(9, 1, 0, Effect.None) },
             { "cursor_neon_arrow", new Look(0, 0, 0, Effect.None) },
@@ -74,6 +74,7 @@ namespace Rovlem.Unity.UI
 
         static bool IsClickable(VisualElement ve)
         {
+            if (!ve.enabledInHierarchy) return false; // a disabled button (e.g. an unaffordable Buy) isn't clickable
             if (ve is Button) return true;
             foreach (var c in clickable) if (ve.ClassListContains(c)) return true;
             return false;
@@ -82,7 +83,8 @@ namespace Rovlem.Unity.UI
         readonly CursorFx overlay;
         string equippedId, tryId, shownId;
         Texture2D shown;
-        bool overButton;
+        bool overButton, focused = true, hasPointer;
+        Vector2 pointer;
 
         /// <param name="root">Panel root: the overlay goes here, above everything (tooltips included).</param>
         /// <param name="app">The themed ".app" element: the effect colours are read inside it so themes reach them.</param>
@@ -92,21 +94,24 @@ namespace Rovlem.Unity.UI
             root.Add(overlay);
             root.RegisterCallback<PointerMoveEvent>(e =>
             {
-                overlay.Pointer = new Vector2(e.position.x, e.position.y);
-                overButton = false;
-                tryId = null;
-                for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
-                {
-                    if (!overButton && IsClickable(ve)) overButton = true;
-                    if (tryId == null && ve.ClassListContains("cursor-try")) tryId = ve.userData as string;
-                }
+                pointer = overlay.Pointer = new Vector2(e.position.x, e.position.y);
+                hasPointer = true;
             }, TrickleDown.TrickleDown);
+            // Off the window: nothing is hovered (else a tried cursor or the hover sprite sticks until the next move).
+            root.RegisterCallback<PointerLeaveEvent>(e => hasPointer = false);
             root.RegisterCallback<PointerDownEvent>(e => overlay.Click(new Vector2(e.position.x, e.position.y)), TrickleDown.TrickleDown);
         }
+
+        string hoverOf, hoverId;
 
         /// <summary>Every frame from UiRoot. <paramref name="game"/> null = the default (system pointer).</summary>
         public void Tick(Game game)
         {
+            UpdateHover();
+            // Some platforms put the system pointer back while the window is unfocused: set ours again on return.
+            bool nowFocused = Application.isFocused;
+            if (nowFocused && !focused) shown = null;
+            focused = nowFocused;
             var def = game != null ? game.EquippedCosmetic(CosmeticSlot.Cursor) : null;
             equippedId = def != null ? def.Id : null;
             string id = tryId ?? equippedId;
@@ -117,12 +122,27 @@ namespace Rovlem.Unity.UI
             Texture2D tex = null;
             if (overButton)
             {
-                var hover = Frames(id + "_hover");
+                if (hoverOf != id) { hoverOf = id; hoverId = id + "_hover"; } // built once per cursor, not every frame
+                var hover = Frames(hoverId);
                 if (hover.Length > 0) tex = hover[0];
             }
             if (tex == null && f.Length > 0) tex = f[look.Fps > 0 ? (int)(Time.unscaledTime * look.Fps) % f.Length : 0];
             Show(id, tex, look.Hotspot, look.Fx);
             overlay.Tick();
+        }
+
+        /// <summary>What's under the pointer, picked every frame rather than on pointer moves, so a card or button
+        /// that appears, disappears or gets disabled under a still pointer updates the cursor too.</summary>
+        void UpdateHover()
+        {
+            overButton = false;
+            tryId = null;
+            var picked = hasPointer && overlay.panel != null ? overlay.panel.Pick(pointer) : null;
+            for (var ve = picked; ve != null; ve = ve.parent)
+            {
+                if (!overButton && IsClickable(ve)) overButton = true;
+                if (tryId == null && ve.ClassListContains("cursor-try")) tryId = ve.userData as string;
+            }
         }
 
         void Show(string id, Texture2D tex, Vector2 hotspot, Effect fx)
@@ -212,12 +232,16 @@ namespace Rovlem.Unity.UI
                         Circle(p, c.Key, 4f + t * 18f);
                         break;
                     case CursorSkin.Effect.InkBlot:
-                        for (int i = 0; i < 5; i++)
-                        {
-                            float ang = i * 1.7f, r = i == 0 ? 0f : 3f + i;
-                            float s = i == 0 ? 5f : 2f;
-                            Box(p, c.Key.x + Mathf.Cos(ang) * r - s / 2f, c.Key.y + Mathf.Sin(ang) * r - s / 2f, s, Theme.With(a, 1f - t));
-                        }
+                        // A light rim under the dark ink (all rims first), so the blot shows on dark backgrounds too.
+                        for (int pass = 0; pass < 2; pass++)
+                            for (int i = 0; i < 5; i++)
+                            {
+                                float ang = i * 1.7f, r = i == 0 ? 0f : 3f + i;
+                                float s = i == 0 ? 5f : 2f;
+                                float bx = c.Key.x + Mathf.Cos(ang) * r - s / 2f, by = c.Key.y + Mathf.Sin(ang) * r - s / 2f;
+                                if (pass == 0) Box(p, bx - 1f, by - 1f, s + 2f, Theme.With(b, 0.8f * (1f - t)));
+                                else Box(p, bx, by, s, Theme.With(a, 1f - t));
+                            }
                         break;
                     case CursorSkin.Effect.Sparks:
                         for (int i = 0; i < 6; i++)

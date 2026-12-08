@@ -5,11 +5,6 @@ using Rovlem.Util;
 
 namespace Rovlem.Save
 {
-    /// <summary>
-    /// GameState &lt;-&gt; JSON. Every save carries "version"; older saves run through
-    /// <see cref="Migrations"/> step by step before being read, so old profiles keep loading.
-    /// To change the format: bump <see cref="CurrentVersion"/>, add a migration from the old number.
-    /// </summary>
     /// <summary>The save is fine but was written by a newer build: never treat it as corrupt.</summary>
     public sealed class SaveTooNewException : FormatException
     {
@@ -17,9 +12,14 @@ namespace Rovlem.Save
         public SaveTooNewException(long version) : base("Save is from a newer game version (" + version + ")") { Version = version; }
     }
 
+    /// <summary>
+    /// GameState &lt;-&gt; JSON. Every save carries "version"; older saves run through
+    /// <see cref="Migrations"/> step by step before being read, so old profiles keep loading.
+    /// To change the format: bump <see cref="CurrentVersion"/>, add a migration from the old number.
+    /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 5;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -69,7 +69,107 @@ namespace Rovlem.Save
                     }
                     d["queue"] = kept;
                 },
+                // v3 -> v4: Attack, Strength and Defence merge into Melee. Their XP adds up (nobody loses progress),
+                // and so do their statistics. Their pets and level achievements become Melee's (earliest kept, so no
+                // reward is paid twice), history columns merge, and the combat style is dropped.
+                [3] = d =>
+                {
+                    var skills = Json.GetObject(d, "skills");
+                    if (skills != null)
+                    {
+                        double xp = 0;
+                        bool any = false;
+                        foreach (var id in OldMeleeSkills)
+                        {
+                            object o;
+                            if (!skills.TryGetValue(id, out o)) continue;
+                            xp += Json.GetDouble(o as Dictionary<string, object>, "xp");
+                            skills.Remove(id);
+                            any = true;
+                        }
+                        if (any) skills[SkillIds.Melee] = new Dictionary<string, object> { { "xp", xp }, { "mastery", new Dictionary<string, object>() } };
+                    }
+
+                    var stats = Json.GetObject(d, "stats");
+                    if (stats != null)
+                        foreach (var key in new List<string>(stats.Keys))
+                            foreach (var id in OldMeleeSkills)
+                            {
+                                if (!key.StartsWith("skill.", StringComparison.Ordinal) || !key.EndsWith("." + id, StringComparison.Ordinal)) continue;
+                                string melee = key.Substring(0, key.Length - id.Length) + SkillIds.Melee;
+                                object prev;
+                                stats[melee] = (stats.TryGetValue(melee, out prev) ? Num(prev) : 0) + Num(stats[key]);
+                                stats.Remove(key);
+                            }
+
+                    var pets = Json.GetObject(d, "pets");
+                    if (pets != null) MergeEarliest(pets, "pet_", "", "found");
+                    var ach = Json.GetObject(d, "achievements");
+                    if (ach != null)
+                        foreach (var lvl in new[] { 10, 25, 50, 75, 99 }) MergeEarliest(ach, "lvl_", "_" + lvl, null);
+
+                    var hist = Json.GetObject(d, "history");
+                    var ids = hist != null ? Json.GetArray(hist, "skills") : null;
+                    if (ids != null)
+                    {
+                        // Column i of a sample row is at 4 + i. Old columns add into the first one, renamed to melee.
+                        int into = -1;
+                        var drop = new List<int>();
+                        for (int i = 0; i < ids.Count; i++)
+                            if (Array.IndexOf(OldMeleeSkills, ids[i] as string) >= 0) { if (into < 0) into = i; else drop.Add(i); }
+                        if (into >= 0)
+                        {
+                            ids[into] = SkillIds.Melee;
+                            var rows = Json.GetArray(hist, "samples");
+                            if (rows != null)
+                                foreach (var o in rows)
+                                {
+                                    var r = o as List<object>;
+                                    if (r == null || 4 + into >= r.Count) continue;
+                                    double sum = Num(r[4 + into]);
+                                    foreach (int i in drop) if (4 + i < r.Count) sum += Num(r[4 + i]);
+                                    r[4 + into] = sum;
+                                    for (int k = drop.Count - 1; k >= 0; k--) if (4 + drop[k] < r.Count) r.RemoveAt(4 + drop[k]);
+                                }
+                            for (int k = drop.Count - 1; k >= 0; k--) ids.RemoveAt(drop[k]);
+                        }
+                    }
+
+                    var combat = Json.GetObject(d, "combat");
+                    if (combat != null) combat.Remove("style");
+                },
+                // v4 -> v5: Hitpoints starts at level 1 (100 HP a level) instead of 10 (10 HP a level).
+                // Take away the old free start so only XP earned by fighting is kept.
+                [4] = d =>
+                {
+                    var skills = Json.GetObject(d, "skills");
+                    var hp = skills != null ? Json.GetObject(skills, SkillIds.Hitpoints) : null;
+                    if (hp == null) return;
+                    hp["xp"] = Math.Max(0, Json.GetDouble(hp, "xp") - XpTable.XpForLevel(GameRules.OldStartingHitpointsLevel));
+                },
             };
+
+        /// <summary>Skills merged into Melee by the v3 -> v4 migration.</summary>
+        static readonly string[] OldMeleeSkills = { "attack", "strength", "defence" };
+
+        /// <summary>v3 -> v4: replace prefix+old+suffix entries with one prefix+melee+suffix entry, keeping the earliest.
+        /// Entries are timestamps, or objects holding one under <paramref name="timeKey"/>.</summary>
+        static void MergeEarliest(Dictionary<string, object> d, string prefix, string suffix, string timeKey)
+        {
+            object best = null;
+            DateTime bestTime = DateTime.MaxValue;
+            foreach (var id in OldMeleeSkills)
+            {
+                object o;
+                string key = prefix + id + suffix;
+                if (!d.TryGetValue(key, out o)) continue;
+                d.Remove(key);
+                var t = ParseTime(timeKey == null ? o as string : Json.GetString(o as Dictionary<string, object>, timeKey));
+                if (best == null || t < bestTime) { best = o; bestTime = t; }
+            }
+            string melee = prefix + SkillIds.Melee + suffix;
+            if (best != null && !d.ContainsKey(melee)) d[melee] = best;
+        }
 
         static void MigrateQueueStep(Dictionary<string, object> e)
         {
@@ -138,6 +238,12 @@ namespace Rovlem.Save
             d["upgrades"] = ups;
 
             d["locked"] = new List<object>(s.LockedItems);
+            var bankTabs = new List<object>();
+            foreach (var t in s.BankTabs)
+                bankTabs.Add(new Dictionary<string, object> { { "name", t.Name }, { "icon", t.IconId }, { "items", new List<object>(t.Items) } });
+            d["bankTabs"] = bankTabs;
+            d["bankOrder"] = new List<object>(s.BankOrder);
+            d["bankPlaceholders"] = s.BankPlaceholders;
 
             var mats = new Dictionary<string, object>();
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
@@ -189,7 +295,7 @@ namespace Rovlem.Save
 
             d["combat"] = new Dictionary<string, object>
             {
-                { "style", s.CombatStyle.ToString() }, { "food", s.FoodItemId }, { "hp", s.PlayerHp },
+                { "food", s.FoodItemId }, { "hp", s.PlayerHp },
             };
             // Additive: saves without it load with nothing worn, so no version bump.
             var gear = new Dictionary<string, object>();
@@ -199,6 +305,18 @@ namespace Rovlem.Save
             foreach (var kv in s.Totems)
                 if (kv.Value.Charges > 0) totems[kv.Key.ToString()] = new Dictionary<string, object> { { "item", kv.Value.ItemId }, { "charges", (long)kv.Value.Charges } };
             d["totems"] = totems;
+            // Additive too: saves without it load with every skill point unspent.
+            var talents = new Dictionary<string, object>();
+            foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
+            d["talents"] = talents;
+            // Additive: saves without it open areas from their kills when loaded (Areas.Refresh).
+            var areas = new List<string>(s.Areas);
+            areas.Sort(StringComparer.Ordinal);
+            d["areas"] = new List<object>(areas);
+            // Additive: saves without it load with no overtime.
+            var overtime = new Dictionary<string, object>();
+            foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
+            d["overtime"] = overtime;
             return Json.Write(d);
         }
 
@@ -309,6 +427,20 @@ namespace Rovlem.Save
 
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
+            var bankTabs = Json.GetArray(d, "bankTabs");
+            if (bankTabs != null)
+                foreach (var o in bankTabs)
+                {
+                    var td = o as Dictionary<string, object>;
+                    if (td == null) continue;
+                    var t = new BankTab { Name = Json.GetString(td, "name") ?? "Tab", IconId = Json.GetString(td, "icon") };
+                    var items = Json.GetArray(td, "items");
+                    if (items != null) foreach (var it in items) if (it is string && !t.Items.Contains((string)it)) t.Items.Add((string)it);
+                    s.BankTabs.Add(t);
+                }
+            var bankOrder = Json.GetArray(d, "bankOrder");
+            if (bankOrder != null) foreach (var o in bankOrder) if (o is string) s.BankOrder.Add((string)o);
+            s.BankPlaceholders = Json.GetBool(d, "bankPlaceholders", true);
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
@@ -371,8 +503,6 @@ namespace Rovlem.Save
             var c = Json.GetObject(d, "combat");
             if (c != null)
             {
-                CombatStyle style;
-                if (Enum.TryParse(Json.GetString(c, "style", "Attack"), out style)) s.CombatStyle = style;
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
             }
@@ -383,6 +513,15 @@ namespace Rovlem.Save
                     EquipSlot slot;
                     if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Equipment[slot] = (string)kv.Value;
                 }
+            var areaIds = Json.GetArray(d, "areas");
+            if (areaIds != null) foreach (var o in areaIds) if (o is string) s.Areas.Add((string)o);
+            var tal = Json.GetObject(d, "talents");
+            if (tal != null)
+                foreach (var kv in tal)
+                {
+                    int rank = Json.GetInt(tal, kv.Key);
+                    if (rank > 0) s.Talents[kv.Key] = rank;
+                }
             var tot = Json.GetObject(d, "totems");
             if (tot != null)
                 foreach (var kv in tot)
@@ -392,6 +531,13 @@ namespace Rovlem.Save
                     int charges = Json.GetInt(e, "charges");
                     if (e != null && charges > 0 && Enum.TryParse(kv.Key, out kind))
                         s.Totems[kind] = new ActiveTotem { ItemId = Json.GetString(e, "item"), Charges = charges };
+                }
+            var ot = Json.GetObject(d, "overtime");
+            if (ot != null)
+                foreach (var kv in ot)
+                {
+                    double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(ot, kv.Key));
+                    if (left > 0) s.Overtime[kv.Key] = left;
                 }
             return s;
         }
@@ -427,6 +573,7 @@ namespace Rovlem.Save
             DateTime t;
             if (s != null && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out t))
                 return DateTime.SpecifyKind(t, DateTimeKind.Utc);
+            // A missing or unreadable date counts as "now": the safe side for lastSavedUtc (no offline time granted).
             return DateTime.UtcNow;
         }
 

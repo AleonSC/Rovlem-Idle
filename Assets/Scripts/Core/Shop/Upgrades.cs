@@ -5,12 +5,16 @@ namespace Rovlem
 {
     public enum UpgradeKind
     {
-        /// <summary>Tool tier: cuts action time. Only the best owned tier counts.</summary>
+        /// <summary>Tool tier: +Value speed. Every owned tier stacks (bronze to starsteel: +50%).</summary>
         Tool,
         /// <summary>Repeatable "know-how": +Value speed per level, cost grows each level.</summary>
         Efficiency,
         /// <summary>Extra worker: each adds Value workers; progress speed scales with the worker count.</summary>
         Worker,
+        /// <summary>Processing only, repeatable: +Value chance per level to keep a recipe's inputs.</summary>
+        Thrift,
+        /// <summary>Processing only, repeatable: +Value chance per level to double a recipe's output.</summary>
+        Surplus,
     }
 
     /// <summary>
@@ -31,10 +35,13 @@ namespace Rovlem
         /// <summary>Cost multiplier per level already owned (repeatables).</summary>
         public double CostGrowth { get; set; }
         public int MaxLevel { get; set; }
-        /// <summary>Tool: action time cut (0.10 = -10%). Efficiency: speed per level. Worker: workers added.</summary>
+        /// <summary>Tool: speed added (0.10 = +10%). Efficiency: speed per level. Worker: workers added.
+        /// Thrift / Surplus: chance per level to keep inputs / double output.</summary>
         public double Value { get; set; }
         /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel" (art and scene visuals use it).</summary>
         public string Material { get; set; }
+        /// <summary>True for upgrades bought many times (know-how, thrift, surplus).</summary>
+        public bool Repeatable { get { return MaxLevel > 1; } }
         /// <summary>Items used up when buying, besides coins (tools: bars of their metal).</summary>
         public readonly List<ItemStack> Materials = new List<ItemStack>();
 
@@ -45,24 +52,56 @@ namespace Rovlem
             MaxLevel = 1;
         }
 
+        /// <summary>Shop group / wiki type name of a kind.</summary>
+        public static string KindName(UpgradeKind k)
+        {
+            switch (k)
+            {
+                case UpgradeKind.Tool: return "Tool";
+                case UpgradeKind.Worker: return "Worker";
+                case UpgradeKind.Efficiency: return "Know-how";
+                case UpgradeKind.Thrift: return "Thrift";
+                default: return "Surplus";
+            }
+        }
+
         public long CostAt(int ownedLevel)
         {
             return (long)Math.Round(BaseCost * Math.Pow(CostGrowth, ownedLevel));
         }
     }
 
-    /// <summary>A skill's speed from the shop. Action time is divided by SpeedMultiplier.</summary>
+    /// <summary>
+    /// A skill's boosts from the shop. Action time is divided by SpeedMultiplier; processing recipes also get
+    /// KeepChance / DoubleChance on top of mastery's.
+    /// </summary>
     public struct SkillBoosts
     {
         public int Workers;
-        public double ToolCut;
+        /// <summary>Sum of every owned tool tier's speed.</summary>
+        public double ToolBonus;
+        public int Tools;
+        /// <summary>Best tool owned (its metal shows in the work scene), or null.</summary>
         public UpgradeDef Tool;
         public int EfficiencyLevels;
         public double EfficiencyBonus;
+        public double KeepChance;
+        public double DoubleChance;
+        /// <summary>Overtime is running: each hired worker works GameRules.OvertimeWorkerBonus faster.</summary>
+        public bool Overtime;
+
+        /// <summary>Hired workers (not counting you).</summary>
+        public int Hired { get { return Math.Max(0, Workers - 1); } }
+
+        /// <summary>Workers' combined output: you count 1, each hired worker 1 (1.5 on overtime).</summary>
+        public double WorkerPower
+        {
+            get { return 1 + Hired * (Overtime ? 1 + GameRules.OvertimeWorkerBonus : 1); }
+        }
 
         public double SpeedMultiplier
         {
-            get { return Math.Max(1, Workers) * (1 + EfficiencyBonus) / Math.Max(0.05, 1 - ToolCut); }
+            get { return WorkerPower * (1 + EfficiencyBonus) * (1 + ToolBonus); }
         }
 
         public static SkillBoosts Of(GameContent content, GameState state, string skillId)
@@ -75,7 +114,9 @@ namespace Rovlem
                 switch (u.Kind)
                 {
                     case UpgradeKind.Tool:
-                        if (u.Value > b.ToolCut) { b.ToolCut = u.Value; b.Tool = u; }
+                        b.ToolBonus += u.Value;
+                        b.Tools++;
+                        if (b.Tool == null || u.Value >= b.Tool.Value) b.Tool = u; // list is in tier order: last owned wins
                         break;
                     case UpgradeKind.Efficiency:
                         b.EfficiencyLevels += lvl;
@@ -84,8 +125,15 @@ namespace Rovlem
                     case UpgradeKind.Worker:
                         b.Workers += (int)Math.Round(u.Value * lvl);
                         break;
+                    case UpgradeKind.Thrift:
+                        b.KeepChance += u.Value * lvl;
+                        break;
+                    case UpgradeKind.Surplus:
+                        b.DoubleChance += u.Value * lvl;
+                        break;
                 }
             }
+            b.Overtime = b.Hired > 0 && state.OvertimeLeft(skillId) > 0;
             return b;
         }
     }

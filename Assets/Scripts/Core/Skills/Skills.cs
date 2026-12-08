@@ -10,16 +10,18 @@ namespace Rovlem
         Gathering,
         /// <summary>Nodes turn input items into output items (smithing, cooking).</summary>
         Processing,
-        /// <summary>No nodes; trained by fighting (attack, strength, defence, hitpoints).</summary>
+        /// <summary>No nodes; trained by fighting (melee, ranged, magic, hitpoints).</summary>
         Combat,
     }
 
     /// <summary>Ids the code relies on directly. Everything else is data.</summary>
     public static class SkillIds
     {
-        public const string Attack = "attack";
-        public const string Strength = "strength";
-        public const string Defence = "defence";
+        /// <summary>Melee: one skill for accuracy, max hit and evasion (was Attack, Strength and Defence before save v4).</summary>
+        public const string Melee = "melee";
+        /// <summary>Ranged (bows) and Magic (staves): the other two combat styles (CombatStyle.cs).</summary>
+        public const string Ranged = "ranged";
+        public const string Magic = "magic";
         public const string Hitpoints = "hitpoints";
     }
 
@@ -33,6 +35,8 @@ namespace Rovlem
         // ---- Presentation (plain data; the Unity layer reads it). Validate() requires each one. ----
         /// <summary>UI colour, "#rrggbb": badges, XP bars, card edges.</summary>
         public string Color { get; set; }
+        /// <summary>What the UI uses for a skill it doesn't know (gold).</summary>
+        public const string DefaultColor = "#d9ad55";
         /// <summary>Non-combat: work-scene clip verb, "player_&lt;verb&gt;" in Anim (anim.py SKILL_VERB).</summary>
         public string Verb { get; set; }
         /// <summary>Non-combat: scene caption "Click to &lt;phrase&gt;&lt;node name&gt;" ("chop the ").</summary>
@@ -185,6 +189,12 @@ namespace Rovlem
 
         /// <summary>Levels where a step bonus unlocks (action time; keeping materials starts at 50).</summary>
         public static readonly int[] Milestones = { 25, 50, 75, 99 };
+
+        /// <summary>Mastery levels worth telling the player about: every 10th and each milestone.</summary>
+        public static bool WorthAnnouncing(int masteryLevel)
+        {
+            return masteryLevel % 10 == 0 || Array.IndexOf(Milestones, masteryLevel) >= 0;
+        }
 
         /// <summary>The next milestone above <paramref name="masteryLevel"/>, or 0 at 99.</summary>
         public static int NextMilestone(int masteryLevel)

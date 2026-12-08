@@ -237,18 +237,21 @@ namespace Rovlem
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
             { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
-            { WikiKind.Node, new[] { "Skill", "Level needed", "Action time", "XP per action", "Mastery" } },
-            { WikiKind.Monster, null },
-            { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
+            { WikiKind.Node, new[] { "Level needed", "Action time", "XP per action", "Mastery" } },
+            { WikiKind.Monster, new[] { "Hitpoints", "Max hit", "Attacks every", "Time per kill" } },
+            { WikiKind.Pet, new[] { "Bonus", "Drop rate", "Found" } },
+            { WikiKind.Skill, new[] { "Your level", "XP", "Time trained" } },
+            { WikiKind.Upgrade, new[] { "Level needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
         };
 
         /// <summary>
         /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
         /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
         /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
-        /// Items are simpler: the category as subtitle, no summary, and sources/uses as bare names
-        /// ("Fishing: Shrimp Spot") with no detail.
-        /// Null for an unknown entry or a kind without cards (skills, upgrades).
+        /// Every card is simple: a short subtitle (category / skill / skill type / "Monster" / "Pet" / upgrade type + skill), no summary, and lists as bare names
+        /// ("Fishing: Shrimp Spot", "10 × Logs") with no detail. Pickpocketing odds keep their values. Upgrades keep
+        /// their description as the summary: it is what they do.
+        /// Null for an unknown entry or a kind without cards.
         /// </summary>
         public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
         {
@@ -258,8 +261,24 @@ namespace Rovlem
             if (e == null) return null;
             var full = Page(e, game);
             bool item = kind == WikiKind.Item;
-            var tip = new WikiPage { Entry = e, Summary = item ? null : full.Summary };
+            var node = kind == WikiKind.Node ? FindNode(id) : null;
+            bool monster = kind == WikiKind.Monster;
+            bool pet = kind == WikiKind.Pet;
+            var upgrade = kind == WikiKind.Upgrade ? c.Upgrade(id) : null;
+            var skill = kind == WikiKind.Skill ? c.Skill(id) : null;
+            bool simple = item || node != null || monster || pet || skill != null;
+            var tip = new WikiPage { Entry = e, Summary = simple ? null : full.Summary };
+            if (upgrade != null)
+            {
+                var us = c.Skill(upgrade.SkillId);
+                string type = UpgradeDef.KindName(upgrade.Kind);
+                tip.Subtitle = type + (us != null ? " · " + us.Name : "");
+            }
             if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
+            if (node != null) tip.Subtitle = c.Skill(node.SkillId) != null ? c.Skill(node.SkillId).Name : null;
+            if (monster) tip.Subtitle = "Monster";
+            if (pet) tip.Subtitle = "Pet";
+            if (skill != null) tip.Subtitle = skill.Kind + " skill";
             foreach (var sec in full.Sections)
             {
                 var keep = tip.NewSection(sec.Title);
@@ -271,14 +290,62 @@ namespace Rovlem
                     if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
                     continue;
                 }
-                for (int i = 0; i < sec.Lines.Count && i < perSection; i++)
+                bool bare = simple && sec.Title != "Pickpocketing";
+                var lines = sec.Lines;
+                if (node != null && sec.Title == "Needs")
                 {
-                    var l = sec.Lines[i];
-                    keep.Lines.Add(item ? new WikiLine(l.Label, "", l.Link, l.Tone) : Short(l));
+                    lines = new List<WikiLine>();
+                    foreach (var i in node.Inputs)
+                        lines.Add(new WikiLine(i.Count + " × " + ItemName(i.ItemId), "", Find(WikiKind.Item, i.ItemId),
+                            game.State.Bank.Count(i.ItemId) >= i.Count ? 0 : ToneBad));
                 }
-                if (sec.Lines.Count > perSection) keep.Add("+" + (sec.Lines.Count - perSection) + " more", item ? "" : "see the wiki");
+                if (node != null) lines = lines.FindAll(l => l.Label != "Selling it all");
+                for (int i = 0; i < lines.Count && i < perSection; i++)
+                {
+                    var l = lines[i];
+                    keep.Lines.Add(bare ? new WikiLine(l.Label, "", l.Link, l.Tone) : Short(l));
+                }
+                if (lines.Count > perSection) keep.Add("+" + (lines.Count - perSection) + " more", bare ? "" : "see the wiki");
             }
             tip.Sections.RemoveAll(x => x.Lines.Count == 0);
+            return tip;
+        }
+
+        /// <summary>
+        /// Hover card for an achievement (achievements aren't wiki entries): the category as subtitle, the
+        /// description as summary (it says what to do), then progress or the unlock date, and the reward.
+        /// Null for an unknown id.
+        /// </summary>
+        public WikiPage AchievementTip(string id, Game game)
+        {
+            var a = c.Achievement(id);
+            if (a == null) return null;
+            var st = game.State;
+            var tip = new WikiPage { Entry = new WikiEntry { Id = a.Id, Name = a.Name, SkillId = a.SkillId }, Subtitle = a.Category + " achievement", Summary = a.Description };
+            var o = tip.NewSection("Overview");
+            DateTime when;
+            if (st.Achievements.TryGetValue(a.Id, out when))
+                o.Add("Unlocked", when.ToString("d MMM yyyy", CultureInfo.InvariantCulture), null, ToneGood);
+            else
+                o.Add("Progress", Format.Compact(Math.Min(a.Value(st), a.Target)) + " / " + Format.Compact(a.Target));
+            if (a.RewardCoins > 0) o.Add("Reward", Format.Compact(a.RewardCoins) + "g");
+            return tip;
+        }
+
+        /// <summary>
+        /// Hover card for a cosmetic (cosmetics aren't wiki entries): the slot as subtitle, the description as
+        /// summary, then whether you have it (equipped / owned) or what it costs. Null for an unknown id.
+        /// </summary>
+        public WikiPage CosmeticTip(string id, Game game)
+        {
+            var cos = c.Cosmetic(id);
+            if (cos == null) return null;
+            var tip = new WikiPage { Entry = new WikiEntry { Id = cos.Id, Name = cos.Name }, Subtitle = cos.Slot.ToString(), Summary = cos.Description };
+            var o = tip.NewSection("Overview");
+            if (game.EquippedCosmetic(cos.Slot) == cos) o.Add("Status", "Equipped", null, ToneGood);
+            else if (game.OwnsCosmetic(cos.Id)) o.Add("Status", "Owned", null, ToneGood);
+            else if (cos.Cost > 0) o.Add("Costs", Format.Compact(cos.Cost) + "g", null, game.State.Coins >= cos.Cost ? 0 : ToneBad);
+            else o.Add("Status", "Unlocked elsewhere");
             return tip;
         }
 
@@ -332,8 +399,10 @@ namespace Rovlem
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
-                var sk = c.Skill(e.SkillId);
-                o.Add("Requires", (sk != null ? sk.Name : e.SkillId) + " level " + e.Level, Find(WikiKind.Skill, e.SkillId), st.Level(e.SkillId) >= e.Level ? 0 : ToneBad);
+                if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
+                    o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
+                        + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
+                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
             }
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
@@ -396,6 +465,25 @@ namespace Rovlem
             var pet = c.PetForSkill(s.Id);
             if (pet != null) o.Add("Pet", pet.Name + (st.Pets.ContainsKey(pet.Id) ? "  ·  found" : "  ·  not found yet"), Find(WikiKind.Pet, pet.Id), st.Pets.ContainsKey(pet.Id) ? ToneGood : 0);
 
+            if (CombatStyle.IsStyle(s.Id))
+            {
+                p.Summary = s.Name + " is a combat style: wear a " + s.Name + " weapon to fight with it. It trains by fighting.";
+                o.Add("Attacks every", Format.Seconds(CombatStyle.AttackSeconds(s.Id)) + "  ·  ×" + CombatStyle.DamageMultiplier(s.Id).ToString("0.##", CultureInfo.InvariantCulture) + " max hit");
+                o.Add("Skill points", Talents.PointsFree(c, st, s.Id) + " to spend  ·  " + Talents.PointsSpent(c, st, s.Id) + " spent  ·  1 every "
+                    + GameRules.LevelsPerSkillPoint + " levels", null, Talents.PointsFree(c, st, s.Id) > 0 ? ToneGood : 0);
+                var ws = p.NewSection("Weapons");
+                foreach (var it in c.ItemList)
+                    if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == s.Id)
+                        ws.Add(it.Name, "Lv " + it.Equip.Level + "  ·  " + Gear.Describe(it.Equip), Find(WikiKind.Item, it.Id), ss.Level >= it.Equip.Level ? 0 : ToneBad);
+                var ts = p.NewSection("Skill tree (Combat → Skill trees)");
+                foreach (var t in c.TalentsFor(s.Id))
+                {
+                    int rank = Talents.Rank(st, t.Id);
+                    var req = c.Talent(t.Requires);
+                    ts.Add(t.Name + "  " + rank + "/" + t.MaxRank, t.Describe(1) + " per rank" + (req != null ? "  ·  needs " + req.Name + " " + t.RequiresRank : ""), null, rank > 0 ? ToneGood : 0);
+                }
+            }
+
             if (s.Nodes.Count > 0)
             {
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
@@ -430,15 +518,15 @@ namespace Rovlem
             o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
             o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
             o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action");
-            o.Add("Double output chance", Pct(Mastery.DoubleChance(m)));
-            if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(Mastery.PreserveChance(m)));
+            o.Add("Double output chance", Pct(g.DoubleChance(n)) + "  (mastery + shop)");
+            if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(g.KeepChance(n)) + "  (mastery + shop)");
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
                 p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught hurts and stuns you.";
                 var t = p.NewSection("Pickpocketing");
                 t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (50% at level " + n.LevelRequired + ", +1% per level, +0.5% per mastery, up to 100%)");
-                t.Add("When caught", "1–" + n.Theft.MaxHit + " damage and stunned for " + Format.Seconds(n.Theft.StunSeconds));
+                t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " damage (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
 
@@ -486,14 +574,24 @@ namespace Rovlem
         void MonsterPage(WikiPage p, MonsterDef m, Game g)
         {
             var st = g.State;
-            p.Summary = m.Name + " is a monster you can fight in Combat.";
+            var area = c.AreaOf(m.Id);
+            p.Summary = m.Name + " is a monster you can fight in Combat" + (area != null ? ", in the " + area.Name + "." : ".");
             var o = p.NewSection("Stats");
+            if (area != null)
+            {
+                string lockedWhy = Areas.Locked(c, st, m);
+                o.Add("Area", area.Name + (area.Leagues > 0 ? " (" + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town)" : " (in town)"),
+                    null, lockedWhy == null ? 0 : ToneBad);
+                if (lockedWhy != null) o.Add("Locked", lockedWhy.Substring(lockedWhy.IndexOf(':') + 2), null, ToneBad);
+            }
             o.Add("Hitpoints", m.Hitpoints.ToString());
             o.Add("Max hit", m.MaxHit.ToString());
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());
-            o.Add("You hit it", Pct(CombatFormulas.PlayerHitChance(c, st, m)) + " of swings, up to " + CombatFormulas.PlayerMaxHit(c, st));
+            var style = c.Skill(CombatStyle.Of(c, st));
+            o.Add("You hit it", Pct(CombatFormulas.PlayerHitChance(c, st, m)) + " of attacks, up to " + CombatFormulas.PlayerMaxHit(c, st)
+                + (style != null ? " with " + style.Name : ""));
             o.Add("It hits you", Pct(CombatFormulas.MonsterHitChance(c, st, m)) + " of swings");
             o.Add("Time per kill", "about " + Format.Seconds(CombatFormulas.SecondsPerKill(c, st, m)) + " at your levels and gear");
             double kills = st.Stats.Get(Stat.Kills(m.Id));
@@ -526,7 +624,7 @@ namespace Rovlem
             p.Summary = u.Description + ".";
             var o = p.NewSection("Overview");
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
-            o.Add("Type", u.Kind == UpgradeKind.Tool ? "Tool (only your best tool counts)" : u.Kind == UpgradeKind.Worker ? "Worker" : "Know-how (repeatable)");
+            o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
             if (u.Requires != null)
             {
@@ -547,7 +645,10 @@ namespace Rovlem
                 for (int i = lvl; i < u.MaxLevel; i++) all += u.CostAt(i);
                 o.Add("Cost to max", Format.Whole(all) + "g");
             }
-            o.Add("Your " + s.Name + " speed", "×" + g.Boosts(s.Id).SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
+            var b = g.Boosts(s.Id);
+            if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Pct(b.KeepChance));
+            else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop double chance", Pct(b.DoubleChance));
+            else o.Add("Your " + s.Name + " speed", "×" + b.SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
         static string Article(string word)

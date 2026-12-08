@@ -32,6 +32,51 @@ namespace Rovlem.Unity.UI
             UiRoot.After(lifetime + 0.4f, () => t.RemoveFromHierarchy());
         }
 
+        /// <summary>
+        /// Level-up toast: the skill icon pops in with a glint, the level number flips from the old to the new one and
+        /// a small bar fills to the progress into the new level. Motion is USS transitions (".lvl-*").
+        /// </summary>
+        public void ShowLevelUp(string skillName, Texture2D icon, Color accent, int level, float progress)
+        {
+            var t = Ui.Div("toast", "toast-levelup");
+            var tile = Ui.Div("lvl-icon");
+            tile.style.borderBottomColor = accent;
+            tile.Add(Art.Sprite(icon, 40, skillName, "lvl-icon-sprite"));
+            var glint = Ui.Div("lvl-glint");
+            tile.Add(glint);
+            t.Add(tile);
+
+            var col = Ui.Div("lvl-col");
+            col.Add(Ui.Text(skillName.ToUpperInvariant() + " LEVEL UP", "lvl-label"));
+            var line = Ui.Div("lvl-line");
+            line.Add(Ui.Text("Level", "lvl-word"));
+            var window = Ui.Div("lvl-window");
+            var flip = Ui.Div("lvl-flip");
+            flip.Add(Ui.Text((level - 1).ToString(), "lvl-num"));
+            flip.Add(Ui.Text(level.ToString(), "lvl-num", "lvl-num-new"));
+            window.Add(flip);
+            line.Add(window);
+            col.Add(line);
+            var track = Ui.Div("lvl-track");
+            var fill = Ui.Div("lvl-fill");
+            track.Add(fill);
+            col.Add(track);
+            t.Add(col);
+
+            Root.Add(t);
+            live.Enqueue(t);
+            while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
+
+            UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
+            UiRoot.After(0.15f, () => tile.AddToClassList("lvl-icon-pop"));
+            UiRoot.After(0.3f, () => glint.AddToClassList("lvl-glint-on"));
+            UiRoot.After(0.45f, () => glint.RemoveFromClassList("lvl-glint-on"));
+            UiRoot.After(0.4f, () => flip.AddToClassList("lvl-flipped"));
+            UiRoot.After(0.6f, () => fill.style.width = Length.Percent(Mathf.Clamp01(progress) * 100f));
+            UiRoot.After(Lifetime, () => t.RemoveFromClassList("toast-in"));
+            UiRoot.After(Lifetime + 0.4f, () => t.RemoveFromHierarchy());
+        }
+
         /// <summary>Add a step to the queue and say so.</summary>
         public void Enqueue(Game game, QueueEntry entry)
         {
