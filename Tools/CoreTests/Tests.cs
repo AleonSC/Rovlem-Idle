@@ -586,6 +586,10 @@ static class Tests
         bool heals = false;
         foreach (var sec in bread.Sections) foreach (var l in sec.Lines) if (l.Label == "Heals") heals = true;
         Check(heals, "food shows healing");
+        // Simple item cards: category only under the name, no summary, bare source/use names, no "Selling" use.
+        Check(tip.Subtitle == "Resource" && tip.Summary == null, "item card subtitle/summary: " + tip.Subtitle + " / " + tip.Summary);
+        Check(all.Contains("Where to get it|Mining: Copper Rock|\n") || all.Contains("Where to get it|Mining: Copper Rock|") && !all.Contains("Where to get it|Mining: Copper Rock|Lv"), "bare source: " + all);
+        Check(!all.Contains("Used for|Selling"), "no selling use: " + all);
     }
 
     static string TipText(WikiPage tip)
