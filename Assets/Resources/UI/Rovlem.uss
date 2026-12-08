@@ -47,6 +47,8 @@
 
 /* Content colours (not per theme, but a theme may override them too). */
 :root {
+    /* Background cosmetics: tint that darkens the busy tiles ~30% so small text on them stays readable. */
+    --bg-tile-dim: #b3b3b3;
     --pet: #e7a2a8;
     --pet-light: #ffd9de;
     --pet-bg: #3a2a2c;
@@ -1311,7 +1313,27 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bg_runes .content, .bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_hex .content, .bg_neon_rain .content,
 .bg-swatch { background-repeat: repeat repeat; }
 .bg-swatch { width: 150px; height: 72px; border-radius: 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); background-size: 64px 64px; overflow: hidden; }
-.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
+
+/* Readability on background cosmetics: busy/light tiles are darkened (preview too), and text that sits straight on
+   the background gets a soft black shadow. */
+.bg_cobble .content, .bg-swatch.bg_cobble,
+.bg_keep_wall .content, .bg-swatch.bg_keep_wall,
+.bg_leather .content, .bg-swatch.bg_leather,
+.bg_parchment .content, .bg-swatch.bg_parchment,
+.bg_planks .content, .bg-swatch.bg_planks,
+.bg_scales .content, .bg-swatch.bg_scales { -unity-background-image-tint-color: var(--bg-tile-dim); }
+.bg_cobble .content .dim, .bg_cobble .content .hint, .bg_cobble .content .section-title, .bg_cobble .content .h1,
+.bg_parchment .content .dim, .bg_parchment .content .hint, .bg_parchment .content .section-title, .bg_parchment .content .h1,
+.bg_planks .content .dim, .bg_planks .content .hint, .bg_planks .content .section-title, .bg_planks .content .h1,
+.bg_scales .content .dim, .bg_scales .content .hint, .bg_scales .content .section-title, .bg_scales .content .h1,
+.bg_keep_wall .content .dim, .bg_keep_wall .content .hint, .bg_keep_wall .content .section-title, .bg_keep_wall .content .h1,
+.bg_leather .content .dim, .bg_leather .content .hint, .bg_leather .content .section-title, .bg_leather .content .h1,
+.bg_runes .content .dim, .bg_runes .content .hint, .bg_runes .content .section-title, .bg_runes .content .h1,
+.bg_embers .content .dim, .bg_embers .content .hint, .bg_embers .content .section-title, .bg_embers .content .h1,
+.bg_night_sky .content .dim, .bg_night_sky .content .hint, .bg_night_sky .content .section-title, .bg_night_sky .content .h1,
+.bg_synthwave .content .dim, .bg_synthwave .content .hint, .bg_synthwave .content .section-title, .bg_synthwave .content .h1,
+.bg_hex .content .dim, .bg_hex .content .hint, .bg_hex .content .section-title, .bg_hex .content .h1,
+.bg_neon_rain .content .dim, .bg_neon_rain .content .hint, .bg_neon_rain .content .section-title, .bg_neon_rain .content .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
 .bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_neon_rain .content { background-size: 64px 64px; }
 
 /* CosmeticFx layers: drawn in C# (Painter2D), coloured here. "color" is the main colour, "border-left-color" the
