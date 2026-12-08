@@ -1805,9 +1805,11 @@ def pet_owl():
         c.circle(0.40, 0.40, 0.02, (20, 14, 10, 255))
         c.circle(0.60, 0.40, 0.02, (20, 14, 10, 255))
         c.poly([(0.47, 0.46), (0.53, 0.46), (0.50, 0.54)], hexc("#e8a533"))  # beak
-        c.poly([(0.30, 0.14), (0.50, -0.02), (0.70, 0.14)], hexc("#6a3fb0"))  # wizard hat
-        c.rect(0.28, 0.12, 0.72, 0.16, hexc("#4f2f88"))
-        c.rect(0.48, 0.04, 0.52, 0.08, hexc("#f2d23c"))  # star
+        for side in (-1, 1):  # a tiny wizard hat on each ear tuft, tipped outwards
+            x = 0.50 + side * 0.20
+            c.poly([(x - 0.10, 0.26), (x + side * 0.09, 0.04), (x + 0.10, 0.26)], hexc("#6a3fb0"))
+            c.rect(x - 0.12, 0.24, x + 0.12, 0.29, hexc("#4f2f88"))  # brim
+            c.rect(x + side * 0.03 - 0.02, 0.15, x + side * 0.03 + 0.02, 0.19, hexc("#f2d23c"))  # star
         c.line([(0.36, 0.90), (0.36, 0.96)], dark, 0.03)
         c.line([(0.64, 0.90), (0.64, 0.96)], dark, 0.03)
     return draw
