@@ -574,11 +574,24 @@ namespace Rovlem
             return true;
         }
 
-        /// <summary>Delete a tab; its items just go back to being untabbed.</summary>
+        /// <summary>Delete a tab; its items (and placeholders) go to the end of the untabbed slots.</summary>
         public bool RemoveBankTab(int index)
         {
             if (index < 0 || index >= State.BankTabs.Count) return false;
+            State.BankOrder.AddRange(State.BankTabs[index].Items);
             State.BankTabs.RemoveAt(index);
+            return true;
+        }
+
+        /// <summary>Move a tab from one place to another (drag and drop).</summary>
+        public bool MoveBankTabTo(int from, int to)
+        {
+            var list = State.BankTabs;
+            if (from < 0 || from >= list.Count || to < 0 || to >= list.Count) return false;
+            if (from == to) return true;
+            var t = list[from];
+            list.RemoveAt(from);
+            list.Insert(to, t);
             return true;
         }
 
@@ -600,12 +613,96 @@ namespace Rovlem
             return -1;
         }
 
-        /// <summary>File an item in a tab (taking it out of any other), or -1 to take it out of all.</summary>
-        public void SetItemBankTab(string itemId, int index)
+        /// <summary>File an item at the end of a tab, or -1 for the untabbed slots.</summary>
+        public void SetItemBankTab(string itemId, int index) { MoveBankItem(itemId, index, -1); }
+
+        /// <summary>The slot list of a custom tab, or of the untabbed items for -1 (read <see cref="BankSlots"/> instead).</summary>
+        List<string> SlotList(int tab)
+        {
+            return tab >= 0 && tab < State.BankTabs.Count ? State.BankTabs[tab].Items : State.BankOrder;
+        }
+
+        /// <summary>
+        /// Put an item in a tab's slots (-1 = untabbed) before position <paramref name="index"/> of that list as it
+        /// is now (-1 or past the end = last). Takes it out of wherever it was. Drag and drop in the bank uses this.
+        /// </summary>
+        public void MoveBankItem(string itemId, int tab, int index)
         {
             if (Content.Item(itemId) == null) return;
+            NormalizeBank();
+            var target = SlotList(tab);
+            int old = target.IndexOf(itemId);
             foreach (var t in State.BankTabs) t.Items.Remove(itemId);
-            if (index >= 0 && index < State.BankTabs.Count) State.BankTabs[index].Items.Add(itemId);
+            State.BankOrder.Remove(itemId);
+            if (old >= 0 && index > old) index--;
+            if (index < 0 || index > target.Count) index = target.Count;
+            target.Insert(index, itemId);
+        }
+
+        /// <summary>
+        /// Bring the slot lists in line with the bank: every item you have gets a slot (new ones at the end of the
+        /// untabbed slots); a slot whose item ran out stays as a placeholder while <see cref="GameState.BankPlaceholders"/>
+        /// is on, else it goes; duplicates and unknown items are dropped.
+        /// </summary>
+        public void NormalizeBank()
+        {
+            var seen = new HashSet<string>();
+            var lists = new List<List<string>>();
+            foreach (var t in State.BankTabs) lists.Add(t.Items);
+            lists.Add(State.BankOrder);
+            foreach (var list in lists)
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var id = list[i];
+                    bool keep = id != null && Content.Item(id) != null && !seen.Contains(id)
+                        && (State.Bank.Count(id) > 0 || State.BankPlaceholders);
+                    if (keep) seen.Add(id);
+                    else list.RemoveAt(i--);
+                }
+            foreach (var st in State.Bank.Items)
+                if (st.Count > 0 && !seen.Contains(st.ItemId) && Content.Item(st.ItemId) != null)
+                {
+                    seen.Add(st.ItemId);
+                    State.BankOrder.Add(st.ItemId);
+                }
+        }
+
+        /// <summary>A tab's slots in order (-1 = untabbed), placeholders included (count 0).</summary>
+        public List<string> BankSlots(int tab)
+        {
+            NormalizeBank();
+            return new List<string>(SlotList(tab));
+        }
+
+        /// <summary>The All view: every custom tab's slots in tab order, then the untabbed ones.</summary>
+        public List<string> BankAllSlots()
+        {
+            NormalizeBank();
+            var all = new List<string>();
+            foreach (var t in State.BankTabs) all.AddRange(t.Items);
+            all.AddRange(State.BankOrder);
+            return all;
+        }
+
+        public bool IsBankPlaceholder(string itemId)
+        {
+            return State.Bank.Count(itemId) <= 0 && (BankTabOf(itemId) >= 0 || State.BankOrder.Contains(itemId));
+        }
+
+        /// <summary>Clear a placeholder's slot. Returns false if the item isn't a placeholder.</summary>
+        public bool RemoveBankPlaceholder(string itemId)
+        {
+            if (!IsBankPlaceholder(itemId)) return false;
+            foreach (var t in State.BankTabs) t.Items.Remove(itemId);
+            State.BankOrder.Remove(itemId);
+            return true;
+        }
+
+        /// <summary>Placeholders on or off; turning them off clears every placeholder.</summary>
+        public void SetBankPlaceholders(bool on)
+        {
+            State.BankPlaceholders = on;
+            NormalizeBank();
         }
 
         /// <summary>Coins <see cref="SellAllInBankTab"/> would earn.</summary>

@@ -126,15 +126,19 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
   - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
-- **Bank tools**: category tabs (All, Resources, Bars, Food, Equipment, Misc; coins only under All) with counts, a
-  totals strip (items, value, locked) in the header, search and sort chips (Default, Name, Value, Count, Category)
-  over the grid, and a lock toggle per item (padlock on its tile). The detail card shows the count on the item's icon.
-  **Custom tabs** (`State.BankTabs`, saved as `"bankTabs"`): up to `Game.MaxBankTabs` player-made tabs after the
-  built-in ones, each a name (16 chars) and an item sprite as its icon, made with "+" and changed with "Edit tab"
-  (rename, icon, move, delete). The detail card's "Tab" chips file the item in one custom tab (an item is in at most
-  one); it still shows under All and its category. "Sell all" on a custom tab sells only what's filed there.
+- **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
+  Count, Category) and the **Placeholders** switch over the grid; a lock toggle per item (padlock on its tile). The
+  detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
+  (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
+  dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
+  tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
+  slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
+  "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
+  tab with it (touch: hold the tile first). **Placeholders** (`"bankPlaceholders"`, on by default): an item that runs
+  out keeps its slot as a ghost tile and refills it when it comes back; "Remove placeholder" in its card clears one,
+  and switching placeholders off clears them all.
   Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
-  (`Game.SellAllUnlocked(category)`), everything else except coins, your equipped
+  (`Game.SellAllUnlocked()` on All, `Game.SellAllInBankTab(i)` on a player tab), everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or

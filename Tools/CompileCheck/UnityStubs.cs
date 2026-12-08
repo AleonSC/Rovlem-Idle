@@ -182,7 +182,7 @@ namespace UnityEngine.UIElements
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
-    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; }
+    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; public int pressedButtons; }
     public class PointerCaptureOutEvent : EventBase<PointerCaptureOutEvent> { }
     public enum LineJoin { Miter, Bevel, Round }
@@ -212,6 +212,7 @@ namespace UnityEngine.UIElements
     {
         public string name, tooltip;
         public void Focus() { }
+        public bool enabledSelf;
         public object userData;
         public IStyle style = new IStyle();
         public IResolvedStyle resolvedStyle = new IResolvedStyle();

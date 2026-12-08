@@ -142,6 +142,8 @@ namespace Rovlem.Save
             foreach (var t in s.BankTabs)
                 bankTabs.Add(new Dictionary<string, object> { { "name", t.Name }, { "icon", t.IconId }, { "items", new List<object>(t.Items) } });
             d["bankTabs"] = bankTabs;
+            d["bankOrder"] = new List<object>(s.BankOrder);
+            d["bankPlaceholders"] = s.BankPlaceholders;
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -320,6 +322,9 @@ namespace Rovlem.Save
                     if (items != null) foreach (var it in items) if (it is string && !t.Items.Contains((string)it)) t.Items.Add((string)it);
                     s.BankTabs.Add(t);
                 }
+            var bankOrder = Json.GetArray(d, "bankOrder");
+            if (bankOrder != null) foreach (var o in bankOrder) if (o is string) s.BankOrder.Add((string)o);
+            s.BankPlaceholders = Json.GetBool(d, "bankPlaceholders", true);
 
             var ach = Json.GetObject(d, "achievements");
             if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);

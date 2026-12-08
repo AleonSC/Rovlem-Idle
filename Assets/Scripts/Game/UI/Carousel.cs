@@ -169,6 +169,9 @@ namespace Rovlem.Unity.UI
             if (Dragged) target = Mathf.Clamp(offset + velocity * 0.25f, 0, max); // fling
         }
 
+        /// <summary>Drop the current press without scrolling: something inside took the drag (bank tiles).</summary>
+        public void CancelPress() { EndPress(); }
+
         void EndPress()
         {
             if (!pressing) return;

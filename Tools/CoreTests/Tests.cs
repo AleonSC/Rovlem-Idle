@@ -77,6 +77,7 @@ static class Tests
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
         Run("Bank: custom tabs", BankCustomTabs);
+        Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
@@ -1634,6 +1635,45 @@ static class Tests
         Check(g.RemoveBankTab(0) && g.State.BankTabs.Count == 1 && g.BankTabOf("log_normal") == -1, "removing a tab unfiles its items");
         for (int i = 0; i < Game.MaxBankTabs; i++) g.AddBankTab("t", null);
         Check(g.State.BankTabs.Count == Game.MaxBankTabs, "tab limit");
+    }
+
+    static void BankSlotsAndPlaceholders()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("ore_copper", 5);
+        g.State.Bank.Add("bar_bronze", 2);
+        var slots = g.BankSlots(-1);
+        int baseCount = slots.Count;
+        Check(slots.Contains("log_normal") && slots.Contains("bar_bronze"), "every item gets a slot");
+        g.MoveBankItem("bar_bronze", -1, 0);
+        Check(g.BankSlots(-1)[0] == "bar_bronze", "dragged to the front");
+        int logAt = g.BankSlots(-1).IndexOf("log_normal");
+        g.MoveBankItem("bar_bronze", -1, logAt + 1);
+        var after = g.BankSlots(-1);
+        Check(after.IndexOf("bar_bronze") == after.IndexOf("log_normal") + 1, "dragged to just after logs");
+        g.AddBankTab("Ores", "ore_copper");
+        g.MoveBankItem("ore_copper", 0, 0);
+        Check(g.BankTabOf("ore_copper") == 0 && !g.BankSlots(-1).Contains("ore_copper"), "dragged into a tab");
+        Check(g.BankAllSlots()[0] == "ore_copper" && g.BankAllSlots().Count == baseCount, "All lists tabs first, nothing twice");
+
+        g.State.Bank.TryRemove("ore_copper", 5);
+        Check(g.BankSlots(0).Contains("ore_copper") && g.IsBankPlaceholder("ore_copper"), "ran out: placeholder keeps the slot");
+        g.State.Bank.Add("ore_copper", 3);
+        Check(g.BankSlots(0)[0] == "ore_copper" && !g.IsBankPlaceholder("ore_copper") && !g.BankSlots(-1).Contains("ore_copper"), "refills its old slot");
+        g.State.Bank.TryRemove("ore_copper", 3);
+        Check(g.RemoveBankPlaceholder("ore_copper") && !g.BankSlots(0).Contains("ore_copper"), "placeholder removed");
+        Check(!g.RemoveBankPlaceholder("log_normal"), "a real stack isn't a placeholder");
+        g.State.Bank.TryRemove("bar_bronze", 2);
+        Check(g.IsBankPlaceholder("bar_bronze"), "another placeholder");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.BankOrder.Contains("bar_bronze") && s.BankPlaceholders, "slots and setting saved");
+        g.SetBankPlaceholders(false);
+        Check(!g.BankSlots(-1).Contains("bar_bronze") && !g.State.BankPlaceholders, "turning placeholders off clears them");
+        g.State.Bank.TryRemove("log_normal", 10);
+        Check(!g.BankSlots(-1).Contains("log_normal"), "with placeholders off, a slot goes when the item runs out");
+        g.AddBankTab("B", null);
+        Check(g.MoveBankTabTo(1, 0) && g.State.BankTabs[0].Name == "B", "tab dragged to the front");
     }
 
     static void BankLockSell()
