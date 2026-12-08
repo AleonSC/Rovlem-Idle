@@ -452,10 +452,7 @@ def _skill_tool_handle(c, X):
     c.poly(X([(0.15, 0.88), (0.25, 0.94), (0.21, 0.99), (0.11, 0.93)]), dark)  # pommel
 
 
-def icon_axe():
-    """Woodcutting: a slanted bearded axe (bolder than the tool_axe upgrade sprites)."""
-    steel, dark, light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
-
+def _axe_head(steel, dark, light):
     def draw(c):
         X = _skill_tool_xf
         _skill_tool_handle(c, X)
@@ -466,10 +463,7 @@ def icon_axe():
     return draw
 
 
-def icon_pickaxe():
-    """Mining: a slanted heavy pickaxe, same handle and placement as icon_axe."""
-    steel, dark, light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
-
+def _pickaxe_head(steel, dark, light):
     def draw(c):
         X = _skill_tool_xf
         _skill_tool_handle(c, X)
@@ -481,6 +475,16 @@ def icon_pickaxe():
         c.line(X([(0.32, 0.12), (0.52, 0.04), (0.74, 0.08), (0.94, 0.25)]), light, 0.03)  # top edge
         c.poly(X([(0.52, 0.04), (0.66, 0.06), (0.66, 0.24), (0.54, 0.24)]), dark)  # socket
     return draw
+
+
+def icon_axe():
+    """Woodcutting: a slanted bearded axe. The shop's tool_axe tiers reuse this shape in their metal."""
+    return _axe_head(hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0"))
+
+
+def icon_pickaxe():
+    """Mining: a slanted heavy pickaxe, same handle and placement as icon_axe."""
+    return _pickaxe_head(hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0"))
 
 
 def icon_fish():
@@ -806,24 +810,12 @@ METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite":
 
 def tool_axe(metal):
     m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.24, 0.88), (0.66, 0.20)], hexc("#7a5130"), 0.07)
-        c.poly([(0.50, 0.18), (0.80, 0.10), (0.90, 0.40), (0.62, 0.42)], m)
-        c.poly([(0.62, 0.42), (0.90, 0.40), (0.84, 0.30), (0.64, 0.34)], shade(m, 0.72))
-        c.line([(0.80, 0.12), (0.90, 0.38)], shade(m, 1.5), 0.025)
-    return draw
+    return _axe_head(m, shade(m, 0.66), shade(m, 1.4))
 
 
 def tool_pickaxe(metal):
     m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.22, 0.88), (0.62, 0.30)], hexc("#7a5130"), 0.07)
-        c.line([(0.14, 0.34), (0.40, 0.16), (0.66, 0.18), (0.88, 0.40)], shade(m, 0.72), 0.10)
-        c.line([(0.14, 0.32), (0.40, 0.14), (0.66, 0.16), (0.88, 0.38)], m, 0.06)
-        c.circle(0.86, 0.38, 0.03, shade(m, 1.5))
-    return draw
+    return _pickaxe_head(m, shade(m, 0.66), shade(m, 1.4))
 
 
 def tool_harpoon(metal):

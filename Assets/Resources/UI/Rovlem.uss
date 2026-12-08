@@ -1133,7 +1133,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .upgrade-card.owned { opacity: 0.75; }
 .upgrade-card.locked { opacity: 0.6; }
 .upgrade-status { margin-top: 8px; -unity-font-style: bold; font-size: 12px; letter-spacing: 1px; }
-.lock-text { color: var(--text-dim); }
+/* The global .lock-text overlays skill-node art; on shop cards it sits in the flow under the description. */
+.upgrade-card .lock-text {
+    position: relative; top: 0; left: 0; right: 0;
+    -unity-text-align: upper-left; white-space: normal;
+    font-size: 12px; color: var(--text-dim);
+}
 .buy-btn { margin-top: 8px; align-self: flex-start; }
 .boost-pill {
     margin-left: auto; padding: 4px 10px; border-radius: 10px; background-color: var(--panel-3);
