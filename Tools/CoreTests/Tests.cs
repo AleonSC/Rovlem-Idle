@@ -689,6 +689,9 @@ static class Tests
         // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
             if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
+        // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
+            if (!c.IsDefault && !File.Exists(art + "Cursors/" + c.Id + ".png")) missing.Add("Cursors/" + c.Id);
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
@@ -910,7 +913,13 @@ static class Tests
         foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
             Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
         foreach (var c in content.CosmeticList)
-            Check(c.IsDefault || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+            Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+        // Cursors are sprites set by CursorSkin: each one needs its hotspot there, and CursorSkin names real cursors.
+        var cursorSkin = File.ReadAllText("Assets/Scripts/Game/UI/CursorSkin.cs");
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
+            Check(c.IsDefault || cursorSkin.Contains("{ \"" + c.Id + "\", new Look("), "CursorSkin look for " + c.Id);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(cursorSkin, @"\{ ""(\w+)"", new Look\("))
+            Check(content.Cosmetic(m.Groups[1].Value) != null, "CursorSkin names unknown cosmetic " + m.Groups[1].Value);
         // Each slot's Appearance preview (AppearancePanel.Preview) is styled by its own selector.
         var preview = new Dictionary<CosmeticSlot, string>
         {
@@ -979,6 +988,9 @@ static class Tests
               && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
         Check(!g.EquipCosmetic("bg_embers"), "can't equip an unowned background");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        g.UnlockCosmetic("cursor_comet");
+        Check(g.EquipCosmetic("cursor_comet") && g.EquippedCosmetic(CosmeticSlot.Cursor).Id == "cursor_comet", "equip a cursor");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Cosmetics.Equipped[CosmeticSlot.Cursor] == "cursor_comet", "cursor saved");
         Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky" && back.Cosmetics.Equipped[CosmeticSlot.Button] == "button_neon_fill", "new slots saved");
     }
 

@@ -1183,6 +1183,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .fx-bg_hex { color: var(--neon-cyan); }
 .fx-bg_neon_rain { color: var(--neon-cyan); border-left-color: var(--neon-violet); }
 
+/* Cursor cosmetics: the sprite is the hardware cursor (CursorSkin); this is its effect overlay over everything.
+   "color" and "border-left-color" colour the trail and click puffs. */
+.cursor-fx { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cursor-fx-cursor_quill { color: var(--bg-deep); }
+.cursor-fx-cursor_wand { color: var(--gold-pale); border-left-color: var(--gold); }
+.cursor-fx-cursor_crosshair { color: var(--neon-pink); }
+.cursor-fx-cursor_comet { color: var(--neon-cyan-pale); border-left-color: var(--neon-cyan); }
+
 /* Appearance panel */
 .cosmetic-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
 .cosmetic-card.equipped { border-color: var(--gold); }
@@ -1204,6 +1212,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .frame-swatch-line { height: 6px; margin-bottom: 8px; border-radius: 3px; background-color: var(--panel-3); }
 .frame-swatch-line.short { width: 60%; background-color: var(--gold-dark); }
 .cosmetic-buttons { flex-direction: row; align-items: center; }
+.cursor-swatch { width: 64px; height: 64px; }
 .cosmetic-buttons .btn-swatch { margin: 0 6px; }
 .cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
 .portrait .cosmetic-card { width: 100%; margin-right: 0; }

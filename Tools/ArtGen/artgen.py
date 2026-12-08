@@ -10,6 +10,7 @@ Usage:
   python3 Tools/ArtGen/artgen.py sample            # style comparison sheet -> Tools/ArtGen/out/
   python3 Tools/ArtGen/artgen.py build [style]     # write Assets/Resources/Art/** + contact sheet + anim strips
   python3 Tools/ArtGen/artgen.py backgrounds       # only the Background cosmetic tiles (also part of build)
+  python3 Tools/ArtGen/artgen.py cursors           # only the Cursor cosmetic sprites (also part of build)
   python3 Tools/ArtGen/anim.py preview             # chop_preview.gif + chop_frames.png
 """
 import math
@@ -1307,6 +1308,7 @@ def build(style_name):
     print("built %d sprites (%s)" % (len(sprites), style_name))
     ui_assets()
     backgrounds()
+    cursors()
     import anim  # work-scene animation strips use these sprites
     anim.build()
 
@@ -1566,6 +1568,134 @@ def backgrounds():
     print(path)
 
 
+# ---------------------------------------------------------------- cursors
+
+CURSOR_PAL = {"K": "#1a120c", "G": "#d9ad55", "Y": "#f3cd75", "W": "#fff0c4", "D": "#8a6a2c", "S": "#a9b3be",
+              "s": "#6b747e", "B": "#8a5a32", "R": "#c2483f", "O": "#f59a2f", "F": "#ffd27a", "C": "#22e4ff",
+              "c": "#cffbff", "k": "#06141a", "P": "#ff3df0", "E": "#79a85a", "Q": "#efe3cc", "q": "#a8977e",
+              "w": "#ffffff"}
+_ARROW = ["K...............", "KK..............", "KYK.............", "KYGK............", "KYGGK...........",
+          "KYGGGK..........", "KYGGGGK.........", "KYGGGGGK........", "KYGGGGGGK.......", "KYGGGGGGGK......",
+          "KYGGGGKKKKK.....", "KYGKGGK.........", "KYK.KGGK........", "KK...KGGK.......", "......KGGK......",
+          ".......KK......."]
+_HAND = ["....KK..........", "...KSSK.........", "...KSSK.........", "...KSSK.........", "...KSSKKK.......",
+         "...KSSKSSKKK....", ".KKKSSKSSKSSKK..", "KSSKSSSSSSSSSK..", "KSSSSSSSSSSSSK..", ".KSSSSSSSSSSSK..",
+         "..KSSSSSSSSSSK..", "..KsSSSSSSSSK...", "...KsSSSSSSSSK..", "...KKKKKKKKKK...", "...KDDDDDDDDK...",
+         "...KKKKKKKKKK..."]
+_WAND = ["................", "................", "................", "....K...........", "....KBK.........",
+         ".....KBK........", "......KBK.......", ".......KBK......", "........KBK.....", ".........KBK....",
+         "..........KBK...", "...........KBK..", "............KWK.", ".............KWK", "..............KK",
+         "................"]
+_WAND_STARS = [["..Y..", ".YWY.", "YWWWY", ".YWY.", "..Y.."], [".....", "..Y..", ".YWY.", "..Y..", "....."],
+               [".....", ".....", "..W..", ".....", "....."], [".....", "..Y..", ".YWY.", "..Y..", "....."]]
+_TORCH = ["................", "................", "................", ".FRRK...........", "..KBBK..........",
+          "...KBBK.........", "....KBBK........", ".....KBBK.......", "......KBBK......", ".......KBBK.....",
+          "........KBBK....", ".........KBK....", "..........K.....", "................", "................",
+          "................"]
+_FLAMES = [[".F..", "FOF.", "FROF"], ["F...", "FOF.", ".ROF"], [".F..", ".OF.", "FROF"]]
+
+
+def _recolor(grid, m):
+    return ["".join(m.get(ch, ch) for ch in row) for row in grid]
+
+
+def _stamp(grid, patch, x0, y0):
+    rows = [list(r) for r in grid]
+    for y, row in enumerate(patch):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                rows[y0 + y][x0 + x] = ch
+    return ["".join(r) for r in rows]
+
+
+def _grid_img(grid):
+    img = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img.putpixel((x, y), hexc(CURSOR_PAL[ch]))
+    return img.resize((32, 32), Image.NEAREST)
+
+
+def _rune_ring(frame, frames=8):
+    """32x32 violet reticle: a dashed ring that turns one step per frame, an inner ring, four ticks."""
+    img = Image.new("RGBA", (32, 32))
+    violet, pale, white = hexc("#8a5cff"), hexc("#d6caff"), hexc("#ffffff")
+    turn = frame / frames * (2 * math.pi / 6)
+    for i in range(360):
+        a = math.radians(i)
+        if int(((a - turn) % (2 * math.pi)) / (2 * math.pi) * 12) % 2 == 0:
+            img.putpixel((int(round(16 + 12 * math.cos(a))) % 32, int(round(16 + 12 * math.sin(a))) % 32), violet)
+        img.putpixel((int(round(16 + 6 * math.cos(a))), int(round(16 + 6 * math.sin(a)))), pale)
+    for k in range(3):
+        for x, y in ((16, 1 + k), (16, 29 + k), (1 + k, 16), (29 + k, 16)):
+            img.putpixel((x, y), pale)
+    img.putpixel((16, 16), white)
+    return img
+
+
+def _cursor_frames():
+    """id -> list of frames (first = still). Hover variants are '<id>_hover'."""
+    neon = _recolor(_ARROW, {"K": "C", "Y": "k", "G": "k"})
+    comet = _recolor(_ARROW, {"Y": "w", "G": "c", "K": "k"})
+    out = {
+        "cursor_gilded_arrow": [_grid_img(_ARROW)],
+        "cursor_gauntlet": [_grid_img(_HAND)],
+        "cursor_gauntlet_hover": [_grid_img(_recolor(_HAND, {"S": "G", "s": "D", "D": "Y"}))],
+        "cursor_sword": [_grid_img(["KK..............", "KWK.............", "KSWK............", ".KSWK...........",
+                                    "..KSWK..........", "...KSWK.........", "....KSWK........", ".....KSWK.......",
+                                    "......KSWK.KK...", ".......KSWKDK...", "........KSWDK...", ".........KDDK...",
+                                    "........KDDKBK..", "........KKKKBBK.", ".............KBK", "..............KK"])],
+        "cursor_quill": [_grid_img(["K...............", "KK..............", ".KqK............", ".KQQK...........",
+                                    "..KQQQK.........", "..KqQQQK........", "...KqQQQKK......", "...KqQQQQQK.....",
+                                    "....KqQQQQQK....", ".....KqQQQQQK...", "......KKqQQQQK..", "........KKqQQQK.",
+                                    "..........KKqQK.", "............KKQK", "..............KK", "................"])],
+        "cursor_wand": [_grid_img(_stamp(_WAND, star, 0, 0)) for star in _WAND_STARS],
+        "cursor_pickaxe": [_grid_img(["K...............", "KSK.............", ".KSK............", ".KSSK...........",
+                                      "..KSSKKK........", "..KSSSSSK.......", "...KKKSSSK......", ".....KBKSSK.....",
+                                      "......KBK.KSK...", ".......KBK.KSK..", "........KBK.KK..", ".........KBK....",
+                                      "..........KBK...", "...........KBK..", "............KBK.", ".............KK."])],
+        "cursor_torch": [_grid_img(_stamp(_TORCH, f, 0, 0)) for f in _FLAMES],
+        "cursor_glove": [_grid_img(_recolor(_HAND, {"S": "w", "s": "Q", "D": "E"}))],
+        "cursor_neon_arrow": [_grid_img(neon)],
+        "cursor_crosshair": [_grid_img([".......P........", ".......P........", ".......P........", "................",
+                                        ".....PPPPP......", "....P.....P.....", "....P.....P.....", "PPP.P..w..P.PPP.",
+                                        "....P.....P.....", "....P.....P.....", ".....PPPPP......", "................",
+                                        ".......P........", ".......P........", ".......P........", "................"])],
+        "cursor_comet": [_grid_img(comet)],
+        "cursor_rune_ring": [_rune_ring(i) for i in range(8)],
+    }
+    return out
+
+
+def cursors():
+    """Art/Cursors/<cosmetic id>.png (32x32: 16x16 art at 2x), extra animation frames as <id>_f1, _f2, ... and
+    hover variants as <id>_hover. CursorSkin (Game/UI) sets them as the hardware cursor. Sheet: out/cursors_sheet.png."""
+    d = os.path.join(ART, "Cursors")
+    os.makedirs(d, exist_ok=True)
+    shown = []
+    for cid, frames in _cursor_frames().items():
+        for i, img in enumerate(frames):
+            img.save(os.path.join(d, cid + ("" if i == 0 else "_f%d" % i) + ".png"))
+        shown.append((cid, frames))
+    os.makedirs(OUT, exist_ok=True)
+    px, pad, cols = 96, 18, 7
+    cell_w, cell_h = px * 2 + 30, px + 60
+    rows = (len(shown) + cols - 1) // cols
+    sheet = Image.new("RGBA", (pad + cols * cell_w, 60 + rows * cell_h), hexc("#12100e"))
+    dr = ImageDraw.Draw(sheet)
+    dr.text((pad, 16), "Cursors (32x32, shown at 3x; frames side by side)", font=font(22, True), fill=hexc("#d9ad55"))
+    for i, (cid, frames) in enumerate(shown):
+        x, y = pad + (i % cols) * cell_w, 60 + (i // cols) * cell_h
+        for k, img in enumerate(frames[:2]):
+            sheet.alpha_composite(tile(img, px - 24), (x + k * (px + 4), y))
+        dr.text((x, y + px + 4), cid.replace("cursor_", "") + ("  x%d" % len(frames) if len(frames) > 1 else ""),
+                font=font(12), fill=hexc("#a8977e"))
+    path = os.path.join(OUT, "cursors_sheet.png")
+    sheet.save(path)
+    print(path)
+
+
 def contact_sheet(sprites, px=96, cols=8):
     """Every sprite at 3x on UI tiles, grouped by folder -> Tools/ArtGen/out/contact_sheet.png"""
     os.makedirs(OUT, exist_ok=True)
@@ -1603,6 +1733,8 @@ if __name__ == "__main__":
         sample_sheet()
     elif cmd == "backgrounds":
         backgrounds()
+    elif cmd == "cursors":
+        cursors()
     elif cmd == "build":
         build(sys.argv[2] if len(sys.argv) > 2 else "pixel")
     else:
