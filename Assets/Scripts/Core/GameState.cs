@@ -19,6 +19,10 @@ namespace Rovlem
         public double Timer;
         /// <summary>Combat only: monster HP left (-1 = fresh spawn).</summary>
         public double MonsterHp = -1;
+        /// <summary>Combat only: seconds until the monster's next swing (-1 = a full swing, as in saves before it was kept).</summary>
+        public double MonsterTimer = -1;
+        /// <summary>Combat only: seconds until the monster respawns (0 = alive).</summary>
+        public double RespawnTimer;
     }
 
     /// <summary>

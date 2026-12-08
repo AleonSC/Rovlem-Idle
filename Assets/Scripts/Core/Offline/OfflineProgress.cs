@@ -61,21 +61,31 @@ namespace Rovlem
             game.MonsterKilled += onKill;
             game.ActionChanged += onStop;
             game.IsSimulating = true;
+            // Dates (daily reset, achievement and pet dates) follow simulated time, starting when the player left.
+            var realNow = game.Now;
+            DateTime leftAt = realNow() - TimeSpan.FromSeconds(report.SecondsAway);
+            double clockAt = 0;
+            game.Now = () => leftAt.AddSeconds(clockAt);
             try
             {
                 double done = 0;
                 while (done < toSimulate && !game.IsIdle)
                 {
                     double step = Math.Min(ChunkSeconds, toSimulate - done);
+                    clockAt = done + step;
                     game.Tick(step);
                     done += step;
                 }
+                // Catch what the last part-second missed, so it lands in this report rather than as a live toast.
+                game.CheckAchievements();
+                game.CheckDailies();
                 report.SecondsSimulated = done;
                 game.State.Stats.Add(Stat.OfflineSeconds, done);
                 game.State.Stats.Add(Stat.OfflineSessions, 1);
             }
             finally
             {
+                game.Now = realNow;
                 game.IsSimulating = false;
                 game.MonsterKilled -= onKill;
                 game.PetFound -= onPet;

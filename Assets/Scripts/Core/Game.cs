@@ -68,7 +68,7 @@ namespace Rovlem
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;
 
-        /// <summary>Wall clock for pet records; the runner sets it (tests can leave the default).</summary>
+        /// <summary>Clock for dates (achievements, pets, the daily reset). Offline catch-up points it at simulated time.</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
 
         public Game(GameContent content, GameState state, IRng rng = null)
@@ -138,9 +138,6 @@ namespace Rovlem
         {
             if (dt <= 0) return;
             if (!IsSimulating) State.PlayTimeSeconds += dt;
-            State.History.Tick(dt, State, Content);
-            sinceAchievementCheck += dt;
-            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); }
 
             // When a queue step ends part-way through dt, the rest goes to the next step, so one
             // big tick (offline chunks) gives the same result as many small ones.
@@ -163,6 +160,12 @@ namespace Rovlem
                 left -= used;
                 if (current == action && !clipped) break; // still running: all of dt was used
             }
+
+            // After the time has run, so samples and checks see this tick's progress (the last
+            // offline chunk's achievements land in the report, not as live toasts).
+            State.History.Tick(dt, State, Content);
+            sinceAchievementCheck += dt;
+            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); }
         }
 
         /// <summary>Safety net: queue steps one tick may run through.</summary>
@@ -259,8 +262,7 @@ namespace Rovlem
             if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;
             double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
             if (need <= 0) return 0;
-            var pet = Content.PetForSkill(e.SkillId);
-            double xp = n.Xp * win * (pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1);
+            double xp = n.Xp * win * PetXpMultiplier(e.SkillId);
             return xp > 0 ? need / xp * perAttempt : -1;
         }
 
@@ -428,18 +430,24 @@ namespace Rovlem
             }
             else if (a.Kind == ActionSave.KindCombat && Content.Monster(a.MonsterId) != null)
             {
-                current = new CombatAction(this, Content.Monster(a.MonsterId), a.Timer, a.MonsterHp);
+                current = new CombatAction(this, Content.Monster(a.MonsterId), a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer);
             }
             else State.CurrentAction = null; // content changed or materials gone: go idle
         }
 
         // ---------------- Rewards (used by actions) ----------------
 
+        /// <summary>1 + the skill pet's XP bonus when the player owns it, else 1.</summary>
+        public double PetXpMultiplier(string skillId)
+        {
+            var pet = Content.PetForSkill(skillId);
+            return pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1;
+        }
+
         public void AddXp(string skillId, double amount)
         {
             if (amount <= 0) return;
-            var pet = Content.PetForSkill(skillId);
-            if (pet != null && State.Pets.ContainsKey(pet.Id)) amount *= 1 + pet.XpBonus;
+            amount *= PetXpMultiplier(skillId);
             double totem = Totems.Bonus(Content, State, skillId);
             if (totem > 0)
             {

@@ -123,13 +123,15 @@ namespace Rovlem
         {
             var d = g.State.Daily;
             int day = DayOf(utc);
-            if (day == d.Day) return false;
-            if (day != d.LastLoginDay)
+            // The streak counts days the player actually played: offline catch-up can roll a day's
+            // tasks (in simulated time) but isn't a login.
+            if (!g.IsSimulating && day != d.LastLoginDay)
             {
                 d.Streak = d.LastLoginDay == day - 1 ? d.Streak + 1 : 1;
                 d.LastLoginDay = day;
                 d.BestStreak = Math.Max(d.BestStreak, d.Streak);
             }
+            if (day == d.Day) return false;
             d.Day = day;
             d.BonusClaimed = false;
             d.Tasks.Clear();

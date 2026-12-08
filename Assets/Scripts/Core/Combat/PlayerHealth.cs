@@ -17,6 +17,22 @@ namespace Rovlem
         /// <summary>A fresh profile (or one revived) starts at full HP.</summary>
         public static void Ensure(GameState s) { if (s.PlayerHp < 0) s.PlayerHp = Max(s); }
 
+        /// <summary>Take damage. HP stops at 0: a negative value means "full", so it must never go below.</summary>
+        public static void Hurt(GameState s, double damage)
+        {
+            Ensure(s);
+            s.PlayerHp = Math.Max(0, s.PlayerHp - damage);
+        }
+
+        /// <summary>HP hit 0: refill, count it, and stop the action with a message for the player.</summary>
+        public static void KnockOut(Game game, string stat, string message)
+        {
+            var st = game.State;
+            st.PlayerHp = Max(st);
+            st.Stats.Add(stat, 1);
+            game.StopAction(message);
+        }
+
         public static void Regen(GameState s, double seconds)
         {
             Ensure(s);

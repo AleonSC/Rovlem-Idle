@@ -115,6 +115,7 @@ namespace Rovlem.Save
                 {
                     { "kind", a.Kind }, { "skill", a.SkillId }, { "node", a.NodeId },
                     { "monster", a.MonsterId }, { "timer", a.Timer }, { "monsterHp", a.MonsterHp },
+                    { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
             }
 
@@ -253,6 +254,9 @@ namespace Rovlem.Save
                     MonsterId = Json.GetString(a, "monster"),
                     Timer = Json.GetDouble(a, "timer"),
                     MonsterHp = Json.GetDouble(a, "monsterHp", -1),
+                    // Additive: older saves get a full swing and a live monster, as before.
+                    MonsterTimer = Json.GetDouble(a, "monsterTimer", -1),
+                    RespawnTimer = Json.GetDouble(a, "respawn", 0),
                 };
 
             var stats = Json.GetObject(d, "stats");

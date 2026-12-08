@@ -33,6 +33,11 @@ static class Tests
         Run("Profiles: missing index is rebuilt", IndexRebuild);
         Run("Profiles: newer save is never replaced by its backup", NewerSaveKept);
         Run("Daily: removed content still describes", DailyRemovedContent);
+        Run("Offline: checks and samples see the last chunk", OfflineLastChunk);
+        Run("Offline: simulated clock for dates and the daily reset", OfflineClock);
+        Run("Thieving: big ticks heal like small ones", TheftRegenTickSize);
+        Run("Combat: monster swing and respawn survive a save", CombatTimersSaved);
+        Run("Player HP never stores below 0", HpFloor);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
@@ -583,6 +588,108 @@ static class Tests
             foreach (var sec in t.Sections) foreach (var l in sec.Lines)
                 if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
         }
+    }
+
+    static void OfflineLastChunk()
+    {
+        var g = NewGame();
+        g.Now = () => T0;
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.State.Stats.Add(Stat.SkillActions("woodcutting"), 99);
+        int live = 0;
+        g.AchievementUnlocked += a => { if (!g.IsSimulating) live++; };
+        var r = OfflineProgress.Apply(g, 10.5); // one short chunk ending in a part-second
+        Check(r.Achievements.Exists(a => a.Id == "act_woodcutting_100"), "achievement from the last chunk is in the report");
+        g.Tick(1.5);
+        Check(live == 0, "and doesn't fire again live");
+        var g2 = NewGame();
+        g2.StartSkill("woodcutting", "tree_normal", out why);
+        g2.Tick(10);
+        int wc = g2.State.History.SkillIndex("woodcutting");
+        Check(g2.State.History.Samples.Count == 1 && g2.State.History.Samples[0].Xp[wc] > 0, "first sample includes the tick's progress");
+    }
+
+    static void OfflineClock()
+    {
+        var g = NewGame();
+        var now = T0; // Jan 1, 12:00
+        g.Now = () => now;
+        g.CheckDailies();
+        int day0 = Dailies.DayOf(T0);
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.State.Stats.Add(Stat.SkillActions("woodcutting"), 99);
+        now = T0.AddHours(20); // back on Jan 2, 08:00
+        OfflineProgress.Apply(g, 20 * 3600);
+        var d = g.State.Daily;
+        Check(d.Day == day0 + 1, "new day's tasks rolled during catch-up");
+        Check(d.Streak == 1 && d.LastLoginDay == day0, "catch-up isn't a login: streak unchanged");
+        DateTime when;
+        Check(g.State.Achievements.TryGetValue("act_woodcutting_100", out when) && when <= T0.AddMinutes(1), "achievement dated when it happened: " + when);
+        Check(g.Now() == now, "real clock restored");
+        // A woodcutting task rolled at midnight only counts progress after midnight, not the whole absence.
+        foreach (var t in d.Tasks)
+            if (t.Kind == DailyKind.Gather && t.TargetId == "log_normal")
+                Check(t.Baseline > 0, "baseline taken at midnight, not on load");
+        g.CheckDailies();
+        Check(d.Streak == 2 && d.LastLoginDay == day0 + 1, "playing on the new day counts for the streak");
+    }
+
+    static void TheftRegenTickSize()
+    {
+        Func<bool, GameState> run = big =>
+        {
+            var g = NewGame(7);
+            string why;
+            g.StartSkill("thieving", "npc_farmer", out why);
+            g.State.Bank.Add("bread", 500);
+            g.State.FoodItemId = "bread";
+            if (big) OfflineProgress.Apply(g, 1200);
+            else for (int i = 0; i < 1200 * 8; i++) g.Tick(0.125);
+            return g.State;
+        };
+        var a = run(true);
+        var b = run(false);
+        Check(a.Stats.Get(Stat.SkillFails("thieving")) > 0, "some attempts failed");
+        Check(a.Bank.Count("bread") == b.Bank.Count("bread") && Math.Abs(a.PlayerHp - b.PlayerHp) < 1e-6,
+            "same food and HP: " + a.Bank.Count("bread") + " vs " + b.Bank.Count("bread") + ", " + a.PlayerHp + " vs " + b.PlayerHp);
+    }
+
+    static void CombatTimersSaved()
+    {
+        var g = NewGame();
+        string why;
+        g.StartCombat("goblin", out why);
+        var c = (CombatAction)g.CurrentAction;
+        g.Tick(1.3); // half-way through the goblin's 2.6 s swing
+        double swing = c.MonsterSwing01;
+        g.SyncState();
+        var c2 = (CombatAction)new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State))).CurrentAction;
+        Check(Math.Abs(c2.MonsterSwing01 - swing) < 1e-6 && swing > 0.4, "monster swing kept: " + c2.MonsterSwing01 + " vs " + swing);
+        // Kill a chicken, save while it respawns.
+        var g3 = NewGame();
+        g3.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(60);
+        g3.State.Skill(SkillIds.Strength).Xp = XpTable.XpForLevel(60);
+        g3.StartCombat("chicken", out why);
+        var c3 = (CombatAction)g3.CurrentAction;
+        for (int i = 0; i < 2000 && c3.MonsterAlive; i++) g3.Tick(0.01);
+        Check(!c3.MonsterAlive, "chicken died");
+        g3.Tick(0.5);
+        g3.SyncState();
+        var c4 = (CombatAction)new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g3.State))).CurrentAction;
+        Check(!c4.MonsterAlive && Math.Abs(c4.Respawn01 - c3.Respawn01) < 1e-6, "still respawning after load");
+        // Old saves without the fields: full swing, live monster.
+        var old = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g3.State).Replace("\"respawn\"", "\"x1\"").Replace("\"monsterTimer\"", "\"x2\"")));
+        var c5 = (CombatAction)old.CurrentAction;
+        Check(c5.MonsterAlive && c5.MonsterSwing01 == 0, "older save defaults");
+    }
+
+    static void HpFloor()
+    {
+        var s = GameState.CreateNew("hp", "H", T0);
+        PlayerHealth.Hurt(s, 1e9);
+        Check(s.PlayerHp == 0 && PlayerHealth.Current(s) == 0, "lethal hit reads as 0, not full");
     }
 
     static void DailyRemovedContent()
