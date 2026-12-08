@@ -230,7 +230,7 @@ namespace Rovlem
         {
             { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
             { WikiKind.Node, new[] { "Level needed", "Action time", "XP per action", "Mastery" } },
-            { WikiKind.Monster, null },
+            { WikiKind.Monster, new[] { "Hitpoints", "Max hit", "Attacks every", "Time per kill" } },
             { WikiKind.Pet, new[] { "Skill", "Bonus", "Drop rate", "Found" } },
         };
 
@@ -238,7 +238,7 @@ namespace Rovlem
         /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
         /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
         /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
-        /// Items and nodes are simpler: a one-word subtitle (category / skill), no summary, and lists as bare names
+        /// Items, nodes and monsters are simpler: a one-word subtitle (category / skill / "Monster"), no summary, and lists as bare names
         /// ("Fishing: Shrimp Spot", "10 × Logs") with no detail. Pickpocketing odds keep their values.
         /// Null for an unknown entry or a kind without cards (skills, upgrades).
         /// </summary>
@@ -251,10 +251,12 @@ namespace Rovlem
             var full = Page(e, game);
             bool item = kind == WikiKind.Item;
             var node = kind == WikiKind.Node ? FindNode(id) : null;
-            bool simple = item || node != null;
+            bool monster = kind == WikiKind.Monster;
+            bool simple = item || node != null || monster;
             var tip = new WikiPage { Entry = e, Summary = simple ? null : full.Summary };
             if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
             if (node != null) tip.Subtitle = c.Skill(node.SkillId) != null ? c.Skill(node.SkillId).Name : null;
+            if (monster) tip.Subtitle = "Monster";
             foreach (var sec in full.Sections)
             {
                 var keep = tip.NewSection(sec.Title);
