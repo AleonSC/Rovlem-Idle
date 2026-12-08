@@ -7,7 +7,8 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Every item the player owns as a tile grid split into category tabs, with a totals strip in the header,
+    /// Every item the player owns as a tile grid split into category tabs and the player's own tabs (name and
+    /// icon picked in an inline editor; items are filed from the detail card), with a totals strip in the header,
     /// search and sort over the grid, and a detail card for the selected item (sell one/half/all, lock, set as
     /// combat food). The footer's "Sell all" sells everything unlocked in the open tab (asks first unless
     /// turned off in Settings). Tiles are kept
@@ -25,6 +26,19 @@ namespace Rovlem.Unity.UI
         readonly Dictionary<Tab, Label> tabCounts = new Dictionary<Tab, Label>();
         enum Tab { All, Resources, Bars, Food, Equipment, Misc }
         Tab tab;
+        /// <summary>The open custom tab (index into State.BankTabs), or -1 when a built-in tab is open.</summary>
+        int custom = -1;
+        readonly VisualElement customRow;
+        readonly List<Label> customCounts = new List<Label>();
+        readonly Button addTabBtn, editTabBtn;
+        int tabsVersion, builtTabsVersion = -1;
+        // Tab editor: -2 closed, -1 making a new tab, else the index being edited.
+        int editing = -2;
+        string editIcon;
+        readonly VisualElement editor, iconRow;
+        readonly Label editTitle;
+        readonly TextField editName;
+        readonly Button deleteTabBtn, moveLeftBtn, moveRightBtn;
         readonly TextField search;
         readonly VisualElement grid;
         readonly VisualElement detail;
@@ -73,7 +87,7 @@ namespace Rovlem.Unity.UI
             {
                 var tt = t;
                 // A plain Button, not Ui.Btn: the skins' .btn looks would fight the underline tab style.
-                var b = new Button(() => { tab = tt; confirmUntil = -1; MarkTabs(); dirty = true; });
+                var b = new Button(() => { tab = tt; OpenTab(-1); });
                 b.AddToClassList("bank-tab");
                 b.userData = t;
                 b.Add(Ui.Text(t.ToString(), "bank-tab-name"));
@@ -82,7 +96,46 @@ namespace Rovlem.Unity.UI
                 tabCounts[t] = n;
                 tabRow.Add(b);
             }
+            customRow = Ui.Div("bank-custom-tabs");
+            tabRow.Add(customRow);
+            addTabBtn = new Button(() => OpenEditor(-1)) { text = "+" };
+            addTabBtn.AddToClassList("bank-tab");
+            addTabBtn.AddToClassList("bank-tab-add");
+            addTabBtn.tooltip = "Make a tab";
+            tabRow.Add(addTabBtn);
+            editTabBtn = Ui.Btn("Edit tab", () => OpenEditor(custom), "btn-ghost", "btn-small", "bank-tab-edit");
+            tabRow.Add(editTabBtn);
             Root.Add(tabRow);
+
+            editor = Ui.Div("card", "bank-tab-editor");
+            editTitle = Ui.Text("", "bank-editor-title");
+            editor.Add(editTitle);
+            var nameRow = Ui.Div("row", "bank-editor-row");
+            nameRow.Add(Ui.Text("Name", "dim", "small", "bank-editor-label"));
+            editName = new TextField { maxLength = Game.MaxBankTabName, value = "" };
+            editName.AddToClassList("bank-editor-name");
+            nameRow.Add(editName);
+            editor.Add(nameRow);
+            var iconLine = Ui.Div("row", "bank-editor-row");
+            iconLine.Add(Ui.Text("Icon", "dim", "small", "bank-editor-label"));
+            var icons = new Carousel("bank-icon-carousel");
+            icons.SetHorizontal(true);
+            iconRow = Ui.Div("bank-icon-row");
+            icons.Add(iconRow);
+            iconLine.Add(icons);
+            editor.Add(iconLine);
+            var editBtns = Ui.Div("row", "bank-editor-buttons");
+            editBtns.Add(Ui.Btn("Save", SaveEditor, "btn-primary", "btn-small"));
+            editBtns.Add(Ui.Btn("Cancel", CloseEditor, "btn-ghost", "btn-small"));
+            moveLeftBtn = Ui.Btn("Move left", () => MoveTab(-1), "btn-ghost", "btn-small");
+            editBtns.Add(moveLeftBtn);
+            moveRightBtn = Ui.Btn("Move right", () => MoveTab(1), "btn-ghost", "btn-small");
+            editBtns.Add(moveRightBtn);
+            deleteTabBtn = Ui.Btn("Delete tab", DeleteTab, "btn-danger", "btn-small", "bank-editor-delete");
+            editBtns.Add(deleteTabBtn);
+            editor.Add(editBtns);
+            Ui.Show(editor, false);
+            Root.Add(editor);
             MarkTabs();
 
             var split = Ui.Div("bank-split");
@@ -160,7 +213,137 @@ namespace Rovlem.Unity.UI
 
         void MarkTabs()
         {
-            foreach (var c in tabRow.Children()) c.EnableInClassList("selected", (Tab)c.userData == tab);
+            foreach (var c in tabRow.Children()) if (c.userData is Tab) c.EnableInClassList("selected", custom < 0 && (Tab)c.userData == tab);
+            int i = 0;
+            foreach (var c in customRow.Children()) c.EnableInClassList("selected", i++ == custom);
+            Ui.Show(editTabBtn, custom >= 0);
+            addTabBtn.SetEnabled(game.State.BankTabs.Count < Game.MaxBankTabs);
+        }
+
+        /// <summary>Open a custom tab (index), or -1 for the built-in <see cref="tab"/>.</summary>
+        void OpenTab(int index)
+        {
+            custom = index;
+            confirmUntil = -1;
+            if (editing >= 0 && editing != index) CloseEditor();
+            MarkTabs();
+            dirty = true;
+        }
+
+        string TabName() { return custom >= 0 ? game.State.BankTabs[custom].Name : tab.ToString(); }
+
+        bool InOpenTab(string id, ItemDef item)
+        {
+            return custom >= 0 ? game.State.BankTabs[custom].Items.Contains(id) : InTab(tab, item);
+        }
+
+        /// <summary>Rebuild the custom tab buttons after this panel added, renamed, moved or removed one.</summary>
+        void BuildCustomTabs()
+        {
+            builtTabsVersion = tabsVersion;
+            customRow.Clear();
+            customCounts.Clear();
+            var list = game.State.BankTabs;
+            if (custom >= list.Count) custom = -1;
+            for (int i = 0; i < list.Count; i++)
+            {
+                int index = i;
+                var b = new Button(() => OpenTab(index));
+                b.AddToClassList("bank-tab");
+                b.AddToClassList("bank-tab-custom");
+                if (list[i].IconId != null) b.Add(ItemIcon.Plain(game.Content.Item(list[i].IconId), list[i].IconId, "icon-small"));
+                b.Add(Ui.Text(list[i].Name, "bank-tab-name"));
+                var n = Ui.Text("0", "bank-tab-count");
+                b.Add(n);
+                customCounts.Add(n);
+                customRow.Add(b);
+            }
+            MarkTabs();
+        }
+
+        void OpenEditor(int index)
+        {
+            if (index == -1 && game.State.BankTabs.Count >= Game.MaxBankTabs) return;
+            editing = index;
+            var t = index >= 0 ? game.State.BankTabs[index] : null;
+            Ui.SetText(editTitle, t == null ? "New tab" : "Edit " + t.Name);
+            editName.value = t != null ? t.Name : "";
+            editIcon = t != null ? t.IconId : selectedId;
+            BuildIconRow();
+            Ui.Show(deleteTabBtn, t != null);
+            Ui.Show(moveLeftBtn, t != null);
+            Ui.Show(moveRightBtn, t != null);
+            moveLeftBtn.SetEnabled(index > 0);
+            moveRightBtn.SetEnabled(index >= 0 && index < game.State.BankTabs.Count - 1);
+            Ui.Show(editor, true);
+            editName.Focus();
+        }
+
+        /// <summary>Icon choices: every item in the bank, plus the current icon if it's no longer there.</summary>
+        void BuildIconRow()
+        {
+            iconRow.Clear();
+            var ids = new List<string>();
+            foreach (var st in game.State.Bank.Items) ids.Add(st.ItemId);
+            if (editIcon != null && !ids.Contains(editIcon)) ids.Insert(0, editIcon);
+            if (editIcon == null && ids.Count > 0) editIcon = ids[0];
+            foreach (var id in ids)
+            {
+                var item = game.Content.Item(id);
+                if (item == null) continue;
+                var pick = id;
+                var b = new Button(() => { editIcon = pick; MarkIcons(); });
+                b.AddToClassList("bank-icon-choice");
+                b.userData = id;
+                b.tooltip = item.Name;
+                b.Add(ItemIcon.Plain(item, id, "icon-small"));
+                iconRow.Add(b);
+            }
+            MarkIcons();
+        }
+
+        void MarkIcons()
+        {
+            foreach (var c in iconRow.Children()) c.EnableInClassList("selected", (string)c.userData == editIcon);
+        }
+
+        void SaveEditor()
+        {
+            if (editing == -1)
+            {
+                int i = game.AddBankTab(editName.value, editIcon);
+                if (i >= 0) custom = i;
+            }
+            else if (editing >= 0) game.EditBankTab(editing, editName.value, editIcon);
+            tabsVersion++;
+            CloseEditor();
+            dirty = detailDirty = true;
+        }
+
+        void CloseEditor()
+        {
+            editing = -2;
+            Ui.Show(editor, false);
+        }
+
+        void MoveTab(int dir)
+        {
+            if (editing < 0 || !game.MoveBankTab(editing, dir)) return;
+            editing += dir;
+            custom = editing;
+            tabsVersion++;
+            OpenEditor(editing);
+            detailDirty = true;
+        }
+
+        void DeleteTab()
+        {
+            if (editing < 0) return;
+            game.RemoveBankTab(editing);
+            CloseEditor();
+            custom = -1;
+            tabsVersion++;
+            dirty = detailDirty = true;
         }
 
         public override void OnShow() { dirty = detailDirty = true; confirmUntil = -1; }
@@ -177,6 +360,7 @@ namespace Rovlem.Unity.UI
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; UpdateSellAll(); }
             string q = (search.value ?? "").Trim().ToLowerInvariant();
             if (q != lastSearch) { lastSearch = q; dirty = true; }
+            if (builtTabsVersion != tabsVersion) { BuildCustomTabs(); dirty = true; }
             if (dirty)
             {
                 dirty = false;
@@ -194,6 +378,8 @@ namespace Rovlem.Unity.UI
             int distinct = 0, locked = 0, sellStacks = 0;
             var perTab = new Dictionary<Tab, int>();
             foreach (Tab t in Enum.GetValues(typeof(Tab))) perTab[t] = 0;
+            var tabsList = game.State.BankTabs;
+            var perCustom = new int[tabsList.Count];
             var stacks = new List<ItemStack>(bank.Items);
             Comparison<ItemStack> byName = (a, b) => string.Compare(c.ItemName(a.ItemId), c.ItemName(b.ItemId), StringComparison.CurrentCulture);
             switch (sort)
@@ -213,7 +399,8 @@ namespace Rovlem.Unity.UI
                 if (item != null && item.Category != ItemCategory.Currency) value += item.SellValue * stack.Count;
                 if (game.State.LockedItems.Contains(stack.ItemId)) locked++;
                 foreach (Tab t in Enum.GetValues(typeof(Tab))) if (InTab(t, item)) perTab[t]++;
-                if (!InTab(tab, item)) continue;
+                for (int i = 0; i < perCustom.Length; i++) if (tabsList[i].Items.Contains(stack.ItemId)) perCustom[i]++;
+                if (!InOpenTab(stack.ItemId, item)) continue;
                 if (game.SellsWithAll(stack.ItemId)) sellStacks++;
                 string name = item != null ? item.Name : stack.ItemId;
                 if (q.Length > 0 && !name.ToLowerInvariant().Contains(q)) continue;
@@ -235,12 +422,15 @@ namespace Rovlem.Unity.UI
 
             Ui.Show(emptyText, order.Count == 0);
             Ui.SetText(emptyText, distinct == 0 ? "Your bank is empty. Everything you gather ends up here."
-                : q.Length > 0 ? "Nothing in " + tab + " matches \"" + q + "\"." : "Nothing in " + tab + " yet.");
+                : q.Length > 0 ? "Nothing in " + TabName() + " matches \"" + q + "\"."
+                : custom >= 0 ? "Nothing in " + TabName() + " yet. Select an item and pick this tab in its card."
+                : "Nothing in " + TabName() + " yet.");
             Ui.SetText(statItems, Format.Whole(distinct));
             Ui.SetText(statValue, Format.Compact(value) + "g");
             Ui.SetText(statLocked, Format.Whole(locked));
             foreach (var kv in tabCounts) Ui.SetText(kv.Value, Format.Whole(perTab[kv.Key]));
-            Ui.SetText(sellInfo, "Sells every unlocked item " + (tab == Tab.All ? "in your bank" : "in " + tab) + "  ·  "
+            for (int i = 0; i < perCustom.Length && i < customCounts.Count; i++) Ui.SetText(customCounts[i], Format.Whole(perCustom[i]));
+            Ui.SetText(sellInfo, "Sells every unlocked item " + (custom < 0 && tab == Tab.All ? "in your bank" : "in " + TabName()) + "  ·  "
                 + sellStacks + (sellStacks == 1 ? " stack" : " stacks") + "  ·  locked items and your combat food are kept");
             if (selectedId != null && !bank.Has(selectedId)) { selectedId = null; detailDirty = true; }
             UpdateSellAll();
@@ -286,7 +476,7 @@ namespace Rovlem.Unity.UI
 
         void UpdateSellAll()
         {
-            long v = game.ValueOfSellAll(TabCategory(tab));
+            long v = custom >= 0 ? game.ValueOfSellAllInBankTab(custom) : game.ValueOfSellAll(TabCategory(tab));
             sellAllBtn.SetEnabled(v > 0);
             Ui.SetText(sellAllBtn, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all  ·  " + Format.Compact(v) + "g" : "Sell all");
             sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
@@ -301,8 +491,8 @@ namespace Rovlem.Unity.UI
                 return;
             }
             confirmUntil = -1;
-            long coins = game.SellAllUnlocked(TabCategory(tab));
-            if (coins > 0) toasts.Show("Sold everything unlocked" + (tab == Tab.All ? "" : " in " + tab) + " for " + Format.Compact(coins) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
+            long coins = custom >= 0 ? game.SellAllInBankTab(custom) : game.SellAllUnlocked(TabCategory(tab));
+            if (coins > 0) toasts.Show("Sold everything unlocked" + (custom < 0 && tab == Tab.All ? "" : " in " + TabName()) + " for " + Format.Compact(coins) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
             dirty = true;
         }
 
@@ -350,6 +540,23 @@ namespace Rovlem.Unity.UI
             detail.Add(detailCard);
             FillDetailCard();
             if (openWiki != null) detail.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
+            var tabsList = game.State.BankTabs;
+            if (tabsList.Count > 0)
+            {
+                // File the item in one of the player's tabs (or none).
+                int filed = game.BankTabOf(item.Id);
+                var row = Ui.Div("chip-row", "bank-file-row");
+                row.Add(Ui.Text("Tab", "dim", "small", "bank-file-label"));
+                for (int i = -1; i < tabsList.Count; i++)
+                {
+                    int index = i;
+                    var chip = Ui.Btn(i < 0 ? "None" : tabsList[i].Name, () => { game.SetItemBankTab(item.Id, index); dirty = detailDirty = true; }, "chip");
+                    if (i >= 0 && tabsList[i].IconId != null) chip.Insert(0, ItemIcon.Plain(game.Content.Item(tabsList[i].IconId), tabsList[i].IconId, "icon-small"));
+                    chip.EnableInClassList("selected", i == filed);
+                    row.Add(chip);
+                }
+                detail.Add(row);
+            }
             bool locked = game.State.LockedItems.Contains(item.Id);
             if (item.Category != ItemCategory.Currency)
             {

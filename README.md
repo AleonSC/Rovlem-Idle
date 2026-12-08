@@ -133,6 +133,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Bank tools**: category tabs (All, Resources, Bars, Food, Equipment, Misc; coins only under All) with counts, a
   totals strip (items, value, locked) in the header, search and sort chips (Default, Name, Value, Count, Category)
   over the grid, and a lock toggle per item (padlock on its tile). The detail card shows the count on the item's icon.
+  **Custom tabs** (`State.BankTabs`, saved as `"bankTabs"`): up to `Game.MaxBankTabs` player-made tabs after the
+  built-in ones, each a name (16 chars) and an item sprite as its icon, made with "+" and changed with "Edit tab"
+  (rename, icon, move, delete). The detail card's "Tab" chips file the item in one custom tab (an item is in at most
+  one); it still shows under All and its category. "Sell all" on a custom tab sells only what's filed there.
   Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
   (`Game.SellAllUnlocked(category)`), everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop

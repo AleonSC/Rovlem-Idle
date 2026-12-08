@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>Item ids the code relies on directly.</summary>
@@ -7,6 +8,15 @@ namespace Rovlem
     }
 
     public enum ItemCategory { Resource, Bar, Food, Equipment, Currency, Misc }
+
+    /// <summary>A bank tab the player made: a name, an item whose sprite is its icon, and the items filed in it.
+    /// An item is in at most one custom tab; it still shows under All and its category tab.</summary>
+    public sealed class BankTab
+    {
+        public string Name;
+        public string IconId;
+        public readonly List<string> Items = new List<string>();
+    }
 
     /// <summary>Static definition of an item. Instances live in the Bank as (id, count).</summary>
     public sealed class ItemDef

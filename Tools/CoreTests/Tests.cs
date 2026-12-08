@@ -78,6 +78,7 @@ static class Tests
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
+        Run("Bank: custom tabs", BankCustomTabs);
         Run("Loop: every product feeds something", LoopUses);
         Run("Queue: big ticks match small ticks", QueueTickSize);
         Run("Queue: edit limits through Game", QueueEdit);
@@ -1655,6 +1656,35 @@ static class Tests
         g.State.Bank.Add("raw_shrimp", 1);
         Check(Dailies.MissingMaterials(g, t) == null, "nothing missing");
         Check(Dailies.MissingMaterials(g, new DailyTask { Kind = DailyKind.Train, SkillId = "cooking", Amount = 60 }) == null, "only Make tasks");
+    }
+
+    static void BankCustomTabs()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bar_bronze", 5);
+        Check(g.AddBankTab("  Smithing stuff  ", "bar_bronze") == 0, "first tab");
+        Check(g.State.BankTabs[0].Name == "Smithing stuff" && g.State.BankTabs[0].IconId == "bar_bronze", "name trimmed, icon kept");
+        Check(g.AddBankTab("", "no_such_item") == 1 && g.State.BankTabs[1].Name == "Tab 2" && g.State.BankTabs[1].IconId == null, "blank name and unknown icon");
+        Check(g.EditBankTab(1, "A name far too long for a tab", "log_normal") && g.State.BankTabs[1].Name.Length <= Game.MaxBankTabName, "long name cut");
+        g.SetItemBankTab("bar_bronze", 0);
+        g.SetItemBankTab("bronze_sword", 0);
+        g.SetItemBankTab("log_normal", 1);
+        Check(g.BankTabOf("bar_bronze") == 0 && g.BankTabOf("log_normal") == 1 && g.BankTabOf("coal") == -1, "items filed");
+        g.SetItemBankTab("bronze_sword", 1);
+        Check(g.BankTabOf("bronze_sword") == 1 && !g.State.BankTabs[0].Items.Contains("bronze_sword"), "an item is in one tab only");
+        g.SetLocked("bar_bronze", true);
+        Check(g.ValueOfSellAllInBankTab(0) == 0, "locked items in a tab don't count");
+        Check(g.ValueOfSellAllInBankTab(1) == 20 && g.SellAllInBankTab(1) == 20, "sell all in a custom tab");
+        Check(g.State.Bank.Count("bar_bronze") == 5 && g.BankTabOf("log_normal") == 1, "other tab kept, items stay filed when sold out");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.BankTabs.Count == 2 && s.BankTabs[0].Name == "Smithing stuff" && s.BankTabs[0].Items.Contains("bar_bronze")
+            && s.BankTabs[1].IconId == "log_normal", "tabs saved");
+        Check(g.MoveBankTab(0, 1) && g.State.BankTabs[1].Name == "Smithing stuff" && !g.MoveBankTab(1, 1), "tabs reorder");
+        Check(g.RemoveBankTab(0) && g.State.BankTabs.Count == 1 && g.BankTabOf("log_normal") == -1, "removing a tab unfiles its items");
+        for (int i = 0; i < Game.MaxBankTabs; i++) g.AddBankTab("t", null);
+        Check(g.State.BankTabs.Count == Game.MaxBankTabs, "tab limit");
     }
 
     static void BankLockSell()
