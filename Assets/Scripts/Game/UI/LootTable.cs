@@ -5,8 +5,8 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// A drop list behind a clickable, centered "Loot ▸" header, used by skill and monster cards. Each row: icon, full
-    /// name, then amount · chance · rarity on a second line so names never get squeezed. Collapsed by default.
+    /// A drop list behind a clickable, centered "Loot ▸" header, used by skill and monster cards. Each row: icon, then
+    /// "Raw Shrimp x 1 - 100%" on one line. Collapsed by default.
     /// </summary>
     public static class LootTable
     {
@@ -24,17 +24,12 @@ namespace Rovlem.Unity.UI
             var list = Ui.Div("loot-list");
             foreach (var d in drops)
             {
-                var r = Rarity.Of(d);
+                // One line: "Raw Shrimp x 1 - 100%".
                 var row = Ui.Div("row", "loot-row");
                 row.Add(ItemIcon.Make(c.Item(d.ItemId), d.ItemId, "icon-small"));
-                var col = Ui.Div("loot-col");
-                col.Add(WikiLinks.Item(c, d.ItemId, "loot-name"));
-                var info = Ui.Div("row", "loot-info");
-                info.Add(Ui.Text(Format.Qty(d), "loot-qty"));
-                info.Add(Ui.Text(Format.Percent(d.Chance), "loot-chance"));
-                info.Add(Ui.Text(Rarity.Name(r), "rarity", "rarity-" + Rarity.Key(r)));
-                col.Add(info);
-                row.Add(col);
+                row.Add(WikiLinks.Item(c, d.ItemId, "loot-name"));
+                string qty = d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max;
+                row.Add(Ui.Text("x " + qty + " - " + Format.Percent(d.Chance), "loot-info"));
                 list.Add(row);
             }
             box.Add(list);
