@@ -23,11 +23,6 @@ namespace Rovlem.Unity.UI
         readonly VisualElement monsterCard, playerCard, monsterSplats, playerSplats;
         readonly List<Button> styleButtons = new List<Button>();
         readonly Label foodText;
-        // Magic style: a chip per spell (glyph icon, name, max hit, glyphs left for that many casts), shown only in Magic.
-        readonly VisualElement spellRow;
-        readonly List<KeyValuePair<SpellDef, VisualElement>> spellChips = new List<KeyValuePair<SpellDef, VisualElement>>();
-        readonly List<KeyValuePair<SpellDef, Label>> spellCasts = new List<KeyValuePair<SpellDef, Label>>();
-        long spellStamp;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
@@ -118,32 +113,6 @@ namespace Rovlem.Unity.UI
                 styleRow.Add(b);
             }
             settings.Add(styleRow);
-            spellRow = Ui.Div("row", "settings-row", "spell-row");
-            spellRow.Add(Ui.Text("Spell", "settings-label"));
-            var spellPick = Ui.Div("row", "spell-pick");
-            foreach (var sp in game.Content.SpellList)
-            {
-                var spell = sp;
-                var own = sp.Glyphs[sp.Glyphs.Count - 1].ItemId; // the spell's own element
-                var chip = Ui.Div("row", "spell-chip");
-                chip.tooltip = sp.Name + " (Magic " + sp.Level + "): " + Spells.Describe(game.Content, sp);
-                chip.Add(ItemIcon.Make(game.Content.Item(own), own, "icon-small"));
-                var col2 = Ui.Div("spell-chip-col");
-                col2.Add(Ui.Text(sp.Name, "spell-chip-name"));
-                var casts = Ui.Text("", "spell-chip-casts");
-                col2.Add(casts);
-                chip.Add(col2);
-                chip.RegisterCallback<ClickEvent>(e =>
-                {
-                    var why = game.SetSpell(spell.Id);
-                    if (why != null) toasts.Show(why, "toast-danger");
-                });
-                spellChips.Add(new KeyValuePair<SpellDef, VisualElement>(sp, chip));
-                spellCasts.Add(new KeyValuePair<SpellDef, Label>(sp, casts));
-                spellPick.Add(chip);
-            }
-            spellRow.Add(spellPick);
-            settings.Add(spellRow);
             var foodRow = Ui.Div("row", "settings-row");
             foodRow.Add(Ui.Text("Food", "settings-label"));
             foodText = Ui.Text("", "food-text");
@@ -236,11 +205,10 @@ namespace Rovlem.Unity.UI
 
         /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change
         /// (max HP too: it decides which monsters are marked dangerous).</summary>
-        void RefreshGear(int att, int str, int def, int mag)
+        void RefreshGear(int att, int str, int def)
         {
-            var spell = CombatFormulas.Casting(game.Content, game.State);
-            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Add((long)mag).Add(spell)
-                .Add(PlayerHealth.Max(game.State)).Changed(ref gearStamp)) return;
+            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Add(PlayerHealth.Max(game.State))
+                .Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
             bool better = false;
@@ -262,37 +230,12 @@ namespace Rovlem.Unity.UI
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
             var t = Gear.Totals(c, st);
-            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + (spell != null ? spell.Accuracy + " (" + spell.Name + ")" : t.Accuracy.ToString()) + "  ·  defence +" + t.Defence);
+            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
             foreach (var kv in oddsTexts)
             {
                 double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);
                 Ui.SetText(kv.Value, "You hit " + Format.Percent(hit) + "  ·  it hits " + Format.Percent(taken) + "  ·  ~" + Format.Seconds(Math.Round(CombatFormulas.SecondsPerKill(c, st, kv.Key))) + " per kill");
                 kv.Value.EnableInClassList("danger-text", taken > 0.5 && kv.Key.MaxHit * 2 >= PlayerHealth.Max(st));
-            }
-        }
-
-        /// <summary>Spell chips: shown in the Magic style; picked one gold, locked ones dim; "N casts" left from the bank.</summary>
-        void RefreshSpells(int mag)
-        {
-            var st = game.State;
-            bool magic = st.CombatStyle == CombatStyle.Magic;
-            Ui.Show(spellRow, magic);
-            if (!magic) return;
-            var picked = Spells.Active(game.Content, st);
-            var stamp = new Stamp().Add(picked).Add((long)mag);
-            foreach (var kv in spellChips) foreach (var g in kv.Key.Glyphs) stamp = stamp.Add(st.Bank.Count(g.ItemId));
-            if (!stamp.Changed(ref spellStamp)) return;
-            foreach (var kv in spellChips)
-            {
-                kv.Value.EnableInClassList("picked", kv.Key == picked);
-                kv.Value.EnableInClassList("locked", mag < kv.Key.Level);
-            }
-            foreach (var kv in spellCasts)
-            {
-                long casts = long.MaxValue;
-                foreach (var g in kv.Key.Glyphs) casts = Math.Min(casts, st.Bank.Count(g.ItemId) / g.Count);
-                Ui.SetText(kv.Value, mag < kv.Key.Level ? "Magic " + kv.Key.Level : "max " + kv.Key.MaxHit + "  ·  " + Format.Compact(casts) + " casts");
-                kv.Value.EnableInClassList("short", mag >= kv.Key.Level && casts == 0);
             }
         }
 
@@ -326,11 +269,9 @@ namespace Rovlem.Unity.UI
         {
             var st = game.State;
             int att = st.Level(SkillIds.Attack), str = st.Level(SkillIds.Strength), def = st.Level(SkillIds.Defence), hpl = st.Level(SkillIds.Hitpoints);
-            int mag = st.Level(SkillIds.Magic);
-            if (new Stamp().Add(att).Add(str).Add(def).Add(hpl).Add(mag).Changed(ref levelsStamp))
-                Ui.SetText(levels, "Attack " + att + "  ·  Strength " + str + "  ·  Defence " + def + "  ·  Hitpoints " + hpl + "  ·  Magic " + mag);
-            RefreshGear(att, str, def, mag);
-            RefreshSpells(mag);
+            if (new Stamp().Add(att).Add(str).Add(def).Add(hpl).Changed(ref levelsStamp))
+                Ui.SetText(levels, "Attack " + att + "  ·  Strength " + str + "  ·  Defence " + def + "  ·  Hitpoints " + hpl);
+            RefreshGear(att, str, def);
 
             var ca = game.CurrentAction as CombatAction;
             double maxHp = PlayerHealth.Max(st);

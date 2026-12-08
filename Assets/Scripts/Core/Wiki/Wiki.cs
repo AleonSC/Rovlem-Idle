@@ -82,14 +82,11 @@ namespace Rovlem
                     foreach (var n in s.Nodes)
                         foreach (var i in n.Inputs)
                             if (i.ItemId == it.Id || UsesMaterial(n, it.Id)) { kw += " " + s.Name + " " + n.Name; break; }
-                foreach (var sp in c.SpellList) foreach (var gl in sp.Glyphs) if (gl.ItemId == it.Id) kw += " magic spell " + sp.Name;
                 Add(WikiKind.Item, it.Id, it.Name, it.Category + " · sells for " + it.SellValue + "g", PrimarySkill(it.Id), kw);
             }
             foreach (var s in c.SkillList)
             {
-                var skw = "skill " + s.Kind;
-                if (s.Id == SkillIds.Magic) foreach (var sp in c.SpellList) skw += " spell " + sp.Name;
-                Add(WikiKind.Skill, s.Id, s.Name, s.Kind + " skill", s.Id, skw);
+                Add(WikiKind.Skill, s.Id, s.Name, s.Kind + " skill", s.Id, "skill " + s.Kind);
                 foreach (var n in s.Nodes)
                 {
                     var kw = s.Name + " node " + (s.Kind == SkillKind.Processing ? "recipe " : "");
@@ -375,11 +372,6 @@ namespace Rovlem
                     if (m.ItemId == it.Id)
                         uses.Add("Shop: " + u.Name, m.Count + " needed  ·  " + c.Skill(u.SkillId).Name + " Lv " + u.LevelRequired,
                             Find(WikiKind.Upgrade, u.Id), st.UpgradeLevel(u.Id) > 0 ? ToneGood : 0);
-            foreach (var sp in c.SpellList)
-                foreach (var gl in sp.Glyphs)
-                    if (gl.ItemId == it.Id)
-                        uses.Add("Magic: " + sp.Name, gl.Count + " per cast  ·  Magic Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
-                            st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
             if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -411,18 +403,6 @@ namespace Rovlem
                 {
                     bool ok = ss.Level >= n.LevelRequired;
                     ns.Add(n.Name, "Lv " + n.LevelRequired + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
-                }
-            }
-            if (s.Id == SkillIds.Magic && c.SpellList.Count > 0)
-            {
-                p.Summary = "Magic trains by fighting in the Magic style: every swing casts your spell and uses its glyphs (Inscription). " +
-                    "Spells aim with your Magic level and hit as hard as the spell; Strength and weapons don't count, armour still does.";
-                var picked = Spells.Active(c, st);
-                var sps = p.NewSection("Spells");
-                foreach (var sp in c.SpellList)
-                {
-                    bool ok = ss.Level >= sp.Level;
-                    sps.Add(sp.Name + (sp == picked ? "  (picked)" : ""), "Lv " + sp.Level + "  ·  " + Spells.Describe(c, sp), null, ok ? (sp == picked ? ToneGood : 0) : ToneBad);
                 }
             }
             if (c.UpgradesForSkill(s.Id).Count > 0)

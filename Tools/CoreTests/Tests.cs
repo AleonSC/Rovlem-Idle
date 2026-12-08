@@ -98,7 +98,6 @@ static class Tests
         Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Inscription: any bark, better bark makes more glyphs, pick is saved", InscriptionBark);
-        Run("Magic: casts use glyphs, aim with Magic, train Magic, stop when out", MagicCombat);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -1834,7 +1833,6 @@ static class Tests
         foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
         foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
         foreach (var x in c.CosmeticList) ids.Add("cosmetic " + x.Id);
-        foreach (var x in c.SpellList) ids.Add("spell " + x.Id);
         return ids;
     }
 
@@ -2260,45 +2258,6 @@ static class Tests
         var t = new DailyTask { Kind = DailyKind.Make, SkillId = "inscription", TargetId = "glyph_fire", Amount = 100 };
         Check(Dailies.MissingMaterials(g, t) == "Elder Bark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
         Check(g.SetMaterial("inscription", "inscribe_fire", "bark_birch") && !g.State.NodeMaterials.ContainsKey("inscribe_fire"), "the default needs no save entry");
-    }
-
-
-    static void MagicCombat()
-    {
-        // Spells: level order, one per glyph, and glyphs count as materials (Sell all keeps them).
-        Check(content.SpellList.Count == 8 && content.SpellList[0].Id == "air_bolt" && content.SpellList[0].Level == 1, "8 spells from Air Bolt");
-        foreach (var it in content.ItemList) if (it.Id.StartsWith("glyph_")) Check(content.IsMaterial(it.Id), it.Id + " is used by a spell");
-
-        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 }); // every swing hits for max
-        var chicken = content.Monster("chicken");
-        double melee = CombatFormulas.PlayerHitChance(content, g.State, chicken);
-        g.SetCombatStyle(CombatStyle.Magic);
-        string why;
-        Check(!g.StartCombat("chicken", out why) && why.Contains("Air Glyph"), "no glyphs, no magic: " + why);
-        Check(CombatFormulas.PlayerMaxHit(content, g.State) == 25, "Air Bolt max hit");
-        g.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(40);
-        Check(CombatFormulas.PlayerHitChance(content, g.State, chicken) > melee, "Magic level aims the spell");
-        Check(g.SetSpell("soul_surge") != null && g.SetSpell("nope") != null, "can't pick a spell above your level");
-        Check(g.SetSpell("fire_bolt") == null && Spells.Active(content, g.State).Id == "fire_bolt", "pick Fire Bolt");
-        Check(CombatFormulas.PlayerMaxHit(content, g.State) == 75, "Fire Bolt max hit");
-
-        // Two casts' worth: 4 air + 2 fire. Each cast uses its glyphs; then the fight stops.
-        g.State.Bank.Add("glyph_air", 4);
-        g.State.Bank.Add("glyph_fire", 2);
-        double atk = g.State.Skill(SkillIds.Attack).Xp, mag = g.State.Skill(SkillIds.Magic).Xp;
-        Check(g.StartCombat("chicken", out why), "start magic: " + why);
-        g.Tick(GameRules.PlayerAttackSeconds * 3 + GameRules.MonsterRespawnSeconds * 2 + 0.1);
-        Check(g.State.Bank.Count("glyph_air") == 0 && g.State.Bank.Count("glyph_fire") == 0, "glyphs used up");
-        Check(g.State.Stats.Get(Stat.SpellsCast) == 2 && g.IsIdle, "2 casts, then out of glyphs");
-        Check(g.State.Skill(SkillIds.Magic).Xp > mag && g.State.Skill(SkillIds.Attack).Xp == atk, "trains Magic, not Attack");
-        Check(g.State.Stats.Get(Stat.Kills("chicken")) == 2, "a 75 max hit kills a chicken per cast");
-
-        // Style and spell are saved.
-        var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(saved.CombatStyle == CombatStyle.Magic && saved.SpellId == "fire_bolt", "style and spell saved");
-        // A spell your level no longer allows (edited save) falls back to the first one.
-        saved.SpellId = "soul_surge";
-        Check(Spells.Active(content, saved).Id == "air_bolt", "fallback to Air Bolt");
     }
 
 }

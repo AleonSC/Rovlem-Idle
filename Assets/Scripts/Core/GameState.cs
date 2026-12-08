@@ -3,8 +3,7 @@ using System.Collections.Generic;
 
 namespace Rovlem
 {
-    /// <summary>What each swing trains. Magic casts the picked spell (Spells.cs) instead of a melee swing.</summary>
-    public enum CombatStyle { Attack, Strength, Defence, Magic }
+    public enum CombatStyle { Attack, Strength, Defence }
 
     /// <summary>What the player was doing when saved, so it resumes (and runs offline) on load.</summary>
     public sealed class ActionSave
@@ -81,8 +80,6 @@ namespace Rovlem
         public ActionSave CurrentAction;
 
         public CombatStyle CombatStyle = CombatStyle.Attack;
-        /// <summary>Spell picked for the Magic style; null = the first spell (Spells.Active).</summary>
-        public string SpellId;
         /// <summary>Food auto-eaten in combat; null = none.</summary>
         public string FoodItemId;
         /// <summary>Current HP; negative = full.</summary>

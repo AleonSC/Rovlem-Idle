@@ -158,8 +158,6 @@ namespace Rovlem
             Skill(c, SkillIds.Strength, "Strength", SkillKind.Combat, "#a8743a");
             Skill(c, SkillIds.Defence, "Defence", SkillKind.Combat, "#6489b3");
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b");
-            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#9b6ae0");
-            MagicSpells(c);
 
             // ---- Monsters (HP is x10 scale like the player's) ----
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
@@ -259,7 +257,6 @@ namespace Rovlem
             Pet(c, SkillIds.Strength, "Brute the Boar", SkillIds.Strength, "Charges at anything, including walls.");
             Pet(c, SkillIds.Defence, "Shellby the Tortoise", SkillIds.Defence, "Has never once been in a hurry.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
-            Pet(c, SkillIds.Magic, "Hoot the Owl", SkillIds.Magic, "Knows every spell. Casts none of them.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
             Upgrades(c, "woodcutting", "Axe", "woodcutter");
@@ -504,28 +501,6 @@ namespace Rovlem
                 var it = Item(c, "glyph_" + g.Id, g.N + " Glyph", ItemCategory.Misc, g.Value);
                 var n = Recipe(inscription, "inscribe_" + g.Id, it.Name, g.Lvl, g.Sec, g.Xp, it.Id, new ItemStack(Barks[0].ItemId, g.Bark));
                 n.Materials.AddRange(Barks);
-            }
-        }
-
-        /// <summary>
-        /// Magic spells, one per glyph. Each cast uses a few base glyphs plus one of its own element. Max hits sit a little
-        /// above melee with the gear of the same level: the glyphs are the price.
-        /// </summary>
-        static void MagicSpells(GameContent c)
-        {
-            foreach (var s in new[] {
-                new { Id = "air_bolt", N = "Air Bolt", Lvl = 1, Max = 25, Acc = 8, Base = "air", BaseN = 1, Own = "" },
-                new { Id = "water_bolt", N = "Water Bolt", Lvl = 10, Max = 40, Acc = 14, Base = "air", BaseN = 1, Own = "water" },
-                new { Id = "earth_bolt", N = "Earth Bolt", Lvl = 20, Max = 55, Acc = 20, Base = "air", BaseN = 1, Own = "earth" },
-                new { Id = "fire_bolt", N = "Fire Bolt", Lvl = 30, Max = 75, Acc = 26, Base = "air", BaseN = 2, Own = "fire" },
-                new { Id = "storm_blast", N = "Storm Blast", Lvl = 45, Max = 100, Acc = 34, Base = "air", BaseN = 2, Own = "storm" },
-                new { Id = "frost_blast", N = "Frost Blast", Lvl = 60, Max = 130, Acc = 42, Base = "water", BaseN = 2, Own = "frost" },
-                new { Id = "void_wave", N = "Void Wave", Lvl = 75, Max = 165, Acc = 52, Base = "earth", BaseN = 2, Own = "void" },
-                new { Id = "soul_surge", N = "Soul Surge", Lvl = 90, Max = 210, Acc = 62, Base = "fire", BaseN = 2, Own = "soul" } })
-            {
-                var sp = c.AddSpell(new SpellDef { Id = s.Id, Name = s.N, Level = s.Lvl, MaxHit = s.Max, Accuracy = s.Acc });
-                sp.Glyphs.Add(new ItemStack("glyph_" + s.Base, s.BaseN));
-                if (s.Own != "") sp.Glyphs.Add(new ItemStack("glyph_" + s.Own, 1));
             }
         }
 
