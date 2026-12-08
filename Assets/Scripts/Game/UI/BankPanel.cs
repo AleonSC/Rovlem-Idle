@@ -21,7 +21,7 @@ namespace Rovlem.Unity.UI
         readonly TextField search;
         readonly VisualElement grid;
         readonly VisualElement detail;
-        readonly Dictionary<string, Tile> tiles = new Dictionary<string, Tile>();
+        readonly KeyedRows<Tile> tiles;
         readonly Label emptyText;
         readonly List<VisualElement> order = new List<VisualElement>();
         readonly Action<string, long> onBank;
@@ -78,6 +78,7 @@ namespace Rovlem.Unity.UI
             var split = Ui.Div("bank-split");
             var scroll = new Carousel("panel-scroll");
             grid = Ui.Div("item-grid");
+            tiles = new KeyedRows<Tile>(grid, id => MakeTile(game.Content.Item(id), id), t => t.Root);
             scroll.Add(grid);
             emptyText = Ui.Text("Your bank is empty. Everything you gather ends up here.", "dim", "empty-text");
             scroll.Add(emptyText);
@@ -127,7 +128,7 @@ namespace Rovlem.Unity.UI
             }
 
             order.Clear();
-            var shown = new HashSet<string>();
+            tiles.Begin();
             foreach (var stack in stacks)
             {
                 var item = c.Item(stack.ItemId);
@@ -137,19 +138,15 @@ namespace Rovlem.Unity.UI
                 if (q.Length > 0 && !name.ToLowerInvariant().Contains(q)) continue;
 
                 var id = stack.ItemId;
-                Tile tile;
-                if (!tiles.TryGetValue(id, out tile)) { tile = MakeTile(item, id); tiles[id] = tile; grid.Add(tile.Root); }
+                var tile = tiles.Get(id);
                 Ui.SetText(tile.Count, Format.Compact(stack.Count));
                 bool locked = game.State.LockedItems.Contains(id);
                 tile.Root.EnableInClassList("locked", locked);
                 Ui.Show(tile.Lock, locked);
                 tile.Root.EnableInClassList("selected", id == selectedId);
-                shown.Add(id);
                 order.Add(tile.Root);
             }
-            var gone = new List<string>();
-            foreach (var kv in tiles) if (!shown.Contains(kv.Key)) gone.Add(kv.Key);
-            foreach (var id in gone) { tiles[id].Root.RemoveFromHierarchy(); tiles.Remove(id); }
+            tiles.End();
             // Reorder only if needed (moving elements resets hover).
             bool inOrder = grid.childCount == order.Count;
             for (int i = 0; inOrder && i < order.Count; i++) inOrder = grid[i] == order[i];

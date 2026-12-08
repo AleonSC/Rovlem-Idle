@@ -66,11 +66,13 @@ namespace Rovlem
         /// <summary>Kills since this fight started (live and offline).</summary>
         public int Kills { get; private set; }
 
-        public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp) : base(game)
+        public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp,
+            double monsterTimer = -1, double respawnTimer = 0) : base(game)
         {
             Monster = monster;
             this.playerTimer = Math.Max(0, playerTimer);
-            monsterTimer = monster.AttackSeconds;
+            this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monster.AttackSeconds) : monster.AttackSeconds;
+            this.respawnTimer = Math.Max(0, Math.Min(respawnTimer, GameRules.MonsterRespawnSeconds));
             MonsterHp = monsterHp > 0 ? monsterHp : monster.Hitpoints;
             PlayerHealth.Ensure(game.State);
         }
@@ -177,17 +179,12 @@ namespace Rovlem
             if (hit.Hit)
             {
                 hit.Damage = Game.Rng.Range(1, Monster.MaxHit);
-                st.PlayerHp -= hit.Damage;
+                PlayerHealth.Hurt(st, hit.Damage);
                 st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }
             Game.RaiseHit(hit);
             AutoEat();
-            if (st.PlayerHp <= 0)
-            {
-                st.PlayerHp = MaxHp;
-                st.Stats.Add(Stat.Deaths, 1);
-                Game.StopAction("You were defeated by " + Monster.Name);
-            }
+            if (st.PlayerHp <= 0) PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name);
         }
 
         void AutoEat() { PlayerHealth.AutoEat(Game); }
@@ -210,6 +207,8 @@ namespace Rovlem
                 MonsterId = Monster.Id,
                 Timer = playerTimer,
                 MonsterHp = MonsterAlive ? MonsterHp : -1,
+                MonsterTimer = monsterTimer,
+                RespawnTimer = respawnTimer,
             };
         }
     }

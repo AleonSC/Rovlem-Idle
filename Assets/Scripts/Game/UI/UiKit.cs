@@ -204,6 +204,48 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
+    /// Rows kept in step with a keyed list (bank items, sellable items) without rebuilding: call <see cref="Begin"/>,
+    /// <see cref="Get"/> each id still listed (new ones are made and added to the parent), then <see cref="End"/>
+    /// removes the rows that weren't asked for.
+    /// </summary>
+    public sealed class KeyedRows<T> where T : class
+    {
+        readonly VisualElement parent;
+        readonly Func<string, T> make;
+        readonly Func<T, VisualElement> rootOf;
+        readonly Dictionary<string, T> rows = new Dictionary<string, T>();
+        readonly HashSet<string> seen = new HashSet<string>();
+        readonly List<string> gone = new List<string>();
+
+        public KeyedRows(VisualElement parent, Func<string, T> make, Func<T, VisualElement> rootOf)
+        {
+            this.parent = parent;
+            this.make = make;
+            this.rootOf = rootOf;
+        }
+
+        /// <summary>Rows asked for since <see cref="Begin"/>.</summary>
+        public int Count { get { return seen.Count; } }
+
+        public void Begin() { seen.Clear(); }
+
+        public T Get(string id)
+        {
+            T row;
+            if (!rows.TryGetValue(id, out row)) { row = make(id); rows[id] = row; parent.Add(rootOf(row)); }
+            seen.Add(id);
+            return row;
+        }
+
+        public void End()
+        {
+            gone.Clear();
+            foreach (var kv in rows) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
+            foreach (var id in gone) { rootOf(rows[id]).RemoveFromHierarchy(); rows.Remove(id); }
+        }
+    }
+
+    /// <summary>
     /// Cheap change check for per-frame refreshes: feed it the values a text depends on and rebuild the
     /// string only when they changed (Ui.SetText alone still pays for building the string every frame).
     /// <code>if (new Stamp().Add(xp).Add(level).Changed(ref xpStamp)) Ui.SetText(...)</code>
@@ -258,6 +300,9 @@ namespace Rovlem.Unity.UI
             if (parts.Length == 1) return name.Substring(0, Math.Min(2, name.Length));
             return parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1);
         }
+
+        /// <summary>The colour with its alpha scaled by <paramref name="alpha"/> (clamped 0..1), for drawn effects.</summary>
+        public static Color With(Color c, float alpha) { return new Color(c.r, c.g, c.b, c.a * Mathf.Clamp01(alpha)); }
 
         public static Color Hex(string hex)
         {

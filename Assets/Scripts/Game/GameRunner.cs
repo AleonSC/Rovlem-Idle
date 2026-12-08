@@ -93,7 +93,11 @@ namespace Rovlem.Unity
         /// <summary>Runs the time since the last save, then saves so it can't be counted twice.</summary>
         void CatchUpOffline()
         {
-            double away = (clock.UtcNow - Game.State.LastSavedUtc).TotalSeconds;
+            CatchUpOffline(OfflineProgress.SecondsAway(Game.State, clock.UtcNow));
+        }
+
+        void CatchUpOffline(double away)
+        {
             var report = OfflineProgress.Apply(Game, away);
             if (report.SecondsAway >= GameRules.OfflineReportMinSeconds && report.HasAnything)
                 PendingOfflineReport = report;
@@ -108,6 +112,8 @@ namespace Rovlem.Unity
             if (Game == null) return;
             if (skipNextFrame) { skipNextFrame = false; return; }
             double dt = Time.unscaledDeltaTime;
+            // unscaledDeltaTime isn't clamped: after a sleep or long hitch it can hold hours.
+            if (dt > GameRules.MaxLiveTickSeconds) { CatchUpOffline(dt); return; }
             Game.Tick(dt);
             autosaveTimer += dt;
             if (autosaveTimer >= GameRules.AutosaveSeconds) Save();
