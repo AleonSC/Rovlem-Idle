@@ -232,7 +232,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .action-timer-extra { font-size: 10px; color: var(--text-dim); }
 .action-timer-sep { display: none; font-size: 11px; color: var(--text-faint); margin: 0 5px; }
 /* Inline: a compact "time / xp" box under a card title. */
-.action-timer-inline { height: 20px; margin-top: 0; flex-shrink: 0; width: auto; }
+.action-timer-inline { height: 20px; margin-top: 0; flex-shrink: 0; align-self: stretch; } /* full card width, like the Loot header */
 .action-timer-inline > .action-timer-row { position: relative; justify-content: center; padding: 0 6px; height: 100%; }
 .action-timer-inline .action-timer-sep { display: flex; }
 .action-timer-inline > .bar-fill { position: absolute; left: 0; top: 0; }
