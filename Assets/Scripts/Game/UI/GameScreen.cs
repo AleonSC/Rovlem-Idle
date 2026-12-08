@@ -252,6 +252,8 @@ namespace Rovlem.Unity.UI
             windowHost.Add(dailyWindow.Root);
             windowHost.Add(graphsWindow.Root);
             Select(DefaultSelection());
+            var warning = runner.Profiles.LoadWarning;
+            if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
         }
 
         string DefaultSelection()

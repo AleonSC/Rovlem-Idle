@@ -31,6 +31,8 @@ static class Tests
         Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
+        Run("Profiles: newer save is never replaced by its backup", NewerSaveKept);
+        Run("Daily: removed content still describes", DailyRemovedContent);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
@@ -320,6 +322,10 @@ static class Tests
         bool threw = false;
         try { SaveSerializer.FromJson(json); } catch (FormatException) { threw = true; }
         Check(threw, "refuses version 999");
+        // A version past int range must not wrap around to an old one.
+        threw = false;
+        try { SaveSerializer.FromJson(json.Replace("\"version\": 999", "\"version\": 4294967299")); } catch (SaveTooNewException) { threw = true; }
+        Check(threw, "huge version is too new, not truncated");
     }
 
     static void Profiles()
@@ -397,7 +403,33 @@ static class Tests
         s.Bank.Add("coins", 3);
         pm.Save(s); // backup = 7 coins, main = 10 coins
         store.Files["profile_" + s.ProfileId] = "{ broken";
-        Check(pm.Load(s.ProfileId).Bank.Count("coins") == 7, "loaded backup");
+        var loaded = pm.Load(s.ProfileId);
+        Check(loaded.Bank.Count("coins") == 7, "loaded backup");
+        Check(pm.LoadWarning != null, "player is told");
+        Check(store.Quarantined.Count == 1 && store.Quarantined[0] == "{ broken", "damaged file kept aside");
+        pm.Save(loaded);
+        pm.Save(loaded);
+        Check(store.Quarantined.Count == 1 && store.Backups["profile_" + s.ProfileId].Contains("\"coins\""), "later saves don't lose it");
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List().Count == 1, "still listed");
+    }
+
+    static void NewerSaveKept()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        pm.Save(s); // backup exists, so a fallback would be possible
+        string key = "profile_" + s.ProfileId;
+        string newer = store.Files[key].Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 999");
+        store.Files[key] = newer;
+        string err = null;
+        try { pm.Load(s.ProfileId); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err == ProfileManager.TooNewMessage, "newer save refused with a clear message: " + err);
+        Check(store.Files[key] == newer && store.Quarantined.Count == 0 && pm.LoadWarning == null, "newer save untouched, backup not used");
+        err = null;
+        try { pm.Import(ProfileManager.ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(newer))); }
+        catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("newer version"), "import says newer, not damaged: " + err);
     }
 
     static void IndexRebuild()
@@ -475,6 +507,22 @@ static class Tests
             Check(new ProfileManager(new FileSaveStorage(dir), content, new FakeClock(T0)).Load(s.ProfileId).ProfileName == "Disk", "profile on disk");
             fs.Delete("k");
             Check(!fs.Exists("k") && fs.ReadBackup("k") == null, "delete removes backup");
+            // Crash mid-write: only the .bak (and a stray .tmp) survive. The profile must still show and load.
+            var lost = pm.Create("Lost");
+            pm.Save(lost);
+            string main = Path.Combine(dir, "profile_" + lost.ProfileId + ".json");
+            File.Delete(main);
+            File.WriteAllText(main + ".tmp", "{ half writ");
+            var pm2 = new ProfileManager(new FileSaveStorage(dir), content, new FakeClock(T0));
+            Check(pm2.List().Exists(p => p.Id == lost.ProfileId), "profile with only .bak still listed");
+            Check(pm2.Load(lost.ProfileId).ProfileName == "Lost" && pm2.LoadWarning == null, "loads from .bak quietly");
+            pm2.Save(pm2.Load(lost.ProfileId));
+            Check(File.Exists(main) && fs.Read("profile_" + lost.ProfileId) != null, "next save restores the main file");
+            // Quarantine moves the main file aside where Keys() and rotation can't touch it.
+            fs.Write("q", "bad");
+            fs.Write("q", "bad2");
+            fs.Quarantine("q");
+            Check(fs.Read("q") == null && fs.ReadBackup("q") == "bad" && Directory.GetFiles(dir, "q.json.corrupt-*").Length == 1, "quarantine");
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -535,6 +583,16 @@ static class Tests
             foreach (var sec in t.Sections) foreach (var l in sec.Lines)
                 if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
         }
+    }
+
+    static void DailyRemovedContent()
+    {
+        var kill = new DailyTask { Kind = DailyKind.Kill, TargetId = "gone_monster", Amount = 3 };
+        var train = new DailyTask { Kind = DailyKind.Train, SkillId = "gone_skill", Amount = 600 };
+        var gather = new DailyTask { Kind = DailyKind.Gather, SkillId = "gone_skill", TargetId = "gone_item", Amount = 5 };
+        Check(kill.Describe(content) == "Defeat 3 gone_monsters", kill.Describe(content));
+        Check(train.Describe(content) == "Train gone_skill for 10 min", train.Describe(content));
+        Check(gather.Describe(content) == "Gather 5 gone_item", gather.Describe(content));
     }
 
     static void DailyTasks()
@@ -647,6 +705,7 @@ static class Tests
         Check(g.SellItem("coins", 5) == 0, "coins can't be sold");
         g.SellItem("shrimp", 2);
         Check(g.State.FoodItemId == null, "selling all food clears food choice");
+        Check(History.CoinsEarned(g.State) == 50 + 2 * content.Item("shrimp").SellValue, "sales counted once in coins earned: " + History.CoinsEarned(g.State));
     }
 
     static void ContentArt()

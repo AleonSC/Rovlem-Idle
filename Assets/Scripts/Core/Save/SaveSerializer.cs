@@ -10,6 +10,13 @@ namespace Rovlem.Save
     /// <see cref="Migrations"/> step by step before being read, so old profiles keep loading.
     /// To change the format: bump <see cref="CurrentVersion"/>, add a migration from the old number.
     /// </summary>
+    /// <summary>The save is fine but was written by a newer build: never treat it as corrupt.</summary>
+    public sealed class SaveTooNewException : FormatException
+    {
+        public readonly long Version;
+        public SaveTooNewException(long version) : base("Save is from a newer game version (" + version + ")") { Version = version; }
+    }
+
     public static class SaveSerializer
     {
         public const int CurrentVersion = 3;
@@ -193,9 +200,10 @@ namespace Rovlem.Save
         public static GameState FromJson(string json)
         {
             var d = Json.ParseObject(json);
-            int version = Json.GetInt(d, "version", 0);
-            if (version < 1) throw new FormatException("Save has no version");
-            if (version > CurrentVersion) throw new FormatException("Save is from a newer game version (" + version + ")");
+            long rawVersion = Json.GetLong(d, "version", 0);
+            if (rawVersion < 1) throw new FormatException("Save has no version");
+            if (rawVersion > CurrentVersion) throw new SaveTooNewException(rawVersion);
+            int version = (int)rawVersion;
             while (version < CurrentVersion)
             {
                 Action<Dictionary<string, object>> migrate;

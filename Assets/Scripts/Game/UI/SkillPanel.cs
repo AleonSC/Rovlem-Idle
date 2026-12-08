@@ -71,7 +71,7 @@ namespace Rovlem.Unity.UI
             }
 
             Root.Add(Ui.Text(hasTheft
-                ? "Higher level and mastery = better odds (max 95%). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
+                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.", "hint"));

@@ -63,11 +63,35 @@ namespace Rovlem.Save
             return state;
         }
 
-        /// <summary>Loads a profile, falling back to its backup if the main file is unreadable.</summary>
+        /// <summary>Set by <see cref="Load"/> when the main save was unreadable and the backup was used. UI shows it, then clears it.</summary>
+        public string LoadWarning { get; set; }
+
+        public const string TooNewMessage = "This save was made by a newer version of Rovlem. Update the game to load it.";
+
+        /// <summary>
+        /// Loads a profile, falling back to its backup if the main file is unreadable. The unreadable
+        /// file is moved aside (not rotated away by later saves) and <see cref="LoadWarning"/> is set.
+        /// A save from a newer game version is never replaced by its older backup: that throws instead.
+        /// </summary>
         public GameState Load(string id)
         {
-            GameState state = TryParse(storage.Read(ProfilePrefix + id)) ?? TryParse(storage.ReadBackup(ProfilePrefix + id));
-            if (state == null) throw new InvalidOperationException("Profile " + id + " could not be read");
+            string key = ProfilePrefix + id;
+            string mainText = storage.Read(key);
+            GameState state = null;
+            try { if (mainText != null) state = SaveSerializer.FromJson(mainText); }
+            catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
+            catch (Exception) { state = null; }
+            if (state == null)
+            {
+                try { state = TryParse(storage.ReadBackup(key)); }
+                catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
+                if (state == null) throw new InvalidOperationException("Profile " + id + " could not be read");
+                if (mainText != null)
+                {
+                    storage.Quarantine(key);
+                    LoadWarning = "Your latest save was damaged, so the previous save was loaded. A little progress may be lost.";
+                }
+            }
             LastProfileId = id;
             WriteIndex();
             return state;
@@ -132,6 +156,7 @@ namespace Rovlem.Save
                 var json = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(ExportPrefix.Length)));
                 state = SaveSerializer.FromJson(json);
             }
+            catch (SaveTooNewException) { throw new InvalidOperationException("This save code is from a newer version of Rovlem. Update the game to import it."); }
             catch (Exception) { state = null; }
             if (state == null) throw new InvalidOperationException("The save code is damaged or incomplete.");
             var lastSaved = state.LastSavedUtc;
@@ -159,8 +184,9 @@ namespace Rovlem.Save
         static GameState TryParse(string json)
         {
             if (json == null) return null;
-            // Any failure means "unreadable", so the caller falls back to the backup copy.
+            // Any failure except "newer version" means "unreadable", so the caller can fall back to the backup.
             try { return SaveSerializer.FromJson(json); }
+            catch (SaveTooNewException) { throw; }
             catch (Exception) { return null; }
         }
 
@@ -243,7 +269,9 @@ namespace Rovlem.Save
 
         void AddFromFile(string key)
         {
-            var state = TryParse(storage.Read(key)) ?? TryParse(storage.ReadBackup(key));
+            GameState state;
+            try { state = TryParse(storage.Read(key)) ?? TryParse(storage.ReadBackup(key)); }
+            catch (SaveTooNewException) { state = null; } // listed again once the index or game is updated
             if (state != null) Upsert(Summarize(state));
         }
 

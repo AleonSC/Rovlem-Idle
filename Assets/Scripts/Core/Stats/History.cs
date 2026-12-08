@@ -34,7 +34,8 @@ namespace Rovlem
 
         public static long CoinsEarned(GameState s)
         {
-            return (long)(s.Stats.Get(Stat.ItemGained(ItemIds.Coins)) + s.Stats.Get(Stat.CoinsFromSales)
+            // Sales go through GainItem, so ItemGained(coins) already counts them.
+            return (long)(s.Stats.Get(Stat.ItemGained(ItemIds.Coins))
                 + s.Stats.Get(Stat.CoinsFromAchievements) + s.Stats.Get(Stat.CoinsFromDailies));
         }
 
