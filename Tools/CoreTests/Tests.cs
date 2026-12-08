@@ -1065,7 +1065,7 @@ static class Tests
         var w = new Wiki(content);
         string text = TipText(w.Page(w.Find(WikiKind.Node, "npc_merchant"), g));
         Check(text.Contains("Loot (per successful pickpocket)|Gold Ring|×1  ·  0.5% chance  ·  Very rare"), "wiki loot rarity: " + text);
-        Check(text.Contains("|Coins|×24–64  ·  always"), "coins always");
+        Check(text.Contains("|Coins|×5–15  ·  always"), "coins always");
     }
 
     static void TheftChance()
@@ -1088,7 +1088,7 @@ static class Tests
         string why;
         Check(g.StartSkill("thieving", "npc_farmer", out why), "start: " + why);
         g.Tick(10);
-        Check(g.State.Coins >= 4 * 3 && g.State.Skill("thieving").Xp == 4 * 8, "4 successes: coins and xp");
+        Check(g.State.Coins >= 4 * 1 && g.State.Skill("thieving").Xp == 4 * 6, "4 successes: coins and xp");
 
         // Always fail: no loot, damage 10 (max), stunned 3 s, so 2.5 + 3 s per attempt.
         g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });

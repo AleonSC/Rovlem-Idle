@@ -213,6 +213,13 @@ def tree(leaf, trunk="#6b4426", shape="round"):
         c.poly([(0.50, 0.92), (0.51, 0.55), (0.53, 0.55), (0.56, 0.92)], shade(trunk, 0.7))
         c.poly([(0.40, 0.93), (0.45, 0.86), (0.48, 0.93)], trunk)
         c.poly([(0.52, 0.93), (0.56, 0.86), (0.62, 0.93)], shade(trunk, 0.8))
+        if shape == "pine":  # tall conifer: stacked tiers
+            for y0, w in ((0.62, 0.34), (0.44, 0.28), (0.26, 0.20)):
+                c.poly([(0.50 - w, y0), (0.50, y0 - 0.26), (0.50 + w, y0)], shade(leaf, 0.75))
+                c.poly([(0.50 - w + 0.03, y0 - 0.02), (0.50, y0 - 0.26), (0.50 + w - 0.03, y0 - 0.02)], leaf)
+                c.poly([(0.50 - w + 0.06, y0 - 0.04), (0.50, y0 - 0.24), (0.50, y0 - 0.04)], shade(leaf, 1.2))
+            c.poly([(0.47, 0.02), (0.50, -0.04), (0.53, 0.02)], leaf)
+            return
         if shape == "willow":
             c.ellipse(0.18, 0.10, 0.82, 0.58, shade(leaf, 0.8))
             for i in range(9):
@@ -1062,6 +1069,44 @@ def _noble_hat(c):
     c.line([(0.60, 0.16), (0.78, 0.02)], hexc("#efe3cc"), 0.03)  # feather
 
 
+def _knight_helm(c):
+    steel = hexc("#c9ced6")
+    c.ellipse(0.33, 0.14, 0.67, 0.46, steel)
+    c.ellipse(0.50, 0.14, 0.67, 0.46, shade(steel, 0.78))
+    c.rect(0.38, 0.32, 0.62, 0.35, (28, 22, 18, 255))  # visor slit
+    c.poly([(0.48, 0.14), (0.56, 0.00), (0.62, 0.04), (0.54, 0.16)], hexc("#c2483f"))  # plume
+
+
+def _knight_sword(c):
+    _sword(c, (0.80, 0.80), (0.84, 0.30), blade="#c9ced6")
+
+
+def _wizard_hat(c):
+    c.ellipse(0.26, 0.22, 0.74, 0.30, hexc("#2f3a7a"))
+    c.poly([(0.34, 0.26), (0.54, -0.02), (0.66, 0.26)], hexc("#3a4a9a"))
+    c.circle(0.52, 0.16, 0.025, hexc("#f2d23c"))
+    c.ellipse(0.40, 0.42, 0.60, 0.56, hexc("#e6e6ea"))  # beard
+
+
+def _staff(c):
+    c.line([(0.82, 0.92), (0.82, 0.18)], hexc("#5a3b1f"), 0.035)
+    c.circle(0.82, 0.14, 0.06, hexc("#7fe3e0"))
+    c.circle(0.80, 0.12, 0.02, hexc("#eafaff"))
+
+
+def _chain_cap(c):
+    c.ellipse(0.32, 0.14, 0.68, 0.28, hexc("#7a2f2a"))
+    c.rect(0.34, 0.20, 0.66, 0.24, hexc("#e2b23f"))
+    c.ellipse(0.40, 0.48, 0.60, 0.54, hexc("#e2b23f"))  # chain of office
+
+
+def _key_ring(c):
+    c.circle(0.80, 0.70, 0.06, hexc("#e2b23f"))
+    c.circle(0.80, 0.70, 0.03, (0, 0, 0, 0))
+    c.line([(0.84, 0.74), (0.90, 0.86)], hexc("#e2b23f"), 0.025)
+    c.line([(0.88, 0.82), (0.92, 0.80)], hexc("#e2b23f"), 0.02)
+
+
 def _cane(c):
     c.line([(0.80, 0.92), (0.78, 0.50)], hexc("#2a2230"), 0.03)
     c.circle(0.78, 0.49, 0.035, hexc("#e2b23f"))
@@ -1505,6 +1550,10 @@ SUBJECTS = {
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
     "log_oak": ("Items", log("#6e4a2a", "#c99a5c")),
     "log_willow": ("Items", log("#7a7444", "#d6cc8a")),
+    "log_maple": ("Items", log("#7a4a2a", "#e0b070")),
+    "log_yew": ("Items", log("#5a3a28", "#c88a5a")),
+    "log_ironwood": ("Items", log("#4f5560", "#a8aeb8")),
+    "log_elderwood": ("Items", log("#4a3a5a", "#c8a8e0")),
     "bird_nest": ("Items", nest()),
     "ore_copper": ("Items", ore("#6d6762", "#d27a3c")),
     "ore_tin": ("Items", ore("#6d6762", "#cfd6de")),
@@ -1526,6 +1575,10 @@ SUBJECTS = {
     "tree_normal": ("Nodes", tree("#5f9a43")),
     "tree_oak": ("Nodes", tree("#4a7d34", shape="oak")),
     "tree_willow": ("Nodes", tree("#9aab4a", trunk="#6a5a36", shape="willow")),
+    "tree_maple": ("Nodes", tree("#d0692e", trunk="#6b4426")),
+    "tree_yew": ("Nodes", tree("#2f5a3a", trunk="#5a3a28", shape="pine")),
+    "tree_ironwood": ("Nodes", tree("#5f7f8a", trunk="#4f5560", shape="oak")),
+    "tree_elderwood": ("Nodes", tree("#9a72c4", trunk="#4a3a5a", shape="willow")),
     "rock_copper": ("Nodes", rock_node("#6d6762", "#d27a3c")),
     "rock_tin": ("Nodes", rock_node("#6d6762", "#cfd6de")),
     "rock_iron": ("Nodes", rock_node("#6d6762", "#a8563c")),
@@ -1566,6 +1619,9 @@ SUBJECTS = {
     "npc_guard": ("Nodes", npc("#34507a", hat=_helmet, prop=_spear)),
     "npc_merchant": ("Nodes", npc("#6a3f7a", skin="#c48e64", hat=_turban, prop=_coin_bag)),
     "npc_noble": ("Nodes", npc("#8a2f3a", hat=_noble_hat, prop=_cane)),
+    "npc_knight": ("Nodes", npc("#8a8f98", hat=_knight_helm, prop=_knight_sword)),
+    "npc_archmage": ("Nodes", npc("#2f3a7a", hat=_wizard_hat, prop=_staff)),
+    "npc_treasurer": ("Nodes", npc("#c9a13a", skin="#c48e64", hat=_chain_cap, prop=_key_ring)),
     "thieving": ("Skills", icon_mask()),
     "pet_thieving": ("Pets", pet_ferret()),
     "thieving_tool_bronze": ("Upgrades", tool_gloves(METALS["bronze"])),

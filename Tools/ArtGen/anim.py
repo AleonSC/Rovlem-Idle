@@ -29,6 +29,10 @@ TREES = {
     "tree_normal": ("#5f9a43", "#dcb47c"),
     "tree_oak": ("#4a7d34", "#c99a5c"),
     "tree_willow": ("#9aab4a", "#d6cc8a"),
+    "tree_maple": ("#d0692e", "#e0b070"),
+    "tree_yew": ("#2f5a3a", "#c88a5a"),
+    "tree_ironwood": ("#5f7f8a", "#a8aeb8"),
+    "tree_elderwood": ("#9a72c4", "#c8a8e0"),
 }
 
 # Where the tree's trunk base sits inside a 48x48 frame (left of centre so a fall to the right fits).
@@ -355,7 +359,7 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_trout", "spot_salmon", "spot_glimmerfin", "spot_moonray"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR],
     "cooking": ["cook_shrimp", "cook_trout", "cook_salmon", "cook_glimmerfin", "cook_moonray"],
-    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble"],
+    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray"}

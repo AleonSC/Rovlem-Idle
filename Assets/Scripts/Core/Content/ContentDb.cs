@@ -14,6 +14,10 @@ namespace Rovlem
             Item(c, "log_normal", "Logs", ItemCategory.Resource, 1);
             Item(c, "log_oak", "Oak Logs", ItemCategory.Resource, 5);
             Item(c, "log_willow", "Willow Logs", ItemCategory.Resource, 10);
+            Item(c, "log_maple", "Maple Logs", ItemCategory.Resource, 20);
+            Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
+            Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 70);
+            Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 120);
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 50);
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
@@ -60,6 +64,10 @@ namespace Rovlem
             Node(wc, "tree_normal", "Normal Tree", 1, 3.0, 10, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak");
             Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow");
+            Node(wc, "tree_maple", "Maple Tree", 45, 5.5, 30, "log_maple");
+            Node(wc, "tree_yew", "Yew Tree", 60, 6.5, 45, "log_yew").Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.5, 62, "log_ironwood");
+            Node(wc, "tree_elderwood", "Elderwood Tree", 90, 8.5, 85, "log_elderwood").Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
 
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
             mining.Depletes = true;
@@ -78,23 +86,34 @@ namespace Rovlem
             Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray");
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
+            // The coin skill: at 100% success each mark earns about twice the best gathering node of its level
+            // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
-            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 8, 10, 3, Coins(2, 8),
+            Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 14, 18, 3, Coins(6, 16),
+            Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 18, 3, Coins(2, 6),
                 new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
-            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 22, 30, 4, Coins(12, 32),
+            Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 30, 4, Coins(3, 9),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
                 new Drop("bar_steel", 1, 1, 0.02));
-            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 35, 40, 4, Coins(24, 64),
+            Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 40, 4, Coins(5, 15),
                 new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005));
-            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 55, 60, 5, Coins(64, 160),
+            Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 60, 5, Coins(8, 20),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.02));
+            Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 90, 5, Coins(15, 35),
+                new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
+                new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01));
+            Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 120, 6, Coins(25, 60),
+                new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.12), new Drop("bar_starsteel", 1, 1, 0.05),
+                new Drop("gold_ring", 1, 1, 0.02));
+            Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 140, 6, Coins(60, 120),
+                new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
+                new Drop("moonray", 1, 1, 0.15));
 
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");

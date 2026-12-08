@@ -64,7 +64,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
-- **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50). Success chance is
+- **Woodcutting** trees: Normal (1), Oak (15), Willow (30), Maple (45), Yew (60), Ironwood (75), Elderwood (90).
+- **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
+  Archmage (80), Royal Treasurer (90). Tuned so that at 100% success each mark earns about twice the best gathering
+  node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
   50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount, chance
