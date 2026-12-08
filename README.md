@@ -130,8 +130,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
   - Speed = workers × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
-- **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
-  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
+- **Bank tools**: category tabs (All, Resources, Bars, Food, Equipment, Misc; coins only under All) with counts, a
+  totals strip (items, value, locked) in the header, search and sort chips (Default, Name, Value, Count, Category)
+  over the grid, and a lock toggle per item (padlock on its tile). The detail card shows the count on the item's icon.
+  Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
+  (`Game.SellAllUnlocked(category)`), everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
