@@ -117,13 +117,13 @@ namespace Rovlem
 
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
-            Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1));
-            Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1));
-            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2));
-            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2));
-            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3));
+            Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
+            Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
+            Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
-            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars));
+            foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
@@ -387,7 +387,7 @@ namespace Rovlem
             });
         }
 
-        sealed class GearRecipe { public ItemDef Item; public string Bar; public int Bars, Level; public double XpPerBar; }
+        sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
@@ -415,7 +415,7 @@ namespace Rovlem
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
                         p.Slot == EquipSlot.Weapon ? SkillIds.Melee : null, t.Wear);
-                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
                 }
             }
             return recipes;

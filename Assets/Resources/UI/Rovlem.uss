@@ -608,6 +608,24 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
+/* Folding group of node cards (smithing: one per metal) */
+.node-group { margin-bottom: 10px; }
+.node-group-head {
+    align-items: center; margin: 0 14px 10px 0; padding: 7px 10px;
+    background-color: var(--well);
+    border-width: 1px; border-color: var(--border); border-radius: 6px;
+}
+.node-group-head:hover { background-color: var(--panel-hover); }
+.node-group-head > .icon-small { margin-right: 6px; flex-shrink: 0; }
+.node-group-caret { margin-right: 8px; }
+.node-group-title { font-size: 14px; color: var(--gold); letter-spacing: 1px; -unity-font-style: bold; }
+.node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+.node-group-grid { display: none; padding-bottom: 4px; }
+.node-group.open .node-group-grid { display: flex; }
+.node-group.open .node-group-caret { rotate: 90deg; }
+.node-group.active .node-group-head { border-color: var(--gold); }
+.node-group.locked .node-group-title { color: var(--text-dim); }
+
 /* Node cards */
 .node-card {
     width: 230px; margin: 0 14px 14px 0; padding: 0;

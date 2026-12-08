@@ -23,6 +23,7 @@ static class Tests
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
+        Run("Smithing recipes are grouped by metal", SmithingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
@@ -233,6 +234,21 @@ static class Tests
         Check(!g.StartSkill("woodcutting", "tree_oak", out why) && why.Contains("level 15"), "oak needs 15");
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
         Check(g.StartSkill("woodcutting", "tree_oak", out why), "oak ok at 15");
+    }
+
+    static void SmithingGroups()
+    {
+        var c = content;
+        int bars = 0;
+        foreach (var n in c.Skill("smithing").Nodes)
+        {
+            // A smelt is filed under the bar it makes, a gear recipe under the bar it uses.
+            string bar = n.Id.StartsWith("smelt_") ? n.Outputs[0].ItemId : n.Inputs[0].ItemId;
+            if (n.Id.StartsWith("smelt_")) bars++;
+            Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
+        }
+        Check(bars == 5, "one smelt per metal");
+        foreach (var n in c.Skill("woodcutting").Nodes) Check(n.Group == null, "woodcutting has no groups");
     }
 
     static void SmithingChain()

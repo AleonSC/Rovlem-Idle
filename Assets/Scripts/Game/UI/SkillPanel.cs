@@ -18,6 +18,7 @@ namespace Rovlem.Unity.UI
         readonly Label xpText;
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
+        readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly WorkScene scene;
         readonly Label boostText;
         // Thieving: HP and food, since getting caught hurts.
@@ -77,14 +78,23 @@ namespace Rovlem.Unity.UI
                 : "Click the active node to work faster.", "hint"));
 
             var scroll = new Carousel("panel-scroll");
-            var grid = Ui.Div("card-grid");
+            // Nodes with a Group (smithing: the metal) go under a header per group that folds; the rest share one grid.
+            VisualElement grid = null;
             foreach (var n in skill.Nodes)
             {
                 var card = new NodeCard(this, n);
                 cards.Add(card);
-                grid.Add(card.Root);
+                if (n.Group == null)
+                {
+                    if (grid == null) { grid = Ui.Div("card-grid"); scroll.Add(grid); }
+                    grid.Add(card.Root);
+                    continue;
+                }
+                NodeGroup g = null;
+                foreach (var x in groups) if (x.Name == n.Group) g = x;
+                if (g == null) { g = new NodeGroup(this, n); groups.Add(g); scroll.Add(g.Root); }
+                g.Add(card);
             }
-            scroll.Add(grid);
             Root.Add(scroll);
 
             onCompleted = info =>
@@ -129,6 +139,7 @@ namespace Rovlem.Unity.UI
                     Ui.SetText(hpText, Format.Whole(hp) + " / " + Format.Whole(max) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
             }
             foreach (var c in cards) c.Refresh(ss, headChanged);
+            foreach (var g in groups) g.Refresh(ss, headChanged);
             scene.Refresh();
         }
 
@@ -152,6 +163,70 @@ namespace Rovlem.Unity.UI
             }
             string reason;
             if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+        }
+
+        /// <summary>A folding header ("[bar] Bronze · 6 recipes ▸") over the cards of one NodeDef.Group.</summary>
+        sealed class NodeGroup
+        {
+            public readonly string Name;
+            public readonly VisualElement Root;
+            readonly VisualElement grid;
+            readonly Label info;
+            readonly List<NodeCard> cards = new List<NodeCard>();
+            readonly Game game;
+            /// <summary>Groups the player folded, as "skill/group" (open by default). Kept across panel rebuilds.</summary>
+            static readonly HashSet<string> folded = new HashSet<string>();
+
+            public NodeGroup(SkillPanel panel, NodeDef first)
+            {
+                Name = first.Group;
+                game = panel.game;
+                Root = Ui.Div("node-group");
+                var head = Ui.Div("row", "node-group-head");
+                head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
+                // The icon is what the group's first node makes: for a metal, its bar.
+                if (first.Outputs.Count > 0)
+                {
+                    string id = first.Outputs[0].ItemId;
+                    head.Add(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"));
+                }
+                head.Add(Ui.Text(Name, "node-group-title"));
+                info = Ui.Text("", "node-group-info");
+                head.Add(info);
+                Root.Add(head);
+                grid = Ui.Div("card-grid", "node-group-grid");
+                Root.Add(grid);
+                string key = first.SkillId + "/" + Name;
+                Root.EnableInClassList("open", !folded.Contains(key));
+                head.RegisterCallback<ClickEvent>(e =>
+                {
+                    bool open = folded.Remove(key);
+                    if (!open) folded.Add(key);
+                    Root.EnableInClassList("open", open);
+                });
+            }
+
+            public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
+
+            public void Refresh(SkillState ss, bool statsChanged)
+            {
+                // Lit while the current action is one of its cards, so a folded group still shows where the work is.
+                var sa = game.CurrentAction as SkillAction;
+                bool active = false;
+                foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
+                Root.EnableInClassList("active", active);
+                if (!statsChanged) return;
+                int unlocked = 0, lowest = int.MaxValue;
+                foreach (var c in cards)
+                {
+                    if (ss.Level >= c.Node.LevelRequired) unlocked++;
+                    lowest = Math.Min(lowest, c.Node.LevelRequired);
+                }
+                Root.EnableInClassList("locked", unlocked == 0);
+                Ui.SetText(info, unlocked == 0 ? "from level " + lowest
+                    : unlocked == cards.Count ? cards.Count + " recipes"
+                    : unlocked + " / " + cards.Count + " unlocked");
+            }
         }
 
         sealed class NodeCard

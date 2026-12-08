@@ -89,6 +89,8 @@ pass. Finish the content instead.
 - [ ] Gathering nodes take no inputs. Processing nodes need at least one input, and every input item must have
       a source.
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
+- [ ] `Group` (optional): the folding header the skill panel files the node under. Smithing groups by metal
+      ("Bronze": the bar and everything made from it). A skill's nodes all have one or none do (`Validate` checks).
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
