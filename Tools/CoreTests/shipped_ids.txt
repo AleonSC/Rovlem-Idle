@@ -28,6 +28,7 @@ achievement items_100
 achievement items_25
 achievement items_50
 achievement items_75
+achievement kill_armoured_dummy_100
 achievement kill_bandit_100
 achievement kill_chicken_100
 achievement kill_elder_drake_100
@@ -35,7 +36,9 @@ achievement kill_frost_giant_100
 achievement kill_goblin_100
 achievement kill_skeleton_100
 achievement kill_stone_golem_100
+achievement kill_straw_dummy_100
 achievement kill_troll_100
+achievement kill_wooden_dummy_100
 achievement kill_wraith_100
 achievement kill_wyvern_100
 achievement kills_10
@@ -113,6 +116,16 @@ achievement total_250
 achievement total_50
 achievement total_500
 achievement workers_1
+area deep_quarry
+area drakes_spire
+area forest_road
+area frostreach
+area hollow_marsh
+area old_barrow
+area town_outskirts
+area training_yard
+area troll_hills
+area wyvern_crags
 cosmetic bg_cobble
 cosmetic bg_embers
 cosmetic bg_hex
@@ -272,6 +285,7 @@ item troll_club
 item trout
 item wraith_blade
 item wyvern_shield
+monster armoured_dummy
 monster bandit
 monster chicken
 monster elder_drake
@@ -279,7 +293,9 @@ monster frost_giant
 monster goblin
 monster skeleton
 monster stone_golem
+monster straw_dummy
 monster troll
+monster wooden_dummy
 monster wraith
 monster wyvern
 node cook_glimmerfin

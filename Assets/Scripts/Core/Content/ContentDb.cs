@@ -6,6 +6,13 @@ namespace Rovlem
     /// <summary>Starter content: enough of each skill kind to exercise every system. Placeholder numbers.</summary>
     public static class ContentDb
     {
+        static AreaDef Area(GameContent c, string id, string name, int leagues, string unlockMonster, int unlockKills, string flavour, params string[] monsters)
+        {
+            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, UnlockMonsterId = unlockMonster, UnlockKills = unlockKills, Flavour = flavour };
+            a.MonsterIds.AddRange(monsters);
+            return c.AddArea(a);
+        }
+
         public static GameContent CreateDefault()
         {
             var c = new GameContent();
@@ -144,7 +151,20 @@ namespace Rovlem
             SkillTrees(c);
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b");
 
-            // ---- Monsters (HP is x10 scale like the player's) ----
+            // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
+            // Training Yard: dummies to practise on. They barely hit back, so a new player needs no food.
+            var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
+            straw.Drops.Add(new Drop("coins", 1, 2, 0.5));
+            straw.Drops.Add(new Drop("log_normal", 1, 1, 0.2));
+            var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
+            wooden.Drops.Add(new Drop("coins", 1, 4, 0.6));
+            wooden.Drops.Add(new Drop("log_normal", 1, 2, 0.4));
+            var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
+            armoured.Drops.Add(new Drop("coins", 2, 6, 0.7));
+            armoured.Drops.Add(new Drop("ore_copper", 1, 2, 0.2));
+            armoured.Drops.Add(new Drop("ore_tin", 1, 2, 0.2));
+            armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
+
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
             chicken.Drops.Add(new Drop("feather", 5, 15));
             chicken.Drops.Add(new Drop("bones"));
@@ -230,6 +250,18 @@ namespace Rovlem
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
+
+            // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
+            Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
+            Area(c, "town_outskirts", "Town Outskirts", 1, "armoured_dummy", 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
+            Area(c, "forest_road", "Forest Road", 3, "goblin", 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
+            Area(c, "old_barrow", "Old Barrow", 6, "bandit", 25, "A burial mound the dead don't stay in.", "skeleton");
+            Area(c, "troll_hills", "Troll Hills", 10, "skeleton", 25, "Boulders that sometimes stand up.", "troll");
+            Area(c, "wyvern_crags", "Wyvern Crags", 15, "troll", 25, "Cliffs, nests and a lot of screeching.", "wyvern");
+            Area(c, "deep_quarry", "Deep Quarry", 22, "wyvern", 25, "Abandoned when the rock started moving.", "stone_golem");
+            Area(c, "hollow_marsh", "Hollow Marsh", 30, "stone_golem", 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
+            Area(c, "frostreach", "Frostreach", 40, "wraith", 25, "Snowfields where the footprints are too big.", "frost_giant");
+            Area(c, "drakes_spire", "Drake's Spire", 55, "frost_giant", 25, "The mountain at the edge of every map.", "elder_drake");
 
             // ---- Pets: one per skill, found while training it ----
             Pet(c, "pet_woodcutting", "Bark the Beaver", "woodcutting", "Gnaws through logs faster than you can swing.");

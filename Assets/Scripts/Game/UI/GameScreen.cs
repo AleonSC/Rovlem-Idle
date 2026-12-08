@@ -230,6 +230,7 @@ namespace Rovlem.Unity.UI
                 game.MasteryLevelUp -= OnMasteryLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
+                game.AreaOpened -= OnAreaOpened;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
                 game.DailyRolled -= OnDailyRolled;
@@ -257,6 +258,7 @@ namespace Rovlem.Unity.UI
             game.MasteryLevelUp += OnMasteryLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
+            game.AreaOpened += OnAreaOpened;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
             game.DailyRolled += OnDailyRolled;
@@ -398,6 +400,13 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, Art.Load("Pets", pet.Id), 8f);
+        }
+
+        void OnAreaOpened(AreaDef area)
+        {
+            if (game.IsSimulating) return; // the route map shows it when you look
+            var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
+            toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
         }
 
         /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>

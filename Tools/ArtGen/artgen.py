@@ -265,6 +265,75 @@ def chicken():
     return draw
 
 
+def _dummy_post(c, wood):
+    """Shared base of the training dummies: a post in a little mound, and a crossbar for arms."""
+    c.ellipse(0.24, 0.88, 0.76, 0.96, (0, 0, 0, 70))
+    c.ellipse(0.32, 0.82, 0.68, 0.94, hexc("#6b5a3c"))  # mound
+    c.rect(0.46, 0.30, 0.54, 0.90, wood)  # post
+    c.rect(0.50, 0.30, 0.54, 0.90, shade(wood, 0.8))
+
+
+def straw_dummy():
+    straw, wood, rope = hexc("#d9b85a"), hexc("#8a6034"), hexc("#7a5a2e")
+
+    def draw(c):
+        _dummy_post(c, wood)
+        c.line([(0.16, 0.42), (0.84, 0.42)], wood, 0.05)  # arms
+        for x in (0.14, 0.86):  # straw tufts at the hands
+            c.poly([(x - 0.06, 0.36), (x + 0.06, 0.36), (x + 0.04, 0.50), (x - 0.04, 0.50)], straw)
+        c.ellipse(0.32, 0.34, 0.68, 0.74, straw)  # body sack
+        c.ellipse(0.52, 0.34, 0.68, 0.74, shade(straw, 0.82))
+        c.line([(0.34, 0.50), (0.66, 0.50)], rope, 0.025)  # rope belt
+        for x in (0.38, 0.46, 0.56, 0.62):  # loose straws at the hem
+            c.line([(x, 0.70), (x - 0.02, 0.80)], shade(straw, 0.9), 0.02)
+        c.circle(0.50, 0.22, 0.13, straw)  # head
+        c.ellipse(0.50, 0.10, 0.63, 0.35, shade(straw, 0.84))
+        c.line([(0.44, 0.20), (0.48, 0.24)], rope, 0.02)  # stitched eyes
+        c.line([(0.48, 0.20), (0.44, 0.24)], rope, 0.02)
+        c.line([(0.54, 0.20), (0.58, 0.24)], rope, 0.02)
+        c.line([(0.58, 0.20), (0.54, 0.24)], rope, 0.02)
+    return draw
+
+
+def wooden_dummy():
+    wood, light = hexc("#9a6a3a"), hexc("#b8854e")
+
+    def draw(c):
+        _dummy_post(c, shade(wood, 0.85))
+        c.line([(0.14, 0.40), (0.36, 0.48)], light, 0.07)  # peg arms
+        c.line([(0.86, 0.40), (0.64, 0.48)], shade(light, 0.85), 0.07)
+        c.ellipse(0.34, 0.32, 0.66, 0.78, light)  # carved torso
+        c.ellipse(0.52, 0.32, 0.66, 0.78, shade(light, 0.82))
+        for y in (0.44, 0.56, 0.68):  # wood grain
+            c.line([(0.40, y), (0.58, y + 0.02)], shade(light, 0.75), 0.015)
+        c.circle(0.50, 0.22, 0.12, light)  # head
+        c.ellipse(0.50, 0.10, 0.62, 0.34, shade(light, 0.82))
+        c.circle(0.50, 0.22, 0.05, hexc("#c23a2a"))  # painted target
+        c.circle(0.50, 0.22, 0.02, hexc("#efe8da"))
+    return draw
+
+
+def armoured_dummy():
+    wood, iron, bronze = hexc("#8a6034"), hexc("#9aa0a8"), hexc("#c08a3e")
+
+    def draw(c):
+        _dummy_post(c, wood)
+        c.line([(0.14, 0.40), (0.86, 0.40)], wood, 0.05)  # arms
+        _sword(c, (0.84, 0.44), (0.96, 0.14), blade="#b8a07a", guard="#6b4426")  # wooden practice sword
+        c.ellipse(0.06, 0.40, 0.26, 0.66, bronze)  # small round shield
+        c.ellipse(0.06, 0.40, 0.16, 0.66, shade(bronze, 1.18))
+        c.circle(0.16, 0.53, 0.025, shade(bronze, 0.7))
+        c.poly([(0.32, 0.34), (0.68, 0.34), (0.64, 0.76), (0.36, 0.76)], iron)  # dented breastplate
+        c.poly([(0.50, 0.34), (0.68, 0.34), (0.64, 0.76), (0.50, 0.76)], shade(iron, 0.82))
+        c.line([(0.40, 0.48), (0.46, 0.54)], shade(iron, 0.6), 0.02)  # dent
+        c.line([(0.36, 0.64), (0.64, 0.64)], shade(iron, 0.7), 0.02)
+        c.ellipse(0.36, 0.08, 0.64, 0.34, iron)  # helmet
+        c.ellipse(0.50, 0.08, 0.64, 0.34, shade(iron, 0.82))
+        c.rect(0.40, 0.20, 0.60, 0.23, (28, 22, 18, 255))  # visor slit
+        c.line([(0.50, 0.08), (0.50, 0.02)], hexc("#c23a2a"), 0.03)  # plume
+    return draw
+
+
 def _perp(p0, p1, w):
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
     L = math.hypot(dx, dy) or 1
@@ -1939,6 +2008,9 @@ SUBJECTS = {
     "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
+    "straw_dummy": ("Monsters", straw_dummy()),
+    "wooden_dummy": ("Monsters", wooden_dummy()),
+    "armoured_dummy": ("Monsters", armoured_dummy()),
     "chicken": ("Monsters", chicken()),
     "goblin": ("Monsters", goblin()),
     "player": ("Characters", player()),

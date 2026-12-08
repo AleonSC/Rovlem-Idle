@@ -305,6 +305,10 @@ namespace Rovlem.Save
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
             d["talents"] = talents;
+            // Additive: saves without it open areas from their kills when loaded (Areas.Refresh).
+            var areas = new List<string>(s.Areas);
+            areas.Sort(StringComparer.Ordinal);
+            d["areas"] = new List<object>(areas);
             return Json.Write(d);
         }
 
@@ -498,6 +502,8 @@ namespace Rovlem.Save
                     EquipSlot slot;
                     if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Equipment[slot] = (string)kv.Value;
                 }
+            var areaIds = Json.GetArray(d, "areas");
+            if (areaIds != null) foreach (var o in areaIds) if (o is string) s.Areas.Add((string)o);
             var tal = Json.GetObject(d, "talents");
             if (tal != null)
                 foreach (var kv in tal)

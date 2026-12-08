@@ -16,7 +16,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -50,8 +50,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
-  Monsters, weakest first: Chicken, Goblin, Bandit, Skeleton, Troll, Wyvern, then for combat 60-90 Stone Golem,
-  Wraith, Frost Giant and Elder Drake (these need duskite/starsteel gear and good food). Each monster card shows your odds
+  - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
+    opens after N kills of the last monster of the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
+    Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
+    Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
+    (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
+    Drake); 25 kills each after the yard. The last four need duskite/starsteel gear and good food.
+    `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
+    Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
+    keep what they reached. Combat shows a route map: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
   ("You hit 62% · it hits 21% · ~48s per kill"), as does its wiki page.
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own

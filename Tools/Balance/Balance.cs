@@ -95,7 +95,7 @@ static class Balance
             foreach (var style in CombatStyle.Skills)
                 foreach (bool tree in new[] { false, true })
                 {
-                    var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3));
+                    var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3)); g.DevOpenAllAreas();
                     foreach (var sk in new[] { style, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(su.L);
                     foreach (var it in c.ItemList)
                     {
@@ -128,6 +128,8 @@ static class Balance
         Console.WriteLine("== Combat: 1h per monster (all combat levels = lvl; gear worn; best fish for the level as food) ==");
         Console.WriteLine("{0,-10} {1,4} {2,-34} {3,5} {4,5} {5,6} {6,7} {7,7} {8,5} {9,6}", "monster", "lvl", "gear", "hit%", "hurt%", "kills", "xp/h", "gp/h", "food", "deaths");
         var setups = new[] {
+            new { M = "straw_dummy", L = 1, Gear = "" },
+            new { M = "armoured_dummy", L = 1, Gear = "" },
             new { M = "chicken", L = 1, Gear = "" },
             new { M = "goblin", L = 5, Gear = "bronze" },
             new { M = "bandit", L = 12, Gear = "iron" },
@@ -143,7 +145,7 @@ static class Balance
         {
             foreach (var gearMetal in su.Gear == "" ? new[] { "" } : new[] { "", su.Gear })
             {
-                var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3));
+                var g = new Game(c, GameState.CreateNew("bot", "Bot", new DateTime(2026, 1, 1)), new SystemRng(3)); g.DevOpenAllAreas();
                 foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints })
                     g.State.Skill(sk).Xp = XpTable.XpForLevel(Math.Max(sk == SkillIds.Hitpoints ? 10 : 1, su.L));
                 if (gearMetal != "")
