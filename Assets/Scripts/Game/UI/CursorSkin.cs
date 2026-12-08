@@ -136,7 +136,7 @@ namespace Rovlem.Unity.UI
             }
             if (tex == shown) return;
             shown = tex;
-            Cursor.SetCursor(tex, hotspot, CursorMode.Auto);
+            UnityEngine.Cursor.SetCursor(tex, hotspot, CursorMode.Auto);
         }
     }
 

@@ -141,6 +141,7 @@ namespace UnityEngine.Events
 
 namespace UnityEngine.UIElements
 {
+    public struct Cursor { }
     public enum DisplayStyle { Flex, None }
     public enum PickingMode { Position, Ignore }
     public enum ScrollViewMode { Vertical, Horizontal, VerticalAndHorizontal }
