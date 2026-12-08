@@ -382,12 +382,12 @@ def target_clips(skill, node_id):
 # Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 
-# Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>; searching a nest shows the nest.
+# Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-CRAFT_NODES = (["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")] + ["search_bird_nest"]
+CRAFT_NODES = (["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")])
-CRAFT_SHOW = {"search_bird_nest": "bird_nest"}
+CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
 SCENE_NODES = {

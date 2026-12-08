@@ -401,6 +401,8 @@ namespace Rovlem
             o.Add("Obtained in total", Format.Whole(st.Stats.Get(Stat.ItemGained(it.Id))));
             double sold = st.Stats.Get(Stat.ItemSold(it.Id));
             if (sold > 0) o.Add("Sold in total", Format.Whole(sold));
+            double searched = st.Stats.Get(Stat.ItemSearched(it.Id));
+            if (searched > 0) o.Add("Searched in total", Format.Whole(searched));
             bool found = Completion.HasItem(st, it.Id);
             o.Add("Completion log", found ? "Found" : "Not found yet", null, found ? ToneGood : ToneBad);
 
@@ -414,6 +416,10 @@ namespace Rovlem
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
+            foreach (var box in c.ItemList)
+                if (box.Contents != null)
+                    foreach (var d in box.Contents)
+                        if (d.ItemId == it.Id) from.Add("Searching a " + box.Name, DropText(d) + "  ·  from the bank", Find(WikiKind.Item, box.Id));
             if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
             if (from.Lines.Count > 0) p.Sections.Add(from);
 
@@ -433,7 +439,15 @@ namespace Rovlem
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
+            if (it.Contents != null) uses.Add("Search it", "from the bank: no skill or level needed, each one is used up");
             if (uses.Lines.Count > 0) p.Sections.Add(uses);
+
+            if (it.Contents != null)
+            {
+                var inside = new WikiSection("Searching one gives");
+                foreach (var d in it.Contents) inside.Add(ItemName(d.ItemId), DropText(d), Find(WikiKind.Item, d.ItemId));
+                p.Sections.Add(inside);
+            }
         }
 
         void SkillPage(WikiPage p, SkillDef s, Game g)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 namespace Rovlem
 {
     /// <summary>Item ids the code relies on directly.</summary>
@@ -31,6 +32,8 @@ namespace Rovlem
         public EquipStats Equip { get; set; }
         /// <summary>Used-up XP boost (Crafting totems). Null for everything else.</summary>
         public TotemDef Totem { get; set; }
+        /// <summary>Searched from the bank (bird nests): each one searched is used up and rolls these. Null for everything else.</summary>
+        public List<Drop> Contents { get; set; }
     }
 
     public struct ItemStack

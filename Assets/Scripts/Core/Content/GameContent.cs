@@ -67,7 +67,8 @@ namespace Rovlem
         HashSet<string> materials;
 
         /// <summary>
-        /// Item something uses up: a recipe input (ores, raw food) or a shop upgrade's material (bars).
+        /// Item something uses up: a recipe input (ores, raw food), a shop upgrade's material (bars) or an item
+        /// searched from the bank (bird nests).
         /// Worked out on first call, so call it only once content is built.
         /// </summary>
         public bool IsMaterial(string itemId)
@@ -77,6 +78,7 @@ namespace Rovlem
                 materials = new HashSet<string>();
                 foreach (var s in SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) materials.Add(i.ItemId);
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
+                foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -218,7 +220,17 @@ namespace Rovlem
                 if (it.Totem != null)
                     need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,
                         it.Id + ": totems need an XpBonus and Charges > 0, and are Misc items (not food or gear)");
-                need(Completion.Sources(this, it.Id).Count > 0, it.Id + ": nothing gives this item (node output or monster drop), so the completion log can't be finished");
+                if (it.Contents != null)
+                {
+                    need(it.Contents.Count > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Totem == null,
+                        it.Id + ": searchable items (Contents) hold at least one drop and are Misc items (not food, gear or totems)");
+                    foreach (var d in it.Contents)
+                    {
+                        CheckDrop(need, it.Id, d);
+                        need(d.ItemId != it.Id, it.Id + ": can't contain itself");
+                    }
+                }
+                need(Completion.Sources(this, it.Id).Count > 0, it.Id + ": nothing gives this item (node output, monster drop or searched item), so the completion log can't be finished");
             }
 
             // ---- Skills and nodes ----

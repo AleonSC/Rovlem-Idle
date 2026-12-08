@@ -124,6 +124,14 @@ namespace Rovlem.Unity.UI
                     dirty = detailDirty = true;
                 }, "btn-primary", "btn-small"));
             }
+            if (item.Contents != null && game.State.Bank.Count(item.Id) > 0)
+            {
+                // Searching is the default use: no skill needed, and it's worth more than selling.
+                var search = Ui.Div("row", "sell-row");
+                search.Add(Ui.Btn("Search 1", () => { toasts.Search(game, item.Id, 1); dirty = detailDirty = true; }, "btn-primary", "btn-small"));
+                search.Add(Ui.Btn("Search all", () => { toasts.Search(game, item.Id, game.State.Bank.Count(item.Id)); dirty = detailDirty = true; }, "btn-primary", "btn-small"));
+                detail.Add(search);
+            }
             if (item.Category != ItemCategory.Currency && !locked && game.State.Bank.Count(item.Id) > 0)
             {
                 var sell = Ui.Div("row", "sell-row");

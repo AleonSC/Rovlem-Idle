@@ -4,9 +4,42 @@ using Rovlem.Util;
 
 namespace Rovlem
 {
-    /// <summary>Selling, and the bank's custom tabs and slot order.</summary>
+    /// <summary>Selling, searching, and the bank's custom tabs and slot order.</summary>
     public sealed partial class Game
     {
+        /// <summary>Why an item can't be searched from the bank right now, or null if it can.</summary>
+        public string CanSearchItem(string itemId)
+        {
+            var it = Content.Item(itemId);
+            if (it == null || it.Contents == null) return "Nothing to search";
+            if (!State.Bank.Has(itemId)) return "Not in your bank";
+            return null;
+        }
+
+        /// <summary>
+        /// Search up to count of an item with <see cref="ItemDef.Contents"/> (bird nests): each one is used up and
+        /// rolls its contents into the bank. What came out is added to <paramref name="gained"/> (one entry per item).
+        /// Returns how many were searched. No skill or level needed, and it takes no time.
+        /// </summary>
+        public long SearchItem(string itemId, long count, List<ItemStack> gained = null)
+        {
+            if (CanSearchItem(itemId) != null || count <= 0) return 0;
+            count = Math.Min(count, State.Bank.Count(itemId));
+            if (count <= 0 || State.Bank.Take(itemId, count) != count) return 0;
+            var rolled = new List<ItemStack>();
+            var contents = Content.Item(itemId).Contents;
+            for (long i = 0; i < count; i++) RollDrops(contents, 1, rolled);
+            State.Stats.Add(Stat.ItemSearched(itemId), count);
+            if (gained != null)
+                foreach (var st in rolled)
+                {
+                    int at = gained.FindIndex(g => g.ItemId == st.ItemId);
+                    if (at >= 0) gained[at] = new ItemStack(st.ItemId, gained[at].Count + st.Count);
+                    else gained.Add(st);
+                }
+            return count;
+        }
+
         /// <summary>Sell up to count of an item for its SellValue in coins. Returns coins gained.</summary>
         public long SellItem(string itemId, long count)
         {

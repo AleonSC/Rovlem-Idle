@@ -351,7 +351,6 @@ node rock_duskite
 node rock_iron
 node rock_starsteel
 node rock_tin
-node search_bird_nest
 node smelt_bronze
 node smelt_duskite
 node smelt_iron
