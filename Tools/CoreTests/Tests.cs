@@ -1618,7 +1618,10 @@ static class Tests
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
         Check(g.ValueOfSellAll() == 26, "sell-all value skips locked and food");
-        Check(g.SellAllUnlocked() == 26 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.ValueOfSellAll(ItemCategory.Equipment) == 10 && g.ValueOfSellAll(ItemCategory.Bar) == 0, "sell-all value per category");
+        Check(g.SellAllUnlocked(ItemCategory.Equipment) == 10 && g.State.Bank.Count("log_normal") == 10, "category sell-all leaves other tabs");
+        Check(g.ValueOfSellAll() == 16, "rest still sells");
+        Check(g.SellAllUnlocked() == 16 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
