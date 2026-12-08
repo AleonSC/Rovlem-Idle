@@ -472,12 +472,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .loot-table.open .loot-list { display: flex; }
 .loot-row { align-items: center; min-height: 30px; padding: 2px 0; }
 .loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
-.loot-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.loot-name { font-size: 12px; white-space: normal; }
-.loot-info { align-items: center; }
-.loot-qty { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
-.loot-chance { font-size: 11px; color: var(--text-dim); margin-right: 8px; }
-.loot-info > .rarity { width: auto; -unity-text-align: middle-left; }
+.loot-name { font-size: 12px; flex-shrink: 1; }
+.loot-info { font-size: 11px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
 .rarity { font-size: 10px; -unity-font-style: bold; width: 62px; -unity-text-align: middle-right; }
 .rarity-always { color: var(--text-dim); }
 .rarity-common { color: var(--text); }
