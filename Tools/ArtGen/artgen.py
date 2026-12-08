@@ -853,6 +853,34 @@ def icon_knowhow():
     return draw
 
 
+def icon_thrift():
+    """Ore lump with a green arrow curling back to it: a chance to keep a recipe's materials."""
+    ore, arrow = hexc("#8a6a52"), hexc("#79c25a")
+
+    def draw(c):
+        c.poly([(0.20, 0.82), (0.16, 0.60), (0.32, 0.44), (0.58, 0.46), (0.72, 0.62), (0.66, 0.84)], ore)
+        c.poly([(0.42, 0.46), (0.58, 0.46), (0.72, 0.62), (0.66, 0.84), (0.48, 0.84)], shade(ore, 0.75))
+        c.circle(0.32, 0.60, 0.05, hexc("#d98a4a"))
+        c.circle(0.52, 0.70, 0.04, hexc("#d98a4a"))
+        c.line([(0.30, 0.30), (0.44, 0.14), (0.68, 0.12), (0.84, 0.26), (0.86, 0.46)], arrow, 0.07)
+        c.poly([(0.74, 0.42), (0.96, 0.42), (0.85, 0.58)], arrow)  # arrow head, pointing back at the ore
+    return draw
+
+
+def icon_surplus():
+    """Two bars stacked with a gold plus: a chance to make double output."""
+    bar, plus = hexc("#c9d6e4"), hexc("#f0c94a")
+
+    def draw(c):
+        for dy in (0.0, -0.20):
+            c.poly([(0.10, 0.84 + dy), (0.20, 0.66 + dy), (0.68, 0.66 + dy), (0.78, 0.84 + dy)], bar)
+            c.poly([(0.20, 0.66 + dy), (0.68, 0.66 + dy), (0.64, 0.60 + dy), (0.24, 0.60 + dy)], shade(bar, 1.15))
+            c.rect(0.10, 0.84 + dy, 0.78, 0.88 + dy, shade(bar, 0.6))
+        c.rect(0.76, 0.08, 0.86, 0.40, plus)
+        c.rect(0.65, 0.19, 0.97, 0.29, plus)
+    return draw
+
+
 def worker_head(cloth, hat):
     cloth, hat, skin = hexc(cloth), hexc(hat), hexc("#d9a878")
 
@@ -1737,6 +1765,10 @@ SUBJECTS = {
     "knowhow": ("Upgrades", icon_knowhow()),
     "worker2": ("Upgrades", worker_head("#3f6b3a", "#8a6a3a")),
     "worker3": ("Upgrades", worker_head("#34507a", "#5a5048")),
+    "worker4": ("Upgrades", worker_head("#9a5a2a", "#3f3a36")),
+    "worker5": ("Upgrades", worker_head("#6a3f7a", "#b8954a")),
+    "thrift": ("Upgrades", icon_thrift()),
+    "surplus": ("Upgrades", icon_surplus()),
     "woodcutting_tool_bronze": ("Upgrades", tool_axe(METALS["bronze"])),
     "woodcutting_tool_iron": ("Upgrades", tool_axe(METALS["iron"])),
     "woodcutting_tool_steel": ("Upgrades", tool_axe(METALS["steel"])),

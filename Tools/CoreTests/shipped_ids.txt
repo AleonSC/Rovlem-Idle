@@ -373,6 +373,8 @@ skill strength
 skill thieving
 skill woodcutting
 upgrade cooking_knowhow
+upgrade cooking_surplus
+upgrade cooking_thrift
 upgrade cooking_tool_bronze
 upgrade cooking_tool_duskite
 upgrade cooking_tool_iron
@@ -380,7 +382,11 @@ upgrade cooking_tool_starsteel
 upgrade cooking_tool_steel
 upgrade cooking_worker2
 upgrade cooking_worker3
+upgrade cooking_worker4
+upgrade cooking_worker5
 upgrade crafting_knowhow
+upgrade crafting_surplus
+upgrade crafting_thrift
 upgrade crafting_tool_bronze
 upgrade crafting_tool_duskite
 upgrade crafting_tool_iron
@@ -388,6 +394,8 @@ upgrade crafting_tool_starsteel
 upgrade crafting_tool_steel
 upgrade crafting_worker2
 upgrade crafting_worker3
+upgrade crafting_worker4
+upgrade crafting_worker5
 upgrade fishing_knowhow
 upgrade fishing_tool_bronze
 upgrade fishing_tool_duskite
@@ -396,6 +404,8 @@ upgrade fishing_tool_starsteel
 upgrade fishing_tool_steel
 upgrade fishing_worker2
 upgrade fishing_worker3
+upgrade fishing_worker4
+upgrade fishing_worker5
 upgrade mining_knowhow
 upgrade mining_tool_bronze
 upgrade mining_tool_duskite
@@ -404,7 +414,11 @@ upgrade mining_tool_starsteel
 upgrade mining_tool_steel
 upgrade mining_worker2
 upgrade mining_worker3
+upgrade mining_worker4
+upgrade mining_worker5
 upgrade smithing_knowhow
+upgrade smithing_surplus
+upgrade smithing_thrift
 upgrade smithing_tool_bronze
 upgrade smithing_tool_duskite
 upgrade smithing_tool_iron
@@ -412,6 +426,8 @@ upgrade smithing_tool_starsteel
 upgrade smithing_tool_steel
 upgrade smithing_worker2
 upgrade smithing_worker3
+upgrade smithing_worker4
+upgrade smithing_worker5
 upgrade thieving_knowhow
 upgrade thieving_tool_bronze
 upgrade thieving_tool_duskite
@@ -420,6 +436,8 @@ upgrade thieving_tool_starsteel
 upgrade thieving_tool_steel
 upgrade thieving_worker2
 upgrade thieving_worker3
+upgrade thieving_worker4
+upgrade thieving_worker5
 upgrade woodcutting_knowhow
 upgrade woodcutting_tool_bronze
 upgrade woodcutting_tool_duskite
@@ -428,3 +446,5 @@ upgrade woodcutting_tool_starsteel
 upgrade woodcutting_tool_steel
 upgrade woodcutting_worker2
 upgrade woodcutting_worker3
+upgrade woodcutting_worker4
+upgrade woodcutting_worker5
