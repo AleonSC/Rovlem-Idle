@@ -43,11 +43,11 @@ namespace Rovlem
             var locked = UpgradeLockReason(upgradeId);
             if (locked != null) return locked;
             long cost = u.CostAt(lvl);
-            if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
             foreach (var m in u.Materials)
             {
                 long have = State.Bank.Count(m.ItemId);
-                if (have < m.Count) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
+                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
             }
             return null;
         }
@@ -97,7 +97,7 @@ namespace Rovlem
             if (State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds > GameRules.OvertimeMaxSeconds + 1e-6)
                 return "Up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h can be booked";
             long cost = OvertimeCost(skillId);
-            if (State.Coins < cost) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
             return null;
         }
 
@@ -152,7 +152,7 @@ namespace Rovlem
             if (c == null) return "Unknown cosmetic";
             if (OwnsCosmetic(c.Id)) return "Owned";
             if (c.Cost <= 0) return "Not for sale";
-            if (State.Coins < c.Cost) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
+            if (!State.Bank.Has(ItemIds.Coins, c.Cost)) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
             return null;
         }
 

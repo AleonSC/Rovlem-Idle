@@ -1319,7 +1319,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .dev-window { width: 760px; max-width: 94%; height: 640px; max-height: 92%; border-color: var(--steel); border-width: 1px; }
 .dev-head { margin-bottom: 4px; }
 .dev-title { font-size: 16px; letter-spacing: 3px; -unity-font-style: bold; color: var(--steel); margin-right: 12px; }
-.dev-close { margin-left: auto; }
+.dev-close { margin-left: 6px; }
+.dev-tabs { margin-left: 12px; }
+.dev-tabs .tab { margin-left: 0; margin-right: 6px; }
+.dev-infinite { margin-left: auto; }
+.dev-infinite.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
+.dev-view { flex-grow: 1; flex-shrink: 1; }
+.dev-skill { align-items: center; padding: 4px 6px; border-bottom-width: 1px; border-color: var(--border); }
+.dev-skill .btn { margin-left: 6px; min-width: 56px; }
+.dev-skill-name { flex-grow: 1; margin-left: 8px; }
+.dev-skill-level { width: 48px; -unity-text-align: middle-right; color: var(--text-dim); }
 .dev-tools { flex-wrap: wrap; margin-bottom: 8px; }
 .dev-tools .search-field { width: 160px; margin-right: 8px; }
 .dev-amounts { margin-right: 8px; }

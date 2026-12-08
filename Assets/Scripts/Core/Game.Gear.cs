@@ -58,7 +58,7 @@ namespace Rovlem
             reason = CanEquip(itemId);
             if (reason != null) return false;
             var slot = Content.Item(itemId).Equip.Slot;
-            State.Bank.TryRemove(itemId, 1);
+            State.Bank.Take(itemId, 1); // a move, so real even with infinite resources (then it may take nothing)
             string old = Gear.Worn(State, slot);
             if (old != null) State.Bank.Add(old, 1);
             State.Equipment[slot] = itemId;
