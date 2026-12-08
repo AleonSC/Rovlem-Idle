@@ -212,6 +212,7 @@ namespace UnityEngine.UIElements
     public class VisualElement
     {
         public string name, tooltip;
+        public void Focus() { }
         public object userData;
         public IStyle style = new IStyle();
         public IResolvedStyle resolvedStyle = new IResolvedStyle();

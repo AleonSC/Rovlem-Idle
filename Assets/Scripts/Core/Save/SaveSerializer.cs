@@ -229,6 +229,10 @@ namespace Rovlem.Save
             d["upgrades"] = ups;
 
             d["locked"] = new List<object>(s.LockedItems);
+            var bankTabs = new List<object>();
+            foreach (var t in s.BankTabs)
+                bankTabs.Add(new Dictionary<string, object> { { "name", t.Name }, { "icon", t.IconId }, { "items", new List<object>(t.Items) } });
+            d["bankTabs"] = bankTabs;
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -396,6 +400,17 @@ namespace Rovlem.Save
 
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
+            var bankTabs = Json.GetArray(d, "bankTabs");
+            if (bankTabs != null)
+                foreach (var o in bankTabs)
+                {
+                    var td = o as Dictionary<string, object>;
+                    if (td == null) continue;
+                    var t = new BankTab { Name = Json.GetString(td, "name") ?? "Tab", IconId = Json.GetString(td, "icon") };
+                    var items = Json.GetArray(td, "items");
+                    if (items != null) foreach (var it in items) if (it is string && !t.Items.Contains((string)it)) t.Items.Add((string)it);
+                    s.BankTabs.Add(t);
+                }
 
             var ach = Json.GetObject(d, "achievements");
             if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);
