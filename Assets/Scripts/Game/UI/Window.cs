@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Rovlem.Unity.UI
@@ -13,14 +14,16 @@ namespace Rovlem.Unity.UI
         protected readonly Label Subtitle;
         public bool IsOpen { get; private set; }
 
-        protected Window(string iconId, string title, string extraClass) : base("window-layer")
+        protected Window(string iconId, string title, string extraClass) : this(Art.Skill(iconId), title, extraClass) { }
+
+        protected Window(Texture2D icon, string title, string extraClass) : base("window-layer")
         {
             var card = Ui.Div("card", "window", extraClass);
             card.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             Root.RegisterCallback<ClickEvent>(e => Close());
 
             var head = Ui.Div("row", "window-head");
-            head.Add(Art.Badge(Art.Skill(iconId), title, "tone-gold"));
+            head.Add(Art.Badge(icon, title, "tone-gold"));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(title, "h1"));
             Subtitle = Ui.Text("", "dim", "small");

@@ -1908,6 +1908,33 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Body scrolls (Carousel sized to its content) once the window hits max-height. */
 .window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 
+/* Food and gear windows (top bar) */
+.loadout-window { width: 560px; }
+.loadout-list { margin-top: 4px; }
+.loadout-row { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 8px 12px; transition-property: border-color, background-color; transition-duration: 0.15s; }
+.loadout-row:hover { border-color: var(--border-light); }
+.loadout-row.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.loadout-col { flex-grow: 1; flex-shrink: 1; margin: 0 12px; }
+.loadout-name { font-size: 15px; -unity-font-style: bold; white-space: normal; }
+.loadout-why { color: var(--danger); }
+.loadout-none { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
+.loadout-hint { margin-top: 4px; white-space: normal; }
+.loadout-head { align-items: center; margin: 4px 0 8px 0; }
+.loadout-totals { flex-grow: 1; }
+.loadout-slots { flex-wrap: wrap; }
+.loadout-slot {
+    width: 70px; align-items: center; padding: 6px 2px; margin: 0 6px 6px 0; border-radius: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+    transition-property: border-color, scale; transition-duration: 0.15s;
+}
+.loadout-slot:hover { border-color: var(--border-light); scale: 1.04 1.04; }
+.loadout-slot.upgrade { border-color: var(--gold); }
+.loadout-slot.selected { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.loadout-slot .gear-slot-empty { width: 48px; height: 48px; }
+.loadout-slot-name { margin-top: 2px; -unity-text-align: middle-center; }
+.loadout-slot.empty .loadout-slot-name { color: var(--text-dim); }
+.portrait .loadout-slot { width: 22%; }
+
 /* Daily tasks */
 .daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }
 .daily-flames { margin-right: 12px; }

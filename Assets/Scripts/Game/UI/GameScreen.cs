@@ -51,6 +51,8 @@ namespace Rovlem.Unity.UI
         readonly VisualElement dailyButton;
         DailyWindow dailyWindow;
         GraphsWindow graphsWindow;
+        FoodWindow foodWindow;
+        GearWindow gearWindow;
         readonly DevPanel dev;
 
         const string BankKey = "#bank";
@@ -160,13 +162,15 @@ namespace Rovlem.Unity.UI
             searchBox.Add(topSearch);
             top.Add(searchBox);
 
-            // Daily tasks (badge = ready to claim) and stats graphs: each opens a window.
+            // Food and gear pickers, daily tasks (badge = ready to claim) and stats graphs: each opens a window.
             var icons = Ui.Div("row", "top-icons");
-            dailyButton = TopIcon(icons, "daily", "Daily tasks", () => { if (dailyWindow != null) { if (graphsWindow != null) graphsWindow.Close(); dailyWindow.Toggle(); } });
+            TopIcon(icons, Art.Item("shrimp"), "Food", () => OpenOnly(foodWindow));
+            TopIcon(icons, Art.Item("bronze_helmet"), "Gear", () => OpenOnly(gearWindow));
+            dailyButton = TopIcon(icons, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
-            TopIcon(icons, "graphs", "Stats graphs", () => { if (graphsWindow != null) { if (dailyWindow != null) dailyWindow.Close(); graphsWindow.Toggle(); } });
+            TopIcon(icons, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             top.Add(icons);
 
             var who = Ui.Div("topbar-right");
@@ -209,14 +213,23 @@ namespace Rovlem.Unity.UI
             Root.Add(dev.Root);
         }
 
-        static VisualElement TopIcon(VisualElement row, string iconId, string title, System.Action onClick)
+        static VisualElement TopIcon(VisualElement row, Texture2D icon, string title, System.Action onClick)
         {
             var b = Ui.Div("top-icon");
-            b.Add(Art.Sprite(Art.Skill(iconId), Art.Px1, title, "top-icon-sprite"));
+            b.Add(Art.Sprite(icon, Art.Px1, title, "top-icon-sprite"));
             HoverCard.Hint(b, title);
             b.RegisterCallback<ClickEvent>(e => onClick());
             row.Add(b);
             return b;
+        }
+
+        /// <summary>Toggle one top-bar window and close the others.</summary>
+        void OpenOnly(Window w)
+        {
+            if (w == null) return;
+            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow })
+                if (other != null && other != w) other.Close();
+            w.Toggle();
         }
 
         // ---------------- Binding ----------------
@@ -241,6 +254,8 @@ namespace Rovlem.Unity.UI
             windowHost.Clear();
             dailyWindow = null;
             graphsWindow = null;
+            foodWindow = null;
+            gearWindow = null;
             game = g;
             shownCoins = -1;
             shownSaveError = null;
@@ -269,6 +284,10 @@ namespace Rovlem.Unity.UI
             graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
             windowHost.Add(graphsWindow.Root);
+            foodWindow = new FoodWindow(game);
+            gearWindow = new GearWindow(game, toasts);
+            windowHost.Add(foodWindow.Root);
+            windowHost.Add(gearWindow.Root);
             Select(DefaultSelection());
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
@@ -542,6 +561,8 @@ namespace Rovlem.Unity.UI
             }
             if (dailyWindow != null) dailyWindow.Refresh();
             if (graphsWindow != null) graphsWindow.Refresh();
+            if (foodWindow != null) foodWindow.Refresh();
+            if (gearWindow != null) gearWindow.Refresh();
             string q = topSearch.value ?? "";
             if (q != lastTopSearch)
             {
