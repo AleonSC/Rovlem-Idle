@@ -1397,7 +1397,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bg_night_sky .content .dim, .bg_night_sky .content .hint, .bg_night_sky .content .section-title, .bg_night_sky .content .h1,
 .bg_synthwave .content .dim, .bg_synthwave .content .hint, .bg_synthwave .content .section-title, .bg_synthwave .content .h1,
 .bg_hex .content .dim, .bg_hex .content .hint, .bg_hex .content .section-title, .bg_hex .content .h1,
-.bg_neon_rain .content .dim, .bg_neon_rain .content .hint, .bg_neon_rain .content .section-title, .bg_neon_rain .content .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
+.bg_neon_rain .content .dim, .bg_neon_rain .content .hint, .bg_neon_rain .content .section-title, .bg_neon_rain .content .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
 .bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_neon_rain .content { background-size: 64px 64px; }
 
 /* CosmeticFx effects: drawn in C# (Painter2D, FxPaint), coloured here. "color" is the main colour, "border-left-color" the
