@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -50,11 +51,15 @@ namespace Rovlem.Unity.UI
         public static float Now { get; private set; }
 
         /// <summary>Layers on screen (they add and remove themselves as they attach to and leave the panel).</summary>
-        internal static readonly List<FxLayer> Live = new List<FxLayer>();
+        internal static readonly List<IFx> Live = new List<IFx>();
+
+        /// <summary>Cosmetic id -> hidden ".fx-probe.fx-&lt;id&gt;" in the app that <see cref="FxText"/> reads its colours
+        /// from (inside the app so themes reach them).</summary>
+        internal static readonly Dictionary<string, VisualElement> Probes = new Dictionary<string, VisualElement>();
 
         /// <summary>Static state survives play mode when domain reload is off: start each run clean.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetLive() { Live.Clear(); }
+        static void ResetLive() { Live.Clear(); Probes.Clear(); }
 
         const float ScanEvery = 0.2f;
         /// <summary>Decorative motion repaints at most this often (about 20 fps), not every frame.</summary>
@@ -65,12 +70,25 @@ namespace Rovlem.Unity.UI
         float nextScan, nextRepaint;
         bool glitchOn;
 
-        public CosmeticFx(VisualElement app) { this.app = app; }
+        public CosmeticFx(VisualElement app)
+        {
+            this.app = app;
+            Probes.Clear();
+            foreach (var kv in kinds)
+            {
+                var probe = new VisualElement { pickingMode = PickingMode.Ignore };
+                probe.AddToClassList("fx-probe");
+                probe.AddToClassList("fx-" + kv.Key);
+                app.Add(probe);
+                Probes[kv.Key] = probe;
+            }
+        }
 
         /// <summary>A preview: a layer that always draws <paramref name="cosmeticId"/>, whatever is equipped.</summary>
         public static void Pin(VisualElement host, string cosmeticId, bool fill)
         {
             if (KindOf(cosmeticId) == FxKind.None) return;
+            if (host is TextElement) { new FxText((TextElement)host, null).SetCosmetic(cosmeticId); return; }
             var layer = new FxLayer(null, fill);
             layer.SetCosmetic(cosmeticId);
             if (fill) host.Insert(0, layer); else host.Add(layer);
@@ -121,6 +139,12 @@ namespace Rovlem.Unity.UI
             if (kind == FxKind.None || kind == FxKind.Glitch) return;
             app.Query(className: className).ForEach(host =>
             {
+                var text = host as TextElement;
+                if (text != null)
+                {
+                    if (FxText.Of(text) == null) new FxText(text, slot).SetCosmetic(equipped[slot]);
+                    return;
+                }
                 FxLayer mine = null;
                 foreach (var child in host.Children())
                 {
@@ -139,20 +163,89 @@ namespace Rovlem.Unity.UI
         }
     }
 
-    /// <summary>
-    /// One cosmetic's moving drawing over (edges) or behind (backgrounds) its host. Draws in the host's box, read
-    /// from world bounds, so it lines up whatever the host's border and padding.
-    /// </summary>
-    public sealed class FxLayer : VisualElement
+    /// <summary>Something on screen drawing a cosmetic's motion: an <see cref="FxLayer"/> or an <see cref="FxText"/>.</summary>
+    public interface IFx
     {
         /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
-        public readonly CosmeticSlot? Slot;
+        CosmeticSlot? Slot { get; }
+        FxKind Kind { get; }
+        bool Animated { get; }
+        void SetCosmetic(string id);
+        void MarkDirtyRepaint();
+        /// <summary>False when nobody can see it, so its repaint can be skipped.</summary>
+        bool HostVisible();
+    }
+
+    /// <summary>
+    /// A cosmetic's moving drawing on a text element (a button or label), painted from the element's own
+    /// generateVisualContent, over its text like a layer would be. It can't be an <see cref="FxLayer"/> child:
+    /// UI Toolkit stops measuring a text element's text once it has children, so the element shrinks to its
+    /// padding and the text wraps a letter per line. Colours come from <see cref="CosmeticFx.Probes"/>.
+    /// </summary>
+    public sealed class FxText : IFx
+    {
+        static readonly ConditionalWeakTable<TextElement, FxText> on = new ConditionalWeakTable<TextElement, FxText>();
+        readonly TextElement host;
+        string cosmeticId;
+        public CosmeticSlot? Slot { get; private set; }
+        public FxKind Kind { get; private set; }
+        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
+
+        public static FxText Of(TextElement host)
+        {
+            FxText f;
+            return on.TryGetValue(host, out f) ? f : null;
+        }
+
+        public FxText(TextElement host, CosmeticSlot? slot)
+        {
+            this.host = host;
+            Slot = slot;
+            on.Add(host, this);
+            host.generateVisualContent += Draw;
+            host.RegisterCallback<AttachToPanelEvent>(e => { if (!CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this); });
+            host.RegisterCallback<DetachFromPanelEvent>(e => CosmeticFx.Live.Remove(this));
+            if (host.panel != null && !CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this);
+        }
+
+        public void SetCosmetic(string id)
+        {
+            if (id == cosmeticId) return;
+            cosmeticId = id;
+            Kind = CosmeticFx.KindOf(id);
+            host.MarkDirtyRepaint();
+        }
+
+        public void MarkDirtyRepaint() { host.MarkDirtyRepaint(); }
+        public bool HostVisible() { return FxLayer.Visible(host); }
+
+        void Draw(MeshGenerationContext ctx)
+        {
+            VisualElement probe;
+            if (!Animated || !CosmeticFx.Probes.TryGetValue(cosmeticId, out probe) || probe.panel == null) return;
+            var box = new Rect(0f, 0f, host.layout.width, host.layout.height);
+            if (box.width < 4 || box.height < 4) return;
+            var c = probe.resolvedStyle;
+            FxLayer.Paint(ctx.painter2D, Kind, box, host.resolvedStyle.borderTopLeftRadius,
+                Mathf.Max(1f, host.resolvedStyle.borderLeftWidth), c.color, c.borderLeftColor, c.borderRightColor, CosmeticFx.Now);
+        }
+    }
+
+    /// <summary>
+    /// One cosmetic's moving drawing over (edges) or behind (backgrounds) its host. Draws in the host's box, read
+    /// from world bounds, so it lines up whatever the host's border and padding. Not for text elements: see
+    /// <see cref="FxText"/>.
+    /// </summary>
+    public sealed class FxLayer : VisualElement, IFx
+    {
+        /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
+        public CosmeticSlot? Slot { get; private set; }
         public FxKind Kind { get; private set; }
         public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
         string cosmeticId;
-        readonly List<Vector2> pts = new List<Vector2>();
-        readonly List<float> cum = new List<float>();
-        readonly Vector2[] cornerCentres = new Vector2[4];
+        static readonly List<Vector2> pts = new List<Vector2>();
+        static readonly List<float> cum = new List<float>();
+        static readonly Vector2[] cornerCentres = new Vector2[4];
         static readonly float[] CornerStart = { -90f, 0f, 90f, 180f };
 
         public FxLayer(CosmeticSlot? slot, bool fill)
@@ -170,10 +263,12 @@ namespace Rovlem.Unity.UI
         /// False when nobody can see the host: detached, hidden (display none, itself or an ancestor), too small to
         /// draw in, or scrolled out of a carousel / off the panel. Such layers skip their repaint.
         /// </summary>
-        public bool HostVisible()
+        public bool HostVisible() { return panel != null && Visible(parent); }
+
+        /// <summary>Whether <paramref name="host"/> is on a panel, shown, big enough, and not clipped away.</summary>
+        public static bool Visible(VisualElement host)
         {
-            var host = parent;
-            if (host == null || panel == null) return false;
+            if (host == null || host.panel == null) return false;
             var b = host.worldBound;
             if (float.IsNaN(b.width) || float.IsNaN(b.height) || b.width < 4 || b.height < 4) return false;
             float x0 = b.x, y0 = b.y, x1 = b.x + b.width, y1 = b.y + b.height;
@@ -216,10 +311,14 @@ namespace Rovlem.Unity.UI
             var lb = worldBound;
             var box = new Rect(hb.x - lb.x, hb.y - lb.y, hb.width, hb.height);
             if (box.width < 4 || box.height < 4) return;
-            float r = parent.resolvedStyle.borderTopLeftRadius;
-            float bw = Mathf.Max(1f, parent.resolvedStyle.borderLeftWidth);
+            Paint(p, Kind, box, parent.resolvedStyle.borderTopLeftRadius, Mathf.Max(1f, parent.resolvedStyle.borderLeftWidth), a, b, c, t);
+        }
 
-            switch (Kind)
+        /// <summary>Draw <paramref name="kind"/> in <paramref name="box"/> (local space) with corner radius
+        /// <paramref name="r"/>, border width <paramref name="bw"/> and colours a, b, c.</summary>
+        internal static void Paint(Painter2D p, FxKind kind, Rect box, float r, float bw, Color a, Color b, Color c, float t)
+        {
+            switch (kind)
             {
                 case FxKind.Trail: Comet(p, box, r, bw, t * 0.33f, a, b); break;
                 case FxKind.Comets:
@@ -264,7 +363,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>A rounded rectangle <paramref name="inset"/> inside the box, as a closed polyline from the top-left.</summary>
-        void Outline(Rect box, float radius, float inset)
+        static void Outline(Rect box, float radius, float inset)
         {
             pts.Clear();
             cum.Clear();
@@ -287,10 +386,10 @@ namespace Rovlem.Unity.UI
             for (int i = 1; i < pts.Count; i++) cum.Add(cum[i - 1] + Dist(pts[i - 1], pts[i]));
         }
 
-        float Length { get { return cum.Count > 0 ? cum[cum.Count - 1] : 0f; } }
+        static float Length { get { return cum.Count > 0 ? cum[cum.Count - 1] : 0f; } }
 
         /// <summary>Point at arc length s (wraps).</summary>
-        Vector2 At(float s)
+        static Vector2 At(float s)
         {
             float total = Length;
             s %= total;
@@ -306,7 +405,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Stroke the outline from arc length s0 to s1 (may wrap), through its corners.</summary>
-        void StrokeRange(Painter2D p, float s0, float s1, Color col, float width)
+        static void StrokeRange(Painter2D p, float s0, float s1, Color col, float width)
         {
             float total = Length;
             if (total <= 0 || s1 <= s0) return;
@@ -327,14 +426,14 @@ namespace Rovlem.Unity.UI
             p.Stroke();
         }
 
-        void Ring(Painter2D p, Rect box, float radius, float inset, Color col, float width)
+        static void Ring(Painter2D p, Rect box, float radius, float inset, Color col, float width)
         {
             Outline(box, radius, inset);
             StrokeRange(p, 0f, Length, col, width);
         }
 
         /// <summary>A comet: a bright head at <paramref name="phase"/> (laps) and a fading tail a third of the way round.</summary>
-        void Comet(Painter2D p, Rect box, float radius, float bw, float phase, Color tail, Color head)
+        static void Comet(Painter2D p, Rect box, float radius, float bw, float phase, Color tail, Color head)
         {
             Outline(box, radius, bw * 0.5f);
             float total = Length, h = (phase % 1f) * total, len = total * 0.3f;
@@ -349,7 +448,7 @@ namespace Rovlem.Unity.UI
             }
         }
 
-        void Prism(Painter2D p, Rect box, float radius, float bw, float t)
+        static void Prism(Painter2D p, Rect box, float radius, float bw, float t)
         {
             Outline(box, radius, bw * 0.5f);
             float total = Length;
@@ -364,7 +463,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Soft light along the edge: rings fading inward, plus outward (shown where the host doesn't clip).</summary>
-        void Glow(Painter2D p, Rect box, float radius, Color col, float level)
+        static void Glow(Painter2D p, Rect box, float radius, Color col, float level)
         {
             for (int k = 0; k < 4; k++)
             {
@@ -380,7 +479,7 @@ namespace Rovlem.Unity.UI
             return 0.9f + 0.1f * Mathf.Sin(t * 50f);
         }
 
-        void Corners(Painter2D p, Rect box, Color col, float inset)
+        static void Corners(Painter2D p, Rect box, Color col, float inset)
         {
             float len = Mathf.Min(18f, Mathf.Min(box.width, box.height) / 3f);
             float x0 = box.x + inset, y0 = box.y + inset, x1 = box.x + box.width - inset, y1 = box.y + box.height - inset;
@@ -407,7 +506,7 @@ namespace Rovlem.Unity.UI
             }
         }
 
-        void Marquee(Painter2D p, Rect box, float radius, float bw, float t, Color col)
+        static void Marquee(Painter2D p, Rect box, float radius, float bw, float t, Color col)
         {
             Outline(box, radius, bw * 0.5f + 1f);
             float total = Length, step = 18f, dash = 10f, shift = (t * 40f) % step;
@@ -419,7 +518,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>A soft diagonal band crossing the box every 3.2 s (clipped to the box).</summary>
-        void Sheen(Painter2D p, Rect box, Color col, float t)
+        static void Sheen(Painter2D p, Rect box, Color col, float t)
         {
             float ph = (t % 3.2f) / 3.2f;
             if (ph > 0.55f) return;
@@ -451,7 +550,7 @@ namespace Rovlem.Unity.UI
             p.Fill();
         }
 
-        void Aurora(Painter2D p, Rect box, float radius, float t)
+        static void Aurora(Painter2D p, Rect box, float radius, float t)
         {
             for (int ring = 0; ring < 3; ring++)
             {

@@ -162,6 +162,7 @@ namespace Rovlem.Unity.UI
             readonly Bar masteryBar;
             readonly ActionTimer timer;
             readonly Label status;
+            readonly Label odds;
             readonly Label lockText;
             readonly VisualElement sprite;
             long masteryStamp, haveStamp;
@@ -192,11 +193,14 @@ namespace Rovlem.Unity.UI
                     e.StopPropagation();
                     panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
                 });
-                titleRow.Add(qBtn);
-                body.Add(titleRow);
-                timer = new ActionTimer();
+                art.Add(qBtn);
+                timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
-                body.Add(timer);
+                titleRow.Add(timer);
+                body.Add(titleRow);
+                odds = Ui.Text("", "node-odds");
+                Ui.Show(odds, node.Theft != null);
+                body.Add(odds);
 
                 if (node.Outputs.Count > 0)
                     body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs));
@@ -217,6 +221,8 @@ namespace Rovlem.Unity.UI
                     body.Add(needs);
                 }
 
+                // Mastery bar with "Mastery 51 [tree]" centred on it.
+                masteryBar = new Bar("bar-mastery", "mastery-bar");
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
@@ -228,8 +234,7 @@ namespace Rovlem.Unity.UI
                     MasteryTree.Open(treeBtn, panel.game, node);
                 });
                 mrow.Add(treeBtn);
-                body.Add(mrow);
-                masteryBar = new Bar("bar-thin", "bar-mastery");
+                masteryBar.Add(mrow);
                 body.Add(masteryBar);
                 Root.Add(body);
 
@@ -269,8 +274,9 @@ namespace Rovlem.Unity.UI
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
                 {
-                    string odds = Node.Theft == null ? null : Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% · hits " + Node.Theft.MaxHit;
-                    timer.SetStats(game.ActionSeconds(Node), Node.Xp, odds);
+                    timer.SetStats(game.ActionSeconds(Node), Node.Xp);
+                    if (Node.Theft != null)
+                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success · hits " + Node.Theft.MaxHit);
                     Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
