@@ -13,7 +13,7 @@ namespace Rovlem.Unity.UI
         public static Action<WikiKind, string> Opener;
 
         /// <summary>Make any element open a wiki page when clicked (hover turns it gold and shows its
-        /// <see cref="HoverCard"/> for items, nodes, monsters and pets; <paramref name="card"/> false skips it).</summary>
+        /// <see cref="HoverCard"/> for items, nodes, monsters, pets, upgrades and skills; <paramref name="card"/> false skips it).</summary>
         public static T Make<T>(T e, WikiKind kind, string id, Action alsoDo = null, bool card = true) where T : VisualElement
         {
             e.AddToClassList("wiki-name");

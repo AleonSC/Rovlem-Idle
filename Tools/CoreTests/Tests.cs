@@ -646,9 +646,28 @@ static class Tests
         Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
         var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
         Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|25") && mon.Contains("Drops|"), "monster tip: " + mon);
+        var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
+        Check(monTip.Subtitle == "Monster" && monTip.Summary == null, "monster card subtitle/summary");
+        Check(!mon.Contains("Attack level") && !mon.Contains("Your kills"), "simple monster tip: " + mon);
+        foreach (var sec in monTip.Sections)
+            if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);
         var pet = TipText(wiki.Tip(WikiKind.Pet, "pet_mining", g));
         Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
-        Check(wiki.Tip(WikiKind.Skill, "mining", g) == null && wiki.Tip(WikiKind.Monster, "nope", g) == null, "no tip for skills or unknowns");
+        var petTip = wiki.Tip(WikiKind.Pet, "pet_mining", g);
+        Check(petTip.Subtitle == "Pet" && petTip.Summary == null && !pet.Contains("Overview|Skill"), "simple pet tip: " + pet);
+        foreach (var u in content.UpgradeList)
+        {
+            var ut = wiki.Tip(WikiKind.Upgrade, u.Id, g);
+            string utText = TipText(ut);
+            Check(ut != null && ut.Summary == u.Description + "." && ut.Subtitle != null && ut.Subtitle.Contains(content.Skill(u.SkillId).Name), "upgrade card for " + u.Id);
+            Check(utText.Contains("Overview|Level needed") && !utText.Contains("Overview|Skill") && !utText.Contains("Overview|Type") && !utText.Contains("speed|"), "simple upgrade tip: " + utText);
+            break;
+        }
+        var skillTip = wiki.Tip(WikiKind.Skill, "mining", g);
+        string sk = TipText(skillTip);
+        Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
+        Check(sk.Contains("Overview|Your level|") && !sk.Contains("Overview|Type") && sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Nodes|Copper Rock|Lv"), "simple skill tip: " + sk);
+        Check(wiki.Tip(WikiKind.Monster, "nope", g) == null && wiki.Tip(WikiKind.Skill, "nope", g) == null, "no tip for unknowns");
         foreach (var e in wiki.Entries)
         {
             var t = wiki.Tip(e.Kind, e.Id, g);

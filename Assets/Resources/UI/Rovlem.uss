@@ -126,8 +126,8 @@
 .h2 { font-size: 18px; -unity-font-style: bold; }
 .good-text { color: var(--good); -unity-font-style: bold; }
 .gold-text { color: var(--gold-bright); -unity-font-style: bold; }
-.danger-text { color: var(--danger); -unity-font-style: bold; }
-.error-text { color: var(--danger); -unity-text-align: middle-center; margin-top: 8px; }
+.danger-text { color: var(--danger-light); -unity-font-style: bold; }
+.error-text { color: var(--danger-light); -unity-text-align: middle-center; margin-top: 8px; }
 .activity { color: var(--gold); }
 .hint { color: var(--text-dim); font-size: 12px; -unity-font-style: italic; margin: 0 0 12px 2px; }
 .section-title { font-size: 13px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 18px 0 8px 2px; }
@@ -760,8 +760,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stat-cell { font-size: 13px; }
 .stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px. */
-.portrait .log-section { padding: 10px; }
+/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px
+   (4 px to spare for the thicker frame cosmetics). */
+.portrait .log-section { padding: 8px; }
 .portrait .stat-cell-num { width: 52px; font-size: 10px; }
 .portrait .stat-cell-name { width: 70px; font-size: 11px; }
 .portrait .stat-cell-name > .inline-icon { display: none; }
@@ -816,7 +817,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .report-item .item-icon { margin-right: 8px; }
 .report-count { -unity-font-style: bold; color: var(--good); }
-.report-item.used .report-count { color: var(--danger); }
+.report-item.used .report-count { color: var(--danger-light); }
 .report-line { margin-top: 8px; }
 .report-pet > Label { margin-left: 10px; }
 .modal-ok { align-self: center; margin: 0; padding: 9px 40px; font-size: 16px; }
@@ -905,7 +906,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1); transition-property: translate, opacity; transition-duration: 1s;
 }
 .coin-gain { color: var(--good); }
-.coin-spend { color: var(--danger); }
+.coin-spend { color: var(--danger-light); }
 .coin-pop-rise { translate: 0 -26px; opacity: 0; }
 .portrait .coin-box { margin-right: 6px; }
 
@@ -940,6 +941,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
 .shop-group-head .dim { margin-left: 10px; }
 .upgrade-card { border-left-width: 3px; justify-content: space-between; }
+/* The skill-colour stripe beats frame cosmetics that set a border width. */
+.app .card.upgrade-card { border-left-width: 3px; }
 /* Keeps its thick left edge under frame cosmetics that set border-width (they'd otherwise beat .upgrade-card). */
 .app .upgrade-card { border-left-width: 3px; }
 .upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }
@@ -994,7 +997,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .wiki-result.selected { background-color: var(--panel-3); border-left-color: var(--gold); }
 .wiki-result .header-col { margin-left: 8px; flex-grow: 1; flex-shrink: 1; }
 .wiki-result-name { font-size: 14px; color: var(--text); }
-.wiki-kind { font-size: 9px; letter-spacing: 1px; color: var(--gold-dark); -unity-font-style: bold; }
+.wiki-kind { font-size: 9px; letter-spacing: 1px; color: var(--gold); -unity-font-style: bold; }
 .wiki-page-card { flex-grow: 1; margin-bottom: 20px; }
 .wiki-back { align-self: flex-start; margin-bottom: 6px; }
 .wiki-page-head { align-items: center; margin-bottom: 8px; }
@@ -1010,7 +1013,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .wiki-value { flex-grow: 1; flex-shrink: 1; color: var(--text); white-space: normal; }
 .wiki-link .wiki-label { color: var(--gold-bright); }
 .wiki-link:hover { background-color: var(--panel-2); }
-.wiki-chevron { color: var(--gold-dark); font-size: 18px; margin-left: 6px; }
+.wiki-chevron { color: var(--gold); font-size: 18px; margin-left: 6px; }
 .portrait .wiki-split { flex-direction: column; }
 .portrait .wiki-results-col { width: auto; height: 220px; margin: 0 0 8px 0; }
 
@@ -1047,7 +1050,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .theft-hp .bar-hp { margin-top: 6px; }
 .node-card.caught { border-color: var(--danger); background-color: var(--danger-wash); }
 .node-card.stunned .node-sprite { opacity: 0.55; }
-.node-card.stunned .node-status { color: var(--danger); }
+.node-card.stunned .node-status { color: var(--danger-light); }
 .caught-pop {
     position: absolute; right: 12px; top: 10px; font-size: 16px; -unity-font-style: bold; color: var(--danger);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1); transition-property: translate, opacity; transition-duration: 1s;
@@ -1066,7 +1069,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .queue-row .header-col { margin-left: 10px; flex-grow: 1; flex-shrink: 1; }
 .queue-row .btn-small { margin-left: 3px; min-width: 30px; }
-.queue-index { width: 22px; color: var(--gold-dark); -unity-font-style: bold; }
+.queue-index { width: 22px; color: var(--gold); -unity-font-style: bold; }
 .queue-limit { margin-right: 10px; }
 .queue-limit-btn { min-width: 130px; }
 .queue-plan { margin-bottom: 10px; }
@@ -1150,7 +1153,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
 .tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
 .tooltip-foot { margin-top: 8px; font-size: 11px; }
-.tooltip-name-danger { color: var(--danger); }
+.tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
 
 /* ---------------- Tones (the fixed palette, for badges, bars and toasts) ---------------- */
