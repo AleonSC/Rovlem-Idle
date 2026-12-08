@@ -76,6 +76,8 @@ static class Tests
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
         Run("Dev tool: spawn items", DevSpawn);
+        Run("Dev tool: infinite resources", DevInfinite);
+        Run("Dev tool: max and reset skill levels", DevLevels);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
@@ -1651,6 +1653,41 @@ static class Tests
         g.DevGive("bar_bronze", 10);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
+    }
+
+    static void DevInfinite()
+    {
+        var g = NewGame();
+        g.DevInfiniteResources = true;
+        string why;
+        SkillDef sk = null; NodeDef node = null;
+        foreach (var s in content.SkillList) foreach (var n in s.Nodes)
+            if (node == null && n.Inputs.Count > 0 && n.LevelRequired <= 1 && n.Theft == null) { sk = s; node = n; }
+        Check(g.StartSkill(sk.Id, node.Id, out why), "processing starts with an empty bank: " + why);
+        g.Tick(node.ActionSeconds * 3.5);
+        Check(g.State.Stats.Get(Stat.NodeActions(node.Id)) >= 3 && g.CurrentAction != null, "keeps going without materials");
+        foreach (var i in node.Inputs) Check(g.State.Bank.Count(i.ItemId) == 0, "nothing goes negative");
+        Check(g.Buy("woodcutting_tool_bronze", out why) && g.State.Coins == 0, "upgrades are free: " + why);
+        g.StopAction(null);
+        g.DevGive("bar_steel", 5);
+        Check(g.SellItem("bar_steel", 5) > 0 && g.State.Bank.Count("bar_steel") == 0, "selling still takes the items");
+        g.DevInfiniteResources = false;
+        Check(!g.State.Bank.Has("bar_steel") && g.CanStartSkill(sk.Id, node.Id) != null, "checks are real again");
+    }
+
+    static void DevLevels()
+    {
+        var g = NewGame();
+        g.DevSetAllLevels(XpTable.MaxLevel);
+        foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == XpTable.MaxLevel, s.Id + " maxed");
+        string style = null;
+        foreach (var s in content.SkillList) if (style == null && content.TalentsFor(s.Id).Count > 0) style = s.Id;
+        g.State.Talents[content.TalentsFor(style)[0].Id] = 1;
+        g.State.PlayerHp = PlayerHealth.Max(g.State);
+        g.DevSetAllLevels(1);
+        foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == 1 && g.State.Skill(s.Id).Xp == 0, s.Id + " reset");
+        Check(Talents.PointsSpent(content, g.State, style) == 0, "spent skill points refunded");
+        Check(g.State.PlayerHp <= PlayerHealth.Max(g.State), "HP kept within the new max");
     }
 
     /// <summary>Rolls fixed values: NextDouble always returns Value, Range returns its max.</summary>

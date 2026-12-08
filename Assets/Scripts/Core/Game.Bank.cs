@@ -13,12 +13,12 @@ namespace Rovlem
             var item = Content.Item(itemId);
             if (item == null || item.Category == ItemCategory.Currency || count <= 0 || State.LockedItems.Contains(itemId)) return 0;
             count = Math.Min(count, State.Bank.Count(itemId));
-            if (count <= 0 || !State.Bank.TryRemove(itemId, count)) return 0;
+            if (count <= 0 || State.Bank.Take(itemId, count) != count) return 0;
             long coins = count * item.SellValue;
             GainItem(ItemIds.Coins, coins);
             State.Stats.Add(Stat.ItemSold(itemId), count);
             State.Stats.Add(Stat.CoinsFromSales, coins);
-            if (State.FoodItemId == itemId && !State.Bank.Has(itemId)) State.FoodItemId = null;
+            if (State.FoodItemId == itemId && State.Bank.Count(itemId) <= 0) State.FoodItemId = null;
             return coins;
         }
 

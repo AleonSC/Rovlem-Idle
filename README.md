@@ -239,6 +239,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 , press **F1** in game): spawn any item into the bank. Pick an amount (+1 to +1M), then
   click items; Remove mode takes them away. Also has +1M coins, +100 of everything, and live sidebar-carousel numbers.
   Spawned items don't count in the completion log or statistics (`Game.DevGive`).
+  Skills tab: max or reset one skill or all (`Game.DevSetLevel`; refunds skill points over the new level, no
+  level-up events). Header toggle **Infinite resources** (`Bank.Infinite`, not saved): `Has`/`TryRemove` pass
+  without spending, so skills, upgrades, food and totems are free. Moves and sales use `Bank.Take`, which is real.
 - Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
   that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are

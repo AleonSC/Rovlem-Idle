@@ -321,13 +321,38 @@ namespace Rovlem
             if (Content.Item(itemId) == null || count == 0) return 0;
             if (count < 0)
             {
-                long take = Math.Min(-count, State.Bank.Count(itemId));
-                State.Bank.TryRemove(itemId, take);
-                return -take;
+                return -State.Bank.Take(itemId, -count);
             }
             State.Bank.Add(itemId, count);
             State.Stats.Add(Stat.DevSpawned(itemId), count);
             return count;
+        }
+
+        /// <summary>Dev tool: checks for items and coins always pass and nothing is spent. Not saved.</summary>
+        public bool DevInfiniteResources
+        {
+            get { return State.Bank.Infinite; }
+            set { State.Bank.Infinite = value; }
+        }
+
+        /// <summary>
+        /// Dev tool: set a skill to a level (1 resets it, <see cref="XpTable.MaxLevel"/> maxes it) without level-up
+        /// events. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
+        /// </summary>
+        public void DevSetLevel(string skillId, int level)
+        {
+            if (Content.Skill(skillId) == null) return;
+            level = Math.Max(1, Math.Min(XpTable.MaxLevel, level));
+            State.Skill(skillId).Xp = level <= 1 ? 0 : XpTable.XpForLevel(level);
+            if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
+                foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);
+            if (skillId == SkillIds.Hitpoints && State.PlayerHp > PlayerHealth.Max(State)) State.PlayerHp = PlayerHealth.Max(State);
+        }
+
+        /// <summary>Dev tool: <see cref="DevSetLevel"/> for every skill.</summary>
+        public void DevSetAllLevels(int level)
+        {
+            foreach (var s in Content.SkillList) DevSetLevel(s.Id, level);
         }
 
         /// <summary>Put items in the bank and count them for the statistics and completion logs.</summary>
