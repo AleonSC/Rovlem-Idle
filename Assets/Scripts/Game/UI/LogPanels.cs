@@ -48,7 +48,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement grid;
         int builtFor = -1;
         float nextTick;
-        /// <summary>Missing pets' "Trained ..." lines, updated in place once a second.</summary>
+        /// <summary>Missing pets' "Trained" values, updated in place once a second.</summary>
         readonly List<KeyValuePair<Label, string>> trainedLines = new List<KeyValuePair<Label, string>>();
 
         public PetsPanel(Game game) : base("panel", "pets-panel")
@@ -81,7 +81,7 @@ namespace Rovlem.Unity.UI
             if (UnityEngine.Time.unscaledTime < nextTick) return;
             nextTick = UnityEngine.Time.unscaledTime + 1f;
             foreach (var kv in trainedLines)
-                Ui.SetText(kv.Key, "Trained " + Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))) + " · average find " + GameRules.PetAverageHours + "h");
+                Ui.SetText(kv.Key, Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))));
         }
 
         void Build()
@@ -99,34 +99,39 @@ namespace Rovlem.Unity.UI
                 card.EnableInClassList("found", has);
 
                 var art = Ui.Div("pet-art");
-                var sprite = HoverCard.Attach(Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, pet.Name, "pet-sprite"), WikiKind.Pet, pet.Id);
+                // Hover card only once found: it shows the pet's name.
+                var sprite = Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, has ? pet.Name : "???", "pet-sprite");
+                if (has) HoverCard.Attach(sprite, WikiKind.Pet, pet.Id);
                 sprite.EnableInClassList("locked-sprite", !has);
                 art.Add(sprite);
                 card.Add(art);
 
+                // Simple card: name, skill, then label / value rows like the hover cards.
                 var body = Ui.Div("node-body");
                 body.Add(Ui.Text(has ? pet.Name : "???", "node-title"));
-                var skillRow = Ui.Div("row");
-                skillRow.Add(Art.Sprite(Art.Skill(skill.Id), Art.Px1, skill.Name, "inline-icon"));
-                skillRow.Add(Ui.Text(skill.Name + " pet", "dim", "small"));
-                body.Add(skillRow);
-                body.Add(Ui.Text("+" + Math.Round(pet.XpBonus * 100) + "% " + skill.Name + " XP", has ? "good-text" : "dim"));
-                if (has)
-                {
-                    body.Add(Ui.Text("\"" + pet.Flavour + "\"", "flavour"));
-                    body.Add(Ui.Text("Found " + Format.Ago(rec.FoundUtc, now) + (rec.FoundOffline ? " (while away)" : "")
-                        + " after " + Format.Duration(rec.SkillSeconds) + " of " + skill.Name
-                        + " (" + Format.Compact(rec.SkillActions) + " actions)", "dim", "small"));
-                }
+                body.Add(Ui.Text(skill.Name, "dim", "small"));
+                var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% XP");
+                if (has) bonus.AddToClassList("good-text");
+                if (has) Line(body, "Found", Format.Ago(rec.FoundUtc, now)).AddToClassList("good-text");
                 else
                 {
-                    var trained = Ui.Text("", "dim", "small");
-                    trainedLines.Add(new KeyValuePair<Label, string>(trained, skill.Id));
-                    body.Add(trained);
+                    Line(body, "Found", "Not yet").AddToClassList("danger-text");
+                    trainedLines.Add(new KeyValuePair<Label, string>(Line(body, "Trained", ""), skill.Id));
                 }
                 card.Add(body);
                 grid.Add(card);
             }
+        }
+
+        /// <summary>A "label  value" row (hover-card style); returns the value label.</summary>
+        static Label Line(VisualElement into, string label, string value)
+        {
+            var row = Ui.Div("tooltip-line");
+            row.Add(Ui.Text(label, "tooltip-label"));
+            var v = Ui.Text(value, "tooltip-value");
+            row.Add(v);
+            into.Add(row);
+            return v;
         }
     }
 
