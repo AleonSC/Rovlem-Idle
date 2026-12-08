@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "profileId": "v1sample",
+  "profileName": "Old Timer",
+  "createdUtc": "2026-12-05T10:00:00.0000000Z",
+  "lastSavedUtc": "2026-12-05T10:00:00.0000000Z",
+  "playTimeSeconds": 0,
+  "bank": [
+    {
+      "id": "log_normal",
+      "n": 101
+    },
+    {
+      "id": "coins",
+      "n": 1234
+    }
+  ],
+  "skills": {
+    "hitpoints": {
+      "xp": 1154,
+      "mastery": {}
+    },
+    "woodcutting": {
+      "xp": 1000,
+      "mastery": {
+        "tree_normal": 900
+      }
+    },
+    "attack": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "defence": {
+      "xp": 0,
+      "mastery": {}
+    }
+  },
+  "action": {
+    "kind": "combat",
+    "skill": null,
+    "node": null,
+    "monster": "chicken",
+    "timer": 1.5,
+    "monsterHp": 20
+  },
+  "combat": {
+    "style": "Attack",
+    "food": null,
+    "hp": 98.45
+  }
+}

@@ -11,8 +11,11 @@ static class Tests
     static int passed, failed;
     static string current;
 
-    static int Main()
+    static bool updateShipped;
+
+    static int Main(string[] args)
     {
+        updateShipped = Array.IndexOf(args, "--update-shipped") >= 0;
         Run("XpTable", XpCurve);
         Run("Bank", BankBasics);
         Run("Json round trip", JsonRoundTrip);
@@ -31,6 +34,14 @@ static class Tests
         Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
+        Run("Profiles: newer save is never replaced by its backup", NewerSaveKept);
+        Run("Daily: removed content still describes", DailyRemovedContent);
+        Run("Offline: checks and samples see the last chunk", OfflineLastChunk);
+        Run("Offline: simulated clock for dates and the daily reset", OfflineClock);
+        Run("Thieving: big ticks heal like small ones", TheftRegenTickSize);
+        Run("Combat: monster swing and respawn survive a save", CombatTimersSaved);
+        Run("Player HP never stores below 0", HpFloor);
+        Run("Offline: clock forward-then-back can't be repeated", ClockTamper);
         Run("Offline progress via save/load", OfflineViaSave);
         Run("Offline time is capped and clamped", OfflineCap);
         Run("Offline smithing stops when ores run out", OfflineRunsOut);
@@ -70,10 +81,12 @@ static class Tests
         Run("Queue: 24 hours in total", QueueDay);
         Run("Queue: warns when the early stop won't fit", QueueStopWarning);
         Run("Save: v2 queue gets times", MigrateV2Queue);
+        Run("Save: real v1 and v2 saves load", RealOldSaves);
         Run("Combat: kill count per fight, food and style", CombatSettings);
         Run("Play time counts live play only", PlayTime);
         Run("Content: every system covers every definition", ContentWiredIn);
         Run("Content: a bare new skill/item is rejected", ContentRulesCatchGaps);
+        Run("Content: shipped ids are never renamed or removed", ShippedIds);
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
@@ -154,6 +167,31 @@ static class Tests
         bool threw = false;
         try { Json.Parse("{\"a\":1,}"); } catch (FormatException) { threw = true; }
         Check(threw, "rejects bad json");
+
+        var e = Json.ParseObject("{\"u\":\"\\u00e9\\u0041\\n\", \"x\": 1e-7, \"y\": 1E+20, \"z\": -2.5e3, \"c\": \"\\u0001\"}");
+        Check((string)e["u"] == "\u00e9A\n", "\\u escapes");
+        Check(Math.Abs((double)e["x"] - 1e-7) < 1e-20 && (double)e["y"] == 1e20 && (double)e["z"] == -2500, "exponent numbers");
+        Check((string)Json.ParseObject(Json.Write(new Dictionary<string, object> { { "c", "\u0001\u001f" } }))["c"] == "\u0001\u001f", "control chars round trip");
+        Check(Json.GetInt(new Dictionary<string, object> { { "v", 4294967299L } }, "v") == int.MaxValue, "GetInt clamps, never wraps");
+        Check(Json.GetLong(new Dictionary<string, object> { { "v", 1e30 } }, "v") == long.MaxValue, "GetLong clamps huge doubles");
+        // Deep nesting is refused cleanly instead of overflowing the stack.
+        threw = false;
+        try { Json.Parse(new string('[', 100000)); } catch (FormatException) { threw = true; }
+        Check(threw, "deep nesting refused");
+        Check(Json.Parse(new string('[', Json.MaxDepth) + new string(']', Json.MaxDepth)) != null, "max depth allowed");
+        // Saves don't depend on the player's locale (comma decimals).
+        var culture = System.Threading.Thread.CurrentThread.CurrentCulture;
+        try
+        {
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+            var g = NewGame();
+            g.State.PlayerHp = 12.75;
+            g.State.PlayTimeSeconds = 1234.5;
+            var json = SaveSerializer.ToJson(g.State);
+            var b2 = SaveSerializer.FromJson(json);
+            Check(b2.PlayerHp == 12.75 && b2.PlayTimeSeconds == 1234.5 && json.Contains("1234.5"), "save round trip under de-DE");
+        }
+        finally { System.Threading.Thread.CurrentThread.CurrentCulture = culture; }
     }
 
     static void ContentValidates()
@@ -320,6 +358,10 @@ static class Tests
         bool threw = false;
         try { SaveSerializer.FromJson(json); } catch (FormatException) { threw = true; }
         Check(threw, "refuses version 999");
+        // A version past int range must not wrap around to an old one.
+        threw = false;
+        try { SaveSerializer.FromJson(json.Replace("\"version\": 999", "\"version\": 4294967299")); } catch (SaveTooNewException) { threw = true; }
+        Check(threw, "huge version is too new, not truncated");
     }
 
     static void Profiles()
@@ -397,7 +439,33 @@ static class Tests
         s.Bank.Add("coins", 3);
         pm.Save(s); // backup = 7 coins, main = 10 coins
         store.Files["profile_" + s.ProfileId] = "{ broken";
-        Check(pm.Load(s.ProfileId).Bank.Count("coins") == 7, "loaded backup");
+        var loaded = pm.Load(s.ProfileId);
+        Check(loaded.Bank.Count("coins") == 7, "loaded backup");
+        Check(pm.LoadWarning != null, "player is told");
+        Check(store.Quarantined.Count == 1 && store.Quarantined[0] == "{ broken", "damaged file kept aside");
+        pm.Save(loaded);
+        pm.Save(loaded);
+        Check(store.Quarantined.Count == 1 && store.Backups["profile_" + s.ProfileId].Contains("\"coins\""), "later saves don't lose it");
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List().Count == 1, "still listed");
+    }
+
+    static void NewerSaveKept()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        pm.Save(s); // backup exists, so a fallback would be possible
+        string key = "profile_" + s.ProfileId;
+        string newer = store.Files[key].Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 999");
+        store.Files[key] = newer;
+        string err = null;
+        try { pm.Load(s.ProfileId); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err == ProfileManager.TooNewMessage, "newer save refused with a clear message: " + err);
+        Check(store.Files[key] == newer && store.Quarantined.Count == 0 && pm.LoadWarning == null, "newer save untouched, backup not used");
+        err = null;
+        try { pm.Import(ProfileManager.ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(newer))); }
+        catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("newer version"), "import says newer, not damaged: " + err);
     }
 
     static void IndexRebuild()
@@ -475,6 +543,22 @@ static class Tests
             Check(new ProfileManager(new FileSaveStorage(dir), content, new FakeClock(T0)).Load(s.ProfileId).ProfileName == "Disk", "profile on disk");
             fs.Delete("k");
             Check(!fs.Exists("k") && fs.ReadBackup("k") == null, "delete removes backup");
+            // Crash mid-write: only the .bak (and a stray .tmp) survive. The profile must still show and load.
+            var lost = pm.Create("Lost");
+            pm.Save(lost);
+            string main = Path.Combine(dir, "profile_" + lost.ProfileId + ".json");
+            File.Delete(main);
+            File.WriteAllText(main + ".tmp", "{ half writ");
+            var pm2 = new ProfileManager(new FileSaveStorage(dir), content, new FakeClock(T0));
+            Check(pm2.List().Exists(p => p.Id == lost.ProfileId), "profile with only .bak still listed");
+            Check(pm2.Load(lost.ProfileId).ProfileName == "Lost" && pm2.LoadWarning == null, "loads from .bak quietly");
+            pm2.Save(pm2.Load(lost.ProfileId));
+            Check(File.Exists(main) && fs.Read("profile_" + lost.ProfileId) != null, "next save restores the main file");
+            // Quarantine moves the main file aside where Keys() and rotation can't touch it.
+            fs.Write("q", "bad");
+            fs.Write("q", "bad2");
+            fs.Quarantine("q");
+            Check(fs.Read("q") == null && fs.ReadBackup("q") == "bad" && Directory.GetFiles(dir, "q.json.corrupt-*").Length == 1, "quarantine");
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -535,6 +619,170 @@ static class Tests
             foreach (var sec in t.Sections) foreach (var l in sec.Lines)
                 if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
         }
+    }
+
+    static void OfflineLastChunk()
+    {
+        var g = NewGame();
+        g.Now = () => T0;
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.State.Stats.Add(Stat.SkillActions("woodcutting"), 99);
+        int live = 0;
+        g.AchievementUnlocked += a => { if (!g.IsSimulating) live++; };
+        var r = OfflineProgress.Apply(g, 10.5); // one short chunk ending in a part-second
+        Check(r.Achievements.Exists(a => a.Id == "act_woodcutting_100"), "achievement from the last chunk is in the report");
+        g.Tick(1.5);
+        Check(live == 0, "and doesn't fire again live");
+        var g2 = NewGame();
+        g2.StartSkill("woodcutting", "tree_normal", out why);
+        g2.Tick(10);
+        int wc = g2.State.History.SkillIndex("woodcutting");
+        Check(g2.State.History.Samples.Count == 1 && g2.State.History.Samples[0].Xp[wc] > 0, "first sample includes the tick's progress");
+    }
+
+    static void OfflineClock()
+    {
+        var g = NewGame();
+        var now = T0; // Jan 1, 12:00
+        g.Now = () => now;
+        g.CheckDailies();
+        int day0 = Dailies.DayOf(T0);
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.State.Stats.Add(Stat.SkillActions("woodcutting"), 99);
+        now = T0.AddHours(20); // back on Jan 2, 08:00
+        OfflineProgress.Apply(g, 20 * 3600);
+        var d = g.State.Daily;
+        Check(d.Day == day0 + 1, "new day's tasks rolled during catch-up");
+        Check(d.Streak == 1 && d.LastLoginDay == day0, "catch-up isn't a login: streak unchanged");
+        DateTime when;
+        Check(g.State.Achievements.TryGetValue("act_woodcutting_100", out when) && when <= T0.AddMinutes(1), "achievement dated when it happened: " + when);
+        Check(g.Now() == now, "real clock restored");
+        // A woodcutting task rolled at midnight only counts progress after midnight, not the whole absence.
+        foreach (var t in d.Tasks)
+            if (t.Kind == DailyKind.Gather && t.TargetId == "log_normal")
+                Check(t.Baseline > 0, "baseline taken at midnight, not on load");
+        g.CheckDailies();
+        Check(d.Streak == 2 && d.LastLoginDay == day0 + 1, "playing on the new day counts for the streak");
+    }
+
+    static void TheftRegenTickSize()
+    {
+        Func<bool, GameState> run = big =>
+        {
+            var g = NewGame(7);
+            string why;
+            g.StartSkill("thieving", "npc_farmer", out why);
+            g.State.Bank.Add("bread", 500);
+            g.State.FoodItemId = "bread";
+            if (big) OfflineProgress.Apply(g, 1200);
+            else for (int i = 0; i < 1200 * 8; i++) g.Tick(0.125);
+            return g.State;
+        };
+        var a = run(true);
+        var b = run(false);
+        Check(a.Stats.Get(Stat.SkillFails("thieving")) > 0, "some attempts failed");
+        Check(a.Bank.Count("bread") == b.Bank.Count("bread") && Math.Abs(a.PlayerHp - b.PlayerHp) < 1e-6,
+            "same food and HP: " + a.Bank.Count("bread") + " vs " + b.Bank.Count("bread") + ", " + a.PlayerHp + " vs " + b.PlayerHp);
+    }
+
+    static void CombatTimersSaved()
+    {
+        var g = NewGame();
+        string why;
+        g.StartCombat("goblin", out why);
+        var c = (CombatAction)g.CurrentAction;
+        g.Tick(1.3); // half-way through the goblin's 2.6 s swing
+        double swing = c.MonsterSwing01;
+        g.SyncState();
+        var c2 = (CombatAction)new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State))).CurrentAction;
+        Check(Math.Abs(c2.MonsterSwing01 - swing) < 1e-6 && swing > 0.4, "monster swing kept: " + c2.MonsterSwing01 + " vs " + swing);
+        // Kill a chicken, save while it respawns.
+        var g3 = NewGame();
+        g3.State.Skill(SkillIds.Attack).Xp = XpTable.XpForLevel(60);
+        g3.State.Skill(SkillIds.Strength).Xp = XpTable.XpForLevel(60);
+        g3.StartCombat("chicken", out why);
+        var c3 = (CombatAction)g3.CurrentAction;
+        for (int i = 0; i < 2000 && c3.MonsterAlive; i++) g3.Tick(0.01);
+        Check(!c3.MonsterAlive, "chicken died");
+        g3.Tick(0.5);
+        g3.SyncState();
+        var c4 = (CombatAction)new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g3.State))).CurrentAction;
+        Check(!c4.MonsterAlive && Math.Abs(c4.Respawn01 - c3.Respawn01) < 1e-6, "still respawning after load");
+        // Old saves without the fields: full swing, live monster.
+        var old = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g3.State).Replace("\"respawn\"", "\"x1\"").Replace("\"monsterTimer\"", "\"x2\"")));
+        var c5 = (CombatAction)old.CurrentAction;
+        Check(c5.MonsterAlive && c5.MonsterSwing01 == 0, "older save defaults");
+    }
+
+    static void ClockTamper()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var s = pm.Create("A");
+        clock.Advance(TimeSpan.FromHours(2));
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 7200, "normal absence counts");
+        // Forward a day, play, save; then back to the real time.
+        clock.Advance(TimeSpan.FromHours(24));
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(-24));
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 0, "clock set back: nothing");
+        pm.Save(s); // saved at the real time again
+        clock.Advance(TimeSpan.FromHours(24)); // forward to the same future again
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 0, "same jump again earns nothing");
+        clock.Advance(TimeSpan.FromHours(1));
+        Check(OfflineProgress.SecondsAway(s, clock.UtcNow) == 3600, "real time past the mark counts");
+        var back = pm.Load(s.ProfileId);
+        Check(back.ClockHighUtc == T0.AddHours(26), "high-water mark saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(back).Replace("\"clockHighUtc\"", "\"x\""));
+        Check(old.ClockHighUtc == old.LastSavedUtc, "older saves start the mark at their last save");
+    }
+
+    static void HpFloor()
+    {
+        var s = GameState.CreateNew("hp", "H", T0);
+        PlayerHealth.Hurt(s, 1e9);
+        Check(s.PlayerHp == 0 && PlayerHealth.Current(s) == 0, "lethal hit reads as 0, not full");
+    }
+
+    // Tools/CoreTests/Saves/v1.json and v2.json were written by the game at those versions (built from the
+    // commits before 671eb8b and 3bc54d0). Never regenerate them with today's code.
+    static void RealOldSaves()
+    {
+        var v1 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v1.json"));
+        Check(v1.ProfileId == "v1sample" && v1.ProfileName == "Old Timer", "v1: profile");
+        Check(v1.Bank.Count("coins") == 1234 && v1.Bank.Count("log_normal") == 101, "v1: bank");
+        Check(Math.Abs(v1.Skill("woodcutting").Xp - 1000) < 1e-9 && Math.Abs(v1.Skill("woodcutting").GetMasteryXp("tree_normal") - 900) < 1e-9, "v1: skill xp and mastery");
+        Check(v1.Stats.Get(Stat.ItemGained("log_normal")) == 101 && v1.Stats.Get(Stat.SkillXp("woodcutting")) == 1000, "v1: logs seeded from bank and skills");
+        var a = v1.CurrentAction;
+        Check(a != null && a.Kind == ActionSave.KindCombat && a.MonsterId == "chicken" && a.Timer == 1.5 && a.MonsterHp == 20, "v1: combat action");
+        Check(Math.Abs(v1.PlayerHp - 98.45) < 1e-9 && v1.CombatStyle == CombatStyle.Attack, "v1: combat settings");
+        var g1 = new Game(content, v1);
+        Check(!g1.IsIdle && ((CombatAction)g1.CurrentAction).MonsterAlive, "v1: fight resumes");
+
+        var v2 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v2.json"));
+        Check(v2.Bank.Count("coins") == 877 && v2.Bank.Count("log_normal") == 20, "v2: bank");
+        var q = v2.QueueActive;
+        Check(q != null && q.SkillId == "woodcutting" && q.Limit == QueueLimit.Actions && q.Amount == 500 && q.Done == 20 && q.Minutes == 60, "v2: running step gets an hour, keeps its limit");
+        Check(v2.Queue.Count == 1 && v2.Queue[0].NodeId == "rock_copper" && v2.Queue[0].Limit == QueueLimit.Level && v2.Queue[0].Amount == 10 && v2.Queue[0].Minutes == 60, "v2: waiting step");
+        Check(v2.Achievements.ContainsKey("lvl_hitpoints_10") && v2.Stats.Get(Stat.SkillActions("woodcutting")) == 20, "v2: achievements and stats");
+        var g2 = new Game(content, v2);
+        g2.Tick(1);
+        Check(!g2.IsIdle && g2.QueueRunning, "v2: queue keeps running");
+        // And they save at the current version.
+        Check(SaveSerializer.ToJson(v2).Contains("\"version\": " + SaveSerializer.CurrentVersion), "re-saved at current version");
+    }
+
+    static void DailyRemovedContent()
+    {
+        var kill = new DailyTask { Kind = DailyKind.Kill, TargetId = "gone_monster", Amount = 3 };
+        var train = new DailyTask { Kind = DailyKind.Train, SkillId = "gone_skill", Amount = 600 };
+        var gather = new DailyTask { Kind = DailyKind.Gather, SkillId = "gone_skill", TargetId = "gone_item", Amount = 5 };
+        Check(kill.Describe(content) == "Defeat 3 gone_monsters", kill.Describe(content));
+        Check(train.Describe(content) == "Train gone_skill for 10 min", train.Describe(content));
+        Check(gather.Describe(content) == "Gather 5 gone_item", gather.Describe(content));
     }
 
     static void DailyTasks()
@@ -647,6 +895,7 @@ static class Tests
         Check(g.SellItem("coins", 5) == 0, "coins can't be sold");
         g.SellItem("shrimp", 2);
         Check(g.State.FoodItemId == null, "selling all food clears food choice");
+        Check(History.CoinsEarned(g.State) == 50 + 2 * content.Item("shrimp").SellValue, "sales counted once in coins earned: " + History.CoinsEarned(g.State));
     }
 
     static void ContentArt()
@@ -1566,6 +1815,45 @@ static class Tests
     }
 
     /// <summary>A skill and item added with only an id and name: Validate lists everything still missing.</summary>
+    const string ShippedFile = "Tools/CoreTests/shipped_ids.txt";
+
+    /// <summary>"kind id" for every id a save can store.</summary>
+    static SortedSet<string> SaveableIds(GameContent c)
+    {
+        var ids = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var x in c.ItemList) ids.Add("item " + x.Id);
+        foreach (var x in c.SkillList) { ids.Add("skill " + x.Id); foreach (var n in x.Nodes) ids.Add("node " + n.Id); }
+        foreach (var x in c.MonsterList) ids.Add("monster " + x.Id);
+        foreach (var x in c.PetList) ids.Add("pet " + x.Id);
+        foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
+        foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
+        foreach (var x in c.CosmeticList) ids.Add("cosmetic " + x.Id);
+        return ids;
+    }
+
+    static void ShippedIds()
+    {
+        var now = SaveableIds(content);
+        var shipped = new SortedSet<string>(StringComparer.Ordinal);
+        if (File.Exists(ShippedFile))
+            foreach (var line in File.ReadAllLines(ShippedFile))
+                if (line.Trim().Length > 0 && !line.StartsWith("#")) shipped.Add(line.Trim());
+        foreach (var id in shipped)
+            Check(now.Contains(id), "shipped " + id + " is gone: saves store it. Put it back, or add a save migration that renames it and remove the line");
+        var added = new List<string>();
+        foreach (var id in now) if (!shipped.Contains(id)) added.Add(id);
+        if (updateShipped && added.Count > 0)
+        {
+            shipped.UnionWith(added);
+            var lines = new List<string> { "# Every id saves can store. Tools/CoreTests/run.sh fails if one disappears (CONTENT_RULES.md).",
+                "# New content: run Tools/CoreTests/run.sh --update-shipped and commit this file." };
+            lines.AddRange(shipped);
+            File.WriteAllLines(ShippedFile, lines.ToArray());
+            Console.WriteLine("Added " + added.Count + " ids to " + ShippedFile);
+        }
+        else Check(added.Count == 0, added.Count + " new ids not in " + ShippedFile + " (first: " + (added.Count > 0 ? added[0] : "") + "). Run Tools/CoreTests/run.sh --update-shipped and commit it");
+    }
+
     static void ContentRulesCatchGaps()
     {
         var c = ContentDb.CreateDefault();
@@ -1583,6 +1871,22 @@ static class Tests
             Check(errors.Contains(want), "expected: " + want);
         c.AddItem(new ItemDef { Id = "potato", Name = "Potato 2", SellValue = 1 });
         Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: potato"), "duplicate ids caught");
+
+        var c2 = ContentDb.CreateDefault();
+        s = c2.Skill("woodcutting");
+        s.AddNode(new NodeDef { Id = "Tree-Big", Name = "Big", LevelRequired = 1, Xp = 1, ActionSeconds = 1 });
+        c2.AddItem(new ItemDef { Id = "def_sword", Name = "Def Sword", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Weapon, Defence = 5, SkillId = SkillIds.Defence } });
+        c2.AddItem(new ItemDef { Id = "str_plate", Name = "Str Plate", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Strength } });
+        c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
+        c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
+        c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
+        errors = string.Join("\n", c2.Validate().ToArray());
+        foreach (var want in new[] {
+            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need Attack", "str_plate: armour needs Defence",
+            "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
+            Check(errors.Contains(want), "expected: " + want);
     }
 
     static void GearEquip()

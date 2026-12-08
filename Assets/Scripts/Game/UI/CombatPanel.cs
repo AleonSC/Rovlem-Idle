@@ -153,26 +153,29 @@ namespace Rovlem.Unity.UI
             {
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
-                var top = Ui.Div("row");
-                top.Add(HoverCard.Attach(Art.Badge(Art.Monster(m.Id), m.Name, "tone-danger"), WikiKind.Monster, m.Id));
-                var info = Ui.Div("header-col");
-                info.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
+                // Same layout as skill node cards: art with "+ Queue" top-right, then the title with the time / xp box under it.
+                var art = Ui.Div("node-art", "monster-card-art");
+                art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px3, m.Name, "node-sprite"), WikiKind.Monster, m.Id));
+                art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
+                card.Add(art);
+                var info = Ui.Div("node-body");
+                var titleRow = Ui.Div("row", "node-title-row");
+                titleRow.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
                 // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
-                var timer = new ActionTimer("tone-danger");
+                var timer = new ActionTimer("tone-danger", "action-timer-inline");
                 timer.SetStats(GameRules.PlayerAttackSeconds, CombatFormulas.XpPerKill(m));
-                info.Add(timer);
+                titleRow.Add(timer);
+                info.Add(titleRow);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
                 info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  attacks every " + Format.Seconds(m.AttackSeconds), "dim", "small", "monster-stats"));
                 info.Add(Ui.Text("Attack " + m.AttackLevel + "  ·  Defence " + m.DefenceLevel, "dim", "small"));
                 var odds = Ui.Text("", "small", "monster-odds");
                 info.Add(odds);
                 oddsTexts.Add(new KeyValuePair<MonsterDef, Label>(m, odds));
-                top.Add(info);
-                card.Add(top);
-                if (m.Drops.Count > 0) card.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
+                if (m.Drops.Count > 0) info.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
                 var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
-                card.Add(fight);
-                card.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
+                info.Add(fight);
+                card.Add(info);
                 fightButtons.Add(new KeyValuePair<MonsterDef, Button>(m, fight));
                 list.Add(card);
             }
@@ -200,10 +203,12 @@ namespace Rovlem.Unity.UI
             toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
         }
 
-        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change.</summary>
+        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change
+        /// (max HP too: it decides which monsters are marked dangerous).</summary>
         void RefreshGear(int att, int str, int def)
         {
-            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Changed(ref gearStamp)) return;
+            if (!new Stamp().Add((long)gearVersion).Add((long)att).Add((long)str).Add((long)def).Add(PlayerHealth.Max(game.State))
+                .Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
             bool better = false;

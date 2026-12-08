@@ -19,6 +19,10 @@ namespace Rovlem
         public double Timer;
         /// <summary>Combat only: monster HP left (-1 = fresh spawn).</summary>
         public double MonsterHp = -1;
+        /// <summary>Combat only: seconds until the monster's next swing (-1 = a full swing, as in saves before it was kept).</summary>
+        public double MonsterTimer = -1;
+        /// <summary>Combat only: seconds until the monster respawns (0 = alive).</summary>
+        public double RespawnTimer;
     }
 
     /// <summary>
@@ -31,6 +35,9 @@ namespace Rovlem
         public string ProfileName;
         public DateTime CreatedUtc;
         public DateTime LastSavedUtc;
+        /// <summary>Latest wall-clock time any save has seen. Offline time counts from here, so turning the
+        /// clock forward and back again can't be repeated for another 24 hours.</summary>
+        public DateTime ClockHighUtc;
         public double PlayTimeSeconds;
 
         public readonly Bank Bank = new Bank();
@@ -108,6 +115,7 @@ namespace Rovlem
                 ProfileName = name,
                 CreatedUtc = nowUtc,
                 LastSavedUtc = nowUtc,
+                ClockHighUtc = nowUtc,
             };
             s.Skill(SkillIds.Hitpoints);
             return s;

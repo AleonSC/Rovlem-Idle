@@ -9,6 +9,8 @@ namespace Rovlem
         public const double OfflineReportMinSeconds = 60;
         /// <summary>How often the Unity layer autosaves the active profile.</summary>
         public const double AutosaveSeconds = 30;
+        /// <summary>A frame longer than this (sleep, hitch, debugger) runs as offline time: capped and reported, no live popups.</summary>
+        public const double MaxLiveTickSeconds = 5;
         public const int MaxProfiles = 5;
 
         // Active play: one click on the current node/monster advances its timer by this share.

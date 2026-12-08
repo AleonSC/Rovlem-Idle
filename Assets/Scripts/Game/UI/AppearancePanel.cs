@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
@@ -13,7 +14,8 @@ namespace Rovlem.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly VisualElement list;
-        string builtFor;
+        long builtFor;
+        float nextCheck;
 
         public AppearancePanel(Game game, Toasts toasts) : base("panel", "appearance-panel")
         {
@@ -27,18 +29,19 @@ namespace Rovlem.Unity.UI
             Root.Add(scroll);
         }
 
-        public override void OnShow() { builtFor = null; }
+        public override void OnShow() { builtFor = 0; nextCheck = 0; }
 
         public override void Refresh()
         {
-            // Rebuild only when what a card shows changes: owned, equipped or affordable.
-            var sb = new System.Text.StringBuilder();
+            // Twice a second (or right after a click), rebuild only when what a card shows changes:
+            // owned, equipped or affordable.
+            if (Time.unscaledTime < nextCheck) return;
+            nextCheck = Time.unscaledTime + 0.5f;
+            var stamp = new Stamp();
             foreach (var c in game.Content.CosmeticList)
-                sb.Append(game.OwnsCosmetic(c.Id) ? 'o' : game.CanBuyCosmetic(c.Id) == null ? 'b' : '-')
-                  .Append(game.EquippedCosmetic(c.Slot) == c ? 'e' : '.');
-            var stamp = sb.ToString();
-            if (stamp == builtFor) return;
-            builtFor = stamp;
+                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmetic(c.Id) == null ? 2L : 3L)
+                    .Add(game.EquippedCosmetic(c.Slot) == c);
+            if (!stamp.Changed(ref builtFor)) return;
             Build();
         }
 
@@ -86,7 +89,7 @@ namespace Rovlem.Unity.UI
             body.Add(Ui.Text(c.Name, "node-title"));
             body.Add(Ui.Text(c.Description, "dim", "small"));
             if (equipped) body.Add(Ui.Text("Equipped", "cosmetic-tag"));
-            else if (owned) body.Add(Ui.Btn("Equip", () => game.EquipCosmetic(c.Id), "btn-small"));
+            else if (owned) body.Add(Ui.Btn("Equip", () => { game.EquipCosmetic(c.Id); nextCheck = 0; }, "btn-small"));
             else if (c.Cost > 0)
             {
                 var why = game.CanBuyCosmetic(c.Id);
@@ -152,6 +155,7 @@ namespace Rovlem.Unity.UI
         void Buy(CosmeticDef c)
         {
             string why;
+            nextCheck = 0;
             if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
             game.EquipCosmetic(c.Id);
             toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));

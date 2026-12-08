@@ -51,6 +51,26 @@ namespace Rovlem.Unity.UI
             return tex;
         }
 
+        /// <summary>The sprite for a wiki entry (item, skill, node, monster, pet, upgrade), or null. Nodes are looked up
+        /// in every skill, so callers only need the node id.</summary>
+        public static Texture2D ForWiki(GameContent content, WikiKind kind, string id)
+        {
+            switch (kind)
+            {
+                case WikiKind.Item: return Item(id);
+                case WikiKind.Skill: return Skill(id);
+                case WikiKind.Monster: return Monster(id);
+                case WikiKind.Pet: return Load("Pets", id);
+                case WikiKind.Node:
+                    foreach (var s in content.SkillList) { var n = s.Node(id); if (n != null) return Node(n); }
+                    return null;
+                case WikiKind.Upgrade:
+                    var u = content.Upgrade(id);
+                    return u != null ? Upgrade(u) : null;
+            }
+            return null;
+        }
+
         /// <summary>A px-sized sprite element, or an initials label if there's no texture. px 0: size comes from USS.</summary>
         public static VisualElement Sprite(Texture2D tex, int px, string fallbackName, params string[] classes)
         {

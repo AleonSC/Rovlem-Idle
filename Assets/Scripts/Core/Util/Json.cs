@@ -129,7 +129,7 @@ namespace Rovlem.Util
         {
             if (text == null) throw new FormatException("Json: null input");
             int i = 0;
-            object v = ParseValue(text, ref i);
+            object v = ParseValue(text, ref i, 0);
             SkipWs(text, ref i);
             if (i != text.Length) throw new FormatException("Json: trailing characters at " + i);
             return v;
@@ -142,13 +142,17 @@ namespace Rovlem.Util
             return obj;
         }
 
-        static object ParseValue(string t, ref int i)
+        /// <summary>Deeper nesting is refused: a pasted save code can't overflow the stack (which can't be caught).</summary>
+        public const int MaxDepth = 64;
+
+        static object ParseValue(string t, ref int i, int depth)
         {
+            if (depth > MaxDepth) throw new FormatException("Json: nested too deeply at " + i);
             SkipWs(t, ref i);
             if (i >= t.Length) throw new FormatException("Json: unexpected end");
             char c = t[i];
-            if (c == '{') return ParseObj(t, ref i);
-            if (c == '[') return ParseArr(t, ref i);
+            if (c == '{') return ParseObj(t, ref i, depth + 1);
+            if (c == '[') return ParseArr(t, ref i, depth + 1);
             if (c == '"') return ParseStr(t, ref i);
             if (c == 't' && Match(t, ref i, "true")) return true;
             if (c == 'f' && Match(t, ref i, "false")) return false;
@@ -165,7 +169,7 @@ namespace Rovlem.Util
             return true;
         }
 
-        static Dictionary<string, object> ParseObj(string t, ref int i)
+        static Dictionary<string, object> ParseObj(string t, ref int i, int depth)
         {
             var d = new Dictionary<string, object>();
             i++; // {
@@ -179,7 +183,7 @@ namespace Rovlem.Util
                 SkipWs(t, ref i);
                 if (i >= t.Length || t[i] != ':') throw new FormatException("Json: expected ':' at " + i);
                 i++;
-                d[key] = ParseValue(t, ref i);
+                d[key] = ParseValue(t, ref i, depth);
                 SkipWs(t, ref i);
                 if (i >= t.Length) throw new FormatException("Json: unterminated object");
                 if (t[i] == ',') { i++; continue; }
@@ -188,7 +192,7 @@ namespace Rovlem.Util
             }
         }
 
-        static List<object> ParseArr(string t, ref int i)
+        static List<object> ParseArr(string t, ref int i, int depth)
         {
             var list = new List<object>();
             i++; // [
@@ -196,7 +200,7 @@ namespace Rovlem.Util
             if (i < t.Length && t[i] == ']') { i++; return list; }
             while (true)
             {
-                list.Add(ParseValue(t, ref i));
+                list.Add(ParseValue(t, ref i, depth));
                 SkipWs(t, ref i);
                 if (i >= t.Length) throw new FormatException("Json: unterminated array");
                 if (t[i] == ',') { i++; continue; }
@@ -282,13 +286,22 @@ namespace Rovlem.Util
             object v;
             if (d == null || !d.TryGetValue(key, out v) || v == null) return fallback;
             if (v is long) return (long)v;
-            if (v is double) return (long)Math.Round((double)v);
+            if (v is double)
+            {
+                // Out-of-range doubles would wrap when cast; clamp them instead.
+                double x = Math.Round((double)v);
+                if (double.IsNaN(x)) return fallback;
+                if (x >= long.MaxValue) return long.MaxValue;
+                if (x <= long.MinValue) return long.MinValue;
+                return (long)x;
+            }
             return fallback;
         }
 
+        /// <summary>Clamped to int range, so a huge number can't wrap round to a small one.</summary>
         public static int GetInt(Dictionary<string, object> d, string key, int fallback = 0)
         {
-            return (int)GetLong(d, key, fallback);
+            return (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, GetLong(d, key, fallback)));
         }
 
         public static bool GetBool(Dictionary<string, object> d, string key, bool fallback = false)

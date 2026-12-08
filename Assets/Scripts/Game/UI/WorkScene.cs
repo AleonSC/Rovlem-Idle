@@ -27,7 +27,6 @@ namespace Rovlem.Unity.UI
     {
         // Must match Tools/ArtGen/anim.py: 48px frames, tree offset so the axe meets the trunk.
         const int MainScale = 3, HelperScale = 2;
-        const int BgWidthPx = 128 * MainScale;
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         static readonly string[] HelperLooks = { "worker2", "worker3" };
@@ -81,7 +80,6 @@ namespace Rovlem.Unity.UI
             for (int i = 0; i < 6; i++)
             {
                 var t = Ui.Div("scene-bg-tile");
-                t.style.width = BgWidthPx;
                 t.style.backgroundImage = new StyleBackground(bg);
                 tiles.Add(t);
             }

@@ -50,11 +50,15 @@ namespace Rovlem
             {
                 case DailyKind.Gather: return "Gather " + Format.Whole(Amount) + " " + c.ItemName(TargetId);
                 case DailyKind.Make: return "Make " + Format.Whole(Amount) + " " + c.ItemName(TargetId);
-                case DailyKind.Train: return "Train " + c.Skill(SkillId).Name + " for " + Amount / 60 + " min";
+                case DailyKind.Train: return "Train " + SkillName(c) + " for " + Amount / 60 + " min";
                 case DailyKind.Sell: return "Earn " + Format.Whole(Amount) + " coins from selling";
-                default: return "Defeat " + Format.Whole(Amount) + " " + c.Monster(TargetId).Name + (Amount == 1 ? "" : "s");
+                default: return "Defeat " + Format.Whole(Amount) + " " + MonsterName(c) + (Amount == 1 ? "" : "s");
             }
         }
+
+        // Fall back to the id, so tasks saved before content was removed still display.
+        string SkillName(GameContent c) { var sk = c.Skill(SkillId); return sk != null ? sk.Name : SkillId; }
+        string MonsterName(GameContent c) { var m = c.Monster(TargetId); return m != null ? m.Name : TargetId; }
 
         public string ProgressText(GameState s)
         {
@@ -119,13 +123,15 @@ namespace Rovlem
         {
             var d = g.State.Daily;
             int day = DayOf(utc);
-            if (day == d.Day) return false;
-            if (day != d.LastLoginDay)
+            // The streak counts days the player actually played: offline catch-up can roll a day's
+            // tasks (in simulated time) but isn't a login.
+            if (!g.IsSimulating && day != d.LastLoginDay)
             {
                 d.Streak = d.LastLoginDay == day - 1 ? d.Streak + 1 : 1;
                 d.LastLoginDay = day;
                 d.BestStreak = Math.Max(d.BestStreak, d.Streak);
             }
+            if (day == d.Day) return false;
             d.Day = day;
             d.BonusClaimed = false;
             d.Tasks.Clear();

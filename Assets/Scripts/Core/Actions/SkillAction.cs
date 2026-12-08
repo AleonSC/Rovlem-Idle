@@ -42,13 +42,35 @@ namespace Rovlem
         {
             var key = Stat.SkillSeconds(Skill.Id);
             Game.State.Stats.Add(key, dt); // before completing, so a pet found now records the time
-            if (Node.Theft != null) PlayerHealth.Regen(Game.State, dt);
-            elapsed += dt;
-            Advance(false);
+            double rest = 0;
+            if (Node.Theft != null) rest = TickTheft(dt);
+            else
+            {
+                elapsed += dt;
+                Advance(false);
+            }
             // Ended part-way: whatever is past the last completed action wasn't used.
-            double unused = Game.CurrentAction == this ? 0 : System.Math.Min(dt, System.Math.Max(0, elapsed));
+            double unused = Game.CurrentAction == this ? 0 : System.Math.Min(dt, rest + System.Math.Max(0, elapsed));
             Game.State.Stats.Add(key, -unused);
             return unused;
+        }
+
+        /// <summary>
+        /// Thieving: HP regenerates between attempts, one slice at a time, so a big offline tick
+        /// heals exactly as much as many small live ones. Returns time not reached when it stopped.
+        /// </summary>
+        double TickTheft(double dt)
+        {
+            double rest = dt;
+            while (rest > 0 && Game.CurrentAction == this)
+            {
+                double step = System.Math.Min(rest, System.Math.Max(0, Duration - elapsed));
+                PlayerHealth.Regen(Game.State, step);
+                elapsed += step;
+                rest -= step;
+                Advance(false);
+            }
+            return rest;
         }
 
         public override void ActiveClick()
@@ -113,7 +135,7 @@ namespace Rovlem
             info.Failed = true;
             info.Xp = 0;
             info.Damage = Game.Rng.Range(1, System.Math.Max(1, Node.Theft.MaxHit));
-            st.PlayerHp -= info.Damage;
+            PlayerHealth.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);
             st.Stats.Add(Stat.TheftDamage, info.Damage);
@@ -122,11 +144,7 @@ namespace Rovlem
             Game.RollPet(Skill.Id, Node.ActionSeconds); // every attempt counts towards the pet
             Game.RaiseCompleted(info);
             if (st.PlayerHp <= 0)
-            {
-                st.PlayerHp = PlayerHealth.Max(st);
-                st.Stats.Add(Stat.KnockedOut, 1);
-                Game.StopAction("Knocked out while pickpocketing the " + Node.Name + ". Bring food!");
-            }
+                PlayerHealth.KnockOut(Game, Stat.KnockedOut, "Knocked out while pickpocketing the " + Node.Name + ". Bring food!");
         }
 
         public override ActionSave Capture()

@@ -156,6 +156,7 @@ namespace UnityEngine.UIElements
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
         public float borderTopLeftRadius, borderLeftWidth;
+        public DisplayStyle display;
     }
     public class IStyle
     {

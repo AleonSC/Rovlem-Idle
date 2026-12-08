@@ -24,7 +24,16 @@ namespace Rovlem.Unity.UI
         long planStamp;
         bool dirty = true;
         long statusStamp;
+        float nextRowCheck;
         readonly System.Action onQueueChanged;
+        /// <summary>Each waiting step's problem and early-stop warning, refreshed in place as levels and speed change.</summary>
+        readonly List<RowNotes> rowNotes = new List<RowNotes>();
+
+        sealed class RowNotes
+        {
+            public QueueEntry Entry;
+            public Label Problem, Warn;
+        }
 
         public QueuePanel(Game game) : base("panel", "queue-panel")
         {
@@ -66,6 +75,11 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             if (dirty) { dirty = false; Build(); }
+            if (Time.unscaledTime >= nextRowCheck)
+            {
+                nextRowCheck = Time.unscaledTime + 0.5f;
+                foreach (var n in rowNotes) FillNotes(n);
+            }
             double planned = game.QueueSecondsPlanned, max = QueueEntry.MaxTotalMinutes * 60.0;
             if (new Stamp().Add(Math.Floor(planned / 60)).Changed(ref planStamp))
             {
@@ -135,6 +149,7 @@ namespace Rovlem.Unity.UI
             }
 
             list.Clear();
+            rowNotes.Clear();
             for (int i = 0; i < st.Queue.Count; i++) list.Add(Row(i, st.Queue[i]));
             if (st.Queue.Count > 0) list.Add(Ui.Text("Then: idle.", "dim", "small", "queue-end"));
         }
@@ -147,10 +162,11 @@ namespace Rovlem.Unity.UI
             row.Add(Icon(e, Art.Px1));
             var c = Ui.Div("header-col");
             c.Add(Ui.Text(e.What(game.Content), "card-title"));
-            string why = Problem(e);
-            if (why != null) c.Add(Ui.Text(why, "danger-text", "small"));
-            string warn = game.QueueStopWarning(e);
-            if (warn != null) c.Add(Ui.Text(warn, "gold-text", "small", "queue-warn"));
+            var notes = new RowNotes { Entry = e, Problem = Ui.Text("", "danger-text", "small"), Warn = Ui.Text("", "gold-text", "small", "queue-warn") };
+            c.Add(notes.Problem);
+            c.Add(notes.Warn);
+            FillNotes(notes);
+            rowNotes.Add(notes);
             row.Add(c);
 
             // Time: −/+ in 15 min (under an hour) or 1 h steps; Max takes all the free time.
@@ -177,6 +193,16 @@ namespace Rovlem.Unity.UI
             return row;
         }
 
+        void FillNotes(RowNotes n)
+        {
+            string why = Problem(n.Entry);
+            Ui.SetText(n.Problem, why ?? "");
+            Ui.Show(n.Problem, why != null);
+            string warn = game.QueueStopWarning(n.Entry);
+            Ui.SetText(n.Warn, warn ?? "");
+            Ui.Show(n.Warn, warn != null);
+        }
+
         /// <summary>Why a step would be skipped right now (level or materials), or null.</summary>
         string Problem(QueueEntry e)
         {
@@ -190,14 +216,7 @@ namespace Rovlem.Unity.UI
 
         VisualElement Icon(QueueEntry e, int px)
         {
-            Texture2D tex = null;
-            if (e.IsCombat) tex = Art.Monster(e.MonsterId);
-            else
-            {
-                var s = game.Content.Skill(e.SkillId);
-                var n = s != null ? s.Node(e.NodeId) : null;
-                if (n != null) tex = Art.Node(n);
-            }
+            var tex = e.IsCombat ? Art.ForWiki(game.Content, WikiKind.Monster, e.MonsterId) : Art.ForWiki(game.Content, WikiKind.Node, e.NodeId);
             var icon = Art.Sprite(tex, px, e.What(game.Content), "queue-icon");
             return e.IsCombat ? HoverCard.Attach(icon, WikiKind.Monster, e.MonsterId) : HoverCard.Attach(icon, WikiKind.Node, e.NodeId);
         }

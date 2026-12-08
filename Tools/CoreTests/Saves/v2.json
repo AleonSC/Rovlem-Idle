@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "profileId": "v2sample",
+  "profileName": "Queuer",
+  "createdUtc": "2026-12-06T10:00:00.0000000Z",
+  "lastSavedUtc": "2026-12-06T10:00:00.0000000Z",
+  "playTimeSeconds": 60,
+  "bank": [
+    {
+      "id": "coins",
+      "n": 877
+    },
+    {
+      "id": "log_normal",
+      "n": 20
+    }
+  ],
+  "skills": {
+    "hitpoints": {
+      "xp": 1154,
+      "mastery": {}
+    },
+    "woodcutting": {
+      "xp": 200,
+      "mastery": {
+        "tree_normal": 180
+      }
+    },
+    "mining": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "fishing": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "thieving": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "smithing": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "cooking": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "attack": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "strength": {
+      "xp": 0,
+      "mastery": {}
+    },
+    "defence": {
+      "xp": 0,
+      "mastery": {}
+    }
+  },
+  "action": {
+    "kind": "skill",
+    "skill": "woodcutting",
+    "node": "tree_normal",
+    "monster": null,
+    "timer": 0,
+    "monsterHp": -1
+  },
+  "stats": {
+    "coins.fromAchievements": 100,
+    "skill.seconds.woodcutting": 60,
+    "item.gained.log_normal": 20,
+    "skill.actions.woodcutting": 20,
+    "node.actions.tree_normal": 20,
+    "skill.xp.woodcutting": 200
+  },
+  "pets": {},
+  "upgrades": {},
+  "locked": [],
+  "achievements": {
+    "lvl_hitpoints_10": "2026-12-08T04:01:14.1856910Z"
+  },
+  "queue": [
+    {
+      "kind": "skill",
+      "skill": "mining",
+      "node": "rock_copper",
+      "monster": null,
+      "limit": "Level",
+      "amount": 10,
+      "done": 0
+    }
+  ],
+  "queueActive": {
+    "kind": "skill",
+    "skill": "woodcutting",
+    "node": "tree_normal",
+    "monster": null,
+    "limit": "Actions",
+    "amount": 500,
+    "done": 20
+  },
+  "combat": {
+    "style": "Attack",
+    "food": null,
+    "hp": -1
+  }
+}
