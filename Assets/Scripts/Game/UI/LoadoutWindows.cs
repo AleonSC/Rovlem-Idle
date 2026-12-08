@@ -6,7 +6,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Food window (top-bar shrimp): every food in the bank as a row (heals, how many), click Choose to make it the
+    /// Food window (top-bar drumstick): every food in the bank as a row (heals, how many), click Choose to make it the
     /// food auto-eaten in combat and thieving, or "No food". Rules are in <see cref="Game.SetFood"/>.
     /// </summary>
     public sealed class FoodWindow : Window
@@ -16,7 +16,7 @@ namespace Rovlem.Unity.UI
         long stamp;
         float nextCheck;
 
-        public FoodWindow(Game game) : base(Art.Item("shrimp"), "Food", "loadout-window")
+        public FoodWindow(Game game) : base(Art.Skill("food"), "Food", "loadout-window")
         {
             this.game = game;
             list = Ui.Div("loadout-list");
@@ -66,7 +66,8 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Gear window (top-bar helmet): the seven slots as tabs (worn item, gold edge when the bank has better),
+    /// Gear window (top-bar breastplate): the seven slots laid out like a body (head over body over legs, weapon
+    /// and shield either side, amulet and ring at the corners; gold edge when the bank has better),
     /// and for the picked slot what you wear plus every bank item that fits it, with Equip / Take off.
     /// Rules are in <see cref="Game.Equip"/> and <see cref="Gear"/>.
     /// </summary>
@@ -74,19 +75,44 @@ namespace Rovlem.Unity.UI
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly VisualElement tabs, list;
+        readonly VisualElement doll, list;
+        readonly Dictionary<EquipSlot, VisualElement> cells = new Dictionary<EquipSlot, VisualElement>();
+
+        /// <summary>Where each slot sits on the 3x3 body grid (null = gap).</summary>
+        static readonly EquipSlot?[][] Layout =
+        {
+            new EquipSlot?[] { EquipSlot.Amulet, EquipSlot.Head, null },
+            new EquipSlot?[] { EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Shield },
+            new EquipSlot?[] { EquipSlot.Ring, EquipSlot.Legs, null },
+        };
         readonly Label totals;
         readonly Button bestBtn;
         EquipSlot slot = EquipSlot.Weapon;
         long stamp;
         float nextCheck;
 
-        public GearWindow(Game game, Toasts toasts) : base(Art.Item("bronze_helmet"), "Gear", "loadout-window")
+        public GearWindow(Game game, Toasts toasts) : base(Art.Skill("gear"), "Gear", "loadout-window")
         {
             this.game = game;
             this.toasts = toasts;
-            tabs = Ui.Div("row", "loadout-slots");
-            Body.Add(tabs);
+            doll = Ui.Div("loadout-doll");
+            foreach (var line in Layout)
+            {
+                var row = Ui.Div("row", "loadout-doll-row");
+                foreach (var cell in line)
+                {
+                    var box = Ui.Div(cell == null ? "loadout-slot-gap" : "loadout-slot");
+                    if (cell != null)
+                    {
+                        var pick = cell.Value;
+                        box.RegisterCallback<ClickEvent>(e => { slot = pick; Rebuild(); });
+                        cells[pick] = box;
+                    }
+                    row.Add(box);
+                }
+                doll.Add(row);
+            }
+            Body.Add(doll);
             var head = Ui.Div("row", "loadout-head");
             totals = Ui.Text("", "dim", "small", "loadout-totals");
             head.Add(totals);
@@ -132,14 +158,15 @@ namespace Rovlem.Unity.UI
             Ui.SetText(totals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(CombatFormulas.AttackSeconds(c, st)));
 
             bool better = false;
-            tabs.Clear();
             foreach (var sl in Gear.Slots)
             {
+                VisualElement tab;
+                if (!cells.TryGetValue(sl, out tab)) continue;
+                tab.Clear();
                 var worn = c.Item(Gear.Worn(st, sl));
                 var best = game.BestFor(sl);
                 bool up = best != null && (worn == null || best.Id != worn.Id);
                 better |= up;
-                var tab = Ui.Div("loadout-slot");
                 tab.EnableInClassList("selected", sl == slot);
                 tab.EnableInClassList("upgrade", up);
                 tab.EnableInClassList("empty", worn == null);
@@ -147,9 +174,6 @@ namespace Rovlem.Unity.UI
                 else tab.Add(Ui.Div("gear-slot-empty"));
                 tab.Add(Ui.Text(Gear.SlotName(sl), "small", "loadout-slot-name"));
                 HoverCard.Hint(tab, (worn != null ? worn.Name : "Empty") + (up ? "\nYou have a " + best.Name + " for this slot" : ""));
-                var pick = sl;
-                tab.RegisterCallback<ClickEvent>(e => { slot = pick; Rebuild(); });
-                tabs.Add(tab);
             }
             bestBtn.EnableInClassList("btn-primary", better);
             bestBtn.EnableInClassList("btn-secondary", !better);

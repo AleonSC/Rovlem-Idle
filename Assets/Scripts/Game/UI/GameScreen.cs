@@ -164,8 +164,8 @@ namespace Rovlem.Unity.UI
 
             // Food and gear pickers, daily tasks (badge = ready to claim) and stats graphs: each opens a window.
             var icons = Ui.Div("row", "top-icons");
-            TopIcon(icons, Art.Item("shrimp"), "Food", () => OpenOnly(foodWindow));
-            TopIcon(icons, Art.Item("bronze_helmet"), "Gear", () => OpenOnly(gearWindow));
+            TopIcon(icons, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
+            TopIcon(icons, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
             dailyButton = TopIcon(icons, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
