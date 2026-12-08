@@ -41,6 +41,9 @@
     --scrim: rgba(5, 4, 3, 0.75);
     --scrim-light: rgba(0, 0, 0, 0.45);
     --scrim-panel: rgba(18, 16, 14, 0.7);
+    --hero-wall-tint: #3a3330;
+    --hero-glow: rgba(217, 173, 85, 0.18);
+    --brand-shadow: #5a3f14;
     --tooltip-bg: rgba(24, 20, 17, 0.97);
     --scene-sky: #232b38;
 }
@@ -259,30 +262,67 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .unity-base-text-field:focus .unity-base-text-field__input { border-color: var(--gold); }
 
 /* ---------------- Profile screen ---------------- */
+/* Left: the selected adventurer on a dark keep wall. Right: the save slots. */
 
-.profile-screen { align-items: center; justify-content: center; padding: 24px; }
-.brand { align-items: center; margin-bottom: 28px; }
-.brand-title { font-size: 64px; -unity-font-style: bold; color: var(--gold); letter-spacing: 14px; text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8); }
-.brand-subtitle { font-size: 15px; color: var(--text-dim); letter-spacing: 6px; -unity-font-style: italic; }
-.profile-list { width: 640px; max-width: 100%; }
-.profile-card { flex-direction: row; align-items: center; margin-bottom: 12px; transition-property: border-color; transition-duration: 0.15s; }
-.profile-card:hover { border-color: var(--gold-dark); }
-.profile-card.last-played { border-color: var(--gold-dark); background-color: var(--panel-active); }
-.profile-info { flex-grow: 1; flex-shrink: 1; }
-.profile-actions { flex-direction: row; align-items: center; }
-.avatar {
-    width: 52px; height: 52px; border-radius: 26px;
-    margin-right: 14px;
-    background-color: var(--panel-3);
-    border-width: 2px; border-color: var(--gold);
-    color: var(--gold-bright);
-    font-size: 24px; -unity-font-style: bold; -unity-text-align: middle-center;
+.profile-screen { flex-direction: row; background-color: var(--bg-deep); }
+.profile-hero {
+    flex-grow: 1; flex-shrink: 1; justify-content: space-between; padding: 64px 80px 80px 80px;
+    background-color: var(--bg-deep);
+    background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--hero-wall-tint);
+    border-right-width: 1px; border-color: var(--border-dark);
 }
-.avatar-new { border-color: var(--border-light); color: var(--text-dim); }
-.new-profile { border-color: var(--border); background-color: var(--panel); }
-.field-label { font-size: 12px; margin-bottom: 4px; }
-.name-field { margin: 0; }
-.slots-text { -unity-text-align: middle-center; margin-top: 4px; }
+.brand { align-items: flex-start; }
+.brand-title { font-size: 64px; -unity-font-style: bold; color: var(--gold); letter-spacing: 14px; text-shadow: 0 4px 0 var(--brand-shadow); }
+.brand-subtitle { font-size: 15px; color: var(--text-dim); letter-spacing: 6px; -unity-font-style: italic; margin-left: 4px; }
+
+.hero-showcase { flex-direction: row; align-items: flex-end; }
+.hero-stage { width: 240px; height: 240px; margin-right: 44px; flex-shrink: 0; justify-content: flex-end; align-items: center; }
+.hero-glow { position: absolute; left: 30px; right: 30px; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
+.hero-sprite { width: 240px; height: 240px; }
+.no-profiles .hero-sprite { -unity-background-image-tint-color: var(--silhouette); }
+.hero-info { flex-shrink: 1; min-width: 0; }
+.hero-name { font-size: 38px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.hero-level { font-size: 16px; color: var(--gold); letter-spacing: 2px; margin: 4px 0 16px 2px; }
+.hero-skills { flex-direction: row; margin-bottom: 20px; }
+.hero-skill {
+    flex-direction: row; align-items: center; margin-right: 8px; padding: 4px 9px 4px 4px;
+    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 6px;
+}
+.hero-skill-icon { width: 24px; height: 24px; margin-right: 5px; }
+.hero-skill-level { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.btn.hero-continue { margin: 0; width: 260px; height: 54px; font-size: 20px; letter-spacing: 4px; border-radius: 8px; }
+.hero-stat { font-size: 13px; color: var(--text-dim); margin-top: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+
+.profile-side { width: 480px; flex-shrink: 0; padding: 96px 48px 32px 36px; }
+.slots-title { font-size: 13px; -unity-font-style: bold; color: var(--gold); letter-spacing: 4px; margin: 0 0 14px 2px; }
+.slots-scroll { flex-grow: 1; flex-shrink: 1; }
+.slot {
+    flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px; min-height: 68px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border); border-radius: 10px;
+    transition-property: border-color, background-color; transition-duration: 0.15s;
+}
+.slot:hover { border-color: var(--gold-dark); }
+.slot.selected { border-color: var(--gold); border-left-width: 4px; background-color: var(--panel-active); }
+.slot.confirming { border-color: var(--danger); background-color: var(--danger-wash); }
+.slot-portrait {
+    width: 48px; height: 48px; margin-right: 14px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.slot-sprite { width: 40px; height: 40px; }
+.slot-info { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.slot-name { font-size: 16px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.slot-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.slot-delete { font-size: 14px; color: var(--text-ghost); padding: 6px 8px; border-radius: 6px; }
+.slot-delete:hover { color: var(--danger-bright); background-color: var(--danger-wash); }
+.slot-confirm { flex-direction: row; align-items: center; }
+.slot-new, .slot-empty { background-color: rgba(0, 0, 0, 0); border-color: var(--border); }
+.slot-new:hover { border-color: var(--border); }
+.slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
+.slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0; }
+.slot-empty { opacity: 0.4; }
+.slot-empty:hover { border-color: var(--border); }
+.slot-empty .slot-portrait { background-color: rgba(0, 0, 0, 0); }
 
 /* ---------------- Game screen: top bar ---------------- */
 
@@ -747,9 +787,20 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* ---------------- Portrait phones ---------------- */
 
 .portrait { font-size: 14px; }
+.portrait .profile-screen { flex-direction: column; }
+.portrait .profile-hero { flex-grow: 0; padding: 32px 20px 24px 20px; border-right-width: 0; border-bottom-width: 1px; }
+.portrait .brand { align-items: center; margin-bottom: 18px; }
 .portrait .brand-title { font-size: 44px; letter-spacing: 8px; }
-.portrait .profile-card { flex-wrap: wrap; }
-.portrait .profile-actions { margin-top: 10px; width: 100%; justify-content: flex-end; }
+.portrait .hero-showcase { flex-direction: column; align-items: center; }
+.portrait .hero-stage { width: 128px; height: 128px; margin: 0 0 10px 0; }
+.portrait .hero-glow { left: 16px; right: 16px; height: 20px; }
+.portrait .hero-sprite { width: 128px; height: 128px; }
+.portrait .hero-info { align-items: center; max-width: 100%; }
+.portrait .hero-name { font-size: 26px; }
+.portrait .hero-skills { margin-bottom: 14px; }
+.portrait .btn.hero-continue { width: 220px; height: 48px; font-size: 18px; }
+.portrait .hero-stat { white-space: normal; -unity-text-align: middle-center; }
+.portrait .profile-side { width: auto; flex-grow: 1; padding: 18px 16px 16px 16px; }
 .portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
 .portrait .topbar-brand { display: none; }
 .portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }

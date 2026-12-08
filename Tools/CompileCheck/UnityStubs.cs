@@ -247,7 +247,8 @@ namespace UnityEngine.UIElements
     }
     public class Label : TextElement { public Label() { } public Label(string text) { } }
     public class Button : TextElement { public Button() { } public Button(System.Action clickEvent) { } }
-    public class TextField : VisualElement { public string value; public int maxLength; }
+    public interface ITextEdition { string placeholder { get; set; } bool hidePlaceholderOnFocus { get; set; } }
+    public class TextField : VisualElement { public string value; public int maxLength; public ITextEdition textEdition; }
     // No ScrollView on purpose: scrolling lists use Carousel (no scrollbars), so using one fails this check.
     public class PanelSettings : ScriptableObject
     {

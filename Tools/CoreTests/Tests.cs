@@ -31,6 +31,7 @@ static class Tests
         Run("Newer save version is refused", NewerVersion);
         Run("Profiles: create/list/load/delete", Profiles);
         Run("Profiles: slot limit", ProfileLimit);
+        Run("Profiles: top skills in the summary", ProfileTopSkills);
         Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
@@ -389,6 +390,34 @@ static class Tests
         Check(pm2.Load(b.ProfileId).ProfileName == "Robert", "rename");
         pm2.Delete(a.ProfileId);
         Check(pm2.List().Count == 1 && !store.Exists("profile_" + a.ProfileId), "delete");
+    }
+
+    static void ProfileTopSkills()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        Check(pm.List()[0].TopSkills.Count == 0, "new profile has no top skills (hitpoints' start doesn't count)");
+        s.Skill("mining").Xp = XpTable.XpForLevel(30);
+        s.Skill("woodcutting").Xp = XpTable.XpForLevel(12);
+        s.Skill("fishing").Xp = XpTable.XpForLevel(12);
+        pm.Save(s);
+        var top = pm.List()[0].TopSkills;
+        Check(top.Count == 3 && top[0].SkillId == "mining" && top[0].Level == 30, "highest first");
+        int wc = content.SkillList.FindIndex(k => k.Id == "woodcutting"), fi = content.SkillList.FindIndex(k => k.Id == "fishing");
+        Check(top[1].SkillId == (wc < fi ? "woodcutting" : "fishing"), "ties in content order");
+        foreach (var k in content.SkillList) s.Skill(k.Id).Xp = XpTable.XpForLevel(20);
+        pm.Save(s);
+        Check(pm.List()[0].TopSkills.Count == ProfileManager.TopSkillCount, "capped");
+
+        // Next launch reads them from the index.
+        var pm2 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm2.List()[0].TopSkills.Count == ProfileManager.TopSkillCount && pm2.List()[0].TopSkills[0].Level == 20, "persisted in index");
+
+        // An index from before top skills were stored is filled in from the profile file.
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"skills\"", "\"old_skills\"");
+        var pm3 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm3.List().Count == 1 && pm3.List()[0].TopSkills.Count == ProfileManager.TopSkillCount, "old index upgraded");
     }
 
     static void ProfileLimit()
