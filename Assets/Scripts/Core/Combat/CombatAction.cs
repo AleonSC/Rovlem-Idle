@@ -18,11 +18,12 @@ namespace Rovlem
 
         static double Talent(GameContent c, GameState s, string style, TalentEffect effect) { return Talents.Bonus(c, s, style, effect); }
 
-        /// <summary>Your max hit now: the style's level plus gear, times the style's damage and its skill tree.</summary>
+        /// <summary>Your max hit now: the style's level plus gear (plus the spell cast, if any), times the style's damage and its skill tree.</summary>
         public static int PlayerMaxHit(GameContent c, GameState s)
         {
             string style = CombatStyle.Of(c, s);
-            int flat = PlayerMaxHit(s.Level(style), Gear.Totals(c, s).Strength);
+            var sp = Spells.Casting(c, s);
+            int flat = PlayerMaxHit(s.Level(style), Gear.Totals(c, s).Strength) + (sp != null ? sp.MaxHit : 0);
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
         }
 
@@ -30,7 +31,8 @@ namespace Rovlem
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
         {
             string style = CombatStyle.Of(c, s);
-            double acc = Rating(s.Level(style), Gear.Totals(c, s).Accuracy) * (1 + Talent(c, s, style, TalentEffect.Accuracy));
+            var sp = Spells.Casting(c, s);
+            double acc = Rating(s.Level(style), Gear.Totals(c, s).Accuracy + (sp != null ? sp.Accuracy : 0)) * (1 + Talent(c, s, style, TalentEffect.Accuracy));
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 
@@ -183,6 +185,25 @@ namespace Rovlem
             monsterTimer = Monster.AttackSeconds;
         }
 
+        bool toldOutOfGlyphs;
+
+        /// <summary>Uses the cast spell's glyphs (hit or miss). Tells the player once when a picked spell has run dry.</summary>
+        void CastSpell(SpellDef spell, string style)
+        {
+            var st = Game.State;
+            if (spell != null)
+            {
+                st.Bank.TryRemoveAll(spell.Glyphs);
+                st.Stats.Add(Stat.SpellsCast, 1);
+                toldOutOfGlyphs = false;
+                return;
+            }
+            var picked = Spells.Picked(Game.Content, st);
+            if (picked == null || style != SkillIds.Magic || toldOutOfGlyphs) return;
+            toldOutOfGlyphs = true;
+            Game.RaiseSpellOut(picked);
+        }
+
         void PlayerAttack(bool fromClick)
         {
             if (!MonsterAlive) return;
@@ -192,6 +213,8 @@ namespace Rovlem
             double swing = CombatFormulas.AttackSeconds(c, st);
             double chance = CombatFormulas.PlayerHitChance(c, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = Game.Rng.NextDouble() < chance };
+            // The spell's bonus is in chance; the max hit below still sees it, so its glyphs go after the damage roll.
+            var spell = Spells.Casting(c, st);
             if (hit.Hit)
             {
                 // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
@@ -213,6 +236,7 @@ namespace Rovlem
                 }
             }
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
+            CastSpell(spell, style);
             // Each attack trains the style and hitpoints, so it rolls for both pets.
             st.Stats.Add(Stat.SkillActions(style), 1);
             st.Stats.Add(Stat.SkillSeconds(style), swing);

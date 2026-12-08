@@ -1,0 +1,63 @@
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    /// <summary>
+    /// A Magic spell: an optional boost for the Magic style (a staff worn). While picked, each attack uses the spell's
+    /// glyphs and adds <see cref="MaxHit"/> to your flat max hit (before the style's damage and talents) and
+    /// <see cref="Accuracy"/> to your gear accuracy. Out of glyphs, you keep fighting with the plain staff.
+    /// </summary>
+    public sealed class SpellDef
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        /// <summary>Magic level needed to pick it.</summary>
+        public int Level { get; set; }
+        /// <summary>Flat max hit bonus.</summary>
+        public int MaxHit { get; set; }
+        /// <summary>Accuracy bonus, added to gear accuracy.</summary>
+        public int Accuracy { get; set; }
+        /// <summary>Glyphs used up by every cast.</summary>
+        public readonly List<ItemStack> Glyphs = new List<ItemStack>();
+    }
+
+    public static class Spells
+    {
+        /// <summary>The spell you have picked, if your Magic level allows it. Null for none.</summary>
+        public static SpellDef Picked(GameContent c, GameState s)
+        {
+            var sp = c.Spell(s.SpellId);
+            return sp != null && s.Level(SkillIds.Magic) >= sp.Level ? sp : null;
+        }
+
+        /// <summary>The spell your next attack casts: picked, the Magic style is on, and the bank holds its glyphs. Else null.</summary>
+        public static SpellDef Casting(GameContent c, GameState s)
+        {
+            var sp = Picked(c, s);
+            if (sp == null || CombatStyle.Of(c, s) != SkillIds.Magic || !s.Bank.HasAll(sp.Glyphs)) return null;
+            return sp;
+        }
+
+        /// <summary>How many casts the bank's glyphs cover.</summary>
+        public static long CastsLeft(GameState s, SpellDef sp)
+        {
+            long n = long.MaxValue;
+            foreach (var g in sp.Glyphs) n = System.Math.Min(n, s.Bank.Count(g.ItemId) / g.Count);
+            return n == long.MaxValue ? 0 : n;
+        }
+
+        /// <summary>"2 Air Glyph + 1 Fire Glyph".</summary>
+        public static string Cost(GameContent c, SpellDef sp)
+        {
+            var parts = new List<string>();
+            foreach (var g in sp.Glyphs) parts.Add(g.Count + " " + c.ItemName(g.ItemId));
+            return string.Join(" + ", parts.ToArray());
+        }
+
+        /// <summary>"max hit +18 · accuracy +16 · 2 Air Glyph + 1 Fire Glyph per cast".</summary>
+        public static string Describe(GameContent c, SpellDef sp)
+        {
+            return "max hit +" + sp.MaxHit + " · accuracy +" + sp.Accuracy + " · " + Cost(c, sp) + " per cast";
+        }
+    }
+}

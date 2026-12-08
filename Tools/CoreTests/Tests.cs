@@ -116,6 +116,7 @@ static class Tests
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Inscription: any bark, better bark makes more glyphs, pick is saved", InscriptionBark);
+        Run("Spells: a staff plus glyphs hits harder and truer; out of glyphs, plain staff", GlyphSpells);
 
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
@@ -2341,6 +2342,7 @@ static class Tests
         foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
         foreach (var x in c.CosmeticList) ids.Add("cosmetic " + x.Id);
         foreach (var x in c.TalentList) ids.Add("talent " + x.Id);
+        foreach (var x in c.SpellList) ids.Add("spell " + x.Id);
         return ids;
     }
 
@@ -2906,6 +2908,55 @@ static class Tests
         // Ranged is the accurate one, magic the hard hitter.
         Check(content.Item("bow_yew").Equip.Accuracy > content.Item("starsteel_sword").Equip.Accuracy
             && content.Item("staff_yew").Equip.Strength > content.Item("starsteel_sword").Equip.Strength, "bows are accurate, staves hit hard");
+    }
+
+    static void GlyphSpells()
+    {
+        Check(content.SpellList.Count == 8 && content.SpellList[0].Id == "air_bolt" && content.SpellList[0].Level == 1, "8 spells from Air Bolt");
+        foreach (var it in content.ItemList) if (it.Id.StartsWith("glyph_")) Check(content.IsMaterial(it.Id), it.Id + " is used by a spell");
+
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 }); // every attack hits for max
+        g.DevOpenAllAreas();
+        var st = g.State;
+        var chicken = content.Monster("chicken");
+        Check(g.SetSpell("water_bolt") != null && g.SetSpell("nope") != null, "can't pick a spell above your level");
+        Check(g.SetSpell("air_bolt") == null && st.SpellId == "air_bolt", "pick Air Bolt");
+        st.Bank.Add("glyph_air", 2);
+        // No staff: not the Magic style, so the spell does nothing.
+        Check(Spells.Casting(content, st) == null, "no staff, no spell");
+
+        st.Bank.Add("staff_normal", 1);
+        Check(g.Equip("staff_normal") && CombatStyle.Of(content, st) == SkillIds.Magic, "a staff makes you a mage");
+        Check(Spells.Casting(content, st) != null, "staff + glyphs: casting");
+        int withSpell = CombatFormulas.PlayerMaxHit(content, st);
+        double aimSpell = CombatFormulas.PlayerHitChance(content, st, chicken);
+        g.SetSpell(null);
+        int plain = CombatFormulas.PlayerMaxHit(content, st);
+        double aimPlain = CombatFormulas.PlayerHitChance(content, st, chicken);
+        Check(withSpell > plain && aimSpell > aimPlain, "Air Bolt hits harder and truer");
+
+        // Two casts' worth of glyphs: two attacks use them, then you keep fighting with the plain staff and hear about it once.
+        g.SetSpell("air_bolt");
+        int outs = 0;
+        g.SpellOut += sp => outs++;
+        string why;
+        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        g.Tick(20);
+        Check(st.Bank.Count("glyph_air") == 0 && st.Stats.Get(Stat.SpellsCast) == 2, "each attack used a glyph: " + st.Stats.Get(Stat.SpellsCast));
+        Check(g.CurrentAction is CombatAction && st.Stats.Get(Stat.Hits) > 2, "kept fighting with the plain staff");
+        Check(outs == 1, "told once that the glyphs ran out (" + outs + ")");
+
+        // Saved; an edited save with a spell above your level casts nothing.
+        var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
+        Check(saved.SpellId == "air_bolt", "spell saved");
+        saved.SpellId = "soul_surge";
+        saved.Bank.Add("glyph_fire", 10); saved.Bank.Add("glyph_soul", 10);
+        Check(Spells.Picked(content, saved) == null && Spells.Casting(content, saved) == null, "a spell above your level does nothing");
+        // Wiki: Magic lists the spells; a glyph says which spells use it.
+        var w = new Wiki(content);
+        bool spells = false;
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 8;
+        Check(spells, "Magic wiki lists 8 spells");
     }
 
     static void StyleWeapons()

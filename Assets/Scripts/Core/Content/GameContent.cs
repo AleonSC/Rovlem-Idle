@@ -40,6 +40,12 @@ namespace Rovlem
         public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
         public readonly List<AchievementDef> AchievementList = new List<AchievementDef>();
         readonly Dictionary<string, AchievementDef> achievements = new Dictionary<string, AchievementDef>();
+        /// <summary>Magic spells, in level order (the Combat panel lists them so).</summary>
+        public readonly List<SpellDef> SpellList = new List<SpellDef>();
+        readonly Dictionary<string, SpellDef> spells = new Dictionary<string, SpellDef>();
+
+        public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
+        public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
 
         public AchievementDef AddAchievement(AchievementDef a)
         {
@@ -84,6 +90,7 @@ namespace Rovlem
                     }
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
                 foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
+                foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -435,6 +442,20 @@ namespace Rovlem
                 int defaults = 0;
                 foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) defaults++;
                 if (defaults != 1) errors.Add("cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
+            }
+
+            // ---- Spells ----
+            int prevSpell = 0;
+            foreach (var sp in SpellList)
+            {
+                unique("spell", sp.Id);
+                need(sp.Id != null && IsSnakeCase(sp.Id), sp.Id + ": spell id must be lower_snake_case");
+                need(!string.IsNullOrEmpty(sp.Name), sp.Id + ": spell needs a name");
+                need(sp.Level >= 1 && sp.Level <= XpTable.MaxLevel && sp.Level >= prevSpell, sp.Id + ": Level must be 1.." + XpTable.MaxLevel + ", in order");
+                need(sp.MaxHit > 0 && sp.Accuracy >= 0, sp.Id + ": MaxHit must be > 0 and Accuracy >= 0");
+                need(sp.Glyphs.Count > 0, sp.Id + ": a spell must cost glyphs");
+                foreach (var g in sp.Glyphs) need(Item(g.ItemId) != null && g.Count > 0, sp.Id + ": bad glyph " + g.ItemId);
+                prevSpell = sp.Level;
             }
 
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })

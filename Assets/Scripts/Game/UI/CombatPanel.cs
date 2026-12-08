@@ -33,6 +33,11 @@ namespace Rovlem.Unity.UI
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
         readonly List<KeyValuePair<string, Label>> stylePoints = new List<KeyValuePair<string, Label>>();
         long styleStamp, areaStamp;
+        // Magic style: a chip per spell (glyph icon, name, casts left) plus "None"; shown only while a staff is worn.
+        readonly VisualElement spellRow;
+        readonly List<KeyValuePair<SpellDef, VisualElement>> spellChips = new List<KeyValuePair<SpellDef, VisualElement>>();
+        readonly List<KeyValuePair<SpellDef, Label>> spellCasts = new List<KeyValuePair<SpellDef, Label>>();
+        long spellStamp;
         // Route map: one stop per area, town outward. The monster list shows the selected area only.
         readonly List<AreaStop> stops = new List<AreaStop>();
         readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
@@ -57,6 +62,7 @@ namespace Rovlem.Unity.UI
             game.EquipmentChanged += OnGearChanged;
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
+            game.SpellOut += OnSpellOut;
 
             VisualElement col;
             Root.Add(Ui.Header(Art.Badge(Art.Skill("combat"), "Combat", "tone-danger"), "Combat", out col));
@@ -153,6 +159,38 @@ namespace Rovlem.Unity.UI
                 stylePoints.Add(new KeyValuePair<string, Label>(id, pts));
             }
             styles.Add(chips);
+            spellRow = Ui.Div("spell-row");
+            spellRow.Add(Ui.Text("Spell: each attack uses its glyphs for more damage and accuracy", "dim", "small"));
+            var spellPick = Ui.Div("chip-row", "spell-pick");
+            var none = Ui.Div("chip", "spell-chip");
+            none.Add(Ui.Text("None", "spell-chip-name"));
+            none.RegisterCallback<ClickEvent>(e => game.SetSpell(null));
+            HoverCard.Hint(none, "Plain staff: no glyphs used");
+            spellChips.Add(new KeyValuePair<SpellDef, VisualElement>(null, none));
+            spellPick.Add(none);
+            foreach (var sp in game.Content.SpellList)
+            {
+                var spell = sp;
+                var own = sp.Glyphs[sp.Glyphs.Count - 1].ItemId; // the spell's own element
+                var chip = Ui.Div("chip", "spell-chip");
+                HoverCard.Hint(chip, sp.Name + " (Magic " + sp.Level + ")\n" + Spells.Describe(game.Content, sp));
+                chip.Add(ItemIcon.Make(game.Content.Item(own), own, "icon-small"));
+                var spellCol = Ui.Div("spell-chip-col");
+                spellCol.Add(Ui.Text(sp.Name, "spell-chip-name"));
+                var casts = Ui.Text("", "spell-chip-casts");
+                spellCol.Add(casts);
+                chip.Add(spellCol);
+                chip.RegisterCallback<ClickEvent>(e =>
+                {
+                    var why = game.SetSpell(spell.Id);
+                    if (why != null) toasts.Show(why, "toast-danger");
+                });
+                spellChips.Add(new KeyValuePair<SpellDef, VisualElement>(sp, chip));
+                spellCasts.Add(new KeyValuePair<SpellDef, Label>(sp, casts));
+                spellPick.Add(chip);
+            }
+            spellRow.Add(spellPick);
+            styles.Add(spellRow);
             scroll.Add(styles);
 
             // ---- Equipment: one box per slot (click to take off), totals, and "Equip best" ----
@@ -253,6 +291,13 @@ namespace Rovlem.Unity.UI
             game.EquipmentChanged -= OnGearChanged;
             game.TalentsChanged -= OnGearChanged;
             game.State.Bank.Changed -= OnBankChanged;
+            game.SpellOut -= OnSpellOut;
+        }
+
+        void OnSpellOut(SpellDef sp)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show("Out of glyphs for " + sp.Name + ": fighting with your plain staff", "toast-danger");
         }
 
         void OnGearChanged() { gearVersion++; }
@@ -273,7 +318,7 @@ namespace Rovlem.Unity.UI
         /// attack speed change (max HP too: it decides which monsters are marked dangerous).</summary>
         void RefreshGear(long levels)
         {
-            if (!new Stamp().Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State))
+            if (!new Stamp().Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State))
                 .Add((long)(CombatFormulas.AttackSeconds(game.Content, game.State) * 1000)).Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
@@ -304,6 +349,32 @@ namespace Rovlem.Unity.UI
                 double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);
                 Ui.SetText(kv.Value, "You hit " + Format.Percent(hit) + "  ·  it hits " + Format.Percent(taken) + "  ·  ~" + Format.Seconds(Math.Round(CombatFormulas.SecondsPerKill(c, st, kv.Key))) + " per kill");
                 kv.Value.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, kv.Key));
+            }
+        }
+
+        /// <summary>Spell chips: shown in the Magic style; picked one gold, locked ones dim; casts left from the bank.</summary>
+        void RefreshSpells()
+        {
+            var c = game.Content;
+            var st = game.State;
+            bool magic = CombatStyle.Of(c, st) == SkillIds.Magic && c.SpellList.Count > 0;
+            Ui.Show(spellRow, magic);
+            if (!magic) return;
+            int mag = st.Level(SkillIds.Magic);
+            var picked = Spells.Picked(c, st);
+            var stamp = new Stamp().Add(picked).Add((long)mag);
+            foreach (var kv in spellCasts) foreach (var g in kv.Key.Glyphs) stamp = stamp.Add(st.Bank.Count(g.ItemId));
+            if (!stamp.Changed(ref spellStamp)) return;
+            foreach (var kv in spellChips)
+            {
+                kv.Value.EnableInClassList("picked", kv.Key == picked);
+                kv.Value.EnableInClassList("locked", kv.Key != null && mag < kv.Key.Level);
+            }
+            foreach (var kv in spellCasts)
+            {
+                long casts = Spells.CastsLeft(st, kv.Key);
+                Ui.SetText(kv.Value, mag < kv.Key.Level ? "Magic " + kv.Key.Level : Format.Compact(casts) + " casts");
+                kv.Value.EnableInClassList("short", mag >= kv.Key.Level && casts == 0);
             }
         }
 
@@ -350,6 +421,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));
             }
             RefreshGear(styleLevels);
+            RefreshSpells();
             string style = CombatStyle.Of(c, st);
             if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
             {

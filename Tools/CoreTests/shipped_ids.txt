@@ -448,6 +448,14 @@ skill ranged
 skill smithing
 skill thieving
 skill woodcutting
+spell air_bolt
+spell earth_bolt
+spell fire_bolt
+spell frost_blast
+spell soul_surge
+spell storm_blast
+spell void_wave
+spell water_bolt
 talent magic_arcane_power
 talent magic_drain_life
 talent magic_focus

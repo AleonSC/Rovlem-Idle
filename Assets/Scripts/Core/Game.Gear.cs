@@ -38,6 +38,19 @@ namespace Rovlem
             SetFood(i + 1 < foods.Count ? foods[i + 1].Id : null);
         }
 
+        /// <summary>Pick the spell the Magic style casts (null = none). Null if done, else why not.</summary>
+        public string SetSpell(string spellId)
+        {
+            if (spellId != null)
+            {
+                var sp = Content.Spell(spellId);
+                if (sp == null) return "Unknown spell";
+                if (State.Level(SkillIds.Magic) < sp.Level) return sp.Name + " needs Magic level " + sp.Level;
+            }
+            State.SpellId = spellId;
+            return null;
+        }
+
         // ---------------- Equipment ----------------
 
         /// <summary>Raised when gear is put on or taken off.</summary>

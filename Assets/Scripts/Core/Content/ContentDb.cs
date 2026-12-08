@@ -162,6 +162,7 @@ namespace Rovlem
             // ---- Inscription: writes magic glyphs on bark. Any bark works; better bark gives more glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
             InscriptionRecipes(c, inscription);
+            MagicSpells(c);
 
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
@@ -569,6 +570,28 @@ namespace Rovlem
         /// Inscription: one glyph per level band. Each takes bark (more for higher glyphs) and the player picks which
         /// bark on the card; the bark sets how many glyphs one action makes (Barks). XP is per action, not per glyph.
         /// </summary>
+        /// <summary>
+        /// Magic spells, one per glyph: a boost for the Magic style. Each cast uses a few base glyphs plus one of its own
+        /// element, and adds a flat max hit and accuracy bonus to your staff.
+        /// </summary>
+        static void MagicSpells(GameContent c)
+        {
+            foreach (var s in new[] {
+                new { Id = "air_bolt", N = "Air Bolt", Lvl = 1, Max = 4, Acc = 4, Base = "air", BaseN = 1, Own = "" },
+                new { Id = "water_bolt", N = "Water Bolt", Lvl = 10, Max = 8, Acc = 8, Base = "air", BaseN = 1, Own = "water" },
+                new { Id = "earth_bolt", N = "Earth Bolt", Lvl = 20, Max = 12, Acc = 12, Base = "air", BaseN = 1, Own = "earth" },
+                new { Id = "fire_bolt", N = "Fire Bolt", Lvl = 30, Max = 18, Acc = 16, Base = "air", BaseN = 2, Own = "fire" },
+                new { Id = "storm_blast", N = "Storm Blast", Lvl = 45, Max = 26, Acc = 20, Base = "air", BaseN = 2, Own = "storm" },
+                new { Id = "frost_blast", N = "Frost Blast", Lvl = 60, Max = 34, Acc = 24, Base = "water", BaseN = 2, Own = "frost" },
+                new { Id = "void_wave", N = "Void Wave", Lvl = 75, Max = 44, Acc = 28, Base = "earth", BaseN = 2, Own = "void" },
+                new { Id = "soul_surge", N = "Soul Surge", Lvl = 90, Max = 56, Acc = 32, Base = "fire", BaseN = 2, Own = "soul" } })
+            {
+                var sp = c.AddSpell(new SpellDef { Id = s.Id, Name = s.N, Level = s.Lvl, MaxHit = s.Max, Accuracy = s.Acc });
+                sp.Glyphs.Add(new ItemStack("glyph_" + s.Base, s.BaseN));
+                if (s.Own != "") sp.Glyphs.Add(new ItemStack("glyph_" + s.Own, 1));
+            }
+        }
+
         static void InscriptionRecipes(GameContent c, SkillDef inscription)
         {
             foreach (var g in new[] {

@@ -121,6 +121,11 @@ pass. Finish the content instead.
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
 
+## Spell
+- [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
+      least one glyph cost (`Validate()`). Its chip icon is its last glyph's sprite, so put the spell's own element last.
+- Automatic: Combat spell picker, Magic wiki page, glyph "Used for", Sell all keeps its glyphs, saves.
+
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
 - [ ] Sprite: `Pets/<id>`.

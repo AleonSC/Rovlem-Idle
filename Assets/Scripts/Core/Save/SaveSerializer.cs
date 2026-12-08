@@ -311,7 +311,7 @@ namespace Rovlem.Save
 
             d["combat"] = new Dictionary<string, object>
             {
-                { "food", s.FoodItemId }, { "hp", s.PlayerHp },
+                { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
             };
             // Additive: saves without it load with nothing worn, so no version bump.
             var gear = new Dictionary<string, object>();
@@ -521,6 +521,7 @@ namespace Rovlem.Save
             {
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
+                s.SpellId = Json.GetString(c, "spell");
             }
             var gear = Json.GetObject(d, "equipment");
             if (gear != null)
