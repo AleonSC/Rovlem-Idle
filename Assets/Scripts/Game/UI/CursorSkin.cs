@@ -64,14 +64,31 @@ namespace Rovlem.Unity.UI
             return f;
         }
 
+        /// <summary>Clickable things that aren't Buttons (cards, tiles, tabs...): the hover sprite shows over these too.</summary>
+        static readonly string[] clickable =
+        {
+            "chip", "nav-item", "node-card", "item-tile", "log-tile", "monster", "action-box", "coin-box", "top-icon",
+            "legend-chip", "loot-head", "switch", "volume-seg", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link",
+            "work-scene", "carousel-chevron",
+        };
+
+        static bool IsClickable(VisualElement ve)
+        {
+            if (ve is Button) return true;
+            foreach (var c in clickable) if (ve.ClassListContains(c)) return true;
+            return false;
+        }
+
         readonly CursorFx overlay;
         string equippedId, tryId, shownId;
         Texture2D shown;
         bool overButton;
 
-        public CursorSkin(VisualElement root)
+        /// <param name="root">Panel root: the overlay goes here, above everything (tooltips included).</param>
+        /// <param name="app">The themed ".app" element: the effect colours are read inside it so themes reach them.</param>
+        public CursorSkin(VisualElement root, VisualElement app)
         {
-            overlay = new CursorFx();
+            overlay = new CursorFx(app);
             root.Add(overlay);
             root.RegisterCallback<PointerMoveEvent>(e =>
             {
@@ -80,7 +97,7 @@ namespace Rovlem.Unity.UI
                 tryId = null;
                 for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
                 {
-                    if (ve is Button || ve.ClassListContains("chip")) overButton = true;
+                    if (!overButton && IsClickable(ve)) overButton = true;
                     if (tryId == null && ve.ClassListContains("cursor-try")) tryId = ve.userData as string;
                 }
             }, TrickleDown.TrickleDown);
@@ -112,8 +129,8 @@ namespace Rovlem.Unity.UI
         {
             if (id != shownId)
             {
-                if (shownId != null) overlay.RemoveFromClassList("cursor-fx-" + shownId);
-                if (id != null) overlay.AddToClassList("cursor-fx-" + id);
+                if (shownId != null) overlay.Colors.RemoveFromClassList("cursor-fx-" + shownId);
+                if (id != null) overlay.Colors.AddToClassList("cursor-fx-" + id);
                 shownId = id;
                 overlay.Fx = fx;
             }
@@ -128,16 +145,23 @@ namespace Rovlem.Unity.UI
     {
         public CursorSkin.Effect Fx;
         public Vector2 Pointer;
+        /// <summary>Invisible element inside the themed ".app" that carries the <c>.cursor-fx-&lt;id&gt;</c> class: its
+        /// resolved colours are the effect colours (the overlay itself sits outside .app, where theme variables don't apply).</summary>
+        public readonly VisualElement Colors;
+        bool drewLast;
         readonly List<Vector2> trail = new List<Vector2>();
         readonly List<KeyValuePair<Vector2, float>> clicks = new List<KeyValuePair<Vector2, float>>();
         const int TrailLength = 10;
         const float ClickLife = 0.6f;
 
-        public CursorFx()
+        public CursorFx(VisualElement app)
         {
             AddToClassList("cursor-fx");
             pickingMode = PickingMode.Ignore;
             generateVisualContent += Draw;
+            Colors = Ui.Div("cursor-fx-colors");
+            Colors.pickingMode = PickingMode.Ignore;
+            app.Add(Colors);
         }
 
         public void Click(Vector2 at)
@@ -150,20 +174,25 @@ namespace Rovlem.Unity.UI
         {
             if (Fx == CursorSkin.Effect.Trail)
             {
-                trail.Insert(0, Pointer);
+                // Grows while the pointer moves; shrinks away once it stops, so an idle cursor costs nothing.
+                if (trail.Count == 0 || Mathf.Abs(trail[0].x - Pointer.x) + Mathf.Abs(trail[0].y - Pointer.y) > 0.5f) trail.Insert(0, Pointer);
+                else trail.RemoveAt(trail.Count - 1);
                 if (trail.Count > TrailLength) trail.RemoveAt(trail.Count - 1);
             }
             else trail.Clear();
             float now = Time.unscaledTime;
             for (int i = clicks.Count - 1; i >= 0; i--) if (now - clicks[i].Value > ClickLife) clicks.RemoveAt(i);
-            if (trail.Count > 0 || clicks.Count > 0 || Fx != CursorSkin.Effect.None) MarkDirtyRepaint();
-            BringToFront();
+            // Repaint only while something shows, plus one more frame to clear the last of it.
+            bool drawing = trail.Count > 1 || clicks.Count > 0;
+            if (drawing || drewLast) MarkDirtyRepaint();
+            drewLast = drawing;
+            if (parent != null && parent.IndexOf(this) != parent.childCount - 1) BringToFront();
         }
 
         void Draw(MeshGenerationContext ctx)
         {
             var p = ctx.painter2D;
-            Color a = resolvedStyle.color, b = resolvedStyle.borderLeftColor;
+            Color a = Colors.resolvedStyle.color, b = Colors.resolvedStyle.borderLeftColor;
             // Trail: dots shrinking and fading behind the pointer (skipping where it hasn't moved).
             for (int i = 1; i < trail.Count; i++)
             {

@@ -58,7 +58,7 @@ namespace Rovlem.Unity.UI
             skin = new Skin(app);
             fx = new CosmeticFx(app);
             HoverCard.Install(root);
-            cursor = new CursorSkin(root);
+            cursor = new CursorSkin(root, app);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;

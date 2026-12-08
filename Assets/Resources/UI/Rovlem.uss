@@ -1198,6 +1198,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Cursor cosmetics: the sprite is the hardware cursor (CursorSkin); this is its effect overlay over everything.
    "color" and "border-left-color" colour the trail and click puffs. */
 .cursor-fx { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* Holds the .cursor-fx-<id> class inside .app so theme variables reach the effect colours; never visible. */
+.cursor-fx-colors { position: absolute; width: 0; height: 0; visibility: hidden; }
 .cursor-fx-cursor_quill { color: var(--bg-deep); }
 .cursor-fx-cursor_wand { color: var(--gold-pale); border-left-color: var(--gold); }
 .cursor-fx-cursor_crosshair { color: var(--neon-pink); }
