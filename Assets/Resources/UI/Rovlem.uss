@@ -801,6 +801,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
 .shop-group-head .dim { margin-left: 10px; }
 .upgrade-card { border-left-width: 3px; justify-content: space-between; }
+/* Keeps its thick left edge under frame cosmetics that set border-width (they'd otherwise beat .upgrade-card). */
+.app .upgrade-card { border-left-width: 3px; }
 .upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }
 .upgrade-card.owned { opacity: 0.75; }
 .upgrade-card.locked { opacity: 0.6; }
@@ -1378,11 +1380,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bg_neon_rain .content .dim, .bg_neon_rain .content .hint, .bg_neon_rain .content .section-title, .bg_neon_rain .content .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
 .bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_neon_rain .content { background-size: 64px 64px; }
 
-/* CosmeticFx layers: drawn in C# (Painter2D), coloured here. "color" is the main colour, "border-left-color" the
+/* CosmeticFx effects: drawn in C# (Painter2D, FxPaint), coloured here. "color" is the main colour, "border-left-color" the
    second and "border-right-color" the third (no border is drawn). */
-.fx-layer { position: absolute; left: -12px; top: -12px; right: -12px; bottom: -12px; }
-.fx-layer.fx-fill { left: 0; top: 0; right: 0; bottom: 0; }
-/* Holds a .fx-<id> class inside .app so buttons and labels (FxText) can read its colours; never visible. */
+/* Holds a .fx-<id> class inside .app so FxPaint can read its colours; never visible. */
 .fx-probe { position: absolute; width: 0; height: 0; visibility: hidden; }
 .fx-frame_neon_trail { color: var(--neon-cyan); border-left-color: var(--neon-cyan-pale); }
 .fx-frame_back_glow { color: var(--neon-pink); }

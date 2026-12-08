@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Rovlem.Unity.UI
 {
-    /// <summary>What a cosmetic's <see cref="FxLayer"/> draws. Static USS does the rest of its look.</summary>
+    /// <summary>What a cosmetic's <see cref="FxPaint"/> draws. Static USS does the rest of its look.</summary>
     public enum FxKind
     {
         None,
@@ -20,10 +20,10 @@ namespace Rovlem.Unity.UI
 
     /// <summary>
     /// The moving parts of cosmetics. USS can't animate or draw glows, so an equipped cosmetic with an
-    /// <see cref="FxKind"/> gets an <see cref="FxLayer"/> (Painter2D, no picking) in every element it styles:
-    /// frames in each <c>.card</c>, buttons in each <c>.btn</c>, backgrounds behind <c>.content</c>. Colours come
-    /// from USS (<c>.fx-&lt;id&gt;</c> in Rovlem.uss), shapes and motion from here. Appearance previews pin a
-    /// layer to one cosmetic with <see cref="Pin"/>. Purely visual: reads the equipped ids, never Game rules.
+    /// <see cref="FxKind"/> gets an <see cref="FxPaint"/> (Painter2D) on every element it styles: frames on each
+    /// <c>.card</c>, buttons on each <c>.btn</c>, backgrounds on <c>.content</c>. Colours come from USS
+    /// (<c>.fx-&lt;id&gt;</c> in Rovlem.uss), shapes and motion from here. Appearance previews pin one cosmetic
+    /// with <see cref="Pin"/>. Purely visual: reads the equipped ids, never Game rules.
     /// </summary>
     public sealed class CosmeticFx
     {
@@ -50,10 +50,10 @@ namespace Rovlem.Unity.UI
         /// <summary>Seconds for every layer's motion (unscaled: keeps moving while the game is paused).</summary>
         public static float Now { get; private set; }
 
-        /// <summary>Layers on screen (they add and remove themselves as they attach to and leave the panel).</summary>
-        internal static readonly List<IFx> Live = new List<IFx>();
+        /// <summary>Painters on screen (they add and remove themselves as their host attaches to and leaves the panel).</summary>
+        internal static readonly List<FxPaint> Live = new List<FxPaint>();
 
-        /// <summary>Cosmetic id -> hidden ".fx-probe.fx-&lt;id&gt;" in the app that <see cref="FxText"/> reads its colours
+        /// <summary>Cosmetic id -> hidden ".fx-probe.fx-&lt;id&gt;" in the app that <see cref="FxPaint"/> reads its colours
         /// from (inside the app so themes reach them).</summary>
         internal static readonly Dictionary<string, VisualElement> Probes = new Dictionary<string, VisualElement>();
 
@@ -81,14 +81,11 @@ namespace Rovlem.Unity.UI
             }
         }
 
-        /// <summary>A preview: a layer that always draws <paramref name="cosmeticId"/>, whatever is equipped.</summary>
-        public static void Pin(VisualElement host, string cosmeticId, bool fill)
+        /// <summary>A preview: <paramref name="host"/> always draws <paramref name="cosmeticId"/>, whatever is equipped.</summary>
+        public static void Pin(VisualElement host, string cosmeticId)
         {
             if (KindOf(cosmeticId) == FxKind.None) return;
-            if (host is TextElement) { new FxText((TextElement)host, null).SetCosmetic(cosmeticId); return; }
-            var layer = new FxLayer(null, fill);
-            layer.SetCosmetic(cosmeticId);
-            if (fill) host.Insert(0, layer); else host.Add(layer);
+            new FxPaint(host, null).SetCosmetic(cosmeticId);
         }
 
         /// <summary>Every frame from UiRoot, after Skin. <paramref name="game"/> null = defaults (profile screen).</summary>
@@ -108,18 +105,18 @@ namespace Rovlem.Unity.UI
             if (changed || Now >= nextScan)
             {
                 nextScan = Now + ScanEvery;
-                Scan(CosmeticSlot.Frame, "card", false);
-                Scan(CosmeticSlot.Button, "btn", false);
-                Scan(CosmeticSlot.Background, "content", true);
+                Scan(CosmeticSlot.Frame, "card");
+                Scan(CosmeticSlot.Button, "btn");
+                Scan(CosmeticSlot.Background, "content");
             }
 
             bool glitch = KindOf(equipped[CosmeticSlot.Button]) == FxKind.Glitch;
             for (int i = Live.Count - 1; i >= 0; i--)
             {
-                var layer = Live[i];
-                if (layer.Slot != null) layer.SetCosmetic(equipped[layer.Slot.Value]);
-                if (layer.Kind == FxKind.Glitch) glitch = true;
-                if (layer.Animated) layer.MarkDirtyRepaint();
+                var fx = Live[i];
+                if (fx.Slot != null) fx.SetCosmetic(equipped[fx.Slot.Value]);
+                if (fx.Kind == FxKind.Glitch) glitch = true;
+                if (fx.Animated) fx.Repaint();
             }
             // Glitch: two short jolts every 3 s.
             float g = Now % 3f;
@@ -127,74 +124,48 @@ namespace Rovlem.Unity.UI
             if (on != glitchOn) { glitchOn = on; app.EnableInClassList("fx-glitch", on); }
         }
 
-        /// <summary>Give each element of a class a layer following the slot (only while the equipped one moves).</summary>
-        void Scan(CosmeticSlot slot, string className, bool fill)
+        /// <summary>Give each element of a class a painter following the slot (only while the equipped one moves).</summary>
+        void Scan(CosmeticSlot slot, string className)
         {
             var kind = KindOf(equipped[slot]);
             if (kind == FxKind.None || kind == FxKind.Glitch) return;
             app.Query(className: className).ForEach(host =>
             {
-                var text = host as TextElement;
-                if (text != null)
-                {
-                    if (FxText.Of(text) == null) new FxText(text, slot).SetCosmetic(equipped[slot]);
-                    return;
-                }
-                FxLayer mine = null;
-                foreach (var child in host.Children())
-                {
-                    var l = child as FxLayer;
-                    if (l != null && l.Slot == slot) { mine = l; break; }
-                }
-                if (mine == null)
-                {
-                    mine = new FxLayer(slot, fill);
-                    mine.SetCosmetic(equipped[slot]);
-                    if (fill) host.Insert(0, mine); else host.Add(mine);
-                }
-                else if (fill && host.IndexOf(mine) != 0) { mine.SendToBack(); }
-                else if (!fill && host.IndexOf(mine) != host.childCount - 1) mine.BringToFront();
+                if (FxPaint.Of(host, slot) == null) new FxPaint(host, slot).SetCosmetic(equipped[slot]);
             });
         }
     }
 
-    /// <summary>Something on screen drawing a cosmetic's motion: an <see cref="FxLayer"/> or an <see cref="FxText"/>.</summary>
-    public interface IFx
-    {
-        /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
-        CosmeticSlot? Slot { get; }
-        FxKind Kind { get; }
-        bool Animated { get; }
-        void SetCosmetic(string id);
-        void MarkDirtyRepaint();
-    }
-
     /// <summary>
-    /// A cosmetic's moving drawing on a text element (a button or label), painted from the element's own
-    /// generateVisualContent, over its text like a layer would be. It can't be an <see cref="FxLayer"/> child:
-    /// UI Toolkit stops measuring a text element's text once it has children, so the element shrinks to its
-    /// padding and the text wraps a letter per line. Colours come from <see cref="CosmeticFx.Probes"/>.
+    /// A cosmetic's moving drawing, painted from its host's own generateVisualContent: after the host's background
+    /// and border (and a button's text), before its children. It is never a child element, because:
+    /// a text element stops measuring its text once it has children (its text wraps a letter per line);
+    /// overflow: hidden clips children inside the border, which hid the edge effects on full-bleed cards;
+    /// and Clear() on a rebuilt card would drop it. Colours come from <see cref="CosmeticFx.Probes"/>.
     /// </summary>
-    public sealed class FxText : IFx
+    public sealed class FxPaint
     {
-        static readonly ConditionalWeakTable<TextElement, FxText> on = new ConditionalWeakTable<TextElement, FxText>();
-        readonly TextElement host;
+        static readonly ConditionalWeakTable<VisualElement, List<FxPaint>> on = new ConditionalWeakTable<VisualElement, List<FxPaint>>();
+        readonly VisualElement host;
         string cosmeticId;
+        /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
         public CosmeticSlot? Slot { get; private set; }
         public FxKind Kind { get; private set; }
         public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
 
-        public static FxText Of(TextElement host)
+        public static FxPaint Of(VisualElement host, CosmeticSlot? slot)
         {
-            FxText f;
-            return on.TryGetValue(host, out f) ? f : null;
+            List<FxPaint> list;
+            if (!on.TryGetValue(host, out list)) return null;
+            foreach (var f in list) if (f.Slot == slot) return f;
+            return null;
         }
 
-        public FxText(TextElement host, CosmeticSlot? slot)
+        public FxPaint(VisualElement host, CosmeticSlot? slot)
         {
             this.host = host;
             Slot = slot;
-            on.Add(host, this);
+            on.GetOrCreateValue(host).Add(this);
             host.generateVisualContent += Draw;
             host.RegisterCallback<AttachToPanelEvent>(e => { if (!CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this); });
             host.RegisterCallback<DetachFromPanelEvent>(e => CosmeticFx.Live.Remove(this));
@@ -209,7 +180,7 @@ namespace Rovlem.Unity.UI
             host.MarkDirtyRepaint();
         }
 
-        public void MarkDirtyRepaint() { host.MarkDirtyRepaint(); }
+        public void Repaint() { host.MarkDirtyRepaint(); }
 
         void Draw(MeshGenerationContext ctx)
         {
@@ -218,61 +189,16 @@ namespace Rovlem.Unity.UI
             var box = new Rect(0f, 0f, host.layout.width, host.layout.height);
             if (box.width < 4 || box.height < 4) return;
             var c = probe.resolvedStyle;
-            FxLayer.Paint(ctx.painter2D, Kind, box, host.resolvedStyle.borderTopLeftRadius,
+            FxDraw.Paint(ctx.painter2D, Kind, box, host.resolvedStyle.borderTopLeftRadius,
                 Mathf.Max(1f, host.resolvedStyle.borderLeftWidth), c.color, c.borderLeftColor, c.borderRightColor, CosmeticFx.Now);
         }
     }
 
-    /// <summary>
-    /// One cosmetic's moving drawing over (edges) or behind (backgrounds) its host. Draws in the host's box, read
-    /// from world bounds, so it lines up whatever the host's border and padding. Not for text elements: see
-    /// <see cref="FxText"/>.
-    /// </summary>
-    public sealed class FxLayer : VisualElement, IFx
+    /// <summary>The shapes and motion of each <see cref="FxKind"/>, drawn in a box in the host's local space.</summary>
+    static class FxDraw
     {
-        /// <summary>The slot it follows, or null when pinned to one cosmetic (a preview).</summary>
-        public CosmeticSlot? Slot { get; private set; }
-        public FxKind Kind { get; private set; }
-        public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
-        string cosmeticId;
         static readonly List<Vector2> pts = new List<Vector2>();
         static readonly List<float> cum = new List<float>();
-
-        public FxLayer(CosmeticSlot? slot, bool fill)
-        {
-            Slot = slot;
-            pickingMode = PickingMode.Ignore;
-            AddToClassList("fx-layer");
-            if (fill) AddToClassList("fx-fill");
-            generateVisualContent += Draw;
-            RegisterCallback<AttachToPanelEvent>(e => { if (!CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this); });
-            RegisterCallback<DetachFromPanelEvent>(e => CosmeticFx.Live.Remove(this));
-        }
-
-        public void SetCosmetic(string id)
-        {
-            if (id == cosmeticId) return;
-            if (cosmeticId != null) RemoveFromClassList("fx-" + cosmeticId);
-            cosmeticId = id;
-            if (id != null) AddToClassList("fx-" + id);
-            Kind = CosmeticFx.KindOf(id);
-            MarkDirtyRepaint();
-        }
-
-        // ---------------------------------------------------------------- drawing
-
-        void Draw(MeshGenerationContext ctx)
-        {
-            if (Kind == FxKind.None || Kind == FxKind.Glitch || parent == null) return;
-            var p = ctx.painter2D;
-            float t = CosmeticFx.Now;
-            Color a = resolvedStyle.color, b = resolvedStyle.borderLeftColor, c = resolvedStyle.borderRightColor;
-            var hb = parent.worldBound;
-            var lb = worldBound;
-            var box = new Rect(hb.x - lb.x, hb.y - lb.y, hb.width, hb.height);
-            if (box.width < 4 || box.height < 4) return;
-            Paint(p, Kind, box, parent.resolvedStyle.borderTopLeftRadius, Mathf.Max(1f, parent.resolvedStyle.borderLeftWidth), a, b, c, t);
-        }
 
         /// <summary>Draw <paramref name="kind"/> in <paramref name="box"/> (local space) with corner radius
         /// <paramref name="r"/>, border width <paramref name="bw"/> and colours a, b, c.</summary>
