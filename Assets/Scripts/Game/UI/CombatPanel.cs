@@ -116,7 +116,7 @@ namespace Rovlem.Unity.UI
 
             // ---- Combat style and skill trees: one chip per style (opens its tree), gold dot when points are unspent ----
             var styles = Ui.Div("card", "style-card");
-            styles.Add(Ui.Text("Skill trees", "node-title"));
+            styles.Add(Ui.Text("Skill trees: click a style to open its tree", "node-title"));
             styleText = Ui.Text("", "dim", "small");
             styles.Add(styleText);
             var chips = Ui.Div("chip-row", "style-chips");
