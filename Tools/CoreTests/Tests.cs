@@ -80,6 +80,7 @@ static class Tests
         Run("Queue: 24 hours in total", QueueDay);
         Run("Queue: warns when the early stop won't fit", QueueStopWarning);
         Run("Save: v2 queue gets times", MigrateV2Queue);
+        Run("Save: real v1 and v2 saves load", RealOldSaves);
         Run("Combat: kill count per fight, food and style", CombatSettings);
         Run("Play time counts live play only", PlayTime);
         Run("Content: every system covers every definition", ContentWiredIn);
@@ -719,6 +720,34 @@ static class Tests
         var s = GameState.CreateNew("hp", "H", T0);
         PlayerHealth.Hurt(s, 1e9);
         Check(s.PlayerHp == 0 && PlayerHealth.Current(s) == 0, "lethal hit reads as 0, not full");
+    }
+
+    // Tools/CoreTests/Saves/v1.json and v2.json were written by the game at those versions (built from the
+    // commits before 671eb8b and 3bc54d0). Never regenerate them with today's code.
+    static void RealOldSaves()
+    {
+        var v1 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v1.json"));
+        Check(v1.ProfileId == "v1sample" && v1.ProfileName == "Old Timer", "v1: profile");
+        Check(v1.Bank.Count("coins") == 1234 && v1.Bank.Count("log_normal") == 101, "v1: bank");
+        Check(Math.Abs(v1.Skill("woodcutting").Xp - 1000) < 1e-9 && Math.Abs(v1.Skill("woodcutting").GetMasteryXp("tree_normal") - 900) < 1e-9, "v1: skill xp and mastery");
+        Check(v1.Stats.Get(Stat.ItemGained("log_normal")) == 101 && v1.Stats.Get(Stat.SkillXp("woodcutting")) == 1000, "v1: logs seeded from bank and skills");
+        var a = v1.CurrentAction;
+        Check(a != null && a.Kind == ActionSave.KindCombat && a.MonsterId == "chicken" && a.Timer == 1.5 && a.MonsterHp == 20, "v1: combat action");
+        Check(Math.Abs(v1.PlayerHp - 98.45) < 1e-9 && v1.CombatStyle == CombatStyle.Attack, "v1: combat settings");
+        var g1 = new Game(content, v1);
+        Check(!g1.IsIdle && ((CombatAction)g1.CurrentAction).MonsterAlive, "v1: fight resumes");
+
+        var v2 = SaveSerializer.FromJson(File.ReadAllText("Tools/CoreTests/Saves/v2.json"));
+        Check(v2.Bank.Count("coins") == 877 && v2.Bank.Count("log_normal") == 20, "v2: bank");
+        var q = v2.QueueActive;
+        Check(q != null && q.SkillId == "woodcutting" && q.Limit == QueueLimit.Actions && q.Amount == 500 && q.Done == 20 && q.Minutes == 60, "v2: running step gets an hour, keeps its limit");
+        Check(v2.Queue.Count == 1 && v2.Queue[0].NodeId == "rock_copper" && v2.Queue[0].Limit == QueueLimit.Level && v2.Queue[0].Amount == 10 && v2.Queue[0].Minutes == 60, "v2: waiting step");
+        Check(v2.Achievements.ContainsKey("lvl_hitpoints_10") && v2.Stats.Get(Stat.SkillActions("woodcutting")) == 20, "v2: achievements and stats");
+        var g2 = new Game(content, v2);
+        g2.Tick(1);
+        Check(!g2.IsIdle && g2.QueueRunning, "v2: queue keeps running");
+        // And they save at the current version.
+        Check(SaveSerializer.ToJson(v2).Contains("\"version\": " + SaveSerializer.CurrentVersion), "re-saved at current version");
     }
 
     static void DailyRemovedContent()
