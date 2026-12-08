@@ -44,7 +44,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
     is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** (your best
     style) and gear defence, whatever you hold.
-  - **Skill trees** (`Talents.cs`, Combat → Skill trees → `SkillTree.cs` popup): one per style, 9 talents in three
+  - **Skill trees** (`Talents.cs`, drawn by `SkillTree.cs`): shown on the Melee, Ranged and Magic pages in the
+    sidebar, and as a popup from the style chips in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
