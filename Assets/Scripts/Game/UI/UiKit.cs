@@ -123,7 +123,8 @@ namespace Rovlem.Unity.UI
     /// Default stat line for any timed action card: a bar that fills with the action's progress, with
     /// "[hourglass] 1.93s" on the left and "[star] +7 xp" on the right. Pair it with <see cref="Ui.LevelBadge"/>
     /// in the card's art for the level requirement. Call <see cref="SetStats"/> when the stats change and
-    /// <see cref="Bar.Set"/> every frame (0 when idle).
+    /// <see cref="Bar.Set"/> every frame (0 when idle). Add the "action-timer-inline" class for the compact
+    /// "time / xp" box that sits beside a card's title.
     /// </summary>
     public sealed class ActionTimer : Bar
     {
@@ -141,6 +142,7 @@ namespace Rovlem.Unity.UI
             extra = Ui.Text("", "action-timer-extra");
             Ui.Show(extra, false);
             row.Add(extra);
+            row.Add(Ui.Text("/", "action-timer-sep"));
             var right = Ui.Div("action-timer-stat");
             right.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "Xp", "action-timer-icon", "icon-xp"));
             xp = Ui.Text("", "action-timer-xp");
