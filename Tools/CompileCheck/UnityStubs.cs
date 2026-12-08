@@ -49,7 +49,7 @@ namespace UnityEngine
         public void SetFloat(string n, float v) { }
         public void SetTrigger(string n) { }
     }
-    public static class Application { public static string persistentDataPath; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -196,7 +196,7 @@ namespace UnityEngine.UIElements
         public static bool HasPointerCapture(this VisualElement e, int id) { return false; }
     }
     public delegate void EventCallback<in TEventType>(TEventType evt);
-    public class IPanel { public VisualElement visualTree; }
+    public class IPanel { public VisualElement visualTree; public VisualElement Pick(Vector2 point) { return null; } }
     public enum TrickleDown { NoTrickleDown, TrickleDown }
     public enum KeyCode { None, F1 }
     public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
@@ -234,6 +234,7 @@ namespace UnityEngine.UIElements
         public void EnableInClassList(string c, bool on) { }
         public bool ClassListContains(string c) { return false; }
         public void SetEnabled(bool v) { }
+        public bool enabledInHierarchy;
         public void RegisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
         public void RegisterCallback<T>(EventCallback<T> cb, TrickleDown t) where T : EventBase<T>, new() { }
         public Rect worldBound;
