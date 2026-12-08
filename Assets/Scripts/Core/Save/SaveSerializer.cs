@@ -129,7 +129,6 @@ namespace Rovlem.Save
             d["upgrades"] = ups;
 
             d["locked"] = new List<object>(s.LockedItems);
-            d["keepMaterials"] = s.SellAllKeepsMaterials;
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -282,7 +281,6 @@ namespace Rovlem.Save
 
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
-            s.SellAllKeepsMaterials = Json.GetBool(d, "keepMaterials", true);
 
             var ach = Json.GetObject(d, "achievements");
             if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);
