@@ -216,8 +216,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
-- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how (+ Thrift/Surplus) cards, and a
-  Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
+- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one strip of small tiles per group (Tools, Workers,
+  Know-how, + Thrift/Surplus) and a detail bar for the selected tile (description, bars, Buy), and a Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
   action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.

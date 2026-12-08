@@ -1122,24 +1122,46 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .boost-summary { flex-direction: row; align-items: center; margin-bottom: 12px; }
 .boost-summary .header-col { margin-left: 12px; }
-.shop-group-head { align-items: baseline; margin: 10px 0 6px 0; }
-.shop-group-head .dim { margin-left: 10px; }
-.upgrade-card { border-left-width: 3px; justify-content: space-between; }
-/* The skill-colour stripe beats frame cosmetics that set a border width. */
-.app .card.upgrade-card { border-left-width: 3px; }
-/* Keeps its thick left edge under frame cosmetics that set border-width (they'd otherwise beat .upgrade-card). */
-.app .upgrade-card { border-left-width: 3px; }
-.upgrade-card .header-col { margin-left: 10px; flex-shrink: 1; }
-.upgrade-card.owned { opacity: 0.75; }
-.upgrade-card.locked { opacity: 0.6; }
-.upgrade-status { margin-top: 8px; -unity-font-style: bold; font-size: 12px; letter-spacing: 1px; }
-/* The global .lock-text overlays skill-node art; on shop cards it sits in the flow under the description. */
-.upgrade-card .lock-text {
-    position: relative; top: 0; left: 0; right: 0;
-    -unity-text-align: upper-left; white-space: normal;
-    font-size: 12px; color: var(--text-dim);
+/* Upgrades: one strip of tiles per group; the selected tile's details sit in the bar under the list. */
+.shop-strips { padding: 0; }
+.shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
+.shop-strip:first-child { border-top-width: 0; }
+.shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }
+.shop-strip-head .dim { white-space: normal; }
+.shop-strip-tiles { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 1; }
+.shop-tile-arrow { color: var(--border); font-size: 18px; margin: 0 4px; }
+.shop-tile {
+    width: 96px; padding: 8px 4px; align-items: center; border-radius: 10px;
+    background-color: var(--panel-3); border-width: 2px; border-color: var(--border);
+    transition-property: border-color, scale; transition-duration: 0.1s;
 }
-.buy-btn { margin-top: 8px; align-self: flex-start; }
+.shop-tile:hover { border-color: var(--gold-dark); }
+.shop-tile.selected { border-color: var(--gold); background-color: var(--panel-active); }
+.shop-tile.owned { border-color: var(--good); }
+.shop-tile.owned.selected { border-color: var(--gold); }
+.shop-tile.locked { border-color: var(--panel-3); }
+.shop-tile.locked.selected { border-color: var(--gold); }
+.shop-tile-icon { width: 48px; height: 48px; }
+.shop-tile.locked .shop-tile-icon { opacity: 0.5; }
+.shop-tile-name { margin-top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
+.shop-tile-state { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
+.shop-tile.can-buy .shop-tile-state { color: var(--gold-bright); }
+.shop-tile.owned .shop-tile-state { color: var(--good); }
+.shop-detail {
+    flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 10px; padding: 14px 18px;
+    border-width: 2px; border-color: var(--gold-dark);
+}
+.shop-detail-icon { width: 96px; height: 96px; flex-shrink: 0; }
+.shop-detail-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px; }
+.shop-detail-col .dim { white-space: normal; margin-top: 2px; }
+.shop-detail-lock { margin-top: 6px; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); white-space: normal; }
+.shop-detail-status { -unity-font-style: bold; font-size: 13px; letter-spacing: 1px; }
+.shop-detail-buy { padding: 10px 22px; font-size: 15px; -unity-font-style: bold; }
+.portrait .shop-strip { flex-direction: column; align-items: flex-start; }
+.portrait .shop-strip-head { width: auto; margin: 0 0 8px 0; }
+.portrait .shop-tile { width: 84px; }
+.portrait .shop-detail { flex-wrap: wrap; }
+.portrait .shop-detail-icon { width: 64px; height: 64px; }
 .boost-pill {
     margin-left: auto; padding: 4px 10px; border-radius: 10px; background-color: var(--panel-3);
     border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright); -unity-font-style: bold;
