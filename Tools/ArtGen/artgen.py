@@ -1206,17 +1206,22 @@ def ring():
 
 
 def icon_mask():
-    """Thieving: a domino mask over a coin pouch."""
+    """Thieving: a domino mask over a heap of coins."""
+    gold, gold_d, gold_l = hexc("#e2b23f"), hexc("#a8781e"), hexc("#fff0a8")
+    mask = hexc("#2a2230")
+
     def draw(c):
-        c.circle(0.50, 0.66, 0.26, hexc("#8a6a3a"))
-        c.rect(0.40, 0.36, 0.60, 0.44, hexc("#5a3b1f"))
-        c.circle(0.50, 0.70, 0.07, hexc("#e2b23f"))
-        mask = hexc("#2a2230")
-        c.poly([(0.06, 0.24), (0.50, 0.30), (0.94, 0.24), (0.88, 0.46), (0.62, 0.50), (0.50, 0.42), (0.38, 0.50), (0.12, 0.46)], mask)
-        c.ellipse(0.20, 0.32, 0.40, 0.42, hexc("#efe3cc"))
-        c.ellipse(0.60, 0.32, 0.80, 0.42, hexc("#efe3cc"))
-        c.circle(0.32, 0.37, 0.03, mask)
-        c.circle(0.68, 0.37, 0.03, mask)
+        c.poly([(0.08, 0.92), (0.22, 0.70), (0.40, 0.60), (0.60, 0.60), (0.78, 0.70), (0.92, 0.92)], gold_d)
+        c.poly([(0.12, 0.88), (0.24, 0.70), (0.40, 0.62), (0.60, 0.62), (0.76, 0.70), (0.88, 0.88)], gold)
+        for x, y in ((0.30, 0.74), (0.50, 0.66), (0.66, 0.76), (0.42, 0.84), (0.60, 0.88), (0.22, 0.86), (0.78, 0.86)):
+            c.ellipse(x - 0.07, y - 0.03, x + 0.07, y + 0.03, gold_d)
+            c.ellipse(x - 0.06, y - 0.035, x + 0.05, y + 0.01, gold_l)
+        y = -0.02
+        c.poly([(0.06, 0.24 + y), (0.50, 0.30 + y), (0.94, 0.24 + y), (0.88, 0.46 + y), (0.62, 0.50 + y), (0.50, 0.42 + y), (0.38, 0.50 + y), (0.12, 0.46 + y)], mask)
+        c.ellipse(0.20, 0.32 + y, 0.40, 0.42 + y, hexc("#efe3cc"))
+        c.ellipse(0.60, 0.32 + y, 0.80, 0.42 + y, hexc("#efe3cc"))
+        c.circle(0.32, 0.37 + y, 0.03, mask)
+        c.circle(0.68, 0.37 + y, 0.03, mask)
     return draw
 
 
