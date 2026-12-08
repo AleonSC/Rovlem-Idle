@@ -100,6 +100,7 @@ static class Tests
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
+        Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -2339,4 +2340,16 @@ static class Tests
         Check(t.Defence == 8 && t.Strength == content.Item("iron_sword").Equip.Strength + 2 + 2, "ring and amulet bonuses add up: " + t.Strength);
     }
 
+
+    static void MusicSlots()
+    {
+        Check(string.Join(",", MusicTracks.For(null)) == "menu,gameplay", "no profile = menu, then gameplay");
+        var g = NewGame();
+        Check(string.Join(",", MusicTracks.For(g)) == "gameplay", "idle = gameplay");
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start woodcutting: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "skill_woodcutting,gameplay", "skill track, then gameplay");
+        Check(g.StartCombat("chicken", out why), "start combat: " + why);
+        Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
+    }
 }

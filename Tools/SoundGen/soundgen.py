@@ -324,7 +324,8 @@ def music_combat():
     return loop_track([(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)], 104, 2, [12, 15, 17, 19, 22, 24], 23, 0.45)
 
 
-MUSIC = {"music_skills": music_skills, "music_combat": music_combat}
+# Keys are music slot names (MusicTracks.cs): menu, gameplay, combat, skill_<id>.
+MUSIC = {"gameplay": music_skills, "combat": music_combat}
 
 
 # ---------------- output ----------------
