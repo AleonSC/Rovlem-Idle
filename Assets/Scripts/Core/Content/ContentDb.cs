@@ -316,26 +316,27 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Tool tiers (bronze/iron/steel/duskite/starsteel), repeatable know-how, and extra workers for one skill.
-        /// Worker tiers are a list: add a 4th worker by adding a row here.
+        /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable know-how, and
+        /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (double output).
+        /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
         static void Upgrades(GameContent c, string skillId, string tool, string worker)
         {
             var skill = c.Skill(skillId);
             string prev = null;
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Cut = 0.05, Bars = 10 },
-                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Cut = 0.10, Bars = 25 },
-                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Cut = 0.15, Bars = 40 },
-                new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Cut = 0.20, Bars = 60 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Cut = 0.25, Bars = 80 } })
+                new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Bars = 10 },
+                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Bars = 25 },
+                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Bars = 40 },
+                new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Bars = 60 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 80 } })
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
                 {
                     Id = id, Name = t.N + " " + tool, SkillId = skillId, Kind = UpgradeKind.Tool, Material = t.M,
-                    LevelRequired = t.Lvl, BaseCost = t.Cost, Value = t.Cut, Requires = prev,
-                    Description = "-" + System.Math.Round(t.Cut * 100) + "% " + skill.Name + " action time",
+                    LevelRequired = t.Lvl, BaseCost = t.Cost, Value = 0.10, Requires = prev,
+                    Description = "+10% " + skill.Name + " speed, stacking with your other tools",
                 });
                 // Tools are forged from Smithing's bars: this is what bars are for.
                 tu.Materials.Add(new ItemStack("bar_" + t.M, t.Bars));
@@ -352,7 +353,9 @@ namespace Rovlem
             prev = null;
             foreach (var w in new[] {
                 new { N = 2, Name = "Second", Lvl = 15, Cost = 25000L },
-                new { N = 3, Name = "Third", Lvl = 40, Cost = 250000L } })
+                new { N = 3, Name = "Third", Lvl = 40, Cost = 250000L },
+                new { N = 4, Name = "Fourth", Lvl = 60, Cost = 1000000L },
+                new { N = 5, Name = "Fifth", Lvl = 80, Cost = 4000000L } })
             {
                 var id = skillId + "_worker" + w.N;
                 c.AddUpgrade(new UpgradeDef
@@ -363,6 +366,21 @@ namespace Rovlem
                 });
                 prev = id;
             }
+
+            // Speed alone can't make more from the same inputs; these do.
+            if (skill.Kind != SkillKind.Processing) return;
+            c.AddUpgrade(new UpgradeDef
+            {
+                Id = skillId + "_thrift", Name = skill.Name + " Thrift", SkillId = skillId, Kind = UpgradeKind.Thrift,
+                LevelRequired = 10, BaseCost = 5000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.02,
+                Description = "+2% chance per level to keep a " + skill.Name + " recipe's materials",
+            });
+            c.AddUpgrade(new UpgradeDef
+            {
+                Id = skillId + "_surplus", Name = skill.Name + " Surplus", SkillId = skillId, Kind = UpgradeKind.Surplus,
+                LevelRequired = 25, BaseCost = 8000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.025,
+                Description = "+2.5% chance per level to make double " + skill.Name + " output",
+            });
         }
 
         sealed class GearRecipe { public ItemDef Item; public string Bar; public int Bars, Level; public double XpPerBar; }

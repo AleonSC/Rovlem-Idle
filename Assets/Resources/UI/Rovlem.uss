@@ -561,7 +561,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
 /* One 128x48 background at the scene's 3x scale (WorkScene.MainScale). */
 .scene-bg-tile { width: 384px; height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
-.scene-stage { position: absolute; left: 40px; bottom: 0; height: 144px; flex-direction: row; align-items: flex-end; }
+/* Lanes spread across the full strip with equal gaps (WorkScene.PlaceLanes). */
+.scene-stage { position: absolute; left: 12px; right: 12px; bottom: 0; height: 144px; }
 .scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .scene-popup {
     position: absolute; top: 40px;
@@ -571,7 +572,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .scene-popup-rise { translate: 0 -44px; opacity: 0; }
 .scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-caption {
-    position: absolute; right: 12px; bottom: 8px;
+    position: absolute; right: 12px; top: 8px;
     padding: 3px 10px; border-radius: 8px;
     background-color: var(--scrim-panel);
     font-size: 12px; color: var(--text);
@@ -602,8 +603,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .level-pop-rise { translate: 0 -34px; opacity: 0; }
 
-.portrait .scene-stage { left: 8px; }
-.portrait .scene-caption { left: 8px; right: auto; top: 8px; bottom: auto; }
+.portrait .scene-stage { left: 4px; right: 4px; }
+.portrait .scene-caption { left: 8px; right: auto; }
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
@@ -699,6 +700,36 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Bank */
 .search-field { width: 200px; }
 .bank-split { flex-grow: 1; flex-direction: row; }
+.bank-main { flex-grow: 1; flex-shrink: 1; }
+.bank-stats { flex-direction: row; border-width: 1px; border-color: var(--border); border-radius: 8px; background-color: var(--well); }
+.bank-stat { padding: 6px 16px; border-left-width: 1px; border-color: var(--border-dark); }
+.bank-stat:first-child { border-left-width: 0; }
+.bank-stat-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
+.bank-stat-value.bank-stat-gold { color: var(--gold-bright); }
+.bank-tabs { flex-direction: row; flex-wrap: wrap; border-bottom-width: 1px; border-color: var(--border); margin-bottom: 10px; }
+.bank-tab {
+    flex-direction: row; align-items: center; margin: 0; padding: 8px 14px; min-height: 44px;
+    border-radius: 0; border-width: 0 0 3px 0; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0);
+}
+.bank-tab:hover { background-color: var(--panel-hover); }
+.bank-tab-name { color: var(--text-dim); font-size: 14px; }
+.bank-tab:hover .bank-tab-name { color: var(--text); }
+.bank-tab.selected { border-color: var(--gold); }
+.bank-tab.selected .bank-tab-name { color: var(--gold-bright); -unity-font-style: bold; }
+.bank-tab-count { margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; background-color: var(--panel-2); color: var(--text-dim); }
+.bank-tab.selected .bank-tab-count { background-color: var(--gold-dark); color: var(--on-gold-dark); }
+.bank-search { flex-grow: 1; flex-shrink: 1; width: auto; min-width: 140px; margin: 0 12px 0 0; font-size: 15px; }
+.bank-footer {
+    flex-direction: row; align-items: center; padding: 8px 10px; margin: 0 8px 0 0;
+    border-top-width: 1px; border-color: var(--border); background-color: var(--panel);
+}
+.bank-sell-info { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
+.item-detail-icon { position: relative; }
+.item-detail-count {
+    position: absolute; left: 2px; top: 0;
+    font-size: 13px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
 .item-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 .item-tile {
     width: 80px; height: 80px; margin: 0 8px 8px 0;
@@ -723,7 +754,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .item-detail .btn { margin: 10px 0 0 0; }
 .sell-row { margin-top: 6px; }
 .sell-row .btn { margin: 4px 6px 0 0; }
-.bank-tools { justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.bank-tools { align-items: center; margin: 0 8px 8px 0; flex-wrap: nowrap; }
 .bank-sort { margin: 0; align-items: center; }
 .bank-sort-label { margin-right: 6px; }
 .bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
@@ -804,7 +835,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .locked-sprite { -unity-background-image-tint-color: var(--silhouette); }
 .inline-icon { margin-right: 8px; }
-.flavour { font-size: 12px; -unity-font-style: italic; color: var(--text-dim); margin: 6px 0; }
 .log-body { padding-bottom: 20px; }
 .log-section { margin: 0 14px 14px 0; }
 .log-section-head { justify-content: space-between; }
@@ -825,17 +855,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .pet-card.found { border-color: var(--gold-dark); }
 .pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
 .pet-card .node-body > Label { margin-top: 4px; }
-.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
-.stat-name { color: var(--text-dim); flex-direction: row; align-items: center; }
-.stat-value { -unity-font-style: bold; -unity-text-align: middle-right; }
+/* Statistics: simple label / value rows, like the hover cards (dim label, plain value, no rules between). */
+.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 3px 2px; }
+.stat-name { color: var(--text-dim); font-size: 13px; flex-direction: row; align-items: center; }
+.stat-value { color: var(--text); font-size: 13px; -unity-text-align: middle-right; }
 .stat-table-row { flex-direction: row; align-items: center; padding: 4px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
 .stat-table-head { border-color: var(--border-light); }
 .stat-table-head .stat-cell { color: var(--gold); font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; }
 .stat-cell { font-size: 13px; }
 .stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-/* Portrait: name without the icon, slimmer card padding, so the name and all 7 columns fit in 480 px
-   (4 px to spare for the thicker frame cosmetics). */
+/* Portrait: name without the icon, slimmer card padding, so the columns fit in 480 px. */
 .portrait .log-section { padding: 8px; }
 .portrait .stat-cell-num { width: 52px; font-size: 10px; }
 .portrait .stat-cell-name { width: 70px; font-size: 11px; }
@@ -1002,6 +1032,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-split { flex-direction: column; }
 .portrait .item-detail { width: auto; margin: 8px 0 12px 0; }
 .portrait .search-field { width: 120px; }
+.portrait .bank-stat { padding: 4px 10px; }
+.portrait .bank-stat-value { font-size: 15px; }
+.portrait .bank-tab { padding: 6px 10px; }
+.portrait .bank-tools { flex-wrap: wrap; }
+.portrait .bank-search { width: auto; flex-basis: 100%; margin: 0 0 6px 0; }
+.portrait .bank-footer { margin: 0; }
 .portrait .fighter { width: 175px; }
 .portrait .vs-col { width: 70px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
@@ -1082,8 +1118,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-row-item .btn-small { margin-left: 4px; min-width: 40px; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
-.scene-lane { flex-direction: row; align-items: flex-end; }
-.lane-helper { margin-left: 18px; margin-bottom: 14px; }
+.scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }
+.lane-helper { bottom: 14px; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 .top-search {

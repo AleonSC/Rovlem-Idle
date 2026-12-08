@@ -48,13 +48,14 @@ pass. Finish the content instead.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
-      know-how and workers. Add tool icons at `Upgrades/<upgradeId>`.
+      know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
+      `Upgrades/<upgradeId>`.
 - [ ] Skill icon: `Skills/<id>`.
 - [ ] Work scene (`anim.py`):
   - `BACKGROUNDS[skill]` gives `Anim/bg_<skill>`.
   - `SCENE_NODES[skill]` lists its nodes.
   - A pose for the verb in `VERB_POSES` and `VERB_IDLE`.
-  - Worker clips: `<who>_<verb>[_idle][_<material>]` for player, worker2 and worker3.
+  - Worker clips: `<who>_<verb>[_idle][_<material>]` for the player and every worker (worker2-worker5).
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
@@ -98,10 +99,12 @@ pass. Finish the content instead.
 ## Shop upgrade
 - [ ] Prefer adding a row to the lists in `ContentDb.Upgrades` (a new tool tier or worker) over a one-off.
 - [ ] Has a name and description, `BaseCost > 0`, and `MaxLevel ≥ 1`. `Requires` must name a real upgrade.
-      Tools need a cut in (0, 0.9) and a `Material`.
+      Tools need a speed in (0, 1] (tiers stack) and a `Material`. Thrift/Surplus: processing skills only, at most
+      50% when maxed.
 - [ ] Icons:
   - Tools: `Upgrades/<id>`.
-  - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` for the scene.
+  - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
+  - Thrift / Surplus: shared `Upgrades/thrift` and `Upgrades/surplus`.
 
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.

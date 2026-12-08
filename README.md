@@ -117,17 +117,24 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
-  - **Workers**: 2nd (level 15, 25K) and 3rd (level 40, 250K). Each extra worker adds 1x progress, so 3 workers is
-    3x speed. Each one appears in the work scene with their own target (tree, rock, anvil...).
+  - **Workers**: 2nd (level 15, 25K), 3rd (level 40, 250K), 4th (level 60, 1M) and 5th (level 80, 4M). Each extra
+    worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
+    (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars), steel (level 25, 15K +
-    40 steel bars), duskite (level 50, 120K + 60 bars) and starsteel (level 70, 750K + 80 bars), bought in order, for
-    −5/−10/−15/−20/−25% action time. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
-    (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). Only the best one counts. The scene's axes show the tier.
+    40 steel bars), duskite (level 50, 120K + 60 bars) and starsteel (level 70, 750K + 80 bars), bought in order,
+    +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
+    (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
-  - Speed = workers × (1 + know-how) / (1 − tool cut). This divides the action time, so it also applies offline.
+  - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
+    per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
+    8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
+  - Speed = workers × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
-- **Bank tools**: sort chips (Default, Name, Value, Count, Category) and a lock toggle per item (padlock on its tile).
-  Locked items can't be sold anywhere. "Sell all unlocked" sells everything else except coins, your equipped
+- **Bank tools**: category tabs (All, Resources, Bars, Food, Equipment, Misc; coins only under All) with counts, a
+  totals strip (items, value, locked) in the header, search and sort chips (Default, Name, Value, Count, Category)
+  over the grid, and a lock toggle per item (padlock on its tile). The detail card shows the count on the item's icon.
+  Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
+  (`Game.SellAllUnlocked(category)`), everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
@@ -200,7 +207,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the enemy to work faster.
-- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how cards, and a
+- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary and Workers/Tools/Know-how (+ Thrift/Surplus) cards, and a
   Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
@@ -242,9 +249,9 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **Item / node / monster**: add it in `ContentDb`.
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
-- **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 4th worker is one more row in the worker list).
-  Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`. Scene workers are
-  `LOOKS` in `anim.py`.
+- **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
+  Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
+  `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `WorkScene.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
   ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
