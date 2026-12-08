@@ -188,10 +188,17 @@ namespace Rovlem.Unity.UI
             summary.Add(Art.Badge(Art.Skill(skillId), skill.Name, Theme.Skill(skillId)));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(skill.Name + " speed  ×" + b.SpeedMultiplier.ToString("0.##"), "h2"));
-            col.Add(Ui.Text(BoostBreakdown(b), "dim", "small"));
+            col.Add(Ui.Text(skill.Kind == SkillKind.Combat
+                ? "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every " + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State))
+                : BoostBreakdown(b), "dim", "small"));
             summary.Add(col);
             upgradeBody.Add(summary);
 
+            if (skill.Kind == SkillKind.Combat)
+            {
+                Group("Training", "Repeatable. Each level makes you attack faster and costs more.", UpgradeKind.Efficiency);
+                return;
+            }
             Group("Workers", "Each worker joins you in the scene and works as fast as you.", UpgradeKind.Worker);
             Group("Tools", "Every tool you own stacks: each tier adds speed.", UpgradeKind.Tool);
             Group("Know-how", "Repeatable. Each level adds speed and costs more.", UpgradeKind.Efficiency);

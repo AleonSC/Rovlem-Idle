@@ -392,6 +392,7 @@ upgrade fishing_worker2
 upgrade fishing_worker3
 upgrade fishing_worker4
 upgrade fishing_worker5
+upgrade melee_knowhow
 upgrade mining_knowhow
 upgrade mining_tool_bronze
 upgrade mining_tool_duskite

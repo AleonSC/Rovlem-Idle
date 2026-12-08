@@ -45,12 +45,18 @@ namespace Rovlem
         {
             double perSwing = PlayerHitChance(c, s, m) * (1 + PlayerMaxHit(c, s)) / 2.0;
             if (perSwing <= 0) return double.PositiveInfinity;
-            return Math.Ceiling(m.Hitpoints / perSwing) * GameRules.PlayerAttackSeconds + GameRules.MonsterRespawnSeconds;
+            return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
+        }
+
+        /// <summary>Seconds per swing: the base time divided by Melee's shop speed (Melee Training).</summary>
+        public static double AttackSeconds(GameContent c, GameState s)
+        {
+            return GameRules.PlayerAttackSeconds / SkillBoosts.Of(c, s, SkillIds.Melee).SpeedMultiplier;
         }
 
         /// <summary>XP per point of damage dealt (HP is on the x10 scale).</summary>
         public const double MeleeXpPerDamage = 0.4;
-        public const double HitpointsXpPerDamage = 0.133;
+        public const double HitpointsXpPerDamage = 0.2;
 
         /// <summary>Total XP (melee + hitpoints) for one kill. Damage is capped at the monster's remaining HP,
         /// so every kill deals exactly its Hitpoints.</summary>
@@ -84,6 +90,8 @@ namespace Rovlem
         }
 
         public override string Describe { get { return "Combat: " + Monster.Name; } }
+        /// <summary>Seconds per swing now (shop upgrades included).</summary>
+        public double AttackSeconds { get { return CombatFormulas.AttackSeconds(Game.Content, Game.State); } }
         public bool MonsterAlive { get { return respawnTimer <= 0; } }
         public double MaxHp { get { return PlayerHealth.Max(Game.State); } }
 
@@ -96,7 +104,7 @@ namespace Rovlem
 
         public override double Progress01
         {
-            get { return 1 - Math.Min(1, playerTimer / GameRules.PlayerAttackSeconds); }
+            get { return 1 - Math.Min(1, playerTimer / AttackSeconds); }
         }
 
         public override double Tick(double dt)
@@ -118,7 +126,7 @@ namespace Rovlem
                 monsterTimer -= step;
                 remaining -= step;
                 Regen(step);
-                if (playerTimer <= 0) { playerTimer += GameRules.PlayerAttackSeconds; PlayerAttack(false); }
+                if (playerTimer <= 0) { playerTimer += AttackSeconds; PlayerAttack(false); }
                 if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += Monster.AttackSeconds; MonsterAttack(); }
             }
             double unused = Game.CurrentAction == this ? 0 : remaining;
@@ -129,8 +137,8 @@ namespace Rovlem
         public override void ActiveClick()
         {
             if (!MonsterAlive) return;
-            playerTimer -= GameRules.PlayerAttackSeconds * GameRules.ActiveClickFraction;
-            if (playerTimer <= 0) { playerTimer += GameRules.PlayerAttackSeconds; PlayerAttack(true); }
+            playerTimer -= AttackSeconds * GameRules.ActiveClickFraction;
+            if (playerTimer <= 0) { playerTimer += AttackSeconds; PlayerAttack(true); }
         }
 
         void Regen(double seconds) { PlayerHealth.Regen(Game.State, seconds); }
@@ -159,11 +167,11 @@ namespace Rovlem
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
             // Each swing trains melee and hitpoints, so it rolls for both pets.
             st.Stats.Add(Stat.SkillActions(SkillIds.Melee), 1);
-            st.Stats.Add(Stat.SkillSeconds(SkillIds.Melee), GameRules.PlayerAttackSeconds);
+            st.Stats.Add(Stat.SkillSeconds(SkillIds.Melee), AttackSeconds);
             st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
-            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), GameRules.PlayerAttackSeconds);
-            Game.RollPet(SkillIds.Melee, GameRules.PlayerAttackSeconds);
-            Game.RollPet(SkillIds.Hitpoints, GameRules.PlayerAttackSeconds);
+            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), AttackSeconds);
+            Game.RollPet(SkillIds.Melee, AttackSeconds);
+            Game.RollPet(SkillIds.Hitpoints, AttackSeconds);
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {

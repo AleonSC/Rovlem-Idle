@@ -30,7 +30,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs from the real Core. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
@@ -118,7 +118,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
-  - **Workers**: 2nd (level 15, 25K), 3rd (level 40, 250K), 4th (level 60, 1M) and 5th (level 80, 4M). Each extra
+  - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars), steel (level 25, 15K +
@@ -126,6 +126,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
+  - **Melee Training** (combat's only shop line, `ContentDb.Training`): know-how for Melee, +5% attack speed per
+    level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
@@ -179,7 +181,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
-  Monster cards use it too: your attack speed (`GameRules.PlayerAttackSeconds`), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
+  Monster cards use it too: your attack speed (`CombatFormulas.AttackSeconds`), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
   (no level badge: monsters have no level requirement).
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
   only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,

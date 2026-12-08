@@ -151,7 +151,7 @@ namespace Rovlem.Unity.UI
                 titleRow.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
                 // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
                 var timer = new ActionTimer("tone-danger", "action-timer-inline");
-                timer.SetStats(GameRules.PlayerAttackSeconds, CombatFormulas.XpPerKill(m));
+                timer.SetStats(CombatFormulas.AttackSeconds(game.Content, game.State), CombatFormulas.XpPerKill(m));
                 titleRow.Add(timer);
                 info.Add(titleRow);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
@@ -191,12 +191,12 @@ namespace Rovlem.Unity.UI
             toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
         }
 
-        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear or levels change
+        /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear, levels or attack speed change
         /// (max HP too: it decides which monsters are marked dangerous).</summary>
         void RefreshGear(int melee)
         {
             if (!new Stamp().Add((long)gearVersion).Add((long)melee).Add(PlayerHealth.Max(game.State))
-                .Changed(ref gearStamp)) return;
+                .Add((long)(CombatFormulas.AttackSeconds(game.Content, game.State) * 1000)).Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
             bool better = false;
@@ -219,6 +219,8 @@ namespace Rovlem.Unity.UI
             equipBestBtn.EnableInClassList("btn-secondary", !better);
             var t = Gear.Totals(c, st);
             Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            double swing = CombatFormulas.AttackSeconds(c, st);
+            foreach (var kv in monsterTimers) kv.Value.SetStats(swing, CombatFormulas.XpPerKill(kv.Key));
             foreach (var kv in oddsTexts)
             {
                 double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);

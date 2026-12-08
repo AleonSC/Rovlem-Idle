@@ -113,7 +113,7 @@ namespace Rovlem
             reason = m == null ? "Unknown monster " + monsterId : null;
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
-            SetAction(new CombatAction(this, m, GameRules.PlayerAttackSeconds, -1));
+            SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
             return true;
         }
 
