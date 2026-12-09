@@ -1356,6 +1356,26 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .foreman-home { flex-shrink: 0; margin-left: 6px; }
 .portrait .foreman-col { width: auto; flex-grow: 1; }
 .portrait .foreman-nodes { width: 100%; margin-top: 6px; }
+/* Ranks: a skill's career on its page (RankBar, Ranks.cs): three steps, what the next needs, Claim. */
+.rank-bar { margin-top: 8px; padding: 8px 12px; }
+.rank-steps { align-items: center; flex-wrap: wrap; }
+.rank-arrow { color: var(--text-dim); font-size: 18px; margin: 0 6px; }
+.rank-step {
+    flex-direction: row; align-items: center; padding: 4px 10px 4px 4px; border-width: 2px; border-radius: 6px;
+    border-color: var(--border); background-color: var(--panel-2); opacity: 0.55;
+}
+.rank-step.reached { opacity: 1; border-color: var(--gold-dark); }
+.rank-step.current { border-color: var(--gold); background-color: var(--panel-3); }
+.rank-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.rank-col { margin-left: 6px; }
+.rank-name { -unity-font-style: bold; color: var(--text-dim); }
+.rank-step.reached .rank-name { color: var(--gold-bright); }
+.rank-level { font-size: 10px; color: var(--text-dim); }
+.rank-next { align-items: center; margin-top: 8px; }
+.rank-need { flex-grow: 1; flex-shrink: 1; color: var(--text-dim); white-space: normal; }
+.rank-claim { flex-shrink: 0; margin-left: 8px; }
+.portrait .rank-arrow { margin: 0 3px; }
+.portrait .rank-step { padding-right: 6px; }
 .shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
 .shop-strip:first-child { border-top-width: 0; }
 .shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }

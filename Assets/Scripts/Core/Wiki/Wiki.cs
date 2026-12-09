@@ -241,11 +241,11 @@ namespace Rovlem
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
             { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
-            { WikiKind.Node, new[] { "Level needed", "Action time", "XP per action", "Mastery" } },
+            { WikiKind.Node, new[] { "Level needed", "Rank needed", "Action time", "XP per action", "Mastery" } },
             { WikiKind.Monster, new[] { "Hitpoints", "Max hit", "Attacks every", "Time per kill" } },
             { WikiKind.Pet, new[] { "Bonus", "Drop rate", "Found" } },
             { WikiKind.Skill, new[] { "Your level", "XP", "Time trained" } },
-            { WikiKind.Upgrade, new[] { "Level needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
+            { WikiKind.Upgrade, new[] { "Level needed", "Rank needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
         };
 
         /// <summary>
@@ -459,6 +459,11 @@ namespace Rovlem
                     if (gl.ItemId == it.Id)
                         uses.Add("Magic: " + sp.Name, gl.Count + " per cast  ·  Magic Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
                             st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
+            foreach (var s in c.SkillList)
+                foreach (var r in s.Ranks)
+                    if (r.WorkplaceId == it.Id)
+                        uses.Add(s.Name + ": become " + r.Name, "used up to claim the rank  ·  " + s.Name + " Lv " + r.Level, Find(WikiKind.Skill, s.Id),
+                            Ranks.Of(st, s.Id) >= r.Index ? ToneGood : 0);
             if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -520,13 +525,24 @@ namespace Rovlem
                 }
             }
 
+            if (s.HasRanks)
+            {
+                // Careers (Ranks.cs): apprentice, journeyman, master. Claimed on the skill page with a workplace.
+                int at = Ranks.Of(st, s.Id);
+                var rs = p.NewSection("Ranks (claim the next on the skill page)");
+                foreach (var r in s.Ranks)
+                    rs.Add(r.Name + (r.Index == at ? "  (you)" : ""),
+                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + "  ·  needs a " + ItemName(r.WorkplaceId)) + "  ·  " + r.About,
+                        r.WorkplaceId != null ? Find(WikiKind.Item, r.WorkplaceId) : null, r.Index <= at ? ToneGood : 0);
+            }
             if (s.Nodes.Count > 0)
             {
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
-                    bool ok = ss.Level >= n.LevelRequired;
-                    ns.Add(n.Name, "Lv " + n.LevelRequired + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
+                    bool ok = Ranks.NodeLock(c, st, n) == null;
+                    var rank = Ranks.Needed(c, n);
+                    ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
                 }
             }
             if (c.UpgradesForSkill(s.Id).Count > 0)
@@ -551,6 +567,12 @@ namespace Rovlem
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
             bool ok = ss.Level >= n.LevelRequired;
             o.Add("Level needed", n.LevelRequired + (ok ? "" : "  ·  you are " + ss.Level), null, ok ? ToneGood : ToneBad);
+            var needRank = Ranks.Needed(c, n);
+            if (needRank != null)
+            {
+                bool have = Ranks.Of(st, s.Id) >= needRank.Index;
+                o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
+            }
             o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
             o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
             o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action");
@@ -671,6 +693,10 @@ namespace Rovlem
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
             o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
+            var master = Ranks.Master(s);
+            if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
+                o.Add("Rank needed", master.Name + ": only a " + master.Name.ToLowerInvariant() + " hires", Find(WikiKind.Skill, s.Id),
+                    Ranks.Of(st, s.Id) >= master.Index ? ToneGood : ToneBad);
             if (u.Requires != null)
             {
                 var req = c.Upgrade(u.Requires);

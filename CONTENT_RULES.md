@@ -77,6 +77,20 @@ pass. Finish the content instead.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
   `NodeDef` like `Theft`, and add tests.
 
+## Ranks (a skill's career: apprentice, journeyman, master)
+A skill may pace itself like a real trade (`Core/Skills/Ranks.cs`). Sailing does: Deckhand, Skipper, Captain.
+- [ ] `skill.AddRank(new RankDef { Name, Level, WorkplaceId, About })`: none, or exactly **three**. The first is
+      where everyone starts (level 1, no workplace). Each later one needs a higher level and a **workplace** item
+      (a skiff, a ship) that another skill's **recipe** makes; claiming the rank uses it up (`Validate()` checks).
+- [ ] Every node sets `Rank` (index into the ranks; 0 for skills without them), and every rank opens at least one
+      node. A node can't need a lower level than its rank. Give each node `Group = rank.Name` so the skill panel
+      files nodes under their rank.
+- [ ] Workers and the foreman of a ranked skill need its last rank (`Ranks.HireLock`): only a master hires.
+- [ ] Check a node with `Game.NodeLockReason(node)` / `Ranks.NodeLock`, never `LevelRequired` alone.
+- [ ] Add the workplace's recipe to `CRAFT_NODES` (or its skill's scene list) in `anim.py`.
+- Automatic: rank card with Claim on the skill page (`RankBar`), node locks, shop locks, wiki (skill, node, upgrade
+  and workplace pages), toast, saves (`"ranks"`).
+
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About` set (see above). No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.

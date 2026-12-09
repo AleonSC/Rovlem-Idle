@@ -47,6 +47,20 @@ namespace Rovlem
         public string Sound { get; set; }
         /// <summary>Scene targets get used up and come back (trees, rocks): nodes need deplete/empty/respawn clips.</summary>
         public bool Depletes { get; set; }
+        /// <summary>
+        /// The skill's career (Ranks.cs): empty, or exactly three steps, apprentice to master. You start at the first;
+        /// each later one is claimed at its level with a workplace made by another skill. Nodes need their
+        /// <see cref="NodeDef.Rank"/>, and hiring workers (and a foreman) needs the last rank.
+        /// </summary>
+        public readonly List<RankDef> Ranks = new List<RankDef>();
+        public bool HasRanks { get { return Ranks.Count > 0; } }
+
+        public RankDef AddRank(RankDef rank)
+        {
+            rank.Index = Ranks.Count;
+            Ranks.Add(rank);
+            return rank;
+        }
 
         public NodeDef AddNode(NodeDef node)
         {
@@ -72,6 +86,8 @@ namespace Rovlem
         public string SkillId { get; set; }
         public string Name { get; set; }
         public int LevelRequired { get; set; }
+        /// <summary>Skills with ranks: the rank (index into SkillDef.Ranks) needed as well as the level. 0 = from the start.</summary>
+        public int Rank { get; set; }
         public double ActionSeconds { get; set; }
         public double Xp { get; set; }
         /// <summary>Mastery XP per action; 0 means use the default (ActionSeconds-based).</summary>

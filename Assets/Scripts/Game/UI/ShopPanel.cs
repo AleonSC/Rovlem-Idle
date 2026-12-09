@@ -172,7 +172,7 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             // Rebuild only when something that changes a tile's state changed (not on every item gained,
             // which would eat clicks mid-press).
-            var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
+            var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);

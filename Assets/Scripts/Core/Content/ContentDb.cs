@@ -78,6 +78,9 @@ namespace Rovlem
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
+            // Boats (Crafting): used up to claim Sailing's Skipper and Captain ranks.
+            Item(c, "skiff", "Skiff", ItemCategory.Misc, 400);
+            Item(c, "ship", "Ship", ItemCategory.Misc, 3000);
             // Hides: dropped by monsters, stitched into Ranged leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
@@ -187,6 +190,10 @@ namespace Rovlem
                 new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
                 new Drop("moonray", 1, 1, 0.15));
 
+            // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
+            // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
+            Sailing(c);
+
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
@@ -217,6 +224,7 @@ namespace Rovlem
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
             RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
+            BoatRecipes(c, crafting); // boats take cloth
 
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
@@ -351,6 +359,7 @@ namespace Rovlem
             Pet(c, "pet_fishing", "Gil the Otter", "fishing", "Shares exactly none of its catch.");
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
             Pet(c, "pet_foraging", "Bramble the Hedgehog", "foraging", "Finds every berry. Eats most of them.");
+            Pet(c, "pet_sailing", "Gully the Seagull", "sailing", "Rides the mast. Steals your lunch at every port.");
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
@@ -368,6 +377,7 @@ namespace Rovlem
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Gloves", "pickpocket");
             Upgrades(c, "foraging", "Sickle", "forager");
+            Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
             Training(c);
@@ -852,6 +862,68 @@ namespace Rovlem
         static ItemDef Item(GameContent c, string id, string name, ItemCategory cat, int value)
         {
             return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
+        }
+
+        /// <summary>
+        /// Sailing's ranks and voyages. Deckhand jobs pay a wage (coins, a little cargo); a Skipper's and a Captain's
+        /// voyages bring back cargo for other skills. Each rank's nodes share its name as their Group.
+        /// </summary>
+        static void Sailing(GameContent c)
+        {
+            var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
+            s.About = "A career at sea in three ranks. Start as a deckhand on other people's ships for a wage, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages. Only a captain hires a crew.";
+            var deck = s.AddRank(new RankDef { Name = "Deckhand", About = "Crew other people's ships for a wage. The cargo isn't yours, and you can't hire anyone." });
+            var skip = s.AddRank(new RankDef { Name = "Skipper", Level = 25, WorkplaceId = "skiff", About = "Sail your own skiff on short runs and keep the cargo." });
+            var capt = s.AddRank(new RankDef { Name = "Captain", Level = 55, WorkplaceId = "ship", About = "Command a ship on long voyages. A captain hires a crew and a first mate (Shop)." });
+
+            Func<RankDef, string, string, int, double, double, Drop, NodeDef> voyage = (rank, id, name, lvl, sec, xp, pay) =>
+            {
+                var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = lvl, ActionSeconds = sec, Xp = xp, Rank = rank.Index, Group = rank.Name });
+                n.Outputs.Add(pay);
+                return n;
+            };
+            // Deckhand: a wage, and now and then something from the hold.
+            voyage(deck, "crew_ferry", "Harbour Ferry", 1, 3.0, 8, Coins(1, 3));
+            voyage(deck, "crew_fishing_boat", "Fishing Boat", 10, 3.5, 13, Coins(2, 4)).Outputs.Add(new Drop("raw_shrimp", 1, 2, 0.3));
+            var merchant = voyage(deck, "crew_merchant_ship", "Merchant Ship", 18, 4.0, 18, Coins(3, 6));
+            merchant.Outputs.Add(new Drop("flax", 1, 3, 0.25));
+            merchant.Outputs.Add(new Drop("cotton", 1, 2, 0.2));
+            // Skipper: your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
+            // same level (Tools/Balance): Thieving is the coin skill, Sailing brings materials.
+            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 25, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));
+            coast.Outputs.Add(new Drop("cotton", 2, 4, 0.35));
+            coast.Outputs.Add(Coins(2, 6));
+            var islands = voyage(skip, "sail_island_hop", "Island Hop", 35, 5.0, 30, new Drop("feather", 4, 10, 0.5));
+            islands.Outputs.Add(new Drop("sunfruit", 1, 2, 0.2));
+            islands.Outputs.Add(Coins(3, 8));
+            islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            var river = voyage(skip, "sail_river_trade", "River Trade", 45, 5.5, 37, new Drop("log_maple", 2, 3, 0.35));
+            river.Outputs.Add(new Drop("coal", 2, 3, 0.3));
+            river.Outputs.Add(Coins(3, 8));
+            river.Outputs.Add(new Drop("bar_iron", 1, 2, 0.08));
+            // Captain: long voyages for late materials.
+            var trade = voyage(capt, "sail_trade_route", "Trade Route", 55, 6.0, 45, new Drop("raw_salmon", 2, 3, 0.4));
+            trade.Outputs.Add(new Drop("bar_steel", 1, 2, 0.15));
+            trade.Outputs.Add(Coins(8, 18));
+            trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.04));
+            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, new Drop("ore_duskite", 2, 4, 0.3));
+            isles.Outputs.Add(new Drop("raw_glimmerfin", 1, 3, 0.3));
+            isles.Outputs.Add(Coins(15, 35));
+            isles.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
+            var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, new Drop("ore_starsteel", 1, 3, 0.3));
+            edge.Outputs.Add(new Drop("raw_moonray", 1, 2, 0.3));
+            edge.Outputs.Add(Coins(25, 55));
+            edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.06));
+            edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
+        }
+
+        /// <summary>Crafting's Boats: the workplaces Sailing's ranks are claimed with (a skiff, then a ship).</summary>
+        static void BoatRecipes(GameContent c, SkillDef crafting)
+        {
+            Recipe(crafting, "craft_skiff", "Skiff", 25, 20.0, 160, "skiff",
+                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Boats";
+            Recipe(crafting, "craft_ship", "Ship", 55, 40.0, 650, "ship",
+                new ItemStack("log_maple", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Boats";
         }
 
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;

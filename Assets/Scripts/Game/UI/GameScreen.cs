@@ -250,6 +250,7 @@ namespace Rovlem.Unity.UI
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.AreaOpened -= OnAreaOpened;
+                game.RankClaimed -= OnRankClaimed;
                 game.OvertimeEnded -= OnOvertimeEnded;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
@@ -282,6 +283,7 @@ namespace Rovlem.Unity.UI
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.AreaOpened += OnAreaOpened;
+            game.RankClaimed += OnRankClaimed;
             game.OvertimeEnded += OnOvertimeEnded;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
@@ -443,6 +445,14 @@ namespace Rovlem.Unity.UI
             if (game.IsSimulating) return; // the route map shows it when you look
             var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
             toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
+        }
+
+        void OnRankClaimed(string skillId, RankDef rank)
+        {
+            if (game.IsSimulating) return;
+            var skill = game.Content.Skill(skillId);
+            var tex = rank.WorkplaceId != null ? Art.Item(rank.WorkplaceId) : Art.Skill(skillId);
+            toasts.Show("You are now a " + rank.Name + " (" + skill.Name + ")", "toast-level", null, tex, 6f);
         }
 
         /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>

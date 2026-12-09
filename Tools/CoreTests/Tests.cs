@@ -131,6 +131,8 @@ static class Tests
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
+        Run("Ranks: Sailing's career, deckhand to captain; only a captain hires; save", SailingRanks);
+        Run("Ranks: Validate catches a broken career", RanksValidate);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -269,13 +271,13 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = it.Id == "skiff" || it.Id == "ship" ? "Boats" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Boats", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude bow (plus a bowstring) or staff from plain logs and fight with it straight away.
         var g = NewGame(4);
@@ -2468,6 +2470,7 @@ static class Tests
             {
                 var ng = NewGame();
                 ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
+                if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 ng.DevGive("shrimp", 100);
                 ng.SetFood("shrimp");
@@ -2893,7 +2896,7 @@ static class Tests
         {
             bool sells = false;
             foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Foreman) sells = true;
-            bool want = sk.Id == "woodcutting" || sk.Id == "mining" || sk.Id == "fishing" || sk.Id == "foraging";
+            bool want = sk.Id == "woodcutting" || sk.Id == "mining" || sk.Id == "fishing" || sk.Id == "foraging" || sk.Id == "sailing";
             Check(sells == want, sk.Id + (want ? " sells a foreman" : " sells no foreman"));
         }
         var g = make();
@@ -3696,5 +3699,101 @@ static class Tests
         Check(string.Join(",", MusicTracks.For(g)) == "skill_woodcutting,gameplay", "skill track, then gameplay");
         Check(g.StartCombat("chicken", out why), "start combat: " + why);
         Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
+    }
+
+    static void SailingRanks()
+    {
+        var sk = content.Skill("sailing");
+        Check(sk != null && sk.Kind == SkillKind.Gathering && sk.Ranks.Count == 3 && content.Pet("pet_sailing") != null, "Sailing: gathering, three ranks, a pet");
+        Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
+        Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship", "a skiff, then a ship");
+        foreach (var n in sk.Nodes) Check(n.Group == sk.Ranks[n.Rank].Name, n.Id + " is filed under its rank");
+        // Deckhand jobs pay a wage: coins first. Later voyages bring cargo.
+        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
+        foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
+        // The boats are Crafting recipes: a career leans on another trade.
+        Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
+        Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
+        Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
+
+        var g = NewGame();
+        int claimed = 0;
+        g.RankClaimed += (id, r) => { if (id == "sailing") claimed++; };
+        string why;
+        Check(g.Rank("sailing") == 0 && Ranks.Current(content, g.State, "sailing").Name == "Deckhand", "everyone starts as a deckhand");
+        Check(g.StartSkill("sailing", "crew_ferry", out why), "crew the ferry: " + why);
+        g.Tick(3.01);
+        Check(g.State.Bank.Count(ItemIds.Coins) >= 1 && g.State.Skill("sailing").Xp > 0, "paid and trained");
+        g.StopAction();
+
+        // Level alone doesn't open a skipper's voyage.
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
+        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why == "Requires Skipper rank", "voyage needs the rank: " + why);
+        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")) == "Requires Captain rank", "captain's voyage");
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(24);
+        Check(g.CanClaimRank("sailing") == "Requires Sailing level 25", "level first: " + g.CanClaimRank("sailing"));
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(25);
+        Check(g.CanClaimRank("sailing") == "Needs a Skiff", "then a skiff: " + g.CanClaimRank("sailing"));
+
+        // Build the skiff with Crafting, then claim Skipper with it.
+        g.State.Skill("crafting").Xp = XpTable.XpForLevel(25);
+        var skiff = content.Node("crafting", "craft_skiff");
+        foreach (var i in skiff.Inputs) g.DevGive(i.ItemId, i.Count);
+        Check(g.StartSkill("crafting", skiff.Id, out why), "build a skiff: " + why);
+        g.Tick(g.ActionSeconds(skiff) + 0.01);
+        Check(g.State.Bank.Count("skiff") == 1, "a skiff in the bank");
+        Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 1 && claimed == 1, "claimed Skipper: " + why);
+        Check(g.State.Bank.Count("skiff") == 0, "the skiff is now yours on the water (used up)");
+        Check(g.StartSkill("sailing", "sail_coastal_run", out why), "coastal run: " + why);
+        g.StopAction();
+        Check(g.CanClaimRank("sailing") == "Requires Sailing level 55", "captain is later: " + g.CanClaimRank("sailing"));
+
+        // Only a captain hires: workers and the foreman wait for the last rank, whatever the level and coins.
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(80);
+        g.DevGive(ItemIds.Coins, 10000000);
+        Check(!g.Buy("sailing_worker2", out why) && why.StartsWith("Requires Captain rank"), "no crew before captain: " + why);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
+        Check(g.CanBuy("woodcutting_worker2") == null, "skills without ranks hire as before");
+        g.DevGive("ship", 1);
+        Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 2 && g.State.Bank.Count("ship") == 0, "claimed Captain: " + why);
+        Check(g.CanClaimRank("sailing") == "Already Captain" && Ranks.Next(content, g.State, "sailing") == null, "top rank");
+        Check(g.Buy("sailing_worker2", out why), "a captain hires: " + why);
+        Check(g.Buy("sailing_foreman", out why), "and a first mate (foreman): " + why);
+        Check(g.AssignForeman("sailing", "sail_far_isles", out why), "send the foreman on a captain's voyage: " + why);
+
+        // Saved, and old saves (no "ranks") load at the first rank.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Ranks.Of(back, "sailing") == 2, "rank saved");
+        var fresh = SaveSerializer.FromJson(SaveSerializer.ToJson(NewGame().State).Replace("\"ranks\"", "\"ranks_gone\""));
+        Check(Ranks.Of(fresh, "sailing") == 0, "no ranks key: first rank");
+
+        // Wiki: the skill page lists the ranks; a voyage's page and hover card say which rank it needs.
+        var w = new Wiki(content);
+        Check(PageHas(w.Page(w.Find(WikiKind.Skill, "sailing"), NewGame()), "Captain"), "skill page lists the ranks");
+        Check(PageHas(w.Page(w.Find(WikiKind.Node, "sail_coastal_run"), NewGame()), "Skipper"), "node page names its rank");
+        Check(PageHas(w.Page(w.Find(WikiKind.Item, "skiff"), NewGame()), "Skipper"), "the skiff's page says what it's for");
+    }
+
+    static bool PageHas(WikiPage p, string text)
+    {
+        if (p == null) return false;
+        foreach (var s in p.Sections) foreach (var r in s.Lines) if ((r.Label + " " + r.Value).Contains(text)) return true;
+        return false;
+    }
+
+    static void RanksValidate()
+    {
+        var c = ContentDb.CreateDefault();
+        var sk = c.Skill("sailing");
+        sk.Ranks[2].WorkplaceId = "log_normal"; // not made by another skill's recipe
+        sk.Ranks[1].Level = 60;                // above the rank after it
+        c.Skill("woodcutting").Nodes[0].Rank = 1; // woodcutting has no ranks
+        var errors = string.Join("\n", c.Validate().ToArray());
+        foreach (var want in new[] { "workplace log_normal must be made by another skill's recipe", "rank Captain: Level must be above the rank before",
+            "tree_normal: Rank must be an index", "sail_coastal_run: a node of rank Skipper can't need a lower level than the rank" })
+            Check(errors.Contains(want), "expected: " + want + "\n" + errors);
+        var c2 = ContentDb.CreateDefault();
+        c2.Skill("sailing").Ranks.RemoveAt(2);
+        Check(string.Join("\n", c2.Validate().ToArray()).Contains("exactly three"), "three ranks or none");
     }
 }

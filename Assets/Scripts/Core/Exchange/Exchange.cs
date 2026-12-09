@@ -44,7 +44,7 @@ namespace Rovlem
 
         static readonly DateTime Epoch = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-        /// <summary>Items traded: the main output of each level 1 gathering node (no thieving), in content order.</summary>
+        /// <summary>Items traded: the main output of each level 1 gathering node (no thieving, no coins), in content order.</summary>
         public static List<string> Goods(GameContent content)
         {
             var list = new List<string>();
@@ -56,7 +56,7 @@ namespace Rovlem
                     if (n.LevelRequired != 1 || n.Theft != null || n.Inputs.Count > 0 || n.Outputs.Count == 0) continue;
                     var id = n.Outputs[0].ItemId;
                     var item = content.Item(id);
-                    if (item != null && item.SellValue > 0 && !list.Contains(id)) list.Add(id);
+                    if (item != null && item.SellValue > 0 && item.Category != ItemCategory.Currency && !list.Contains(id)) list.Add(id); // not a wage (Sailing)
                 }
             }
             return list;

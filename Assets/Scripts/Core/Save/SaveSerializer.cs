@@ -433,6 +433,10 @@ namespace Rovlem.Save
                 if (!string.IsNullOrEmpty(kv.Value.NodeId))
                     foremen[kv.Key] = new Dictionary<string, object> { { "node", kv.Value.NodeId }, { "timer", kv.Value.Timer } };
             d["foremen"] = foremen;
+            // Additive: saves without it load at every skill's first rank.
+            var ranks = new Dictionary<string, object>();
+            foreach (var kv in s.Ranks) if (kv.Value > 0) ranks[kv.Key] = (long)kv.Value;
+            d["ranks"] = ranks;
             // Additive: saves without it load with no pressure on Exchange prices.
             var pressure = new Dictionary<string, object>();
             foreach (var kv in s.ExchangePressure) if (kv.Value != 0) pressure[kv.Key] = kv.Value;
@@ -677,6 +681,13 @@ namespace Rovlem.Save
                 {
                     double t = Math.Min(Exchange.StockCap, Json.GetDouble(exTaken, kv.Key));
                     if (t > 0) s.ExchangeTaken[kv.Key] = t;
+                }
+            var rk = Json.GetObject(d, "ranks");
+            if (rk != null)
+                foreach (var kv in rk)
+                {
+                    int r = Json.GetInt(rk, kv.Key);
+                    if (r > 0) s.Ranks[kv.Key] = r;
                 }
             var fm = Json.GetObject(d, "foremen");
             if (fm != null)

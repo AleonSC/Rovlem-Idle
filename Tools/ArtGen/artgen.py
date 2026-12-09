@@ -2787,6 +2787,164 @@ def cloth():
     return draw
 
 
+# ---------------------------------------------------------------- sailing
+
+def _hull(c, x0, x1, top, depth, col, trim):
+    """A boat's hull seen from the side: raised bow on the left, a trim stripe under the rail."""
+    c.poly([(x0 - 0.04, top - 0.05), (x1, top), (x1 - 0.07, top + depth), (x0 + 0.06, top + depth)], shade(col, 0.7))
+    c.poly([(x0 - 0.03, top - 0.04), (x1 - 0.01, top + 0.005), (x1 - 0.07, top + depth - 0.02), (x0 + 0.06, top + depth - 0.02)], col)
+    c.line([(x0 - 0.02, top - 0.02), (x1 - 0.02, top + 0.02)], trim, 0.03)
+
+
+def _mast(c, x, top, h):
+    c.line([(x, top), (x, top - h)], hexc("#5a3b1f"), 0.03)
+
+
+def _lateen(c, x, top, h, w, cloth):
+    """A triangular sail behind the mast, filled by the wind."""
+    c.poly([(x + 0.02, top - h), (x + 0.02, top - 0.04), (x + w, top - 0.05)], cloth)
+    c.poly([(x + 0.02, top - h), (x + 0.02, top - 0.04), (x + w * 0.35, top - 0.06)], shade(cloth, 0.82))
+
+
+def _square(c, x, top, h, w, cloth):
+    """A square sail on a yard, bellied forward."""
+    y0, y1 = top - h, top - h * 0.25
+    c.line([(x - w / 2 - 0.02, y0), (x + w / 2 + 0.02, y0)], hexc("#5a3b1f"), 0.025)
+    c.poly([(x - w / 2, y0), (x + w / 2, y0), (x + w / 2 + 0.03, (y0 + y1) / 2), (x + w / 2, y1), (x - w / 2, y1),
+            (x - w / 2 + 0.03, (y0 + y1) / 2)], cloth)
+    c.line([(x - w / 2 + 0.03, (y0 + y1) / 2), (x + w / 2 + 0.03, (y0 + y1) / 2)], shade(cloth, 0.82), 0.02)
+
+
+def _water(c, water):
+    w = hexc(water)
+    c.ellipse(0.02, 0.70, 0.98, 0.98, shade(w, 0.7))
+    c.ellipse(0.04, 0.70, 0.96, 0.95, w)
+    for x, y in ((0.14, 0.80), (0.70, 0.86), (0.40, 0.90), (0.84, 0.78)):
+        c.line([(x, y), (x + 0.08, y)], shade(w, 1.35), 0.02)
+
+
+def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
+    """Sailing node (on water) or boat item (water=None).
+    kind: ferry, fishing, merchant (other people's boats), skiff (yours), ship (a captain's).
+    extra: island, reeds, rocks, storm: what's around it."""
+    hull, cloth, trim = hexc(hull), hexc(cloth), hexc("#c9a13a")
+
+    def draw(c):
+        if extra == "storm":  # dark clouds and a lightning flash at the edge of the map
+            c.ellipse(0.04, 0.04, 0.50, 0.22, hexc("#4a4a5a"))
+            c.ellipse(0.40, 0.02, 0.96, 0.20, hexc("#3e3e4c"))
+            c.poly([(0.80, 0.18), (0.74, 0.32), (0.80, 0.32), (0.74, 0.46)], hexc("#f3e27a"))
+        if extra == "island":
+            c.ellipse(0.62, 0.56, 0.98, 0.78, hexc("#d9c38a"))
+            c.line([(0.80, 0.62), (0.84, 0.36)], hexc("#7a5130"), 0.03)
+            for dx, dy in ((-0.10, 0.02), (0.08, 0.00), (0.00, -0.04)):
+                c.poly([(0.84, 0.36), (0.84 + dx, 0.38 + dy), (0.84 + dx * 0.6, 0.42 + dy)], hexc("#4f8a3a"))
+        if water:
+            _water(c, water)
+        if extra == "reeds":
+            for x in (0.08, 0.12, 0.88, 0.92):
+                c.line([(x, 0.86), (x + 0.02, 0.62)], hexc("#7a9a4a"), 0.02)
+                c.ellipse(x - 0.005, 0.60, x + 0.035, 0.68, hexc("#7a5130"))
+        if extra == "rocks":
+            c.ellipse(0.74, 0.70, 0.96, 0.86, hexc("#6a6560"))
+            c.ellipse(0.78, 0.70, 0.90, 0.78, hexc("#8a8580"))
+        y = 0.76 if water else 0.70
+        if kind == "ferry":  # a wide flat boat with a little cabin and a flag
+            _hull(c, 0.16, 0.86, y, 0.12, hull, trim)
+            c.rect(0.38, y - 0.18, 0.66, y - 0.01, hexc("#b8945a"))
+            c.rect(0.36, y - 0.22, 0.68, y - 0.17, hexc("#8a3a2a"))
+            c.rect(0.44, y - 0.13, 0.50, y - 0.07, hexc("#bfe0e8"))
+            c.rect(0.55, y - 0.13, 0.61, y - 0.07, hexc("#bfe0e8"))
+            c.line([(0.52, y - 0.22), (0.52, y - 0.36)], hexc("#5a3b1f"), 0.02)
+            c.poly([(0.53, y - 0.36), (0.66, y - 0.33), (0.53, y - 0.30)], hexc("#c2384a"))
+        elif kind == "fishing":  # one mast, a small sail and a net over the side
+            _hull(c, 0.20, 0.82, y, 0.12, hull, trim)
+            _mast(c, 0.46, y, 0.46)
+            _lateen(c, 0.46, y, 0.44, 0.28, cloth)
+            c.line([(0.24, y - 0.02), (0.16, y + 0.10)], hexc("#c9b88a"), 0.015)
+            for k in range(3):
+                c.line([(0.18 + k * 0.03, y + 0.02), (0.16 + k * 0.03, y + 0.10)], hexc("#c9b88a"), 0.01)
+        elif kind == "merchant":  # two masts, square sails, crates on deck
+            _hull(c, 0.10, 0.90, y, 0.14, hull, trim)
+            for mx, h in ((0.33, 0.52), (0.67, 0.46)):
+                _mast(c, mx, y, h)
+                _square(c, mx, y, h - 0.02, 0.20, cloth)
+            for cx in (0.20, 0.76):
+                c.rect(cx, y - 0.08, cx + 0.07, y - 0.01, hexc("#a8784a"))
+        elif kind == "skiff":  # your own: small, one triangular sail
+            _hull(c, 0.26, 0.76, y, 0.10, hull, trim)
+            _mast(c, 0.46, y, 0.44)
+            _lateen(c, 0.46, y, 0.42, 0.26, cloth)
+            c.poly([(0.47, y - 0.44), (0.58, y - 0.42), (0.47, y - 0.39)], hexc("#3f8fa8"))  # your pennant
+        else:  # ship: three masts, a captain's flag
+            _hull(c, 0.06, 0.94, y, 0.16, hull, trim)
+            for k in range(4):
+                c.circle(0.24 + k * 0.15, y + 0.05, 0.018, shade(hull, 0.5))  # ports
+            for mx, h, w in ((0.22, 0.46, 0.14), (0.50, 0.60, 0.18), (0.78, 0.44, 0.14)):
+                _mast(c, mx, y, h)
+                _square(c, mx, y - 0.02, h - 0.06, w, cloth)
+            c.poly([(0.51, y - 0.58), (0.64, y - 0.55), (0.51, y - 0.52)], hexc("#3f8fa8"))
+    return draw
+
+
+def icon_wheel():
+    """Sailing: a ship's wheel."""
+    wood, dark = hexc("#a8784a"), hexc("#6b4426")
+
+    def draw(c):
+        for k in range(8):  # spokes with handles past the rim
+            a = math.radians(k * 45)
+            c.line([(0.50, 0.50), (0.50 + math.cos(a) * 0.46, 0.50 + math.sin(a) * 0.46)], dark, 0.06)
+            c.circle(0.50 + math.cos(a) * 0.44, 0.50 + math.sin(a) * 0.44, 0.05, wood)
+        c.circle(0.50, 0.50, 0.32, dark)
+        c.circle(0.50, 0.50, 0.26, (0, 0, 0, 0))
+        c.circle(0.50, 0.50, 0.30, wood)
+        c.circle(0.50, 0.50, 0.24, (0, 0, 0, 0))
+        for k in range(8):
+            a = math.radians(k * 45)
+            c.line([(0.50, 0.50), (0.50 + math.cos(a) * 0.26, 0.50 + math.sin(a) * 0.26)], wood, 0.04)
+        c.circle(0.50, 0.50, 0.08, hexc("#c9a13a"))
+        c.circle(0.48, 0.48, 0.03, shade(hexc("#c9a13a"), 1.4))
+    return draw
+
+
+def pet_gull():
+    body, wing, beak, leg = hexc("#f2f0ea"), hexc("#9aa4ae"), hexc("#f2c23a"), hexc("#e8904a")
+
+    def draw(c):
+        c.poly([(0.66, 0.60), (0.98, 0.70), (0.70, 0.76)], shade(wing, 0.6))  # wing tips
+        c.ellipse(0.22, 0.40, 0.80, 0.84, body)
+        c.ellipse(0.42, 0.44, 0.86, 0.72, wing)
+        c.line([(0.48, 0.58), (0.80, 0.62)], shade(wing, 0.75), 0.02)
+        c.circle(0.32, 0.34, 0.17, body)
+        c.poly([(0.18, 0.34), (0.02, 0.38), (0.18, 0.41)], beak)
+        c.circle(0.07, 0.385, 0.015, hexc("#d0443a"))  # the red spot
+        _eye(c, 0.27, 0.31, 0.035)
+        c.line([(0.42, 0.84), (0.40, 0.97)], leg, 0.035)
+        c.line([(0.58, 0.84), (0.60, 0.97)], leg, 0.035)
+    return draw
+
+
+def tool_compass(metal):
+    """A brass-cased compass in the tier's metal (the Sailing shop tools)."""
+    m = hexc(metal)
+
+    def draw(c):
+        c.circle(0.50, 0.14, 0.08, shade(m, 0.7))  # loop
+        c.circle(0.50, 0.14, 0.04, (0, 0, 0, 0))
+        c.circle(0.50, 0.56, 0.40, shade(m, 0.7))
+        c.circle(0.50, 0.55, 0.37, m)
+        c.circle(0.50, 0.56, 0.29, hexc("#efe3cc"))
+        for k in range(4):
+            a = math.radians(k * 90)
+            c.line([(0.50 + math.cos(a) * 0.22, 0.56 + math.sin(a) * 0.22), (0.50 + math.cos(a) * 0.27, 0.56 + math.sin(a) * 0.27)], hexc("#6b5a44"), 0.02)
+        c.poly([(0.50, 0.32), (0.55, 0.56), (0.45, 0.56)], hexc("#d0443a"))  # needle
+        c.poly([(0.50, 0.80), (0.55, 0.56), (0.45, 0.56)], hexc("#3a3a44"))
+        c.circle(0.50, 0.56, 0.03, shade(m, 1.4))
+        c.line([(0.24, 0.40), (0.32, 0.30)], shade(m, 1.5), 0.025)  # glint
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -3004,6 +3162,21 @@ SUBJECTS = {
        for p, fn in (("coif", leather_coif), ("body", leather_body), ("chaps", leather_chaps))},
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in ROBES.items()
        for p, fn in (("hat", robe_hat), ("robe_top", robe_top), ("robe_bottom", robe_bottom))},
+    # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
+    "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
+    "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),
+    "crew_merchant_ship": ("Nodes", boat("merchant", hull="#7a3a2a", cloth="#efe8da", water="#2a6390")),
+    "sail_coastal_run": ("Nodes", boat("skiff", water="#3a7fa0", extra="rocks")),
+    "sail_island_hop": ("Nodes", boat("skiff", water="#2f9aa8", extra="island")),
+    "sail_river_trade": ("Nodes", boat("skiff", water="#4a7a6a", extra="reeds")),
+    "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
+    "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
+    "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
+    "skiff": ("Items", boat("skiff", water=None)),
+    "ship": ("Items", boat("ship", water=None)),
+    "sailing": ("Skills", icon_wheel()),
+    "pet_sailing": ("Pets", pet_gull()),
+    **{"sailing_tool_%s" % m: ("Upgrades", tool_compass(METALS[m])) for m in METALS},
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

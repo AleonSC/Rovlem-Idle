@@ -111,7 +111,8 @@ namespace Rovlem
             var skill = Content.Skill(skillId);
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
-            if (State.Level(skillId) < node.LevelRequired) return "Requires " + skill.Name + " level " + node.LevelRequired;
+            var locked = Ranks.NodeLock(Content, State, node);
+            if (locked != null) return locked;
             if (!HasInputs(node)) return "Missing materials";
             return null;
         }

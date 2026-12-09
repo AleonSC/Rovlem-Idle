@@ -88,6 +88,7 @@ namespace Rovlem
                         foreach (var i in n.Inputs) materials.Add(i.ItemId);
                         foreach (var m in n.Materials) materials.Add(m.ItemId);
                     }
+                foreach (var s in SkillList) foreach (var r in s.Ranks) if (r.WorkplaceId != null) materials.Add(r.WorkplaceId);
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
                 foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
@@ -326,6 +327,7 @@ namespace Rovlem
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }
                 need(startable, s.Id + ": no level 1 node, so the skill can't be started");
+                ValidateRanks(s, need);
             }
 
             // ---- Monsters ----
@@ -493,6 +495,38 @@ namespace Rovlem
         {
             foreach (var a in AchievementList) if (a.Id == id) return true;
             return false;
+        }
+
+        /// <summary>Skill careers (Ranks.cs, CONTENT_RULES "Ranks"): none, or apprentice, journeyman and master.</summary>
+        void ValidateRanks(SkillDef s, Action<bool, string> need)
+        {
+            foreach (var n in s.Nodes)
+                need(n.Rank >= 0 && n.Rank < Math.Max(1, s.Ranks.Count), n.Id + ": Rank must be an index into " + s.Id + "'s ranks (0 without ranks)");
+            if (!s.HasRanks) return;
+            need(s.Ranks.Count == 3, s.Id + ": a skill with ranks has exactly three (apprentice, journeyman, master)");
+            for (int i = 0; i < s.Ranks.Count; i++)
+            {
+                var r = s.Ranks[i];
+                need(!string.IsNullOrEmpty(r.Name) && !string.IsNullOrEmpty(r.About), s.Id + " rank " + i + ": needs a Name and About text");
+                need(Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + i + " (" + r.Name + "): opens no nodes");
+                if (i == 0)
+                {
+                    need(r.Level == 1 && r.WorkplaceId == null, s.Id + ": the first rank is where everyone starts (level 1, no workplace)");
+                    continue;
+                }
+                need(r.Level > s.Ranks[i - 1].Level && r.Level <= XpTable.MaxLevel, s.Id + " rank " + r.Name + ": Level must be above the rank before");
+                var item = Item(r.WorkplaceId);
+                need(item != null, s.Id + " rank " + r.Name + ": needs a WorkplaceId item (claimed by using it up)");
+                if (item == null) continue;
+                // The workplace comes from another skill's recipe: that's what makes a career lean on other trades.
+                bool otherSkill = false;
+                foreach (var o in SkillList)
+                    if (o.Id != s.Id)
+                        foreach (var n in o.Nodes) foreach (var d in n.Outputs) if (d.ItemId == item.Id && n.Inputs.Count > 0) otherSkill = true;
+                need(otherSkill, s.Id + " rank " + r.Name + ": its workplace " + item.Id + " must be made by another skill's recipe");
+                foreach (var n in Ranks.NodesAt(s, i))
+                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
+            }
         }
 
         static bool IsSnakeCase(string id)
