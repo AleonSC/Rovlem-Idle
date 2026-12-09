@@ -29,13 +29,13 @@ namespace Rovlem
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
                 new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02) };
-            // Bark: what Inscription writes glyphs on. Birch and Silverbark have their own trees; the others are a
-            // chance drop while chopping. Better bark makes more glyphs per action (InscriptionRecipes).
+            // Bark: what Inscription writes glyphs on. Birch (low) and Silverbark (high) have their own trees and are
+            // used as they are. Every other tree sometimes drops Basic Bark, which Crafting turns into Inscription Bark
+            // (the middle tier). Better bark makes more glyphs per action (Barks).
             Item(c, "bark_birch", "Birch Bark", ItemCategory.Resource, 3);
-            Item(c, "bark_oak", "Oak Bark", ItemCategory.Resource, 10);
-            Item(c, "bark_yew", "Yew Bark", ItemCategory.Resource, 25);
+            Item(c, "bark_basic", "Basic Bark", ItemCategory.Resource, 4);
+            Item(c, "bark_inscription", "Inscription Bark", ItemCategory.Resource, 7);
             Item(c, "bark_silver", "Silverbark", ItemCategory.Resource, 40);
-            Item(c, "bark_elder", "Elder Bark", ItemCategory.Resource, 80);
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
@@ -79,18 +79,19 @@ namespace Rovlem
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
             wc.Depletes = true;
             Node(wc, "tree_normal", "Normal Tree", 1, 3.0, 10, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
-            Node(wc, "tree_birch", "Birch Tree", 5, 3.5, 12, "bark_birch"); // the steady bark for Inscription
-            Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak").Outputs.Add(new Drop("bark_oak", 1, 1, 0.06));
-            Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow").Outputs.Add(new Drop("bark_oak", 1, 1, 0.05));
-            Node(wc, "tree_maple", "Maple Tree", 45, 5.5, 30, "log_maple").Outputs.Add(new Drop("bark_yew", 1, 1, 0.04));
+            Node(wc, "tree_birch", "Birch Tree", 5, 3.5, 12, "bark_birch"); // only birch bark: the low tier for Inscription
+            Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak");
+            Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow");
+            Node(wc, "tree_maple", "Maple Tree", 45, 5.5, 30, "log_maple");
             var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.5, 45, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            yew.Outputs.Add(new Drop("bark_yew", 1, 1, 0.05));
-            Node(wc, "tree_silverbark", "Silverbark Tree", 70, 7.0, 55, "bark_silver"); // the steady high bark
-            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.5, 62, "log_ironwood").Outputs.Add(new Drop("bark_elder", 1, 1, 0.02));
+            Node(wc, "tree_silverbark", "Silverbark Tree", 70, 7.0, 55, "bark_silver"); // only silverbark: the high tier
+            Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.5, 62, "log_ironwood");
             var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 8.5, 85, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
-            elder.Outputs.Add(new Drop("bark_elder", 1, 1, 0.03));
+            // Every log tree, whatever its level, sometimes drops Basic Bark.
+            foreach (var n in wc.Nodes)
+                if (n.Outputs[0].ItemId.StartsWith("log_", StringComparison.Ordinal)) n.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
 
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
             mining.Depletes = true;
@@ -490,11 +491,9 @@ namespace Rovlem
 
         /// <summary>
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, a bow (Ranged) and a staff
-        /// (Magic) per log, metal amulets and the sapphire ring. Items are added here too, so the recipes and what they make stay together.
-        /// </summary>
-        /// <summary>
-        /// Each recipe sits under a skill panel header (NodeDef.Group) by what it makes: Bows, Staves, Totems, Bone Totems
-        /// and Jewellery, in that order (a group's place is where its first recipe is added).
+        /// (Magic) per log, metal amulets, the sapphire ring and Inscription Bark. Items are added here too, so the recipes
+        /// and what they make stay together. Each recipe sits under a skill panel header (NodeDef.Group) by what it makes:
+        /// Bows, Staves, Totems, Bone Totems, Jewellery and Bark, in that order (a group's place is where its first recipe is added).
         /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting)
         {
@@ -570,17 +569,17 @@ namespace Rovlem
             var ring = Wear(Item(c, "sapphire_ring", "Sapphire Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * gem) * 1.15)),
                 EquipSlot.Ring, 0, 2, 8, null, 30);
             Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2)).Group = "Jewellery";
+            // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
+            Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
         }
 
         /// <summary>Bark Inscription can use, worst first, and how many glyphs each makes per action.</summary>
         public static readonly MaterialOption[] Barks = {
-            new MaterialOption("bark_birch", 1), new MaterialOption("bark_oak", 2), new MaterialOption("bark_yew", 3),
-            new MaterialOption("bark_silver", 4), new MaterialOption("bark_elder", 6) };
+            new MaterialOption("bark_birch", 1), new MaterialOption("bark_inscription", 2), new MaterialOption("bark_silver", 4) };
 
-        /// <summary>
-        /// Inscription: one glyph per level band. Each takes bark (more for higher glyphs) and the player picks which
-        /// bark on the card; the bark sets how many glyphs one action makes (Barks). XP is per action, not per glyph.
-        /// </summary>
+        /// <summary>Chance every log tree drops Basic Bark per action.</summary>
+        public const double BasicBarkChance = 0.05;
+
         /// <summary>
         /// Magic spells, one per glyph: a boost for the Magic style. Each cast uses a few base glyphs plus one of its own
         /// element, and adds a flat max hit and accuracy bonus to your staff.
@@ -603,6 +602,10 @@ namespace Rovlem
             }
         }
 
+        /// <summary>
+        /// Inscription: one glyph per level band. Each takes bark (more for higher glyphs) and the player picks which
+        /// bark on the card; the bark sets how many glyphs one action makes (Barks). XP is per action, not per glyph.
+        /// </summary>
         static void InscriptionRecipes(GameContent c, SkillDef inscription)
         {
             foreach (var g in new[] {

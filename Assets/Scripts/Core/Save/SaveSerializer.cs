@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -163,7 +163,44 @@ namespace Rovlem.Save
                     var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
                     if (mastery != null) mastery.Remove(node);
                 },
+                // v6 -> v7: bark has three tiers. Oak and Yew Bark become Inscription Bark (the middle tier), Elder Bark
+                // becomes Silverbark (the high one): bank, recipe picks and item statistics.
+                [6] = d =>
+                {
+                    var bank = Json.GetArray(d, "bank");
+                    if (bank != null)
+                        foreach (var o in bank)
+                        {
+                            var e = o as Dictionary<string, object>;
+                            string to;
+                            if (e != null && OldBark.TryGetValue(Json.GetString(e, "id") ?? "", out to)) e["id"] = to;
+                        }
+                    var mats = Json.GetObject(d, "materials");
+                    if (mats != null)
+                        foreach (var key in new List<string>(mats.Keys))
+                        {
+                            string to;
+                            if (OldBark.TryGetValue(mats[key] as string ?? "", out to)) mats[key] = to;
+                        }
+                    var stats = Json.GetObject(d, "stats");
+                    if (stats != null)
+                        foreach (var key in new List<string>(stats.Keys))
+                            foreach (var kv in OldBark)
+                            {
+                                if (!key.StartsWith("item.", StringComparison.Ordinal) || !key.EndsWith("." + kv.Key, StringComparison.Ordinal)) continue;
+                                string into = key.Substring(0, key.Length - kv.Key.Length) + kv.Value;
+                                object prev;
+                                stats[into] = (stats.TryGetValue(into, out prev) ? Num(prev) : 0) + Num(stats[key]);
+                                stats.Remove(key);
+                            }
+                },
             };
+
+        /// <summary>v6 -> v7: retired bark ids and what they became.</summary>
+        static readonly Dictionary<string, string> OldBark = new Dictionary<string, string>
+        {
+            { "bark_oak", "bark_inscription" }, { "bark_yew", "bark_inscription" }, { "bark_elder", "bark_silver" },
+        };
 
         /// <summary>Skills merged into Melee by the v3 -> v4 migration.</summary>
         static readonly string[] OldMeleeSkills = { "attack", "strength", "defence" };
