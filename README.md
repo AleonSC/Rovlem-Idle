@@ -106,12 +106,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Maple (45), Yew (60), Silverbark (70),
-  Ironwood (75), Elderwood (90). Birch and Silverbark give bark instead of logs; Oak/Willow sometimes drop Oak Bark,
-  Maple/Yew Yew Bark, Ironwood/Elderwood Elder Bark.
+  Ironwood (75), Elderwood (90). Birch gives only Birch Bark (low tier) and Silverbark only Silverbark (high tier);
+  every log tree has the same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1)
+  turns into Inscription Bark (middle tier) for Crafting XP.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
   Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
   **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
-  (birch 1, oak 2, yew 3, silverbark 4, elder 6; `ContentDb.Barks`). XP is per action. Glyphs feed Magic spells.
+  (birch 1, inscription bark 2, silverbark 4; `ContentDb.Barks`). XP is per action. Glyphs feed Magic spells.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).

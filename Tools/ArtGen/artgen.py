@@ -2016,9 +2016,25 @@ def talent_xp():
 # ---------------------------------------------------------------- inscription
 
 # Bark: outer colour, inner (curled) colour, mark colour, and an optional glow for the magic barks.
-BARKS = {"birch": ("#ece6da", "#d8a86a", "#2a2622", None), "oak": ("#6e4a2a", "#c99a5c", "#4a3020", None),
-         "yew": ("#7a3f2a", "#e09a6a", "#4f2618", None), "silver": ("#c8d0dc", "#9fb4d8", "#8a96a8", "#f2f8ff"),
-         "elder": ("#4a3a5a", "#c8a8e0", "#2f2440", "#e6c8ff")}
+# Raw bark strips: birch (low tier), basic (any tree, crafted into Inscription Bark), silver (high tier).
+BARKS = {"birch": ("#ece6da", "#d8a86a", "#2a2622", None), "basic": ("#6e4a2a", "#c99a5c", "#4a3020", None),
+         "silver": ("#c8d0dc", "#9fb4d8", "#8a96a8", "#f2f8ff")}
+
+
+def bark_sheet():
+    """Inscription Bark: basic bark flattened and trimmed into a neat sheet, tied with twine, ready to write on."""
+    face, edge, line, twine = hexc("#d9b77e"), hexc("#8a5a32"), hexc("#b08a56"), hexc("#c23a3a")
+
+    def draw(c):
+        c.poly([(0.18, 0.30), (0.78, 0.22), (0.84, 0.74), (0.24, 0.82)], shade(edge, 0.8))  # back sheet
+        c.poly([(0.14, 0.26), (0.74, 0.18), (0.80, 0.70), (0.20, 0.78)], edge)
+        c.poly([(0.18, 0.29), (0.71, 0.22), (0.76, 0.66), (0.23, 0.74)], face)
+        for k in range(3):  # bark grain
+            y = 0.36 + k * 0.12
+            c.line([(0.24, y + 0.03), (0.68, y - 0.03)], line, 0.025)
+        c.line([(0.46, 0.20), (0.52, 0.76)], twine, 0.05)  # twine around the sheets
+        c.rect(0.46, 0.44, 0.52, 0.50, shade(twine, 0.7))
+    return draw
 
 
 def bark(outer, inner, mark, glow=None):
@@ -2289,6 +2305,7 @@ SUBJECTS = {
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
     **{"bark_" + b: ("Items", bark(*v)) for b, v in BARKS.items()},
+    "bark_inscription": ("Items", bark_sheet()),
     **{"glyph_" + g: ("Items", glyph(g)) for g in GLYPHS},
     "inscription": ("Skills", icon_quill()),
     "pet_inscription": ("Pets", pet_octopus()),

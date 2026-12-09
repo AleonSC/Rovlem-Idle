@@ -197,11 +197,10 @@ item bar_duskite
 item bar_iron
 item bar_starsteel
 item bar_steel
+item bark_basic
 item bark_birch
-item bark_elder
-item bark_oak
+item bark_inscription
 item bark_silver
-item bark_yew
 item bird_nest
 item bone_helmet
 item bone_totem_elderwood
@@ -324,6 +323,7 @@ node cook_moonray
 node cook_salmon
 node cook_shrimp
 node cook_trout
+node craft_bark_inscription
 node craft_bone_totem_elderwood
 node craft_bone_totem_ironwood
 node craft_bone_totem_maple

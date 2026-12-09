@@ -2798,10 +2798,22 @@ static class Tests
 
     static void InscriptionBark()
     {
-        // Bark: Birch and Silverbark trees always give it, other trees sometimes; every bark is a material.
+        // Bark tiers: Birch and Silverbark trees give only their bark; every log tree sometimes drops Basic Bark,
+        // which Crafting turns into Inscription Bark. Only those three go into Inscription.
         var birch = content.Node("woodcutting", "tree_birch"); var silver = content.Node("woodcutting", "tree_silverbark");
-        Check(birch.Outputs[0].ItemId == "bark_birch" && birch.Outputs[0].Chance >= 1, "birch tree gives birch bark");
-        Check(silver.Outputs[0].ItemId == "bark_silver" && silver.LevelRequired > birch.LevelRequired, "silverbark tree is the high bark tree");
+        Check(birch.Outputs.Count == 1 && birch.Outputs[0].ItemId == "bark_birch" && birch.Outputs[0].Chance >= 1, "birch tree gives only birch bark");
+        Check(silver.Outputs.Count == 1 && silver.Outputs[0].ItemId == "bark_silver" && silver.LevelRequired > birch.LevelRequired, "silverbark tree is the high bark tree");
+        foreach (var n in content.Skill("woodcutting").Nodes)
+        {
+            if (!n.Outputs[0].ItemId.StartsWith("log_")) continue;
+            bool basic = false;
+            foreach (var o in n.Outputs) if (o.ItemId == "bark_basic" && o.Chance == ContentDb.BasicBarkChance) basic = true;
+            Check(basic, n.Id + " drops basic bark at the same chance as every tree");
+        }
+        var craft = content.Node("crafting", "craft_bark_inscription");
+        Check(craft != null && craft.Inputs[0].ItemId == "bark_basic" && craft.Outputs[0].ItemId == "bark_inscription" && craft.Xp > 0, "Crafting turns basic bark into inscription bark");
+        Check(ContentDb.Barks.Length == 3 && ContentDb.Barks[0].ItemId == "bark_birch" && ContentDb.Barks[1].ItemId == "bark_inscription"
+            && ContentDb.Barks[2].ItemId == "bark_silver", "Inscription takes birch, inscription bark and silverbark");
         int prevYield = 0;
         foreach (var b in ContentDb.Barks)
         {
@@ -2809,30 +2821,44 @@ static class Tests
             prevYield = b.Yield;
         }
         foreach (var s in content.Skill("inscription").Nodes)
-            Check(s.Materials.Count == ContentDb.Barks.Length && s.Inputs[0].ItemId == "bark_birch", s.Id + " takes any bark");
+            Check(s.Materials.Count == ContentDb.Barks.Length && s.Inputs[0].ItemId == "bark_birch", s.Id + " takes any of the barks");
 
-        // Fire needs 2 bark: 1 birch isn't enough; elder bark makes 6 glyphs per action until it runs out.
+        // Fire needs 2 bark: 1 birch isn't enough; silverbark makes 4 glyphs per action until it runs out.
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); // no doubles or keeps
         g.State.Skill("inscription").Xp = XpTable.XpForLevel(30);
         g.State.Bank.Add("bark_birch", 1);
-        g.State.Bank.Add("bark_elder", 4);
+        g.State.Bank.Add("bark_silver", 4);
         var fire = content.Node("inscription", "inscribe_fire");
         string why;
         Check(g.Material(fire).ItemId == "bark_birch" && g.Yield(fire) == 1, "first bark by default");
         Check(!g.StartSkill("inscription", "inscribe_fire", out why), "1 birch bark isn't enough");
-        Check(!g.SetMaterial("inscription", "inscribe_fire", "log_oak") && !g.SetMaterial("inscription", "nope", "bark_elder"), "only real options");
-        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_elder") && g.Yield(fire) == 6, "pick elder bark");
-        Check(g.StartSkill("inscription", "inscribe_fire", out why), "start with elder bark: " + why);
+        Check(!g.SetMaterial("inscription", "inscribe_fire", "log_oak") && !g.SetMaterial("inscription", "inscribe_fire", "bark_basic")
+            && !g.SetMaterial("inscription", "nope", "bark_silver"), "only real options (basic bark must be crafted first)");
+        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_silver") && g.Yield(fire) == 4, "pick silverbark");
+        Check(g.StartSkill("inscription", "inscribe_fire", out why), "start with silverbark: " + why);
         g.Tick(fire.ActionSeconds + 0.01);
-        Check(g.State.Bank.Count("glyph_fire") == 6 && g.State.Bank.Count("bark_elder") == 2 && g.State.Bank.Count("bark_birch") == 1, "6 glyphs for 2 elder bark");
+        Check(g.State.Bank.Count("glyph_fire") == 4 && g.State.Bank.Count("bark_silver") == 2 && g.State.Bank.Count("bark_birch") == 1, "4 glyphs for 2 silverbark");
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         string pick;
-        Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_elder", "the pick is saved");
+        Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_silver", "the pick is saved");
         g.Tick(fire.ActionSeconds + 0.01);
-        Check(g.State.Bank.Count("glyph_fire") == 12 && g.IsIdle, "stops when the picked bark runs out (birch is left)");
+        Check(g.State.Bank.Count("glyph_fire") == 8 && g.IsIdle, "stops when the picked bark runs out (birch is left)");
         var t = new DailyTask { Kind = DailyKind.Make, SkillId = "inscription", TargetId = "glyph_fire", Amount = 100 };
-        Check(Dailies.MissingMaterials(g, t) == "Elder Bark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
+        Check(Dailies.MissingMaterials(g, t) == "Silverbark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
         Check(g.SetMaterial("inscription", "inscribe_fire", "bark_birch") && !g.State.NodeMaterials.ContainsKey("inscribe_fire"), "the default needs no save entry");
+
+        // v6 saves: Oak/Yew Bark become Inscription Bark, Elder Bark Silverbark (bank, picks, stats).
+        var old = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
+        old["version"] = 6L;
+        old["bank"] = new List<object> {
+            new Dictionary<string, object> { { "id", "bark_oak" }, { "n", 3L } }, new Dictionary<string, object> { { "id", "bark_yew" }, { "n", 2L } },
+            new Dictionary<string, object> { { "id", "bark_elder" }, { "n", 5L } } };
+        old["materials"] = new Dictionary<string, object> { { "inscribe_air", "bark_elder" } };
+        old["stats"] = new Dictionary<string, object> { { Stat.ItemGained("bark_oak"), 3.0 }, { Stat.ItemGained("bark_yew"), 4.0 } };
+        var up = SaveSerializer.FromJson(Json.Write(old));
+        Check(up.Bank.Count("bark_inscription") == 5 && up.Bank.Count("bark_silver") == 5 && up.Bank.Count("bark_oak") == 0, "old bark converted");
+        Check(up.NodeMaterials["inscribe_air"] == "bark_silver", "old pick converted");
+        Check(up.Stats.Get(Stat.ItemGained("bark_inscription")) == 7, "old stats added up");
     }
 
     static void CombatStyles()
