@@ -80,6 +80,8 @@ namespace Rovlem
                 Add(c, "spent_" + n, "Big spender: " + Format.Compact(n), "Spend " + Format.Compact(n) + " coins in the shop", "Wealth", null, "shop",
                     n, st => st.Stats.Get(Stat.CoinsSpent), n / 10);
             Add(c, "workers_1", "Management", "Hire a worker", "Wealth", null, "shop", 1, st => HiredWorkers(c, st), 5000);
+            Add(c, "foreman_1000", "Hands-off", "Have your foremen make " + Format.Whole(1000) + " trips", "Wealth", null, "shop",
+                1000, st => st.Stats.Get(Stat.ForemanTripsTotal), 25000);
         }
 
         static void Add(GameContent c, string id, string name, string desc, string cat, string skillId, string iconId,
