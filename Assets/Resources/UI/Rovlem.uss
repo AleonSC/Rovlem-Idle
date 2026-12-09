@@ -826,6 +826,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
 .item-tile.locked { border-color: var(--gold-dark); }
 .item-lock { position: absolute; left: 5px; top: 5px; }
+.btn.tile-search {
+    position: absolute; right: 3px; top: 3px; margin: 0; padding: 1px 5px;
+    font-size: 10px; border-radius: 5px;
+}
 .lock-icon { width: 18px; height: 22px; }
 .bank-lock { flex-direction: row; align-items: center; }
 .bank-lock .btn-icon { margin-right: 6px; }
