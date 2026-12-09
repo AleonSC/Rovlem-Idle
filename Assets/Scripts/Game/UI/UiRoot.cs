@@ -31,6 +31,8 @@ namespace Rovlem.Unity.UI
         Panel current;
         bool? portrait;
         bool narrow, shortScreen;
+        Rect safeArea;
+        int safeW, safeH;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -120,6 +122,8 @@ namespace Rovlem.Unity.UI
         {
 #if ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.F1)) ToggleDev();
+            // Android back button arrives as Escape: close the top popup, then a top-bar window.
+            if (Input.GetKeyDown(KeyCode.Escape) && !Popup.CloseTop(app) && current == gameScreen) gameScreen.CloseWindow();
 #endif
             RunTimers();
             UpdateOrientation();
@@ -153,6 +157,7 @@ namespace Rovlem.Unity.UI
             // Portrait canvas is 480 px wide, so its height is 480 / aspect: under 760 (3:4 tablets) the screens are squeezed.
             bool s = p && Screen.width > 0 && Screen.height * 480f / Screen.width < 760f;
             if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short-screen", s); }
+            ApplySafeArea(p);
             if (portrait == p) return;
             portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.
@@ -160,6 +165,23 @@ namespace Rovlem.Unity.UI
             panelSettings.match = p ? 0f : 1f;
             app.EnableInClassList("portrait", p);
             if (gameScreen != null) gameScreen.SetPortrait(p);
+        }
+
+        /// <summary>Keep the UI out of the notch, punch-hole camera, rounded corners and gesture bar.</summary>
+        void ApplySafeArea(bool p)
+        {
+            var sa = Screen.safeArea;
+            if (sa == safeArea && Screen.width == safeW && Screen.height == safeH) return;
+            safeArea = sa;
+            safeW = Screen.width;
+            safeH = Screen.height;
+            if (Screen.width <= 0 || Screen.height <= 0) return;
+            // Physical pixels per canvas pixel: portrait matches 480 wide, landscape 900 tall (see below).
+            float scale = p ? Screen.width / 480f : Screen.height / 900f;
+            app.style.left = Mathf.Max(0, sa.x) / scale;
+            app.style.right = Mathf.Max(0, Screen.width - sa.xMax) / scale;
+            app.style.bottom = Mathf.Max(0, sa.y) / scale;
+            app.style.top = Mathf.Max(0, Screen.height - sa.yMax) / scale;
         }
 
         void OnDestroy() { timers.Clear(); }

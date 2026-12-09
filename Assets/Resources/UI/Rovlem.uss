@@ -1057,10 +1057,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
 /* Portrait: name without the icon, slimmer card padding, so the columns fit in 480 px. */
 .portrait .log-section { padding: 8px; }
-.portrait .stat-cell-num { width: 52px; font-size: 10px; }
-.portrait .stat-cell-name { width: 70px; font-size: 11px; }
+.portrait .stat-cell-num { width: 64px; font-size: 12px; }
+.portrait .stat-cell-name { width: auto; flex-grow: 1; flex-shrink: 1; font-size: 12px; }
 .portrait .stat-cell-name > .inline-icon { display: none; }
-.portrait .stat-table-head .stat-cell { font-size: 10px; letter-spacing: 0; }
+.portrait .stat-table-head .stat-cell { font-size: 11px; letter-spacing: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
 .portrait .gear-slot { width: 30%; }
 
@@ -1159,7 +1159,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Popup (UiKit Popup.Open) */
 .popup { width: 380px; padding: 20px 22px; }
 .popup-title { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 10px; }
-.popup-close { align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
+.popup-close { flex-shrink: 0; align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
 
 /* Skill tree popup (SkillTree.cs): three columns of talents, linked top to bottom */
 .skilltree-popup { width: 560px; }
@@ -1288,7 +1288,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-footer { margin: 0; }
 .portrait .bank-editor-name { width: auto; flex-grow: 1; }
 .portrait .combat-plate { width: 140px; }
-.portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
+/* Toasts at the top in portrait: the gain feed and achievement plaque use the bottom. */
+.portrait .toasts { left: 12px; right: 12px; width: auto; top: 8px; bottom: auto; }
 .portrait .gain-feed { left: 8px; bottom: 82px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
@@ -1920,6 +1921,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .fx-glitch.button_glitch .btn, .fx-glitch .btn-swatch.button_glitch { translate: 2px 0; text-shadow: -3px 1px 0 var(--neon-cyan); }
 /* Small buttons keep their size under every button cosmetic. */
 .app .btn.btn-small { padding: 4px 11px; }
+/* Phones: small buttons still need a finger-sized target. */
+.portrait .btn-small, .portrait.app .btn.btn-small { min-height: 36px; min-width: 36px; padding-top: 8px; padding-bottom: 8px; }
 
 /* Danger and toggle buttons mean something: they keep their colours under every button cosmetic. */
 .app .btn.btn-danger { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }

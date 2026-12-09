@@ -229,6 +229,14 @@ namespace Rovlem.Unity.UI
             return b;
         }
 
+        /// <summary>Android back: close an open top-bar window. False if none was open.</summary>
+        public bool CloseWindow()
+        {
+            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow })
+                if (w != null && w.IsOpen) { w.Close(); return true; }
+            return false;
+        }
+
         /// <summary>Toggle one top-bar window and close the others.</summary>
         void OpenOnly(Window w)
         {

@@ -289,7 +289,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
-  the sidebar becomes a bottom tab strip and cards go full width.
+  the sidebar becomes a bottom tab strip and cards go full width. Phones: `UiRoot` keeps `.app` inside `Screen.safeArea`
+  (notch, gesture bar); the Android back button (Escape) closes the top popup, then a top-bar window; 60 fps target
+  (`GameRunner`). Touch hover cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a
+  hint never acts. Toasts sit at the top in portrait, and toasts and gain-feed rows never take taps.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).

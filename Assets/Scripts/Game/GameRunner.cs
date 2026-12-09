@@ -34,6 +34,8 @@ namespace Rovlem.Unity
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            // Phones default to 30 fps, which makes scrolling and the scenes stutter.
+            Application.targetFrameRate = 60;
             Settings.Load();
 
             Content = ContentDb.CreateDefault();

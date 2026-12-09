@@ -86,6 +86,7 @@ namespace Rovlem.Unity.UI
             var count = Ui.Text("", "gain-count");
             el.Add(count);
             el.Add(Ui.Text(item != null ? item.Name : itemId, "gain-name"));
+            Ui.NoPicking(el); // taps go through to the cards below
             return new Row { El = el, Count = count, ItemId = itemId };
         }
 
