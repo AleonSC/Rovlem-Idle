@@ -33,6 +33,8 @@ namespace Rovlem
         public readonly List<NodeDef> Nodes = new List<NodeDef>();
 
         // ---- Presentation (plain data; the Unity layer reads it). Validate() requires each one. ----
+        /// <summary>What the skill does and is for, in a sentence or two: the skill page's "About" box.</summary>
+        public string About { get; set; }
         /// <summary>UI colour, "#rrggbb": badges, XP bars, card edges.</summary>
         public string Color { get; set; }
         /// <summary>What the UI uses for a skill it doesn't know (gold).</summary>

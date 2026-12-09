@@ -84,6 +84,7 @@ namespace Rovlem
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
+            wc.About = "Chop trees for logs and bark. Logs feed Crafting (bows, staves, totems); bark feeds Inscription. Trees sometimes drop bird nests.";
             wc.Depletes = true;
             Node(wc, "tree_normal", "Normal Tree", 1, 3.0, 10, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_birch", "Birch Tree", 5, 3.5, 12, "bark_birch"); // only birch bark: the low tier for Inscription
@@ -101,6 +102,7 @@ namespace Rovlem
                 if (n.Outputs[0].ItemId.StartsWith("log_", StringComparison.Ordinal)) n.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
 
             var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "mine");
+            mining.About = "Mine rocks for ore and coal. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
@@ -110,6 +112,7 @@ namespace Rovlem
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
+            fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat and while Thieving.";
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
             Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout");
             Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon");
@@ -120,6 +123,7 @@ namespace Rovlem
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds or get ruined; both fade out by mastery 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
+            foraging.About = "Pick plants by hand: flax for bowstrings, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
             Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 3.5, 14, "wild_berries");
             var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 4.0, 20, "feather");
@@ -137,6 +141,7 @@ namespace Rovlem
             // The coin skill: at 100% success each mark earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
+            thieving.About = "Pickpocket townsfolk for coins and loot. The coin skill. Getting caught hurts and stuns you, so bring food; higher level and mastery mean better odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
@@ -165,6 +170,7 @@ namespace Rovlem
 
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
+            smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
             Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
@@ -174,6 +180,7 @@ namespace Rovlem
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
+            cooking.About = "Cook raw fish into food. Better fish heals more, keeping you alive in Combat and Thieving.";
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
             Recipe(cooking, "cook_trout", "Trout", 20, 2.5, 26, "trout", new ItemStack("raw_trout", 1));
             Recipe(cooking, "cook_salmon", "Salmon", 40, 3.0, 40, "salmon", new ItemStack("raw_salmon", 1));
@@ -182,20 +189,22 @@ namespace Rovlem
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
+            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into bows, staves, totems and jewellery. Totems boost XP in other skills.";
             CraftingRecipes(c, crafting);
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
+            inscription.About = "Write magic glyphs on bark. Magic spells burn glyphs as ammo; better bark gives more glyphs per action.";
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
 
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
-            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f");
-            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a");
-            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8");
+            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").About = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").About = "Bow combat style. Trains while you fight with a bow; raises your accuracy and max hit. Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; spells use glyphs from Inscription. Spend its skill points in the tree below.";
             SkillTrees(c);
-            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b");
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters and failed pickpockets.";
 
             // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
             // Training Yard: dummies to practise on. They barely hit back, so a new player needs no food.

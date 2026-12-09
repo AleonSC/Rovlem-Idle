@@ -2434,7 +2434,7 @@ static class Tests
         c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
         var errors = string.Join("\n", c.Validate().ToArray());
         foreach (var want in new[] {
-            "farming: skill needs Color", "farming: skill needs a pet", "farming: no level achievements",
+            "farming: skill needs Color", "farming: skill needs About text", "farming: skill needs a pet", "farming: no level achievements",
             "farming: skill needs a scene Verb", "farming: skill needs a Sound", "farming: skill needs shop upgrades",
             "farming: no level 1 node", "patch_potato: Xp must be > 0", "patch_potato: node gives nothing",
             "potato: needs a SellValue", "potato: Food items need Heal", "potato: nothing gives this item",

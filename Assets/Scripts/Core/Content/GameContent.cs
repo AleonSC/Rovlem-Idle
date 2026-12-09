@@ -252,6 +252,7 @@ namespace Rovlem
                 unique("skill", s.Id);
                 need(!string.IsNullOrEmpty(s.Name), s.Id + ": skill needs a name");
                 need(IsHexColor(s.Color), s.Id + ": skill needs Color \"#rrggbb\"");
+                need(!string.IsNullOrEmpty(s.About), s.Id + ": skill needs About text (what it does and is for)");
                 need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
                 need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
                 if (s.Kind == SkillKind.Combat)
