@@ -31,6 +31,9 @@ namespace Rovlem.Unity.UI
         Panel current;
         bool? portrait;
         bool narrow, shortScreen;
+        VisualElement root;
+        Rect safeArea;
+        Vector2 safeSize;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -49,7 +52,7 @@ namespace Rovlem.Unity.UI
             doc.panelSettings = panelSettings;
             go.SetActive(true);
 
-            var root = doc.rootVisualElement;
+            root = doc.rootVisualElement;
             var sheet = Resources.Load<StyleSheet>("UI/Rovlem");
             if (sheet != null) root.styleSheets.Add(sheet);
             else Debug.LogError("[UI] Resources/UI/Rovlem.uss not found");
@@ -123,6 +126,7 @@ namespace Rovlem.Unity.UI
 #endif
             RunTimers();
             UpdateOrientation();
+            UpdateSafeArea();
             skin.Apply(current == gameScreen ? Runner.Game : null);
             fx.Tick(current == gameScreen ? Runner.Game : null);
             cursor.Tick(current == gameScreen ? Runner.Game : null);
@@ -160,6 +164,26 @@ namespace Rovlem.Unity.UI
             panelSettings.match = p ? 0f : 1f;
             app.EnableInClassList("portrait", p);
             if (gameScreen != null) gameScreen.SetPortrait(p);
+        }
+
+        /// <summary>
+        /// Keeps the UI clear of camera cutouts, rounded corners and system bars (phones with a punch-hole camera):
+        /// insets .app by the gap between the screen and Screen.safeArea, converted to panel units.
+        /// </summary>
+        void UpdateSafeArea()
+        {
+            var area = Screen.safeArea;
+            var size = new Vector2(root.layout.width, root.layout.height);
+            if (area.Equals(safeArea) && size.x == safeSize.x && size.y == safeSize.y) return;
+            if (Screen.width <= 0 || Screen.height <= 0 || float.IsNaN(size.x) || size.x <= 0) return;
+            safeArea = area;
+            safeSize = size;
+            float sx = size.x / Screen.width, sy = size.y / Screen.height;
+            // safeArea's origin is the bottom-left corner.
+            app.style.left = Mathf.Max(0f, area.x) * sx;
+            app.style.right = Mathf.Max(0f, Screen.width - area.xMax) * sx;
+            app.style.top = Mathf.Max(0f, Screen.height - area.yMax) * sy;
+            app.style.bottom = Mathf.Max(0f, area.y) * sy;
         }
 
         void OnDestroy() { timers.Clear(); }
