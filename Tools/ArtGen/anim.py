@@ -401,7 +401,7 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
           "mushroom_ring": ("#4f7a3a", "#9a5a32"), "flax_field": ("#7aa04a", "#7f9fe8"), "cotton_bush": ("#5f7a3a", "#f4f0e8"),
           "sunfruit_bush": ("#3f7a3a", "#f0a030"), "cliffside_nests": ("#8a6237", "#efe8da"),
           "glowcap_hollow": ("#2f4a3a", "#7fe3e0"), "silverbark_thicket": ("#a8c8e0", "#c8d0dc"),
-          "starbloom_glade": ("#4f8a4a", "#e8e4ff")}
+          "starbloom_glade": ("#4f8a4a", "#e8e4ff"), "henhouse": ("#8a5a32", "#efe8da")}
 
 
 def plant_clips(plant_id):

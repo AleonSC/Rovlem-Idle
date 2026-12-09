@@ -92,6 +92,8 @@ namespace Rovlem
             Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
             // Quest-only: kept from the Drowned Lamplighter (The Lantern in the Reeds). An off-hand that hits harder and truer.
             Wear(Item(c, "lamplighter_lantern", "Lamplighter's Lantern", ItemCategory.Equipment, 3000), EquipSlot.Shield, 16, 12, 10, null, 60);
+            // Quest-only: Grubb's parting gift (The Hen Thief). A first amulet for new players.
+            Wear(Item(c, "grubbs_tooth", "Grubb's Lucky Tooth", ItemCategory.Equipment, 150), EquipSlot.Amulet, 2, 2, 0, null, 1);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
@@ -156,11 +158,17 @@ namespace Rovlem
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 8.0, 80, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
+            // Odda's henhouse: opens after The Hen Thief. Feathers from level 1, and now and then a nest in the straw.
+            var henhouse = Node(foraging, "henhouse", "Henhouse", 1, 3.0, 8, "feather");
+            henhouse.Outputs[0] = new Drop("feather", 2, 4);
+            henhouse.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            henhouse.RequiresQuest = "hen_thief";
             // Junk chance at mastery 1: trickier plants go wrong more often.
             foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 }, new { Id = "cotton_bush", Junk = 0.38 },
                 new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 },
                 new { Id = "sunfruit_bush", Junk = 0.50 }, new { Id = "cliffside_nests", Junk = 0.55 }, new { Id = "glowcap_hollow", Junk = 0.55 },
-                new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 } })
+                new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 },
+                new { Id = "henhouse", Junk = 0.30 } })
                 foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
@@ -488,6 +496,10 @@ namespace Rovlem
             Npc(c, "maren", "Maren Vell", "Ferrywoman");
             Npc(c, "tobin", "Tobin Vell", "Maren's brother");
             Npc(c, "lamplighter", "The Drowned Lamplighter", "Keeper of the marsh-lights");
+            Npc(c, "odda", "Odda Brisk", "Farmer");
+            Npc(c, "grubb", "Grubb", "A very small goblin");
+
+            HenThief(c);
 
             // ---- The Lantern in the Reeds (Hollow Marsh) ----
             var q = c.AddQuest(new QuestDef
@@ -581,6 +593,85 @@ namespace Rovlem
                 Say("maren", "You found him. And you kept him in a box.", "keep"),
                 Say(you, "The lantern was too strong to waste.", "keep"),
                 Say("maren", "Take the ferry when you like. I'll be on the far side.", "keep")).Button = "Farewell";
+        }
+
+        /// <summary>The Hen Thief (Town Outskirts): the first quest, for brand-new players. Every step is level 1-5.</summary>
+        static void HenThief(GameContent c)
+        {
+            const string you = DialogueLine.Player;
+            var q = c.AddQuest(new QuestDef
+            {
+                Id = "hen_thief", Name = "The Hen Thief", Giver = "odda", AreaId = "town_outskirts", Xp = 400,
+                Summary = "Something keeps stealing Farmer Odda's hens. Six gone this week, and nobody's seen a thing.",
+            });
+            q.Requires.Add(Requirement.AreaOpen("town_outskirts"));
+            q.Requires.Add(Requirement.Skill("foraging", 5));
+            q.Reward.Coins = 300;
+            q.Reward.NodeSkillId = "foraging";
+            q.Reward.NodeId = "henhouse";
+
+            Step(q, "oddas_hens", QuestStepKind.Talk, "Hear Odda out", 100,
+                "Farmer Odda has lost six hens. Feathers by the fence, small muddy footprints. I said I'd find the thief.",
+                Say("odda", "You! You look like you can hit things. Someone's taking my hens."),
+                Say("odda", "Six this week. No blood, no noise. Just feathers by the fence and footprints, little ones, like a child's. Muddy."),
+                Say(you, "A fox?"),
+                Say("odda", "Foxes don't wear boots. Follow the feathers. I'll be here, counting what's left.")).Button = "I'll find them";
+
+            var trail = Step(q, "follow_feathers", QuestStepKind.Node, "Follow the feathers (Foraging)", 200,
+                "The feathers led through the hedges to a burrow under the old mill. It smells of hen and of something worse.",
+                Say("odda", "They go off toward the old mill. Mind the nettles."));
+            trail.Node = QuestNode(c, q, "foraging", "quest_follow_feathers", "Follow the Feathers", 1, 3.0, 10);
+            trail.Count = 60;
+
+            var bait = Step(q, "bait_trail", QuestStepKind.Bring, "Bait the trail with 10 cooked shrimp", 150,
+                "I left a trail of shrimp from the burrow to the coop. Whatever it is, it was hungry enough to sniff at it.",
+                Say(you, "Whatever lives in that burrow eats well. Hens, mostly. I'll give it something easier to find."),
+                Say("odda", "Shrimp? It'll stink the whole yard out. Fine. Anything."));
+            bait.Items.Add(new ItemStack("shrimp", 10));
+            bait.Button = "Hand in";
+
+            var watch = Step(q, "stake_out", QuestStepKind.Node, "Stake out the coop (Thieving)", 200,
+                "I hid in the straw until the thief came for the shrimp: a goblin, barely knee-high, with a sack bigger than he is.",
+                Say(you, "Now I wait in the straw and keep very still."));
+            watch.Node = QuestNode(c, q, "thieving", "quest_stake_out", "Stake out the Coop", 1, 3.0, 10);
+            watch.Count = 60;
+            watch.KeyItem = "A sack of feathers";
+
+            var grubb = c.AddQuestBoss(new MonsterDef { Id = "grubb", Name = "Grubb", Hitpoints = 90, MaxHit = 30, AttackLevel = 4, DefenceLevel = 3, AttackSeconds = 3.2 }, "town_outskirts");
+            grubb.Drops.Add(new Drop("coins", 20, 60));
+            grubb.Drops.Add(new Drop("bar_bronze", 1, 2));
+            var fight = Step(q, "corner_grubb", QuestStepKind.Boss, "Corner the thief", 300,
+                "I beat the goblin. His name is Grubb, and he says the hens were for his mum.",
+                Say("grubb", "Not my shrimp! Finders keepers!"),
+                Say(you, "And the hens?"),
+                Say("grubb", "Also finders keepers!"));
+            fight.Boss = grubb;
+
+            var choice = Step(q, "grubb_choice", QuestStepKind.Choice, "Decide what to do with Grubb", 50, null,
+                Say("grubb", "Don't tell the farmer. She has a pitchfork. I'll go away. Or I can work! I'm very good at finding eggs."),
+                Say(you, "He could go home to the hills. Or Odda could use a hand who knows every hiding place in her yard."));
+            var packing = new QuestChoice
+            {
+                Id = "packing", Label = "Send him packing", Hint = "Grubb goes home and the hens come back. +3% Cooking speed for good.",
+                Journal = "I sent Grubb back to the hills. By morning, three of the hens had wandered home on their own.",
+            };
+            packing.Reward.SpeedSkillId = "cooking";
+            packing.Reward.Speed = 0.03;
+            var stay = new QuestChoice
+            {
+                Id = "stay", Label = "Let him stay as a farmhand", Hint = "Grubb works for Odda and gives you his lucky tooth: +2 accuracy, +2 strength (amulet).",
+                Journal = "Grubb works for Odda now. He gave me his lucky tooth. He says it's lucky because it fell out on its own.",
+            };
+            stay.Reward.Items.Add(new ItemStack("grubbs_tooth", 1));
+            choice.Choices.Add(packing);
+            choice.Choices.Add(stay);
+
+            Step(q, "back_to_odda", QuestStepKind.Talk, "Return to Odda", 100,
+                "Back at the farm. Odda says I can gather feathers in her henhouse whenever I like.",
+                Say("odda", "A goblin. A tiny one. Well. At least he's gone, and some of the girls found their own way home.", "packing"),
+                Say("odda", "A goblin farmhand. He found nine eggs I didn't know I had, and he's eaten four of them.", "stay"),
+                Say("grubb", "Only the small ones!", "stay"),
+                Say("odda", "The henhouse is yours to pick over, feathers and all. Thank you.")).Button = "Farewell";
         }
 
         /// <summary>
