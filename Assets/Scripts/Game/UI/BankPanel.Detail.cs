@@ -59,6 +59,14 @@ namespace Rovlem.Unity.UI
             detailCard = Ui.Div("item-detail-card");
             detail.Add(detailCard);
             FillDetailCard();
+            if (item.Contents != null && game.State.Bank.Count(item.Id) > 0)
+            {
+                // Searching is the default use (no skill needed, worth more than selling), so it comes first.
+                var search = Ui.Div("row", "sell-row", "detail-search-row");
+                search.Add(Ui.Btn("Search 1", () => { toasts.Search(game, item.Id, 1); dirty = detailDirty = true; }, "btn-primary"));
+                search.Add(Ui.Btn("Search all", () => { toasts.Search(game, item.Id, game.State.Bank.Count(item.Id)); dirty = detailDirty = true; }, "btn-primary"));
+                detail.Add(search);
+            }
             if (openWiki != null) detail.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
             if (game.IsBankPlaceholder(item.Id))
             {
@@ -123,14 +131,6 @@ namespace Rovlem.Unity.UI
                     else toasts.Show(reason, "toast-danger");
                     dirty = detailDirty = true;
                 }, "btn-primary", "btn-small"));
-            }
-            if (item.Contents != null && game.State.Bank.Count(item.Id) > 0)
-            {
-                // Searching is the default use: no skill needed, and it's worth more than selling.
-                var search = Ui.Div("row", "sell-row");
-                search.Add(Ui.Btn("Search 1", () => { toasts.Search(game, item.Id, 1); dirty = detailDirty = true; }, "btn-primary", "btn-small"));
-                search.Add(Ui.Btn("Search all", () => { toasts.Search(game, item.Id, game.State.Bank.Count(item.Id)); dirty = detailDirty = true; }, "btn-primary", "btn-small"));
-                detail.Add(search);
             }
             if (item.Category != ItemCategory.Currency && !locked && game.State.Bank.Count(item.Id) > 0)
             {
