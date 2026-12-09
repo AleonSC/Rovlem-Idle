@@ -640,6 +640,7 @@ namespace Rovlem.Unity.UI
 
             if (shown != null) shown.Refresh();
             toasts.Refresh();
+            gainFeed.Refresh();
             modal.Refresh();
             dev.Refresh();
         }

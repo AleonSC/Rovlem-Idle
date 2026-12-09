@@ -36,6 +36,8 @@ namespace Rovlem.Unity.UI
             Switch(display, "Level-up toasts", "Pop-ups for new skill levels.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
             Switch(display, "Queue toasts", "Pop-ups when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
             Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
+            Choice(display, "Item pop-up corner", "Where the item pop-ups appear.", Settings.GainPopupCorners,
+                () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);
 
             var sound = Card(scroll, "Sound");
             Switch(sound, "Mute everything", "Silences music and effects.", () => Settings.Muted, v => Settings.Muted = v);
@@ -100,6 +102,29 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(state, on ? "On" : "Off");
             };
             pill.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); });
+            refreshAll += show;
+            show();
+            card.Add(row);
+        }
+
+        /// <summary>A row with a label, a hint and one button per option; the chosen one is lit.</summary>
+        void Choice(VisualElement card, string label, string hint, string[] options, Func<int> get, Action<int> set)
+        {
+            var row = Ui.Div("row", "settings-row");
+            var col = Ui.Div("header-col");
+            col.Add(Ui.Text(label, "settings-label"));
+            col.Add(Ui.Text(hint, "dim", "small"));
+            row.Add(col);
+            var group = Ui.Div("settings-choice");
+            var btns = new Button[options.Length];
+            for (int i = 0; i < options.Length; i++)
+            {
+                int n = i;
+                btns[i] = Ui.Btn(options[i], () => { set(n); refreshAll(); }, "btn-ghost", "btn-small", "settings-choice-btn");
+                group.Add(btns[i]);
+            }
+            row.Add(group);
+            Action show = () => { int v = get(); for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == v); };
             refreshAll += show;
             show();
             card.Add(row);

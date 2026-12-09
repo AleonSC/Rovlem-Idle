@@ -16,12 +16,16 @@ namespace Rovlem.Unity
         static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, muted;
         static float masterVolume, musicVolume, sfxVolume;
         static string menuBackground;
+        static int gainPopupCorner;
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
         public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
         public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
         public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
+        /// <summary>Corner for item pop-ups: 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
+        public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, 3); PlayerPrefs.SetInt(Key("gainPopupCorner"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
+        public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
         /// <summary>0..1</summary>
         public static float MasterVolume { get { return masterVolume; } set { masterVolume = Mathf.Clamp01(value); SetF("masterVolume", masterVolume); } }
@@ -39,7 +43,7 @@ namespace Rovlem.Unity
         public static string MenuBackground { get { return menuBackground; } set { menuBackground = value ?? DefaultMenuBackground; SetS("menuBackground", menuBackground); } }
         public const string DefaultMenuBackground = Rovlem.Unity.UI.ProfileScreen.SceneBackground;
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "muted", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "gainPopupCorner", "muted", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -49,6 +53,7 @@ namespace Rovlem.Unity
             levelToasts = Get("levelToasts", true);
             queueToasts = Get("queueToasts", true);
             lootPopups = Get("lootPopups", true);
+            gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupCorner"), 0), 0, 3);
             muted = Get("muted", false);
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);
