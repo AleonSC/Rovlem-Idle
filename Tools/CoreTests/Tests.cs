@@ -130,6 +130,7 @@ static class Tests
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
+        Run("ItemGained fires for gains, not moves", ItemGainedEvent);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -2570,6 +2571,26 @@ static class Tests
             "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
             "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
             Check(errors.Contains(want), "expected: " + want);
+    }
+
+    static void ItemGainedEvent()
+    {
+        var g = NewGame();
+        var got = new Dictionary<string, long>();
+        g.ItemGained += (id, n) => { long c; got.TryGetValue(id, out c); got[id] = c + n; };
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+        g.Tick(30);
+        g.StopAction();
+        long logs = g.State.Bank.Count("log_normal");
+        Check(logs > 0 && got.ContainsKey("log_normal") && got["log_normal"] == logs, "every log reported: " + logs);
+        long coins = g.SellItem("log_normal", 1);
+        Check(coins > 0 && got.ContainsKey(ItemIds.Coins) && got[ItemIds.Coins] == coins, "sale coins reported");
+
+        got.Clear();
+        g.State.Bank.Add("bronze_sword", 2);
+        Check(g.Equip("bronze_sword", out why) && g.Equip("bronze_sword", out why) && g.Unequip(EquipSlot.Weapon), "equip moves");
+        Check(got.Count == 0, "equip moves aren't gains");
     }
 
     static void GearEquip()

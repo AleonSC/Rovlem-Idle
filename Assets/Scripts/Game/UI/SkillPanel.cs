@@ -20,6 +20,7 @@ namespace Rovlem.Unity.UI
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly WorkScene scene;
+        readonly ForemanBar foreman;
         readonly Label boostText;
         // Thieving: HP and food, since getting caught hurts.
         readonly bool hasTheft;
@@ -58,6 +59,9 @@ namespace Rovlem.Unity.UI
 
             scene = new WorkScene(game, skill);
             if (scene.Available) Root.Add(scene.Root);
+            // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
+            foreman = new ForemanBar(game, skill, toasts);
+            if (foreman.Available) Root.Add(foreman.Root);
 
             foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
             if (hasTheft)
@@ -193,6 +197,7 @@ namespace Rovlem.Unity.UI
             foreach (var c in cards) c.Refresh(ss, headChanged);
             foreach (var g in groups) g.Refresh(ss, headChanged);
             scene.Refresh();
+            foreman.Refresh();
         }
 
         long UpgradeLevels()

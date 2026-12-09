@@ -45,6 +45,7 @@ namespace Rovlem.Unity.UI
         Panel shown;
 
         readonly Toasts toasts;
+        readonly GainFeed gainFeed;
         readonly OfflineModal modal;
         readonly VisualElement windowHost;
         readonly Label dailyBadge;
@@ -207,6 +208,8 @@ namespace Rovlem.Unity.UI
             Root.Add(achievementFx.Root);
             toasts = new Toasts();
             Root.Add(toasts.Root);
+            gainFeed = new GainFeed();
+            Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
             windowHost = Ui.Div("window-host");
@@ -267,6 +270,7 @@ namespace Rovlem.Unity.UI
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
             HoverCard.Bind(g);
             dev.Bind(g);
+            gainFeed.Bind(g);
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
             shown = null;
