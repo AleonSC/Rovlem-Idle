@@ -28,8 +28,7 @@ namespace Rovlem.Unity.UI
 
             var hero = Ui.Div("profile-hero");
             var brand = Ui.Div("brand");
-            brand.Add(Ui.Text("ROVLEM", "brand-title"));
-            brand.Add(Ui.Text("an idle adventure", "brand-subtitle"));
+            brand.Add(Ui.Text("LEMROV", "brand-title"));
             hero.Add(brand);
             var showcase = Ui.Div("hero-showcase");
             var stage = Ui.Div("hero-stage");

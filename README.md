@@ -1,4 +1,4 @@
-# Rovlem Idle
+# Lemrov
 
 Idle game with skills, mastery, a shared bank, idle combat and offline progress. Unity 6 (`6000.6.7f1`).
 

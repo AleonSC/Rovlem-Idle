@@ -1,4 +1,4 @@
-# Rovlem Idle
+# Lemrov
 
 Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fit, how to add things).
 
