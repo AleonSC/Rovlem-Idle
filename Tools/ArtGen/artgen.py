@@ -2234,6 +2234,23 @@ def mushroom():
     return draw
 
 
+def weeds():
+    """Foraging junk: a limp, yellowing clump of weeds with clods of dirt on the roots."""
+    stem, dry = hexc("#7a8a4a"), hexc("#a89a4a")
+
+    def draw(c):
+        c.ellipse(0.24, 0.74, 0.76, 0.90, hexc("#5a4030"))  # dirt clod
+        c.circle(0.34, 0.80, 0.06, hexc("#6a4c38"))
+        c.circle(0.62, 0.82, 0.05, hexc("#4a3426"))
+        for x, top, lean, col in ((0.34, 0.34, -0.16, stem), (0.44, 0.22, -0.04, dry), (0.52, 0.28, 0.10, stem),
+                                  (0.60, 0.40, 0.20, dry), (0.40, 0.46, -0.24, shade(stem, 0.8))):
+            c.line([(0.50, 0.78), (x, 0.56), (x + lean, top)], col, 0.04)
+            c.poly([(x + lean * 0.5, (0.56 + top) / 2), (x + lean * 0.5 + 0.08, (0.56 + top) / 2 + 0.04), (x + lean * 0.5, (0.56 + top) / 2 + 0.06)], shade(col, 0.85))
+        for x, y in ((0.30, 0.86), (0.48, 0.88), (0.66, 0.86)):
+            c.line([(x, y), (x - 0.04, y + 0.06)], hexc("#c9b48a"), 0.015)  # roots
+    return draw
+
+
 def _tuft(c, x, h, stem, flower=None, lean=0.0):
     """One stalk of a plant: a slanted line from the ground, an optional flower head."""
     top = (x + lean, 0.86 - h)
@@ -2559,6 +2576,7 @@ SUBJECTS = {
     "bowstring": ("Items", bowstring()),
     "wild_berries": ("Items", berries()),
     "mushroom": ("Items", mushroom()),
+    "weeds": ("Items", weeds()),
     "flax_patch": ("Nodes", flax_plants()),
     "berry_bush": ("Nodes", bush("#c2384a")),
     "nesting_hedge": ("Nodes", bush(None, leaf="#3f6b3a", feathers=True)),
@@ -2709,6 +2727,18 @@ def ui_assets():
             if ch != ".":
                 heart.putpixel((x, y), {"R": hexc("#c9566b"), "D": hexc("#93384b"), "W": hexc("#f3a3b0")}[ch])
     heart.save(os.path.join(d, "icon_hit.png"))
+    # Foraging stat icons (node cards): 7x7 junk weed (junk chance) and red cross (lost pick chance).
+    for name, rows, pal in (
+            ("icon_junk", ["...G...", ".G.G.G.", "..GGG..", "G.DGD.G", ".GGGGG.", "..BBB..", ".BBBBB."],
+             {"G": hexc("#8a9a5a"), "D": hexc("#5f6a3a"), "B": hexc("#6a5038")}),
+            ("icon_lost", ["R.....R", "RR...RD", ".RR.RD.", "..RRD..", ".RRDRR.", "RRD..RR", "RD....R"],
+             {"R": hexc("#d85a4a"), "D": hexc("#93384b")})):
+        icon = Image.new("RGBA", (7, 7))
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    icon.putpixel((x, y), pal[ch])
+        icon.save(os.path.join(d, name + ".png"))
 
 
 # ---------------------------------------------------------------- background tiles

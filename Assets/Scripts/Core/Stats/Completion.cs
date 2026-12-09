@@ -50,8 +50,11 @@ namespace Rovlem
             var list = new List<string>();
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
+                {
                     foreach (var o in n.Outputs)
                         if (o.ItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
+                    if (n.Forage != null && n.Forage.JunkItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name + " (junk)");
+                }
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);

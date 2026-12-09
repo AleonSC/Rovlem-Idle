@@ -316,6 +316,7 @@ item totem_willow
 item totem_yew
 item troll_club
 item trout
+item weeds
 item wild_berries
 item wraith_blade
 item wyvern_shield
