@@ -1470,8 +1470,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-total { width: 80px; -unity-text-align: middle-right; margin-right: 10px; }
 .sell-row-item .btn-small { margin-left: 4px; min-width: 40px; }
 .sell-counter { flex-direction: row; align-items: center; margin-right: 6px; }
-.sell-row-item .btn-small.sell-step { min-width: 32px; -unity-font-style: bold; }
-.sell-amount { width: 84px; margin: 0 0 0 4px; }
+.sell-row-item .btn-small.sell-step { min-width: 0; margin-left: 2px; padding-left: 6px; padding-right: 6px; font-size: 12px; -unity-font-style: bold; }
+.sell-amount { width: 84px; margin: 0 2px 0 4px; }
 .sell-amount .unity-base-text-field__input { -unity-text-align: middle-center; }
 .sell-row-item .btn-small.sell-go { min-width: 110px; }
 .app.portrait .sell-row-item { flex-wrap: wrap; }
