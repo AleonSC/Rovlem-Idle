@@ -270,10 +270,22 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .profile-hero {
     flex-grow: 1; flex-shrink: 1; justify-content: space-between; padding: 64px 80px 80px 80px;
     background-color: var(--bg-deep);
-    background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
-    -unity-background-image-tint-color: var(--hero-wall-tint);
     border-right-width: 1px; border-color: var(--border-dark);
 }
+/* The hero's backdrop: ProfileScreen puts the picked background's ".bg-swatch.<id>" (Background cosmetics, below) on
+   a full-size layer; the keep wall keeps its darker, larger title-screen look. */
+.menu-bg.bg-swatch {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
+    border-width: 0; border-radius: 0; background-color: var(--bg-deep);
+}
+.menu-bg.bg-swatch.bg_keep_wall { background-size: 128px 64px; -unity-background-image-tint-color: var(--hero-wall-tint); }
+.menu-bg-picker {
+    position: absolute; top: 20px; right: 24px; flex-direction: row; align-items: center; padding: 4px 6px 4px 12px;
+    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.menu-bg-label { font-size: 11px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; margin-right: 6px; }
+.menu-bg-name { font-size: 13px; color: var(--text); width: 130px; -unity-text-align: middle-center; }
+.btn.menu-bg-arrow { margin: 0; width: 32px; height: 32px; padding: 0; font-size: 18px; }
 .brand { align-items: flex-start; }
 .brand-title { font-size: 64px; -unity-font-style: bold; color: var(--gold); letter-spacing: 14px; text-shadow: 0 4px 0 var(--brand-shadow); }
 
@@ -352,7 +364,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
 .splash-tip { font-size: 13px; color: var(--text-dim); margin-top: 14px; opacity: 0; }
 
-/* Keep doors: each half shows its part of one full-width wall, so they meet without a seam. */
+/* Keep doors: each half shows its part of one full-width wall; an iron band with rivets runs down each inner edge,
+   and the two meet as the seam (a dark gap between gold-rimmed bands). */
 .door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
 .door-left { left: 0; }
 .door-right { right: 0; }
@@ -363,6 +376,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .door-left .door-wall { left: 0; }
 .door-right .door-wall { left: -100%; }
+.door-edge {
+    position: absolute; top: 0; bottom: 0; width: 18px; justify-content: space-around; align-items: center;
+    background-color: var(--panel-3); border-color: var(--gold-dark);
+}
+.door-left .door-edge { right: 0; border-left-width: 2px; border-right-width: 1px; border-right-color: var(--bg-deep); }
+.door-right .door-edge { left: 0; border-right-width: 2px; border-left-width: 1px; border-left-color: var(--bg-deep); }
+.door-rivet { width: 6px; height: 6px; border-radius: 3px; background-color: var(--gold-dark); border-bottom-width: 1px; border-color: var(--brand-shadow); }
 .door-seal {
     position: absolute; left: 50%; top: 9%; width: 112px; height: 112px; margin-left: -56px;
     align-items: center; justify-content: center; border-radius: 56px;
@@ -1134,7 +1154,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait { font-size: 14px; }
 .portrait .profile-screen { flex-direction: column; }
 .portrait .profile-hero { flex-grow: 0; padding: 32px 20px 24px 20px; border-right-width: 0; border-bottom-width: 1px; }
-.portrait .brand { align-items: center; margin-bottom: 18px; }
+.portrait .brand { align-items: center; margin-bottom: 18px; margin-top: 30px; }
+.portrait .menu-bg-picker { top: 10px; right: 10px; }
 .portrait .brand-title { font-size: 44px; letter-spacing: 8px; }
 .portrait .hero-showcase { flex-direction: column; align-items: center; }
 .portrait .hero-stage { width: 128px; height: 128px; margin: 0 0 10px 0; }

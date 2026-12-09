@@ -10,8 +10,9 @@ namespace Rovlem.Unity.UI
     /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
     /// <list type="bullet">
     /// <item>Launch splash: embers, LEMROV letters dropping in, a blocky loading bar, then a fade to the profile screen.</item>
-    /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close, the profile loads behind them,
-    /// a seal and "Welcome back" show (with the offline report, if there is one), then the doors open on the game.</item>
+    /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close (grinding, then a thud and a small
+    /// shake; an iron-banded seam where they meet), the profile loads behind them, a seal and "Welcome back" show
+    /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
     /// </list>
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
     /// from <see cref="Tick"/> (USS can't keyframe); the look is in Rovlem.uss ("Transitions"). Click skips the splash.
@@ -30,6 +31,7 @@ namespace Rovlem.Unity.UI
         // Doors
         enum Doors { Idle, Closing, Shut, Opening }
         const float DoorSeconds = 0.5f;
+        const float ShakeSeconds = 0.22f, ShakePixels = 6f;
         readonly VisualElement doorLeft, doorRight, seal, info, rows, barFill;
         readonly Label title, subtitle;
         readonly Button collect;
@@ -71,7 +73,8 @@ namespace Rovlem.Unity.UI
             Ui.Show(splash, false);
             Root.Add(splash);
 
-            // ---- Doors: each half holds a double-width wall, offset so the two halves read as one wall (no seam). ----
+            // ---- Doors: each half holds a double-width wall, offset so the bricks line up, and an iron band on its
+            // inner edge: the two bands meet in the middle as the seam. ----
             doorLeft = Door("door-left");
             doorRight = Door("door-right");
             Root.Add(doorLeft);
@@ -102,6 +105,9 @@ namespace Rovlem.Unity.UI
         {
             var d = Ui.Div("door", side);
             d.Add(Ui.Div("door-wall"));
+            var edge = Ui.Div("door-edge");
+            for (int i = 0; i < 4; i++) edge.Add(Ui.Div("door-rivet"));
+            d.Add(edge);
             return d;
         }
 
@@ -149,6 +155,7 @@ namespace Rovlem.Unity.UI
             enterNew = isNew;
             load = loadProfile;
             SetPhase(Doors.Closing);
+            Sound("shutter_close");
             Root.pickingMode = PickingMode.Position;
             Ui.Show(doorLeft, true);
             Ui.Show(doorRight, true);
@@ -166,6 +173,10 @@ namespace Rovlem.Unity.UI
                     if (t >= DoorSeconds) Shut();
                     break;
                 case Doors.Shut:
+                    // The slam: both halves jolt sideways and settle.
+                    float shake = t < ShakeSeconds ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
+                    doorLeft.style.translate = new Translate(shake, 0);
+                    doorRight.style.translate = new Translate(shake, 0);
                     float pop = Clamp01(t / 0.25f);
                     seal.style.scale = new Scale(Vector2.one * BackOut(pop));
                     info.style.opacity = Clamp01((t - 0.1f) / 0.25f);
@@ -200,7 +211,7 @@ namespace Rovlem.Unity.UI
         {
             bool ok = load != null && load();
             load = null;
-            if (!ok) { SetPhase(Doors.Opening); return; }
+            if (!ok) { SetPhase(Doors.Opening); Sound("shutter_open"); return; }
 
             // The doors show the offline report in place of the "Welcome back" modal.
             var report = runner.PendingOfflineReport;
@@ -229,7 +240,10 @@ namespace Rovlem.Unity.UI
         {
             if (doors != Doors.Shut) return;
             SetPhase(Doors.Opening);
+            Sound("shutter_open");
         }
+
+        static void Sound(string name) { if (AudioManager.Instance != null) AudioManager.Instance.Play(name, 0.9f, 0.02f); }
 
         void BuildRows(OfflineReport r)
         {

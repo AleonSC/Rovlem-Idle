@@ -15,6 +15,7 @@ namespace Rovlem.Unity
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
         static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, muted;
         static float masterVolume, musicVolume, sfxVolume;
+        static string menuBackground;
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
         public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
@@ -26,7 +27,11 @@ namespace Rovlem.Unity
         public static float MusicVolume { get { return musicVolume; } set { musicVolume = Mathf.Clamp01(value); SetF("musicVolume", musicVolume); } }
         public static float SfxVolume { get { return sfxVolume; } set { sfxVolume = Mathf.Clamp01(value); SetF("sfxVolume", sfxVolume); } }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume" };
+        /// <summary>Background cosmetic id shown behind the title screen (any background, owned or not).</summary>
+        public static string MenuBackground { get { return menuBackground; } set { menuBackground = value ?? DefaultMenuBackground; SetS("menuBackground", menuBackground); } }
+        public const string DefaultMenuBackground = "bg_keep_wall";
+
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -39,6 +44,7 @@ namespace Rovlem.Unity
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);
             sfxVolume = GetF("sfxVolume", 0.8f);
+            menuBackground = PlayerPrefs.GetString(Key("menuBackground"), DefaultMenuBackground);
             Format.FullNumbers = fullNumbers;
         }
 
@@ -54,6 +60,7 @@ namespace Rovlem.Unity
         static bool Get(string k, bool def) { return PlayerPrefs.GetInt(Key(k), def ? 1 : 0) == 1; }
         static float GetF(string k, float def) { return Mathf.Clamp01(PlayerPrefs.GetFloat(Key(k), def)); }
         static void Set(string k, bool v) { PlayerPrefs.SetInt(Key(k), v ? 1 : 0); PlayerPrefs.Save(); if (Changed != null) Changed(); }
+        static void SetS(string k, string v) { PlayerPrefs.SetString(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
         static void SetF(string k, float v) { PlayerPrefs.SetFloat(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
     }
 }
