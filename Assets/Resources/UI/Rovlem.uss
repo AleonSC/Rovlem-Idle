@@ -1321,18 +1321,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .overtime-card .buy-wrap { align-self: center; }
 .portrait .overtime-card { flex-wrap: wrap; }
 .portrait .overtime-icon { width: 48px; height: 48px; }
-/* Foreman: status and a node picker under Overtime once hired (ShopPanel.BuildForeman). */
-.foreman-card { margin-top: 12px; }
-.foreman-card.active { border-color: var(--gold); }
-.foreman-head { align-items: center; }
-.foreman-icon { width: 64px; height: 64px; flex-shrink: 0; }
-.foreman-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px; }
-.foreman-col .dim { white-space: normal; margin-top: 2px; }
-.foreman-status { margin-top: 6px; color: var(--text-dim); }
-.foreman-card.active .foreman-status { color: var(--gold); -unity-font-style: bold; }
-.foreman-nodes { flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
+/* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
+.foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
+.foreman-bar.active { border-color: var(--gold); }
+.foreman-icon { width: 48px; height: 48px; flex-shrink: 0; }
+.foreman-col { width: 220px; flex-shrink: 0; margin: 0 12px; }
+.foreman-status { margin-top: 2px; color: var(--text-dim); white-space: normal; }
+.foreman-bar.active .foreman-status { color: var(--gold); -unity-font-style: bold; }
+.foreman-nodes { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-shrink: 1; }
 .foreman-node {
-    width: 56px; height: 56px; margin: 0 6px 6px 0; align-items: center; justify-content: center;
+    width: 48px; height: 48px; margin: 3px 6px 3px 0; align-items: center; justify-content: center;
     border-width: 2px; border-radius: 6px; border-color: var(--border); background-color: var(--panel-2);
 }
 .foreman-node:hover { border-color: var(--gold-dark); }
@@ -1340,8 +1338,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .foreman-node.locked { opacity: 0.45; }
 .foreman-node-icon { width: 32px; height: 32px; }
 .foreman-node .level-badge { left: auto; top: auto; right: -2px; bottom: -2px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
-.portrait .foreman-head { flex-wrap: wrap; }
-.portrait .foreman-icon { width: 48px; height: 48px; }
+.foreman-home { flex-shrink: 0; margin-left: 6px; }
+.portrait .foreman-col { width: auto; flex-grow: 1; }
+.portrait .foreman-nodes { width: 100%; margin-top: 6px; }
 .shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
 .shop-strip:first-child { border-top-width: 0; }
 .shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }
