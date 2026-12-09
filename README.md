@@ -91,7 +91,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   run as offline time too.
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
   of training whatever the node, and can only drop once. Combat attacks roll for the style skill's pet and the
-  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. No visuals yet beyond the icon.
+  Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
+  owned pet sits beside the player and hops on each of their hits (see Work scene).
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
@@ -304,6 +305,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
+  - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
+    (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
+    and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
+    shows a banner across the top of the scene (`.scene-banner`). Not during offline catch-up.
   - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
