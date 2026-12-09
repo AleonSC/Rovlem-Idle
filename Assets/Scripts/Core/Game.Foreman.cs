@@ -55,11 +55,9 @@ namespace Rovlem
             var skill = Content.Skill(skillId);
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node";
-            if (!HasForeman(skillId)) return "Hire a foreman first";
-            if (!ForemanCanWork(node)) return "A foreman can't work this";
-            if (!Quests.NodeOpen(State, node)) return "Finish its quest first";
-            if (State.Level(skillId) < node.LevelRequired) return "Requires " + skill.Name + " level " + node.LevelRequired;
-            return null;
+            if (!HasForeman(skillId)) return "Hire a " + skill.ForemanWord + " first";
+            if (!ForemanCanWork(node)) return "A " + skill.ForemanWord + " can't work this";
+            return Ranks.NodeLock(Content, State, node);
         }
 
         /// <summary>Send the skill's foreman to a node (a new node starts a fresh trip). nodeId null sends them home.</summary>
@@ -84,7 +82,7 @@ namespace Rovlem
         {
             if (!HasForeman(skillId)) return null;
             var node = ForemanNode(skillId);
-            return ForemanCanWork(node) && State.Level(skillId) >= node.LevelRequired ? node : null;
+            return ForemanCanWork(node) && Ranks.NodeLock(Content, State, node) == null ? node : null;
         }
 
         /// <summary>The skill being trained right now, or null (idle, combat).</summary>

@@ -81,6 +81,12 @@ namespace Rovlem
         /// <summary>The picked spell ran out of glyphs mid-fight (once per run-out): attacks go on with the plain staff.</summary>
         public event Action<SpellDef> SpellOut;
         internal void RaiseSpellOut(SpellDef sp) { if (SpellOut != null) SpellOut(sp); }
+        /// <summary>
+        /// (itemId, count) arrived in the bank from any source: drops, crafting, sales, rewards, Exchange buys.
+        /// Not raised for moves (unequipping) or loading a save.
+        /// </summary>
+        public event Action<string, long> ItemGained;
+        internal void RaiseItemGained(string itemId, long count) { if (count > 0 && ItemGained != null) ItemGained(itemId, count); }
 
         /// <summary>Clock for dates (achievements, pets, the daily reset). Offline catch-up points it at simulated time.</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -91,6 +97,7 @@ namespace Rovlem
             State = state;
             Rng = rng ?? new SystemRng();
             Areas.Refresh(content, state);
+            if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             RestoreAction();
         }
 
@@ -106,12 +113,8 @@ namespace Rovlem
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
             if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
-            if (!Quests.NodeOpen(State, node))
-            {
-                var q = Content.Quest(node.RequiresQuest);
-                return "Finish the quest " + (q != null ? q.Name : node.RequiresQuest) + " first";
-            }
-            if (State.Level(skillId) < node.LevelRequired) return "Requires " + skill.Name + " level " + node.LevelRequired;
+            var locked = Ranks.NodeLock(Content, State, node);
+            if (locked != null) return locked;
             if (!HasInputs(node)) return "Missing materials";
             return null;
         }
@@ -188,6 +191,7 @@ namespace Rovlem
             }
             // Time nothing ran (idle, or the action stopped part-way): foremen still work.
             if (left > 1e-12) TickForemen(left, TrainingSkill());
+            TickExchange(dt);
 
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).
@@ -213,6 +217,7 @@ namespace Rovlem
                 if (a.RewardCoins > 0)
                 {
                     State.Bank.Add(ItemIds.Coins, a.RewardCoins);
+                    RaiseItemGained(ItemIds.Coins, a.RewardCoins);
                     State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
                 }
                 if (AchievementUnlocked != null) AchievementUnlocked(a);
@@ -331,6 +336,17 @@ namespace Rovlem
                 if (State.Areas.Add(a.Id) && AreaOpened != null) AreaOpened(a);
         }
 
+        /// <summary>Dev tool: every skill at Master rank (no workplace or fee).</summary>
+        public void DevMasterAll()
+        {
+            foreach (var sk in Content.SkillList)
+                if (sk.HasRanks && Ranks.Of(State, sk.Id) < sk.Ranks.Count - 1)
+                {
+                    State.Ranks[sk.Id] = sk.Ranks.Count - 1;
+                    if (RankClaimed != null) RankClaimed(sk.Id, sk.Ranks[sk.Ranks.Count - 1]);
+                }
+        }
+
         /// <summary>
         /// Dev tool: put items straight in the bank. Not counted as obtained (completion log, statistics);
         /// tracked under "dev.spawned.&lt;id&gt;" instead. Negative counts remove.
@@ -380,6 +396,7 @@ namespace Rovlem
             if (count <= 0) return;
             State.Bank.Add(itemId, count);
             State.Stats.Add(Stat.ItemGained(itemId), count);
+            RaiseItemGained(itemId, count);
         }
 
         /// <summary>

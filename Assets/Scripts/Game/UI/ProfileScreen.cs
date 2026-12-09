@@ -7,14 +7,24 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Title screen. Left: the selected adventurer, large (sprite, total level, best skills, Continue).
-    /// Right: one slot per profile (click to select, ✕ to delete with confirm), a new-profile slot, then empty slots.
-    /// Behind the hero: any Background cosmetic (moving ones included), picked with the arrows top right and kept in
-    /// <see cref="Settings.MenuBackground"/> (device setting, so it shows before a profile loads).
-    /// Look: "Profile screen" in Rovlem.uss; portrait stacks the two halves.
+    /// Title screen. Left column: the "LEMROV." wordmark, one slot per profile (click to select, ✕ to delete with confirm),
+    /// a "+ New adventurer" slot (opens a name field), then the selected adventurer's card (total level, best skills,
+    /// activity, Continue). Right: the adventurer, large.
+    /// Backdrop: by default the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
+    /// swinging at the node, as in <see cref="WorkScene"/>); or any Background cosmetic, picked with the arrows top right
+    /// and kept in <see cref="Settings.MenuBackground"/> (device setting, so it shows before a profile loads). Without
+    /// scene art (idle, combat) the scene falls back to the default cosmetic and the standing sprite.
+    /// Look: "Profile screen" in Rovlem.uss; portrait puts the adventurer above the column.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {
+        /// <summary><see cref="Settings.MenuBackground"/> value for "the selected adventurer's activity".</summary>
+        public const string SceneBackground = "activity";
+        const string FallbackCosmetic = "bg_keep_wall";
+        // Frames are 48 px (Tools/ArtGen/anim.py); the node is drawn 26 px into the worker's frame, as in WorkScene.
+        const int Frame = 48, NodeOffset = 26;
+        const float SwingFps = 10f, IdleFps = 2f, HitFps = 12f, SwingPause = 0.6f;
+
         readonly GameRunner runner;
         readonly Transitions transitions;
         readonly VisualElement heroInfo;
@@ -23,85 +33,178 @@ namespace Rovlem.Unity.UI
         readonly Label error;
         readonly VisualElement menuBg;
         readonly FxPaint menuFx;
+        readonly VisualElement sceneBg;
         readonly Label bgName;
         readonly List<CosmeticDef> backgrounds;
+        readonly VisualElement stage, figure, heroSprite;
+        readonly AnimSprite worker, target;
         string selectedId;
         string confirmDeleteId;
+        bool creating;
+
+        // The scene's swing loop: wind up and land, the node shakes, a short pause, again.
+        Clip swing, stand, nodeIdle, nodeHit;
+        float pause = -1f;
+        int scale;
 
         public ProfileScreen(GameRunner runner, Transitions transitions) : base("screen", "profile-screen")
         {
             this.runner = runner;
             this.transitions = transitions;
 
-            var hero = Ui.Div("profile-hero");
             backgrounds = runner.Content.CosmeticsFor(CosmeticSlot.Background);
             menuBg = Ui.Div("menu-bg", "bg-swatch");
             menuBg.pickingMode = PickingMode.Ignore;
             menuFx = new FxPaint(menuBg, null);
-            hero.Add(menuBg);
+            Root.Add(menuBg);
+            sceneBg = Ui.Div("menu-scene");
+            sceneBg.pickingMode = PickingMode.Ignore;
+            Root.Add(sceneBg);
+            var scrim = Ui.Div("menu-scrim");
+            scrim.pickingMode = PickingMode.Ignore;
+            Root.Add(scrim);
+
+            // The adventurer: the activity's worker + node (sized to the stage in whole pixels), else the standing sprite.
+            stage = Ui.Div("hero-stage");
+            stage.pickingMode = PickingMode.Ignore;
+            stage.Add(Ui.Div("hero-glow"));
+            figure = Ui.Div("hero-figure");
+            worker = new AnimSprite(Frame, "hero-worker");
+            target = new AnimSprite(Frame, "hero-target");
+            figure.Add(worker);
+            figure.Add(target);
+            stage.Add(figure);
+            heroSprite = Art.Sprite(Art.Character("player"), 0, "Player", "hero-sprite");
+            stage.Add(heroSprite);
+            stage.RegisterCallback<GeometryChangedEvent>(e => SizeFigure());
+            Root.Add(stage);
+
+            var left = Ui.Div("profile-left");
+            // "LEMROV." pixel wordmark (Tools/ArtGen title_art).
+            var brand = Ui.Div("brand");
+            brand.Add(Ui.Div("brand-title"));
+            left.Add(brand);
+            left.Add(Ui.Div("hero-spacer")); // portrait: room for the adventurer under the wordmark
+            slotsTitle = Ui.Text("", "slots-title");
+            left.Add(slotsTitle);
+            var scroll = new Carousel("slots-scroll");
+            slots = Ui.Div("slot-list");
+            scroll.Add(slots);
+            left.Add(scroll);
+            error = Ui.Text("", "error-text");
+            left.Add(error);
+            heroInfo = Ui.Div("hero-card");
+            left.Add(heroInfo);
+            Root.Add(left);
+
             var picker = Ui.Div("menu-bg-picker");
             picker.Add(Ui.Text("BACKGROUND", "menu-bg-label"));
             picker.Add(Ui.Btn("‹", () => StepBackground(-1), "btn-ghost", "btn-small", "menu-bg-arrow"));
             bgName = Ui.Text("", "menu-bg-name");
             picker.Add(bgName);
             picker.Add(Ui.Btn("›", () => StepBackground(1), "btn-ghost", "btn-small", "menu-bg-arrow"));
-            hero.Add(picker);
-            ApplyBackground();
-            var brand = Ui.Div("brand");
-            // "LEMROV." pixel wordmark (Tools/ArtGen title_art) between two gold rules.
-            brand.Add(Ui.Div("brand-rule"));
-            brand.Add(Ui.Div("brand-title"));
-            brand.Add(Ui.Div("brand-rule"));
-            hero.Add(brand);
-            var showcase = Ui.Div("hero-showcase");
-            var stage = Ui.Div("hero-stage");
-            stage.Add(Ui.Div("hero-glow"));
-            stage.Add(Art.Sprite(Art.Character("player"), 0, "Player", "hero-sprite"));
-            showcase.Add(stage);
-            heroInfo = Ui.Div("hero-info");
-            showcase.Add(heroInfo);
-            hero.Add(showcase);
-            Root.Add(hero);
-
-            var side = Ui.Div("profile-side");
-            slotsTitle = Ui.Text("", "slots-title");
-            side.Add(slotsTitle);
-            var scroll = new Carousel("slots-scroll");
-            slots = Ui.Div("slot-list");
-            scroll.Add(slots);
-            side.Add(scroll);
-            error = Ui.Text("", "error-text");
-            side.Add(error);
-            Root.Add(side);
+            Root.Add(picker);
         }
 
-        public override void OnShow() { selectedId = null; confirmDeleteId = null; ApplyBackground(); Rebuild(); }
+        public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; Rebuild(); }
 
+        /// <summary>0 = the activity scene, 1.. = backgrounds[i - 1].</summary>
         int BackgroundIndex()
         {
             int i = backgrounds.FindIndex(b => b.Id == Settings.MenuBackground);
-            return i >= 0 ? i : Math.Max(0, backgrounds.FindIndex(b => b.Id == Settings.DefaultMenuBackground));
+            return i >= 0 ? i + 1 : 0;
         }
 
         void StepBackground(int dir)
         {
-            if (backgrounds.Count == 0) return;
-            int i = (BackgroundIndex() + dir + backgrounds.Count) % backgrounds.Count;
-            Settings.MenuBackground = backgrounds[i].Id;
+            int n = backgrounds.Count + 1;
+            int i = (BackgroundIndex() + dir + n) % n;
+            Settings.MenuBackground = i == 0 ? SceneBackground : backgrounds[i - 1].Id;
             ApplyBackground();
         }
 
-        /// <summary>One ".bg-swatch.&lt;id&gt;" class on the layer (the Appearance preview's look) plus its moving layer.</summary>
+        /// <summary>
+        /// The activity scene (when picked and the selected profile has art for it) or one ".bg-swatch.&lt;id&gt;" class on
+        /// the cosmetic layer (the Appearance preview's look) plus its moving layer.
+        /// </summary>
         void ApplyBackground()
         {
-            if (backgrounds.Count == 0) return;
-            var current = backgrounds[BackgroundIndex()];
+            int index = BackgroundIndex();
+            var p = runner.Profiles.List().Find(x => x.Id == selectedId);
+            bool scene = index == 0 && SetScene(p);
+            if (!scene) SetScene(null);
+            Root.EnableInClassList("scene-mode", scene);
+            Ui.SetText(bgName, index == 0 ? "Last activity" : backgrounds[index - 1].Name);
+
+            CosmeticDef current = null;
+            if (index > 0) current = backgrounds[index - 1];
+            else if (!scene) current = backgrounds.Find(b => b.Id == FallbackCosmetic) ?? (backgrounds.Count > 0 ? backgrounds[0] : null);
             foreach (var b in backgrounds) menuBg.EnableInClassList(b.Id, b == current);
-            menuFx.SetCosmetic(current.Id);
-            Ui.SetText(bgName, current.Name);
+            menuFx.SetCosmetic(current != null ? current.Id : null);
         }
 
-        public override void Refresh() { }
+        /// <summary>Loads the scene for the profile's activity; false (and clears it) when there's none or no art.</summary>
+        bool SetScene(ProfileSummary p)
+        {
+            swing = stand = nodeIdle = nodeHit = null;
+            UnityEngine.Texture2D bg = null;
+            var skill = p != null ? runner.Content.Skill(p.ActivitySkillId) : null;
+            var node = p != null ? runner.Content.Node(p.ActivitySkillId, p.ActivityNodeId) : null;
+            if (skill != null && node != null && skill.Verb != null)
+            {
+                bg = Art.Load("Anim", "bg_" + skill.Id);
+                swing = Clip.Load("player_" + skill.Verb);
+                stand = Clip.Load("player_" + skill.Verb + "_idle") ?? swing;
+                nodeIdle = Clip.Load(node.Id + "_idle");
+                nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
+            }
+            bool ok = bg != null && swing != null && nodeIdle != null;
+            if (!ok) swing = stand = nodeIdle = nodeHit = null;
+            sceneBg.style.backgroundImage = ok ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
+            if (ok)
+            {
+                target.Play(nodeIdle, IdleFps, true);
+                Swing();
+            }
+            return ok;
+        }
+
+        void Swing()
+        {
+            pause = -1f;
+            worker.Play(swing, SwingFps, false, () =>
+            {
+                target.Play(nodeHit, HitFps, false, () => target.Play(nodeIdle, IdleFps, true));
+                worker.Play(stand, IdleFps, true);
+                pause = SwingPause;
+            });
+        }
+
+        /// <summary>The worker and node in whole-pixel scale, as large as the stage allows.</summary>
+        void SizeFigure()
+        {
+            var r = stage.contentRect;
+            int units = Frame * 2 - NodeOffset;
+            int s = Math.Max(1, Math.Min((int)(r.height / Frame), (int)(r.width / units)));
+            if (s == scale) return;
+            scale = s;
+            int px = Frame * s;
+            worker.style.width = px; worker.style.height = px;
+            target.style.width = px; target.style.height = px;
+            target.style.marginLeft = -NodeOffset * s;
+            // The standing sprite is 32 px art: the same height in whole pixels.
+            int still = 32 * Math.Max(1, px / 32);
+            heroSprite.style.width = still; heroSprite.style.height = still;
+        }
+
+        public override void Refresh()
+        {
+            if (swing == null) return;
+            float dt = UnityEngine.Time.unscaledDeltaTime;
+            worker.Tick(dt);
+            target.Tick(dt);
+            if (pause >= 0f && (pause -= dt) < 0f) Swing();
+        }
 
         void Rebuild()
         {
@@ -111,19 +214,13 @@ namespace Rovlem.Unity.UI
                 selectedId = profiles.Exists(p => p.Id == pm.LastProfileId) ? pm.LastProfileId : profiles.Count > 0 ? profiles[0].Id : null;
 
             BuildHero(profiles.Find(p => p.Id == selectedId), pm.LastProfileId);
+            ApplyBackground();
 
             Ui.SetText(slotsTitle, "ADVENTURERS  ·  " + profiles.Count + " / " + pm.MaxProfiles);
             slots.Clear();
             var now = DateTime.UtcNow;
             foreach (var p in profiles) slots.Add(Slot(p, now));
-            if (pm.CanCreate) slots.Add(NewSlot());
-            for (int i = profiles.Count + (pm.CanCreate ? 1 : 0); i < pm.MaxProfiles; i++)
-            {
-                var empty = Ui.Div("slot", "slot-empty");
-                empty.Add(Ui.Div("slot-portrait"));
-                empty.Add(Ui.Text("Empty slot", "slot-sub"));
-                slots.Add(empty);
-            }
+            if (pm.CanCreate) slots.Add(creating || profiles.Count == 0 ? NewSlot(profiles.Count > 0) : NewButton());
         }
 
         void BuildHero(ProfileSummary p, string lastId)
@@ -133,12 +230,12 @@ namespace Rovlem.Unity.UI
             if (p == null)
             {
                 heroInfo.Add(Ui.Text("A new adventurer awaits", "hero-name"));
-                heroInfo.Add(Ui.Text("Name them on the right to begin.", "hero-stat"));
+                heroInfo.Add(Ui.Text("Name them above to begin.", "hero-stat"));
                 return;
             }
             var id = p.Id;
             heroInfo.Add(Ui.Text(p.Name, "hero-name"));
-            heroInfo.Add(Ui.Text("TOTAL LEVEL " + p.TotalLevel, "hero-level"));
+            heroInfo.Add(Ui.Text("TOTAL LEVEL " + p.TotalLevel + "  ·  " + Format.Duration(p.PlayTimeSeconds) + " played", "hero-level"));
             if (p.TopSkills.Count > 0)
             {
                 var chips = Ui.Div("hero-skills");
@@ -151,11 +248,14 @@ namespace Rovlem.Unity.UI
                 }
                 heroInfo.Add(chips);
             }
+            var doing = Ui.Div("hero-activity");
+            if (p.ActivitySkillId != null) doing.Add(Art.Sprite(Art.Skill(p.ActivitySkillId), 0, p.ActivitySkillId, "hero-activity-icon"));
+            doing.Add(Ui.Text(p.Activity ?? "Idle", "hero-activity-text"));
+            heroInfo.Add(doing);
             var name = p.Name;
             heroInfo.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
                 () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
-            heroInfo.Add(Ui.Text((p.Activity ?? "Idle") + "  ·  " + Format.Duration(p.PlayTimeSeconds) + " played  ·  last played "
-                + Format.Ago(p.LastSavedUtc, DateTime.UtcNow), "hero-stat"));
+            heroInfo.Add(Ui.Text("Last played " + Format.Ago(p.LastSavedUtc, DateTime.UtcNow), "hero-stat"));
         }
 
         VisualElement Slot(ProfileSummary p, DateTime now)
@@ -163,7 +263,7 @@ namespace Rovlem.Unity.UI
             var id = p.Id;
             var slot = Ui.Div("slot");
             slot.EnableInClassList("selected", id == selectedId);
-            slot.RegisterCallback<ClickEvent>(e => { if (selectedId == id) return; selectedId = id; confirmDeleteId = null; Rebuild(); });
+            slot.RegisterCallback<ClickEvent>(e => { if (selectedId == id) return; selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
 
             var portrait = Ui.Div("slot-portrait");
             portrait.Add(Art.Sprite(Art.Character("player"), 0, p.Name, "slot-sprite"));
@@ -193,7 +293,17 @@ namespace Rovlem.Unity.UI
             return slot;
         }
 
-        VisualElement NewSlot()
+        /// <summary>The collapsed "+ New adventurer" slot: opens the name field.</summary>
+        VisualElement NewButton()
+        {
+            var slot = Ui.Div("slot", "slot-new", "slot-new-closed");
+            slot.Add(Ui.Text("+  NEW ADVENTURER", "slot-new-label"));
+            slot.RegisterCallback<ClickEvent>(e => { creating = true; confirmDeleteId = null; Rebuild(); });
+            return slot;
+        }
+
+        /// <summary>The name field and Begin; with <paramref name="canClose"/> a ✕ folds it back.</summary>
+        VisualElement NewSlot(bool canClose)
         {
             var slot = Ui.Div("slot", "slot-new");
             slot.Add(Ui.Text("+", "slot-portrait", "slot-plus"));
@@ -207,6 +317,14 @@ namespace Rovlem.Unity.UI
                 var name = field.value;
                 transitions.EnterGame(name == null ? null : name.Trim(), true, () => Try(() => runner.CreateProfile(name)));
             }, "btn-primary"));
+            if (canClose)
+            {
+                var close = Ui.Text("✕", "slot-delete");
+                HoverCard.Hint(close, "Cancel");
+                close.RegisterCallback<ClickEvent>(e => { creating = false; Rebuild(); });
+                slot.Add(close);
+                field.schedule.Execute(() => field.Focus());
+            }
             return slot;
         }
 

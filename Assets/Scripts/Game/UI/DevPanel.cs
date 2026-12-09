@@ -84,6 +84,7 @@ namespace Rovlem.Unity.UI
             quick.Add(Ui.Btn("+1M coins", () => Give(ItemIds.Coins, 1000000), "btn-primary", "btn-small"));
             quick.Add(Ui.Btn("+100 of everything", GiveEverything, "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Open all areas", () => game.DevOpenAllAreas(), "btn-secondary", "btn-small"));
+            quick.Add(Ui.Btn("Master every skill", () => game.DevMasterAll(), "btn-secondary", "btn-small"));
             itemsView.Add(quick);
 
             itemsView.Add(Ui.Text("Sidebar carousel", "modal-section"));

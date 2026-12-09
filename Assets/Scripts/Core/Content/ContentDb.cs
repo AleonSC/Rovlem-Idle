@@ -74,6 +74,12 @@ namespace Rovlem
             Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 2800;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
+            // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
+            Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
+            Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
+            Item(c, "thread", "Thread", ItemCategory.Resource, 3);
+            // Hides: dropped by monsters, stitched into Ranged leather armour (CraftingRecipes), one per leather tier.
+            foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
@@ -133,9 +139,10 @@ namespace Rovlem
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds instead; that fades out by mastery 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
-            foraging.About = "Pick plants by hand: flax for bowstrings, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
+            foraging.About = "Pick plants by hand: flax for bowstrings and thread, cotton for Magic robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
             Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 3.5, 14, "wild_berries");
+            Node(foraging, "cotton_bush", "Cotton Bush", 15, 3.75, 17, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
             var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 4.0, 20, "feather");
             hedge.Outputs[0] = new Drop("feather", 3, 6);
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
@@ -150,7 +157,7 @@ namespace Rovlem
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 8.0, 80, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             // Junk chance at mastery 1: trickier plants go wrong more often.
-            foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 },
+            foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 }, new { Id = "cotton_bush", Junk = 0.38 },
                 new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 },
                 new { Id = "sunfruit_bush", Junk = 0.50 }, new { Id = "cliffside_nests", Junk = 0.55 }, new { Id = "glowcap_hollow", Junk = 0.55 },
                 new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 } })
@@ -187,6 +194,10 @@ namespace Rovlem
                 new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
                 new Drop("moonray", 1, 1, 0.15));
 
+            // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
+            // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
+            Sailing(c);
+
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
@@ -216,6 +227,8 @@ namespace Rovlem
             inscription.About = "Write basic magic glyphs on bark, then bind them into stronger glyphs with Silverbark. Magic spells burn glyphs as ammo.";
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
+            RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
+            Workplaces(c, crafting, smithing); // some take cloth
 
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
@@ -255,6 +268,7 @@ namespace Rovlem
             goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
             goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
             goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.04));
+            goblin.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
 
             // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
             var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 175, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
@@ -266,6 +280,8 @@ namespace Rovlem
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
             bandit.Drops.Add(new Drop("staff_normal", 1, 1, 0.03));
+            bandit.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
+            bandit.Drops.Add(new Drop("hide_hard", 1, 1, 0.1));
 
             var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
@@ -274,6 +290,7 @@ namespace Rovlem
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
+            skeleton.Drops.Add(new Drop("hide_hard", 1, 2, 0.3));
 
             var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 820, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
@@ -282,6 +299,7 @@ namespace Rovlem
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
+            troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
 
             var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
@@ -292,6 +310,7 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
+            wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
@@ -325,6 +344,7 @@ namespace Rovlem
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
+            drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
 
             // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
             Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
@@ -344,6 +364,7 @@ namespace Rovlem
             Pet(c, "pet_fishing", "Gil the Otter", "fishing", "Shares exactly none of its catch.");
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
             Pet(c, "pet_foraging", "Bramble the Hedgehog", "foraging", "Finds every berry. Eats most of them.");
+            Pet(c, "pet_sailing", "Gully the Seagull", "sailing", "Rides the mast. Steals your lunch at every port.");
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
@@ -355,6 +376,9 @@ namespace Rovlem
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
+            // ---- Careers: Apprentice, Practitioner (own workplace), Master (hires) in every non-combat skill ----
+            Careers(c);
+
             Upgrades(c, "woodcutting", "Axe", "woodcutter");
             Upgrades(c, "mining", "Pickaxe", "miner");
             Upgrades(c, "fishing", "Harpoon", "fisher");
@@ -362,6 +386,7 @@ namespace Rovlem
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Gloves", "pickpocket");
             Upgrades(c, "foraging", "Sickle", "forager");
+            Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
             Training(c);
@@ -625,10 +650,10 @@ namespace Rovlem
             if (Game.ForemanSkill(skill))
                 c.AddUpgrade(new UpgradeDef
                 {
-                    Id = skillId + "_foreman", Name = skill.Name + " Foreman", SkillId = skillId, Kind = UpgradeKind.Foreman,
+                    Id = skillId + "_foreman", Name = skill.ForemanTitle == "Foreman" ? skill.Name + " Foreman" : skill.ForemanTitle, SkillId = skillId, Kind = UpgradeKind.Foreman,
                     LevelRequired = GameRules.ForemanLevel, BaseCost = GameRules.ForemanCost, Value = GameRules.ForemanRate,
                     Requires = skillId + "_worker2",
-                    Description = "Keeps your " + worker + "s gathering on a node you pick while you train something else, at "
+                    Description = (skill.ForemanTitle == "Foreman" ? "Keeps" : "Your " + skill.ForemanWord + " keeps") + " your " + worker + "s gathering on a node you pick while you train something else, at "
                         + (int)(GameRules.ForemanRate * 100) + "% speed. No XP",
                 });
 
@@ -648,11 +673,37 @@ namespace Rovlem
             });
         }
 
+        /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
+        /// leather (Ranged) and robes (Magic), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
+        static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
+
+        sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp; }
+
+        /// <summary>Ranged leather: one hide per tier, dropped by monsters (goblins and bandits, then skeletons, trolls,
+        /// wyverns and elder drakes). Worn at 1/20/40/60/80; the bonuses are the first tier's times Mult.</summary>
+        static readonly LeatherTier[] LeatherTiers = {
+            new LeatherTier { Id = "leather", N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
+            new LeatherTier { Id = "hardleather", N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
+            new LeatherTier { Id = "trollhide", N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36 },
+            new LeatherTier { Id = "wyvernhide", N = "Wyvern Hide", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52 },
+            new LeatherTier { Id = "drakehide", N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70 } };
+
+        sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp; }
+
+        /// <summary>Magic robes: one glyph per tier (Inscription), worn at 1/20/40/60/80 like leather.</summary>
+        static readonly RobeTier[] RobeTiers = {
+            new RobeTier { Id = "apprentice", N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
+            new RobeTier { Id = "adept", N = "Adept", Glyph = "fire", Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
+            new RobeTier { Id = "mystic", N = "Mystic", Glyph = "storm", Wear = 40, Craft = 49, Mult = 4.0, Xp = 40 },
+            new RobeTier { Id = "arcane", N = "Arcane", Glyph = "magma", Wear = 60, Craft = 69, Mult = 5.5, Xp = 56 },
+            new RobeTier { Id = "void", N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75 } };
+
         sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
-        /// style, at the tier's level (1/10/20/40/60). Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// style, at the tier's level (1/10/20/40/60). Helmet, platelegs and platebody are Melee armour (their accuracy
+        /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
         {
@@ -667,15 +718,15 @@ namespace Rovlem
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
                     new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0 },
-                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = 0, Str = 0, Def = 4 },
+                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = ArmourAcc[0], Str = ArmourStr[0], Def = 4 },
                     new { Id = "shield", N = "Shield", Slot = EquipSlot.Shield, Bars = 2, Acc = 0, Str = 0, Def = 8 },
-                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = 0, Str = 0, Def = 6 },
-                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = 0, Str = 0, Def = 10 } })
+                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = ArmourAcc[2], Str = ArmourStr[2], Def = 6 },
+                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = ArmourAcc[1], Str = ArmourStr[1], Def = 10 } })
                 {
                     double mult = t.Mult;
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
-                        p.Slot == EquipSlot.Weapon ? SkillIds.Melee : null, t.Wear);
+                        p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear);
                     recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
                 }
             }
@@ -686,7 +737,7 @@ namespace Rovlem
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, a bow (Ranged) and a staff
         /// (Magic) per log, metal amulets, the sapphire ring and Inscription Bark. Items are added here too, so the recipes
         /// and what they make stay together. Each recipe sits under a skill panel header (NodeDef.Group) by what it makes:
-        /// Bows, Staves, Totems, Bone Totems, Jewellery and Bark, in that order (a group's place is where its first recipe is added).
+        /// Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and Robes, in that order (a group's place is where its first recipe is added).
         /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting)
         {
@@ -773,6 +824,44 @@ namespace Rovlem
             Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2)).Group = "Jewellery";
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
+
+            // Ranged leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
+            Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1)).Group = "Leather";
+            int thread = c.Item("thread").SellValue;
+            var leatherPieces = new[] {
+                new { Id = "coif", N = "Coif", Slot = EquipSlot.Head, Hides = 1, Def = 3, P = 0 },
+                new { Id = "chaps", N = "Chaps", Slot = EquipSlot.Legs, Hides = 2, Def = 5, P = 2 },
+                new { Id = "body", N = "Body", Slot = EquipSlot.Body, Hides = 3, Def = 7, P = 1 } };
+            foreach (var t in LeatherTiers)
+                for (int i = 0; i < leatherPieces.Length; i++)
+                {
+                    var p = leatherPieces[i];
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult), SkillIds.Ranged, t.Wear);
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Hides, it.Id, new ItemStack(t.Hide, p.Hides), new ItemStack("thread", 1)).Group = "Leather";
+                }
+        }
+
+        /// <summary>Crafting's last group, Robes: Magic armour from cloth and glyphs.</summary>
+        static void RobeRecipes(GameContent c, SkillDef crafting)
+        {
+            // Magic robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
+            // stronger glyph each tier. The least defence of the three armour kinds.
+            Recipe(crafting, "craft_cloth", "Cloth", 10, 2.5, 8, "cloth", new ItemStack("cotton", 2)).Group = "Robes";
+            int cloth = c.Item("cloth").SellValue;
+            var robePieces = new[] {
+                new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, Def = 2, P = 0 },
+                new { Id = "robe_bottom", N = "Robe Bottom", Slot = EquipSlot.Legs, Cloth = 2, Def = 3, P = 2 },
+                new { Id = "robe_top", N = "Robe Top", Slot = EquipSlot.Body, Cloth = 3, Def = 5, P = 1 } };
+            foreach (var t in RobeTiers)
+                for (int i = 0; i < robePieces.Length; i++)
+                {
+                    var p = robePieces[i];
+                    string glyph = "glyph_" + t.Glyph;
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Cloth * (cloth + 3 * c.Item(glyph).SellValue) * 1.2)), p.Slot,
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult), SkillIds.Magic, t.Wear);
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Cloth, it.Id, new ItemStack("cloth", p.Cloth), new ItemStack(glyph, 3 * p.Cloth)).Group = "Robes";
+                }
         }
 
         /// <summary>Bark the basic glyphs can use, worst first, and how many glyphs each makes per action.</summary>
@@ -908,6 +997,132 @@ namespace Rovlem
         static ItemDef Item(GameContent c, string id, string name, ItemCategory cat, int value)
         {
             return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
+        }
+
+        /// <summary>
+        /// Sailing's voyages. An apprentice crews other people's boats for a wage (coins, a little cargo); a
+        /// practitioner sails a skiff of their own and a master a ship, bringing back cargo for other skills. Each
+        /// rank's nodes share its name as their Group. The master rank takes the Ship instead of a guild fee.
+        /// </summary>
+        static void Sailing(GameContent c)
+        {
+            var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
+            s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
+            s.About = "Crew other people's boats for a wage as an apprentice, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew.";
+            Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
+                "Sail your own skiff on short runs and keep the cargo.",
+                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship");
+            var deck = s.Ranks[Ranks.Apprentice];
+            var skip = s.Ranks[Ranks.Practitioner];
+            var capt = s.Ranks[Ranks.Master];
+
+            Func<RankDef, string, string, int, double, double, Drop, NodeDef> voyage = (rank, id, name, lvl, sec, xp, pay) =>
+            {
+                var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = lvl, ActionSeconds = sec, Xp = xp, Rank = rank.Index, Group = rank.Name });
+                n.Outputs.Add(pay);
+                return n;
+            };
+            // Apprentice: crew for a wage, and now and then something from the hold.
+            voyage(deck, "crew_ferry", "Harbour Ferry", 1, 3.0, 8, Coins(1, 3));
+            voyage(deck, "crew_fishing_boat", "Fishing Boat", 10, 3.5, 13, Coins(2, 4)).Outputs.Add(new Drop("raw_shrimp", 1, 2, 0.3));
+            var merchant = voyage(deck, "crew_merchant_ship", "Merchant Ship", 18, 4.0, 18, Coins(3, 6));
+            merchant.Outputs.Add(new Drop("flax", 1, 3, 0.25));
+            merchant.Outputs.Add(new Drop("cotton", 1, 2, 0.2));
+            // Practitioner (your skiff): your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
+            // same level (Tools/Balance): Thieving is the coin skill, Sailing brings materials.
+            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 25, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));
+            coast.Outputs.Add(new Drop("cotton", 2, 4, 0.35));
+            coast.Outputs.Add(Coins(2, 6));
+            var islands = voyage(skip, "sail_island_hop", "Island Hop", 35, 5.0, 30, new Drop("feather", 4, 10, 0.5));
+            islands.Outputs.Add(new Drop("sunfruit", 1, 2, 0.2));
+            islands.Outputs.Add(Coins(3, 8));
+            islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            var river = voyage(skip, "sail_river_trade", "River Trade", 45, 5.5, 37, new Drop("log_maple", 2, 3, 0.35));
+            river.Outputs.Add(new Drop("coal", 2, 3, 0.3));
+            river.Outputs.Add(Coins(3, 8));
+            river.Outputs.Add(new Drop("bar_iron", 1, 2, 0.08));
+            // Master (your ship): long voyages for late materials.
+            var trade = voyage(capt, "sail_trade_route", "Trade Route", 55, 6.0, 45, new Drop("raw_salmon", 2, 3, 0.4));
+            trade.Outputs.Add(new Drop("bar_steel", 1, 2, 0.15));
+            trade.Outputs.Add(Coins(8, 18));
+            trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.04));
+            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, new Drop("ore_duskite", 2, 4, 0.3));
+            isles.Outputs.Add(new Drop("raw_glimmerfin", 1, 3, 0.3));
+            isles.Outputs.Add(Coins(15, 35));
+            isles.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
+            var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, new Drop("ore_starsteel", 1, 3, 0.3));
+            edge.Outputs.Add(new Drop("raw_moonray", 1, 2, 0.3));
+            edge.Outputs.Add(Coins(25, 55));
+            edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.06));
+            edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
+        }
+
+        /// <summary>
+        /// Every gathering and processing skill's career (Ranks.cs): Apprentice (learn: the nodes below level 20),
+        /// Practitioner (do: claimed at 20 with a workplace another skill makes; opens the rest) and Master (direct:
+        /// claimed at 40 for a guild fee; hires workers and a foreman). Sailing sets its own first.
+        /// </summary>
+        static void Careers(GameContent c)
+        {
+            Career(c, c.Skill("woodcutting"), "logging_camp", "Fell the small trees in the woods anyone may cut.",
+                "Run your own logging camp and work the big timber.", "Hire woodcutters and a foreman to fell for you.");
+            Career(c, c.Skill("mining"), "mine_cart", "Dig the surface rocks with a borrowed pick.",
+                "Open your own claim, with a cart to haul the deep ore out.", "Hire miners and a foreman to work your claim.");
+            Career(c, c.Skill("fishing"), "rowboat", "Fish the shallows from the shore.",
+                "Row your own boat out to the streams and runs.", "Hire fishers and a foreman to work the water.");
+            Career(c, c.Skill("foraging"), "foragers_basket", "Pick the patches by the road.",
+                "Carry a proper basket to the far hedges and glades.", "Hire foragers and a foreman to pick for you.");
+            Career(c, c.Skill("thieving"), "lockpicks", "Lift purses from farmers and fishermen.",
+                "With your own lockpicks, rob guards, merchants and nobles.", "Run a gang: hire pickpockets to steal for you.");
+            Career(c, c.Skill("smithing"), "bellows", "Smelt and hammer bronze at someone else's forge.",
+                "Fire your own forge with a bellows: iron and better.", "Hire smiths to work your forge.");
+            Career(c, c.Skill("cooking"), "iron_stove", "Cook shrimp at the inn's hearth.",
+                "Cook the better fish on a stove of your own.", "Hire cooks to run your kitchen.");
+            Career(c, c.Skill("crafting"), "tool_chest", "Carve the simple pieces at a shared bench.",
+                "Work from your own tool chest: the finer gear, totems and boats.", "Hire crafters to work your benches.");
+            Career(c, c.Skill("inscription"), "scribes_desk", "Copy the basic glyphs in the scriptorium.",
+                "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
+        }
+
+        /// <summary>Gives a skill the three ranks (once) and files its level 20+ nodes under Practitioner.</summary>
+        static void Career(GameContent c, SkillDef s, string workplace, string learn, string doText, string direct, string masterWorkplace = null)
+        {
+            if (!s.HasRanks)
+            {
+                s.AddRank(new RankDef { Name = Ranks.Names[0], About = "Learn: " + learn });
+                s.AddRank(new RankDef { Name = Ranks.Names[1], Level = Ranks.PractitionerLevel, WorkplaceId = workplace, About = "Do: " + doText });
+                s.AddRank(new RankDef { Name = Ranks.Names[2], Level = Ranks.MasterLevel, WorkplaceId = masterWorkplace,
+                    Fee = masterWorkplace == null ? Ranks.MasterFee : 0, About = "Direct: " + direct });
+            }
+            foreach (var n in s.Nodes)
+                if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
+        }
+
+        /// <summary>
+        /// The workplaces careers are claimed with (Careers), each made by another skill: Crafting builds the wooden
+        /// ones and boats ("Workplaces"), Smithing the metal ones (under their metal).
+        /// </summary>
+        static void Workplaces(GameContent c, SkillDef crafting, SkillDef smithing)
+        {
+            Func<string, string, int, ItemDef> place = (id, name, value) => Item(c, id, name, ItemCategory.Misc, value);
+            Recipe(crafting, "craft_logging_camp", place("logging_camp", "Logging Camp", 150).Name, 12, 10.0, 60, "logging_camp",
+                new ItemStack("log_normal", 40), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_rowboat", place("rowboat", "Rowboat", 200).Name, 15, 10.0, 80, "rowboat",
+                new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Workplaces";
+            Recipe(crafting, "craft_foragers_basket", place("foragers_basket", "Forager's Basket", 60).Name, 5, 8.0, 40, "foragers_basket",
+                new ItemStack("log_normal", 20), new ItemStack("thread", 5)).Group = "Workplaces";
+            Recipe(crafting, "craft_bellows", place("bellows", "Bellows", 120).Name, 15, 8.0, 70, "bellows",
+                new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_scribes_desk", place("scribes_desk", "Scribe's Desk", 180).Name, 15, 10.0, 80, "scribes_desk",
+                new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Workplaces";
+            Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
+                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
+                new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
+            Recipe(smithing, "smith_lockpicks", place("lockpicks", "Lockpicks", 40).Name, 8, 4.0, 30, "lockpicks", new ItemStack("bar_bronze", 4)).Group = "Bronze";
+            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
+            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
+            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
         }
 
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;

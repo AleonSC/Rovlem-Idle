@@ -582,15 +582,36 @@ def icon_fish():
 
 
 def icon_anvil():
+    """Smithing: a cross-peen hammer raised over a glowing bar on the anvil, sparks flying."""
     iron = hexc("#6f7680")
+    wood, wood_dark, wood_light = hexc("#7a5130"), hexc("#5a3b1f"), hexc("#a8774a")
+    steel, steel_dark, steel_light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
 
     def draw(c):
         c.poly([(0.10, 0.40), (0.80, 0.40), (0.92, 0.30), (0.92, 0.48), (0.70, 0.56), (0.30, 0.56), (0.10, 0.50)], iron)
         c.poly([(0.10, 0.40), (0.80, 0.40), (0.92, 0.30), (0.20, 0.30)], shade(iron, 1.3))
         c.rect(0.38, 0.56, 0.62, 0.74, shade(iron, 0.8))
         c.poly([(0.24, 0.88), (0.32, 0.74), (0.68, 0.74), (0.76, 0.88)], shade(iron, 0.7))
-        c.line([(0.52, 0.30), (0.78, 0.06)], hexc("#7a5130"), 0.05)  # hammer
-        c.line([(0.40, 0.14), (0.58, 0.28)], hexc("#a9b0ba"), 0.10)
+        c.rect(0.22, 0.34, 0.54, 0.40, hexc("#e8822f"))  # hot bar
+        c.rect(0.26, 0.35, 0.50, 0.38, hexc("#f6d04a"))
+        for x, y, r in ((0.22, 0.22, 0.025), (0.14, 0.30, 0.02), (0.30, 0.16, 0.02), (0.18, 0.14, 0.015)):
+            c.rect(x - r, y - r, x + r, y + r, hexc("#f6d04a"))  # sparks
+
+        # Hammer in a local frame: u runs up the handle from the grip, v across it.
+        (gx, gy), a, n = (0.60, 0.86), math.radians(-60), 0.58
+        ca, sa = math.cos(a), math.sin(a)
+
+        def T(pts, k=1.0):  # k scales head shapes about the handle's end
+            return [(gx + uu * ca - vv * sa, gy + uu * sa + vv * ca) for uu, vv in ((n + (u - n) * k, v * k) for u, v in pts)]
+
+        c.line(T([(0, 0), (n, 0)]), wood, 0.085)
+        c.line(T([(0.04, -0.02), (n - 0.04, -0.02)]), wood_light, 0.02)
+        c.poly(T([(-0.02, -0.05), (0.06, -0.05), (0.06, 0.05), (-0.02, 0.05)]), wood_dark)  # grip wrap
+        k = 1.45
+        c.poly(T([(n - 0.08, -0.16), (n + 0.08, -0.16), (n + 0.08, 0.02), (n + 0.05, 0.20), (n - 0.05, 0.20), (n - 0.08, 0.02)], k), steel)
+        c.poly(T([(n + 0.02, -0.16), (n + 0.08, -0.16), (n + 0.08, 0.02), (n + 0.05, 0.20), (n + 0.01, 0.20)], k), steel_dark)
+        c.poly(T([(n - 0.09, -0.19), (n + 0.09, -0.19), (n + 0.09, -0.14), (n - 0.09, -0.14)], k), steel_light)  # face
+        c.line(T([(n - 0.06, -0.12), (n - 0.04, 0.16)], k), steel_light, 0.02)
     return draw
 
 
@@ -881,6 +902,22 @@ def icon_chart():
             c.rect(x, 0.78 - h, x + 0.14, 0.78, col)
             c.rect(x, 0.78 - h, x + 0.05, 0.78, shade(col, 1.3))
         c.line([(0.16, 0.78), (0.84, 0.78)], shade(paper, 0.5), 0.03)
+    return draw
+
+
+def icon_exchange():
+    """Price board: a zig-zag price line over a gold coin."""
+    board, line, gold = hexc("#2f3b45"), hexc("#79a85a"), hexc("#e2b23f")
+
+    def draw(c):
+        c.rect(0.08, 0.14, 0.92, 0.80, shade(board, 0.7))
+        c.rect(0.12, 0.18, 0.88, 0.76, board)
+        for y in (0.34, 0.52):
+            c.line([(0.14, y), (0.86, y)], shade(board, 1.3), 0.02)
+        c.line([(0.16, 0.66), (0.32, 0.48), (0.46, 0.58), (0.62, 0.32), (0.84, 0.24)], line, 0.06)
+        c.circle(0.74, 0.76, 0.16, shade(gold, 0.75))
+        c.circle(0.74, 0.76, 0.12, gold)
+        c.circle(0.70, 0.72, 0.04, shade(gold, 1.35))
     return draw
 
 
@@ -1401,18 +1438,34 @@ def gear_sword(metal):
     return draw
 
 
-def gear_helmet(metal):
+def _plate_palette(metal):
     m = hexc(metal)
+    return m, shade(m, 1.45), shade(m, 0.78), shade(m, 0.58)
+
+
+def gear_helmet(metal):
+    """Great helm with a T visor, breathing holes, centre ridge, rivets, flared rim and a red plume."""
+    m, hi, lo, dk = _plate_palette(metal)
+    ink, red = (28, 22, 18, 255), hexc("#c2483f")
 
     def draw(c):
-        c.ellipse(0.18, 0.20, 0.82, 0.84, m)  # dome
-        c.rect(0.18, 0.52, 0.82, 0.84, m)
-        c.ellipse(0.50, 0.20, 0.82, 0.84, shade(m, 0.8))
-        c.rect(0.50, 0.52, 0.82, 0.84, shade(m, 0.8))
-        c.rect(0.30, 0.50, 0.70, 0.58, (28, 22, 18, 255))  # eye slit
-        c.rect(0.47, 0.50, 0.53, 0.76, shade(m, 0.65))  # nose guard
-        c.line([(0.50, 0.16), (0.50, 0.34)], shade(m, 1.35), 0.05)  # crest ridge
-        c.ellipse(0.26, 0.26, 0.40, 0.40, shade(m, 1.4))
+        c.poly([(0.46, 0.12), (0.56, -0.02), (0.86, 0.04), (0.92, 0.20), (0.70, 0.14), (0.54, 0.16)], red)  # plume
+        c.poly([(0.56, 0.08), (0.86, 0.06), (0.90, 0.18), (0.70, 0.12)], shade(red, 0.75))
+        c.ellipse(0.18, 0.10, 0.82, 0.62, m)  # dome
+        c.rect(0.18, 0.36, 0.82, 0.86, m)
+        c.ellipse(0.50, 0.10, 0.82, 0.62, lo)
+        c.rect(0.50, 0.36, 0.82, 0.86, lo)
+        c.poly([(0.18, 0.80), (0.82, 0.80), (0.76, 0.90), (0.24, 0.90)], dk)  # flared rim
+        c.line([(0.50, 0.08), (0.50, 0.86)], hi, 0.04)  # ridge
+        c.line([(0.52, 0.10), (0.52, 0.86)], dk, 0.015)
+        c.rect(0.24, 0.42, 0.76, 0.50, ink)  # eye slit
+        c.rect(0.46, 0.42, 0.54, 0.70, ink)  # breath slot
+        for x in (0.30, 0.36):
+            for y in (0.60, 0.68):
+                c.rect(x, y, x + 0.03, y + 0.03, ink)  # breathing holes
+        c.ellipse(0.26, 0.16, 0.40, 0.32, hi)  # shine
+        for x, y in ((0.24, 0.56), (0.24, 0.74), (0.76, 0.56), (0.76, 0.74)):
+            c.circle(x, y, 0.022, hi)  # rivets
     return draw
 
 
@@ -1431,29 +1484,50 @@ def gear_shield(metal, face=None, boss=None):
 
 
 def gear_platelegs(metal):
-    m = hexc(metal)
+    """Hip plate with a belt and buckle, thigh plates, round knee cops, greaves and pointed feet."""
+    m, hi, lo, dk = _plate_palette(metal)
 
     def draw(c):
-        c.rect(0.24, 0.14, 0.76, 0.30, shade(m, 0.75))  # belt
-        c.rect(0.24, 0.20, 0.76, 0.24, hexc("#6b4426"))
-        c.poly([(0.24, 0.28), (0.48, 0.28), (0.46, 0.90), (0.26, 0.90)], m)
-        c.poly([(0.52, 0.28), (0.76, 0.28), (0.74, 0.90), (0.54, 0.90)], shade(m, 0.8))
-        c.ellipse(0.28, 0.52, 0.44, 0.64, shade(m, 1.3))  # knee plates
-        c.ellipse(0.56, 0.52, 0.72, 0.64, shade(m, 1.05))
+        c.rect(0.22, 0.10, 0.78, 0.30, m)  # hip plate
+        c.rect(0.50, 0.10, 0.78, 0.30, lo)
+        c.rect(0.22, 0.10, 0.78, 0.16, hexc("#6b4426"))  # belt
+        c.rect(0.46, 0.09, 0.54, 0.17, hexc("#d9a83f"))  # buckle
+        for side in (0, 1):
+            f = (lambda pts: pts) if side == 0 else (lambda pts: [(1 - x, y) for x, y in pts])
+            col = m if side == 0 else lo
+            c.poly(f([(0.24, 0.30), (0.46, 0.30), (0.45, 0.54), (0.27, 0.54)]), col)  # thigh
+            c.poly(f([(0.28, 0.60), (0.44, 0.60), (0.43, 0.84), (0.29, 0.84)]), col)  # greave
+            kx = 0.36 if side == 0 else 0.64
+            c.circle(kx, 0.57, 0.075, dk)  # knee cop
+            c.circle(kx, 0.56, 0.06, col)
+            c.circle(kx - 0.02, 0.54, 0.025, hi)
+            c.poly(f([(0.28, 0.84), (0.44, 0.84), (0.44, 0.92), (0.14, 0.92), (0.20, 0.86)]), dk if side else lo)  # foot
+        c.line([(0.48, 0.30), (0.50, 0.40), (0.52, 0.30)], (28, 22, 18, 255), 0.02)  # crotch seam
+        c.line([(0.31, 0.32), (0.31, 0.50)], hi, 0.025)
+        c.line([(0.32, 0.64), (0.32, 0.80)], hi, 0.025)
     return draw
 
 
 def gear_platebody(metal):
-    m = hexc(metal)
+    """Cuirass: domed pauldrons, a dark neck opening, ridged chest and two fauld bands."""
+    m, hi, lo, dk = _plate_palette(metal)
 
     def draw(c):
-        c.poly([(0.10, 0.22), (0.30, 0.14), (0.70, 0.14), (0.90, 0.22), (0.84, 0.46), (0.74, 0.42),
-                (0.72, 0.88), (0.28, 0.88), (0.26, 0.42), (0.16, 0.46)], m)
-        c.poly([(0.50, 0.14), (0.70, 0.14), (0.90, 0.22), (0.84, 0.46), (0.74, 0.42), (0.72, 0.88), (0.50, 0.88)], shade(m, 0.8))
-        c.poly([(0.38, 0.14), (0.50, 0.26), (0.62, 0.14)], (28, 22, 18, 255))  # neck
-        c.line([(0.50, 0.30), (0.50, 0.84)], shade(m, 0.62), 0.03)
-        c.line([(0.30, 0.62), (0.70, 0.62)], shade(m, 0.62), 0.03)
-        c.ellipse(0.30, 0.30, 0.44, 0.44, shade(m, 1.35))
+        c.ellipse(0.06, 0.14, 0.40, 0.46, m)  # pauldrons
+        c.ellipse(0.60, 0.14, 0.94, 0.46, lo)
+        c.ellipse(0.06, 0.32, 0.40, 0.48, dk)
+        c.ellipse(0.60, 0.32, 0.94, 0.48, dk)
+        c.ellipse(0.12, 0.18, 0.24, 0.28, hi)
+        c.poly([(0.26, 0.18), (0.74, 0.18), (0.76, 0.64), (0.24, 0.64)], m)  # torso
+        c.poly([(0.50, 0.18), (0.74, 0.18), (0.76, 0.64), (0.50, 0.64)], lo)
+        c.poly([(0.38, 0.14), (0.62, 0.14), (0.58, 0.24), (0.42, 0.24)], (28, 22, 18, 255))  # neck
+        c.line([(0.50, 0.26), (0.50, 0.62)], hi, 0.035)  # ridge
+        c.poly([(0.30, 0.26), (0.42, 0.28), (0.40, 0.46), (0.30, 0.44)], hi)  # shine
+        c.poly([(0.24, 0.64), (0.76, 0.64), (0.78, 0.76), (0.22, 0.76)], dk)  # fauld
+        c.poly([(0.24, 0.64), (0.50, 0.64), (0.50, 0.76), (0.22, 0.76)], lo)
+        c.poly([(0.22, 0.76), (0.78, 0.76), (0.80, 0.88), (0.20, 0.88)], lo)
+        c.poly([(0.22, 0.76), (0.50, 0.76), (0.50, 0.88), (0.20, 0.88)], m)
+        c.line([(0.26, 0.64), (0.74, 0.64)], dk, 0.025)
     return draw
 
 
@@ -2754,6 +2828,419 @@ def portrait(skin, hair, cloth, scarf=None, cap=None, hat=None, glow=None, beard
     return draw
 
 
+# ---------------------------------------------------------------- style armour: Ranged leather, Magic robes
+
+# Leather tiers (ContentDb.LeatherTiers): hide colour, stitching/trim colour
+LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "hardleather": ("#5a3520", "#a8b0b8"), "trollhide": ("#6a7a52", "#3a3226"),
+           "wyvernhide": ("#3f7a62", "#c9b26a"), "drakehide": ("#9a3a2a", "#f0c04a")}
+HIDES = {"hide_leather": "leather", "hide_hard": "hardleather", "hide_troll": "trollhide", "hide_wyvern": "wyvernhide", "hide_drake": "drakehide"}
+# Robe tiers (ContentDb.RobeTiers): cloth colour, the tier's glyph for the trim
+ROBES = {"apprentice": ("#5a6aa8", "air"), "adept": ("#a83a3a", "fire"), "mystic": ("#3a4a8a", "storm"),
+         "arcane": ("#4a2a5a", "magma"), "void": ("#22182e", "void")}
+
+
+def hide(col, trim):
+    """A stretched-out pelt: four legs and a scruffy edge."""
+    h, t = hexc(col), hexc(trim)
+
+    def draw(c):
+        c.poly([(0.20, 0.20), (0.36, 0.26), (0.64, 0.26), (0.80, 0.20), (0.74, 0.40), (0.78, 0.62), (0.86, 0.82), (0.66, 0.76),
+                (0.50, 0.86), (0.34, 0.76), (0.14, 0.82), (0.22, 0.62), (0.26, 0.40)], h)
+        c.poly([(0.50, 0.26), (0.64, 0.26), (0.80, 0.20), (0.74, 0.40), (0.78, 0.62), (0.86, 0.82), (0.66, 0.76), (0.50, 0.86)], shade(h, 0.8))
+        c.ellipse(0.34, 0.36, 0.66, 0.70, shade(h, 1.15))
+        c.line([(0.50, 0.30), (0.50, 0.80)], shade(h, 0.65), 0.025)  # spine
+        for x, y in ((0.40, 0.44), (0.58, 0.56), (0.44, 0.64)):
+            c.circle(x, y, 0.025, shade(t, 0.9))  # markings
+    return draw
+
+
+def leather_coif(col, trim):
+    h, t = hexc(col), hexc(trim)
+
+    def draw(c):
+        c.ellipse(0.20, 0.16, 0.80, 0.76, h)  # hood
+        c.rect(0.20, 0.46, 0.80, 0.86, h)
+        c.ellipse(0.50, 0.16, 0.80, 0.76, shade(h, 0.8))
+        c.rect(0.50, 0.46, 0.80, 0.86, shade(h, 0.8))
+        c.ellipse(0.32, 0.38, 0.68, 0.80, (28, 22, 18, 255))  # face opening
+        c.ellipse(0.36, 0.42, 0.64, 0.78, hexc("#e0b08a"))
+        c.ellipse(0.50, 0.42, 0.64, 0.78, hexc("#c89470"))
+        c.line([(0.32, 0.30), (0.50, 0.22), (0.68, 0.30)], t, 0.03)  # stitched seam
+        c.ellipse(0.28, 0.22, 0.40, 0.32, shade(h, 1.35))
+    return draw
+
+
+def leather_body(col, trim):
+    h, t = hexc(col), hexc(trim)
+
+    def draw(c):
+        c.poly([(0.14, 0.24), (0.32, 0.16), (0.68, 0.16), (0.86, 0.24), (0.80, 0.48), (0.72, 0.44),
+                (0.70, 0.88), (0.30, 0.88), (0.28, 0.44), (0.20, 0.48)], h)
+        c.poly([(0.50, 0.16), (0.68, 0.16), (0.86, 0.24), (0.80, 0.48), (0.72, 0.44), (0.70, 0.88), (0.50, 0.88)], shade(h, 0.8))
+        c.poly([(0.40, 0.16), (0.50, 0.30), (0.60, 0.16)], (28, 22, 18, 255))  # neck
+        for y in (0.40, 0.52, 0.64, 0.76):
+            c.line([(0.44, y), (0.56, y + 0.03)], t, 0.02)  # laces
+        c.rect(0.30, 0.66, 0.70, 0.72, shade(h, 0.6))  # belt
+        c.rect(0.46, 0.65, 0.54, 0.73, t)
+        c.ellipse(0.32, 0.26, 0.42, 0.36, shade(h, 1.3))
+    return draw
+
+
+def leather_chaps(col, trim):
+    h, t = hexc(col), hexc(trim)
+
+    def draw(c):
+        c.rect(0.24, 0.14, 0.76, 0.26, shade(h, 0.7))  # belt
+        c.rect(0.46, 0.15, 0.54, 0.25, t)
+        c.poly([(0.24, 0.24), (0.48, 0.24), (0.46, 0.90), (0.24, 0.90)], h)
+        c.poly([(0.52, 0.24), (0.76, 0.24), (0.76, 0.90), (0.54, 0.90)], shade(h, 0.8))
+        for x in (0.27, 0.73):
+            c.line([(x, 0.32), (x, 0.84)], t, 0.02)  # side stitching
+        c.ellipse(0.30, 0.34, 0.40, 0.46, shade(h, 1.3))
+    return draw
+
+
+def robe_hat(col, glyph_el):
+    cl, g = hexc(col), hexc(GLYPHS[glyph_el])
+
+    def draw(c):
+        c.ellipse(0.08, 0.70, 0.92, 0.88, shade(cl, 0.7))  # brim
+        c.ellipse(0.08, 0.66, 0.92, 0.82, cl)
+        c.poly([(0.30, 0.74), (0.44, 0.30), (0.64, 0.10), (0.58, 0.34), (0.70, 0.74)], cl)  # cone, tip bent over
+        c.poly([(0.50, 0.74), (0.54, 0.30), (0.64, 0.10), (0.58, 0.34), (0.70, 0.74)], shade(cl, 0.78))
+        c.rect(0.31, 0.62, 0.69, 0.68, g)  # band in the glyph's colour
+        c.circle(0.50, 0.50, 0.05, shade(g, 1.2))
+    return draw
+
+
+def robe_top(col, glyph_el):
+    cl, g = hexc(col), hexc(GLYPHS[glyph_el])
+
+    def draw(c):
+        c.poly([(0.10, 0.30), (0.32, 0.14), (0.68, 0.14), (0.90, 0.30), (0.86, 0.60), (0.74, 0.56),
+                (0.76, 0.90), (0.24, 0.90), (0.26, 0.56), (0.14, 0.60)], cl)
+        c.poly([(0.50, 0.14), (0.68, 0.14), (0.90, 0.30), (0.86, 0.60), (0.74, 0.56), (0.76, 0.90), (0.50, 0.90)], shade(cl, 0.78))
+        c.poly([(0.38, 0.14), (0.50, 0.34), (0.62, 0.14)], (28, 22, 18, 255))  # neck
+        c.line([(0.38, 0.16), (0.50, 0.36), (0.62, 0.16)], g, 0.03)  # collar trim
+        c.line([(0.50, 0.36), (0.50, 0.88)], g, 0.03)
+        c.line([(0.12, 0.58), (0.26, 0.54)], g, 0.03)  # cuffs
+        c.line([(0.74, 0.54), (0.88, 0.58)], g, 0.03)
+        c.circle(0.38, 0.62, 0.045, shade(g, 1.2))  # rune mark
+    return draw
+
+
+def robe_bottom(col, glyph_el):
+    cl, g = hexc(col), hexc(GLYPHS[glyph_el])
+
+    def draw(c):
+        c.rect(0.28, 0.14, 0.72, 0.24, shade(cl, 0.7))  # waist sash
+        c.rect(0.28, 0.17, 0.72, 0.21, g)
+        c.poly([(0.28, 0.22), (0.72, 0.22), (0.84, 0.88), (0.16, 0.88)], cl)  # skirt
+        c.poly([(0.50, 0.22), (0.72, 0.22), (0.84, 0.88), (0.50, 0.88)], shade(cl, 0.78))
+        c.line([(0.18, 0.84), (0.82, 0.84)], g, 0.04)  # hem
+        for x in (0.36, 0.64):
+            c.line([(x, 0.30), (x - 0.03 if x < 0.5 else x + 0.03, 0.80)], shade(cl, 0.62), 0.02)  # folds
+    return draw
+
+
+def thread():
+    """A wooden spool wound with pale flax thread, a loose end hanging off."""
+    wood, cord = hexc("#8a6237"), hexc("#e6dcc4")
+
+    def draw(c):
+        c.rect(0.26, 0.16, 0.74, 0.26, wood)  # top and bottom flanges
+        c.rect(0.26, 0.74, 0.74, 0.84, shade(wood, 0.8))
+        c.rect(0.32, 0.26, 0.68, 0.74, cord)
+        c.rect(0.50, 0.26, 0.68, 0.74, shade(cord, 0.82))
+        for y in (0.34, 0.44, 0.54, 0.64):
+            c.line([(0.32, y), (0.68, y + 0.04)], shade(cord, 0.7), 0.015)
+        c.line([(0.68, 0.60), (0.80, 0.72), (0.76, 0.90)], cord, 0.025)
+    return draw
+
+
+def cotton():
+    """Three fluffy white bolls on a brown husk."""
+    husk, fluff = hexc("#7a5130"), hexc("#f4f0e8")
+
+    def draw(c):
+        c.line([(0.50, 0.90), (0.50, 0.62)], hexc("#5f7a3a"), 0.05)
+        c.poly([(0.30, 0.66), (0.50, 0.56), (0.70, 0.66), (0.50, 0.76)], husk)
+        for x, y, r in ((0.34, 0.46, 0.17), (0.66, 0.46, 0.17), (0.50, 0.34, 0.19)):
+            c.circle(x, y, r, shade(fluff, 0.85))
+            c.circle(x - 0.02, y - 0.02, r - 0.03, fluff)
+    return draw
+
+
+def cloth():
+    """A folded bolt of woven cotton cloth."""
+    cl = hexc("#e8dcc0")
+
+    def draw(c):
+        c.poly([(0.14, 0.40), (0.62, 0.24), (0.86, 0.36), (0.38, 0.54)], shade(cl, 1.1))  # top fold
+        c.poly([(0.14, 0.40), (0.38, 0.54), (0.38, 0.80), (0.14, 0.66)], shade(cl, 0.9))
+        c.poly([(0.38, 0.54), (0.86, 0.36), (0.86, 0.62), (0.38, 0.80)], shade(cl, 0.75))
+        for y in (0.60, 0.68):
+            c.line([(0.40, y), (0.84, y - 0.16)], shade(cl, 0.6), 0.015)  # layers
+        c.line([(0.30, 0.38), (0.70, 0.26)], hexc("#c9a678"), 0.02)  # weave
+    return draw
+
+
+# ---------------------------------------------------------------- sailing
+
+def _hull(c, x0, x1, top, depth, col, trim):
+    """A boat's hull seen from the side: raised bow on the left, a trim stripe under the rail."""
+    c.poly([(x0 - 0.04, top - 0.05), (x1, top), (x1 - 0.07, top + depth), (x0 + 0.06, top + depth)], shade(col, 0.7))
+    c.poly([(x0 - 0.03, top - 0.04), (x1 - 0.01, top + 0.005), (x1 - 0.07, top + depth - 0.02), (x0 + 0.06, top + depth - 0.02)], col)
+    c.line([(x0 - 0.02, top - 0.02), (x1 - 0.02, top + 0.02)], trim, 0.03)
+
+
+def _mast(c, x, top, h):
+    c.line([(x, top), (x, top - h)], hexc("#5a3b1f"), 0.03)
+
+
+def _lateen(c, x, top, h, w, cloth):
+    """A triangular sail behind the mast, filled by the wind."""
+    c.poly([(x + 0.02, top - h), (x + 0.02, top - 0.04), (x + w, top - 0.05)], cloth)
+    c.poly([(x + 0.02, top - h), (x + 0.02, top - 0.04), (x + w * 0.35, top - 0.06)], shade(cloth, 0.82))
+
+
+def _square(c, x, top, h, w, cloth):
+    """A square sail on a yard, bellied forward."""
+    y0, y1 = top - h, top - h * 0.25
+    c.line([(x - w / 2 - 0.02, y0), (x + w / 2 + 0.02, y0)], hexc("#5a3b1f"), 0.025)
+    c.poly([(x - w / 2, y0), (x + w / 2, y0), (x + w / 2 + 0.03, (y0 + y1) / 2), (x + w / 2, y1), (x - w / 2, y1),
+            (x - w / 2 + 0.03, (y0 + y1) / 2)], cloth)
+    c.line([(x - w / 2 + 0.03, (y0 + y1) / 2), (x + w / 2 + 0.03, (y0 + y1) / 2)], shade(cloth, 0.82), 0.02)
+
+
+def _water(c, water):
+    w = hexc(water)
+    c.ellipse(0.02, 0.70, 0.98, 0.98, shade(w, 0.7))
+    c.ellipse(0.04, 0.70, 0.96, 0.95, w)
+    for x, y in ((0.14, 0.80), (0.70, 0.86), (0.40, 0.90), (0.84, 0.78)):
+        c.line([(x, y), (x + 0.08, y)], shade(w, 1.35), 0.02)
+
+
+def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
+    """Sailing node (on water) or boat item (water=None).
+    kind: ferry, fishing, merchant (other people's boats), skiff (yours), ship (a captain's).
+    extra: island, reeds, rocks, storm: what's around it."""
+    hull, cloth, trim = hexc(hull), hexc(cloth), hexc("#c9a13a")
+
+    def draw(c):
+        if extra == "storm":  # dark clouds and a lightning flash at the edge of the map
+            c.ellipse(0.04, 0.04, 0.50, 0.22, hexc("#4a4a5a"))
+            c.ellipse(0.40, 0.02, 0.96, 0.20, hexc("#3e3e4c"))
+            c.poly([(0.80, 0.18), (0.74, 0.32), (0.80, 0.32), (0.74, 0.46)], hexc("#f3e27a"))
+        if extra == "island":
+            c.ellipse(0.62, 0.56, 0.98, 0.78, hexc("#d9c38a"))
+            c.line([(0.80, 0.62), (0.84, 0.36)], hexc("#7a5130"), 0.03)
+            for dx, dy in ((-0.10, 0.02), (0.08, 0.00), (0.00, -0.04)):
+                c.poly([(0.84, 0.36), (0.84 + dx, 0.38 + dy), (0.84 + dx * 0.6, 0.42 + dy)], hexc("#4f8a3a"))
+        if water:
+            _water(c, water)
+        if extra == "reeds":
+            for x in (0.08, 0.12, 0.88, 0.92):
+                c.line([(x, 0.86), (x + 0.02, 0.62)], hexc("#7a9a4a"), 0.02)
+                c.ellipse(x - 0.005, 0.60, x + 0.035, 0.68, hexc("#7a5130"))
+        if extra == "rocks":
+            c.ellipse(0.74, 0.70, 0.96, 0.86, hexc("#6a6560"))
+            c.ellipse(0.78, 0.70, 0.90, 0.78, hexc("#8a8580"))
+        y = 0.76 if water else 0.70
+        if kind == "ferry":  # a wide flat boat with a little cabin and a flag
+            _hull(c, 0.16, 0.86, y, 0.12, hull, trim)
+            c.rect(0.38, y - 0.18, 0.66, y - 0.01, hexc("#b8945a"))
+            c.rect(0.36, y - 0.22, 0.68, y - 0.17, hexc("#8a3a2a"))
+            c.rect(0.44, y - 0.13, 0.50, y - 0.07, hexc("#bfe0e8"))
+            c.rect(0.55, y - 0.13, 0.61, y - 0.07, hexc("#bfe0e8"))
+            c.line([(0.52, y - 0.22), (0.52, y - 0.36)], hexc("#5a3b1f"), 0.02)
+            c.poly([(0.53, y - 0.36), (0.66, y - 0.33), (0.53, y - 0.30)], hexc("#c2384a"))
+        elif kind == "fishing":  # one mast, a small sail and a net over the side
+            _hull(c, 0.20, 0.82, y, 0.12, hull, trim)
+            _mast(c, 0.46, y, 0.46)
+            _lateen(c, 0.46, y, 0.44, 0.28, cloth)
+            c.line([(0.24, y - 0.02), (0.16, y + 0.10)], hexc("#c9b88a"), 0.015)
+            for k in range(3):
+                c.line([(0.18 + k * 0.03, y + 0.02), (0.16 + k * 0.03, y + 0.10)], hexc("#c9b88a"), 0.01)
+        elif kind == "merchant":  # two masts, square sails, crates on deck
+            _hull(c, 0.10, 0.90, y, 0.14, hull, trim)
+            for mx, h in ((0.33, 0.52), (0.67, 0.46)):
+                _mast(c, mx, y, h)
+                _square(c, mx, y, h - 0.02, 0.20, cloth)
+            for cx in (0.20, 0.76):
+                c.rect(cx, y - 0.08, cx + 0.07, y - 0.01, hexc("#a8784a"))
+        elif kind == "skiff":  # your own: small, one triangular sail
+            _hull(c, 0.26, 0.76, y, 0.10, hull, trim)
+            _mast(c, 0.46, y, 0.44)
+            _lateen(c, 0.46, y, 0.42, 0.26, cloth)
+            c.poly([(0.47, y - 0.44), (0.58, y - 0.42), (0.47, y - 0.39)], hexc("#3f8fa8"))  # your pennant
+        else:  # ship: three masts, a captain's flag
+            _hull(c, 0.06, 0.94, y, 0.16, hull, trim)
+            for k in range(4):
+                c.circle(0.24 + k * 0.15, y + 0.05, 0.018, shade(hull, 0.5))  # ports
+            for mx, h, w in ((0.22, 0.46, 0.14), (0.50, 0.60, 0.18), (0.78, 0.44, 0.14)):
+                _mast(c, mx, y, h)
+                _square(c, mx, y - 0.02, h - 0.06, w, cloth)
+            c.poly([(0.51, y - 0.58), (0.64, y - 0.55), (0.51, y - 0.52)], hexc("#3f8fa8"))
+    return draw
+
+
+def workplace(kind):
+    """Rank workplaces (ContentDb.Workplaces): what a practitioner claims to work for themselves."""
+    wood, dark, light = hexc("#a8784a"), hexc("#6b4426"), hexc("#c9a06a")
+    iron, ironl, bronze = hexc("#5a5e66"), hexc("#8a9098"), hexc("#b0763a")
+    canvas, red = hexc("#e8dcc0"), hexc("#a83a2a")
+
+    def draw(c):
+        if kind == "logging_camp":  # a canvas tent, a log pile and an axe in a stump
+            c.poly([(0.08, 0.72), (0.34, 0.24), (0.60, 0.72)], canvas)
+            c.poly([(0.34, 0.24), (0.60, 0.72), (0.44, 0.72)], shade(canvas, 0.8))
+            c.poly([(0.28, 0.72), (0.34, 0.50), (0.40, 0.72)], dark)
+            for i, (x, y) in enumerate(((0.62, 0.80), (0.78, 0.80), (0.70, 0.68))):
+                c.circle(x, y, 0.08, wood)
+                c.circle(x, y, 0.045, light)
+            c.rect(0.10, 0.78, 0.26, 0.90, wood)
+            c.line([(0.18, 0.78), (0.24, 0.58)], dark, 0.04)
+            c.poly([(0.22, 0.58), (0.32, 0.56), (0.30, 0.66)], ironl)
+        elif kind == "mine_cart":  # an iron cart full of ore on rails
+            c.line([(0.04, 0.88), (0.96, 0.88)], dark, 0.04)
+            for x in (0.12, 0.32, 0.52, 0.72, 0.90):
+                c.rect(x - 0.03, 0.86, x + 0.03, 0.92, wood)
+            for x, y in ((0.30, 0.38), (0.46, 0.34), (0.62, 0.38), (0.40, 0.42), (0.56, 0.42)):
+                c.circle(x, y, 0.08, hexc("#7a6a5a"))
+                c.circle(x - 0.02, y - 0.02, 0.025, hexc("#c08a5a"))
+            c.poly([(0.14, 0.42), (0.86, 0.42), (0.78, 0.76), (0.22, 0.76)], iron)
+            c.rect(0.14, 0.42, 0.86, 0.48, ironl)
+            for x in (0.32, 0.68):
+                c.circle(x, 0.80, 0.08, hexc("#2e3036"))
+                c.circle(x, 0.80, 0.03, ironl)
+        elif kind == "rowboat":  # a small boat with two oars
+            c.line([(0.10, 0.40), (0.42, 0.62)], wood, 0.035)
+            c.line([(0.90, 0.40), (0.58, 0.62)], wood, 0.035)
+            c.poly([(0.08, 0.58), (0.92, 0.58), (0.80, 0.78), (0.20, 0.78)], wood)
+            c.rect(0.08, 0.56, 0.92, 0.61, hexc("#c9a13a"))
+            c.rect(0.40, 0.60, 0.60, 0.64, dark)
+            c.ellipse(0.04, 0.34, 0.16, 0.44, light)
+            c.ellipse(0.84, 0.34, 0.96, 0.44, light)
+        elif kind == "foragers_basket":  # a wicker basket with herbs and berries
+            for x, col in ((0.30, "#4f8a3a"), (0.46, "#6aa84a"), (0.62, "#4f8a3a")):
+                c.ellipse(x - 0.08, 0.24, x + 0.08, 0.50, hexc(col))
+            for x, y in ((0.38, 0.44), (0.56, 0.42), (0.68, 0.46)):
+                c.circle(x, y, 0.05, hexc("#b8324a"))
+            c.line([(0.20, 0.50), (0.30, 0.16), (0.70, 0.16), (0.80, 0.50)], dark, 0.04)
+            c.poly([(0.14, 0.48), (0.86, 0.48), (0.76, 0.88), (0.24, 0.88)], light)
+            for y in (0.58, 0.68, 0.78):
+                c.line([(0.18, y), (0.82, y)], wood, 0.02)
+            for x in (0.32, 0.50, 0.68):
+                c.line([(x, 0.50), (x, 0.86)], wood, 0.02)
+        elif kind == "lockpicks":  # a leather roll with picks and a tension wrench
+            c.rect(0.12, 0.54, 0.88, 0.84, hexc("#7a4a2a"))
+            c.rect(0.12, 0.54, 0.88, 0.60, hexc("#9a6a3a"))
+            for i, x in enumerate((0.28, 0.42, 0.56, 0.70)):
+                c.line([(x, 0.58), (x + 0.02, 0.16 + i * 0.03)], bronze, 0.03)
+                c.line([(x + 0.02, 0.16 + i * 0.03), (x + 0.07, 0.14 + i * 0.03)], bronze, 0.025)
+                c.rect(x - 0.03, 0.62, x + 0.03, 0.78, dark)
+            c.line([(0.18, 0.70), (0.84, 0.70)], hexc("#c9a13a"), 0.02)
+        elif kind == "bellows":  # a pair of forge bellows
+            c.poly([(0.20, 0.30), (0.72, 0.40), (0.72, 0.62), (0.20, 0.72)], hexc("#7a4a2a"))
+            for k in range(3):
+                x = 0.32 + k * 0.12
+                c.line([(x, 0.30 + k * 0.03), (x, 0.70 - k * 0.03)], hexc("#5a3420"), 0.02)
+            c.poly([(0.16, 0.26), (0.70, 0.36), (0.70, 0.40), (0.16, 0.32)], wood)
+            c.poly([(0.16, 0.68), (0.70, 0.60), (0.70, 0.64), (0.16, 0.74)], wood)
+            c.poly([(0.70, 0.44), (0.94, 0.48), (0.94, 0.54), (0.70, 0.58)], bronze)
+            c.rect(0.04, 0.24, 0.20, 0.30, dark)
+            c.rect(0.04, 0.70, 0.20, 0.76, dark)
+        elif kind == "iron_stove":  # a squat iron stove with a fire and a chimney
+            c.rect(0.66, 0.08, 0.78, 0.34, iron)
+            c.rect(0.16, 0.30, 0.84, 0.82, iron)
+            c.rect(0.12, 0.28, 0.88, 0.36, ironl)
+            c.rect(0.26, 0.48, 0.74, 0.74, hexc("#2e3036"))
+            c.ellipse(0.32, 0.56, 0.68, 0.76, hexc("#e0702a"))
+            c.ellipse(0.40, 0.62, 0.60, 0.76, hexc("#f3c84a"))
+            for x in (0.20, 0.80):
+                c.rect(x - 0.03, 0.82, x + 0.03, 0.92, hexc("#2e3036"))
+        elif kind == "tool_chest":  # a bronze-bound chest with tools on top
+            c.line([(0.20, 0.30), (0.52, 0.18)], dark, 0.04)
+            c.rect(0.48, 0.12, 0.60, 0.22, ironl)
+            c.line([(0.60, 0.32), (0.84, 0.16)], wood, 0.04)
+            c.rect(0.10, 0.34, 0.90, 0.84, wood)
+            c.rect(0.10, 0.34, 0.90, 0.48, light)
+            for x in (0.18, 0.82):
+                c.rect(x - 0.03, 0.34, x + 0.03, 0.84, bronze)
+            c.rect(0.10, 0.46, 0.90, 0.50, bronze)
+            c.rect(0.44, 0.48, 0.56, 0.60, hexc("#c9a13a"))
+        elif kind == "scribes_desk":  # a slanted desk with a scroll, ink and a quill
+            c.poly([(0.10, 0.36), (0.90, 0.28), (0.90, 0.40), (0.10, 0.48)], wood)
+            c.poly([(0.22, 0.34), (0.62, 0.30), (0.62, 0.40), (0.22, 0.44)], canvas)
+            for k in range(3):
+                c.line([(0.26, 0.37 + k * 0.025), (0.58, 0.33 + k * 0.025)], hexc("#7a6a5a"), 0.01)
+            c.rect(0.14, 0.46, 0.86, 0.54, dark)
+            for x in (0.18, 0.82):
+                c.rect(x - 0.03, 0.54, x + 0.03, 0.90, dark)
+            c.ellipse(0.70, 0.18, 0.82, 0.30, hexc("#2a2a3a"))
+            c.line([(0.76, 0.22), (0.92, 0.04)], hexc("#efe8da"), 0.03)
+    return draw
+
+
+def icon_wheel():
+    """Sailing: a ship's wheel."""
+    wood, dark = hexc("#a8784a"), hexc("#6b4426")
+
+    def draw(c):
+        for k in range(8):  # spokes with handles past the rim
+            a = math.radians(k * 45)
+            c.line([(0.50, 0.50), (0.50 + math.cos(a) * 0.46, 0.50 + math.sin(a) * 0.46)], dark, 0.06)
+            c.circle(0.50 + math.cos(a) * 0.44, 0.50 + math.sin(a) * 0.44, 0.05, wood)
+        c.circle(0.50, 0.50, 0.32, dark)
+        c.circle(0.50, 0.50, 0.26, (0, 0, 0, 0))
+        c.circle(0.50, 0.50, 0.30, wood)
+        c.circle(0.50, 0.50, 0.24, (0, 0, 0, 0))
+        for k in range(8):
+            a = math.radians(k * 45)
+            c.line([(0.50, 0.50), (0.50 + math.cos(a) * 0.26, 0.50 + math.sin(a) * 0.26)], wood, 0.04)
+        c.circle(0.50, 0.50, 0.08, hexc("#c9a13a"))
+        c.circle(0.48, 0.48, 0.03, shade(hexc("#c9a13a"), 1.4))
+    return draw
+
+
+def pet_gull():
+    body, wing, beak, leg = hexc("#f2f0ea"), hexc("#9aa4ae"), hexc("#f2c23a"), hexc("#e8904a")
+
+    def draw(c):
+        c.poly([(0.66, 0.60), (0.98, 0.70), (0.70, 0.76)], shade(wing, 0.6))  # wing tips
+        c.ellipse(0.22, 0.40, 0.80, 0.84, body)
+        c.ellipse(0.42, 0.44, 0.86, 0.72, wing)
+        c.line([(0.48, 0.58), (0.80, 0.62)], shade(wing, 0.75), 0.02)
+        c.circle(0.32, 0.34, 0.17, body)
+        c.poly([(0.18, 0.34), (0.02, 0.38), (0.18, 0.41)], beak)
+        c.circle(0.07, 0.385, 0.015, hexc("#d0443a"))  # the red spot
+        _eye(c, 0.27, 0.31, 0.035)
+        c.line([(0.42, 0.84), (0.40, 0.97)], leg, 0.035)
+        c.line([(0.58, 0.84), (0.60, 0.97)], leg, 0.035)
+    return draw
+
+
+def tool_compass(metal):
+    """A brass-cased compass in the tier's metal (the Sailing shop tools)."""
+    m = hexc(metal)
+
+    def draw(c):
+        c.circle(0.50, 0.14, 0.08, shade(m, 0.7))  # loop
+        c.circle(0.50, 0.14, 0.04, (0, 0, 0, 0))
+        c.circle(0.50, 0.56, 0.40, shade(m, 0.7))
+        c.circle(0.50, 0.55, 0.37, m)
+        c.circle(0.50, 0.56, 0.29, hexc("#efe3cc"))
+        for k in range(4):
+            a = math.radians(k * 90)
+            c.line([(0.50 + math.cos(a) * 0.22, 0.56 + math.sin(a) * 0.22), (0.50 + math.cos(a) * 0.27, 0.56 + math.sin(a) * 0.27)], hexc("#6b5a44"), 0.02)
+        c.poly([(0.50, 0.32), (0.55, 0.56), (0.45, 0.56)], hexc("#d0443a"))  # needle
+        c.poly([(0.50, 0.80), (0.55, 0.56), (0.45, 0.56)], hexc("#3a3a44"))
+        c.circle(0.50, 0.56, 0.03, shade(m, 1.4))
+        c.line([(0.24, 0.40), (0.32, 0.30)], shade(m, 1.5), 0.025)  # glint
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -2816,6 +3303,7 @@ SUBJECTS = {
     "completion": ("Skills", icon_book_check()),
     "statistics": ("Skills", icon_chart()),
     "shop": ("Skills", icon_shop()),
+    "exchange": ("Skills", icon_exchange()),
     "queue": ("Skills", icon_queue()),
     "achievements": ("Skills", icon_trophy()),
     "settings": ("Skills", icon_gear()),
@@ -2974,6 +3462,33 @@ SUBJECTS = {
     "drowned_lamplighter": ("Monsters", drowned_lamplighter()),
     "lamplighter_lantern": ("Items", lamplighter_lantern()),
     "spot_ferry_landing": ("Nodes", ferry_landing()),
+    "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
+    "cotton": ("Items", cotton()),
+    # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)
+    "thread": ("Items", thread()),
+    "cloth": ("Items", cloth()),
+    **{h: ("Items", hide(*LEATHER[t])) for h, t in HIDES.items()},
+    **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in LEATHER.items()
+       for p, fn in (("coif", leather_coif), ("body", leather_body), ("chaps", leather_chaps))},
+    **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in ROBES.items()
+       for p, fn in (("hat", robe_hat), ("robe_top", robe_top), ("robe_bottom", robe_bottom))},
+    # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
+    "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
+    "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),
+    "crew_merchant_ship": ("Nodes", boat("merchant", hull="#7a3a2a", cloth="#efe8da", water="#2a6390")),
+    "sail_coastal_run": ("Nodes", boat("skiff", water="#3a7fa0", extra="rocks")),
+    "sail_island_hop": ("Nodes", boat("skiff", water="#2f9aa8", extra="island")),
+    "sail_river_trade": ("Nodes", boat("skiff", water="#4a7a6a", extra="reeds")),
+    "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
+    "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
+    "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
+    **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket", "lockpicks",
+                                               "bellows", "iron_stove", "tool_chest", "scribes_desk")},
+    "skiff": ("Items", boat("skiff", water=None)),
+    "ship": ("Items", boat("ship", water=None)),
+    "sailing": ("Skills", icon_wheel()),
+    "pet_sailing": ("Pets", pet_gull()),
+    **{"sailing_tool_%s" % m: ("Upgrades", tool_compass(METALS[m])) for m in METALS},
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

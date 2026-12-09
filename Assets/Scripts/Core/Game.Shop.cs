@@ -60,7 +60,7 @@ namespace Rovlem
             if (u == null) return "Unknown upgrade";
             if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
             if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired;
-            return null;
+            return Ranks.HireLock(Content, State, u);
         }
 
         public bool Buy(string upgradeId, out string reason)

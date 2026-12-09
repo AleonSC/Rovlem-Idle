@@ -264,58 +264,54 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .unity-base-text-field:focus .unity-base-text-field__input { border-color: var(--gold); }
 
 /* ---------------- Profile screen ---------------- */
-/* Left: the selected adventurer on a dark keep wall. Right: the save slots. */
+/* Full-screen backdrop (the activity scene or a Background cosmetic), darkened on the left by a fade. Left column:
+   wordmark, save slots, the selected adventurer's card. Right: the adventurer, large (ProfileScreen sizes them). */
 
-.profile-screen { flex-direction: row; background-color: var(--bg-deep); }
-.profile-hero {
-    flex-grow: 1; flex-shrink: 1; justify-content: space-between; padding: 64px 80px 80px 80px;
-    background-color: var(--bg-deep);
-    border-right-width: 1px; border-color: var(--border-dark);
-}
-/* The hero's backdrop: ProfileScreen puts the picked background's ".bg-swatch.<id>" (Background cosmetics, below) on
+.profile-screen { background-color: var(--bg-deep); }
+/* Cosmetic backdrop: ProfileScreen puts the picked background's ".bg-swatch.<id>" (Background cosmetics, below) on
    a full-size layer; the keep wall keeps its darker, larger title-screen look. */
 .menu-bg.bg-swatch {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
     border-width: 0; border-radius: 0; background-color: var(--bg-deep);
 }
 .menu-bg.bg-swatch.bg_keep_wall { background-size: 128px 64px; -unity-background-image-tint-color: var(--hero-wall-tint); }
+/* Activity scene: the skill's 128x48 work-scene strip, scaled to cover. */
+.menu-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; display: none; }
+.scene-mode .menu-scene { display: flex; }
+.menu-scrim {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 72%;
+    background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--bg-deep);
+}
 .menu-bg-picker {
-    position: absolute; top: 20px; right: 24px; flex-direction: row; align-items: center; padding: 4px 6px 4px 12px;
+    position: absolute; top: 24px; right: 32px; flex-direction: row; align-items: center; padding: 4px 6px 4px 12px;
     background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 8px;
 }
 .menu-bg-label { font-size: 11px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; margin-right: 6px; }
 .menu-bg-name { font-size: 13px; color: var(--text); width: 130px; -unity-text-align: middle-center; }
 .btn.menu-bg-arrow { margin: 0; width: 32px; height: 32px; padding: 0; font-size: 18px; }
-/* "LEMROV." wordmark: a 91x16 pixel sprite (Tools/ArtGen title_art) at 5x, 3x in portrait, 2x on short portrait
-   screens, between two gold rules. The sprite carries its own colours (it doesn't follow the theme). */
-.brand { align-items: center; align-self: flex-start; }
-.brand-title { width: 455px; height: 80px; margin: 10px 0; background-image: resource("Art/Ui/title_wordmark"); }
-.brand-rule { width: 200px; height: 2px; background-color: var(--gold-dark); }
 
-.hero-showcase { flex-direction: row; align-items: flex-end; }
-.hero-stage { width: 240px; height: 240px; margin-right: 44px; flex-shrink: 0; justify-content: flex-end; align-items: center; }
-.hero-glow { position: absolute; left: 30px; right: 30px; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
-.hero-sprite { width: 240px; height: 240px; }
+/* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Feet sit on the scene's grass. */
+.hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; }
+.hero-glow { position: absolute; left: 30%; right: 30%; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
+.hero-figure { flex-direction: row; align-items: flex-end; display: none; }
+.scene-mode .hero-figure { display: flex; }
+.scene-mode .hero-sprite { display: none; }
+.scene-mode .hero-glow { display: none; }
+.hero-sprite { width: 384px; height: 384px; }
 .no-profiles .hero-sprite { -unity-background-image-tint-color: var(--silhouette); }
-.hero-info { flex-shrink: 1; min-width: 0; }
-.hero-name { font-size: 38px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
-.hero-level { font-size: 16px; color: var(--gold); letter-spacing: 2px; margin: 4px 0 16px 2px; }
-.hero-skills { flex-direction: row; margin-bottom: 20px; }
-.hero-skill {
-    flex-direction: row; align-items: center; margin-right: 8px; padding: 4px 9px 4px 4px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 6px;
-}
-.hero-skill-icon { width: 24px; height: 24px; margin-right: 5px; }
-.hero-skill-level { font-size: 13px; -unity-font-style: bold; color: var(--text); }
-.btn.hero-continue { margin: 0; width: 260px; height: 54px; font-size: 20px; letter-spacing: 4px; border-radius: 8px; }
-.hero-stat { font-size: 13px; color: var(--text-dim); margin-top: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 
-.profile-side { width: 480px; flex-shrink: 0; padding: 96px 48px 32px 36px; }
-.slots-title { font-size: 13px; -unity-font-style: bold; color: var(--gold); letter-spacing: 4px; margin: 0 0 14px 2px; }
+.profile-left { position: absolute; left: 0; top: 0; bottom: 0; width: 720px; padding: 56px 40px 56px 80px; }
+/* "LEMROV." wordmark: a 91x16 pixel sprite (Tools/ArtGen title_art) at 5x, 4x narrow, 3x in portrait, 2x on short
+   portrait screens. The sprite carries its own colours (it doesn't follow the theme). */
+.brand { align-items: flex-start; margin-bottom: 40px; flex-shrink: 0; }
+.brand-title { width: 455px; height: 80px; background-image: resource("Art/Ui/title_wordmark"); }
+.hero-spacer { display: none; flex-shrink: 0; }
+.slots-title { font-size: 13px; -unity-font-style: bold; color: var(--gold); letter-spacing: 4px; margin: 0 0 12px 2px; flex-shrink: 0; }
 .slots-scroll { flex-grow: 1; flex-shrink: 1; }
 .slot {
     flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px; min-height: 68px;
-    background-color: var(--panel); border-width: 1px; border-color: var(--border); border-radius: 10px;
+    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 10px;
     transition-property: border-color, background-color; transition-duration: 0.15s;
 }
 .slot:hover { border-color: var(--gold-dark); }
@@ -336,19 +332,38 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .slot.confirming { flex-wrap: wrap; }
 .slot.confirming .slot-confirm { width: 100%; margin-top: 8px; padding-left: 62px; }
 .slot-confirm .danger-text { flex-grow: 1; }
-.slot-new, .slot-empty { background-color: rgba(0, 0, 0, 0); border-color: var(--border); }
+.slot-new { background-color: var(--scrim-panel); border-color: var(--border); }
 .slot-new:hover { border-color: var(--border); }
+.slot-new .slot-delete { margin-left: 6px; }
 .slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
-.slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0; }
-.slot-empty { opacity: 0.4; }
-.slot-empty:hover { border-color: var(--border); }
-.slot-empty .slot-portrait { background-color: rgba(0, 0, 0, 0); }
-/* Narrow landscape (4:3, 5:4; UiRoot sets .narrow): slimmer hero padding, character and slot list, so the
-   name, skills and Continue keep ~400 px. */
-.narrow .profile-hero { padding: 48px 40px 56px 40px; }
-.narrow .hero-stage, .narrow .hero-sprite { width: 160px; height: 160px; }
-.narrow .hero-stage { margin-right: 28px; }
-.narrow .profile-side { width: 400px; padding: 80px 32px 32px 28px; }
+.slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 0; }
+.slot-new-closed { justify-content: center; min-height: 60px; background-color: rgba(0, 0, 0, 0); border-color: var(--gold-dark); }
+.slot-new-closed:hover { border-color: var(--gold); background-color: var(--scrim-panel); }
+.slot-new-label { font-size: 15px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; }
+
+/* The selected adventurer's card, at the bottom of the column. */
+.hero-card {
+    flex-shrink: 0; margin-top: 16px; padding: 24px 28px 18px 28px;
+    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border-light); border-radius: 12px;
+}
+.hero-name { font-size: 44px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.hero-level { font-size: 16px; color: var(--gold); letter-spacing: 2px; margin: 4px 0 14px 2px; }
+.hero-skills { flex-direction: row; margin-bottom: 14px; }
+.hero-skill {
+    flex-direction: row; align-items: center; margin-right: 8px; padding: 4px 9px 4px 4px;
+    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 6px;
+}
+.hero-skill-icon { width: 24px; height: 24px; margin-right: 5px; }
+.hero-skill-level { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.hero-activity { flex-direction: row; align-items: center; margin-bottom: 18px; }
+.hero-activity-icon { width: 20px; height: 20px; margin-right: 8px; }
+.hero-activity-text { font-size: 14px; color: var(--text-dim); }
+.btn.hero-continue { margin: 0; height: 60px; font-size: 22px; letter-spacing: 5px; border-radius: 8px; }
+.hero-stat { font-size: 13px; color: var(--text-faint); margin-top: 10px; -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+/* Narrow landscape (4:3, 5:4; UiRoot sets .narrow): a slimmer column and wordmark. */
+.narrow .profile-left { width: 540px; padding: 40px 28px 40px 40px; }
+.narrow .brand-title { width: 364px; height: 64px; }
+.narrow .hero-stage { left: 48%; }
 
 /* ---------------- Transitions (Transitions.cs sets the motion) ---------------- */
 
@@ -845,11 +860,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-file-row .chip { padding: 3px 10px; }
 .bank-file-row .chip > .icon-small { margin-right: 4px; }
 .bank-search { flex-grow: 1; flex-shrink: 1; width: auto; min-width: 140px; margin: 0 12px 0 0; font-size: 15px; }
-.bank-footer {
-    flex-direction: row; align-items: center; padding: 8px 10px; margin: 0 8px 0 0;
-    border-top-width: 1px; border-color: var(--border); background-color: var(--panel);
-}
-.bank-sell-info { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
 .item-detail-icon { position: relative; }
 .item-detail-count {
     position: absolute; left: 2px; top: 0;
@@ -886,13 +896,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-sort { margin: 0; align-items: center; }
 .bank-sort-label { margin-right: 6px; }
 .bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
-.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
+.sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
 .item-tile.locked { border-color: var(--gold-dark); }
 .item-lock { position: absolute; left: 5px; top: 5px; }
-.btn.tile-search {
-    position: absolute; right: 3px; top: 3px; margin: 0; padding: 1px 5px;
-    font-size: 10px; border-radius: 5px;
-}
 .lock-icon { width: 18px; height: 22px; }
 .bank-lock { flex-direction: row; align-items: center; }
 .bank-lock .btn-icon { margin-right: 6px; }
@@ -1064,6 +1070,26 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-in { opacity: 1; translate: 0 0; }
 .toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
 .toast-text { margin-left: 16px; -unity-font-style: bold; }
+/* Item gain pop-ups (GainFeed.cs): tiny "+N item" rows in the corner picked in Settings (.gain-bl/br/tl/tr).
+   Bottom corners stack upward, top corners downward; bottom right sits left of the toasts. */
+.gain-feed { position: absolute; width: 190px; }
+.gain-bl { left: 244px; bottom: 14px; align-items: flex-start; justify-content: flex-end; }
+.gain-br { right: 330px; bottom: 14px; align-items: flex-end; justify-content: flex-end; }
+.gain-tl { left: 244px; top: 76px; align-items: flex-start; }
+.gain-tr { right: 18px; top: 76px; align-items: flex-end; }
+.gain-row {
+    flex-direction: row; align-items: center;
+    margin-top: 3px; padding: 1px 8px 1px 2px;
+    background-color: rgba(0, 0, 0, 0.55); border-radius: 6px;
+    opacity: 0; translate: -24px 0; scale: 1 1;
+    transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
+}
+.gain-br .gain-row, .gain-tr .gain-row { translate: 24px 0; }
+.gain-feed .gain-row.gain-in { opacity: 1; translate: 0 0; }
+.gain-bump { scale: 1.12 1.12; }
+.gain-row > .icon-small { margin-right: 4px; flex-shrink: 0; }
+.gain-count { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-right: 4px; }
+.gain-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Level-up toast (Toasts.ShowLevelUp): icon pops with a glint, the number flips old -> new, the bar fills. */
 .toast-levelup { padding: 10px 14px; border-color: var(--gold-dark); background-color: var(--panel-2); }
 .lvl-icon {
@@ -1193,22 +1219,23 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* ---------------- Portrait phones ---------------- */
 
 .portrait { font-size: 14px; }
-.portrait .profile-screen { flex-direction: column; }
-.portrait .profile-hero { flex-grow: 0; padding: 32px 20px 24px 20px; border-right-width: 0; border-bottom-width: 1px; }
-.portrait .brand { align-items: center; margin-bottom: 18px; margin-top: 30px; }
+/* Portrait: the column takes the full width; the adventurer stands in the scene between the wordmark and the slots. */
 .portrait .menu-bg-picker { top: 10px; right: 10px; }
-.portrait .brand { align-self: center; }
-.portrait .brand-title { width: 273px; height: 48px; margin: 6px 0; }
-.portrait .brand-rule { width: 120px; }
-.portrait .hero-showcase { flex-direction: column; align-items: center; }
-.portrait .hero-stage { width: 128px; height: 128px; margin: 0 0 10px 0; }
-.portrait .hero-glow { left: 16px; right: 16px; height: 20px; }
-.portrait .hero-sprite { width: 128px; height: 128px; }
-.portrait .hero-info { align-items: center; max-width: 100%; }
+.portrait .menu-scene { bottom: auto; height: 46%; }
+.portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
+.portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
+.portrait .brand { align-items: center; margin-bottom: 0; }
+.portrait .brand-title { width: 273px; height: 48px; }
+.portrait .hero-spacer { display: flex; height: 30%; }
+.portrait .hero-stage { left: 4%; right: 4%; top: 108px; bottom: auto; height: 30%; }
+.portrait .hero-sprite { width: 192px; height: 192px; }
+.portrait .hero-card { padding: 16px 18px 12px 18px; align-items: center; }
 .portrait .hero-name { font-size: 26px; }
-.portrait .hero-skills { margin-bottom: 14px; }
-.portrait .btn.hero-continue { width: 220px; height: 48px; font-size: 18px; }
-.portrait .hero-stat { white-space: normal; -unity-text-align: middle-center; }
+.portrait .hero-level { margin: 2px 0 10px 0; font-size: 13px; }
+.portrait .hero-skills { margin-bottom: 10px; }
+.portrait .hero-activity { margin-bottom: 12px; }
+.portrait .btn.hero-continue { align-self: stretch; height: 48px; font-size: 18px; }
+.portrait .hero-stat { white-space: normal; margin-top: 6px; }
 .portrait .splash-letter { height: 48px; margin-right: 3px; }
 .portrait .splash-glyph-0 { width: 33px; }
 .portrait .splash-glyph-1 { width: 33px; }
@@ -1219,20 +1246,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .splash-glyph-6 { width: 27px; }
 .portrait .splash-bar { width: 240px; }
 .portrait .door-info { width: 92%; left: 4%; margin-left: 0; }
-.portrait .profile-side { width: auto; flex-grow: 1; padding: 18px 16px 16px 16px; }
 /* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a compact hero so ~3 slots show. */
-.portrait.short-screen .profile-hero { padding: 14px 16px 12px 16px; }
-.portrait.short-screen .brand { margin-bottom: 6px; }
+/* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a smaller adventurer so ~3 slots show. */
+.portrait.short-screen .profile-left { padding-top: 44px; }
 .portrait.short-screen .brand-title { width: 182px; height: 32px; }
-.portrait.short-screen .hero-stage, .portrait.short-screen .hero-sprite { width: 96px; height: 96px; }
-.portrait.short-screen .hero-stage { margin-bottom: 6px; }
-.portrait.short-screen .hero-glow { height: 14px; }
+.portrait.short-screen .hero-spacer { height: 22%; }
+.portrait.short-screen .hero-stage { top: 80px; height: 22%; }
+.portrait.short-screen .menu-scene { height: 36%; }
+.portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
 .portrait.short-screen .hero-name { font-size: 22px; }
-.portrait.short-screen .hero-level { margin: 2px 0 8px 2px; }
-.portrait.short-screen .hero-skills { margin-bottom: 8px; }
+.portrait.short-screen .hero-skills { margin-bottom: 6px; }
+.portrait.short-screen .hero-activity { margin-bottom: 8px; }
 .portrait.short-screen .btn.hero-continue { height: 40px; font-size: 16px; }
-.portrait.short-screen .hero-stat { margin-top: 6px; }
-.portrait.short-screen .profile-side { padding-top: 12px; }
 .portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
 .portrait .topbar-brand { display: none; }
 .portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }
@@ -1257,10 +1282,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-tab { padding: 6px 10px; }
 .portrait .bank-tools { flex-wrap: wrap; }
 .portrait .bank-search { width: auto; flex-basis: 100%; margin: 0 0 6px 0; }
-.portrait .bank-footer { margin: 0; }
 .portrait .bank-editor-name { width: auto; flex-grow: 1; }
 .portrait .combat-plate { width: 140px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
+.portrait .gain-bl { left: 8px; bottom: 82px; }
+.portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
+.portrait .gain-tl { left: 8px; top: 130px; }
+.portrait .gain-tr { right: 8px; top: 130px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
 .coin-box {
@@ -1296,6 +1324,21 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tab:hover { color: var(--text); }
 .tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .shop-view { flex-grow: 1; }
+/* The shop's tabs: big, full width, so Sell is hard to miss. */
+.shop-tabs { flex-direction: row; margin: 0 0 12px 0; }
+.app .btn.shop-tab {
+    flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; justify-content: center;
+    margin: 0 8px 0 0; padding: 10px 16px; border-width: 2px; border-radius: 10px;
+}
+.app .btn.shop-tab:last-child { margin-right: 0; }
+.shop-tab-icon { width: 40px; height: 40px; margin-right: 12px; }
+.shop-tab-col { flex-direction: column; }
+.shop-tab-label { font-size: 20px; -unity-font-style: bold; color: var(--text); }
+.shop-tab-sub { font-size: 13px; color: var(--text-dim); }
+.shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
+.portrait .shop-tab-icon { width: 28px; height: 28px; margin-right: 8px; }
+.portrait .shop-tab-label { font-size: 16px; }
+.app.portrait .btn.shop-tab { padding: 8px 10px; }
 
 .chip-row { flex-direction: row; flex-wrap: wrap; margin: 0 0 10px 0; }
 .chip {
@@ -1321,18 +1364,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .overtime-card .buy-wrap { align-self: center; }
 .portrait .overtime-card { flex-wrap: wrap; }
 .portrait .overtime-icon { width: 48px; height: 48px; }
-/* Foreman: status and a node picker under Overtime once hired (ShopPanel.BuildForeman). */
-.foreman-card { margin-top: 12px; }
-.foreman-card.active { border-color: var(--gold); }
-.foreman-head { align-items: center; }
-.foreman-icon { width: 64px; height: 64px; flex-shrink: 0; }
-.foreman-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px; }
-.foreman-col .dim { white-space: normal; margin-top: 2px; }
-.foreman-status { margin-top: 6px; color: var(--text-dim); }
-.foreman-card.active .foreman-status { color: var(--gold); -unity-font-style: bold; }
-.foreman-nodes { flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
+/* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
+.foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
+.foreman-bar.active { border-color: var(--gold); }
+.foreman-icon { width: 48px; height: 48px; flex-shrink: 0; }
+.foreman-col { width: 220px; flex-shrink: 0; margin: 0 12px; }
+.foreman-status { margin-top: 2px; color: var(--text-dim); white-space: normal; }
+.foreman-bar.active .foreman-status { color: var(--gold); -unity-font-style: bold; }
+.foreman-nodes { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-shrink: 1; }
 .foreman-node {
-    width: 56px; height: 56px; margin: 0 6px 6px 0; align-items: center; justify-content: center;
+    width: 48px; height: 48px; margin: 3px 6px 3px 0; align-items: center; justify-content: center;
     border-width: 2px; border-radius: 6px; border-color: var(--border); background-color: var(--panel-2);
 }
 .foreman-node:hover { border-color: var(--gold-dark); }
@@ -1340,8 +1381,29 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .foreman-node.locked { opacity: 0.45; }
 .foreman-node-icon { width: 32px; height: 32px; }
 .foreman-node .level-badge { left: auto; top: auto; right: -2px; bottom: -2px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
-.portrait .foreman-head { flex-wrap: wrap; }
-.portrait .foreman-icon { width: 48px; height: 48px; }
+.foreman-home { flex-shrink: 0; margin-left: 6px; }
+.portrait .foreman-col { width: auto; flex-grow: 1; }
+.portrait .foreman-nodes { width: 100%; margin-top: 6px; }
+/* Ranks: a skill's career on its page (RankBar, Ranks.cs): three steps, what the next needs, Claim. */
+.rank-bar { margin-top: 8px; padding: 8px 12px; }
+.rank-steps { align-items: center; flex-wrap: wrap; }
+.rank-arrow { color: var(--text-dim); font-size: 18px; margin: 0 6px; }
+.rank-step {
+    flex-direction: row; align-items: center; padding: 4px 10px 4px 4px; border-width: 2px; border-radius: 6px;
+    border-color: var(--border); background-color: var(--panel-2); opacity: 0.55;
+}
+.rank-step.reached { opacity: 1; border-color: var(--gold-dark); }
+.rank-step.current { border-color: var(--gold); background-color: var(--panel-3); }
+.rank-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.rank-col { margin-left: 6px; }
+.rank-name { -unity-font-style: bold; color: var(--text-dim); }
+.rank-step.reached .rank-name { color: var(--gold-bright); }
+.rank-level { font-size: 10px; color: var(--text-dim); }
+.rank-next { align-items: center; margin-top: 8px; }
+.rank-need { flex-grow: 1; flex-shrink: 1; color: var(--text-dim); white-space: normal; }
+.rank-claim { flex-shrink: 0; margin-left: 8px; }
+.portrait .rank-arrow { margin: 0 3px; }
+.portrait .rank-step { padding-right: 6px; }
 .shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
 .shop-strip:first-child { border-top-width: 0; }
 .shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }
@@ -1396,7 +1458,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright); -unity-font-style: bold;
 }
 
-.sell-summary { margin-bottom: 8px; }
+.sell-bar { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.sell-summary { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
 .sell-list { flex-direction: column; }
 .sell-row-item {
     flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
@@ -1406,6 +1469,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-count { width: 70px; -unity-text-align: middle-right; color: var(--text); }
 .sell-total { width: 80px; -unity-text-align: middle-right; margin-right: 10px; }
 .sell-row-item .btn-small { margin-left: 4px; min-width: 40px; }
+.sell-counter { flex-direction: row; align-items: center; margin-right: 6px; }
+.sell-row-item .btn-small.sell-step { min-width: 32px; -unity-font-style: bold; }
+.sell-amount { width: 84px; margin: 0 0 0 4px; }
+.sell-amount .unity-base-text-field__input { -unity-text-align: middle-center; }
+.sell-row-item .btn-small.sell-go { min-width: 110px; }
+.app.portrait .sell-row-item { flex-wrap: wrap; }
+.app.portrait .sell-counter { margin-left: auto; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
 .scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }
@@ -1559,6 +1629,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .settings-import { flex-grow: 1; margin-right: 6px; }
 .settings-row .btn-small { margin-left: 4px; }
 .settings-msg { margin-top: 6px; color: var(--good); }
+.settings-choice { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
+.settings-choice-btn { margin-left: 4px; margin-top: 2px; }
+.settings-choice-btn.selected { color: var(--gold-bright); border-color: var(--gold); background-color: var(--panel-3); }
 .switch-text { margin-right: 8px; color: var(--text-dim); width: 28px; -unity-text-align: middle-right; }
 .switch {
     width: 44px; height: 24px; border-radius: 12px; padding: 3px;
@@ -1899,7 +1972,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
-.app .btn.btn-danger.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); }
+.app .btn.btn-danger.sell-all.confirming { background-color: var(--danger); color: var(--text); }
 /* Small buttons under a sprite cosmetic: clear the sprite's 2x corner slices (so text doesn't sit on the rim) and
    keep its bevel offset and press shift. Scroll's plain look is an underline, so only its primary needs room. */
 .button_gilded .btn.btn-small { padding: 3px 14px 7px 14px; }
@@ -2202,3 +2275,25 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .quest-nodes .node-group-title { color: var(--gold-bright); }
 .portrait .quest-body { flex-direction: column; }
 .portrait .quest-list-scroll { width: auto; height: 180px; margin: 0 0 10px 0; }
+/* ---------------- Exchange ---------------- */
+.exchange-chart-title { align-items: center; margin: 4px 0 6px 0; }
+.exchange-chart { height: 200px; margin-bottom: 10px; }
+.exchange-list { padding-bottom: 20px; }
+.exchange-row { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 10px; }
+.exchange-row.selected { border-color: var(--gold); }
+.exchange-icon { width: 32px; height: 32px; margin-right: 10px; }
+.exchange-info { width: 150px; }
+.exchange-name { -unity-font-style: bold; }
+.exchange-prices { width: 110px; margin-right: 10px; }
+.exchange-sell { color: var(--gold); -unity-font-style: bold; }
+.exchange-stock { color: var(--good); }
+.exchange-stock.empty { color: var(--danger-light); }
+.exchange-row.shortage .exchange-icon { opacity: 0.5; }
+.exchange-trend.up { color: var(--good); }
+.exchange-trend.down { color: var(--danger-light); }
+.exchange-actions { flex-grow: 1; align-items: flex-end; }
+.exchange-actions > .row { margin-bottom: 2px; }
+.exchange-actions .btn { margin-left: 4px; }
+.portrait .exchange-row { flex-wrap: wrap; }
+.portrait .exchange-actions { width: 100%; margin-top: 6px; align-items: flex-start; }
+.portrait .exchange-actions .btn { margin-left: 0; margin-right: 4px; }

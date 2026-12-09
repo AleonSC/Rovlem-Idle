@@ -249,11 +249,11 @@ namespace Rovlem
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
             { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
-            { WikiKind.Node, new[] { "Level needed", "Action time", "XP per action", "Mastery" } },
+            { WikiKind.Node, new[] { "Level needed", "Rank needed", "Action time", "XP per action", "Mastery" } },
             { WikiKind.Monster, new[] { "Hitpoints", "Max hit", "Attacks every", "Time per kill" } },
             { WikiKind.Pet, new[] { "Bonus", "Drop rate", "Found" } },
             { WikiKind.Skill, new[] { "Your level", "XP", "Time trained" } },
-            { WikiKind.Upgrade, new[] { "Level needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
+            { WikiKind.Upgrade, new[] { "Level needed", "Rank needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
         };
 
         /// <summary>
@@ -411,10 +411,12 @@ namespace Rovlem
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
+                string armourStyle = Gear.ArmourStyle(e);
+                if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
                     o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
                         + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
-                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
+                o.Add("Requires", Gear.Requirement(c, e), e.Slot == EquipSlot.Weapon ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
             }
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
@@ -465,6 +467,11 @@ namespace Rovlem
                     if (gl.ItemId == it.Id)
                         uses.Add("Magic: " + sp.Name, gl.Count + " per cast  ·  Magic Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
                             st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
+            foreach (var s in c.SkillList)
+                foreach (var r in s.Ranks)
+                    if (r.WorkplaceId == it.Id)
+                        uses.Add(s.Name + ": become " + r.Name, "used up to claim the rank  ·  " + s.Name + " Lv " + r.Level, Find(WikiKind.Skill, s.Id),
+                            Ranks.Of(st, s.Id) >= r.Index ? ToneGood : 0);
             if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -534,13 +541,25 @@ namespace Rovlem
                 foreach (var q in c.QuestList)
                     qs.Add(q.Name, Format.Whole(q.TotalXp) + " xp  ·  " + Quests.Status(c, st, q), Find(WikiKind.Quest, q.Id), Quests.IsDone(st, q.Id) ? ToneGood : 0);
             }
+            if (s.HasRanks)
+            {
+                // Careers (Ranks.cs): apprentice, journeyman, master. Claimed on the skill page with a workplace.
+                int at = Ranks.Of(st, s.Id);
+                var rs = p.NewSection("Ranks (claim the next on the skill page)");
+                foreach (var r in s.Ranks)
+                    rs.Add(r.Name + (r.Index == at ? "  (you)" : ""),
+                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + (r.WorkplaceId != null ? "  ·  needs a " + ItemName(r.WorkplaceId) : "")
+                            + (r.Fee > 0 ? "  ·  " + Format.Whole(r.Fee) + "g guild fee" : "")) + "  ·  " + r.About,
+                        r.WorkplaceId != null ? Find(WikiKind.Item, r.WorkplaceId) : null, r.Index <= at ? ToneGood : 0);
+            }
             if (s.Nodes.Count > 0)
             {
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
-                    bool ok = ss.Level >= n.LevelRequired;
-                    ns.Add(n.Name, "Lv " + n.LevelRequired + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
+                    bool ok = Ranks.NodeLock(c, st, n) == null;
+                    var rank = Ranks.Needed(c, n);
+                    ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
                 }
             }
             if (c.UpgradesForSkill(s.Id).Count > 0)
@@ -565,6 +584,12 @@ namespace Rovlem
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
             bool ok = ss.Level >= n.LevelRequired;
             o.Add("Level needed", n.LevelRequired + (ok ? "" : "  ·  you are " + ss.Level), null, ok ? ToneGood : ToneBad);
+            var needRank = Ranks.Needed(c, n);
+            if (needRank != null)
+            {
+                bool have = Ranks.Of(st, s.Id) >= needRank.Index;
+                o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
+            }
             o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
             o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
             o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action");
@@ -725,6 +750,10 @@ namespace Rovlem
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
             o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
+            var master = Ranks.Top(s);
+            if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
+                o.Add("Rank needed", master.Name + ": only a master hires", Find(WikiKind.Skill, s.Id),
+                    Ranks.Of(st, s.Id) >= master.Index ? ToneGood : ToneBad);
             if (u.Requires != null)
             {
                 var req = c.Upgrade(u.Requires);
@@ -750,7 +779,7 @@ namespace Rovlem
             else if (u.Kind == UpgradeKind.Foreman)
             {
                 var node = g.ForemanNode(s.Id);
-                o.Add("Your foreman", g.ForemanStatus(s.Id), node == null ? null : Find(WikiKind.Node, node.Id), g.ForemanWorking(s.Id) ? ToneGood : 0);
+                o.Add("Your " + s.ForemanWord, g.ForemanStatus(s.Id), node == null ? null : Find(WikiKind.Node, node.Id), g.ForemanWorking(s.Id) ? ToneGood : 0);
                 if (node != null && g.ForemanWorking(s.Id))
                     o.Add("Trip time", Format.Seconds(g.ForemanSeconds(node)));
             }

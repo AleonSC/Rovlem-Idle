@@ -88,11 +88,19 @@ namespace Rovlem
                         foreach (var i in n.Inputs) materials.Add(i.ItemId);
                         foreach (var m in n.Materials) materials.Add(m.ItemId);
                     }
+                foreach (var s in SkillList) foreach (var r in s.Ranks) if (r.WorkplaceId != null) materials.Add(r.WorkplaceId);
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
                 foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
             }
             return itemId != null && materials.Contains(itemId);
+        }
+
+        /// <summary>An item claimed for a rank (a logging camp, a skiff): see Ranks.cs.</summary>
+        public bool IsRankWorkplace(string itemId)
+        {
+            foreach (var s in SkillList) foreach (var r in s.Ranks) if (r.WorkplaceId != null && r.WorkplaceId == itemId) return true;
+            return false;
         }
 
         public UpgradeDef Upgrade(string id) { UpgradeDef v; return id != null && upgrades.TryGetValue(id, out v) ? v : null; }
@@ -250,8 +258,13 @@ namespace Rovlem
                         need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Ranged or Magic) and an accuracy or strength bonus");
                     else
                     {
-                        need(e.SkillId == null, it.Id + ": armour and jewellery have no SkillId (any combat style can wear them)");
-                        if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring) need(e.Defence > 0, it.Id + ": armour needs a defence bonus");
+                        bool jewellery = e.Slot == EquipSlot.Amulet || e.Slot == EquipSlot.Ring;
+                        if (jewellery) need(e.SkillId == null, it.Id + ": jewellery has no SkillId (it helps every combat style)");
+                        else
+                        {
+                            need(e.Defence > 0, it.Id + ": armour needs a defence bonus");
+                            need(e.SkillId == null || CombatStyle.IsStyle(e.SkillId), it.Id + ": armour's SkillId is the combat style it is made for (Melee, Ranged or Magic), or null for any style");
+                        }
                     }
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel);
                 }
@@ -352,6 +365,7 @@ namespace Rovlem
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }
                 need(startable, s.Id + ": no level 1 node, so the skill can't be started");
+                ValidateRanks(s, need);
             }
             foreach (var s in SkillList)
                 foreach (var n in s.QuestNodes)
@@ -647,6 +661,41 @@ namespace Rovlem
         {
             foreach (var a in AchievementList) if (a.Id == id) return true;
             return false;
+        }
+
+        /// <summary>Careers (Ranks.cs, CONTENT_RULES "Ranks"): Apprentice, Practitioner, Master in every non-combat skill.</summary>
+        void ValidateRanks(SkillDef s, Action<bool, string> need)
+        {
+            foreach (var n in s.Nodes)
+                need(n.Rank >= 0 && n.Rank < Math.Max(1, s.Ranks.Count), n.Id + ": Rank must be an index into " + s.Id + "'s ranks (0 without ranks)");
+            need(s.Ranks.Count == Ranks.Names.Length, s.Id + ": every gathering and processing skill has a career: Apprentice, Practitioner and Master (ContentDb.Career)");
+            for (int i = 0; i < s.Ranks.Count; i++)
+            {
+                var r = s.Ranks[i];
+                need(i < Ranks.Names.Length && r.Name == Ranks.Names[i], s.Id + " rank " + i + ": ranks are named " + string.Join(", ", Ranks.Names) + " in every skill");
+                need(!string.IsNullOrEmpty(r.About), s.Id + " rank " + r.Name + ": needs About text");
+                if (i == 0)
+                {
+                    need(r.Level == 1 && r.WorkplaceId == null && r.Fee == 0, s.Id + ": the first rank is where everyone starts (level 1, no workplace or fee)");
+                    need(Ranks.NodesAt(s, 0).Count > 0, s.Id + ": an apprentice needs nodes to learn on");
+                    continue;
+                }
+                need(r.Level > s.Ranks[i - 1].Level && r.Level <= XpTable.MaxLevel, s.Id + " rank " + r.Name + ": Level must be above the rank before");
+                need(r.WorkplaceId != null || r.Fee > 0, s.Id + " rank " + r.Name + ": needs a WorkplaceId item or a Fee to claim");
+                if (i == Ranks.Practitioner) need(r.WorkplaceId != null && Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + r.Name + ": a practitioner claims a workplace and opens nodes");
+                foreach (var n in Ranks.NodesAt(s, i))
+                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
+                if (r.WorkplaceId == null) continue;
+                var item = Item(r.WorkplaceId);
+                need(item != null, s.Id + " rank " + r.Name + ": unknown workplace " + r.WorkplaceId);
+                if (item == null) continue;
+                // The workplace comes from another skill's recipe: that's what makes a career lean on other trades.
+                bool otherSkill = false;
+                foreach (var o in SkillList)
+                    if (o.Id != s.Id)
+                        foreach (var n in o.Nodes) foreach (var d in n.Outputs) if (d.ItemId == item.Id && n.Inputs.Count > 0) otherSkill = true;
+                need(otherSkill, s.Id + " rank " + r.Name + ": its workplace " + item.Id + " must be made by another skill's recipe");
+            }
         }
 
         static bool IsSnakeCase(string id)

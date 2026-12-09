@@ -36,7 +36,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
@@ -72,18 +72,37 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own
   style, armour and jewellery in any one style).
+  - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
+    Ranged, robes for Magic. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
+    `Gear.Totals(c, s, style)`); defence always counts. One tier gives every style the same accuracy and max hit;
+    plate has the most defence, robes the least, so an archer in plate is safer but hits less. Shields and the rare
+    drops are any style. Hovers and the wiki say which style a piece is for.
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
+  - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
+    Troll Hide, Wyvern Hide and Drakehide (wear 1/20/40/60/80; Crafting 6-88). Hides drop from Goblins and Bandits,
+    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
+    at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Crafting makes a bow (8 logs + feathers + a bowstring) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
     1/10/20/40/60/75/85. Before those, a Crude Bow (4 normal logs + a bowstring) and Crude Staff (4 normal logs), both
     Crafting 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
-    Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
-    the same style). Click a slot to take the item off.
+    Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
+    a worn weapon is only swapped for one of the same style). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
+- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
+  output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
+  SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so
+  offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
+  Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
+  don't count as obtained. Saved as `"exchange"` (pressure only; additive). The panel shows a 24h price chart.
+  **Stock**: at most `Exchange.StockCap` (500) of each item is on sale; what you buy refills over
+  `RestockSeconds` (4h) in `Tick` (saved as `"exchangeTaken"`, additive). In each 3h window an item has a 12% chance
+  of a **shortage** (none to buy, selling still works), a pure function of item and time like prices.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
   live play, so offline and online give the same results. Dates (daily reset, achievement and pet dates) follow
@@ -109,6 +128,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
+  - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
+    Basket, Bellows, Scribe's Desk, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
+    Stove (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
@@ -117,17 +139,28 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
   for Crafting XP.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 150), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  Wild Berries: food, heals 150), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 750), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 1300), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
-  (Crafting) → every bow. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+  (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
     (`GameRules.ForageCleanMastery`). XP and mastery either way. The node card's Loot list and the wiki show the
     chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
+- **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
+  three ranks: **Apprentice** (learn, levels 1-19), **Practitioner** (do: claim at level 20 by using up a workplace
+  another skill makes; opens nodes of level 20+), **Master** (direct: level 40 + a 25,000-coin guild fee; hires
+  workers and the foreman). Claimed on the skill page. Saved as `"ranks"`; v8 saves are seeded on load (level 20+
+  → Practitioner, owning a worker or foreman → Master), so nobody loses their crew.
+- **Sailing** (gathering, `ContentDb.Sailing`): Apprentice: crew other people's ships for a wage (Harbour Ferry 1,
+  Fishing Boat 10, Merchant Ship 18: coins, a little cargo). **Practitioner** (Sailing 20 + a Skiff, Crafting 20: oak
+  logs, cloth, thread): Coastal Run 25, Island Hop 35, River Trade 45 bring cargo (fish, cotton, feathers, sunfruit,
+  maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
+  hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).
@@ -176,7 +209,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
-- **Money & shop**: coins come from selling items (Shop → Sell, or the bank). The coin counter in the top bar is
+- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−, typed number, +, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
@@ -197,7 +230,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
   - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 15,
-    50K, after the 2nd worker; `Game.Foreman.cs`): pick a node on the Foreman card (Shop, under Overtime) and the crew
+    50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
     mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
@@ -219,8 +252,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   tab with it (touch: hold the tile first). **Placeholders** (`"bankPlaceholders"`, on by default): an item that runs
   out keeps its slot as a ghost tile and refills it when it comes back; "Remove placeholder" in its card clears one,
   and switching placeholders off clears them all.
-  Locked items can't be sold anywhere. "Sell all" in the grid's footer sells, within the open tab
-  (`Game.SellAllUnlocked()` on All, `Game.SellAllInBankTab(i)` on a player tab), everything else except coins, your equipped
+  Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
+  everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or

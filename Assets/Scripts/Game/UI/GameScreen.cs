@@ -45,6 +45,7 @@ namespace Rovlem.Unity.UI
         Panel shown;
 
         readonly Toasts toasts;
+        readonly GainFeed gainFeed;
         readonly OfflineModal modal;
         readonly VisualElement windowHost;
         readonly Label dailyBadge;
@@ -58,6 +59,7 @@ namespace Rovlem.Unity.UI
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
         const string ShopKey = "#shop";
+        const string ExchangeKey = "#exchange";
         const string PetsKey = "#pets";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
@@ -206,6 +208,8 @@ namespace Rovlem.Unity.UI
             Root.Add(achievementFx.Root);
             toasts = new Toasts();
             Root.Add(toasts.Root);
+            gainFeed = new GainFeed();
+            Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
             windowHost = Ui.Div("window-host");
@@ -246,6 +250,7 @@ namespace Rovlem.Unity.UI
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
                 game.AreaOpened -= OnAreaOpened;
+                game.RankClaimed -= OnRankClaimed;
                 game.OvertimeEnded -= OnOvertimeEnded;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
@@ -268,6 +273,7 @@ namespace Rovlem.Unity.UI
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
             HoverCard.Bind(g);
             dev.Bind(g);
+            gainFeed.Bind(g);
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
             shown = null;
@@ -279,6 +285,7 @@ namespace Rovlem.Unity.UI
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
             game.AreaOpened += OnAreaOpened;
+            game.RankClaimed += OnRankClaimed;
             game.OvertimeEnded += OnOvertimeEnded;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
@@ -316,6 +323,7 @@ namespace Rovlem.Unity.UI
             if (game == null) return;
             AddNav(list, BankKey, null, "Bank");
             AddNav(list, ShopKey, null, "Shop");
+            AddNav(list, ExchangeKey, null, "Exchange");
             AddNav(list, QueueKey, null, "Queue");
             AddNav(list, CombatKey, null, "Combat");
             Section(list, "Gathering", SkillKind.Gathering);
@@ -375,6 +383,7 @@ namespace Rovlem.Unity.UI
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
                 else if (key == CombatKey) p = new CombatPanel(game, toasts);
                 else if (key == ShopKey) p = new ShopPanel(game, toasts);
+                else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
@@ -442,6 +451,14 @@ namespace Rovlem.Unity.UI
             if (game.IsSimulating) return; // the route map shows it when you look
             var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
             toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
+        }
+
+        void OnRankClaimed(string skillId, RankDef rank)
+        {
+            if (game.IsSimulating) return;
+            var skill = game.Content.Skill(skillId);
+            var tex = rank.WorkplaceId != null ? Art.Item(rank.WorkplaceId) : Art.Skill(skillId);
+            toasts.Show("You are now a " + rank.Name + " (" + skill.Name + ")", "toast-level", null, tex, 6f);
         }
 
         /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>
@@ -655,6 +672,7 @@ namespace Rovlem.Unity.UI
 
             if (shown != null) shown.Refresh();
             toasts.Refresh();
+            gainFeed.Refresh();
             modal.Refresh();
             dev.Refresh();
         }

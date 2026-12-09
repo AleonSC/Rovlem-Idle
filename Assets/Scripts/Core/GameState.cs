@@ -111,8 +111,17 @@ namespace Rovlem
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
 
+        /// <summary>Rank claimed in skills with a career (Ranks.cs), by skill id. Missing = 0, the first rank.</summary>
+        public readonly Dictionary<string, int> Ranks = new Dictionary<string, int>();
+        /// <summary>Loaded from a save made before careers (v8 and older): Game seeds the ranks once (Ranks.SeedOldSave). Not saved.</summary>
+        public bool SeedRanks;
+
         /// <summary>Foremen given a node, by skill id (Game.AssignForeman). Owning one is the "_foreman" upgrade.</summary>
         public readonly Dictionary<string, ForemanState> Foremen = new Dictionary<string, ForemanState>();
+        /// <summary>Exchange: your recent trades' pull on each item's price, in units (+ sold, - bought). Fades over time.</summary>
+        public readonly Dictionary<string, double> ExchangePressure = new Dictionary<string, double>();
+        /// <summary>Exchange: units bought that haven't restocked yet, by item. Refills over time.</summary>
+        public readonly Dictionary<string, double> ExchangeTaken = new Dictionary<string, double>();
 
         public double OvertimeLeft(string skillId)
         {

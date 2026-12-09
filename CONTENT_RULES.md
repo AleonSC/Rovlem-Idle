@@ -33,9 +33,15 @@ pass. Finish the content instead.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
       (at least one bonus). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
-      needs accuracy or strength; armour and jewellery pass `null` (any style can wear them) and armour needs
-      defence. A new smithed piece or metal goes in
+      needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made
+      for (plate `Melee`, leather `Ranged`, robes `Magic`; `Gear.Counts`: its accuracy and max hit only count with
+      that style, its defence always) or `null` for any style (shields, rare drops). Style armour of one tier gets the
+      same accuracy/max hit for every style (`ContentDb.ArmourAcc`/`ArmourStr`); only defence differs (plate > leather
+      > robes). Any style's level wears armour. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
+- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
+      tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
+      `Tools/ArtGen/artgen.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear. Add it in
@@ -70,6 +76,23 @@ pass. Finish the content instead.
 - Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
   `NodeDef` like `Theft`, and add tests.
+
+## Ranks (every trade's career: Apprentice, Practitioner, Master)
+Every gathering and processing skill is a career (`Core/Skills/Ranks.cs`): **Apprentice** (learn: levels 1-19),
+**Practitioner** (do: level 20 + a workplace), **Master** (direct: level 40 + a 25K guild fee; hires workers and the
+foreman). Combat skills have none.
+- [ ] A new skill calls `ContentDb.Career(c, skill, practitionerWorkplace, learn, do, direct[, masterWorkplace])`
+      in `Careers(...)`. The workplace is a new Misc item made by **another** skill's recipe (Crafting "Workplaces"
+      or a Smithing metal group, `ContentDb.Workplaces`); claiming the rank uses it up (`Validate()` checks).
+- [ ] A new node of level 20+ gets `Rank = 1` automatically when added before `Careers(...)`; a node added later
+      must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
+- [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
+      `Ranks.NodeLock`, never `LevelRequired` alone.
+- [ ] Add the workplace's sprite (`artgen.py` `workplace()`) and its recipe to `CRAFT_NODES` or
+      `SMITH_WORKPLACES` in `anim.py`.
+- Automatic: rank card with Claim on the skill page (`RankBar`), node locks, shop locks, wiki (skill, node, upgrade
+  and workplace pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
+  or foreman → Master).
 
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About` set (see above). No nodes, verb or sound.

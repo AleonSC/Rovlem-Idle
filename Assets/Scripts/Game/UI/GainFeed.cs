@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>
+    /// Small "+3 Oak Logs" popups in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
+    /// item still on screen bumps its count and restarts its timer instead of adding a row.
+    /// </summary>
+    public sealed class GainFeed : Panel
+    {
+        const int MaxShown = 5;
+        const float Lifetime = 2.5f;
+
+        sealed class Row
+        {
+            public VisualElement El;
+            public Label Count;
+            public string ItemId;
+            public long Total;
+            public int Version; // bumped on every merge so older fade-outs don't fire
+        }
+
+        readonly List<Row> live = new List<Row>();
+        Game game;
+
+        public GainFeed() : base("gain-feed") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
+
+        public void Bind(Game g)
+        {
+            if (game != null) game.ItemGained -= OnGained;
+            Clear();
+            game = g;
+            if (game != null) game.ItemGained += OnGained;
+        }
+
+        public override void Unbind() { Bind(null); }
+
+        void Clear()
+        {
+            foreach (var r in live) r.El.RemoveFromHierarchy();
+            live.Clear();
+        }
+
+        void OnGained(string itemId, long count)
+        {
+            if (game == null || game.IsSimulating || !Settings.LootPopups) return;
+            var row = live.Find(r => r.ItemId == itemId);
+            if (row == null)
+            {
+                row = Make(itemId);
+                live.Add(row);
+                Root.Add(row.El);
+                while (live.Count > MaxShown) { live[0].El.RemoveFromHierarchy(); live.RemoveAt(0); }
+                var el = row.El;
+                UiRoot.After(0.02f, () => el.AddToClassList("gain-in"));
+            }
+            else
+            {
+                row.El.AddToClassList("gain-in"); // back in if it had started fading
+                row.El.RemoveFromClassList("gain-bump");
+                var el = row.El;
+                UiRoot.After(0.02f, () => el.AddToClassList("gain-bump"));
+                UiRoot.After(0.15f, () => el.RemoveFromClassList("gain-bump"));
+            }
+            row.Total += count;
+            Ui.SetText(row.Count, "+" + Format.Compact(row.Total));
+            int v = ++row.Version;
+            var r0 = row;
+            UiRoot.After(Lifetime, () => { if (r0.Version == v) r0.El.RemoveFromClassList("gain-in"); });
+            UiRoot.After(Lifetime + 0.3f, () =>
+            {
+                if (r0.Version != v) return;
+                r0.El.RemoveFromHierarchy();
+                live.Remove(r0);
+            });
+        }
+
+        Row Make(string itemId)
+        {
+            var item = game.Content.Item(itemId);
+            var el = Ui.Div("gain-row");
+            el.Add(ItemIcon.Plain(item, itemId, "icon-small"));
+            var count = Ui.Text("", "gain-count");
+            el.Add(count);
+            el.Add(Ui.Text(item != null ? item.Name : itemId, "gain-name"));
+            return new Row { El = el, Count = count, ItemId = itemId };
+        }
+
+        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr" };
+
+        /// <summary>Follows the corner chosen in Settings.</summary>
+        public override void Refresh()
+        {
+            int c = Settings.GainPopupCorner;
+            for (int i = 0; i < CornerClasses.Length; i++) Root.EnableInClassList(CornerClasses[i], i == c);
+        }
+    }
+}

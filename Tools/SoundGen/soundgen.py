@@ -326,11 +326,26 @@ def shutter_open():
     return out
 
 
+def sail():
+    """A wave slapping the hull, then the creak of a line hauled tight. Own fixed seed, like carve()."""
+    r = np.random.default_rng(46)
+    sec = 0.55
+    n = int(SR * 0.30)
+    wash = lowpass(r.uniform(-1, 1, n), 900) * env(n, 0.06, 0.16)
+    out = at(wash * 0.9, 0.0, sec)
+    n = int(SR * 0.16)
+    tt = np.arange(n) / SR
+    f = 190 + 70 * tt / tt[-1]  # rope creak: a rising rasp
+    creak = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.5 + 0.5 * np.sin(2 * np.pi * 38 * tt)) * env(n, 0.01, 0.06)
+    out += at(lowpass(creak, 2200) * 0.35, 0.24, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve, "inscribe": inscribe, "forage": forage,
+    "gem": gem, "carve": carve, "inscribe": inscribe, "forage": forage, "sail": sail,
     "shutter_close": shutter_close, "shutter_open": shutter_open,
 }
 

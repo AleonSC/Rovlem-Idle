@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The shop: an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
-    /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade tiles rebuild only when owned
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
+    /// tab (every sellable bank item with an amount counter: − / typed number / + / Max, then Sell; plus "Sell all unlocked", which asks first
+    /// unless turned off in Settings). The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
     /// </summary>
@@ -20,7 +22,9 @@ namespace Rovlem.Unity.UI
         readonly VisualElement skillChips;
         readonly VisualElement upgradeBody;
         readonly VisualElement sellList;
-        readonly Label sellSummary;
+        readonly Label sellSummary, sellTabValue;
+        readonly Button sellAllBtn;
+        float confirmUntil = -1;
         readonly KeyedRows<SellRow> sellRows;
         readonly List<string> shopSkills = new List<string>();
         string skillId;
@@ -38,12 +42,6 @@ namespace Rovlem.Unity.UI
         Bar overtimeBar;
         Button overtimeBuy;
         VisualElement overtimeWrap, overtimeCard;
-        // Foreman card (null when the skill sells no foreman): status and a node picker once hired.
-        VisualElement foremanCard;
-        Label foremanStatus;
-        Button foremanHome;
-        readonly List<VisualElement> foremanChips = new List<VisualElement>();
-        long foremanStamp;
 
         sealed class BuyButton
         {
@@ -69,10 +67,19 @@ namespace Rovlem.Unity.UI
         sealed class SellRow
         {
             public VisualElement Root;
+            public ItemDef Item;
             public Label Count;
             public Label Total;
+            public TextField Amount;
+            /// <summary>The field's text when last read, so typing is parsed only when it changes.</summary>
+            public string LastText = "";
+            public long Value = 1;
+            public Button SellBtn;
             public readonly List<Button> Buttons = new List<Button>();
         }
+
+        /// <summary>The rows on show, so the amount fields can be read each frame.</summary>
+        readonly List<SellRow> liveRows = new List<SellRow>();
 
         public ShopPanel(Game game, Toasts toasts) : base("panel", "shop-panel")
         {
@@ -84,13 +91,14 @@ namespace Rovlem.Unity.UI
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
             var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
-            var tabs = Ui.Div("tabs");
-            upgradesTab = Ui.Btn("Upgrades", () => SetTab(false), "tab");
-            sellTab = Ui.Btn("Sell", () => SetTab(true), "tab");
+            Root.Add(header);
+            var tabs = Ui.Div("shop-tabs");
+            Label unused;
+            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", "Faster skills", () => SetTab(false), out unused);
+            sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
-            header.Add(tabs);
-            Root.Add(header);
+            Root.Add(tabs);
 
             // ---- Upgrades ----
             upgradesView = Ui.Div("shop-view");
@@ -119,8 +127,13 @@ namespace Rovlem.Unity.UI
 
             // ---- Sell ----
             sellView = Ui.Div("shop-view");
+            var sellBar = Ui.Div("sell-bar");
             sellSummary = Ui.Text("", "dim", "small", "sell-summary");
-            sellView.Add(sellSummary);
+            sellBar.Add(sellSummary);
+            sellAllBtn = Ui.Btn("Sell all unlocked", SellAllClicked, "btn-danger", "sell-all");
+            HoverCard.Hint(sellAllBtn, "Sells every unlocked item. Locked items and your combat food are kept.");
+            sellBar.Add(sellAllBtn);
+            sellView.Add(sellBar);
             var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
@@ -138,7 +151,21 @@ namespace Rovlem.Unity.UI
             if (sa != null && shopSkills.Contains(sa.Skill.Id)) SelectSkill(sa.Skill.Id);
             else if (skillId == null && shopSkills.Count > 0) SelectSkill(shopSkills[0]);
             sellDirty = true;
+            confirmUntil = -1;
             upgradeStamp = 0;
+        }
+
+        /// <summary>A large tab: icon, a bold label and a dim second line (returned so it can change).</summary>
+        static Button BigTab(Texture2D icon, string label, string sub, Action onClick, out Label subLabel)
+        {
+            var b = Ui.Btn("", onClick, "tab", "shop-tab");
+            b.Add(Art.Sprite(icon, Art.Px1, label, "shop-tab-icon"));
+            var col = Ui.Div("shop-tab-col");
+            col.Add(Ui.Text(label, "shop-tab-label"));
+            subLabel = Ui.Text(sub, "shop-tab-sub");
+            col.Add(subLabel);
+            b.Add(col);
+            return b;
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
@@ -151,6 +178,7 @@ namespace Rovlem.Unity.UI
             Ui.Show(upgradesView, !sell);
             Ui.Show(sellView, sell);
             sellDirty = true;
+            confirmUntil = -1;
             upgradeStamp = 0;
         }
 
@@ -164,7 +192,9 @@ namespace Rovlem.Unity.UI
 
         public override void Refresh()
         {
-            if (selling) RefreshSell();
+            if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
+            if (sellDirty) Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
+            if (selling) { RefreshSell(); PollAmounts(); }
             else RefreshUpgrades();
         }
 
@@ -178,14 +208,12 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             // Rebuild only when something that changes a tile's state changed (not on every item gained,
             // which would eat clicks mid-press).
-            var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
+            var sig = new Stamp().Add(skillId).Add(st.Level(skillId)).Add(game.Rank(skillId)); // a new rank can open hiring (Ranks.cs)
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
-            sig = sig.Add(game.HasForeman(skillId));
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             RefreshOvertime();
-            RefreshForeman(rebuilt);
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -236,11 +264,10 @@ namespace Rovlem.Unity.UI
                 Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
                 Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
                 Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
-                Strip(strips, "Foreman", "Gathers while you're elsewhere", UpgradeKind.Foreman);
+                Strip(strips, skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
             }
             upgradeBody.Add(strips);
             if (skill.Kind != SkillKind.Combat) BuildOvertime();
-            BuildForeman();
 
             if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
             ShowDetail();
@@ -295,7 +322,7 @@ namespace Rovlem.Unity.UI
         string ShortName(UpgradeDef u)
         {
             if (u.MaxLevel > 1) return "Lv " + game.State.UpgradeLevel(u.Id) + " / " + u.MaxLevel;
-            if (u.Kind == UpgradeKind.Foreman) return "Foreman";
+            if (u.Kind == UpgradeKind.Foreman) return game.Content.Skill(u.SkillId).ForemanTitle;
             if (u.Kind == UpgradeKind.Tool && !string.IsNullOrEmpty(u.Material))
                 return char.ToUpperInvariant(u.Material[0]) + u.Material.Substring(1);
             const string hire = "Hire a ";
@@ -388,9 +415,11 @@ namespace Rovlem.Unity.UI
             string why;
             if (!game.Buy(u.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
             if (game.State.UpgradeLevel(u.Id) >= u.MaxLevel) selectedId = NextInGroup(u);
-            var msg = u.Kind == UpgradeKind.Worker ? u.Name.Replace("Hire a", "Hired a") + "!" : u.Name + " bought";
-            toasts.Show(msg + "  " + game.Content.Skill(u.SkillId).Name + " ×" + game.Boosts(u.SkillId).SpeedMultiplier.ToString("0.##"),
-                "toast-level", null, Art.Upgrade(u));
+            var msg = u.Kind == UpgradeKind.Worker ? u.Name.Replace("Hire a", "Hired a") + "!"
+                : u.Name + " bought";
+            if (u.Kind == UpgradeKind.Foreman) msg = u.Name + " hired! Pick a node under the " + game.Content.Skill(u.SkillId).Name + " scene";
+            else msg += "  " + game.Content.Skill(u.SkillId).Name + " ×" + game.Boosts(u.SkillId).SpeedMultiplier.ToString("0.##");
+            toasts.Show(msg, "toast-level", null, Art.Upgrade(u));
         }
 
         // ---------------- Overtime ----------------
@@ -410,7 +439,7 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("overtime-col");
             col.Add(Ui.Text("Overtime", "h2"));
             col.Add(Ui.Text("Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
-                + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your foreman works)" : "")
+                + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your " + skill.ForemanWord + " works)" : "")
                 + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
             overtimeLeft = Ui.Text("", "small", "overtime-left");
             col.Add(overtimeLeft);
@@ -442,83 +471,6 @@ namespace Rovlem.Unity.UI
             overtimeBuy.EnableInClassList("btn-primary", can);
             overtimeBuy.EnableInClassList("btn-secondary", !can);
             HoverCard.Hint(overtimeWrap, why);
-        }
-
-        // ---------------- Foreman ----------------
-        // Once hired: pick the node the crew keeps gathering while you train something else.
-
-        void BuildForeman()
-        {
-            foremanCard = null;
-            foremanChips.Clear();
-            foremanStamp = 0;
-            var u = game.ForemanUpgrade(skillId);
-            if (u == null || !game.HasForeman(skillId)) return;
-
-            var skill = game.Content.Skill(skillId);
-            foremanCard = Ui.Div("card", "foreman-card");
-            var head = Ui.Div("row", "foreman-head");
-            head.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
-            var col = Ui.Div("foreman-col");
-            col.Add(Ui.Text("Foreman", "h2"));
-            col.Add(Ui.Text("Gathers at " + Format.Percent(GameRules.ForemanRate) + " of your speed on the node you pick, whenever you're not training "
-                + skill.Name + ", offline too. No XP.", "dim", "small"));
-            foremanStatus = Ui.Text("", "small", "foreman-status");
-            col.Add(foremanStatus);
-            head.Add(col);
-            foremanHome = Ui.Btn("Send home", () => AssignForeman(null), "btn-secondary", "btn-small");
-            head.Add(foremanHome);
-            foremanCard.Add(head);
-
-            var picks = Ui.Div("foreman-nodes");
-            foreach (var n in skill.Nodes)
-            {
-                if (!Game.ForemanCanWork(n)) continue;
-                var chip = Ui.Div("foreman-node");
-                chip.userData = n;
-                chip.Add(Art.Sprite(Art.Node(n), Art.Px1, n.Name, "foreman-node-icon"));
-                chip.Add(Ui.LevelBadge(n.LevelRequired));
-                var id = n.Id;
-                chip.RegisterCallback<ClickEvent>(e => AssignForeman(id));
-                foremanChips.Add(chip);
-                picks.Add(chip);
-            }
-            foremanCard.Add(picks);
-            upgradeBody.Add(foremanCard);
-        }
-
-        void RefreshForeman(bool rebuilt)
-        {
-            if (foremanCard == null) return;
-            var node = game.ForemanNode(skillId);
-            bool working = game.ForemanWorking(skillId);
-            string status = game.ForemanStatus(skillId);
-            var sig = new Stamp().Add((long)status.GetHashCode()).Add(game.State.Level(skillId));
-            if (node != null && working) sig = sig.Add(game.ForemanSeconds(node));
-            if (!sig.Changed(ref foremanStamp) && !rebuilt) return;
-
-            foremanCard.EnableInClassList("active", working);
-            Ui.SetText(foremanStatus, working ? status + "  ·  a trip every " + Format.Seconds(game.ForemanSeconds(node)) : status);
-            Ui.Show(foremanHome, node != null);
-            foreach (var chip in foremanChips)
-            {
-                var n = (NodeDef)chip.userData;
-                string why = game.CanAssignForeman(skillId, n.Id);
-                chip.EnableInClassList("selected", node == n);
-                chip.EnableInClassList("locked", why != null);
-                HoverCard.Hint(chip, why != null ? n.Name + ": " + why
-                    : n.Name + "  ·  a trip every " + Format.Seconds(game.ForemanSeconds(n)));
-            }
-        }
-
-        void AssignForeman(string nodeId)
-        {
-            string why;
-            if (!game.AssignForeman(skillId, nodeId, out why)) { toasts.Show(why, "toast-danger"); return; }
-            foremanStamp = 0;
-            var skill = game.Content.Skill(skillId);
-            if (nodeId == null) toasts.Show(skill.Name + " foreman sent home", "toast-info", null, Art.Skill(skillId));
-            else toasts.Show(skill.Name + " foreman: " + skill.Node(nodeId).Name, "toast-level", null, Art.Node(skill.Node(nodeId)));
         }
 
         void BuyOvertime()
@@ -568,6 +520,7 @@ namespace Rovlem.Unity.UI
             var bank = game.State.Bank;
             long total = game.BankValue();
             sellRows.Begin();
+            liveRows.Clear();
             foreach (var stack in bank.Items)
             {
                 var item = game.Content.Item(stack.ItemId);
@@ -578,16 +531,23 @@ namespace Rovlem.Unity.UI
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 row.Root.EnableInClassList("locked", locked);
                 foreach (var b in row.Buttons) b.SetEnabled(!locked);
+                row.Amount.SetEnabled(!locked);
+                liveRows.Add(row);
+                // Re-clamp to the new count, but leave the field alone unless it asks for more than you now have
+                // (the bank changes while you type, and rewriting the field would fight the typing).
+                if (ParseAmount(row.Amount.value ?? "") > Math.Max(1, stack.Count)) SetAmount(row, stack.Count);
+                else row.LastText = null; // PollAmounts re-reads it against the new count
             }
             sellRows.End();
             Ui.SetText(sellSummary, sellRows.Count == 0
                 ? "Nothing to sell yet. Gather something first."
                 : sellRows.Count + " items  ·  everything is worth " + Format.Compact(total) + " coins");
+            UpdateSellAll();
         }
 
         SellRow MakeRow(ItemDef item)
         {
-            var r = new SellRow { Root = Ui.Div("sell-row-item") };
+            var r = new SellRow { Root = Ui.Div("sell-row-item"), Item = item };
             r.Root.Add(ItemIcon.Make(item, item.Id, "icon-small"));
             var col = Ui.Div("header-col");
             col.Add(WikiLinks.Item(game.Content, item.Id, "card-title"));
@@ -597,13 +557,100 @@ namespace Rovlem.Unity.UI
             r.Root.Add(r.Count);
             r.Total = Ui.Text("", "gold-text", "sell-total");
             r.Root.Add(r.Total);
-            r.Buttons.Add(Ui.Btn("1", () => Sell(item, 1), "btn-secondary", "btn-small"));
-            r.Buttons.Add(Ui.Btn("10", () => Sell(item, 10), "btn-secondary", "btn-small"));
-            r.Buttons.Add(Ui.Btn("All", () => Sell(item, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
-            foreach (var b in r.Buttons) r.Root.Add(b);
+
+            var counter = Ui.Div("sell-counter");
+            var minus = Ui.Btn("−", () => SetAmount(r, r.Value - 1), "btn-secondary", "btn-small", "sell-step");
+            r.Amount = new TextField { maxLength = 12, value = "1" };
+            r.Amount.AddToClassList("sell-amount");
+            r.LastText = "1";
+            // Typing is read in PollAmounts; leaving the field tidies it (empty or junk becomes the clamped number).
+            r.Amount.RegisterCallback<FocusOutEvent>(e => SetAmount(r, r.Value));
+            var plus = Ui.Btn("+", () => SetAmount(r, r.Value + 1), "btn-secondary", "btn-small", "sell-step");
+            var max = Ui.Btn("Max", () => SetAmount(r, game.State.Bank.Count(item.Id)), "btn-ghost", "btn-small", "sell-max");
+            counter.Add(minus);
+            counter.Add(r.Amount);
+            counter.Add(plus);
+            counter.Add(max);
+            r.Root.Add(counter);
+            r.SellBtn = Ui.Btn("Sell", () => SellRowAmount(r), "btn-primary", "btn-small", "sell-go");
+            r.Root.Add(r.SellBtn);
+            r.Buttons.Add(minus);
+            r.Buttons.Add(plus);
+            r.Buttons.Add(max);
+            r.Buttons.Add(r.SellBtn);
             return r;
         }
 
-        void Sell(ItemDef item, long count) { toasts.Sell(game, item.Id, count); }
+        /// <summary>Clamp to 1..bank count, write it into the field, and update the Sell button's price.</summary>
+        void SetAmount(SellRow r, long v)
+        {
+            long have = game.State.Bank.Count(r.Item.Id);
+            r.Value = Math.Max(1, Math.Min(v, Math.Max(1, have)));
+            string text = r.Value.ToString();
+            if (r.Amount.value != text) r.Amount.value = text;
+            r.LastText = text;
+            UpdateSellBtn(r);
+        }
+
+        void UpdateSellBtn(SellRow r)
+        {
+            Ui.SetText(r.SellBtn, "Sell  ·  " + Format.Compact(r.Value * r.Item.SellValue) + "g");
+        }
+
+        /// <summary>Read typed amounts (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>
+        void PollAmounts()
+        {
+            foreach (var r in liveRows)
+            {
+                string t = r.Amount.value ?? "";
+                if (t == r.LastText) continue;
+                r.LastText = t;
+                long v = ParseAmount(t);
+                long have = game.State.Bank.Count(r.Item.Id);
+                r.Value = Math.Max(1, Math.Min(v, Math.Max(1, have)));
+                UpdateSellBtn(r);
+            }
+        }
+
+        static long ParseAmount(string t)
+        {
+            long v = 0;
+            foreach (char ch in t)
+            {
+                if (ch < '0' || ch > '9') continue;
+                if (v > long.MaxValue / 10 - 9) return long.MaxValue;
+                v = v * 10 + (ch - '0');
+            }
+            return v;
+        }
+
+        void SellRowAmount(SellRow r)
+        {
+            PollAmounts();
+            toasts.Sell(game, r.Item.Id, r.Value);
+            sellDirty = true;
+        }
+
+        void UpdateSellAll()
+        {
+            long v = game.ValueOfSellAll();
+            sellAllBtn.SetEnabled(v > 0);
+            Ui.SetText(sellAllBtn, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all unlocked  ·  " + Format.Compact(v) + "g" : "Sell all unlocked");
+            sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
+        }
+
+        void SellAllClicked()
+        {
+            if (Settings.ConfirmSellAll && confirmUntil < 0)
+            {
+                confirmUntil = Time.unscaledTime + 4f;
+                UpdateSellAll();
+                return;
+            }
+            confirmUntil = -1;
+            long coins = game.SellAllUnlocked();
+            if (coins > 0) toasts.Show("Sold everything unlocked for " + Format.Compact(coins) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
+            sellDirty = true;
+        }
     }
 }

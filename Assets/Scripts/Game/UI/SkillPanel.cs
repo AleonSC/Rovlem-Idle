@@ -22,6 +22,8 @@ namespace Rovlem.Unity.UI
         readonly List<NodeCard> questCards = new List<NodeCard>();
         readonly VisualElement questSection;
         readonly WorkScene scene;
+        readonly ForemanBar foreman;
+        readonly RankBar ranks;
         readonly Label boostText;
         // Thieving: HP and food, since getting caught hurts.
         readonly bool hasTheft;
@@ -57,9 +59,15 @@ namespace Rovlem.Unity.UI
             Root.Add(header);
 
             Root.Add(AboutBox(skill));
+            // Skills with a career (Sailing): the ranks and the Claim button for the next one.
+            ranks = new RankBar(game, skill, toasts);
+            if (ranks.Available) Root.Add(ranks.Root);
 
             scene = new WorkScene(game, skill);
             if (scene.Available) Root.Add(scene.Root);
+            // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
+            foreman = new ForemanBar(game, skill, toasts);
+            if (foreman.Available) Root.Add(foreman.Root);
 
             foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
             if (hasTheft)
@@ -192,7 +200,7 @@ namespace Rovlem.Unity.UI
             }
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
             // Upgrades and levels change the speed shown on every card, so they redo the cards' text too.
-            bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Changed(ref headStamp);
+            bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Add(game.Rank(skill.Id)).Changed(ref headStamp);
             if (headChanged)
             {
                 Ui.SetText(levelText, "Lv " + lvl);
@@ -223,6 +231,8 @@ namespace Rovlem.Unity.UI
             foreach (var c in cards) c.Refresh(ss, headChanged);
             foreach (var g in groups) g.Refresh(ss, headChanged);
             scene.Refresh();
+            foreman.Refresh();
+            ranks.Refresh();
         }
 
         long UpgradeLevels()
@@ -263,10 +273,12 @@ namespace Rovlem.Unity.UI
                 Root = Ui.Div("node-group");
                 var head = Ui.Div("row", "node-group-head");
                 head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
-                // The icon is what the group's first node makes: for a metal, its bar.
+                // The icon is what the group's first node makes: for a metal, its bar. A rank's group (Sailing) shows
+                // its workplace: the skiff, the ship.
+                var rank = Ranks.Needed(panel.game.Content, first);
                 if (first.Outputs.Count > 0)
                 {
-                    string id = first.Outputs[0].ItemId;
+                    string id = rank != null && rank.WorkplaceId != null ? rank.WorkplaceId : first.Outputs[0].ItemId;
                     head.Add(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"));
                 }
                 head.Add(Ui.Text(Name, "node-group-title"));
@@ -291,12 +303,15 @@ namespace Rovlem.Unity.UI
                 int unlocked = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
                 {
-                    if (ss.Level >= c.Node.LevelRequired) unlocked++;
+                    if (game.NodeLockReason(c.Node) == null) unlocked++;
                     lowest = Math.Min(lowest, c.Node.LevelRequired);
                 }
                 Root.EnableInClassList("locked", unlocked == 0);
-                Ui.SetText(info, unlocked == 0 ? "from level " + lowest
-                    : unlocked == cards.Count ? cards.Count + " recipes"
+                // A rank's group (Sailing: "Skipper") waits for the rank as well as the level.
+                var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
+                bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
+                Ui.SetText(info, unlocked == 0 ? (rankLocked ? "needs " + rank.Name + " rank · " : "") + "from level " + lowest
+                    : unlocked == cards.Count ? cards.Count + (cards[0].Node.Inputs.Count > 0 ? " recipes" : " nodes")
                     : unlocked + " / " + cards.Count + " unlocked");
             }
         }
@@ -321,6 +336,8 @@ namespace Rovlem.Unity.UI
             readonly VisualElement sprite;
             readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
+            string lockReason; // null = unlocked (Game.NodeLockReason: level, and rank for skills with ranks)
+            bool lockKnown;
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -450,7 +467,7 @@ namespace Rovlem.Unity.UI
                 if (quest == null) body.Add(masteryBar); // quest nodes have no mastery
                 Root.Add(body);
 
-                lockText = Ui.Text("Requires level " + node.LevelRequired, "lock-text");
+                lockText = Ui.Text("", "lock-text");
                 Root.Add(lockText);
             }
 
@@ -468,7 +485,14 @@ namespace Rovlem.Unity.UI
             public void Refresh(SkillState ss, bool statsChanged)
             {
                 var game = panel.game;
-                bool locked = ss.Level < Node.LevelRequired;
+                // Level or rank only change with statsChanged: work the lock out then, not every frame.
+                if (statsChanged || !lockKnown)
+                {
+                    lockKnown = true;
+                    lockReason = game.NodeLockReason(Node);
+                    if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
+                }
+                bool locked = lockReason != null;
                 var sa = game.CurrentAction as SkillAction;
                 bool active = sa != null && sa.Node == Node;
                 bool canAfford = game.HasInputs(Node);
@@ -493,7 +517,7 @@ namespace Rovlem.Unity.UI
                     string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
                     Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s"
                         : q != null ? (active ? "WORKING · " : "") + q
-                        : active ? "WORKING" : foreman ? "FOREMAN" : "");
+                        : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
                 int m = ss.MasteryLevel(Node.Id);

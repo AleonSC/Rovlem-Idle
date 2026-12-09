@@ -523,7 +523,7 @@ namespace Rovlem.Unity.UI
         {
             int m = lanes.Count - 1;
             if (!new Stamp().Add(-1L).Add(node).Add(sessionLogs).Add(m).Changed(ref captionStamp)) return;
-            Ui.SetText(caption, "Foreman at " + node.Name + "  ·  " + sessionLogs + (sessionLogs == 1 ? " trip" : " trips")
+            Ui.SetText(caption, skill.ForemanTitle + " at " + node.Name + "  ·  " + sessionLogs + (sessionLogs == 1 ? " trip" : " trips")
                 + "  ·  " + m + (m == 1 ? " worker" : " workers") + "  ·  click to take over");
         }
 
