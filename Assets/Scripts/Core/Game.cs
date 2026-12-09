@@ -171,10 +171,15 @@ namespace Rovlem
                     if (toLimit < step) { step = toLimit; clipped = true; }
                 }
                 double used = step - action.Tick(step);
+                // Foremen work alongside, for exactly the time this step ran (resting in the skill being trained).
+                var sa = action as SkillAction;
+                TickForemen(used, sa == null ? null : sa.Skill.Id);
                 if (q != null) q.Elapsed = clipped && used >= step ? q.Minutes * 60.0 : q.Elapsed + used;
                 left -= used;
                 if (current == action && !clipped) break; // still running: all of dt was used
             }
+            // Time nothing ran (idle, or the action stopped part-way): foremen still work.
+            if (left > 1e-12) TickForemen(left, TrainingSkill());
 
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).

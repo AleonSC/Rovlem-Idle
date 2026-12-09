@@ -45,6 +45,7 @@ namespace Rovlem.Unity.UI
             if (u.Kind == UpgradeKind.Efficiency) return Load("Upgrades", "knowhow");
             if (u.Kind == UpgradeKind.Thrift) return Load("Upgrades", "thrift");
             if (u.Kind == UpgradeKind.Surplus) return Load("Upgrades", "surplus");
+            if (u.Kind == UpgradeKind.Foreman) return Load("Upgrades", "foreman");
             if (u.Kind == UpgradeKind.Worker) return Load("Upgrades", u.Id.Substring(u.Id.LastIndexOf('_') + 1));
             return Load("Upgrades", u.Id);
         }

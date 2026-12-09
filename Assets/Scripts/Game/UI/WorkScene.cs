@@ -18,6 +18,11 @@ namespace Rovlem.Unity.UI
     /// Nth action and winds up over N actions: the scene shows the same speed as the progress bar.
     /// Everyone's tool shows the best tier bought ("player_mine_iron", see anim.py).
     ///
+    /// Foreman (Game.Foreman.cs): while the skill's foreman works and you're elsewhere, you leave the scene and the
+    /// foreman stands in your place with a clipboard ("foreman_idle"), pointing on each trip ("foreman_point"). The hired
+    /// workers swing at the foreman's pace (Game.ForemanProgress01), taking turns per trip as above. Clicking the scene
+    /// takes over (starts the node yourself, so the foreman rests).
+    ///
     /// Timing: the tool winds up with the action's progress and lands when the action completes, so it
     /// stays in sync with any action time, mastery speed-up or click. Every completion plays the target's
     /// "hit" clip and pops the loot. Targets with a "deplete" clip (trees, rocks) are used up every 5th
@@ -75,6 +80,10 @@ namespace Rovlem.Unity.UI
         int hits, sessionLogs;
         long captionStamp;
         readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
+        // Foreman: their own lane (no target) shown instead of yours while they run the crew.
+        readonly Clip foremanIdle, foremanPoint;
+        Lane foremanLane;
+        bool foremanMode;
 
         /// <summary>True when this skill has scene art (the panel hides the scene otherwise).</summary>
         public readonly bool Available;
@@ -112,8 +121,12 @@ namespace Rovlem.Unity.UI
                 HoverCard.Attach(petSprite, () => new HoverRef(WikiKind.Pet, pet.Id));
             }
 
+            foremanIdle = Clip.Load("foreman_idle");
+            foremanPoint = Clip.Load("foreman_point");
+
             Root.RegisterCallback<ClickEvent>(e => Click());
             game.ActionCompleted += OnCompleted;
+            game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
             game.AchievementUnlocked += OnAchievement;
@@ -122,6 +135,7 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= OnCompleted;
+            game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
             game.AchievementUnlocked -= OnAchievement;
@@ -180,18 +194,56 @@ namespace Rovlem.Unity.UI
         {
             float w = stage.resolvedStyle.width;
             if (float.IsNaN(w) || w <= 0 || lanes.Count == 0) return;
-            int n = lanes.Count;
+            // With the foreman in charge, they stand where you were and you're out of the line-up.
+            var shown = new List<Lane>(lanes);
+            if (foremanMode) shown[0] = foremanLane;
+            int n = shown.Count;
             float total = 0;
-            foreach (var l in lanes) total += LaneUnits * l.Scale;
+            foreach (var l in shown) total += LaneWidth(l);
             float spare = w - total;
             bool fits = spare >= 0 || n == 1;
             float gap = fits ? spare / (n + 1) : spare / (n - 1);
             float x = fits ? gap : 0;
-            foreach (var l in lanes)
+            foreach (var l in shown)
             {
                 l.Root.style.left = x;
-                x += LaneUnits * l.Scale + gap;
+                x += LaneWidth(l) + gap;
             }
+        }
+
+        /// <summary>A worker and target, or just the foreman (no target).</summary>
+        float LaneWidth(Lane l) { return l == foremanLane ? 48 * l.Scale : LaneUnits * l.Scale; }
+
+        /// <summary>The foreman's lane: the standing figure only, drawn first (behind the crew).</summary>
+        Lane ForemanLane()
+        {
+            if (foremanLane != null) return foremanLane;
+            int frame = 48 * MainScale;
+            var l = new Lane { Who = "foreman", Scale = MainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
+            l.Worker = new AnimSprite(frame, "scene-player");
+            var u = game.ForemanUpgrade(skill.Id);
+            if (u != null) HoverCard.Attach(l.Worker, () => new HoverRef(WikiKind.Upgrade, u.Id));
+            l.Popups = Ui.Div("scene-popups");
+            l.Popups.pickingMode = PickingMode.Ignore;
+            l.Root.Add(l.Worker);
+            l.Root.Add(l.Popups);
+            l.Idle = foremanIdle;
+            l.Chop = foremanPoint;
+            l.Worker.Play(foremanIdle, 2f, true);
+            stage.Insert(0, l.Root);
+            foremanLane = l;
+            return l;
+        }
+
+        void SetForemanMode(bool on)
+        {
+            if (on == foremanMode) return;
+            foremanMode = on;
+            if (on) ForemanLane();
+            if (foremanLane != null) Ui.Show(foremanLane.Root, on);
+            Ui.Show(lanes[0].Root, !on);
+            hits = sessionLogs = 0;
+            PlaceLanes();
         }
 
         Lane NewLane(string who, int scale)
@@ -228,6 +280,20 @@ namespace Rovlem.Unity.UI
             if (info.Failed) { Caught(lane, info.Damage); return; }
             sessionLogs++;
             Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+        }
+
+        /// <summary>A foreman trip: the next hired worker lands (they take turns) and the foreman points.</summary>
+        void OnForeman(ActionCompletedInfo info)
+        {
+            if (game.IsSimulating || !foremanMode || info.SkillId != skill.Id || node == null || info.NodeId != node.Id
+                || Root.panel == null || lanes.Count < 2) return;
+            int m = lanes.Count - 1;
+            var lane = lanes[1 + hits % m];
+            hits++;
+            sessionLogs++;
+            Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+            if (foremanPoint != null)
+                foremanLane.Worker.Play(foremanPoint, 8f, false, () => foremanLane.Worker.Play(foremanIdle, 2f, true));
         }
 
         // Level-up burst around the player: the scene flashes gold, a ring and sparks burst out, "LEVEL n" floats up.
@@ -384,9 +450,14 @@ namespace Rovlem.Unity.UI
             SyncLanes(game.Boosts(skill.Id));
             SyncPet();
             TickPet(dt);
+            // The foreman runs the crew while you're elsewhere (needs a hired worker to swing and the clips).
+            var fnode = active == null && game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
+            bool fm = fnode != null && HasArt(fnode) && foremanIdle != null && lanes.Count > 1;
+            if (fm && fnode != node) foremanMode = false; // a new node: start the crew's turns afresh
+            SetForemanMode(fm);
 
-            // Show the active tree, else keep the last one (or the first tree with art).
-            var want = active != null && HasArt(active) ? active : (node ?? FirstNodeWithArt());
+            // Show the active tree (or the foreman's), else keep the last one (or the first tree with art).
+            var want = active != null && HasArt(active) ? active : fm ? fnode : (node ?? FirstNodeWithArt());
             if (want != node)
             {
                 node = want;
@@ -396,6 +467,12 @@ namespace Rovlem.Unity.UI
 
             int n = lanes.Count;
             bool stunned = Stunned();
+            if (fm)
+            {
+                TickForemanScene(dt);
+                CaptionForeman();
+                return;
+            }
             double total = hits + (active != null ? game.CurrentAction.Progress01 : 0);
             for (int i = 0; i < n; i++)
             {
@@ -422,6 +499,32 @@ namespace Rovlem.Unity.UI
                 else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
                     (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
             }
+        }
+
+        /// <summary>Foreman mode: the hired workers (lanes 1..) take turns per trip at the foreman's pace.</summary>
+        void TickForemanScene(float dt)
+        {
+            foremanLane.Worker.Tick(dt);
+            int m = lanes.Count - 1;
+            double total = hits + game.ForemanProgress01(skill.Id);
+            for (int j = 0; j < m; j++)
+            {
+                var l = lanes[j + 1];
+                l.StateTime += dt;
+                if (l.State == TreeState.Empty && l.StateTime >= StumpSeconds) SetTree(l, TreeState.Respawn);
+                l.Tree.Tick(dt);
+                l.SinceImpact += dt;
+                double until = ((j - hits) % m + m) % m + (1 - (total - hits));
+                l.Worker.Show(l.Chop, Frame(l, 1 - until / m));
+            }
+        }
+
+        void CaptionForeman()
+        {
+            int m = lanes.Count - 1;
+            if (!new Stamp().Add(-1L).Add(node).Add(sessionLogs).Add(m).Changed(ref captionStamp)) return;
+            Ui.SetText(caption, "Foreman at " + node.Name + "  ·  " + sessionLogs + (sessionLogs == 1 ? " trip" : " trips")
+                + "  ·  " + m + (m == 1 ? " worker" : " workers") + "  ·  click to take over");
         }
 
         bool Stunned()

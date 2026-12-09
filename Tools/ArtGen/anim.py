@@ -602,6 +602,61 @@ def player_clips(who="player", metal=None, verb="chop"):
     }
 
 
+# The foreman (WorkScene.cs, Game.Foreman.cs): stands behind the crew with a clipboard while you're away.
+#   foreman_idle (2): bob   foreman_point (4): arm up, point at the target, hold, down (plays on each trip)
+FOREMAN = dict(cloth="#4a5a6a", hat="#e0b030", skin="#d9a878")
+FOREMAN_POINT = (-70, -10, 20, -40)
+
+
+def foreman_pose(arm_deg, bob=0):
+    """Foreman facing right: hard hat, clipboard held at the chest, free arm at arm_deg (0 = forward, -90 = down)."""
+    hat, cloth, skin = hexc(FOREMAN["hat"]), hexc(FOREMAN["cloth"]), hexc(FOREMAN["skin"])
+    board, paper = hexc("#8a6a3a"), hexc("#efe3cc")
+    b = bob / F
+
+    def draw(c):
+        c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
+        c.rect(0.22, 0.80, 0.29, 0.94, hexc("#3a3a42"))  # legs
+        c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#3a3a42"), 0.8))
+        c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)
+        c.poly([(0.32, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b), (0.32, 0.82 + b)], shade(cloth, 0.75))
+        c.rect(0.18, 0.62 + b, 0.44, 0.65 + b, hexc("#e0b030"))  # hi-vis stripe
+        c.rect(0.18, 0.70 + b, 0.44, 0.74 + b, hexc("#2c2f35"))  # belt
+        c.circle(0.31, 0.46 + b, 0.10, skin)
+        # hard hat: dome, ridge and a wide brim
+        c.poly([(0.19, 0.43 + b), (0.21, 0.35 + b), (0.31, 0.29 + b), (0.41, 0.35 + b), (0.43, 0.43 + b)], hat)
+        c.rect(0.30, 0.29 + b, 0.32, 0.43 + b, shade(hat, 1.2))
+        c.rect(0.17, 0.41 + b, 0.48, 0.44 + b, shade(hat, 0.7))
+        c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
+        # free arm from the shoulder (pointing at the work when raised); lowered, it hangs behind the clipboard
+        def arm():
+            sx, sy = 0.36, 0.60 + b
+            a = math.radians(arm_deg)
+            hx, hy = sx + math.cos(a) * 0.24, sy - math.sin(a) * 0.24
+            c.line([(sx, sy), (sx + math.cos(a) * 0.12, sy - math.sin(a) * 0.12)], shade(cloth, 0.85), 0.07)
+            c.line([(sx + math.cos(a) * 0.10, sy - math.sin(a) * 0.10), (hx, hy)], skin, 0.05)
+            c.circle(hx, hy, 0.03, skin)
+
+        if arm_deg < -30:
+            arm()
+        # clipboard held in front of the chest
+        c.rect(0.34, 0.58 + b, 0.50, 0.76 + b, board)
+        c.rect(0.36, 0.61 + b, 0.48, 0.74 + b, paper)
+        c.rect(0.39, 0.57 + b, 0.45, 0.60 + b, hexc("#b8b8b8"))
+        for y in (0.65, 0.69):
+            c.line([(0.37, y + b), (0.47, y + b)], shade(paper, 0.6), 0.012)
+        if arm_deg >= -30:
+            arm()
+    return draw
+
+
+def foreman_clips():
+    return {
+        "foreman_idle": [render48(foreman_pose(-70, bob)) for bob in (0, 1)],
+        "foreman_point": [render48(foreman_pose(a)) for a in FOREMAN_POINT],
+    }
+
+
 def worker_clip_name(who, clip, metal):
     return "%s_%s" % (who, clip) + ("_" + metal if metal else "")
 
@@ -1314,6 +1369,9 @@ def build():
                     strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
+    for name, frames in foreman_clips().items():
+        strip(frames).save(os.path.join(ANIM, name + ".png"))
+        n += 1
     n += build_combat()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))

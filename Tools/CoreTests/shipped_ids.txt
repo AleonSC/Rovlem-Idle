@@ -552,6 +552,7 @@ upgrade crafting_worker2
 upgrade crafting_worker3
 upgrade crafting_worker4
 upgrade crafting_worker5
+upgrade fishing_foreman
 upgrade fishing_knowhow
 upgrade fishing_tool_bronze
 upgrade fishing_tool_duskite
@@ -562,6 +563,7 @@ upgrade fishing_worker2
 upgrade fishing_worker3
 upgrade fishing_worker4
 upgrade fishing_worker5
+upgrade foraging_foreman
 upgrade foraging_knowhow
 upgrade foraging_tool_bronze
 upgrade foraging_tool_duskite
@@ -585,6 +587,7 @@ upgrade inscription_worker3
 upgrade inscription_worker4
 upgrade inscription_worker5
 upgrade melee_knowhow
+upgrade mining_foreman
 upgrade mining_knowhow
 upgrade mining_tool_bronze
 upgrade mining_tool_duskite
@@ -617,6 +620,7 @@ upgrade thieving_worker2
 upgrade thieving_worker3
 upgrade thieving_worker4
 upgrade thieving_worker5
+upgrade woodcutting_foreman
 upgrade woodcutting_knowhow
 upgrade woodcutting_tool_bronze
 upgrade woodcutting_tool_duskite

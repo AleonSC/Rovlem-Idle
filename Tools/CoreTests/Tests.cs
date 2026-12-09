@@ -114,6 +114,7 @@ static class Tests
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
+        Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
@@ -1289,6 +1290,14 @@ static class Tests
                             missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
                 }
         }
+        // The foreman's work-scene clips (WorkScene.cs, anim.py foreman_clips), shared by every skill that sells one.
+        foreach (var u in content.UpgradeList)
+            if (u.Kind == UpgradeKind.Foreman)
+            {
+                foreach (var name in new[] { "foreman_idle", "foreman_point" })
+                    if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+                break;
+            }
         // Fight scene clips (CombatScene.cs, anim.py build_combat): each style, its sword metals, and every monster.
         foreach (var style in CombatStyle.Skills)
             foreach (var name in new[] { "player_fight_" + style, "player_fight_" + style + "_idle" })
@@ -2743,6 +2752,110 @@ static class Tests
         Check(Math.Abs(nb - ns) <= 1, "small ticks match: " + ns);
         Check(big.State.OvertimeLeft("woodcutting") == 0 && !big.State.Overtime.ContainsKey("woodcutting") && ended == 1, "ran out once: " + ended);
         Check(Math.Abs(big.State.Stats.Get(Stat.SkillSeconds("woodcutting")) - 5000) < 1e-6, "seconds trained still exact");
+    }
+
+    static void ForemanRules()
+    {
+        Func<Game> make = () =>
+        {
+            var x = NewGame();
+            x.State.Bank.Add(ItemIds.Coins, 10000000);
+            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(20);
+            x.State.Skill("mining").Xp = XpTable.XpForLevel(20);
+            return x;
+        };
+        string why;
+
+        // Shop: gathering skills only (not Thieving), after the second worker.
+        foreach (var sk in content.SkillList)
+        {
+            bool sells = false;
+            foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Foreman) sells = true;
+            bool want = sk.Id == "woodcutting" || sk.Id == "mining" || sk.Id == "fishing" || sk.Id == "foraging";
+            Check(sells == want, sk.Id + (want ? " sells a foreman" : " sells no foreman"));
+        }
+        var g = make();
+        Check(!g.Buy("woodcutting_foreman", out why) && why == "Requires " + content.Upgrade("woodcutting_worker2").Name, "needs the 2nd worker: " + why);
+        Check(!g.AssignForeman("woodcutting", "tree_normal", out why) && why == "Hire a foreman first", "can't assign before hiring");
+        g.Buy("woodcutting_worker2", out why);
+        Check(g.Buy("woodcutting_foreman", out why) && g.HasForeman("woodcutting"), "hired: " + why);
+        Check(!g.ForemanWorking("woodcutting") && g.ForemanStatus("woodcutting") == "Waiting: pick a node", "waits for a node");
+        Check(!g.AssignForeman("woodcutting", "tree_yew", out why) && why.StartsWith("Requires Woodcutting level"), "level gate: " + why);
+        Check(!g.AssignForeman("woodcutting", "rock_copper", out why), "only the skill's own nodes");
+        Check(g.AssignForeman("woodcutting", "tree_normal", out why) && g.ForemanWorking("woodcutting"), "assigned: " + why);
+        Check(g.ForemanStatus("woodcutting") == "Gathering at Normal Tree", g.ForemanStatus("woodcutting"));
+        Check(Math.Abs(g.ForemanSeconds(content.Skill("woodcutting").Node("tree_normal")) - 4 * g.ActionSeconds(content.Skill("woodcutting").Node("tree_normal"))) < 1e-9, "trip = 4x your time");
+
+        // Idle: 25% of what you'd chop yourself, no XP or mastery.
+        double xp = g.State.Skill("woodcutting").Xp;
+        double trip = g.ForemanSeconds(content.Skill("woodcutting").Node("tree_normal"));
+        g.Tick(trip / 2);
+        Check(Math.Abs(g.ForemanProgress01("woodcutting") - 0.5) < 1e-9 && g.ForemanProgress01("mining") == 0, "trip progress for the scene");
+        g.Tick(trip * 99.5 + 0.01);
+        Check(g.State.Stats.Get(Stat.ForemanTrips("woodcutting")) == 100 && g.State.Stats.Get(Stat.ForemanTripsTotal) == 100, "100 trips: " + g.State.Stats.Get(Stat.ForemanTrips("woodcutting")));
+        Check(g.State.Bank.Count("log_normal") >= 100, "100+ logs: " + g.State.Bank.Count("log_normal"));
+        Check(g.State.Skill("woodcutting").Xp == xp && g.State.Skill("woodcutting").GetMasteryXp("tree_normal") == 0, "no XP or mastery");
+        Check(g.State.Stats.Get(Stat.SkillActions("woodcutting")) == 0, "not counted as your actions");
+
+        // Training another skill: still works. Training woodcutting: rests (and you get the usual rate).
+        g.StartSkill("mining", "rock_copper", out why);
+        double before = g.State.Stats.Get(Stat.ForemanTrips("woodcutting"));
+        g.Tick(trip * 10);
+        Check(g.State.Stats.Get(Stat.ForemanTrips("woodcutting")) - before == 10, "works while you mine");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        before = g.State.Stats.Get(Stat.ForemanTrips("woodcutting"));
+        Check(!g.ForemanWorking("woodcutting") && g.ForemanStatus("woodcutting").StartsWith("Resting"), "rests while you chop");
+        Check(g.ForemanProgress01("woodcutting") == 0, "no scene progress while resting");
+        g.Tick(trip * 10);
+        Check(g.State.Stats.Get(Stat.ForemanTrips("woodcutting")) == before, "no trips while you chop");
+        g.StopAction();
+
+        // A new node starts a fresh trip; null sends them home.
+        g.State.Foremen["woodcutting"].Timer = 1;
+        g.AssignForeman("woodcutting", "tree_normal", out why);
+        Check(g.State.Foremen["woodcutting"].Timer == 1, "same node keeps the trip");
+        g.AssignForeman("woodcutting", "tree_oak", out why);
+        Check(g.State.Foremen["woodcutting"].NodeId == "tree_oak" && g.State.Foremen["woodcutting"].Timer == 0, "new node, fresh trip");
+
+        // Save.
+        g.State.Foremen["woodcutting"].Timer = 2.5;
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Foremen.Count == 1 && back.Foremen["woodcutting"].NodeId == "tree_oak" && back.Foremen["woodcutting"].Timer == 2.5, "saved");
+        g.AssignForeman("woodcutting", null, out why);
+        Check(!g.ForemanWorking("woodcutting") && g.State.Foremen.Count == 0, "sent home");
+
+        // Overtime: speeds the foreman up and runs down at 25% while only they use it. One big tick = many small.
+        var big = make();
+        var small = make();
+        int ended = 0;
+        big.OvertimeEnded += id => ended++;
+        foreach (var x in new[] { big, small })
+        {
+            x.Buy("woodcutting_worker2", out why);
+            x.Buy("woodcutting_foreman", out why);
+            x.BuyOvertime("woodcutting", out why);
+            x.AssignForeman("woodcutting", "tree_normal", out why);
+            x.StartSkill("mining", "rock_copper", out why);
+        }
+        big.Tick(20000);
+        for (int i = 0; i < 40000; i++) small.Tick(0.5);
+        double nb = big.State.Stats.Get(Stat.ForemanTrips("woodcutting")), ns = small.State.Stats.Get(Stat.ForemanTrips("woodcutting"));
+        // 14400s at x2.5 and 5600s at x2: (14400*2.5 + 5600*2) / (3s / 0.25) = 3933 trips.
+        Check(Math.Abs(nb - 3933) <= 1, "overtime trips: " + nb);
+        Check(Math.Abs(nb - ns) <= 1, "small ticks match: " + ns);
+        Check(big.State.OvertimeLeft("woodcutting") == 0 && ended == 1, "4x the time to run out, once: " + ended);
+
+        // Offline: runs while idle (nothing else to do), and the report counts the trips.
+        var off = make();
+        off.Buy("woodcutting_worker2", out why);
+        off.Buy("woodcutting_foreman", out why);
+        off.AssignForeman("woodcutting", "tree_normal", out why);
+        Check(off.IsIdle && off.AnyForemanWorking, "idle with a foreman at work");
+        var r = OfflineProgress.Apply(off, 3600);
+        long trips;
+        r.ForemanTrips.TryGetValue("woodcutting", out trips);
+        Check(r.SecondsSimulated == 3600 && trips == 600 && r.Items["log_normal"] >= 600 && r.ActionDescription == null && r.HasAnything,
+            "offline report: " + trips + " trips, " + r.SecondsSimulated + "s");
     }
 
     static void TotemRules()

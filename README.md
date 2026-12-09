@@ -195,6 +195,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 15,
+    50K, after the 2nd worker; `Game.Foreman.cs`): pick a node on the Foreman card (Shop, under Overtime) and the crew
+    keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
+    your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
+    mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
+    time each action step ran, so big ticks match small ones; offline catch-up also runs while idle if a foreman
+    works. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
+    report counts trips. Work scene: while the foreman works and you're elsewhere, they stand in your place with a
+    clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
+    and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
   - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,

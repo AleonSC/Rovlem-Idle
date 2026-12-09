@@ -998,6 +998,31 @@ def worker_head(cloth, hat):
     return draw
 
 
+def icon_foreman():
+    """Foreman: a worker in a yellow hard hat with a clipboard (keeps the crew working while you're away)."""
+    cloth, hat, skin = hexc("#4a5a6a"), hexc("#e0b030"), hexc("#d9a878")
+    board, paper = hexc("#8a6a3a"), hexc("#efe3cc")
+
+    def draw(c):
+        c.poly([(0.12, 0.96), (0.20, 0.70), (0.72, 0.70), (0.80, 0.96)], cloth)  # shoulders
+        c.poly([(0.46, 0.70), (0.72, 0.70), (0.80, 0.96), (0.46, 0.96)], shade(cloth, 0.75))
+        c.circle(0.46, 0.50, 0.20, skin)
+        # hard hat: dome, ridge and a wide brim
+        c.poly([(0.24, 0.42), (0.28, 0.24), (0.46, 0.14), (0.64, 0.24), (0.68, 0.42)], hat)
+        c.rect(0.44, 0.14, 0.48, 0.42, shade(hat, 1.2))
+        c.rect(0.18, 0.40, 0.74, 0.46, shade(hat, 0.7))
+        c.circle(0.39, 0.54, 0.025, (20, 14, 10, 255))
+        c.circle(0.53, 0.54, 0.025, (20, 14, 10, 255))
+        c.line([(0.40, 0.63), (0.52, 0.63)], shade(skin, 0.7), 0.02)
+        # clipboard held up at the side
+        c.rect(0.64, 0.52, 0.94, 0.94, board)
+        c.rect(0.68, 0.58, 0.90, 0.90, paper)
+        c.rect(0.74, 0.50, 0.84, 0.56, hexc("#b8b8b8"))
+        for y in (0.66, 0.74, 0.82):
+            c.line([(0.71, y), (0.87, y)], shade(paper, 0.6), 0.02)
+    return draw
+
+
 def icon_wiki():
     """Open book with a magnifying glass."""
     cover, page, glass = hexc("#34507a"), hexc("#efe3cc"), hexc("#9fd0e8")
@@ -2583,6 +2608,7 @@ SUBJECTS = {
     "worker4": ("Upgrades", worker_head("#9a5a2a", "#3f3a36")),
     "worker5": ("Upgrades", worker_head("#6a3f7a", "#b8954a")),
     "thrift": ("Upgrades", icon_thrift()),
+    "foreman": ("Upgrades", icon_foreman()),
     "surplus": ("Upgrades", icon_surplus()),
     "woodcutting_tool_bronze": ("Upgrades", tool_axe(METALS["bronze"])),
     "woodcutting_tool_iron": ("Upgrades", tool_axe(METALS["iron"])),
