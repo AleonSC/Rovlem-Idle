@@ -40,7 +40,8 @@ namespace UnityEngine
     public class Texture2D : Texture { }
     public class Behaviour : Component { public bool enabled; }
     public class MonoBehaviour : Behaviour { }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; }
+    public static class QualitySettings { public static int vSyncCount; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static int targetFrameRate; }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -177,8 +178,10 @@ namespace UnityEngine.UIElements
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
+    [System.Flags] public enum UsageHints { None = 0, DynamicTransform = 1, GroupTransform = 2 }
     public class VisualElement
     {
+        public UsageHints usageHints;
         public string name; // no "tooltip": Unity only shows it in the editor, so the UI uses HoverCard.Hint
         public void Focus() { }
         public bool enabledSelf;
