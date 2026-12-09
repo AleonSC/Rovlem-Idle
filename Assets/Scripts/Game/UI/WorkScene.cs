@@ -23,6 +23,10 @@ namespace Rovlem.Unity.UI
     /// "hit" clip and pops the loot. Targets with a "deplete" clip (trees, rocks) are used up every 5th
     /// action and come back (cosmetic). A failed theft plays the NPC's "alert" clip; while stunned the
     /// thief stands still.
+    ///
+    /// The skill's pet, once found, sits beside the player (its Pets/ sprite, turned to face the work) and hops when
+    /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
+    /// banner across the scene.
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -59,6 +63,13 @@ namespace Rovlem.Unity.UI
         readonly Label caption;
         readonly List<Lane> lanes = new List<Lane>();
 
+        // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
+        const float HopSeconds = 0.35f, IdleHopEvery = 5f;
+        readonly PetDef pet;
+        readonly VisualElement petSprite;
+        float petHop = 99f, petIdle;
+        bool petShown;
+
         NodeDef node;
         string material = "?";
         int hits, sessionLogs;
@@ -94,12 +105,27 @@ namespace Rovlem.Unity.UI
             caption = Ui.Text("", "scene-caption");
             Root.Add(caption);
 
+            foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
+            if (pet != null)
+            {
+                petSprite = Art.Sprite(Art.Load("Pets", pet.Id), 0, pet.Name, "scene-pet");
+                HoverCard.Attach(petSprite, () => new HoverRef(WikiKind.Pet, pet.Id));
+            }
+
             Root.RegisterCallback<ClickEvent>(e => Click());
             game.ActionCompleted += OnCompleted;
             game.LevelUp += OnLevelUp;
+            game.PetFound += OnPetFound;
+            game.AchievementUnlocked += OnAchievement;
         }
 
-        public override void Unbind() { game.ActionCompleted -= OnCompleted; game.LevelUp -= OnLevelUp; }
+        public override void Unbind()
+        {
+            game.ActionCompleted -= OnCompleted;
+            game.LevelUp -= OnLevelUp;
+            game.PetFound -= OnPetFound;
+            game.AchievementUnlocked -= OnAchievement;
+        }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -197,6 +223,7 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
             var lane = lanes[hits % lanes.Count];
+            if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
             if (info.Failed) { Caught(lane, info.Damage); return; }
             sessionLogs++;
@@ -230,6 +257,54 @@ namespace Rovlem.Unity.UI
             Ui.FloatUp(layer, Ui.Text("LEVEL " + level, "level-pop"), "level-pop-rise", 1.8f);
         }
 
+        // ---------------- Pet and achievements ----------------
+
+        void OnPetFound(PetDef found)
+        {
+            if (game.IsSimulating || found.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            SyncPet();
+            petHop = 0;
+            Banner(Art.Load("Pets", found.Id), found.Name, "Pet found!", "scene-banner-pet");
+        }
+
+        void OnAchievement(AchievementDef a)
+        {
+            if (game.IsSimulating || a.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            Banner(Art.Skill(a.SkillId), a.Name, "Achievement unlocked", "scene-banner-achievement");
+        }
+
+        /// <summary>A banner across the top of the scene: icon, a small heading and the name; rises and fades.</summary>
+        void Banner(Texture2D icon, string name, string heading, string tone)
+        {
+            var b = Ui.Div("scene-banner", tone);
+            b.Add(Art.Sprite(icon, 0, name, "scene-banner-icon"));
+            var text = Ui.Div("scene-banner-text");
+            text.Add(Ui.Text(heading, "scene-banner-head"));
+            text.Add(Ui.Text(name, "scene-banner-name"));
+            b.Add(text);
+            Ui.FloatUp(Root, b, "scene-banner-rise", 3.2f);
+        }
+
+        /// <summary>Puts the pet next to the player once it's owned (the main lane is made lazily).</summary>
+        void SyncPet()
+        {
+            if (pet == null || lanes.Count == 0) return;
+            bool owned = Completion.HasPet(game.State, pet.Id);
+            if (owned && petSprite.parent != lanes[0].Root) lanes[0].Root.Insert(0, petSprite); // behind the player
+            if (owned != petShown) { petShown = owned; Ui.Show(petSprite, owned); }
+        }
+
+        /// <summary>A little arc: up and down over HopSeconds after a hit, plus an idle hop now and then.</summary>
+        void TickPet(float dt)
+        {
+            if (!petShown) return;
+            petHop += dt;
+            petIdle += dt;
+            if (petIdle >= IdleHopEvery) { petIdle = 0; if (petHop > HopSeconds) petHop = 0; }
+            float y = petHop < HopSeconds ? Mathf.Sin(petHop / HopSeconds * Mathf.PI) * 10f : 0f;
+            petSprite.style.translate = new Translate(0, -y);
+        }
+
         void Caught(Lane lane, int damage)
         {
             lane.SinceImpact = 0;
@@ -261,6 +336,7 @@ namespace Rovlem.Unity.UI
                 return;
             }
             game.ActiveClick();
+            if (petHop > HopSeconds) petHop = 0;
             // A click is a quick extra swing by the player: show the hit even if it didn't finish the action.
             var main = lanes[0];
             if (main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
@@ -306,6 +382,8 @@ namespace Rovlem.Unity.UI
             float dt = Time.unscaledDeltaTime;
             var active = ActiveNode();
             SyncLanes(game.Boosts(skill.Id));
+            SyncPet();
+            TickPet(dt);
 
             // Show the active tree, else keep the last one (or the first tree with art).
             var want = active != null && HasArt(active) ? active : (node ?? FirstNodeWithArt());
