@@ -124,6 +124,7 @@ static class Tests
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
         Run("Foraging: junk instead of the plant, fading out with mastery; loot shows it", ForagingJunk);
+        Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
@@ -265,11 +266,13 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
-                : it.Equip == null ? null : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
+            string want = it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+                : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
+                : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
+                : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude bow (plus a bowstring) or staff from plain logs and fight with it straight away.
         var g = NewGame(4);
@@ -2466,7 +2469,7 @@ static class Tests
         c2.AddTalent(new TalentDef { Id = "melee_twin", SkillId = SkillIds.Melee, Name = "Twin", Value = 0.01, Row = 0, Col = 0, Requires = "melee_nope" });
         errors = string.Join("\n", c2.Validate().ToArray());
         foreach (var want in new[] {
-            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour and jewellery have no SkillId", "str_plate: armour needs a defence bonus",
+            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour's SkillId is the combat style", "str_plate: armour needs a defence bonus",
             "cooking_fast: talent needs a name", "cooking_fast: talents belong to a combat style", "cooking_fast: talent needs a Value",
             "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
             "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
@@ -2506,7 +2509,8 @@ static class Tests
         Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "steel sword needs Melee 20");
         Check(b.EquipBest() == 0, "nothing better left");
         var t = Gear.Totals(content, b.State);
-        Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence && t.Accuracy == 0, "totals add up");
+        Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence
+            && t.Accuracy == content.Item("iron_helmet").Equip.Accuracy + content.Item("bronze_platebody").Equip.Accuracy, "totals add up (plate is Melee armour, and you punch with Melee)");
     }
 
     static void GearCombat()
@@ -2521,7 +2525,8 @@ static class Tests
         foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("steel_" + p, 1); }
         Check(geared.EquipBest() == 5, "full steel worn");
         var sk2 = content.Monster("skeleton");
-        Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("steel_sword").Equip.Strength, "sword adds max hit");
+        Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("steel_sword").Equip.Strength
+            + content.Item("steel_helmet").Equip.Strength + content.Item("steel_platelegs").Equip.Strength + content.Item("steel_platebody").Equip.Strength, "sword and plate add max hit");
         Check(CombatFormulas.PlayerHitChance(content, geared.State, sk2) > CombatFormulas.PlayerHitChance(content, bare.State, sk2), "accuracy helps");
         Check(CombatFormulas.MonsterHitChance(content, geared.State, sk2) < CombatFormulas.MonsterHitChance(content, bare.State, sk2) * 0.7, "armour helps a lot");
         Check(CombatFormulas.SecondsPerKill(content, geared.State, sk2) < CombatFormulas.SecondsPerKill(content, bare.State, sk2), "faster kills");
@@ -3210,7 +3215,7 @@ static class Tests
         foreach (var n in content.Skill("crafting").Nodes)
         {
             var it = content.Item(n.Outputs[0].ItemId);
-            bool bow = it.Equip != null && it.Equip.SkillId == SkillIds.Ranged;
+            bool bow = it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == SkillIds.Ranged;
             Check(n.Inputs.Exists(i => i.ItemId == "bowstring") == bow, n.Id + (bow ? " needs" : " doesn't need") + " a bowstring");
         }
         // Plants all the way to 99, each later one giving more XP per hour; the late foods heal more and more.
@@ -3247,6 +3252,86 @@ static class Tests
         var h = NewGame(4);
         h.State.Bank.Add("log_normal", 4);
         Check(!h.StartSkill("crafting", "craft_crude_bow", out why), "no bow without a bowstring");
+    }
+
+    static void StyleArmour()
+    {
+        // Every piece of head/body/legs gear made by a skill is tied to one style; the three kinds match in bonuses.
+        foreach (var set in new[] { new { S = SkillIds.Melee, Ids = new[] { "steel_helmet", "steel_platebody", "steel_platelegs" } },
+            new { S = SkillIds.Ranged, Ids = new[] { "hardleather_coif", "hardleather_body", "hardleather_chaps" } },
+            new { S = SkillIds.Magic, Ids = new[] { "adept_hat", "adept_robe_top", "adept_robe_bottom" } } })
+            for (int i = 0; i < 3; i++)
+            {
+                var e = content.Item(set.Ids[i]).Equip;
+                var plate = content.Item(new[] { "steel_helmet", "steel_platebody", "steel_platelegs" }[i]).Equip;
+                Check(e.SkillId == set.S && Gear.ArmourStyle(e) == set.S, set.Ids[i] + " is " + set.S + " armour");
+                Check(e.Accuracy == plate.Accuracy && e.Strength == plate.Strength, set.Ids[i] + " has the same bonuses as plate");
+                Check(set.S == SkillIds.Melee || e.Defence < plate.Defence, set.Ids[i] + " has less defence than plate");
+            }
+        Check(content.Item("hardleather_body").Equip.Defence > content.Item("adept_robe_top").Equip.Defence, "robes the least defence");
+        Check(Gear.ArmourStyle(content.Item("steel_shield").Equip) == null, "shields are any style");
+
+        // Bonuses only count with the armour's style; defence always.
+        var g = NewGame();
+        foreach (var sk in CombatStyle.Skills) g.State.Skill(sk).Xp = XpTable.XpForLevel(20);
+        g.State.Bank.Add("hardleather_body", 1);
+        g.State.Bank.Add("bow_oak", 1);
+        g.State.Bank.Add("bronze_sword", 1);
+        Check(g.Equip("hardleather_body"), "wear leather");
+        var body = content.Item("hardleather_body").Equip;
+        var melee = Gear.Totals(content, g.State);
+        Check(CombatStyle.Of(content, g.State) == SkillIds.Melee && melee.Accuracy == 0 && melee.Strength == 0 && melee.Defence == body.Defence, "punching: leather only defends");
+        int punch = CombatFormulas.PlayerMaxHit(content, g.State);
+        Check(g.Equip("bow_oak"), "wear a bow");
+        var ranged = Gear.Totals(content, g.State);
+        var bow = content.Item("bow_oak").Equip;
+        Check(ranged.Accuracy == bow.Accuracy + body.Accuracy && ranged.Strength == bow.Strength + body.Strength && ranged.Defence == body.Defence, "with a bow, leather adds accuracy and max hit");
+        Check(Gear.Totals(content, g.State, SkillIds.Magic).Strength == bow.Strength, "totals for another style leave it out");
+        Check(Gear.Describe(content, body).Contains("only with Ranged"), "the hover says which style");
+        Check(punch > 0, "max hit with fists");
+
+        // Equip best picks armour for the style you fight with.
+        var b = NewGame();
+        foreach (var sk in CombatStyle.Skills) b.State.Skill(sk).Xp = XpTable.XpForLevel(20);
+        foreach (var id in new[] { "steel_platebody", "hardleather_body", "adept_robe_top" }) b.State.Bank.Add(id, 1);
+        b.State.Bank.Add("bow_oak", 1);
+        b.Equip("bow_oak");
+        b.EquipBest();
+        Check(Gear.Worn(b.State, EquipSlot.Body) == "hardleather_body", "archers get leather: " + Gear.Worn(b.State, EquipSlot.Body));
+        b.State.Bank.Add("staff_oak", 1);
+        b.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(30);
+        b.Equip("staff_oak");
+        b.EquipBest();
+        Check(Gear.Worn(b.State, EquipSlot.Body) == "adept_robe_top", "mages get robes: " + Gear.Worn(b.State, EquipSlot.Body));
+        b.Unequip(EquipSlot.Weapon); // (Equip best would now pick a weapon first; ask for the body alone)
+        Check(b.BestFor(EquipSlot.Body).Id == "steel_platebody", "fighters get plate: " + b.BestFor(EquipSlot.Body).Id);
+
+        // Armour needs a level in any style, whichever it is made for.
+        var w = NewGame();
+        w.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(20);
+        Check(Gear.CanWear(content, w.State, "hardleather_body") == null && Gear.CanWear(content, w.State, "adept_robe_top") == null, "any style's level wears it");
+        Check(Gear.CanWear(content, w.State, "trollhide_body") != null, "but the tier's level is needed");
+
+        // Where it comes from: hides from monsters + thread from flax; cloth from Foraging's cotton + glyphs.
+        foreach (var hide in new[] { new { H = "hide_leather", M = "goblin" }, new { H = "hide_hard", M = "skeleton" }, new { H = "hide_troll", M = "troll" },
+            new { H = "hide_wyvern", M = "wyvern" }, new { H = "hide_drake", M = "elder_drake" } })
+            Check(content.Monster(hide.M).Drops.Exists(d => d.ItemId == hide.H), hide.M + " drops " + hide.H);
+        var thread = content.Node("crafting", "craft_thread");
+        Check(thread.Inputs[0].ItemId == "flax" && thread.LevelRequired == 1, "thread from flax at Crafting 1");
+        var coif = content.Node("crafting", "craft_leather_coif");
+        Check(coif.Inputs.Exists(i => i.ItemId == "hide_leather") && coif.Inputs.Exists(i => i.ItemId == "thread"), "leather from hide and thread");
+        var cotton = content.Node("foraging", "cotton_bush");
+        Check(cotton != null && cotton.Outputs[0].ItemId == "cotton" && cotton.Forage != null, "cotton is foraged");
+        var cloth = content.Node("crafting", "craft_cloth");
+        Check(cloth.Inputs[0].ItemId == "cotton" && cloth.Outputs[0].ItemId == "cloth", "cloth woven from cotton");
+        var hat = content.Node("crafting", "craft_void_hat");
+        Check(hat.Inputs.Exists(i => i.ItemId == "cloth") && hat.Inputs.Exists(i => i.ItemId == "glyph_void"), "void robes need void glyphs");
+        foreach (var n in content.Skill("crafting").Nodes)
+        {
+            var e = content.Item(n.Outputs[0].ItemId).Equip;
+            if (Gear.ArmourStyle(e) == null) continue;
+            Check(n.LevelRequired >= e.Level, n.Id + " is crafted at or after the level it is worn");
+        }
     }
 
     static void ForagingJunk()

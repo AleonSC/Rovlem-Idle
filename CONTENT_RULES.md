@@ -33,9 +33,15 @@ pass. Finish the content instead.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
       (at least one bonus). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
-      needs accuracy or strength; armour and jewellery pass `null` (any style can wear them) and armour needs
-      defence. A new smithed piece or metal goes in
+      needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made
+      for (plate `Melee`, leather `Ranged`, robes `Magic`; `Gear.Counts`: its accuracy and max hit only count with
+      that style, its defence always) or `null` for any style (shields, rare drops). Style armour of one tier gets the
+      same accuracy/max hit for every style (`ContentDb.ArmourAcc`/`ArmourStr`); only defence differs (plate > leather
+      > robes). Any style's level wears armour. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
+- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
+      tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
+      `Tools/ArtGen/artgen.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear. Add it in

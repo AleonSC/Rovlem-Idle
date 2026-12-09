@@ -74,6 +74,12 @@ namespace Rovlem
             Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 2800;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
+            // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
+            Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
+            Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
+            Item(c, "thread", "Thread", ItemCategory.Resource, 3);
+            // Hides: dropped by monsters, stitched into Ranged leather armour (CraftingRecipes), one per leather tier.
+            foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
@@ -126,9 +132,10 @@ namespace Rovlem
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds instead; that fades out by mastery 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
-            foraging.About = "Pick plants by hand: flax for bowstrings, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
+            foraging.About = "Pick plants by hand: flax for bowstrings and thread, cotton for Magic robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
             Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 3.5, 14, "wild_berries");
+            Node(foraging, "cotton_bush", "Cotton Bush", 15, 3.75, 17, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
             var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 4.0, 20, "feather");
             hedge.Outputs[0] = new Drop("feather", 3, 6);
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
@@ -143,7 +150,7 @@ namespace Rovlem
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 8.0, 80, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             // Junk chance at mastery 1: trickier plants go wrong more often.
-            foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 },
+            foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 }, new { Id = "cotton_bush", Junk = 0.38 },
                 new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 },
                 new { Id = "sunfruit_bush", Junk = 0.50 }, new { Id = "cliffside_nests", Junk = 0.55 }, new { Id = "glowcap_hollow", Junk = 0.55 },
                 new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 } })
@@ -209,6 +216,7 @@ namespace Rovlem
             inscription.About = "Write basic magic glyphs on bark, then bind them into stronger glyphs with Silverbark. Magic spells burn glyphs as ammo.";
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
+            RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
 
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
@@ -247,6 +255,7 @@ namespace Rovlem
             goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
             goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
             goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.04));
+            goblin.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
 
             // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
             var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 175, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
@@ -258,6 +267,8 @@ namespace Rovlem
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
             bandit.Drops.Add(new Drop("staff_normal", 1, 1, 0.03));
+            bandit.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
+            bandit.Drops.Add(new Drop("hide_hard", 1, 1, 0.1));
 
             var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
@@ -266,6 +277,7 @@ namespace Rovlem
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
+            skeleton.Drops.Add(new Drop("hide_hard", 1, 2, 0.3));
 
             var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 820, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
@@ -274,6 +286,7 @@ namespace Rovlem
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
+            troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
 
             var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
@@ -284,6 +297,7 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
+            wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
@@ -317,6 +331,7 @@ namespace Rovlem
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
+            drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
 
             // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
             Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
@@ -513,11 +528,37 @@ namespace Rovlem
             });
         }
 
+        /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
+        /// leather (Ranged) and robes (Magic), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
+        static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
+
+        sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp; }
+
+        /// <summary>Ranged leather: one hide per tier, dropped by monsters (goblins and bandits, then skeletons, trolls,
+        /// wyverns and elder drakes). Worn at 1/20/40/60/80; the bonuses are the first tier's times Mult.</summary>
+        static readonly LeatherTier[] LeatherTiers = {
+            new LeatherTier { Id = "leather", N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
+            new LeatherTier { Id = "hardleather", N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
+            new LeatherTier { Id = "trollhide", N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36 },
+            new LeatherTier { Id = "wyvernhide", N = "Wyvern Hide", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52 },
+            new LeatherTier { Id = "drakehide", N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70 } };
+
+        sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp; }
+
+        /// <summary>Magic robes: one glyph per tier (Inscription), worn at 1/20/40/60/80 like leather.</summary>
+        static readonly RobeTier[] RobeTiers = {
+            new RobeTier { Id = "apprentice", N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
+            new RobeTier { Id = "adept", N = "Adept", Glyph = "fire", Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
+            new RobeTier { Id = "mystic", N = "Mystic", Glyph = "storm", Wear = 40, Craft = 49, Mult = 4.0, Xp = 40 },
+            new RobeTier { Id = "arcane", N = "Arcane", Glyph = "magma", Wear = 60, Craft = 69, Mult = 5.5, Xp = 56 },
+            new RobeTier { Id = "void", N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75 } };
+
         sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
-        /// style, at the tier's level (1/10/20/40/60). Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// style, at the tier's level (1/10/20/40/60). Helmet, platelegs and platebody are Melee armour (their accuracy
+        /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
         {
@@ -532,15 +573,15 @@ namespace Rovlem
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
                     new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0 },
-                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = 0, Str = 0, Def = 4 },
+                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = ArmourAcc[0], Str = ArmourStr[0], Def = 4 },
                     new { Id = "shield", N = "Shield", Slot = EquipSlot.Shield, Bars = 2, Acc = 0, Str = 0, Def = 8 },
-                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = 0, Str = 0, Def = 6 },
-                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = 0, Str = 0, Def = 10 } })
+                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = ArmourAcc[2], Str = ArmourStr[2], Def = 6 },
+                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = ArmourAcc[1], Str = ArmourStr[1], Def = 10 } })
                 {
                     double mult = t.Mult;
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
-                        p.Slot == EquipSlot.Weapon ? SkillIds.Melee : null, t.Wear);
+                        p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear);
                     recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
                 }
             }
@@ -551,7 +592,7 @@ namespace Rovlem
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, a bow (Ranged) and a staff
         /// (Magic) per log, metal amulets, the sapphire ring and Inscription Bark. Items are added here too, so the recipes
         /// and what they make stay together. Each recipe sits under a skill panel header (NodeDef.Group) by what it makes:
-        /// Bows, Staves, Totems, Bone Totems, Jewellery and Bark, in that order (a group's place is where its first recipe is added).
+        /// Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and Robes, in that order (a group's place is where its first recipe is added).
         /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting)
         {
@@ -638,6 +679,44 @@ namespace Rovlem
             Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2)).Group = "Jewellery";
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
+
+            // Ranged leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
+            Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1)).Group = "Leather";
+            int thread = c.Item("thread").SellValue;
+            var leatherPieces = new[] {
+                new { Id = "coif", N = "Coif", Slot = EquipSlot.Head, Hides = 1, Def = 3, P = 0 },
+                new { Id = "chaps", N = "Chaps", Slot = EquipSlot.Legs, Hides = 2, Def = 5, P = 2 },
+                new { Id = "body", N = "Body", Slot = EquipSlot.Body, Hides = 3, Def = 7, P = 1 } };
+            foreach (var t in LeatherTiers)
+                for (int i = 0; i < leatherPieces.Length; i++)
+                {
+                    var p = leatherPieces[i];
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult), SkillIds.Ranged, t.Wear);
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Hides, it.Id, new ItemStack(t.Hide, p.Hides), new ItemStack("thread", 1)).Group = "Leather";
+                }
+        }
+
+        /// <summary>Crafting's last group, Robes: Magic armour from cloth and glyphs.</summary>
+        static void RobeRecipes(GameContent c, SkillDef crafting)
+        {
+            // Magic robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
+            // stronger glyph each tier. The least defence of the three armour kinds.
+            Recipe(crafting, "craft_cloth", "Cloth", 10, 2.5, 8, "cloth", new ItemStack("cotton", 2)).Group = "Robes";
+            int cloth = c.Item("cloth").SellValue;
+            var robePieces = new[] {
+                new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, Def = 2, P = 0 },
+                new { Id = "robe_bottom", N = "Robe Bottom", Slot = EquipSlot.Legs, Cloth = 2, Def = 3, P = 2 },
+                new { Id = "robe_top", N = "Robe Top", Slot = EquipSlot.Body, Cloth = 3, Def = 5, P = 1 } };
+            foreach (var t in RobeTiers)
+                for (int i = 0; i < robePieces.Length; i++)
+                {
+                    var p = robePieces[i];
+                    string glyph = "glyph_" + t.Glyph;
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Cloth * (cloth + 3 * c.Item(glyph).SellValue) * 1.2)), p.Slot,
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult), SkillIds.Magic, t.Wear);
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, 4.0, t.Xp * p.Cloth, it.Id, new ItemStack("cloth", p.Cloth), new ItemStack(glyph, 3 * p.Cloth)).Group = "Robes";
+                }
         }
 
         /// <summary>Bark the basic glyphs can use, worst first, and how many glyphs each makes per action.</summary>

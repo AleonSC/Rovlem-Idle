@@ -187,7 +187,8 @@ namespace Rovlem.Unity.UI
                 var it = c.Item(stack.ItemId);
                 if (it != null && it.Equip != null && it.Equip.Slot == slot) options.Add(it);
             }
-            options.Sort((a, b) => Gear.Score(b.Equip).CompareTo(Gear.Score(a.Equip)));
+            string fight = CombatStyle.Of(c, st);
+            options.Sort((a, b) => Gear.Score(b.Equip, fight).CompareTo(Gear.Score(a.Equip, fight)));
             foreach (var it in options) list.Add(Row(it, false));
             if (wornItem == null && options.Count == 0)
                 list.Add(Ui.Text("Nothing for your " + Gear.SlotName(slot).ToLowerInvariant() + " slot yet. Smith or craft some, or find it on monsters.", "dim", "small", "loadout-hint"));
@@ -201,7 +202,7 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("loadout-col");
             col.Add(Ui.Text(item.Name + (worn ? "  (worn)" : ""), "loadout-name"));
             string why = worn ? null : game.CanEquip(item.Id);
-            col.Add(Ui.Text(Gear.Describe(item.Equip) + "  ·  " + Gear.Requirement(game.Content, item.Equip), "dim", "small"));
+            col.Add(Ui.Text(Gear.Describe(game.Content, item.Equip).Replace("\n", "  ·  ") + "  ·  " + Gear.Requirement(game.Content, item.Equip), "dim", "small"));
             if (why != null) col.Add(Ui.Text(why, "small", "loadout-why"));
             row.Add(col);
             Button btn;
