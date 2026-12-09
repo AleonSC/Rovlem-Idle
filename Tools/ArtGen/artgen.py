@@ -2235,12 +2235,15 @@ def berries():
     return draw
 
 
-def mushroom():
-    """A plump brown forest mushroom with a cream stalk."""
-    cap, stalk = hexc("#9a5a32"), hexc("#ece2c8")
+def mushroom(cap="#9a5a32", stalk="#ece2c8", glow=None):
+    """A plump forest mushroom with a cream stalk. glow: a soft halo and bright spots (Glowcap)."""
+    cap, stalk = hexc(cap), hexc(stalk)
 
     def draw(c):
         c.ellipse(0.22, 0.82, 0.78, 0.94, (0, 0, 0, 60))
+        if glow:
+            g = hexc(glow)
+            c.ellipse(0.04, 0.08, 0.96, 0.66, (g[0], g[1], g[2], 70))
         c.poly([(0.38, 0.88), (0.40, 0.52), (0.60, 0.52), (0.64, 0.88)], stalk)
         c.poly([(0.54, 0.52), (0.60, 0.52), (0.64, 0.88), (0.56, 0.88)], shade(stalk, 0.8))
         c.ellipse(0.12, 0.22, 0.88, 0.62, shade(cap, 0.7))
@@ -2248,7 +2251,82 @@ def mushroom():
         c.ellipse(0.22, 0.24, 0.54, 0.38, shade(cap, 1.35))
         c.rect(0.16, 0.50, 0.84, 0.56, shade(cap, 0.6))
         for x, y in ((0.62, 0.30), (0.72, 0.40), (0.40, 0.44)):
-            c.circle(x, y, 0.03, shade(cap, 1.6))
+            c.circle(x, y, 0.03, hexc(glow) if glow else shade(cap, 1.6))
+    return draw
+
+
+def sunfruit():
+    """A round golden-orange fruit with a sunburst blush and a leaf."""
+    skin = hexc("#f0a030")
+
+    def draw(c):
+        c.ellipse(0.20, 0.84, 0.80, 0.94, (0, 0, 0, 60))
+        c.circle(0.50, 0.56, 0.32, shade(skin, 0.7))
+        c.circle(0.48, 0.54, 0.30, skin)
+        c.circle(0.56, 0.62, 0.16, hexc("#e0602a"))  # warm blush
+        c.circle(0.38, 0.42, 0.08, hexc("#ffe07a"))  # shine
+        c.circle(0.36, 0.40, 0.03, hexc("#fff6d0"))
+        c.line([(0.50, 0.26), (0.52, 0.14)], hexc("#6b4426"), 0.04)
+        c.poly([(0.52, 0.18), (0.80, 0.08), (0.66, 0.26)], hexc("#5f9a43"))
+    return draw
+
+
+def starbloom():
+    """A five-petalled pale flower with a glowing gold heart and sparkles."""
+    petal, heart = hexc("#e8e4ff"), hexc("#f2d23c")
+
+    def draw(c):
+        c.line([(0.50, 0.90), (0.48, 0.60)], hexc("#5f9a43"), 0.05)
+        c.poly([(0.48, 0.80), (0.30, 0.70), (0.46, 0.72)], hexc("#5f9a43"))
+        _star(c, 0.50, 0.42, 0.40, 0.18, 5, hexc("#a8a0e0"))
+        _star(c, 0.50, 0.40, 0.36, 0.16, 5, petal)
+        c.circle(0.50, 0.40, 0.11, shade(heart, 0.8))
+        c.circle(0.49, 0.39, 0.08, heart)
+        c.circle(0.47, 0.37, 0.03, hexc("#fff6d0"))
+        for x, y, r in ((0.14, 0.18, 0.04), (0.86, 0.26, 0.035), (0.82, 0.74, 0.03)):
+            c.poly([(x, y - r * 1.8), (x + r * 0.5, y), (x, y + r * 1.8), (x - r * 0.5, y)], hexc("#fff0c4"))
+            c.poly([(x - r * 1.8, y), (x, y - r * 0.5), (x + r * 1.8, y), (x, y + r * 0.5)], hexc("#fff0c4"))
+    return draw
+
+
+def cliff_nests():
+    """A rocky ledge with two big twig nests and feathers caught on the stone."""
+    rock, twig = hexc("#6d6762"), hexc("#8a6237")
+
+    def draw(c):
+        c.ellipse(0.04, 0.84, 0.96, 0.96, (0, 0, 0, 70))
+        c.poly([(0.04, 0.92), (0.10, 0.40), (0.30, 0.20), (0.62, 0.14), (0.86, 0.30), (0.96, 0.92)], rock)
+        c.poly([(0.04, 0.92), (0.40, 0.80), (0.96, 0.86), (0.96, 0.92)], shade(rock, 0.65))
+        c.poly([(0.10, 0.40), (0.30, 0.20), (0.62, 0.14), (0.50, 0.28), (0.24, 0.40)], shade(rock, 1.25))
+        c.poly([(0.40, 0.46), (0.96, 0.40), (0.96, 0.50), (0.44, 0.54)], shade(rock, 0.75))  # upper ledge
+        c.poly([(0.06, 0.72), (0.46, 0.68), (0.44, 0.76), (0.06, 0.80)], shade(rock, 0.75))  # lower ledge
+        for x, y, s in ((0.68, 0.40, 1.15), (0.24, 0.68, 0.8)):
+            c.ellipse(x - 0.17 * s, y - 0.06 * s, x + 0.17 * s, y + 0.08 * s, shade(twig, 0.7))
+            c.ellipse(x - 0.16 * s, y - 0.08 * s, x + 0.16 * s, y + 0.04 * s, twig)
+            c.ellipse(x - 0.10 * s, y - 0.06 * s, x + 0.10 * s, y, shade(twig, 0.5))
+            c.ellipse(x - 0.06 * s, y - 0.10 * s, x + 0.02 * s, y - 0.01 * s, hexc("#bfe0e8"))
+            c.ellipse(x + 0.01 * s, y - 0.09 * s, x + 0.08 * s, y - 0.01 * s, shade(hexc("#bfe0e8"), 0.85))
+        c.poly([(0.80, 0.62), (0.90, 0.54), (0.88, 0.60)], hexc("#efe8da"))  # a feather caught on the rock
+    return draw
+
+
+def saplings(bark="#c8d0dc", leaf="#a8c8e0", sparkle="#f2f8ff"):
+    """A thicket of thin young trees: pale silver trunks, small crowns, a sparkle."""
+    bark, leaf = hexc(bark), hexc(leaf)
+
+    def draw(c):
+        c.ellipse(0.04, 0.84, 0.96, 0.96, (0, 0, 0, 70))
+        c.ellipse(0.08, 0.84, 0.92, 0.94, hexc("#4a3a2a"))
+        for i, (x, h) in enumerate(((0.22, 0.50), (0.40, 0.64), (0.58, 0.56), (0.76, 0.46))):
+            top = 0.88 - h
+            c.line([(x, 0.90), (x + 0.02, top + 0.10)], shade(bark, 0.7), 0.06)
+            c.line([(x, 0.90), (x + 0.02, top + 0.10)], bark, 0.035)
+            c.line([(x - 0.01, 0.78), (x + 0.01, 0.76)], hexc("#2a2622"), 0.015)  # bark marks
+            c.circle(x + 0.02, top + 0.06, 0.12, shade(leaf, 0.7))
+            c.circle(x + 0.01, top + 0.04, 0.10, leaf if i % 2 == 0 else shade(leaf, 1.1))
+        for x, y in ((0.30, 0.24), (0.68, 0.30)):
+            c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc(sparkle))
+            c.poly([(x - 0.06, y), (x, y - 0.02), (x + 0.06, y), (x, y + 0.02)], hexc(sparkle))
     return draw
 
 
@@ -2278,13 +2356,16 @@ def _tuft(c, x, h, stem, flower=None, lean=0.0):
         c.circle(top[0] - 0.012, top[1] - 0.012, 0.018, shade(flower, 1.4))
 
 
-def flax_plants(rows=1, flowers=FLAX_FLOWER):
-    """Flax: tall thin stalks with blue flowers. rows=2 is a field (a second, darker row behind)."""
-    stem = hexc(FLAX_STEM)
+def flax_plants(rows=1, flowers=FLAX_FLOWER, stem=FLAX_STEM, soil="#5a4030", glow=None):
+    """Flax: tall thin stalks with blue flowers. rows=2 is a field (a second, darker row behind). glow: a halo (Starbloom)."""
+    stem = hexc(stem)
 
     def draw(c):
         c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
-        c.ellipse(0.10, 0.82, 0.90, 0.94, hexc("#5a4030"))  # soil
+        if glow:
+            g = hexc(glow)
+            c.ellipse(0.02, 0.10, 0.98, 0.80, (g[0], g[1], g[2], 60))
+        c.ellipse(0.10, 0.82, 0.90, 0.94, hexc(soil))  # soil
         for r in range(rows - 1, -1, -1):
             back = r == 1
             for i in range(7 if back else 6):
@@ -2323,21 +2404,24 @@ def bush(berry, leaf="#4a7d34", feathers=False, flowers=None):
     return draw
 
 
-def mushroom_ring():
-    """A ring of brown mushrooms on a mossy patch."""
-    moss, cap, stalk = hexc("#4f7a3a"), hexc("#9a5a32"), hexc("#ece2c8")
+def mushroom_ring(cap="#9a5a32", moss="#4f7a3a", glow=None):
+    """A ring of mushrooms on a mossy patch. glow: bright spots and a soft halo (Glowcap Hollow)."""
+    moss, cap, stalk = hexc(moss), hexc(cap), hexc("#ece2c8")
 
     def draw(c):
         c.ellipse(0.04, 0.62, 0.96, 0.96, shade(moss, 0.7))
         c.ellipse(0.06, 0.62, 0.94, 0.92, moss)
         c.ellipse(0.24, 0.68, 0.76, 0.84, shade(moss, 1.2))
+        if glow:
+            g = hexc(glow)
+            c.ellipse(0.04, 0.34, 0.96, 0.90, (g[0], g[1], g[2], 60))
         for x, y, s in ((0.20, 0.70, 0.8), (0.80, 0.72, 0.85), (0.36, 0.60, 0.7), (0.64, 0.60, 0.75), (0.50, 0.80, 1.15),
                         (0.28, 0.84, 0.9), (0.72, 0.86, 0.9)):
             w, h = 0.11 * s, 0.14 * s
             c.rect(x - w * 0.35, y - h, x + w * 0.35, y, stalk)
             c.ellipse(x - w, y - h * 1.7, x + w, y - h * 0.7, shade(cap, 0.75))
             c.ellipse(x - w, y - h * 1.8, x + w, y - h * 0.9, cap)
-            c.circle(x - w * 0.4, y - h * 1.5, 0.018, shade(cap, 1.6))
+            c.circle(x - w * 0.4, y - h * 1.5, 0.018, hexc(glow) if glow else shade(cap, 1.6))
     return draw
 
 
@@ -2595,6 +2679,14 @@ SUBJECTS = {
     "wild_berries": ("Items", berries()),
     "mushroom": ("Items", mushroom()),
     "weeds": ("Items", weeds()),
+    "sunfruit": ("Items", sunfruit()),
+    "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
+    "starbloom": ("Items", starbloom()),
+    "sunfruit_bush": ("Nodes", bush("#f0a030", leaf="#3f7a3a")),
+    "cliffside_nests": ("Nodes", cliff_nests()),
+    "glowcap_hollow": ("Nodes", mushroom_ring(cap="#3a5aa8", moss="#2f4a3a", glow="#7fe3e0")),
+    "silverbark_thicket": ("Nodes", saplings()),
+    "starbloom_glade": ("Nodes", flax_plants(rows=2, flowers="#e8e4ff", stem="#4f8a4a", soil="#3a3050", glow="#c8c0ff")),
     "flax_patch": ("Nodes", flax_plants()),
     "berry_bush": ("Nodes", bush("#c2384a")),
     "nesting_hedge": ("Nodes", bush(None, leaf="#3f6b3a", feathers=True)),

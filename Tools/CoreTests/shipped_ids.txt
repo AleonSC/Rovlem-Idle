@@ -249,6 +249,7 @@ item feather
 item flax
 item frostplate
 item glimmerfin
+item glowcap
 item glyph_air
 item glyph_dust
 item glyph_earth
@@ -299,6 +300,7 @@ item staff_normal
 item staff_oak
 item staff_willow
 item staff_yew
+item starbloom
 item starsteel_amulet
 item starsteel_helmet
 item starsteel_platebody
@@ -311,6 +313,7 @@ item steel_platebody
 item steel_platelegs
 item steel_shield
 item steel_sword
+item sunfruit
 item totem_elderwood
 item totem_ironwood
 item totem_maple
@@ -338,6 +341,7 @@ monster wooden_dummy
 monster wraith
 monster wyvern
 node berry_bush
+node cliffside_nests
 node cook_glimmerfin
 node cook_moonray
 node cook_salmon
@@ -383,6 +387,7 @@ node craft_totem_willow
 node craft_totem_yew
 node flax_field
 node flax_patch
+node glowcap_hollow
 node inscribe_air
 node inscribe_dust
 node inscribe_earth
@@ -411,6 +416,7 @@ node rock_duskite
 node rock_iron
 node rock_starsteel
 node rock_tin
+node silverbark_thicket
 node smelt_bronze
 node smelt_duskite
 node smelt_iron
@@ -446,6 +452,8 @@ node spot_moonray
 node spot_salmon
 node spot_shrimp
 node spot_trout
+node starbloom_glade
+node sunfruit_bush
 node tree_birch
 node tree_elderwood
 node tree_ironwood
