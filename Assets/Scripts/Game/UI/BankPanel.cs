@@ -8,13 +8,13 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Every item the player owns as a tile grid in slot order, with a totals strip in the header, search, sort
-    /// and the placeholder switch over the grid, and a detail card for the selected item (sell one/half/all, lock,
+    /// and the placeholder switch over the grid, and a detail card for the selected item (lock,
     /// set as combat food, file in a tab). Tabs: "All" (every tab's slots, then the untabbed ones) and the
     /// player's own tabs, made with "+" (name typed, icon picked by clicking an item in the bank) and dragged to
     /// reorder. Items are dragged onto another slot to move there (in any tab), onto a tab to file them in it, or
     /// onto "+" to start a new tab with them. On touch, hold a tile first so a swipe still scrolls. An item that
-    /// runs out leaves a placeholder (a ghost tile) while placeholders are on. The footer's "Sell all" sells
-    /// everything unlocked in the open tab (asks first unless turned off in Settings). Tiles are kept and updated
+    /// runs out leaves a placeholder (a ghost tile) while placeholders are on. Selling happens in the Shop, not
+    /// here. Tiles are kept and updated
     /// in place when the bank changes. The detail card is the item's simple card (as on hover) with the item's
     /// buttons under it. It rebuilds for a new selection; only the card part rebuilds when the item's count
     /// changes, so the buttons stay put while you click them.
@@ -24,7 +24,7 @@ namespace Rovlem.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly Action<string> openWiki;
-        readonly Label statItems, statValue, statLocked, sellInfo, allCount;
+        readonly Label statItems, statValue, statLocked, allCount;
         readonly VisualElement tabRow, customRow;
         readonly Button allBtn, addTabBtn, editTabBtn;
         /// <summary>The open custom tab (index into State.BankTabs), or -1 for All.</summary>
@@ -55,8 +55,6 @@ namespace Rovlem.Unity.UI
         SortBy sort;
         readonly VisualElement sortRow;
         readonly Button placeholderChip;
-        readonly Button sellAllBtn;
-        float confirmUntil = -1;
 
         sealed class Tile
         {
@@ -158,13 +156,6 @@ namespace Rovlem.Unity.UI
             emptyText = Ui.Text("Your bank is empty. Everything you gather ends up here.", "dim", "empty-text");
             scroll.Add(emptyText);
             main.Add(scroll);
-
-            var footer = Ui.Div("bank-footer");
-            sellInfo = Ui.Text("", "dim", "small", "bank-sell-info");
-            footer.Add(sellInfo);
-            sellAllBtn = Ui.Btn("Sell all", SellAllClicked, "btn-danger", "btn-small", "bank-sell-all");
-            footer.Add(sellAllBtn);
-            main.Add(footer);
             split.Add(main);
 
             detail = Ui.Div("card", "item-detail");
@@ -204,7 +195,6 @@ namespace Rovlem.Unity.UI
         void OpenTab(int index)
         {
             custom = index;
-            confirmUntil = -1;
             if (editing >= 0 && editing != index) CloseEditor();
             MarkTabs();
             dirty = true;
@@ -291,7 +281,7 @@ namespace Rovlem.Unity.UI
             dirty = detailDirty = true;
         }
 
-        public override void OnShow() { dirty = detailDirty = true; confirmUntil = -1; }
+        public override void OnShow() { dirty = detailDirty = true; }
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
         void MarkSort()
@@ -302,7 +292,6 @@ namespace Rovlem.Unity.UI
 
         public override void Refresh()
         {
-            if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; UpdateSellAll(); }
             if (dragKind != DragKind.None && !dragging && touchPress && Time.unscaledTime - pressTime >= TouchHold) StartDrag();
             // Normalise the query only when the typed text changed, not every frame.
             string typed = search.value ?? "";
@@ -335,12 +324,10 @@ namespace Rovlem.Unity.UI
 
             order.Clear();
             tiles.Begin();
-            int sellStacks = 0;
             foreach (var id in slots)
             {
                 var item = c.Item(id);
                 long count = bank.Count(id);
-                if (count > 0 && game.SellsWithAll(id)) sellStacks++;
                 string name = item != null ? item.Name : id;
                 if (q.Length > 0 && !name.ToLowerInvariant().Contains(q)) continue;
                 var tile = tiles.Get(id);
@@ -382,10 +369,7 @@ namespace Rovlem.Unity.UI
             Ui.SetText(statItems, Format.Whole(distinct));
             Ui.SetText(statValue, Format.Compact(value) + "g");
             Ui.SetText(statLocked, Format.Whole(locked));
-            Ui.SetText(sellInfo, "Sells every unlocked item " + (custom < 0 ? "in your bank" : "in " + TabName()) + "  ·  "
-                + sellStacks + (sellStacks == 1 ? " stack" : " stacks") + "  ·  locked items and your combat food are kept");
             if (selectedId != null && !slots.Contains(selectedId) && !bank.Has(selectedId)) { selectedId = null; detailDirty = true; }
-            UpdateSellAll();
             UpdateDetailCounts();
         }
 
@@ -434,28 +418,5 @@ namespace Rovlem.Unity.UI
         {
             return Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", cls, "lock-icon");
         }
-
-        void UpdateSellAll()
-        {
-            long v = custom >= 0 ? game.ValueOfSellAllInBankTab(custom) : game.ValueOfSellAll();
-            sellAllBtn.SetEnabled(v > 0);
-            Ui.SetText(sellAllBtn, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all  ·  " + Format.Compact(v) + "g" : "Sell all");
-            sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
-        }
-
-        void SellAllClicked()
-        {
-            if (Settings.ConfirmSellAll && confirmUntil < 0)
-            {
-                confirmUntil = Time.unscaledTime + 4f;
-                UpdateSellAll();
-                return;
-            }
-            confirmUntil = -1;
-            long coins = custom >= 0 ? game.SellAllInBankTab(custom) : game.SellAllUnlocked();
-            if (coins > 0) toasts.Show("Sold everything unlocked" + (custom < 0 ? "" : " in " + TabName()) + " for " + Format.Compact(coins) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
-            dirty = true;
-        }
-
     }
 }

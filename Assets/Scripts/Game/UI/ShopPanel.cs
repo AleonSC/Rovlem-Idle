@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The shop: an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
-    /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade tiles rebuild only when owned
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
+    /// tab (every sellable bank item with sell 1 / 10 / all, plus "Sell all unlocked", which asks first
+    /// unless turned off in Settings). The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
     /// </summary>
@@ -20,7 +22,9 @@ namespace Rovlem.Unity.UI
         readonly VisualElement skillChips;
         readonly VisualElement upgradeBody;
         readonly VisualElement sellList;
-        readonly Label sellSummary;
+        readonly Label sellSummary, sellTabValue;
+        readonly Button sellAllBtn;
+        float confirmUntil = -1;
         readonly KeyedRows<SellRow> sellRows;
         readonly List<string> shopSkills = new List<string>();
         string skillId;
@@ -78,13 +82,14 @@ namespace Rovlem.Unity.UI
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
             var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
-            var tabs = Ui.Div("tabs");
-            upgradesTab = Ui.Btn("Upgrades", () => SetTab(false), "tab");
-            sellTab = Ui.Btn("Sell", () => SetTab(true), "tab");
+            Root.Add(header);
+            var tabs = Ui.Div("shop-tabs");
+            Label unused;
+            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", "Faster skills", () => SetTab(false), out unused);
+            sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
-            header.Add(tabs);
-            Root.Add(header);
+            Root.Add(tabs);
 
             // ---- Upgrades ----
             upgradesView = Ui.Div("shop-view");
@@ -113,8 +118,13 @@ namespace Rovlem.Unity.UI
 
             // ---- Sell ----
             sellView = Ui.Div("shop-view");
+            var sellBar = Ui.Div("sell-bar");
             sellSummary = Ui.Text("", "dim", "small", "sell-summary");
-            sellView.Add(sellSummary);
+            sellBar.Add(sellSummary);
+            sellAllBtn = Ui.Btn("Sell all unlocked", SellAllClicked, "btn-danger", "sell-all");
+            HoverCard.Hint(sellAllBtn, "Sells every unlocked item. Locked items and your combat food are kept.");
+            sellBar.Add(sellAllBtn);
+            sellView.Add(sellBar);
             var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
@@ -132,7 +142,21 @@ namespace Rovlem.Unity.UI
             if (sa != null && shopSkills.Contains(sa.Skill.Id)) SelectSkill(sa.Skill.Id);
             else if (skillId == null && shopSkills.Count > 0) SelectSkill(shopSkills[0]);
             sellDirty = true;
+            confirmUntil = -1;
             upgradeStamp = 0;
+        }
+
+        /// <summary>A large tab: icon, a bold label and a dim second line (returned so it can change).</summary>
+        static Button BigTab(Texture2D icon, string label, string sub, Action onClick, out Label subLabel)
+        {
+            var b = Ui.Btn("", onClick, "tab", "shop-tab");
+            b.Add(Art.Sprite(icon, Art.Px1, label, "shop-tab-icon"));
+            var col = Ui.Div("shop-tab-col");
+            col.Add(Ui.Text(label, "shop-tab-label"));
+            subLabel = Ui.Text(sub, "shop-tab-sub");
+            col.Add(subLabel);
+            b.Add(col);
+            return b;
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
@@ -145,6 +169,7 @@ namespace Rovlem.Unity.UI
             Ui.Show(upgradesView, !sell);
             Ui.Show(sellView, sell);
             sellDirty = true;
+            confirmUntil = -1;
             upgradeStamp = 0;
         }
 
@@ -158,6 +183,8 @@ namespace Rovlem.Unity.UI
 
         public override void Refresh()
         {
+            if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
+            if (sellDirty) Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
             if (selling) RefreshSell();
             else RefreshUpgrades();
         }
@@ -499,6 +526,7 @@ namespace Rovlem.Unity.UI
             Ui.SetText(sellSummary, sellRows.Count == 0
                 ? "Nothing to sell yet. Gather something first."
                 : sellRows.Count + " items  ·  everything is worth " + Format.Compact(total) + " coins");
+            UpdateSellAll();
         }
 
         SellRow MakeRow(ItemDef item)
@@ -521,5 +549,27 @@ namespace Rovlem.Unity.UI
         }
 
         void Sell(ItemDef item, long count) { toasts.Sell(game, item.Id, count); }
+
+        void UpdateSellAll()
+        {
+            long v = game.ValueOfSellAll();
+            sellAllBtn.SetEnabled(v > 0);
+            Ui.SetText(sellAllBtn, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all unlocked  ·  " + Format.Compact(v) + "g" : "Sell all unlocked");
+            sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
+        }
+
+        void SellAllClicked()
+        {
+            if (Settings.ConfirmSellAll && confirmUntil < 0)
+            {
+                confirmUntil = Time.unscaledTime + 4f;
+                UpdateSellAll();
+                return;
+            }
+            confirmUntil = -1;
+            long coins = game.SellAllUnlocked();
+            if (coins > 0) toasts.Show("Sold everything unlocked for " + Format.Compact(coins) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
+            sellDirty = true;
+        }
     }
 }
