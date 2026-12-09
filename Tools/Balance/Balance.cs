@@ -93,7 +93,7 @@ static class Balance
     }
 
     /// <summary>The three combat styles side by side: 1h per monster at its level with the style's weapon for that
-    /// level, the armour of the level, and optionally 1 skill point per 3 levels spent down the first column.</summary>
+    /// level, the smithed and crafted armour of the level (Equip best picks the style's own), and optionally 1 skill point per 3 levels spent down the first column.</summary>
     static void Styles()
     {
         Console.WriteLine("== Styles: 1h per monster, weapon + armour of the level; 'tree' = skill points spent down the first column ==");
@@ -110,7 +110,8 @@ static class Balance
                     foreach (var it in c.ItemList)
                     {
                         if (it.Equip == null || it.Equip.Level > su.L) continue;
-                        if (it.Equip.Slot == EquipSlot.Weapon ? it.Equip.SkillId != style : c.Node("smithing", "smith_" + it.Id) == null) continue;
+                        if (it.Equip.Slot == EquipSlot.Weapon ? it.Equip.SkillId != style
+                            : c.Node("smithing", "smith_" + it.Id) == null && c.Node("crafting", "craft_" + it.Id) == null) continue;
                         g.State.Bank.Add(it.Id, 1);
                     }
                     g.EquipBest();

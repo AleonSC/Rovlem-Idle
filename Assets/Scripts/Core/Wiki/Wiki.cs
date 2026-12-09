@@ -403,10 +403,12 @@ namespace Rovlem
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
+                string armourStyle = Gear.ArmourStyle(e);
+                if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
                     o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
                         + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
-                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
+                o.Add("Requires", Gear.Requirement(c, e), e.Slot == EquipSlot.Weapon ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
             }
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);

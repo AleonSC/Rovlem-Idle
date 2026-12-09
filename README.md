@@ -35,7 +35,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
@@ -71,17 +71,27 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Gear** (`Core/Combat/Equipment.cs`): seven slots (Weapon, Shield, Head, Body, Legs, Amulet, Ring). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons in their own
   style, armour and jewellery in any one style).
+  - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
+    Ranged, robes for Magic. Their accuracy and max hit only count while you fight with that style (`Gear.Counts`,
+    `Gear.Totals(c, s, style)`); defence always counts. One tier gives every style the same accuracy and max hit;
+    plate has the most defence, robes the least, so an archer in plate is safer but hits less. Shields and the rare
+    drops are any style. Hovers and the wiki say which style a piece is for.
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
+  - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
+    Troll Hide, Wyvern Hide and Drakehide (wear 1/20/40/60/80; Crafting 6-88). Hides drop from Goblins and Bandits,
+    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
+    at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Crafting makes a bow (8 logs + feathers + a bowstring) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
     1/10/20/40/60/75/85. Before those, a Crude Bow (4 normal logs + a bowstring) and Crude Staff (4 normal logs), both
     Crafting 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
-    Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
-    the same style). Click a slot to take the item off.
+    Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
+    a worn weapon is only swapped for one of the same style). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
 - **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
@@ -122,11 +132,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
   for Crafting XP.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 150), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  Wild Berries: food, heals 150), Cotton Bush (15, 1-2 Cotton: woven into cloth for Magic robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 750), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 1300), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
-  (Crafting) → every bow. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+  (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50

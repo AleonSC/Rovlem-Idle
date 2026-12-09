@@ -398,7 +398,7 @@ def npc_clips(npc_id):
 
 # Foraging plants: (leaf colour, colour of what comes off when picked)
 PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c2384a"), "nesting_hedge": ("#3f6b3a", "#efe8da"),
-          "mushroom_ring": ("#4f7a3a", "#9a5a32"), "flax_field": ("#7aa04a", "#7f9fe8"),
+          "mushroom_ring": ("#4f7a3a", "#9a5a32"), "flax_field": ("#7aa04a", "#7f9fe8"), "cotton_bush": ("#5f7a3a", "#f4f0e8"),
           "sunfruit_bush": ("#3f7a3a", "#f0a030"), "cliffside_nests": ("#8a6237", "#efe8da"),
           "glowcap_hollow": ("#2f4a3a", "#7fe3e0"), "silverbark_thicket": ("#a8c8e0", "#c8d0dc"),
           "starbloom_glade": ("#4f8a4a", "#e8e4ff")}
@@ -448,7 +448,9 @@ GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starst
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_bowstring", "craft_crude_bow", "craft_crude_staff"] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
-               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")] + ["craft_bark_inscription"])
+               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")] + ["craft_bark_inscription"]
+               + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
+               + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).

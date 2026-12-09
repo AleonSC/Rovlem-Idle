@@ -224,8 +224,13 @@ namespace Rovlem
                         need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Ranged or Magic) and an accuracy or strength bonus");
                     else
                     {
-                        need(e.SkillId == null, it.Id + ": armour and jewellery have no SkillId (any combat style can wear them)");
-                        if (e.Slot != EquipSlot.Amulet && e.Slot != EquipSlot.Ring) need(e.Defence > 0, it.Id + ": armour needs a defence bonus");
+                        bool jewellery = e.Slot == EquipSlot.Amulet || e.Slot == EquipSlot.Ring;
+                        if (jewellery) need(e.SkillId == null, it.Id + ": jewellery has no SkillId (it helps every combat style)");
+                        else
+                        {
+                            need(e.Defence > 0, it.Id + ": armour needs a defence bonus");
+                            need(e.SkillId == null || CombatStyle.IsStyle(e.SkillId), it.Id + ": armour's SkillId is the combat style it is made for (Melee, Ranged or Magic), or null for any style");
+                        }
                     }
                     need(it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel, it.Id + ": gear needs a level 1.." + XpTable.MaxLevel);
                 }
