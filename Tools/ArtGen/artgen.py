@@ -2664,11 +2664,77 @@ def build(style_name):
     contact_sheet(sprites)
     print("built %d sprites (%s)" % (len(sprites), style_name))
     ui_assets()
+    title_art()
     backgrounds()
     cursors()
     buttons()
     import anim  # work-scene animation strips use these sprites
     anim.build()
+
+
+# "LEMROV." wordmark (title design 2, "engraved serif"): 13 px tall caps with thick stems, thin hairlines and
+# bracketed serifs, a gold ramp top to bottom, a dark outline and a 1 px drop shadow; the period is a red wax seal
+# in a gold ring. Shown at whole multiples (USS). Each glyph is also saved alone so the splash can drop them in.
+TITLE_GLYPHS = {
+    "L": ["#####....", ".##......", ".##......", ".##......", ".##......", ".##......", ".##......",
+          ".##......", ".##......", ".##......", ".##.....#", ".##....##", "#########"],
+    "E": ["#########", ".##....##", ".##.....#", ".##......", ".##...#..", ".######..", ".##...#..",
+          ".##......", ".##......", ".##.....#", ".##....##", ".##...###", "#########"],
+    "M": ["###.......###", ".##.......##.", ".###.....###.", ".#.##...#.##.", ".#.##...#.##.", ".#..##.#..##.",
+          ".#..##.#..##.", ".#...###..##.", ".#...###..##.", ".#....#...##.", ".#....#...##.", ".#........##.",
+          "###......####"],
+    "R": ["#######....", ".##...##...", ".##....##..", ".##....##..", ".##....##..", ".##...##...", ".######....",
+          ".##..##....", ".##...##...", ".##...##...", ".##....##..", ".##....##..", "####...####"],
+    "O": ["...#####...", "..##...##..", ".##.....##.", ".##.....##.", "##.......##", "##.......##", "##.......##",
+          "##.......##", "##.......##", ".##.....##.", ".##.....##.", "..##...##..", "...#####..."],
+    "V": ["####....###", ".##......#.", ".##......#.", "..##....#..", "..##....#..", "...##..#...", "...##..#...",
+          "....##.#...", "....##.#...", ".....###...", ".....###...", "......#....", "......#...."],
+    # The seal sits on the baseline: rows 6-12 of the 13.
+    ".": ["", "", "", "", "", "", "..ggg..", ".gRRRg.", "gRHRRRg", "gRRRRRg", "gRRRRRd", ".gRRRd.", "..ddd.."],
+}
+TITLE_WORD = "LEMROV."
+TITLE_GAP = 3
+
+
+def _title_glyph(ch):
+    """One glyph as an RGBA image: 1 px outline round it and the shadow 2 px below (width+2, 13+2+1)."""
+    rows = TITLE_GLYPHS[ch]
+    w = max(len(r) for r in rows)
+    ramp = ["#fff0c4", "#fbdc8e", "#f3cd75", "#f3cd75", "#f3cd75", "#f3cd75", "#f3cd75", "#e8bf64", "#e3b85d",
+            "#d9ad55", "#d9ad55", "#c99c46", "#b8893a"]
+    seal = {"g": hexc("#d9ad55"), "d": hexc("#8a6a2c"), "R": hexc("#c4472a"), "H": hexc("#f08a62")}
+    fill = {}
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                fill[(x, y)] = hexc(ramp[y]) if c == "#" else seal[c]
+    img = Image.new("RGBA", (w + 2, 13 + 3))
+    outline, shadow = hexc("#1c1408"), hexc("#5a3f14")
+    for (x, y) in fill:  # shadow first, then outline, then the letter on top
+        for dy in (1, 2):
+            img.putpixel((x + 1, y + 1 + dy), shadow)
+    for (x, y) in fill:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                img.putpixel((x + 1 + dx, y + 1 + dy), outline)
+    for (x, y), c in fill.items():
+        img.putpixel((x + 1, y + 1), c)
+    return img
+
+
+def title_art():
+    """Art/Ui/title_wordmark.png (whole word) and title_glyph_<i>.png (one per character, for the splash)."""
+    d = os.path.join(ART, "Ui")
+    glyphs = [_title_glyph(ch) for ch in TITLE_WORD]
+    width = sum(g.width for g in glyphs) + TITLE_GAP * (len(glyphs) - 1) - 2 * (len(glyphs) - 1)
+    word = Image.new("RGBA", (width, 16))
+    x = 0
+    for i, g in enumerate(glyphs):
+        word.alpha_composite(g, (x, 0))
+        g.save(os.path.join(d, "title_glyph_%d.png" % i))
+        x += g.width - 2 + TITLE_GAP
+    word.save(os.path.join(d, "title_wordmark.png"))
+    print("title: word %dx%d, glyphs %s" % (word.width, word.height, [g.width for g in glyphs]))
 
 
 def ui_assets():

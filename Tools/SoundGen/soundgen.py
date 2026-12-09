@@ -285,11 +285,53 @@ def forage():
     return out
 
 
+def _grind(r, sec, start_hz, end_hz):
+    """Stone sliding on stone: low rumble noise whose brightness sweeps, with a slow wobble."""
+    n = int(SR * sec)
+    x = r.uniform(-1, 1, n)
+    lo = lowpass(x, start_hz)
+    hi = lowpass(x, end_hz)
+    k = np.linspace(0, 1, n)
+    wobble = 0.75 + 0.25 * np.sin(2 * np.pi * 9 * t(sec))
+    return (lo * (1 - k) + hi * k) * wobble
+
+
+def shutter_close():
+    """The keep doors sliding shut (0.5 s grind that swells) and slamming: a deep thud, a clank of the iron bands
+    and a short stone rattle. Own fixed seed, like carve()."""
+    r = np.random.default_rng(57)
+    sec = 0.95
+    out = np.zeros(int(SR * sec))
+    g = _grind(r, 0.5, 300, 900) * np.linspace(0.25, 1, int(SR * 0.5)) ** 1.5
+    out += at(g * 0.5, 0.0, sec)
+    n = int(SR * 0.45)
+    thud = (sine(55, 0.45) + 0.6 * sine(82, 0.45)) * env(n, 0.002, 0.12)
+    out += at(thud * 1.1 + lowpass(r.uniform(-1, 1, n), 400) * env(n, 0.001, 0.05) * 0.8, 0.5, sec)
+    out += at(bell(310, 0.35, decay=0.09, partials=((1, 1), (2.41, 0.6), (3.9, 0.4))) * 0.35, 0.5, sec)
+    n = int(SR * 0.3)
+    out += at(highpass(r.uniform(-1, 1, n), 1500) * env(n, 0.01, 0.06) * 0.15, 0.53, sec)
+    return out
+
+
+def shutter_open():
+    """The keep doors opening: an iron latch clank, then the halves grinding apart and fading out."""
+    r = np.random.default_rng(58)
+    sec = 0.75
+    out = np.zeros(int(SR * sec))
+    out += at(bell(420, 0.25, decay=0.06, partials=((1, 1), (2.7, 0.5), (4.2, 0.3))) * 0.45, 0.0, sec)
+    n = int(SR * 0.05)
+    out += at(highpass(r.uniform(-1, 1, n), 1800) * env(n, 0.001, 0.01) * 0.5, 0.0, sec)
+    g = _grind(r, 0.6, 800, 250) * np.concatenate([np.linspace(0.3, 1, int(SR * 0.1)), np.linspace(1, 0, int(SR * 0.6) - int(SR * 0.1))])
+    out += at(g * 0.55, 0.08, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
     "gem": gem, "carve": carve, "inscribe": inscribe, "forage": forage,
+    "shutter_close": shutter_close, "shutter_open": shutter_open,
 }
 
 

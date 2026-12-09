@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 using Rovlem.Save;
 using Rovlem.Util;
@@ -8,6 +9,8 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Title screen. Left: the selected adventurer, large (sprite, total level, best skills, Continue).
     /// Right: one slot per profile (click to select, ✕ to delete with confirm), a new-profile slot, then empty slots.
+    /// Behind the hero: any Background cosmetic (moving ones included), picked with the arrows top right and kept in
+    /// <see cref="Settings.MenuBackground"/> (device setting, so it shows before a profile loads).
     /// Look: "Profile screen" in Rovlem.uss; portrait stacks the two halves.
     /// </summary>
     public sealed class ProfileScreen : Panel
@@ -18,6 +21,10 @@ namespace Rovlem.Unity.UI
         readonly Label slotsTitle;
         readonly VisualElement slots;
         readonly Label error;
+        readonly VisualElement menuBg;
+        readonly FxPaint menuFx;
+        readonly Label bgName;
+        readonly List<CosmeticDef> backgrounds;
         string selectedId;
         string confirmDeleteId;
 
@@ -27,8 +34,24 @@ namespace Rovlem.Unity.UI
             this.transitions = transitions;
 
             var hero = Ui.Div("profile-hero");
+            backgrounds = runner.Content.CosmeticsFor(CosmeticSlot.Background);
+            menuBg = Ui.Div("menu-bg", "bg-swatch");
+            menuBg.pickingMode = PickingMode.Ignore;
+            menuFx = new FxPaint(menuBg, null);
+            hero.Add(menuBg);
+            var picker = Ui.Div("menu-bg-picker");
+            picker.Add(Ui.Text("BACKGROUND", "menu-bg-label"));
+            picker.Add(Ui.Btn("‹", () => StepBackground(-1), "btn-ghost", "btn-small", "menu-bg-arrow"));
+            bgName = Ui.Text("", "menu-bg-name");
+            picker.Add(bgName);
+            picker.Add(Ui.Btn("›", () => StepBackground(1), "btn-ghost", "btn-small", "menu-bg-arrow"));
+            hero.Add(picker);
+            ApplyBackground();
             var brand = Ui.Div("brand");
-            brand.Add(Ui.Text("LEMROV", "brand-title"));
+            // "LEMROV." pixel wordmark (Tools/ArtGen title_art) between two gold rules.
+            brand.Add(Ui.Div("brand-rule"));
+            brand.Add(Ui.Div("brand-title"));
+            brand.Add(Ui.Div("brand-rule"));
             hero.Add(brand);
             var showcase = Ui.Div("hero-showcase");
             var stage = Ui.Div("hero-stage");
@@ -52,7 +75,31 @@ namespace Rovlem.Unity.UI
             Root.Add(side);
         }
 
-        public override void OnShow() { selectedId = null; confirmDeleteId = null; Rebuild(); }
+        public override void OnShow() { selectedId = null; confirmDeleteId = null; ApplyBackground(); Rebuild(); }
+
+        int BackgroundIndex()
+        {
+            int i = backgrounds.FindIndex(b => b.Id == Settings.MenuBackground);
+            return i >= 0 ? i : Math.Max(0, backgrounds.FindIndex(b => b.Id == Settings.DefaultMenuBackground));
+        }
+
+        void StepBackground(int dir)
+        {
+            if (backgrounds.Count == 0) return;
+            int i = (BackgroundIndex() + dir + backgrounds.Count) % backgrounds.Count;
+            Settings.MenuBackground = backgrounds[i].Id;
+            ApplyBackground();
+        }
+
+        /// <summary>One ".bg-swatch.&lt;id&gt;" class on the layer (the Appearance preview's look) plus its moving layer.</summary>
+        void ApplyBackground()
+        {
+            if (backgrounds.Count == 0) return;
+            var current = backgrounds[BackgroundIndex()];
+            foreach (var b in backgrounds) menuBg.EnableInClassList(b.Id, b == current);
+            menuFx.SetCosmetic(current.Id);
+            Ui.SetText(bgName, current.Name);
+        }
 
         public override void Refresh() { }
 
