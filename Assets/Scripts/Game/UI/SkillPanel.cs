@@ -54,6 +54,8 @@ namespace Rovlem.Unity.UI
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
 
+            Root.Add(AboutBox(skill));
+
             scene = new WorkScene(game, skill);
             if (scene.Available) Root.Add(scene.Root);
 
@@ -117,6 +119,28 @@ namespace Rovlem.Unity.UI
                 foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
             };
             game.ActionCompleted += onCompleted;
+        }
+
+        /// <summary>Skills whose "About" box the player opened (closed by default). Kept across panel rebuilds.</summary>
+        static readonly HashSet<string> aboutOpen = new HashSet<string>();
+
+        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About: what the skill does and is for.</summary>
+        static VisualElement AboutBox(SkillDef skill)
+        {
+            var box = Ui.Div("about-box");
+            var head = Ui.Div("row", "about-head");
+            head.Add(Ui.Text("▸", "loot-caret", "about-caret"));
+            head.Add(Ui.Text("About " + skill.Name, "about-title"));
+            box.Add(head);
+            box.Add(Ui.Text(skill.About ?? "", "about-text"));
+            box.EnableInClassList("open", aboutOpen.Contains(skill.Id));
+            head.RegisterCallback<ClickEvent>(e =>
+            {
+                bool open = aboutOpen.Add(skill.Id);
+                if (!open) aboutOpen.Remove(skill.Id);
+                box.EnableInClassList("open", open);
+            });
+            return box;
         }
 
         public override void Unbind()

@@ -606,6 +606,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
+/* Skill page "About" box: folds open on click. */
+.about-box { margin-bottom: 10px; border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel); }
+.about-head { padding: 6px 10px; align-items: center; }
+.about-head:hover { background-color: var(--panel-hover); }
+.about-caret { margin-right: 8px; }
+.about-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; }
+.about-text { display: none; padding: 0 12px 10px 28px; font-size: 13px; color: var(--text); white-space: normal; }
+.about-box.open .about-text { display: flex; }
+.about-box.open .about-caret { rotate: 90deg; }
+
 /* Folding group of node cards (smithing: one per metal) */
 .node-group { margin-bottom: 10px; }
 .node-group-head {

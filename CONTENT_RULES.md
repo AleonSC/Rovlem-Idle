@@ -52,6 +52,8 @@ pass. Finish the content instead.
   - `phrase`: the scene caption prefix, as in "Click to *chop the* Oak Tree".
   - `sound`: the effect played on each action. Add it to `SFX` in `Tools/SoundGen/soundgen.py`.
   - Set `Depletes = true` if its targets get used up and come back (trees, rocks).
+  - Set `About`: a sentence or two on what the skill does and what it's for (feeds which skill, makes what).
+    Shown in the folding "About" box on the skill page.
 - [ ] Defined **before** `Achievements.AddDefaults(c)`, so it gets level and action achievements.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
@@ -70,7 +72,7 @@ pass. Finish the content instead.
   `NodeDef` like `Theft`, and add tests.
 
 ## Combat skill
-- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)`. No nodes, verb or sound.
+- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About` set (see above). No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
 - [ ] A new **combat style** (like Ranged or Magic): add its id to `CombatStyle.Skills` with an attack speed and
       damage multiplier, a level 1 weapon, and a skill tree in `ContentDb.SkillTrees` (`Validate` checks both). Add a
