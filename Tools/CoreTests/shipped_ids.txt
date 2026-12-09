@@ -135,6 +135,7 @@ achievement mastery_99
 achievement pets_1
 achievement pets_5
 achievement pets_all
+achievement quest_hen_thief
 achievement quest_lantern_in_the_reeds
 achievement sales_1000
 achievement sales_100000
@@ -157,6 +158,8 @@ area town_outskirts
 area training_yard
 area troll_hills
 area wyvern_crags
+choice hen_thief/packing
+choice hen_thief/stay
 choice lantern_in_the_reeds/keep
 choice lantern_in_the_reeds/shatter
 cosmetic bg_cobble
@@ -297,6 +300,7 @@ item glyph_void
 item glyph_water
 item gold_ring
 item golem_helm
+item grubbs_tooth
 item hardleather_body
 item hardleather_chaps
 item hardleather_coif
@@ -401,6 +405,7 @@ monster drowned_lamplighter
 monster elder_drake
 monster frost_giant
 monster goblin
+monster grubb
 monster skeleton
 monster stone_golem
 monster straw_dummy
@@ -499,6 +504,7 @@ node crew_merchant_ship
 node flax_field
 node flax_patch
 node glowcap_hollow
+node henhouse
 node inscribe_air
 node inscribe_dust
 node inscribe_earth
@@ -521,8 +527,10 @@ node npc_knight
 node npc_merchant
 node npc_noble
 node npc_treasurer
+node quest_follow_feathers
 node quest_read_glyphs
 node quest_slip_past
+node quest_stake_out
 node quest_wade_reeds
 node quest_ward_lantern
 node rock_coal
@@ -571,8 +579,8 @@ node smith_steel_platebody
 node smith_steel_platelegs
 node smith_steel_shield
 node smith_steel_sword
-node spot_ferry_landing
 node smith_tool_chest
+node spot_ferry_landing
 node spot_glimmerfin
 node spot_moonray
 node spot_salmon
@@ -604,6 +612,7 @@ pet pet_sailing
 pet pet_smithing
 pet pet_thieving
 pet pet_woodcutting
+quest hen_thief
 quest lantern_in_the_reeds
 skill cooking
 skill crafting

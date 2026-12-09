@@ -7,6 +7,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
   bg_<skill> (1)                               128x48, tiles horizontally
+  bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs)
   player_fight_<style>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -401,7 +402,7 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
           "mushroom_ring": ("#4f7a3a", "#9a5a32"), "flax_field": ("#7aa04a", "#7f9fe8"), "cotton_bush": ("#5f7a3a", "#f4f0e8"),
           "sunfruit_bush": ("#3f7a3a", "#f0a030"), "cliffside_nests": ("#8a6237", "#efe8da"),
           "glowcap_hollow": ("#2f4a3a", "#7fe3e0"), "silverbark_thicket": ("#a8c8e0", "#c8d0dc"),
-          "starbloom_glade": ("#4f8a4a", "#e8e4ff")}
+          "starbloom_glade": ("#4f8a4a", "#e8e4ff"), "henhouse": ("#8a5a32", "#efe8da")}
 
 
 def plant_clips(plant_id):
@@ -422,6 +423,75 @@ def plant_clips(plant_id):
 VOYAGES = {"crew_ferry": "coins", "crew_fishing_boat": "coins", "crew_merchant_ship": "coins",
            "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple",
            "sail_trade_route": "raw_salmon", "sail_far_isles": "ore_duskite", "sail_edge_of_map": "ore_starsteel"}
+
+
+# Apprentice crew jobs happen aboard someone else's ship: the scene is its deck (NODE_BACKGROUNDS) and the target
+# is the mast you haul on. (sail colour, sail shape, what sits at the mast's foot)
+CREW_RIGS = {"crew_ferry": ("#efe8da", "pennant", "bench"), "crew_fishing_boat": ("#d9c8a0", "lateen", "net"),
+             "crew_merchant_ship": ("#efe8da", "square", "crates")}
+
+
+def rig_frame(node_id, fill, coin=None):
+    """One frame of a crew job's mast. fill: 0 slack .. 3 full of wind. coin: rise of the wage (None: no coin)."""
+    cloth, shape, foot = CREW_RIGS[node_id]
+    cloth, dark, wood = hexc(cloth), shade(hexc(cloth), 0.75), hexc("#6b4426")
+    f = frame()
+    d = ImageDraw.Draw(f)
+    mx, base = PIVOT[0] + 4, PIVOT[1]
+    # foot of the mast: what this ship carries
+    if foot == "crates":
+        for x0, y0 in ((mx + 4, base - 7), (mx + 12, base - 7), (mx + 8, base - 14)):
+            d.rectangle([x0 - 1, y0 - 1, x0 + 7, y0 + 7], fill=OUTLINE)
+            d.rectangle([x0, y0, x0 + 6, y0 + 6], fill=hexc("#a8784a"))
+            d.line([(x0, y0), (x0 + 6, y0 + 6)], fill=hexc("#7a5130"))
+    elif foot == "net":
+        d.polygon([(mx + 3, base), (mx + 20, base), (mx + 16, base - 8), (mx + 6, base - 9)], fill=OUTLINE)
+        d.polygon([(mx + 4, base - 1), (mx + 19, base - 1), (mx + 15, base - 7), (mx + 7, base - 8)], fill=hexc("#8a7a5a"))
+        for k in range(4):
+            d.line([(mx + 7 + k * 3, base - 7), (mx + 6 + k * 3, base - 1)], fill=hexc("#c9b88a"))
+        d.line([(mx + 6, base - 4), (mx + 18, base - 4)], fill=hexc("#c9b88a"))
+    else:  # ferry: a passengers' bench
+        d.rectangle([mx + 4, base - 8, mx + 22, base - 5], fill=OUTLINE)
+        d.rectangle([mx + 5, base - 7, mx + 21, base - 6], fill=hexc("#b8945a"))
+        for x in (mx + 6, mx + 19):
+            d.rectangle([x - 1, base - 5, x + 1, base], fill=OUTLINE)
+    # mast and stays
+    top = 3
+    d.line([(mx - 12, base), (mx, top + 2)], fill=hexc("#3a2a1a"))
+    d.line([(mx + 24, base - 2), (mx, top + 2)], fill=hexc("#3a2a1a"))
+    d.rectangle([mx - 2, top, mx + 2, base], fill=OUTLINE)
+    d.rectangle([mx - 1, top + 1, mx + 1, base], fill=wood)
+    b = fill  # how far the cloth bellies out
+    if shape == "square":  # two square sails on yards
+        for y0, y1, half in ((top + 4, top + 18, 13), (top + 20, top + 33, 15)):
+            d.rectangle([mx - half - 1, y0 - 2, mx + half + 1, y0], fill=OUTLINE)
+            d.line([(mx - half, y0 - 1), (mx + half, y0 - 1)], fill=wood)
+            pts = [(mx - half, y0), (mx + half, y0), (mx + half - 1 + b, y1), (mx - half + 1 + b, y1)]
+            d.polygon(pts, fill=OUTLINE)
+            d.polygon([(x + (1 if x < mx else -1), y + (1 if y == y0 else -1)) for x, y in pts], fill=cloth)
+            d.line([(mx - half + 2 + b, (y0 + y1) // 2), (mx + half - 2 + b, (y0 + y1) // 2)], fill=dark)
+    elif shape == "lateen":  # one slanted triangular sail
+        pts = [(mx + 1, top + 4), (mx + 1, base - 12), (mx + 18 + b, base - 12)]
+        d.polygon([(pts[0][0], pts[0][1] - 1), (pts[1][0], pts[1][1] + 1), (pts[2][0] + 2, pts[2][1] + 1)], fill=OUTLINE)
+        d.polygon(pts, fill=cloth)
+        d.line([(mx + 3, top + 14), (mx + 9 + b, base - 13)], fill=dark)
+        d.line([(mx, base - 11), (mx + 20 + b, base - 11)], fill=wood)  # boom
+    else:  # pennant: a small sail and the ferry's flag
+        pts = [(mx + 1, top + 10), (mx + 1, base - 14), (mx + 13 + b, base - 14)]
+        d.polygon([(pts[0][0], pts[0][1] - 1), (pts[1][0], pts[1][1] + 1), (pts[2][0] + 2, pts[2][1] + 1)], fill=OUTLINE)
+        d.polygon(pts, fill=cloth)
+        flag = [(mx + 2, top), (mx + 11 + b, top + 2 + (b % 2)), (mx + 2, top + 5)]
+        d.polygon(flag, fill=hexc("#c2384a"))
+    if coin is not None:
+        f.alpha_composite(item_small("coins", 12), (mx - 14, base - 18 - coin))
+    return f
+
+
+def crew_clips(node_id):
+    """Apprentice crew: the sails shiver; a finished trip fills them and pays the wage."""
+    clips = {"idle": [rig_frame(node_id, b) for b in (0, 1, 1, 0)]}
+    clips["hit"] = [rig_frame(node_id, b, coin=c) for b, c in ((1, 0), (2, 5), (3, 9), (2, 12))]
+    return clips
 
 
 def boat_clips(node_id):
@@ -461,7 +531,7 @@ def target_clips(skill, node_id):
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "sailing":
-        return boat_clips(node_id)
+        return crew_clips(node_id) if node_id in CREW_RIGS else boat_clips(node_id)
     raise KeyError(skill)
 
 
@@ -1374,7 +1444,7 @@ def background_foraging(w=128, h=48):
 
 
 def background_sailing(w=128, h=48):
-    """A harbour at sunset: open sea to the horizon, far sails, and the quay you work from."""
+    """A harbour at sunset: open sea to the horizon, far sails, and the quay your own boat leaves from."""
     img = Image.new("RGBA", (w, h))
     d = _sky(img, ["#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a"])
     d.rectangle([0, 22, w, h], fill=hexc("#2a5a80"))
@@ -1396,6 +1466,61 @@ def background_sailing(w=128, h=48):
         d.rectangle([x - 1, h - 14, x + 4, h - 13], fill=hexc("#3f3a36"))
         d.ellipse([x + 7, h - 12, x + 13, h - 9], outline=hexc("#c9b88a"))
     return img
+
+
+def background_deck(sky, sea, rail, cap, plank, prop):
+    """Aboard someone else's ship (Sailing's crew jobs): open sea over the rail, the deck underfoot.
+    prop: what hangs on the rail every 64 px (ring, net, rope)."""
+    def draw(w=128, h=48):
+        img = Image.new("RGBA", (w, h))
+        d = _sky(img, sky)
+        d.rectangle([0, 20, w, 30], fill=hexc(sea[0]))
+        d.line([(0, 20), (w, 20)], fill=hexc(sea[1]))  # horizon
+        for y in (23, 26, 29):
+            for x in range((y * 3) % 8, w, 8):
+                d.line([(x, y), (x + 2, y)], fill=hexc(sea[2]))
+        d.rectangle([0, 27, w, 29], fill=hexc(cap))  # rail cap
+        d.line([(0, 30), (w, 30)], fill=OUTLINE)
+        for x in range(0, w, 8):  # balusters
+            d.rectangle([x + 1, 31, x + 3, 37], fill=hexc(rail))
+            d.line([(x + 4, 31), (x + 4, 37)], fill=shade(hexc(rail), 0.6))
+        d.rectangle([0, 37, w, 39], fill=shade(hexc(rail), 0.7))  # waterway
+        d.rectangle([0, 39, w, h], fill=hexc(plank))  # deck planks
+        for y in (42, 45):
+            d.line([(0, y), (w, y)], fill=shade(hexc(plank), 0.75))
+        for k, y in enumerate((39, 42, 45)):
+            for x in range((k * 11) % 32, w, 32):
+                d.line([(x, y + 1), (x, y + 2)], fill=shade(hexc(plank), 0.7))
+        for x in (40, 104):
+            if prop == "ring":  # life ring
+                d.ellipse([x - 4, 28, x + 4, 36], fill=hexc("#e8e4dc"), outline=OUTLINE)
+                d.ellipse([x - 2, 30, x + 2, 34], fill=hexc(rail))
+                for px, py in ((x - 4, 32), (x + 3, 32), (x, 28), (x, 35)):
+                    d.point((px, py), fill=hexc("#c2384a"))
+            elif prop == "net":  # net hung over the rail to dry, a bucket below
+                d.polygon([(x - 8, 28), (x + 8, 28), (x + 5, 37), (x - 5, 37)], fill=hexc("#7a6a4a"))
+                for k in range(-6, 7, 3):
+                    d.line([(x + k, 28), (x + k * 0.7, 37)], fill=hexc("#c9b88a"))
+                d.rectangle([x + 10, 35, x + 15, 40], fill=hexc("#5a5e66"), outline=OUTLINE)
+            else:  # rope coil and a barrel
+                d.ellipse([x - 6, 36, x + 2, 40], outline=hexc("#c9b88a"))
+                d.ellipse([x - 4, 37, x, 39], outline=hexc("#a8946a"))
+                d.rectangle([x + 4, 31, x + 11, 40], fill=hexc("#8a5a32"), outline=OUTLINE)
+                d.line([(x + 4, 34), (x + 11, 34)], fill=hexc("#5a5e66"))
+                d.line([(x + 4, 37), (x + 11, 37)], fill=hexc("#5a5e66"))
+        return img
+    return draw
+
+
+# Nodes whose scene isn't the skill's (WorkScene loads bg_<node> first): the crew jobs are aboard their ship.
+NODE_BACKGROUNDS = {
+    "crew_ferry": background_deck(["#5a8ac8", "#6a9ad0", "#8ab4dc", "#a8c8e4"], ["#2f6f9a", "#d8ecf4", "#4a8ab4"],
+                                  "#e8e4dc", "#c2384a", "#c8a878", "ring"),
+    "crew_fishing_boat": background_deck(["#5a6470", "#6a7480", "#7e8892", "#949ca4"], ["#3a5a6a", "#b8c4cc", "#5a7a8a"],
+                                         "#7a6a5a", "#5a4a3a", "#9a8a72", "net"),
+    "crew_merchant_ship": background_deck(["#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a"], ["#2a5a80", "#e8b07a", "#4a80a8"],
+                                          "#6b4426", "#3e2a1a", "#a07a4e", "rope"),
+}
 
 
 BACKGROUNDS = {
@@ -1433,6 +1558,8 @@ def build():
                     strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
+    for node_id, fn in NODE_BACKGROUNDS.items():
+        fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))
     for name, frames in foreman_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1

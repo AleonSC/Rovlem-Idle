@@ -133,6 +133,7 @@ static class Tests
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
         Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
+        Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);
@@ -2501,6 +2502,44 @@ static class Tests
         Check(Quests.Current(g.State, q) != step, step.Id + " finishes");
     }
 
+    static void HenThiefNewPlayer()
+    {
+        const string id = "hen_thief";
+        var q = content.Quest(id);
+        var g = NewGame(3);
+        string why;
+        Check(g.CanStartQuest(id) != null, "locked before Town Outskirts: " + g.CanStartQuest(id));
+        g.State.Areas.Add("town_outskirts");
+        g.DevSetLevel("foraging", 5);
+        Check(g.StartQuest(id) == null, "a new player can start it");
+        Check(g.StartSkill("foraging", "henhouse", out why) == false && why.Contains("The Hen Thief"), "the henhouse waits for the quest: " + why);
+        Check(g.QuestTalk(id) == null, "talk");
+        double before = g.State.Stats.Get(Stat.SkillSeconds("foraging"));
+        IdleQuestNode(g, q);
+        Check(g.State.Stats.Get(Stat.SkillSeconds("foraging")) - before <= 10 * 60, "the feather trail takes minutes, not hours");
+        Check(g.QuestHandIn(id) != null, "no shrimp, no bait");
+        g.DevGive("shrimp", 40);
+        Check(g.QuestHandIn(id) == null && g.State.Bank.Count("shrimp") == 30, "10 shrimp handed in");
+        IdleQuestNode(g, q);
+        Check(g.State.Stats.Get(Stat.SkillFails("thieving")) == 0, "the stake-out can't go wrong");
+
+        // Grubb: beatable at starting combat levels with a little food.
+        g.SetFood("shrimp");
+        Check(g.StartQuestBoss(id) == null, "fight Grubb");
+        for (int i = 0; i < 120 && Quests.Current(g.State, q).Kind == QuestStepKind.Boss; i++)
+        {
+            if (g.IsIdle) g.StartQuestBoss(id);
+            g.Tick(5);
+        }
+        Check(Quests.Current(g.State, q).Kind == QuestStepKind.Choice, "a level 1 fighter beats Grubb within 10 minutes");
+        Check(g.State.Stats.Get(Stat.Deaths) == 0, "without dying");
+
+        Check(g.QuestChoose(id, "stay") == null && g.QuestTalk(id) == null && Quests.IsDone(g.State, id), "done");
+        Check(g.State.Bank.Count("grubbs_tooth") == 1 && g.CanEquip("grubbs_tooth") == null, "the lucky tooth, wearable at level 1");
+        Check(g.StartSkill("foraging", "henhouse", out why), "the henhouse opens: " + why);
+        Check(g.State.Skill(SkillIds.Questing).Xp == q.TotalXp, "Questing XP");
+    }
+
     static void QuestFlow()
     {
         var q = content.Quest(Lantern);
@@ -3534,7 +3573,7 @@ static class Tests
             Check(n.Inputs.Exists(i => i.ItemId == "bowstring") == bow, n.Id + (bow ? " needs" : " doesn't need") + " a bowstring");
         }
         // Plants all the way to 99, each later one giving more XP per hour; the late foods heal more and more.
-        var plants = content.Skill("foraging").Nodes;
+        var plants = content.Skill("foraging").Nodes.FindAll(n => n.RequiresQuest == null); // quest rewards sit outside the ladder
         Check(plants[plants.Count - 1].LevelRequired == 99, "a level 99 plant");
         for (int i = 1; i < plants.Count; i++)
             Check(plants[i].LevelRequired > plants[i - 1].LevelRequired && plants[i].Xp / plants[i].ActionSeconds > plants[i - 1].Xp / plants[i - 1].ActionSeconds,
