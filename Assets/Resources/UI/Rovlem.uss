@@ -49,6 +49,7 @@
     --tooltip-bg: rgba(24, 20, 17, 0.97);
     --chart-grid: rgba(255, 255, 255, 0.08);
     --scene-sky: #232b38;
+    --arrow-shaft: #c9a36b; --arrow-head: #e6e6e6; /* CombatScene ranged shot */
 }
 
 /* Content colours (not per theme, but a theme may override them too). */
@@ -832,28 +833,35 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-row-item.locked { opacity: 0.45; }
 
 /* Combat */
-.arena { flex-direction: row; align-items: center; margin-bottom: 12px; }
-.fighter { width: 250px; align-items: stretch; transition-property: scale, border-color, background-color; transition-duration: 0.1s; }
-.fighter-name { font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-center; margin-bottom: 8px; }
-.fighter-art {
-    height: 120px; border-radius: 8px;
-    background-color: var(--well);
-    align-items: center; justify-content: center;
-    overflow: hidden;
+/* Combat fight scene (CombatScene.cs): a work scene with you on the left and the monster on the right. */
+.combat-stage { left: 0; right: 0; }
+.combat-fighter { position: absolute; top: 30px; width: 96px; height: 96px; transform-origin: 50% 100%; }
+.combat-sprite { -unity-background-scale-mode: stretch-to-fill; }
+.combat-monster.pulse { scale: 0.95 0.95; }
+.combat-shot {
+    position: absolute; top: 76px; width: 30px; height: 4px; border-radius: 2px;
+    background-color: var(--arrow-shaft); border-right-width: 6px; border-color: var(--arrow-head);
 }
-.fighter-art-text { position: absolute; font-size: 44px; -unity-font-style: bold; color: var(--text-ghost); }
-.fighter-sprite { transition-property: translate; transition-duration: 0.06s; }
-.fighter-sprite.struck { translate: 6px 0; }
-.player-art .fighter-sprite.struck { translate: -6px 0; }
-.player-art { border-bottom-width: 3px; border-color: var(--good); }
-.monster-art { border-bottom-width: 3px; border-color: var(--danger); }
-.monster:hover { border-color: var(--danger); }
-.monster.pulse { scale: 0.97 0.97; background-color: var(--danger-wash-soft); }
-.monster.respawning { opacity: 0.6; }
-.fighter.hurt { background-color: var(--danger-wash); }
-.arena.idle .monster { opacity: 0.55; }
-.vs-col { width: 120px; align-items: center; }
-.vs { font-size: 30px; -unity-font-style: bold; color: var(--gold); }
+.combat-shot-magic {
+    top: 68px; width: 18px; height: 18px; border-radius: 9px; border-right-width: 0;
+    background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
+}
+.combat-plate {
+    position: absolute; top: 8px; width: 190px;
+    padding: 5px 8px; border-radius: 6px; background-color: var(--scrim-panel);
+}
+.combat-plate-left { left: 8px; }
+.combat-plate-right { right: 8px; }
+.combat-plate-row { justify-content: space-between; }
+.combat-plate-name { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.combat-plate-hp { font-size: 12px; color: var(--text-dim); }
+.combat-plate-bar { height: 8px; border-radius: 4px; margin-top: 4px; }
+.combat-plate-swing { margin-top: 3px; height: 3px; }
+.combat-caption {
+    position: absolute; bottom: 6px; left: 0; right: 0; -unity-text-align: middle-center;
+    font-size: 12px; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.combat-loot { top: 30px; }
 .splats { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .splat {
     position: absolute; top: 40%;
@@ -1175,8 +1183,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-search { width: auto; flex-basis: 100%; margin: 0 0 6px 0; }
 .portrait .bank-footer { margin: 0; }
 .portrait .bank-editor-name { width: auto; flex-grow: 1; }
-.portrait .fighter { width: 175px; }
-.portrait .vs-col { width: 70px; }
+.portrait .combat-plate { width: 140px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */

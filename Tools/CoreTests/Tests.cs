@@ -1284,6 +1284,9 @@ static class Tests
                             missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
                 }
         }
+        // Every combat area has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
+        foreach (var a in content.AreaList)
+            if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
         // Skill tree talents share one icon per effect.
         foreach (var t in content.TalentList)

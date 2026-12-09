@@ -7,9 +7,10 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal
   bg_<skill> (1)                               128x48, tiles horizontally
+  bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
-Usage: python3 Tools/ArtGen/anim.py [preview]   (artgen.py build also runs this)
+Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas]   (artgen.py build also runs this)
 """
 import math
 import os
@@ -803,6 +804,180 @@ def background_thieving(w=128, h=48):
     return img
 
 
+# ---------------------------------------------------------------- combat area backdrops (CombatScene.cs)
+
+def _hills(d, w, h, base, amp, freqs, color, phase=0.0):
+    tau = 2 * math.pi / w
+    for x in range(w):
+        y = base + sum(a * math.sin(x * tau * f + phase + i) for i, (a, f) in enumerate(zip(amp, freqs)))
+        d.line([(x, int(y)), (x, h)], fill=hexc(color))
+
+
+def _ground(d, w, h, top, edge, dirt, speck=None, every=5):
+    d.rectangle([0, h - 8, w, h], fill=hexc(top))
+    d.rectangle([0, h - 8, w, h - 7], fill=hexc(edge))
+    d.rectangle([0, h - 3, w, h], fill=hexc(dirt))
+    if speck:
+        for x in range(2, w, every):
+            d.point((x, h - 5 + (x * 7) % 3), fill=hexc(speck))
+
+
+def _fence(d, w, h, y, color):
+    for x in range(0, w, 8):
+        d.rectangle([x, y, x + 1, h - 8], fill=hexc(color))
+    d.line([(0, y + 2), (w, y + 2)], fill=hexc(color))
+    d.line([(0, y + 5), (w, y + 5)], fill=hexc(color))
+
+
+def area_training_yard(w=128, h=48):
+    """Keep courtyard: stone wall with banners, packed dirt."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2b3552", "#34405e", "#3f4a68", "#4a5270"])
+    d.rectangle([0, 16, w, h - 8], fill=hexc("#4a4540"))
+    for row in range(4):
+        y = 17 + row * 6
+        for x in range(-(row % 2) * 6, w, 12):
+            d.rectangle([x, y, x + 10, y + 4], fill=hexc("#57514a" if (x + row) % 24 else "#504a44"))
+    for x in range(0, w, 8):  # battlements
+        d.rectangle([x, 12, x + 4, 16], fill=hexc("#57514a"))
+    for bx in (24, 88):  # banners
+        d.rectangle([bx, 18, bx + 7, 30], fill=hexc("#8a2a24"))
+        d.polygon([(bx, 30), (bx + 3, 33), (bx + 7, 30)], fill=hexc("#8a2a24"))
+        d.rectangle([bx + 2, 21, bx + 5, 24], fill=hexc("#d9ad55"))
+    _ground(d, w, h, "#7a6248", "#8e7458", "#5a4634", "#6a5440")
+    return img
+
+
+def area_town_outskirts(w=128, h=48):
+    """Farmland at sunset: fields, a barn, a fence."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#3a3858", "#5a4a68", "#8a6070", "#b07a6a"])
+    _hills(d, w, h, 27, (2, 1.5), (2, 5), "#4a5a3a")
+    for y in range(31, 40, 3):  # field rows
+        d.line([(0, y), (w, y)], fill=hexc("#5a6a3a"))
+    d.rectangle([70, 22, 88, 34], fill=hexc("#8a3a2a"))  # barn
+    d.polygon([(68, 22), (79, 15), (90, 22)], fill=hexc("#5a2a22"))
+    d.rectangle([77, 28, 81, 34], fill=hexc("#3a2018"))
+    _fence(d, w, h, 33, "#6a5038")
+    _ground(d, w, h, "#4f6e32", "#6a8e42", "#3a2a1c", "#e8d47a", 13)
+    return img
+
+
+def area_forest_road(w=128, h=48):
+    """The trade road under tall pines."""
+    img = background_woodcutting(w, h)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, h - 6, w, h - 3], fill=hexc("#6a5a44"))  # road
+    for x in range(3, w, 11):
+        d.point((x, h - 5), fill=hexc("#8a7a60"))
+    return img
+
+
+def area_old_barrow(w=128, h=48):
+    """Grassy burial mounds and standing stones under a green moon."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#141a20", "#1a2228", "#1f2a2e", "#243032"])
+    d.ellipse([96, 4, 106, 14], fill=hexc("#c8d8b0"))
+    for cx in (20, 76):  # mounds
+        d.ellipse([cx - 22, 24, cx + 22, 56], fill=hexc("#2a3a2c"))
+        d.rectangle([cx - 4, 32, cx + 3, 40], fill=hexc("#141414"))  # entrance
+    for sx in (46, 54, 110):  # standing stones
+        d.rectangle([sx, 26, sx + 4, h - 8], fill=hexc("#5a5a58"))
+        d.line([(sx, 26), (sx, h - 8)], fill=hexc("#6e6e6a"))
+    _ground(d, w, h, "#2e3e2a", "#3e5236", "#1e1a14", "#5a5a58", 9)
+    return img
+
+
+def area_troll_hills(w=128, h=48):
+    """Rolling hills strewn with boulders."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#3a4a5a", "#4a5a68", "#5a6a72", "#6a7678"])
+    _hills(d, w, h, 22, (3, 2), (1, 3), "#4a5a44")
+    _hills(d, w, h, 30, (2, 1), (2, 4), "#55683e", 1.0)
+    for bx, bw in ((8, 12), (52, 16), (100, 10)):
+        d.ellipse([bx, h - 8 - bw // 2 - 3, bx + bw, h - 6], fill=hexc("#6a6660"))
+        d.ellipse([bx + 2, h - 8 - bw // 2 - 2, bx + bw // 2, h - 8 - bw // 4], fill=hexc("#7e7a72"))
+    _ground(d, w, h, "#4e6a34", "#62823e", "#3a2a1c", "#7e7a72", 11)
+    return img
+
+
+def area_wyvern_crags(w=128, h=48):
+    """Jagged cliffs, nests and a stormy sky."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2a2a3a", "#3a3848", "#4a4656", "#5a5262"])
+    for x0, peak, wd in ((-6, 8, 30), (24, 14, 26), (48, 4, 34), (82, 12, 28), (106, 6, 30)):
+        d.polygon([(x0, h - 8), (x0 + wd // 2, peak), (x0 + wd, h - 8)], fill=hexc("#4a4048"))
+        d.line([(x0 + wd // 2, peak), (x0 + wd // 2 + 3, peak + 10)], fill=hexc("#5e5258"))
+    for nx in (36, 94):  # nests
+        d.ellipse([nx, 22, nx + 8, 26], fill=hexc("#6a5030"))
+    _ground(d, w, h, "#5a5050", "#6e6262", "#3a3030", "#8a7e7a", 7)
+    return img
+
+
+def area_deep_quarry(w=128, h=48):
+    """An open quarry: cut stone terraces."""
+    img = background_mining(w, h)
+    d = ImageDraw.Draw(img)
+    for y, c in ((8, "#5a5048"), (18, "#4e4640"), (28, "#463e38")):
+        d.rectangle([0, y, w, y + 1], fill=hexc(c))
+    return img
+
+
+def area_hollow_marsh(w=128, h=48):
+    """Misty marsh: reeds, dark water and will-o'-wisps."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#1a2224", "#202a2a", "#26302e", "#2c3632"])
+    _hills(d, w, h, 26, (1.5, 1), (2, 6), "#25332c")
+    d.rectangle([0, 34, w, h - 8], fill=hexc("#1c2a2a"))
+    for x in range(0, w, 6):
+        d.line([(x, 34 + x % 3), (x + 3, 34 + x % 3)], fill=hexc("#2e4040"))
+    for x in range(1, w, 4):  # reeds
+        top = 26 + (x * 5) % 7
+        d.line([(x, top), (x, h - 8)], fill=hexc("#3a4a2a"))
+    for wx, wy in ((30, 20), (78, 16), (112, 24)):
+        d.point((wx, wy), fill=hexc("#c8f0d0"))
+        d.point((wx + 1, wy), fill=hexc("#8ad0a0"))
+    mist = Image.new("RGBA", (w, h))
+    ImageDraw.Draw(mist).rectangle([0, 28, w, 36], fill=(200, 220, 210, 24))
+    img.alpha_composite(mist)
+    d = ImageDraw.Draw(img)
+    _ground(d, w, h, "#2e3a28", "#3e4e30", "#1a1a14", "#4a5a38", 9)
+    return img
+
+
+def area_frostreach(w=128, h=48):
+    """Snowfields under a pale sky."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#4a5a78", "#5a6c88", "#6e7e98", "#8290a8"])
+    _hills(d, w, h, 20, (4, 2), (1, 3), "#9aa8c0")
+    _hills(d, w, h, 30, (2, 1), (2, 5), "#c0cadc", 2.0)
+    for x in range(3, w, 9):  # falling snow
+        d.point((x, (x * 13) % 30), fill=hexc("#ffffff"))
+    _ground(d, w, h, "#dde6f0", "#ffffff", "#9aa8c0", "#b0bccc", 6)
+    return img
+
+
+def area_drakes_spire(w=128, h=48):
+    """Volcanic peak with lava glow and ash."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#1e1218", "#2e1618", "#44201a", "#5a2a1a"])
+    d.polygon([(30, h - 8), (64, 2), (98, h - 8)], fill=hexc("#2a1e1e"))
+    d.line([(64, 2), (60, 20), (66, 30), (62, 40)], fill=hexc("#e0602a"))
+    _hills(d, w, h, 32, (2, 1), (3, 7), "#3a2420")
+    for x in range(5, w, 11):  # embers
+        d.point((x, 8 + (x * 7) % 24), fill=hexc("#f2a040"))
+    _ground(d, w, h, "#3a2a26", "#e0602a", "#1e1414", "#5a3a2e", 7)
+    return img
+
+
+AREA_BACKGROUNDS = {
+    "training_yard": area_training_yard, "town_outskirts": area_town_outskirts, "forest_road": area_forest_road,
+    "old_barrow": area_old_barrow, "troll_hills": area_troll_hills, "wyvern_crags": area_wyvern_crags,
+    "deep_quarry": area_deep_quarry, "hollow_marsh": area_hollow_marsh, "frostreach": area_frostreach,
+    "drakes_spire": area_drakes_spire,
+}
+
+
 BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
@@ -837,7 +1012,9 @@ def build():
                     strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
-    print("built %d animation strips + %d backgrounds" % (n, len(BACKGROUNDS)))
+    for area, fn in AREA_BACKGROUNDS.items():
+        fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))
+    print("built %d animation strips + %d backgrounds + %d area backdrops" % (n, len(BACKGROUNDS), len(AREA_BACKGROUNDS)))
 
 
 def workers_preview(tree_id="tree_normal", out_name="workers_preview.png"):
@@ -983,9 +1160,36 @@ def scenes_preview(out_name="scenes_preview.png", scale=3):
     print(path)
 
 
+def areas_preview(out_name="areas_preview.png", scale=3):
+    """Each combat area's backdrop with you and its first monster, as CombatScene.cs lays it out."""
+    first = {"training_yard": "straw_dummy", "town_outskirts": "chicken", "forest_road": "bandit", "old_barrow": "skeleton",
+             "troll_hills": "troll", "wyvern_crags": "wyvern", "deep_quarry": "stone_golem", "hollow_marsh": "wraith",
+             "frostreach": "frost_giant", "drakes_spire": "elder_drake"}
+    player = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
+    rows = []
+    for area, fn in AREA_BACKGROUNDS.items():
+        bg = fn()
+        img = Image.new("RGBA", (256, 48))
+        img.alpha_composite(bg, (0, 0))
+        img.alpha_composite(bg, (128, 0))
+        img.alpha_composite(player, (36, 10))
+        img.alpha_composite(Image.open(os.path.join(artgen.ART, "Monsters", first[area] + ".png")).convert("RGBA"), (188, 10))
+        rows.append(img.resize((256 * scale, 48 * scale), Image.NEAREST))
+    sheet = Image.new("RGBA", (rows[0].width, sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
+    y = 0
+    for r in rows:
+        sheet.alpha_composite(r, (0, y))
+        y += r.height + 6
+    path = os.path.join(artgen.OUT, out_name)
+    sheet.save(path)
+    print(path)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         preview()
+    elif len(sys.argv) > 1 and sys.argv[1] == "areas":
+        areas_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "scenes":
         scenes_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "workers":

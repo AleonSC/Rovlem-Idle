@@ -26,7 +26,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel`, `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel` (+ `CombatScene`, the animated fight), `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -275,7 +275,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
   that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
-- Active play: click the top-bar action, the active node card or the enemy to work faster.
+- Active play: click the top-bar action, the active node card or the fight scene to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one strip of small tiles per group (Tools, Workers,
   Know-how, + Thrift/Surplus) and a detail bar for the selected tile (description, bars, Buy), and a Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
@@ -287,6 +287,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
   - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
+- Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
+  backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right;
+  nameplates carry HP and swing bars. You lean back as your swing fills and on each `Game.CombatHit` lunge (Melee)
+  or fire an arrow / spell orb (Ranged / Magic); the splat, red flash and knockback land when the blow arrives. The
+  monster lunges on its own swing, tips over on a kill (its drops pop up) and fades back in as it respawns. Click
+  the scene to attack sooner.
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.

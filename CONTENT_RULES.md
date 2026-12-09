@@ -117,6 +117,8 @@ pass. Finish the content instead.
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` of the previous area's last
       monster (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
+- [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
+      (writes `Anim/bg_area_<id>`; the art test checks).
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
