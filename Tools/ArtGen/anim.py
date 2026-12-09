@@ -761,7 +761,7 @@ def monster_clips(mid):
         pose_frame(spr, angle=-8, dx=3, sx=1.08, sy=0.92),
         pose_frame(spr, angle=-3, dx=1),
     ]
-    burst(hit[1], 14, 26, 2, [hexc("#fff2b8"), hexc("#ffffff")], n=6, speed=2.5, seed=hash(mid) % 97)
+    burst(hit[1], 14, 26, 2, [hexc("#fff2b8"), hexc("#ffffff")], n=6, speed=2.5, seed=sum(map(ord, mid)) % 97)
     pv = (16, 45)
     death = [
         whiten(pose_frame(spr, dx=2), 0.8),
