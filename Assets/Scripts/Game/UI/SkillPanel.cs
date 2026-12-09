@@ -121,10 +121,7 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>Skills whose "About" box the player opened (closed by default). Kept across panel rebuilds.</summary>
-        static readonly HashSet<string> aboutOpen = new HashSet<string>();
-
-        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About: what the skill does and is for.</summary>
+        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About. Closed at first; the player's choice is saved.</summary>
         static VisualElement AboutBox(SkillDef skill)
         {
             var box = Ui.Div("about-box");
@@ -133,14 +130,20 @@ namespace Rovlem.Unity.UI
             head.Add(Ui.Text("About " + skill.Name, "about-title"));
             box.Add(head);
             box.Add(Ui.Text(skill.About ?? "", "about-text"));
-            box.EnableInClassList("open", aboutOpen.Contains(skill.Id));
+            Fold(box, head, "fold.about/" + skill.Id);
+            return box;
+        }
+
+        /// <summary>Clicking <paramref name="head"/> toggles "open" on <paramref name="box"/>. Closed (or <paramref name="defaultOpen"/>) until first toggled; saved per key.</summary>
+        static void Fold(VisualElement box, VisualElement head, string key, bool defaultOpen = false)
+        {
+            box.EnableInClassList("open", Settings.IsOpen(key, defaultOpen));
             head.RegisterCallback<ClickEvent>(e =>
             {
-                bool open = aboutOpen.Add(skill.Id);
-                if (!open) aboutOpen.Remove(skill.Id);
+                bool open = !box.ClassListContains("open");
                 box.EnableInClassList("open", open);
+                Settings.SetOpen(key, open);
             });
-            return box;
         }
 
         public override void Unbind()
@@ -223,9 +226,6 @@ namespace Rovlem.Unity.UI
             readonly Label info;
             readonly List<NodeCard> cards = new List<NodeCard>();
             readonly Game game;
-            /// <summary>Groups the player folded, as "skill/group" (open by default). Kept across panel rebuilds.</summary>
-            static readonly HashSet<string> folded = new HashSet<string>();
-
             public NodeGroup(SkillPanel panel, NodeDef first)
             {
                 Name = first.Group;
@@ -245,14 +245,7 @@ namespace Rovlem.Unity.UI
                 Root.Add(head);
                 grid = Ui.Div("card-grid", "node-group-grid");
                 Root.Add(grid);
-                string key = first.SkillId + "/" + Name;
-                Root.EnableInClassList("open", !folded.Contains(key));
-                head.RegisterCallback<ClickEvent>(e =>
-                {
-                    bool open = folded.Remove(key);
-                    if (!open) folded.Add(key);
-                    Root.EnableInClassList("open", open);
-                });
+                Fold(Root, head, "fold." + first.SkillId + "/" + Name);
             }
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
@@ -294,8 +287,6 @@ namespace Rovlem.Unity.UI
             readonly Label status;
             readonly Label odds; // thieving only
             readonly Label junkOdds, lostOdds; // foraging only
-            /// <summary>Needs boxes the player folded, by node id (open by default). Kept across panel rebuilds.</summary>
-            static readonly HashSet<string> foldedNeeds = new HashSet<string>();
             readonly Label lockText;
             readonly VisualElement sprite;
             long masteryStamp, haveStamp, statusStamp;
@@ -370,7 +361,7 @@ namespace Rovlem.Unity.UI
 
                 if (node.Inputs.Count > 0)
                 {
-                    // Needs box: a "Needs ▾" header (click to fold, open by default) over one line per input,
+                    // Needs box: a "Needs ▾" header (click to fold; open by default, the choice is saved) over one line per input,
                     // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
                     var needs = Ui.Div("node-needs");
                     var head = Ui.Div("row", "loot-head", "node-needs-head");
@@ -379,15 +370,8 @@ namespace Rovlem.Unity.UI
                     needs.Add(head);
                     var needList = Ui.Div("node-needs-list");
                     needs.Add(needList);
-                    string key = node.Id;
-                    needs.EnableInClassList("open", !foldedNeeds.Contains(key));
-                    head.RegisterCallback<ClickEvent>(e =>
-                    {
-                        e.StopPropagation(); // a click on the header shouldn't start/stop the card's action
-                        bool open = foldedNeeds.Remove(key);
-                        if (!open) foldedNeeds.Add(key);
-                        needs.EnableInClassList("open", open);
-                    });
+                    Fold(needs, head, "fold.needs/" + node.Id, true);
+                    head.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // a header click shouldn't start/stop the card's action
                     needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                     var content = panel.game.Content;
                     if (node.Materials.Count > 0)

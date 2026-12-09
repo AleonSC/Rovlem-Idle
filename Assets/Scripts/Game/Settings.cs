@@ -26,6 +26,13 @@ namespace Rovlem.Unity
         public static float MusicVolume { get { return musicVolume; } set { musicVolume = Mathf.Clamp01(value); SetF("musicVolume", musicVolume); } }
         public static float SfxVolume { get { return sfxVolume; } set { sfxVolume = Mathf.Clamp01(value); SetF("sfxVolume", sfxVolume); } }
 
+        /// <summary>
+        /// Folding sections (skill node groups, About and Needs boxes), by a stable key such as "fold.smithing/Bronze".
+        /// <paramref name="defaultOpen"/> until the player toggles one; their choice is kept from then on.
+        /// </summary>
+        public static bool IsOpen(string key, bool defaultOpen = false) { return Get(key, defaultOpen); }
+        public static void SetOpen(string key, bool open) { PlayerPrefs.SetInt(Key(key), open ? 1 : 0); PlayerPrefs.Save(); }
+
         static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
