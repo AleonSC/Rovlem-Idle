@@ -1264,7 +1264,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
 .portrait .topbar-brand { display: none; }
 .portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }
-.portrait .topbar-right { flex-grow: 1; justify-content: flex-end; }
+.portrait .topbar-right { display: none; }
+/* Portrait top bar: row 1 the action, row 2 coins, totems (icon only), wiki icon, window icons and the menu. */
+.top-menu { display: none; }
+.portrait .top-menu { display: flex; }
+.portrait .top-icons { margin-right: 0; }
+.portrait .top-icon { margin-right: 4px; }
+.portrait .totem-text { display: none; }
+.portrait .totem-chip { padding: 0 4px; }
+.portrait .top-search-field { display: none; }
+.top-menu-body { align-items: stretch; }
+.top-menu-body > .btn { margin: 8px 0 0 0; }
+.top-menu-popup { width: 300px; }
 .portrait .body { flex-direction: column-reverse; }
 .portrait .sidebar { width: auto; height: 74px; border-right-width: 0; border-top-width: 1px; }
 .portrait .nav-section { display: none; }
@@ -1461,7 +1472,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .top-search:hover { border-color: var(--gold-dark); }
 .top-search-field { flex-grow: 1; margin: 0 4px; }
-.portrait .top-search { width: 140px; margin-right: 6px; }
+.portrait .top-search { width: 40px; margin-right: 4px; padding-left: 0; justify-content: center; }
 
 .wiki-search {
     flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 10px;

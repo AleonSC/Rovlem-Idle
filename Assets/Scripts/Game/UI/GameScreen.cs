@@ -164,6 +164,8 @@ namespace Rovlem.Unity.UI
             topSearch.AddToClassList("top-search-field");
             HoverCard.Hint(searchBox, "Search the wiki");
             searchBox.Add(topSearch);
+            // Portrait: the box is just the wiki icon (no room for the field); the wiki page has its own search.
+            searchBox.RegisterCallback<ClickEvent>(e => { if (game != null && UiRoot.Portrait) Select(WikiKey); });
             top.Add(searchBox);
 
             // Food and gear pickers, daily tasks (badge = ready to claim) and stats graphs: each opens a window.
@@ -175,6 +177,8 @@ namespace Rovlem.Unity.UI
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
             TopIcon(icons, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
+            // Portrait only (USS): name, total level, Save and Profiles move into this menu so the bar fits two rows.
+            TopIcon(icons, Art.Skill("settings"), "Menu", OpenMenu).AddToClassList("top-menu");
             top.Add(icons);
 
             var who = Ui.Div("topbar-right");
@@ -184,13 +188,8 @@ namespace Rovlem.Unity.UI
             whoCol.Add(profileName);
             whoCol.Add(totalLevel);
             who.Add(whoCol);
-            who.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
-            who.Add(Ui.Btn("Profiles", () =>
-            {
-                runner.UnloadProfile();
-                // Still here: the save failed. The runner lets a second press leave without saving.
-                if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
-            }, "btn-ghost", "btn-small"));
+            who.Add(Ui.Btn("Save", SaveClicked, "btn-ghost", "btn-small"));
+            who.Add(Ui.Btn("Profiles", ProfilesClicked, "btn-ghost", "btn-small"));
             top.Add(who);
             Root.Add(top);
 
@@ -217,6 +216,28 @@ namespace Rovlem.Unity.UI
             Root.Add(windowHost);
             dev = new DevPanel(toasts, () => carousel.DebugInfo);
             Root.Add(dev.Root);
+        }
+
+        void SaveClicked() { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }
+
+        void ProfilesClicked()
+        {
+            runner.UnloadProfile();
+            // Still here: the save failed. The runner lets a second press leave without saving.
+            if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
+        }
+
+        /// <summary>Portrait menu: what the landscape bar's right end shows (profile, total level, Save, Profiles) plus Settings.</summary>
+        void OpenMenu()
+        {
+            if (game == null) return;
+            var body = Ui.Div("top-menu-body");
+            body.Add(Ui.Text(totalLevel.text, "dim"));
+            VisualElement layer = null;
+            body.Add(Ui.Btn("Save", SaveClicked, "btn-secondary"));
+            body.Add(Ui.Btn("Settings", () => { layer.RemoveFromHierarchy(); Select(SettingsKey); }, "btn-secondary"));
+            body.Add(Ui.Btn("Profiles", () => { layer.RemoveFromHierarchy(); ProfilesClicked(); }, "btn-secondary"));
+            layer = Popup.Open(Root, game.State.ProfileName, body, "top-menu-popup");
         }
 
         static VisualElement TopIcon(VisualElement row, Texture2D icon, string title, System.Action onClick)
