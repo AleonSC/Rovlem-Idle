@@ -421,15 +421,11 @@ namespace Rovlem
             var from = new WikiSection("Where to get it");
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
-                {
-                    foreach (var d in n.Outputs)
+                    // Foraging chances include the junk at your mastery (ForageDef.Loot).
+                    foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).MasteryLevel(n.Id)))
                         if (d.ItemId == it.Id)
-                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + "  ·  " + Format.Seconds(n.ActionSeconds),
+                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
                                 Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
-                    if (n.Forage != null && n.Forage.JunkItemId == it.Id)
-                        from.Add(s.Name + ": " + n.Name, "junk  ·  " + Pct(n.Forage.Junk(st.Skill(s.Id).MasteryLevel(n.Id))) + " for you  ·  none from mastery " + GameRules.ForageCleanMastery,
-                            Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
-                }
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
@@ -570,11 +566,10 @@ namespace Rovlem
             if (n.Forage != null)
             {
                 var f = p.NewSection("Picking");
-                f.Add("Junk chance", Pct(n.Forage.Junk(m)) + " for you  (" + Pct(n.Forage.JunkChance) + " at mastery 1, none from mastery " + GameRules.ForageCleanMastery + ")",
+                f.Add("Success chance", Pct(n.Forage.Clean(m)) + " for you  (" + Pct(1 - n.Forage.JunkChance) + " at mastery 1, 100% from mastery " + GameRules.ForageCleanMastery + ")");
+                f.Add("Junk chance", Pct(n.Forage.Junk(m)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
                     Find(WikiKind.Item, n.Forage.JunkItemId));
-                f.Add("Lost pick chance", Pct(n.Forage.Fail(m)) + " for you  (" + Pct(n.Forage.FailChance) + " at mastery 1, none from mastery " + GameRules.ForageCleanMastery + ")");
-                f.Add("On junk or a lost pick", "You still get the XP and mastery; junk is " + ItemName(n.Forage.JunkItemId) + ", a lost pick gives nothing");
-                f.Add("Junk / lost so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " / " + Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
+                f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and mastery");
             }
 
             if (n.Inputs.Count > 0)
@@ -599,7 +594,8 @@ namespace Rovlem
                 }
             }
             var outs = p.NewSection(n.Theft != null ? "Loot (per successful pickpocket)" : "Gives");
-            foreach (var d in n.Outputs)
+            var loot = ForageDef.Loot(n, m); // foraging: chances at your mastery, junk included
+            foreach (var d in loot)
             {
                 var item = c.Item(d.ItemId);
                 outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
@@ -612,14 +608,8 @@ namespace Rovlem
                 double win = TheftDef.Chance(n, ss.Level, m);
                 perHour = 3600 * win / (g.ActionSeconds(n) + (1 - win) * n.Theft.StunSeconds);
             }
-            if (n.Forage != null)
-            {
-                double clean = n.Forage.Clean(m);
-                if (clean < 1) outs.Add("Clean picks", Pct(clean) + " for you; the rest is junk or lost (see Picking)");
-                perHour *= clean;
-            }
             long gp = 0;
-            foreach (var d in n.Outputs) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * perHour); }
+            foreach (var d in loot) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * perHour); }
             if (gp > 0) outs.Add("Selling it all", "about " + Format.Compact(gp) + "g per hour for you");
             o.Add("Mastery 25 / 50 / 75 / 99", "−5% / −10% / −15% / −20% action time");
         }

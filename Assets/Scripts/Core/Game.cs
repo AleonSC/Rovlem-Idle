@@ -20,8 +20,6 @@ namespace Rovlem
         public int Damage;
         /// <summary>Foraging: the pick turned up junk instead of the plant.</summary>
         public bool Junk;
-        /// <summary>Foraging: the pick was destroyed (nothing gained, XP still given).</summary>
-        public bool Destroyed;
     }
 
     public sealed class CombatHitInfo

@@ -297,9 +297,8 @@ namespace Rovlem
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
                     else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
                     if (n.Forage != null)
-                        need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance >= 0
-                            && n.Forage.FailChance >= 0 && n.Forage.JunkChance + n.Forage.FailChance < 1,
-                            n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and junk + fail chance below 100%");
+                        need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
+                            n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)

@@ -122,7 +122,7 @@ static class Tests
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
-        Run("Foraging: junk and lost picks fade out with mastery", ForagingJunk);
+        Run("Foraging: junk instead of the plant, fading out with mastery; loot shows it", ForagingJunk);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
@@ -3125,47 +3125,59 @@ static class Tests
     static void ForagingJunk()
     {
         foreach (var n in content.Skill("foraging").Nodes)
-            Check(n.Forage != null && n.Forage.JunkItemId == "weeds" && n.Forage.JunkChance > 0 && n.Forage.FailChance > 0, n.Id + " can give junk or be lost");
+            Check(n.Forage != null && n.Forage.JunkItemId == "weeds" && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1, n.Id + " can give junk");
         var weeds = content.Item("weeds");
         Check(weeds != null && weeds.SellValue > 0 && weeds.SellValue < content.Item("flax").SellValue, "weeds sell for a little");
         Check(Completion.Sources(content, "weeds").Count == content.Skill("foraging").Nodes.Count, "every plant is a source of weeds");
 
-        // Chances: full at mastery 1, half-way down at the middle, none from the clean mastery on.
-        var f = content.Node("foraging", "flax_patch").Forage;
+        // Chance: full at mastery 1, falling evenly, none from the clean mastery on.
+        var patch = content.Node("foraging", "flax_patch");
+        var f = patch.Forage;
         int clean = GameRules.ForageCleanMastery;
-        Check(f.Junk(1) == f.JunkChance && f.Fail(1) == f.FailChance, "base chances at mastery 1");
-        Check(f.Junk(20) < f.Junk(10) && f.Fail(20) < f.Fail(10), "shrink with mastery");
+        Check(f.Junk(1) == f.JunkChance && f.Clean(1) == 1 - f.JunkChance, "base chance at mastery 1");
+        Check(f.Junk(20) < f.Junk(10), "shrinks with mastery");
         Check(Math.Abs(f.Junk(25) - f.JunkChance * (1 - 24.0 / (clean - 1))) < 1e-9, "falls evenly");
-        Check(f.Junk(clean) == 0 && f.Fail(clean) == 0 && f.Clean(99) == 1, "none from mastery " + clean);
-        Check(Mastery.Tree(content.Node("foraging", "flax_patch")).Exists(st => st.Level == clean && st.Lines.Contains("No more junk or lost picks")), "mastery tree says so");
+        Check(f.Junk(clean) == 0 && f.Clean(99) == 1, "none from mastery " + clean);
+        Check(Mastery.Tree(patch).Exists(st => st.Level == clean && st.Lines.Contains("No more junk: every pick succeeds")), "mastery tree says so");
 
-        // One pick per roll value: below the fail chance it's lost, then junk, then the plant. XP and mastery every time.
+        // The loot list shows the success chance on the plant and names the junk with its chance.
+        var loot1 = ForageDef.Loot(patch, 1);
+        Check(loot1.Count == 2 && loot1[0].ItemId == "flax" && Math.Abs(loot1[0].Chance - (1 - f.JunkChance)) < 1e-9
+            && loot1[1].ItemId == "weeds" && Math.Abs(loot1[1].Chance - f.JunkChance) < 1e-9, "mastery 1: flax " + loot1[0].Chance + ", weeds " + loot1[1].Chance);
+        var loot25 = ForageDef.Loot(patch, 25);
+        Check(loot25[0].Chance > loot1[0].Chance && Math.Abs(loot25[0].Chance + loot25[1].Chance - 1) < 1e-9, "evolves with mastery, adds up to 100%");
+        var mastered = ForageDef.Loot(patch, clean);
+        Check(mastered[0].Chance == 1 && mastered[1].Chance == 0, "mastered: flax 100%, weeds 0%");
+        var hedge = ForageDef.Loot(content.Node("foraging", "nesting_hedge"), 1);
+        Check(hedge.Count == 3 && Math.Abs(hedge[1].Chance - 0.01 * content.Node("foraging", "nesting_hedge").Forage.Clean(1)) < 1e-9, "extra drops scale with success too");
+        Check(ForageDef.Loot(content.Node("woodcutting", "tree_normal"), 1).Count == content.Node("woodcutting", "tree_normal").Outputs.Count, "other nodes: outputs as they are");
+
+        // Every pick gives something: junk below the chance, the plant above it. XP and mastery every time.
         var rng = new FixedRng();
         var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
-        var patch = content.Node("foraging", "flax_patch");
         string why;
         var seen = new List<ActionCompletedInfo>();
         g.ActionCompleted += seen.Add;
         Check(g.StartSkill("foraging", patch.Id, out why), "start: " + why);
-        foreach (var u in new[] { f.FailChance / 2, f.FailChance + f.JunkChance / 2, 0.9 })
+        foreach (var u in new[] { f.JunkChance / 2, 0.9 })
         {
             rng.Value = u;
             g.Tick(g.ActionSeconds(patch) + 1e-6);
         }
         var bank = g.State.Bank;
-        Check(seen.Count == 3 && seen[0].Destroyed && seen[0].Gained.Count == 0 && seen[1].Junk && !seen[2].Junk && !seen[2].Destroyed, "lost, junk, clean");
+        Check(seen.Count == 2 && seen[0].Junk && seen[0].Gained.Count == 1 && !seen[1].Junk && seen[1].Gained.Count == 1, "junk, then the plant: always an item");
         Check(bank.Count("flax") == 1 && bank.Count("weeds") == 1, "one flax, one weeds: " + bank.Count("flax") + "/" + bank.Count("weeds"));
-        Check(g.State.Skill("foraging").Xp == 3 * patch.Xp && g.State.Skill("foraging").GetMasteryXp(patch.Id) == 3 * patch.MasteryXpPerAction, "XP and mastery every pick");
+        Check(g.State.Skill("foraging").Xp == 2 * patch.Xp && g.State.Skill("foraging").GetMasteryXp(patch.Id) == 2 * patch.MasteryXpPerAction, "XP and mastery every pick");
         var stats = g.State.Stats;
-        Check(stats.Get(Stat.SkillFails("foraging")) == 1 && stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillActions("foraging")) == 3, "counted");
+        Check(stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillFails("foraging")) == 0 && stats.Get(Stat.SkillActions("foraging")) == 2, "counted");
 
         // Mastered: the same low roll gives the plant.
         g.State.Skill("foraging").MasteryXp[patch.Id] = XpTable.XpForLevel(clean);
         rng.Value = 0.0001;
         g.Tick(g.ActionSeconds(patch) + 1e-6);
-        Check(bank.Count("flax") >= 2 && bank.Count("weeds") == 1 && stats.Get(Stat.SkillFails("foraging")) == 1, "mastered: no junk or loss");
+        Check(bank.Count("flax") >= 2 && bank.Count("weeds") == 1, "mastered: no junk");
 
-        // Over many picks at mastery 1 the rates come out near the chances (no mastery gain: reset each time).
+        // Over many picks at mastery 1 the junk rate comes out near the chance, and no pick is empty.
         var h = NewGame(9);
         h.StartSkill("foraging", patch.Id, out why);
         int picks = 4000;
@@ -3174,11 +3186,16 @@ static class Tests
             h.State.Skill("foraging").MasteryXp[patch.Id] = 0;
             h.Tick(h.ActionSeconds(patch));
         }
-        double lost = h.State.Stats.Get(Stat.SkillFails("foraging")) / picks, junk = h.State.Bank.Count("weeds") / (double)picks;
-        Check(Math.Abs(lost - f.FailChance) < 0.03 && Math.Abs(junk - f.JunkChance) < 0.03, "rates " + lost + " / " + junk);
-        // The wiki shows the odds.
-        var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Node, patch.Id), h);
-        Check(page.Sections.Exists(sec => sec.Title == "Picking"), "wiki: Picking section");
+        long got = h.State.Bank.Count("weeds") + h.State.Bank.Count("flax");
+        double junk = h.State.Bank.Count("weeds") / (double)picks;
+        Check(Math.Abs(junk - f.JunkChance) < 0.03, "junk rate " + junk);
+        Check(got >= picks, "every pick gave an item: " + got + " from " + picks);
+        // The wiki shows the chances at your mastery, junk named.
+        var wiki = new Wiki(content);
+        var page = wiki.Page(wiki.Find(WikiKind.Node, patch.Id), new Game(content, GameState.CreateNew("q", "T", T0)));
+        var gives = page.Sections.Find(sec => sec.Title == "Gives");
+        Check(page.Sections.Exists(sec => sec.Title == "Picking") && gives != null && gives.Lines.Exists(l => l.Label == "Weeds")
+            && gives.Lines.Exists(l => l.Label == "Flax" && l.Value.Contains(Format.Percent(1 - f.JunkChance))), "wiki: Gives lists flax at its success chance and the weeds");
     }
 
     static void StyleWeapons()
