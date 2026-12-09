@@ -2166,6 +2166,211 @@ def pet_octopus():
     return draw
 
 
+# ---------------------------------------------------------------- foraging
+
+FLAX_STEM, FLAX_FLOWER = "#7aa04a", "#7f9fe8"
+
+
+def flax():
+    """A bundle of cut flax stalks tied with a twist, blue flowers at the top."""
+    stem, flower = hexc(FLAX_STEM), hexc(FLAX_FLOWER)
+
+    def draw(c):
+        for i, dx in enumerate((-0.12, -0.05, 0.02, 0.09, 0.15)):
+            top = (0.50 + dx * 1.6, 0.14 + (i % 2) * 0.05)
+            c.line([(0.46 + dx * 0.4, 0.90), (0.48 + dx * 0.5, 0.58), top], shade(stem, 0.8 + (i % 3) * 0.15), 0.04)
+            c.circle(top[0], top[1], 0.05, flower)
+            c.circle(top[0] - 0.015, top[1] - 0.015, 0.02, shade(flower, 1.35))
+        c.rect(0.36, 0.60, 0.60, 0.67, hexc("#c9a678"))  # tie
+        c.line([(0.36, 0.62), (0.60, 0.62)], shade(hexc("#c9a678"), 1.3), 0.02)
+    return draw
+
+
+def bowstring():
+    """A coiled flax cord with looped ends."""
+    cord = hexc("#e6dcc4")
+
+    def draw(c):
+        c.line([(0.20, 0.54), (0.30, 0.30), (0.50, 0.22), (0.72, 0.30), (0.82, 0.54), (0.72, 0.78), (0.50, 0.86), (0.28, 0.78), (0.22, 0.60)], cord, 0.05)
+        c.line([(0.28, 0.54), (0.36, 0.36), (0.50, 0.30), (0.66, 0.36), (0.74, 0.54), (0.66, 0.72), (0.50, 0.78), (0.34, 0.72)], shade(cord, 0.82), 0.04)
+        c.circle(0.22, 0.62, 0.07, shade(cord, 0.75))  # end loops
+        c.circle(0.22, 0.62, 0.035, (0, 0, 0, 0))
+        c.line([(0.22, 0.68), (0.14, 0.86)], cord, 0.04)
+        c.circle(0.14, 0.88, 0.05, shade(cord, 0.75))
+        c.line([(0.40, 0.26), (0.46, 0.24)], shade(cord, 1.25), 0.02)
+    return draw
+
+
+def berries():
+    """A little heap of dark red and purple berries with a leaf."""
+    leaf = hexc("#5f9a43")
+
+    def draw(c):
+        c.poly([(0.52, 0.30), (0.84, 0.16), (0.70, 0.40)], leaf)
+        c.line([(0.54, 0.32), (0.80, 0.18)], shade(leaf, 0.7), 0.02)
+        for x, y, col in ((0.30, 0.66, "#8a2f5a"), (0.50, 0.70, "#c2384a"), (0.70, 0.66, "#8a2f5a"), (0.40, 0.50, "#c2384a"),
+                          (0.60, 0.50, "#6a3a8a"), (0.50, 0.36, "#8a2f5a")):
+            col = hexc(col)
+            c.circle(x, y, 0.11, shade(col, 0.65))
+            c.circle(x - 0.01, y - 0.01, 0.095, col)
+            c.circle(x - 0.04, y - 0.04, 0.025, shade(col, 1.8))
+    return draw
+
+
+def mushroom():
+    """A plump brown forest mushroom with a cream stalk."""
+    cap, stalk = hexc("#9a5a32"), hexc("#ece2c8")
+
+    def draw(c):
+        c.ellipse(0.22, 0.82, 0.78, 0.94, (0, 0, 0, 60))
+        c.poly([(0.38, 0.88), (0.40, 0.52), (0.60, 0.52), (0.64, 0.88)], stalk)
+        c.poly([(0.54, 0.52), (0.60, 0.52), (0.64, 0.88), (0.56, 0.88)], shade(stalk, 0.8))
+        c.ellipse(0.12, 0.22, 0.88, 0.62, shade(cap, 0.7))
+        c.ellipse(0.12, 0.18, 0.88, 0.56, cap)
+        c.ellipse(0.22, 0.24, 0.54, 0.38, shade(cap, 1.35))
+        c.rect(0.16, 0.50, 0.84, 0.56, shade(cap, 0.6))
+        for x, y in ((0.62, 0.30), (0.72, 0.40), (0.40, 0.44)):
+            c.circle(x, y, 0.03, shade(cap, 1.6))
+    return draw
+
+
+def _tuft(c, x, h, stem, flower=None, lean=0.0):
+    """One stalk of a plant: a slanted line from the ground, an optional flower head."""
+    top = (x + lean, 0.86 - h)
+    c.line([(x, 0.88), (x + lean * 0.4, 0.86 - h * 0.5), top], stem, 0.035)
+    if flower:
+        c.circle(top[0], top[1], 0.045, flower)
+        c.circle(top[0] - 0.012, top[1] - 0.012, 0.018, shade(flower, 1.4))
+
+
+def flax_plants(rows=1, flowers=FLAX_FLOWER):
+    """Flax: tall thin stalks with blue flowers. rows=2 is a field (a second, darker row behind)."""
+    stem = hexc(FLAX_STEM)
+
+    def draw(c):
+        c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
+        c.ellipse(0.10, 0.82, 0.90, 0.94, hexc("#5a4030"))  # soil
+        for r in range(rows - 1, -1, -1):
+            back = r == 1
+            for i in range(7 if back else 6):
+                x = 0.16 + i * (0.12 if back else 0.13) + (0.05 if back else 0)
+                h = (0.48 if back else 0.58) + ((i * 37) % 5) * 0.04
+                _tuft(c, x, h, shade(stem, 0.75 if back else 0.9 + (i % 2) * 0.2),
+                      shade(hexc(flowers), 0.8 if back else 1.0), lean=((i % 3) - 1) * 0.04)
+    return draw
+
+
+def bush(berry, leaf="#4a7d34", feathers=False, flowers=None):
+    """A round shrub. berry: fruit dots; feathers: a little nest and feathers caught in a hedge."""
+    leaf = hexc(leaf)
+
+    def draw(c):
+        c.ellipse(0.06, 0.80, 0.94, 0.96, (0, 0, 0, 70))
+        for x, y, r, f in ((0.30, 0.62, 0.24, 0.75), (0.70, 0.62, 0.24, 0.75), (0.50, 0.46, 0.30, 0.9), (0.30, 0.50, 0.20, 1.0),
+                           (0.66, 0.44, 0.20, 1.05)):
+            c.circle(x, y, r, shade(leaf, f))
+        c.ellipse(0.12, 0.66, 0.88, 0.88, shade(leaf, 0.65))
+        for x, y in ((0.36, 0.34), (0.58, 0.30), (0.26, 0.52), (0.74, 0.50)):
+            c.circle(x, y, 0.04, shade(leaf, 1.35))  # highlights
+        if berry:
+            b = hexc(berry)
+            for x, y in ((0.30, 0.48), (0.46, 0.60), (0.62, 0.40), (0.72, 0.62), (0.40, 0.36), (0.54, 0.72), (0.22, 0.66)):
+                c.circle(x, y, 0.045, shade(b, 0.7))
+                c.circle(x - 0.01, y - 0.01, 0.035, b)
+        if feathers:
+            nest = hexc("#8a6237")
+            c.ellipse(0.38, 0.30, 0.66, 0.44, shade(nest, 0.7))
+            c.ellipse(0.40, 0.28, 0.64, 0.38, nest)
+            c.ellipse(0.46, 0.26, 0.52, 0.32, hexc("#bfe0e8"))
+            for x, y, a in ((0.22, 0.58, 1), (0.76, 0.56, -1)):
+                c.poly([(x, y), (x + 0.10 * a, y - 0.12), (x + 0.12 * a, y - 0.08)], hexc("#efe8da"))
+                c.line([(x, y + 0.02), (x + 0.11 * a, y - 0.10)], hexc("#9c8f78"), 0.015)
+    return draw
+
+
+def mushroom_ring():
+    """A ring of brown mushrooms on a mossy patch."""
+    moss, cap, stalk = hexc("#4f7a3a"), hexc("#9a5a32"), hexc("#ece2c8")
+
+    def draw(c):
+        c.ellipse(0.04, 0.62, 0.96, 0.96, shade(moss, 0.7))
+        c.ellipse(0.06, 0.62, 0.94, 0.92, moss)
+        c.ellipse(0.24, 0.68, 0.76, 0.84, shade(moss, 1.2))
+        for x, y, s in ((0.20, 0.70, 0.8), (0.80, 0.72, 0.85), (0.36, 0.60, 0.7), (0.64, 0.60, 0.75), (0.50, 0.80, 1.15),
+                        (0.28, 0.84, 0.9), (0.72, 0.86, 0.9)):
+            w, h = 0.11 * s, 0.14 * s
+            c.rect(x - w * 0.35, y - h, x + w * 0.35, y, stalk)
+            c.ellipse(x - w, y - h * 1.7, x + w, y - h * 0.7, shade(cap, 0.75))
+            c.ellipse(x - w, y - h * 1.8, x + w, y - h * 0.9, cap)
+            c.circle(x - w * 0.4, y - h * 1.5, 0.018, shade(cap, 1.6))
+    return draw
+
+
+def icon_forage():
+    """Foraging: a woven basket with a leaf, berries and a flax flower."""
+    wicker = hexc("#b0824a")
+
+    def draw(c):
+        c.line([(0.20, 0.50), (0.30, 0.18), (0.50, 0.10), (0.70, 0.18), (0.80, 0.50)], shade(wicker, 0.7), 0.05)  # handle
+        c.poly([(0.30, 0.44), (0.40, 0.26), (0.56, 0.32)], hexc("#5f9a43"))  # leaf
+        c.circle(0.56, 0.40, 0.07, hexc("#c2384a"))
+        c.circle(0.68, 0.42, 0.06, hexc("#8a2f5a"))
+        c.circle(0.44, 0.42, 0.05, hexc(FLAX_FLOWER))
+        c.poly([(0.10, 0.46), (0.90, 0.46), (0.78, 0.90), (0.22, 0.90)], wicker)
+        c.poly([(0.10, 0.46), (0.90, 0.46), (0.88, 0.54), (0.12, 0.54)], shade(wicker, 1.25))
+        for k in range(3):
+            y = 0.62 + k * 0.09
+            c.line([(0.16 + k * 0.02, y), (0.84 - k * 0.02, y)], shade(wicker, 0.7), 0.02)
+        for x in (0.34, 0.50, 0.66):
+            c.line([(x, 0.56), (x, 0.88)], shade(wicker, 0.8), 0.015)
+    return draw
+
+
+def tool_sickle(metal):
+    """A crescent blade on a short wooden grip (the Foraging shop tools)."""
+    m = hexc(metal)
+
+    def arc(cx, cy, r, a0, a1, n=10):
+        return [(cx + math.cos(math.radians(a0 + (a1 - a0) * k / n)) * r, cy + math.sin(math.radians(a0 + (a1 - a0) * k / n)) * r)
+                for k in range(n + 1)]
+
+    def draw(c):
+        c.line([(0.14, 0.90), (0.36, 0.64)], hexc("#7a5130"), 0.10)  # grip
+        c.line([(0.16, 0.86), (0.34, 0.66)], shade(hexc("#7a5130"), 1.3), 0.02)
+        c.circle(0.36, 0.64, 0.05, shade(m, 0.7))  # ferrule
+        outer = arc(0.56, 0.44, 0.34, 140, 380)
+        inner = arc(0.62, 0.40, 0.22, 380, 160)
+        c.poly(outer + inner, shade(m, 0.7))
+        c.poly(arc(0.56, 0.44, 0.31, 145, 375) + arc(0.62, 0.40, 0.24, 375, 160), m)
+        c.line(arc(0.60, 0.41, 0.25, 200, 330, 6), shade(m, 1.5), 0.02)  # edge glint
+    return draw
+
+
+def pet_hedgehog():
+    spines, face = hexc("#6a5038"), hexc("#e0c49a")
+
+    def draw(c):
+        c.ellipse(0.24, 0.40, 0.94, 0.90, shade(spines, 0.7))
+        for k in range(9):  # spikes
+            a = math.radians(200 + k * 17)
+            x, y = 0.60 + math.cos(a) * 0.36, 0.66 + math.sin(a) * 0.30
+            c.poly([(x, y), (0.60 + math.cos(a - 0.15) * 0.26, 0.66 + math.sin(a - 0.15) * 0.22),
+                    (0.60 + math.cos(a + 0.15) * 0.26, 0.66 + math.sin(a + 0.15) * 0.22)], spines)
+        c.ellipse(0.30, 0.44, 0.90, 0.88, spines)
+        for x, y in ((0.50, 0.54), (0.66, 0.50), (0.78, 0.62), (0.58, 0.68)):
+            c.circle(x, y, 0.02, shade(spines, 1.6))
+        c.ellipse(0.08, 0.52, 0.44, 0.86, face)  # face
+        c.poly([(0.10, 0.70), (0.02, 0.74), (0.12, 0.78)], face)  # snout
+        c.circle(0.03, 0.74, 0.025, (30, 20, 14, 255))
+        c.circle(0.30, 0.54, 0.05, shade(face, 0.8))  # ear
+        _eye(c, 0.22, 0.66, 0.03)
+        c.circle(0.56, 0.36, 0.07, hexc("#c2384a"))  # a berry stuck on its spines
+        c.circle(0.54, 0.34, 0.02, hexc("#f2a0a8"))
+        for x in (0.30, 0.42, 0.70, 0.80):
+            c.ellipse(x, 0.84, x + 0.08, 0.92, shade(face, 0.7))
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -2349,6 +2554,19 @@ SUBJECTS = {
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
         ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},
+    # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools
+    "flax": ("Items", flax()),
+    "bowstring": ("Items", bowstring()),
+    "wild_berries": ("Items", berries()),
+    "mushroom": ("Items", mushroom()),
+    "flax_patch": ("Nodes", flax_plants()),
+    "berry_bush": ("Nodes", bush("#c2384a")),
+    "nesting_hedge": ("Nodes", bush(None, leaf="#3f6b3a", feathers=True)),
+    "mushroom_ring": ("Nodes", mushroom_ring()),
+    "flax_field": ("Nodes", flax_plants(rows=2)),
+    "foraging": ("Skills", icon_forage()),
+    "pet_foraging": ("Pets", pet_hedgehog()),
+    **{"foraging_tool_%s" % m: ("Upgrades", tool_sickle(METALS[m])) for m in METALS},
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

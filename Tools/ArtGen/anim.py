@@ -2,10 +2,10 @@
 """Animation strips for the skill work scenes, built from the same shapes as artgen.py.
 
 Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/Anim/:
-  <node>_idle  <node>_hit                      every node (tree, rock, fishing spot, anvil, fire, NPC)
+  <node>_idle  <node>_hit                      every node (tree, rock, fishing spot, plant, anvil, fire, NPC)
   <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
   <node>_alert                                 thieving NPCs (you got caught)
-  <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal
+  <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage
   bg_<skill> (1)                               128x48, tiles horizontally
 All frames are 48x48. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
@@ -394,6 +394,25 @@ def npc_clips(npc_id):
     return clips
 
 
+# Foraging plants: (leaf colour, colour of what comes off when picked)
+PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c2384a"), "nesting_hedge": ("#3f6b3a", "#efe8da"),
+          "mushroom_ring": ("#4f7a3a", "#9a5a32"), "flax_field": ("#7aa04a", "#7f9fe8")}
+
+
+def plant_clips(plant_id):
+    """Foraging: the plant sways in the breeze; picking shakes it and leaves and bits fly up."""
+    leaf, bit = (hexc(c) for c in PLANTS[plant_id])
+    layer = node_layer(plant_id)
+    clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
+    hit = []
+    for i, shake in enumerate((-1, 1, -1, 0)):
+        f = place(sway(layer, shake))
+        burst(f, PIVOT[0] - 4, PIVOT[1] - 12, i + 1, [shade(leaf, 1.25), bit, shade(bit, 1.3)], n=8, speed=2.4, grav=0.5, size=1, seed=11)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 def target_clips(skill, node_id):
     """Every clip for one node of a skill's work scene."""
     if skill == "woodcutting":
@@ -412,6 +431,8 @@ def target_clips(skill, node_id):
         return desk_clips("glyph_" + node_id[len("inscribe_"):])
     if skill == "thieving":
         return npc_clips(node_id)
+    if skill == "foraging":
+        return plant_clips(node_id)
     raise KeyError(skill)
 
 
@@ -420,7 +441,7 @@ GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starst
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-CRAFT_NODES = (["craft_crude_bow", "craft_crude_staff"] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
+CRAFT_NODES = (["craft_bowstring", "craft_crude_bow", "craft_crude_staff"] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")] + ["craft_bark_inscription"])
 CRAFT_SHOW = {}
@@ -434,6 +455,7 @@ SCENE_NODES = {
     "cooking": ["cook_shrimp", "cook_trout", "cook_salmon", "cook_glimmerfin", "cook_moonray"],
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS],
+    "foraging": list(PLANTS),
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
@@ -493,12 +515,18 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "inscribe": 0.24}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "inscribe": 0.24, "forage": 0.30}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "fish":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
             c.line([(hx + ca * 0.10, hy - sa * 0.10), (hx + ca * 0.16, hy - sa * 0.16)], steel, 0.04)  # reel
             c.line([(tx, ty), (0.79, 0.72)], (225, 225, 215, 200), 0.012)  # line down to the float (spot_clips bob)
+        elif tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
+            gx, gy = hx + ca * 0.08, hy - sa * 0.08
+            c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.045)
+            mx, my = gx + ca * 0.12 - px * 0.04, gy - sa * 0.12 - py * 0.04
+            c.line([(gx, gy), (mx, my), (tx - px * 0.02, ty - py * 0.02), (tx + px * 0.08, ty + py * 0.08)], shade(steel, 0.7), 0.04)
+            c.line([(gx, gy), (mx, my), (tx - px * 0.02, ty - py * 0.02), (tx + px * 0.08, ty + py * 0.08)], steel, 0.022)
         elif tool == "carve":  # short knife: wooden grip, metal blade
             gx, gy = hx + ca * 0.10, hy - sa * 0.10
             c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.04)
@@ -554,10 +582,11 @@ VERB_POSES = {
     "steal": (-70, -60, -48, -36, -20, -4, -45),  # creep the hand towards the pocket
     "carve": (-30, -18, -5, 10, -10, -40, -25),   # small strokes, then a firm cut down
     "inscribe": (-30, -22, -30, -22, -14, -38, -28),  # quick pen strokes, then a flourish down
+    "forage": (-40, -30, -18, -6, -24, -58, -44),  # reach in among the stems, then a low cut
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "inscribe": -40}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "inscribe": -40, "forage": -55}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "inscription": "inscribe"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "inscription": "inscribe", "foraging": "forage"}
 
 
 def player_clips(who="player", metal=None, verb="chop"):
@@ -803,10 +832,34 @@ def background_thieving(w=128, h=48):
     return img
 
 
+def background_foraging(w=128, h=48):
+    """Meadow at the forest edge in late afternoon: warm sky, far trees, tall grass and wildflowers."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#3a3a52", "#4a4458", "#6a5260", "#8a6a62"])
+    tau = 2 * math.pi / w
+    for x in range(w):  # far tree line
+        y = int(22 + 2 * math.sin(x * tau * 4) + 1.5 * math.sin(x * tau * 9 + 1))
+        d.line([(x, y), (x, h)], fill=hexc("#2f3f34"))
+    for x in range(w):  # nearer rolling meadow
+        y = int(31 + 1.5 * math.sin(x * tau * 2 + 2))
+        d.line([(x, y), (x, h)], fill=hexc("#4a6a3a"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#557a3e"))
+    d.rectangle([0, h - 8, w, h - 7], fill=hexc("#6f9a4a"))
+    d.rectangle([0, h - 3, w, h], fill=hexc("#3a2e22"))
+    for x in range(0, w, 2):  # tall grass
+        blade = 2 + (x * 5) % 4
+        d.line([(x, h - 8), (x + (x % 3) - 1, h - 8 - blade)], fill=hexc("#6f9a4a" if x % 4 else "#8ab25a"))
+    rnd = random.Random(15)
+    for _ in range(14):  # wildflowers
+        x, y = rnd.randrange(0, w), rnd.randrange(h - 12, h - 5)
+        d.point((x, y), fill=hexc(rnd.choice(["#f2d23c", "#e8e8f0", "#c97aa0", "#7f9fe8"])))
+    return img
+
+
 BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
-    "crafting": background_crafting, "inscription": background_inscription,
+    "crafting": background_crafting, "inscription": background_inscription, "foraging": background_foraging,
 }
 
 

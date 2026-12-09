@@ -121,6 +121,7 @@ static class Tests
 
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
+        Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
@@ -262,19 +263,22 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = it.Id.StartsWith("bark_") ? "Bark" : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
+            string want = it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Equip == null ? null : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
         Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark", "crafting header order: " + string.Join(",", order.ToArray()));
 
-        // A new player can craft a crude bow or staff from plain logs and fight with it straight away.
+        // A new player can craft a crude bow (plus a bowstring) or staff from plain logs and fight with it straight away.
         var g = NewGame(4);
         g.State.Bank.Add("log_normal", 8);
+        g.State.Bank.Add("bowstring", 1);
         foreach (var id in new[] { "crude_bow", "crude_staff" })
         {
             var node = c.Node("crafting", "craft_" + id);
-            Check(node.LevelRequired == 1 && node.Inputs.Count == 1 && node.Inputs[0].ItemId == "log_normal", id + ": level 1, logs only");
+            bool bow = id == "crude_bow";
+            Check(node.LevelRequired == 1 && node.Inputs.Count == (bow ? 2 : 1) && node.Inputs[0].ItemId == "log_normal"
+                && (!bow || node.Inputs[1].ItemId == "bowstring"), id + ": level 1, logs only (+ a bowstring for the bow)");
             string why;
             Check(g.StartSkill("crafting", node.Id, out why), "craft " + id + ": " + why);
             g.Tick(g.ActionSeconds(node) + 0.01);
@@ -3018,6 +3022,45 @@ static class Tests
         Check(spells, "Magic wiki lists 8 spells");
     }
 
+    static void ForagingFlax()
+    {
+        var sk = content.Skill("foraging");
+        Check(sk != null && sk.Kind == SkillKind.Gathering && content.Pet("pet_foraging") != null, "Foraging is a gathering skill with a pet");
+        var patch = content.Node("foraging", "flax_patch");
+        Check(patch != null && patch.LevelRequired == 1 && patch.Outputs[0].ItemId == "flax", "flax at Foraging 1");
+        var spin = content.Node("crafting", "craft_bowstring");
+        Check(spin != null && spin.LevelRequired == 1 && spin.Inputs.Count == 1 && spin.Inputs[0].ItemId == "flax"
+            && spin.Outputs[0].ItemId == "bowstring", "Crafting 1 spins flax into a bowstring");
+        Check(content.IsMaterial("flax") && content.IsMaterial("bowstring"), "flax and bowstrings are materials");
+        foreach (var n in content.Skill("crafting").Nodes)
+        {
+            var it = content.Item(n.Outputs[0].ItemId);
+            bool bow = it.Equip != null && it.Equip.SkillId == SkillIds.Ranged;
+            Check(n.Inputs.Exists(i => i.ItemId == "bowstring") == bow, n.Id + (bow ? " needs" : " doesn't need") + " a bowstring");
+        }
+        foreach (var id in new[] { "wild_berries", "mushroom" })
+            Check(content.Item(id).Category == ItemCategory.Food && content.Item(id).Heal > 0, id + " is food");
+
+        // Forage flax, spin it, string a bow: the whole chain, through Game.Tick.
+        var g = NewGame(3);
+        string why;
+        Check(g.StartSkill("foraging", "flax_patch", out why), "forage flax: " + why);
+        g.Tick(g.ActionSeconds(patch) * 2 + 0.01);
+        Check(g.State.Bank.Count("flax") == 2 && g.State.Skill("foraging").Xp > 0, "two flax and foraging xp");
+        Check(g.StartSkill("crafting", "craft_bowstring", out why), "spin: " + why);
+        g.Tick(g.ActionSeconds(spin) + 0.01);
+        Check(g.State.Bank.Count("bowstring") >= 1 && g.State.Bank.Count("flax") <= 1, "flax spun into a bowstring");
+        g.StopAction();
+        g.State.Bank.Add("log_normal", 4);
+        Check(g.StartSkill("crafting", "craft_crude_bow", out why), "string a crude bow: " + why);
+        g.Tick(g.ActionSeconds(content.Node("crafting", "craft_crude_bow")) + 0.01);
+        Check(g.State.Bank.Count("crude_bow") == 1, "crude bow made");
+        // No bowstring, no bow.
+        var h = NewGame(4);
+        h.State.Bank.Add("log_normal", 4);
+        Check(!h.StartSkill("crafting", "craft_crude_bow", out why), "no bow without a bowstring");
+    }
+
     static void StyleWeapons()
     {
         foreach (var kind in new[] { "bow_", "staff_" })
@@ -3030,6 +3073,7 @@ static class Tests
                 var recipe = content.Node("crafting", "craft_" + kind + w);
                 Check(it != null && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == style, kind + w + " is a " + style + " weapon");
                 Check(recipe != null && recipe.Inputs[0].ItemId == "log_" + w, kind + w + " is crafted from its logs");
+                Check(recipe != null && recipe.Inputs.Exists(i => i.ItemId == "bowstring") == (kind == "bow_"), kind + w + ": bows need a bowstring, staves don't");
                 if (it == null) continue;
                 Check(Gear.Score(it.Equip) > prev && it.Equip.Level > prevLevel, kind + w + " beats the wood before");
                 prev = Gear.Score(it.Equip);
@@ -3040,7 +3084,7 @@ static class Tests
         // Craft one and fight with it.
         var g = NewGame(2);
         g.State.Skill("crafting").Xp = XpTable.XpForLevel(10);
-        g.State.Bank.Add("log_normal", 8); g.State.Bank.Add("feather", 5);
+        g.State.Bank.Add("log_normal", 8); g.State.Bank.Add("feather", 5); g.State.Bank.Add("bowstring", 1);
         string why;
         Check(g.StartSkill("crafting", "craft_bow_normal", out why), "craft a bow: " + why);
         g.Tick(4.5);
