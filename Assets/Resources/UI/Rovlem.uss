@@ -1225,7 +1225,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .boost-summary { flex-direction: row; align-items: center; margin-bottom: 12px; }
 .boost-summary .header-col { margin-left: 12px; }
-/* Upgrades: one strip of tiles per group; the selected tile's details sit in the bar under the list. */
+/* Upgrades: one strip of tiles per group; the selected tile's details sit in the column on the right. */
 .shop-strips { padding: 0; }
 .overtime-card { flex-direction: row; align-items: center; margin-top: 12px; }
 .overtime-card.active { border-color: var(--gold); }
@@ -1261,24 +1261,32 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tile-state { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .shop-tile.can-buy .shop-tile-state { color: var(--gold-bright); }
 .shop-tile.owned .shop-tile-state { color: var(--good); }
+/* The selected upgrade: a column right of the strips, as the bank's item detail. */
+.shop-split { flex-grow: 1; flex-direction: row; }
+.shop-main { flex-shrink: 1; }
 .shop-detail {
-    flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 10px; padding: 14px 18px;
+    width: 260px; flex-shrink: 0; margin: 0 0 20px 8px; padding: 16px 14px; align-items: stretch;
     border-width: 2px; border-color: var(--gold-dark);
 }
-.shop-detail-icon { width: 96px; height: 96px; flex-shrink: 0; }
-.shop-detail-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px; }
-.shop-detail-col .dim { white-space: normal; margin-top: 2px; }
-.shop-detail-lock { margin-top: 6px; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); white-space: normal; }
-.shop-detail-status { -unity-font-style: bold; font-size: 13px; letter-spacing: 1px; }
+.shop-detail-icon { width: 96px; height: 96px; flex-shrink: 0; align-self: center; margin-bottom: 10px; }
+.shop-detail-col { flex-shrink: 0; margin: 0 0 12px 0; }
+.shop-detail-col .h2 { -unity-text-align: middle-center; white-space: normal; }
+.shop-detail-col .dim { white-space: normal; margin-top: 4px; }
+.shop-detail-col .gold-text { margin-top: 6px; }
+.shop-detail .upgrade-mats { flex-direction: column; align-items: flex-start; margin-top: 8px; }
+.shop-detail-lock { margin-top: 8px; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); white-space: normal; }
+.shop-detail-status { -unity-font-style: bold; font-size: 13px; letter-spacing: 1px; -unity-text-align: middle-center; }
 .shop-detail-buy { padding: 10px 22px; font-size: 15px; -unity-font-style: bold; }
 .portrait .shop-strip { flex-direction: column; align-items: flex-start; }
 .portrait .shop-strip-head { width: auto; margin: 0 0 8px 0; }
 .portrait .shop-tile { width: 84px; }
-.portrait .shop-detail { flex-wrap: wrap; }
+.portrait .shop-split { flex-direction: column; }
+.portrait .shop-detail { width: auto; margin: 8px 0 12px 0; }
 .portrait .shop-detail-icon { width: 64px; height: 64px; }
 /* Wraps a Buy button so its hint (why it can't be bought) still shows while the button is disabled. */
 .buy-wrap { align-self: flex-start; }
-.shop-detail .buy-wrap { align-self: center; }
+.shop-detail .buy-wrap { align-self: stretch; }
+.shop-detail .shop-detail-buy { margin: 0; }
 .boost-pill {
     margin-left: auto; padding: 4px 10px; border-radius: 10px; background-color: var(--panel-3);
     border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright); -unity-font-style: bold;
