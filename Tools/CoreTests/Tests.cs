@@ -122,6 +122,7 @@ static class Tests
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
+        Run("Foraging: junk and lost picks fade out with mastery", ForagingJunk);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
@@ -3061,6 +3062,7 @@ static class Tests
 
         // Forage flax, spin it, string a bow: the whole chain, through Game.Tick.
         var g = NewGame(3);
+        g.State.Skill("foraging").MasteryXp["flax_patch"] = XpTable.XpForLevel(GameRules.ForageCleanMastery); // clean picks only
         string why;
         Check(g.StartSkill("foraging", "flax_patch", out why), "forage flax: " + why);
         g.Tick(g.ActionSeconds(patch) * 2 + 0.01);
@@ -3077,6 +3079,65 @@ static class Tests
         var h = NewGame(4);
         h.State.Bank.Add("log_normal", 4);
         Check(!h.StartSkill("crafting", "craft_crude_bow", out why), "no bow without a bowstring");
+    }
+
+    static void ForagingJunk()
+    {
+        foreach (var n in content.Skill("foraging").Nodes)
+            Check(n.Forage != null && n.Forage.JunkItemId == "weeds" && n.Forage.JunkChance > 0 && n.Forage.FailChance > 0, n.Id + " can give junk or be lost");
+        var weeds = content.Item("weeds");
+        Check(weeds != null && weeds.SellValue > 0 && weeds.SellValue < content.Item("flax").SellValue, "weeds sell for a little");
+        Check(Completion.Sources(content, "weeds").Count == content.Skill("foraging").Nodes.Count, "every plant is a source of weeds");
+
+        // Chances: full at mastery 1, half-way down at the middle, none from the clean mastery on.
+        var f = content.Node("foraging", "flax_patch").Forage;
+        int clean = GameRules.ForageCleanMastery;
+        Check(f.Junk(1) == f.JunkChance && f.Fail(1) == f.FailChance, "base chances at mastery 1");
+        Check(f.Junk(20) < f.Junk(10) && f.Fail(20) < f.Fail(10), "shrink with mastery");
+        Check(Math.Abs(f.Junk(25) - f.JunkChance * (1 - 24.0 / (clean - 1))) < 1e-9, "falls evenly");
+        Check(f.Junk(clean) == 0 && f.Fail(clean) == 0 && f.Clean(99) == 1, "none from mastery " + clean);
+        Check(Mastery.Tree(content.Node("foraging", "flax_patch")).Exists(st => st.Level == clean && st.Lines.Contains("No more junk or lost picks")), "mastery tree says so");
+
+        // One pick per roll value: below the fail chance it's lost, then junk, then the plant. XP and mastery every time.
+        var rng = new FixedRng();
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        var patch = content.Node("foraging", "flax_patch");
+        string why;
+        var seen = new List<ActionCompletedInfo>();
+        g.ActionCompleted += seen.Add;
+        Check(g.StartSkill("foraging", patch.Id, out why), "start: " + why);
+        foreach (var u in new[] { f.FailChance / 2, f.FailChance + f.JunkChance / 2, 0.9 })
+        {
+            rng.Value = u;
+            g.Tick(g.ActionSeconds(patch) + 1e-6);
+        }
+        var bank = g.State.Bank;
+        Check(seen.Count == 3 && seen[0].Destroyed && seen[0].Gained.Count == 0 && seen[1].Junk && !seen[2].Junk && !seen[2].Destroyed, "lost, junk, clean");
+        Check(bank.Count("flax") == 1 && bank.Count("weeds") == 1, "one flax, one weeds: " + bank.Count("flax") + "/" + bank.Count("weeds"));
+        Check(g.State.Skill("foraging").Xp == 3 * patch.Xp && g.State.Skill("foraging").GetMasteryXp(patch.Id) == 3 * patch.MasteryXpPerAction, "XP and mastery every pick");
+        var stats = g.State.Stats;
+        Check(stats.Get(Stat.SkillFails("foraging")) == 1 && stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillActions("foraging")) == 3, "counted");
+
+        // Mastered: the same low roll gives the plant.
+        g.State.Skill("foraging").MasteryXp[patch.Id] = XpTable.XpForLevel(clean);
+        rng.Value = 0.0001;
+        g.Tick(g.ActionSeconds(patch) + 1e-6);
+        Check(bank.Count("flax") >= 2 && bank.Count("weeds") == 1 && stats.Get(Stat.SkillFails("foraging")) == 1, "mastered: no junk or loss");
+
+        // Over many picks at mastery 1 the rates come out near the chances (no mastery gain: reset each time).
+        var h = NewGame(9);
+        h.StartSkill("foraging", patch.Id, out why);
+        int picks = 4000;
+        for (int i = 0; i < picks; i++)
+        {
+            h.State.Skill("foraging").MasteryXp[patch.Id] = 0;
+            h.Tick(h.ActionSeconds(patch));
+        }
+        double lost = h.State.Stats.Get(Stat.SkillFails("foraging")) / picks, junk = h.State.Bank.Count("weeds") / (double)picks;
+        Check(Math.Abs(lost - f.FailChance) < 0.03 && Math.Abs(junk - f.JunkChance) < 0.03, "rates " + lost + " / " + junk);
+        // The wiki shows the odds.
+        var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Node, patch.Id), h);
+        Check(page.Sections.Exists(sec => sec.Title == "Picking"), "wiki: Picking section");
     }
 
     static void StyleWeapons()

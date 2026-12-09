@@ -122,14 +122,28 @@ namespace Rovlem
                 if (!info.Preserved) bank.TryRemoveAll(Game.Inputs(Node));
             }
 
-            info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
-            Game.RollDrops(Node.Outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
+            // Foraging: a pick may be destroyed or turn up junk; both fade out with mastery (no roll once gone).
+            var forage = Node.Forage;
+            if (forage != null && forage.Clean(mastery) < 1)
+            {
+                double u = Game.Rng.NextDouble(), fail = forage.Fail(mastery);
+                info.Destroyed = u < fail;
+                info.Junk = !info.Destroyed && u < fail + forage.Junk(mastery);
+            }
+            if (info.Junk) Game.RollDrops(new[] { new Drop(forage.JunkItemId) }, 1, info.Gained);
+            else if (!info.Destroyed)
+            {
+                info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
+                Game.RollDrops(Node.Outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
+            }
 
             var stats = Game.State.Stats;
             stats.Add(Stat.SkillActions(Skill.Id), 1);
             stats.Add(Stat.NodeActions(Node.Id), 1);
             if (info.Doubled) stats.Add(Stat.SkillDoubles(Skill.Id), 1);
             if (info.Preserved) stats.Add(Stat.SkillPreserved(Skill.Id), 1);
+            if (info.Destroyed) stats.Add(Stat.SkillFails(Skill.Id), 1);
+            if (info.Junk) stats.Add(Stat.SkillJunk(Skill.Id), 1);
 
             Game.AddXp(Skill.Id, Node.Xp);
             Game.SpendTotem(TotemKind.Skilling);

@@ -80,6 +80,8 @@ namespace Rovlem
         public string Group { get; set; }
         /// <summary>Pickpocket target (Thieving): success roll, damage and stun on failure. Null for normal nodes.</summary>
         public TheftDef Theft;
+        /// <summary>Foraging plant: chance of junk or a destroyed pick, shrinking with mastery. Null for normal nodes.</summary>
+        public ForageDef Forage;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
         /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is
@@ -223,11 +225,15 @@ namespace Rovlem
             var steps = new List<MasteryStep>();
             var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
             if (theft) first.Add("+" + Format.Percent(GameRules.TheftChancePerMastery) + " pickpocket success per level");
+            if (node.Forage != null)
+                first.Add("Junk " + Format.Percent(node.Forage.JunkChance) + ", lost picks " + Format.Percent(node.Forage.FailChance)
+                    + ": both shrink every level, gone at " + GameRules.ForageCleanMastery);
             steps.Add(new MasteryStep(1, first));
             foreach (int m in Milestones)
             {
                 var lines = new List<string> { "−" + Format.Percent(1 - ActionTimeMultiplier(m)) + " action time" };
                 if (processing && m == 50) lines.Add("Keep materials: +" + Format.Percent(PreserveChance(50)) + " per level");
+                if (node.Forage != null && m == GameRules.ForageCleanMastery) lines.Add("No more junk or lost picks");
                 if (m == 99)
                 {
                     lines.Add(Format.Percent(DoubleChance(99)) + " double output");

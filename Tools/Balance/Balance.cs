@@ -52,6 +52,8 @@ static class Balance
                     double ch = TheftDef.Chance(n, n.LevelRequired, 0);
                     gp *= ch; xp *= ch;
                 }
+                if (n.Forage != null) // a new plant: junk and lost picks
+                    gp = gp * n.Forage.Clean(1) + n.Forage.JunkChance * c.Item(n.Forage.JunkItemId).SellValue;
                 // hours to get from level 1 to this node's level on the skill's best earlier node
                 double prevXp = 0; string via = "";
                 foreach (var m in s.Nodes) if (m.LevelRequired < n.LevelRequired && m.Xp / m.ActionSeconds > prevXp) { prevXp = m.Xp / m.ActionSeconds; via = m.Id; }
