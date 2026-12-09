@@ -2083,8 +2083,9 @@ def bark(outer, inner, mark, glow=None):
 
 
 # Glyph element colours (ContentDb.InscriptionRecipes).
-GLYPHS = {"air": "#8fb4d8", "water": "#4f97d8", "earth": "#7aa04a", "fire": "#ee6a2a", "storm": "#f2d23c",
-          "frost": "#8fe0f0", "void": "#9a5ad8", "soul": "#f06a9a"}
+GLYPHS = {"air": "#8fb4d8", "water": "#4f97d8", "earth": "#7aa04a", "fire": "#ee6a2a",
+          "dust": "#6a5a7a", "mud": "#7a5a3a", "storm": "#f2d23c", "smoke": "#8a8a96", "steam": "#d8e8f0",
+          "magma": "#e0482a", "void": "#9a5ad8", "soul": "#f06a9a"}
 
 
 def glyph(element):
@@ -2112,9 +2113,26 @@ def glyph(element):
             c.poly([(0.48, 0.42), (0.56, 0.60), (0.40, 0.60)], hexc("#ffd36a"))
         elif element == "storm":  # lightning bolt
             c.poly([(0.54, 0.22), (0.34, 0.50), (0.48, 0.50), (0.40, 0.74), (0.64, 0.42), (0.50, 0.42), (0.60, 0.22)], g)
-        elif element == "frost":  # snowflake
-            for (x0, y0), (x1, y1) in (((0.48, 0.24), (0.48, 0.72)), ((0.28, 0.36), (0.68, 0.60)), ((0.28, 0.60), (0.68, 0.36))):
-                c.line([(x0, y0), (x1, y1)], g, w)
+        elif element == "dust":  # a swirl of specks
+            for x, y, r in ((0.34, 0.60, 0.07), (0.48, 0.48, 0.08), (0.60, 0.36, 0.06), (0.62, 0.62, 0.05), (0.38, 0.36, 0.05), (0.50, 0.68, 0.04)):
+                c.circle(x, y, r, g)
+        elif element == "mud":  # a puddle with a bubble
+            c.poly([(0.28, 0.58), (0.40, 0.50), (0.58, 0.50), (0.70, 0.60), (0.56, 0.70), (0.36, 0.70)], g)
+            c.circle(0.50, 0.40, 0.08, g)
+            c.circle(0.52, 0.38, 0.03, shade(tab, 1.12))
+        elif element == "smoke":  # two rising puffs
+            c.circle(0.42, 0.62, 0.12, g)
+            c.circle(0.56, 0.44, 0.10, shade(g, 1.15))
+            c.circle(0.46, 0.30, 0.07, shade(g, 1.25))
+        elif element == "steam":  # wavy rising lines over a drop
+            for x in (0.36, 0.48, 0.60):
+                c.line([(x, 0.62), (x + 0.04, 0.48), (x, 0.36), (x + 0.04, 0.24)], g, w)
+            c.circle(0.48, 0.68, 0.07, hexc("#4f97d8"))
+        elif element == "magma":  # a cracked rock glowing from inside
+            c.circle(0.48, 0.50, 0.20, hexc("#4a2a22"))
+            c.line([(0.36, 0.40), (0.48, 0.52), (0.44, 0.64)], g, w)
+            c.line([(0.48, 0.52), (0.62, 0.46)], g, w)
+            c.circle(0.48, 0.52, 0.04, hexc("#ffd36a"))
         elif element == "void":  # ring around a dark core
             c.circle(0.48, 0.48, 0.18, g)
             c.circle(0.48, 0.48, 0.10, hexc("#1c1428"))

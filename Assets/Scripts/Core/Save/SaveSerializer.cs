@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -194,7 +194,64 @@ namespace Rovlem.Save
                                 stats.Remove(key);
                             }
                 },
+                // v7 -> v8: glyphs come in tiers (basic, combination, top); Frost is gone.
+                [7] = RetireFrost,
             };
+
+        /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
+        /// add into Storm's; an action or queue step on it is dropped, since Storm takes other inputs), daily tasks and
+        /// the Frost Blast spell move to Storm.</summary>
+        static void RetireFrost(Dictionary<string, object> d)
+        {
+            const string item = "glyph_frost", toItem = "glyph_storm", node = "inscribe_frost", toNode = "inscribe_storm";
+            var bank = Json.GetArray(d, "bank");
+            if (bank != null)
+                foreach (var o in bank)
+                {
+                    var e = o as Dictionary<string, object>;
+                    if (e != null && Json.GetString(e, "id") == item) e["id"] = toItem;
+                }
+            var a = Json.GetObject(d, "action");
+            if (a != null && Json.GetString(a, "node") == node) d.Remove("action");
+            var active = Json.GetObject(d, "queueActive");
+            if (active != null && Json.GetString(active, "node") == node) d.Remove("queueActive");
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) queue.RemoveAll(o => Json.GetString(o as Dictionary<string, object>, "node") == node);
+            var skills = Json.GetObject(d, "skills");
+            var insc = skills != null ? Json.GetObject(skills, "inscription") : null;
+            var mastery = insc != null ? Json.GetObject(insc, "mastery") : null;
+            if (mastery != null) AddInto(mastery, node, toNode);
+            var mats = Json.GetObject(d, "materials");
+            if (mats != null) mats.Remove(node);
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var key in new List<string>(stats.Keys))
+                {
+                    if (key.EndsWith("." + item, StringComparison.Ordinal)) AddInto(stats, key, key.Substring(0, key.Length - item.Length) + toItem);
+                    else if (key.EndsWith("." + node, StringComparison.Ordinal)) AddInto(stats, key, key.Substring(0, key.Length - node.Length) + toNode);
+                }
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null)
+                foreach (var o in tasks)
+                {
+                    var e = o as Dictionary<string, object>;
+                    var t = e != null ? Json.GetString(e, "target") : null;
+                    if (t == item) e["target"] = toItem;
+                    else if (t == node) e["target"] = toNode;
+                }
+            var combat = Json.GetObject(d, "combat");
+            if (combat != null && Json.GetString(combat, "spell") == "frost_blast") combat["spell"] = "storm_blast";
+        }
+
+        /// <summary>Adds the number at <paramref name="from"/> into <paramref name="to"/> and removes <paramref name="from"/>.</summary>
+        static void AddInto(Dictionary<string, object> d, string from, string to)
+        {
+            object v, prev;
+            if (!d.TryGetValue(from, out v)) return;
+            d[to] = (d.TryGetValue(to, out prev) ? Num(prev) : 0) + Num(v);
+            d.Remove(from);
+        }
 
         /// <summary>v6 -> v7: retired bark ids and what they became.</summary>
         static readonly Dictionary<string, string> OldBark = new Dictionary<string, string>

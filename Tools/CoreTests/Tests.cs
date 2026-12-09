@@ -116,7 +116,7 @@ static class Tests
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
-        Run("Inscription: any bark, better bark makes more glyphs, pick is saved", InscriptionBark);
+        Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff plus glyphs hits harder and truer; out of glyphs, plain staff", GlyphSpells);
 
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
@@ -2868,40 +2868,81 @@ static class Tests
         }
         var craft = content.Node("crafting", "craft_bark_inscription");
         Check(craft != null && craft.Inputs[0].ItemId == "bark_basic" && craft.Outputs[0].ItemId == "bark_inscription" && craft.Xp > 0, "Crafting turns basic bark into inscription bark");
-        Check(ContentDb.Barks.Length == 3 && ContentDb.Barks[0].ItemId == "bark_birch" && ContentDb.Barks[1].ItemId == "bark_inscription"
-            && ContentDb.Barks[2].ItemId == "bark_silver", "Inscription takes birch, inscription bark and silverbark");
+        Check(ContentDb.Barks.Length == 2 && ContentDb.Barks[0].ItemId == "bark_birch" && ContentDb.Barks[1].ItemId == "bark_inscription",
+            "basic glyphs take birch or inscription bark");
         int prevYield = 0;
         foreach (var b in ContentDb.Barks)
         {
             Check(content.IsMaterial(b.ItemId) && b.Yield > prevYield, b.ItemId + " is a material and beats the bark before");
             prevYield = b.Yield;
         }
-        foreach (var s in content.Skill("inscription").Nodes)
-            Check(s.Materials.Count == ContentDb.Barks.Length && s.Inputs[0].ItemId == "bark_birch", s.Id + " takes any of the barks");
+        Check(content.IsMaterial("bark_silver") && silver.LevelRequired == 35, "silverbark tree at Woodcutting 35");
 
-        // Fire needs 2 bark: 1 birch isn't enough; silverbark makes 4 glyphs per action until it runs out.
+        // Tiers: basic glyphs from bark; every other glyph binds two lower glyphs with 1 Silverbark, 2 of each for 2.
+        var basics = new HashSet<string> { "glyph_air", "glyph_water", "glyph_earth", "glyph_fire" };
+        var combos = new HashSet<string> { "glyph_dust", "glyph_mud", "glyph_storm", "glyph_smoke", "glyph_steam", "glyph_magma" };
+        var made = new HashSet<string>();
+        foreach (var n in content.Skill("inscription").Nodes)
+        {
+            string outId = n.Outputs[0].ItemId;
+            if (basics.Contains(outId))
+                Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch", n.Id + " takes any bark");
+            else
+            {
+                var lower = combos.Contains(outId) ? basics : combos;
+                Check(n.Materials.Count == 0 && n.Inputs.Count == 3 && n.Inputs[0].ItemId == "bark_silver" && n.Outputs[0].Min == 2
+                    && lower.Contains(n.Inputs[1].ItemId) && lower.Contains(n.Inputs[2].ItemId) && n.Inputs[1].ItemId != n.Inputs[2].ItemId
+                    && made.Contains(n.Inputs[1].ItemId) && made.Contains(n.Inputs[2].ItemId), n.Id + " binds two lower glyphs, unlocked before it");
+            }
+            made.Add(outId);
+        }
+        Check(made.Count == 12 && made.IsSupersetOf(combos) && made.Contains("glyph_void") && made.Contains("glyph_soul"), "4 basic, 6 combination, 2 top glyphs");
+
+        // Inscription bark makes 2 Fire Glyphs per action, birch 1; the pick is saved.
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); // no doubles or keeps
-        g.State.Skill("inscription").Xp = XpTable.XpForLevel(30);
+        g.State.Skill("inscription").Xp = XpTable.XpForLevel(50);
         g.State.Bank.Add("bark_birch", 1);
-        g.State.Bank.Add("bark_silver", 4);
+        g.State.Bank.Add("bark_inscription", 2);
         var fire = content.Node("inscription", "inscribe_fire");
         string why;
         Check(g.Material(fire).ItemId == "bark_birch" && g.Yield(fire) == 1, "first bark by default");
-        Check(!g.StartSkill("inscription", "inscribe_fire", out why), "1 birch bark isn't enough");
-        Check(!g.SetMaterial("inscription", "inscribe_fire", "log_oak") && !g.SetMaterial("inscription", "inscribe_fire", "bark_basic")
-            && !g.SetMaterial("inscription", "nope", "bark_silver"), "only real options (basic bark must be crafted first)");
-        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_silver") && g.Yield(fire) == 4, "pick silverbark");
-        Check(g.StartSkill("inscription", "inscribe_fire", out why), "start with silverbark: " + why);
-        g.Tick(fire.ActionSeconds + 0.01);
-        Check(g.State.Bank.Count("glyph_fire") == 4 && g.State.Bank.Count("bark_silver") == 2 && g.State.Bank.Count("bark_birch") == 1, "4 glyphs for 2 silverbark");
+        Check(!g.SetMaterial("inscription", "inscribe_fire", "bark_basic") && !g.SetMaterial("inscription", "inscribe_fire", "bark_silver")
+            && !g.SetMaterial("inscription", "inscribe_steam", "bark_birch"), "only real options (basic bark is crafted first; combinations take silverbark)");
+        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_inscription") && g.Yield(fire) == 2, "pick inscription bark");
+        Check(g.StartSkill("inscription", "inscribe_fire", out why), "start: " + why);
+        g.Tick(fire.ActionSeconds * 2 + 0.01);
+        Check(g.State.Bank.Count("glyph_fire") == 4 && g.State.Bank.Count("bark_inscription") == 0 && g.State.Bank.Count("bark_birch") == 1, "2 glyphs per inscription bark");
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         string pick;
-        Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_silver", "the pick is saved");
+        Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_inscription", "the pick is saved");
         g.Tick(fire.ActionSeconds + 0.01);
-        Check(g.State.Bank.Count("glyph_fire") == 8 && g.IsIdle, "stops when the picked bark runs out (birch is left)");
+        Check(g.IsIdle, "stops when the picked bark runs out (birch is left)");
         var t = new DailyTask { Kind = DailyKind.Make, SkillId = "inscription", TargetId = "glyph_fire", Amount = 100 };
-        Check(Dailies.MissingMaterials(g, t) == "Silverbark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
+        Check(Dailies.MissingMaterials(g, t) == "Inscription Bark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
         Check(g.SetMaterial("inscription", "inscribe_fire", "bark_birch") && !g.State.NodeMaterials.ContainsKey("inscribe_fire"), "the default needs no save entry");
+
+        // Steam: 1 silverbark + 2 water + 2 fire make 2 steam.
+        g.State.Bank.Add("bark_silver", 1); g.State.Bank.Add("glyph_water", 2);
+        Check(g.StartSkill("inscription", "inscribe_steam", out why), "bind steam: " + why);
+        var steam = content.Node("inscription", "inscribe_steam");
+        g.Tick(steam.ActionSeconds + 0.01);
+        Check(g.State.Bank.Count("glyph_steam") == 2 && g.State.Bank.Count("glyph_fire") == 2 && g.State.Bank.Count("glyph_water") == 0
+            && g.State.Bank.Count("bark_silver") == 0 && g.IsIdle, "2 steam from silverbark, water and fire");
+
+        // v7 saves: Frost glyphs, the Frost recipe and Frost Blast move to Storm.
+        var v7 = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
+        v7["version"] = 7L;
+        v7["bank"] = new List<object> { new Dictionary<string, object> { { "id", "glyph_frost" }, { "n", 3L } }, new Dictionary<string, object> { { "id", "glyph_storm" }, { "n", 2L } } };
+        v7["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "inscription" }, { "node", "inscribe_frost" } };
+        v7["skills"] = new Dictionary<string, object> { { "inscription", new Dictionary<string, object> { { "xp", 100.0 },
+            { "mastery", new Dictionary<string, object> { { "inscribe_frost", 50.0 }, { "inscribe_storm", 25.0 } } } } } };
+        v7["stats"] = new Dictionary<string, object> { { Stat.ItemGained("glyph_frost"), 3.0 }, { Stat.NodeActions("inscribe_frost"), 4.0 } };
+        ((Dictionary<string, object>)v7["combat"])["spell"] = "frost_blast";
+        var v8 = SaveSerializer.FromJson(Json.Write(v7));
+        Check(v8.Bank.Count("glyph_storm") == 5 && v8.Bank.Count("glyph_frost") == 0, "frost glyphs became storm");
+        Check(v8.CurrentAction == null && v8.Skill("inscription").MasteryXp["inscribe_storm"] == 75, "frost action dropped, mastery added to storm");
+        Check(v8.Stats.Get(Stat.ItemGained("glyph_storm")) == 3 && v8.Stats.Get(Stat.NodeActions("inscribe_storm")) == 4, "frost stats moved");
+        Check(v8.SpellId == "storm_blast", "Frost Blast became Storm Blast");
 
         // v6 saves: Oak/Yew Bark become Inscription Bark, Elder Bark Silverbark (bank, picks, stats).
         var old = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
@@ -2994,7 +3035,7 @@ static class Tests
 
     static void GlyphSpells()
     {
-        Check(content.SpellList.Count == 8 && content.SpellList[0].Id == "air_bolt" && content.SpellList[0].Level == 1, "8 spells from Air Bolt");
+        Check(content.SpellList.Count == 12 && content.SpellList[0].Id == "air_bolt" && content.SpellList[0].Level == 1, "12 spells from Air Bolt");
         foreach (var it in content.ItemList) if (it.Id.StartsWith("glyph_")) Check(content.IsMaterial(it.Id), it.Id + " is used by a spell");
 
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 }); // every attack hits for max
@@ -3037,8 +3078,8 @@ static class Tests
         // Wiki: Magic lists the spells; a glyph says which spells use it.
         var w = new Wiki(content);
         bool spells = false;
-        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 8;
-        Check(spells, "Magic wiki lists 8 spells");
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 12;
+        Check(spells, "Magic wiki lists 12 spells");
     }
 
     static void ForagingFlax()
