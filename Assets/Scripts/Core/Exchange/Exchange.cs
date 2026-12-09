@@ -21,6 +21,27 @@ namespace Rovlem
         public const double PressureHalfLifeSeconds = 2 * 3600;
         public const double MinPressureFactor = 0.5, MaxPressureFactor = 1.5;
 
+        /// <summary>Most units of an item on sale at once.</summary>
+        public const int StockCap = 500;
+        /// <summary>Time for an emptied stock to fill back up to the cap.</summary>
+        public const double RestockSeconds = 4 * 3600;
+        /// <summary>Shortages come in windows this long; each window an item has <see cref="ShortageChance"/> to be gone.</summary>
+        public const double ShortageWindowSeconds = 3 * 3600;
+        public const double ShortageChance = 0.12;
+
+        /// <summary>Units restocked per second.</summary>
+        public static double RestockPerSecond { get { return StockCap / RestockSeconds; } }
+
+        /// <summary>When the shortage covering <paramref name="utc"/> ends, or null if the item is in supply then.
+        /// A pure function of item and time, like prices.</summary>
+        public static DateTime? ShortageEnds(string itemId, DateTime utc)
+        {
+            double w = Math.Floor((utc - Epoch).TotalSeconds / ShortageWindowSeconds);
+            double roll = (Knot(Hash(itemId) ^ 0x51ed270bu, (long)w) + 1) / 2;
+            if (roll >= ShortageChance) return null;
+            return Epoch.AddSeconds((w + 1) * ShortageWindowSeconds);
+        }
+
         static readonly DateTime Epoch = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         /// <summary>Items traded: the main output of each level 1 gathering node (no thieving), in content order.</summary>

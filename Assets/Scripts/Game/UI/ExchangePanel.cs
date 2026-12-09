@@ -20,7 +20,8 @@ namespace Rovlem.Unity.UI
         {
             public string ItemId;
             public VisualElement Root;
-            public Label Sell, Buy, Trend, Owned;
+            public Label Sell, Buy, Trend, Owned, Stock;
+            public readonly List<Button> BuyButtons = new List<Button>();
         }
 
         readonly Game game;
@@ -68,6 +69,10 @@ namespace Rovlem.Unity.UI
             info.Add(Ui.Text(item.Name, "exchange-name"));
             r.Owned = Ui.Text("", "dim", "exchange-owned");
             info.Add(r.Owned);
+            r.Stock = Ui.Text("", "small", "exchange-stock");
+            info.Add(r.Stock);
+            HoverCard.Hint(r.Stock, "Units on sale. Bought stock refills in about " + Format.Duration(Exchange.RestockSeconds)
+                + "; now and then an item runs out for a few hours.");
             r.Root.Add(info);
 
             var prices = Ui.Div("exchange-prices");
@@ -88,9 +93,10 @@ namespace Rovlem.Unity.UI
             sellRow.Add(Ui.Btn("Sell 100", () => Sell(itemId, 100), "btn-small"));
             sellRow.Add(Ui.Btn("Sell all", () => Sell(itemId, long.MaxValue), "btn-small"));
             var buyRow = Ui.Div("row");
-            buyRow.Add(Ui.Btn("Buy 1", () => Buy(itemId, 1), "btn-small"));
-            buyRow.Add(Ui.Btn("Buy 100", () => Buy(itemId, 100), "btn-small"));
-            buyRow.Add(Ui.Btn("Buy max", () => Buy(itemId, long.MaxValue), "btn-small"));
+            r.BuyButtons.Add(Ui.Btn("Buy 1", () => Buy(itemId, 1), "btn-small"));
+            r.BuyButtons.Add(Ui.Btn("Buy 100", () => Buy(itemId, 100), "btn-small"));
+            r.BuyButtons.Add(Ui.Btn("Buy max", () => Buy(itemId, long.MaxValue), "btn-small"));
+            foreach (var b in r.BuyButtons) buyRow.Add(b);
             actions.Add(sellRow);
             actions.Add(buyRow);
             r.Root.Add(actions);
@@ -113,6 +119,7 @@ namespace Rovlem.Unity.UI
         {
             long got = game.ExchangeBuy(itemId, count);
             if (got > 0) toasts.Show("Bought " + Format.Whole(got) + " " + game.Content.Item(itemId).Name, "toast-info", null, Art.Item(itemId));
+            else if (game.ExchangeStock(itemId) <= 0) toasts.Show("Out of stock", "toast-info");
             else toasts.Show("Not enough coins", "toast-info");
             nextUpdate = 0;
         }
@@ -140,6 +147,14 @@ namespace Rovlem.Unity.UI
                 r.Trend.EnableInClassList("up", change >= 0);
                 r.Trend.EnableInClassList("down", change < 0);
                 Ui.SetText(r.Owned, "In bank: " + Format.Whole(game.State.Bank.Count(r.ItemId)));
+                long stock = game.ExchangeStock(r.ItemId);
+                var ends = game.ExchangeShortageEnds(r.ItemId);
+                if (ends != null)
+                    Ui.SetText(r.Stock, "Out of stock · back in " + Format.Duration(Math.Max(60, (ends.Value - game.Now()).TotalSeconds)));
+                else Ui.SetText(r.Stock, "Stock: " + Format.Whole(stock) + " / " + Format.Whole(Exchange.StockCap));
+                r.Stock.EnableInClassList("empty", stock <= 0);
+                r.Root.EnableInClassList("shortage", ends != null);
+                foreach (var b in r.BuyButtons) b.SetEnabled(stock > 0);
             }
             if (selected == null) return;
             Ui.SetText(chartTitle, game.Content.Item(selected).Name + ": market price, last 24 hours");

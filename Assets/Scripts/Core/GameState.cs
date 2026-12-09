@@ -112,6 +112,8 @@ namespace Rovlem
         public readonly Dictionary<string, ForemanState> Foremen = new Dictionary<string, ForemanState>();
         /// <summary>Exchange: your recent trades' pull on each item's price, in units (+ sold, - bought). Fades over time.</summary>
         public readonly Dictionary<string, double> ExchangePressure = new Dictionary<string, double>();
+        /// <summary>Exchange: units bought that haven't restocked yet, by item. Refills over time.</summary>
+        public readonly Dictionary<string, double> ExchangeTaken = new Dictionary<string, double>();
 
         public double OvertimeLeft(string skillId)
         {

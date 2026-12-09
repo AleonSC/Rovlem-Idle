@@ -63,6 +63,7 @@ static class Tests
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
+        Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
@@ -130,6 +131,7 @@ static class Tests
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
+        Run("ItemGained fires for gains, not moves", ItemGainedEvent);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -1296,7 +1298,9 @@ static class Tests
         Check(Exchange.Multiplier("flax", T0) != Exchange.Multiplier("ore_tin", T0), "each item has its own curve");
 
         var g = NewGame();
-        g.Now = () => T0;
+        var inSupply = T0;
+        while (Exchange.ShortageEnds("flax", inSupply) != null) inSupply = inSupply.AddHours(1);
+        g.Now = () => inSupply;
         var flax = content.Item("flax");
         Check(g.ExchangeBuyPrice("flax") > g.ExchangeSellPrice("flax"), "buying costs more than selling");
         Check(g.ExchangeBuyPrice("flax") > flax.SellValue, "buying never undercuts the bank's sell price");
@@ -1326,6 +1330,46 @@ static class Tests
         Check(got > 0 && got < 10 && g.State.Coins >= 0, "buy only what you can afford: " + got);
         g.State.LockedItems.Add("flax");
         Check(g.ExchangeSell("flax", 1) == 0, "locked items aren't sold");
+    }
+
+    static void ExchangeStock()
+    {
+        // Shortages: some windows, not most, and each ends at its window's end.
+        int shortHours = 0, hours = 24 * 60;
+        for (int h = 0; h < hours; h++)
+        {
+            var t = T0.AddHours(h);
+            var end = Exchange.ShortageEnds("ore_copper", t);
+            if (end == null) continue;
+            shortHours++;
+            Check(end.Value > t && (end.Value - t).TotalSeconds <= Exchange.ShortageWindowSeconds, "shortage ends within its window");
+            Check(Exchange.ShortageEnds("ore_copper", end.Value.AddSeconds(-1)) == end, "same shortage until it ends");
+        }
+        Check(shortHours > 0 && shortHours < hours * 0.3, "shortages happen sometimes: " + shortHours + "/" + hours + "h");
+
+        var g = NewGame();
+        var now = T0;
+        while (Exchange.ShortageEnds("ore_copper", now) != null) now = now.AddHours(1);
+        g.Now = () => now;
+        g.State.Bank.Add("coins", 1000000);
+        Check(g.ExchangeStock("ore_copper") == Exchange.StockCap, "starts full");
+        Check(g.ExchangeBuy("ore_copper", 100000) == Exchange.StockCap, "can't buy past the cap");
+        Check(g.ExchangeStock("ore_copper") == 0 && g.ExchangeBuy("ore_copper", 1) == 0, "sold out");
+        Check(g.ExchangeStock("ore_tin") == Exchange.StockCap || g.ExchangeShortageEnds("ore_tin") != null, "stock is per item");
+
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Math.Abs(back.ExchangeTaken["ore_copper"] - Exchange.StockCap) < 1e-6, "stock saved");
+        g.Tick(Exchange.RestockSeconds / 2);
+        Check(Math.Abs(g.ExchangeStock("ore_copper") - Exchange.StockCap / 2) <= 1, "half restocked: " + g.ExchangeStock("ore_copper"));
+        g.Tick(Exchange.RestockSeconds);
+        Check(g.ExchangeStock("ore_copper") == Exchange.StockCap && !g.State.ExchangeTaken.ContainsKey("ore_copper"), "fully restocked");
+
+        // In a shortage nothing can be bought; selling still works.
+        var shortAt = T0;
+        while (Exchange.ShortageEnds("ore_copper", shortAt) == null) shortAt = shortAt.AddHours(1);
+        g.Now = () => shortAt;
+        Check(g.ExchangeStock("ore_copper") == 0 && g.ExchangeBuy("ore_copper", 1) == 0, "nothing to buy in a shortage");
+        Check(g.ExchangeSell("ore_copper", 10) > 0, "can still sell in a shortage");
     }
 
     static void ContentArt()
@@ -2549,6 +2593,26 @@ static class Tests
             "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
             "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
             Check(errors.Contains(want), "expected: " + want);
+    }
+
+    static void ItemGainedEvent()
+    {
+        var g = NewGame();
+        var got = new Dictionary<string, long>();
+        g.ItemGained += (id, n) => { long c; got.TryGetValue(id, out c); got[id] = c + n; };
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+        g.Tick(30);
+        g.StopAction();
+        long logs = g.State.Bank.Count("log_normal");
+        Check(logs > 0 && got.ContainsKey("log_normal") && got["log_normal"] == logs, "every log reported: " + logs);
+        long coins = g.SellItem("log_normal", 1);
+        Check(coins > 0 && got.ContainsKey(ItemIds.Coins) && got[ItemIds.Coins] == coins, "sale coins reported");
+
+        got.Clear();
+        g.State.Bank.Add("bronze_sword", 2);
+        Check(g.Equip("bronze_sword", out why) && g.Equip("bronze_sword", out why) && g.Unequip(EquipSlot.Weapon), "equip moves");
+        Check(got.Count == 0, "equip moves aren't gains");
     }
 
     static void GearEquip()

@@ -99,6 +99,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
   Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
   don't count as obtained. Saved as `"exchange"` (pressure only; additive). The panel shows a 24h price chart.
+  **Stock**: at most `Exchange.StockCap` (500) of each item is on sale; what you buy refills over
+  `RestockSeconds` (4h) in `Tick` (saved as `"exchangeTaken"`, additive). In each 3h window an item has a 12% chance
+  of a **shortage** (none to buy, selling still works), a pure function of item and time like prices.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
   live play, so offline and online give the same results. Dates (daily reset, achievement and pet dates) follow
@@ -212,7 +215,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
   - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 15,
-    50K, after the 2nd worker; `Game.Foreman.cs`): pick a node on the Foreman card (Shop, under Overtime) and the crew
+    50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
     mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the

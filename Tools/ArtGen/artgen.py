@@ -1438,18 +1438,34 @@ def gear_sword(metal):
     return draw
 
 
-def gear_helmet(metal):
+def _plate_palette(metal):
     m = hexc(metal)
+    return m, shade(m, 1.45), shade(m, 0.78), shade(m, 0.58)
+
+
+def gear_helmet(metal):
+    """Great helm with a T visor, breathing holes, centre ridge, rivets, flared rim and a red plume."""
+    m, hi, lo, dk = _plate_palette(metal)
+    ink, red = (28, 22, 18, 255), hexc("#c2483f")
 
     def draw(c):
-        c.ellipse(0.18, 0.20, 0.82, 0.84, m)  # dome
-        c.rect(0.18, 0.52, 0.82, 0.84, m)
-        c.ellipse(0.50, 0.20, 0.82, 0.84, shade(m, 0.8))
-        c.rect(0.50, 0.52, 0.82, 0.84, shade(m, 0.8))
-        c.rect(0.30, 0.50, 0.70, 0.58, (28, 22, 18, 255))  # eye slit
-        c.rect(0.47, 0.50, 0.53, 0.76, shade(m, 0.65))  # nose guard
-        c.line([(0.50, 0.16), (0.50, 0.34)], shade(m, 1.35), 0.05)  # crest ridge
-        c.ellipse(0.26, 0.26, 0.40, 0.40, shade(m, 1.4))
+        c.poly([(0.46, 0.12), (0.56, -0.02), (0.86, 0.04), (0.92, 0.20), (0.70, 0.14), (0.54, 0.16)], red)  # plume
+        c.poly([(0.56, 0.08), (0.86, 0.06), (0.90, 0.18), (0.70, 0.12)], shade(red, 0.75))
+        c.ellipse(0.18, 0.10, 0.82, 0.62, m)  # dome
+        c.rect(0.18, 0.36, 0.82, 0.86, m)
+        c.ellipse(0.50, 0.10, 0.82, 0.62, lo)
+        c.rect(0.50, 0.36, 0.82, 0.86, lo)
+        c.poly([(0.18, 0.80), (0.82, 0.80), (0.76, 0.90), (0.24, 0.90)], dk)  # flared rim
+        c.line([(0.50, 0.08), (0.50, 0.86)], hi, 0.04)  # ridge
+        c.line([(0.52, 0.10), (0.52, 0.86)], dk, 0.015)
+        c.rect(0.24, 0.42, 0.76, 0.50, ink)  # eye slit
+        c.rect(0.46, 0.42, 0.54, 0.70, ink)  # breath slot
+        for x in (0.30, 0.36):
+            for y in (0.60, 0.68):
+                c.rect(x, y, x + 0.03, y + 0.03, ink)  # breathing holes
+        c.ellipse(0.26, 0.16, 0.40, 0.32, hi)  # shine
+        for x, y in ((0.24, 0.56), (0.24, 0.74), (0.76, 0.56), (0.76, 0.74)):
+            c.circle(x, y, 0.022, hi)  # rivets
     return draw
 
 
@@ -1468,29 +1484,50 @@ def gear_shield(metal, face=None, boss=None):
 
 
 def gear_platelegs(metal):
-    m = hexc(metal)
+    """Hip plate with a belt and buckle, thigh plates, round knee cops, greaves and pointed feet."""
+    m, hi, lo, dk = _plate_palette(metal)
 
     def draw(c):
-        c.rect(0.24, 0.14, 0.76, 0.30, shade(m, 0.75))  # belt
-        c.rect(0.24, 0.20, 0.76, 0.24, hexc("#6b4426"))
-        c.poly([(0.24, 0.28), (0.48, 0.28), (0.46, 0.90), (0.26, 0.90)], m)
-        c.poly([(0.52, 0.28), (0.76, 0.28), (0.74, 0.90), (0.54, 0.90)], shade(m, 0.8))
-        c.ellipse(0.28, 0.52, 0.44, 0.64, shade(m, 1.3))  # knee plates
-        c.ellipse(0.56, 0.52, 0.72, 0.64, shade(m, 1.05))
+        c.rect(0.22, 0.10, 0.78, 0.30, m)  # hip plate
+        c.rect(0.50, 0.10, 0.78, 0.30, lo)
+        c.rect(0.22, 0.10, 0.78, 0.16, hexc("#6b4426"))  # belt
+        c.rect(0.46, 0.09, 0.54, 0.17, hexc("#d9a83f"))  # buckle
+        for side in (0, 1):
+            f = (lambda pts: pts) if side == 0 else (lambda pts: [(1 - x, y) for x, y in pts])
+            col = m if side == 0 else lo
+            c.poly(f([(0.24, 0.30), (0.46, 0.30), (0.45, 0.54), (0.27, 0.54)]), col)  # thigh
+            c.poly(f([(0.28, 0.60), (0.44, 0.60), (0.43, 0.84), (0.29, 0.84)]), col)  # greave
+            kx = 0.36 if side == 0 else 0.64
+            c.circle(kx, 0.57, 0.075, dk)  # knee cop
+            c.circle(kx, 0.56, 0.06, col)
+            c.circle(kx - 0.02, 0.54, 0.025, hi)
+            c.poly(f([(0.28, 0.84), (0.44, 0.84), (0.44, 0.92), (0.14, 0.92), (0.20, 0.86)]), dk if side else lo)  # foot
+        c.line([(0.48, 0.30), (0.50, 0.40), (0.52, 0.30)], (28, 22, 18, 255), 0.02)  # crotch seam
+        c.line([(0.31, 0.32), (0.31, 0.50)], hi, 0.025)
+        c.line([(0.32, 0.64), (0.32, 0.80)], hi, 0.025)
     return draw
 
 
 def gear_platebody(metal):
-    m = hexc(metal)
+    """Cuirass: domed pauldrons, a dark neck opening, ridged chest and two fauld bands."""
+    m, hi, lo, dk = _plate_palette(metal)
 
     def draw(c):
-        c.poly([(0.10, 0.22), (0.30, 0.14), (0.70, 0.14), (0.90, 0.22), (0.84, 0.46), (0.74, 0.42),
-                (0.72, 0.88), (0.28, 0.88), (0.26, 0.42), (0.16, 0.46)], m)
-        c.poly([(0.50, 0.14), (0.70, 0.14), (0.90, 0.22), (0.84, 0.46), (0.74, 0.42), (0.72, 0.88), (0.50, 0.88)], shade(m, 0.8))
-        c.poly([(0.38, 0.14), (0.50, 0.26), (0.62, 0.14)], (28, 22, 18, 255))  # neck
-        c.line([(0.50, 0.30), (0.50, 0.84)], shade(m, 0.62), 0.03)
-        c.line([(0.30, 0.62), (0.70, 0.62)], shade(m, 0.62), 0.03)
-        c.ellipse(0.30, 0.30, 0.44, 0.44, shade(m, 1.35))
+        c.ellipse(0.06, 0.14, 0.40, 0.46, m)  # pauldrons
+        c.ellipse(0.60, 0.14, 0.94, 0.46, lo)
+        c.ellipse(0.06, 0.32, 0.40, 0.48, dk)
+        c.ellipse(0.60, 0.32, 0.94, 0.48, dk)
+        c.ellipse(0.12, 0.18, 0.24, 0.28, hi)
+        c.poly([(0.26, 0.18), (0.74, 0.18), (0.76, 0.64), (0.24, 0.64)], m)  # torso
+        c.poly([(0.50, 0.18), (0.74, 0.18), (0.76, 0.64), (0.50, 0.64)], lo)
+        c.poly([(0.38, 0.14), (0.62, 0.14), (0.58, 0.24), (0.42, 0.24)], (28, 22, 18, 255))  # neck
+        c.line([(0.50, 0.26), (0.50, 0.62)], hi, 0.035)  # ridge
+        c.poly([(0.30, 0.26), (0.42, 0.28), (0.40, 0.46), (0.30, 0.44)], hi)  # shine
+        c.poly([(0.24, 0.64), (0.76, 0.64), (0.78, 0.76), (0.22, 0.76)], dk)  # fauld
+        c.poly([(0.24, 0.64), (0.50, 0.64), (0.50, 0.76), (0.22, 0.76)], lo)
+        c.poly([(0.22, 0.76), (0.78, 0.76), (0.80, 0.88), (0.20, 0.88)], lo)
+        c.poly([(0.22, 0.76), (0.50, 0.76), (0.50, 0.88), (0.20, 0.88)], m)
+        c.line([(0.26, 0.64), (0.74, 0.64)], dk, 0.025)
     return draw
 
 
