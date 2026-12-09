@@ -80,7 +80,7 @@ namespace Rovlem
         public string Group { get; set; }
         /// <summary>Pickpocket target (Thieving): success roll, damage and stun on failure. Null for normal nodes.</summary>
         public TheftDef Theft;
-        /// <summary>Foraging plant: chance of junk or a destroyed pick, shrinking with mastery. Null for normal nodes.</summary>
+        /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with mastery. Null for normal nodes.</summary>
         public ForageDef Forage;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
@@ -226,14 +226,13 @@ namespace Rovlem
             var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
             if (theft) first.Add("+" + Format.Percent(GameRules.TheftChancePerMastery) + " pickpocket success per level");
             if (node.Forage != null)
-                first.Add("Junk " + Format.Percent(node.Forage.JunkChance) + ", lost picks " + Format.Percent(node.Forage.FailChance)
-                    + ": both shrink every level, gone at " + GameRules.ForageCleanMastery);
+                first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until mastery " + GameRules.ForageCleanMastery);
             steps.Add(new MasteryStep(1, first));
             foreach (int m in Milestones)
             {
                 var lines = new List<string> { "−" + Format.Percent(1 - ActionTimeMultiplier(m)) + " action time" };
                 if (processing && m == 50) lines.Add("Keep materials: +" + Format.Percent(PreserveChance(50)) + " per level");
-                if (node.Forage != null && m == GameRules.ForageCleanMastery) lines.Add("No more junk or lost picks");
+                if (node.Forage != null && m == GameRules.ForageCleanMastery) lines.Add("No more junk: every pick succeeds");
                 if (m == 99)
                 {
                     lines.Add(Format.Percent(DoubleChance(99)) + " double output");

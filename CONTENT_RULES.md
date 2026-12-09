@@ -99,9 +99,10 @@ pass. Finish the content instead.
       ("Bronze": the bar and everything made from it). A skill's nodes all have one or none do (`Validate` checks).
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
-- [ ] Foraging plants: give the node a `ForageDef` (junk item, junk and lost-pick chance at mastery 1; both reach 0 at
-      `GameRules.ForageCleanMastery`). Gathering nodes only, chances add up to under 100% (`Validate()` checks). The
-      junk item counts as a source for the wiki and completion log.
+- [ ] Foraging plants: give the node a `ForageDef` (junk item and junk chance at mastery 1; it reaches 0 at
+      `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
+      loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source
+      for the wiki and completion log.
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
 - [ ] Art:

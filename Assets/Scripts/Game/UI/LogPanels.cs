@@ -332,7 +332,7 @@ namespace Rovlem.Unity.UI
             Row(gen, "Overtime booked", () => Format.Whole(s.Get(Stat.OvertimeShifts)) + "h");
             Row(gen, "Coins paid for overtime", () => Format.Whole(s.Get(Stat.OvertimeCoins)));
             Row(gen, "Clicks", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)));
-            Row(gen, "Foraging junk / lost picks", () => Format.Whole(Sum("skill.junk.")) + " / " + Format.Whole(s.Get(Stat.SkillFails("foraging"))));
+            Row(gen, "Foraging junk", () => Format.Whole(Sum("skill.junk.")));
             Row(gen, "Pets found", () => st.Pets.Count + " / " + c.PetList.Count);
             Row(gen, "Completion", () => LogUi.Pct(Completion.Of(c, st).Overall.Fraction));
 

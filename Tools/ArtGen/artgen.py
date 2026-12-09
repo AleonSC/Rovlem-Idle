@@ -2727,18 +2727,6 @@ def ui_assets():
             if ch != ".":
                 heart.putpixel((x, y), {"R": hexc("#c9566b"), "D": hexc("#93384b"), "W": hexc("#f3a3b0")}[ch])
     heart.save(os.path.join(d, "icon_hit.png"))
-    # Foraging stat icons (node cards): 7x7 junk weed (junk chance) and red cross (lost pick chance).
-    for name, rows, pal in (
-            ("icon_junk", ["...G...", ".G.G.G.", "..GGG..", "G.DGD.G", ".GGGGG.", "..BBB..", ".BBBBB."],
-             {"G": hexc("#8a9a5a"), "D": hexc("#5f6a3a"), "B": hexc("#6a5038")}),
-            ("icon_lost", ["R.....R", "RR...RD", ".RR.RD.", "..RRD..", ".RRDRR.", "RRD..RR", "RD....R"],
-             {"R": hexc("#d85a4a"), "D": hexc("#93384b")})):
-        icon = Image.new("RGBA", (7, 7))
-        for y, row in enumerate(rows):
-            for x, ch in enumerate(row):
-                if ch != ".":
-                    icon.putpixel((x, y), pal[ch])
-        icon.save(os.path.join(d, name + ".png"))
 
 
 # ---------------------------------------------------------------- background tiles

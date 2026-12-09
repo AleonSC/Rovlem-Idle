@@ -719,7 +719,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .theft-icon { width: 14px; height: 14px; margin-right: 4px; }
 .theft-success { font-size: 11px; -unity-font-style: bold; color: var(--good); }
 .theft-hit { font-size: 11px; -unity-font-style: bold; color: var(--danger-bright); }
-.forage-junk { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }

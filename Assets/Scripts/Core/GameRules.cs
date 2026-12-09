@@ -44,7 +44,7 @@ namespace Rovlem
         /// <summary>Average hours of training a skill to find its pet (chance per action scales with action time).</summary>
         public const double PetAverageHours = 30;
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
-        // Foraging (ForageDef): junk and lost picks shrink to nothing at this node mastery.
+        // Foraging (ForageDef): the junk chance shrinks to nothing at this node mastery.
         public const int ForageCleanMastery = 50;
 
         // Thieving (TheftDef.Chance)

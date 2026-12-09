@@ -116,11 +116,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Wild Berries: food, heals 150), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 750), Flax Field (50, 3-5 flax). Flax → Bowstring (Crafting) → every bow. The foods need no cooking but
   heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
-  - **Junk and lost picks** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant each pick may turn up **Weeds** (junk,
-    sells for 1g) or be **lost** (nothing). Base chances at mastery 1 go from 20% junk / 10% lost (Flax Patch) to
-    30% / 20% (Flax Field); both shrink evenly with that plant's mastery and are 0 from mastery 50
-    (`GameRules.ForageCleanMastery`). XP and mastery are given either way. Node cards show the live odds; the wiki
-    node page has a Picking section. Counted as `skill.junk.*` / `skill.fails.foraging` (Statistics → General).
+  - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
+    instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
+    to 50% (Flax Field) and shrinks evenly with that plant's mastery to 0 at mastery 50
+    (`GameRules.ForageCleanMastery`). XP and mastery either way. The node card's Loot list and the wiki show the
+    chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
+    Counted as `skill.junk.*` (Statistics → General).
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
   Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
   **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
