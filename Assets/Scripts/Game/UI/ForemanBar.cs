@@ -34,7 +34,7 @@ namespace Rovlem.Unity.UI
 
             Root.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
             var col = Ui.Div("foreman-col");
-            col.Add(Ui.Text("Foreman", "card-title"));
+            col.Add(Ui.Text(skill.ForemanTitle, "card-title"));
             status = Ui.Text("", "small", "foreman-status");
             col.Add(status);
             Root.Add(col);
@@ -90,8 +90,8 @@ namespace Rovlem.Unity.UI
             string why;
             if (!game.AssignForeman(skill.Id, nodeId, out why)) { toasts.Show(why, "toast-danger"); return; }
             stamp = 0;
-            if (nodeId == null) toasts.Show(skill.Name + " foreman sent home", "toast-info", null, Art.Skill(skill.Id));
-            else toasts.Show(skill.Name + " foreman: " + skill.Node(nodeId).Name, "toast-level", null, Art.Node(skill.Node(nodeId)));
+            if (nodeId == null) toasts.Show(skill.Name + " " + skill.ForemanWord + " sent home", "toast-info", null, Art.Skill(skill.Id));
+            else toasts.Show(skill.Name + " " + skill.ForemanWord + ": " + skill.Node(nodeId).Name, "toast-level", null, Art.Node(skill.Node(nodeId)));
         }
     }
 }

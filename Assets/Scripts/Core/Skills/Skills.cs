@@ -47,6 +47,10 @@ namespace Rovlem
         public string Sound { get; set; }
         /// <summary>Scene targets get used up and come back (trees, rocks): nodes need deplete/empty/respawn clips.</summary>
         public bool Depletes { get; set; }
+        /// <summary>What the skill's foreman is called ("First Mate" at sea). Shop, foreman card, scene, wiki and toasts use it.</summary>
+        public string ForemanTitle { get; set; }
+        /// <summary>ForemanTitle for mid-sentence use: "first mate", "foreman".</summary>
+        public string ForemanWord { get { return ForemanTitle.ToLowerInvariant(); } }
         /// <summary>
         /// The skill's career (Ranks.cs): empty, or exactly three steps, apprentice to master. You start at the first;
         /// each later one is claimed at its level with a workplace made by another skill. Nodes need their
@@ -54,6 +58,8 @@ namespace Rovlem
         /// </summary>
         public readonly List<RankDef> Ranks = new List<RankDef>();
         public bool HasRanks { get { return Ranks.Count > 0; } }
+
+        public SkillDef() { ForemanTitle = "Foreman"; }
 
         public RankDef AddRank(RankDef rank)
         {

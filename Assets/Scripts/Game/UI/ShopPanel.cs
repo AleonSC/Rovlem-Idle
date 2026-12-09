@@ -228,7 +228,7 @@ namespace Rovlem.Unity.UI
                 Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
                 Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
                 Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
-                Strip(strips, "Foreman", "Gathers while you're elsewhere", UpgradeKind.Foreman);
+                Strip(strips, skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
             }
             upgradeBody.Add(strips);
             if (skill.Kind != SkillKind.Combat) BuildOvertime();
@@ -286,7 +286,7 @@ namespace Rovlem.Unity.UI
         string ShortName(UpgradeDef u)
         {
             if (u.MaxLevel > 1) return "Lv " + game.State.UpgradeLevel(u.Id) + " / " + u.MaxLevel;
-            if (u.Kind == UpgradeKind.Foreman) return "Foreman";
+            if (u.Kind == UpgradeKind.Foreman) return game.Content.Skill(u.SkillId).ForemanTitle;
             if (u.Kind == UpgradeKind.Tool && !string.IsNullOrEmpty(u.Material))
                 return char.ToUpperInvariant(u.Material[0]) + u.Material.Substring(1);
             const string hire = "Hire a ";
@@ -403,7 +403,7 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("overtime-col");
             col.Add(Ui.Text("Overtime", "h2"));
             col.Add(Ui.Text("Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
-                + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your foreman works)" : "")
+                + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your " + skill.ForemanWord + " works)" : "")
                 + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
             overtimeLeft = Ui.Text("", "small", "overtime-left");
             col.Add(overtimeLeft);

@@ -3759,6 +3759,9 @@ static class Tests
         Check(g.CanClaimRank("sailing") == "Already Captain" && Ranks.Next(content, g.State, "sailing") == null, "top rank");
         Check(g.Buy("sailing_worker2", out why), "a captain hires: " + why);
         Check(g.Buy("sailing_foreman", out why), "and a first mate (foreman): " + why);
+        Check(content.Upgrade("sailing_foreman").Name == "First Mate" && content.Skill("sailing").ForemanTitle == "First Mate"
+            && content.Upgrade("woodcutting_foreman").Name == "Woodcutting Foreman", "at sea the foreman is the First Mate");
+        Check(NewGame().CanAssignForeman("sailing", "crew_ferry") == "Hire a first mate first", "named in messages too");
         Check(g.AssignForeman("sailing", "sail_far_isles", out why), "send the foreman on a captain's voyage: " + why);
 
         // Saved, and old saves (no "ranks") load at the first rank.

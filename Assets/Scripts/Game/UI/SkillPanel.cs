@@ -476,7 +476,7 @@ namespace Rovlem.Unity.UI
                 Root.EnableInClassList("foreman", foreman);
                 long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : foreman ? -3 : -2;
                 if (new Stamp().Add(tenths).Changed(ref statusStamp))
-                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : foreman ? "FOREMAN" : "");
+                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
 
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)

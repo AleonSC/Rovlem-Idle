@@ -194,7 +194,7 @@ namespace Rovlem.Unity.UI
             }
             if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
             foreach (var kv in r.ForemanTrips)
-                body.Add(Ui.Text(c.Skill(kv.Key).Name + " foreman: " + Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips"), "report-line"));
+                body.Add(Ui.Text(c.Skill(kv.Key).Name + " " + c.Skill(kv.Key).ForemanWord + ": " + Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips"), "report-line"));
             if (r.Items.Count > 0)
             {
                 body.Add(Ui.Text("Items", "modal-section"));

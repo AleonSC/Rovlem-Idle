@@ -55,8 +55,8 @@ namespace Rovlem
             var skill = Content.Skill(skillId);
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node";
-            if (!HasForeman(skillId)) return "Hire a foreman first";
-            if (!ForemanCanWork(node)) return "A foreman can't work this";
+            if (!HasForeman(skillId)) return "Hire a " + skill.ForemanWord + " first";
+            if (!ForemanCanWork(node)) return "A " + skill.ForemanWord + " can't work this";
             return Ranks.NodeLock(Content, State, node);
         }
 

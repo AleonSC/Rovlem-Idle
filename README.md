@@ -156,7 +156,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   logs, cloth, thread): Coastal Run 25, Island Hop 35, River Trade 45 bring cargo (fish, cotton, feathers, sunfruit,
   maple, coal). **Captain** (Sailing 55 + a Ship, Crafting 55: maple, cloth, thread, steel bars): Trade Route 55,
   Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and only a captain
-  hires sailors and a foreman. Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
+  hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).

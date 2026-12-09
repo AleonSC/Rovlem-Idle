@@ -515,10 +515,10 @@ namespace Rovlem
             if (Game.ForemanSkill(skill))
                 c.AddUpgrade(new UpgradeDef
                 {
-                    Id = skillId + "_foreman", Name = skill.Name + " Foreman", SkillId = skillId, Kind = UpgradeKind.Foreman,
+                    Id = skillId + "_foreman", Name = skill.ForemanTitle == "Foreman" ? skill.Name + " Foreman" : skill.ForemanTitle, SkillId = skillId, Kind = UpgradeKind.Foreman,
                     LevelRequired = GameRules.ForemanLevel, BaseCost = GameRules.ForemanCost, Value = GameRules.ForemanRate,
                     Requires = skillId + "_worker2",
-                    Description = "Keeps your " + worker + "s gathering on a node you pick while you train something else, at "
+                    Description = (skill.ForemanTitle == "Foreman" ? "Keeps" : "Your " + skill.ForemanWord + " keeps") + " your " + worker + "s gathering on a node you pick while you train something else, at "
                         + (int)(GameRules.ForemanRate * 100) + "% speed. No XP",
                 });
 
@@ -871,10 +871,11 @@ namespace Rovlem
         static void Sailing(GameContent c)
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
+            s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
             s.About = "A career at sea in three ranks. Start as a deckhand on other people's ships for a wage, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages. Only a captain hires a crew.";
             var deck = s.AddRank(new RankDef { Name = "Deckhand", About = "Crew other people's ships for a wage. The cargo isn't yours, and you can't hire anyone." });
             var skip = s.AddRank(new RankDef { Name = "Skipper", Level = 25, WorkplaceId = "skiff", About = "Sail your own skiff on short runs and keep the cargo." });
-            var capt = s.AddRank(new RankDef { Name = "Captain", Level = 55, WorkplaceId = "ship", About = "Command a ship on long voyages. A captain hires a crew and a first mate (Shop)." });
+            var capt = s.AddRank(new RankDef { Name = "Captain", Level = 55, WorkplaceId = "ship", About = "Command a ship on long voyages. A captain hires a crew and a First Mate (Shop)." });
 
             Func<RankDef, string, string, int, double, double, Drop, NodeDef> voyage = (rank, id, name, lvl, sec, xp, pay) =>
             {
