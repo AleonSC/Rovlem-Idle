@@ -288,11 +288,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
-  backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right;
-  nameplates carry HP and swing bars. You lean back as your swing fills and on each `Game.CombatHit` lunge (Melee)
-  or fire an arrow / spell orb (Ranged / Magic); the splat, red flash and knockback land when the blow arrives. The
-  monster lunges on its own swing, tips over on a kill (its drops pop up) and fades back in as it respawns. Click
+  backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right,
+  both 48px clips at 3x; nameplates carry HP and swing bars. Each side winds up with its swing bar, and on each
+  `Game.CombatHit` you lunge with a sword swing (Melee), loose an arrow (Ranged) or cast a spell orb from your staff
+  (Magic); the monster lunges and strikes on its own swing. The splat, the target's hit clip and knockback land when
+  the blow arrives. A kill plays the death clip and pops the drops; the monster fades back in as it respawns. Click
   the scene to attack sooner.
+  - Clips (anim.py `build_combat`): `player_fight_<style>[_<metal>]` (7 frames, same meaning as the work verbs;
+    melee shows the worn sword's metal) + `_idle`, `player_hurt`, and per monster `<id>_idle/attack/hit/death`, made
+    from the monster's own sprite, so a new monster gets them on the next art build (the art test checks).
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.

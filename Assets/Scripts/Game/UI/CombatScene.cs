@@ -8,25 +8,36 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// The fight at the top of the Combat panel, drawn like a skill's <see cref="WorkScene"/>: the area's backdrop
-    /// ("bg_area_&lt;areaId&gt;", Tools/ArtGen/anim.py) tiled at 3x, you on the left and the monster on the right.
-    /// Nameplates in the corners carry HP and swing bars; damage splats float over each fighter.
+    /// ("bg_area_&lt;areaId&gt;") tiled at 3x, you on the left and the monster on the right, both 48px clips at 3x
+    /// (Tools/ArtGen/anim.py <c>build_combat</c>). Nameplates in the corners carry HP and swing bars; damage splats
+    /// float over each fighter.
     ///
-    /// Timing follows the rules, never leads them: you lean back as your swing bar fills, and on
-    /// <see cref="Game.CombatHit"/> you lunge (Melee) or loose an arrow or a spell orb (Ranged, Magic). The splat and
-    /// the target's flash and knockback land when the blow or projectile arrives. The monster lunges at you the same
-    /// way on its own swing. A kill tips the monster over and pops its drops; it fades back in as it respawns.
-    /// Click the scene to attack sooner. Events during offline catch-up (<see cref="Game.IsSimulating"/>) are ignored.
+    /// Clips: "player_fight_&lt;style&gt;[_&lt;metal&gt;]" (7 frames: ready, raise, raise, high, swing, impact, recover;
+    /// melee shows the worn sword's metal) and its "_idle", "player_hurt", and per monster "&lt;id&gt;_idle", "_attack"
+    /// (same 7 frames), "_hit" and "_death".
+    ///
+    /// Timing follows the rules, never leads them: each side winds up with its swing bar (frames 0-4), and on
+    /// <see cref="Game.CombatHit"/> lunges in (Melee and monsters) or looses an arrow / spell orb (Ranged, Magic).
+    /// The impact frame, splat, the target's hit clip and knockback land when the blow arrives. A kill plays the
+    /// death clip and pops the drops; the monster fades back in as it respawns. Click the scene to attack sooner.
+    /// Events during offline catch-up (<see cref="Game.IsSimulating"/>) are ignored.
     /// </summary>
     public sealed class CombatScene : Panel
     {
-        const int Scale = 3, SpritePx = 32 * Scale;
+        const int FramePx = 48 * 3;
+        /// <summary>Where each body's centre sits in its frame (anim.py: player at x 0.31, monster sprite centred).</summary>
+        const float PlayerBody = 45f, MonsterBody = 72f;
         const float DashSeconds = 0.09f, HoldSeconds = 0.06f, BackSeconds = 0.22f;
-        const float ShotSeconds = 0.16f, KnockSeconds = 0.16f, FlashSeconds = 0.12f, FallSeconds = 0.35f;
-        static readonly Color Flash = new Color(1f, 0.45f, 0.45f, 1f), NoTint = new Color(1f, 1f, 1f, 1f);
+        const float ShotSeconds = 0.16f, KnockSeconds = 0.16f, ImpactSeconds = 0.12f, RecoverSeconds = 0.14f, HurtSeconds = 0.26f;
+        /// <summary>The monster starts its wind-up frames once its swing bar is this full.</summary>
+        const double WindUpFrom = 0.55;
+
+        enum MonsterState { Idle, Attack, Hit, Death, Gone }
 
         readonly Game game;
         readonly List<VisualElement> tiles = new List<VisualElement>();
-        readonly VisualElement stage, player, monster, playerSprite, monsterSprite, playerSplats, monsterSplats, popups, shot;
+        readonly VisualElement stage, player, monster, playerSplats, monsterSplats, popups, shot;
+        readonly AnimSprite playerSprite, monsterSprite;
         readonly Bar playerHp, playerSwing, monsterHp, monsterSwing;
         readonly Label playerHpText, monsterName, monsterHpText, caption;
         readonly List<ItemStack> gained = new List<ItemStack>();
@@ -38,9 +49,13 @@ namespace Rovlem.Unity.UI
         AreaDef shownArea;
         bool shownBg;
         long hpStamp, monsterStamp, captionStamp;
-        // Seconds since each motion started; large = not playing.
-        float pDash = 99f, mDash = 99f, pKnock = 99f, mKnock = 99f, pFlash = 99f, mFlash = 99f, shotT = 99f, fall = 99f, clock;
-        bool shotMagic;
+        string monsterId;
+        Clip mIdle, mAttack, mHit, mDeath;
+        MonsterState mState;
+        // Seconds since each motion started; large = not playing. pTravel: how long your last blow took to arrive.
+        float pAtk = 99f, mAtk = 99f, pKnock = 99f, mKnock = 99f, pHurt = 99f, shotT = 99f;
+        float pTravel = DashSeconds;
+        bool pDashes, shotMagic;
 
         public CombatScene(Game game) : base("work-scene", "combat-scene")
         {
@@ -58,14 +73,15 @@ namespace Rovlem.Unity.UI
             Root.Add(stage);
 
             player = Ui.Div("combat-fighter");
-            playerSprite = Art.Sprite(Art.Character("player"), SpritePx, "You", "combat-sprite");
+            playerSprite = new AnimSprite(FramePx, "combat-sprite");
             player.Add(playerSprite);
             playerSplats = Ui.Div("splats");
             player.Add(playerSplats);
             stage.Add(player);
 
             monster = Ui.Div("combat-fighter", "combat-monster");
-            monsterSprite = Art.Slot(SpritePx, "combat-sprite");
+            monsterSprite = new AnimSprite(FramePx, "combat-sprite");
+            monsterSprite.pickingMode = PickingMode.Position; // for its hover card
             HoverCard.Attach(monsterSprite, () =>
             {
                 var fight = game.CurrentAction as CombatAction;
@@ -130,20 +146,31 @@ namespace Rovlem.Unity.UI
             float travel;
             if (h.ByPlayer)
             {
-                bool melee = h.StyleId == SkillIds.Melee;
-                if (melee) { pDash = 0; travel = DashSeconds; }
-                else { shotT = 0; shotMagic = h.StyleId == SkillIds.Magic; pKnock = 0; travel = ShotSeconds; }
+                pDashes = h.StyleId == SkillIds.Melee;
+                travel = pDashes ? DashSeconds : ShotSeconds;
+                pTravel = travel;
+                pAtk = 0;
+                if (!pDashes) { shotT = 0; shotMagic = h.StyleId == SkillIds.Magic; }
             }
-            else { mDash = 0; travel = DashSeconds; }
-            // The splat, flash and knockback land when the blow arrives.
+            else
+            {
+                travel = DashSeconds;
+                mAtk = 0;
+                if (mState == MonsterState.Idle || mState == MonsterState.Hit) SetMonster(MonsterState.Attack);
+            }
+            // The splat, the target's reaction and knockback land when the blow arrives.
             UiRoot.After(travel, () =>
             {
                 if (Root.panel == null) return;
-                if (h.Hit) { if (h.ByPlayer) { mFlash = 0; mKnock = 0; } else { pFlash = 0; pKnock = 0; } }
+                if (h.Hit)
+                {
+                    if (h.ByPlayer) { mKnock = 0; if (mState == MonsterState.Idle || mState == MonsterState.Attack) SetMonster(MonsterState.Hit); }
+                    else { pKnock = 0; pHurt = 0; }
+                }
                 var layer = h.ByPlayer ? monsterSplats : playerSplats;
                 var splat = Ui.Text(h.Hit ? h.Damage + (h.Crit ? "!" : "") : "miss", "splat", h.Hit ? (h.ByPlayer ? "splat-dealt" : "splat-taken") : "splat-miss");
                 splat.EnableInClassList("splat-crit", h.Crit);
-                splat.style.left = Length.Percent(15 + (float)rand.NextDouble() * 40);
+                splat.style.left = Length.Percent(h.ByPlayer ? 30 + (float)rand.NextDouble() * 30 : 10 + (float)rand.NextDouble() * 30);
                 Ui.FloatUp(layer, splat, "splat-rise", 0.9f);
             });
         }
@@ -155,17 +182,18 @@ namespace Rovlem.Unity.UI
             if (gained.Count < 8) gained.Add(new ItemStack(itemId, delta));
         }
 
-        void OnKilled(string monsterId)
+        void OnKilled(string killed)
         {
             if (game.IsSimulating || Root.panel == null) { gained.Clear(); return; }
-            fall = 0;
+            // The killing blow is still travelling: fall once it lands.
+            UiRoot.After(pTravel, () => { if (Root.panel != null) SetMonster(MonsterState.Death); });
             for (int i = 0; i < gained.Count && i < 3; i++)
             {
                 var g = gained[i];
                 var p = Ui.Div("scene-popup", "combat-loot");
                 p.Add(ItemIcon.Make(game.Content.Item(g.ItemId), g.ItemId, "icon-small"));
                 p.Add(Ui.Text("+" + Format.Compact(g.Count), "scene-popup-text"));
-                p.style.left = MonsterX() - 10 + i * 34;
+                p.style.left = MonsterX() + MonsterBody - 40 + i * 34;
                 p.style.top = 30 + i * 6;
                 Ui.FloatUp(popups, p, "scene-popup-rise", 1.2f);
             }
@@ -179,6 +207,32 @@ namespace Rovlem.Unity.UI
             Ui.Pulse(monster, "pulse");
         }
 
+        // ---------------- Monster clips ----------------
+
+        void LoadMonster(string id)
+        {
+            if (id == monsterId) return;
+            monsterId = id;
+            mIdle = id != null ? Clip.Load(id + "_idle") : null;
+            mAttack = id != null ? Clip.Load(id + "_attack") : null;
+            mHit = id != null ? Clip.Load(id + "_hit") : null;
+            mDeath = id != null ? Clip.Load(id + "_death") : null;
+            if (mIdle == null) monsterSprite.style.backgroundImage = new StyleBackground(StyleKeyword.None);
+            SetMonster(MonsterState.Idle);
+        }
+
+        void SetMonster(MonsterState s)
+        {
+            mState = s;
+            switch (s)
+            {
+                case MonsterState.Idle: monsterSprite.Play(mIdle, 3f, true); break;
+                case MonsterState.Hit: monsterSprite.Play(mHit ?? mIdle, 16f, false, () => SetMonster(MonsterState.Idle)); break;
+                case MonsterState.Death: monsterSprite.Play(mDeath ?? mIdle, 11f, false, () => mState = MonsterState.Gone); break;
+                default: break; // Attack: frames follow the swing (Refresh). Gone: the death clip's last (empty) frame.
+            }
+        }
+
         // ---------------- Layout ----------------
 
         float Width()
@@ -187,8 +241,8 @@ namespace Rovlem.Unity.UI
             return float.IsNaN(w) || w <= 0 ? 600 : w;
         }
 
-        float PlayerX() { return Width() * 0.2f - SpritePx / 2f; }
-        float MonsterX() { return Width() * 0.8f - SpritePx / 2f; }
+        float PlayerX() { return Width() * 0.2f - PlayerBody; }
+        float MonsterX() { return Width() * 0.8f - MonsterBody; }
 
         void ShowArea(AreaDef area)
         {
@@ -199,54 +253,95 @@ namespace Rovlem.Unity.UI
             foreach (var t in tiles) t.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
         }
 
+        /// <summary>The style's clip, with the worn sword's metal for Melee ("iron_sword" → "_iron").</summary>
+        Clip FightClip(string style, bool idle)
+        {
+            string name = "player_fight_" + style + (idle ? "_idle" : "");
+            if (style == SkillIds.Melee)
+            {
+                var weapon = Gear.Worn(game.State, EquipSlot.Weapon);
+                if (weapon != null && weapon.EndsWith("_sword"))
+                {
+                    var metal = Clip.Load(name + "_" + weapon.Substring(0, weapon.Length - "_sword".Length));
+                    if (metal != null) return metal;
+                }
+            }
+            return Clip.Load(name);
+        }
+
+        /// <summary>Attack frames: wind up with the swing (0-4), impact when the blow lands, then recover.</summary>
+        static int AttackFrame(float sinceAttack, float travel, double swing)
+        {
+            if (sinceAttack < travel) return 4;
+            if (sinceAttack < travel + ImpactSeconds) return 5;
+            if (sinceAttack < travel + ImpactSeconds + RecoverSeconds) return 6;
+            if (swing < 0.20) return 0;
+            if (swing < 0.40) return 1;
+            if (swing < 0.60) return 2;
+            if (swing < 0.88) return 3;
+            return 4;
+        }
+
         // ---------------- Per frame ----------------
 
         public override void Refresh()
         {
             float dt = Time.unscaledDeltaTime;
-            clock += dt;
-            pDash += dt; mDash += dt; pKnock += dt; mKnock += dt; pFlash += dt; mFlash += dt; shotT += dt; fall += dt;
-            if (gained.Count > 0 && fall > 1f) gained.Clear(); // gains that weren't a kill's drops
+            pAtk += dt; mAtk += dt; pKnock += dt; mKnock += dt; pHurt += dt; shotT += dt;
 
             var c = game.Content;
             var st = game.State;
             var ca = game.CurrentAction as CombatAction;
             ShowArea(ca != null ? c.AreaOf(ca.Monster.Id) ?? IdleArea : IdleArea);
             Root.EnableInClassList("idle", ca == null);
+            bool alive = ca != null && ca.MonsterAlive;
 
             float px = PlayerX(), mx = MonsterX();
-            float reach = Math.Max(0, mx - px - SpritePx * 0.55f);
-            bool melee = CombatStyle.Of(c, st) == SkillIds.Melee;
+            float reach = Math.Max(0, (mx + MonsterBody) - (px + PlayerBody) - 80f);
+            string style = CombatStyle.Of(c, st);
 
-            // You: lean back as the swing bar fills, dash in on the blow (Melee) or recoil from the shot.
-            float swing = ca != null && ca.MonsterAlive ? (float)ca.PlayerSwing01 : 0f;
-            float pOff = Lunge(pDash, reach);
-            if (pDash > DashSeconds + HoldSeconds + BackSeconds) pOff = -(melee ? 10f : 4f) * Smooth((swing - 0.7f) / 0.3f);
-            pOff -= Knock(pKnock, melee ? 12f : 6f);
+            // You: wind up with the swing bar, dash in on a melee blow, flinch when hit.
+            var hurt = Clip.Load("player_hurt");
+            if (pHurt < HurtSeconds && hurt != null) playerSprite.Show(hurt, (int)(pHurt / HurtSeconds * hurt.Count));
+            else if (ca == null)
+            {
+                var idle = FightClip(style, true);
+                if (playerSprite.Current != idle) playerSprite.Play(idle, 2f, true);
+            }
+            else playerSprite.Show(FightClip(style, false), AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
+            playerSprite.Tick(dt);
+            float pOff = (pDashes ? Lunge(pAtk, reach) : 0) - Knock(pKnock, 10f);
             player.style.left = px;
             player.style.translate = new Translate(pOff, 0);
-            playerSprite.style.unityBackgroundImageTintColor = pFlash < FlashSeconds ? Flash : NoTint;
 
-            // Monster: idle bob, lunge on its swing, flash and knockback when hit, tip over on a kill.
-            bool alive = ca != null && ca.MonsterAlive;
-            float bob = alive ? (float)Math.Sin(clock * 5.2) * 2f : 0f;
-            float mOff = -Lunge(mDash, reach) + Knock(mKnock, 14f);
+            // Monster: idle, wind up with its swing and lunge, hit, death, then fade back in on respawn.
+            LoadMonster(ca != null ? ca.Monster.Id : IdleArea != null && IdleArea.MonsterIds.Count > 0 ? IdleArea.MonsterIds[0] : null);
+            if (alive && (mState == MonsterState.Gone || mState == MonsterState.Death && monsterSprite.Current != mDeath)) SetMonster(MonsterState.Idle);
+            if (mState == MonsterState.Idle && alive && ca.MonsterSwing01 > WindUpFrom && mAttack != null) SetMonster(MonsterState.Attack);
+            if (mState == MonsterState.Attack)
+            {
+                // Back to idle once the blow has landed and the next swing hasn't built up yet.
+                if (!alive || mAttack == null || mAtk > DashSeconds + ImpactSeconds + RecoverSeconds && ca.MonsterSwing01 < WindUpFrom)
+                    SetMonster(MonsterState.Idle);
+                else monsterSprite.Show(mAttack, AttackFrame(mAtk, DashSeconds, ca.MonsterSwing01));
+            }
+            if (mState == MonsterState.Gone && alive == false && ca != null && ca.Respawn01 > 0.6 && monsterSprite.Current != mIdle)
+                monsterSprite.Play(mIdle, 3f, true);
+            monsterSprite.Tick(dt);
+            float mOff = -Lunge(mAtk, reach) + Knock(mKnock, 12f);
             monster.style.left = mx;
-            monster.style.translate = new Translate(mOff, bob);
-            monsterSprite.style.unityBackgroundImageTintColor = mFlash < FlashSeconds ? Flash : NoTint;
-            float fallT = Mathf.Clamp01(fall / FallSeconds);
-            float opacity = ca == null ? 0.35f : alive ? 1f : fall < FallSeconds ? 1f - fallT : Smooth(((float)ca.Respawn01 - 0.6f) / 0.4f) * 0.6f;
-            monster.style.opacity = opacity;
-            monster.style.rotate = new Rotate(Angle.Degrees(!alive && ca != null && fall < FallSeconds * 2 ? 70f * fallT : 0f));
+            monster.style.translate = new Translate(mOff, 0);
+            monster.style.opacity = ca == null ? 0.35f
+                : mState == MonsterState.Gone && !alive ? Smooth(((float)ca.Respawn01 - 0.6f) / 0.4f) * 0.6f : 1f;
 
-            // Projectile: from your hand to the monster.
+            // Projectile: from the bow or staff to the monster.
             bool flying = shotT < ShotSeconds;
             Ui.Show(shot, flying);
             if (flying)
             {
                 shot.EnableInClassList("combat-shot-magic", shotMagic);
-                float t = shotT / ShotSeconds;
-                shot.style.left = px + SpritePx * 0.75f + (mx - px - SpritePx * 0.5f) * t;
+                float from = px + PlayerBody + 50f, to = mx + MonsterBody - 20f;
+                shot.style.left = from + (to - from) * (shotT / ShotSeconds);
             }
 
             // Nameplates.
@@ -258,7 +353,6 @@ namespace Rovlem.Unity.UI
             if (ca != null)
             {
                 var m = ca.Monster;
-                Art.Set(monsterSprite, Art.Monster(m.Id));
                 monsterHp.Set(alive ? ca.MonsterHp / m.Hitpoints : 0);
                 monsterSwing.Set(ca.MonsterSwing01);
                 if (new Stamp().Add(alive).Add((long)ca.MonsterHp).Add(m).Changed(ref monsterStamp))
@@ -269,8 +363,6 @@ namespace Rovlem.Unity.UI
             }
             else
             {
-                var first = IdleArea != null && IdleArea.MonsterIds.Count > 0 ? IdleArea.MonsterIds[0] : null;
-                Art.Set(monsterSprite, first != null ? Art.Monster(first) : null);
                 monsterHp.Set(0);
                 monsterSwing.Set(0);
                 Ui.SetText(monsterName, "No enemy");

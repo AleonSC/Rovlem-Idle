@@ -111,7 +111,7 @@ pass. Finish the content instead.
 ## Monster
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
-- [ ] Sprite: `Monsters/<id>`.
+- [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
 - [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` of the previous area's last

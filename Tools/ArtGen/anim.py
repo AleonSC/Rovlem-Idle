@@ -7,10 +7,11 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal
   bg_<skill> (1)                               128x48, tiles horizontally
+  player_fight_<style>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
-Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas]   (artgen.py build also runs this)
+Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat]   (artgen.py build also runs this)
 """
 import math
 import os
@@ -573,6 +574,251 @@ def worker_clip_name(who, clip, metal):
     return "%s_%s" % (who, clip) + ("_" + metal if metal else "")
 
 
+# ---------------------------------------------------------------- combat (CombatScene.cs)
+
+# Clips, all 48x48 frames:
+#   player_fight_<style>[_<metal>] (7)   ready, raise, raise, high, swing, impact, recover (same meaning as VERB_POSES)
+#   player_fight_<style>_idle[_<metal>] (2)   player_hurt (3)
+#   <monster>_idle (2)  <monster>_attack (7, same meaning)  <monster>_hit (3)  <monster>_death (6)
+# Melee shows the worn sword's metal ("<metal>_sword" items); bows and staves share one look.
+FIGHT_STYLES = ("melee", "ranged", "magic")
+SWORD_METALS = (None, "bronze", "iron", "steel", "duskite", "starsteel")
+FIGHT_ARM = {  # arm angle per attack frame (0 = forward, 90 = up)
+    "melee": (-20, 30, 80, 120, 40, -20, -32),
+    "ranged": (4, 4, 4, 4, 4, 4, 2),
+    "magic": (55, 65, 80, 100, 35, 10, 30),
+}
+BOW_PULL = (0.0, 0.3, 0.6, 0.85, 1.0, 0.0, 0.0)
+STAFF_GLOW = (0.0, 0.25, 0.5, 0.8, 1.0, 0.0, 0.0)
+FIGHT_IDLE = {"melee": -45, "ranged": -50, "magic": 70}
+WOOD, STRING = "#7a5130", "#e8e0c8"
+MAGIC_GLOW = ("#a9c3e0", "#6489b3", "#eef6ff")
+
+
+def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=False, burst_t=0):
+    """The player facing right with the style's weapon (side view, like player_pose)."""
+    body = player_pose(arm_deg, bob, "player", None, "steal")  # body + bare reaching arm, weapon drawn on top
+    look = LOOKS["player"]
+    skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
+    steel = hexc(AXE_METALS[metal])
+    b = bob / F
+
+    def draw(c):
+        body(c)
+        sx, sy = 0.36, 0.60 + b
+        a = math.radians(arm_deg)
+        ca, sa = math.cos(a), math.sin(a)
+        px, py = sa, ca
+        hx, hy = sx + ca * 0.20, sy - sa * 0.20  # hand
+        if style == "melee":
+            tx, ty = hx + ca * 0.35, hy - sa * 0.35
+            gx, gy = hx + ca * 0.06, hy - sa * 0.06
+            c.line([(hx - ca * 0.04, hy + sa * 0.04), (gx, gy)], hexc("#6b4426"), 0.045)  # grip
+            c.line([(gx - px * 0.07, gy - py * 0.07), (gx + px * 0.07, gy + py * 0.07)], hexc("#c9a13a"), 0.04)  # guard
+            c.line([(gx, gy), (tx, ty)], shade(steel, 0.8), 0.06)
+            c.line([(gx, gy), (tx, ty)], steel, 0.04)
+            c.line([(gx, gy), (tx, ty)], shade(steel, 1.45), 0.012)
+            c.circle(0.24, 0.66 + b, 0.09, hexc("#6b4426"))  # shield on the back arm
+            c.circle(0.24, 0.66 + b, 0.06, hexc("#8a5a32"))
+            c.circle(0.24, 0.66 + b, 0.02, hexc("#c9a13a"))
+            if slash:  # swoosh of the blade's path
+                trail = [(sx + math.cos(math.radians(a)) * 0.54, sy - math.sin(math.radians(a)) * 0.54) for a in range(-12, 100, 8)]
+                c.line(trail[:6], hexc("#fff6dc"), 0.035)
+                c.line(trail[5:], hexc("#f3cd75"), 0.02)
+        elif style == "ranged":
+            # Bow upright at the front hand; the back hand draws the string (and the nocked arrow) back.
+            top, bot = (hx + 0.03, hy - 0.22), (hx + 0.03, hy + 0.22)
+            c.line([top, (hx + 0.09, hy - 0.10), (hx + 0.10, hy), (hx + 0.09, hy + 0.10), bot], hexc(WOOD), 0.035)
+            nx = hx + 0.03 - pull * 0.20
+            c.line([top, (nx, hy), bot], hexc(STRING), 0.012)
+            if pull > 0:
+                c.line([(nx, hy), (hx + 0.20, hy)], hexc("#c9a36b"), 0.02)  # arrow shaft
+                c.poly([(hx + 0.20, hy - 0.03), (hx + 0.26, hy), (hx + 0.20, hy + 0.03)], hexc("#d0d4da"))
+                c.line([(sx - 0.02, sy), (nx, hy)], skin, 0.05)  # drawing arm
+                c.circle(nx, hy, 0.028, skin)
+        else:  # magic: staff, glow gathering at the head
+            tx, ty = hx + ca * 0.30, hy - sa * 0.30
+            c.line([(hx - ca * 0.18, hy + sa * 0.18), (tx, ty)], hexc(WOOD), 0.04)
+            c.circle(tx, ty, 0.045, hexc("#5a3b1f"))
+            if glow > 0:
+                c.circle(tx, ty, 0.04 + 0.06 * glow, (100, 137, 179, 150))
+                c.circle(tx, ty, 0.03 + 0.04 * glow, hexc(MAGIC_GLOW[0]))
+                c.circle(tx, ty, 0.015 + 0.015 * glow, hexc(MAGIC_GLOW[2]))
+            if burst_t:
+                for k in range(8):
+                    t = math.radians(k * 45)
+                    r = 0.06 + 0.05 * burst_t
+                    c.circle(tx + math.cos(t) * r, ty - math.sin(t) * r, 0.018, hexc(MAGIC_GLOW[0]))
+        c.circle(hx, hy, 0.03, skin)
+        c.line([(sx, sy), (sx + ca * 0.10, sy - sa * 0.10)], cloth, 0.07)  # sleeve over the arm
+    return draw
+
+
+def fighter_clips(style, metal=None):
+    arms = FIGHT_ARM[style]
+    frames = []
+    for i, a in enumerate(arms):
+        frames.append(render48(fighter_pose(style, a, 0, metal,
+                                            pull=BOW_PULL[i] if style == "ranged" else 0,
+                                            glow=STAFF_GLOW[i] if style == "magic" else 0,
+                                            slash=style == "melee" and i == 5,
+                                            burst_t=2 if style == "magic" and i == 5 else 0)))
+    idle = [render48(fighter_pose(style, FIGHT_IDLE[style], bob, metal, glow=0.2 if style == "magic" else 0)) for bob in (0, 1)]
+    return {"fight_" + style: frames, "fight_" + style + "_idle": idle}
+
+
+def fight_clip_name(clip, metal):
+    return "player_" + clip + ("_" + metal if metal else "")
+
+
+# ---- monsters: frames made from the monster's own sprite (artgen.SUBJECTS), so every monster gets them.
+
+MON_POS = (8, 14)  # the 32px sprite in the 48px frame: feet on the same line as the player's
+
+
+def monster_ids():
+    return [k for k, (folder, _) in artgen.SUBJECTS.items() if folder == "Monsters"]
+
+
+def monster_sprite(mid):
+    return render(artgen.SUBJECTS[mid][1], STYLES["pixel"])
+
+
+def pose_frame(spr, dx=0, dy=0, angle=0.0, sx=1.0, sy=1.0, pivot=(24, 45)):
+    """The sprite in a 48px frame: scaled about its feet, then turned about `pivot` (degrees, + = lean left)."""
+    f = frame()
+    w, h = spr.size
+    if sx != 1.0 or sy != 1.0:
+        nw, nh = max(1, round(w * sx)), max(1, round(h * sy))
+        spr2 = spr.resize((nw, nh), Image.NEAREST)
+        f.alpha_composite(spr2, (MON_POS[0] + (w - nw) // 2 + dx, MON_POS[1] + (h - nh) + dy))
+    else:
+        f.alpha_composite(spr, (MON_POS[0] + dx, MON_POS[1] + dy))
+    if angle:
+        f = f.rotate(angle, resample=Image.NEAREST, center=(pivot[0] + dx, pivot[1]))
+    return f
+
+
+def whiten(f, amount=1.0):
+    px = f.load()
+    for y in range(f.height):
+        for x in range(f.width):
+            r, g, b, a = px[x, y]
+            if a:
+                px[x, y] = (int(r + (255 - r) * amount), int(g + (255 - g) * amount), int(b + (255 - b) * amount), a)
+    return f
+
+
+def dissolve(f, p, seed, darken=1.0):
+    rnd = random.Random(seed)
+    px = f.load()
+    for y in range(f.height):
+        for x in range(f.width):
+            r, g, b, a = px[x, y]
+            if a:
+                if rnd.random() < p:
+                    px[x, y] = (0, 0, 0, 0)
+                else:
+                    px[x, y] = (int(r * darken), int(g * darken), int(b * darken), a)
+    return f
+
+
+def puff(f, t, cx=24, cy=40, seed=3):
+    """Grey smoke rising from where the monster fell."""
+    d = ImageDraw.Draw(f)
+    rnd = random.Random(seed)
+    for k in range(7):
+        x = cx + rnd.uniform(-12, 12)
+        y = cy - t * rnd.uniform(2, 4)
+        r = 2 + t * 0.8
+        alpha = max(0, 200 - t * 40)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(170, 165, 160, int(alpha)))
+
+
+def swipe(f, strength=1.0):
+    """A claw/strike arc in front of the monster (it attacks to the left)."""
+    d = ImageDraw.Draw(f)
+    for k, off in enumerate((0, 3, 6)):
+        d.arc([-4 + off, 14, 22 + off, 44], 120, 240, fill=(255, 240, 200, int(230 * strength) - k * 50), width=1)
+
+
+def monster_clips(mid):
+    spr = monster_sprite(mid)
+    idle = [pose_frame(spr), pose_frame(spr, sy=0.96, sx=1.02)]
+    attack = [
+        pose_frame(spr),
+        pose_frame(spr, angle=-5, dx=1),
+        pose_frame(spr, angle=-9, dx=2, sx=1.04, sy=0.96),
+        pose_frame(spr, angle=-13, dx=3, sx=1.07, sy=0.93),  # coiled
+        pose_frame(spr, angle=10, dx=-3, sx=0.94, sy=1.05),  # lunge
+        pose_frame(spr, angle=14, dx=-4, sx=0.94, sy=1.05),  # impact
+        pose_frame(spr, angle=4, dx=-1),
+    ]
+    swipe(attack[5])
+    swipe(attack[4], 0.5)
+    hit = [
+        whiten(pose_frame(spr, dx=2)),
+        pose_frame(spr, angle=-8, dx=3, sx=1.08, sy=0.92),
+        pose_frame(spr, angle=-3, dx=1),
+    ]
+    burst(hit[1], 14, 26, 2, [hexc("#fff2b8"), hexc("#ffffff")], n=6, speed=2.5, seed=hash(mid) % 97)
+    pv = (16, 45)
+    death = [
+        whiten(pose_frame(spr, dx=2), 0.8),
+        pose_frame(spr, angle=-18, dx=3, pivot=pv),
+        dissolve(pose_frame(spr, angle=-42, dx=4, pivot=pv), 0.12, 1, 0.85),
+        dissolve(pose_frame(spr, angle=-64, dx=4, pivot=pv), 0.35, 2, 0.7),
+        dissolve(pose_frame(spr, angle=-75, dx=4, pivot=pv), 0.65, 3, 0.55),
+        frame(),
+    ]
+    for i, t in ((3, 1), (4, 2), (5, 3)):
+        puff(death[i], t, seed=4 + i)
+    return {"idle": idle, "attack": attack, "hit": hit, "death": death}
+
+
+def player_hurt_clip():
+    base = fighter_pose("melee", FIGHT_IDLE["melee"])
+    f0 = render48(base)
+    out = []
+    for dx, ang in ((-2, 8), (-3, 12), (-1, 4)):
+        f = frame()
+        f.alpha_composite(f0, (dx, 0))
+        out.append(f.rotate(ang, resample=Image.NEAREST, center=(17 + dx, 45)))
+    return out
+
+
+def build_combat():
+    n = 0
+    for style in FIGHT_STYLES:
+        for metal in (SWORD_METALS if style == "melee" else (None,)):
+            for name, frames in fighter_clips(style, metal).items():
+                strip(frames).save(os.path.join(ANIM, fight_clip_name(name, metal) + ".png"))
+                n += 1
+    strip(player_hurt_clip()).save(os.path.join(ANIM, "player_hurt.png"))
+    n += 1
+    for mid in monster_ids():
+        for name, frames in monster_clips(mid).items():
+            strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (mid, name)))
+            n += 1
+    return n
+
+
+def combat_preview(out_name="combat_preview.png", scale=3):
+    """Every combat clip, one row each: the player's styles, then each monster's idle/attack/hit/death."""
+    rows = [("fight_" + s, fighter_clips(s, "iron" if s == "melee" else None)["fight_" + s]) for s in FIGHT_STYLES]
+    rows.append(("hurt", player_hurt_clip()))
+    for mid in monster_ids():
+        c = monster_clips(mid)
+        rows.append((mid, c["idle"][:1] + c["attack"] + c["hit"] + c["death"]))
+    width = max(len(fr) for _, fr in rows) * F
+    sheet = Image.new("RGBA", (width * scale, len(rows) * (F * scale + 4)), (40, 36, 44, 255))
+    for i, (_, fr) in enumerate(rows):
+        sheet.alpha_composite(strip(fr).resize((len(fr) * F * scale, F * scale), Image.NEAREST), (0, i * (F * scale + 4)))
+    path = os.path.join(artgen.OUT, out_name)
+    sheet.save(path)
+    print(path)
+
+
 # ---------------------------------------------------------------- background
 
 def background_woodcutting(w=128, h=48):
@@ -1012,6 +1258,7 @@ def build():
                     strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
                     n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
+    n += build_combat()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))
     print("built %d animation strips + %d backgrounds + %d area backdrops" % (n, len(BACKGROUNDS), len(AREA_BACKGROUNDS)))
@@ -1188,6 +1435,8 @@ def areas_preview(out_name="areas_preview.png", scale=3):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         preview()
+    elif len(sys.argv) > 1 and sys.argv[1] == "combat":
+        combat_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "areas":
         areas_preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "scenes":

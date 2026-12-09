@@ -835,15 +835,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Combat */
 /* Combat fight scene (CombatScene.cs): a work scene with you on the left and the monster on the right. */
 .combat-stage { left: 0; right: 0; }
-.combat-fighter { position: absolute; top: 30px; width: 96px; height: 96px; transform-origin: 50% 100%; }
+/* 48px clips at 3x, feet on the backdrop's ground like the work scene. */
+.combat-fighter { position: absolute; bottom: 0; width: 144px; height: 144px; }
 .combat-sprite { -unity-background-scale-mode: stretch-to-fill; }
+.combat-fighter > .splats { top: 24px; }
 .combat-monster.pulse { scale: 0.95 0.95; }
 .combat-shot {
-    position: absolute; top: 76px; width: 30px; height: 4px; border-radius: 2px;
+    position: absolute; top: 84px; width: 30px; height: 4px; border-radius: 2px;
     background-color: var(--arrow-shaft); border-right-width: 6px; border-color: var(--arrow-head);
 }
 .combat-shot-magic {
-    top: 68px; width: 18px; height: 18px; border-radius: 9px; border-right-width: 0;
+    top: 52px; width: 18px; height: 18px; border-radius: 9px; border-right-width: 0;
     background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
 }
 .combat-plate {

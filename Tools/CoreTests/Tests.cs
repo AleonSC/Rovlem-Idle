@@ -1284,6 +1284,21 @@ static class Tests
                             missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
                 }
         }
+        // Fight scene clips (CombatScene.cs, anim.py build_combat): each style, its sword metals, and every monster.
+        foreach (var style in CombatStyle.Skills)
+            foreach (var name in new[] { "player_fight_" + style, "player_fight_" + style + "_idle" })
+                if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+        if (!File.Exists(art + "Anim/player_hurt.png")) missing.Add("Anim/player_hurt");
+        foreach (var it in content.ItemList)
+            if (it.Equip != null && it.Id.EndsWith("_sword"))
+            {
+                string metal = it.Id.Substring(0, it.Id.Length - "_sword".Length);
+                foreach (var name in new[] { "player_fight_melee_" + metal, "player_fight_melee_idle_" + metal })
+                    if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+            }
+        foreach (var m in content.MonsterList)
+            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
+                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
         // Every combat area has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
         foreach (var a in content.AreaList)
             if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
