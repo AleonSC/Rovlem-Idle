@@ -121,7 +121,7 @@ namespace Rovlem
 
             // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
-            // A new plant's picks often turn up weeds or get ruined; both fade out by mastery 50 (ForageDef). ----
+            // A new plant's picks often turn up weeds instead; that fades out by mastery 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
             foraging.About = "Pick plants by hand: flax for bowstrings, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds or break; that fades with mastery.";
             Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
@@ -131,11 +131,10 @@ namespace Rovlem
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
             Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 5.0, 30, "mushroom");
             Node(foraging, "flax_field", "Flax Field", 50, 5.5, 42, "flax").Outputs[0] = new Drop("flax", 3, 5);
-            // Junk / lost-pick chance at mastery 1: trickier plants go wrong more often.
-            foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.20, Fail = 0.10 }, new { Id = "berry_bush", Junk = 0.20, Fail = 0.15 },
-                new { Id = "nesting_hedge", Junk = 0.25, Fail = 0.15 }, new { Id = "mushroom_ring", Junk = 0.25, Fail = 0.20 },
-                new { Id = "flax_field", Junk = 0.30, Fail = 0.20 } })
-                foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk, FailChance = f.Fail };
+            // Junk chance at mastery 1: trickier plants go wrong more often.
+            foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 },
+                new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 } })
+                foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
             // The coin skill: at 100% success each mark earns about twice the best gathering node of its level

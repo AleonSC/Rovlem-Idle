@@ -199,7 +199,6 @@ namespace Rovlem.Unity.UI
             var lane = lanes[hits % lanes.Count];
             hits++;
             if (info.Failed) { Caught(lane, info.Damage); return; }
-            if (info.Destroyed) Lost(lane);
             sessionLogs++;
             Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
         }
@@ -239,15 +238,6 @@ namespace Rovlem.Unity.UI
             p.style.left = (48 - 26) * lane.Scale;
             Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.2f);
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
-        }
-
-        /// <summary>Foraging: the pick was ruined. The plant still shakes (Land), with a "Lost!" popup instead of loot.</summary>
-        void Lost(Lane lane)
-        {
-            var p = Ui.Div("scene-popup");
-            p.Add(Ui.Text("Lost!", "scene-popup-text", "scene-popup-danger"));
-            p.style.left = (48 - 26) * lane.Scale;
-            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.2f);
         }
 
         void Land(Lane lane, ItemStack? gained)

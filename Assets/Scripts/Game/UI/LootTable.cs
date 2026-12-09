@@ -13,7 +13,9 @@ namespace Rovlem.Unity.UI
         /// <summary>Expanded tables by key ("node:id", "monster:id"). Kept across panel rebuilds.</summary>
         static readonly HashSet<string> open = new HashSet<string>();
 
-        public static VisualElement Make(GameContent c, string key, IList<Drop> drops)
+        /// <param name="infos">If given, gets each row's "x 1 - 100%" label (same order as drops), so the caller can
+        /// update chances that change (foraging: <see cref="Info"/> with <c>ForageDef.Loot</c> at the new mastery).</param>
+        public static VisualElement Make(GameContent c, string key, IList<Drop> drops, List<Label> infos = null)
         {
             var box = Ui.Div("loot-table");
             var head = Ui.Div("row", "loot-head");
@@ -28,8 +30,9 @@ namespace Rovlem.Unity.UI
                 var row = Ui.Div("row", "loot-row");
                 row.Add(ItemIcon.Make(c.Item(d.ItemId), d.ItemId, "icon-small"));
                 row.Add(WikiLinks.Item(c, d.ItemId, "loot-name"));
-                string qty = d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max;
-                row.Add(Ui.Text("x " + qty + " - " + Format.Percent(d.Chance), "loot-info"));
+                var info = Ui.Text(Info(d), "loot-info");
+                row.Add(info);
+                if (infos != null) infos.Add(info);
                 list.Add(row);
             }
             box.Add(list);
@@ -44,6 +47,13 @@ namespace Rovlem.Unity.UI
             });
             list.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             return box;
+        }
+
+        /// <summary>"x 1 - 100%" for one drop.</summary>
+        public static string Info(Drop d)
+        {
+            string qty = d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max;
+            return "x " + qty + " - " + Format.Percent(d.Chance);
         }
     }
 }

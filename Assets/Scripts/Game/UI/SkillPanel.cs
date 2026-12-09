@@ -286,7 +286,7 @@ namespace Rovlem.Unity.UI
             readonly ActionTimer timer;
             readonly Label status;
             readonly Label odds; // thieving only
-            readonly Label junkOdds, lostOdds; // foraging only
+            readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
             readonly Label lockText;
             readonly VisualElement sprite;
             long masteryStamp, haveStamp, statusStamp;
@@ -337,26 +337,6 @@ namespace Rovlem.Unity.UI
                     hit.Add(Ui.Text("hits " + node.Theft.MinHit + "–" + node.Theft.MaxHit, "theft-hit"));
                     theft.Add(hit);
                     body.Add(theft);
-                }
-
-                if (node.Forage != null)
-                {
-                    // Foraging: "[weed] 20% junk / [x] 10% lost" under the time / xp box; both shrink with mastery.
-                    var forage = Ui.Div("row", "theft-stats");
-                    var junk = Ui.Div("theft-stat");
-                    junk.Add(Art.Sprite(Art.Load("Ui", "icon_junk"), 0, "Junk", "theft-icon"));
-                    junkOdds = Ui.Text("", "forage-junk");
-                    junk.Add(junkOdds);
-                    forage.Add(junk);
-                    forage.Add(Ui.Text("/", "theft-sep"));
-                    var lost = Ui.Div("theft-stat");
-                    lost.Add(Art.Sprite(Art.Load("Ui", "icon_lost"), 0, "Lost", "theft-icon"));
-                    lostOdds = Ui.Text("", "theft-hit");
-                    lost.Add(lostOdds);
-                    forage.Add(lost);
-                    HoverCard.Hint(forage, "Picks can turn up junk or be lost (you still get the XP). Both shrink with mastery and stop at mastery "
-                        + GameRules.ForageCleanMastery + ".");
-                    body.Add(forage);
                 }
 
                 if (node.Inputs.Count > 0)
@@ -414,8 +394,9 @@ namespace Rovlem.Unity.UI
                     }
                     body.Add(needs);
                 }
+                // Foraging lists the junk too, and its chances follow mastery (set in Refresh).
                 if (node.Outputs.Count > 0)
-                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, node.Outputs));
+                    body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, ForageDef.Loot(node, 1), node.Forage != null ? lootInfos : null));
 
                 // Mastery bar with "Mastery 51 [tree]" centred on it.
                 masteryBar = new Bar("bar-mastery", "mastery-bar");
@@ -478,8 +459,8 @@ namespace Rovlem.Unity.UI
                         Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
                     if (Node.Forage != null)
                     {
-                        Ui.SetText(junkOdds, Format.Percent(Node.Forage.Junk(m)) + " junk");
-                        Ui.SetText(lostOdds, Format.Percent(Node.Forage.Fail(m)) + " lost");
+                        var loot = ForageDef.Loot(Node, m);
+                        for (int i = 0; i < loot.Count && i < lootInfos.Count; i++) Ui.SetText(lootInfos[i], LootTable.Info(loot[i]));
                     }
                     Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
                 }
