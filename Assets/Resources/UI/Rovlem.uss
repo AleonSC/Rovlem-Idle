@@ -2168,6 +2168,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .exchange-name { -unity-font-style: bold; }
 .exchange-prices { width: 110px; margin-right: 10px; }
 .exchange-sell { color: var(--gold); -unity-font-style: bold; }
+.exchange-stock { color: var(--good); }
+.exchange-stock.empty { color: var(--danger-light); }
+.exchange-row.shortage .exchange-icon { opacity: 0.5; }
 .exchange-trend.up { color: var(--good); }
 .exchange-trend.down { color: var(--danger-light); }
 .exchange-actions { flex-grow: 1; align-items: flex-end; }

@@ -437,6 +437,10 @@ namespace Rovlem.Save
             var pressure = new Dictionary<string, object>();
             foreach (var kv in s.ExchangePressure) if (kv.Value != 0) pressure[kv.Key] = kv.Value;
             d["exchange"] = pressure;
+            // Additive: saves without it load with full stock.
+            var taken = new Dictionary<string, object>();
+            foreach (var kv in s.ExchangeTaken) if (kv.Value > 0) taken[kv.Key] = kv.Value;
+            d["exchangeTaken"] = taken;
             return Json.Write(d);
         }
 
@@ -666,6 +670,13 @@ namespace Rovlem.Save
                 {
                     double p = Json.GetDouble(ex, kv.Key);
                     if (p != 0 && !double.IsNaN(p)) s.ExchangePressure[kv.Key] = p;
+                }
+            var exTaken = Json.GetObject(d, "exchangeTaken");
+            if (exTaken != null)
+                foreach (var kv in exTaken)
+                {
+                    double t = Math.Min(Exchange.StockCap, Json.GetDouble(exTaken, kv.Key));
+                    if (t > 0) s.ExchangeTaken[kv.Key] = t;
                 }
             var fm = Json.GetObject(d, "foremen");
             if (fm != null)

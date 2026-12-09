@@ -19,6 +19,18 @@ namespace Rovlem
             return State.ExchangePressure.TryGetValue(itemId, out p) ? p : 0;
         }
 
+        /// <summary>Units you can buy now: the cap less what you bought and hasn't restocked, or 0 in a shortage.</summary>
+        public long ExchangeStock(string itemId)
+        {
+            if (!OnExchange(itemId) || ExchangeShortageEnds(itemId) != null) return 0;
+            double taken;
+            State.ExchangeTaken.TryGetValue(itemId, out taken);
+            return Math.Max(0, (long)Math.Floor(Exchange.StockCap - taken));
+        }
+
+        /// <summary>When the item's current shortage ends, or null if it's in supply.</summary>
+        public DateTime? ExchangeShortageEnds(string itemId) { return Exchange.ShortageEnds(itemId, Now()); }
+
         /// <summary>Coins per unit for selling now (0 if not traded here).</summary>
         public double ExchangeSellPrice(string itemId)
         {
@@ -60,11 +72,12 @@ namespace Rovlem
             return count <= 0 ? 0 : (long)Math.Ceiling(count * ExchangeBuyPrice(itemId));
         }
 
-        /// <summary>Buy up to count on the Exchange, as many as your coins allow. Returns how many were bought.</summary>
+        /// <summary>Buy up to count on the Exchange, as many as the stock and your coins allow. Returns how many were bought.</summary>
         public long ExchangeBuy(string itemId, long count)
         {
             if (!OnExchange(itemId) || count <= 0) return 0;
             double price = ExchangeBuyPrice(itemId);
+            count = Math.Min(count, ExchangeStock(itemId));
             count = Math.Min(count, (long)Math.Floor(State.Coins / price));
             while (count > 0 && ExchangeBuyCost(itemId, count) > State.Coins) count--;
             if (count <= 0) return 0;
@@ -72,13 +85,21 @@ namespace Rovlem
             if (State.Bank.Take(ItemIds.Coins, cost) != cost) return 0;
             State.Bank.Add(itemId, count); // bought, not gained: doesn't count toward items obtained
             State.ExchangePressure[itemId] = Pressure(itemId) - count;
+            double taken;
+            State.ExchangeTaken.TryGetValue(itemId, out taken);
+            State.ExchangeTaken[itemId] = taken + count;
             return count;
         }
 
-        /// <summary>Your trades' effect on prices fades with time (called from Tick, so also offline).</summary>
+        /// <summary>Your trades' effect on prices fades and stock refills with time (called from Tick, so also offline).</summary>
         void TickExchange(double dt)
         {
-            if (State.ExchangePressure.Count == 0) return;
+            foreach (var id in new List<string>(State.ExchangeTaken.Keys))
+            {
+                double left = State.ExchangeTaken[id] - Exchange.RestockPerSecond * dt;
+                if (left <= 0) State.ExchangeTaken.Remove(id);
+                else State.ExchangeTaken[id] = left;
+            }
             foreach (var id in new List<string>(State.ExchangePressure.Keys))
             {
                 double p = Exchange.Decay(State.ExchangePressure[id], dt);
