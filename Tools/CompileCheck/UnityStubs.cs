@@ -80,7 +80,10 @@ namespace UnityEngine
         public const float PI = (float)Math.PI, Deg2Rad = (float)(Math.PI / 180);
     }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
-    public static class Screen { public static int width, height; public static Rect safeArea; }
+    public static class Screen { public static int width, height; public static Rect safeArea; public static float dpi; public static ScreenOrientation orientation; public static bool autorotateToPortrait, autorotateToPortraitUpsideDown, autorotateToLandscapeLeft, autorotateToLandscapeRight; }
+    public enum ScreenOrientation { Portrait, PortraitUpsideDown, LandscapeLeft, LandscapeRight, AutoRotation }
+    public enum DeviceType { Unknown, Handheld, Console, Desktop }
+    public static class SystemInfo { public static DeviceType deviceType; }
     public static class Debug
     {
         public static void Log(object m) { }

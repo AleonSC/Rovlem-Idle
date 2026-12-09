@@ -107,14 +107,14 @@ namespace Rovlem.Unity.UI
         /// <summary>Every frame from UiRoot. <paramref name="game"/> null = the default (system pointer).</summary>
         public void Tick(Game game)
         {
-            UpdateHover();
+            if (!Device.TouchOnly) UpdateHover();
             // Some platforms put the system pointer back while the window is unfocused: set ours again on return.
             bool nowFocused = Application.isFocused;
             if (nowFocused && !focused) shown = null;
             focused = nowFocused;
             var def = game != null ? game.EquippedCosmetic(CosmeticSlot.Cursor) : null;
             equippedId = def != null ? def.Id : null;
-            string id = tryId ?? equippedId;
+            string id = Device.TouchOnly ? null : tryId ?? equippedId; // no pointer (or its effects) on touch screens
             Look look;
             if (id == null || !looks.TryGetValue(id, out look)) { Show(null, null, Vector2.zero, Effect.None); overlay.Tick(); return; }
 

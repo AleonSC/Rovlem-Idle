@@ -13,7 +13,7 @@ namespace Rovlem.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, muted;
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, muted, lockPortrait;
         static float masterVolume, musicVolume, sfxVolume;
         static string menuBackground;
 
@@ -22,6 +22,8 @@ namespace Rovlem.Unity
         public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
         public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
+        /// <summary>Phones only: keep the game in portrait (on by default).</summary>
+        public static bool LockPortrait { get { return lockPortrait; } set { lockPortrait = value; Set("lockPortrait", value); } }
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
         /// <summary>0..1</summary>
         public static float MasterVolume { get { return masterVolume; } set { masterVolume = Mathf.Clamp01(value); SetF("masterVolume", masterVolume); } }
@@ -39,7 +41,7 @@ namespace Rovlem.Unity
         public static string MenuBackground { get { return menuBackground; } set { menuBackground = value ?? DefaultMenuBackground; SetS("menuBackground", menuBackground); } }
         public const string DefaultMenuBackground = Rovlem.Unity.UI.ProfileScreen.SceneBackground;
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "muted", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -50,6 +52,7 @@ namespace Rovlem.Unity
             queueToasts = Get("queueToasts", true);
             lootPopups = Get("lootPopups", true);
             muted = Get("muted", false);
+            lockPortrait = Get("lockPortrait", true);
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);
             sfxVolume = GetF("sfxVolume", 0.8f);

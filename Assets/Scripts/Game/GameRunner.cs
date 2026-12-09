@@ -37,6 +37,8 @@ namespace Rovlem.Unity
             // Phones default to 30 fps, which makes scrolling and the scenes stutter.
             Application.targetFrameRate = 60;
             Settings.Load();
+            Device.ApplyOrientation();
+            Settings.Changed += Device.ApplyOrientation;
 
             Content = ContentDb.CreateDefault();
             foreach (var e in Content.Validate()) Debug.LogError("[Content] " + e);

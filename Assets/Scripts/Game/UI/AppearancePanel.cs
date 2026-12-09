@@ -52,6 +52,7 @@ namespace Rovlem.Unity.UI
             {
                 var items = game.Content.CosmeticsFor(slot);
                 if (items.Count == 0) continue;
+                if (slot == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
                 list.Add(Ui.Text(SlotTitle(slot), "section-title"));
                 var grid = Ui.Div("card-grid");
                 foreach (var c in items) grid.Add(Card(c));

@@ -35,6 +35,8 @@ namespace Rovlem.Unity.UI
             Switch(display, "Full numbers", "Show 12,345,678 instead of 12.3M.", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
             Switch(display, "Level-up toasts", "Pop-ups for new skill levels.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
             Switch(display, "Queue toasts", "Pop-ups when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
+            if (Device.IsPhone)
+                Switch(display, "Lock to portrait", "Keep the game upright. Turn off to let it turn with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
             Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
 
             var sound = Card(scroll, "Sound");
