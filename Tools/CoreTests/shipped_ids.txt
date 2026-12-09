@@ -30,6 +30,7 @@ achievement act_woodcutting_10000
 achievement caught_100
 achievement completion_100
 achievement deaths_1
+achievement foreman_1000
 achievement items_100
 achievement items_25
 achievement items_50

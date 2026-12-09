@@ -2843,6 +2843,8 @@ static class Tests
         // 14400s at x2.5 and 5600s at x2: (14400*2.5 + 5600*2) / (3s / 0.25) = 3933 trips.
         Check(Math.Abs(nb - 3933) <= 1, "overtime trips: " + nb);
         Check(Math.Abs(nb - ns) <= 1, "small ticks match: " + ns);
+        Check(big.State.Achievements.ContainsKey("foreman_1000") && small.State.Achievements.ContainsKey("foreman_1000"), "Hands-off: 1,000 trips");
+        Check(!g.State.Achievements.ContainsKey("foreman_1000"), "not before 1,000 trips");
         Check(big.State.OvertimeLeft("woodcutting") == 0 && ended == 1, "4x the time to run out, once: " + ended);
 
         // Offline: runs while idle (nothing else to do), and the report counts the trips.
