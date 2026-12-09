@@ -420,7 +420,7 @@ GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starst
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-CRAFT_NODES = (["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
+CRAFT_NODES = (["craft_crude_bow", "craft_crude_staff"] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")])
 CRAFT_SHOW = {}

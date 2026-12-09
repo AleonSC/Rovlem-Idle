@@ -35,7 +35,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
@@ -75,7 +75,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes a bow (8 logs + feathers) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
-    1/10/20/40/60/75/85. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
+    1/10/20/40/60/75/85. Before those, a Crude Bow and Crude Staff (4 normal logs, Crafting 1, wear at 1) let a new
+    player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
     the same style). Click a slot to take the item off.
@@ -100,6 +101,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Use one from the bank (`Game.UseTotem`); one of each kind is active, the same totem adds its charges, a different
     one replaces it. Charges are spent in `SkillAction`/`CombatAction`, so offline too. Saved as `"totems"`. The top
     bar shows each active totem with its charges left.
+  - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1, from logs only).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,

@@ -1876,6 +1876,33 @@ def icon_staff():
     return draw
 
 
+def crude_bow():
+    """A bent green stick with a twine string: no grip wrap, rough knots."""
+    def draw(c):
+        w = hexc("#9a7a4a")
+        limb = [(0.22, 0.16), (0.44, 0.18), (0.66, 0.32), (0.80, 0.54), (0.82, 0.80)]
+        c.line([(0.22, 0.16), (0.82, 0.80)], hexc("#b8a27a"), 0.03)  # twine
+        c.line(limb, shade(w, 0.65), 0.10)
+        c.line(limb, w, 0.06)
+        for x, y in ((0.40, 0.18), (0.72, 0.42)):  # knots
+            c.circle(x, y, 0.035, shade(w, 0.7))
+    return draw
+
+
+def crude_staff():
+    """A crooked stick with a grey river stone lashed on top."""
+    def draw(c):
+        w, g = hexc("#8a6a3e"), hexc("#9aa0a6")
+        stick = [(0.22, 0.92), (0.38, 0.70), (0.44, 0.56), (0.58, 0.40)]
+        c.line(stick, shade(w, 0.65), 0.10)
+        c.line(stick, w, 0.06)
+        c.circle(0.66, 0.28, 0.13, shade(g, 0.7))
+        c.circle(0.66, 0.28, 0.10, g)
+        c.circle(0.62, 0.24, 0.035, shade(g, 1.4))
+        c.line([(0.54, 0.30), (0.74, 0.38)], hexc("#b8a27a"), 0.035)  # lashing
+    return draw
+
+
 def pet_falcon():
     body, wing, chest, beak = hexc("#8a6a4a"), hexc("#5a4630"), hexc("#efe2c8"), hexc("#e8b23a")
 
@@ -2298,6 +2325,8 @@ SUBJECTS = {
     "magic": ("Skills", icon_staff()),
     "pet_ranged": ("Pets", pet_falcon()),
     "pet_magic": ("Pets", pet_owl()),
+    "crude_bow": ("Items", crude_bow()),
+    "crude_staff": ("Items", crude_staff()),
     **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
     **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
     **{name: ("Talents", fn()) for name, fn in (

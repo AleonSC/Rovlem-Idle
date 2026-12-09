@@ -492,8 +492,19 @@ namespace Rovlem
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, a bow (Ranged) and a staff
         /// (Magic) per log, metal amulets and the sapphire ring. Items are added here too, so the recipes and what they make stay together.
         /// </summary>
+        /// <summary>
+        /// Each recipe sits under a skill panel header (NodeDef.Group) by what it makes: Bows, Staves, Totems, Bone Totems
+        /// and Jewellery, in that order (a group's place is where its first recipe is added).
+        /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting)
         {
+            // Crude Bow and Crude Staff: plain logs only, at Crafting 1, so combat can start right away. Weaker than wooden.
+            int crudeValue = (int)Math.Round(4 * c.Item("log_normal").SellValue * 1.2);
+            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
+            Recipe(crafting, "craft_crude_bow", crudeBow.Name, 1, 3.0, 8, crudeBow.Id, new ItemStack("log_normal", 4)).Group = "Bows";
+            var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
+            Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
+
             // Totems: 10 logs + feathers or bones. Better logs: bigger bonus, more charges.
             var logs = new[] {
                 new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 100, Xp = 10.0, Extra = 5 },
@@ -516,7 +527,7 @@ namespace Rovlem
                     it.Totem = new TotemDef { Kind = kind, XpBonus = t.Bonus, Charges = t.Charges };
                     // Bone totems unlock a few levels after the feather totem of the same log (never past 90).
                     Recipe(crafting, "craft_" + id, it.Name, combat ? Math.Min(90, t.Lvl + 3) : t.Lvl, 4.0, t.Xp, id,
-                        new ItemStack(t.Log, 10), new ItemStack(extra, t.Extra));
+                        new ItemStack(t.Log, 10), new ItemStack(extra, t.Extra)).Group = combat ? "Bone Totems" : "Totems";
                 }
             }
 
@@ -531,13 +542,13 @@ namespace Rovlem
                 var t = logs[i];
                 var w = woods[i];
                 foreach (var k in new[] {
-                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Min(95, t.Lvl + 5) },
-                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Min(97, t.Lvl + 8) } })
+                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Min(95, t.Lvl + 5), G = "Bows" },
+                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Min(97, t.Lvl + 8), G = "Staves" } })
                 {
                     int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue) * 1.2);
                     var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, value), EquipSlot.Weapon,
                         (int)Math.Round(k.Acc * w.Mult), (int)Math.Round(k.Str * w.Mult), 0, k.Skill, w.Wear);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra));
+                    Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra)).Group = k.G;
                 }
             }
 
@@ -554,11 +565,11 @@ namespace Rovlem
                 string bar = "bar_" + a.M;
                 var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * gem) * 1.15)),
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
-                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack("sapphire", a.Gems));
+                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack("sapphire", a.Gems)).Group = "Jewellery";
             }
             var ring = Wear(Item(c, "sapphire_ring", "Sapphire Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * gem) * 1.15)),
                 EquipSlot.Ring, 0, 2, 8, null, 30);
-            Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2));
+            Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2)).Group = "Jewellery";
         }
 
         /// <summary>Bark Inscription can use, worst first, and how many glyphs each makes per action.</summary>

@@ -24,6 +24,7 @@ static class Tests
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
         Run("Smithing recipes are grouped by metal", SmithingGroups);
+        Run("Crafting recipes are grouped by kind; crude weapons at level 1", CraftingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
@@ -251,6 +252,38 @@ static class Tests
         Check(!g.StartSkill("woodcutting", "tree_oak", out why) && why.Contains("level 15"), "oak needs 15");
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
         Check(g.StartSkill("woodcutting", "tree_oak", out why), "oak ok at 15");
+    }
+
+    static void CraftingGroups()
+    {
+        var c = content;
+        var order = new List<string>();
+        foreach (var n in c.Skill("crafting").Nodes)
+        {
+            if (!order.Contains(n.Group)) order.Add(n.Group);
+            var it = c.Item(n.Outputs[0].ItemId);
+            string want = it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
+                : it.Equip == null ? null : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
+            Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
+        }
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery", "crafting header order: " + string.Join(",", order.ToArray()));
+
+        // A new player can craft a crude bow or staff from plain logs and fight with it straight away.
+        var g = NewGame(4);
+        g.State.Bank.Add("log_normal", 8);
+        foreach (var id in new[] { "crude_bow", "crude_staff" })
+        {
+            var node = c.Node("crafting", "craft_" + id);
+            Check(node.LevelRequired == 1 && node.Inputs.Count == 1 && node.Inputs[0].ItemId == "log_normal", id + ": level 1, logs only");
+            string why;
+            Check(g.StartSkill("crafting", node.Id, out why), "craft " + id + ": " + why);
+            g.Tick(g.ActionSeconds(node) + 0.01);
+            g.StopAction();
+            Check(g.State.Bank.Count(id) == 1, "crafted " + id);
+            Check(g.Equip(id, out why), "wear " + id + " at level 1: " + why);
+        }
+        Check(c.Item("crude_bow").Equip.Accuracy < c.Item("bow_normal").Equip.Accuracy
+            && c.Item("crude_staff").Equip.Strength < c.Item("staff_normal").Equip.Strength, "crude is weaker than wooden");
     }
 
     static void SmithingGroups()
@@ -2992,7 +3025,7 @@ static class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 7; }
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 8; } // crude + one per wood
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");
