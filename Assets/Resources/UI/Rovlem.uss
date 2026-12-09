@@ -1469,6 +1469,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-count { width: 70px; -unity-text-align: middle-right; color: var(--text); }
 .sell-total { width: 80px; -unity-text-align: middle-right; margin-right: 10px; }
 .sell-row-item .btn-small { margin-left: 4px; min-width: 40px; }
+.sell-counter { flex-direction: row; align-items: center; margin-right: 6px; }
+.sell-row-item .btn-small.sell-step { min-width: 32px; -unity-font-style: bold; }
+.sell-amount { width: 84px; margin: 0 0 0 4px; }
+.sell-amount .unity-base-text-field__input { -unity-text-align: middle-center; }
+.sell-row-item .btn-small.sell-go { min-width: 110px; }
+.app.portrait .sell-row-item { flex-wrap: wrap; }
+.app.portrait .sell-counter { margin-left: auto; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
 .scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }

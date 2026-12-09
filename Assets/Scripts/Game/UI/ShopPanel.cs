@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
-    /// tab (every sellable bank item with sell 1 / 10 / all, plus "Sell all unlocked", which asks first
+    /// tab (every sellable bank item with an amount counter: − / typed number / + / Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
@@ -67,10 +67,19 @@ namespace Rovlem.Unity.UI
         sealed class SellRow
         {
             public VisualElement Root;
+            public ItemDef Item;
             public Label Count;
             public Label Total;
+            public TextField Amount;
+            /// <summary>The field's text when last read, so typing is parsed only when it changes.</summary>
+            public string LastText = "";
+            public long Value = 1;
+            public Button SellBtn;
             public readonly List<Button> Buttons = new List<Button>();
         }
+
+        /// <summary>The rows on show, so the amount fields can be read each frame.</summary>
+        readonly List<SellRow> liveRows = new List<SellRow>();
 
         public ShopPanel(Game game, Toasts toasts) : base("panel", "shop-panel")
         {
@@ -185,7 +194,7 @@ namespace Rovlem.Unity.UI
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
             if (sellDirty) Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
-            if (selling) RefreshSell();
+            if (selling) { RefreshSell(); PollAmounts(); }
             else RefreshUpgrades();
         }
 
@@ -511,6 +520,7 @@ namespace Rovlem.Unity.UI
             var bank = game.State.Bank;
             long total = game.BankValue();
             sellRows.Begin();
+            liveRows.Clear();
             foreach (var stack in bank.Items)
             {
                 var item = game.Content.Item(stack.ItemId);
@@ -521,6 +531,12 @@ namespace Rovlem.Unity.UI
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 row.Root.EnableInClassList("locked", locked);
                 foreach (var b in row.Buttons) b.SetEnabled(!locked);
+                row.Amount.SetEnabled(!locked);
+                liveRows.Add(row);
+                // Re-clamp to the new count, but leave the field alone unless it asks for more than you now have
+                // (the bank changes while you type, and rewriting the field would fight the typing).
+                if (ParseAmount(row.Amount.value ?? "") > Math.Max(1, stack.Count)) SetAmount(row, stack.Count);
+                else row.LastText = null; // PollAmounts re-reads it against the new count
             }
             sellRows.End();
             Ui.SetText(sellSummary, sellRows.Count == 0
@@ -531,7 +547,7 @@ namespace Rovlem.Unity.UI
 
         SellRow MakeRow(ItemDef item)
         {
-            var r = new SellRow { Root = Ui.Div("sell-row-item") };
+            var r = new SellRow { Root = Ui.Div("sell-row-item"), Item = item };
             r.Root.Add(ItemIcon.Make(item, item.Id, "icon-small"));
             var col = Ui.Div("header-col");
             col.Add(WikiLinks.Item(game.Content, item.Id, "card-title"));
@@ -541,14 +557,79 @@ namespace Rovlem.Unity.UI
             r.Root.Add(r.Count);
             r.Total = Ui.Text("", "gold-text", "sell-total");
             r.Root.Add(r.Total);
-            r.Buttons.Add(Ui.Btn("1", () => Sell(item, 1), "btn-secondary", "btn-small"));
-            r.Buttons.Add(Ui.Btn("10", () => Sell(item, 10), "btn-secondary", "btn-small"));
-            r.Buttons.Add(Ui.Btn("All", () => Sell(item, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
-            foreach (var b in r.Buttons) r.Root.Add(b);
+
+            var counter = Ui.Div("sell-counter");
+            var minus = Ui.Btn("−", () => SetAmount(r, r.Value - 1), "btn-secondary", "btn-small", "sell-step");
+            r.Amount = new TextField { maxLength = 12, value = "1" };
+            r.Amount.AddToClassList("sell-amount");
+            r.LastText = "1";
+            // Typing is read in PollAmounts; leaving the field tidies it (empty or junk becomes the clamped number).
+            r.Amount.RegisterCallback<FocusOutEvent>(e => SetAmount(r, r.Value));
+            var plus = Ui.Btn("+", () => SetAmount(r, r.Value + 1), "btn-secondary", "btn-small", "sell-step");
+            var max = Ui.Btn("Max", () => SetAmount(r, game.State.Bank.Count(item.Id)), "btn-ghost", "btn-small", "sell-max");
+            counter.Add(minus);
+            counter.Add(r.Amount);
+            counter.Add(plus);
+            counter.Add(max);
+            r.Root.Add(counter);
+            r.SellBtn = Ui.Btn("Sell", () => SellRowAmount(r), "btn-primary", "btn-small", "sell-go");
+            r.Root.Add(r.SellBtn);
+            r.Buttons.Add(minus);
+            r.Buttons.Add(plus);
+            r.Buttons.Add(max);
+            r.Buttons.Add(r.SellBtn);
             return r;
         }
 
-        void Sell(ItemDef item, long count) { toasts.Sell(game, item.Id, count); }
+        /// <summary>Clamp to 1..bank count, write it into the field, and update the Sell button's price.</summary>
+        void SetAmount(SellRow r, long v)
+        {
+            long have = game.State.Bank.Count(r.Item.Id);
+            r.Value = Math.Max(1, Math.Min(v, Math.Max(1, have)));
+            string text = r.Value.ToString();
+            if (r.Amount.value != text) r.Amount.value = text;
+            r.LastText = text;
+            UpdateSellBtn(r);
+        }
+
+        void UpdateSellBtn(SellRow r)
+        {
+            Ui.SetText(r.SellBtn, "Sell  ·  " + Format.Compact(r.Value * r.Item.SellValue) + "g");
+        }
+
+        /// <summary>Read typed amounts (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>
+        void PollAmounts()
+        {
+            foreach (var r in liveRows)
+            {
+                string t = r.Amount.value ?? "";
+                if (t == r.LastText) continue;
+                r.LastText = t;
+                long v = ParseAmount(t);
+                long have = game.State.Bank.Count(r.Item.Id);
+                r.Value = Math.Max(1, Math.Min(v, Math.Max(1, have)));
+                UpdateSellBtn(r);
+            }
+        }
+
+        static long ParseAmount(string t)
+        {
+            long v = 0;
+            foreach (char ch in t)
+            {
+                if (ch < '0' || ch > '9') continue;
+                if (v > long.MaxValue / 10 - 9) return long.MaxValue;
+                v = v * 10 + (ch - '0');
+            }
+            return v;
+        }
+
+        void SellRowAmount(SellRow r)
+        {
+            PollAmounts();
+            toasts.Sell(game, r.Item.Id, r.Value);
+            sellDirty = true;
+        }
 
         void UpdateSellAll()
         {
