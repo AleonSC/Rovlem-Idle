@@ -177,6 +177,10 @@ namespace Rovlem.Unity.UI
             sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
+            // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
+            float now = UnityEngine.Time.unscaledTime;
+            if (!rebuilt && now < nextCoinRefresh) return;
+            nextCoinRefresh = now + 0.2f;
             RefreshOvertime();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
@@ -411,6 +415,8 @@ namespace Rovlem.Unity.UI
             overtimeCard.Add(overtimeWrap);
             upgradeBody.Add(overtimeCard);
         }
+
+        float nextCoinRefresh;
 
         void RefreshOvertime()
         {

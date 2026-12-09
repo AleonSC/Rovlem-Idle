@@ -107,7 +107,8 @@ namespace Rovlem.Unity.UI
         /// <summary>Every frame from UiRoot. <paramref name="game"/> null = the default (system pointer).</summary>
         public void Tick(Game game)
         {
-            UpdateHover();
+            // No hover on touch screens, and the per-frame pick walks the whole tree: skip it on phones.
+            if (!Application.isMobilePlatform) UpdateHover();
             // Some platforms put the system pointer back while the window is unfocused: set ours again on return.
             bool nowFocused = Application.isFocused;
             if (nowFocused && !focused) shown = null;

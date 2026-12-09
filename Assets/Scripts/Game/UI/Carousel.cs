@@ -203,6 +203,7 @@ namespace Rovlem.Unity.UI
         /// <summary>Measure, ease towards the target and place the track.</summary>
         void Tick(float dt)
         {
+            if (Hidden()) return; // closed windows keep their carousels attached with display: none
             float length = horizontal ? track.layout.width : track.layout.height;
             float view = horizontal ? layout.width : layout.height;
             // Only the part on screen counts, in case a parent grew past the bottom of the window.
@@ -232,6 +233,13 @@ namespace Rovlem.Unity.UI
                 offset = Mathf.Clamp(offset, 0, max);
             }
             Place();
+        }
+
+        bool Hidden()
+        {
+            for (VisualElement e = this; e != null; e = e.parent)
+                if (e.resolvedStyle.display == DisplayStyle.None) return true;
+            return false;
         }
 
         void Place()

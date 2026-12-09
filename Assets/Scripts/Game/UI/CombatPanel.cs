@@ -486,7 +486,8 @@ namespace Rovlem.Unity.UI
             foreach (var kv in fightButtons)
             {
                 bool fighting = ca != null && ca.Monster == kv.Key;
-                bool locked = !fighting && Areas.Locked(c, st, kv.Key) != null;
+                var area = c.AreaOf(kv.Key.Id); // not Areas.Locked: that builds a message string every frame
+                bool locked = !fighting && area != null && !Areas.IsOpen(st, area);
                 Ui.SetText(kv.Value, fighting ? "Retreat" : locked ? "Locked" : "Fight");
                 kv.Value.EnableInClassList("btn-danger", fighting);
                 kv.Value.EnableInClassList("btn-primary", !fighting && !locked);
