@@ -1290,6 +1290,14 @@ static class Tests
                             missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
                 }
         }
+        // The foreman's work-scene clips (WorkScene.cs, anim.py foreman_clips), shared by every skill that sells one.
+        foreach (var u in content.UpgradeList)
+            if (u.Kind == UpgradeKind.Foreman)
+            {
+                foreach (var name in new[] { "foreman_idle", "foreman_point" })
+                    if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+                break;
+            }
         // Fight scene clips (CombatScene.cs, anim.py build_combat): each style, its sword metals, and every monster.
         foreach (var style in CombatStyle.Skills)
             foreach (var name in new[] { "player_fight_" + style, "player_fight_" + style + "_idle" })
@@ -2781,7 +2789,9 @@ static class Tests
         // Idle: 25% of what you'd chop yourself, no XP or mastery.
         double xp = g.State.Skill("woodcutting").Xp;
         double trip = g.ForemanSeconds(content.Skill("woodcutting").Node("tree_normal"));
-        g.Tick(trip * 100 + 0.01);
+        g.Tick(trip / 2);
+        Check(Math.Abs(g.ForemanProgress01("woodcutting") - 0.5) < 1e-9 && g.ForemanProgress01("mining") == 0, "trip progress for the scene");
+        g.Tick(trip * 99.5 + 0.01);
         Check(g.State.Stats.Get(Stat.ForemanTrips("woodcutting")) == 100 && g.State.Stats.Get(Stat.ForemanTripsTotal) == 100, "100 trips: " + g.State.Stats.Get(Stat.ForemanTrips("woodcutting")));
         Check(g.State.Bank.Count("log_normal") >= 100, "100+ logs: " + g.State.Bank.Count("log_normal"));
         Check(g.State.Skill("woodcutting").Xp == xp && g.State.Skill("woodcutting").GetMasteryXp("tree_normal") == 0, "no XP or mastery");
@@ -2795,6 +2805,7 @@ static class Tests
         g.StartSkill("woodcutting", "tree_normal", out why);
         before = g.State.Stats.Get(Stat.ForemanTrips("woodcutting"));
         Check(!g.ForemanWorking("woodcutting") && g.ForemanStatus("woodcutting").StartsWith("Resting"), "rests while you chop");
+        Check(g.ForemanProgress01("woodcutting") == 0, "no scene progress while resting");
         g.Tick(trip * 10);
         Check(g.State.Stats.Get(Stat.ForemanTrips("woodcutting")) == before, "no trips while you chop");
         g.StopAction();

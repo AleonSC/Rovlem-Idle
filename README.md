@@ -198,7 +198,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
     time each action step ran, so big ticks match small ones; offline catch-up also runs while idle if a foreman
     works. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
-    report counts trips.
+    report counts trips. Work scene: while the foreman works and you're elsewhere, they stand in your place with a
+    clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
+    and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
   - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,

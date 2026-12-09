@@ -115,6 +115,14 @@ namespace Rovlem
             return ActionSeconds(node) / GameRules.ForemanRate;
         }
 
+        /// <summary>How far the foreman is into the current trip (0-1); 0 while not working. Drives the work scene.</summary>
+        public double ForemanProgress01(string skillId)
+        {
+            if (!ForemanWorking(skillId)) return 0;
+            double trip = ForemanSeconds(ForemanNode(skillId));
+            return trip <= 0 ? 0 : Math.Min(1, State.Foremen[skillId].Timer / trip);
+        }
+
         /// <summary>"Gathering at Oak Tree", "Resting while you train Woodcutting", ... for the shop and wiki.</summary>
         public string ForemanStatus(string skillId)
         {
