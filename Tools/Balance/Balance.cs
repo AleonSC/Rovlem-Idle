@@ -25,7 +25,7 @@ static class Balance
         Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, g => Only(g, "thieving"), "thieving", 600);
         Bot("Woodcutter: only woodcutting, best tree; sells its logs every 10 min; buys woodcutting upgrades", hours, g => Only(g, "woodcutting"), "woodcutting", 600);
         Bot("Miner-smith: mines for its best bar, smelts it, sells the bars every 10 min; buys mining and smithing upgrades", hours, MinerSmith, "mining,smithing", 600);
-        Bot("Fighter: fights the toughest monster at or under its Melee level, wears the best gear it finds, fishes and cooks when short of food; buys melee upgrades", hours, Fighter, "melee,hitpoints", 1800);
+        Bot("Fighter: fights the toughest open monster at or under its best style level, wears the best gear it finds, fishes and cooks when short of food; buys melee upgrades", hours, Fighter, "melee,hitpoints", 1800);
         return 0;
     }
 
@@ -274,8 +274,8 @@ static class Balance
         if (food != null)
         {
             g.SetFood(food.Id);
-            int melee = g.State.Level(SkillIds.Melee);
-            var foe = c.MonsterList.Where(m => m.AttackLevel <= melee).OrderByDescending(m => m.Hitpoints).FirstOrDefault() ?? c.MonsterList[0];
+            int melee = CombatStyle.Skills.Max(k => g.State.Level(k)); // the style it ended up using (a dropped bow switches it)
+            var foe = c.MonsterList.Where(m => m.AttackLevel <= melee && Areas.Locked(c, g.State, m) == null && !c.IsQuestBoss(m)).OrderByDescending(m => m.Hitpoints).FirstOrDefault() ?? c.MonsterList[0];
             g.StartCombat(foe.Id, out why);
             return;
         }
