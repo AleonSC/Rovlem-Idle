@@ -64,6 +64,11 @@ namespace Rovlem
             Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 80;
             Item(c, "sapphire", "Sapphire", ItemCategory.Misc, 150);
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
+            // Foraging: flax (Crafting spins it into bowstrings for every bow), wild food and feathers.
+            Item(c, "flax", "Flax", ItemCategory.Resource, 2);
+            Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
+            Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 150;
+            Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 750;
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
@@ -108,6 +113,17 @@ namespace Rovlem
             Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon");
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin");
             Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray");
+
+            // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
+            // that needs no cooking (a little weaker than fish of the same level); hedges give feathers. ----
+            var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
+            Node(foraging, "flax_patch", "Flax Patch", 1, 3.0, 8, "flax");
+            Node(foraging, "berry_bush", "Berry Bush", 10, 3.5, 14, "wild_berries");
+            var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 4.0, 20, "feather");
+            hedge.Outputs[0] = new Drop("feather", 3, 6);
+            hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 5.0, 30, "mushroom");
+            Node(foraging, "flax_field", "Flax Field", 50, 5.5, 42, "flax").Outputs[0] = new Drop("flax", 3, 5);
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
             // The coin skill: at 100% success each mark earns about twice the best gathering node of its level
@@ -290,6 +306,7 @@ namespace Rovlem
             Pet(c, "pet_mining", "Pebble the Mole", "mining", "Smells copper from three rocks away.");
             Pet(c, "pet_fishing", "Gil the Otter", "fishing", "Shares exactly none of its catch.");
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
+            Pet(c, "pet_foraging", "Bramble the Hedgehog", "foraging", "Finds every berry. Eats most of them.");
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
@@ -306,6 +323,7 @@ namespace Rovlem
             Upgrades(c, "smithing", "Hammer", "smith");
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Gloves", "pickpocket");
+            Upgrades(c, "foraging", "Sickle", "forager");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
             Training(c);
@@ -497,10 +515,16 @@ namespace Rovlem
         /// </summary>
         static void CraftingRecipes(GameContent c, SkillDef crafting)
         {
-            // Crude Bow and Crude Staff: plain logs only, at Crafting 1, so combat can start right away. Weaker than wooden.
+            // Bowstring: spun from Foraging's flax. Every bow needs one, so it sits with the bows.
+            var bowstring = new ItemStack("bowstring", 1);
+            int stringValue = c.Item("bowstring").SellValue;
+            Recipe(crafting, "craft_bowstring", "Bowstring", 1, 2.0, 5, "bowstring", new ItemStack("flax", 1)).Group = "Bows";
+
+            // Crude Bow and Crude Staff: plain logs (and a bowstring), at Crafting 1, so combat can start right away.
+            // Weaker than wooden.
             int crudeValue = (int)Math.Round(4 * c.Item("log_normal").SellValue * 1.2);
-            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
-            Recipe(crafting, "craft_crude_bow", crudeBow.Name, 1, 3.0, 8, crudeBow.Id, new ItemStack("log_normal", 4)).Group = "Bows";
+            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, crudeValue + stringValue), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
+            Recipe(crafting, "craft_crude_bow", crudeBow.Name, 1, 3.0, 8, crudeBow.Id, new ItemStack("log_normal", 4), bowstring).Group = "Bows";
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
 
@@ -544,10 +568,13 @@ namespace Rovlem
                     new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Min(95, t.Lvl + 5), G = "Bows" },
                     new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Min(97, t.Lvl + 8), G = "Staves" } })
                 {
-                    int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue) * 1.2);
+                    bool isBow = k.Skill == SkillIds.Ranged;
+                    int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue + (isBow ? stringValue : 0)) * 1.2);
                     var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, value), EquipSlot.Weapon,
                         (int)Math.Round(k.Acc * w.Mult), (int)Math.Round(k.Str * w.Mult), 0, k.Skill, w.Wear);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra)).Group = k.G;
+                    var r = Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra));
+                    r.Group = k.G;
+                    if (isBow) r.Inputs.Add(bowstring);
                 }
             }
 

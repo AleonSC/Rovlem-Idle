@@ -74,9 +74,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
-  - Crafting makes a bow (8 logs + feathers) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
-    1/10/20/40/60/75/85. Before those, a Crude Bow and Crude Staff (4 normal logs, Crafting 1, wear at 1) let a new
-    player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
+  - Crafting makes a bow (8 logs + feathers + a bowstring) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
+    1/10/20/40/60/75/85. Before those, a Crude Bow (4 normal logs + a bowstring) and Crude Staff (4 normal logs), both
+    Crafting 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
     the same style). Click a slot to take the item off.
@@ -101,7 +101,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Use one from the bank (`Game.UseTotem`); one of each kind is active, the same totem adds its charges, a different
     one replaces it. Charges are spent in `SkillAction`/`CombatAction`, so offline too. Saved as `"totems"`. The top
     bar shows each active totem with its charges left.
-  - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1, from logs only).
+  - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
+    **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
@@ -111,6 +112,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark (low tier) and Silverbark only Silverbark (high tier);
   every log tree has the same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1)
   turns into Inscription Bark (middle tier) for Crafting XP.
+- **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
+  Wild Berries: food, heals 150), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  food, heals 750), Flax Field (50, 3-5 flax). Flax → Bowstring (Crafting) → every bow. The foods need no cooking but
+  heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
   Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
   **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
@@ -285,6 +290,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     every 5th ore the rock crumbles and reforms. Fishing: rod from a pier, the float bobs, the catch leaps out.
     Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
+    Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
   - Tool heads show the best tool tier bought. Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and

@@ -9,6 +9,9 @@ achievement act_crafting_10000
 achievement act_fishing_100
 achievement act_fishing_1000
 achievement act_fishing_10000
+achievement act_foraging_100
+achievement act_foraging_1000
+achievement act_foraging_10000
 achievement act_inscription_100
 achievement act_inscription_1000
 achievement act_inscription_10000
@@ -63,6 +66,11 @@ achievement lvl_fishing_25
 achievement lvl_fishing_50
 achievement lvl_fishing_75
 achievement lvl_fishing_99
+achievement lvl_foraging_10
+achievement lvl_foraging_25
+achievement lvl_foraging_50
+achievement lvl_foraging_75
+achievement lvl_foraging_99
 achievement lvl_hitpoints_10
 achievement lvl_hitpoints_25
 achievement lvl_hitpoints_50
@@ -218,6 +226,7 @@ item bow_normal
 item bow_oak
 item bow_willow
 item bow_yew
+item bowstring
 item bread
 item bronze_amulet
 item bronze_helmet
@@ -237,6 +246,7 @@ item duskite_platelegs
 item duskite_shield
 item duskite_sword
 item feather
+item flax
 item frostplate
 item glimmerfin
 item glyph_air
@@ -263,6 +273,7 @@ item log_oak
 item log_willow
 item log_yew
 item moonray
+item mushroom
 item ore_copper
 item ore_duskite
 item ore_iron
@@ -305,6 +316,7 @@ item totem_willow
 item totem_yew
 item troll_club
 item trout
+item wild_berries
 item wraith_blade
 item wyvern_shield
 monster armoured_dummy
@@ -320,6 +332,7 @@ monster troll
 monster wooden_dummy
 monster wraith
 monster wyvern
+node berry_bush
 node cook_glimmerfin
 node cook_moonray
 node cook_salmon
@@ -340,6 +353,7 @@ node craft_bow_normal
 node craft_bow_oak
 node craft_bow_willow
 node craft_bow_yew
+node craft_bowstring
 node craft_bronze_amulet
 node craft_crude_bow
 node craft_crude_staff
@@ -362,6 +376,8 @@ node craft_totem_normal
 node craft_totem_oak
 node craft_totem_willow
 node craft_totem_yew
+node flax_field
+node flax_patch
 node inscribe_air
 node inscribe_earth
 node inscribe_fire
@@ -370,6 +386,8 @@ node inscribe_soul
 node inscribe_storm
 node inscribe_void
 node inscribe_water
+node mushroom_ring
+node nesting_hedge
 node npc_archmage
 node npc_farmer
 node npc_fisherman
@@ -431,6 +449,7 @@ node tree_yew
 pet pet_cooking
 pet pet_crafting
 pet pet_fishing
+pet pet_foraging
 pet pet_hitpoints
 pet pet_inscription
 pet pet_magic
@@ -443,6 +462,7 @@ pet pet_woodcutting
 skill cooking
 skill crafting
 skill fishing
+skill foraging
 skill hitpoints
 skill inscription
 skill magic
@@ -521,6 +541,16 @@ upgrade fishing_worker2
 upgrade fishing_worker3
 upgrade fishing_worker4
 upgrade fishing_worker5
+upgrade foraging_knowhow
+upgrade foraging_tool_bronze
+upgrade foraging_tool_duskite
+upgrade foraging_tool_iron
+upgrade foraging_tool_starsteel
+upgrade foraging_tool_steel
+upgrade foraging_worker2
+upgrade foraging_worker3
+upgrade foraging_worker4
+upgrade foraging_worker5
 upgrade inscription_knowhow
 upgrade inscription_surplus
 upgrade inscription_thrift
