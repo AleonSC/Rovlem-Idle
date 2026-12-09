@@ -2156,3 +2156,23 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .upgrade-mat { align-items: center; margin-right: 10px; }
 .upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
 .daily-missing { margin-top: 2px; }
+
+/* ---------------- Exchange ---------------- */
+.exchange-chart-title { align-items: center; margin: 4px 0 6px 0; }
+.exchange-chart { height: 200px; margin-bottom: 10px; }
+.exchange-list { padding-bottom: 20px; }
+.exchange-row { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 10px; }
+.exchange-row.selected { border-color: var(--gold); }
+.exchange-icon { width: 32px; height: 32px; margin-right: 10px; }
+.exchange-info { width: 150px; }
+.exchange-name { -unity-font-style: bold; }
+.exchange-prices { width: 110px; margin-right: 10px; }
+.exchange-sell { color: var(--gold); -unity-font-style: bold; }
+.exchange-trend.up { color: var(--good); }
+.exchange-trend.down { color: var(--danger-light); }
+.exchange-actions { flex-grow: 1; align-items: flex-end; }
+.exchange-actions > .row { margin-bottom: 2px; }
+.exchange-actions .btn { margin-left: 4px; }
+.portrait .exchange-row { flex-wrap: wrap; }
+.portrait .exchange-actions { width: 100%; margin-top: 6px; align-items: flex-start; }
+.portrait .exchange-actions .btn { margin-left: 0; margin-right: 4px; }

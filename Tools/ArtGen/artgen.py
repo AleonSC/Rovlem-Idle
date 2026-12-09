@@ -884,6 +884,22 @@ def icon_chart():
     return draw
 
 
+def icon_exchange():
+    """Price board: a zig-zag price line over a gold coin."""
+    board, line, gold = hexc("#2f3b45"), hexc("#79a85a"), hexc("#e2b23f")
+
+    def draw(c):
+        c.rect(0.08, 0.14, 0.92, 0.80, shade(board, 0.7))
+        c.rect(0.12, 0.18, 0.88, 0.76, board)
+        for y in (0.34, 0.52):
+            c.line([(0.14, y), (0.86, y)], shade(board, 1.3), 0.02)
+        c.line([(0.16, 0.66), (0.32, 0.48), (0.46, 0.58), (0.62, 0.32), (0.84, 0.24)], line, 0.06)
+        c.circle(0.74, 0.76, 0.16, shade(gold, 0.75))
+        c.circle(0.74, 0.76, 0.12, gold)
+        c.circle(0.70, 0.72, 0.04, shade(gold, 1.35))
+    return draw
+
+
 # ---------------------------------------------------------------- shop (tools, know-how, workers)
 
 METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
@@ -2577,6 +2593,7 @@ SUBJECTS = {
     "completion": ("Skills", icon_book_check()),
     "statistics": ("Skills", icon_chart()),
     "shop": ("Skills", icon_shop()),
+    "exchange": ("Skills", icon_exchange()),
     "queue": ("Skills", icon_queue()),
     "achievements": ("Skills", icon_trophy()),
     "settings": ("Skills", icon_gear()),

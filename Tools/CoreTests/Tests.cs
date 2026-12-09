@@ -61,6 +61,7 @@ static class Tests
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
+        Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("All content has art", ContentArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
@@ -1248,6 +1249,58 @@ static class Tests
         g.SellItem("shrimp", 2);
         Check(g.State.FoodItemId == null, "selling all food clears food choice");
         Check(History.CoinsEarned(g.State) == 50 + 2 * content.Item("shrimp").SellValue, "sales counted once in coins earned: " + History.CoinsEarned(g.State));
+    }
+
+    static void ExchangeTrading()
+    {
+        var goods = Exchange.Goods(content);
+        foreach (var id in new[] { "log_normal", "ore_copper", "ore_tin", "raw_shrimp", "flax" })
+            Check(goods.Contains(id), "exchange trades " + id);
+        Check(!goods.Contains("log_oak") && !goods.Contains("coins"), "only level 1 gathering outputs");
+
+        // Prices are a pure function of time, stay in the band, and move.
+        double lo = 9, hi = 0;
+        for (int h = 0; h < 24 * 14; h++)
+        {
+            double m = Exchange.Multiplier("log_normal", T0.AddHours(h));
+            lo = Math.Min(lo, m); hi = Math.Max(hi, m);
+        }
+        Check(lo >= Exchange.MinMultiplier && hi <= Exchange.MaxMultiplier, "multiplier in band: " + lo + ".." + hi);
+        Check(hi - lo > 0.3, "prices fluctuate: " + lo + ".." + hi);
+        Check(Exchange.Multiplier("flax", T0) == Exchange.Multiplier("flax", T0), "deterministic");
+        Check(Exchange.Multiplier("flax", T0) != Exchange.Multiplier("ore_tin", T0), "each item has its own curve");
+
+        var g = NewGame();
+        g.Now = () => T0;
+        var flax = content.Item("flax");
+        Check(g.ExchangeBuyPrice("flax") > g.ExchangeSellPrice("flax"), "buying costs more than selling");
+        Check(g.ExchangeBuyPrice("flax") > flax.SellValue, "buying never undercuts the bank's sell price");
+        Check(g.ExchangeSell("log_oak", 1) == 0 && g.ExchangeBuy("log_oak", 1) == 0, "other items aren't traded");
+
+        g.State.Bank.Add("flax", 5000);
+        double before = g.ExchangeSellPrice("flax");
+        long expect = (long)Math.Floor(5000 * before);
+        Check(g.ExchangeSell("flax", 5000) == expect && g.State.Coins == expect && !g.State.Bank.Has("flax"), "sell at the current price");
+        Check(g.ExchangeSellPrice("flax") < before * 0.95, "selling a lot pushes the price down");
+
+        // Pressure fades through Tick, and round-trips through a save.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Math.Abs(back.ExchangePressure["flax"] - 5000) < 1e-6, "pressure saved");
+        g.Tick(Exchange.PressureHalfLifeSeconds);
+        Check(Math.Abs(g.State.ExchangePressure["flax"] - 2500) < 1, "pressure halves per half-life");
+        g.Tick(Exchange.PressureHalfLifeSeconds * 20);
+        Check(!g.State.ExchangePressure.ContainsKey("flax"), "pressure fades away");
+
+        long coins = g.State.Coins;
+        long cost = g.ExchangeBuyCost("flax", 10);
+        Check(g.ExchangeBuy("flax", 10) == 10 && g.State.Bank.Count("flax") == 10 && g.State.Coins == coins - cost, "buy");
+        Check(g.State.Stats.Get(Stat.ItemGained("flax")) == 0, "bought items don't count as obtained");
+        g.State.Bank.Take("coins", g.State.Coins);
+        g.State.Bank.Add("coins", cost / 2);
+        long got = g.ExchangeBuy("flax", 10);
+        Check(got > 0 && got < 10 && g.State.Coins >= 0, "buy only what you can afford: " + got);
+        g.State.LockedItems.Add("flax");
+        Check(g.ExchangeSell("flax", 1) == 0, "locked items aren't sold");
     }
 
     static void ContentArt()

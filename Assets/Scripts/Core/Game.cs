@@ -180,6 +180,7 @@ namespace Rovlem
             }
             // Time nothing ran (idle, or the action stopped part-way): foremen still work.
             if (left > 1e-12) TickForemen(left, TrainingSkill());
+            TickExchange(dt);
 
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).

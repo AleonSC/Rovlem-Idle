@@ -110,6 +110,8 @@ namespace Rovlem
 
         /// <summary>Foremen given a node, by skill id (Game.AssignForeman). Owning one is the "_foreman" upgrade.</summary>
         public readonly Dictionary<string, ForemanState> Foremen = new Dictionary<string, ForemanState>();
+        /// <summary>Exchange: your recent trades' pull on each item's price, in units (+ sold, - bought). Fades over time.</summary>
+        public readonly Dictionary<string, double> ExchangePressure = new Dictionary<string, double>();
 
         public double OvertimeLeft(string skillId)
         {

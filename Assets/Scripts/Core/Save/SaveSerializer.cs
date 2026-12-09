@@ -433,6 +433,10 @@ namespace Rovlem.Save
                 if (!string.IsNullOrEmpty(kv.Value.NodeId))
                     foremen[kv.Key] = new Dictionary<string, object> { { "node", kv.Value.NodeId }, { "timer", kv.Value.Timer } };
             d["foremen"] = foremen;
+            // Additive: saves without it load with no pressure on Exchange prices.
+            var pressure = new Dictionary<string, object>();
+            foreach (var kv in s.ExchangePressure) if (kv.Value != 0) pressure[kv.Key] = kv.Value;
+            d["exchange"] = pressure;
             return Json.Write(d);
         }
 
@@ -655,6 +659,13 @@ namespace Rovlem.Save
                 {
                     double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(ot, kv.Key));
                     if (left > 0) s.Overtime[kv.Key] = left;
+                }
+            var ex = Json.GetObject(d, "exchange");
+            if (ex != null)
+                foreach (var kv in ex)
+                {
+                    double p = Json.GetDouble(ex, kv.Key);
+                    if (p != 0 && !double.IsNaN(p)) s.ExchangePressure[kv.Key] = p;
                 }
             var fm = Json.GetObject(d, "foremen");
             if (fm != null)

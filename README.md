@@ -83,6 +83,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Combat → Equipment (best `Gear.Score` per slot that your levels allow; a worn weapon is only swapped for one of
     the same style). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
+- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
+  output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
+  SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so
+  offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
+  Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
+  don't count as obtained. Saved as `"exchange"` (pressure only; additive). The panel shows a 24h price chart.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
   live play, so offline and online give the same results. Dates (daily reset, achievement and pet dates) follow

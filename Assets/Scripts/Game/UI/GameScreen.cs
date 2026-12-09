@@ -58,6 +58,7 @@ namespace Rovlem.Unity.UI
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
         const string ShopKey = "#shop";
+        const string ExchangeKey = "#exchange";
         const string PetsKey = "#pets";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
@@ -312,6 +313,7 @@ namespace Rovlem.Unity.UI
             if (game == null) return;
             AddNav(list, BankKey, null, "Bank");
             AddNav(list, ShopKey, null, "Shop");
+            AddNav(list, ExchangeKey, null, "Exchange");
             AddNav(list, QueueKey, null, "Queue");
             AddNav(list, CombatKey, null, "Combat");
             Section(list, "Gathering", SkillKind.Gathering);
@@ -370,6 +372,7 @@ namespace Rovlem.Unity.UI
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
                 else if (key == CombatKey) p = new CombatPanel(game, toasts);
                 else if (key == ShopKey) p = new ShopPanel(game, toasts);
+                else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);
