@@ -817,6 +817,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .item-detail .btn { margin: 10px 0 0 0; }
 .sell-row { margin-top: 6px; }
 .sell-row .btn { margin: 4px 6px 0 0; }
+.detail-search-row .btn { flex-grow: 1; }
+.detail-search-row .btn:last-child { margin-right: 0; }
 .bank-tools { align-items: center; margin: 0 8px 8px 0; flex-wrap: nowrap; }
 .bank-sort { margin: 0; align-items: center; }
 .bank-sort-label { margin-right: 6px; }
