@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
-    /// tab (every sellable bank item with an amount counter: − / typed number / + / Max, then Sell; plus "Sell all unlocked", which asks first
+    /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
@@ -94,7 +94,7 @@ namespace Rovlem.Unity.UI
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
-            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", "Faster skills", () => SetTab(false), out unused);
+            upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(false), out unused);
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
@@ -155,15 +155,15 @@ namespace Rovlem.Unity.UI
             upgradeStamp = 0;
         }
 
-        /// <summary>A large tab: icon, a bold label and a dim second line (returned so it can change).</summary>
+        /// <summary>A large tab: icon, a bold label and a dim second line (returned so it can change; null = no line).</summary>
         static Button BigTab(Texture2D icon, string label, string sub, Action onClick, out Label subLabel)
         {
             var b = Ui.Btn("", onClick, "tab", "shop-tab");
             b.Add(Art.Sprite(icon, Art.Px1, label, "shop-tab-icon"));
             var col = Ui.Div("shop-tab-col");
             col.Add(Ui.Text(label, "shop-tab-label"));
-            subLabel = Ui.Text(sub, "shop-tab-sub");
-            col.Add(subLabel);
+            subLabel = Ui.Text(sub ?? "", "shop-tab-sub");
+            if (sub != null) col.Add(subLabel);
             b.Add(col);
             return b;
         }
@@ -559,23 +559,31 @@ namespace Rovlem.Unity.UI
             r.Root.Add(r.Total);
 
             var counter = Ui.Div("sell-counter");
-            var minus = Ui.Btn("−", () => SetAmount(r, r.Value - 1), "btn-secondary", "btn-small", "sell-step");
+            foreach (var step in new long[] { 100, 50, 10, 1 })
+            {
+                long d = step;
+                var b = Ui.Btn("−" + d, () => SetAmount(r, r.Value - d), "btn-secondary", "btn-small", "sell-step");
+                counter.Add(b);
+                r.Buttons.Add(b);
+            }
             r.Amount = new TextField { maxLength = 12, value = "1" };
             r.Amount.AddToClassList("sell-amount");
             r.LastText = "1";
             // Typing is read in PollAmounts; leaving the field tidies it (empty or junk becomes the clamped number).
             r.Amount.RegisterCallback<FocusOutEvent>(e => SetAmount(r, r.Value));
-            var plus = Ui.Btn("+", () => SetAmount(r, r.Value + 1), "btn-secondary", "btn-small", "sell-step");
-            var max = Ui.Btn("Max", () => SetAmount(r, game.State.Bank.Count(item.Id)), "btn-ghost", "btn-small", "sell-max");
-            counter.Add(minus);
             counter.Add(r.Amount);
-            counter.Add(plus);
+            foreach (var step in new long[] { 1, 10, 50, 100 })
+            {
+                long d = step;
+                var b = Ui.Btn("+" + d, () => SetAmount(r, r.Value + d), "btn-secondary", "btn-small", "sell-step");
+                counter.Add(b);
+                r.Buttons.Add(b);
+            }
+            var max = Ui.Btn("Max", () => SetAmount(r, game.State.Bank.Count(item.Id)), "btn-ghost", "btn-small", "sell-max");
             counter.Add(max);
             r.Root.Add(counter);
             r.SellBtn = Ui.Btn("Sell", () => SellRowAmount(r), "btn-primary", "btn-small", "sell-go");
             r.Root.Add(r.SellBtn);
-            r.Buttons.Add(minus);
-            r.Buttons.Add(plus);
             r.Buttons.Add(max);
             r.Buttons.Add(r.SellBtn);
             return r;
