@@ -1371,6 +1371,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .foreman-home { flex-shrink: 0; margin-left: 6px; }
 .portrait .foreman-col { width: auto; flex-grow: 1; }
 .portrait .foreman-nodes { width: 100%; margin-top: 6px; }
+/* Portrait: "Send home" in the bar's top-right corner, not on a third row of its own. */
+.portrait .foreman-home { position: absolute; top: 8px; right: 12px; margin: 0; }
+.portrait .foreman-col { margin-right: 108px; }
+.skill-lead { flex-shrink: 0; }
 .shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
 .shop-strip:first-child { border-top-width: 0; }
 .shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }

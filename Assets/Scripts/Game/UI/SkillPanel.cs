@@ -28,6 +28,9 @@ namespace Rovlem.Unity.UI
         readonly Label hpText;
         long headStamp, hpStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
+        readonly VisualElement lead;
+        readonly Carousel scroll;
+        bool? leadInList;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
         {
@@ -55,13 +58,17 @@ namespace Rovlem.Unity.UI
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
 
-            Root.Add(AboutBox(skill));
+            // About, foreman, hitpoints and the hint sit above the list; in portrait they scroll with it (PlaceLead),
+            // so a phone isn't left with room for one card. The work scene stays put: it's tapped to work faster.
+            lead = Ui.Div("skill-lead");
+            lead.Add(AboutBox(skill));
 
             scene = new WorkScene(game, skill);
             if (scene.Available) Root.Add(scene.Root);
+            Root.Add(lead);
             // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
             foreman = new ForemanBar(game, skill, toasts);
-            if (foreman.Available) Root.Add(foreman.Root);
+            if (foreman.Available) lead.Add(foreman.Root);
 
             foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
             if (hasTheft)
@@ -74,11 +81,11 @@ namespace Rovlem.Unity.UI
                 hp.Add(hpRow);
                 hpBar = new Bar("bar-hp", "tone-good");
                 hp.Add(hpBar);
-                Root.Add(hp);
+                lead.Add(hp);
             }
 
             bool style = CombatStyle.IsStyle(skill.Id);
-            Root.Add(Ui.Text(style
+            lead.Add(Ui.Text(style
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
@@ -87,7 +94,7 @@ namespace Rovlem.Unity.UI
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.", "hint"));
 
-            var scroll = new Carousel("panel-scroll");
+            scroll = new Carousel("panel-scroll");
             // Nodes with a Group (smithing: the metal) go under a header per group that folds; the rest share one grid.
             VisualElement grid = null;
             foreach (var n in skill.Nodes)
@@ -162,8 +169,20 @@ namespace Rovlem.Unity.UI
 
         void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
 
+        /// <summary>Landscape: the lead block above the list. Portrait: the first thing in the list.</summary>
+        void PlaceLead()
+        {
+            bool p = UiRoot.Portrait;
+            if (leadInList == p) return;
+            leadInList = p;
+            lead.RemoveFromHierarchy();
+            if (p) scroll.Content.Insert(0, lead);
+            else Root.Insert(Root.IndexOf(scroll), lead);
+        }
+
         public override void Refresh()
         {
+            PlaceLead();
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;

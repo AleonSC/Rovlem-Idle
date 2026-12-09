@@ -294,7 +294,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`GameRunner`). Phones are locked to portrait unless Settings → Display → "Lock to portrait" is off (`Device.cs`;
   tablets rotate freely); cursor cosmetics are hidden on phones and tablets. Touch hover cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a
   hint never acts. The bank's, shop's and completion log's detail cards are a `DetailSheet` (`UiKit.cs`): a
-  column beside the list in landscape, a bottom sheet opened by tapping a tile in portrait (✕ or back closes it). Toasts sit at the top in portrait, and toasts and gain-feed rows never take taps.
+  column beside the list in landscape, a bottom sheet opened by tapping a tile in portrait (✕ or back closes it). Skill panels in portrait scroll the About box,
+  foreman bar, hitpoints and hint with the node list (`SkillPanel.PlaceLead`, reads `UiRoot.Portrait`). Toasts sit at the top in portrait, and toasts and gain-feed rows never take taps.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).

@@ -30,6 +30,9 @@ namespace Rovlem.Unity.UI
         Transitions transitions;
         Panel current;
         bool? portrait;
+
+        /// <summary>True while the screen is in the portrait layout (panels that move things around read this).</summary>
+        public static bool Portrait { get; private set; }
         bool narrow, shortScreen;
         Rect safeArea;
         int safeW, safeH;
@@ -160,6 +163,7 @@ namespace Rovlem.Unity.UI
             ApplySafeArea(p);
             if (portrait == p) return;
             portrait = p;
+            Portrait = p;
             // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.
             panelSettings.referenceResolution = p ? new Vector2Int(480, 960) : new Vector2Int(1600, 900);
             panelSettings.match = p ? 0f : 1f;
