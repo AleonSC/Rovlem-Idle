@@ -181,6 +181,7 @@ namespace UnityEngine.UIElements
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
+    public class FocusOutEvent : EventBase<FocusOutEvent> { }
     public interface IVisualElementScheduledItem { }
     public interface IVisualElementScheduler { IVisualElementScheduledItem Execute(System.Action a); }
     public class VisualElement

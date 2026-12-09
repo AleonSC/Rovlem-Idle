@@ -205,7 +205,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
-- **Money & shop**: coins come from selling items (Shop → Sell only; the bank has no sell buttons). The coin counter in the top bar is
+- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−, typed number, +, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
