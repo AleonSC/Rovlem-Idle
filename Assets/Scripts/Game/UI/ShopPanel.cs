@@ -6,7 +6,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The shop: an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail bar for the selected one) and a Sell
+    /// The shop: an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
     /// tab (every sellable bank item with sell 1 / 10 / all). Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
@@ -100,12 +100,15 @@ namespace Rovlem.Unity.UI
                 skillChips.Add(chip);
             }
             upgradesView.Add(skillChips);
-            var scroll = new Carousel("panel-scroll");
+            // Tiles on the left, the selected upgrade in a column on the right (as the bank's item detail).
+            var split = Ui.Div("shop-split");
+            var scroll = new Carousel("panel-scroll", "shop-main");
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
-            upgradesView.Add(scroll);
+            split.Add(scroll);
             detail = Ui.Div("card", "shop-detail");
-            upgradesView.Add(detail);
+            split.Add(detail);
+            upgradesView.Add(split);
             Root.Add(upgradesView);
 
             // ---- Sell ----
@@ -161,7 +164,7 @@ namespace Rovlem.Unity.UI
 
         // ---------------- Upgrades ----------------
         // One strip of small tiles per group (name + price/state only, so text always fits), and a detail
-        // bar under the strips showing the selected upgrade's description, materials and Buy button.
+        // column right of the strips showing the selected upgrade's description, materials and Buy button.
 
         void RefreshUpgrades()
         {
@@ -325,8 +328,7 @@ namespace Rovlem.Unity.UI
             buyButtons.Clear();
             matLabels.Clear();
             var t = selectedId == null ? null : FindTile(selectedId);
-            Ui.Show(detail, t != null);
-            if (t == null) return;
+            if (t == null) { detail.Add(Ui.Text("Select an upgrade", "dim")); return; }
             var u = t.Upgrade;
             var st = game.State;
             int lvl = st.UpgradeLevel(u.Id);
