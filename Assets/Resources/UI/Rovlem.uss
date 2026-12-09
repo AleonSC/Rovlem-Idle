@@ -1,4 +1,4 @@
-/* Rovlem Idle: "modern medieval fantasy". Dark stone panels, parchment text, gold accents.
+/* Lemrov: "modern medieval fantasy". Dark stone panels, parchment text, gold accents.
    Every colour is a variable here (a core test rejects hard-coded ones; only black shadows and transparent
    borders are literal). The first block is the default Theme cosmetic (theme_stone); other themes and frames
    are at the end ("Cosmetics") and override these. Skill colours come from content (SkillDef.Color). */
@@ -275,7 +275,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .brand { align-items: flex-start; }
 .brand-title { font-size: 64px; -unity-font-style: bold; color: var(--gold); letter-spacing: 14px; text-shadow: 0 4px 0 var(--brand-shadow); }
-.brand-subtitle { font-size: 15px; color: var(--text-dim); letter-spacing: 6px; -unity-font-style: italic; margin-left: 4px; }
 
 .hero-showcase { flex-direction: row; align-items: flex-end; }
 .hero-stage { width: 240px; height: 240px; margin-right: 44px; flex-shrink: 0; justify-content: flex-end; align-items: center; }
@@ -348,7 +347,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splash-center { align-items: center; }
 .splash-title { flex-direction: row; margin-left: 22px; }
 .splash-letter { font-size: 84px; -unity-font-style: bold; color: var(--gold); margin-right: 22px; text-shadow: 0 4px 0 var(--brand-shadow); opacity: 0; }
-.splash-subtitle { font-size: 16px; color: var(--text-dim); letter-spacing: 6px; -unity-font-style: italic; margin-top: 4px; opacity: 0; }
 .splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
 .splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
 .splash-tip { font-size: 13px; color: var(--text-dim); margin-top: 14px; opacity: 0; }
@@ -1143,7 +1141,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait.short-screen .profile-hero { padding: 14px 16px 12px 16px; }
 .portrait.short-screen .brand { margin-bottom: 6px; }
 .portrait.short-screen .brand-title { font-size: 32px; letter-spacing: 6px; }
-.portrait.short-screen .brand-subtitle { display: none; }
 .portrait.short-screen .hero-stage, .portrait.short-screen .hero-sprite { width: 96px; height: 96px; }
 .portrait.short-screen .hero-stage { margin-bottom: 6px; }
 .portrait.short-screen .hero-glow { height: 14px; }
