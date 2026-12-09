@@ -133,6 +133,16 @@ namespace Rovlem.Unity
             skipNextFrame = true; // the frame after a long pause can carry the paused time in deltaTime
         }
 
+        /// <summary>Dev tool: runs <paramref name="seconds"/> through the offline catch-up path, as if the player had
+        /// been away that long (the 24h offline cap applies). Shows the "Welcome back" report if anything happened.</summary>
+        public OfflineReport DevFastForward(double seconds)
+        {
+            if (Game == null || seconds <= 0) return null;
+            var before = PendingOfflineReport;
+            CatchUpOffline(seconds);
+            return PendingOfflineReport != before ? PendingOfflineReport : null;
+        }
+
         // ---------------- Unity loop ----------------
 
         void Update()

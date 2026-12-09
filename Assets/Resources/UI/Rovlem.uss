@@ -1559,6 +1559,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .dev-tile { height: auto; padding-bottom: 4px; }
 .dev-tile-name { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; max-width: 76px; }
 .dev-quick { margin: 8px 0; }
+.dev-time { align-items: center; margin: 6px 0; }
+.dev-time .btn { margin-right: 6px; }
+.dev-time-label { margin-right: 8px; }
 .dev-quick .btn { margin-right: 6px; }
 .dev-debug { white-space: normal; }
 

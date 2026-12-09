@@ -11,9 +11,11 @@ namespace Rovlem.Unity.UI
     /// amount stays selected). "Remove" mode takes items away instead. Spawns don't count towards the
     /// completion log or statistics (see Game.DevGive). Also shows the sidebar carousel's live numbers.
     /// Skills tab: max or reset skill levels (Game.DevSetLevel). The header toggles infinite resources.
+    /// The time row fast-forwards through the offline catch-up path (GameRunner.DevFastForward).
     /// </summary>
     public sealed class DevPanel : Panel
     {
+        static readonly int[] FastForwardMinutes = { 1, 10, 60, 8 * 60, 24 * 60 };
         static readonly long[] Amounts = { 1, 10, 100, 1000, 10000, 100000, 1000000 };
 
         Game game;
@@ -54,6 +56,17 @@ namespace Rovlem.Unity.UI
             head.Add(infiniteToggle);
             head.Add(Ui.Btn("✕", () => SetVisible(false), "btn-ghost", "btn-small", "dev-close"));
             win.Add(head);
+
+            var time = Ui.Div("row", "dev-time");
+            time.Add(Ui.Text("Fast forward", "dim", "small", "dev-time-label"));
+            foreach (var m in FastForwardMinutes)
+            {
+                double secs = m * 60.0;
+                var b = Ui.Btn(Format.Duration(secs), () => FastForward(secs), "btn-secondary", "btn-small");
+                HoverCard.Hint(b, "Simulate " + Format.Duration(secs) + " away, like offline progress (24h cap).");
+                time.Add(b);
+            }
+            win.Add(time);
 
             itemsView = Ui.Div("dev-view");
             win.Add(itemsView);
@@ -174,6 +187,14 @@ namespace Rovlem.Unity.UI
         {
             game.DevSetAllLevels(level);
             toasts.Show("All skills → level " + level, "toast-dev", null, null, 1.5f);
+        }
+
+        void FastForward(double seconds)
+        {
+            var runner = GameRunner.Instance;
+            if (runner == null || game == null) return;
+            if (runner.DevFastForward(seconds) != null) SetVisible(false); // the report window sits under this panel
+            else toasts.Show("Skipped " + Format.Duration(seconds) + " (nothing happened)", "toast-dev", null, null, 1.5f);
         }
 
         void OnBank(string id, long delta) { bankVersion++; }
