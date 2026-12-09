@@ -216,6 +216,7 @@ namespace Rovlem
         static void Pay(Game g, long coins)
         {
             g.State.Bank.Add(ItemIds.Coins, coins);
+            g.RaiseItemGained(ItemIds.Coins, coins);
             g.State.Stats.Add(Stat.CoinsFromDailies, coins);
         }
 
