@@ -48,7 +48,10 @@ namespace Rovlem.Unity.UI
             hero.Add(picker);
             ApplyBackground();
             var brand = Ui.Div("brand");
-            brand.Add(Ui.Text("LEMROV", "brand-title"));
+            // "LEMROV." pixel wordmark (Tools/ArtGen title_art) between two gold rules.
+            brand.Add(Ui.Div("brand-rule"));
+            brand.Add(Ui.Div("brand-title"));
+            brand.Add(Ui.Div("brand-rule"));
             hero.Add(brand);
             var showcase = Ui.Div("hero-showcase");
             var stage = Ui.Div("hero-stage");

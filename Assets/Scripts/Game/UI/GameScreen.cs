@@ -101,7 +101,9 @@ namespace Rovlem.Unity.UI
             this.runner = runner;
             // ---- Top bar ----
             var top = Ui.Div("topbar");
-            top.Add(Ui.Text("LEMROV", "topbar-brand"));
+            var brand = Ui.Div("topbar-brand"); // the "LEMROV." wordmark at 2x
+            brand.Add(Ui.Div("topbar-wordmark"));
+            top.Add(brand);
 
             actionBox = Ui.Div("action-box");
             actionBox.RegisterCallback<ClickEvent>(e => ClickAction());

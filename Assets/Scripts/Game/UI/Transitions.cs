@@ -9,7 +9,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
     /// <list type="bullet">
-    /// <item>Launch splash: embers, LEMROV letters dropping in, a blocky loading bar, then a fade to the profile screen.</item>
+    /// <item>Launch splash: embers, the "LEMROV." wordmark dropping in glyph by glyph, a blocky loading bar, then a fade to the profile screen.</item>
     /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close (grinding, then a thud and a small
     /// shake; an iron-banded seam where they meet), the profile loads behind them, a seal and "Welcome back" show
     /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
@@ -25,7 +25,7 @@ namespace Rovlem.Unity.UI
         // Splash
         const float SplashLength = 2.9f;
         readonly VisualElement splash, splashBar, splashBarFill, splashTip;
-        readonly List<Label> letters = new List<Label>();
+        readonly List<VisualElement> letters = new List<VisualElement>();
         float splashStart = -1;
 
         // Doors
@@ -55,9 +55,9 @@ namespace Rovlem.Unity.UI
             splash.Add(embers);
             var center = Ui.Div("splash-center");
             var word = Ui.Div("splash-title");
-            foreach (char ch in "LEMROV")
+            for (int i = 0; i < 7; i++) // Art/Ui/title_glyph_0..6: L E M R O V and the seal
             {
-                var l = Ui.Text(ch.ToString(), "splash-letter");
+                var l = Ui.Div("splash-letter", "splash-glyph-" + i);
                 letters.Add(l);
                 word.Add(l);
             }

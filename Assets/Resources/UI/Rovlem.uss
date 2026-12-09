@@ -286,8 +286,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .menu-bg-label { font-size: 11px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; margin-right: 6px; }
 .menu-bg-name { font-size: 13px; color: var(--text); width: 130px; -unity-text-align: middle-center; }
 .btn.menu-bg-arrow { margin: 0; width: 32px; height: 32px; padding: 0; font-size: 18px; }
-.brand { align-items: flex-start; }
-.brand-title { font-size: 64px; -unity-font-style: bold; color: var(--gold); letter-spacing: 14px; text-shadow: 0 4px 0 var(--brand-shadow); }
+/* "LEMROV." wordmark: a 91x16 pixel sprite (Tools/ArtGen title_art) at 5x, 3x in portrait, 2x on short portrait
+   screens, between two gold rules. The sprite carries its own colours (it doesn't follow the theme). */
+.brand { align-items: center; align-self: flex-start; }
+.brand-title { width: 455px; height: 80px; margin: 10px 0; background-image: resource("Art/Ui/title_wordmark"); }
+.brand-rule { width: 200px; height: 2px; background-color: var(--gold-dark); }
 
 .hero-showcase { flex-direction: row; align-items: flex-end; }
 .hero-stage { width: 240px; height: 240px; margin-right: 44px; flex-shrink: 0; justify-content: flex-end; align-items: center; }
@@ -358,8 +361,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--bg-ember); background-image: resource("Art/Backgrounds/bg_embers"); background-size: 128px 128px; background-repeat: repeat repeat;
 }
 .splash-center { align-items: center; }
-.splash-title { flex-direction: row; margin-left: 22px; }
-.splash-letter { font-size: 84px; -unity-font-style: bold; color: var(--gold); margin-right: 22px; text-shadow: 0 4px 0 var(--brand-shadow); opacity: 0; }
+.splash-title { flex-direction: row; }
+/* The wordmark's glyphs (Art/Ui/title_glyph_<i>, 16 px tall) at 6x, 3x in portrait; 1 px apart like the wordmark. */
+.splash-letter { height: 96px; margin-right: 6px; opacity: 0; }
+.splash-letter.splash-glyph-6 { margin-right: 0; }
+.splash-glyph-0 { background-image: resource("Art/Ui/title_glyph_0"); width: 66px; }
+.splash-glyph-1 { background-image: resource("Art/Ui/title_glyph_1"); width: 66px; }
+.splash-glyph-2 { background-image: resource("Art/Ui/title_glyph_2"); width: 90px; }
+.splash-glyph-3 { background-image: resource("Art/Ui/title_glyph_3"); width: 78px; }
+.splash-glyph-4 { background-image: resource("Art/Ui/title_glyph_4"); width: 78px; }
+.splash-glyph-5 { background-image: resource("Art/Ui/title_glyph_5"); width: 78px; }
+.splash-glyph-6 { background-image: resource("Art/Ui/title_glyph_6"); width: 54px; }
 .splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
 .splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
 .splash-tip { font-size: 13px; color: var(--text-dim); margin-top: 14px; opacity: 0; }
@@ -424,7 +436,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--panel);
     border-bottom-width: 1px; border-color: var(--border);
 }
-.topbar-brand { width: 198px; font-size: 22px; -unity-font-style: bold; color: var(--gold); letter-spacing: 6px; }
+.topbar-brand { width: 198px; }
+.topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
 .action-box {
     flex-grow: 1; flex-direction: row; align-items: center;
     height: 46px; padding: 0 14px; margin: 0 16px;
@@ -1156,7 +1169,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .profile-hero { flex-grow: 0; padding: 32px 20px 24px 20px; border-right-width: 0; border-bottom-width: 1px; }
 .portrait .brand { align-items: center; margin-bottom: 18px; margin-top: 30px; }
 .portrait .menu-bg-picker { top: 10px; right: 10px; }
-.portrait .brand-title { font-size: 44px; letter-spacing: 8px; }
+.portrait .brand { align-self: center; }
+.portrait .brand-title { width: 273px; height: 48px; margin: 6px 0; }
+.portrait .brand-rule { width: 120px; }
 .portrait .hero-showcase { flex-direction: column; align-items: center; }
 .portrait .hero-stage { width: 128px; height: 128px; margin: 0 0 10px 0; }
 .portrait .hero-glow { left: 16px; right: 16px; height: 20px; }
@@ -1166,15 +1181,21 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .hero-skills { margin-bottom: 14px; }
 .portrait .btn.hero-continue { width: 220px; height: 48px; font-size: 18px; }
 .portrait .hero-stat { white-space: normal; -unity-text-align: middle-center; }
-.portrait .splash-letter { font-size: 48px; margin-right: 10px; }
-.portrait .splash-title { margin-left: 10px; }
+.portrait .splash-letter { height: 48px; margin-right: 3px; }
+.portrait .splash-glyph-0 { width: 33px; }
+.portrait .splash-glyph-1 { width: 33px; }
+.portrait .splash-glyph-2 { width: 45px; }
+.portrait .splash-glyph-3 { width: 39px; }
+.portrait .splash-glyph-4 { width: 39px; }
+.portrait .splash-glyph-5 { width: 39px; }
+.portrait .splash-glyph-6 { width: 27px; }
 .portrait .splash-bar { width: 240px; }
 .portrait .door-info { width: 92%; left: 4%; margin-left: 0; }
 .portrait .profile-side { width: auto; flex-grow: 1; padding: 18px 16px 16px 16px; }
 /* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a compact hero so ~3 slots show. */
 .portrait.short-screen .profile-hero { padding: 14px 16px 12px 16px; }
 .portrait.short-screen .brand { margin-bottom: 6px; }
-.portrait.short-screen .brand-title { font-size: 32px; letter-spacing: 6px; }
+.portrait.short-screen .brand-title { width: 182px; height: 32px; }
 .portrait.short-screen .hero-stage, .portrait.short-screen .hero-sprite { width: 96px; height: 96px; }
 .portrait.short-screen .hero-stage { margin-bottom: 6px; }
 .portrait.short-screen .hero-glow { height: 14px; }
