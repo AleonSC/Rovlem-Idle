@@ -1778,14 +1778,37 @@ def sapphire_ring():
     return draw
 
 
-def icon_chisel():
+def icon_spool():
+    """Crafting: a spool of thread with a carving knife across the front."""
+    wood, wood_dark, wood_light = hexc("#7a5130"), hexc("#5a3b1f"), hexc("#a8774a")
+    steel, steel_dark, steel_light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
+    thread, flange = hexc("#e6dcc4"), hexc("#8a5a32")
+
     def draw(c):
-        c.ellipse(0.10, 0.72, 0.60, 0.90, hexc("#8a5a32"))  # wood block with shavings
-        c.ellipse(0.10, 0.70, 0.60, 0.84, hexc("#c99a5c"))
-        c.line([(0.18, 0.66), (0.26, 0.58), (0.30, 0.66)], hexc("#e6c88a"), 0.03)
-        c.line([(0.86, 0.12), (0.56, 0.48)], hexc("#7a5130"), 0.09)  # handle
-        c.line([(0.56, 0.48), (0.42, 0.64)], hexc("#c9ced6"), 0.06)  # blade
-        c.line([(0.55, 0.47), (0.44, 0.60)], hexc("#eef1f4"), 0.02)
+        x0, y0, x1, y1 = 0.14, 0.08, 0.66, 0.74
+        w, h = x1 - x0, y1 - y0
+        f = h * 0.13
+        c.rect(x0 + w * 0.12, y0 + f, x1 - w * 0.12, y1 - f, thread)
+        c.rect(x0 + w * 0.5, y0 + f, x1 - w * 0.12, y1 - f, shade(thread, 0.82))
+        for k in range(1, 5):  # windings
+            y = y0 + f + (h - 2 * f) * k / 5
+            c.line([(x0 + w * 0.12, y - h * 0.03), (x1 - w * 0.12, y + h * 0.03)], shade(thread, 0.72), 0.018)
+        for fy in (y0, y1 - f):  # flanges
+            c.rect(x0, fy, x1, fy + f, flange)
+            c.rect(x0 + w * 0.5, fy, x1, fy + f, shade(flange, 0.75))
+        c.line([(0.48, 0.60), (0.60, 0.78), (0.80, 0.84), (0.92, 0.76)], thread, 0.03)  # loose end
+        # Knife across the front: handle bottom-left, blade up to the right.
+        a, b, tip = (0.14, 0.92), (0.38, 0.66), (0.90, 0.20)
+        c.line([a, b], wood, 0.09)
+        c.circle(a[0], a[1], 0.045, wood_dark)
+        c.line([(0.17, 0.86), (0.35, 0.67)], wood_light, 0.02)
+        c.rect(b[0] - 0.035, b[1] - 0.035, b[0] + 0.035, b[1] + 0.035, hexc("#c9a13a"))  # collar
+        dx, dy = tip[0] - b[0], tip[1] - b[1]
+        n = (dx * dx + dy * dy) ** 0.5
+        px, py = -dy / n, dx / n
+        c.poly([(b[0] + px * 0.06, b[1] + py * 0.06), tip, (b[0] - px * 0.04, b[1] - py * 0.04)], steel)
+        c.poly([(b[0] + px * 0.06, b[1] + py * 0.06), tip, b], steel_dark)
+        c.line([b, tip], steel_light, 0.015)
     return draw
 
 
@@ -2143,14 +2166,32 @@ def glyph(element):
     return draw
 
 
-def icon_quill():
+def icon_inkwell():
+    """Inscription: parchment with a red rune, an inkwell beside it and a quill standing in the ink."""
+    face, glass, ink = hexc("#e8d3a4"), hexc("#3a4a6a"), hexc("#25305a")
+    rune, feather, vane = hexc("#c2483f"), hexc("#efe8da"), hexc("#c9c0ae")
+
     def draw(c):
-        c.poly([(0.10, 0.80), (0.56, 0.62), (0.62, 0.74), (0.16, 0.92)], hexc("#ece6da"))  # birch bark sheet
-        c.line([(0.22, 0.80), (0.46, 0.71)], hexc("#6f86d6"), 0.03)  # inked glyph line
-        c.poly([(0.88, 0.06), (0.60, 0.30), (0.46, 0.56), (0.54, 0.58), (0.74, 0.34)], hexc("#efe8da"))  # feather
-        c.poly([(0.88, 0.06), (0.74, 0.34), (0.54, 0.58), (0.66, 0.40)], hexc("#c9c0ae"))
-        c.line([(0.50, 0.57), (0.40, 0.72)], hexc("#2a2622"), 0.03)  # nib
-        c.circle(0.40, 0.72, 0.025, hexc("#6f86d6"))  # ink drop
+        # Parchment, slightly skewed, with a curled bottom-right corner.
+        c.poly([(0.06, 0.12), (0.62, 0.10), (0.64, 0.86), (0.08, 0.88)], shade(face, 0.7))
+        c.poly([(0.08, 0.14), (0.60, 0.12), (0.62, 0.84), (0.10, 0.86)], face)
+        c.poly([(0.52, 0.85), (0.62, 0.84), (0.61, 0.74)], shade(face, 0.85))
+        cx, cy, sx, sy = 0.34, 0.48, 0.157, 0.228
+        c.line([(cx, cy + sy), (cx, cy - sy)], rune, 0.045)  # forked rune
+        c.line([(cx - sx, cy - sy), (cx, cy), (cx + sx, cy - sy)], rune, 0.045)
+        # Inkwell.
+        x0, y0, x1, y1 = 0.56, 0.58, 0.94, 0.94
+        w, sh = x1 - x0, y0 + (y1 - y0) * 0.35
+        c.poly([(x0, y1), (x0 + w * 0.06, sh), (x1 - w * 0.06, sh), (x1, y1)], glass)
+        c.poly([(x0 + w * 0.5, sh), (x1 - w * 0.06, sh), (x1, y1), (x0 + w * 0.5, y1)], shade(glass, 0.72))
+        c.line([(x0 + w * 0.18, y0 + (y1 - y0) * 0.5), (x0 + w * 0.16, y1 - 0.04)], shade(glass, 1.6), 0.025)
+        c.rect(x0 + w * 0.26, y0, x1 - w * 0.26, sh + 0.01, shade(glass, 1.25))  # neck
+        c.ellipse(x0 + w * 0.26, y0 - 0.02, x1 - w * 0.26, y0 + 0.05, ink)
+        # Quill standing in the ink.
+        nib, top = (0.70, 0.58), (0.98, 0.04)
+        c.poly([top, (0.74, 0.12), (0.72, 0.54), (0.77, 0.57), (0.86, 0.28)], feather)
+        c.poly([top, (0.86, 0.28), (0.77, 0.57), (0.78, 0.18)], vane)
+        c.line([top, nib], shade(vane, 0.7), 0.02)
     return draw
 
 
@@ -2646,7 +2687,7 @@ SUBJECTS = {
     "frost_giant": ("Monsters", frost_giant()),
     "elder_drake": ("Monsters", elder_drake()),
     # Crafting: skill icon, pet, knife tools, totems, amulets and the ring
-    "crafting": ("Skills", icon_chisel()),
+    "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
     **{"crafting_tool_%s" % m: ("Upgrades", tool_knife(METALS[m])) for m in METALS},
     **{("bone_totem_" if bone else "totem_") + w: ("Items", totem(col, bone)) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
@@ -2658,7 +2699,7 @@ SUBJECTS = {
     **{"bark_" + b: ("Items", bark(*v)) for b, v in BARKS.items()},
     "bark_inscription": ("Items", bark_sheet()),
     **{"glyph_" + g: ("Items", glyph(g)) for g in GLYPHS},
-    "inscription": ("Skills", icon_quill()),
+    "inscription": ("Skills", icon_inkwell()),
     "pet_inscription": ("Pets", pet_octopus()),
     **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
     # Ranged and Magic: skill icons, pets, a bow and a staff per wood, and one icon per skill-tree effect
