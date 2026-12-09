@@ -194,7 +194,7 @@ namespace Rovlem
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
-            inscription.About = "Write magic glyphs on bark. Magic spells burn glyphs as ammo; better bark gives more glyphs per action.";
+            inscription.About = "Write basic magic glyphs on bark, then bind them into stronger glyphs with Silverbark. Magic spells burn glyphs as ammo.";
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
 
