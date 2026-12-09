@@ -110,6 +110,8 @@ namespace Rovlem
 
         /// <summary>Rank claimed in skills with a career (Ranks.cs), by skill id. Missing = 0, the first rank.</summary>
         public readonly Dictionary<string, int> Ranks = new Dictionary<string, int>();
+        /// <summary>Loaded from a save made before careers (v8 and older): Game seeds the ranks once (Ranks.SeedOldSave). Not saved.</summary>
+        public bool SeedRanks;
 
         /// <summary>Foremen given a node, by skill id (Game.AssignForeman). Owning one is the "_foreman" upgrade.</summary>
         public readonly Dictionary<string, ForemanState> Foremen = new Dictionary<string, ForemanState>();

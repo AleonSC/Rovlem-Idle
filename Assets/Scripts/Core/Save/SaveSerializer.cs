@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -196,6 +196,9 @@ namespace Rovlem.Save
                 },
                 // v7 -> v8: glyphs come in tiers (basic, combination, top); Frost is gone.
                 [7] = RetireFrost,
+                // v8 -> v9: careers (Ranks.cs). The ranks a profile has earned need content (levels, hires), so
+                // the save is marked and Game seeds them once on load (Ranks.SeedOldSave).
+                [8] = d => { d["seedRanks"] = true; },
             };
 
         /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
@@ -437,6 +440,7 @@ namespace Rovlem.Save
             var ranks = new Dictionary<string, object>();
             foreach (var kv in s.Ranks) if (kv.Value > 0) ranks[kv.Key] = (long)kv.Value;
             d["ranks"] = ranks;
+            if (s.SeedRanks) d["seedRanks"] = true; // loaded from an old save but not seeded yet (no Game made)
             // Additive: saves without it load with no pressure on Exchange prices.
             var pressure = new Dictionary<string, object>();
             foreach (var kv in s.ExchangePressure) if (kv.Value != 0) pressure[kv.Key] = kv.Value;
@@ -473,6 +477,7 @@ namespace Rovlem.Save
                 PlayTimeSeconds = Json.GetDouble(d, "playTimeSeconds"),
             };
             if (string.IsNullOrEmpty(s.ProfileId)) throw new FormatException("Save has no profileId");
+            s.SeedRanks = Json.GetBool(d, "seedRanks");
             // Additive: older saves start the high-water mark at their last save.
             var high = Json.GetString(d, "clockHighUtc");
             s.ClockHighUtc = high != null ? ParseTime(high) : s.LastSavedUtc;

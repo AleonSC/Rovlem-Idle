@@ -532,7 +532,8 @@ namespace Rovlem
                 var rs = p.NewSection("Ranks (claim the next on the skill page)");
                 foreach (var r in s.Ranks)
                     rs.Add(r.Name + (r.Index == at ? "  (you)" : ""),
-                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + "  ·  needs a " + ItemName(r.WorkplaceId)) + "  ·  " + r.About,
+                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + (r.WorkplaceId != null ? "  ·  needs a " + ItemName(r.WorkplaceId) : "")
+                            + (r.Fee > 0 ? "  ·  " + Format.Whole(r.Fee) + "g guild fee" : "")) + "  ·  " + r.About,
                         r.WorkplaceId != null ? Find(WikiKind.Item, r.WorkplaceId) : null, r.Index <= at ? ToneGood : 0);
             }
             if (s.Nodes.Count > 0)
@@ -693,9 +694,9 @@ namespace Rovlem
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
             o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
-            var master = Ranks.Master(s);
+            var master = Ranks.Top(s);
             if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
-                o.Add("Rank needed", master.Name + ": only a " + master.Name.ToLowerInvariant() + " hires", Find(WikiKind.Skill, s.Id),
+                o.Add("Rank needed", master.Name + ": only a master hires", Find(WikiKind.Skill, s.Id),
                     Ranks.Of(st, s.Id) >= master.Index ? ToneGood : ToneBad);
             if (u.Requires != null)
             {

@@ -227,6 +227,7 @@ item bark_basic
 item bark_birch
 item bark_inscription
 item bark_silver
+item bellows
 item bird_nest
 item bone_helmet
 item bone_totem_elderwood
@@ -270,6 +271,7 @@ item duskite_shield
 item duskite_sword
 item feather
 item flax
+item foragers_basket
 item frostplate
 item glimmerfin
 item glowcap
@@ -300,10 +302,12 @@ item iron_helmet
 item iron_platebody
 item iron_platelegs
 item iron_shield
+item iron_stove
 item iron_sword
 item leather_body
 item leather_chaps
 item leather_coif
+item lockpicks
 item log_elderwood
 item log_ironwood
 item log_maple
@@ -311,6 +315,8 @@ item log_normal
 item log_oak
 item log_willow
 item log_yew
+item logging_camp
+item mine_cart
 item moonray
 item mushroom
 item mystic_hat
@@ -326,9 +332,11 @@ item raw_moonray
 item raw_salmon
 item raw_shrimp
 item raw_trout
+item rowboat
 item salmon
 item sapphire
 item sapphire_ring
+item scribes_desk
 item ship
 item shrimp
 item skiff
@@ -354,6 +362,7 @@ item steel_shield
 item steel_sword
 item sunfruit
 item thread
+item tool_chest
 item totem_elderwood
 item totem_ironwood
 item totem_maple
@@ -407,6 +416,7 @@ node craft_arcane_hat
 node craft_arcane_robe_bottom
 node craft_arcane_robe_top
 node craft_bark_inscription
+node craft_bellows
 node craft_bone_totem_elderwood
 node craft_bone_totem_ironwood
 node craft_bone_totem_maple
@@ -430,6 +440,7 @@ node craft_drakehide_body
 node craft_drakehide_chaps
 node craft_drakehide_coif
 node craft_duskite_amulet
+node craft_foragers_basket
 node craft_hardleather_body
 node craft_hardleather_chaps
 node craft_hardleather_coif
@@ -437,10 +448,13 @@ node craft_iron_amulet
 node craft_leather_body
 node craft_leather_chaps
 node craft_leather_coif
+node craft_logging_camp
 node craft_mystic_hat
 node craft_mystic_robe_bottom
 node craft_mystic_robe_top
+node craft_rowboat
 node craft_sapphire_ring
+node craft_scribes_desk
 node craft_ship
 node craft_skiff
 node craft_staff_elderwood
@@ -529,7 +543,10 @@ node smith_iron_helmet
 node smith_iron_platebody
 node smith_iron_platelegs
 node smith_iron_shield
+node smith_iron_stove
 node smith_iron_sword
+node smith_lockpicks
+node smith_mine_cart
 node smith_starsteel_helmet
 node smith_starsteel_platebody
 node smith_starsteel_platelegs
@@ -540,6 +557,7 @@ node smith_steel_platebody
 node smith_steel_platelegs
 node smith_steel_shield
 node smith_steel_sword
+node smith_tool_chest
 node spot_glimmerfin
 node spot_moonray
 node spot_salmon

@@ -77,19 +77,22 @@ pass. Finish the content instead.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
   `NodeDef` like `Theft`, and add tests.
 
-## Ranks (a skill's career: apprentice, journeyman, master)
-A skill may pace itself like a real trade (`Core/Skills/Ranks.cs`). Sailing does: Deckhand, Skipper, Captain.
-- [ ] `skill.AddRank(new RankDef { Name, Level, WorkplaceId, About })`: none, or exactly **three**. The first is
-      where everyone starts (level 1, no workplace). Each later one needs a higher level and a **workplace** item
-      (a skiff, a ship) that another skill's **recipe** makes; claiming the rank uses it up (`Validate()` checks).
-- [ ] Every node sets `Rank` (index into the ranks; 0 for skills without them), and every rank opens at least one
-      node. A node can't need a lower level than its rank. Give each node `Group = rank.Name` so the skill panel
-      files nodes under their rank.
-- [ ] Workers and the foreman of a ranked skill need its last rank (`Ranks.HireLock`): only a master hires.
-- [ ] Check a node with `Game.NodeLockReason(node)` / `Ranks.NodeLock`, never `LevelRequired` alone.
-- [ ] Add the workplace's recipe to `CRAFT_NODES` (or its skill's scene list) in `anim.py`.
+## Ranks (every trade's career: Apprentice, Practitioner, Master)
+Every gathering and processing skill is a career (`Core/Skills/Ranks.cs`): **Apprentice** (learn: levels 1-19),
+**Practitioner** (do: level 20 + a workplace), **Master** (direct: level 40 + a 25K guild fee; hires workers and the
+foreman). Combat skills have none.
+- [ ] A new skill calls `ContentDb.Career(c, skill, practitionerWorkplace, learn, do, direct[, masterWorkplace])`
+      in `Careers(...)`. The workplace is a new Misc item made by **another** skill's recipe (Crafting "Workplaces"
+      or a Smithing metal group, `ContentDb.Workplaces`); claiming the rank uses it up (`Validate()` checks).
+- [ ] A new node of level 20+ gets `Rank = 1` automatically when added before `Careers(...)`; a node added later
+      must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
+- [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
+      `Ranks.NodeLock`, never `LevelRequired` alone.
+- [ ] Add the workplace's sprite (`artgen.py` `workplace()`) and its recipe to `CRAFT_NODES` or
+      `SMITH_WORKPLACES` in `anim.py`.
 - Automatic: rank card with Claim on the skill page (`RankBar`), node locks, shop locks, wiki (skill, node, upgrade
-  and workplace pages), toast, saves (`"ranks"`).
+  and workplace pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
+  or foreman → Master).
 
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About` set (see above). No nodes, verb or sound.

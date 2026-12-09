@@ -1,11 +1,12 @@
+using System;
 using System.Collections.Generic;
 
 namespace Rovlem
 {
     /// <summary>
-    /// One step of a skill's career (SkillDef.Ranks), paced like a real trade: you start working for someone else
-    /// (apprentice), claim your own workplace (journeyman), then a bigger one that lets you hire a crew (master).
-    /// Sailing: Deckhand (crew on other people's ships, paid a wage), Skipper (your own skiff), Captain (a ship).
+    /// One step of a skill's career (SkillDef.Ranks), the same three in every gathering and processing skill:
+    /// Apprentice (learn: the early nodes), Practitioner (do: your own workplace, made by another skill, opens the
+    /// rest) and Master (direct: hire workers and a foreman). Claimed on the skill page (Game.ClaimRank).
     /// </summary>
     public sealed class RankDef
     {
@@ -14,8 +15,10 @@ namespace Rovlem
         public string Name { get; set; }
         /// <summary>Skill level needed to claim it (1 for the first rank).</summary>
         public int Level { get; set; }
-        /// <summary>Item used up to claim it (a skiff, a ship), made by another skill. Null for the first rank.</summary>
+        /// <summary>Item used up to claim it (a logging camp, a skiff), made by another skill. Null for none.</summary>
         public string WorkplaceId { get; set; }
+        /// <summary>Coins paid to claim it (a master's guild fee). 0 for none.</summary>
+        public long Fee { get; set; }
         /// <summary>What changes at this rank, in a sentence: the skill page and wiki show it.</summary>
         public string About { get; set; }
 
@@ -25,6 +28,31 @@ namespace Rovlem
     /// <summary>Rank rules that only need content and state (the UI, wiki and Game share them).</summary>
     public static class Ranks
     {
+        /// <summary>Every career's three ranks, in order.</summary>
+        public static readonly string[] Names = { "Apprentice", "Practitioner", "Master" };
+        public const int Apprentice = 0, Practitioner = 1, Master = 2;
+        /// <summary>Levels the later ranks are claimed at (ContentDb.Career).</summary>
+        public const int PractitionerLevel = 20, MasterLevel = 40;
+        /// <summary>A master's guild fee in coins, where the master rank takes no workplace.</summary>
+        public const long MasterFee = 25000;
+
+        /// <summary>
+        /// Saves from before careers (v8 and older): every skill gets the rank its level and hires already show, so
+        /// nobody loses nodes or workers. Level 20+ = Practitioner; a worker or foreman bought = Master.
+        /// </summary>
+        public static void SeedOldSave(GameContent c, GameState s)
+        {
+            foreach (var sk in c.SkillList)
+            {
+                if (!sk.HasRanks) continue;
+                int r = Of(s, sk.Id);
+                if (s.Level(sk.Id) >= sk.Ranks[Practitioner].Level) r = Math.Max(r, Practitioner);
+                foreach (var u in c.UpgradesForSkill(sk.Id))
+                    if ((u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman) && s.UpgradeLevel(u.Id) > 0) r = Math.Max(r, sk.Ranks.Count - 1);
+                if (r > 0) s.Ranks[sk.Id] = r;
+            }
+        }
+
         /// <summary>The rank a skill is at: 0 when it has none or nothing was claimed.</summary>
         public static int Of(GameState s, string skillId)
         {
@@ -36,7 +64,7 @@ namespace Rovlem
         {
             var sk = c.Skill(skillId);
             if (sk == null || !sk.HasRanks) return null;
-            return sk.Ranks[System.Math.Min(Of(s, skillId), sk.Ranks.Count - 1)];
+            return sk.Ranks[Math.Min(Of(s, skillId), sk.Ranks.Count - 1)];
         }
 
         /// <summary>The next rank to claim, or null at the top (or for a skill without ranks).</summary>
@@ -49,7 +77,7 @@ namespace Rovlem
         }
 
         /// <summary>The rank that hires workers and a foreman (the last), or null for skills without ranks.</summary>
-        public static RankDef Master(SkillDef skill)
+        public static RankDef Top(SkillDef skill)
         {
             return skill == null || !skill.HasRanks ? null : skill.Ranks[skill.Ranks.Count - 1];
         }
@@ -59,7 +87,7 @@ namespace Rovlem
         {
             var sk = c.Skill(node.SkillId);
             if (sk == null || !sk.HasRanks || node.Rank <= 0) return null;
-            return sk.Ranks[System.Math.Min(node.Rank, sk.Ranks.Count - 1)];
+            return sk.Ranks[Math.Min(node.Rank, sk.Ranks.Count - 1)];
         }
 
         /// <summary>Null if the node's level and rank are reached, else why not.</summary>
@@ -77,8 +105,8 @@ namespace Rovlem
         public static string HireLock(GameContent c, GameState s, UpgradeDef u)
         {
             if (u.Kind != UpgradeKind.Worker && u.Kind != UpgradeKind.Foreman) return null;
-            var master = Master(c.Skill(u.SkillId));
-            return master == null || Of(s, u.SkillId) >= master.Index ? null : "Requires " + master.Name + " rank: only a " + master.Name.ToLowerInvariant() + " hires a crew";
+            var master = Top(c.Skill(u.SkillId));
+            return master == null || Of(s, u.SkillId) >= master.Index ? null : "Requires " + master.Name + " rank: only a master hires workers";
         }
 
         /// <summary>Nodes that open at a rank (for the skill page and wiki).</summary>

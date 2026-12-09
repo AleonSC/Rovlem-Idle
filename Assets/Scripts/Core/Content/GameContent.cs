@@ -96,6 +96,13 @@ namespace Rovlem
             return itemId != null && materials.Contains(itemId);
         }
 
+        /// <summary>An item claimed for a rank (a logging camp, a skiff): see Ranks.cs.</summary>
+        public bool IsRankWorkplace(string itemId)
+        {
+            foreach (var s in SkillList) foreach (var r in s.Ranks) if (r.WorkplaceId != null && r.WorkplaceId == itemId) return true;
+            return false;
+        }
+
         public UpgradeDef Upgrade(string id) { UpgradeDef v; return id != null && upgrades.TryGetValue(id, out v) ? v : null; }
 
         /// <summary>Shop upgrades for a skill, in shop order.</summary>
@@ -497,26 +504,31 @@ namespace Rovlem
             return false;
         }
 
-        /// <summary>Skill careers (Ranks.cs, CONTENT_RULES "Ranks"): none, or apprentice, journeyman and master.</summary>
+        /// <summary>Careers (Ranks.cs, CONTENT_RULES "Ranks"): Apprentice, Practitioner, Master in every non-combat skill.</summary>
         void ValidateRanks(SkillDef s, Action<bool, string> need)
         {
             foreach (var n in s.Nodes)
                 need(n.Rank >= 0 && n.Rank < Math.Max(1, s.Ranks.Count), n.Id + ": Rank must be an index into " + s.Id + "'s ranks (0 without ranks)");
-            if (!s.HasRanks) return;
-            need(s.Ranks.Count == 3, s.Id + ": a skill with ranks has exactly three (apprentice, journeyman, master)");
+            need(s.Ranks.Count == Ranks.Names.Length, s.Id + ": every gathering and processing skill has a career: Apprentice, Practitioner and Master (ContentDb.Career)");
             for (int i = 0; i < s.Ranks.Count; i++)
             {
                 var r = s.Ranks[i];
-                need(!string.IsNullOrEmpty(r.Name) && !string.IsNullOrEmpty(r.About), s.Id + " rank " + i + ": needs a Name and About text");
-                need(Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + i + " (" + r.Name + "): opens no nodes");
+                need(i < Ranks.Names.Length && r.Name == Ranks.Names[i], s.Id + " rank " + i + ": ranks are named " + string.Join(", ", Ranks.Names) + " in every skill");
+                need(!string.IsNullOrEmpty(r.About), s.Id + " rank " + r.Name + ": needs About text");
                 if (i == 0)
                 {
-                    need(r.Level == 1 && r.WorkplaceId == null, s.Id + ": the first rank is where everyone starts (level 1, no workplace)");
+                    need(r.Level == 1 && r.WorkplaceId == null && r.Fee == 0, s.Id + ": the first rank is where everyone starts (level 1, no workplace or fee)");
+                    need(Ranks.NodesAt(s, 0).Count > 0, s.Id + ": an apprentice needs nodes to learn on");
                     continue;
                 }
                 need(r.Level > s.Ranks[i - 1].Level && r.Level <= XpTable.MaxLevel, s.Id + " rank " + r.Name + ": Level must be above the rank before");
+                need(r.WorkplaceId != null || r.Fee > 0, s.Id + " rank " + r.Name + ": needs a WorkplaceId item or a Fee to claim");
+                if (i == Ranks.Practitioner) need(r.WorkplaceId != null && Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + r.Name + ": a practitioner claims a workplace and opens nodes");
+                foreach (var n in Ranks.NodesAt(s, i))
+                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
+                if (r.WorkplaceId == null) continue;
                 var item = Item(r.WorkplaceId);
-                need(item != null, s.Id + " rank " + r.Name + ": needs a WorkplaceId item (claimed by using it up)");
+                need(item != null, s.Id + " rank " + r.Name + ": unknown workplace " + r.WorkplaceId);
                 if (item == null) continue;
                 // The workplace comes from another skill's recipe: that's what makes a career lean on other trades.
                 bool otherSkill = false;
@@ -524,8 +536,6 @@ namespace Rovlem
                     if (o.Id != s.Id)
                         foreach (var n in o.Nodes) foreach (var d in n.Outputs) if (d.ItemId == item.Id && n.Inputs.Count > 0) otherSkill = true;
                 need(otherSkill, s.Id + " rank " + r.Name + ": its workplace " + item.Id + " must be made by another skill's recipe");
-                foreach (var n in Ranks.NodesAt(s, i))
-                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
             }
         }
 

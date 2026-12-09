@@ -5,9 +5,9 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// A skill's career (Ranks.cs) on its page: the three ranks as steps (reached ones lit), what the next one needs
-    /// (level and a workplace from another skill, with your bank count) and a Claim button. Hidden for skills
-    /// without ranks.
+    /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
+    /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
+    /// button. Hidden for skills without ranks (combat).
     /// </summary>
     public sealed class RankBar
     {
@@ -35,15 +35,14 @@ namespace Rovlem.Unity.UI
             {
                 if (r.Index > 0) path.Add(Ui.Text("›", "rank-arrow"));
                 var step = Ui.Div("rank-step");
-                // The first rank is the skill itself; later ones show their workplace (the skiff, the ship).
-                var tex = r.WorkplaceId != null ? Art.Item(r.WorkplaceId) : Art.Skill(skill.Id);
+                // The first rank is the skill itself; later ones show their workplace (a logging camp) or the fee's coins.
+                var tex = r.WorkplaceId != null ? Art.Item(r.WorkplaceId) : r.Fee > 0 ? Art.Item(ItemIds.Coins) : Art.Skill(skill.Id);
                 step.Add(Art.Sprite(tex, Art.Px1, r.Name, "rank-icon"));
                 var col = Ui.Div("rank-col");
                 col.Add(Ui.Text(r.Name, "rank-name"));
                 col.Add(Ui.Text(r.Index == 0 ? "start" : "Lv " + r.Level, "rank-level"));
                 step.Add(col);
-                HoverCard.Hint(step, r.Name + ": " + r.About + (r.WorkplaceId != null ? "\nNeeds " + skill.Name + " " + r.Level + " and a "
-                    + game.Content.ItemName(r.WorkplaceId) + " (used up)." : ""));
+                HoverCard.Hint(step, r.Name + ": " + r.About + (r.Index > 0 ? "\nNeeds " + skill.Name + " " + r.Level + " and " + Cost(r) + "." : ""));
                 steps.Add(step);
                 path.Add(step);
             }
@@ -65,6 +64,7 @@ namespace Rovlem.Unity.UI
             var nextRank = Ranks.Next(game.Content, st, skill.Id);
             var sig = new Stamp().Add(rank).Add(st.Level(skill.Id));
             if (nextRank != null && nextRank.WorkplaceId != null) sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
+            if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(st.Coins >= nextRank.Fee);
             if (!sig.Changed(ref stamp)) return;
 
             for (int i = 0; i < steps.Count; i++)
@@ -79,14 +79,28 @@ namespace Rovlem.Unity.UI
                 return;
             }
             string why = game.CanClaimRank(skill.Id);
-            long have = st.Bank.Count(nextRank.WorkplaceId);
-            Ui.SetText(needText, "Next: " + nextRank.Name + "  ·  " + skill.Name + " " + nextRank.Level + (st.Level(skill.Id) >= nextRank.Level ? " ✓" : "")
-                + "  ·  a " + game.Content.ItemName(nextRank.WorkplaceId) + " (" + Format.Compact(have) + ")" + (have > 0 ? " ✓" : "")
-                + (have > 0 ? "" : ", made with " + MadeBy(nextRank.WorkplaceId)));
+            string need = "Next: " + nextRank.Name + "  ·  " + skill.Name + " " + nextRank.Level + (st.Level(skill.Id) >= nextRank.Level ? " ✓" : "");
+            if (nextRank.WorkplaceId != null)
+            {
+                long have = st.Bank.Count(nextRank.WorkplaceId);
+                need += "  ·  a " + game.Content.ItemName(nextRank.WorkplaceId) + " (" + Format.Compact(have) + ")"
+                    + (have > 0 ? " ✓" : ", made with " + MadeBy(nextRank.WorkplaceId));
+            }
+            if (nextRank.Fee > 0) need += "  ·  guild fee " + Format.Compact(nextRank.Fee) + "g" + (st.Coins >= nextRank.Fee ? " ✓" : "");
+            Ui.SetText(needText, need + "  ·  " + nextRank.About);
             Ui.Show(claim, true);
             claim.SetEnabled(why == null);
             claim.EnableInClassList("ready", why == null);
-            HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": uses up the " + game.Content.ItemName(nextRank.WorkplaceId));
+            HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": costs " + Cost(nextRank));
+        }
+
+        /// <summary>"a Logging Camp (used up)", "a 25K coin guild fee".</summary>
+        string Cost(RankDef r)
+        {
+            var parts = new List<string>();
+            if (r.WorkplaceId != null) parts.Add("a " + game.Content.ItemName(r.WorkplaceId) + " (used up)");
+            if (r.Fee > 0) parts.Add("a " + Format.Compact(r.Fee) + " coin guild fee");
+            return string.Join(" and ", parts.ToArray());
         }
 
         /// <summary>"Crafting 25": the skill and level of the recipe that makes an item.</summary>

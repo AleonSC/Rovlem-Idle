@@ -322,6 +322,16 @@ static class Balance
                         earned += g.SellItem(it.Id, g.State.Bank.Count(it.Id) - KeepStock);
                         g.SetLocked(it.Id, true);
                     }
+                // Claim ranks as soon as the level allows. The workplace is handed over (its few materials stand in for
+                // a side trip to Crafting or Smithing); the Master's guild fee is paid from real coins.
+                foreach (var sk in c.SkillList)
+                {
+                    var next = Ranks.Next(c, g.State, sk.Id);
+                    if (next == null || g.State.Level(sk.Id) < next.Level) continue;
+                    if (next.WorkplaceId != null && g.State.Bank.Count(next.WorkplaceId) == 0) g.DevGive(next.WorkplaceId, 1);
+                    string rw;
+                    g.ClaimRank(sk.Id, out rw);
+                }
                 foreach (var u in c.UpgradeList.OrderBy(x => x.CostAt(g.State.UpgradeLevel(x.Id))))
                 {
                     if (specialist && Array.IndexOf(buySkills, u.SkillId) < 0) continue;

@@ -465,8 +465,9 @@ def target_clips(skill, node_id):
     raise KeyError(skill)
 
 
-# Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
+# Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
@@ -475,7 +476,8 @@ CRAFT_NODES = (["craft_bowstring", "craft_crude_bow", "craft_crude_staff"] + ["c
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
-               + ["craft_skiff", "craft_ship"])
+               + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk",
+                  "craft_skiff", "craft_ship"])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
@@ -483,7 +485,7 @@ SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS),
     "fishing": ["spot_shrimp", "spot_trout", "spot_salmon", "spot_glimmerfin", "spot_moonray"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
     "cooking": ["cook_shrimp", "cook_trout", "cook_salmon", "cook_glimmerfin", "cook_moonray"],
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS],
@@ -495,7 +497,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
-RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR})
+RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES})
 
 
 # ---------------------------------------------------------------- player

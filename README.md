@@ -127,7 +127,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
-  - **Boats**: a Skiff (Crafting 25) and a Ship (Crafting 55), used up to claim Sailing's Skipper and Captain ranks.
+  - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
+    Basket, Bellows, Scribe's Desk, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
+    Stove (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
@@ -147,15 +149,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (`GameRules.ForageCleanMastery`). XP and mastery either way. The node card's Loot list and the wiki show the
     chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
-- **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): a skill can pace itself like a real trade, in three
-  ranks: apprentice (work for others), journeyman (your own workplace), master (hire a crew). Each later rank is
-  claimed on the skill page at its level by using up a **workplace** another skill makes. Nodes need their
-  `NodeDef.Rank`; workers and the foreman need the last rank. Saved as `"ranks"` (additive). Only Sailing uses it so far.
-- **Sailing** (gathering, `ContentDb.Sailing`): Deckhand (start): crew other people's ships for a wage (Harbour Ferry 1,
-  Fishing Boat 10, Merchant Ship 18: coins, a little cargo). **Skipper** (Sailing 25 + a Skiff, Crafting 25: oak
+- **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
+  three ranks: **Apprentice** (learn, levels 1-19), **Practitioner** (do: claim at level 20 by using up a workplace
+  another skill makes; opens nodes of level 20+), **Master** (direct: level 40 + a 25,000-coin guild fee; hires
+  workers and the foreman). Claimed on the skill page. Saved as `"ranks"`; v8 saves are seeded on load (level 20+
+  → Practitioner, owning a worker or foreman → Master), so nobody loses their crew.
+- **Sailing** (gathering, `ContentDb.Sailing`): Apprentice: crew other people's ships for a wage (Harbour Ferry 1,
+  Fishing Boat 10, Merchant Ship 18: coins, a little cargo). **Practitioner** (Sailing 20 + a Skiff, Crafting 20: oak
   logs, cloth, thread): Coastal Run 25, Island Hop 35, River Trade 45 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal). **Captain** (Sailing 55 + a Ship, Crafting 55: maple, cloth, thread, steel bars): Trade Route 55,
-  Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and only a captain
+  maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or

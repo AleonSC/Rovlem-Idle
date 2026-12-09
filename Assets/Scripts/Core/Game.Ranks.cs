@@ -22,6 +22,7 @@ namespace Rovlem
             if (next == null) return "Already " + Ranks.Current(Content, State, skillId).Name;
             if (State.Level(skillId) < next.Level) return "Requires " + skill.Name + " level " + next.Level;
             if (next.WorkplaceId != null && !State.Bank.Has(next.WorkplaceId, 1)) return "Needs a " + Content.ItemName(next.WorkplaceId);
+            if (next.Fee > 0 && !State.Bank.Has(ItemIds.Coins, next.Fee)) return "Need " + Util.Format.Compact(next.Fee - State.Coins) + " more coins";
             return null;
         }
 
@@ -32,6 +33,11 @@ namespace Rovlem
             if (reason != null) return false;
             var next = Ranks.Next(Content, State, skillId);
             if (next.WorkplaceId != null) State.Bank.TryRemove(next.WorkplaceId, 1);
+            if (next.Fee > 0)
+            {
+                State.Bank.TryRemove(ItemIds.Coins, next.Fee);
+                State.Stats.Add(Stat.CoinsSpent, next.Fee);
+            }
             State.Ranks[skillId] = next.Index;
             if (RankClaimed != null) RankClaimed(skillId, next);
             return true;

@@ -97,6 +97,7 @@ namespace Rovlem
             State = state;
             Rng = rng ?? new SystemRng();
             Areas.Refresh(content, state);
+            if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             RestoreAction();
         }
 
@@ -329,6 +330,17 @@ namespace Rovlem
         {
             foreach (var a in Content.AreaList)
                 if (State.Areas.Add(a.Id) && AreaOpened != null) AreaOpened(a);
+        }
+
+        /// <summary>Dev tool: every skill at Master rank (no workplace or fee).</summary>
+        public void DevMasterAll()
+        {
+            foreach (var sk in Content.SkillList)
+                if (sk.HasRanks && Ranks.Of(State, sk.Id) < sk.Ranks.Count - 1)
+                {
+                    State.Ranks[sk.Id] = sk.Ranks.Count - 1;
+                    if (RankClaimed != null) RankClaimed(sk.Id, sk.Ranks[sk.Ranks.Count - 1]);
+                }
         }
 
         /// <summary>

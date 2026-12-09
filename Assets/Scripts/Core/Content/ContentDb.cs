@@ -78,9 +78,6 @@ namespace Rovlem
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
-            // Boats (Crafting): used up to claim Sailing's Skipper and Captain ranks.
-            Item(c, "skiff", "Skiff", ItemCategory.Misc, 400);
-            Item(c, "ship", "Ship", ItemCategory.Misc, 3000);
             // Hides: dropped by monsters, stitched into Ranged leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
@@ -224,7 +221,7 @@ namespace Rovlem
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
             RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
-            BoatRecipes(c, crafting); // boats take cloth
+            Workplaces(c, crafting, smithing); // some take cloth
 
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
@@ -370,6 +367,9 @@ namespace Rovlem
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
+            // ---- Careers: Apprentice, Practitioner (own workplace), Master (hires) in every non-combat skill ----
+            Careers(c);
+
             Upgrades(c, "woodcutting", "Axe", "woodcutter");
             Upgrades(c, "mining", "Pickaxe", "miner");
             Upgrades(c, "fishing", "Harpoon", "fisher");
@@ -865,17 +865,21 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Sailing's ranks and voyages. Deckhand jobs pay a wage (coins, a little cargo); a Skipper's and a Captain's
-        /// voyages bring back cargo for other skills. Each rank's nodes share its name as their Group.
+        /// Sailing's voyages. An apprentice crews other people's boats for a wage (coins, a little cargo); a
+        /// practitioner sails a skiff of their own and a master a ship, bringing back cargo for other skills. Each
+        /// rank's nodes share its name as their Group. The master rank takes the Ship instead of a guild fee.
         /// </summary>
         static void Sailing(GameContent c)
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
-            s.About = "A career at sea in three ranks. Start as a deckhand on other people's ships for a wage, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages. Only a captain hires a crew.";
-            var deck = s.AddRank(new RankDef { Name = "Deckhand", About = "Crew other people's ships for a wage. The cargo isn't yours, and you can't hire anyone." });
-            var skip = s.AddRank(new RankDef { Name = "Skipper", Level = 25, WorkplaceId = "skiff", About = "Sail your own skiff on short runs and keep the cargo." });
-            var capt = s.AddRank(new RankDef { Name = "Captain", Level = 55, WorkplaceId = "ship", About = "Command a ship on long voyages. A captain hires a crew and a First Mate (Shop)." });
+            s.About = "Crew other people's boats for a wage as an apprentice, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew.";
+            Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
+                "Sail your own skiff on short runs and keep the cargo.",
+                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship");
+            var deck = s.Ranks[Ranks.Apprentice];
+            var skip = s.Ranks[Ranks.Practitioner];
+            var capt = s.Ranks[Ranks.Master];
 
             Func<RankDef, string, string, int, double, double, Drop, NodeDef> voyage = (rank, id, name, lvl, sec, xp, pay) =>
             {
@@ -883,13 +887,13 @@ namespace Rovlem
                 n.Outputs.Add(pay);
                 return n;
             };
-            // Deckhand: a wage, and now and then something from the hold.
+            // Apprentice: crew for a wage, and now and then something from the hold.
             voyage(deck, "crew_ferry", "Harbour Ferry", 1, 3.0, 8, Coins(1, 3));
             voyage(deck, "crew_fishing_boat", "Fishing Boat", 10, 3.5, 13, Coins(2, 4)).Outputs.Add(new Drop("raw_shrimp", 1, 2, 0.3));
             var merchant = voyage(deck, "crew_merchant_ship", "Merchant Ship", 18, 4.0, 18, Coins(3, 6));
             merchant.Outputs.Add(new Drop("flax", 1, 3, 0.25));
             merchant.Outputs.Add(new Drop("cotton", 1, 2, 0.2));
-            // Skipper: your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
+            // Practitioner (your skiff): your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
             // same level (Tools/Balance): Thieving is the coin skill, Sailing brings materials.
             var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 25, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));
             coast.Outputs.Add(new Drop("cotton", 2, 4, 0.35));
@@ -902,7 +906,7 @@ namespace Rovlem
             river.Outputs.Add(new Drop("coal", 2, 3, 0.3));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(new Drop("bar_iron", 1, 2, 0.08));
-            // Captain: long voyages for late materials.
+            // Master (your ship): long voyages for late materials.
             var trade = voyage(capt, "sail_trade_route", "Trade Route", 55, 6.0, 45, new Drop("raw_salmon", 2, 3, 0.4));
             trade.Outputs.Add(new Drop("bar_steel", 1, 2, 0.15));
             trade.Outputs.Add(Coins(8, 18));
@@ -918,13 +922,72 @@ namespace Rovlem
             edge.Outputs.Add(new Drop("gold_ring", 1, 1, 0.03));
         }
 
-        /// <summary>Crafting's Boats: the workplaces Sailing's ranks are claimed with (a skiff, then a ship).</summary>
-        static void BoatRecipes(GameContent c, SkillDef crafting)
+        /// <summary>
+        /// Every gathering and processing skill's career (Ranks.cs): Apprentice (learn: the nodes below level 20),
+        /// Practitioner (do: claimed at 20 with a workplace another skill makes; opens the rest) and Master (direct:
+        /// claimed at 40 for a guild fee; hires workers and a foreman). Sailing sets its own first.
+        /// </summary>
+        static void Careers(GameContent c)
         {
-            Recipe(crafting, "craft_skiff", "Skiff", 25, 20.0, 160, "skiff",
-                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Boats";
-            Recipe(crafting, "craft_ship", "Ship", 55, 40.0, 650, "ship",
-                new ItemStack("log_maple", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Boats";
+            Career(c, c.Skill("woodcutting"), "logging_camp", "Fell the small trees in the woods anyone may cut.",
+                "Run your own logging camp and work the big timber.", "Hire woodcutters and a foreman to fell for you.");
+            Career(c, c.Skill("mining"), "mine_cart", "Dig the surface rocks with a borrowed pick.",
+                "Open your own claim, with a cart to haul the deep ore out.", "Hire miners and a foreman to work your claim.");
+            Career(c, c.Skill("fishing"), "rowboat", "Fish the shallows from the shore.",
+                "Row your own boat out to the streams and runs.", "Hire fishers and a foreman to work the water.");
+            Career(c, c.Skill("foraging"), "foragers_basket", "Pick the patches by the road.",
+                "Carry a proper basket to the far hedges and glades.", "Hire foragers and a foreman to pick for you.");
+            Career(c, c.Skill("thieving"), "lockpicks", "Lift purses from farmers and fishermen.",
+                "With your own lockpicks, rob guards, merchants and nobles.", "Run a gang: hire pickpockets to steal for you.");
+            Career(c, c.Skill("smithing"), "bellows", "Smelt and hammer bronze at someone else's forge.",
+                "Fire your own forge with a bellows: iron and better.", "Hire smiths to work your forge.");
+            Career(c, c.Skill("cooking"), "iron_stove", "Cook shrimp at the inn's hearth.",
+                "Cook the better fish on a stove of your own.", "Hire cooks to run your kitchen.");
+            Career(c, c.Skill("crafting"), "tool_chest", "Carve the simple pieces at a shared bench.",
+                "Work from your own tool chest: the finer gear, totems and boats.", "Hire crafters to work your benches.");
+            Career(c, c.Skill("inscription"), "scribes_desk", "Copy the basic glyphs in the scriptorium.",
+                "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
+        }
+
+        /// <summary>Gives a skill the three ranks (once) and files its level 20+ nodes under Practitioner.</summary>
+        static void Career(GameContent c, SkillDef s, string workplace, string learn, string doText, string direct, string masterWorkplace = null)
+        {
+            if (!s.HasRanks)
+            {
+                s.AddRank(new RankDef { Name = Ranks.Names[0], About = "Learn: " + learn });
+                s.AddRank(new RankDef { Name = Ranks.Names[1], Level = Ranks.PractitionerLevel, WorkplaceId = workplace, About = "Do: " + doText });
+                s.AddRank(new RankDef { Name = Ranks.Names[2], Level = Ranks.MasterLevel, WorkplaceId = masterWorkplace,
+                    Fee = masterWorkplace == null ? Ranks.MasterFee : 0, About = "Direct: " + direct });
+            }
+            foreach (var n in s.Nodes)
+                if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
+        }
+
+        /// <summary>
+        /// The workplaces careers are claimed with (Careers), each made by another skill: Crafting builds the wooden
+        /// ones and boats ("Workplaces"), Smithing the metal ones (under their metal).
+        /// </summary>
+        static void Workplaces(GameContent c, SkillDef crafting, SkillDef smithing)
+        {
+            Func<string, string, int, ItemDef> place = (id, name, value) => Item(c, id, name, ItemCategory.Misc, value);
+            Recipe(crafting, "craft_logging_camp", place("logging_camp", "Logging Camp", 150).Name, 12, 10.0, 60, "logging_camp",
+                new ItemStack("log_normal", 40), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_rowboat", place("rowboat", "Rowboat", 200).Name, 15, 10.0, 80, "rowboat",
+                new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Workplaces";
+            Recipe(crafting, "craft_foragers_basket", place("foragers_basket", "Forager's Basket", 60).Name, 5, 8.0, 40, "foragers_basket",
+                new ItemStack("log_normal", 20), new ItemStack("thread", 5)).Group = "Workplaces";
+            Recipe(crafting, "craft_bellows", place("bellows", "Bellows", 120).Name, 15, 8.0, 70, "bellows",
+                new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_scribes_desk", place("scribes_desk", "Scribe's Desk", 180).Name, 15, 10.0, 80, "scribes_desk",
+                new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Workplaces";
+            Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
+                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
+                new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
+            Recipe(smithing, "smith_lockpicks", place("lockpicks", "Lockpicks", 40).Name, 8, 4.0, 30, "lockpicks", new ItemStack("bar_bronze", 4)).Group = "Bronze";
+            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
+            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
+            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
         }
 
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;
