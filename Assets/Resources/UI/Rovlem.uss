@@ -860,11 +860,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-file-row .chip { padding: 3px 10px; }
 .bank-file-row .chip > .icon-small { margin-right: 4px; }
 .bank-search { flex-grow: 1; flex-shrink: 1; width: auto; min-width: 140px; margin: 0 12px 0 0; font-size: 15px; }
-.bank-footer {
-    flex-direction: row; align-items: center; padding: 8px 10px; margin: 0 8px 0 0;
-    border-top-width: 1px; border-color: var(--border); background-color: var(--panel);
-}
-.bank-sell-info { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
 .item-detail-icon { position: relative; }
 .item-detail-count {
     position: absolute; left: 2px; top: 0;
@@ -901,7 +896,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-sort { margin: 0; align-items: center; }
 .bank-sort-label { margin-right: 6px; }
 .bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
-.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
+.sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
 .item-tile.locked { border-color: var(--gold-dark); }
 .item-lock { position: absolute; left: 5px; top: 5px; }
 .lock-icon { width: 18px; height: 22px; }
@@ -1287,7 +1282,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-tab { padding: 6px 10px; }
 .portrait .bank-tools { flex-wrap: wrap; }
 .portrait .bank-search { width: auto; flex-basis: 100%; margin: 0 0 6px 0; }
-.portrait .bank-footer { margin: 0; }
 .portrait .bank-editor-name { width: auto; flex-grow: 1; }
 .portrait .combat-plate { width: 140px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
@@ -1330,6 +1324,21 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tab:hover { color: var(--text); }
 .tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .shop-view { flex-grow: 1; }
+/* The shop's tabs: big, full width, so Sell is hard to miss. */
+.shop-tabs { flex-direction: row; margin: 0 0 12px 0; }
+.app .btn.shop-tab {
+    flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; justify-content: center;
+    margin: 0 8px 0 0; padding: 10px 16px; border-width: 2px; border-radius: 10px;
+}
+.app .btn.shop-tab:last-child { margin-right: 0; }
+.shop-tab-icon { width: 40px; height: 40px; margin-right: 12px; }
+.shop-tab-col { flex-direction: column; }
+.shop-tab-label { font-size: 20px; -unity-font-style: bold; color: var(--text); }
+.shop-tab-sub { font-size: 13px; color: var(--text-dim); }
+.shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
+.portrait .shop-tab-icon { width: 28px; height: 28px; margin-right: 8px; }
+.portrait .shop-tab-label { font-size: 16px; }
+.app.portrait .btn.shop-tab { padding: 8px 10px; }
 
 .chip-row { flex-direction: row; flex-wrap: wrap; margin: 0 0 10px 0; }
 .chip {
@@ -1449,7 +1458,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright); -unity-font-style: bold;
 }
 
-.sell-summary { margin-bottom: 8px; }
+.sell-bar { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.sell-summary { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
 .sell-list { flex-direction: column; }
 .sell-row-item {
     flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
@@ -1955,7 +1965,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
-.app .btn.btn-danger.bank-sell-all.confirming { background-color: var(--danger); color: var(--text); }
+.app .btn.btn-danger.sell-all.confirming { background-color: var(--danger); color: var(--text); }
 /* Small buttons under a sprite cosmetic: clear the sprite's 2x corner slices (so text doesn't sit on the rim) and
    keep its bevel offset and press shift. Scroll's plain look is an underline, so only its primary needs room. */
 .button_gilded .btn.btn-small { padding: 3px 14px 7px 14px; }

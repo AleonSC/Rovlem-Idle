@@ -11,8 +11,8 @@ namespace Rovlem.Unity.UI
     {
         /// <summary>
         /// The selected item's count changed: rebuild the card part (its "In your bank" row). When it ran out or
-        /// came back, rebuild the buttons too: Sell goes or returns, "Remove placeholder" appears, and selling the
-        /// last of your food un-equips it.
+        /// came back, rebuild the buttons too ("Remove placeholder" appears, and running out of your food
+        /// un-equips it).
         /// </summary>
         void UpdateDetailCounts()
         {
@@ -131,14 +131,6 @@ namespace Rovlem.Unity.UI
                     else toasts.Show(reason, "toast-danger");
                     dirty = detailDirty = true;
                 }, "btn-primary", "btn-small"));
-            }
-            if (item.Category != ItemCategory.Currency && !locked && game.State.Bank.Count(item.Id) > 0)
-            {
-                var sell = Ui.Div("row", "sell-row");
-                sell.Add(Ui.Btn("Sell 1", () => toasts.Sell(game, item.Id, 1), "btn-secondary", "btn-small"));
-                sell.Add(Ui.Btn("Sell half", () => toasts.Sell(game, item.Id, game.State.Bank.Count(item.Id) / 2), "btn-secondary", "btn-small"));
-                sell.Add(Ui.Btn("Sell all", () => toasts.Sell(game, item.Id, game.State.Bank.Count(item.Id)), "btn-danger", "btn-small"));
-                detail.Add(sell);
             }
         }
     }
