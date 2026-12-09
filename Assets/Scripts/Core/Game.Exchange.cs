@@ -71,6 +71,7 @@ namespace Rovlem
             long cost = ExchangeBuyCost(itemId, count);
             if (State.Bank.Take(ItemIds.Coins, cost) != cost) return 0;
             State.Bank.Add(itemId, count); // bought, not gained: doesn't count toward items obtained
+            RaiseItemGained(itemId, count);
             State.ExchangePressure[itemId] = Pressure(itemId) - count;
             return count;
         }

@@ -81,6 +81,12 @@ namespace Rovlem
         /// <summary>The picked spell ran out of glyphs mid-fight (once per run-out): attacks go on with the plain staff.</summary>
         public event Action<SpellDef> SpellOut;
         internal void RaiseSpellOut(SpellDef sp) { if (SpellOut != null) SpellOut(sp); }
+        /// <summary>
+        /// (itemId, count) arrived in the bank from any source: drops, crafting, sales, rewards, Exchange buys.
+        /// Not raised for moves (unequipping) or loading a save.
+        /// </summary>
+        public event Action<string, long> ItemGained;
+        internal void RaiseItemGained(string itemId, long count) { if (count > 0 && ItemGained != null) ItemGained(itemId, count); }
 
         /// <summary>Clock for dates (achievements, pets, the daily reset). Offline catch-up points it at simulated time.</summary>
         public Func<DateTime> Now = () => DateTime.UtcNow;
@@ -206,6 +212,7 @@ namespace Rovlem
                 if (a.RewardCoins > 0)
                 {
                     State.Bank.Add(ItemIds.Coins, a.RewardCoins);
+                    RaiseItemGained(ItemIds.Coins, a.RewardCoins);
                     State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
                 }
                 if (AchievementUnlocked != null) AchievementUnlocked(a);
@@ -372,6 +379,7 @@ namespace Rovlem
             if (count <= 0) return;
             State.Bank.Add(itemId, count);
             State.Stats.Add(Stat.ItemGained(itemId), count);
+            RaiseItemGained(itemId, count);
         }
 
         /// <summary>

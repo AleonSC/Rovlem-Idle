@@ -1064,6 +1064,20 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-in { opacity: 1; translate: 0 0; }
 .toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
 .toast-text { margin-left: 16px; -unity-font-style: bold; }
+/* Item gain pop-ups (GainFeed.cs): tiny "+N item" rows, bottom-left of the content area, newest at the bottom. */
+.gain-feed { position: absolute; left: 244px; bottom: 14px; width: 190px; align-items: flex-start; }
+.gain-row {
+    flex-direction: row; align-items: center;
+    margin-top: 3px; padding: 1px 8px 1px 2px;
+    background-color: rgba(0, 0, 0, 0.55); border-radius: 6px;
+    opacity: 0; translate: -24px 0; scale: 1 1;
+    transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
+}
+.gain-in { opacity: 1; translate: 0 0; }
+.gain-bump { scale: 1.12 1.12; }
+.gain-row > .icon-small { margin-right: 4px; flex-shrink: 0; }
+.gain-count { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-right: 4px; }
+.gain-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Level-up toast (Toasts.ShowLevelUp): icon pops with a glint, the number flips old -> new, the bar fills. */
 .toast-levelup { padding: 10px 14px; border-color: var(--gold-dark); background-color: var(--panel-2); }
 .lvl-icon {
@@ -1261,6 +1275,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-editor-name { width: auto; flex-grow: 1; }
 .portrait .combat-plate { width: 140px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
+.portrait .gain-feed { left: 8px; bottom: 82px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
 .coin-box {
