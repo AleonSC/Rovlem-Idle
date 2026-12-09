@@ -889,7 +889,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .item-icon.sprite-missing .sprite-initials { color: var(--on-tone); }
 .icon-small .sprite-initials { font-size: 11px; }
 .item-detail { width: 260px; margin: 0 0 20px 8px; }
-.item-detail > .row { margin-bottom: 10px; }
+.item-detail .carousel-track > .row { margin-bottom: 10px; }
 .item-detail-card { margin-bottom: 4px; }
 .detail-line { margin-top: 6px; }
 .item-detail .btn { margin: 10px 0 0 0; }
@@ -1416,6 +1416,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-split { flex-direction: column; }
 .portrait .shop-detail { width: auto; margin: 8px 0 12px 0; }
 .portrait .shop-detail-icon { width: 64px; height: 64px; }
+
+/* Detail sheet (DetailSheet in UiKit.cs): a column beside the list; in portrait a bottom sheet shown on a tap. */
+.sheet-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
+.sheet-close { display: none; }
+.portrait .detail-sheet { display: none; }
+.portrait .detail-sheet.sheet-open {
+    display: flex; position: absolute; left: 0; right: 0; bottom: 0; max-height: 70%;
+    margin: 0; padding-top: 44px; border-width: 2px; border-color: var(--gold-dark);
+}
+.portrait .sheet-open > .sheet-close { display: flex; position: absolute; top: 4px; right: 4px; margin: 0; }
 /* Wraps a Buy button so its hint (why it can't be bought) still shows while the button is disabled. */
 .buy-wrap { align-self: flex-start; }
 .shop-detail .buy-wrap { align-self: stretch; }

@@ -113,6 +113,37 @@ namespace Rovlem.Unity.UI
     /// A dialog over the whole screen. Built when opened (a snapshot, no per-frame refresh); closes on the
     /// Close button or a click on the dim background. Goes inside the themed ".app" root so skins apply.
     /// </summary>
+    /// <summary>
+    /// The selected thing's detail card (bank item, shop upgrade). Landscape: a column beside the list. Portrait: hidden
+    /// until <see cref="Open"/> (a tap on a tile), then a bottom sheet over the list with a close button, so the list
+    /// keeps its room. Fill <see cref="Content"/>; it scrolls when taller than the space.
+    /// </summary>
+    public sealed class DetailSheet
+    {
+        public readonly VisualElement Root;
+        public readonly VisualElement Content;
+
+        public DetailSheet(params string[] classes)
+        {
+            Root = Ui.Div(classes);
+            Root.AddToClassList("detail-sheet");
+            var scroll = new Carousel("sheet-scroll") { FitContent = true };
+            Content = scroll.Content;
+            Root.Add(scroll);
+            Root.Add(Ui.Btn("\u2715", () => Open(false), "btn-ghost", "btn-small", "sheet-close"));
+        }
+
+        public void Open(bool on) { Root.EnableInClassList("sheet-open", on); }
+
+        /// <summary>Android back in portrait: close an open sheet. False if none is open.</summary>
+        public static bool CloseAny(VisualElement e)
+        {
+            if (e.ClassListContains("sheet-open") && e.resolvedStyle.display == DisplayStyle.Flex) { e.RemoveFromClassList("sheet-open"); return true; }
+            foreach (var c in e.Children()) if (CloseAny(c)) return true;
+            return false;
+        }
+    }
+
     public static class Popup
     {
         /// <summary>Close the newest open popup under <paramref name="app"/> (Android back). False if none is open.</summary>

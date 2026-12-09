@@ -42,6 +42,7 @@ namespace Rovlem.Unity.UI
         readonly Carousel scroll;
         readonly VisualElement grid;
         readonly VisualElement detail;
+        readonly DetailSheet sheet;
         readonly KeyedRows<Tile> tiles;
         readonly Label emptyText;
         readonly List<VisualElement> order = new List<VisualElement>();
@@ -169,8 +170,9 @@ namespace Rovlem.Unity.UI
             main.Add(footer);
             split.Add(main);
 
-            detail = Ui.Div("card", "item-detail");
-            split.Add(detail);
+            sheet = new DetailSheet("card", "item-detail");
+            detail = sheet.Content;
+            split.Add(sheet.Root);
             Root.Add(split);
 
             Root.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
@@ -427,6 +429,7 @@ namespace Rovlem.Unity.UI
             if (suppressClick) return;
             if (editing != -2) { SetEditIcon(id); return; } // the tab editor is open: pick its icon
             selectedId = id;
+            sheet.Open(true);
             dirty = detailDirty = true;
         }
 

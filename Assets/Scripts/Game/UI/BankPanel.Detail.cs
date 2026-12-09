@@ -52,6 +52,7 @@ namespace Rovlem.Unity.UI
             var item = game.Content.Item(selectedId);
             if (item == null)
             {
+                sheet.Open(false);
                 detail.Add(Ui.Text("Select an item", "dim"));
                 return;
             }

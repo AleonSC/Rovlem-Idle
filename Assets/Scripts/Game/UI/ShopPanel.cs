@@ -31,6 +31,7 @@ namespace Rovlem.Unity.UI
         readonly List<MatLabel> matLabels = new List<MatLabel>();
         readonly List<Tile> tiles = new List<Tile>();
         readonly VisualElement detail;
+        readonly DetailSheet sheet;
         string selectedId;
         readonly System.Action<string, long> onBank;
         // Overtime card (null when the skill has no workers to pay).
@@ -106,8 +107,9 @@ namespace Rovlem.Unity.UI
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
             split.Add(scroll);
-            detail = Ui.Div("card", "shop-detail");
-            split.Add(detail);
+            sheet = new DetailSheet("card", "shop-detail");
+            detail = sheet.Content;
+            split.Add(sheet.Root);
             upgradesView.Add(split);
             Root.Add(upgradesView);
 
@@ -150,7 +152,7 @@ namespace Rovlem.Unity.UI
 
         void SelectSkill(string id)
         {
-            if (skillId != id) selectedId = null;
+            if (skillId != id) { selectedId = null; sheet.Open(false); }
             skillId = id;
             upgradeStamp = 0;
             foreach (var c in skillChips.Children()) c.EnableInClassList("selected", (string)c.userData == id);
@@ -319,6 +321,7 @@ namespace Rovlem.Unity.UI
         void Select(string id)
         {
             selectedId = id;
+            sheet.Open(true);
             foreach (var t in tiles) t.Root.EnableInClassList("selected", t.Upgrade.Id == id);
             ShowDetail();
             coinsStamp = 0;
@@ -330,7 +333,7 @@ namespace Rovlem.Unity.UI
             buyButtons.Clear();
             matLabels.Clear();
             var t = selectedId == null ? null : FindTile(selectedId);
-            if (t == null) { detail.Add(Ui.Text("Select an upgrade", "dim")); return; }
+            if (t == null) { sheet.Open(false); detail.Add(Ui.Text("Select an upgrade", "dim")); return; }
             var u = t.Upgrade;
             var st = game.State;
             int lvl = st.UpgradeLevel(u.Id);
