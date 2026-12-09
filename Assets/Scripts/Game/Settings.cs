@@ -23,7 +23,7 @@ namespace Rovlem.Unity
         public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
         public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
-        /// <summary>Corner for item pop-ups: 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
+        /// <summary>Corner for item pop-ups (default 1): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, 3); PlayerPrefs.SetInt(Key("gainPopupCorner"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
@@ -53,7 +53,7 @@ namespace Rovlem.Unity
             levelToasts = Get("levelToasts", true);
             queueToasts = Get("queueToasts", true);
             lootPopups = Get("lootPopups", true);
-            gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupCorner"), 0), 0, 3);
+            gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupCorner"), 1), 0, 3);
             muted = Get("muted", false);
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);
