@@ -116,11 +116,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   for Crafting XP.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
   Wild Berries: food, heals 150), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
-  food, heals 750), Flax Field (50, 3-5 flax). Flax → Bowstring (Crafting) → every bow. The foods need no cooking but
-  heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+  food, heals 750), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 1300), Cliffside Nests (70, a bird
+  nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
+  Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
+  (Crafting) → every bow. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
-    to 50% (Flax Field) and shrinks evenly with that plant's mastery to 0 at mastery 50
+    to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
     (`GameRules.ForageCleanMastery`). XP and mastery either way. The node card's Loot list and the wiki show the
     chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).

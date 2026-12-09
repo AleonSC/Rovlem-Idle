@@ -3098,7 +3098,19 @@ static class Tests
             bool bow = it.Equip != null && it.Equip.SkillId == SkillIds.Ranged;
             Check(n.Inputs.Exists(i => i.ItemId == "bowstring") == bow, n.Id + (bow ? " needs" : " doesn't need") + " a bowstring");
         }
-        foreach (var id in new[] { "wild_berries", "mushroom" })
+        // Plants all the way to 99, each later one giving more XP per hour; the late foods heal more and more.
+        var plants = content.Skill("foraging").Nodes;
+        Check(plants[plants.Count - 1].LevelRequired == 99, "a level 99 plant");
+        for (int i = 1; i < plants.Count; i++)
+            Check(plants[i].LevelRequired > plants[i - 1].LevelRequired && plants[i].Xp / plants[i].ActionSeconds > plants[i - 1].Xp / plants[i - 1].ActionSeconds,
+                plants[i].Id + " comes later and trains faster than " + plants[i - 1].Id);
+        int prevHeal = 0;
+        foreach (var id in new[] { "wild_berries", "mushroom", "sunfruit", "glowcap", "starbloom" })
+        {
+            Check(content.Item(id).Heal > prevHeal, id + " heals more than the food before");
+            prevHeal = content.Item(id).Heal;
+        }
+        foreach (var id in new[] { "wild_berries", "mushroom", "sunfruit", "glowcap", "starbloom" })
             Check(content.Item(id).Category == ItemCategory.Food && content.Item(id).Heal > 0, id + " is food");
 
         // Forage flax, spin it, string a bow: the whole chain, through Game.Tick.

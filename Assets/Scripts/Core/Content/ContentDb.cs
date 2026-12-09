@@ -69,6 +69,9 @@ namespace Rovlem
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
             Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 150;
             Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 750;
+            Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 1300;
+            Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 2100;
+            Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 2800;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
 
@@ -131,9 +134,19 @@ namespace Rovlem
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
             Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 5.0, 30, "mushroom");
             Node(foraging, "flax_field", "Flax Field", 50, 5.5, 42, "flax").Outputs[0] = new Drop("flax", 3, 5);
+            Node(foraging, "sunfruit_bush", "Sunfruit Bush", 60, 6.0, 46, "sunfruit");
+            var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 6.5, 52, "bird_nest"); // a nest every pick
+            cliff.Outputs.Add(new Drop("feather", 4, 8));
+            Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 7.0, 60, "glowcap");
+            Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 7.5, 70, "bark_silver").Outputs[0] = new Drop("bark_silver", 1, 2);
+            // The best raw food in the game, and now and then a sapphire tangled in the roots.
+            var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 8.0, 80, "starbloom");
+            glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             // Junk chance at mastery 1: trickier plants go wrong more often.
             foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 },
-                new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 } })
+                new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 },
+                new { Id = "sunfruit_bush", Junk = 0.50 }, new { Id = "cliffside_nests", Junk = 0.55 }, new { Id = "glowcap_hollow", Junk = 0.55 },
+                new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 } })
                 foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
 
             // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
