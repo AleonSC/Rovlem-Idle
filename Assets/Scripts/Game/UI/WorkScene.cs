@@ -99,13 +99,15 @@ namespace Rovlem.Unity.UI
             if (!Available) return;
 
             // Tiled background (enough tiles for wide screens; overflow is clipped).
+            skillBg = bg;
             var tiles = Ui.Div("scene-bg");
             for (int i = 0; i < 6; i++)
             {
                 var t = Ui.Div("scene-bg-tile");
-                t.style.backgroundImage = new StyleBackground(bg);
+                bgTiles.Add(t);
                 tiles.Add(t);
             }
+            SetBackground(bg);
             Root.Add(tiles);
 
             stage = Ui.Div("scene-stage");
@@ -147,6 +149,17 @@ namespace Rovlem.Unity.UI
             bool has;
             if (!hasArt.TryGetValue(n, out has)) hasArt[n] = has = Clip.Load(n.Id + "_idle") != null;
             return has;
+        }
+
+        readonly List<VisualElement> bgTiles = new List<VisualElement>();
+        Texture2D skillBg, shownBg;
+
+        /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship).</summary>
+        void SetBackground(Texture2D bg)
+        {
+            if (bg == shownBg) return;
+            shownBg = bg;
+            foreach (var t in bgTiles) t.style.backgroundImage = new StyleBackground(bg);
         }
 
         NodeDef FirstNodeWithArt()
@@ -461,6 +474,8 @@ namespace Rovlem.Unity.UI
             if (want != node)
             {
                 node = want;
+                var nodeBg = node != null ? Art.Load("Anim", "bg_" + node.Id) : null;
+                SetBackground(nodeBg != null ? nodeBg : skillBg); // not ??: Unity's null check
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
             }
