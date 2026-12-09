@@ -235,7 +235,7 @@ namespace Rovlem
                 if (skill.Kind == SkillKind.Combat) continue;
                 // The best node you can do now; its first output is what you gather or make.
                 NodeDef best = null;
-                foreach (var n in skill.Nodes) if (n.LevelRequired <= s.Level(skill.Id) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+                foreach (var n in skill.Nodes) if (n.LevelRequired <= s.Level(skill.Id) && Quests.NodeOpen(s, n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
                 if (best == null) continue;
                 bool coinsOut = best.Outputs.Count == 0 || best.Outputs[0].ItemId == ItemIds.Coins;
                 if (!coinsOut)

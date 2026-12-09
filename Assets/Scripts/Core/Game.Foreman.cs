@@ -57,6 +57,7 @@ namespace Rovlem
             if (node == null) return "Unknown node";
             if (!HasForeman(skillId)) return "Hire a foreman first";
             if (!ForemanCanWork(node)) return "A foreman can't work this";
+            if (!Quests.NodeOpen(State, node)) return "Finish its quest first";
             if (State.Level(skillId) < node.LevelRequired) return "Requires " + skill.Name + " level " + node.LevelRequired;
             return null;
         }

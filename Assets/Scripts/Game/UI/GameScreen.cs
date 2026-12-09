@@ -251,6 +251,8 @@ namespace Rovlem.Unity.UI
                 game.AchievementUnlocked -= OnAchievement;
                 game.DailyRolled -= OnDailyRolled;
                 game.DailyTaskDone -= OnDailyTaskDone;
+                game.QuestStepDone -= OnQuestStepDone;
+                game.QuestCompleted -= OnQuestCompleted;
             }
             achievementFx.Clear();
             windowHost.Clear();
@@ -282,6 +284,8 @@ namespace Rovlem.Unity.UI
             game.AchievementUnlocked += OnAchievement;
             game.DailyRolled += OnDailyRolled;
             game.DailyTaskDone += OnDailyTaskDone;
+            game.QuestStepDone += OnQuestStepDone;
+            game.QuestCompleted += OnQuestCompleted;
             dailyWindow = new DailyWindow(game, toasts);
             graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
@@ -317,6 +321,7 @@ namespace Rovlem.Unity.UI
             Section(list, "Gathering", SkillKind.Gathering);
             Section(list, "Processing", SkillKind.Processing);
             Section(list, "Combat skills", SkillKind.Combat);
+            Section(list, "Quests", SkillKind.Quest);
             list.Add(Ui.Text("Collection", "nav-section"));
             AddNav(list, PetsKey, null, "Pets");
             AddNav(list, CompletionKey, null, "Completion log");
@@ -378,6 +383,7 @@ namespace Rovlem.Unity.UI
                 else if (key == AchievementsKey) p = new AchievementsPanel(game);
                 else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
                 else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
+                else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
             }
@@ -521,6 +527,21 @@ namespace Rovlem.Unity.UI
             Ui.Pulse(dailyButton, "pulse", 0.3f);
         }
 
+        void OnQuestStepDone(QuestDef q, QuestStep step)
+        {
+            // Offline: the welcome-back window says why the action stopped. Talk, hand-in and choice steps are the
+            // player's own clicks, so only idle steps (node, boss) toast; the last step's toast is the completion one.
+            if (game.IsSimulating || Quests.IsDone(game.State, q.Id)) return;
+            if (step.Kind != QuestStepKind.Node && step.Kind != QuestStepKind.Boss) return;
+            toasts.Show(q.Name + ": " + step.Objective + " done. Open Quests to go on", "toast-level", null, Art.Skill(SkillIds.Questing), 6f);
+        }
+
+        void OnQuestCompleted(QuestDef q)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show("Quest complete: " + q.Name + "!", "toast-pet", null, Art.Load("Quests", q.Id), 8f);
+        }
+
         void OnQueueMessage(string msg)
         {
             if (game.IsSimulating || !Settings.QueueToasts) return;
@@ -607,7 +628,8 @@ namespace Rovlem.Unity.UI
                     int lvl = ss.Level;
                     if (n.Changed(lvl)) n.SetLevel(lvl.ToString());
                     n.SetXp(XpTable.ProgressToNext(ss.Xp));
-                    active = skillAction != null && skillAction.Skill.Id == n.SkillId;
+                    active = skillAction != null && (skillAction.Skill.Id == n.SkillId
+                        || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
                 }
                 else if (n.Key == BankKey) { int d = st.Bank.DistinctItems; if (n.Changed(d)) n.SetLevel(d.ToString()); }
                 else if (n.Key == ShopKey) { int a = AffordableCount(); if (n.Changed(a)) n.SetLevel(a > 0 ? a + " new" : ""); }

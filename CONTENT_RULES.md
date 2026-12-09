@@ -134,6 +134,19 @@ pass. Finish the content instead.
       least one glyph cost (`Validate()`). Its chip icon is its last glyph's sprite, so put the spell's own element last.
 - Automatic: Combat spell picker, Magic wiki page, glyph "Used for", Sell all keeps its glyphs, saves.
 
+## Quest
+- [ ] `ContentDb.QuestContent`: NPCs via `Npc(...)` (sprite `Quests/npc_<id>`), quest via `c.AddQuest` with an id
+      (lower_snake_case), name, giver NPC, area, summary, requirements and steps. Sprite `Quests/<questId>`.
+- [ ] Node steps use `QuestNode(...)` (`SkillDef.AddQuestNode`): id starts with `quest_`, in a gathering or processing
+      skill, `QuestId` set, sprite `Nodes/<id>`. Never in `Nodes`.
+- [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
+- [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
+- [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a
+      `quest_<id>` achievement automatically.
+- [ ] **Shipped quests: never reorder or remove steps** (saves store the step index); add new steps only at the end
+      before the last Talk if at all. Ids are shipped ids (`--update-shipped`).
+- Automatic: Quests panel, wiki page, toasts, offline progress, saves, completion sources.
+
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
 - [ ] Sprite: `Pets/<id>`.

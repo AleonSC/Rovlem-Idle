@@ -175,6 +175,32 @@ namespace Rovlem
         /// <summary>The area a monster lives in (null if none).</summary>
         public AreaDef AreaOf(string monsterId) { AreaDef v; return monsterId != null && areaByMonster.TryGetValue(monsterId, out v) ? v : null; }
 
+        /// <summary>Story quests, in the order the journal lists them (Quests.cs).</summary>
+        public readonly List<QuestDef> QuestList = new List<QuestDef>();
+        readonly Dictionary<string, QuestDef> quests = new Dictionary<string, QuestDef>();
+        public QuestDef AddQuest(QuestDef q) { quests[q.Id] = q; QuestList.Add(q); return q; }
+        public QuestDef Quest(string id) { QuestDef v; return id != null && quests.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>People who speak in quests.</summary>
+        public readonly List<NpcDef> NpcList = new List<NpcDef>();
+        readonly Dictionary<string, NpcDef> npcs = new Dictionary<string, NpcDef>();
+        public NpcDef AddNpc(NpcDef n) { npcs[n.Id] = n; NpcList.Add(n); return n; }
+        public NpcDef Npc(string id) { NpcDef v; return id != null && npcs.TryGetValue(id, out v) ? v : null; }
+
+        /// <summary>
+        /// One-off quest foes. <see cref="Monster"/> finds them and the fight scene uses their area, but they stay out of
+        /// <see cref="MonsterList"/>: no kill achievements, completion log entry, dailies or route map stop.
+        /// </summary>
+        public readonly List<MonsterDef> QuestBossList = new List<MonsterDef>();
+        public MonsterDef AddQuestBoss(MonsterDef m, string areaId)
+        {
+            monsters[m.Id] = m;
+            QuestBossList.Add(m);
+            if (areaId != null) areaByMonster[m.Id] = Area(areaId);
+            return m;
+        }
+        public bool IsQuestBoss(MonsterDef m) { return m != null && QuestBossList.Contains(m); }
+
         public ItemDef Item(string id) { ItemDef v; return id != null && items.TryGetValue(id, out v) ? v : null; }
         public SkillDef Skill(string id) { SkillDef v; return id != null && skills.TryGetValue(id, out v) ? v : null; }
         public MonsterDef Monster(string id) { MonsterDef v; return id != null && monsters.TryGetValue(id, out v) ? v : null; }
@@ -255,6 +281,11 @@ namespace Rovlem
                 need(!string.IsNullOrEmpty(s.About), s.Id + ": skill needs About text (what it does and is for)");
                 need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
                 need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
+                if (s.Kind == SkillKind.Quest)
+                {
+                    need(s.Nodes.Count == 0 && UpgradesForSkill(s.Id).Count == 0, s.Id + ": the Questing skill has no nodes or shop upgrades: quests train it");
+                    continue;
+                }
                 if (s.Kind == SkillKind.Combat)
                 {
                     need(s.Nodes.Count == 0, s.Id + ": combat skills have no nodes");
@@ -322,6 +353,29 @@ namespace Rovlem
                 }
                 need(startable, s.Id + ": no level 1 node, so the skill can't be started");
             }
+            foreach (var s in SkillList)
+                foreach (var n in s.QuestNodes)
+                {
+                    need(nodeIds.Add(n.Id), n.Id + ": node id used twice (node ids are global: wiki, queue, stats)");
+                    need(n.Id != null && IsSnakeCase(n.Id) && n.Id.StartsWith("quest_", StringComparison.Ordinal), n.Id + ": quest node ids are lower_snake_case and start with quest_");
+                    need(!string.IsNullOrEmpty(n.Name) && n.ActionSeconds > 0 && n.Xp > 0, n.Id + ": quest node needs a name, ActionSeconds and Xp > 0");
+                    var owner = Quest(n.QuestId);
+                    bool used = false;
+                    if (owner != null) foreach (var st in owner.Steps) if (st.Node == n) used = true;
+                    need(used, n.Id + ": a quest node needs QuestId set to the quest whose Node step uses it (SkillDef.AddQuestNode)");
+                    need(s.Kind == SkillKind.Gathering || s.Kind == SkillKind.Processing, n.Id + ": quest nodes go in a gathering or processing skill");
+                    foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
+                    foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
+                    if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
+                }
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.RequiresQuest != null)
+                    {
+                        var q = Quest(n.RequiresQuest);
+                        need(q != null && q.Reward.NodeId == n.Id && q.Reward.NodeSkillId == s.Id,
+                            n.Id + ": a node behind a quest (RequiresQuest) must be that quest's Reward.NodeId, so players learn of it");
+                    }
 
             // ---- Monsters ----
             foreach (var m in MonsterList)
@@ -334,6 +388,9 @@ namespace Rovlem
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
                 need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
             }
+
+            // ---- Quests ----
+            ValidateQuests(need, unique);
 
             // ---- Areas: every monster in one, in the monster list's order; each opens on the last foe of the one before ----
             int next = 0;
@@ -476,6 +533,108 @@ namespace Rovlem
                 need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);
             need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
             return errors;
+        }
+
+        void ValidateQuests(Action<bool, string> need, Action<string, string> unique)
+        {
+            var questing = Skill(SkillIds.Questing);
+            need(questing != null && questing.Kind == SkillKind.Quest, "missing required skill " + SkillIds.Questing + " (SkillKind.Quest)");
+            foreach (var n in NpcList)
+            {
+                unique("npc", n.Id);
+                need(!string.IsNullOrEmpty(n.Name), n.Id + ": NPC needs a name");
+                need(n.Id != DialogueLine.Player, n.Id + ": \"" + DialogueLine.Player + "\" is the player, not an NPC id");
+            }
+            foreach (var m in QuestBossList)
+            {
+                unique("monster", m.Id);
+                need(!MonsterList.Contains(m), m.Id + ": a quest boss is added with AddQuestBoss only");
+                need(!string.IsNullOrEmpty(m.Name) && m.Hitpoints > 0 && m.MaxHit > 0 && m.AttackSeconds > 0, m.Id + ": boss needs a name, Hitpoints, MaxHit and AttackSeconds > 0");
+                foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
+                need(AreaOf(m.Id) != null, m.Id + ": a quest boss needs an area (its fight scene backdrop)");
+                int uses = 0;
+                foreach (var q in QuestList) foreach (var st in q.Steps) if (st.Boss == m) uses++;
+                need(uses == 1, m.Id + ": a quest boss belongs to exactly one quest Boss step");
+            }
+            var seenQuests = new HashSet<string>();
+            foreach (var q in QuestList)
+            {
+                unique("quest", q.Id);
+                need(!string.IsNullOrEmpty(q.Name) && !string.IsNullOrEmpty(q.Summary), q.Id + ": quest needs a name and a summary");
+                need(Npc(q.Giver) != null, q.Id + ": quest giver must be an NPC (ContentDb.Npc)");
+                need(Area(q.AreaId) != null, q.Id + ": quest needs an area (where it happens)");
+                need(q.Steps.Count > 0, q.Id + ": quest has no steps");
+                need(q.Xp > 0, q.Id + ": quest needs Questing XP for finishing");
+                foreach (var r in q.Requires)
+                {
+                    if (r.Kind == RequirementKind.Skill) need(Skill(r.Id) != null && r.Level >= 1 && r.Level <= XpTable.MaxLevel, q.Id + ": bad skill requirement " + r.Id);
+                    if (r.Kind == RequirementKind.CombatLevel) need(r.Level >= 1 && r.Level <= XpTable.MaxLevel, q.Id + ": bad combat level requirement");
+                    if (r.Kind == RequirementKind.Area) need(Area(r.Id) != null, q.Id + ": unknown area " + r.Id);
+                    // Only quests listed before it: no loops, and the journal reads in order.
+                    if (r.Kind == RequirementKind.Quest) need(seenQuests.Contains(r.Id), q.Id + ": requires quest " + r.Id + ", which must be listed before it");
+                }
+                seenQuests.Add(q.Id);
+                CheckReward(need, q.Id, q.Reward);
+                var stepIds = new HashSet<string>();
+                int choices = 0;
+                foreach (var st in q.Steps)
+                {
+                    string at = q.Id + "/" + st.Id;
+                    need(!string.IsNullOrEmpty(st.Id) && stepIds.Add(st.Id), at + ": step ids are unique within a quest");
+                    need(!string.IsNullOrEmpty(st.Objective), at + ": step needs an Objective");
+                    need(st.Xp > 0, at + ": step needs Questing XP");
+                    foreach (var l in st.Lines)
+                        need(l.Speaker == DialogueLine.Player || Npc(l.Speaker) != null, at + ": unknown speaker " + l.Speaker);
+                    foreach (var l in st.Lines) need(l.IfChoice == null || Quests.Choice(q, l.IfChoice) != null, at + ": line for unknown choice " + l.IfChoice);
+                    need((st.Node != null) == (st.Kind == QuestStepKind.Node), at + ": only Node steps have a Node");
+                    need((st.Boss != null) == (st.Kind == QuestStepKind.Boss), at + ": only Boss steps have a Boss");
+                    need((st.Items.Count > 0) == (st.Kind == QuestStepKind.Bring), at + ": only Bring steps (and every one) list Items");
+                    need((st.Choices.Count > 0) == (st.Kind == QuestStepKind.Choice), at + ": only Choice steps have Choices");
+                    switch (st.Kind)
+                    {
+                        case QuestStepKind.Talk:
+                            need(st.Lines.Count > 0 && !string.IsNullOrEmpty(st.Button), at + ": a Talk step needs lines and a Button");
+                            break;
+                        case QuestStepKind.Node:
+                            need(st.Count > 0, at + ": a Node step needs a Count > 0");
+                            var sk = st.Node == null ? null : Skill(st.Node.SkillId);
+                            need(sk != null && sk.QuestNodes.Contains(st.Node) && st.Node.QuestId == q.Id,
+                                at + ": the node must be added with SkillDef.AddQuestNode and have QuestId = " + q.Id);
+                            break;
+                        case QuestStepKind.Bring:
+                            foreach (var i in st.Items) need(Item(i.ItemId) != null && i.Count > 0, at + ": bad item " + i.ItemId);
+                            break;
+                        case QuestStepKind.Boss:
+                            need(st.Boss != null && IsQuestBoss(st.Boss), at + ": the boss must be added with AddQuestBoss");
+                            break;
+                        case QuestStepKind.Choice:
+                            choices++;
+                            need(st.Choices.Count >= 2, at + ": a choice needs at least two answers");
+                            var ids = new HashSet<string>();
+                            foreach (var ch in st.Choices)
+                            {
+                                need(!string.IsNullOrEmpty(ch.Id) && ids.Add(ch.Id) && !string.IsNullOrEmpty(ch.Label) && !string.IsNullOrEmpty(ch.Journal),
+                                    at + ": each answer needs a unique Id, a Label and a Journal line");
+                                CheckReward(need, at + "/" + ch.Id, ch.Reward);
+                            }
+                            break;
+                    }
+                }
+                need(choices <= 1, q.Id + ": one Choice step per quest (QuestProgress keeps one choice)");
+                need(HasAchievement("quest_" + q.Id), q.Id + ": no quest achievement (add quests before Achievements.AddDefaults)");
+            }
+        }
+
+        void CheckReward(Action<bool, string> need, string owner, QuestReward r)
+        {
+            need(r.Coins >= 0, owner + ": negative coins");
+            foreach (var i in r.Items) need(Item(i.ItemId) != null && i.Count > 0, owner + ": bad reward item " + i.ItemId);
+            if (r.SpeedSkillId != null) need(Skill(r.SpeedSkillId) != null && r.Speed > 0 && r.Speed <= 0.25, owner + ": speed reward needs a skill and 0 < Speed <= 25%");
+            if (r.NodeId != null)
+            {
+                var n = Node(r.NodeSkillId, r.NodeId);
+                need(n != null && n.QuestId == null && n.RequiresQuest != null, owner + ": reward node must be a normal node with RequiresQuest set");
+            }
         }
 
         void CheckDrop(Action<bool, string> need, string owner, Drop d)

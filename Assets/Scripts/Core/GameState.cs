@@ -88,6 +88,9 @@ namespace Rovlem
         /// <summary>Samples for the stats graphs (History.cs).</summary>
         public readonly History History = new History();
 
+        /// <summary>Quests started or done, by quest id (Quests.cs).</summary>
+        public readonly Dictionary<string, QuestProgress> Quests = new Dictionary<string, QuestProgress>();
+
         /// <summary>Null when idle.</summary>
         public ActionSave CurrentAction;
 

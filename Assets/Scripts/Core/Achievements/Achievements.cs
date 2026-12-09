@@ -40,10 +40,16 @@ namespace Rovlem
                     Add(c, "lvl_" + s.Id + "_" + lvl, s.Name + " " + LevelTitles[i], "Reach " + s.Name + " level " + lvl, "Skills", s.Id, null,
                         lvl, st => st.Level(skill.Id), LevelRewards[i]);
                 }
-                if (s.Kind == SkillKind.Combat) continue;
+                if (s.Kind == SkillKind.Combat || s.Kind == SkillKind.Quest) continue;
                 foreach (var n in new[] { 100, 1000, 10000 })
                     Add(c, "act_" + s.Id + "_" + n, s.Name + ": " + Format.Compact(n) + " actions", "Do " + Format.Whole(n) + " " + s.Name + " actions", "Skills", s.Id, null,
                         n, st => st.Stats.Get(Stat.SkillActions(skill.Id)), n);
+            }
+            foreach (var q in c.QuestList)
+            {
+                var quest = q;
+                Add(c, "quest_" + q.Id, q.Name, "Finish the quest " + q.Name, "Skills", SkillIds.Questing, null,
+                    1, st => Quests.IsDone(st, quest.Id) ? 1 : 0, 1000);
             }
             foreach (var t in new[] { 50, 100, 250, 500, 1000 })
                 Add(c, "total_" + t, "Total level " + t, "Reach a total level of " + t, "Skills", null, "statistics",

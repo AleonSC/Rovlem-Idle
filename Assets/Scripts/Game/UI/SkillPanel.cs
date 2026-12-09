@@ -19,6 +19,8 @@ namespace Rovlem.Unity.UI
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly List<NodeGroup> groups = new List<NodeGroup>();
+        readonly List<NodeCard> questCards = new List<NodeCard>();
+        readonly VisualElement questSection;
         readonly WorkScene scene;
         readonly Label boostText;
         // Thieving: HP and food, since getting caught hurts.
@@ -84,6 +86,26 @@ namespace Rovlem.Unity.UI
                 : "Click the active node to work faster.", "hint"));
 
             var scroll = new Carousel("panel-scroll");
+            // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
+            if (skill.QuestNodes.Count > 0)
+            {
+                questSection = Ui.Div("node-group", "open", "quest-nodes");
+                var qhead = Ui.Div("row", "node-group-head");
+                qhead.Add(Art.Sprite(Art.Skill(SkillIds.Questing), 0, "Quest", "icon-small"));
+                qhead.Add(Ui.Text("Quest", "node-group-title"));
+                qhead.Add(Ui.Text("open Quests for the story", "node-group-info"));
+                questSection.Add(qhead);
+                var qgrid = Ui.Div("card-grid", "node-group-grid");
+                questSection.Add(qgrid);
+                foreach (var n in skill.QuestNodes)
+                {
+                    var card = new NodeCard(this, n);
+                    cards.Add(card);
+                    questCards.Add(card);
+                    qgrid.Add(card.Root);
+                }
+                scroll.Add(questSection);
+            }
             // Nodes with a Group (smithing: the metal) go under a header per group that folds; the rest share one grid.
             VisualElement grid = null;
             foreach (var n in skill.Nodes)
@@ -190,6 +212,14 @@ namespace Rovlem.Unity.UI
                 if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
                     Ui.SetText(hpText, Ui.HpText(st) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
             }
+            bool anyQuest = false;
+            foreach (var c in questCards)
+            {
+                bool on = Quests.NodeActive(game.Content, st, c.Node);
+                Ui.Show(c.Root, on);
+                anyQuest |= on;
+            }
+            if (questSection != null) Ui.Show(questSection, anyQuest);
             foreach (var c in cards) c.Refresh(ss, headChanged);
             foreach (var g in groups) g.Refresh(ss, headChanged);
             scene.Refresh();
@@ -289,6 +319,7 @@ namespace Rovlem.Unity.UI
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
             readonly Label lockText;
             readonly VisualElement sprite;
+            readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
 
             public NodeCard(SkillPanel panel, NodeDef node)
@@ -301,7 +332,9 @@ namespace Rovlem.Unity.UI
 
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
-                sprite = HoverCard.Attach(Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite"), WikiKind.Node, node.Id);
+                quest = node.QuestId != null ? panel.game.Content.Quest(node.QuestId) : null;
+                sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
+                if (quest == null) HoverCard.Attach(sprite, WikiKind.Node, node.Id); // quest nodes have no wiki page
                 art.Add(sprite);
                 art.Add(Ui.LevelBadge(node.LevelRequired));
                 status = Ui.Text("", "node-status");
@@ -310,14 +343,15 @@ namespace Rovlem.Unity.UI
 
                 var body = Ui.Div("node-body");
                 var titleRow = Ui.Div("row", "node-title-row");
-                titleRow.Add(HoverCard.Attach(Ui.Text(node.Name, "node-title"), WikiKind.Node, node.Id));
+                var title = Ui.Text(node.Name, "node-title");
+                titleRow.Add(quest == null ? HoverCard.Attach(title, WikiKind.Node, node.Id) : title);
                 var qBtn = Ui.Btn("+ Queue", null, "btn-ghost", "btn-small", "queue-add");
                 qBtn.RegisterCallback<ClickEvent>(e =>
                 {
                     e.StopPropagation();
                     panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
                 });
-                art.Add(qBtn);
+                if (quest == null) art.Add(qBtn); // a quest step finishes on its own; no queue
                 timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
                 titleRow.Add(timer);
@@ -413,7 +447,7 @@ namespace Rovlem.Unity.UI
                 });
                 mrow.Add(treeBtn);
                 masteryBar.Add(mrow);
-                body.Add(masteryBar);
+                if (quest == null) body.Add(masteryBar); // quest nodes have no mastery
                 Root.Add(body);
 
                 lockText = Ui.Text("Requires level " + node.LevelRequired, "lock-text");
@@ -451,8 +485,16 @@ namespace Rovlem.Unity.UI
                 bool foreman = !active && game.ForemanWorking(Node.SkillId) && game.ForemanNode(Node.SkillId) == Node;
                 Root.EnableInClassList("foreman", foreman);
                 long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : foreman ? -3 : -2;
-                if (new Stamp().Add(tenths).Changed(ref statusStamp))
-                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : foreman ? "FOREMAN" : "");
+                // Quest nodes count up to their step's goal: "QUEST 120/450".
+                long questDone = quest != null ? Quests.StepDone(game.State, quest) : -1;
+                if (new Stamp().Add(tenths).Add(questDone).Changed(ref statusStamp))
+                {
+                    var step = quest != null ? Quests.Current(game.State, quest) : null;
+                    string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
+                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s"
+                        : q != null ? (active ? "WORKING · " : "") + q
+                        : active ? "WORKING" : foreman ? "FOREMAN" : "");
+                }
 
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)

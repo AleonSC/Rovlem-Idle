@@ -44,6 +44,8 @@ namespace Rovlem
         /// <summary>XP bonus for a skill right now (0 without an active totem).</summary>
         public static double Bonus(GameContent c, GameState s, string skillId)
         {
+            var sk = c.Skill(skillId);
+            if (sk != null && sk.Kind == SkillKind.Quest) return 0; // quest XP comes in lumps: no totem
             var a = Active(s, KindFor(c, skillId));
             if (a == null) return 0;
             var it = c.Item(a.ItemId);

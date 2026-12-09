@@ -105,6 +105,12 @@ namespace Rovlem
             var skill = Content.Skill(skillId);
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
+            if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
+            if (!Quests.NodeOpen(State, node))
+            {
+                var q = Content.Quest(node.RequiresQuest);
+                return "Finish the quest " + (q != null ? q.Name : node.RequiresQuest) + " first";
+            }
             if (State.Level(skillId) < node.LevelRequired) return "Requires " + skill.Name + " level " + node.LevelRequired;
             if (!HasInputs(node)) return "Missing materials";
             return null;
@@ -124,6 +130,8 @@ namespace Rovlem
         {
             var m = Content.Monster(monsterId);
             reason = m == null ? "Unknown monster " + monsterId : Areas.Locked(Content, State, m);
+            if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
+                reason = m.Name + " is a quest foe: you can only fight it on its quest step";
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
@@ -255,7 +263,8 @@ namespace Rovlem
                 var skill = Content.Skill(a.SkillId);
                 current = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
             }
-            else if (a.Kind == ActionSave.KindCombat && Content.Monster(a.MonsterId) != null)
+            else if (a.Kind == ActionSave.KindCombat && Content.Monster(a.MonsterId) != null
+                && (!Content.IsQuestBoss(Content.Monster(a.MonsterId)) || Quests.BossQuest(Content, State, Content.Monster(a.MonsterId)) != null))
             {
                 current = new CombatAction(this, Content.Monster(a.MonsterId), a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer);
             }
@@ -397,6 +406,7 @@ namespace Rovlem
         internal void RaiseCompleted(ActionCompletedInfo info)
         {
             if (ActionCompleted != null) ActionCompleted(info);
+            if (!info.Failed && current is SkillAction && ((SkillAction)current).Node.QuestId != null) QuestNodeWorked(info.NodeId);
             var q = State.QueueActive;
             CountForQueue(q != null && !q.IsCombat && q.SkillId == info.SkillId && q.NodeId == info.NodeId);
         }
@@ -405,6 +415,7 @@ namespace Rovlem
         internal void RaiseKilled(string monsterId)
         {
             if (MonsterKilled != null) MonsterKilled(monsterId);
+            QuestBossKilled(monsterId);
             foreach (var a in Areas.Refresh(Content, State)) if (AreaOpened != null) AreaOpened(a);
             var q = State.QueueActive;
             CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);

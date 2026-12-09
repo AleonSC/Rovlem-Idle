@@ -68,6 +68,7 @@ namespace Rovlem.Unity.UI
                 case WikiKind.Skill: return Skill(id);
                 case WikiKind.Monster: return Monster(id);
                 case WikiKind.Pet: return Load("Pets", id);
+                case WikiKind.Quest: return Load("Quests", id);
                 case WikiKind.Node:
                     foreach (var s in content.SkillList) { var n = s.Node(id); if (n != null) return Node(n); }
                     return null;

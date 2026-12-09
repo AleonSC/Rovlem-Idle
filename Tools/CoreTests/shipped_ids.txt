@@ -97,6 +97,11 @@ achievement lvl_mining_25
 achievement lvl_mining_50
 achievement lvl_mining_75
 achievement lvl_mining_99
+achievement lvl_questing_10
+achievement lvl_questing_25
+achievement lvl_questing_50
+achievement lvl_questing_75
+achievement lvl_questing_99
 achievement lvl_ranged_10
 achievement lvl_ranged_25
 achievement lvl_ranged_50
@@ -122,6 +127,7 @@ achievement mastery_99
 achievement pets_1
 achievement pets_5
 achievement pets_all
+achievement quest_lantern_in_the_reeds
 achievement sales_1000
 achievement sales_100000
 achievement sales_10000000
@@ -143,6 +149,8 @@ area town_outskirts
 area training_yard
 area troll_hills
 area wyvern_crags
+choice lantern_in_the_reeds/keep
+choice lantern_in_the_reeds/shatter
 cosmetic bg_cobble
 cosmetic bg_embers
 cosmetic bg_hex
@@ -271,6 +279,7 @@ item iron_platebody
 item iron_platelegs
 item iron_shield
 item iron_sword
+item lamplighter_lantern
 item log_elderwood
 item log_ironwood
 item log_maple
@@ -331,6 +340,7 @@ item wyvern_shield
 monster armoured_dummy
 monster bandit
 monster chicken
+monster drowned_lamplighter
 monster elder_drake
 monster frost_giant
 monster goblin
@@ -411,6 +421,10 @@ node npc_knight
 node npc_merchant
 node npc_noble
 node npc_treasurer
+node quest_read_glyphs
+node quest_slip_past
+node quest_wade_reeds
+node quest_ward_lantern
 node rock_coal
 node rock_copper
 node rock_duskite
@@ -448,6 +462,7 @@ node smith_steel_platebody
 node smith_steel_platelegs
 node smith_steel_shield
 node smith_steel_sword
+node spot_ferry_landing
 node spot_glimmerfin
 node spot_moonray
 node spot_salmon
@@ -473,10 +488,12 @@ pet pet_inscription
 pet pet_magic
 pet pet_melee
 pet pet_mining
+pet pet_questing
 pet pet_ranged
 pet pet_smithing
 pet pet_thieving
 pet pet_woodcutting
+quest lantern_in_the_reeds
 skill cooking
 skill crafting
 skill fishing
@@ -486,6 +503,7 @@ skill inscription
 skill magic
 skill melee
 skill mining
+skill questing
 skill ranged
 skill smithing
 skill thieving

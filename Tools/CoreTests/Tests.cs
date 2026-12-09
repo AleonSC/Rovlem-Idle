@@ -127,6 +127,8 @@ static class Tests
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
+        Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
+        Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -1267,7 +1269,7 @@ static class Tests
         // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
         foreach (var sk in content.SkillList)
         {
-            if (sk.Kind == SkillKind.Combat) continue;
+            if (sk.Kind == SkillKind.Combat || sk.Kind == SkillKind.Quest) continue;
             string verb = sk.Verb;
             if (verb == null) { missing.Add("scene verb for " + sk.Id); continue; }
             if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) missing.Add("Anim/bg_" + sk.Id);
@@ -1317,6 +1319,17 @@ static class Tests
         foreach (var a in content.AreaList)
             if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        // Quests: an icon per quest, a portrait per NPC, a sprite per quest node, and each boss's sprite and fight clips.
+        foreach (var q in content.QuestList) if (!File.Exists(art + "Quests/" + q.Id + ".png")) missing.Add("Quests/" + q.Id);
+        foreach (var n in content.NpcList) if (!File.Exists(art + "Quests/npc_" + n.Id + ".png")) missing.Add("Quests/npc_" + n.Id);
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.QuestNodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
+        foreach (var m in content.QuestBossList)
+        {
+            if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
+            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
+                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
+        }
         // Skill tree talents share one icon per effect.
         foreach (var t in content.TalentList)
             if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));
@@ -1717,7 +1730,7 @@ static class Tests
     static void WikiSearch()
     {
         var w = new Wiki(content);
-        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count;
+        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count;
         foreach (var s in content.SkillList) expected += s.Nodes.Count;
         Check(w.Entries.Count == expected && w.Search("", 1000).Count == expected, "every thing has an entry");
         var e = First(w, "bronze bar");
@@ -2323,6 +2336,151 @@ static class Tests
     /// The README "Adding content" rules that need files or a running game: sounds, wiki, hover cards,
     /// completion log, achievement icons, saves, and that every node and monster can actually be played.
     /// </summary>
+    const string Lantern = "lantern_in_the_reeds";
+
+    /// <summary>A player who meets The Lantern in the Reeds' requirements, with food and the materials its steps use.</summary>
+    static Game QuestReady(int seed = 1)
+    {
+        var g = NewGame(seed);
+        foreach (var r in content.Quest(Lantern).Requires)
+            if (r.Kind == RequirementKind.Skill) g.DevSetLevel(r.Id, r.Level);
+        g.DevSetLevel(SkillIds.Melee, 60);
+        g.DevSetLevel(SkillIds.Hitpoints, 60);
+        g.DevGive("bark_silver", 300);
+        g.DevGive("sapphire", 2);
+        g.DevGive("glyph_smoke", 20);
+        g.DevGive("moonray", 500);
+        g.SetFood("moonray");
+        return g;
+    }
+
+    /// <summary>Idle the current quest node until its step is done (or give up after the time it should take x3).</summary>
+    static void IdleQuestNode(Game g, QuestDef q)
+    {
+        var step = Quests.Current(g.State, q);
+        string why = g.StartQuestNode(q.Id);
+        Check(why == null, "start " + step.Id + ": " + why);
+        double limit = step.Count * step.Node.ActionSeconds * 6;
+        for (double t = 0; t < limit && Quests.Current(g.State, q) == step; t += 30)
+        {
+            if (g.IsIdle) g.StartQuestNode(q.Id); // knocked out while sneaking: go again
+            g.Tick(30);
+        }
+        Check(Quests.Current(g.State, q) != step, step.Id + " finishes");
+    }
+
+    static void QuestFlow()
+    {
+        var q = content.Quest(Lantern);
+        Check(q != null && content.Skill(SkillIds.Questing).Kind == SkillKind.Quest, "the quest and the Questing skill exist");
+        var fresh = NewGame();
+        Check(Quests.Status(content, fresh.State, q) == QuestStatus.Locked && fresh.StartQuest(Lantern) != null, "locked without the levels");
+        Check(fresh.CanStartQuest(Lantern).Contains("Foraging 60"), "says what is missing: " + fresh.CanStartQuest(Lantern));
+
+        var g = QuestReady();
+        Check(Quests.Status(content, g.State, q) == QuestStatus.Ready, "ready once requirements are met");
+        string why;
+        var wade = q.Step("wade_reeds").Node;
+        Check(!g.StartSkill("foraging", wade.Id, out why), "a quest node can't be worked before its step");
+        Check(!g.StartCombat("drowned_lamplighter", out why), "the boss can't be fought off its step");
+        Check(!g.StartSkill("fishing", "spot_ferry_landing", out why) && why.Contains(q.Name), "the ferry landing waits for the quest");
+        Check(g.StartQuest(Lantern) == null && g.StartQuest(Lantern) != null, "start once");
+        Check(Quests.Current(g.State, q).Id == "marens_plea" && g.QuestHandIn(Lantern) != null, "first step is talking; other answers are refused");
+        Check(g.QuestTalk(Lantern) == null && Quests.Current(g.State, q).Id == "wade_reeds", "talking moves on");
+        Check(g.State.Skill(SkillIds.Questing).Xp == q.Steps[0].Xp, "a step pays Questing XP");
+
+        // Node step: stops exactly at the count, gives skill XP but no mastery, and ignores shop speed.
+        g.DevGive("coins", 10000000);
+        g.DevGive("bar_bronze", 100);
+        Check(g.Buy("foraging_tool_bronze", out why), "buy a sickle: " + why);
+        Check(g.ActionSeconds(wade) == wade.ActionSeconds, "quest nodes take their base time");
+        double foragingXp = g.State.Skill("foraging").Xp;
+        IdleQuestNode(g, q);
+        Check(g.IsIdle && g.State.Stats.Get(Stat.NodeActions(wade.Id)) == q.Step("wade_reeds").Count, "stopped at exactly the count");
+        Check(g.State.Skill("foraging").Xp > foragingXp && g.State.Skill("foraging").GetMasteryXp(wade.Id) == 0, "skill XP, no mastery");
+        Check(Quests.KeyItems(g.State, q).Contains("Tobin's Lantern") && Quests.Journal(g.State, q).Count == 2, "key item and journal");
+        Check(!g.StartSkill("foraging", wade.Id, out why), "a finished step's node closes");
+
+        IdleQuestNode(g, q); // read glyphs: uses Silverbark
+        Check(g.State.Bank.Count("bark_silver") == 300 - q.Step("read_glyphs").Count, "reading uses one Silverbark an action");
+        IdleQuestNode(g, q); // ward the lantern: sapphires and smoke glyphs
+        Check(g.State.Bank.Count("sapphire") == 0 && g.State.Bank.Count("glyph_smoke") == 0, "warding uses its materials");
+        IdleQuestNode(g, q); // slip past the Lightkeepers: thieving, can fail
+        Check(g.State.Stats.Get(Stat.SkillFails("thieving")) > 0, "sneaking can get you caught");
+
+        // Boss: fight once, then the fight ends.
+        Check(Quests.Current(g.State, q).Kind == QuestStepKind.Boss, "boss step");
+        g.DevSetAllLevels(99);
+        Check(g.StartQuestBoss(Lantern) == null, "fight the boss on its step");
+        for (int i = 0; i < 600 && Quests.Current(g.State, q).Kind == QuestStepKind.Boss; i++)
+        {
+            if (g.IsIdle) g.StartQuestBoss(Lantern);
+            g.Tick(5);
+        }
+        Check(Quests.Current(g.State, q).Kind == QuestStepKind.Choice && g.IsIdle, "beating the boss ends the fight and moves on");
+        Check(g.State.Stats.Get(Stat.Kills("drowned_lamplighter")) == 1, "fought once");
+        Check(Completion.Of(content, g.State).Monsters.Total == content.MonsterList.Count, "the boss isn't in the completion log");
+
+        long coins = g.State.Coins;
+        Check(g.QuestChoose(Lantern, "nope") != null && g.QuestChoose(Lantern, "shatter") == null, "pick a real answer");
+        Check(Quests.Current(g.State, q).Id == "landing" && Quests.Lines(g.State, q, q.Step("landing")).TrueForAll(l => l.IfChoice != "keep"), "lines follow the choice");
+        double before = g.ActionSeconds(content.Node("foraging", "flax_patch"));
+        Check(g.QuestTalk(Lantern) == null && Quests.IsDone(g.State, Lantern), "done after the last step");
+        Check(g.State.Coins == coins + q.Reward.Coins, "coins paid once");
+        Check(Math.Abs(g.ActionSeconds(content.Node("foraging", "flax_patch")) - before / 1.05) < 1e-9, "shattering gives +5% Foraging speed");
+        Check(g.State.Bank.Count("lamplighter_lantern") == 0, "no lantern when shattered");
+        Check(g.StartSkill("fishing", "spot_ferry_landing", out why), "the ferry landing opens: " + why);
+        g.CheckAchievements();
+        Check(g.State.Achievements.ContainsKey("quest_" + Lantern), "quest achievement");
+        Check(g.State.Skill(SkillIds.Questing).Xp >= q.TotalXp, "all of the quest's Questing XP");
+        Check(Quests.DoneCount(content, g.State) == 1 && g.StartQuest(Lantern) != null, "can't be done twice");
+    }
+
+    static void QuestOfflineSaveChoice()
+    {
+        var q = content.Quest(Lantern);
+        var g = QuestReady();
+        g.StartQuest(Lantern);
+        g.QuestTalk(Lantern);
+        Check(g.StartQuestNode(Lantern) == null, "start wading");
+        var r = OfflineProgress.Apply(g, 12 * 3600);
+        Check(Quests.Current(g.State, q).Id == "read_glyphs" && g.IsIdle, "the node step finishes offline and stops");
+        Check(r.StopReason != null && r.StopReason.Contains("Wade the Hollow Reeds"), "the welcome-back report says so: " + r.StopReason);
+
+        // Save mid-step: the step, its baseline and the quest node action come back.
+        g.StartQuestNode(Lantern);
+        g.Tick(60);
+        long done = Quests.StepDone(g.State, q);
+        g.SyncState();
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        var g2 = new Game(content, back, new SystemRng(2));
+        Check(Quests.Current(g2.State, q).Id == "read_glyphs" && Quests.StepDone(g2.State, q) == done && done > 0, "progress survives a save");
+        Check(g2.CurrentAction is SkillAction && ((SkillAction)g2.CurrentAction).Node.Id == "quest_read_glyphs", "the quest node action resumes");
+
+        // A save on a later step whose quest node is gone (step finished) loads idle.
+        var st = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        st.Quests[Lantern].Step = 3;
+        Check(new Game(content, st).IsIdle, "a quest node off its step doesn't resume");
+
+        // Keep the lantern: the item, not the speed; the done date and choice save.
+        var k = QuestReady();
+        k.StartQuest(Lantern);
+        while (!Quests.IsDone(k.State, Lantern))
+        {
+            var step = Quests.Current(k.State, q);
+            if (step.Kind == QuestStepKind.Choice) k.QuestChoose(Lantern, "keep");
+            else k.DevQuestStep(Lantern);
+        }
+        Check(k.State.Bank.Count("lamplighter_lantern") == 1 && Quests.SpeedBonus(content, k.State, "foraging") == 0, "keeping gives the lantern, no speed");
+        Check(Completion.Sources(content, "lamplighter_lantern").Contains("Quest: " + q.Name), "the completion log knows where the lantern comes from");
+        var kb = SaveSerializer.FromJson(SaveSerializer.ToJson(k.State));
+        Check(Quests.IsDone(kb, Lantern) && kb.Quests[Lantern].Choice == "keep", "done and choice survive a save");
+        Check(Quests.Lines(kb, q, q.Step("landing")).Exists(l => l.IfChoice == "keep"), "the keep lines show");
+        // Old saves have no quests.
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(NewGame().State).Replace("\"quests\":{}", "\"x\":0"));
+        Check(old.Quests.Count == 0, "saves without quests load");
+    }
+
     static void ContentWiredIn()
     {
         var missing = new List<string>();
@@ -2368,6 +2526,7 @@ static class Tests
             {
                 var ng = NewGame();
                 ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
+                if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 ng.DevGive("shrimp", 100);
                 ng.SetFood("shrimp");
@@ -2399,8 +2558,14 @@ static class Tests
     {
         var ids = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var x in c.ItemList) ids.Add("item " + x.Id);
-        foreach (var x in c.SkillList) { ids.Add("skill " + x.Id); foreach (var n in x.Nodes) ids.Add("node " + n.Id); }
+        foreach (var x in c.SkillList) { ids.Add("skill " + x.Id); foreach (var n in x.Nodes) ids.Add("node " + n.Id); foreach (var n in x.QuestNodes) ids.Add("node " + n.Id); }
         foreach (var x in c.MonsterList) ids.Add("monster " + x.Id);
+        foreach (var x in c.QuestBossList) ids.Add("monster " + x.Id);
+        foreach (var x in c.QuestList)
+        {
+            ids.Add("quest " + x.Id);
+            foreach (var st in x.Steps) foreach (var ch in st.Choices) ids.Add("choice " + x.Id + "/" + ch.Id);
+        }
         foreach (var x in c.AreaList) ids.Add("area " + x.Id);
         foreach (var x in c.PetList) ids.Add("pet " + x.Id);
         foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
@@ -2596,7 +2761,7 @@ static class Tests
             prevWear = wear;
             foreach (var sk in content.SkillList)
             {
-                if (sk.Kind == SkillKind.Combat) continue;
+                if (sk.Kind == SkillKind.Combat || sk.Kind == SkillKind.Quest) continue;
                 var tool = content.Upgrade(sk.Id + "_tool_" + metal);
                 Check(tool != null && tool.Material == metal, sk.Id + " has a " + metal + " tool");
                 if (tool == null) continue;

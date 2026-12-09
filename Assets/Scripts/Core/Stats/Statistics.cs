@@ -60,6 +60,7 @@ namespace Rovlem
         public const string CoinsSpent = "coins.spent";
         public const string CoinsFromAchievements = "coins.fromAchievements";
         public const string CoinsFromDailies = "coins.fromDailies";
+        public const string CoinsFromQuests = "coins.fromQuests";
         public static string Bought(string upgradeId) { return Key("shop.bought.", upgradeId); }
         public static string DevSpawned(string itemId) { return Key("dev.spawned.", itemId); }
         public static string CosmeticBought(string cosmeticId) { return Key("cosmetic.bought.", cosmeticId); }
@@ -96,6 +97,11 @@ namespace Rovlem
         public const string HpLeeched = "combat.hpLeeched";
         public const string DoubleLoot = "combat.doubleLoot";
         public const string TalentRanks = "combat.talentRanks";
+
+        // Quests
+        public const string QuestsStarted = "quests.started";
+        public const string QuestSteps = "quests.steps";
+        public const string QuestsDone = "quests.done";
 
         // General
         public const string OfflineSeconds = "offline.seconds";

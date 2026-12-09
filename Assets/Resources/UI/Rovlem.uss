@@ -2156,3 +2156,49 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .upgrade-mat { align-items: center; margin-right: 10px; }
 .upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
 .daily-missing { margin-top: 2px; }
+
+/* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
+.btn.locked { opacity: 0.45; }
+.quest-body { flex-direction: row; flex-grow: 1; min-height: 0; }
+.quest-list-scroll { width: 260px; flex-grow: 0; flex-shrink: 0; margin-right: 12px; }
+.quest-detail-scroll { flex-grow: 1; }
+.quest-row {
+    flex-direction: row; align-items: center; padding: 8px; margin-bottom: 6px;
+    border-width: 1px; border-radius: 8px; border-color: var(--border); background-color: var(--panel-2);
+}
+.quest-row:hover { background-color: var(--panel-hover); }
+.quest-row.selected { border-color: var(--gold); border-left-width: 4px; background-color: var(--panel-active); }
+.quest-row.locked { opacity: 0.6; }
+.quest-row.done .card-title { color: var(--good); }
+.quest-row-icon { width: 32px; height: 32px; margin-right: 8px; flex-shrink: 0; }
+.quest-head { align-items: center; margin-bottom: 8px; }
+.quest-icon { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
+.quest-summary { color: var(--text); white-space: normal; margin-bottom: 10px; -unity-font-style: italic; }
+.quest-req { align-items: center; margin-bottom: 3px; }
+.quest-req-tick { width: 20px; color: var(--danger-light); -unity-font-style: bold; }
+.quest-req.met .quest-req-tick { color: var(--good); }
+.quest-req-name { margin-right: 6px; color: var(--text); }
+.quest-rewards { margin-bottom: 10px; }
+.quest-reward { color: var(--gold-bright); margin-bottom: 2px; white-space: normal; }
+.quest-start { align-self: flex-start; margin: 4px 0 12px 0; }
+.quest-step { border-color: var(--gold-dark); margin-bottom: 12px; }
+.quest-step-kicker { font-size: 11px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; }
+.quest-line { align-items: flex-start; margin: 6px 0; padding: 6px; border-radius: 6px; background-color: var(--well); }
+.quest-line.you { background-color: var(--panel-3); }
+.quest-portrait { width: 32px; height: 32px; margin-right: 8px; flex-shrink: 0; }
+.quest-speaker { font-size: 12px; color: var(--gold); -unity-font-style: bold; }
+.quest-line.you .quest-speaker { color: var(--neon-cyan); }
+.quest-text { color: var(--text); white-space: normal; }
+.quest-task { align-items: flex-start; margin-top: 8px; }
+.quest-task-art { width: 72px; height: 72px; margin-right: 10px; flex-shrink: 0; }
+.quest-task-sprite { width: 64px; height: 64px; }
+.quest-buttons { margin-top: 8px; flex-wrap: wrap; }
+.btn.quest-action { margin: 0 8px 4px 0; }
+.quest-choice { margin-top: 6px; }
+.quest-journal { padding: 8px; border-radius: 6px; background-color: var(--well); margin-bottom: 10px; }
+.quest-journal-line { color: var(--text-dim); white-space: normal; margin-bottom: 4px; }
+.quest-keys { margin-bottom: 8px; }
+.quest-nodes > .node-group-head { border-color: var(--gold); background-color: var(--panel-3); }
+.quest-nodes .node-group-title { color: var(--gold-bright); }
+.portrait .quest-body { flex-direction: column; }
+.portrait .quest-list-scroll { width: auto; height: 180px; margin: 0 0 10px 0; }

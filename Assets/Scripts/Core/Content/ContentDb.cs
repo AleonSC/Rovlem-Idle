@@ -84,6 +84,8 @@ namespace Rovlem
             Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
             Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, null, 75);
             Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
+            // Quest-only: kept from the Drowned Lamplighter (The Lantern in the Reeds). An off-hand that hits harder and truer.
+            Wear(Item(c, "lamplighter_lantern", "Lamplighter's Lantern", ItemCategory.Equipment, 3000), EquipSlot.Shield, 16, 12, 10, null, 60);
 
             // ---- Gathering ----
             var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
@@ -121,6 +123,11 @@ namespace Rovlem
             Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon");
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin");
             Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray");
+            // Maren's ferry landing: opens after The Lantern in the Reeds. More glimmerfin a cast, and now and then a moonray.
+            var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 7.5, 52, "raw_glimmerfin");
+            ferry.Outputs[0] = new Drop("raw_glimmerfin", 1, 2);
+            ferry.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.08));
+            ferry.RequiresQuest = "lantern_in_the_reeds";
 
             // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
@@ -216,6 +223,7 @@ namespace Rovlem
             Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").About = "Bow combat style. Trains while you fight with a bow; raises your accuracy and max hit. Spend its skill points in the tree below.";
             Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; spells use glyphs from Inscription. Spend its skill points in the tree below.";
             SkillTrees(c);
+            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").About = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters and failed pickpockets.";
 
             // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
@@ -343,6 +351,7 @@ namespace Rovlem
             Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
             Pet(c, SkillIds.Ranged, "Talon the Falcon", SkillIds.Ranged, "Never misses. Lunch least of all.");
             Pet(c, SkillIds.Magic, "Hex the Owlet", SkillIds.Magic, "Knows one spell. It's 'hoot'.");
+            Pet(c, "pet_questing", "Wisp the Marsh-light", SkillIds.Questing, "Followed you home from a quest. Won't say which.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
@@ -417,10 +426,136 @@ namespace Rovlem
             Cosmetic(c, "cursor_comet", "Comet", CosmeticSlot.Cursor, 200000, "A bright arrow that leaves a trail as it moves.");
             Cosmetic(c, "cursor_rune_ring", "Rune Ring", CosmeticSlot.Cursor, 200000, "A violet reticle with runes, slowly turning.");
 
-            // Last, so every skill, monster and pet above gets its achievements.
+            // ---- Quests (after areas and skills: bosses live in an area, quest nodes in a skill) ----
+            QuestContent(c);
+
+            // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
 
             return c;
+        }
+
+        static NpcDef Npc(GameContent c, string id, string name, string title)
+        {
+            return c.AddNpc(new NpcDef { Id = id, Name = name, Title = title });
+        }
+
+        static DialogueLine Say(string speaker, string text, string ifChoice = null) { return new DialogueLine(speaker, text, ifChoice); }
+
+        static QuestStep Step(QuestDef q, string id, QuestStepKind kind, string objective, double xp, string journal, params DialogueLine[] lines)
+        {
+            var s = new QuestStep { Id = id, Kind = kind, Objective = objective, Xp = xp, Journal = journal };
+            s.Lines.AddRange(lines);
+            q.Steps.Add(s);
+            return s;
+        }
+
+        /// <summary>A quest-only node for a Node step: idled like any node, but only while its quest is on that step.</summary>
+        static NodeDef QuestNode(GameContent c, QuestDef q, string skillId, string id, string name, int level, double seconds, double xp)
+        {
+            return c.Skill(skillId).AddQuestNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, QuestId = q.Id, Group = "Quest" });
+        }
+
+        /// <summary>Story quests. Each one: an NPC, requirements, steps told through dialogue, and a payoff (CONTENT_RULES.md).</summary>
+        static void QuestContent(GameContent c)
+        {
+            const string you = DialogueLine.Player;
+            Npc(c, "maren", "Maren Vell", "Ferrywoman");
+            Npc(c, "tobin", "Tobin Vell", "Maren's brother");
+            Npc(c, "lamplighter", "The Drowned Lamplighter", "Keeper of the marsh-lights");
+
+            // ---- The Lantern in the Reeds (Hollow Marsh) ----
+            var q = c.AddQuest(new QuestDef
+            {
+                Id = "lantern_in_the_reeds", Name = "The Lantern in the Reeds", Giver = "maren", AreaId = "hollow_marsh", Xp = 3000,
+                Summary = "Maren's brother Tobin followed the marsh-lights three nights ago and never came back. She can't leave the ferry. You can.",
+            });
+            q.Requires.Add(Requirement.AreaOpen("hollow_marsh"));
+            q.Requires.Add(Requirement.Skill("foraging", 60));
+            q.Requires.Add(Requirement.Skill("inscription", 45));
+            q.Requires.Add(Requirement.Skill("crafting", 40));
+            q.Requires.Add(Requirement.Skill("thieving", 50));
+            q.Requires.Add(Requirement.Combat(60));
+            q.Reward.Coins = 5000;
+            q.Reward.NodeSkillId = "fishing";
+            q.Reward.NodeId = "spot_ferry_landing";
+
+            Step(q, "marens_plea", QuestStepKind.Talk, "Hear Maren out", 250,
+                "Maren Vell's brother Tobin followed the marsh-lights into the Hollow Reeds. I said I'd find him.",
+                Say("maren", "You came through the Quarry? Then you can handle mud. Please, listen."),
+                Say("maren", "Three nights back my brother Tobin saw lights out in the reeds. Little green lanterns, bobbing. He said someone was lost out there and took his own lantern after them."),
+                Say("maren", "He hasn't come back. The ferry can't run itself, and I can't swim. Folk say you shouldn't follow the lights."),
+                Say(you, "Then I won't follow them. I'll find him."),
+                Say("maren", "Start where the reeds grow tallest. If he dropped anything, it'll be there.")).Button = "I'll find him";
+
+            var wade = Step(q, "wade_reeds", QuestStepKind.Node, "Wade the Hollow Reeds (Foraging)", 2000,
+                "Deep in the reeds I found Tobin's lantern, cold and wet, with glyphs etched into the glass.",
+                Say("maren", "Mind the sinkholes. The reeds close behind you."));
+            wade.Node = QuestNode(c, q, "foraging", "quest_wade_reeds", "Wade the Hollow Reeds", 60, 6.0, 46);
+            wade.Count = 450;
+            wade.KeyItem = "Tobin's Lantern";
+
+            var read = Step(q, "read_glyphs", QuestStepKind.Node, "Read the lantern's glyphs (Inscription)", 2000,
+                "The glyphs are a binding: a lamplighter, drowned long ago, keeps lost souls in his lantern to light his way. Tobin is one of them now. The glyphs also name his lighthouse.",
+                Say(you, "These marks aren't Tobin's. They're old, and they're still warm."),
+                Say("maren", "Can you read them? Take Silverbark from my stores if you've none. Old binding glyphs only show up on it."));
+            read.Node = QuestNode(c, q, "inscription", "quest_read_glyphs", "Read the Lantern's Glyphs", 45, 7.5, 90);
+            read.Node.Inputs.Add(new ItemStack("bark_silver", 1));
+            read.Count = 240;
+
+            var ward = Step(q, "ward_lantern", QuestStepKind.Node, "Ward the lantern (Crafting)", 1000,
+                "I set sapphires and Smoke Glyphs into Tobin's lantern. It burns blue now, and the marsh-lights can't pull me in while I carry it.",
+                Say(you, "If he binds souls with glyphs, I can ward against him with glyphs. Smoke to hide, sapphires to hold it."));
+            ward.Node = QuestNode(c, q, "crafting", "quest_ward_lantern", "Ward the Lantern", 40, 30.0, 300);
+            ward.Node.Inputs.Add(new ItemStack("sapphire", 2));
+            ward.Node.Inputs.Add(new ItemStack("glyph_smoke", 20));
+            ward.Count = 1;
+            ward.KeyItem = "Warded Lantern";
+
+            var sneak = Step(q, "slip_past", QuestStepKind.Node, "Slip past the Lightkeepers (Thieving)", 2000,
+                "I got through the drowned lighthouse by keeping to the dark between the Lightkeepers' lamps. The lamplighter waits at the top.",
+                Say("maren", "The lighthouse is half under the water now. Things walk its stairs with lamps for heads. Don't let them see you."));
+            sneak.Node = QuestNode(c, q, "thieving", "quest_slip_past", "Slip past the Lightkeepers", 50, 5.0, 40);
+            sneak.Node.Theft = new TheftDef { MinHit = 30, MaxHit = 150, StunSeconds = 5 };
+            sneak.Count = 240;
+
+            var boss = c.AddQuestBoss(new MonsterDef { Id = "drowned_lamplighter", Name = "The Drowned Lamplighter", Hitpoints = 2400, MaxHit = 1500, AttackLevel = 68, DefenceLevel = 64, AttackSeconds = 2.8 }, "hollow_marsh");
+            boss.Drops.Add(new Drop("coins", 600, 1200));
+            boss.Drops.Add(new Drop("bar_duskite", 2, 4));
+            var fight = Step(q, "lamplighter", QuestStepKind.Boss, "Defeat the Drowned Lamplighter", 3000,
+                "I beat the Drowned Lamplighter. His lantern rolled across the floor, full of small green lights. One of them kept knocking against the glass.",
+                Say("lamplighter", "Another light come to join my lantern? Good. The marsh is very dark."),
+                Say(you, "I came for Tobin Vell."),
+                Say("lamplighter", "Then come and take him."));
+            fight.Boss = boss;
+
+            var choice = Step(q, "lantern_choice", QuestStepKind.Choice, "Decide what to do with the lantern", 500, null,
+                Say(you, "The lantern hums in my hands. Every light in it is someone the marsh took. Tobin's is the one knocking."),
+                Say(you, "Break it, and they all go free. Or keep it. A lantern like this could light any fight."));
+            var shatter = new QuestChoice
+            {
+                Id = "shatter", Label = "Shatter the lantern", Hint = "Every soul goes free and Tobin comes home. +5% Foraging speed for good.",
+                Journal = "I shattered the lantern. The lights rose out of the reeds, and one of them was Tobin.",
+            };
+            shatter.Reward.SpeedSkillId = "foraging";
+            shatter.Reward.Speed = 0.05;
+            var keep = new QuestChoice
+            {
+                Id = "keep", Label = "Keep the lantern", Hint = "Its power is yours: the Lamplighter's Lantern (off-hand). Tobin stays a light in the reeds.",
+                Journal = "I kept the lantern. It lights my way now. Somewhere in it, a light still knocks.",
+            };
+            keep.Reward.Items.Add(new ItemStack("lamplighter_lantern", 1));
+            choice.Choices.Add(shatter);
+            choice.Choices.Add(keep);
+
+            Step(q, "landing", QuestStepKind.Talk, "Return to Maren at the landing", 500,
+                "Back at the landing. The ferry runs again, and Maren lets me fish from it.",
+                Say("tobin", "I remember lights, and cold, and then you. Thank you.", "shatter"),
+                Say("maren", "He's home. He's soaked and he won't stop talking, and he's home.", "shatter"),
+                Say("maren", "Tobin knows the dry paths through the reeds better than anyone. He'll show you. And the ferry's yours to fish from, any time.", "shatter"),
+                Say("maren", "You found him. And you kept him in a box.", "keep"),
+                Say(you, "The lantern was too strong to waste.", "keep"),
+                Say("maren", "Take the ferry when you like. I'll be on the far side.", "keep")).Button = "Farewell";
         }
 
         /// <summary>

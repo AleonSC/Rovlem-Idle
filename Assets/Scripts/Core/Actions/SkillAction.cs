@@ -43,7 +43,7 @@ namespace Rovlem
             // Overtime changes the speed when it runs out, so run up to that moment first: one big offline tick
             // then gives the same result as many small live ones.
             double overtime = Game.State.OvertimeLeft(Skill.Id);
-            if (overtime <= 0 || Game.Boosts(Skill.Id).Hired == 0) return TickAtSpeed(dt);
+            if (overtime <= 0 || Game.Boosts(Skill.Id).Hired == 0 || Node.QuestId != null) return TickAtSpeed(dt); // quest nodes ignore shop speed
             double first = System.Math.Min(dt, overtime);
             double unused = TickAtSpeed(first);
             Game.SpendOvertime(Skill.Id, first - unused);
@@ -141,8 +141,9 @@ namespace Rovlem
 
             Game.AddXp(Skill.Id, Node.Xp);
             Game.SpendTotem(TotemKind.Skilling);
-            Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction);
+            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction);
             Game.RollPet(Skill.Id, Node.ActionSeconds);
+            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, Node.ActionSeconds); // quest work can turn up the Questing pet
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -163,6 +164,7 @@ namespace Rovlem
             elapsed -= Node.Theft.StunSeconds;
             PlayerHealth.AutoEat(Game);
             Game.RollPet(Skill.Id, Node.ActionSeconds); // every attempt counts towards the pet
+            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, Node.ActionSeconds);
             Game.RaiseCompleted(info);
             if (st.PlayerHp <= 0)
                 PlayerHealth.KnockOut(Game, Stat.KnockedOut, "Knocked out while pickpocketing the " + Node.Name + ". Bring food!");

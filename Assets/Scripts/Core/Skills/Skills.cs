@@ -12,6 +12,8 @@ namespace Rovlem
         Processing,
         /// <summary>No nodes; trained by fighting (melee, ranged, magic, hitpoints).</summary>
         Combat,
+        /// <summary>No nodes; trained by finishing quest steps (Questing).</summary>
+        Quest,
     }
 
     /// <summary>Ids the code relies on directly. Everything else is data.</summary>
@@ -23,6 +25,8 @@ namespace Rovlem
         public const string Ranged = "ranged";
         public const string Magic = "magic";
         public const string Hitpoints = "hitpoints";
+        /// <summary>Trained only by quests (Quests.cs); its level opens later quests.</summary>
+        public const string Questing = "questing";
     }
 
     public sealed class SkillDef
@@ -55,9 +59,24 @@ namespace Rovlem
             return node;
         }
 
+        /// <summary>
+        /// Quest-only nodes (a quest's Node steps): kept out of <see cref="Nodes"/> so dailies, the completion log,
+        /// achievements and the art checks for normal nodes skip them. <see cref="Node"/> still finds them, so actions,
+        /// saves and the queue work as usual.
+        /// </summary>
+        public readonly List<NodeDef> QuestNodes = new List<NodeDef>();
+
+        public NodeDef AddQuestNode(NodeDef node)
+        {
+            node.SkillId = Id;
+            QuestNodes.Add(node);
+            return node;
+        }
+
         public NodeDef Node(string nodeId)
         {
             for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Id == nodeId) return Nodes[i];
+            for (int i = 0; i < QuestNodes.Count; i++) if (QuestNodes[i].Id == nodeId) return QuestNodes[i];
             return null;
         }
     }
@@ -90,6 +109,10 @@ namespace Rovlem
         /// multiplied by the picked material's Yield. Empty for normal nodes.
         /// </summary>
         public readonly List<MaterialOption> Materials = new List<MaterialOption>();
+        /// <summary>Quest-only node (<see cref="SkillDef.QuestNodes"/>): the quest it belongs to. No mastery, no shop speed.</summary>
+        public string QuestId { get; set; }
+        /// <summary>Normal node that opens only once this quest is done (a quest reward). Null for most nodes.</summary>
+        public string RequiresQuest { get; set; }
 
         public NodeDef()
         {

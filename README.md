@@ -22,6 +22,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
+| `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
@@ -230,6 +231,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
   Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
   repeated for fresh tasks.
+- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`): story quests with requirements
+  (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
+  (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
+  on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
+  choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
+  action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
+  bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no mastery and
+  ignore shop speed. Saved under `"quests"`.
 - **Stats graphs** (`Core/Stats/History.cs`, top-bar chart → `GraphsWindow`): a sample every 10 min of game time
   (offline included), the last 7 days kept (~65 KB in a save). Tabs: XP gained per skill (click a skill to hide its
   line), coins (bank and earned) and total level; ranges 1 h / 6 h / 24 h / 7 d; headline per-hour rates.

@@ -11,11 +11,12 @@ namespace Rovlem
 
         public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
 
-        /// <summary>Seconds per action for a node after mastery and shop boosts.</summary>
+        /// <summary>Seconds per action for a node after mastery, shop boosts and quest rewards. Quest nodes always take their base time.</summary>
         public double ActionSeconds(NodeDef node)
         {
+            if (node.QuestId != null) return node.ActionSeconds;
             double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
-            return node.ActionSeconds * m / Boosts(node.SkillId).SpeedMultiplier;
+            return node.ActionSeconds * m / (Boosts(node.SkillId).SpeedMultiplier * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>

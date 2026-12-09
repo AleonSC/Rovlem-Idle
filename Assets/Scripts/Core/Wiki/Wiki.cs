@@ -5,7 +5,7 @@ using Rovlem.Util;
 
 namespace Rovlem
 {
-    public enum WikiKind { Item, Skill, Node, Monster, Pet, Upgrade }
+    public enum WikiKind { Item, Skill, Node, Monster, Pet, Upgrade, Quest }
 
     /// <summary>One searchable thing: an item, skill, node/recipe, monster, pet or shop upgrade.</summary>
     public sealed class WikiEntry
@@ -110,6 +110,13 @@ namespace Rovlem
             {
                 var sk = c.Skill(p.SkillId);
                 Add(WikiKind.Pet, p.Id, p.Name, "Pet · " + (sk != null ? sk.Name : p.SkillId), p.SkillId, "pet " + (sk != null ? sk.Name : ""));
+            }
+            foreach (var q in c.QuestList)
+            {
+                var a = c.Area(q.AreaId);
+                var giver = c.Npc(q.Giver);
+                Add(WikiKind.Quest, q.Id, q.Name, "Quest · " + (a != null ? a.Name : q.AreaId), SkillIds.Questing,
+                    "quest story questing " + (giver != null ? giver.Name : "") + " " + (a != null ? a.Name : ""));
             }
             foreach (var u in c.UpgradeList)
             {
@@ -233,6 +240,7 @@ namespace Rovlem
                 case WikiKind.Monster: MonsterPage(p, c.Monster(e.Id), game); break;
                 case WikiKind.Pet: PetPage(p, c.Pet(e.Id), game); break;
                 case WikiKind.Upgrade: UpgradePage(p, c.Upgrade(e.Id), game); break;
+                case WikiKind.Quest: QuestPage(p, c.Quest(e.Id), game); break;
             }
             return p;
         }
@@ -478,7 +486,9 @@ namespace Rovlem
             var st = g.State;
             var ss = st.Skill(s.Id);
             p.Summary = s.Kind == SkillKind.Processing ? s.Name + " turns materials from your bank into new items."
-                : s.Kind == SkillKind.Combat ? s.Name + " trains by fighting." : s.Name + " gathers resources from nodes.";
+                : s.Kind == SkillKind.Combat ? s.Name + " trains by fighting."
+                : s.Kind == SkillKind.Quest ? s.Name + " trains by doing quest steps. It has no nodes of its own."
+                : s.Name + " gathers resources from nodes.";
             var o = p.NewSection("Overview");
             o.Add("Type", s.Kind.ToString());
             o.Add("Your level", ss.Level + " / " + XpTable.MaxLevel);
@@ -518,6 +528,12 @@ namespace Rovlem
                 }
             }
 
+            if (s.Kind == SkillKind.Quest && c.QuestList.Count > 0)
+            {
+                var qs = p.NewSection("Quests");
+                foreach (var q in c.QuestList)
+                    qs.Add(q.Name, Format.Whole(q.TotalXp) + " xp  ·  " + Quests.Status(c, st, q), Find(WikiKind.Quest, q.Id), Quests.IsDone(st, q.Id) ? ToneGood : 0);
+            }
             if (s.Nodes.Count > 0)
             {
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
@@ -641,6 +657,46 @@ namespace Rovlem
             o.Add("Your kills", Format.Whole(kills), null, kills > 0 ? ToneGood : 0);
             var dr = p.NewSection("Drops");
             foreach (var d in m.Drops) dr.Add(ItemName(d.ItemId), DropText(d), Find(WikiKind.Item, d.ItemId));
+        }
+
+        /// <summary>Requirements, what each step asks (no story spoilers) and the rewards.</summary>
+        void QuestPage(WikiPage p, QuestDef q, Game g)
+        {
+            var st = g.State;
+            var giver = c.Npc(q.Giver);
+            var area = c.Area(q.AreaId);
+            p.Summary = q.Summary;
+            var o = p.NewSection("Overview");
+            o.Add("Given by", giver != null ? giver.Name + (giver.Title != null ? ", " + giver.Title : "") : q.Giver);
+            o.Add("Where", area != null ? area.Name : q.AreaId);
+            var status = Quests.Status(c, st, q);
+            o.Add("Status", status == QuestStatus.Done ? "Done" : status == QuestStatus.InProgress ? "In progress" : status == QuestStatus.Ready ? "Ready to start" : "Locked",
+                null, status == QuestStatus.Locked ? ToneBad : status == QuestStatus.Done ? ToneGood : 0);
+            o.Add("Questing XP", Format.Whole(q.TotalXp));
+            var req = p.NewSection("Requirements");
+            foreach (var r in q.Requires)
+            {
+                string have = r.Have(st);
+                WikiEntry link = r.Kind == RequirementKind.Skill ? Find(WikiKind.Skill, r.Id) : r.Kind == RequirementKind.Quest ? Find(WikiKind.Quest, r.Id) : null;
+                req.Add(r.Describe(c), r.Met(c, st) ? "met" : have != null ? "you have " + have : "not yet", link, r.Met(c, st) ? ToneGood : ToneBad);
+            }
+            var steps = p.NewSection("Steps");
+            for (int i = 0; i < q.Steps.Count; i++)
+            {
+                var s = q.Steps[i];
+                string what = s.Kind == QuestStepKind.Node ? Format.Whole(s.Count) + " × " + s.Node.Name + " (" + Format.Duration(s.Count * s.Node.ActionSeconds) + "+)"
+                    : s.Kind == QuestStepKind.Boss ? "Defeat " + s.Boss.Name
+                    : s.Kind == QuestStepKind.Bring ? "Hand in items"
+                    : s.Kind == QuestStepKind.Choice ? "Make a choice" : "Talk";
+                var pr = Quests.Progress(st, q.Id);
+                bool done = pr != null && (pr.Done || pr.Step > i);
+                steps.Add((i + 1) + ". " + s.Objective, what, null, done ? ToneGood : 0);
+            }
+            var rw = p.NewSection("Rewards");
+            foreach (var line in q.Reward.Describe(c)) rw.Add(line, "");
+            foreach (var s in q.Steps)
+                foreach (var ch in s.Choices)
+                    foreach (var line in ch.Reward.Describe(c)) rw.Add(line, "if you " + ch.Label.ToLowerInvariant());
         }
 
         void PetPage(WikiPage p, PetDef pet, Game g)

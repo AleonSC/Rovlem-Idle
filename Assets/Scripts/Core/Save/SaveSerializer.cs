@@ -433,6 +433,16 @@ namespace Rovlem.Save
                 if (!string.IsNullOrEmpty(kv.Value.NodeId))
                     foremen[kv.Key] = new Dictionary<string, object> { { "node", kv.Value.NodeId }, { "timer", kv.Value.Timer } };
             d["foremen"] = foremen;
+            // Additive: saves without it load with no quest started.
+            var quests = new Dictionary<string, object>();
+            foreach (var kv in s.Quests)
+            {
+                var e = new Dictionary<string, object> { { "step", (long)kv.Value.Step }, { "baseline", kv.Value.Baseline }, { "done", kv.Value.Done } };
+                if (kv.Value.Choice != null) e["choice"] = kv.Value.Choice;
+                if (kv.Value.Done) e["doneAt"] = Time(kv.Value.DoneUtc);
+                quests[kv.Key] = e;
+            }
+            d["quests"] = quests;
             return Json.Write(d);
         }
 
@@ -664,6 +674,19 @@ namespace Rovlem.Save
                     string node = Json.GetString(e, "node");
                     if (!string.IsNullOrEmpty(node))
                         s.Foremen[kv.Key] = new ForemanState { NodeId = node, Timer = Math.Max(0, Json.GetDouble(e, "timer")) };
+                }
+            var qs = Json.GetObject(d, "quests");
+            if (qs != null)
+                foreach (var kv in qs)
+                {
+                    var e = kv.Value as Dictionary<string, object>;
+                    if (e == null) continue;
+                    bool done = Json.GetBool(e, "done");
+                    s.Quests[kv.Key] = new QuestProgress
+                    {
+                        Step = Math.Max(0, Json.GetInt(e, "step")), Baseline = Json.GetDouble(e, "baseline"), Choice = Json.GetString(e, "choice"),
+                        Done = done, DoneUtc = done ? ParseTime(Json.GetString(e, "doneAt")) : default(DateTime),
+                    };
                 }
             return s;
         }

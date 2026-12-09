@@ -62,6 +62,16 @@ namespace Rovlem
                 if (it.Contents != null)
                     foreach (var d in it.Contents)
                         if (d.ItemId == itemId && !list.Contains("Searching: " + it.Name)) list.Add("Searching: " + it.Name);
+            foreach (var q in c.QuestList)
+            {
+                bool gives = false;
+                foreach (var i in q.Reward.Items) if (i.ItemId == itemId) gives = true;
+                foreach (var st in q.Steps)
+                    foreach (var ch in st.Choices)
+                        foreach (var i in ch.Reward.Items) if (i.ItemId == itemId) gives = true;
+                foreach (var b in q.Steps) if (b.Boss != null) foreach (var d in b.Boss.Drops) if (d.ItemId == itemId) gives = true;
+                if (gives) list.Add("Quest: " + q.Name);
+            }
             if (itemId == ItemIds.Coins) list.Add("Selling items");
             return list;
         }
