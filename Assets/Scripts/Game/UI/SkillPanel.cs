@@ -466,9 +466,12 @@ namespace Rovlem.Unity.UI
                 bool stunned = active && sa.StunLeft > 0;
                 Root.EnableInClassList("stunned", stunned);
                 // Text only when the shown tenth of a second changes, not every frame.
-                long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : -2;
+                // The skill's foreman gathers here while you're elsewhere.
+                bool foreman = !active && game.ForemanWorking(Node.SkillId) && game.ForemanNode(Node.SkillId) == Node;
+                Root.EnableInClassList("foreman", foreman);
+                long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : foreman ? -3 : -2;
                 if (new Stamp().Add(tenths).Changed(ref statusStamp))
-                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : "");
+                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s" : active ? "WORKING" : foreman ? "FOREMAN" : "");
 
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)

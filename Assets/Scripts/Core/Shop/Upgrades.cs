@@ -15,6 +15,9 @@ namespace Rovlem
         Thrift,
         /// <summary>Processing only, repeatable: +Value chance per level to double a recipe's output.</summary>
         Surplus,
+        /// <summary>Gathering only, one-off: a foreman gathers on a node you pick while you train something else
+        /// (Game.Foreman.cs), at GameRules.ForemanRate of your speed. No XP.</summary>
+        Foreman,
     }
 
     /// <summary>
@@ -61,6 +64,7 @@ namespace Rovlem
                 case UpgradeKind.Worker: return "Worker";
                 case UpgradeKind.Efficiency: return "Know-how";
                 case UpgradeKind.Thrift: return "Thrift";
+                case UpgradeKind.Foreman: return "Foreman";
                 default: return "Surplus";
             }
         }

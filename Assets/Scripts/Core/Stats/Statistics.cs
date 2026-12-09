@@ -105,5 +105,8 @@ namespace Rovlem
         public const string TotemXp = "totems.xp";
         public const string OvertimeShifts = "overtime.shifts";
         public const string OvertimeCoins = "overtime.coins";
+        /// <summary>Trips foremen made (Game.Foreman.cs), in total and per skill.</summary>
+        public const string ForemanTripsTotal = "foreman.trips";
+        public static string ForemanTrips(string skillId) { return Key("foreman.trips.", skillId); }
     }
 }

@@ -23,6 +23,14 @@ namespace Rovlem
         public double RespawnTimer;
     }
 
+    /// <summary>A skill's foreman: the node they work and how far into the current trip (Game.Foreman.cs).</summary>
+    public sealed class ForemanState
+    {
+        public string NodeId;
+        /// <summary>Seconds into the current trip.</summary>
+        public double Timer;
+    }
+
     /// <summary>
     /// Everything saved for one profile. Plain data: rules live in <see cref="Game"/>.
     /// Add new fields here and in <see cref="Save.SaveSerializer"/> (with a migration if needed).
@@ -99,6 +107,9 @@ namespace Rovlem
         public readonly HashSet<string> Areas = new HashSet<string>();
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
+
+        /// <summary>Foremen given a node, by skill id (Game.AssignForeman). Owning one is the "_foreman" upgrade.</summary>
+        public readonly Dictionary<string, ForemanState> Foremen = new Dictionary<string, ForemanState>();
 
         public double OvertimeLeft(string skillId)
         {

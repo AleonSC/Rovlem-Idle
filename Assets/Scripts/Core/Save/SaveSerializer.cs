@@ -427,6 +427,12 @@ namespace Rovlem.Save
             var overtime = new Dictionary<string, object>();
             foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
             d["overtime"] = overtime;
+            // Additive: saves without it load with no foreman sent anywhere.
+            var foremen = new Dictionary<string, object>();
+            foreach (var kv in s.Foremen)
+                if (!string.IsNullOrEmpty(kv.Value.NodeId))
+                    foremen[kv.Key] = new Dictionary<string, object> { { "node", kv.Value.NodeId }, { "timer", kv.Value.Timer } };
+            d["foremen"] = foremen;
             return Json.Write(d);
         }
 
@@ -649,6 +655,15 @@ namespace Rovlem.Save
                 {
                     double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(ot, kv.Key));
                     if (left > 0) s.Overtime[kv.Key] = left;
+                }
+            var fm = Json.GetObject(d, "foremen");
+            if (fm != null)
+                foreach (var kv in fm)
+                {
+                    var e = kv.Value as Dictionary<string, object>;
+                    string node = Json.GetString(e, "node");
+                    if (!string.IsNullOrEmpty(node))
+                        s.Foremen[kv.Key] = new ForemanState { NodeId = node, Timer = Math.Max(0, Json.GetDouble(e, "timer")) };
                 }
             return s;
         }

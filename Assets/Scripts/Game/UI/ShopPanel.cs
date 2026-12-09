@@ -38,6 +38,12 @@ namespace Rovlem.Unity.UI
         Bar overtimeBar;
         Button overtimeBuy;
         VisualElement overtimeWrap, overtimeCard;
+        // Foreman card (null when the skill sells no foreman): status and a node picker once hired.
+        VisualElement foremanCard;
+        Label foremanStatus;
+        Button foremanHome;
+        readonly List<VisualElement> foremanChips = new List<VisualElement>();
+        long foremanStamp;
 
         sealed class BuyButton
         {
@@ -175,9 +181,11 @@ namespace Rovlem.Unity.UI
             var sig = new Stamp().Add(skillId).Add(st.Level(skillId));
             foreach (var u in game.Content.UpgradesForSkill(skillId)) sig = sig.Add(st.UpgradeLevel(u.Id));
             sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
+            sig = sig.Add(game.HasForeman(skillId));
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             RefreshOvertime();
+            RefreshForeman(rebuilt);
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -228,9 +236,11 @@ namespace Rovlem.Unity.UI
                 Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
                 Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
                 Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
+                Strip(strips, "Foreman", "Gathers while you're elsewhere", UpgradeKind.Foreman);
             }
             upgradeBody.Add(strips);
             if (skill.Kind != SkillKind.Combat) BuildOvertime();
+            BuildForeman();
 
             if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
             ShowDetail();
@@ -285,6 +295,7 @@ namespace Rovlem.Unity.UI
         string ShortName(UpgradeDef u)
         {
             if (u.MaxLevel > 1) return "Lv " + game.State.UpgradeLevel(u.Id) + " / " + u.MaxLevel;
+            if (u.Kind == UpgradeKind.Foreman) return "Foreman";
             if (u.Kind == UpgradeKind.Tool && !string.IsNullOrEmpty(u.Material))
                 return char.ToUpperInvariant(u.Material[0]) + u.Material.Substring(1);
             const string hire = "Hire a ";
@@ -399,7 +410,8 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("overtime-col");
             col.Add(Ui.Text("Overtime", "h2"));
             col.Add(Ui.Text("Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
-                + skill.Name + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
+                + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your foreman works)" : "")
+                + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
             overtimeLeft = Ui.Text("", "small", "overtime-left");
             col.Add(overtimeLeft);
             overtimeBar = new Bar("overtime-bar");
@@ -430,6 +442,83 @@ namespace Rovlem.Unity.UI
             overtimeBuy.EnableInClassList("btn-primary", can);
             overtimeBuy.EnableInClassList("btn-secondary", !can);
             HoverCard.Hint(overtimeWrap, why);
+        }
+
+        // ---------------- Foreman ----------------
+        // Once hired: pick the node the crew keeps gathering while you train something else.
+
+        void BuildForeman()
+        {
+            foremanCard = null;
+            foremanChips.Clear();
+            foremanStamp = 0;
+            var u = game.ForemanUpgrade(skillId);
+            if (u == null || !game.HasForeman(skillId)) return;
+
+            var skill = game.Content.Skill(skillId);
+            foremanCard = Ui.Div("card", "foreman-card");
+            var head = Ui.Div("row", "foreman-head");
+            head.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
+            var col = Ui.Div("foreman-col");
+            col.Add(Ui.Text("Foreman", "h2"));
+            col.Add(Ui.Text("Gathers at " + Format.Percent(GameRules.ForemanRate) + " of your speed on the node you pick, whenever you're not training "
+                + skill.Name + ", offline too. No XP.", "dim", "small"));
+            foremanStatus = Ui.Text("", "small", "foreman-status");
+            col.Add(foremanStatus);
+            head.Add(col);
+            foremanHome = Ui.Btn("Send home", () => AssignForeman(null), "btn-secondary", "btn-small");
+            head.Add(foremanHome);
+            foremanCard.Add(head);
+
+            var picks = Ui.Div("foreman-nodes");
+            foreach (var n in skill.Nodes)
+            {
+                if (!Game.ForemanCanWork(n)) continue;
+                var chip = Ui.Div("foreman-node");
+                chip.userData = n;
+                chip.Add(Art.Sprite(Art.Node(n), Art.Px1, n.Name, "foreman-node-icon"));
+                chip.Add(Ui.LevelBadge(n.LevelRequired));
+                var id = n.Id;
+                chip.RegisterCallback<ClickEvent>(e => AssignForeman(id));
+                foremanChips.Add(chip);
+                picks.Add(chip);
+            }
+            foremanCard.Add(picks);
+            upgradeBody.Add(foremanCard);
+        }
+
+        void RefreshForeman(bool rebuilt)
+        {
+            if (foremanCard == null) return;
+            var node = game.ForemanNode(skillId);
+            bool working = game.ForemanWorking(skillId);
+            string status = game.ForemanStatus(skillId);
+            var sig = new Stamp().Add((long)status.GetHashCode()).Add(game.State.Level(skillId));
+            if (node != null && working) sig = sig.Add(game.ForemanSeconds(node));
+            if (!sig.Changed(ref foremanStamp) && !rebuilt) return;
+
+            foremanCard.EnableInClassList("active", working);
+            Ui.SetText(foremanStatus, working ? status + "  ·  a trip every " + Format.Seconds(game.ForemanSeconds(node)) : status);
+            Ui.Show(foremanHome, node != null);
+            foreach (var chip in foremanChips)
+            {
+                var n = (NodeDef)chip.userData;
+                string why = game.CanAssignForeman(skillId, n.Id);
+                chip.EnableInClassList("selected", node == n);
+                chip.EnableInClassList("locked", why != null);
+                HoverCard.Hint(chip, why != null ? n.Name + ": " + why
+                    : n.Name + "  ·  a trip every " + Format.Seconds(game.ForemanSeconds(n)));
+            }
+        }
+
+        void AssignForeman(string nodeId)
+        {
+            string why;
+            if (!game.AssignForeman(skillId, nodeId, out why)) { toasts.Show(why, "toast-danger"); return; }
+            foremanStamp = 0;
+            var skill = game.Content.Skill(skillId);
+            if (nodeId == null) toasts.Show(skill.Name + " foreman sent home", "toast-info", null, Art.Skill(skillId));
+            else toasts.Show(skill.Name + " foreman: " + skill.Node(nodeId).Name, "toast-level", null, Art.Node(skill.Node(nodeId)));
         }
 
         void BuyOvertime()

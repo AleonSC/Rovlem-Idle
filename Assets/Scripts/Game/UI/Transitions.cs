@@ -268,6 +268,9 @@ namespace Rovlem.Unity.UI
 
             var extras = new List<string>();
             if (r.Kills > 0) extras.Add(r.Kills + " monsters defeated");
+            long trips = 0;
+            foreach (var kv in r.ForemanTrips) trips += kv.Value;
+            if (trips > 0) extras.Add(Format.Whole(trips) + " foreman trips");
             foreach (var p in r.Pets) extras.Add(p.Name + " joined you");
             foreach (var a in r.Achievements) extras.Add(a.Name);
             if (extras.Count > 0) rows.Add(Row(null, string.Join("  ·  ", extras.ToArray()), null, null, "door-row-extra"));

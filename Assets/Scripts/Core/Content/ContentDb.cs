@@ -474,6 +474,17 @@ namespace Rovlem
                 prev = id;
             }
 
+            // Gathering skills with a node a foreman can work (not Thieving: its marks catch you).
+            if (Game.ForemanSkill(skill))
+                c.AddUpgrade(new UpgradeDef
+                {
+                    Id = skillId + "_foreman", Name = skill.Name + " Foreman", SkillId = skillId, Kind = UpgradeKind.Foreman,
+                    LevelRequired = GameRules.ForemanLevel, BaseCost = GameRules.ForemanCost, Value = GameRules.ForemanRate,
+                    Requires = skillId + "_worker2",
+                    Description = "Keeps your " + worker + "s gathering on a node you pick while you train something else, at "
+                        + (int)(GameRules.ForemanRate * 100) + "% speed. No XP",
+                });
+
             // Speed alone can't make more from the same inputs; these do.
             if (skill.Kind != SkillKind.Processing) return;
             c.AddUpgrade(new UpgradeDef

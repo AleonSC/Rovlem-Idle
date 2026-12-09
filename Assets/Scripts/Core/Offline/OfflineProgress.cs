@@ -21,8 +21,10 @@ namespace Rovlem
         public int Kills;
         public readonly List<PetDef> Pets = new List<PetDef>();
         public readonly List<AchievementDef> Achievements = new List<AchievementDef>();
+        /// <summary>Trips each skill's foreman made while away (their items are in Items).</summary>
+        public readonly Dictionary<string, long> ForemanTrips = new Dictionary<string, long>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || StopReason != null; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || StopReason != null; } }
     }
 
     /// <summary>
@@ -49,9 +51,10 @@ namespace Rovlem
             var report = new OfflineReport { SecondsAway = Math.Max(0, secondsAway) };
             double toSimulate = Math.Min(report.SecondsAway, capSeconds);
             report.Capped = report.SecondsAway > capSeconds;
-            if (game.IsIdle || toSimulate <= 0) return report;
+            // Idle still runs when a foreman is working (they gather while you're away doing nothing).
+            if ((game.IsIdle && !game.AnyForemanWorking) || toSimulate <= 0) return report;
 
-            report.ActionDescription = game.CurrentAction.Describe;
+            if (!game.IsIdle) report.ActionDescription = game.CurrentAction.Describe;
             var bankBefore = game.State.Bank.Snapshot();
             var xpBefore = new Dictionary<string, double>();
             var levelBefore = new Dictionary<string, int>();
@@ -63,6 +66,13 @@ namespace Rovlem
             }
 
             Action<string> onKill = id => report.Kills++;
+            Action<ActionCompletedInfo> onForeman = info =>
+            {
+                long n;
+                report.ForemanTrips.TryGetValue(info.SkillId, out n);
+                report.ForemanTrips[info.SkillId] = n + 1;
+            };
+            game.ForemanCompleted += onForeman;
             Action<PetDef> onPet = p => report.Pets.Add(p);
             game.PetFound += onPet;
             Action<AchievementDef> onAch = a => report.Achievements.Add(a);
@@ -79,7 +89,7 @@ namespace Rovlem
             try
             {
                 double done = 0;
-                while (done < toSimulate && !game.IsIdle)
+                while (done < toSimulate && (!game.IsIdle || game.AnyForemanWorking))
                 {
                     double step = Math.Min(ChunkSeconds, toSimulate - done);
                     clockAt = done + step;
@@ -98,6 +108,7 @@ namespace Rovlem
                 game.Now = realNow;
                 game.IsSimulating = false;
                 game.MonsterKilled -= onKill;
+                game.ForemanCompleted -= onForeman;
                 game.PetFound -= onPet;
                 game.AchievementUnlocked -= onAch;
                 game.ActionChanged -= onStop;

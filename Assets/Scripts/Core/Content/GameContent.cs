@@ -268,6 +268,7 @@ namespace Rovlem
                 need(!string.IsNullOrEmpty(s.Sound), s.Id + ": skill needs a Sound");
                 need(HasAchievement("act_" + s.Id + "_100"), s.Id + ": no action achievements");
                 bool hasTool = false, hasKnowhow = false, hasWorker = false, hasThrift = false, hasSurplus = false;
+                int foremen = 0;
                 foreach (var u in UpgradesForSkill(s.Id))
                 {
                     if (u.Kind == UpgradeKind.Tool) { hasTool = true; need(!string.IsNullOrEmpty(u.Material), u.Id + ": tool needs a Material (scene art)"); }
@@ -275,7 +276,16 @@ namespace Rovlem
                     if (u.Kind == UpgradeKind.Worker) hasWorker = true;
                     if (u.Kind == UpgradeKind.Thrift) hasThrift = true;
                     if (u.Kind == UpgradeKind.Surplus) hasSurplus = true;
+                    if (u.Kind == UpgradeKind.Foreman)
+                    {
+                        foremen++;
+                        var req = u.Requires == null ? null : Upgrade(u.Requires);
+                        need(req != null && req.Kind == UpgradeKind.Worker, u.Id + ": a foreman needs a hired worker first (Requires a worker upgrade)");
+                    }
                 }
+                need(foremen == (Game.ForemanSkill(s) ? 1 : 0), s.Id + (Game.ForemanSkill(s)
+                    ? ": gathering skill needs one Foreman upgrade (ContentDb.Upgrades)"
+                    : ": only gathering skills with a node a foreman can work (no inputs, no theft) sell a Foreman"));
                 need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, know-how and workers (ContentDb.Upgrades)");
                 bool processing = s.Kind == SkillKind.Processing;
                 need(hasThrift == processing && hasSurplus == processing, s.Id + (processing

@@ -701,6 +701,13 @@ namespace Rovlem
             var b = g.Boosts(s.Id);
             if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Pct(b.KeepChance));
             else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop double chance", Pct(b.DoubleChance));
+            else if (u.Kind == UpgradeKind.Foreman)
+            {
+                var node = g.ForemanNode(s.Id);
+                o.Add("Your foreman", g.ForemanStatus(s.Id), node == null ? null : Find(WikiKind.Node, node.Id), g.ForemanWorking(s.Id) ? ToneGood : 0);
+                if (node != null && g.ForemanWorking(s.Id))
+                    o.Add("Trip time", Format.Seconds(g.ForemanSeconds(node)));
+            }
             else o.Add("Your " + s.Name + " speed", "×" + b.SpeedMultiplier.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
