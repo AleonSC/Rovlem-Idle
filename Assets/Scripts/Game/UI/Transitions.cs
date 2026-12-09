@@ -9,7 +9,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
     /// <list type="bullet">
-    /// <item>Launch splash: embers, ROVLEM letters dropping in, a blocky loading bar, then a fade to the profile screen.</item>
+    /// <item>Launch splash: embers, LEMROV letters dropping in, a blocky loading bar, then a fade to the profile screen.</item>
     /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close, the profile loads behind them,
     /// a seal and "Welcome back" show (with the offline report, if there is one), then the doors open on the game.</item>
     /// </list>
@@ -23,7 +23,7 @@ namespace Rovlem.Unity.UI
 
         // Splash
         const float SplashLength = 2.9f;
-        readonly VisualElement splash, splashSub, splashBar, splashBarFill, splashTip;
+        readonly VisualElement splash, splashBar, splashBarFill, splashTip;
         readonly List<Label> letters = new List<Label>();
         float splashStart = -1;
 
@@ -53,15 +53,13 @@ namespace Rovlem.Unity.UI
             splash.Add(embers);
             var center = Ui.Div("splash-center");
             var word = Ui.Div("splash-title");
-            foreach (char ch in "ROVLEM")
+            foreach (char ch in "LEMROV")
             {
                 var l = Ui.Text(ch.ToString(), "splash-letter");
                 letters.Add(l);
                 word.Add(l);
             }
             center.Add(word);
-            splashSub = Ui.Text("an idle adventure", "splash-subtitle");
-            center.Add(splashSub);
             splashBar = Ui.Div("splash-bar");
             splashBarFill = Ui.Div("splash-bar-fill");
             splashBar.Add(splashBarFill);
@@ -125,7 +123,6 @@ namespace Rovlem.Unity.UI
                 letters[i].style.opacity = k;
                 letters[i].style.translate = new Translate(0, (1 - BackOut(k)) * -40f);
             }
-            splashSub.style.opacity = Clamp01((t - 1.0f) / 0.35f);
             float bar = Clamp01((t - 0.9f) / 1.5f);
             splashBar.style.opacity = Clamp01((t - 0.8f) / 0.2f);
             splashTip.style.opacity = Clamp01((t - 1.0f) / 0.35f);

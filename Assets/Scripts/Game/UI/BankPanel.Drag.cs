@@ -38,6 +38,7 @@ namespace Rovlem.Unity.UI
             suppressClick = false;
             if (dragKind != DragKind.None) return;
             var target = e.target as VisualElement;
+            if (Draggable(target, "tile-search") != null) return; // a tile's Search button is pressed, not dragged
             var tile = Draggable(target, "item-tile");
             var tabBtn = tile == null ? Draggable(target, "bank-tab-custom") : null;
             if (tile != null && sort == SortBy.Slots && editing == -2) { dragKind = DragKind.Item; dragItem = (string)tile.userData; dragSource = tile; }

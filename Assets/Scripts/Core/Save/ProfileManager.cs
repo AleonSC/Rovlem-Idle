@@ -76,7 +76,7 @@ namespace Rovlem.Save
         /// <summary>Set by <see cref="Load"/> when the main save was unreadable and the backup was used. UI shows it, then clears it.</summary>
         public string LoadWarning { get; set; }
 
-        public const string TooNewMessage = "This save was made by a newer version of Rovlem. Update the game to load it.";
+        public const string TooNewMessage = "This save was made by a newer version of Lemrov. Update the game to load it.";
 
         /// <summary>
         /// Loads a profile, falling back to its backup if the main file is unreadable. The unreadable
@@ -167,14 +167,14 @@ namespace Rovlem.Save
         {
             if (!CanCreate) throw new InvalidOperationException("All " + MaxProfiles + " profile slots are in use. Delete one first.");
             code = (code ?? "").Trim();
-            if (!code.StartsWith(ExportPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Rovlem save code.");
+            if (!code.StartsWith(ExportPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
             GameState state;
             try
             {
                 var json = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(ExportPrefix.Length)));
                 state = SaveSerializer.FromJson(json);
             }
-            catch (SaveTooNewException) { throw new InvalidOperationException("This save code is from a newer version of Rovlem. Update the game to import it."); }
+            catch (SaveTooNewException) { throw new InvalidOperationException("This save code is from a newer version of Lemrov. Update the game to import it."); }
             catch (Exception) { state = null; }
             if (state == null) throw new InvalidOperationException("The save code is damaged or incomplete.");
             var lastSaved = state.LastSavedUtc;
