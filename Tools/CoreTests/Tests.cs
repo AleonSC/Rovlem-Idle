@@ -34,6 +34,7 @@ static class Tests
         Run("Profiles: create/list/load/delete", Profiles);
         Run("Profiles: slot limit", ProfileLimit);
         Run("Profiles: top skills in the summary", ProfileTopSkills);
+        Run("Profiles: activity ids in the summary", ProfileActivityIds);
         Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
@@ -514,6 +515,27 @@ static class Tests
         Check(PlayerHealth.Max(g.State) == 100, "100 HP at level 1");
         g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(5);
         Check(PlayerHealth.Max(g.State) == 500, "100 HP a level: " + PlayerHealth.Max(g.State));
+    }
+
+    static void ProfileActivityIds()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        Check(pm.List()[0].ActivitySkillId == null, "idle: no activity ids");
+        var node = content.Skill("woodcutting").Nodes[0];
+        s.CurrentAction = new ActionSave { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = node.Id };
+        pm.Save(s);
+        var sum = pm.List()[0];
+        Check(sum.ActivitySkillId == "woodcutting" && sum.ActivityNodeId == node.Id, "skilling: skill and node ids");
+
+        var pm2 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm2.List()[0].ActivityNodeId == node.Id, "persisted in index");
+
+        // An index from before activity ids were stored is filled in from the profile file.
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"askill\"", "\"old_askill\"");
+        var pm3 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm3.List().Count == 1 && pm3.List()[0].ActivitySkillId == "woodcutting", "old index upgraded");
     }
 
     static void ProfileTopSkills()

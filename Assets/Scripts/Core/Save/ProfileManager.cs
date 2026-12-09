@@ -15,6 +15,8 @@ namespace Rovlem.Save
         public int TotalLevel;
         /// <summary>"Woodcutting: Oak Tree", or null when idle.</summary>
         public string Activity;
+        /// <summary>The current skilling action's skill and node ids (for the title screen's scene), else null.</summary>
+        public string ActivitySkillId, ActivityNodeId;
         /// <summary>Highest-levelled skills above their starting level, best first (at most <see cref="ProfileManager.TopSkillCount"/>).</summary>
         public List<SkillLevel> TopSkills = new List<SkillLevel>();
     }
@@ -210,13 +212,13 @@ namespace Rovlem.Save
 
         ProfileSummary Summarize(GameState s)
         {
-            string activity = null;
+            string activity = null, skillId = null, nodeId = null;
             var a = s.CurrentAction;
             if (a != null && a.Kind == ActionSave.KindSkill)
             {
                 var node = content.Node(a.SkillId, a.NodeId);
                 var skill = content.Skill(a.SkillId);
-                if (node != null) activity = skill.Name + ": " + node.Name;
+                if (node != null) { activity = skill.Name + ": " + node.Name; skillId = a.SkillId; nodeId = a.NodeId; }
             }
             else if (a != null && a.Kind == ActionSave.KindCombat)
             {
@@ -232,6 +234,8 @@ namespace Rovlem.Save
                 PlayTimeSeconds = s.PlayTimeSeconds,
                 TotalLevel = s.TotalLevel(content),
                 Activity = activity,
+                ActivitySkillId = skillId,
+                ActivityNodeId = nodeId,
                 TopSkills = TopSkills(s, content),
             };
         }
@@ -277,7 +281,8 @@ namespace Rovlem.Save
                     if (id == null || !storage.Exists(ProfilePrefix + id)) continue;
                     var skills = Json.GetArray(e, "skills");
                     // Indexes from before top skills were stored: read them from the profile once.
-                    if (skills == null) { AddFromFile(ProfilePrefix + id); continue; }
+                    // Indexes from before activity ids were stored: same, when there is an activity to place.
+                    if (skills == null || (Json.GetString(e, "activity") != null && !e.ContainsKey("askill"))) { AddFromFile(ProfilePrefix + id); continue; }
                     var sum = new ProfileSummary
                     {
                         Id = id,
@@ -287,6 +292,8 @@ namespace Rovlem.Save
                         PlayTimeSeconds = Json.GetDouble(e, "play"),
                         TotalLevel = Json.GetInt(e, "total"),
                         Activity = Json.GetString(e, "activity"),
+                        ActivitySkillId = Json.GetString(e, "askill"),
+                        ActivityNodeId = Json.GetString(e, "anode"),
                     };
                     foreach (var so in skills)
                     {
@@ -331,7 +338,8 @@ namespace Rovlem.Save
                 arr.Add(new Dictionary<string, object>
                 {
                     { "id", s.Id }, { "name", s.Name }, { "created", s.CreatedUtc.Ticks }, { "saved", s.LastSavedUtc.Ticks },
-                    { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity }, { "skills", skills },
+                    { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity },
+                    { "askill", s.ActivitySkillId }, { "anode", s.ActivityNodeId }, { "skills", skills },
                 });
             }
             storage.Write(IndexKey, Json.Write(new Dictionary<string, object> { { "last", LastProfileId }, { "profiles", arr } }));

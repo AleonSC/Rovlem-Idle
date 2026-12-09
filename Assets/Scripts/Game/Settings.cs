@@ -36,7 +36,7 @@ namespace Rovlem.Unity
 
         /// <summary>Background cosmetic id shown behind the title screen (any background, owned or not).</summary>
         public static string MenuBackground { get { return menuBackground; } set { menuBackground = value ?? DefaultMenuBackground; SetS("menuBackground", menuBackground); } }
-        public const string DefaultMenuBackground = "bg_keep_wall";
+        public const string DefaultMenuBackground = Rovlem.Unity.UI.ProfileScreen.SceneBackground;
 
         static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "muted", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
 
