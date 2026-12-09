@@ -1202,6 +1202,21 @@ def icon_gear():
     return draw
 
 
+def icon_menu():
+    """Portrait top-bar menu: three gold bars with rounded ends (the usual "hamburger"), lit from the top."""
+    gold = hexc("#e2b23f")
+
+    def draw(c):
+        for y in (0.25, 0.50, 0.75):
+            h = 0.09
+            c.circle(0.20, y, h, shade(gold, 0.7))  # rounded ends, shadow side
+            c.circle(0.80, y, h, shade(gold, 0.7))
+            c.rect(0.20, y - h, 0.80, y + h, shade(gold, 0.7))
+            c.rect(0.16, y - h, 0.84, y + h * 0.4, gold)  # lit face
+            c.line([(0.22, y - h * 0.5), (0.70, y - h * 0.5)], shade(gold, 1.35), 0.03)  # highlight
+    return draw
+
+
 def icon_shop():
     """Market stall with an awning."""
     red, cream, wood = hexc("#a8413a"), hexc("#efe3cc"), hexc("#7a5130")
@@ -2853,6 +2868,7 @@ SUBJECTS = {
     "queue": ("Skills", icon_queue()),
     "achievements": ("Skills", icon_trophy()),
     "settings": ("Skills", icon_gear()),
+    "menu": ("Skills", icon_menu()),
     "daily": ("Skills", icon_calendar()),
     "graphs": ("Skills", icon_graphs()),
     "food": ("Skills", icon_food()),

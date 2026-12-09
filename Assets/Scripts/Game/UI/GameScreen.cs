@@ -178,7 +178,7 @@ namespace Rovlem.Unity.UI
             dailyButton.Add(dailyBadge);
             TopIcon(icons, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             // Portrait only (USS): name, total level, Save and Profiles move into this menu so the bar fits two rows.
-            TopIcon(icons, Art.Skill("settings"), "Menu", OpenMenu).AddToClassList("top-menu");
+            TopIcon(icons, Art.Skill("menu"), "Menu", OpenMenu).AddToClassList("top-menu");
             top.Add(icons);
 
             var who = Ui.Div("topbar-right");
