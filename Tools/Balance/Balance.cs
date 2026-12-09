@@ -77,6 +77,7 @@ static class Balance
             if (it.Id == ItemIds.Coins) uses.Add("shop");
             if (it.Equip != null) uses.Add("gear (" + it.Equip.Slot + ")");
             foreach (var u in c.UpgradeList) foreach (var m in u.Materials) if (m.ItemId == it.Id && !uses.Contains("tools")) uses.Add("tools");
+            foreach (var sp in c.SpellList) foreach (var g in sp.Glyphs) if (g.ItemId == it.Id) uses.Add("spell " + sp.Id);
             if (it.Totem != null) uses.Add("totem (+" + Format.Percent(it.Totem.XpBonus) + " xp)");
             Console.WriteLine("{0,-12} {1,5}g  {2}", it.Id, it.SellValue, uses.Count == 0 ? "SELL ONLY" : string.Join(", ", uses.ToArray()));
         }

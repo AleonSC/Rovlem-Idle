@@ -29,13 +29,13 @@ namespace Rovlem
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
                 new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02) };
-            // Bark: what Inscription writes glyphs on. Birch (low) and Silverbark (high) have their own trees and are
-            // used as they are. Every other tree sometimes drops Basic Bark, which Crafting turns into Inscription Bark
-            // (the middle tier). Better bark makes more glyphs per action (Barks).
+            // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
+            // Basic Bark, which Crafting turns into Inscription Bark. Either writes the basic glyphs (Inscription Bark
+            // makes more per action). Silverbark, from its own tree, binds glyphs into combination glyphs.
             Item(c, "bark_birch", "Birch Bark", ItemCategory.Resource, 3);
             Item(c, "bark_basic", "Basic Bark", ItemCategory.Resource, 4);
             Item(c, "bark_inscription", "Inscription Bark", ItemCategory.Resource, 7);
-            Item(c, "bark_silver", "Silverbark", ItemCategory.Resource, 40);
+            Item(c, "bark_silver", "Silverbark", ItemCategory.Resource, 20);
             Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
@@ -89,10 +89,10 @@ namespace Rovlem
             Node(wc, "tree_birch", "Birch Tree", 5, 3.5, 12, "bark_birch"); // only birch bark: the low tier for Inscription
             Node(wc, "tree_oak", "Oak Tree", 15, 4.0, 15, "log_oak");
             Node(wc, "tree_willow", "Willow Tree", 30, 5.0, 22, "log_willow");
+            Node(wc, "tree_silverbark", "Silverbark Tree", 35, 5.0, 25, "bark_silver"); // only silverbark: for combination glyphs
             Node(wc, "tree_maple", "Maple Tree", 45, 5.5, 30, "log_maple");
             var yew = Node(wc, "tree_yew", "Yew Tree", 60, 6.5, 45, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
-            Node(wc, "tree_silverbark", "Silverbark Tree", 70, 7.0, 55, "bark_silver"); // only silverbark: the high tier
             Node(wc, "tree_ironwood", "Ironwood Tree", 75, 7.5, 62, "log_ironwood");
             var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 8.5, 85, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
@@ -184,7 +184,7 @@ namespace Rovlem
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
             CraftingRecipes(c, crafting);
 
-            // ---- Inscription: writes magic glyphs on bark. Any bark works; better bark gives more glyphs ----
+            // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
@@ -608,54 +608,75 @@ namespace Rovlem
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
         }
 
-        /// <summary>Bark Inscription can use, worst first, and how many glyphs each makes per action.</summary>
+        /// <summary>Bark the basic glyphs can use, worst first, and how many glyphs each makes per action.</summary>
         public static readonly MaterialOption[] Barks = {
-            new MaterialOption("bark_birch", 1), new MaterialOption("bark_inscription", 2), new MaterialOption("bark_silver", 4) };
+            new MaterialOption("bark_birch", 1), new MaterialOption("bark_inscription", 2) };
 
         /// <summary>Chance every log tree drops Basic Bark per action.</summary>
         public const double BasicBarkChance = 0.05;
 
         /// <summary>
-        /// Magic spells, one per glyph: a boost for the Magic style. Each cast uses a few base glyphs plus one of its own
-        /// element, and adds a flat max hit and accuracy bonus to your staff.
+        /// Magic spells, one per glyph: a boost for the Magic style. Each cast uses one glyph of its own element plus one
+        /// supporting glyph (Air Bolt needs only air), and adds a flat max hit and accuracy bonus to your staff.
         /// </summary>
         static void MagicSpells(GameContent c)
         {
             foreach (var s in new[] {
-                new { Id = "air_bolt", N = "Air Bolt", Lvl = 1, Max = 4, Acc = 4, Base = "air", BaseN = 1, Own = "" },
-                new { Id = "water_bolt", N = "Water Bolt", Lvl = 10, Max = 8, Acc = 8, Base = "air", BaseN = 1, Own = "water" },
-                new { Id = "earth_bolt", N = "Earth Bolt", Lvl = 20, Max = 12, Acc = 12, Base = "air", BaseN = 1, Own = "earth" },
-                new { Id = "fire_bolt", N = "Fire Bolt", Lvl = 30, Max = 18, Acc = 16, Base = "air", BaseN = 2, Own = "fire" },
-                new { Id = "storm_blast", N = "Storm Blast", Lvl = 45, Max = 26, Acc = 20, Base = "air", BaseN = 2, Own = "storm" },
-                new { Id = "frost_blast", N = "Frost Blast", Lvl = 60, Max = 34, Acc = 24, Base = "water", BaseN = 2, Own = "frost" },
-                new { Id = "void_wave", N = "Void Wave", Lvl = 75, Max = 44, Acc = 28, Base = "earth", BaseN = 2, Own = "void" },
-                new { Id = "soul_surge", N = "Soul Surge", Lvl = 90, Max = 56, Acc = 32, Base = "fire", BaseN = 2, Own = "soul" } })
+                new { Id = "air_bolt", N = "Air Bolt", Lvl = 1, Max = 4, Acc = 4, Base = "", Own = "air" },
+                new { Id = "water_bolt", N = "Water Bolt", Lvl = 8, Max = 6, Acc = 6, Base = "air", Own = "water" },
+                new { Id = "earth_bolt", N = "Earth Bolt", Lvl = 15, Max = 8, Acc = 8, Base = "air", Own = "earth" },
+                new { Id = "fire_bolt", N = "Fire Bolt", Lvl = 22, Max = 11, Acc = 10, Base = "air", Own = "fire" },
+                new { Id = "dust_blast", N = "Dust Blast", Lvl = 35, Max = 15, Acc = 13, Base = "air", Own = "dust" },
+                new { Id = "mud_blast", N = "Mud Blast", Lvl = 40, Max = 18, Acc = 15, Base = "earth", Own = "mud" },
+                new { Id = "storm_blast", N = "Storm Blast", Lvl = 45, Max = 21, Acc = 17, Base = "air", Own = "storm" },
+                new { Id = "smoke_blast", N = "Smoke Blast", Lvl = 50, Max = 24, Acc = 19, Base = "fire", Own = "smoke" },
+                new { Id = "steam_blast", N = "Steam Blast", Lvl = 55, Max = 28, Acc = 21, Base = "water", Own = "steam" },
+                new { Id = "magma_blast", N = "Magma Blast", Lvl = 65, Max = 34, Acc = 24, Base = "fire", Own = "magma" },
+                new { Id = "void_wave", N = "Void Wave", Lvl = 75, Max = 42, Acc = 28, Base = "smoke", Own = "void" },
+                new { Id = "soul_surge", N = "Soul Surge", Lvl = 90, Max = 56, Acc = 32, Base = "magma", Own = "soul" } })
             {
                 var sp = c.AddSpell(new SpellDef { Id = s.Id, Name = s.N, Level = s.Lvl, MaxHit = s.Max, Accuracy = s.Acc });
-                sp.Glyphs.Add(new ItemStack("glyph_" + s.Base, s.BaseN));
-                if (s.Own != "") sp.Glyphs.Add(new ItemStack("glyph_" + s.Own, 1));
+                if (s.Base != "") sp.Glyphs.Add(new ItemStack("glyph_" + s.Base, 1));
+                sp.Glyphs.Add(new ItemStack("glyph_" + s.Own, 1));
             }
         }
 
         /// <summary>
-        /// Inscription: one glyph per level band. Each takes bark (more for higher glyphs) and the player picks which
-        /// bark on the card; the bark sets how many glyphs one action makes (Barks). XP is per action, not per glyph.
+        /// Inscription in three tiers. Basic glyphs (Air, Water, Earth, Fire) take one bark of the player's pick (Barks:
+        /// better bark, more glyphs). Combination glyphs bind two basic glyphs with Silverbark, and the top glyphs (Void,
+        /// Soul) bind two combination glyphs with Silverbark. Every binding uses 1 Silverbark + 2 of each glyph for 2.
+        /// XP is per action, not per glyph.
         /// </summary>
         static void InscriptionRecipes(GameContent c, SkillDef inscription)
         {
             foreach (var g in new[] {
-                new { Id = "air", N = "Air", Lvl = 1, Bark = 1, Sec = 2.5, Xp = 6.0, Value = 4 },
-                new { Id = "water", N = "Water", Lvl = 10, Bark = 1, Sec = 2.5, Xp = 10.0, Value = 6 },
-                new { Id = "earth", N = "Earth", Lvl = 20, Bark = 1, Sec = 3.0, Xp = 15.0, Value = 9 },
-                new { Id = "fire", N = "Fire", Lvl = 30, Bark = 2, Sec = 3.0, Xp = 22.0, Value = 14 },
-                new { Id = "storm", N = "Storm", Lvl = 45, Bark = 2, Sec = 3.5, Xp = 32.0, Value = 22 },
-                new { Id = "frost", N = "Frost", Lvl = 60, Bark = 2, Sec = 3.5, Xp = 44.0, Value = 32 },
-                new { Id = "void", N = "Void", Lvl = 75, Bark = 3, Sec = 4.0, Xp = 60.0, Value = 50 },
-                new { Id = "soul", N = "Soul", Lvl = 90, Bark = 3, Sec = 4.5, Xp = 80.0, Value = 78 } })
+                new { Id = "air", N = "Air", Lvl = 1, Sec = 2.5, Xp = 6.0, Value = 4, A = "", B = "" },
+                new { Id = "water", N = "Water", Lvl = 5, Sec = 2.5, Xp = 8.0, Value = 5, A = "", B = "" },
+                new { Id = "earth", N = "Earth", Lvl = 10, Sec = 2.5, Xp = 10.0, Value = 6, A = "", B = "" },
+                new { Id = "fire", N = "Fire", Lvl = 15, Sec = 2.5, Xp = 12.0, Value = 7, A = "", B = "" },
+                new { Id = "dust", N = "Dust", Lvl = 30, Sec = 3.5, Xp = 30.0, Value = 24, A = "air", B = "earth" },
+                new { Id = "mud", N = "Mud", Lvl = 35, Sec = 3.5, Xp = 34.0, Value = 27, A = "water", B = "earth" },
+                new { Id = "storm", N = "Storm", Lvl = 40, Sec = 3.5, Xp = 38.0, Value = 28, A = "air", B = "water" },
+                new { Id = "smoke", N = "Smoke", Lvl = 45, Sec = 3.5, Xp = 42.0, Value = 30, A = "air", B = "fire" },
+                new { Id = "steam", N = "Steam", Lvl = 50, Sec = 3.5, Xp = 46.0, Value = 33, A = "water", B = "fire" },
+                new { Id = "magma", N = "Magma", Lvl = 60, Sec = 4.0, Xp = 55.0, Value = 36, A = "earth", B = "fire" },
+                new { Id = "void", N = "Void", Lvl = 75, Sec = 4.5, Xp = 80.0, Value = 75, A = "smoke", B = "dust" },
+                new { Id = "soul", N = "Soul", Lvl = 90, Sec = 5.0, Xp = 110.0, Value = 90, A = "storm", B = "magma" } })
             {
                 var it = Item(c, "glyph_" + g.Id, g.N + " Glyph", ItemCategory.Misc, g.Value);
-                var n = Recipe(inscription, "inscribe_" + g.Id, it.Name, g.Lvl, g.Sec, g.Xp, it.Id, new ItemStack(Barks[0].ItemId, g.Bark));
-                n.Materials.AddRange(Barks);
+                if (g.A == "")
+                {
+                    var n = Recipe(inscription, "inscribe_" + g.Id, it.Name, g.Lvl, g.Sec, g.Xp, it.Id, new ItemStack(Barks[0].ItemId, 1));
+                    n.Materials.AddRange(Barks);
+                    n.Group = "Basic glyphs";
+                }
+                else
+                {
+                    var n = Recipe(inscription, "inscribe_" + g.Id, it.Name, g.Lvl, g.Sec, g.Xp, it.Id, new ItemStack("bark_silver", 1),
+                        new ItemStack("glyph_" + g.A, 2), new ItemStack("glyph_" + g.B, 2));
+                    n.Outputs[0] = new Drop(it.Id, 2, 2);
+                    n.Group = g.Lvl >= 75 ? "Top glyphs" : "Combination glyphs";
+                }
             }
         }
 

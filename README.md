@@ -48,7 +48,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     style) and gear defence, whatever you hold.
   - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): optional for Magic. Pick one on the Combat panel (shown while
     a staff is worn); each attack then uses its glyphs and adds a flat max hit (before ×1.25 and talents) and
-    accuracy bonus. Air Bolt (1, +4/+4) to Soul Surge (90, +56/+32). Out of glyphs you keep fighting with the plain
+    accuracy bonus. 12 spells, one per glyph: Air Bolt (1, +4/+4, 1 air) to Soul Surge (90, +56/+32); each uses one
+    glyph of its element plus one supporting glyph. Out of glyphs you keep fighting with the plain
     staff (`Game.SpellOut` toasts once). Saved as `combat.spell`.
   - **Skill trees** (`Talents.cs`, drawn by `SkillTree.cs`): shown on the Melee, Ranged and Magic pages in the
     sidebar, and as a popup from the style chips in Combat. One per style, 9 talents in three
@@ -108,10 +109,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
-- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Maple (45), Yew (60), Silverbark (70),
-  Ironwood (75), Elderwood (90). Birch gives only Birch Bark (low tier) and Silverbark only Silverbark (high tier);
-  every log tree has the same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1)
-  turns into Inscription Bark (middle tier) for Crafting XP.
+- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
+  Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
+  same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
+  for Crafting XP.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
   Wild Berries: food, heals 150), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 750), Flax Field (50, 3-5 flax). Flax → Bowstring (Crafting) → every bow. The foods need no cooking but
@@ -121,10 +122,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     30% / 20% (Flax Field); both shrink evenly with that plant's mastery and are 0 from mastery 50
     (`GameRules.ForageCleanMastery`). XP and mastery are given either way. Node cards show the live odds; the wiki
     node page has a Picking section. Counted as `skill.junk.*` / `skill.fails.foraging` (Statistics → General).
-- **Inscription** (processing, `ContentDb.InscriptionRecipes`): writes glyphs on bark. Air (1), Water (10),
-  Earth (20), Fire (30), Storm (45), Frost (60), Void (75), Soul (90); higher glyphs take 2-3 bark per action.
-  **Any bark works**: the player picks one on the recipe card, and better bark makes more glyphs per action
-  (birch 1, inscription bark 2, silverbark 4; `ContentDb.Barks`). XP is per action. Glyphs feed Magic spells.
+- **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
+  - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
+    Inscription Bark (2) on the card (`ContentDb.Barks`).
+  - **Combination**: 1 Silverbark + 2 each of two basic glyphs make 2: Dust (30, air+earth), Mud (35, water+earth),
+    Storm (40, air+water), Smoke (45, air+fire), Steam (50, water+fire), Magma (60, earth+fire).
+  - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
+  - XP is per action. Glyphs feed Magic spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
