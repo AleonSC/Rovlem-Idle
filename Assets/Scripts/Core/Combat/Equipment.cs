@@ -17,7 +17,9 @@ namespace Rovlem
         public int Strength;
         public int Defence;
         /// <summary>Weapons: the combat style it fights with (Melee, Ranged or Magic), whose level it needs.
-        /// Armour and jewellery: null, they need <see cref="Level"/> in any one style (<see cref="CombatStyle.Level"/>).</summary>
+        /// Armour: the style it is made for (plate Melee, leather Ranged, robes Magic) or null; its accuracy and max hit
+        /// only count while you fight with that style (<see cref="Gear.Counts"/>), its defence always. Armour and
+        /// jewellery need <see cref="Level"/> in any one style (<see cref="CombatStyle.Level"/>).</summary>
         public string SkillId;
         public int Level = 1;
     }
@@ -40,19 +42,36 @@ namespace Rovlem
             return s.Equipment.TryGetValue(slot, out id) ? id : null;
         }
 
-        public static GearTotals Totals(GameContent c, GameState s)
+        /// <summary>Totals for the style you fight with now (<see cref="CombatStyle.Of"/>).</summary>
+        public static GearTotals Totals(GameContent c, GameState s) { return Totals(c, s, CombatStyle.Of(c, s)); }
+
+        /// <summary>Everything worn, added up for one style: armour made for another style only adds its defence.</summary>
+        public static GearTotals Totals(GameContent c, GameState s, string style)
         {
             var t = new GearTotals();
             foreach (var kv in s.Equipment)
             {
                 var it = c.Item(kv.Value);
                 if (it == null || it.Equip == null) continue;
-                t.Accuracy += it.Equip.Accuracy;
-                t.Strength += it.Equip.Strength;
+                if (Counts(it.Equip, style))
+                {
+                    t.Accuracy += it.Equip.Accuracy;
+                    t.Strength += it.Equip.Strength;
+                }
                 t.Defence += it.Equip.Defence;
             }
             return t;
         }
+
+        /// <summary>True if the piece's accuracy and max hit count for this style: weapons and any-style pieces always,
+        /// style armour only for its own style.</summary>
+        public static bool Counts(EquipStats e, string style)
+        {
+            return e.Slot == EquipSlot.Weapon || e.SkillId == null || e.SkillId == style;
+        }
+
+        /// <summary>The style an armour piece is made for, or null (weapons and any-style pieces).</summary>
+        public static string ArmourStyle(EquipStats e) { return e == null || e.Slot == EquipSlot.Weapon ? null : e.SkillId; }
 
         /// <summary>Null if the item can be worn at your levels, else why not. Doesn't look at the bank.</summary>
         public static string CanWear(GameContent c, GameState s, string itemId)
@@ -60,7 +79,7 @@ namespace Rovlem
             var it = c.Item(itemId);
             if (it == null || it.Equip == null) return "Can't be worn";
             var e = it.Equip;
-            int have = e.SkillId != null ? s.Level(e.SkillId) : CombatStyle.Level(s);
+            int have = e.Slot == EquipSlot.Weapon ? s.Level(e.SkillId) : CombatStyle.Level(s);
             return have < e.Level ? "Requires " + Requirement(c, e) : null;
         }
 
@@ -68,11 +87,18 @@ namespace Rovlem
         public static string Requirement(GameContent c, EquipStats e)
         {
             var sk = c.Skill(e.SkillId);
-            return (e.SkillId == null ? CombatStyle.AnyName(c) : sk != null ? sk.Name : e.SkillId) + " level " + e.Level;
+            return (e.Slot != EquipSlot.Weapon ? CombatStyle.AnyName(c) : sk != null ? sk.Name : e.SkillId) + " level " + e.Level;
         }
 
         /// <summary>How good a piece is, to pick the best one per slot (max hit counts double: it's worth more per point).</summary>
         public static int Score(EquipStats e) { return e == null ? 0 : e.Accuracy + e.Strength * 2 + e.Defence; }
+
+        /// <summary><see cref="Score(EquipStats)"/> for one style: armour made for another style scores only its defence.</summary>
+        public static int Score(EquipStats e, string style)
+        {
+            if (e == null) return 0;
+            return Counts(e, style) ? Score(e) : e.Defence;
+        }
 
         /// <summary>Short stat line: "+22 accuracy · +11 max hit · +14 defence".</summary>
         public static string Describe(EquipStats e)
@@ -82,6 +108,15 @@ namespace Rovlem
             if (e.Strength != 0) parts.Add("+" + e.Strength + " max hit");
             if (e.Defence != 0) parts.Add("+" + e.Defence + " defence");
             return string.Join("  ·  ", parts.ToArray());
+        }
+
+        /// <summary><see cref="Describe(EquipStats)"/> plus, for style armour, which style its accuracy and max hit need.</summary>
+        public static string Describe(GameContent c, EquipStats e)
+        {
+            string style = ArmourStyle(e);
+            if (style == null || (e.Accuracy == 0 && e.Strength == 0)) return Describe(e);
+            var sk = c.Skill(style);
+            return Describe(e) + "\nAccuracy and max hit only with " + (sk != null ? sk.Name : style);
         }
 
         public static string SlotName(EquipSlot slot) { return slot.ToString(); }

@@ -93,18 +93,20 @@ namespace Rovlem
         }
 
         /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.
-        /// A worn weapon is only replaced by one of its own style, so "Equip best" never switches how you fight.</summary>
+        /// A worn weapon is only replaced by one of its own style, so "Equip best" never switches how you fight, and
+        /// armour is scored for that style (<see cref="Gear.Score(EquipStats, string)"/>).</summary>
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
+            string fight = CombatStyle.Of(Content, State);
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
                 if (it == null || it.Equip == null || it.Equip.Slot != slot || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
-                if (best == null || Gear.Score(it.Equip) > Gear.Score(best.Equip)) best = it;
+                if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
             }
             return best;
         }
