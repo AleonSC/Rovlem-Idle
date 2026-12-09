@@ -582,15 +582,36 @@ def icon_fish():
 
 
 def icon_anvil():
+    """Smithing: a cross-peen hammer raised over a glowing bar on the anvil, sparks flying."""
     iron = hexc("#6f7680")
+    wood, wood_dark, wood_light = hexc("#7a5130"), hexc("#5a3b1f"), hexc("#a8774a")
+    steel, steel_dark, steel_light = hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0")
 
     def draw(c):
         c.poly([(0.10, 0.40), (0.80, 0.40), (0.92, 0.30), (0.92, 0.48), (0.70, 0.56), (0.30, 0.56), (0.10, 0.50)], iron)
         c.poly([(0.10, 0.40), (0.80, 0.40), (0.92, 0.30), (0.20, 0.30)], shade(iron, 1.3))
         c.rect(0.38, 0.56, 0.62, 0.74, shade(iron, 0.8))
         c.poly([(0.24, 0.88), (0.32, 0.74), (0.68, 0.74), (0.76, 0.88)], shade(iron, 0.7))
-        c.line([(0.52, 0.30), (0.78, 0.06)], hexc("#7a5130"), 0.05)  # hammer
-        c.line([(0.40, 0.14), (0.58, 0.28)], hexc("#a9b0ba"), 0.10)
+        c.rect(0.22, 0.34, 0.54, 0.40, hexc("#e8822f"))  # hot bar
+        c.rect(0.26, 0.35, 0.50, 0.38, hexc("#f6d04a"))
+        for x, y, r in ((0.22, 0.22, 0.025), (0.14, 0.30, 0.02), (0.30, 0.16, 0.02), (0.18, 0.14, 0.015)):
+            c.rect(x - r, y - r, x + r, y + r, hexc("#f6d04a"))  # sparks
+
+        # Hammer in a local frame: u runs up the handle from the grip, v across it.
+        (gx, gy), a, n = (0.60, 0.86), math.radians(-60), 0.58
+        ca, sa = math.cos(a), math.sin(a)
+
+        def T(pts, k=1.0):  # k scales head shapes about the handle's end
+            return [(gx + uu * ca - vv * sa, gy + uu * sa + vv * ca) for uu, vv in ((n + (u - n) * k, v * k) for u, v in pts)]
+
+        c.line(T([(0, 0), (n, 0)]), wood, 0.085)
+        c.line(T([(0.04, -0.02), (n - 0.04, -0.02)]), wood_light, 0.02)
+        c.poly(T([(-0.02, -0.05), (0.06, -0.05), (0.06, 0.05), (-0.02, 0.05)]), wood_dark)  # grip wrap
+        k = 1.45
+        c.poly(T([(n - 0.08, -0.16), (n + 0.08, -0.16), (n + 0.08, 0.02), (n + 0.05, 0.20), (n - 0.05, 0.20), (n - 0.08, 0.02)], k), steel)
+        c.poly(T([(n + 0.02, -0.16), (n + 0.08, -0.16), (n + 0.08, 0.02), (n + 0.05, 0.20), (n + 0.01, 0.20)], k), steel_dark)
+        c.poly(T([(n - 0.09, -0.19), (n + 0.09, -0.19), (n + 0.09, -0.14), (n - 0.09, -0.14)], k), steel_light)  # face
+        c.line(T([(n - 0.06, -0.12), (n - 0.04, 0.16)], k), steel_light, 0.02)
     return draw
 
 
