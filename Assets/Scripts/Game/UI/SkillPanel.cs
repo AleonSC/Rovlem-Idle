@@ -361,7 +361,7 @@ namespace Rovlem.Unity.UI
 
                 if (node.Inputs.Count > 0)
                 {
-                    // Needs box: a "Needs ▾" header (click to fold; open by default, the choice is saved) over one line per input,
+                    // Needs box: a "Needs ▾" header (click to fold; closed by default, the choice is saved) over one line per input,
                     // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
                     var needs = Ui.Div("node-needs");
                     var head = Ui.Div("row", "loot-head", "node-needs-head");
@@ -370,7 +370,7 @@ namespace Rovlem.Unity.UI
                     needs.Add(head);
                     var needList = Ui.Div("node-needs-list");
                     needs.Add(needList);
-                    Fold(needs, head, "fold.needs/" + node.Id, true);
+                    Fold(needs, head, "fold.needs/" + node.Id);
                     head.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // a header click shouldn't start/stop the card's action
                     needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                     var content = panel.game.Content;
