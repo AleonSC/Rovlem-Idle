@@ -6,7 +6,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Small "+3 Oak Logs" popups in a corner for every item gained (<see cref="Game.ItemGained"/>). A repeat of an
+    /// Small "+3 Oak Logs" popups in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
     /// item still on screen bumps its count and restarts its timer instead of adding a row.
     /// </summary>
     public sealed class GainFeed : Panel
@@ -26,7 +26,7 @@ namespace Rovlem.Unity.UI
         readonly List<Row> live = new List<Row>();
         Game game;
 
-        public GainFeed() : base("gain-feed") { Root.pickingMode = PickingMode.Ignore; }
+        public GainFeed() : base("gain-feed") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
 
         public void Bind(Game g)
         {
@@ -89,6 +89,13 @@ namespace Rovlem.Unity.UI
             return new Row { El = el, Count = count, ItemId = itemId };
         }
 
-        public override void Refresh() { }
+        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr" };
+
+        /// <summary>Follows the corner chosen in Settings.</summary>
+        public override void Refresh()
+        {
+            int c = Settings.GainPopupCorner;
+            for (int i = 0; i < CornerClasses.Length; i++) Root.EnableInClassList(CornerClasses[i], i == c);
+        }
     }
 }

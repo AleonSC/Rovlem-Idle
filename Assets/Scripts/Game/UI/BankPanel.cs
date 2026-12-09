@@ -63,8 +63,6 @@ namespace Rovlem.Unity.UI
             public VisualElement Root;
             public Label Count;
             public VisualElement Lock;
-            /// <summary>Quick "Search all" on searchable items (bird nests); null on other tiles.</summary>
-            public VisualElement Search;
         }
 
         public BankPanel(Game game, Toasts toasts, Action<string> openWiki = null) : base("panel", "bank-panel")
@@ -352,7 +350,6 @@ namespace Rovlem.Unity.UI
                 bool isLocked = game.State.LockedItems.Contains(id);
                 tile.Root.EnableInClassList("locked", isLocked);
                 Ui.Show(tile.Lock, isLocked);
-                if (tile.Search != null) Ui.Show(tile.Search, !ghost);
                 tile.Root.EnableInClassList("selected", id == selectedId);
                 order.Add(tile.Root);
             }
@@ -401,23 +398,6 @@ namespace Rovlem.Unity.UI
             tile.Root.Add(tile.Count);
             tile.Lock = LockIcon("item-lock");
             tile.Root.Add(tile.Lock);
-            if (item != null && item.Contents != null)
-            {
-                // Search every one in one click, without opening the item (the tile's own click still selects it).
-                var search = new Button { text = "Search" };
-                search.AddToClassList("btn");
-                search.AddToClassList("btn-primary");
-                search.AddToClassList("tile-search");
-                search.RegisterCallback<ClickEvent>(e =>
-                {
-                    e.StopPropagation();
-                    toasts.Search(game, id, game.State.Bank.Count(id));
-                    dirty = detailDirty = true;
-                });
-                HoverCard.Hint(search, "Search all your " + item.Name + "s");
-                tile.Search = search;
-                tile.Root.Add(search);
-            }
             tile.Root.RegisterCallback<ClickEvent>(e => TileClicked(id));
             return tile;
         }
