@@ -43,7 +43,8 @@ namespace UnityEngine
     public enum CameraClearFlags { Skybox, SolidColor, Depth, Nothing }
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
     public class MonoBehaviour : Behaviour { }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; }
+    public static class QualitySettings { public static int vSyncCount; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; public static int targetFrameRate; }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -186,12 +187,14 @@ namespace UnityEngine.UIElements
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
+    [System.Flags] public enum UsageHints { None = 0, DynamicTransform = 1, GroupTransform = 2 }
     public class FocusOutEvent : EventBase<FocusOutEvent> { }
     public interface IVisualElementScheduledItem { }
     public interface IVisualElementScheduler { IVisualElementScheduledItem Execute(System.Action a); }
     public class VisualElement
     {
         public IVisualElementScheduler schedule;
+        public UsageHints usageHints;
         public string name; // no "tooltip": Unity only shows it in the editor, so the UI uses HoverCard.Hint
         public void Focus() { }
         public bool enabledSelf;

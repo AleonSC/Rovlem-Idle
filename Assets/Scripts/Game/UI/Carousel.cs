@@ -27,7 +27,7 @@ namespace Rovlem.Unity.UI
         bool horizontal, scrollable, moreBefore, moreAfter, firstState = true;
         float lastLength, lastView, max;
         int wheels, drags;
-        float offset, target;
+        float offset, target, placed = float.NaN;
         bool pressing;
         int pointerId = -1;
         float pressPos, pressCross, pressOffset, lastPos, lastTime, velocity;
@@ -65,6 +65,7 @@ namespace Rovlem.Unity.UI
             AddToClassList("carousel");
             foreach (var c in classes) AddToClassList(c);
             track = Ui.Div("carousel-track");
+            track.usageHints = UsageHints.DynamicTransform; // scrolled by transform: no relayout or re-tessellation
             hierarchy.Add(track);
 
             fadeStart = Ui.Div("carousel-fade", "fade-start");
@@ -109,6 +110,7 @@ namespace Rovlem.Unity.UI
             Art.Set(chevronEndIcon, Art.Load("Ui", on ? "chevron_right" : "chevron_down"));
             Step = on ? 390f : 150f;
             offset = target = 0;
+            placed = float.NaN;
         }
 
         /// <summary>Jump back to the start (e.g. when a new page opens).</summary>
@@ -253,8 +255,13 @@ namespace Rovlem.Unity.UI
 
         void Place()
         {
-            if (horizontal) { track.style.left = -Mathf.Round(offset); track.style.top = 0; }
-            else { track.style.top = -Mathf.Round(offset); track.style.left = 0; }
+            // Translate, not top/left: moving by layout would relayout the whole list every frame it scrolls.
+            float px = -Mathf.Round(offset);
+            if (px != placed)
+            {
+                placed = px;
+                track.style.translate = horizontal ? new Translate(px, 0) : new Translate(0, px);
+            }
             bool before = offset > 1, after = offset < max - 1;
             if (firstState || before != moreBefore || after != moreAfter)
             {
