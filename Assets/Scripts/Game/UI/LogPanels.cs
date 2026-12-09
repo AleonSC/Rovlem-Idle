@@ -145,6 +145,7 @@ namespace Rovlem.Unity.UI
         readonly Bar bar;
         readonly VisualElement body;
         readonly VisualElement detail;
+        readonly DetailSheet sheet;
         int builtFound = -1;
         string selected;
         float nextCheck;
@@ -158,8 +159,9 @@ namespace Rovlem.Unity.UI
             body = Ui.Div("log-body");
             scroll.Add(body);
             split.Add(scroll);
-            detail = Ui.Div("card", "item-detail");
-            split.Add(detail);
+            sheet = new DetailSheet("card", "item-detail");
+            detail = sheet.Content;
+            split.Add(sheet.Root);
             Root.Add(split);
         }
 
@@ -230,6 +232,7 @@ namespace Rovlem.Unity.UI
         void Select(string key)
         {
             selected = key;
+            sheet.Open(true);
             BuildDetail();
         }
 
@@ -237,7 +240,7 @@ namespace Rovlem.Unity.UI
         {
             detail.Clear();
             var st = game.State;
-            if (selected == null) { detail.Add(Ui.Text("Select an entry", "dim")); return; }
+            if (selected == null) { sheet.Open(false); detail.Add(Ui.Text("Select an entry", "dim")); return; }
             string kind = selected.Substring(0, selected.IndexOf(':'));
             string id = selected.Substring(kind.Length + 1);
 
