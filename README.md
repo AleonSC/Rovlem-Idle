@@ -114,7 +114,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
-    a worn weapon is only swapped for one of the same style). Click a slot to take the item off.
+    a worn weapon is only swapped for one of the same style, and empty hands only take a weapon whose arrows or glyphs
+    the bank holds). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
   - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and Combat (one set for every
     style), keeps its own gear in 3 loadouts. Starting an action puts on its skill's set in that set's active loadout

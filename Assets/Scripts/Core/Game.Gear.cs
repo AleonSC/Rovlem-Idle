@@ -212,7 +212,8 @@ namespace Rovlem
 
         /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.
         /// A worn weapon is only replaced by one of its own style, so "Equip best" never switches how you fight, and
-        /// armour is scored for that style (<see cref="Gear.Score(EquipStats, string)"/>).</summary>
+        /// armour is scored for that style (<see cref="Gear.Score(EquipStats, string)"/>). Empty hands only take a weapon
+        /// whose ammo the bank holds, so it never leaves you unable to fight.</summary>
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
@@ -225,9 +226,23 @@ namespace Rovlem
                 var it = Content.Item(st.ItemId);
                 if (it == null || it.Equip == null || it.Outfit != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
+                if (slot == EquipSlot.Weapon && style == null && !HasAmmoFor(it.Equip.SkillId)) continue;
                 if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
             }
             return best;
+        }
+
+        /// <summary>True if the bank holds what this style attacks with: arrows for Ranged, glyphs for a castable
+        /// spell for Magic. Melee (or a non-combat tool) needs nothing.</summary>
+        bool HasAmmoFor(string style)
+        {
+            if (style == SkillIds.Ranged) return Arrows.Best(Content, State) != null;
+            if (style == SkillIds.Magic)
+            {
+                var sp = Spells.Picked(Content, State);
+                return sp != null ? State.Bank.HasAll(sp.Glyphs) : Spells.BestCastable(Content, State) != null;
+            }
+            return true;
         }
 
         /// <summary>Wear the best item you can for every slot. Returns how many slots changed.</summary>
