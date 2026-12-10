@@ -57,6 +57,7 @@ static class Tests
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
         Run("Auto-eat raises FoodEaten", FoodEatenEvent);
+        Run("Fights left on food estimate", FoodFightsEstimate);
         Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
@@ -1261,6 +1262,28 @@ static class Tests
         g.State.PlayerHp = 1;
         PlayerHealth.AutoEat(g);
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
+    }
+
+    static void FoodFightsEstimate()
+    {
+        var g = NewGame(5);
+        var m = content.Monster("bandit");
+        Check(CombatFormulas.KillsOnFood(content, g.State, m) == 0, "no food, no fights on food");
+        // High levels, so the stats barely move over the test fight; moonray refills you, so nobody dies.
+        g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(20);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(40);
+        g.State.Bank.Add("moonray", 1000);
+        g.SetFood("moonray");
+        double taken = CombatFormulas.DamageTakenPerKill(content, g.State, m), lost = CombatFormulas.HpLostPerKill(content, g.State, m);
+        double regen = PlayerHealth.Max(g.State) * GameRules.HpRegenPerSecond * CombatFormulas.SecondsPerKill(content, g.State, m);
+        Check(taken > 0 && Math.Abs(lost - Math.Max(0, taken - regen)) < 1e-6, "HP lost = damage taken - regen: " + taken + " - " + regen);
+        if (lost > 0) Check(CombatFormulas.KillsOnFood(content, g.State, m) == Math.Floor(1000 * 2400 / lost), "kills = food healing / HP lost per kill");
+        string why;
+        g.StartCombat("bandit", out why);
+        g.Tick(900);
+        double kills = g.State.Stats.Get(Stat.Kills("bandit")), real = kills > 0 ? g.State.Stats.Get(Stat.DamageTaken) / kills : 0;
+        Check(kills > 20 && real > taken * 0.75 && real < taken * 1.33, "damage estimate near a real fight: " + kills + " kills, " + taken + " est vs " + real + " per kill");
+        Check(CombatFormulas.KillsOnFood(content, g.State, content.Monster("straw_dummy")) == double.PositiveInfinity, "regen out-heals the straw dummy");
     }
 
     static void MeleeTraining()

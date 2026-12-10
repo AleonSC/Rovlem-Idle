@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
@@ -6,16 +7,19 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Combat panel's food card: a big slot with the chosen food (sprite, stack count, heal), and Change (or the slot)
     /// opens a picker of icon tiles, the same foods as the top-bar <see cref="FoodWindow"/>, plus "No food".
-    /// Rules are in <see cref="Game.SetFood"/>.
+    /// Under the name: your HP bar (tick at the auto-eat line) and about how many fights of the current monster the
+    /// food lasts (<see cref="CombatFormulas.KillsOnFood"/>). Rules are in <see cref="Game.SetFood"/>.
     /// </summary>
     public sealed class FoodBox
     {
         public readonly VisualElement Root;
         readonly Game game;
         readonly VisualElement slot, slotArt, picker, tiles;
-        readonly Label slotCount, name, heal, status;
+        readonly Label slotCount, name, heal, fights, hpText, status;
+        readonly Bar hpBar;
         readonly Button change;
-        long stamp;
+        long stamp, hpStamp, fightsStamp;
+        float nextFights;
 
         public FoodBox(Game game)
         {
@@ -43,7 +47,20 @@ namespace Rovlem.Unity.UI
             name = Ui.Text("", "food-name");
             heal = Ui.Text("", "food-heal");
             info.Add(name);
-            info.Add(heal);
+            var line = Ui.Div("row", "food-line");
+            line.Add(heal);
+            fights = Ui.Text("", "food-fights");
+            HoverCard.Hint(fights, "About how many fights of this monster your food lasts, at your current stats");
+            line.Add(fights);
+            info.Add(line);
+            hpBar = new Bar("food-hp-bar", "tone-good");
+            var eatLine = Ui.Div("food-eat-tick");
+            eatLine.style.left = Length.Percent((float)(GameRules.AutoEatThreshold * 100));
+            hpBar.Add(eatLine);
+            HoverCard.Hint(hpBar, "Your HP. Food is eaten below the line (" + (int)(GameRules.AutoEatThreshold * 100) + "%)");
+            info.Add(hpBar);
+            hpText = Ui.Text("", "food-hp-text");
+            info.Add(hpText);
             main.Add(info);
             change = Ui.Btn("Change", Toggle, "btn-secondary", "btn-small", "food-change");
             main.Add(change);
@@ -75,6 +92,41 @@ namespace Rovlem.Unity.UI
         }
 
         public void Refresh()
+        {
+            RefreshHp();
+            RefreshFights();
+            RefreshFood();
+        }
+
+        void RefreshHp()
+        {
+            var st = game.State;
+            double max = PlayerHealth.Max(st);
+            hpBar.Set(PlayerHealth.Current(st) / max);
+            hpBar.EnableInClassList("tone-good", !PlayerHealth.IsLow(st));
+            hpBar.EnableInClassList("tone-danger", PlayerHealth.IsLow(st));
+            if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Changed(ref hpStamp)) Ui.SetText(hpText, "HP " + Ui.HpText(st));
+        }
+
+        /// <summary>Fights left on food vs the monster you're fighting (hidden when not fighting or no food). Twice a second.</summary>
+        void RefreshFights()
+        {
+            if (Time.unscaledTime < nextFights) return;
+            nextFights = Time.unscaledTime + 0.5f;
+            var c = game.Content;
+            var st = game.State;
+            var ca = game.CurrentAction as CombatAction;
+            bool food = c.Item(st.FoodItemId) != null && st.Bank.Count(st.FoodItemId) > 0;
+            double kills = ca != null && food ? CombatFormulas.KillsOnFood(c, st, ca.Monster) : -1;
+            if (!new Stamp().Add(kills).Add(ca != null ? ca.Monster : null).Changed(ref fightsStamp)) return;
+            Ui.Show(fights, kills >= 0);
+            if (kills < 0) return;
+            Ui.SetText(fights, double.IsInfinity(kills) ? "Regen keeps up vs " + ca.Monster.Name
+                : "~" + Format.Compact(kills) + (kills == 1 ? " fight" : " fights") + " left vs " + ca.Monster.Name);
+            fights.EnableInClassList("warn", !double.IsInfinity(kills) && kills < 10);
+        }
+
+        void RefreshFood()
         {
             var st = game.State;
             bool open = picker.ClassListContains("open");

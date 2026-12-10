@@ -1068,6 +1068,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .food-name { font-size: 17px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .food-heal { margin-top: 4px; font-size: 13px; color: var(--text-dim); white-space: normal; }
 .food-heal.good { color: var(--good); -unity-font-style: bold; }
+.food-line { align-items: center; flex-wrap: wrap; }
+.food-fights { margin: 4px 0 0 12px; font-size: 13px; color: var(--text-dim); }
+.food-fights.warn { color: var(--danger-light); -unity-font-style: bold; }
+.food-hp-bar { height: 10px; margin-top: 8px; overflow: visible; }
+.food-hp-bar > .bar-fill { border-radius: 4px; }
+.food-eat-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background-color: var(--text-dim); }
+.food-hp-text { margin-top: 3px; font-size: 11px; color: var(--text-dim); }
 .food-change { margin: 0; }
 .food-change.open { border-color: var(--gold); }
 .food-picker {

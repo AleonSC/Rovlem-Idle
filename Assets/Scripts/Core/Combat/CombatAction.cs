@@ -97,6 +97,37 @@ namespace Rovlem
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
         }
 
+        /// <summary>Average damage this monster deals you per kill at your current stats (its hits while it's alive).</summary>
+        public static double DamageTakenPerKill(GameContent c, GameState s, MonsterDef m)
+        {
+            double kill = SecondsPerKill(c, s, m);
+            if (double.IsInfinity(kill)) return double.PositiveInfinity;
+            double alive = Math.Max(0, kill - GameRules.MonsterRespawnSeconds);
+            return alive / MonsterAttackSeconds(c, s, m) * MonsterHitChance(c, s, m) * (1 + m.MaxHit) / 2.0;
+        }
+
+        /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what you regenerate
+        /// over the kill (respawn included). 0 if you out-heal it.</summary>
+        public static double HpLostPerKill(GameContent c, GameState s, MonsterDef m)
+        {
+            double taken = DamageTakenPerKill(c, s, m);
+            if (double.IsInfinity(taken)) return taken;
+            double regen = PlayerHealth.Max(s) * GameRules.HpRegenPerSecond * SecondsPerKill(c, s, m) * (1 + Talent(c, s, CombatStyle.Of(c, s), TalentEffect.Regen));
+            return Math.Max(0, taken - regen);
+        }
+
+        /// <summary>About how many kills of <paramref name="m"/> the chosen food in the bank lasts (whole).
+        /// Infinity if you don't lose HP there; 0 with no food.</summary>
+        public static double KillsOnFood(GameContent c, GameState s, MonsterDef m)
+        {
+            var food = c.Item(s.FoodItemId);
+            long n = food != null ? s.Bank.Count(food.Id) : 0;
+            if (n <= 0 || food.Heal <= 0) return 0;
+            double lost = HpLostPerKill(c, s, m);
+            if (lost <= 0) return double.PositiveInfinity;
+            return Math.Floor(n * (double)food.Heal / lost);
+        }
+
         /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill and half that to Hitpoints.</summary>
         public const double StyleXpPerDamage = 0.4;
         public const double HitpointsXpPerDamage = 0.2;
