@@ -296,6 +296,7 @@ namespace Rovlem.Unity.UI
             foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
             if (list.Count == 0) return;
             var row = Ui.Div("shop-strip");
+            row.EnableInClassList("single", list.Count == 1); // one tile: stays beside its heading in portrait
             var head = Ui.Div("shop-strip-head");
             head.Add(Ui.Text(title, "card-title"));
             head.Add(Ui.Text(hint, "dim", "small"));
