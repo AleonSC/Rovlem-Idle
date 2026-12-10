@@ -322,6 +322,14 @@ namespace Rovlem.Unity.UI
             public override void Refresh() { }
         }
 
+        /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
+        public bool CloseWindow()
+        {
+            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow, menuWindow, skillsSheet, moreSheet })
+                if (w != null && w.IsOpen) { w.Close(); return true; }
+            return false;
+        }
+
         /// <summary>Toggle one top-bar window and close the others.</summary>
         void OpenOnly(Window w)
         {

@@ -138,6 +138,16 @@ namespace Rovlem.Unity.UI
     /// </summary>
     public static class Popup
     {
+        /// <summary>Close the newest open popup under <paramref name="app"/> (Android back). False if none is open.</summary>
+        public static bool CloseTop(VisualElement app)
+        {
+            VisualElement top = null;
+            foreach (var c in app.Children()) if (c.ClassListContains("popup-layer")) top = c;
+            if (top == null) return false;
+            top.RemoveFromHierarchy();
+            return true;
+        }
+
         public static VisualElement Open(VisualElement from, string title, VisualElement body, params string[] classes)
         {
             var host = from;
@@ -146,7 +156,10 @@ namespace Rovlem.Unity.UI
             var dialog = Ui.Div("card", "modal", "popup");
             foreach (var c in classes) dialog.AddToClassList(c);
             dialog.Add(Ui.Text(title, "popup-title"));
-            dialog.Add(body);
+            // Scrolls once the dialog hits its max-height (short phone screens), so Close stays on screen.
+            var scroll = new Carousel("modal-scroll") { FitContent = true };
+            scroll.Add(body);
+            dialog.Add(scroll);
             dialog.Add(Ui.Btn("Close", () => layer.RemoveFromHierarchy(), "btn-ghost", "popup-close"));
             layer.Add(dialog);
             layer.RegisterCallback<ClickEvent>(e => { if (e.target == layer) layer.RemoveFromHierarchy(); });

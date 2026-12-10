@@ -39,6 +39,8 @@ namespace Rovlem.Unity.UI
             Switch(display, "Queue toasts", "Pop-ups when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
             Switch(display, "See-through pop-ups", "Pop-ups are faded and clicks pass through them. Off: click or swipe one to dismiss it.",
                 () => Settings.SeeThroughPopups, v => Settings.SeeThroughPopups = v);
+            if (Device.IsPhone)
+                Switch(display, "Lock to portrait", "Keep the game upright. Turn off to let it turn with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
             Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
             Choice(display, "Item pop-up position", "Where the item pop-ups appear. Right side: under the Buy card in the shop.", Settings.GainPopupCorners,
                 () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);

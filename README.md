@@ -24,14 +24,14 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
-| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages (Gathering, Processing, Combat) that explain each skill type; a skill page's Type row links to its topic. |
+| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Mastery (rules, milestones, your highest nodes; node pages' Mastery row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
@@ -59,6 +59,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it; Melee needs
     none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
     live and offline alike. Ammo is used hit or miss, after the damage roll.
+  - **Stances** (`Stances.cs`): picked per style in the Combat panel's abilities box. Melee: Faster (quicker, weaker),
+    Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Ranged:
+    Quick shot, Precision shot, Sniper shot (enemies attack 30% slower, you 15% slower). None picked = plain attacks.
   - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): what Magic attacks with. Pick one on the Combat panel (shown
     while a staff is worn); with none picked, starting a fight picks the best one the bank has glyphs for
     (`Spells.BestCastable`). Each attack uses its glyphs and adds a flat max hit (before ×1.25 and talents) and
@@ -357,6 +360,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   the About box. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid, and the tab editor is one line.
+  Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
+  cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
+  is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).

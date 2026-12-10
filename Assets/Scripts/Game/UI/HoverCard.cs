@@ -32,6 +32,7 @@ namespace Rovlem.Unity.UI
     {
         const float Delay = 0.25f;
         const float Offset = 18f;
+        const float LongPress = 0.45f;
         /// <summary>Until the card has been laid out (its width is in Rovlem.uss, .item-tooltip).</summary>
         const float FallbackWidth = 300f;
 
@@ -49,6 +50,9 @@ namespace Rovlem.Unity.UI
         static float showAt = -1;
         static Vector2 pointer;
         static bool shown;
+        // Touch: a long press shows the card (no hover on phones); lifting hides it and the click it would make is dropped,
+        // so reading a hint never acts (unequips, spends a point...).
+        static bool touchPress, swallowClick;
 
         /// <summary>Create the card on top of everything (called once by UiRoot). <paramref name="root"/> is the
         /// themed ".app" element, so the card follows the equipped colour theme.</summary>
@@ -120,7 +124,28 @@ namespace Rovlem.Unity.UI
             e.RegisterCallback<PointerEnterEvent>(ev => { Enter(e, what, ev.position); hintSource = hint; });
             e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e) { pointer = ev.position; if (shown) Place(); } });
             e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e) Hide(); });
-            e.RegisterCallback<PointerDownEvent>(ev => { if (target == e) Rearm(); }, TrickleDown.TrickleDown);
+            e.RegisterCallback<PointerDownEvent>(ev =>
+            {
+                if (ev.pointerType != "mouse")
+                {
+                    if (target != e) Enter(e, what, ev.position);
+                    hintSource = hint;
+                    touchPress = true;
+                    swallowClick = false;
+                    showAt = Time.unscaledTime + LongPress;
+                }
+                else { swallowClick = false; if (target == e) Rearm(); }
+            }, TrickleDown.TrickleDown);
+            e.RegisterCallback<PointerUpEvent>(ev =>
+            {
+                if (touchPress && target == e) Hide();
+            }, TrickleDown.TrickleDown);
+            e.RegisterCallback<ClickEvent>(ev =>
+            {
+                if (!swallowClick) return;
+                swallowClick = false;
+                ev.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
             return e;
         }
 
@@ -143,8 +168,11 @@ namespace Rovlem.Unity.UI
             Ui.Show(card, false);
         }
 
+        /// <summary>Drop the card, e.g. when a list starts scrolling under the finger.</summary>
         public static void Hide()
         {
+            if (touchPress && shown) swallowClick = true; // the finger was reading the card, not pressing the thing
+            touchPress = false;
             target = null;
             source = null;
             hintSource = null;
@@ -251,6 +279,7 @@ namespace Rovlem.Unity.UI
             float cw = float.IsNaN(card.layout.width) || card.layout.width <= 0 ? FallbackWidth : card.layout.width;
             float x = pointer.x + Offset, y = pointer.y + Offset;
             if (w > 0 && x + cw > w - 8) x = pointer.x - Offset - cw;
+            if (touchPress) y = pointer.y - Offset * 3 - ch; // above the finger, not under it
             if (h > 0 && y + ch > h - 8) y = Mathf.Max(8f, h - 8 - ch);
             card.style.left = Mathf.Max(8f, x);
             card.style.top = Mathf.Max(8f, y);

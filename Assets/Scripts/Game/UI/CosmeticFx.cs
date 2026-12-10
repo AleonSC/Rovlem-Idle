@@ -133,7 +133,7 @@ namespace Rovlem.Unity.UI
 
             bool glitch = KindOf(equipped[CosmeticSlot.Button]) == FxKind.Glitch;
             bool repaint = Now >= nextRepaint;
-            if (repaint) nextRepaint = Now + RepaintEvery;
+            if (repaint) nextRepaint = Now + (Application.isMobilePlatform ? RepaintEvery * 2 : RepaintEvery); // 10 Hz on phones
             for (int i = Live.Count - 1; i >= 0; i--)
             {
                 var fx = Live[i];
