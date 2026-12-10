@@ -3655,6 +3655,64 @@ OUTFITS = {
     "inscription": ("#6f86d6", "#e6dcc4", "hood"),
 }
 
+def skill_gloves(col, trim, emblem):
+    """Level 99 skill gloves (ContentDb.SkillGloves): a glove in the trade's colour, a gold cuff and the trade's emblem."""
+    h, t = hexc(col), hexc(trim)
+    gold, gold_lt = hexc("#e0b040"), hexc("#fff0a0")
+    outline = (28, 22, 18, 255)
+
+    def draw(c):
+        hand = [(0.24, 0.80), (0.20, 0.44), (0.30, 0.16), (0.40, 0.38), (0.44, 0.10), (0.54, 0.38),
+                (0.60, 0.14), (0.68, 0.42), (0.82, 0.34), (0.76, 0.64), (0.70, 0.80)]
+        c.poly([(x + 0.02, y + 0.02) for x, y in hand], outline)
+        c.poly(hand, h)
+        c.poly([(0.50, 0.40), (0.54, 0.38), (0.60, 0.14), (0.68, 0.42), (0.82, 0.34), (0.76, 0.64), (0.70, 0.80), (0.50, 0.80)], shade(h, 0.82))
+        c.rect(0.20, 0.76, 0.74, 0.94, gold)  # the gold cuff marks level 99
+        c.rect(0.20, 0.76, 0.74, 0.79, gold_lt)
+        c.rect(0.20, 0.91, 0.74, 0.94, shade(gold, 0.7))
+        c.circle(0.47, 0.585, 0.12, shade(t, 0.55))  # emblem disc
+        c.circle(0.47, 0.57, 0.10, t)
+        e = shade(t, 0.35)
+        if emblem == "leaf":
+            c.ellipse(0.40, 0.53, 0.54, 0.61, e)
+        elif emblem == "gem":
+            c.poly([(0.47, 0.49), (0.53, 0.56), (0.47, 0.64), (0.41, 0.56)], e)
+        elif emblem == "fish":
+            c.ellipse(0.40, 0.54, 0.51, 0.60, e)
+            c.poly([(0.50, 0.57), (0.55, 0.53), (0.55, 0.61)], e)
+        elif emblem == "flower":
+            for dx, dy in ((0, -0.04), (0.04, 0), (0, 0.04), (-0.04, 0)):
+                c.circle(0.47 + dx, 0.57 + dy, 0.025, e)
+        elif emblem == "mask":
+            c.rect(0.40, 0.54, 0.54, 0.60, e)
+        elif emblem == "anchor":
+            c.rect(0.46, 0.50, 0.48, 0.63, e)
+            c.rect(0.42, 0.61, 0.52, 0.63, e)
+        elif emblem == "hammer":
+            c.rect(0.41, 0.51, 0.53, 0.55, e)
+            c.rect(0.46, 0.55, 0.48, 0.64, e)
+        elif emblem == "flame":
+            c.poly([(0.47, 0.49), (0.53, 0.60), (0.47, 0.64), (0.41, 0.60)], e)
+        elif emblem == "star":
+            c.poly([(0.47, 0.49), (0.49, 0.55), (0.54, 0.56), (0.50, 0.59), (0.51, 0.64), (0.47, 0.61),
+                    (0.43, 0.64), (0.44, 0.59), (0.40, 0.56), (0.45, 0.55)], e)
+        elif emblem == "feather":
+            c.line([(0.42, 0.63), (0.52, 0.50)], e, 0.03)
+        else:  # quill: a nib
+            c.poly([(0.43, 0.50), (0.51, 0.50), (0.47, 0.64)], e)
+    return draw
+
+
+# Skill gloves (ContentDb.SkillGloves): glove colour, emblem disc colour, emblem.
+SKILL_GLOVES = {
+    "woodcutting": ("#a83a32", "#8ac05a", "leaf"), "mining": ("#8a6a4a", "#7ab0e8", "gem"),
+    "fishing": ("#3f6a8a", "#e0b84a", "fish"), "foraging": ("#6a8a3a", "#e8a0c0", "flower"),
+    "thieving": ("#3a3448", "#9a72c4", "mask"), "sailing": ("#2f5a8a", "#e8e4dc", "anchor"),
+    "smithing": ("#5a4a3e", "#d0663c", "hammer"), "cooking": ("#ece8dc", "#e08a3a", "flame"),
+    "crafting": ("#5fb0a0", "#f0d870", "star"), "fletching": ("#5a7a4a", "#e8dcc0", "feather"),
+    "inscription": ("#6f86d6", "#e6dcc4", "quill"),
+}
+
 # Wish orbs (ContentDb, GameContent.WishOrbList): red glass with 1-7 bright star pips; the 7th's centre pip is a lemon.
 _WISH_PIPS = {
     1: [(0, 0)],
@@ -3863,6 +3921,11 @@ SUBJECTS = {
     "spot_mackerel": ("Nodes", fish_spot("#2a5f8a", "#3a7a9a")),
     "raw_sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", spots="#c8c0a8")),
     "sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", cooked=True, spots="#c8c0a8")),
+    "raw_anglerfish": ("Items", fish("#2f4a3a", "#9ab8a0", "#1f3028", spots="#b8ff9a")),
+    "anglerfish": ("Items", fish("#2f4a3a", "#9ab8a0", "#1f3028", cooked=True, spots="#b8ff9a")),
+    "spot_sturgeon_falls": ("Nodes", fish_spot("#4a8ab0", "#6a6458", foam="#f0faff")),
+    "spot_anglerfish": ("Nodes", fish_spot("#14233a", "#2f4a3a", foam="#b8ff9a")),
+    "spot_leviathan_pool": ("Nodes", fish_spot("#2a1a4a", "#2f4a3a", foam="#e0c0ff")),
     "spot_sturgeon": ("Nodes", fish_spot("#355a6a", "#6a6458")),
     "golem_helm": ("Items", golem_helm()),
     "wraith_blade": ("Items", wraith_blade()),
@@ -3967,6 +4030,7 @@ SUBJECTS = {
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in LEATHER.items()
        for p, fn in (("coif", leather_coif), ("body", leather_body), ("chaps", leather_chaps))},
     **{"outfit_" + k: ("Items", outfit(*v)) for k, v in OUTFITS.items()},
+    **{"gloves_" + k: ("Items", skill_gloves(*v)) for k, v in SKILL_GLOVES.items()},
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in ROBES.items()
        for p, fn in (("hat", robe_hat), ("robe_top", robe_top), ("robe_bottom", robe_bottom))},
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses

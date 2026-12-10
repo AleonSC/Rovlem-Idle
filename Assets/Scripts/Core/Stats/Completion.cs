@@ -101,7 +101,7 @@ namespace Rovlem
                 foreach (var b in q.Steps) if (b.Boss != null) foreach (var d in b.Boss.Drops) if (d.ItemId == itemId) return true;
             }
             var outfit = c.Item(itemId);
-            if (outfit != null && outfit.Outfit != null) return true; // the shop
+            if (Outfits.SkillOf(outfit) != null) return true; // the shop (outfits, skill gloves)
             return itemId == ItemIds.Coins;
         }
 
@@ -137,6 +137,7 @@ namespace Rovlem
             var item = c.Item(itemId);
             if (item != null && item.Unique) list.Add("Any action (very rare, one at a time)");
             if (item != null && item.Outfit != null) list.Add("Shop: " + c.Skill(item.Outfit.SkillId).Name);
+            if (item != null && item.Glove != null) list.Add("Shop: " + c.Skill(item.Glove.SkillId).Name + " (level " + Gloves.Level + ")");
             return list;
         }
     }

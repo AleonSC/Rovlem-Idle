@@ -267,6 +267,18 @@ namespace Rovlem
                         it.Id + ": an outfit is gear with no combat bonus whose Covers include its Slot (ContentDb.SkillingOutfits)");
                     need(Outfits.For(this, it.Outfit.SkillId) == it, it.Id + ": one outfit per skill");
                 }
+                else if (it.Glove != null)
+                {
+                    var sk = Skill(it.Glove.SkillId);
+                    need(sk != null && (sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing), it.Id + ": skill gloves are for a gathering or processing skill");
+                    need(it.Glove.Cost > 0 && it.SellValue < it.Glove.Cost, it.Id + ": skill gloves need a Cost and sell for less than they cost");
+                    need(it.Glove.Value > 0 || it.Glove.Perk == GlovePerk.NoJunk, it.Id + ": skill gloves need a perk Value > 0");
+                    need(it.Equip != null && it.Equip.Slot == EquipSlot.Gloves && it.Equip.Covers == null && Gear.Score(it.Equip) == 0,
+                        it.Id + ": skill gloves are gear in the gloves slot with no combat bonus (ContentDb.SkillGloves)");
+                    need(Gloves.For(this, it.Glove.SkillId) == it, it.Id + ": one pair of gloves per skill");
+                    foreach (var o in ItemList)
+                        need(o == it || o.Glove == null || o.Glove.Perk != it.Glove.Perk, it.Id + ": every pair of skill gloves has its own perk (" + it.Glove.Perk + " is also on " + o.Id + ")");
+                }
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Rovlem
 {
     /// <summary>Repeats one node (chop a tree, smelt a bar) until stopped or out of materials.</summary>
@@ -41,8 +43,18 @@ namespace Rovlem
         /// <summary>Thieving: current success chance, or 1 for normal nodes.</summary>
         public double SuccessChance
         {
-            get { return Node.Theft == null ? 1 : TheftDef.Chance(Node, Game.State.Level(Skill.Id), MasteryLevel); }
+            get { return Node.Theft == null ? 1 : TheftChance(MasteryLevel); }
         }
+
+        /// <summary>Thieving success chance with the Slippery gloves' cut to the chance of getting caught.</summary>
+        double TheftChance(int mastery)
+        {
+            double c = TheftDef.Chance(Node, Game.State.Level(Skill.Id), mastery);
+            return 1 - (1 - c) * (1 - Gloves.Value(Game.Content, Game.State, Skill.Id, GlovePerk.Slippery));
+        }
+
+        bool Perk(GlovePerk perk) { return Node.QuestId == null && Gloves.Has(Game.Content, Game.State, Skill.Id, perk); }
+        double PerkValue(GlovePerk perk) { return Node.QuestId == null ? Gloves.Value(Game.Content, Game.State, Skill.Id, perk) : 0; }
 
         public override double Tick(double dt)
         {
@@ -95,8 +107,9 @@ namespace Rovlem
         public override void ActiveClick()
         {
             if (elapsed < 0) return; // stunned: clicks don't help
-            elapsed += Duration * GameRules.ActiveClickFraction;
-            clicked += Duration * GameRules.ActiveClickFraction;
+            double push = Duration * GameRules.ActiveClickFraction * (1 + PerkValue(GlovePerk.Nimble));
+            elapsed += push;
+            clicked += push;
             Advance(true);
         }
 
@@ -132,7 +145,7 @@ namespace Rovlem
             int mastery = MasteryLevel;
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp, FromClick = fromClick };
 
-            if (Node.Theft != null && Game.Rng.NextDouble() >= TheftDef.Chance(Node, Game.State.Level(Skill.Id), mastery))
+            if (Node.Theft != null && Game.Rng.NextDouble() >= TheftChance(mastery))
             {
                 Caught(info);
                 return;
@@ -146,12 +159,16 @@ namespace Rovlem
 
             // Foraging: a pick may turn up junk instead of the plant; the chance fades out with mastery (no roll once gone).
             var forage = Node.Forage;
-            if (forage != null && forage.Clean(mastery) < 1) info.Junk = Game.Rng.NextDouble() < forage.Junk(mastery);
+            if (forage != null && forage.Clean(mastery) < 1 && !Perk(GlovePerk.NoJunk)) info.Junk = Game.Rng.NextDouble() < forage.Junk(mastery);
             if (info.Junk) Game.RollDrops(new[] { new Drop(forage.JunkItemId) }, 1, info.Gained);
             else
             {
                 info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
-                Game.RollDrops(Node.Outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
+                IList<Drop> outputs = Node.Outputs;
+                double cooked = PerkValue(GlovePerk.Cooked);
+                if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
+                Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
+                GlovePerks(info);
             }
 
             var stats = Game.State.Stats;
@@ -163,7 +180,7 @@ namespace Rovlem
 
             Game.AddXp(Skill.Id, Node.Xp);
             Game.SpendTotem(TotemKind.Skilling);
-            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction);
+            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * (1 + PerkValue(GlovePerk.Mastery)));
             double petSeconds = PetSeconds();
             Game.RollPet(Skill.Id, petSeconds);
             if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds); // quest work can turn up the Questing pet
@@ -171,6 +188,25 @@ namespace Rovlem
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
+        }
+
+        /// <summary>The skill gloves' extra finds: a bird nest, a sapphire, or Inscription's coins.</summary>
+        void GlovePerks(ActionCompletedInfo info)
+        {
+            double nest = PerkValue(GlovePerk.Nest), gem = PerkValue(GlovePerk.Gem), stipend = PerkValue(GlovePerk.Stipend);
+            if (nest > 0 && Game.Rng.NextDouble() < nest) Game.RollDrops(new[] { new Drop("bird_nest") }, 1, info.Gained);
+            if (gem > 0 && Game.Rng.NextDouble() < gem) Game.RollDrops(new[] { new Drop("sapphire") }, 1, info.Gained);
+            if (stipend > 0)
+            {
+                double worth = 0;
+                foreach (var g in info.Gained)
+                {
+                    var it = Game.Content.Item(g.ItemId);
+                    if (it != null && g.ItemId != ItemIds.Coins) worth += (double)it.SellValue * g.Count;
+                }
+                long coins = (long)System.Math.Round(worth * stipend);
+                if (coins > 0) Game.RollDrops(new[] { new Drop(ItemIds.Coins, (int)coins, (int)coins) }, 1, info.Gained);
+            }
         }
 
         /// <summary>
