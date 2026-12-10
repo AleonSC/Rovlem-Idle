@@ -32,7 +32,7 @@ pass. Finish the content instead.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
-      (at least one bonus). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
+      (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
       needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made
       for (plate `Melee`, leather `Ranged`, robes `Magic`; `Gear.Counts`: its accuracy and max hit only count with
       that style, its defence always) or `null` for any style (shields, rare drops). Style armour of one tier gets the

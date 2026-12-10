@@ -66,8 +66,8 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Gear window (top-bar breastplate): the seven slots laid out like a body (head over body over legs, weapon
-    /// and shield either side, amulet and ring at the corners; gold edge when the bank has better),
+    /// Gear window (top-bar breastplate): the slots laid out like a body (head, cape/amulet/ammo, weapon/body/shield,
+    /// pocket/legs/pocket, gloves/boots/ring; gold edge when the bank has better),
     /// and for the picked slot what you wear plus every bank item that fits it, with Equip / Take off.
     /// Rules are in <see cref="Game.Equip"/> and <see cref="Gear"/>.
     /// </summary>
@@ -78,12 +78,14 @@ namespace Rovlem.Unity.UI
         readonly VisualElement doll, list;
         readonly Dictionary<EquipSlot, VisualElement> cells = new Dictionary<EquipSlot, VisualElement>();
 
-        /// <summary>Where each slot sits on the 3x3 body grid (null = gap).</summary>
+        /// <summary>Where each slot sits on the 3-wide body grid (null = gap).</summary>
         static readonly EquipSlot?[][] Layout =
         {
-            new EquipSlot?[] { EquipSlot.Amulet, EquipSlot.Head, null },
+            new EquipSlot?[] { null, EquipSlot.Head, null },
+            new EquipSlot?[] { EquipSlot.Cape, EquipSlot.Amulet, EquipSlot.Ammo },
             new EquipSlot?[] { EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Shield },
-            new EquipSlot?[] { EquipSlot.Ring, EquipSlot.Legs, null },
+            new EquipSlot?[] { EquipSlot.Pocket, EquipSlot.Legs, EquipSlot.Pocket2 },
+            new EquipSlot?[] { EquipSlot.Gloves, EquipSlot.Boots, EquipSlot.Ring },
         };
         readonly Label totals;
         readonly Button bestBtn;
@@ -185,7 +187,7 @@ namespace Rovlem.Unity.UI
             foreach (var stack in st.Bank.Items)
             {
                 var it = c.Item(stack.ItemId);
-                if (it != null && it.Equip != null && it.Equip.Slot == slot) options.Add(it);
+                if (it != null && it.Equip != null && Gear.Fits(it.Equip, slot)) options.Add(it);
             }
             string fight = CombatStyle.Of(c, st);
             options.Sort((a, b) => Gear.Score(b.Equip, fight).CompareTo(Gear.Score(a.Equip, fight)));
@@ -214,7 +216,7 @@ namespace Rovlem.Unity.UI
                 btn = Ui.Btn("Equip", () =>
                 {
                     string reason;
-                    if (!game.Equip(id, out reason)) toasts.Show(reason, "toast-danger");
+                    if (!game.Equip(id, slot, out reason)) toasts.Show(reason, "toast-danger");
                     Rebuild();
                 }, "btn-primary", "btn-small");
                 btn.SetEnabled(why == null);
