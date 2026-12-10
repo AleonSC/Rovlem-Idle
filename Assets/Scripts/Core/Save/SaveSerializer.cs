@@ -510,6 +510,20 @@ namespace Rovlem.Save
             foreach (var kv in s.TotemStacks)
                 if (kv.Value.Count > 0) stacks[kv.Key.ToString()] = new Dictionary<string, object> { { "n", kv.Value.Count }, { "charges", (long)kv.Value.Charges } };
             d["totemStacks"] = stacks;
+            // Additive: saves without it adopt what's worn as the current set (Game.NormalizeGearSets).
+            var sets = new Dictionary<string, object>();
+            foreach (var kv in s.GearSets)
+            {
+                var presets = new List<object>();
+                foreach (var p in kv.Value.Presets)
+                {
+                    var slots = new Dictionary<string, object>();
+                    foreach (var e in p) slots[e.Key.ToString()] = e.Value;
+                    presets.Add(slots);
+                }
+                sets[kv.Key] = new Dictionary<string, object> { { "active", (long)kv.Value.Active }, { "presets", presets } };
+            }
+            d["gearSets"] = new Dictionary<string, object> { { "worn", s.GearSetWorn }, { "sets", sets } };
             // Additive too: saves without it load with every skill point unspent.
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
@@ -767,6 +781,31 @@ namespace Rovlem.Save
                     EquipSlot slot;
                     if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Equipment[slot] = (string)kv.Value;
                 }
+            var gs = Json.GetObject(d, "gearSets");
+            if (gs != null)
+            {
+                s.GearSetWorn = Json.GetString(gs, "worn");
+                var sets = Json.GetObject(gs, "sets");
+                if (sets != null)
+                    foreach (var kv in sets)
+                    {
+                        var e = kv.Value as Dictionary<string, object>;
+                        if (e == null) continue;
+                        var set = new GearSet { Active = Json.GetInt(e, "active") };
+                        var presets = Json.GetArray(e, "presets");
+                        for (int i = 0; presets != null && i < presets.Count && i < set.Presets.Length; i++)
+                        {
+                            var slots = presets[i] as Dictionary<string, object>;
+                            if (slots == null) continue;
+                            foreach (var sl in slots)
+                            {
+                                EquipSlot slot;
+                                if (sl.Value is string && Enum.TryParse(sl.Key, out slot) && GearSets.InSet(slot)) set.Presets[i][slot] = (string)sl.Value;
+                            }
+                        }
+                        s.GearSets[kv.Key] = set;
+                    }
+            }
             var areaIds = Json.GetArray(d, "areas");
             if (areaIds != null) foreach (var o in areaIds) if (o is string) s.Areas.Add((string)o);
             var tal = Json.GetObject(d, "talents");

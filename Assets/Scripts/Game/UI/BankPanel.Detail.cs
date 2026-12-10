@@ -201,11 +201,13 @@ namespace Rovlem.Unity.UI
             }
             if (item.Equip != null)
             {
+                // Goes on the set you wear now (its active loadout), see GearSets.
                 string why = game.CanEquip(item.Id);
-                var equip = Ui.Btn(why == null ? "Equip" : why, () =>
+                string set = GearSets.Name(game.Content, game.WornGearSet) + " " + GearSets.PresetName(game.GearSet(game.WornGearSet).Active).ToLowerInvariant();
+                var equip = Ui.Btn(why == null ? "Equip (" + set + ")" : why, () =>
                 {
                     string reason;
-                    if (game.Equip(item.Id, out reason)) toasts.Show("Equipped " + item.Name, "toast-info", null, Art.Item(item.Id));
+                    if (game.Equip(item.Id, out reason)) toasts.Show("Equipped " + item.Name + " in your " + set, "toast-info", null, Art.Item(item.Id));
                     else toasts.Show(reason, "toast-danger");
                     dirty = detailDirty = true;
                 }, why == null ? "btn-primary" : "btn-ghost", "btn-small");

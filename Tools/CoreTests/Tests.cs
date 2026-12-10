@@ -113,6 +113,8 @@ static class Tests
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
+        Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
+        Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
@@ -3000,6 +3002,99 @@ static class Tests
         var t = Gear.Totals(content, b.State);
         Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence
             && t.Accuracy == content.Item("iron_helmet").Equip.Accuracy + content.Item("bronze_platebody").Equip.Accuracy, "totals add up (plate is Melee armour, and you punch with Melee)");
+    }
+
+    static void GearSetsPerSkill()
+    {
+        var g = NewGame();
+        string why;
+        Check(g.WornGearSet == GearSets.Combat, "idle new game wears the combat set: " + g.WornGearSet);
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bronze_helmet", 1);
+        g.State.Bank.Add("totem_normal", 2);
+        g.State.Bank.Add("shrimp", 100);
+        g.Equip("bronze_sword");
+        g.Equip("bronze_helmet");
+        g.Equip("totem_normal");
+        // First time in a skill: its set starts as a copy of what you wear.
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "new set copies worn gear");
+        g.Unequip(EquipSlot.Weapon);
+        Check(g.State.Bank.Count("bronze_sword") == 1, "sword back in the bank");
+        // Combat brings its own loadout back, sword included.
+        int sw = 0; g.GearSetWorn += (k, m) => sw++;
+        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        Check(g.WornGearSet == GearSets.Combat && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 0, "combat set on");
+        Check(sw == 1, "one switch event");
+        Check(Gear.Worn(g.State, EquipSlot.Pocket) == "totem_normal", "pockets stay whatever the set");
+        // Back to woodcutting: no sword. Same skill again: nothing moves.
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "woodcutting set on");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        Check(sw == 2, "no switch within a skill: " + sw);
+        // Thieving gets its own (copy of woodcutting's); combat still has the sword.
+        g.StartSkill("thieving", content.Skill("thieving").Nodes[0].Id, out why);
+        Check(g.WornGearSet == "thieving" && Gear.Worn(g.State, EquipSlot.Weapon) == null, "thieving set: " + why);
+        // A piece gone from the bank is dropped from the loadout and reported.
+        g.SellItem("bronze_sword", 1);
+        List<string> missing = null;
+        g.GearSetWorn += (k, m) => missing = m;
+        g.StartCombat("chicken", out why);
+        Check(missing != null && missing.Contains("bronze_sword") && Gear.Worn(g.State, EquipSlot.Weapon) == null, "sold sword reported");
+        Check(!g.GearSet(GearSets.Combat).Presets[0].ContainsKey(EquipSlot.Weapon), "and dropped from the loadout");
+        // Offline: the queue/time path is the same code, and items are never duplicated.
+        long helmets = g.State.Bank.Count("bronze_helmet");
+        foreach (var kv in g.State.Equipment) if (kv.Value == "bronze_helmet") helmets++;
+        Check(helmets == 1, "one helmet in all: " + helmets);
+    }
+
+    static void GearSetsLoadouts()
+    {
+        var g = NewGame();
+        string why;
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bronze_shield", 1);
+        g.Equip("bronze_sword");
+        // Loadout 2 of combat: empty to start; switching to it while combat is worn changes gear now.
+        var missing = g.SetActiveLoadout(GearSets.Combat, 1);
+        Check(missing.Count == 0 && Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("bronze_sword") == 1, "loadout 2 empty");
+        g.Equip("bronze_shield");
+        g.SetActiveLoadout(GearSets.Combat, 0);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && Gear.Worn(g.State, EquipSlot.Shield) == null, "loadout 1 back");
+        Check(g.GearSet(GearSets.Combat).Presets[1][EquipSlot.Shield] == "bronze_shield", "loadout 2 kept the shield");
+        // Saving into a loadout you don't wear: owned items only, no gear moves.
+        Check(g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "bronze_sword", out why), "note a worn sword: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "iron_helmet", out why) && why != null, "can't note what you lack: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "bronze_sword", out why) && why.StartsWith("Doesn't go"), "slot must fit: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Pocket, "bronze_sword", out why), "pockets aren't in loadouts");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "noting moves nothing");
+        g.SetActiveLoadout("woodcutting", 2);
+        Check(g.WornGearSet == GearSets.Combat, "picking another set's loadout doesn't put it on");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "woodcutting wears loadout 3");
+        // Save round trip.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.GearSetWorn == "woodcutting" && back.GearSets["woodcutting"].Active == 2
+            && back.GearSets[GearSets.Combat].Presets[1][EquipSlot.Shield] == "bronze_shield", "sets saved");
+        var again = new Game(content, back, new SystemRng(1));
+        again.StartCombat("chicken", out why);
+        Check(Gear.Worn(again.State, EquipSlot.Weapon) == "bronze_sword", "loaded combat set works: " + why);
+        // While chopping: preview the combat set (UI odds), equip best into it, switch style into it; nothing worn moves.
+        var w = NewGame();
+        w.State.Bank.Add("bronze_sword", 1);
+        w.State.Bank.Add("bronze_helmet", 1);
+        w.State.Bank.Add("crude_bow", 1);
+        w.StartSkill("woodcutting", "tree_normal", out why);
+        Check(w.EquipBest(GearSets.Combat) == 2 && Gear.Worn(w.State, EquipSlot.Weapon) == null && w.State.Bank.Count("bronze_sword") == 1, "equip best saves into combat, wears nothing");
+        int maxHit = 0;
+        w.PreviewGearSet(GearSets.Combat, () => maxHit = CombatFormulas.PlayerMaxHit(content, w.State));
+        Check(maxHit > CombatFormulas.PlayerMaxHit(content, w.State) && Gear.Worn(w.State, EquipSlot.Weapon) == null, "preview shows the sword, then puts it back");
+        Check(w.UseStyle(SkillIds.Ranged) == null && w.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "crude_bow" && w.State.Bank.Count("crude_bow") == 1, "style picks into the combat loadout");
+        // A save from before gear sets: what's worn becomes the current set.
+        var old = GameState.CreateNew("p2", "Old", T0);
+        old.Equipment[EquipSlot.Weapon] = "bronze_sword";
+        var og = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(old).Replace("\"gearSets\"", "\"gearSetsGone\"")), new SystemRng(1));
+        Check(og.WornGearSet == GearSets.Combat && og.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "bronze_sword", "old save adopts worn gear");
     }
 
     static void GearCombat()

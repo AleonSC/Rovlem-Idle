@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    /// <summary>
+    /// One skill's saved gear (<see cref="GearSets"/>): <see cref="GearSets.PresetCount"/> loadouts and the one in use.
+    /// A loadout is item ids by slot; the pockets aren't in it (totems are shared by every set).
+    /// </summary>
+    public sealed class GearSet
+    {
+        /// <summary>The loadout worn when this set is put on (0-based).</summary>
+        public int Active;
+        public readonly Dictionary<EquipSlot, string>[] Presets = new Dictionary<EquipSlot, string>[GearSets.PresetCount];
+
+        public GearSet()
+        {
+            for (int i = 0; i < Presets.Length; i++) Presets[i] = new Dictionary<EquipSlot, string>();
+        }
+    }
+
+    /// <summary>
+    /// Gear sets: each skill (and combat, as one set) keeps its own gear in up to 3 loadouts. Starting an action puts
+    /// on its skill's set (<see cref="Game.WearGearSet"/>): what you wear goes back to the bank and the set's active
+    /// loadout comes out of it. The worn set's active loadout always matches what you wear. Rules in Game.GearSets.cs.
+    /// </summary>
+    public static class GearSets
+    {
+        public const int PresetCount = 3;
+        /// <summary>The set worn in every fight, whatever style it trains.</summary>
+        public const string Combat = "combat";
+
+        /// <summary>True if the slot belongs to a loadout. The pockets (totems) stay put whatever set you wear.</summary>
+        public static bool InSet(EquipSlot slot) { return !Totems.IsPocket(slot); }
+
+        /// <summary>The set an action wears: its skill's, or <see cref="Combat"/> for a fight. Null for none.</summary>
+        public static string For(GameAction action)
+        {
+            var sa = action as SkillAction;
+            if (sa != null) return sa.Skill.Id;
+            return action is CombatAction ? Combat : null;
+        }
+
+        /// <summary>Every set the player can have: Combat, then each skill with nodes, in skill order.</summary>
+        public static List<string> Keys(GameContent c)
+        {
+            var list = new List<string> { Combat };
+            foreach (var s in c.SkillList)
+                if (s.Kind == SkillKind.Gathering || s.Kind == SkillKind.Processing) list.Add(s.Id);
+            return list;
+        }
+
+        public static string Name(GameContent c, string key)
+        {
+            if (key == Combat) return "Combat";
+            var s = c.Skill(key);
+            return s != null ? s.Name : key;
+        }
+
+        public static string PresetName(int index) { return "Loadout " + (index + 1); }
+
+        /// <summary>The worn gear's loadout slots (no pockets), as a new dictionary.</summary>
+        public static Dictionary<EquipSlot, string> WornLoadout(GameState s)
+        {
+            var d = new Dictionary<EquipSlot, string>();
+            foreach (var kv in s.Equipment) if (InSet(kv.Key)) d[kv.Key] = kv.Value;
+            return d;
+        }
+    }
+}

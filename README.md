@@ -18,7 +18,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | Path | What |
 |---|---|
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Rovlem`. Tested without Unity. |
-| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment incl. totems in pockets), `Game.Shop.cs` (upgrades, cosmetics). |
+| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
@@ -115,6 +115,17 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
     a worn weapon is only swapped for one of the same style). Click a slot to take the item off.
     Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
+  - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and Combat (one set for every
+    style), keeps its own gear in 3 loadouts. Starting an action puts on its skill's set in that set's active loadout
+    (`Game.WearGearSet`, from `SetAction`; `StartCombat` does it before the ammo check, since the weapon picks the
+    style): what you wear goes back to the bank, the loadout comes out of it. A set used for the first time starts as a
+    copy of what you wear. The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
+    in `Equip`/`Unequip`); a piece no longer in the bank when a loadout goes on is dropped from it and toasted. The Gear
+    window opens on the worn set and has a chip per set and per loadout: on the worn loadout Equip moves gear, on any
+    other it only saves the item (`SetLoadoutItem`). `Game.PreviewGearSet` runs read-only code as if a set were worn:
+    the Combat panel always shows the combat set (odds, style, Equip best) while you're skilling. The bank's Equip
+    button puts the item on the worn set. Saved as `"gearSets"` (worn key + sets; additive: old saves adopt what's
+    worn as the set of what they're doing, or Combat).
 - **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
   SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so

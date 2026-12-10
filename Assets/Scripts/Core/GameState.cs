@@ -112,6 +112,10 @@ namespace Rovlem
         public double PlayerHp = -1;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>
         public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
+        /// <summary>Saved gear per skill (and one for combat), each with its loadouts (GearSets.cs). Missing = not used yet.</summary>
+        public readonly Dictionary<string, GearSet> GearSets = new Dictionary<string, GearSet>();
+        /// <summary>The set worn now (a GearSets key). Its active loadout matches <see cref="Equipment"/>.</summary>
+        public string GearSetWorn;
         /// <summary>Skill tree ranks bought, by talent id (Talents.cs).</summary>
         public readonly Dictionary<string, int> Talents = new Dictionary<string, int>();
         /// <summary>Stacks behind totems worn in the gear pockets (Totems.cs): count and charges, by pocket slot.</summary>
