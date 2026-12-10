@@ -175,9 +175,36 @@ static class Tests
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
+        Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
+    }
+
+    static void CookingReaches99()
+    {
+        var sk = content.Skill("cooking");
+        int top = 0, lastHeal = 0;
+        var nodes = new List<NodeDef>(sk.Nodes);
+        nodes.Sort((a, b) => a.LevelRequired.CompareTo(b.LevelRequired));
+        foreach (var n in nodes)
+        {
+            top = Math.Max(top, n.LevelRequired);
+            int heal = content.Item(n.Outputs[0].ItemId).Heal;
+            Check(heal > lastHeal, n.Id + " heals more than the dish before it");
+            lastHeal = heal;
+        }
+        Check(top == XpTable.MaxLevel, "a cooking recipe at level 99: top is " + top);
+        var g = NewGame();
+        g.State.Skill("cooking").Xp = XpTable.XpForLevel(99);
+        g.State.Bank.Add("moonray", 3);
+        g.State.Bank.Add("glowcap", 3);
+        g.State.Bank.Add("sunfruit", 2);
+        string why;
+        Check(g.StartSkill("cooking", "cook_starfeast", out why), "cook a starfeast: " + why);
+        g.Tick(60);
+        Check(g.State.Bank.Count("starfeast") == 2, "two feasts from two sunfruit: " + g.State.Bank.Count("starfeast"));
+        Check(g.State.Bank.Count("moonray") == 1 && g.State.Bank.Count("glowcap") == 1, "one of each input used per feast");
     }
 
     static void MiningReaches99()

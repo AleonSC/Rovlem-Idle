@@ -561,7 +561,7 @@ SCENE_NODES = {
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
-                "cook_sturgeon", "cook_moonray"],
+                "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_glazed_moonray", "cook_starfeast"],
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],

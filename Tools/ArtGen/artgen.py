@@ -1367,6 +1367,73 @@ def bread():
     return draw
 
 
+def stew():
+    """A wooden bowl of fish stew: chunks of fish and mushroom, steam rising."""
+    wood, broth = hexc("#8a5a32"), hexc("#c9893f")
+
+    def draw(c):
+        c.ellipse(0.10, 0.84, 0.90, 0.96, (0, 0, 0, 70))
+        c.poly([(0.08, 0.50), (0.92, 0.50), (0.78, 0.86), (0.22, 0.86)], wood)
+        c.poly([(0.14, 0.64), (0.86, 0.64), (0.80, 0.80), (0.20, 0.80)], shade(wood, 0.8))
+        c.ellipse(0.08, 0.42, 0.92, 0.58, shade(wood, 1.2))
+        c.ellipse(0.13, 0.44, 0.87, 0.56, broth)
+        for x, y, r, col in ((0.32, 0.49, 0.05, "#f0dcc0"), (0.50, 0.47, 0.045, "#a06a4a"), (0.66, 0.50, 0.05, "#f0dcc0"),
+                             (0.42, 0.52, 0.03, "#5f8f3f")):
+            c.circle(x, y, r, hexc(col))
+        for x in (0.36, 0.56):
+            c.line([(x, 0.36), (x + 0.04, 0.26), (x, 0.16)], (236, 236, 236, 150), 0.03)
+    return draw
+
+
+def plated(items, plate="#e8e4dc", sparkle=None):
+    """A plate seen from the side with food on it. items: draw functions called in order (each draws within the plate)."""
+    plate = hexc(plate)
+
+    def draw(c):
+        c.ellipse(0.04, 0.80, 0.96, 0.96, (0, 0, 0, 70))
+        c.ellipse(0.04, 0.66, 0.96, 0.90, shade(plate, 0.75))
+        c.ellipse(0.06, 0.64, 0.94, 0.86, plate)
+        c.ellipse(0.18, 0.68, 0.82, 0.82, shade(plate, 0.92))
+        for f in items:
+            f(c)
+        if sparkle:
+            sp = hexc(sparkle)
+            for x, y in ((0.18, 0.20), (0.84, 0.16)):
+                c.line([(x - 0.05, y), (x + 0.05, y)], sp, 0.02)
+                c.line([(x, y - 0.05), (x, y + 0.05)], sp, 0.02)
+    return draw
+
+
+def _plate_fish(body, glaze, x0=0.14, x1=0.78, y=0.56):
+    body, glaze = hexc(body), hexc(glaze)
+
+    def draw(c):
+        c.poly([(x1 - 0.04, y), (x1 + 0.12, y - 0.14), (x1 + 0.10, y + 0.08)], shade(body, 0.7))  # tail
+        c.ellipse(x0, y - 0.16, x1, y + 0.14, body)
+        c.ellipse(x0 + 0.06, y - 0.14, x1 - 0.06, y - 0.02, glaze)
+        for x in (x0 + 0.18, x0 + 0.32, x0 + 0.46):
+            c.line([(x, y - 0.12), (x - 0.05, y + 0.10)], (60, 34, 18, 255), 0.025)
+        c.circle(x0 + 0.08, y - 0.03, 0.03, hexc("#f4efe6"))
+    return draw
+
+
+def _fruit_slice(x, y, r=0.07, skin="#f0a020", flesh="#ffd860"):
+    def draw(c):
+        c.circle(x, y, r, hexc(skin))
+        c.circle(x, y, r * 0.7, hexc(flesh))
+        c.circle(x, y, r * 0.2, shade(hexc(skin), 0.8))
+    return draw
+
+
+def _small_cap(x, y, cap="#3a5aa8", glow="#7fe3e0"):
+    def draw(c):
+        c.rect(x - 0.025, y, x + 0.025, y + 0.10, hexc("#c8d8f0"))
+        c.ellipse(x - 0.08, y - 0.06, x + 0.08, y + 0.04, hexc(cap))
+        c.circle(x - 0.03, y - 0.02, 0.015, hexc(glow))
+        c.circle(x + 0.03, y - 0.03, 0.015, hexc(glow))
+    return draw
+
+
 def gem(color):
     g = hexc(color)
 
@@ -3730,6 +3797,11 @@ SUBJECTS = {
     "spot_glimmerfin": ("Nodes", fish_spot("#2f8a9a", "#4fb0c8")),
     "raw_moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", spots="#eaeaff")),
     "moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", cooked=True, spots="#eaeaff")),
+    "fish_stew": ("Items", stew()),
+    "glazed_moonray": ("Items", plated([_plate_fish("#4a4a6e", "#f0a838"), _fruit_slice(0.80, 0.72)])),
+    "starfeast": ("Items", plated([_plate_fish("#4a4a6e", "#f0a838", x0=0.10, x1=0.62, y=0.52), _small_cap(0.76, 0.58),
+                                   _fruit_slice(0.26, 0.74, 0.06), _fruit_slice(0.44, 0.76, 0.06)],
+                                  plate="#e8d8a0", sparkle="#fff6c0")),
     "spot_moonray": ("Nodes", fish_spot("#2a3f6a", "#5a5a8a")),
     "raw_perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", stripes="#2f3f1a")),
     "perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", cooked=True, stripes="#2f3f1a")),

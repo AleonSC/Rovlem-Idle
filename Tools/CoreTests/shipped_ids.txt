@@ -297,10 +297,12 @@ item duskite_platelegs
 item duskite_shield
 item duskite_sword
 item feather
+item fish_stew
 item flax
 item fletchers_bench
 item foragers_basket
 item frostplate
+item glazed_moonray
 item glimmerfin
 item glowcap
 item glyph_air
@@ -394,6 +396,7 @@ item staff_oak
 item staff_willow
 item staff_yew
 item starbloom
+item starfeast
 item starsteel_amulet
 item starsteel_helmet
 item starsteel_platebody
@@ -464,12 +467,15 @@ monster wraith
 monster wyvern
 node berry_bush
 node cliffside_nests
+node cook_fish_stew
+node cook_glazed_moonray
 node cook_glimmerfin
 node cook_mackerel
 node cook_moonray
 node cook_perch
 node cook_salmon
 node cook_shrimp
+node cook_starfeast
 node cook_sturgeon
 node cook_trout
 node cotton_bush
