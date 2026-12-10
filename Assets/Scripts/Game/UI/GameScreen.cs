@@ -194,6 +194,18 @@ namespace Rovlem.Unity.UI
             {
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) menuWindow.Close();
             });
+            // Portrait: phone keyboards often send no Enter, so the menu would stay over the results. Tapping the
+            // box instead closes the menu and types in the wiki's own search box.
+            searchBox.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (!portrait) return;
+                e.StopPropagation();
+                menuWindow.Close();
+                Select(WikiKey);
+                ((WikiPanel)panels[WikiKey]).FocusSearch(topSearch.value);
+                topSearch.value = "";
+                lastTopSearch = "";
+            }, TrickleDown.TrickleDown);
             HoverCard.Hint(searchBox, "Search the wiki");
             searchBox.Add(topSearch);
             top.Add(searchBox);
