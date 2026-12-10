@@ -143,6 +143,11 @@ namespace Rovlem.Unity.UI
             // ---- Abilities: Melee and Ranged stances, Ranged arrows, Magic spells (only the current style's show) ----
             var abilities = Ui.Div("card", "abilities-card", "combat-cell");
             abilities.Add(Ui.FancyHeader("", out abilityTitle));
+            abilities.Add(Ui.MinimizeButton(abilities, "min.combat.abilities"));
+            abilities.AddToClassList("min-corner");
+            // Everything under the title, in one box the minimize button hides (the rows inside are shown per style).
+            var abilityBody = Ui.Div("min-body");
+            abilities.Add(abilityBody);
             foreach (var styleId in new[] { SkillIds.Melee, SkillIds.Ranged })
             {
                 var row = Ui.Div("chip-row", "stance-pick");
@@ -166,11 +171,11 @@ namespace Rovlem.Unity.UI
                     row.Add(chip);
                     stanceChips.Add(new KeyValuePair<StanceDef, VisualElement>(def, chip));
                 }
-                abilities.Add(row);
+                abilityBody.Add(row);
                 stanceRows.Add(new KeyValuePair<string, VisualElement>(styleId, row));
             }
             abilityHint = Ui.Text("", "ability-hint");
-            abilities.Add(abilityHint);
+            abilityBody.Add(abilityHint);
             spellRow = Ui.Div("spell-row");
             spellRow.Add(Ui.Text("Spell: every attack casts it and uses its glyphs. No glyphs, no Magic", "dim", "small"));
             var spellPick = Ui.Div("chip-row", "spell-pick");
@@ -196,7 +201,7 @@ namespace Rovlem.Unity.UI
                 spellPick.Add(chip);
             }
             spellRow.Add(spellPick);
-            abilities.Add(spellRow);
+            abilityBody.Add(spellRow);
             arrowRow = Ui.Div("spell-row");
             arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Ranged", "dim", "small"));
             var arrowPick = Ui.Div("chip-row", "spell-pick");
@@ -215,7 +220,7 @@ namespace Rovlem.Unity.UI
                 arrowPick.Add(chip);
             }
             arrowRow.Add(arrowPick);
-            abilities.Add(arrowRow);
+            abilityBody.Add(arrowRow);
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
             var gear = Ui.Div("card", "gear-card", "combat-cell");
