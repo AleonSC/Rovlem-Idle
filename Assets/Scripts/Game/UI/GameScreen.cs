@@ -8,7 +8,12 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// In-game shell: top bar (current action, click-to-speed-up, save/profiles), sidebar
     /// (bank, combat, skills by kind) and the content area showing one panel. Owns toasts and
-    /// the "welcome back" modal. Portrait screens move the sidebar to a bottom tab strip.
+    /// the "welcome back" modal.
+    ///
+    /// Portrait (phones) keeps one row on top: the action, totems (icons only), coins and a ☰ button whose menu holds
+    /// the wiki search, the Food/Gear/Daily/Graphs icons and the profile buttons (the same elements, moved by
+    /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
+    /// Bank and Shop go straight to their panel.
     /// </summary>
     public sealed class GameScreen : Panel
     {
@@ -56,6 +61,17 @@ namespace Rovlem.Unity.UI
         GearWindow gearWindow;
         readonly DevPanel dev;
 
+        // Portrait: the ☰ menu, the bottom tabs and their sheets.
+        readonly VisualElement topbar, searchBox, topIcons, whoBox;
+        readonly Label menuBadge;
+        readonly MenuWindow menuWindow;
+        readonly NavSheet skillsSheet, moreSheet;
+        readonly Dictionary<string, VisualElement> tabs = new Dictionary<string, VisualElement>();
+        readonly VisualElement skillsTabIcon;
+        readonly Label shopBadge;
+        bool portrait;
+        const string SkillsTab = "@skills", MoreTab = "@more";
+
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
         const string ShopKey = "#shop";
@@ -102,7 +118,7 @@ namespace Rovlem.Unity.UI
         {
             this.runner = runner;
             // ---- Top bar ----
-            var top = Ui.Div("topbar");
+            var top = topbar = Ui.Div("topbar");
             var brand = Ui.Div("topbar-brand"); // the "LEMROV." wordmark at 2x
             brand.Add(Ui.Div("topbar-wordmark"));
             top.Add(brand);
@@ -157,17 +173,32 @@ namespace Rovlem.Unity.UI
                 top.Add(chip);
             }
 
+            // Portrait only (USS): opens the menu that holds the search, icons and profile buttons below.
+            var menuButton = Ui.Div("top-icon", "menu-btn");
+            for (int i = 0; i < 3; i++) menuButton.Add(Ui.Div("menu-btn-line"));
+            menuBadge = Ui.Text("", "top-icon-badge");
+            menuBadge.pickingMode = PickingMode.Ignore;
+            Ui.Show(menuBadge, false);
+            menuButton.Add(menuBadge);
+            menuButton.RegisterCallback<ClickEvent>(e => OpenOnly(menuWindow));
+            top.Add(menuButton);
+
             // Wiki search: typing here opens the wiki with the same query.
-            var searchBox = Ui.Div("top-search");
+            searchBox = Ui.Div("top-search");
             searchBox.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Wiki", "top-search-icon"));
             topSearch = new TextField { value = "" };
             topSearch.AddToClassList("top-search-field");
+            // Portrait: Enter closes the menu to show the wiki results behind it.
+            topSearch.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) menuWindow.Close();
+            });
             HoverCard.Hint(searchBox, "Search the wiki");
             searchBox.Add(topSearch);
             top.Add(searchBox);
 
             // Food and gear pickers, daily tasks (badge = ready to claim) and stats graphs: each opens a window.
-            var icons = Ui.Div("row", "top-icons");
+            var icons = topIcons = Ui.Div("row", "top-icons");
             TopIcon(icons, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
             TopIcon(icons, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
             dailyButton = TopIcon(icons, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
@@ -177,7 +208,7 @@ namespace Rovlem.Unity.UI
             TopIcon(icons, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             top.Add(icons);
 
-            var who = Ui.Div("topbar-right");
+            var who = whoBox = Ui.Div("topbar-right");
             var whoCol = Ui.Div("who");
             profileName = Ui.Text("", "who-name");
             totalLevel = Ui.Text("", "dim", "small");
@@ -201,6 +232,19 @@ namespace Rovlem.Unity.UI
             sidebar.Add(carousel);
             content = Ui.Div("content");
             body.Add(sidebar);
+            // Portrait only (USS). The body is column-reversed there, so this sits under the content.
+            var tabbar = Ui.Div("tabbar");
+            skillsTabIcon = Tab(tabbar, SkillsTab, Art.Skill("bank"), "Skills", () => OpenOnly(skillsSheet));
+            Tab(tabbar, CombatKey, Art.Skill("combat"), "Combat", () => Select(CombatKey));
+            Tab(tabbar, BankKey, Art.Skill("bank"), "Bank", () => Select(BankKey));
+            Tab(tabbar, ShopKey, Art.Skill("shop"), "Shop", () => Select(ShopKey));
+            shopBadge = Ui.Text("", "top-icon-badge");
+            shopBadge.pickingMode = PickingMode.Ignore;
+            Ui.Show(shopBadge, false);
+            tabs[ShopKey].Add(shopBadge);
+            var more = Tab(tabbar, MoreTab, null, "More", () => OpenOnly(moreSheet));
+            for (int i = 0; i < 3; i++) more.Add(Ui.Div("more-dot"));
+            body.Add(tabbar);
             body.Add(content);
             Root.Add(body);
 
@@ -215,6 +259,12 @@ namespace Rovlem.Unity.UI
             windowHost = Ui.Div("window-host");
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
+            menuWindow = new MenuWindow();
+            skillsSheet = new NavSheet("Skills", "nav-sheet");
+            moreSheet = new NavSheet("More", "nav-sheet");
+            windowHost.Add(menuWindow.Root);
+            windowHost.Add(skillsSheet.Root);
+            windowHost.Add(moreSheet.Root);
             dev = new DevPanel(toasts, () => carousel.DebugInfo);
             Root.Add(dev.Root);
         }
@@ -223,17 +273,47 @@ namespace Rovlem.Unity.UI
         {
             var b = Ui.Div("top-icon");
             b.Add(Art.Sprite(icon, Art.Px1, title, "top-icon-sprite"));
+            b.Add(Ui.Text(title, "top-icon-label")); // only in the portrait menu, where there's no hover
             HoverCard.Hint(b, title);
             b.RegisterCallback<ClickEvent>(e => onClick());
             row.Add(b);
             return b;
         }
 
+        /// <summary>A bottom tab (portrait): icon over label. Returns the icon element (the More tab has none: its dots go in it).</summary>
+        VisualElement Tab(VisualElement bar, string key, Texture2D icon, string label, System.Action onClick)
+        {
+            var t = Ui.Div("tab-item");
+            var art = icon != null ? Art.Sprite(icon, Art.Px1, label, "tab-icon") : Ui.Div("tab-icon", "more-icon");
+            t.Add(art);
+            t.Add(Ui.Text(label, "tab-label"));
+            t.RegisterCallback<ClickEvent>(e => { if (game != null) onClick(); });
+            tabs[key] = t;
+            bar.Add(t);
+            return art;
+        }
+
+        /// <summary>The ☰ menu (portrait): <see cref="SetPortrait"/> moves the search, icons and profile box into it.</summary>
+        sealed class MenuWindow : Window
+        {
+            public MenuWindow() : base("settings", "Menu", "menu-window") { }
+            public VisualElement Content { get { return Body; } }
+            public override void Refresh() { }
+        }
+
+        /// <summary>The Skills or More sheet (portrait): a grid of tiles, filled by <see cref="BuildSidebar"/>.</summary>
+        sealed class NavSheet : Window
+        {
+            public NavSheet(string title, string cls) : base("settings", title, cls) { }
+            public VisualElement Content { get { return Body; } }
+            public override void Refresh() { }
+        }
+
         /// <summary>Toggle one top-bar window and close the others.</summary>
         void OpenOnly(Window w)
         {
             if (w == null) return;
-            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow })
+            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow, menuWindow, skillsSheet, moreSheet })
                 if (other != null && other != w) other.Close();
             w.Toggle();
         }
@@ -261,6 +341,9 @@ namespace Rovlem.Unity.UI
             }
             achievementFx.Clear();
             windowHost.Clear();
+            windowHost.Add(menuWindow.Root);
+            windowHost.Add(skillsSheet.Root);
+            windowHost.Add(moreSheet.Root);
             dailyWindow = null;
             graphsWindow = null;
             foodWindow = null;
@@ -320,7 +403,13 @@ namespace Rovlem.Unity.UI
             navByKey.Clear();
             var list = carousel.Content;
             list.Clear();
+            skillsSheet.Content.Clear();
+            moreSheet.Content.Clear();
+            skillsSheet.Close();
+            moreSheet.Close();
+            menuWindow.Close();
             if (game == null) return;
+            if (game.Content.SkillList.Count > 0) Art.Set(skillsTabIcon, Art.Skill(game.Content.SkillList[0].Id));
             AddNav(list, BankKey, null, "Bank");
             AddNav(list, ShopKey, null, "Shop");
             AddNav(list, ExchangeKey, null, "Exchange");
@@ -338,6 +427,59 @@ namespace Rovlem.Unity.UI
             AddNav(list, WikiKey, null, "Wiki");
             AddNav(list, AppearanceKey, null, "Appearance");
             AddNav(list, SettingsKey, null, "Settings");
+
+            // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
+            foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
+            {
+                VisualElement grid = null;
+                foreach (var sk in game.Content.SkillList)
+                {
+                    if (sk.Kind != kind) continue;
+                    if (grid == null)
+                    {
+                        skillsSheet.Content.Add(Ui.Text(KindTitle(kind), "nav-section"));
+                        grid = Ui.Div("nav-grid");
+                        skillsSheet.Content.Add(grid);
+                    }
+                    AddTile(grid, skillsSheet, sk.Id, sk.Id, sk.Name);
+                }
+            }
+            var moreGrid = Ui.Div("nav-grid");
+            moreSheet.Content.Add(moreGrid);
+            AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
+            AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
+            AddTile(moreGrid, moreSheet, PetsKey, null, "Pets");
+            AddTile(moreGrid, moreSheet, CompletionKey, null, "Completion");
+            AddTile(moreGrid, moreSheet, AchievementsKey, null, "Achievements");
+            AddTile(moreGrid, moreSheet, StatsKey, null, "Statistics");
+            AddTile(moreGrid, moreSheet, WikiKey, null, "Wiki");
+            AddTile(moreGrid, moreSheet, AppearanceKey, null, "Appearance");
+            AddTile(moreGrid, moreSheet, SettingsKey, null, "Settings");
+        }
+
+        static string KindTitle(SkillKind kind)
+        {
+            return kind == SkillKind.Gathering ? "Gathering" : kind == SkillKind.Processing ? "Processing"
+                : kind == SkillKind.Combat ? "Combat skills" : "Quests";
+        }
+
+        /// <summary>A sheet tile (portrait): icon, name, level and XP bar. Shares <see cref="NavItem"/> with the sidebar,
+        /// so Refresh keeps both up to date.</summary>
+        void AddTile(VisualElement grid, Window sheet, string key, string skillId, string label)
+        {
+            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-tile"), Level = Ui.Text("", "nav-level") };
+            navItems.Add(item);
+            item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
+            item.Root.Add(Ui.Text(label, "nav-label"));
+            item.Root.Add(item.Level);
+            if (skillId != null)
+            {
+                item.Xp = new Bar("bar-thin");
+                item.Xp.SetColor(Theme.Skill(skillId));
+                item.Root.Add(item.Xp);
+            }
+            item.Root.RegisterCallback<ClickEvent>(e => { sheet.Close(); Select(key); });
+            grid.Add(item.Root);
         }
 
         void Section(VisualElement list, string title, SkillKind kind)
@@ -402,15 +544,29 @@ namespace Rovlem.Unity.UI
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetClass("selected", n.Key == key);
+            // The Skills tab shows the last skill opened.
+            if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
+            foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));
         }
 
-        bool portrait;
-
-        public override void SetPortrait(bool portrait)
+        /// <summary>The bottom tab (portrait) a panel belongs to.</summary>
+        string TabOf(string key)
         {
-            this.portrait = portrait;
-            carousel.SetHorizontal(portrait);
-            foreach (var p in panels.Values) p.SetPortrait(portrait);
+            if (key == CombatKey || key == BankKey || key == ShopKey) return key;
+            return game != null && game.Content.Skill(key) != null ? SkillsTab : MoreTab;
+        }
+
+        /// <summary>Portrait moves the search, top icons and profile box into the ☰ menu; landscape puts them back
+        /// at the end of the top bar (where they were built).</summary>
+        public override void SetPortrait(bool on)
+        {
+            portrait = on;
+            foreach (var p in panels.Values) p.SetPortrait(on);
+            var host = on ? menuWindow.Content : topbar;
+            host.Add(searchBox);
+            host.Add(topIcons);
+            host.Add(whoBox);
+            if (!on) { menuWindow.Close(); skillsSheet.Close(); moreSheet.Close(); }
         }
 
         // ---------------- Events -> toasts ----------------
@@ -532,6 +688,7 @@ namespace Rovlem.Unity.UI
         VisualElement AchievementsNavItem()
         {
             NavItem item;
+            if (portrait) return tabs[MoreTab]; // the sidebar is hidden: fly to the More tab
             return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
         }
 
@@ -603,6 +760,8 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(dailyBadge, claim > 0 ? claim.ToString() : "");
                 Ui.Show(dailyBadge, claim > 0);
                 dailyButton.EnableInClassList("has-claim", claim > 0);
+                Ui.SetText(menuBadge, claim > 0 ? claim.ToString() : "");
+                Ui.Show(menuBadge, claim > 0);
             }
             if (dailyWindow != null) dailyWindow.Refresh();
             if (graphsWindow != null) graphsWindow.Refresh();
@@ -654,7 +813,16 @@ namespace Rovlem.Unity.UI
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
                 }
                 else if (n.Key == BankKey) { int d = st.Bank.DistinctItems; if (n.Changed(d)) n.SetLevel(d.ToString()); }
-                else if (n.Key == ShopKey) { int a = AffordableCount(); if (n.Changed(a)) n.SetLevel(a > 0 ? a + " new" : ""); }
+                else if (n.Key == ShopKey)
+                {
+                    int a = AffordableCount();
+                    if (n.Changed(a))
+                    {
+                        n.SetLevel(a > 0 ? a + " new" : "");
+                        Ui.SetText(shopBadge, a > 0 ? a.ToString() : "");
+                        Ui.Show(shopBadge, a > 0);
+                    }
+                }
                 else if (n.Key == AchievementsKey) { int a = st.Achievements.Count; if (n.Changed(a)) n.SetLevel(a + "/" + game.Content.AchievementList.Count); }
                 else if (n.Key == QueueKey)
                 {
@@ -674,6 +842,8 @@ namespace Rovlem.Unity.UI
                 }
                 n.SetClass("active", active);
             }
+            tabs[SkillsTab].EnableInClassList("active", skillAction != null);
+            tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 
             if (shown != null) shown.Refresh();
             toasts.Refresh();

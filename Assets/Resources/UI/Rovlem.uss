@@ -515,9 +515,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* Sidebar list */
 .nav-carousel > .carousel-track { padding: 0 8px; }
-.nav-carousel.horizontal > .carousel-track { padding: 6px 0; }
 .nav-carousel > .carousel-fade { -unity-background-image-tint-color: var(--panel); height: 56px; }
-.nav-carousel.horizontal > .carousel-fade { height: auto; }
 .nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
 .nav-icon { margin-right: 10px; }
 .action-icon { margin-right: 10px; }
@@ -1275,18 +1273,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait.short-screen .hero-skills { margin-bottom: 6px; }
 .portrait.short-screen .hero-activity { margin-bottom: 8px; }
 .portrait.short-screen .btn.hero-continue { height: 40px; font-size: 16px; }
-.portrait .topbar { height: auto; flex-wrap: wrap; padding: 8px; }
-.portrait .topbar-brand { display: none; }
-.portrait .action-box { flex-basis: 100%; margin: 0 0 6px 0; }
-.portrait .topbar-right { flex-grow: 1; justify-content: flex-end; }
+/* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, coins, ☰), bottom tabs
+   instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
+.portrait .topbar { height: 60px; padding: 0 8px; }
+.portrait .topbar-brand, .portrait .action-hint, .portrait .totem-text { display: none; }
+.portrait .action-box { flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px; }
+.portrait .action-icon { margin-right: 8px; }
+.portrait .totem-chip { padding: 0 4px; }
 .portrait .body { flex-direction: column-reverse; }
-.portrait .sidebar { width: auto; height: 74px; border-right-width: 0; border-top-width: 1px; }
-.portrait .nav-section { display: none; }
-.portrait .nav-icon { margin-right: 6px; }
-.portrait .nav-item { width: auto; min-width: 96px; flex-shrink: 0; margin-right: 4px; border-left-width: 0; border-bottom-width: 3px; }
-.portrait .nav-label, .portrait .nav-level { white-space: nowrap; }
-.portrait .nav-level { margin-left: 8px; }
-.portrait .nav-item.selected { border-bottom-color: var(--gold); }
+.portrait .sidebar { display: none; }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
 .portrait .route-stop { width: 76px; }
@@ -1324,8 +1319,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
-.portrait .gain-tl { left: 8px; top: 130px; }
-.portrait .gain-tr { right: 8px; top: 130px; }
+.portrait .gain-tl { left: 8px; top: 72px; }
+.portrait .gain-tr { right: 8px; top: 72px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
 .coin-box {
@@ -1497,6 +1492,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .sell-bar { flex-direction: row; align-items: center; margin-bottom: 8px; }
 .sell-summary { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
+.sell-sort { margin-bottom: 8px; }
 .sell-list { flex-direction: column; }
 .sell-row-item {
     flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
@@ -1525,7 +1521,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .top-search:hover { border-color: var(--gold-dark); }
 .top-search-field { flex-grow: 1; margin: 0 4px; }
-.portrait .top-search { width: 140px; margin-right: 6px; }
 
 .wiki-search {
     flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 10px;
@@ -2346,3 +2341,72 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .exchange-row { flex-wrap: wrap; }
 .portrait .exchange-actions { width: 100%; margin-top: 6px; align-items: flex-start; }
 .portrait .exchange-actions .btn { margin-left: 0; margin-right: 4px; }
+
+/* ---- Portrait navigation (GameScreen): ☰ menu, bottom tabs, Skills / More sheets ---- */
+.menu-btn { display: none; }
+.portrait .menu-btn { display: flex; margin-right: 0; }
+.menu-btn-line { width: 20px; height: 3px; margin: 2px 0; border-radius: 2px; background-color: var(--gold); }
+.top-icon-label { display: none; }
+
+.menu-window .window-head > .badge, .nav-sheet .window-head > .badge { display: none; }
+.menu-window .window-head .header-col, .nav-sheet .window-head .header-col { margin-left: 4px; }
+.menu-window .top-search { width: auto; height: 44px; margin: 0 0 12px 0; }
+.menu-window .top-icons { margin: 0 0 12px 0; justify-content: space-between; }
+.menu-window .top-icon { width: 23%; height: 72px; margin: 0; }
+.menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text-dim); }
+.menu-window .topbar-right { padding-top: 12px; border-top-width: 1px; border-color: var(--border); }
+.menu-window .who { flex-grow: 1; align-items: flex-start; }
+
+.tabbar { display: none; }
+.portrait .tabbar {
+    display: flex; flex-direction: row; height: 64px; flex-shrink: 0;
+    background-color: var(--panel); border-top-width: 1px; border-color: var(--border);
+}
+.tab-item {
+    flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center;
+    border-top-width: 3px; border-color: rgba(0, 0, 0, 0);
+    transition-property: background-color; transition-duration: 0.12s;
+}
+.tab-item.selected { border-top-color: var(--gold); background-color: var(--panel-3); }
+.tab-item.nav-achieved { background-color: var(--panel-active); border-top-color: var(--gold-bright); }
+.tab-icon { width: 32px; height: 32px; }
+.tab-label { font-size: 12px; margin-top: 2px; color: var(--text-dim); }
+.tab-item.selected .tab-label { color: var(--text); -unity-font-style: bold; }
+.tab-item.active .tab-label { color: var(--gold-bright); }
+.tab-item > .top-icon-badge { right: 18%; top: 4px; }
+.more-icon { flex-direction: row; align-items: center; justify-content: center; }
+.more-dot { width: 6px; height: 6px; margin: 0 2px; border-radius: 3px; background-color: var(--gold); }
+
+.nav-sheet .nav-section { margin-left: 4px; }
+.nav-grid { flex-direction: row; flex-wrap: wrap; }
+.nav-tile {
+    width: 33.3%; align-items: center; padding: 8px 4px; border-radius: 8px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0);
+}
+.nav-tile:hover { background-color: var(--panel-2); }
+.nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.nav-tile.active .nav-label { color: var(--gold-bright); }
+.nav-tile .nav-icon { margin: 0 0 4px 0; }
+.nav-tile .nav-label { font-size: 13px; -unity-text-align: middle-center; white-space: normal; }
+.nav-tile .nav-level { min-height: 14px; }
+.nav-tile .bar-thin { width: 80%; margin-top: 3px; }
+
+/* ---- Portrait skill panel: the hint goes in the About box; ranks and foreman fold to one line ---- */
+.portrait .skill-hint { display: none; }
+.about-box.open .about-hint { display: none; }
+.portrait .about-box.open .about-hint { display: flex; }
+.portrait .about-box { margin-bottom: 8px; }
+.portrait .work-scene { margin-bottom: 8px; }
+.fold-caret { display: none; }
+.portrait .fold-caret { display: flex; margin-right: 6px; }
+.rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
+.rank-head { display: none; align-items: center; }
+.portrait .rank-head { display: flex; }
+.rank-summary { flex-shrink: 1; color: var(--text-dim); }
+.rank-bar.ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
+.portrait .rank-bar.ready { border-color: var(--gold); }
+.portrait .rank-body { display: none; margin-top: 6px; }
+.portrait .rank-bar.open .rank-body { display: flex; }
+.portrait .rank-bar, .portrait .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; }
+.portrait .foreman-nodes, .portrait .foreman-home { display: none; }
+.portrait .foreman-bar.open .foreman-nodes, .portrait .foreman-bar.open .foreman-home { display: flex; }

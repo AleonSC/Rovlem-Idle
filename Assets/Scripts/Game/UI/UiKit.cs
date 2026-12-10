@@ -111,6 +111,18 @@ namespace Rovlem.Unity.UI
             return Rovlem.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Rovlem.Util.Format.Whole(PlayerHealth.Max(s));
         }
 
+        /// <summary>Clicking <paramref name="head"/> toggles "open" on <paramref name="box"/>. Closed (or <paramref name="defaultOpen"/>) until first toggled; saved per key.</summary>
+        public static void Fold(VisualElement box, VisualElement head, string key, bool defaultOpen = false)
+        {
+            box.EnableInClassList("open", Settings.IsOpen(key, defaultOpen));
+            head.RegisterCallback<ClickEvent>(e =>
+            {
+                bool open = !box.ClassListContains("open");
+                box.EnableInClassList("open", open);
+                Settings.SetOpen(key, open);
+            });
+        }
+
         /// <summary>Adds the class for a moment, for one-shot USS transitions (click pulse, flash).</summary>
         public static void Pulse(VisualElement e, string cls, float seconds = 0.12f)
         {
