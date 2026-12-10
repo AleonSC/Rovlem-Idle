@@ -26,13 +26,11 @@ namespace Rovlem.Unity.UI
             this.game = game;
             Root = Ui.Div("card", "combat-settings", "combat-cell", "food-box");
 
-            var head = Ui.Div("row", "food-head");
-            head.Add(Art.Sprite(Art.Skill("food"), Art.Px1, "Food", "food-head-icon"));
-            head.Add(Ui.Text("Food", "food-title"));
-            status = Ui.Text("", "food-status");
-            head.Add(status);
-            head.Add(Ui.MinimizeButton(Root, "min.combat.food"));
-            Root.Add(head);
+            Root.Add(Ui.FancyHeader("Food"));
+            Root.Add(Ui.MinimizeButton(Root, "min.combat.food"));
+            Root.AddToClassList("min-corner");
+            status = Ui.Text("", "food-status", "min-body");
+            Root.Add(status);
 
             var main = Ui.Div("row", "food-main", "min-body");
             slot = Ui.Div("food-slot");
