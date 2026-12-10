@@ -13,7 +13,7 @@ namespace Rovlem.Unity.UI
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
     /// </summary>
-    public sealed class ShopPanel : Panel
+    public sealed class ShopPanel : Panel, IGainLane
     {
         readonly Game game;
         readonly Toasts toasts;
@@ -43,6 +43,8 @@ namespace Rovlem.Unity.UI
         readonly List<MatLabel> matLabels = new List<MatLabel>();
         readonly List<Tile> tiles = new List<Tile>();
         readonly VisualElement detail;
+        readonly VisualElement gainLane;
+        bool portrait;
         string selectedId;
         readonly System.Action<string, long> onBank;
         // Overtime card (null when the skill has no workers to pay).
@@ -130,8 +132,14 @@ namespace Rovlem.Unity.UI
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
             split.Add(scroll);
+            // The selected upgrade, then a lane under it for the item pop-ups so they don't cover the strips.
+            var side = Ui.Div("shop-side");
             detail = Ui.Div("card", "shop-detail");
-            split.Add(detail);
+            side.Add(detail);
+            gainLane = Ui.Div("shop-gain-lane");
+            gainLane.pickingMode = PickingMode.Ignore;
+            side.Add(gainLane);
+            split.Add(side);
             upgradesView.Add(split);
             Root.Add(upgradesView);
 
@@ -191,6 +199,10 @@ namespace Rovlem.Unity.UI
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
+
+        public VisualElement GainLane { get { return !selling && !portrait ? gainLane : null; } }
+
+        public override void SetPortrait(bool on) { portrait = on; }
 
         void SetTab(bool sell)
         {

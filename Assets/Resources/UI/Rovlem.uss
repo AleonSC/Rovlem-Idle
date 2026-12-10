@@ -1090,7 +1090,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
     opacity: 0; translate: -24px 0; scale: 1 1;
     transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
 }
-.gain-br .gain-row, .gain-tr .gain-row { translate: 24px 0; }
+.gain-br .gain-row, .gain-tr .gain-row, .gain-docked .gain-row { translate: 24px 0; }
+/* Docked in a panel's lane (shop): fills it, newest at the bottom, rows full width. */
+.gain-feed.gain-docked { position: relative; width: auto; flex-grow: 1; align-items: stretch; justify-content: flex-end; }
 .gain-feed .gain-row.gain-in { opacity: 1; translate: 0 0; }
 .gain-bump { scale: 1.12 1.12; }
 .gain-row > .icon-small { margin-right: 4px; flex-shrink: 0; }
@@ -1463,8 +1465,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* The selected upgrade: a column right of the strips, as the bank's item detail. */
 .shop-split { flex-grow: 1; flex-direction: row; }
 .shop-main { flex-shrink: 1; }
+/* Right column: the detail card, then a lane the item pop-ups dock into (GainFeed.Dock) so they never cover the
+   strips. Its bottom lines up with the strips' bottom. */
+.shop-side { width: 260px; flex-shrink: 0; margin-left: 8px; }
+.shop-gain-lane { flex-grow: 1; justify-content: flex-end; padding-top: 8px; overflow: hidden; }
 .shop-detail {
-    width: 260px; flex-shrink: 0; margin: 0 0 20px 8px; padding: 16px 14px; align-items: stretch;
+    flex-shrink: 0; margin: 0; padding: 16px 14px; align-items: stretch;
     border-width: 2px; border-color: var(--gold-dark);
 }
 .shop-detail-icon { width: 96px; height: 96px; flex-shrink: 0; align-self: center; margin-bottom: 10px; }
@@ -1483,6 +1489,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-strip.single { flex-direction: row; align-items: center; padding: 8px 16px; }
 .portrait .shop-strip.single .shop-strip-head { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
 .portrait .shop-split { flex-direction: column; }
+.portrait .shop-side { width: auto; margin-left: 0; }
+.portrait .shop-gain-lane { display: none; }
 /* Portrait: one compact row (icon · name/description · buy) so the tiles above keep the space. */
 .portrait .shop-detail { width: auto; margin: 6px 0 8px 0; padding: 8px 12px; flex-direction: row; align-items: center; }
 .portrait .shop-detail-icon { width: 48px; height: 48px; margin: 0 10px 0 0; }
