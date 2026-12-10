@@ -20,7 +20,8 @@ namespace Rovlem
             if (!State.GearSets.TryGetValue(key, out set))
             {
                 set = new GearSet();
-                foreach (var kv in GearSets.WornLoadout(State)) set.Presets[0][kv.Key] = kv.Value;
+                foreach (var kv in GearSets.WornLoadout(State))
+                    if (Outfits.WrongSet(Content, kv.Value, key) == null) set.Presets[0][kv.Key] = kv.Value;
                 State.GearSets[key] = set;
             }
             return set;
@@ -100,10 +101,10 @@ namespace Rovlem
 
         /// <summary>Null if the item can be saved in that slot of a loadout you aren't wearing: you own one (in the bank
         /// or worn), it fits, and your levels allow it. Else why not.</summary>
-        public string CanSetLoadoutItem(string itemId, EquipSlot slot)
+        public string CanSetLoadoutItem(string key, string itemId, EquipSlot slot)
         {
             if (!GearSets.InSet(slot)) return "Pockets are shared by every loadout";
-            string why = Gear.CanWear(Content, State, itemId);
+            string why = Outfits.WrongSet(Content, itemId, key) ?? Gear.CanWear(Content, State, itemId);
             if (why != null) return why;
             if (!Gear.Fits(Content.Item(itemId).Equip, slot)) return "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
             bool worn = false;
@@ -128,7 +129,7 @@ namespace Rovlem
             var p = GearSet(key).Presets[preset];
             if (itemId != null)
             {
-                reason = CanSetLoadoutItem(itemId, slot);
+                reason = CanSetLoadoutItem(key, itemId, slot);
                 if (reason != null) return false;
             }
             // Clearing a slot an outfit fills clears all of its slots; so does putting something else in one.
@@ -188,13 +189,30 @@ namespace Rovlem
         }
 
         /// <summary>Check the sets after loading: a save from before gear sets adopts what you wear as the set of
-        /// what you're doing (combat when idle); the worn loadout is made to match what you wear.</summary>
+        /// what you're doing (combat when idle); the worn loadout is made to match what you wear. A skilling outfit
+        /// only stays in its own skill's set, and one left in the bank is put in its set.</summary>
         void NormalizeGearSets()
         {
             foreach (var kv in State.GearSets)
+            {
                 if (kv.Value.Active < 0 || kv.Value.Active >= GearSets.PresetCount) kv.Value.Active = 0;
+                foreach (var p in kv.Value.Presets)
+                {
+                    var wrong = new List<EquipSlot>();
+                    foreach (var e in p) if (Outfits.WrongSet(Content, e.Value, kv.Key) != null) wrong.Add(e.Key);
+                    foreach (var sl in wrong) p.Remove(sl);
+                }
+            }
             if (State.GearSetWorn == null) State.GearSetWorn = GearSets.For(current) ?? GearSets.Combat;
+            if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Body), State.GearSetWorn) != null) TakeOff(EquipSlot.Body);
             SyncWornLoadout();
+            foreach (var it in Content.ItemList)
+            {
+                if (it.Outfit == null || State.Bank.Count(it.Id) < 1) continue;
+                bool inSet = false;
+                foreach (var p in GearSet(it.Outfit.SkillId).Presets) if (p.ContainsValue(it.Id)) inSet = true;
+                if (!inSet) PutOutfitInItsSet(it);
+            }
         }
     }
 }

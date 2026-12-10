@@ -15,8 +15,8 @@ namespace Rovlem
     /// <summary>
     /// Skilling outfits: one per gathering and processing skill, bought in that skill's shop page. One item that fills
     /// the head, body and legs slots (<see cref="EquipStats.Covers"/>); taking it out of any of them sends the whole
-    /// outfit back to the bank. While worn it adds <see cref="OutfitDef.XpBonus"/> to its skill's XP. It suits that
-    /// skill's gear set (<see cref="GearSets"/>).
+    /// outfit back to the bank. While worn it adds <see cref="OutfitDef.XpBonus"/> to its skill's XP. It only goes in
+    /// that skill's gear set (<see cref="GearSets"/>), and buying one puts it there.
     /// </summary>
     public static class Outfits
     {
@@ -34,6 +34,14 @@ namespace Rovlem
         {
             var it = c.Item(Gear.Worn(s, EquipSlot.Body));
             return it != null && it.Outfit != null && it.Outfit.SkillId == skillId ? it.Outfit.XpBonus : 0;
+        }
+
+        /// <summary>Null if the item may go in that gear set; for a skilling outfit outside its own skill's set, why not.</summary>
+        public static string WrongSet(GameContent c, string itemId, string setKey)
+        {
+            var it = c.Item(itemId);
+            if (it == null || it.Outfit == null || it.Outfit.SkillId == setKey) return null;
+            return "Only for your " + GearSets.Name(c, it.Outfit.SkillId) + " gear set";
         }
 
         /// <summary>"+5% Woodcutting XP · fills head, body and legs".</summary>

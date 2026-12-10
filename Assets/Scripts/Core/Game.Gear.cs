@@ -125,6 +125,8 @@ namespace Rovlem
         {
             string why = CanEquip(itemId);
             if (why != null) return why;
+            why = Outfits.WrongSet(Content, itemId, State.GearSetWorn);
+            if (why != null) return why;
             var it = Content.Item(itemId);
             bool fits = it.Totem != null ? Totems.IsPocket(slot) : Gear.Fits(it.Equip, slot);
             return fits ? null : "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
@@ -137,6 +139,9 @@ namespace Rovlem
             reason = CanEquip(itemId);
             if (reason != null) return false;
             var it = Content.Item(itemId);
+            // A skilling outfit goes in its own skill's set: saved there if you wear another set.
+            if (it.Outfit != null && it.Outfit.SkillId != State.GearSetWorn)
+                return SetLoadoutItem(it.Outfit.SkillId, GearSet(it.Outfit.SkillId).Active, EquipSlot.Body, itemId, out reason);
             return Equip(itemId, it.Totem != null ? Totems.SlotFor(State, itemId) : Gear.SlotFor(State, it.Equip), out reason);
         }
 
