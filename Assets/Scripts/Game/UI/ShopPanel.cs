@@ -9,7 +9,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
-    /// unless turned off in Settings). The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
+    /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
     /// update when the bank changes.
     /// </summary>
@@ -26,6 +26,11 @@ namespace Rovlem.Unity.UI
         readonly Button sellAllBtn;
         float confirmUntil = -1;
         readonly KeyedRows<SellRow> sellRows;
+        enum SellSort { Found, Name, Total, Price, Count, Category }
+        SellSort sellSort;
+        readonly VisualElement sellSortRow;
+        readonly List<ItemStack> sellStacks = new List<ItemStack>();
+        readonly List<VisualElement> sellOrder = new List<VisualElement>();
         readonly List<string> shopSkills = new List<string>();
         string skillId;
         long upgradeStamp, coinsStamp;
@@ -134,6 +139,18 @@ namespace Rovlem.Unity.UI
             HoverCard.Hint(sellAllBtn, "Sells every unlocked item. Locked items and your combat food are kept.");
             sellBar.Add(sellAllBtn);
             sellView.Add(sellBar);
+            sellSortRow = Ui.Div("chip-row", "bank-sort", "sell-sort");
+            sellSortRow.Add(Ui.Text("Sort", "dim", "small", "bank-sort-label"));
+            foreach (SellSort ss in Enum.GetValues(typeof(SellSort)))
+            {
+                var mode = ss;
+                var chip = Ui.Btn(ss.ToString(), () => { sellSort = mode; MarkSellSort(); sellDirty = true; }, "chip");
+                chip.userData = mode;
+                sellSortRow.Add(chip);
+            }
+            HoverCard.Hint(sellSortRow, "Found: the order you first got them. Total: what the whole stack sells for. Price: what one sells for.");
+            sellView.Add(sellSortRow);
+            MarkSellSort();
             var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
@@ -513,19 +530,57 @@ namespace Rovlem.Unity.UI
 
         // ---------------- Sell ----------------
 
+        void MarkSellSort()
+        {
+            foreach (var c in sellSortRow.Children())
+                if (c is Button) c.EnableInClassList("selected", (SellSort)c.userData == sellSort);
+        }
+
+        /// <summary>Sellable stacks in the chosen order; ties keep first-found order so rows don't jump.</summary>
+        void SortedSellStacks()
+        {
+            var c = game.Content;
+            sellStacks.Clear();
+            foreach (var stack in game.State.Bank.Items)
+            {
+                var item = c.Item(stack.ItemId);
+                if (item == null || item.Category == ItemCategory.Currency || item.SellValue <= 0) continue;
+                sellStacks.Add(stack);
+            }
+            if (sellSort == SellSort.Found) return;
+            var index = new Dictionary<string, int>();
+            for (int i = 0; i < sellStacks.Count; i++) index[sellStacks[i].ItemId] = i;
+            sellStacks.Sort((a, b) =>
+            {
+                var ia = c.Item(a.ItemId);
+                var ib = c.Item(b.ItemId);
+                int x = 0;
+                switch (sellSort)
+                {
+                    case SellSort.Name: x = string.Compare(ia.Name, ib.Name, StringComparison.CurrentCulture); break;
+                    case SellSort.Total: x = (ib.SellValue * b.Count).CompareTo(ia.SellValue * a.Count); break;
+                    case SellSort.Price: x = ib.SellValue.CompareTo(ia.SellValue); break;
+                    case SellSort.Count: x = b.Count.CompareTo(a.Count); break;
+                    case SellSort.Category: x = ((int)ia.Category).CompareTo((int)ib.Category); break;
+                }
+                return x != 0 ? x : index[a.ItemId].CompareTo(index[b.ItemId]);
+            });
+        }
+
         void RefreshSell()
         {
             if (!sellDirty) return;
             sellDirty = false;
-            var bank = game.State.Bank;
             long total = game.BankValue();
+            SortedSellStacks();
             sellRows.Begin();
             liveRows.Clear();
-            foreach (var stack in bank.Items)
+            sellOrder.Clear();
+            foreach (var stack in sellStacks)
             {
                 var item = game.Content.Item(stack.ItemId);
-                if (item == null || item.Category == ItemCategory.Currency || item.SellValue <= 0) continue;
                 var row = sellRows.Get(item.Id);
+                sellOrder.Add(row.Root);
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
                 bool locked = game.State.LockedItems.Contains(item.Id);
@@ -539,6 +594,10 @@ namespace Rovlem.Unity.UI
                 else row.LastText = null; // PollAmounts re-reads it against the new count
             }
             sellRows.End();
+            // Reorder only if needed (moving elements resets hover).
+            bool inOrder = sellList.childCount == sellOrder.Count;
+            for (int i = 0; inOrder && i < sellOrder.Count; i++) inOrder = sellList[i] == sellOrder[i];
+            if (!inOrder) foreach (var e in sellOrder) e.BringToFront();
             Ui.SetText(sellSummary, sellRows.Count == 0
                 ? "Nothing to sell yet. Gather something first."
                 : sellRows.Count + " items  ·  everything is worth " + Format.Compact(total) + " coins");

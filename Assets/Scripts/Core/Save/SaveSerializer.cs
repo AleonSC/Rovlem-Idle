@@ -327,8 +327,9 @@ namespace Rovlem.Save
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
-        /// <summary>As <see cref="ToJson(GameState)"/>; NaN or infinite numbers (written as 0) are listed in nonFinite.</summary>
-        public static string ToJson(GameState s, List<string> nonFinite)
+        /// <summary>As <see cref="ToJson(GameState)"/>; NaN or infinite numbers (written as 0) are listed in nonFinite.
+        /// pretty = false writes it without indentation (export codes).</summary>
+        public static string ToJson(GameState s, List<string> nonFinite, bool pretty = true)
         {
             var d = new Dictionary<string, object>();
             d["version"] = (long)CurrentVersion;
@@ -492,7 +493,7 @@ namespace Rovlem.Save
             var taken = new Dictionary<string, object>();
             foreach (var kv in s.ExchangeTaken) if (kv.Value > 0) taken[kv.Key] = kv.Value;
             d["exchangeTaken"] = taken;
-            return Json.Write(d, true, nonFinite);
+            return Json.Write(d, pretty, nonFinite);
         }
 
         /// <summary>Throws FormatException on unreadable or newer-than-supported saves.</summary>

@@ -622,6 +622,8 @@ static class Tests
         pm.Save(s);
         string code = ProfileManager.Export(s);
         Check(code.StartsWith(ProfileManager.ExportPrefix), "export prefix");
+        string plainJson = SaveSerializer.ToJson(s);
+        Check(code.Length * 2 < plainJson.Length, "export is compressed: " + code.Length + " vs " + plainJson.Length);
         var imp = pm.Import(code);
         Check(imp.ProfileId != s.ProfileId, "import gets a new id");
         Check(imp.ProfileName.EndsWith("(imported)") && imp.ProfileName.Length <= 24, "import name: " + imp.ProfileName);
@@ -629,6 +631,14 @@ static class Tests
         var back = pm.Load(imp.ProfileId);
         Check(back.Bank.Count("coins") == 1234 && back.LockedItems.Contains("logs_normal"), "import keeps bank and locks");
         Check(pm.Load(s.ProfileId).Bank.Count("coins") == 1234, "original untouched");
+        // Old uncompressed codes, and codes that picked up line breaks when pasted, still import.
+        string legacy = ProfileManager.LegacyPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(plainJson));
+        string tmp = pm.Import(legacy).ProfileId;
+        Check(pm.Load(tmp).Bank.Count("coins") == 1234, "legacy code imports");
+        pm.Delete(tmp);
+        tmp = pm.Import(code.Substring(0, 20) + "\n " + code.Substring(20)).ProfileId;
+        Check(pm.Load(tmp).Bank.Count("coins") == 1234, "wrapped code imports");
+        pm.Delete(tmp);
         string err = null;
         try { pm.Import("hello"); } catch (InvalidOperationException e) { err = e.Message; }
         Check(err != null && err.Contains("isn't"), "garbage refused");
@@ -675,7 +685,7 @@ static class Tests
         Check(err == ProfileManager.TooNewMessage, "newer save refused with a clear message: " + err);
         Check(store.Files[key] == newer && store.Quarantined.Count == 0 && pm.LoadWarning == null, "newer save untouched, backup not used");
         err = null;
-        try { pm.Import(ProfileManager.ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(newer))); }
+        try { pm.Import(ProfileManager.LegacyPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(newer))); }
         catch (InvalidOperationException e) { err = e.Message; }
         Check(err != null && err.Contains("newer version"), "import says newer, not damaged: " + err);
     }

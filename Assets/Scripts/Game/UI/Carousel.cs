@@ -9,7 +9,7 @@ namespace Rovlem.Unity.UI
     /// Scrolling list with no scrollbar, used for the sidebar and every scrolling panel. Add children to
     /// <see cref="Content"/>. Mouse wheel, drag (with fling) and the two chevrons scroll it with easing,
     /// and it stops at both ends. The fade and chevron at an end only show while there is more that way.
-    /// Vertical by default; the portrait sidebar is horizontal. When everything fits, nothing shows.
+    /// Vertical by default; SetHorizontal(true) for a sideways strip. When everything fits, nothing shows.
     /// A drag never also clicks the item under it.
     /// </summary>
     public sealed class Carousel : VisualElement

@@ -7,6 +7,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Under a skill's work scene: once the skill's foreman is hired (Shop), pick the node they work while you're
     /// elsewhere, see what they're doing, or send them home. Hidden until hired, and for skills that sell no foreman.
+    /// Portrait folds it to the title and status; tapping them shows the node picks.
     /// </summary>
     public sealed class ForemanBar
     {
@@ -34,10 +35,14 @@ namespace Rovlem.Unity.UI
 
             Root.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
             var col = Ui.Div("foreman-col");
-            col.Add(Ui.Text(skill.ForemanTitle, "card-title"));
+            var title = Ui.Div("row");
+            title.Add(Ui.Text("▸", "loot-caret", "fold-caret"));
+            title.Add(Ui.Text(skill.ForemanTitle, "card-title"));
+            col.Add(title);
             status = Ui.Text("", "small", "foreman-status");
             col.Add(status);
             Root.Add(col);
+            Ui.Fold(Root, col, "fold.foreman/" + skill.Id);
             HoverCard.Hint(col, "Gathers at " + Format.Percent(GameRules.ForemanRate) + " of your speed on the node you pick, whenever you're not training "
                 + skill.Name + ", offline too. No XP.");
 

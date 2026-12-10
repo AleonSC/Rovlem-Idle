@@ -58,7 +58,18 @@ namespace Rovlem.Unity.UI
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
             Root.Add(header);
 
-            Root.Add(AboutBox(skill));
+            bool style = CombatStyle.IsStyle(skill.Id);
+            foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
+            string hint = style
+                ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
+                : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
+                : hasTheft
+                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
+                : skill.Kind == SkillKind.Processing
+                ? "Uses materials from your bank. Click the active recipe to work faster."
+                : "Click the active node to work faster.";
+
+            Root.Add(AboutBox(skill, hint));
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) Root.Add(ranks.Root);
@@ -69,7 +80,6 @@ namespace Rovlem.Unity.UI
             foreman = new ForemanBar(game, skill, toasts);
             if (foreman.Available) Root.Add(foreman.Root);
 
-            foreach (var n in skill.Nodes) if (n.Theft != null) hasTheft = true;
             if (hasTheft)
             {
                 var hp = Ui.Div("card", "theft-hp");
@@ -83,15 +93,8 @@ namespace Rovlem.Unity.UI
                 Root.Add(hp);
             }
 
-            bool style = CombatStyle.IsStyle(skill.Id);
-            Root.Add(Ui.Text(style
-                ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
-                : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
-                : hasTheft
-                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
-                : skill.Kind == SkillKind.Processing
-                ? "Uses materials from your bank. Click the active recipe to work faster."
-                : "Click the active node to work faster.", "hint"));
+            // Portrait shows this inside the About box instead, to save a line.
+            Root.Add(Ui.Text(hint, "hint", "skill-hint"));
 
             var scroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
@@ -152,8 +155,9 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About. Closed at first; the player's choice is saved.</summary>
-        static VisualElement AboutBox(SkillDef skill)
+        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and, in portrait, the panel's hint line).
+        /// Closed at first; the player's choice is saved.</summary>
+        static VisualElement AboutBox(SkillDef skill, string hint)
         {
             var box = Ui.Div("about-box");
             var head = Ui.Div("row", "about-head");
@@ -161,20 +165,9 @@ namespace Rovlem.Unity.UI
             head.Add(Ui.Text("About " + skill.Name, "about-title"));
             box.Add(head);
             box.Add(Ui.Text(skill.About ?? "", "about-text"));
-            Fold(box, head, "fold.about/" + skill.Id);
+            box.Add(Ui.Text(hint, "about-text", "about-hint"));
+            Ui.Fold(box, head, "fold.about/" + skill.Id);
             return box;
-        }
-
-        /// <summary>Clicking <paramref name="head"/> toggles "open" on <paramref name="box"/>. Closed (or <paramref name="defaultOpen"/>) until first toggled; saved per key.</summary>
-        static void Fold(VisualElement box, VisualElement head, string key, bool defaultOpen = false)
-        {
-            box.EnableInClassList("open", Settings.IsOpen(key, defaultOpen));
-            head.RegisterCallback<ClickEvent>(e =>
-            {
-                bool open = !box.ClassListContains("open");
-                box.EnableInClassList("open", open);
-                Settings.SetOpen(key, open);
-            });
         }
 
         public override void Unbind()
@@ -288,7 +281,7 @@ namespace Rovlem.Unity.UI
                 Root.Add(head);
                 grid = Ui.Div("card-grid", "node-group-grid");
                 Root.Add(grid);
-                Fold(Root, head, "fold." + first.SkillId + "/" + Name);
+                Ui.Fold(Root, head, "fold." + first.SkillId + "/" + Name);
             }
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
@@ -402,7 +395,7 @@ namespace Rovlem.Unity.UI
                     needs.Add(head);
                     var needList = Ui.Div("node-needs-list");
                     needs.Add(needList);
-                    Fold(needs, head, "fold.needs/" + node.Id);
+                    Ui.Fold(needs, head, "fold.needs/" + node.Id);
                     head.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // a header click shouldn't start/stop the card's action
                     needList.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                     var content = panel.game.Content;
