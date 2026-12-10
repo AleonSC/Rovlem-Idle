@@ -78,6 +78,8 @@ namespace Rovlem
 
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
+        /// <summary>Items already looked at in the shop's Sell tab; any other sellable bank item shows as new there.</summary>
+        public readonly HashSet<string> SellSeen = new HashSet<string>();
         /// <summary>The player's own bank tabs, in order (Game.AddBankTab and friends).</summary>
         public readonly List<BankTab> BankTabs = new List<BankTab>();
         /// <summary>Slot order of the items in no custom tab (placeholders included). Game.NormalizeBank keeps it whole.</summary>

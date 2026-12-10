@@ -372,6 +372,8 @@ namespace Rovlem.Unity.UI
         /// <summary>Called every frame while visible: update text, bars and state classes only.</summary>
         public abstract void Refresh();
         public virtual void OnShow() { }
+        /// <summary>Another panel is about to replace this one.</summary>
+        public virtual void OnHide() { }
         /// <summary>The screen turned portrait (true) or landscape. Only for layout USS can't do (moving elements).</summary>
         public virtual void SetPortrait(bool portrait) { }
         /// <summary>The panel is being thrown away (profile closed): unsubscribe from Game events.</summary>

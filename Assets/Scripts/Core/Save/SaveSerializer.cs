@@ -437,6 +437,7 @@ namespace Rovlem.Save
             d["upgrades"] = ups;
 
             d["locked"] = new List<object>(s.LockedItems);
+            d["sellSeen"] = new List<object>(s.SellSeen);
             var bankTabs = new List<object>();
             foreach (var t in s.BankTabs)
                 bankTabs.Add(new Dictionary<string, object> { { "name", t.Name }, { "icon", t.IconId }, { "items", new List<object>(t.Items) } });
@@ -678,6 +679,10 @@ namespace Rovlem.Save
             var bankOrder = Json.GetArray(d, "bankOrder");
             if (bankOrder != null) foreach (var o in bankOrder) if (o is string) s.BankOrder.Add((string)o);
             s.BankPlaceholders = Json.GetBool(d, "bankPlaceholders", true);
+            // Additive: saves without it count what's already in the bank as seen, so nothing old shows as new.
+            var sellSeen = Json.GetArray(d, "sellSeen");
+            if (sellSeen != null) { foreach (var o in sellSeen) if (o is string) s.SellSeen.Add((string)o); }
+            else foreach (var st in s.Bank.Items) s.SellSeen.Add(st.ItemId);
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
