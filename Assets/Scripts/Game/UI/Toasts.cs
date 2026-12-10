@@ -267,7 +267,10 @@ namespace Rovlem.Unity.UI
             if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
             if (r.ForemanTrips.Count > 0)
             {
-                body.Add(Ui.Text("Foremen (items only, no xp)", "modal-section"));
+                var titles = new List<string>();
+                foreach (var k in r.ForemanTrips.Keys)
+                    if (!titles.Contains(c.Skill(k).ForemanTitle)) titles.Add(c.Skill(k).ForemanTitle);
+                body.Add(Ui.Text(string.Join(" & ", titles.ToArray()) + " (items only, no xp)", "modal-section"));
                 foreach (var kv in r.ForemanTrips)
                 {
                     var skill = c.Skill(kv.Key);
