@@ -95,6 +95,8 @@ namespace Rovlem
         public const string CombatClicks = "combat.clicks";
         /// <summary>Skill tree procs: critical hits, HP healed by lifesteal, kills that dropped double loot.</summary>
         public const string Crits = "combat.crits";
+        /// <summary>Cautious stance strikes back after a monster attack.</summary>
+        public const string Counters = "combat.counters";
         public const string HpLeeched = "combat.hpLeeched";
         public const string DoubleLoot = "combat.doubleLoot";
         public const string TalentRanks = "combat.talentRanks";

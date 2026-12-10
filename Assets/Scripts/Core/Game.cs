@@ -31,6 +31,8 @@ namespace Rovlem
         /// <summary>Player attacks: the style used (a combat style skill id) and whether it was a critical hit.</summary>
         public string StyleId;
         public bool Crit;
+        /// <summary>A Cautious strike back after the monster's attack.</summary>
+        public bool Counter;
     }
 
     /// <summary>
