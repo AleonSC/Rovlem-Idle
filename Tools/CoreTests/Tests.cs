@@ -24,6 +24,7 @@ static class Tests
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
         Run("Smithing recipes are grouped by metal", SmithingGroups);
+        Run("Fishing spots are grouped by body of water", FishingGroups);
         Run("Crafting recipes are grouped by kind; crude weapons at level 1", CraftingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);
@@ -352,6 +353,19 @@ static class Tests
         }
         Check(c.Item("crude_bow").Equip.Accuracy < c.Item("bow_normal").Equip.Accuracy
             && c.Item("crude_staff").Equip.Strength < c.Item("staff_normal").Equip.Strength, "crude is weaker than wooden");
+    }
+
+    static void FishingGroups()
+    {
+        var want = new Dictionary<string, string> {
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" },
+            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" },
+            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" },
+        };
+        var nodes = content.Skill("fishing").Nodes;
+        Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");
+        foreach (var n in nodes)
+            Check(want.ContainsKey(n.Id) && want[n.Id] == n.Group, n.Id + " is under " + n.Group);
     }
 
     static void SmithingGroups()
@@ -3296,7 +3310,7 @@ static class Tests
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
     }
 
-    static readonly string[] Fish = { "shrimp", "trout", "salmon", "glimmerfin", "moonray" };
+    static readonly string[] Fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "glimmerfin", "sturgeon", "moonray" };
 
     static void FoodLadder()
     {

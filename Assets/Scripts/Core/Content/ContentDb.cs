@@ -50,12 +50,18 @@ namespace Rovlem
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
             Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
+            Item(c, "raw_perch", "Raw Perch", ItemCategory.Resource, 3);
+            Item(c, "perch", "Perch", ItemCategory.Food, 6).Heal = 240;
             Item(c, "raw_trout", "Raw Trout", ItemCategory.Resource, 6);
             Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 480;
+            Item(c, "raw_mackerel", "Raw Mackerel", ItemCategory.Resource, 9);
+            Item(c, "mackerel", "Mackerel", ItemCategory.Food, 18).Heal = 720;
             Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
             Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 1000;
             Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
             Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 1600;
+            Item(c, "raw_sturgeon", "Raw Sturgeon", ItemCategory.Resource, 35);
+            Item(c, "sturgeon", "Sturgeon", ItemCategory.Food, 70).Heal = 2000;
             Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
             Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
@@ -126,16 +132,21 @@ namespace Rovlem
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat and while Thieving.";
-            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp");
-            Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout");
-            Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon");
-            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin");
-            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray");
+            // Spots are filed under the water they're in (NodeDef.Group): Coast, River, Lake, three each.
+            Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp").Group = "Coast";
+            Node(fishing, "spot_perch", "Perch Pond", 10, 4.5, 15, "raw_perch").Group = "Lake";
+            Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout").Group = "River";
+            Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 5.5, 26, "raw_mackerel").Group = "Coast";
+            Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon").Group = "River";
+            Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin").Group = "Lake";
+            Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 7.5, 54, "raw_sturgeon").Group = "River";
+            Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray").Group = "Coast";
             // Maren's ferry landing: opens after The Lantern in the Reeds. More glimmerfin a cast, and now and then a moonray.
             var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 7.5, 52, "raw_glimmerfin");
             ferry.Outputs[0] = new Drop("raw_glimmerfin", 1, 2);
             ferry.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.08));
             ferry.RequiresQuest = "lantern_in_the_reeds";
+            ferry.Group = "Lake";
 
             // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
@@ -220,9 +231,12 @@ namespace Rovlem
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
             cooking.About = "Cook raw fish into food. Better fish heals more, keeping you alive in Combat and Thieving.";
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
+            Recipe(cooking, "cook_perch", "Perch", 10, 2.2, 18, "perch", new ItemStack("raw_perch", 1));
             Recipe(cooking, "cook_trout", "Trout", 20, 2.5, 26, "trout", new ItemStack("raw_trout", 1));
+            Recipe(cooking, "cook_mackerel", "Mackerel", 30, 2.8, 33, "mackerel", new ItemStack("raw_mackerel", 1));
             Recipe(cooking, "cook_salmon", "Salmon", 40, 3.0, 40, "salmon", new ItemStack("raw_salmon", 1));
             Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
+            Recipe(cooking, "cook_sturgeon", "Sturgeon", 70, 3.8, 72, "sturgeon", new ItemStack("raw_sturgeon", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
