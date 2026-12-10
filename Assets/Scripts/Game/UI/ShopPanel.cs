@@ -63,6 +63,11 @@ namespace Rovlem.Unity.UI
         Label outfitOwned;
         Button outfitBuy;
         ItemDef outfitItem;
+        // The skill's gloves card (Gloves.cs): locked until level 99, then owned state and Buy.
+        VisualElement glovesCard, glovesWrap;
+        Label glovesOwned;
+        Button glovesBuy;
+        ItemDef glovesItem;
 
         sealed class BuyButton
         {
@@ -358,6 +363,7 @@ namespace Rovlem.Unity.UI
             nextCoinRefresh = now + 0.2f;
             RefreshOvertime();
             RefreshOutfit();
+            RefreshGloves();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -418,6 +424,7 @@ namespace Rovlem.Unity.UI
             upgradeBody.Add(strips);
             if (skill.Kind != SkillKind.Combat) BuildOvertime();
             BuildOutfit();
+            BuildGloves();
 
             if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
             ShowDetail();
@@ -657,6 +664,65 @@ namespace Rovlem.Unity.UI
             string why;
             if (!game.BuyOutfit(outfitItem.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
             toasts.Show(outfitItem.Name + " bought: it goes on whenever you train " + game.Content.Skill(outfitItem.Outfit.SkillId).Name, "toast-level", null, Art.Item(outfitItem.Id));
+            coinsStamp = 0;
+        }
+
+        // ---------------- Skill gloves ----------------
+        // Sold at level 99 in the skill: a pair for the gloves slot of this skill's gear set with a perk of its own.
+
+        void BuildGloves()
+        {
+            glovesCard = null;
+            glovesItem = Gloves.For(game.Content, skillId);
+            if (glovesItem == null) return;
+            var it = glovesItem;
+            var skill = game.Content.Skill(skillId);
+            bool locked = game.State.Level(skillId) < Gloves.Level;
+            glovesCard = Ui.Div("card", "overtime-card", "outfit-card", "gloves-card");
+            glovesCard.EnableInClassList("locked", locked);
+            var art = Ui.Div("gloves-art");
+            var icon = ItemIcon.Make(it, it.Id, "icon-large");
+            icon.AddToClassList("outfit-icon");
+            art.Add(icon);
+            art.Add(Ui.LevelBadge(Gloves.Level));
+            glovesCard.Add(art);
+            var col = Ui.Div("overtime-col");
+            col.Add(HoverCard.Attach(Ui.Text(it.Name, "h2"), WikiKind.Item, it.Id));
+            col.Add(Ui.Text(Gloves.Describe(it.Glove) + " while worn. For the gloves slot of your " + skill.Name + " gear set: they go on whenever you train it.", "dim", "small"));
+            glovesOwned = Ui.Text("", "small", "overtime-left");
+            col.Add(glovesOwned);
+            glovesCard.Add(col);
+            glovesBuy = Ui.Btn("", BuyGloves, "shop-detail-buy");
+            glovesWrap = Ui.Div("buy-wrap");
+            glovesWrap.Add(glovesBuy);
+            glovesCard.Add(glovesWrap);
+            upgradeBody.Add(glovesCard);
+        }
+
+        void RefreshGloves()
+        {
+            if (glovesCard == null) return;
+            var it = glovesItem;
+            bool worn = Gear.Worn(game.State, EquipSlot.Gloves) == it.Id;
+            long owned = game.GlovesOwned(it.Id);
+            bool locked = game.State.Level(skillId) < Gloves.Level;
+            glovesCard.EnableInClassList("active", worn);
+            Ui.SetText(glovesOwned, worn ? "Wearing them" : owned > 0 ? "In your bank: equip them from the bank or the Gear window"
+                : locked ? "Unlocks at level " + Gloves.Level + " " + game.Content.Skill(skillId).Name : "Not owned");
+            Ui.SetText(glovesBuy, "Buy  " + Format.Compact(it.Glove.Cost) + "g");
+            string why = game.CanBuyGloves(it.Id);
+            bool can = why == null && owned == 0;
+            glovesBuy.SetEnabled(why == null);
+            glovesBuy.EnableInClassList("btn-primary", can);
+            glovesBuy.EnableInClassList("btn-secondary", !can);
+            HoverCard.Hint(glovesWrap, why ?? (owned > 0 ? "You already have a pair" : null));
+        }
+
+        void BuyGloves()
+        {
+            string why;
+            if (!game.BuyGloves(glovesItem.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            toasts.Show(glovesItem.Name + " bought: they go on whenever you train " + game.Content.Skill(glovesItem.Glove.SkillId).Name, "toast-level", null, Art.Item(glovesItem.Id));
             coinsStamp = 0;
         }
 
