@@ -176,7 +176,8 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634",
-         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0"}
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_geode": "#4f7fd8",
+         "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a"}
 
 
 def rock_clips(rock_id):
@@ -560,7 +561,7 @@ SCENE_NODES = {
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
-                "cook_sturgeon", "cook_moonray"] + ["brew_" + t for t in artgen.TEAS],
+                "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS],
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
