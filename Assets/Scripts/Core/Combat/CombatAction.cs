@@ -227,8 +227,12 @@ namespace Rovlem
             if (!MonsterAlive || Countering) return; // Cautious waits for the enemy
             double swing = AttackSeconds;
             playerTimer = Math.Min(playerTimer, swing) - swing * GameRules.ActiveClickFraction;
+            clicked += swing * GameRules.ActiveClickFraction;
             if (playerTimer <= 0) { playerTimer += swing; PlayerAttack(true); }
         }
+
+        /// <summary>Swing time skipped by clicks since the last attack (not real time spent).</summary>
+        double clicked;
 
         void Regen(double seconds)
         {
@@ -265,7 +269,9 @@ namespace Rovlem
             string noAmmo = Game.AmmoProblem();
             if (noAmmo != null) { Game.StopAction(noAmmo); return; }
             string style = CombatStyle.Of(c, st);
-            double swing = counter ? MonsterAttackSeconds : CombatFormulas.AttackSeconds(c, st);
+            // Real seconds this attack took: clicks skip time, so they don't add pet or wish orb chance (as in SkillAction).
+            double swing = Math.Max(0, (counter ? MonsterAttackSeconds : CombatFormulas.AttackSeconds(c, st)) - clicked);
+            clicked = 0;
             double chance = CombatFormulas.PlayerHitChance(c, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Counter = counter, Hit = Game.Rng.NextDouble() < chance };
             // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.

@@ -43,7 +43,6 @@ namespace Rovlem
         // Pets
         /// <summary>Average hours of training a skill to find its pet (chance per action scales with action time).</summary>
         public const double PetAverageHours = 30;
-        /// <summary>XP bonus in its skill while a pet is owned.</summary>
         // Foraging (ForageDef): the junk chance shrinks to nothing at this node mastery.
         public const int ForageCleanMastery = 50;
 
@@ -57,6 +56,7 @@ namespace Rovlem
         /// <summary>Hit roll skew (TheftDef.HitSkew): mastery 1 uses u^(1/3) (avg ~75% up the range), mastery 99 u^3 (~25%).</summary>
         public const double TheftHitSkew = 3.0;
 
+        /// <summary>XP bonus in its skill while a pet is owned.</summary>
         public const double PetXpBonus = 0.03;
 
         // Wish orbs (Game.RollWishOrb)

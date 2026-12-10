@@ -171,6 +171,9 @@ static class Tests
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
+        Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
+        Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
+        Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -5123,5 +5126,65 @@ static class Tests
         pm.Save(s);
         Check(pm.LastSaveNonFinite.Count == 1 && pm.LastSaveNonFinite[0].Contains("mining"), "the NaN is named: " + string.Join(",", pm.LastSaveNonFinite.ToArray()));
         Check(pm.Load(s.ProfileId).Skill("mining").Xp == 0, "still saved (as 0), so the save never fails");
+    }
+
+    static void EquipBestNeedsAmmo()
+    {
+        var g = NewGame();
+        var st = g.State;
+        st.Bank.Add("bow_normal", 1);
+        st.Bank.Add("staff_normal", 1);
+        Check(g.BestFor(EquipSlot.Weapon) == null, "no arrows or glyphs: empty hands stay empty");
+        g.EquipBest();
+        Check(Gear.Worn(st, EquipSlot.Weapon) == null && g.AmmoProblem() == null, "still able to fight");
+        st.Bank.Add("arrow_wooden", 10);
+        var best = g.BestFor(EquipSlot.Weapon);
+        Check(best != null && best.Id == "bow_normal", "with arrows the bow is picked");
+        st.Bank.Take("arrow_wooden", 10);
+        st.Bank.Add("glyph_air", 100);
+        best = g.BestFor(EquipSlot.Weapon);
+        Check(best != null && best.Id == "staff_normal", "with glyphs for a spell the staff is picked");
+        // A worn bow is still kept (it never switches style), even out of arrows.
+        Check(g.Equip("bow_normal") && g.EquipBest() == 0 && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "a worn bow stays");
+    }
+
+    static void CombatClicksNoPetTime()
+    {
+        // The rng always rolls 1e-12: every hit lands and any non-zero pet chance drops the pet.
+        Func<Game> fight = () =>
+        {
+            var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 1e-12 });
+            g.DevOpenAllAreas();
+            string why;
+            Check(g.StartCombat(content.MonsterList[0].Id, out why), "fight: " + why);
+            return g;
+        };
+        string melee = content.PetForSkill(SkillIds.Melee).Id, hp = content.PetForSkill(SkillIds.Hitpoints).Id;
+        var clicked = fight();
+        int clicks = (int)Math.Ceiling(1 / GameRules.ActiveClickFraction);
+        for (int i = 0; i < clicks; i++) clicked.ActiveClick();
+        var cs = clicked.State;
+        Check(cs.Stats.Get(Stat.Hits) == 1, "the clicks made one attack");
+        Check(!cs.Pets.ContainsKey(melee) && !cs.Pets.ContainsKey(hp) && cs.Stats.Get(Stat.WishOrbsFound) == 0, "an all-clicks attack earns no pet or orb time");
+        Check(cs.Stats.Get(Stat.SkillSeconds(SkillIds.Melee)) == 0, "and no time trained");
+        var idle = fight();
+        idle.Tick(GameRules.PlayerAttackSeconds + 1e-6);
+        Check(idle.State.Pets.ContainsKey(melee) && idle.State.Pets.ContainsKey(hp), "a waited-out attack still rolls with its full time");
+    }
+
+    static void OfflineFirstStop()
+    {
+        // Smelting runs out of ore (first stop), then a fight with no food is lost (second stop).
+        var g = NewGame();
+        g.State.Bank.Add("ore_copper", 20);
+        g.State.Bank.Add("ore_tin", 20);
+        MonsterDef boss = null;
+        foreach (var m in content.MonsterList) if (!content.IsQuestBoss(m) && (boss == null || m.MaxHit > boss.MaxHit)) boss = m;
+        g.Enqueue(QueueEntry.Skill("smithing", "smelt_bronze", 60));
+        g.Enqueue(QueueEntry.Combat(boss.Id, 600));
+        g.StartQueue();
+        var r = OfflineProgress.Apply(g, 8 * 3600);
+        Check(g.State.Stats.Get(Stat.Deaths) == 1, "the fight was lost too");
+        Check(r.StopReason == "Out of materials" && r.StoppedAfterSeconds <= 60, "the first stop's reason and time: " + r.StopReason + " @" + r.StoppedAfterSeconds);
     }
 }

@@ -128,7 +128,8 @@ namespace Rovlem
             game.AchievementUnlocked += onAch;
             Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
             game.DailyTaskDone += onDaily;
-            Action<string> onStop = reason => { if (reason != null) report.StopReason = reason; };
+            // The first stop only, so the reason matches StoppedAfterSeconds (a queue can stop again later).
+            Action<string> onStop = reason => { if (reason != null && report.StopReason == null) report.StopReason = reason; };
             game.MonsterKilled += onKill;
             game.ActionChanged += onStop;
             game.IsSimulating = true;
