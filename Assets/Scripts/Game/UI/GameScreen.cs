@@ -790,7 +790,8 @@ namespace Rovlem.Unity.UI
         {
             achievementFx.Tick();
             var lane = shown as IGainLane;
-            gainFeed.Dock(lane != null && Settings.GainPopupCorner == Settings.GainRightSide ? lane.GainLane : null); // a panel's lane is the right side there
+            // A panel's lane is the right side there; in portrait every corner lands on the panel, so always use it.
+            gainFeed.Dock(lane != null && (portrait || Settings.GainPopupCorner == Settings.GainRightSide) ? lane.GainLane : null);
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
             if (game == null) return;
             var st = game.State;
