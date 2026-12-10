@@ -29,6 +29,13 @@ namespace Rovlem
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.Damage(c, s) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
         }
 
+        /// <summary>Seconds between your attacks on this monster: your speed, or its speed in the Cautious stance
+        /// (you only strike back after it attacks).</summary>
+        public static double AttackSecondsVs(GameContent c, GameState s, MonsterDef m)
+        {
+            return Stances.Counter(c, s) ? MonsterAttackSeconds(c, s, m) : AttackSeconds(c, s);
+        }
+
         /// <summary>Seconds between this monster's attacks (slowed by the Sniper shot stance).</summary>
         public static double MonsterAttackSeconds(GameContent c, GameState s, MonsterDef m) { return m.AttackSeconds * Stances.MonsterSlow(c, s); }
 
@@ -86,7 +93,7 @@ namespace Rovlem
             double perSwing = PlayerHitChance(c, s, m) * AverageHit(c, s);
             if (perSwing <= 0) return double.PositiveInfinity;
             // Cautious: you attack once per monster attack, so its speed is yours.
-            if (Stances.Counter(c, s)) return Math.Ceiling(m.Hitpoints / perSwing) * MonsterAttackSeconds(c, s, m) + GameRules.MonsterRespawnSeconds;
+            if (Stances.Counter(c, s)) return Math.Ceiling(m.Hitpoints / perSwing) * AttackSecondsVs(c, s, m) + GameRules.MonsterRespawnSeconds;
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
         }
 

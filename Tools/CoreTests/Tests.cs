@@ -3584,6 +3584,7 @@ static class Tests
         Check(counters > 0 && plain == 0, "cautious only attacks after the enemy: " + counters + " counters, " + plain + " plain");
         Check(counters <= enemy && counters >= enemy - 1, "one counter per enemy attack: " + counters + " / " + enemy);
         Check(st.Stats.Get(Stat.Counters) == counters, "counters counted");
+        Check(Math.Abs(CombatFormulas.AttackSecondsVs(content, st, m) - m.AttackSeconds) < 1e-9, "cautious attacks at the enemy's speed");
         g.StopAction();
         st.Bank.Clear(); // the goblin's loot may hold weapons
         g.SetStance(SkillIds.Melee, null);
