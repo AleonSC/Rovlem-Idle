@@ -110,6 +110,10 @@ namespace Rovlem
         public readonly Dictionary<string, string> Stances = new Dictionary<string, string>();
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
+        /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>
+        public double PlayerStature = -1;
+        /// <summary>Tea auto-drunk while thieving; null = none.</summary>
+        public string TeaItemId;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>
         public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
         /// <summary>Saved gear per skill (and one for combat), each with its loadouts (GearSets.cs). Missing = not used yet.</summary>

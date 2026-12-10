@@ -256,6 +256,7 @@ item bark_birch
 item bark_inscription
 item bark_silver
 item bellows
+item berry_tea
 item bird_nest
 item bone_helmet
 item bone_totem_elderwood
@@ -317,6 +318,7 @@ item gloves_smithing
 item gloves_thieving
 item gloves_woodcutting
 item glowcap
+item glowcap_brew
 item glyph_air
 item glyph_dust
 item glyph_earth
@@ -364,9 +366,11 @@ item mackerel
 item mine_cart
 item moonray
 item mushroom
+item mushroom_brew
 item mystic_hat
 item mystic_robe_bottom
 item mystic_robe_top
+item nettle_tea
 item ore_copper
 item ore_duskite
 item ore_iron
@@ -409,6 +413,7 @@ item staff_oak
 item staff_willow
 item staff_yew
 item starbloom
+item starbloom_tonic
 item starfeast
 item starsteel_amulet
 item starsteel_helmet
@@ -424,6 +429,7 @@ item steel_shield
 item steel_sword
 item sturgeon
 item sunfruit
+item sunfruit_tea
 item thread
 item tool_chest
 item totem_elderwood
@@ -479,6 +485,12 @@ monster wooden_dummy
 monster wraith
 monster wyvern
 node berry_bush
+node brew_berry_tea
+node brew_glowcap_brew
+node brew_mushroom_brew
+node brew_nettle_tea
+node brew_starbloom_tonic
+node brew_sunfruit_tea
 node cliffside_nests
 node cook_anglerfish
 node cook_fish_stew
