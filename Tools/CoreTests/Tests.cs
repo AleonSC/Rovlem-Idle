@@ -153,6 +153,11 @@ static class Tests
         Run("Searching many items banks each item once", SearchManyOnce);
         Run("Offline: daily tasks done while away are in the report", OfflineDailies);
         Run("Validate: talent tree layout and speed upgrade values", ValidateTreesAndSpeed);
+        Run("Pets: chance follows real time per action, not the node's base time", PetRealTime);
+        Run("Daily task sizes ignore overtime", DailiesIgnoreOvertime);
+        Run("Quest nodes ignore the shop's keep and double chances", QuestNodesNoShopChances);
+        Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
+        Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -4443,5 +4448,107 @@ static class Tests
         var u = c3.UpgradeList.Find(x => x.Kind == UpgradeKind.Efficiency);
         u.Value = -0.5;
         Check(string.Join("\n", c3.Validate().ToArray()).Contains(u.Id + ": Efficiency value per level must be > 0"), "negative speed upgrade");
+    }
+
+    static void PetRealTime()
+    {
+        var node = content.Node("woodcutting", "tree_normal");
+        // A roll between the boosted and base chances: drops only if the base time is (wrongly) used.
+        foreach (var boosted in new[] { false, true })
+        {
+            var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 });
+            AllMasters(g);
+            string why;
+            if (boosted)
+            {
+                g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+                g.State.Bank.Add("coins", 100000000);
+                Check(g.Buy("woodcutting_worker2", out why) && g.Buy("woodcutting_worker3", out why), "hire: " + why);
+            }
+            double real = g.ActionSeconds(node);
+            Check(!boosted || real < node.ActionSeconds * 0.8, "workers speed it up: " + real);
+            // Boosted: between the real and base chances, so the base time (the old bug) would drop it. Unboosted: under it.
+            var rng = new FixedRng { Value = (boosted ? (real + node.ActionSeconds) / 2 : real / 2) / (GameRules.PetAverageHours * 3600) };
+            var g2 = new Game(content, g.State, rng);
+            Check(g2.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+            g2.Tick(real + 1e-6);
+            bool got = g2.State.Pets.ContainsKey(content.PetForSkill("woodcutting").Id);
+            Check(got == !boosted, boosted ? "a faster action is a smaller pet chance" : "the unboosted base time still drops it");
+        }
+        // Clicks skip time, so they don't add pet chance: a fully clicked action rolls with ~0 seconds.
+        var c = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 1e-12 });
+        string w;
+        c.StartSkill("woodcutting", "tree_normal", out w);
+        int clicks = (int)Math.Ceiling(1 / GameRules.ActiveClickFraction);
+        for (int i = 0; i < clicks; i++) c.ActiveClick();
+        Check(c.State.Stats.Get(Stat.SkillActions("woodcutting")) >= 1 && !c.State.Pets.ContainsKey(content.PetForSkill("woodcutting").Id), "an all-clicks action earns no pet time");
+    }
+
+    static void DailiesIgnoreOvertime()
+    {
+        var a = NewGame(); var b = NewGame();
+        string why;
+        foreach (var g in new[] { a, b })
+        {
+            g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(99);
+            g.State.Bank.Add("coins", 100000000);
+            Check(g.Buy("woodcutting_worker2", out why), "hire: " + why);
+        }
+        Check(b.BuyOvertime("woodcutting", out why), "overtime: " + why);
+        var node = content.Node("woodcutting", "tree_normal");
+        Check(b.ActionSeconds(node) < a.ActionSeconds(node), "overtime is faster now");
+        Check(Math.Abs(b.ActionSeconds(node, false) - a.ActionSeconds(node)) < 1e-12, "but not in the lasting speed");
+        a.Now = () => T0; b.Now = () => T0;
+        a.CheckDailies(); b.CheckDailies();
+        var ta = a.State.Daily.Tasks; var tb = b.State.Daily.Tasks;
+        bool same = ta.Count == tb.Count;
+        for (int i = 0; same && i < ta.Count; i++) same = ta[i].Kind == tb[i].Kind && ta[i].TargetId == tb[i].TargetId && ta[i].Amount == tb[i].Amount;
+        Check(same, "the same day's tasks with or without overtime");
+    }
+
+    static void QuestNodesNoShopChances()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("coins", 1000000000);
+        foreach (var sk in content.SkillList) g.State.Skill(sk.Id).Xp = XpTable.XpForLevel(99);
+        string why;
+        int checkedNodes = 0;
+        foreach (var sk in content.SkillList)
+        {
+            foreach (var u in content.UpgradesForSkill(sk.Id))
+                if (u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus) while (g.Buy(u.Id, out why)) { }
+            foreach (var n in sk.QuestNodes)
+            {
+                checkedNodes++;
+                Check(g.KeepChance(n) == 0 && g.DoubleChance(n) == 0, n.Id + ": no shop keep/double chance");
+            }
+        }
+        Check(checkedNodes > 0, "there are quest nodes");
+        Check(g.KeepChance(content.Node("smithing", "smelt_iron")) > 0, "ordinary recipes still get Thrift");
+    }
+
+    static void DevEquipNoDupe()
+    {
+        var g = NewGame();
+        g.DevInfiniteResources = true;
+        string why;
+        Check(!g.Equip("bow_normal", out why) && why == "Not in your bank", "can't equip what you don't own");
+        g.State.Bank.Add("bow_normal", 1);
+        Check(g.Equip("bow_normal", out why), "can equip what you own: " + why);
+        g.Unequip(content.Item("bow_normal").Equip.Slot);
+        Check(g.State.Bank.Count("bow_normal") == 1, "and get exactly it back");
+        g.DevInfiniteResources = false;
+    }
+
+    static void SaveReportsNonFinite()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        Check(pm.LastSaveNonFinite.Count == 0, "a clean save reports nothing");
+        s.Skill("mining").Xp = double.NaN;
+        pm.Save(s);
+        Check(pm.LastSaveNonFinite.Count == 1 && pm.LastSaveNonFinite[0].Contains("mining"), "the NaN is named: " + string.Join(",", pm.LastSaveNonFinite.ToArray()));
+        Check(pm.Load(s.ProfileId).Skill("mining").Xp == 0, "still saved (as 0), so the save never fails");
     }
 }

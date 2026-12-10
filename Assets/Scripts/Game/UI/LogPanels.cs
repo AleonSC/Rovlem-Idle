@@ -186,10 +186,11 @@ namespace Rovlem.Unity.UI
             var content = game.Content;
 
             var items = Section("Items", c.Items, "Obtain each item at least once.");
+            var choiceItems = Completion.ChoiceRewardItems(content);
             foreach (var it in content.ItemList)
             {
                 var id = it.Id;
-                if (Completion.Missed(content, st, id)) continue; // the other quest answer was picked: not in the log
+                if (choiceItems.Contains(id) && Completion.Missed(content, st, id)) continue; // the other quest answer was picked: not in the log
                 items.Add(LogUi.Tile(Art.Item(id), it.Name, Completion.HasItem(st, id), () => Select("item:" + id)));
             }
             var pets = Section("Pets", c.Pets, "Found while training each skill.");

@@ -38,9 +38,11 @@ namespace Rovlem
         public static Completion Of(GameContent c, GameState s)
         {
             var r = new Completion();
+            // Achievements read this every second: only items a quest answer gives need the slower Missed check.
+            var choiceItems = ChoiceRewardItems(c);
             foreach (var it in c.ItemList)
             {
-                if (Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had, so not counted
+                if (choiceItems.Contains(it.Id) && Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had
                 r.Items.Total++;
                 if (HasItem(s, it.Id)) r.Items.Found++;
             }
@@ -62,13 +64,24 @@ namespace Rovlem
                     foreach (var ch in st.Choices)
                         foreach (var i in ch.Reward.Items)
                             if (i.ItemId == itemId) givers.Add(new KeyValuePair<QuestDef, QuestChoice>(q, ch));
-            if (givers.Count == 0 || HasOtherSource(c, itemId)) return false;
+            if (givers.Count == 0) return false;
             foreach (var g in givers)
             {
                 var p = Quests.Progress(s, g.Key.Id);
                 if (p == null || p.Choice == null || p.Choice == g.Value.Id) return false; // still to choose, or chose it
             }
-            return true;
+            return !HasOtherSource(c, itemId); // the slow check last: only once every answer that gives it was passed up
+        }
+
+        /// <summary>Items some quest answer gives.</summary>
+        public static HashSet<string> ChoiceRewardItems(GameContent c)
+        {
+            var set = new HashSet<string>();
+            foreach (var q in c.QuestList)
+                foreach (var st in q.Steps)
+                    foreach (var ch in st.Choices)
+                        foreach (var i in ch.Reward.Items) set.Add(i.ItemId);
+            return set;
         }
 
         /// <summary>Any source but a quest answer: a node, a drop, a searched item, a quest's own reward or boss.</summary>

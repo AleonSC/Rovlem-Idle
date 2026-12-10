@@ -61,7 +61,8 @@ namespace Rovlem
         {
             string why = Gear.CanWear(Content, State, itemId);
             if (why != null) return why;
-            if (!State.Bank.Has(itemId)) return "Not in your bank";
+            // A real count, not Has: with infinite dev resources an unowned item would come back on Unequip (a dupe).
+            if (State.Bank.Count(itemId) < 1) return "Not in your bank";
             return null;
         }
 
@@ -71,7 +72,7 @@ namespace Rovlem
             reason = CanEquip(itemId);
             if (reason != null) return false;
             var slot = Content.Item(itemId).Equip.Slot;
-            State.Bank.Take(itemId, 1); // a move, so real even with infinite resources (then it may take nothing)
+            State.Bank.Take(itemId, 1); // a move, so real even with infinite resources
             string old = Gear.Worn(State, slot);
             if (old != null) State.Bank.Add(old, 1);
             State.Equipment[slot] = itemId;

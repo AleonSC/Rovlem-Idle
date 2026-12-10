@@ -297,7 +297,10 @@ namespace Rovlem.Save
             else e["minutes"] = 60L;
         }
 
-        public static string ToJson(GameState s)
+        public static string ToJson(GameState s) { return ToJson(s, null); }
+
+        /// <summary>As <see cref="ToJson(GameState)"/>; NaN or infinite numbers (written as 0) are listed in nonFinite.</summary>
+        public static string ToJson(GameState s, List<string> nonFinite)
         {
             var d = new Dictionary<string, object>();
             d["version"] = (long)CurrentVersion;
@@ -461,7 +464,7 @@ namespace Rovlem.Save
             var taken = new Dictionary<string, object>();
             foreach (var kv in s.ExchangeTaken) if (kv.Value > 0) taken[kv.Key] = kv.Value;
             d["exchangeTaken"] = taken;
-            return Json.Write(d);
+            return Json.Write(d, true, nonFinite);
         }
 
         /// <summary>Throws FormatException on unreadable or newer-than-supported saves.</summary>
