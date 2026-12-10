@@ -7,7 +7,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Under a skill's work scene: once the skill's foreman is hired (Shop), pick the node they work while you're
     /// elsewhere, see what they're doing, or send them home. Hidden until hired, and for skills that sell no foreman.
-    /// Portrait folds it to the title and status; tapping them shows the node picks.
+    /// Folds to the title and status; clicking them shows the node picks (closed by default, the choice is saved).
     /// </summary>
     public sealed class ForemanBar
     {

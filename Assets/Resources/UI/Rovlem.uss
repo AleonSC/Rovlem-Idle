@@ -2413,22 +2413,25 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .nav-tile .nav-level { min-height: 14px; }
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; }
 
-/* ---- Portrait skill panel: the hint goes in the About box; ranks and foreman fold to one line ---- */
+/* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
 .portrait .skill-hint { display: none; }
 .about-box.open .about-hint { display: none; }
 .portrait .about-box.open .about-hint { display: flex; }
 .portrait .about-box { margin-bottom: 8px; }
-.portrait .work-scene { margin-bottom: 8px; }
-.fold-caret { display: none; }
-.portrait .fold-caret { display: flex; margin-right: 6px; }
+.fold-caret { margin-right: 6px; }
 .rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
-.rank-head { display: none; align-items: center; }
-.portrait .rank-head { display: flex; }
+.rank-head { align-items: center; }
+.rank-head:hover .rank-summary, .foreman-col:hover .card-title { color: var(--gold-bright); }
 .rank-summary { flex-shrink: 1; color: var(--text-dim); }
 .rank-bar.ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
-.portrait .rank-bar.ready { border-color: var(--gold); }
-.portrait .rank-body { display: none; margin-top: 6px; }
-.portrait .rank-bar.open .rank-body { display: flex; }
-.portrait .rank-bar, .portrait .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; }
-.portrait .foreman-nodes, .portrait .foreman-home { display: none; }
-.portrait .foreman-bar.open .foreman-nodes, .portrait .foreman-bar.open .foreman-home { display: flex; }
+.rank-bar.ready { border-color: var(--gold); }
+.rank-body { display: none; margin-top: 6px; }
+.rank-bar.open .rank-body { display: flex; }
+.rank-bar, .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; }
+.work-scene { margin-bottom: 8px; }
+.foreman-nodes, .foreman-home { display: none; }
+.foreman-bar.open .foreman-nodes, .foreman-bar.open .foreman-home { display: flex; }
+.foreman-bar .foreman-icon { width: 32px; height: 32px; }
+.foreman-bar.open .foreman-icon { width: 48px; height: 48px; }
+.foreman-col { flex-grow: 1; }
+.foreman-bar.open .foreman-col { flex-grow: 0; }

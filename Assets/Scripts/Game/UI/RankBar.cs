@@ -7,8 +7,8 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
     /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
-    /// button. Hidden for skills without ranks (combat). Portrait folds it to one line (rank, next, "Claim ready") that
-    /// opens on tap; landscape always shows it open.
+    /// button. Hidden for skills without ranks (combat). Folds to one line (rank, next, "Claim ready") that
+    /// opens on click; closed by default, the choice is saved.
     /// </summary>
     public sealed class RankBar
     {
@@ -32,7 +32,7 @@ namespace Rovlem.Unity.UI
             Available = skill.HasRanks;
             if (!Available) return;
 
-            // Portrait only (USS): the folded line.
+            // The folded line; click to open.
             var head = Ui.Div("row", "fold-head", "rank-head");
             head.Add(Ui.Text("▸", "loot-caret", "fold-caret"));
             summary = Ui.Text("", "small", "rank-summary");
