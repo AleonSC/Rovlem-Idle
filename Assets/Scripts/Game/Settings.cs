@@ -26,8 +26,10 @@ namespace Rovlem.Unity
         public static bool SeeThroughPopups { get { return seeThroughPopups; } set { seeThroughPopups = value; Set("seeThroughPopups", value); } }
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
         /// <summary>Corner for item pop-ups (default 1): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
-        public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, 3); PlayerPrefs.SetInt(Key("gainPopupCorner"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
-        public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
+        public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupCorner"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
+        public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right", "Right side" };
+        /// <summary>The default: bottom of the right-hand column (in the shop, the lane under the Buy card).</summary>
+        public const int GainRightSide = 4;
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
         /// <summary>0..1</summary>
         public static float MasterVolume { get { return masterVolume; } set { masterVolume = Mathf.Clamp01(value); SetF("masterVolume", masterVolume); } }
@@ -56,7 +58,7 @@ namespace Rovlem.Unity
             queueToasts = Get("queueToasts", true);
             lootPopups = Get("lootPopups", true);
             seeThroughPopups = Get("seeThroughPopups", false);
-            gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupCorner"), 1), 0, 3);
+            gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupCorner"), GainRightSide), 0, GainPopupCorners.Length - 1);
             muted = Get("muted", false);
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);

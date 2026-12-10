@@ -93,7 +93,7 @@ namespace Rovlem.Unity.UI
             return new Row { El = el, Count = count, ItemId = itemId };
         }
 
-        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr" };
+        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr", "gain-r" }; // as Settings.GainPopupCorners
 
         /// <summary>Follows the corner chosen in Settings (unless docked in a panel's lane).</summary>
         public override void Refresh()
