@@ -231,6 +231,7 @@ cosmetic theme_stone
 item adept_hat
 item adept_robe_bottom
 item adept_robe_top
+item anglerfish
 item apprentice_hat
 item apprentice_robe_bottom
 item apprentice_robe_top
@@ -372,6 +373,7 @@ item outfit_smithing
 item outfit_thieving
 item outfit_woodcutting
 item perch
+item raw_anglerfish
 item raw_glimmerfin
 item raw_mackerel
 item raw_moonray
@@ -467,6 +469,7 @@ monster wraith
 monster wyvern
 node berry_bush
 node cliffside_nests
+node cook_anglerfish
 node cook_fish_stew
 node cook_glazed_moonray
 node cook_glimmerfin
@@ -659,14 +662,17 @@ node smith_steel_platelegs
 node smith_steel_shield
 node smith_steel_sword
 node smith_tool_chest
+node spot_anglerfish
 node spot_ferry_landing
 node spot_glimmerfin
+node spot_leviathan_pool
 node spot_mackerel
 node spot_moonray
 node spot_perch
 node spot_salmon
 node spot_shrimp
 node spot_sturgeon
+node spot_sturgeon_falls
 node spot_trout
 node starbloom_glade
 node sunfruit_bush

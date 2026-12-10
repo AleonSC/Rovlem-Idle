@@ -176,6 +176,7 @@ static class Tests
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
+        Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -205,6 +206,29 @@ static class Tests
         g.Tick(60);
         Check(g.State.Bank.Count("starfeast") == 2, "two feasts from two sunfruit: " + g.State.Bank.Count("starfeast"));
         Check(g.State.Bank.Count("moonray") == 1 && g.State.Bank.Count("glowcap") == 1, "one of each input used per feast");
+    }
+
+    static void FishingReaches99()
+    {
+        var lv = new List<int>();
+        foreach (var n in content.Skill("fishing").Nodes) lv.Add(n.LevelRequired);
+        lv.Sort();
+        Check(lv[lv.Count - 1] == XpTable.MaxLevel, "a fishing spot at level 99: top is " + lv[lv.Count - 1]);
+        for (int i = 1; i < lv.Count; i++) Check(lv[i] - lv[i - 1] <= 20, "fishing gap " + lv[i - 1] + " -> " + lv[i]);
+        // Every raw fish has a Cooking recipe.
+        foreach (var n in content.Skill("fishing").Nodes)
+        {
+            string raw = n.Outputs[0].ItemId;
+            bool cooked = false;
+            foreach (var r in content.Skill("cooking").Nodes) if (r.Inputs.Count == 1 && r.Inputs[0].ItemId == raw) cooked = true;
+            Check(cooked, raw + " can be cooked");
+        }
+        var g = NewGame();
+        g.State.Skill("fishing").Xp = XpTable.XpForLevel(99);
+        string why;
+        Check(g.StartSkill("fishing", "spot_leviathan_pool", out why), "fish the leviathan's pool: " + why);
+        g.Tick(95);
+        Check(g.State.Bank.Count("raw_anglerfish") >= 10, "anglerfish in 95s: " + g.State.Bank.Count("raw_anglerfish"));
     }
 
     static void MiningReaches99()
@@ -408,9 +432,9 @@ static class Tests
     static void FishingGroups()
     {
         var want = new Dictionary<string, string> {
-            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" },
-            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" },
-            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" },
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
+            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" }, { "spot_sturgeon_falls", "River" },
+            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
         };
         var nodes = content.Skill("fishing").Nodes;
         Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");

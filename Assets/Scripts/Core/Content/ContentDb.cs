@@ -72,6 +72,8 @@ namespace Rovlem
             Item(c, "sturgeon", "Sturgeon", ItemCategory.Food, 70).Heal = 2000;
             Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
             Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
+            Item(c, "raw_anglerfish", "Raw Anglerfish", ItemCategory.Resource, 55);
+            Item(c, "anglerfish", "Anglerfish", ItemCategory.Food, 120).Heal = 3200;
             // Late Cooking: dishes from a cooked fish and foraged food. Each heals more per bite than anything before it.
             Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 100).Heal = 3000;
             Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 140).Heal = 3500;
@@ -166,6 +168,16 @@ namespace Rovlem
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin").Group = "Lake";
             Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 7.5, 54, "raw_sturgeon").Group = "River";
             Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray").Group = "Coast";
+            // Late spots, one per water: a richer sturgeon run, the anglerfish's trench, and a deep pool with a bit of everything.
+            var falls = Node(fishing, "spot_sturgeon_falls", "Sturgeon Falls", 85, 8.0, 64, "raw_sturgeon");
+            falls.Outputs[0] = new Drop("raw_sturgeon", 2, 3);
+            falls.Group = "River";
+            Node(fishing, "spot_anglerfish", "Abyssal Trench", 90, 8.5, 70, "raw_anglerfish").Group = "Coast";
+            var pool = Node(fishing, "spot_leviathan_pool", "Leviathan's Pool", 99, 9.5, 80, "raw_anglerfish");
+            pool.Outputs[0] = new Drop("raw_anglerfish", 1, 2);
+            pool.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.30));
+            pool.Outputs.Add(new Drop("sapphire", 1, 1, 0.05));
+            pool.Group = "Lake";
             // Maren's ferry landing: opens after The Lantern in the Reeds. More glimmerfin a cast, and now and then a moonray.
             var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 7.5, 52, "raw_glimmerfin");
             ferry.Outputs[0] = new Drop("raw_glimmerfin", 1, 2);
@@ -264,6 +276,7 @@ namespace Rovlem
             Recipe(cooking, "cook_sturgeon", "Sturgeon", 70, 3.8, 72, "sturgeon", new ItemStack("raw_sturgeon", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
             Recipe(cooking, "cook_fish_stew", "Hearty Fish Stew", 85, 4.2, 92, "fish_stew", new ItemStack("sturgeon", 1), new ItemStack("mushroom", 1));
+            Recipe(cooking, "cook_anglerfish", "Anglerfish", 90, 4.3, 96, "anglerfish", new ItemStack("raw_anglerfish", 1));
             Recipe(cooking, "cook_glazed_moonray", "Glazed Moonray", 92, 4.5, 102, "glazed_moonray", new ItemStack("moonray", 1), new ItemStack("sunfruit", 1));
             Recipe(cooking, "cook_starfeast", "Starfeast Platter", 99, 5.0, 118, "starfeast",
                 new ItemStack("moonray", 1), new ItemStack("glowcap", 1), new ItemStack("sunfruit", 1));
