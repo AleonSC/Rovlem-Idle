@@ -13,6 +13,8 @@ namespace Rovlem
         public string ActionDescription;
         /// <summary>Why the action ended while away (null if it is still running).</summary>
         public string StopReason;
+        /// <summary>Seconds into the absence when the action stopped (to the minute: the end of its chunk).</summary>
+        public double StoppedAfterSeconds;
         /// <summary>Net bank change per item; negative = used up.</summary>
         public readonly Dictionary<string, long> Items = new Dictionary<string, long>();
         public readonly Dictionary<string, double> Xp = new Dictionary<string, double>();
@@ -126,6 +128,7 @@ namespace Rovlem
                     clockAt = done + step;
                     game.Tick(step);
                     done += step;
+                    if (report.StopReason != null && report.StoppedAfterSeconds == 0) report.StoppedAfterSeconds = done;
                 }
                 // Catch what the last part-second missed, so it lands in this report rather than as a live toast.
                 game.CheckAchievements();

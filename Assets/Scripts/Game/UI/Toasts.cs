@@ -152,7 +152,7 @@ namespace Rovlem.Unity.UI
             if (r.Capped) away += " (only " + GameRules.OfflineCapHours + "h counts)";
             body.Add(Ui.Text(away, "dim"));
             if (r.ActionDescription != null) body.Add(Ui.Text(r.ActionDescription, "activity"));
-            if (r.StopReason != null) body.Add(Ui.Text("Stopped after " + Format.Duration(r.SecondsSimulated) + ": " + r.StopReason, "danger-text"));
+            if (r.StopReason != null) body.Add(Ui.Text("Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason, "danger-text"));
 
             if (r.Xp.Count > 0)
             {

@@ -731,6 +731,7 @@ static class Tests
         Check(r.StopReason == "Out of materials" && g.IsIdle && g.State.CurrentAction == null, "stopped while away");
         Check(r.Items["ore_iron"] == -10 && r.Items["bar_iron"] >= 10, "report shows ores used and bars made");
         Check(r.SecondsSimulated == 3600, "the rest of the time still runs (Exchange, history), idle");
+        Check(r.StoppedAfterSeconds > 0 && r.StoppedAfterSeconds < 3600, "the report says when it stopped: " + r.StoppedAfterSeconds);
     }
 
     static void FileStorage()

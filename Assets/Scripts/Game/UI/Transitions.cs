@@ -252,7 +252,7 @@ namespace Rovlem.Unity.UI
             if (r == null || runner.Game == null) return;
             var c = runner.Game.Content;
             if (r.StopReason != null)
-                rows.Add(Row(null, "Stopped after " + Format.Duration(r.SecondsSimulated) + ": " + r.StopReason, null, null, "door-row-warn"));
+                rows.Add(Row(null, "Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason, null, null, "door-row-warn"));
 
             var xp = new List<KeyValuePair<string, double>>(r.Xp);
             xp.Sort((a, b) => b.Value.CompareTo(a.Value));
