@@ -1649,7 +1649,7 @@ def _dagger(c):
 
 # ---------------------------------------------------------------- fish, late monsters and their gear
 
-def fish(body, belly, fin, cooked=False, spots=None):
+def fish(body, belly, fin, cooked=False, spots=None, stripes=None):
     """A fish lying left-to-right; cooked ones are browned with grill marks."""
     body, belly, fin = hexc(body), hexc(belly), hexc(fin)
     if cooked:
@@ -1661,6 +1661,9 @@ def fish(body, belly, fin, cooked=False, spots=None):
         c.ellipse(0.16, 0.50, 0.76, 0.70, belly)
         c.poly([(0.36, 0.34), (0.48, 0.20), (0.60, 0.34)], fin)  # dorsal fin
         c.poly([(0.40, 0.58), (0.50, 0.74), (0.54, 0.60)], shade(fin, 0.85))
+        if stripes:  # dark bars across the back (perch, mackerel)
+            for x in (0.30, 0.42, 0.54, 0.66):
+                c.line([(x, 0.36), (x + 0.03, 0.52)], hexc(stripes), 0.03)
         if spots:
             for x, y in ((0.40, 0.42), (0.52, 0.46), (0.62, 0.40), (0.30, 0.46)):
                 c.circle(x, y, 0.025, hexc(spots))
@@ -3708,6 +3711,15 @@ SUBJECTS = {
     "raw_moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", spots="#eaeaff")),
     "moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", cooked=True, spots="#eaeaff")),
     "spot_moonray": ("Nodes", fish_spot("#2a3f6a", "#5a5a8a")),
+    "raw_perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", stripes="#2f3f1a")),
+    "perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", cooked=True, stripes="#2f3f1a")),
+    "spot_perch": ("Nodes", fish_spot("#3f7a5a", "#7a9a3a")),
+    "raw_mackerel": ("Items", fish("#3a7a9a", "#eef2f4", "#5a6a7a", stripes="#1a2a3a")),
+    "mackerel": ("Items", fish("#3a7a9a", "#eef2f4", "#5a6a7a", cooked=True, stripes="#1a2a3a")),
+    "spot_mackerel": ("Nodes", fish_spot("#2a5f8a", "#3a7a9a")),
+    "raw_sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", spots="#c8c0a8")),
+    "sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", cooked=True, spots="#c8c0a8")),
+    "spot_sturgeon": ("Nodes", fish_spot("#355a6a", "#6a6458")),
     "golem_helm": ("Items", golem_helm()),
     "wraith_blade": ("Items", wraith_blade()),
     "frostplate": ("Items", frostplate()),

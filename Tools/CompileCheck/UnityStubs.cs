@@ -106,7 +106,7 @@ namespace UnityEngine
     public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } }
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
-    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
+    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMin { get { return x; } } public float yMin { get { return y; } } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
     public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
 }
 namespace UnityEngine.Events
@@ -130,7 +130,7 @@ namespace UnityEngine.UIElements
     public struct StyleRotate { public static implicit operator StyleRotate(Rotate r) { return new StyleRotate(); } }
     public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } public static implicit operator StyleTranslate(StyleKeyword k) { return new StyleTranslate(); } }
     public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
-    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
+    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public static implicit operator StyleLength(StyleKeyword k) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }

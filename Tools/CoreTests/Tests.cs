@@ -24,6 +24,7 @@ static class Tests
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
         Run("Smithing recipes are grouped by metal", SmithingGroups);
+        Run("Fishing spots are grouped by body of water", FishingGroups);
         Run("Crafting recipes are grouped by kind; crude weapons at level 1", CraftingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);
@@ -57,6 +58,7 @@ static class Tests
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
         Run("Auto-eat raises FoodEaten", FoodEatenEvent);
+        Run("Fights left on food estimate", FoodFightsEstimate);
         Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
         Run("Wiki: item tooltips", ItemTips);
@@ -352,6 +354,19 @@ static class Tests
         }
         Check(c.Item("crude_bow").Equip.Accuracy < c.Item("bow_normal").Equip.Accuracy
             && c.Item("crude_staff").Equip.Strength < c.Item("staff_normal").Equip.Strength, "crude is weaker than wooden");
+    }
+
+    static void FishingGroups()
+    {
+        var want = new Dictionary<string, string> {
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" },
+            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" },
+            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" },
+        };
+        var nodes = content.Skill("fishing").Nodes;
+        Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");
+        foreach (var n in nodes)
+            Check(want.ContainsKey(n.Id) && want[n.Id] == n.Group, n.Id + " is under " + n.Group);
     }
 
     static void SmithingGroups()
@@ -1262,6 +1277,28 @@ static class Tests
         g.State.PlayerHp = 1;
         PlayerHealth.AutoEat(g);
         Check(eaten > 0 && eaten == 50 - g.State.Bank.Count("shrimp") && eaten == g.State.Stats.Get(Stat.FoodEaten), "one event per food eaten: " + eaten);
+    }
+
+    static void FoodFightsEstimate()
+    {
+        var g = NewGame(5);
+        var m = content.Monster("bandit");
+        Check(CombatFormulas.KillsOnFood(content, g.State, m) == 0, "no food, no fights on food");
+        // High levels, so the stats barely move over the test fight; moonray refills you, so nobody dies.
+        g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(20);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(40);
+        g.State.Bank.Add("moonray", 1000);
+        g.SetFood("moonray");
+        double taken = CombatFormulas.DamageTakenPerKill(content, g.State, m), lost = CombatFormulas.HpLostPerKill(content, g.State, m);
+        double regen = PlayerHealth.Max(g.State) * GameRules.HpRegenPerSecond * CombatFormulas.SecondsPerKill(content, g.State, m);
+        Check(taken > 0 && Math.Abs(lost - Math.Max(0, taken - regen)) < 1e-6, "HP lost = damage taken - regen: " + taken + " - " + regen);
+        if (lost > 0) Check(CombatFormulas.KillsOnFood(content, g.State, m) == Math.Floor(1000 * 2400 / lost), "kills = food healing / HP lost per kill");
+        string why;
+        g.StartCombat("bandit", out why);
+        g.Tick(900);
+        double kills = g.State.Stats.Get(Stat.Kills("bandit")), real = kills > 0 ? g.State.Stats.Get(Stat.DamageTaken) / kills : 0;
+        Check(kills > 20 && real > taken * 0.75 && real < taken * 1.33, "damage estimate near a real fight: " + kills + " kills, " + taken + " est vs " + real + " per kill");
+        Check(CombatFormulas.KillsOnFood(content, g.State, content.Monster("straw_dummy")) == double.PositiveInfinity, "regen out-heals the straw dummy");
     }
 
     static void MeleeTraining()
@@ -3313,7 +3350,7 @@ static class Tests
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
     }
 
-    static readonly string[] Fish = { "shrimp", "trout", "salmon", "glimmerfin", "moonray" };
+    static readonly string[] Fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "glimmerfin", "sturgeon", "moonray" };
 
     static void FoodLadder()
     {

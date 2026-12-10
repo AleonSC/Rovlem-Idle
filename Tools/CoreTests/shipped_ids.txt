@@ -346,6 +346,7 @@ item log_oak
 item log_willow
 item log_yew
 item logging_camp
+item mackerel
 item mine_cart
 item moonray
 item mushroom
@@ -368,10 +369,14 @@ item outfit_sailing
 item outfit_smithing
 item outfit_thieving
 item outfit_woodcutting
+item perch
 item raw_glimmerfin
+item raw_mackerel
 item raw_moonray
+item raw_perch
 item raw_salmon
 item raw_shrimp
+item raw_sturgeon
 item raw_trout
 item rowboat
 item salmon
@@ -401,6 +406,7 @@ item steel_platebody
 item steel_platelegs
 item steel_shield
 item steel_sword
+item sturgeon
 item sunfruit
 item thread
 item tool_chest
@@ -459,9 +465,12 @@ monster wyvern
 node berry_bush
 node cliffside_nests
 node cook_glimmerfin
+node cook_mackerel
 node cook_moonray
+node cook_perch
 node cook_salmon
 node cook_shrimp
+node cook_sturgeon
 node cook_trout
 node cotton_bush
 node craft_adept_hat
@@ -642,9 +651,12 @@ node smith_steel_sword
 node smith_tool_chest
 node spot_ferry_landing
 node spot_glimmerfin
+node spot_mackerel
 node spot_moonray
+node spot_perch
 node spot_salmon
 node spot_shrimp
+node spot_sturgeon
 node spot_trout
 node starbloom_glade
 node sunfruit_bush

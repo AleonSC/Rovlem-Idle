@@ -1068,6 +1068,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .food-name { font-size: 17px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .food-heal { margin-top: 4px; font-size: 13px; color: var(--text-dim); white-space: normal; }
 .food-heal.good { color: var(--good); -unity-font-style: bold; }
+.food-line { align-items: center; flex-wrap: wrap; }
+.food-fights { margin: 4px 0 0 12px; font-size: 13px; color: var(--text-dim); }
+.food-fights.warn { color: var(--danger-light); -unity-font-style: bold; }
+.food-hp-bar { height: 10px; margin-top: 8px; overflow: visible; }
+.food-hp-bar > .bar-fill { border-radius: 4px; }
+.food-eat-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background-color: var(--text-dim); }
+.food-hp-text { margin-top: 3px; font-size: 11px; color: var(--text-dim); }
 .food-change { margin: 0; }
 .food-change.open { border-color: var(--gold); }
 .food-picker {
@@ -1194,9 +1201,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-width: 1px; border-color: var(--border-light); border-radius: 8px;
     overflow: hidden;
     opacity: 0; translate: 40px 0;
-    transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out;
+    transition-property: opacity, translate, height, margin-top, padding-top, padding-bottom, border-top-width, border-bottom-width;
+    transition-duration: 0.3s; transition-timing-function: ease-out;
 }
 .toast-in { opacity: 1; translate: 0 0; }
+/* Leaving (Toasts.Leave): the slot shrinks while it fades, so the stack and the item pop-ups on it ease down. */
+.toast.toast-gone { height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; }
 .toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
 .toast-text { margin-left: 16px; -unity-font-style: bold; }
 /* Item gain pop-ups (GainFeed.cs): tiny "+N item" rows in the corner picked in Settings (.gain-bl/br/tl/tr).

@@ -64,11 +64,24 @@ namespace Rovlem.Unity.UI
         /// <summary>Fades the toast out (flying off in the swipe direction, if any) and removes it.</summary>
         static void Dismiss(VisualElement t, float dx)
         {
+            if (Mathf.Abs(dx) >= TapSlop) t.style.translate = new Translate((dx < 0 ? -400f : 400f), 0);
+            Leave(t);
+        }
+
+        /// <summary>
+        /// Fades the toast out while its slot shrinks to nothing (".toast-gone"), so the toasts above it and the item
+        /// pop-ups riding on the stack (<see cref="GainFeed.Avoid"/>) ease down instead of jumping. Height only
+        /// transitions between lengths, so it is pinned to its current size first, then released to the class's 0.
+        /// </summary>
+        static void Leave(VisualElement t)
+        {
+            if (t.parent == null || t.ClassListContains("toast-out")) return;
             t.pickingMode = PickingMode.Ignore;
             t.AddToClassList("toast-out");
-            if (Mathf.Abs(dx) >= TapSlop) t.style.translate = new Translate((dx < 0 ? -400f : 400f), 0);
             t.RemoveFromClassList("toast-in");
-            UiRoot.After(0.3f, () => t.RemoveFromHierarchy());
+            t.style.height = t.layout.height;
+            UiRoot.After(0.02f, () => { t.style.height = StyleKeyword.Null; t.AddToClassList("toast-gone"); });
+            UiRoot.After(0.4f, () => t.RemoveFromHierarchy());
         }
 
         public void Show(string text, string cls, Color? accent = null, Texture2D icon = null, float lifetime = Lifetime)
@@ -85,8 +98,7 @@ namespace Rovlem.Unity.UI
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
 
             UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
-            UiRoot.After(lifetime, () => t.RemoveFromClassList("toast-in"));
-            UiRoot.After(lifetime + 0.4f, () => t.RemoveFromHierarchy());
+            UiRoot.After(lifetime, () => Leave(t));
         }
 
         /// <summary>
@@ -131,8 +143,7 @@ namespace Rovlem.Unity.UI
             UiRoot.After(0.45f, () => glint.RemoveFromClassList("lvl-glint-on"));
             UiRoot.After(0.4f, () => flip.AddToClassList("lvl-flipped"));
             UiRoot.After(0.6f, () => fill.style.width = Length.Percent(Mathf.Clamp01(progress) * 100f));
-            UiRoot.After(Lifetime, () => t.RemoveFromClassList("toast-in"));
-            UiRoot.After(Lifetime + 0.4f, () => t.RemoveFromHierarchy());
+            UiRoot.After(Lifetime, () => Leave(t));
         }
 
         /// <summary>Add a step to the queue and say so.</summary>

@@ -121,7 +121,7 @@ static class Balance
                     g.AmmoProblem(); // picks the best spell the level allows
                     var weapon = c.Item(Gear.Worn(g.State, EquipSlot.Weapon));
                     if (tree) foreach (var t in c.TalentsFor(style)) while (g.LearnTalent(t.Id)) { }
-                    string food = su.L >= 80 ? "moonray" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 20 ? "trout" : "shrimp";
+                    string food = su.L >= 80 ? "moonray" : su.L >= 70 ? "sturgeon" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 30 ? "mackerel" : su.L >= 20 ? "trout" : su.L >= 10 ? "perch" : "shrimp";
                     g.State.Bank.Add(food, 1000000);
                     g.SetFood(food);
                     var m = c.Monster(su.M);
@@ -172,7 +172,7 @@ static class Balance
                     g.EquipBest();
                 }
                 foreach (var a in c.AchievementList) g.State.Achievements[a.Id] = new DateTime(2026, 1, 1); // gp/h = drops only
-                string food = su.L >= 80 ? "moonray" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 20 ? "trout" : "shrimp";
+                string food = su.L >= 80 ? "moonray" : su.L >= 70 ? "sturgeon" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 30 ? "mackerel" : su.L >= 20 ? "trout" : su.L >= 10 ? "perch" : "shrimp";
                 g.State.Bank.Add(food, 1000000);
                 g.SetFood(food);
                 var m = c.Monster(su.M);
