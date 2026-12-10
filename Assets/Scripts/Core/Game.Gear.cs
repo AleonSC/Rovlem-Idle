@@ -79,7 +79,7 @@ namespace Rovlem
             string why;
             if (best != null) return Equip(best.Id, EquipSlot.Weapon, out why) ? null : why;
             if (style == SkillIds.Melee) { Unequip(EquipSlot.Weapon); return null; }
-            return style == SkillIds.Ranged ? "No bow you can use in your bank: craft one from logs"
+            return style == SkillIds.Ranged ? "No bow you can use in your bank: carve one in Crafting, then string it in Fletching"
                 : "No staff you can use in your bank: craft one from logs";
         }
 
