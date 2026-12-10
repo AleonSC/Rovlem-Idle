@@ -399,6 +399,7 @@ namespace Rovlem
             var st = g.State;
             p.Summary = it.Id == ItemIds.Coins
                 ? "The currency. Earned by selling items and spent in the shop."
+                : it.Outfit != null ? it.Name + " is a skilling outfit from the " + c.Skill(it.Outfit.SkillId).Name + " shop: one item that fills your head, body and legs slots."
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
                 : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : ".");
 
@@ -420,7 +421,13 @@ namespace Rovlem
                 o.Add("Arrow", Arrows.Describe(it.Arrow) + "  ·  Ranged Lv " + it.Arrow.Level + (firing ? "  ·  your bow is firing these" : ""), null,
                     firing ? ToneGood : st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             }
-            if (it.Equip != null)
+            if (it.Outfit != null)
+            {
+                bool on = Gear.Worn(st, EquipSlot.Body) == it.Id;
+                o.Add("Outfit", Outfits.Describe(c, it.Outfit) + (on ? "  ·  you're wearing it" : ""), Find(WikiKind.Skill, it.Outfit.SkillId), on ? ToneGood : 0);
+                o.Add("Price", Format.Compact(it.Outfit.Cost) + "g in the shop");
+            }
+            else if (it.Equip != null)
             {
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
@@ -443,6 +450,7 @@ namespace Rovlem
             o.Add("Completion log", found ? "Found" : "Not found yet", null, found ? ToneGood : ToneBad);
 
             var from = new WikiSection("Where to get it");
+            if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                     // Foraging chances include the junk at your mastery (ForageDef.Loot).
@@ -522,7 +530,8 @@ namespace Rovlem
             if (it.Arrow != null) uses.Add("Ranged: ammo", "a bow fires the best arrow you have, one per shot  ·  Ranged Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
                 st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             if (it.Totem != null) uses.Add("XP boost", "wear the stack in a gear pocket (Gear window or bank): " + Totems.Describe(it.Totem));
-            if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
+            if (it.Outfit != null) uses.Add("Skilling outfit", Outfits.Describe(c, it.Outfit) + "  ·  wear it in your " + c.Skill(it.Outfit.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Outfit.SkillId));
+            else if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");

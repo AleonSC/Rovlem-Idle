@@ -3451,6 +3451,53 @@ def tool_compass(metal):
     return draw
 
 
+
+def outfit(col, trim, hat="cap"):
+    """A skilling outfit (one item for head, body and legs): a tunic with trousers under it and the trade's hat on top."""
+    h, t = hexc(col), hexc(trim)
+    dark = (28, 22, 18, 255)
+
+    def draw(c):
+        # trousers peeking out under the tunic
+        c.rect(0.32, 0.74, 0.48, 0.94, shade(t, 0.55))
+        c.rect(0.52, 0.74, 0.68, 0.94, shade(t, 0.45))
+        # tunic
+        c.poly([(0.16, 0.42), (0.32, 0.34), (0.68, 0.34), (0.84, 0.42), (0.78, 0.60), (0.70, 0.56),
+                (0.70, 0.80), (0.30, 0.80), (0.30, 0.56), (0.22, 0.60)], h)
+        c.poly([(0.50, 0.34), (0.68, 0.34), (0.84, 0.42), (0.78, 0.60), (0.70, 0.56), (0.70, 0.80), (0.50, 0.80)], shade(h, 0.8))
+        c.poly([(0.42, 0.34), (0.50, 0.44), (0.58, 0.34)], dark)  # neck
+        c.rect(0.30, 0.66, 0.70, 0.71, shade(t, 0.8))  # belt
+        c.rect(0.46, 0.65, 0.54, 0.72, t)
+        c.ellipse(0.34, 0.40, 0.42, 0.48, shade(h, 1.3))
+        # hat
+        if hat == "toque":
+            c.rect(0.36, 0.20, 0.64, 0.30, hexc("#f2efe6"))
+            c.ellipse(0.30, 0.04, 0.70, 0.26, hexc("#f2efe6"))
+            c.ellipse(0.50, 0.06, 0.70, 0.24, hexc("#d8d4c8"))
+        elif hat == "hood":
+            c.ellipse(0.32, 0.06, 0.68, 0.34, shade(h, 0.7))
+            c.ellipse(0.40, 0.14, 0.60, 0.32, dark)
+        elif hat == "tricorn":
+            c.poly([(0.22, 0.26), (0.36, 0.10), (0.64, 0.10), (0.78, 0.26), (0.50, 0.20)], shade(t, 0.5))
+            c.line([(0.24, 0.25), (0.50, 0.19), (0.76, 0.25)], t, 0.03)
+        else:  # a cap with a brim
+            c.ellipse(0.34, 0.08, 0.66, 0.30, shade(t, 0.9))
+            c.rect(0.34, 0.19, 0.66, 0.27, shade(t, 0.9))
+            c.rect(0.30, 0.25, 0.74, 0.30, shade(t, 0.6))
+            c.ellipse(0.40, 0.11, 0.50, 0.18, shade(t, 1.3))
+    return draw
+
+
+# Skilling outfits (ContentDb.SkillingOutfits): tunic colour, trim, hat.
+OUTFITS = {
+    "woodcutting": ("#a83a32", "#6a5a3a", "cap"), "mining": ("#8a6a4a", "#e0c04a", "cap"),
+    "fishing": ("#e0b84a", "#3f6a8a", "cap"), "foraging": ("#6a8a3a", "#c97aa0", "cap"),
+    "thieving": ("#3a3448", "#9a72c4", "hood"), "sailing": ("#e8e4dc", "#2f5a8a", "tricorn"),
+    "smithing": ("#5a4a3e", "#d0663c", "cap"), "cooking": ("#ece8dc", "#d99a3f", "toque"),
+    "crafting": ("#5fb0a0", "#8a6a4a", "cap"), "fletching": ("#5a7a4a", "#b89a5a", "hood"),
+    "inscription": ("#6f86d6", "#e6dcc4", "hood"),
+}
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -3695,6 +3742,7 @@ SUBJECTS = {
     **{h: ("Items", hide(*LEATHER[t])) for h, t in HIDES.items()},
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in LEATHER.items()
        for p, fn in (("coif", leather_coif), ("body", leather_body), ("chaps", leather_chaps))},
+    **{"outfit_" + k: ("Items", outfit(*v)) for k, v in OUTFITS.items()},
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in ROBES.items()
        for p, fn in (("hat", robe_hat), ("robe_top", robe_top), ("robe_bottom", robe_bottom))},
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses

@@ -64,7 +64,7 @@ namespace Rovlem
             if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;
             double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
             if (need <= 0) return 0;
-            double xp = n.Xp * win * PetXpMultiplier(e.SkillId);
+            double xp = n.Xp * win * PetXpMultiplier(e.SkillId) * (1 + Outfits.Bonus(Content, State, e.SkillId));
             return xp > 0 ? need / xp * perAttempt : -1;
         }
 

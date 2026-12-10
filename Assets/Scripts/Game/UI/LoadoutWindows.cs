@@ -280,7 +280,7 @@ namespace Rovlem.Unity.UI
             row.Add(ItemIcon.Make(item, item.Id, "icon-large"));
             var col = Ui.Div("loadout-col");
             col.Add(Ui.Text(item.Name + (saved ? "  (in this loadout)" : ""), "loadout-name"));
-            col.Add(Ui.Text(Gear.Describe(game.Content, item.Equip).Replace("\n", "  ·  ") + "  ·  " + Gear.Requirement(game.Content, item.Equip), "dim", "small"));
+            col.Add(Ui.Text(Gear.ItemLine(game.Content, item), "dim", "small"));
             string why = saved ? null : game.CanSetLoadoutItem(item.Id, slot);
             if (why != null) col.Add(Ui.Text(why, "small", "loadout-why"));
             row.Add(col);
@@ -309,7 +309,7 @@ namespace Rovlem.Unity.UI
             col.Add(Ui.Text((item.Totem != null ? Format.Whole(have) + " × " : "") + item.Name + (worn ? (item.Totem != null ? "  (pocketed)" : "  (worn)") : ""), "loadout-name"));
             string why = worn ? null : game.CanEquip(item.Id, slot);
             string desc;
-            if (item.Totem == null) desc = Gear.Describe(game.Content, item.Equip).Replace("\n", "  ·  ") + "  ·  " + Gear.Requirement(game.Content, item.Equip);
+            if (item.Totem == null) desc = Gear.ItemLine(game.Content, item);
             else
             {
                 desc = Totems.Describe(item.Totem) + " each";

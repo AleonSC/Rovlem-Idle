@@ -100,6 +100,8 @@ namespace Rovlem
                 foreach (var i in q.Reward.Items) if (i.ItemId == itemId) return true;
                 foreach (var b in q.Steps) if (b.Boss != null) foreach (var d in b.Boss.Drops) if (d.ItemId == itemId) return true;
             }
+            var outfit = c.Item(itemId);
+            if (outfit != null && outfit.Outfit != null) return true; // the shop
             return itemId == ItemIds.Coins;
         }
 
@@ -132,6 +134,8 @@ namespace Rovlem
                 if (gives) list.Add("Quest: " + q.Name);
             }
             if (itemId == ItemIds.Coins) list.Add("Selling items");
+            var item = c.Item(itemId);
+            if (item != null && item.Outfit != null) list.Add("Shop: " + c.Skill(item.Outfit.SkillId).Name);
             return list;
         }
     }

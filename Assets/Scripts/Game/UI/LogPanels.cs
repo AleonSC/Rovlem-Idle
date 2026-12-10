@@ -385,6 +385,7 @@ namespace Rovlem.Unity.UI
             Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)));
             Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));
             Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));
+            Row(cb, "XP from outfits", () => Format.Whole(s.Get(Stat.OutfitXp)));
 
             // ---- Items ----
             var it = Card("Items obtained");

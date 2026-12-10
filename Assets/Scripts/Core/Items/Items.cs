@@ -36,6 +36,9 @@ namespace Rovlem
         public ArrowDef Arrow { get; set; }
         /// <summary>Searched from the bank (bird nests): each one searched is used up and rolls these. Null for everything else.</summary>
         public List<Drop> Contents { get; set; }
+        /// <summary>A skilling outfit (<see cref="Outfits"/>): bought in the shop, fills several slots, boosts one skill's XP.
+        /// Null for everything else.</summary>
+        public OutfitDef Outfit { get; set; }
     }
 
     public struct ItemStack

@@ -56,6 +56,11 @@ namespace Rovlem.Unity.UI
         Bar overtimeBar;
         Button overtimeBuy;
         VisualElement overtimeWrap, overtimeCard;
+        // The skill's outfit card (Outfits.cs): owned count and Buy.
+        VisualElement outfitCard, outfitWrap;
+        Label outfitOwned;
+        Button outfitBuy;
+        ItemDef outfitItem;
 
         sealed class BuyButton
         {
@@ -323,6 +328,7 @@ namespace Rovlem.Unity.UI
             if (!rebuilt && now < nextCoinRefresh) return;
             nextCoinRefresh = now + 0.2f;
             RefreshOvertime();
+            RefreshOutfit();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
             foreach (var m in matLabels) have = have.Add(Math.Min(st.Bank.Count(m.ItemId), m.Need));
@@ -378,6 +384,7 @@ namespace Rovlem.Unity.UI
             }
             upgradeBody.Add(strips);
             if (skill.Kind != SkillKind.Combat) BuildOvertime();
+            BuildOutfit();
 
             if (selectedId == null || FindTile(selectedId) == null) selectedId = DefaultSelection();
             ShowDetail();
@@ -565,6 +572,59 @@ namespace Rovlem.Unity.UI
             overtimeWrap.Add(overtimeBuy);
             overtimeCard.Add(overtimeWrap);
             upgradeBody.Add(overtimeCard);
+        }
+
+        // ---------------- Skilling outfit ----------------
+        // One item that fills head, body and legs and adds XP in this skill (Outfits.cs). Bought into the bank.
+
+        void BuildOutfit()
+        {
+            outfitCard = null;
+            outfitItem = Outfits.For(game.Content, skillId);
+            if (outfitItem == null) return;
+            var it = outfitItem;
+            var skill = game.Content.Skill(skillId);
+            outfitCard = Ui.Div("card", "overtime-card", "outfit-card");
+            var icon = ItemIcon.Make(it, it.Id, "icon-large");
+            icon.AddToClassList("outfit-icon");
+            outfitCard.Add(icon);
+            var col = Ui.Div("overtime-col");
+            col.Add(HoverCard.Attach(Ui.Text(it.Name, "h2"), WikiKind.Item, it.Id));
+            col.Add(Ui.Text("+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn. One item that fills your head, body and legs; "
+                + "taking any of them off sends the whole outfit back to the bank. Wear it in your " + skill.Name + " gear set and it goes on whenever you train it.", "dim", "small"));
+            outfitOwned = Ui.Text("", "small", "overtime-left");
+            col.Add(outfitOwned);
+            outfitCard.Add(col);
+            outfitBuy = Ui.Btn("", BuyOutfit, "shop-detail-buy");
+            outfitWrap = Ui.Div("buy-wrap");
+            outfitWrap.Add(outfitBuy);
+            outfitCard.Add(outfitWrap);
+            upgradeBody.Add(outfitCard);
+        }
+
+        void RefreshOutfit()
+        {
+            if (outfitCard == null) return;
+            var it = outfitItem;
+            bool worn = Gear.Worn(game.State, EquipSlot.Body) == it.Id;
+            long owned = game.OutfitsOwned(it.Id);
+            outfitCard.EnableInClassList("active", worn);
+            Ui.SetText(outfitOwned, worn ? "Wearing it" : owned > 0 ? "In your bank: equip it from the bank or the Gear window" : "Not owned");
+            Ui.SetText(outfitBuy, "Buy  " + Format.Compact(it.Outfit.Cost) + "g");
+            string why = game.CanBuyOutfit(it.Id);
+            bool can = why == null && owned == 0;
+            outfitBuy.SetEnabled(why == null);
+            outfitBuy.EnableInClassList("btn-primary", can);
+            outfitBuy.EnableInClassList("btn-secondary", !can);
+            HoverCard.Hint(outfitWrap, why ?? (owned > 0 ? "You already have one" : null));
+        }
+
+        void BuyOutfit()
+        {
+            string why;
+            if (!game.BuyOutfit(outfitItem.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            toasts.Show(outfitItem.Name + " bought: it's in your bank", "toast-level", null, Art.Item(outfitItem.Id));
+            coinsStamp = 0;
         }
 
         float nextCoinRefresh;

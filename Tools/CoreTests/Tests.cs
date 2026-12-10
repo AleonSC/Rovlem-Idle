@@ -115,6 +115,7 @@ static class Tests
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
+        Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
@@ -3095,6 +3096,64 @@ static class Tests
         old.Equipment[EquipSlot.Weapon] = "bronze_sword";
         var og = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(old).Replace("\"gearSets\"", "\"gearSetsGone\"")), new SystemRng(1));
         Check(og.WornGearSet == GearSets.Combat && og.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "bronze_sword", "old save adopts worn gear");
+    }
+
+    static void SkillingOutfits()
+    {
+        var g = NewGame();
+        string why;
+        const string O = "outfit_woodcutting";
+        Check(Outfits.For(content, "woodcutting").Id == O, "one per skill");
+        foreach (var sk in content.SkillList)
+            Check((sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing) == (Outfits.For(content, sk.Id) != null), "outfit for every trade: " + sk.Id);
+        // Shop
+        Check(!g.BuyOutfit(O, out why) && why.StartsWith("Need"), "costs coins: " + why);
+        long cost = content.Item(O).Outfit.Cost;
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(g.BuyOutfit(O, out why) && g.State.Bank.Count(O) == 1 && g.State.Coins == 0, "bought into the bank");
+        Check(Completion.HasItem(g.State, O), "counts as obtained");
+        // One item in three slots
+        g.State.Bank.Add("bronze_helmet", 1);
+        g.Equip("bronze_helmet");
+        Check(g.Equip(O, out why), "wear: " + why);
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "fills " + sl);
+        Check(g.State.Bank.Count(O) == 0 && g.State.Bank.Count("bronze_helmet") == 1, "helmet came off, outfit out of the bank");
+        Check(Gear.Totals(content, g.State).Defence == 0, "no combat stats");
+        Check(g.Unequip(EquipSlot.Legs) && g.State.Bank.Count(O) == 1, "taking off the legs returns the outfit");
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == null, "all three slots empty: " + sl);
+        g.Equip(O, EquipSlot.Head, out why);
+        Check(Gear.Worn(g.State, EquipSlot.Legs) == O, "equipping in the head slot fills all three");
+        g.Equip("bronze_helmet");
+        Check(Gear.Worn(g.State, EquipSlot.Body) == null && g.State.Bank.Count(O) == 1, "a helmet over it sends the whole outfit back");
+        g.Unequip(EquipSlot.Head);
+        // XP bonus, only in its skill
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Equip(O);
+        Check(g.BestFor(EquipSlot.Body) == null, "equip best leaves an outfit on");
+        double before = g.State.Skill("woodcutting").Xp;
+        g.AddXp("woodcutting", 100);
+        double gained = g.State.Skill("woodcutting").Xp - before;
+        Check(gained > 0 && Math.Abs(g.State.Stats.Get(Stat.OutfitXp) - gained * 0.05 / 1.05) < 1e-6, "+5% woodcutting XP: " + gained);
+        double mb = g.State.Skill("mining").Xp;
+        g.AddXp("mining", 100);
+        Check(Math.Abs(g.State.Skill("mining").Xp - mb - 100 * g.PetXpMultiplier("mining")) < 1e-6, "no bonus elsewhere");
+        // Gear sets: the outfit stays in the woodcutting set
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Head) == O, "in the woodcutting set");
+        g.StartCombat("chicken", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Body) == null && g.State.Bank.Count(O) == 1, "combat set takes it off");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "back on for woodcutting: " + sl);
+        Check(g.State.Bank.Count(O) == 0, "only one outfit used");
+        // Saving it into a loadout you don't wear, and clearing one slot clears all
+        g.State.Bank.Add("outfit_mining", 1);
+        Check(g.SetLoadoutItem("mining", 0, EquipSlot.Legs, "outfit_mining", out why), "note in mining: " + why);
+        foreach (var sl in Outfits.Slots) Check(g.GearSet("mining").Presets[0][sl] == "outfit_mining", "noted in " + sl);
+        g.SetLoadoutItem("mining", 0, EquipSlot.Head, null, out why);
+        Check(g.GearSet("mining").Presets[0].Count == 0, "cleared whole");
+        // Save round trip keeps it in three slots
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(back.State, sl) == O, "saved in " + sl);
+        Check(back.Unequip(EquipSlot.Body) && back.State.Bank.Count(O) == 1, "loaded outfit comes off whole");
     }
 
     static void GearCombat()

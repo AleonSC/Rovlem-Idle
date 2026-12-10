@@ -85,6 +85,35 @@ namespace Rovlem
             return true;
         }
 
+        // ---------------- Skilling outfits ----------------
+
+        /// <summary>Null if this outfit can be bought now, else why not.</summary>
+        public string CanBuyOutfit(string itemId)
+        {
+            var it = Content.Item(itemId);
+            if (it == null || it.Outfit == null) return "Not for sale";
+            if (!State.Bank.Has(ItemIds.Coins, it.Outfit.Cost)) return "Need " + Util.Format.Compact(it.Outfit.Cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        /// <summary>Buy a skilling outfit (<see cref="Outfits"/>) into the bank; it counts as obtained.</summary>
+        public bool BuyOutfit(string itemId, out string reason)
+        {
+            reason = CanBuyOutfit(itemId);
+            if (reason != null) return false;
+            var it = Content.Item(itemId);
+            State.Bank.TryRemove(ItemIds.Coins, it.Outfit.Cost);
+            State.Stats.Add(Stat.CoinsSpent, it.Outfit.Cost);
+            GainItem(it.Id, 1);
+            return true;
+        }
+
+        /// <summary>How many of an outfit you own: in the bank plus worn.</summary>
+        public long OutfitsOwned(string itemId)
+        {
+            return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Body) == itemId ? 1 : 0);
+        }
+
         // ---------------- Overtime ----------------
         // Pay a skill's hired workers for a shift of overtime: each works faster until it runs out. The time only
         // runs down while that skill is trained (SkillAction.Tick), so offline too.

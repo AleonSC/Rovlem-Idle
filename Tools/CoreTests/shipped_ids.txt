@@ -357,6 +357,17 @@ item ore_duskite
 item ore_iron
 item ore_starsteel
 item ore_tin
+item outfit_cooking
+item outfit_crafting
+item outfit_fishing
+item outfit_fletching
+item outfit_foraging
+item outfit_inscription
+item outfit_mining
+item outfit_sailing
+item outfit_smithing
+item outfit_thieving
+item outfit_woodcutting
 item raw_glimmerfin
 item raw_moonray
 item raw_salmon

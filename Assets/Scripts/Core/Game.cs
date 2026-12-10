@@ -303,6 +303,12 @@ namespace Rovlem
         {
             if (amount <= 0) return;
             amount *= PetXpMultiplier(skillId);
+            double outfit = Outfits.Bonus(Content, State, skillId);
+            if (outfit > 0)
+            {
+                State.Stats.Add(Stat.OutfitXp, amount * outfit); // the extra XP the outfit gave
+                amount *= 1 + outfit;
+            }
             double totem = Totems.Bonus(Content, State, skillId);
             if (totem > 0)
             {
