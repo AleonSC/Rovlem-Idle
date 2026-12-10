@@ -31,7 +31,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
-| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
+| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages (Gathering, Processing, Combat) that explain each skill type; a skill page's Type row links to its topic. |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
