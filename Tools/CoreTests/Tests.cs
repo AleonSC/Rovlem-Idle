@@ -621,6 +621,9 @@ static class Tests
         pm.Save(s);
         string code = ProfileManager.Export(s);
         Check(code.StartsWith(ProfileManager.ExportPrefix), "export prefix");
+        string oldStyle = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(SaveSerializer.ToJson(s)));
+        Check(code.Length * 3 < oldStyle.Length, "export code is compressed: " + code.Length + " vs " + oldStyle.Length);
+        Check(code.IndexOf('\n') < 0 && code.IndexOf(' ') < 0, "export code is one line");
         var imp = pm.Import(code);
         Check(imp.ProfileId != s.ProfileId, "import gets a new id");
         Check(imp.ProfileName.EndsWith("(imported)") && imp.ProfileName.Length <= 24, "import name: " + imp.ProfileName);
@@ -634,6 +637,9 @@ static class Tests
         err = null;
         try { pm.Import(ProfileManager.ExportPrefix + "!!!"); } catch (InvalidOperationException e) { err = e.Message; }
         Check(err != null && err.Contains("damaged"), "damaged refused");
+        err = null;
+        try { pm.Import(code.Substring(0, code.Length / 2)); } catch (InvalidOperationException e) { err = e.Message; }
+        Check(err != null && err.Contains("damaged"), "cut-off code refused");
         pm.Import(code);
         err = null;
         try { pm.Import(code); } catch (InvalidOperationException e) { err = e.Message; }
@@ -674,7 +680,7 @@ static class Tests
         Check(err == ProfileManager.TooNewMessage, "newer save refused with a clear message: " + err);
         Check(store.Files[key] == newer && store.Quarantined.Count == 0 && pm.LoadWarning == null, "newer save untouched, backup not used");
         err = null;
-        try { pm.Import(ProfileManager.ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(newer))); }
+        try { pm.Import(ProfileManager.EncodeCode(newer)); }
         catch (InvalidOperationException e) { err = e.Message; }
         Check(err != null && err.Contains("newer version"), "import says newer, not damaged: " + err);
     }

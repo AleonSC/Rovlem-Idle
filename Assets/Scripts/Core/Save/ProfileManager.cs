@@ -167,13 +167,33 @@ namespace Rovlem.Save
         // ---------------- Export / import ----------------
 
         /// <summary>Prefix of an export code, so pasting anything else fails with a clear message.</summary>
-        public const string ExportPrefix = "ROVLEM1:";
+        public const string ExportPrefix = "ROVLEM2:";
 
-        /// <summary>The whole save as one line of text (prefix + base64 JSON) to copy somewhere safe.</summary>
+        /// <summary>The whole save as one line of text (prefix + base64 of deflated compact JSON) to copy somewhere safe.</summary>
         public static string Export(GameState state)
         {
-            var json = SaveSerializer.ToJson(state);
-            return ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+            return EncodeCode(SaveSerializer.ToJson(state, null, false));
+        }
+
+        /// <summary>Save JSON to an export code. Compact JSON compressed with Deflate keeps the code short.</summary>
+        public static string EncodeCode(string json)
+        {
+            var raw = System.Text.Encoding.UTF8.GetBytes(json);
+            using (var ms = new System.IO.MemoryStream())
+            {
+                using (var z = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionMode.Compress))
+                    z.Write(raw, 0, raw.Length);
+                return ExportPrefix + Convert.ToBase64String(ms.ToArray());
+            }
+        }
+
+        /// <summary>Export code (without its prefix) back to save JSON. Throws on anything unreadable.</summary>
+        static string DecodeCode(string body)
+        {
+            var packed = Convert.FromBase64String(body);
+            using (var z = new System.IO.Compression.DeflateStream(new System.IO.MemoryStream(packed), System.IO.Compression.CompressionMode.Decompress))
+            using (var r = new System.IO.StreamReader(z, System.Text.Encoding.UTF8))
+                return r.ReadToEnd();
         }
 
         /// <summary>
@@ -189,7 +209,7 @@ namespace Rovlem.Save
             GameState state;
             try
             {
-                var json = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(ExportPrefix.Length)));
+                var json = DecodeCode(code.Substring(ExportPrefix.Length));
                 state = SaveSerializer.FromJson(json);
             }
             catch (SaveTooNewException) { throw new InvalidOperationException("This save code is from a newer version of Lemrov. Update the game to import it."); }
