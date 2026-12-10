@@ -52,6 +52,8 @@ namespace Rovlem
         public const double TheftChancePerLevel = 0.01;
         public const double TheftChancePerMastery = 0.005;
         public const double TheftMaxChance = 1.0;
+        /// <summary>Share of the NPC's XP still given when caught.</summary>
+        public const double TheftFailXp = 0.25;
         /// <summary>Hit roll skew (TheftDef.HitSkew): mastery 1 uses u^(1/3) (avg ~75% up the range), mastery 99 u^3 (~25%).</summary>
         public const double TheftHitSkew = 3.0;
 

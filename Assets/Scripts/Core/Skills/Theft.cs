@@ -4,7 +4,7 @@ namespace Rovlem
 {
     /// <summary>
     /// Makes a node a pickpocket target (Thieving). Each attempt rolls <see cref="Chance"/>: success gives
-    /// the loot and XP; failure gives nothing, hits the player for MinHit..MaxHit (see <see cref="RollHit"/>) and stuns them.
+    /// the loot and XP; failure gives 25% XP and no loot, hits the player for MinHit..MaxHit (see <see cref="RollHit"/>) and stuns them.
     /// </summary>
     public sealed class TheftDef
     {
