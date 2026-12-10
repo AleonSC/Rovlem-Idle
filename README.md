@@ -96,9 +96,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Bandits and Skeletons, Trolls, Wyverns, Elder Drakes. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
     glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
     at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
-  - Crafting makes a bow (8 logs + feathers + a bowstring) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
-    1/10/20/40/60/75/85. Before those, a Crude Bow (4 normal logs + a bowstring) and Crude Staff (4 normal logs), both
-    Crafting 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
+  - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
+    Crafting makes a staff (8 logs + bones). One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. Before
+    those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs), all at
+    level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
     a worn weapon is only swapped for one of the same style). Click a slot to take the item off.
@@ -148,8 +149,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
     Saved as `"totemStacks"` (v10; v9's `"totems"` move into free pockets). The top bar shows a chip per pocketed stack
     (dim while waiting); clicking one opens the Gear window on that pocket.
-  - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
-    **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
+  - **Bows / Staves**: see Combat styles above. Crafting carves the **unstrung bows** and spins the **Bowstring**
+    (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
@@ -185,10 +186,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
   Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
-- **Fletching** (processing, `ContentDb.ArrowRecipes`): the arrows Ranged shoots (see Combat styles), Wooden (Lv 1)
-  to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
-  had the arrows in Crafting (`craft_arrow_*`); the migration moves actions, queue steps, daily tasks, mastery and node
-  statistics to `fletch_arrow_*`.
+- **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
+  (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
+  had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
+  queue steps, daily tasks, mastery and node statistics to `fletch_*`.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).

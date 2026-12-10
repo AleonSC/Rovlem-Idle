@@ -227,7 +227,7 @@ namespace Rovlem.Save
                     d.Remove("totems");
                     d["totemStacks"] = stacks;
                 },
-                // v10 -> v11: arrows moved from Crafting to the new Fletching skill (craft_arrow_* -> fletch_arrow_*).
+                // v10 -> v11: stringing bows and arrows moved from Crafting to the new Fletching skill (craft_X -> fletch_X).
                 [10] = MoveArrowsToFletching,
             };
 
@@ -277,18 +277,20 @@ namespace Rovlem.Save
             if (combat != null && Json.GetString(combat, "spell") == "frost_blast") combat["spell"] = "storm_blast";
         }
 
-        /// <summary>v10 -> v11: the arrow recipes are Fletching's now. An action, queue step or daily task on one follows it
-        /// (skill and node), and so do its mastery and node statistics. Crafting XP already earned from arrows is kept.</summary>
+        /// <summary>v10 -> v11: the bow and arrow recipes are Fletching's now (craft_X becomes fletch_X); Crafting carves the
+        /// bows unstrung and keeps the bowstring.
+        /// An action, queue step or daily task on one follows it (skill and node), and so do its mastery and node
+        /// statistics. Crafting XP already earned from them is kept.</summary>
         static void MoveArrowsToFletching(Dictionary<string, object> d)
         {
-            const string from = "craft_arrow_", to = "fletch_arrow_";
-            Func<Dictionary<string, object>, string, bool> move = (e, key) =>
+            Func<string, string> moved = id => id != null && (id.StartsWith("craft_arrow_", StringComparison.Ordinal) || id.StartsWith("craft_bow_", StringComparison.Ordinal)
+                || id == "craft_crude_bow") ? "fletch_" + id.Substring("craft_".Length) : null;
+            Action<Dictionary<string, object>, string> move = (e, key) =>
             {
-                var id = Json.GetString(e, key);
-                if (id == null || !id.StartsWith(from, StringComparison.Ordinal)) return false;
-                e[key] = to + id.Substring(from.Length);
+                var to = moved(Json.GetString(e, key));
+                if (to == null) return;
+                e[key] = to;
                 if (e.ContainsKey("skill")) e["skill"] = "fletching";
-                return true;
             };
             foreach (var key in new[] { "action", "queueActive" })
             {
@@ -306,20 +308,22 @@ namespace Rovlem.Save
             if (mastery != null)
                 foreach (var node in new List<string>(mastery.Keys))
                 {
-                    if (!node.StartsWith(from, StringComparison.Ordinal)) continue;
+                    var to = moved(node);
+                    if (to == null) continue;
                     var fl = Json.GetObject(skills, "fletching");
                     if (fl == null) skills["fletching"] = fl = new Dictionary<string, object> { { "xp", 0.0 } };
                     var fm = Json.GetObject(fl, "mastery");
                     if (fm == null) fl["mastery"] = fm = new Dictionary<string, object>();
-                    fm[to + node.Substring(from.Length)] = mastery[node];
+                    fm[to] = mastery[node];
                     mastery.Remove(node);
                 }
             var stats = Json.GetObject(d, "stats");
             if (stats != null)
                 foreach (var key in new List<string>(stats.Keys))
                 {
-                    int i = key.IndexOf("." + from, StringComparison.Ordinal);
-                    if (i >= 0) AddInto(stats, key, key.Substring(0, i + 1) + to + key.Substring(i + 1 + from.Length));
+                    int dot = key.LastIndexOf('.');
+                    var to = dot >= 0 && key.StartsWith("node.", StringComparison.Ordinal) ? moved(key.Substring(dot + 1)) : null;
+                    if (to != null) AddInto(stats, key, key.Substring(0, dot + 1) + to);
                 }
         }
 

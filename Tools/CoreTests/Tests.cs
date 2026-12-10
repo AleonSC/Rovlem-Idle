@@ -306,7 +306,7 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
@@ -314,22 +314,33 @@ static class Tests
         }
         Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
 
-        // A new player can craft a crude bow (plus a bowstring) or staff from plain logs and fight with it straight away.
+        // A new player can craft a crude staff, or carve a crude bow (Crafting) and string it (Fletching), from plain
+        // logs and fight with it straight away.
         var g = NewGame(4);
         g.State.Bank.Add("log_normal", 8);
         g.State.Bank.Add("bowstring", 1);
-        foreach (var id in new[] { "crude_bow", "crude_staff" })
+        foreach (var step in new[] { new { S = "crafting", N = "craft_unstrung_crude_bow", Out = "unstrung_crude_bow" },
+            new { S = "fletching", N = "fletch_crude_bow", Out = "crude_bow" }, new { S = "crafting", N = "craft_crude_staff", Out = "crude_staff" } })
         {
-            var node = c.Node("crafting", "craft_" + id);
-            bool bow = id == "crude_bow";
-            Check(node.LevelRequired == 1 && node.Inputs.Count == (bow ? 2 : 1) && node.Inputs[0].ItemId == "log_normal"
-                && (!bow || node.Inputs[1].ItemId == "bowstring"), id + ": level 1, logs only (+ a bowstring for the bow)");
+            var node = c.Node(step.S, step.N);
+            Check(node != null && node.LevelRequired == 1, step.N + ": level 1");
             string why;
-            Check(g.StartSkill("crafting", node.Id, out why), "craft " + id + ": " + why);
+            Check(g.StartSkill(step.S, node.Id, out why), "make " + step.Out + ": " + why);
             g.Tick(g.ActionSeconds(node) + 0.01);
             g.StopAction();
-            Check(g.State.Bank.Count(id) == 1, "crafted " + id);
-            Check(g.Equip(id, out why), "wear " + id + " at level 1: " + why);
+            Check(g.State.Bank.Count(step.Out) == 1, "made " + step.Out);
+            if (c.Item(step.Out).Equip != null) Check(g.Equip(step.Out, out why), "wear " + step.Out + " at level 1: " + why);
+        }
+        var fl = c.Node("fletching", "fletch_crude_bow");
+        Check(fl.Inputs.Count == 2 && fl.Inputs[0].ItemId == "unstrung_crude_bow" && fl.Inputs[1].ItemId == "bowstring", "Fletching strings the unstrung bow");
+        // Every bow: Crafting carves it unstrung from logs, Fletching strings it; stringing never loses coins.
+        foreach (var it in c.ItemList)
+        {
+            if (it.Equip == null || it.Equip.Slot != EquipSlot.Weapon || it.Equip.SkillId != SkillIds.Ranged) continue;
+            var carve = c.Node("crafting", "craft_unstrung_" + it.Id);
+            var str = c.Node("fletching", "fletch_" + it.Id);
+            Check(carve != null && str != null && carve.LevelRequired <= str.LevelRequired && carve.Group == "Bows" && str.Group == "Bows", it.Id + ": carved in Crafting, strung in Fletching");
+            Check(c.Item("unstrung_" + it.Id).SellValue + c.Item("bowstring").SellValue <= it.SellValue + 1, it.Id + ": stringing adds value");
         }
         Check(c.Item("crude_bow").Equip.Accuracy < c.Item("bow_normal").Equip.Accuracy
             && c.Item("crude_staff").Equip.Strength < c.Item("staff_normal").Equip.Strength, "crude is weaker than wooden");
@@ -3760,7 +3771,7 @@ static class Tests
         Check(content.Skill("fletching").Kind == SkillKind.Processing && content.Item("fletchers_bench") != null
             && content.IsRankWorkplace("fletchers_bench"), "Fletching is a trade: its practitioners claim a Fletcher's Bench");
 
-        // v10 saves: arrows were Crafting's. Action, queue, mastery and node stats follow them to Fletching.
+        // v10 saves: bows and arrows were Crafting's. Action, queue, mastery and node stats follow them to Fletching.
         var old = NewGame(6);
         old.State.Skill("crafting").MasteryXp["craft_bowstring"] = 50;
         var json = SaveSerializer.ToJson(old.State)
@@ -3771,11 +3782,14 @@ static class Tests
         v10["queue"] = new List<object> { new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_arrow_steel" }, { "limit", "UntilStops" }, { "minutes", 60L } } };
         var stats = Json.GetObject(v10, "stats");
         stats["node.actions.craft_arrow_iron"] = 7L;
+        stats["node.actions.craft_bow_oak"] = 3L;
+        stats["node.actions.craft_bone_totem_oak"] = 2L;
         var moved = SaveSerializer.FromJson(Json.Write(v10, false, null));
         Check(moved.CurrentAction != null && moved.CurrentAction.SkillId == "fletching" && moved.CurrentAction.NodeId == "fletch_arrow_bronze", "action moved to Fletching");
         Check(moved.Queue.Count == 1 && moved.Queue[0].SkillId == "fletching" && moved.Queue[0].NodeId == "fletch_arrow_steel", "queue step moved");
         Check(moved.Skill("fletching").MasteryXp.ContainsKey("fletch_arrow_iron") && !moved.Skill("crafting").MasteryXp.ContainsKey("craft_arrow_iron"), "mastery moved");
-        Check(moved.Stats.Get(Stat.NodeActions("fletch_arrow_iron")) == 7, "node stats moved");
+        Check(moved.Stats.Get(Stat.NodeActions("fletch_arrow_iron")) == 7 && moved.Stats.Get(Stat.NodeActions("fletch_bow_oak")) == 3, "node stats moved (arrows and bows)");
+        Check(moved.Stats.Get(Stat.NodeActions("craft_bone_totem_oak")) == 2, "Crafting's own recipes stay");
 
         // Wiki: Ranged lists the arrows; an arrow's page says what it does.
         var w = new Wiki(content);
@@ -3826,14 +3840,14 @@ static class Tests
         g.Tick(g.ActionSeconds(spin) + 0.01);
         Check(g.State.Bank.Count("bowstring") >= 1 && g.State.Bank.Count("flax") <= 1, "flax spun into a bowstring");
         g.StopAction();
-        g.State.Bank.Add("log_normal", 4);
-        Check(g.StartSkill("crafting", "craft_crude_bow", out why), "string a crude bow: " + why);
-        g.Tick(g.ActionSeconds(content.Node("crafting", "craft_crude_bow")) + 0.01);
+        g.State.Bank.Add("unstrung_crude_bow", 1);
+        Check(g.StartSkill("fletching", "fletch_crude_bow", out why), "string a crude bow: " + why);
+        g.Tick(g.ActionSeconds(content.Node("fletching", "fletch_crude_bow")) + 0.01);
         Check(g.State.Bank.Count("crude_bow") == 1, "crude bow made");
         // No bowstring, no bow.
         var h = NewGame(4);
-        h.State.Bank.Add("log_normal", 4);
-        Check(!h.StartSkill("crafting", "craft_crude_bow", out why), "no bow without a bowstring");
+        h.State.Bank.Add("unstrung_crude_bow", 1);
+        Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
     }
 
     static void StyleArmour()
@@ -4001,10 +4015,13 @@ static class Tests
             foreach (var w in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
             {
                 var it = content.Item(kind + w);
-                var recipe = content.Node("crafting", "craft_" + kind + w);
+                bool bow = kind == "bow_";
+                // A staff is crafted from logs; a bow is carved unstrung from logs (Crafting), then strung (Fletching).
+                var recipe = content.Node("crafting", "craft_" + (bow ? "unstrung_" : "") + kind + w);
                 Check(it != null && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == style, kind + w + " is a " + style + " weapon");
                 Check(recipe != null && recipe.Inputs[0].ItemId == "log_" + w, kind + w + " is crafted from its logs");
-                Check(recipe != null && recipe.Inputs.Exists(i => i.ItemId == "bowstring") == (kind == "bow_"), kind + w + ": bows need a bowstring, staves don't");
+                var strung = content.Node("fletching", "fletch_" + kind + w);
+                Check(bow ? strung != null && strung.Inputs.Exists(i => i.ItemId == "bowstring") : strung == null, kind + w + ": bows are strung with a bowstring, staves aren't");
                 if (it == null) continue;
                 Check(Gear.Score(it.Equip) > prev && it.Equip.Level > prevLevel, kind + w + " beats the wood before");
                 prev = Gear.Score(it.Equip);
@@ -4014,10 +4031,10 @@ static class Tests
         }
         // Craft one and fight with it.
         var g = NewGame(2);
-        g.State.Skill("crafting").Xp = XpTable.XpForLevel(10);
-        g.State.Bank.Add("log_normal", 8); g.State.Bank.Add("feather", 5); g.State.Bank.Add("bowstring", 1);
+        g.State.Skill("fletching").Xp = XpTable.XpForLevel(10);
+        g.State.Bank.Add("unstrung_bow_normal", 1); g.State.Bank.Add("bowstring", 1);
         string why;
-        Check(g.StartSkill("crafting", "craft_bow_normal", out why), "craft a bow: " + why);
+        Check(g.StartSkill("fletching", "fletch_bow_normal", out why), "fletch a bow: " + why);
         g.Tick(4.5);
         Check(g.State.Bank.Count("bow_normal") >= 1 && g.Equip("bow_normal"), "made and worn");
         // New skills came with pets, achievements and a wiki page listing the tree.

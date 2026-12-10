@@ -1944,24 +1944,27 @@ STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple
               "ironwood": "#a9c3e0", "elderwood": "#c08af0"}
 
 
-def _bow(c, wood, arrow=False):
+def _bow(c, wood, arrow=False, strung=True):
     w = hexc(wood)
     limb = [(0.20, 0.14), (0.46, 0.14), (0.70, 0.30), (0.84, 0.54), (0.84, 0.82)]
-    c.line([(0.20, 0.14), (0.84, 0.82)], hexc("#e6dcc4"), 0.03)  # string
+    if not strung:  # an unstrung stave: straighter limbs, no string
+        limb = [(0.16, 0.10), (0.40, 0.22), (0.62, 0.40), (0.80, 0.62), (0.88, 0.86)]
+    else:
+        c.line([(0.20, 0.14), (0.84, 0.82)], hexc("#e6dcc4"), 0.03)  # string
     c.line(limb, shade(w, 0.7), 0.11)
     c.line(limb, w, 0.07)
     c.line([(0.62, 0.24), (0.76, 0.38)], shade(w, 1.5), 0.05)  # grip wrap
-    c.circle(0.20, 0.14, 0.04, shade(w, 1.4))
-    c.circle(0.84, 0.82, 0.04, shade(w, 1.4))
+    c.circle(limb[0][0], limb[0][1], 0.04, shade(w, 1.4))
+    c.circle(limb[-1][0], limb[-1][1], 0.04, shade(w, 1.4))
     if arrow:
         c.line([(0.30, 0.74), (0.74, 0.28)], hexc("#c9a678"), 0.035)
         c.poly([(0.84, 0.18), (0.66, 0.24), (0.78, 0.36)], hexc("#c9ced6"))
         c.poly([(0.22, 0.82), (0.24, 0.66), (0.38, 0.80)], hexc("#c2483f"))
 
 
-def bow(wood):
+def bow(wood, strung=True):
     def draw(c):
-        _bow(c, wood)
+        _bow(c, wood, strung=strung)
     return draw
 
 
@@ -2079,12 +2082,15 @@ def icon_staff():
     return draw
 
 
-def crude_bow():
-    """A bent green stick with a twine string: no grip wrap, rough knots."""
+def crude_bow(strung=True):
+    """A bent green stick with a twine string: no grip wrap, rough knots. Unstrung: a straighter stick."""
     def draw(c):
         w = hexc("#9a7a4a")
         limb = [(0.22, 0.16), (0.44, 0.18), (0.66, 0.32), (0.80, 0.54), (0.82, 0.80)]
-        c.line([(0.22, 0.16), (0.82, 0.80)], hexc("#b8a27a"), 0.03)  # twine
+        if strung:
+            c.line([(0.22, 0.16), (0.82, 0.80)], hexc("#b8a27a"), 0.03)  # twine
+        else:
+            limb = [(0.16, 0.12), (0.40, 0.24), (0.62, 0.42), (0.80, 0.64), (0.88, 0.86)]
         c.line(limb, shade(w, 0.65), 0.10)
         c.line(limb, w, 0.06)
         for x, y in ((0.40, 0.18), (0.72, 0.42)):  # knots
@@ -3628,6 +3634,8 @@ SUBJECTS = {
     "pet_ranged": ("Pets", pet_falcon()),
     "pet_magic": ("Pets", pet_owl()),
     "crude_bow": ("Items", crude_bow()),
+    "unstrung_crude_bow": ("Items", crude_bow(strung=False)),
+    **{"unstrung_bow_" + w: ("Items", bow(col, strung=False)) for w, col in TOTEM_WOOD.items()},
     "crude_staff": ("Items", crude_staff()),
     **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
