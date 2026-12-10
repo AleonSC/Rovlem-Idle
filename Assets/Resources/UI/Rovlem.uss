@@ -113,6 +113,9 @@
 
 /* ---------------- Base ---------------- */
 
+/* Behind the app's safe-area insets (camera hole, notch, rounded corners): the app itself is inset from code. */
+.ui-root { background-color: var(--bg-deep); }
+
 .app {
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;

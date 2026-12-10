@@ -80,7 +80,7 @@ namespace UnityEngine
         public const float PI = (float)Math.PI, Deg2Rad = (float)(Math.PI / 180);
     }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
-    public static class Screen { public static int width, height; }
+    public static class Screen { public static int width, height; public static Rect safeArea; }
     public static class Debug
     {
         public static void Log(object m) { }

@@ -31,6 +31,9 @@ namespace Rovlem.Unity.UI
         Panel current;
         bool? portrait;
         bool narrow, shortScreen;
+        VisualElement docRoot;
+        Rect safeArea;
+        float safeWidth;
 
         GameRunner Runner { get { return GameRunner.Instance; } }
 
@@ -50,6 +53,8 @@ namespace Rovlem.Unity.UI
             go.SetActive(true);
 
             var root = doc.rootVisualElement;
+            docRoot = root;
+            root.AddToClassList("ui-root"); // shows behind the safe-area insets (camera cutout, rounded corners)
             var sheet = Resources.Load<StyleSheet>("UI/Rovlem");
             if (sheet != null) root.styleSheets.Add(sheet);
             else Debug.LogError("[UI] Resources/UI/Rovlem.uss not found");
@@ -123,6 +128,7 @@ namespace Rovlem.Unity.UI
 #endif
             RunTimers();
             UpdateOrientation();
+            UpdateSafeArea();
             skin.Apply(current == gameScreen ? Runner.Game : null);
             fx.Tick(current == gameScreen ? Runner.Game : null);
             cursor.Tick(current == gameScreen ? Runner.Game : null);
@@ -160,6 +166,26 @@ namespace Rovlem.Unity.UI
             panelSettings.match = p ? 0f : 1f;
             app.EnableInClassList("portrait", p);
             if (gameScreen != null) gameScreen.SetPortrait(p);
+        }
+
+        /// <summary>
+        /// Keeps the app inside <see cref="Screen.safeArea"/> so a camera hole, notch or rounded corner never covers
+        /// content. Insets are converted from screen pixels to panel units (the panel is scaled to the screen).
+        /// </summary>
+        void UpdateSafeArea()
+        {
+            Rect s = Screen.safeArea;
+            float w = docRoot.layout.width;
+            if (Screen.width <= 0 || Screen.height <= 0 || float.IsNaN(w) || w <= 0) return;
+            if (s.x == safeArea.x && s.y == safeArea.y && s.width == safeArea.width && s.height == safeArea.height && w == safeWidth) return;
+            safeArea = s;
+            safeWidth = w;
+            float k = w / Screen.width;
+            // Screen.safeArea has its origin at the bottom-left.
+            app.style.left = Mathf.Max(0f, s.x) * k;
+            app.style.right = Mathf.Max(0f, Screen.width - s.xMax) * k;
+            app.style.top = Mathf.Max(0f, Screen.height - s.yMax) * k;
+            app.style.bottom = Mathf.Max(0f, s.y) * k;
         }
 
         void OnDestroy() { timers.Clear(); }
