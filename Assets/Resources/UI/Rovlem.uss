@@ -1124,6 +1124,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-pet { border-color: var(--pet); background-color: var(--pet-bg); }
 .toast-pet .toast-text { color: var(--pet-light); }
 .toast-danger .toast-accent { background-color: var(--danger); }
+/* Mobile: follows the finger while being swiped (Toasts.Wire), so no easing lag. */
+.toast-drag { transition-duration: 0s; }
 
 /* ---------------- Modal ---------------- */
 
