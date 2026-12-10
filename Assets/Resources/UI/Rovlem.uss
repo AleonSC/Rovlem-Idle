@@ -984,6 +984,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .combat-row { flex-direction: row; align-items: stretch; flex-shrink: 0; max-width: 1254px; }
 .combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
 .combat-cell:last-child { margin-right: 0; }
+/* Minimize (Ui.MinimizeButton): "minimized" hides the card's .min-body parts and stops it stretching to its row-mate. */
+.min-btn { min-width: 24px; height: 22px; padding: 0 6px; margin-left: 6px; -unity-text-align: middle-center; }
+.minimized .min-spacer { flex-grow: 1; }
+.minimized .min-body { display: none; }
+.combat-cell.minimized { align-self: flex-start; }
+.min-corner > .min-btn { position: absolute; top: 8px; right: 8px; margin-left: 0; }
+.min-corner > .fancy-header { margin-left: 28px; margin-right: 28px; }
+.min-corner.minimized > .fancy-header { margin-bottom: 0; }
+.minimized .gear-head { margin-bottom: 0; }
 /* Fancy card title: ──◆ TITLE ◆── (Ui.FancyHeader) */
 .fancy-header { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12px; }
 .fancy-line { flex-grow: 1; height: 1px; background-color: var(--gold-dark); }
@@ -1032,10 +1041,64 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stance-desc { margin-top: 3px; font-size: 10px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; }
 .ability-hint { margin: 4px 0 2px 0; font-size: 10px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; }
 .settings-row { margin: 4px 0; }
-/* Scoped: the Settings panel has its own .settings-label (no fixed width). */
-.combat-settings .settings-label { width: 60px; }
 .settings-row .btn { margin-left: 0; margin-right: 6px; }
-.food-text { flex-grow: 1; }
+/* Food card (FoodBox): big slot with the chosen food, Change opens a picker of icon tiles below. */
+.food-head { align-items: center; margin-bottom: 10px; }
+.minimized .food-head { margin-bottom: 0; }
+.food-head-icon { width: 24px; height: 24px; margin-right: 8px; }
+.food-title { flex-grow: 1; font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); }
+.food-status { font-size: 12px; color: var(--text-dim); }
+.food-status.warn { color: var(--danger-light); -unity-font-style: bold; }
+.food-main { align-items: center; }
+.food-slot {
+    width: 80px; height: 80px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px;
+    background-color: var(--well); border-width: 2px; border-color: var(--gold-dark);
+    transition-property: border-color, scale; transition-duration: 0.15s;
+}
+.food-slot:hover { border-color: var(--gold); scale: 1.04 1.04; }
+.food-slot.empty { border-color: var(--border-light); background-color: var(--panel-2); }
+.food-slot.empty .food-slot-art { width: 34px; height: 34px; border-radius: 17px; border-width: 2px; border-color: var(--border-light); }
+.food-slot.out { border-color: var(--danger); }
+.food-slot.out .food-slot-art { opacity: 0.4; }
+.food-slot-count {
+    position: absolute; right: 5px; bottom: 2px; font-size: 13px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.food-info { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 14px; }
+.food-name { font-size: 17px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.food-heal { margin-top: 4px; font-size: 13px; color: var(--text-dim); white-space: normal; }
+.food-heal.good { color: var(--good); -unity-font-style: bold; }
+.food-change { margin: 0; }
+.food-change.open { border-color: var(--gold); }
+.food-picker {
+    display: none; margin-top: 12px; padding: 10px; border-radius: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
+}
+.food-picker.open { display: flex; }
+.food-picker-title { margin-bottom: 8px; font-size: 12px; color: var(--text-dim); }
+.food-tiles { flex-direction: row; flex-wrap: wrap; }
+.food-tile {
+    width: 64px; height: 64px; margin: 0 6px 6px 0; align-items: center; justify-content: center; border-radius: 8px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.food-tile:hover { border-color: var(--border-light); scale: 1.06 1.06; }
+.food-tile:active { scale: 0.96 0.96; }
+.food-tile.selected { border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.food-tile.out .item-icon { opacity: 0.35; }
+.food-tile .item-icon { width: 44px; height: 44px; }
+.food-tile-none {
+    width: 30px; height: 30px; border-radius: 15px; border-width: 3px; border-color: var(--text-dim);
+    align-items: center; justify-content: center;
+}
+.food-tile-slash { width: 3px; height: 26px; background-color: var(--text-dim); rotate: 45deg; }
+.food-tile-count, .food-tile-heal {
+    position: absolute; font-size: 11px; -unity-font-style: bold; text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.food-tile-count { top: 1px; right: 4px; color: var(--text); }
+.food-tile-heal { bottom: 1px; left: 4px; color: var(--good); }
+.portrait .food-tile { width: 56px; height: 56px; }
+.portrait .food-tile .item-icon { width: 38px; height: 38px; }
 .monster-card { width: 300px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
 .monster-card .btn-primary { margin: 10px 0 0 0; align-self: flex-start; }
 .monster-card-art { border-bottom-color: var(--danger); }
@@ -1440,7 +1503,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tab-sub { font-size: 13px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
 /* Portrait: the skill chips are one sideways-scrolling row (ShopPanel.SetPortrait), not three wrapped rows. */
-.shop-skill-scroll { height: 44px; flex-shrink: 0; margin: 0 0 8px 0; }
+/* flex-grow 0: .carousel grows by default, which made this row eat half the screen with the chips floating mid-gap. */
+.shop-skill-scroll { height: 44px; flex-grow: 0; flex-shrink: 0; margin: 0 0 8px 0; }
 .shop-skill-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
 .shop-skill-scroll .chip { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
 .portrait .shop-tab-icon { width: 28px; height: 28px; margin-right: 8px; }
@@ -1533,12 +1597,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tile-name { margin-top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
 .shop-tile-state { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .shop-tile.can-buy .shop-tile-state { color: var(--gold-bright); }
-/* "New" (can be bought now): a NEW tag on tiles, a count on skill chips and the Upgrades tab. */
+/* "New" (can be bought now, not know-how): a NEW tag on tiles, a count on skill chips and the Upgrades tab. */
 .shop-tile-new {
     display: none; position: absolute; top: -8px; right: -6px; padding: 1px 5px; border-radius: 6px;
     background-color: var(--danger); color: var(--text); font-size: 10px; -unity-font-style: bold; letter-spacing: 1px;
 }
-.shop-tile.can-buy .shop-tile-new { display: flex; }
+.shop-tile.new .shop-tile-new { display: flex; }
 .shop-new-count {
     position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
     background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
@@ -1618,7 +1682,22 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-amount .unity-base-text-field__input { -unity-text-align: middle-center; }
 .sell-row-item .btn-small.sell-go { min-width: 110px; }
 .app.portrait .sell-row-item { flex-wrap: wrap; }
-.app.portrait .sell-counter { margin-left: auto; }
+/* Portrait (ShopPanel.PlaceSellButton): name · count · total · Sell on top, then the counter filling a line of its own;
+   ±50 is dropped so the rest fit at a usable size. */
+.sell-sort-scroll { height: 30px; flex-grow: 0; flex-shrink: 0; margin-bottom: 8px; }
+.sell-sort-scroll .sell-sort { flex-shrink: 0; flex-wrap: nowrap; margin: 0; }
+.sell-sort-scroll .chip { flex-shrink: 0; white-space: nowrap; }
+.portrait .sell-row-item .header-col { flex-shrink: 1; min-width: 0; }
+.portrait .sell-count { width: auto; margin-left: 6px; }
+.portrait .sell-total { width: auto; margin-left: 8px; }
+.app.portrait .sell-row-item .btn-small.sell-go { min-width: 72px; margin-left: 0; }
+.app.portrait .sell-counter { width: 100%; margin: 6px 0 0 0; }
+.app.portrait .sell-row-item .btn-small.sell-step, .app.portrait .sell-row-item .btn-small.sell-max {
+    flex-grow: 1; flex-basis: 0; min-width: 0; padding-left: 0; padding-right: 0; margin-left: 3px;
+}
+.app.portrait .sell-row-item .btn-small.sell-step:first-child { margin-left: 0; }
+.app.portrait .sell-amount { width: 64px; flex-shrink: 0; margin: 0 0 0 3px; }
+.portrait .sell-step.step-50 { display: none; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
 .scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }

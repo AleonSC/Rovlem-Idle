@@ -37,6 +37,7 @@ namespace Rovlem.Unity.UI
         enum SellSort { Found, Name, Total, Price, Count, Category }
         SellSort sellSort;
         readonly VisualElement sellSortRow;
+        readonly Carousel sellSortScroll;
         readonly List<ItemStack> sellStacks = new List<ItemStack>();
         readonly List<VisualElement> sellOrder = new List<VisualElement>();
         readonly List<string> shopSkills = new List<string>();
@@ -94,6 +95,9 @@ namespace Rovlem.Unity.UI
             public string LastText = "";
             public long Value = 1;
             public Button SellBtn;
+            public VisualElement Counter;
+            /// <summary>Which layout the Sell button is placed for (portrait: on the top line, before the counter).</summary>
+            public bool PortraitOrder;
             public readonly List<Button> Buttons = new List<Button>();
         }
 
@@ -176,6 +180,8 @@ namespace Rovlem.Unity.UI
             HoverCard.Hint(sellSortRow, "Found: the order you first got them. Total: what the whole stack sells for. Price: what one sells for.");
             sellView.Add(sellSortRow);
             MarkSellSort();
+            sellSortScroll = new Carousel("sell-sort-scroll");
+            sellSortScroll.SetHorizontal(true);
             var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
@@ -229,7 +235,7 @@ namespace Rovlem.Unity.UI
             foreach (var sid in shopSkills)
             {
                 int n = 0;
-                foreach (var u in game.Content.UpgradesForSkill(sid)) if (game.CanBuy(u.Id) == null) n++;
+                foreach (var u in game.Content.UpgradesForSkill(sid)) if (game.IsNewInShop(u.Id)) n++;
                 total += n;
                 var l = chipNew[sid];
                 Ui.SetText(l, n.ToString());
@@ -240,7 +246,11 @@ namespace Rovlem.Unity.UI
             int items = game.NewToSellCount();
             Ui.SetText(sellNew, items + " new");
             Ui.Show(sellNew, items > 0);
-            foreach (var t in tiles) t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+            foreach (var t in tiles)
+            {
+                t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+                t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
+            }
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
@@ -291,12 +301,27 @@ namespace Rovlem.Unity.UI
             {
                 skillScroll.Add(skillChips);
                 upgradesView.Insert(0, skillScroll);
+                sellSortScroll.Add(sellSortRow);
+                sellView.Insert(1, sellSortScroll);
             }
             else
             {
                 upgradesView.Insert(0, skillChips);
                 skillScroll.RemoveFromHierarchy();
+                sellView.Insert(1, sellSortRow);
+                sellSortScroll.RemoveFromHierarchy();
             }
+            foreach (var r in liveRows) PlaceSellButton(r);
+        }
+
+        /// <summary>Portrait: Sell sits on the top line by the price and the counter wraps to a full-width line under it.
+        /// Landscape: Sell comes after the counter.</summary>
+        void PlaceSellButton(SellRow r)
+        {
+            if (r.PortraitOrder == portrait) return;
+            r.PortraitOrder = portrait;
+            if (portrait) r.SellBtn.PlaceBehind(r.Counter);
+            else r.SellBtn.PlaceInFront(r.Counter);
         }
 
         public override void Refresh()
@@ -340,7 +365,11 @@ namespace Rovlem.Unity.UI
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
-            foreach (var t in tiles) t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+            foreach (var t in tiles)
+            {
+                t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+                t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
+            }
             foreach (var b in buyButtons)
             {
                 string why = game.CanBuy(b.Upgrade.Id);
@@ -430,7 +459,7 @@ namespace Rovlem.Unity.UI
                 : locked ? "Locked"
                 : Format.Compact(u.CostAt(lvl)) + "g";
             root.Add(Ui.Text(state, "shop-tile-state"));
-            var isNew = Ui.Text("NEW", "shop-tile-new"); // shown by USS while the tile is .can-buy
+            var isNew = Ui.Text("NEW", "shop-tile-new"); // shown by USS while the tile is .new
             isNew.pickingMode = PickingMode.Ignore;
             root.Add(isNew);
             var id = u.Id;
@@ -748,6 +777,7 @@ namespace Rovlem.Unity.UI
                 foreach (var b in row.Buttons) b.SetEnabled(!locked);
                 row.Amount.SetEnabled(!locked);
                 liveRows.Add(row);
+                PlaceSellButton(row);
                 // Re-clamp to the new count, but leave the field alone unless it asks for more than you now have
                 // (the bank changes while you type, and rewriting the field would fight the typing).
                 if (ParseAmount(row.Amount.value ?? "") > Math.Max(1, stack.Count)) SetAmount(row, stack.Count);
@@ -793,6 +823,7 @@ namespace Rovlem.Unity.UI
             {
                 long d = step;
                 var b = Ui.Btn("−" + d, () => SetAmount(r, r.Value - d), "btn-secondary", "btn-small", "sell-step");
+                if (d == 50) b.AddToClassList("step-50"); // hidden in portrait to fit
                 counter.Add(b);
                 r.Buttons.Add(b);
             }
@@ -806,12 +837,14 @@ namespace Rovlem.Unity.UI
             {
                 long d = step;
                 var b = Ui.Btn("+" + d, () => SetAmount(r, r.Value + d), "btn-secondary", "btn-small", "sell-step");
+                if (d == 50) b.AddToClassList("step-50");
                 counter.Add(b);
                 r.Buttons.Add(b);
             }
             var max = Ui.Btn("Max", () => SetAmount(r, game.State.Bank.Count(item.Id)), "btn-ghost", "btn-small", "sell-max");
             counter.Add(max);
             r.Root.Add(counter);
+            r.Counter = counter;
             r.SellBtn = Ui.Btn("Sell", () => SellRowAmount(r), "btn-primary", "btn-small", "sell-go");
             r.Root.Add(r.SellBtn);
             r.Buttons.Add(max);

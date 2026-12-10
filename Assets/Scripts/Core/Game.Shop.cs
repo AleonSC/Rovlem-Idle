@@ -60,6 +60,14 @@ namespace Rovlem
             return null;
         }
 
+        /// <summary>Whether the shop flags this upgrade as NEW: it can be bought now and isn't know-how (open from the start,
+        /// so it would always be flagged).</summary>
+        public bool IsNewInShop(string upgradeId)
+        {
+            var u = Content.Upgrade(upgradeId);
+            return u != null && u.Kind != UpgradeKind.Efficiency && CanBuy(upgradeId) == null;
+        }
+
         /// <summary>Why an upgrade is locked (previous tier or skill level missing), or null. Ignores cost.</summary>
         public string UpgradeLockReason(string upgradeId)
         {
