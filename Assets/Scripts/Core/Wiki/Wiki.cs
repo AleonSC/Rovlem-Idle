@@ -5,7 +5,7 @@ using Rovlem.Util;
 
 namespace Rovlem
 {
-    public enum WikiKind { Item, Skill, Node, Monster, Pet, Upgrade, Quest }
+    public enum WikiKind { Item, Skill, Node, Monster, Pet, Upgrade, Quest, Topic }
 
     /// <summary>One searchable thing: an item, skill, node/recipe, monster, pet or shop upgrade.</summary>
     public sealed class WikiEntry
@@ -120,6 +120,9 @@ namespace Rovlem
                 Add(WikiKind.Quest, q.Id, q.Name, "Quest · " + (a != null ? a.Name : q.AreaId), SkillIds.Questing,
                     "quest story questing " + (giver != null ? giver.Name : "") + " " + (a != null ? a.Name : ""));
             }
+            foreach (var t in Topics)
+                Add(WikiKind.Topic, t.Key.ToString().ToLowerInvariant(), t.Key.ToString(), "Topic · how " + t.Key.ToString().ToLowerInvariant() + " works",
+                    TopicSkill(t.Key), "topic guide help " + t.Value);
             foreach (var u in c.UpgradeList)
             {
                 var sk = c.Skill(u.SkillId);
@@ -198,7 +201,7 @@ namespace Rovlem
             return result;
         }
 
-        static int KindBonus(WikiKind k) { return k == WikiKind.Item ? 3 : k == WikiKind.Skill ? 2 : k == WikiKind.Node ? 1 : 0; }
+        static int KindBonus(WikiKind k) { return k == WikiKind.Topic ? 4 : k == WikiKind.Item ? 3 : k == WikiKind.Skill ? 2 : k == WikiKind.Node ? 1 : 0; }
 
         static int Score(WikiEntry e, string w)
         {
@@ -243,6 +246,7 @@ namespace Rovlem
                 case WikiKind.Pet: PetPage(p, c.Pet(e.Id), game); break;
                 case WikiKind.Upgrade: UpgradePage(p, c.Upgrade(e.Id), game); break;
                 case WikiKind.Quest: QuestPage(p, c.Quest(e.Id), game); break;
+                case WikiKind.Topic: TopicPage(p, e.Id, game); break;
             }
             return p;
         }
@@ -534,6 +538,87 @@ namespace Rovlem
             }
         }
 
+        // ---------------- Topics ----------------
+
+        /// <summary>Skill types with a topic page, and extra words search matches on.</summary>
+        static readonly KeyValuePair<SkillKind, string>[] Topics =
+        {
+            new KeyValuePair<SkillKind, string>(SkillKind.Gathering, "gather gatherer resources nodes"),
+            new KeyValuePair<SkillKind, string>(SkillKind.Processing, "process processor recipe craft make inputs"),
+            new KeyValuePair<SkillKind, string>(SkillKind.Combat, "fight fighting monster style melee ranged magic food gear hitpoints"),
+        };
+
+        /// <summary>The skill whose colour and icon stand for a topic (by topic id), or null.</summary>
+        public static string TopicSkill(GameContent c, string topicId)
+        {
+            foreach (var t in Topics)
+                if (t.Key.ToString().ToLowerInvariant() == topicId)
+                {
+                    if (t.Key == SkillKind.Combat && c.Skill(SkillIds.Melee) != null) return SkillIds.Melee;
+                    foreach (var s in c.SkillList) if (s.Kind == t.Key) return s.Id;
+                }
+            return null;
+        }
+
+        string TopicSkill(SkillKind kind)
+        {
+            if (kind == SkillKind.Combat && c.Skill(SkillIds.Melee) != null) return SkillIds.Melee;
+            foreach (var s in c.SkillList) if (s.Kind == kind) return s.Id;
+            return null;
+        }
+
+        void TopicPage(WikiPage p, string id, Game g)
+        {
+            SkillKind kind;
+            try { kind = (SkillKind)Enum.Parse(typeof(SkillKind), id, true); }
+            catch (ArgumentException) { return; }
+            var st = g.State;
+            var how = p.NewSection("How it works");
+            switch (kind)
+            {
+                case SkillKind.Gathering:
+                    p.Summary = "Gathering skills take resources from nodes (trees, rocks, fishing spots) without using anything up. Everything goes to the bank.";
+                    how.Add("Nodes", "pick one on the skill's page; it repeats until you stop it");
+                    how.Add("Levels", "higher-level nodes give rarer resources and more XP");
+                    how.Add("Mastery", "each node has its own mastery: faster actions and a chance of double output");
+                    how.Add("Used for", "processing skills turn what you gather into bars, food and gear");
+                    break;
+                case SkillKind.Processing:
+                    p.Summary = "Processing skills turn items from your bank into new items (bars, food, gear). Each recipe uses up its inputs every action.";
+                    how.Add("Recipes", "each one lists its inputs; it stops when the bank runs out");
+                    how.Add("Inputs", "come from gathering, combat drops, or other recipes");
+                    how.Add("Mastery", "faster actions, double output, and from mastery 50 a chance to keep the inputs");
+                    break;
+                case SkillKind.Combat:
+                    p.Summary = "Combat is idle: you and a monster attack on your own timers until one falls. Kills train your combat style and Hitpoints and drop loot into the bank.";
+                    how.Add("Style", "your weapon picks the style: Melee, Ranged or Magic");
+                    how.Add("Gear", "accuracy and defence change your hit and dodge odds; strength raises your max hit");
+                    how.Add("Food", "eaten automatically below " + (int)(GameRules.AutoEatThreshold * 100) + "% HP");
+                    how.Add("Defeat", "the fight stops and your HP refills");
+                    how.Add("Areas", "start in town; each new area opens after enough kills in the one before");
+                    how.Add("Skill trees", "each style earns 1 skill point every " + GameRules.LevelsPerSkillPoint + " levels");
+                    break;
+                default:
+                    p.Summary = kind + " skills.";
+                    break;
+            }
+            var sk = p.NewSection(kind + " skills");
+            foreach (var s in c.SkillList)
+                if (s.Kind == kind)
+                    sk.Add(s.Name, "Lv " + st.Level(s.Id), Find(WikiKind.Skill, s.Id));
+            if (kind == SkillKind.Combat)
+            {
+                var ar = p.NewSection("Areas");
+                foreach (var a in c.AreaList)
+                {
+                    var names = new List<string>();
+                    foreach (var m in a.MonsterIds) { var md = c.Monster(m); names.Add(md != null ? md.Name : m); }
+                    bool open = Areas.IsOpen(st, a);
+                    ar.Add(a.Name, string.Join(", ", names.ToArray()) + (open ? "" : "  ·  locked"), null, open ? 0 : ToneBad);
+                }
+            }
+        }
+
         void SkillPage(WikiPage p, SkillDef s, Game g)
         {
             var st = g.State;
@@ -543,7 +628,7 @@ namespace Rovlem
                 : s.Kind == SkillKind.Quest ? s.Name + " trains by doing quest steps. It has no nodes of its own."
                 : s.Name + " gathers resources from nodes.";
             var o = p.NewSection("Overview");
-            o.Add("Type", s.Kind.ToString());
+            o.Add("Type", s.Kind.ToString(), Find(WikiKind.Topic, s.Kind.ToString().ToLowerInvariant()));
             o.Add("Your level", ss.Level + " / " + XpTable.MaxLevel);
             o.Add("XP", Format.Whole(ss.Xp) + (ss.Level < XpTable.MaxLevel ? "  ·  " + Format.Whole(XpTable.XpForLevel(ss.Level + 1) - ss.Xp) + " to next level" : ""));
             o.Add("Actions done", Format.Whole(st.Stats.Get(Stat.SkillActions(s.Id))));
