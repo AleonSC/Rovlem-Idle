@@ -33,17 +33,20 @@ namespace Rovlem.Unity.UI
             Available = u != null;
             if (!Available) return;
 
-            // The caret comes first, so it stays put when opening shows the icon after it.
+            // The head (caret, icon, title and status) is the folded line. The caret comes first, so it stays put
+            // when opening shows the icon after it. Portrait stacks the head, the picks and Send home (USS).
+            var head = Ui.Div("row", "foreman-head");
             var caret = Ui.Text("▸", "loot-caret", "fold-caret");
-            Root.Add(caret);
-            Root.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
+            head.Add(caret);
+            head.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
             var col = Ui.Div("foreman-col");
             var title = Ui.Div("row");
             title.Add(Ui.Text(skill.ForemanTitle, "card-title"));
             col.Add(title);
             status = Ui.Text("", "small", "foreman-status");
             col.Add(status);
-            Root.Add(col);
+            head.Add(col);
+            Root.Add(head);
             Ui.Fold(Root, col, "fold.foreman/" + skill.Id);
             Ui.Fold(Root, caret, "fold.foreman/" + skill.Id);
             HoverCard.Hint(col, "Gathers at " + Format.Percent(GameRules.ForemanRate) + " of your speed on the node you pick, whenever you're not training "
