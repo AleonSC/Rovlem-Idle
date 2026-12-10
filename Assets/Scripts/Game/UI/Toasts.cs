@@ -16,17 +16,18 @@ namespace Rovlem.Unity.UI
         const float TapSlop = 10f;        // px: a touch that moves less than this is a tap
         const float SwipeDistance = 60f;  // px: drag at least this far sideways to swipe a toast away
 
-        public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; }
+        public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
+
+        bool seeThrough;
 
         /// <summary>
-        /// Desktop: toasts are click-through so they never block the buttons under them.
-        /// Mobile: a toast takes the touch instead; tap it or swipe it sideways to dismiss it.
+        /// Click/tap a toast or swipe it sideways to dismiss it. With "See-through pop-ups" on, toasts are faded and
+        /// click-through instead (pickingMode toggled in Refresh), so they never block the UI under them.
         /// </summary>
-        static void Wire(VisualElement t)
+        void Wire(VisualElement t)
         {
             Ui.NoPicking(t);
-            if (!Application.isMobilePlatform) return;
-            t.pickingMode = PickingMode.Position;
+            t.pickingMode = seeThrough ? PickingMode.Ignore : PickingMode.Position;
             int id = -1;
             float startX = 0, dx = 0;
             t.RegisterCallback<PointerDownEvent>(e =>
@@ -64,6 +65,7 @@ namespace Rovlem.Unity.UI
         static void Dismiss(VisualElement t, float dx)
         {
             t.pickingMode = PickingMode.Ignore;
+            t.AddToClassList("toast-out");
             if (Mathf.Abs(dx) >= TapSlop) t.style.translate = new Translate((dx < 0 ? -400f : 400f), 0);
             t.RemoveFromClassList("toast-in");
             UiRoot.After(0.3f, () => t.RemoveFromHierarchy());
@@ -165,7 +167,16 @@ namespace Rovlem.Unity.UI
             return n;
         }
 
-        public override void Refresh() { }
+        public override void Refresh()
+        {
+            bool st = Settings.SeeThroughPopups;
+            if (st == seeThrough) return;
+            seeThrough = st;
+            Root.EnableInClassList("toasts-see-through", st);
+            foreach (var t in live)
+                if (t.parent != null && !t.ClassListContains("toast-out"))
+                    t.pickingMode = st ? PickingMode.Ignore : PickingMode.Position;
+        }
     }
 
     /// <summary>"Welcome back" summary of offline progress; shows whenever the runner has a pending report.</summary>
