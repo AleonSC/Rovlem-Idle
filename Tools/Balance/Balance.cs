@@ -129,7 +129,7 @@ static class Balance
                     int maxHit = CombatFormulas.PlayerMaxHit(c, g.State);
                     double xp0 = 0; foreach (var sk in g.State.Skills.Values) xp0 += sk.Xp;
                     string why;
-                    for (int t = 0; t < 3600; t++) { if (g.IsIdle) g.StartCombat(su.M, out why); g.Tick(1); }
+                    for (int t = 0; t < 3600; t++) { if (g.IsIdle) { SettleReaper(g); g.StartCombat(su.M, out why); } g.Tick(1); }
                     double xp = -xp0; foreach (var sk in g.State.Skills.Values) xp += sk.Xp;
                     Console.WriteLine("{0,-12} {1,4} {2,-7} {3,-5} {4,-16} {5,5:0} {6,6} {7,6} {8,7:0} {9,5} {10,6}", su.M, su.L, style, tree ? "yes" : "no",
                         weapon != null ? weapon.Id : "none", hit * 100, maxHit, g.State.Stats.Get(Stat.Kills(su.M)), xp, g.State.Stats.Get(Stat.FoodEaten), g.State.Stats.Get(Stat.Deaths));
@@ -180,7 +180,7 @@ static class Balance
                 double hit = CombatFormulas.PlayerHitChance(c, g.State, m), hurt = CombatFormulas.MonsterHitChance(c, g.State, m);
                 double xp0 = 0; foreach (var sk in g.State.Skills.Values) xp0 += sk.Xp;
                 string why;
-                for (int t = 0; t < 3600; t++) { if (g.IsIdle) g.StartCombat(su.M, out why); g.Tick(1); }
+                for (int t = 0; t < 3600; t++) { if (g.IsIdle) { SettleReaper(g); g.StartCombat(su.M, out why); } g.Tick(1); }
                 double xp = -xp0; foreach (var sk in g.State.Skills.Values) xp += sk.Xp;
                 long gp = 0;
                 foreach (var st in g.State.Bank.Items) if (st.ItemId != food) gp += st.Count * c.Item(st.ItemId).SellValue;
@@ -269,9 +269,21 @@ static class Balance
         return c.Skill("mining").Nodes.FirstOrDefault(n => n.Outputs.Count > 0 && n.Outputs[0].ItemId == itemId);
     }
 
+    /// <summary>After a death: give the Reaper the cheapest piece he'll take, then buy everything back that it can afford.</summary>
+    static void SettleReaper(Game g)
+    {
+        if (Reaper.Awaits(g.State))
+        {
+            var pick = g.ReaperChoices().OrderBy(id => Reaper.Toll(c.Item(id))).FirstOrDefault();
+            if (pick != null) g.GiveToReaper(pick); else g.AcceptReaperMark();
+        }
+        foreach (var id in g.State.Reaper.Keep.Keys.ToList()) while (g.ReclaimFromReaper(id) == null) { }
+    }
+
     /// <summary>Fights when it has 60+ food (the best it owns); otherwise cooks its best raw fish, or fishes for some.</summary>
     static void Fighter(Game g)
     {
+        SettleReaper(g);
         g.EquipBest();
         var food = g.FoodChoices().OrderByDescending(f => f.Heal).FirstOrDefault(f => g.State.Bank.Count(f.Id) >= 60);
         string why;

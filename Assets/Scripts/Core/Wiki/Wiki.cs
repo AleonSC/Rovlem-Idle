@@ -566,7 +566,7 @@ namespace Rovlem
         {
             new[] { "gathering", "Gathering", "gather gatherer resources nodes" },
             new[] { "processing", "Processing", "process processor recipe craft make inputs" },
-            new[] { "combat", "Combat", "fight fighting monster style melee ranged magic food gear hitpoints" },
+            new[] { "combat", "Combat", "fight fighting monster style melee ranged magic food gear hitpoints death reaper toll mark" },
             new[] { "mastery", "Mastery", "master node recipe double output keep materials faster action time milestone" },
         };
         public const string MasteryTopic = "mastery";
@@ -607,7 +607,11 @@ namespace Rovlem
                     how.Add("Style", "your weapon picks the style: Melee, Ranged or Magic");
                     how.Add("Gear", "accuracy and defence change your hit and dodge odds; strength raises your max hit");
                     how.Add("Food", "eaten automatically below " + (int)(GameRules.AutoEatThreshold * 100) + "% HP");
-                    how.Add("Defeat", "the fight stops and your HP refills");
+                    how.Add("Defeat", "the fight stops and your HP refills. Then the Reaper comes");
+                    how.Add("The Reaper", "dressed for battle: give him one piece you wore (no fighting until you do); buy it back for "
+                        + (int)(GameRules.ReaperTollShare * 100) + "% of its value");
+                    how.Add("Reaper's Mark", "wearing nothing: −" + (int)(GameRules.ReaperMarkXpCut * 100) + "% combat xp for your next "
+                        + (int)(GameRules.ReaperMarkSeconds / 60) + " minutes of fighting");
                     how.Add("Areas", "start in town; each new area opens after enough kills in the one before");
                     how.Add("Skill trees", "each style earns 1 skill point every " + GameRules.LevelsPerSkillPoint + " levels");
                     break;

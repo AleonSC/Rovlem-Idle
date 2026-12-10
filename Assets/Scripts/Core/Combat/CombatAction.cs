@@ -202,6 +202,7 @@ namespace Rovlem
                     double s = Math.Min(remaining, respawnTimer);
                     respawnTimer -= s;
                     remaining -= s;
+                    Game.ReaperMarkTick(s);
                     Regen(s);
                     if (respawnTimer <= 0) Spawn();
                     continue;
@@ -213,6 +214,8 @@ namespace Rovlem
                 if (!countering) playerTimer -= step;
                 monsterTimer -= step;
                 remaining -= step;
+                // Before the attacks: a Mark left by a death in this step starts whole.
+                Game.ReaperMarkTick(step);
                 Regen(step);
                 if (playerTimer <= 0) { playerTimer += AttackSeconds; PlayerAttack(false); }
                 if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += MonsterAttackSeconds; MonsterAttack(); }
@@ -340,7 +343,12 @@ namespace Rovlem
             }
             Game.RaiseHit(hit);
             AutoEat();
-            if (st.PlayerHp <= 0) { PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name); return; }
+            if (st.PlayerHp <= 0)
+            {
+                Game.ReaperVisits(); // before the stop, so the queue's next fight already sees him waiting
+                PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name);
+                return;
+            }
             // Cautious: strike back after every attack, hit or miss.
             if (Game.CurrentAction == this && Countering) PlayerAttack(false, true);
         }

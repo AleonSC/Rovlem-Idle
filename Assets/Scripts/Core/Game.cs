@@ -142,6 +142,7 @@ namespace Rovlem
         {
             var m = Content.Monster(monsterId);
             reason = m == null ? "Unknown monster " + monsterId : Areas.Locked(Content, State, m);
+            if (reason == null && Reaper.Awaits(State)) reason = "The Reaper awaits: give him one of your items before you fight again";
             if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
                 reason = m.Name + " is a quest foe: you can only fight it on its quest step";
             // The combat set goes on first: its weapon decides the style, and so what ammo is needed.
@@ -318,6 +319,12 @@ namespace Rovlem
             {
                 State.Stats.Add(Stat.TotemXp, amount * totem); // the extra XP the totem gave
                 amount *= 1 + totem;
+            }
+            double mark = Reaper.XpMultiplier(Content, State, skillId);
+            if (mark < 1)
+            {
+                State.Stats.Add(Stat.ReaperXpLost, amount * (1 - mark));
+                amount *= mark;
             }
             var s = State.Skill(skillId);
             int before = s.Level;

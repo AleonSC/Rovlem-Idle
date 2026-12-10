@@ -231,6 +231,16 @@ namespace Rovlem.Unity.UI
             body.Add(Ui.Text(away, "dim"));
             if (r.ActionDescription != null) body.Add(Ui.Text(r.ActionDescription, "activity"));
             if (r.StopReason != null) body.Add(Ui.Text("Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason, "danger-text"));
+            if (r.ReaperAwaits || r.ReaperMarks > 0)
+            {
+                var row = Ui.Div("report-row", "report-reaper");
+                row.Add(Art.Sprite(Art.Character("reaper"), Art.Px1, "The Reaper"));
+                var col = Ui.Div("reaper-report-col");
+                col.Add(Ui.Text(r.ReaperAwaits ? ReaperUi.AwaitsLine : ReaperUi.EmptyPocketsLine, "reaper-report-line"));
+                col.Add(Ui.Text(r.ReaperAwaits ? "Give him one piece of the gear you fell in to fight again." : ReaperUi.MarkText(), "dim", "small"));
+                row.Add(col);
+                body.Add(row);
+            }
 
             if (r.Xp.Count > 0)
             {

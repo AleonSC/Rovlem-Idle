@@ -31,6 +31,16 @@ namespace Rovlem
         /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
         public const double MaxTalentSpeed = 0.5;
         public const double MonsterRespawnSeconds = 2.0;
+
+        // The Reaper (Reaper.cs): comes when you die in combat.
+        /// <summary>Buying a piece back from his Keep costs this share of its sell value...</summary>
+        public const double ReaperTollShare = 0.25;
+        /// <summary>...and never less than this.</summary>
+        public const long ReaperTollMin = 10;
+        /// <summary>Dying with no gear on: the Reaper's Mark cuts combat XP by this share...</summary>
+        public const double ReaperMarkXpCut = 0.5;
+        /// <summary>...for this many seconds of fighting (only combat time runs it down).</summary>
+        public const double ReaperMarkSeconds = 600;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;
         /// <summary>Share of max HP regenerated per second while fighting.</summary>

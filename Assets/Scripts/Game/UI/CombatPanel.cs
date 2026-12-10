@@ -19,6 +19,7 @@ namespace Rovlem.Unity.UI
         readonly Label levels;
         readonly CombatScene scene;
         readonly FoodBox foodBox;
+        readonly ReaperCard reaper;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
@@ -85,6 +86,9 @@ namespace Rovlem.Unity.UI
             // Cells in a row stretch to the taller one, so the abilities box matches the equipment box. ----
             var topRow = Ui.Div("combat-row");
             var bottomRow = Ui.Div("combat-row");
+            // The Reaper's claim (he waits, his Keep, the Mark) first: it's what stops you fighting.
+            reaper = new ReaperCard(game, toasts);
+            scroll.Add(reaper.Root);
             scroll.Add(topRow);
             scroll.Add(bottomRow);
 
@@ -305,6 +309,7 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             scene.Unbind();
+            reaper.Unbind();
             game.EquipmentChanged -= OnGearChanged;
             game.TalentsChanged -= OnGearChanged;
             game.State.Bank.Changed -= OnBankChanged;
@@ -493,6 +498,7 @@ namespace Rovlem.Unity.UI
         {
             var st = game.State;
             var c = game.Content;
+            reaper.Refresh();
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
             foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);

@@ -31,8 +31,12 @@ namespace Rovlem
         public readonly Dictionary<string, Dictionary<string, long>> ForemanItems = new Dictionary<string, Dictionary<string, long>>();
         /// <summary>Daily tasks finished while away (the live toast is skipped during catch-up).</summary>
         public readonly List<DailyTask> DailyTasks = new List<DailyTask>();
+        /// <summary>You died and wore gear: the Reaper is waiting for you to give him a piece of it.</summary>
+        public bool ReaperAwaits;
+        /// <summary>Deaths with no gear on: each left the Reaper's Mark.</summary>
+        public int ReaperMarks;
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || StopReason != null; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
     }
 
     /// <summary>
@@ -128,6 +132,8 @@ namespace Rovlem
             game.AchievementUnlocked += onAch;
             Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
             game.DailyTaskDone += onDaily;
+            Action<ReaperVisit> onReaper = v => { if (v == ReaperVisit.Awaits) report.ReaperAwaits = true; else report.ReaperMarks++; };
+            game.ReaperCame += onReaper;
             // The first stop only, so the reason matches StoppedAfterSeconds (a queue can stop again later).
             Action<string> onStop = reason => { if (reason != null && report.StopReason == null) report.StopReason = reason; };
             game.MonsterKilled += onKill;
@@ -166,6 +172,7 @@ namespace Rovlem
                 game.PetFound -= onPet;
                 game.AchievementUnlocked -= onAch;
                 game.DailyTaskDone -= onDaily;
+                game.ReaperCame -= onReaper;
                 game.ActionChanged -= onStop;
             }
 

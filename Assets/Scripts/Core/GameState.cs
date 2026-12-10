@@ -110,6 +110,8 @@ namespace Rovlem
         public readonly Dictionary<string, string> Stances = new Dictionary<string, string>();
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
+        /// <summary>What the Reaper waits for, holds, or marked you with (Reaper.cs).</summary>
+        public readonly ReaperState Reaper = new ReaperState();
         /// <summary>Current Stature (thieving's composure bar, <see cref="PlayerStature"/>); negative = full.</summary>
         public double PlayerStature = -1;
         /// <summary>Tea auto-drunk while thieving; null = none.</summary>

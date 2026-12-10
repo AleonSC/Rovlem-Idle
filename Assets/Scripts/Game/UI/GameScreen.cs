@@ -32,6 +32,8 @@ namespace Rovlem.Unity.UI
         readonly Label coinText;
         long shownCoins = -1;
         int seenCatchUps = -1;
+        /// <summary>His popup opened by itself for this wait (once; after that, Combat's "Face the Reaper").</summary>
+        bool reaperOpened;
         string shownSaveError;
         long totalStamp, totemStamp;
         int lastClaim = -1;
@@ -361,6 +363,7 @@ namespace Rovlem.Unity.UI
                 game.QuestStepDone -= OnQuestStepDone;
                 game.QuestCompleted -= OnQuestCompleted;
                 game.GearSetWorn -= OnGearSetWorn;
+                game.ReaperCame -= OnReaperCame;
             }
             achievementFx.Clear();
             windowHost.Clear();
@@ -376,6 +379,7 @@ namespace Rovlem.Unity.UI
             shownSaveError = null;
             totalStamp = 0;
             lastClaim = -1;
+            reaperOpened = false;
             WikiLinks.Opener = (kind, id) => OpenWiki(kind, id);
             HoverCard.Bind(g);
             dev.Bind(g);
@@ -402,6 +406,7 @@ namespace Rovlem.Unity.UI
             game.QuestStepDone += OnQuestStepDone;
             game.QuestCompleted += OnQuestCompleted;
             game.GearSetWorn += OnGearSetWorn;
+            game.ReaperCame += OnReaperCame;
             dailyWindow = new DailyWindow(game, toasts);
             graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
@@ -629,6 +634,21 @@ namespace Rovlem.Unity.UI
             toasts.Show(stopReason, "toast-danger");
         }
 
+        void OnReaperCame(ReaperVisit visit)
+        {
+            if (game.IsSimulating || visit != ReaperVisit.Mark) return; // he waits: Refresh opens his popup
+            toasts.Show(ReaperUi.EmptyPocketsLine + " " + ReaperUi.MarkText(), "toast-danger", null, Art.Character("reaper"), 8f);
+        }
+
+        /// <summary>Once he waits, open his popup by itself: after the welcome-back report and the keep doors.</summary>
+        void RefreshReaper()
+        {
+            if (!Reaper.Awaits(game.State)) { reaperOpened = false; return; }
+            if (reaperOpened || runner.PendingOfflineReport != null || Transitions.Busy) return;
+            reaperOpened = true;
+            ReaperUi.Open(Root, game, toasts);
+        }
+
         void OnOvertimeEnded(string skillId)
         {
             if (game.IsSimulating) return;
@@ -802,6 +822,7 @@ namespace Rovlem.Unity.UI
             if (runner.CatchUps != seenCatchUps) { seenCatchUps = runner.CatchUps; shownCoins = -1; }
             RefreshCoins(st.Coins);
             RefreshTotems(st);
+            RefreshReaper();
             if (runner.SaveError != shownSaveError)
             {
                 shownSaveError = runner.SaveError;
