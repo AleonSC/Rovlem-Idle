@@ -10,16 +10,13 @@ namespace Rovlem.Unity.UI
     /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
     /// slot is a card (name, level, Continue, ✕ to delete with confirm); the others are rows (click to select); free
     /// places are faded "+" slots (click to open a name field). Right: the adventurer, large.
-    /// Backdrop: by default the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
-    /// swinging at the node, as in <see cref="WorkScene"/>); or any Background cosmetic, picked with the arrows top right
-    /// and kept in <see cref="Settings.MenuBackground"/> (device setting, so it shows before a profile loads). Without
-    /// scene art (idle, combat) the scene falls back to the default cosmetic and the standing sprite.
+    /// Backdrop: always the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
+    /// swinging at the node, as in <see cref="WorkScene"/>). Without scene art (idle, combat) it falls back to the
+    /// keep-wall cosmetic and the standing sprite.
     /// Look: "Profile screen" in Rovlem.uss; portrait puts the adventurer above the column.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {
-        /// <summary><see cref="Settings.MenuBackground"/> value for "the selected adventurer's activity".</summary>
-        public const string SceneBackground = "activity";
         const string FallbackCosmetic = "bg_keep_wall";
         // Frames are 48 px (Tools/ArtGen/anim.py); the node is drawn 26 px into the worker's frame, as in WorkScene.
         const int Frame = 48, NodeOffset = 26;
@@ -32,7 +29,6 @@ namespace Rovlem.Unity.UI
         readonly VisualElement menuBg;
         readonly FxPaint menuFx;
         readonly VisualElement sceneBg;
-        readonly Label bgName;
         readonly List<CosmeticDef> backgrounds;
         readonly VisualElement stage, figure, heroSprite;
         readonly AnimSprite worker, target;
@@ -90,49 +86,21 @@ namespace Rovlem.Unity.UI
             error = Ui.Text("", "error-text");
             left.Add(error);
             Root.Add(left);
-
-            var picker = Ui.Div("menu-bg-picker");
-            picker.Add(Ui.Text("BACKGROUND", "menu-bg-label"));
-            picker.Add(Ui.Btn("‹", () => StepBackground(-1), "btn-ghost", "btn-small", "menu-bg-arrow"));
-            bgName = Ui.Text("", "menu-bg-name");
-            picker.Add(bgName);
-            picker.Add(Ui.Btn("›", () => StepBackground(1), "btn-ghost", "btn-small", "menu-bg-arrow"));
-            Root.Add(picker);
         }
 
         public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; Rebuild(); }
 
-        /// <summary>0 = the activity scene, 1.. = backgrounds[i - 1].</summary>
-        int BackgroundIndex()
-        {
-            int i = backgrounds.FindIndex(b => b.Id == Settings.MenuBackground);
-            return i >= 0 ? i + 1 : 0;
-        }
-
-        void StepBackground(int dir)
-        {
-            int n = backgrounds.Count + 1;
-            int i = (BackgroundIndex() + dir + n) % n;
-            Settings.MenuBackground = i == 0 ? SceneBackground : backgrounds[i - 1].Id;
-            ApplyBackground();
-        }
-
         /// <summary>
-        /// The activity scene (when picked and the selected profile has art for it) or one ".bg-swatch.&lt;id&gt;" class on
-        /// the cosmetic layer (the Appearance preview's look) plus its moving layer.
+        /// The selected profile's activity scene, or (without one) the fallback cosmetic's ".bg-swatch.&lt;id&gt;" class on
+        /// the cosmetic layer plus its moving layer.
         /// </summary>
         void ApplyBackground()
         {
-            int index = BackgroundIndex();
             var p = runner.Profiles.List().Find(x => x.Id == selectedId);
-            bool scene = index == 0 && SetScene(p);
-            if (!scene) SetScene(null);
+            bool scene = SetScene(p);
             Root.EnableInClassList("scene-mode", scene);
-            Ui.SetText(bgName, index == 0 ? "Last activity" : backgrounds[index - 1].Name);
 
-            CosmeticDef current = null;
-            if (index > 0) current = backgrounds[index - 1];
-            else if (!scene) current = backgrounds.Find(b => b.Id == FallbackCosmetic) ?? (backgrounds.Count > 0 ? backgrounds[0] : null);
+            CosmeticDef current = scene ? null : backgrounds.Find(b => b.Id == FallbackCosmetic) ?? (backgrounds.Count > 0 ? backgrounds[0] : null);
             foreach (var b in backgrounds) menuBg.EnableInClassList(b.Id, b == current);
             menuFx.SetCosmetic(current != null ? current.Id : null);
         }
