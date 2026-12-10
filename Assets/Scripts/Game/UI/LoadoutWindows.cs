@@ -87,6 +87,16 @@ namespace Rovlem.Unity.UI
             new EquipSlot?[] { EquipSlot.Pocket, EquipSlot.Legs, EquipSlot.Pocket2 },
             new EquipSlot?[] { EquipSlot.Gloves, EquipSlot.Boots, EquipSlot.Ring },
         };
+
+        /// <summary>Connector lines: HLinks[row][i] joins cells i and i+1; VLinks[row][col] joins that row to the next.</summary>
+        static readonly bool[][] HLinks =
+        {
+            new[] { false, false }, new[] { true, true }, new[] { true, true }, new[] { false, false }, new[] { false, false },
+        };
+        static readonly bool[][] VLinks =
+        {
+            new[] { false, true, false }, new[] { false, true, false }, new[] { true, true, true }, new[] { true, true, true },
+        };
         readonly Label totals;
         readonly Button bestBtn;
         EquipSlot slot = EquipSlot.Weapon;
@@ -98,11 +108,31 @@ namespace Rovlem.Unity.UI
             this.game = game;
             this.toasts = toasts;
             doll = Ui.Div("loadout-doll");
-            foreach (var line in Layout)
+            for (int r = 0; r < Layout.Length; r++)
             {
-                var row = Ui.Div("row", "loadout-doll-row");
-                foreach (var cell in line)
+                if (r > 0)
                 {
+                    var links = Ui.Div("row", "loadout-link-row");
+                    for (int c = 0; c < 3; c++)
+                    {
+                        var v = Ui.Div("loadout-link-v");
+                        var bar = Ui.Div("loadout-link-line");
+                        bar.EnableInClassList("on", VLinks[r - 1][c]);
+                        v.Add(bar);
+                        links.Add(v);
+                    }
+                    doll.Add(links);
+                }
+                var row = Ui.Div("row", "loadout-doll-row");
+                for (int c = 0; c < Layout[r].Length; c++)
+                {
+                    var cell = Layout[r][c];
+                    if (c > 0)
+                    {
+                        var h = Ui.Div("loadout-link-h");
+                        h.EnableInClassList("on", HLinks[r][c - 1]);
+                        row.Add(h);
+                    }
                     var box = Ui.Div(cell == null ? "loadout-slot-gap" : "loadout-slot");
                     if (cell != null)
                     {
