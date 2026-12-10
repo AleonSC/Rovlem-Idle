@@ -44,7 +44,6 @@ namespace Rovlem.Unity.UI
         readonly List<Tile> tiles = new List<Tile>();
         readonly VisualElement detail;
         readonly VisualElement gainLane;
-        bool portrait;
         string selectedId;
         readonly System.Action<string, long> onBank;
         // Overtime card (null when the skill has no workers to pay).
@@ -201,8 +200,6 @@ namespace Rovlem.Unity.UI
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
         public VisualElement GainLane { get { return !selling && !portrait ? gainLane : null; } }
-
-        public override void SetPortrait(bool on) { portrait = on; }
 
         void SetTab(bool sell)
         {
