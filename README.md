@@ -60,7 +60,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
     live and offline alike. Ammo is used hit or miss, after the damage roll.
   - **Stances** (`Stances.cs`): picked per style in the Combat panel's abilities box. Melee: Faster (quicker, weaker),
-    Stronger (slower, harder), Cautious (+25% defence, weaker swings, strikes back after every enemy attack). Ranged:
+    Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Ranged:
     Quick shot, Precision shot, Sniper shot (enemies attack 30% slower, you 15% slower). None picked = plain attacks.
   - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): what Magic attacks with. Pick one on the Combat panel (shown
     while a staff is worn); with none picked, starting a fight picks the best one the bank has glyphs for

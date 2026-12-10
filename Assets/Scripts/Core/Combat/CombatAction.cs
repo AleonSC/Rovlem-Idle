@@ -29,13 +29,6 @@ namespace Rovlem
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.Damage(c, s) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
         }
 
-        /// <summary>Max hit of a Cautious counter-attack (0 when the stance has none).</summary>
-        public static int CounterMaxHit(GameContent c, GameState s)
-        {
-            double share = Stances.Counter(c, s);
-            return share > 0 ? Math.Max(1, (int)Math.Floor(PlayerMaxHit(c, s) * share + 1e-9)) : 0;
-        }
-
         /// <summary>Seconds between this monster's attacks (slowed by the Sniper shot stance).</summary>
         public static double MonsterAttackSeconds(GameContent c, GameState s, MonsterDef m) { return m.AttackSeconds * Stances.MonsterSlow(c, s); }
 
@@ -92,12 +85,8 @@ namespace Rovlem
         {
             double perSwing = PlayerHitChance(c, s, m) * AverageHit(c, s);
             if (perSwing <= 0) return double.PositiveInfinity;
-            int counter = CounterMaxHit(c, s);
-            if (counter > 0)
-            {
-                double dps = perSwing / AttackSeconds(c, s) + PlayerHitChance(c, s, m) * (1 + counter) / 2.0 / MonsterAttackSeconds(c, s, m);
-                return m.Hitpoints / dps + GameRules.MonsterRespawnSeconds;
-            }
+            // Cautious: you attack once per monster attack, so its speed is yours.
+            if (Stances.Counter(c, s)) return Math.Ceiling(m.Hitpoints / perSwing) * MonsterAttackSeconds(c, s, m) + GameRules.MonsterRespawnSeconds;
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
         }
 
@@ -153,9 +142,13 @@ namespace Rovlem
         /// <summary>0..1 through the respawn wait (1 when alive).</summary>
         public double Respawn01 { get { return MonsterAlive ? 1 : 1 - Math.Min(1, respawnTimer / GameRules.MonsterRespawnSeconds); } }
 
+        /// <summary>Cautious stance: you only strike back after the monster attacks.</summary>
+        public bool Countering { get { return Stances.Counter(Game.Content, Game.State); } }
+
+        /// <summary>0..1 to your next attack (Cautious: to the monster's attack you answer).</summary>
         public override double Progress01
         {
-            get { return 1 - Math.Min(1, playerTimer / AttackSeconds); }
+            get { return Countering ? MonsterSwing01 : 1 - Math.Min(1, playerTimer / AttackSeconds); }
         }
 
         public override double Tick(double dt)
@@ -175,8 +168,11 @@ namespace Rovlem
                     if (respawnTimer <= 0) Spawn();
                     continue;
                 }
-                double step = Math.Min(remaining, Math.Min(playerTimer, monsterTimer));
-                playerTimer -= step;
+                // Cautious: your own timer stands still (full), you only strike back.
+                bool countering = Countering;
+                if (countering) playerTimer = AttackSeconds;
+                double step = Math.Min(remaining, countering ? monsterTimer : Math.Min(playerTimer, monsterTimer));
+                if (!countering) playerTimer -= step;
                 monsterTimer -= step;
                 remaining -= step;
                 Regen(step);
@@ -190,7 +186,7 @@ namespace Rovlem
 
         public override void ActiveClick()
         {
-            if (!MonsterAlive) return;
+            if (!MonsterAlive || Countering) return; // Cautious waits for the enemy
             double swing = AttackSeconds;
             playerTimer = Math.Min(playerTimer, swing) - swing * GameRules.ActiveClickFraction;
             if (playerTimer <= 0) { playerTimer += swing; PlayerAttack(true); }
@@ -221,8 +217,7 @@ namespace Rovlem
             if (arrow != null && st.Bank.TryRemove(arrow.Id, 1)) st.Stats.Add(Stat.ArrowsFired, 1);
         }
 
-        /// <param name="counter">A Cautious strike back after a monster attack: its own (moderate) max hit, no crit,
-        /// and it takes no time, so it isn't counted as a timed attack (stats, pets).</param>
+        /// <param name="counter">A Cautious strike back after a monster attack: timed by the monster's swing.</param>
         void PlayerAttack(bool fromClick, bool counter = false)
         {
             if (!MonsterAlive) return;
@@ -232,7 +227,7 @@ namespace Rovlem
             string noAmmo = Game.AmmoProblem();
             if (noAmmo != null) { Game.StopAction(noAmmo); return; }
             string style = CombatStyle.Of(c, st);
-            double swing = CombatFormulas.AttackSeconds(c, st);
+            double swing = counter ? MonsterAttackSeconds : CombatFormulas.AttackSeconds(c, st);
             double chance = CombatFormulas.PlayerHitChance(c, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Counter = counter, Hit = Game.Rng.NextDouble() < chance };
             // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.
@@ -241,10 +236,9 @@ namespace Rovlem
             if (hit.Hit)
             {
                 // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
-                double crit = counter ? 0 : CombatFormulas.CritChance(c, st);
+                double crit = CombatFormulas.CritChance(c, st);
                 hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
-                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st)
-                    : Game.Rng.Range(1, counter ? CombatFormulas.CounterMaxHit(c, st) : CombatFormulas.PlayerMaxHit(c, st));
+                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st) : Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(c, st));
                 hit.Damage = (int)Math.Min(MonsterHp, rolled);
                 MonsterHp -= hit.Damage;
                 Game.AddXp(style, hit.Damage * CombatFormulas.StyleXpPerDamage * (1 + Talents.Bonus(c, st, style, TalentEffect.Xp)));
@@ -262,16 +256,13 @@ namespace Rovlem
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
             UseAmmo(spell, arrow);
             if (counter) st.Stats.Add(Stat.Counters, 1);
-            else
-            {
-                // Each attack trains the style and hitpoints, so it rolls for both pets.
-                st.Stats.Add(Stat.SkillActions(style), 1);
-                st.Stats.Add(Stat.SkillSeconds(style), swing);
-                st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
-                st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
-                Game.RollPet(style, swing);
-                Game.RollPet(SkillIds.Hitpoints, swing);
-            }
+            // Each attack trains the style and hitpoints, so it rolls for both pets.
+            st.Stats.Add(Stat.SkillActions(style), 1);
+            st.Stats.Add(Stat.SkillSeconds(style), swing);
+            st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
+            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
+            Game.RollPet(style, swing);
+            Game.RollPet(SkillIds.Hitpoints, swing);
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {
@@ -306,7 +297,7 @@ namespace Rovlem
             AutoEat();
             if (st.PlayerHp <= 0) { PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name); return; }
             // Cautious: strike back after every attack, hit or miss.
-            if (Game.CurrentAction == this && CombatFormulas.CounterMaxHit(Game.Content, st) > 0) PlayerAttack(false, true);
+            if (Game.CurrentAction == this && Countering) PlayerAttack(false, true);
         }
 
         void AutoEat() { PlayerHealth.AutoEat(Game); }

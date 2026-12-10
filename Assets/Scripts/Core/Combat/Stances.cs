@@ -18,8 +18,8 @@ namespace Rovlem
         public double Evasion;
         /// <summary>Multiplies the seconds between the monster's attacks (above 1 is slower).</summary>
         public double MonsterSlow = 1;
-        /// <summary>Above 0: after each monster attack you strike back, up to this share of your max hit.</summary>
-        public double Counter;
+        /// <summary>You don't attack on your own timer: you strike back once after each monster attack instead.</summary>
+        public bool Counter;
         public string Description;
     }
 
@@ -35,8 +35,8 @@ namespace Rovlem
                 Description = "Attack 20% faster for 20% less damage" },
             new StanceDef { Id = "strong", Style = SkillIds.Melee, Name = "Stronger", Speed = 1.25, Damage = 1.25,
                 Description = "Attack 25% slower for 25% more damage" },
-            new StanceDef { Id = "cautious", Style = SkillIds.Melee, Name = "Cautious", Damage = 0.7, Evasion = 0.25, Counter = 0.85,
-                Description = "+25% defence, 30% less damage, and strike back after every enemy attack" },
+            new StanceDef { Id = "cautious", Style = SkillIds.Melee, Name = "Cautious", Damage = 0.85, Evasion = 0.25, Counter = true,
+                Description = "+25% defence; only attack after the enemy attacks, for 15% less damage" },
             new StanceDef { Id = "quick", Style = SkillIds.Ranged, Name = "Quick shot", Speed = 0.8, Damage = 0.8,
                 Description = "Shoot 20% faster for 20% less damage" },
             new StanceDef { Id = "precision", Style = SkillIds.Ranged, Name = "Precision shot", Speed = 1.25, Damage = 1.25,
@@ -75,6 +75,6 @@ namespace Rovlem
         public static double Damage(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.Damage : 1; }
         public static double Evasion(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.Evasion : 0; }
         public static double MonsterSlow(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.MonsterSlow : 1; }
-        public static double Counter(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.Counter : 0; }
+        public static bool Counter(GameContent c, GameState s) { var a = Active(c, s); return a != null && a.Counter; }
     }
 }

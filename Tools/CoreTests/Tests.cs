@@ -3575,16 +3575,19 @@ static class Tests
         Check(CombatFormulas.AttackSeconds(content, st) > baseSpeed && CombatFormulas.PlayerMaxHit(content, st) > baseHit, "stronger: slower, harder");
         g.SetStance(SkillIds.Melee, "cautious");
         Check(CombatFormulas.MonsterHitChance(content, st, m) < baseTaken, "cautious raises defence");
-        Check(CombatFormulas.CounterMaxHit(content, st) > 0, "cautious counters");
-        int counters = 0;
-        g.CombatHit += h => { if (h.Counter) { counters++; Check(h.ByPlayer, "a counter is the player's"); } };
+        int counters = 0, plain = 0, enemy = 0;
+        g.CombatHit += h => { if (!h.ByPlayer) enemy++; else if (h.Counter) counters++; else plain++; };
         string why;
-        Check(g.StartCombat("chicken", out why), "fight: " + why);
-        g.Tick(120);
-        Check(counters > 0 && st.Stats.Get(Stat.Counters) == counters, "cautious strikes back after enemy attacks");
+        Check(g.StartCombat("goblin", out why), "fight: " + why);
+        st.PlayerHp = 1e9; // don't get knocked out mid-test
+        g.Tick(60);
+        Check(counters > 0 && plain == 0, "cautious only attacks after the enemy: " + counters + " counters, " + plain + " plain");
+        Check(counters <= enemy && counters >= enemy - 1, "one counter per enemy attack: " + counters + " / " + enemy);
+        Check(st.Stats.Get(Stat.Counters) == counters, "counters counted");
         g.StopAction();
+        st.Bank.Clear(); // the goblin's loot may hold weapons
         g.SetStance(SkillIds.Melee, null);
-        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - baseSpeed) < 1e-9 && CombatFormulas.CounterMaxHit(content, st) == 0, "clearing goes back to plain attacks");
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - baseSpeed) < 1e-9 && !Stances.Counter(content, st), "clearing goes back to plain attacks");
 
         // Picking a style wears its best weapon; ranged stances only apply with a bow.
         g.SetStance(SkillIds.Ranged, "sniper");
