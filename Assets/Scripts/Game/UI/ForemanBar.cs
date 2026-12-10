@@ -33,16 +33,19 @@ namespace Rovlem.Unity.UI
             Available = u != null;
             if (!Available) return;
 
+            // The caret comes first, so it stays put when opening shows the icon after it.
+            var caret = Ui.Text("▸", "loot-caret", "fold-caret");
+            Root.Add(caret);
             Root.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
             var col = Ui.Div("foreman-col");
             var title = Ui.Div("row");
-            title.Add(Ui.Text("▸", "loot-caret", "fold-caret"));
             title.Add(Ui.Text(skill.ForemanTitle, "card-title"));
             col.Add(title);
             status = Ui.Text("", "small", "foreman-status");
             col.Add(status);
             Root.Add(col);
             Ui.Fold(Root, col, "fold.foreman/" + skill.Id);
+            Ui.Fold(Root, caret, "fold.foreman/" + skill.Id);
             HoverCard.Hint(col, "Gathers at " + Format.Percent(GameRules.ForemanRate) + " of your speed on the node you pick, whenever you're not training "
                 + skill.Name + ", offline too. No XP.");
 
