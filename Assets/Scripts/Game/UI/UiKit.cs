@@ -86,13 +86,6 @@ namespace Rovlem.Unity.UI
             return header;
         }
 
-        /// <summary>Let taps pass through an overlay and all its children (toasts, gain feed) to the content below.</summary>
-        public static void NoPicking(VisualElement e)
-        {
-            e.pickingMode = PickingMode.Ignore;
-            foreach (var c in e.Children()) NoPicking(c);
-        }
-
         /// <summary>
         /// A popup that floats up and goes away (damage numbers, coin gains, "Caught!"): added to
         /// <paramref name="layer"/>, gets <paramref name="riseClass"/> next frame (a USS transition), removed after <paramref name="life"/>.
