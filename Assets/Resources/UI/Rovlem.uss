@@ -791,7 +791,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .node-fold:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
 .node-fold-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
-.node-card.folded { flex-direction: row; align-items: center; }
+.node-card.folded { flex-direction: row; align-items: center; align-self: flex-start; } /* not stretched to its row's tallest card */
 .node-card.folded .node-fold { position: relative; top: 0; right: 0; margin-right: 8px; flex-shrink: 0; }
 .node-card.folded .node-fold-icon { rotate: 180deg; }
 .node-card.folded .node-art {
