@@ -70,6 +70,7 @@ static class Tests
         Run("Completion log", CompletionLog);
         Run("Pets: drop, bonus, never twice", PetsDrop);
         Run("Pets: rate and combat drops", PetRates);
+        Run("Wish orbs: rare on any action, one of each", WishOrbs);
         Run("Pets drop offline", PetsOffline);
         Run("Save: stats and pets round trip", SaveStatsPets);
         Run("Save: v1 migrates and seeds the logs", MigrateV1);
@@ -1626,6 +1627,45 @@ static class Tests
         g.Tick(2.5);
         Check(g.State.Pets.ContainsKey("pet_melee") && g.State.Pets.ContainsKey("pet_hitpoints"), "combat drops melee + hitpoints pets");
         Check(!g.State.Pets.ContainsKey("pet_strength"), "not other styles");
+    }
+
+    static void WishOrbs()
+    {
+        Check(content.WishOrbList.Count == 7, "seven orbs");
+        Check(Math.Abs(1 / Game.WishOrbChance(3) * 3 / 3600 - GameRules.WishOrbAverageHours) < 1e-9, "average hours per orb");
+        Check(Completion.Sources(content, "wish_orb_1").Count == 1, "completion log names any action as the source");
+        Check(content.IsMaterial("wish_orb_7"), "Sell all keeps them");
+
+        // Lucky: one orb per action, each a new one, until all seven are held; then none.
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        int found = 0;
+        g.WishOrbFound += o => found++;
+        for (int i = 0; i < 10; i++) g.RollWishOrb(3);
+        Check(found == 7 && g.State.Stats.Get(Stat.WishOrbsFound) == 7, "all seven, then no more");
+        foreach (var o in content.WishOrbList) Check(g.State.Bank.Count(o.Id) == 1, o.Id + ": exactly one held");
+
+        // Never more than one, whatever gives it.
+        g.GainItem("wish_orb_3", 5);
+        Check(g.State.Bank.Count("wish_orb_3") == 1, "GainItem caps a unique item at one");
+        g.State.Bank.Take("wish_orb_3", 1);
+        Check(g.RollWishOrb(3).Id == "wish_orb_3", "a sold orb can turn up again");
+
+        // Any action rolls: skilling and combat.
+        var s = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        string why;
+        s.StartSkill("woodcutting", "tree_normal", out why);
+        s.Tick(3.5);
+        Check(s.State.Stats.Get(Stat.WishOrbsFound) >= 1, "skilling finds orbs");
+        var f = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); f.DevOpenAllAreas();
+        f.StartCombat("chicken", out why);
+        f.Tick(2.5);
+        Check(f.State.Stats.Get(Stat.WishOrbsFound) >= 1, "combat finds orbs");
+
+        // Unlucky: none.
+        var n = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
+        n.StartSkill("woodcutting", "tree_normal", out why);
+        n.Tick(60);
+        Check(n.State.Stats.Get(Stat.WishOrbsFound) == 0, "very rare: none in a minute of bad luck");
     }
 
     static void PetsOffline()
@@ -4098,10 +4138,11 @@ static class Tests
         string why;
         Check(g.StartSkill("foraging", "flax_patch", out why), "forage flax: " + why);
         g.Tick(g.ActionSeconds(patch) * 2 + 0.01);
-        Check(g.State.Bank.Count("flax") == 2 && g.State.Skill("foraging").Xp > 0, "two flax and foraging xp");
+        long flax = g.State.Bank.Count("flax"); // 2, or more if a pick was doubled
+        Check(flax >= 2 && g.State.Skill("foraging").Xp > 0, "two flax and foraging xp");
         Check(g.StartSkill("crafting", "craft_bowstring", out why), "spin: " + why);
         g.Tick(g.ActionSeconds(spin) + 0.01);
-        Check(g.State.Bank.Count("bowstring") >= 1 && g.State.Bank.Count("flax") <= 1, "flax spun into a bowstring");
+        Check(g.State.Bank.Count("bowstring") >= 1 && g.State.Bank.Count("flax") < flax, "flax spun into a bowstring");
         g.StopAction();
         g.State.Bank.Add("unstrung_crude_bow", 1);
         Check(g.StartSkill("fletching", "fletch_crude_bow", out why), "string a crude bow: " + why);

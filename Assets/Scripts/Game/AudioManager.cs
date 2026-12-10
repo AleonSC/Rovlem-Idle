@@ -100,6 +100,7 @@ namespace Rovlem.Unity
                 game.LevelUp -= OnLevelUp;
                 game.CombatHit -= OnHit;
                 game.PetFound -= OnPet;
+                game.WishOrbFound -= OnWishOrb;
                 game.UpgradeBought -= OnBought;
                 game.AchievementUnlocked -= OnAchievement;
                 game.FoodEaten -= OnEat;
@@ -113,6 +114,7 @@ namespace Rovlem.Unity
                 game.LevelUp += OnLevelUp;
                 game.CombatHit += OnHit;
                 game.PetFound += OnPet;
+                game.WishOrbFound += OnWishOrb;
                 game.UpgradeBought += OnBought;
                 game.AchievementUnlocked += OnAchievement;
                 game.FoodEaten += OnEat;
@@ -135,6 +137,7 @@ namespace Rovlem.Unity
 
         void OnLevelUp(string skillId, int level) { if (!Quiet) Play("levelup"); }
         void OnPet(PetDef pet) { if (!Quiet) Play("pet"); }
+        void OnWishOrb(ItemDef orb) { if (!Quiet) Play("pet"); }
         void OnBought(UpgradeDef u) { if (!Quiet) Play("buy"); }
         void OnAchievement(AchievementDef a) { if (!Quiet) Play("achievement"); }
 

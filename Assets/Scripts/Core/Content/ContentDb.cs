@@ -32,6 +32,14 @@ namespace Rovlem
             // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
             // Basic Bark, which Crafting turns into Inscription Bark. Either writes the basic glyphs (Inscription Bark
             // makes more per action). Silverbark, from its own tree, binds glyphs into combination glyphs.
+            // Wish orbs: seven collectables, a very rare find on any action (Game.RollWishOrb); you hold one of each at most.
+            string[] orbs = { "Pocket Lint", "Mild Wish", "Overdue", "Bit Cursed", "Tax Refund", "Offline Gains", "Lemon" };
+            for (int i = 0; i < orbs.Length; i++)
+            {
+                var orb = Item(c, "wish_orb_" + (i + 1), (i + 1) + "-Star " + orbs[i] + " Orb", ItemCategory.Misc, 777 * (i + 1));
+                orb.Unique = true;
+                c.WishOrbList.Add(orb);
+            }
             Item(c, "bark_birch", "Birch Bark", ItemCategory.Resource, 3);
             Item(c, "bark_basic", "Basic Bark", ItemCategory.Resource, 4);
             Item(c, "bark_inscription", "Inscription Bark", ItemCategory.Resource, 7);

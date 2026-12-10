@@ -39,6 +39,8 @@ namespace Rovlem
         /// <summary>A skilling outfit (<see cref="Outfits"/>): bought in the shop, fills several slots, boosts one skill's XP.
         /// Null for everything else.</summary>
         public OutfitDef Outfit { get; set; }
+        /// <summary>You can hold at most one (wish orbs): <see cref="Game.GainItem"/> drops any extra.</summary>
+        public bool Unique { get; set; }
     }
 
     public struct ItemStack

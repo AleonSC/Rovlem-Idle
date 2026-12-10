@@ -337,6 +337,7 @@ namespace Rovlem.Unity.UI
             Row(gen, "Clicks", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)));
             Row(gen, "Foraging junk", () => Format.Whole(Sum("skill.junk.")));
             Row(gen, "Pets found", () => st.Pets.Count + " / " + c.PetList.Count);
+            Row(gen, "Wish orbs found", () => Format.Whole(s.Get(Stat.WishOrbsFound)));
             Row(gen, "Completion", () => LogUi.Pct(Completion.Of(c, st).Overall.Fraction));
 
             // ---- Skills table ----

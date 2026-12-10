@@ -161,6 +161,7 @@ namespace Rovlem
             double petSeconds = PetSeconds();
             Game.RollPet(Skill.Id, petSeconds);
             if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds); // quest work can turn up the Questing pet
+            Game.RollWishOrb(petSeconds);
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -184,6 +185,7 @@ namespace Rovlem
             double petSeconds = PetSeconds(); // every attempt counts towards the pet
             Game.RollPet(Skill.Id, petSeconds);
             if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds);
+            Game.RollWishOrb(petSeconds);
             Game.RaiseCompleted(info);
             if (st.PlayerHp <= 0)
                 PlayerHealth.KnockOut(Game, Stat.KnockedOut, "Knocked out while pickpocketing the " + Node.Name + ". Bring food!");

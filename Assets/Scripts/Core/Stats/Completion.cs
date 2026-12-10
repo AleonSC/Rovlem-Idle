@@ -135,6 +135,7 @@ namespace Rovlem
             }
             if (itemId == ItemIds.Coins) list.Add("Selling items");
             var item = c.Item(itemId);
+            if (item != null && item.Unique) list.Add("Any action (very rare, one at a time)");
             if (item != null && item.Outfit != null) list.Add("Shop: " + c.Skill(item.Outfit.SkillId).Name);
             return list;
         }
