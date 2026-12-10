@@ -177,7 +177,8 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634",
          "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_geode": "#4f7fd8",
-         "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a"}
+         "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
+         "rock_aetherium": "#f2dc8a"}
 
 
 def rock_clips(rock_id):
@@ -539,13 +540,13 @@ def target_clips(skill, node_id):
 
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
-GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aetherium") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
-               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
+               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aetherium")] + ["craft_sapphire_ring"]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("unstrung_bow_", "staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
@@ -560,7 +561,7 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel", "smelt_aetherium"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS],
     "crafting": CRAFT_NODES,
@@ -575,7 +576,8 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_perch": "raw_perch", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
-                 "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
+                 "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
+                 "smelt_aetherium": "bar_aetherium"}
 RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES})
 
 
@@ -590,7 +592,7 @@ LOOKS = {
     "worker5": dict(cloth="#6a3f7a", hat="#b8954a", skin="#ecc39c", helmet=False),
 }
 # Axe head per shop tool tier; None = the starting axe (dull grey).
-AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
+AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0", "aetherium": "#f2dc8a"}
 
 
 def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
@@ -793,7 +795,7 @@ def worker_clip_name(who, clip, metal):
 #   <monster>_idle (2)  <monster>_attack (7, same meaning)  <monster>_hit (3)  <monster>_death (6)
 # Melee shows the worn sword's metal ("<metal>_sword" items); bows and staves share one look.
 FIGHT_STYLES = ("melee", "ranged", "magic")
-SWORD_METALS = (None, "bronze", "iron", "steel", "duskite", "starsteel")
+SWORD_METALS = (None, "bronze", "iron", "steel", "duskite", "starsteel", "aetherium")
 FIGHT_ARM = {  # arm angle per attack frame (0 = forward, 90 = up)
     "melee": (-20, 30, 80, 120, 40, -20, -32),
     "ranged": (4, 4, 4, 4, 4, 4, 2),

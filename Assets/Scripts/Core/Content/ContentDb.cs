@@ -50,11 +50,13 @@ namespace Rovlem
             Item(c, "coal", "Coal", ItemCategory.Resource, 8);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
+            Item(c, "ore_aetherium", "Aetherium Ore", ItemCategory.Resource, 60);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
             Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
+            Item(c, "bar_aetherium", "Aetherium Bar", ItemCategory.Bar, 280);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
             Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
@@ -152,12 +154,14 @@ namespace Rovlem
             var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 7.5, 52, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
             seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            Node(mining, "rock_aetherium", "Aetherium Rock", 85, 8.0, 56, "ore_aetherium");
             var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 8.0, 60, "ore_starsteel");
             vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
             var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 9.0, 72, "ore_starsteel");
             star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
             star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
+            star.Outputs.Add(new Drop("ore_aetherium", 1, 1, 0.25));
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat and while Thieving.";
@@ -264,6 +268,7 @@ namespace Rovlem
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
+            Recipe(smithing, "smelt_aetherium", "Aetherium Bar", 85, 4.0, 52, "bar_aetherium", new ItemStack("ore_aetherium", 1), new ItemStack("coal", 4)).Group = "Aetherium";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
@@ -743,7 +748,7 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable know-how, and
+        /// Tool tiers (bronze/iron/steel/duskite/starsteel/aetherium, +10% speed each, all stacking), repeatable know-how, and
         /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (double output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
@@ -767,7 +772,8 @@ namespace Rovlem
                 new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Bars = 25 },
                 new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Bars = 40 },
                 new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Bars = 60 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 80 } })
+                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 80 },
+                new { M = "aetherium", N = "Aetherium", Lvl = 85, Cost = 4000000L, Bars = 100 } })
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
@@ -861,7 +867,7 @@ namespace Rovlem
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
-        /// style, at the tier's level (1/10/20/40/60). Helmet, platelegs and platebody are Melee armour (their accuracy
+        /// style, at the tier's level (1/10/20/40/60/80). Helmet, platelegs and platebody are Melee armour (their accuracy
         /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
@@ -872,7 +878,8 @@ namespace Rovlem
                 new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Mult = 1.75 },
                 new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Mult = 2.75 },
                 new { M = "duskite", N = "Duskite", Wear = 40, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.0 },
-                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 } })
+                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 },
+                new { M = "aetherium", N = "Aetherium", Wear = 80, Smith = 91, BarValue = 280, Xp = 48.0, Mult = 7.0 } })
             {
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
@@ -980,7 +987,8 @@ namespace Rovlem
                 new { M = "iron", N = "Iron", Lvl = 35, Gems = 1, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
                 new { M = "steel", N = "Steel", Lvl = 50, Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
                 new { M = "duskite", N = "Duskite", Lvl = 65, Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gems = 3, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 } };
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gems = 3, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
+                new { M = "aetherium", N = "Aetherium", Lvl = 94, Gems = 3, Acc = 15, Str = 9, Wear = 80, Xp = 280.0 } };
             int gem = c.Item("sapphire").SellValue;
             foreach (var a in amulets)
             {

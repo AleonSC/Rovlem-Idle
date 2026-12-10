@@ -231,6 +231,12 @@ cosmetic theme_stone
 item adept_hat
 item adept_robe_bottom
 item adept_robe_top
+item aetherium_amulet
+item aetherium_helmet
+item aetherium_platebody
+item aetherium_platelegs
+item aetherium_shield
+item aetherium_sword
 item anglerfish
 item apprentice_hat
 item apprentice_robe_bottom
@@ -246,6 +252,7 @@ item arrow_ironwood
 item arrow_starsteel
 item arrow_steel
 item arrow_wooden
+item bar_aetherium
 item bar_bronze
 item bar_duskite
 item bar_iron
@@ -371,6 +378,7 @@ item mystic_hat
 item mystic_robe_bottom
 item mystic_robe_top
 item nettle_tea
+item ore_aetherium
 item ore_copper
 item ore_duskite
 item ore_iron
@@ -508,6 +516,7 @@ node cotton_bush
 node craft_adept_hat
 node craft_adept_robe_bottom
 node craft_adept_robe_top
+node craft_aetherium_amulet
 node craft_apprentice_hat
 node craft_apprentice_robe_bottom
 node craft_apprentice_robe_top
@@ -634,6 +643,7 @@ node quest_slip_past
 node quest_stake_out
 node quest_wade_reeds
 node quest_ward_lantern
+node rock_aetherium
 node rock_coal
 node rock_copper
 node rock_deep_coal
@@ -651,11 +661,17 @@ node sail_island_hop
 node sail_river_trade
 node sail_trade_route
 node silverbark_thicket
+node smelt_aetherium
 node smelt_bronze
 node smelt_duskite
 node smelt_iron
 node smelt_starsteel
 node smelt_steel
+node smith_aetherium_helmet
+node smith_aetherium_platebody
+node smith_aetherium_platelegs
+node smith_aetherium_shield
+node smith_aetherium_sword
 node smith_bronze_helmet
 node smith_bronze_platebody
 node smith_bronze_platelegs
@@ -784,6 +800,7 @@ talent ranged_steady_aim
 upgrade cooking_knowhow
 upgrade cooking_surplus
 upgrade cooking_thrift
+upgrade cooking_tool_aetherium
 upgrade cooking_tool_bronze
 upgrade cooking_tool_duskite
 upgrade cooking_tool_iron
@@ -796,6 +813,7 @@ upgrade cooking_worker5
 upgrade crafting_knowhow
 upgrade crafting_surplus
 upgrade crafting_thrift
+upgrade crafting_tool_aetherium
 upgrade crafting_tool_bronze
 upgrade crafting_tool_duskite
 upgrade crafting_tool_iron
@@ -807,6 +825,7 @@ upgrade crafting_worker4
 upgrade crafting_worker5
 upgrade fishing_foreman
 upgrade fishing_knowhow
+upgrade fishing_tool_aetherium
 upgrade fishing_tool_bronze
 upgrade fishing_tool_duskite
 upgrade fishing_tool_iron
@@ -819,6 +838,7 @@ upgrade fishing_worker5
 upgrade fletching_knowhow
 upgrade fletching_surplus
 upgrade fletching_thrift
+upgrade fletching_tool_aetherium
 upgrade fletching_tool_bronze
 upgrade fletching_tool_duskite
 upgrade fletching_tool_iron
@@ -830,6 +850,7 @@ upgrade fletching_worker4
 upgrade fletching_worker5
 upgrade foraging_foreman
 upgrade foraging_knowhow
+upgrade foraging_tool_aetherium
 upgrade foraging_tool_bronze
 upgrade foraging_tool_duskite
 upgrade foraging_tool_iron
@@ -842,6 +863,7 @@ upgrade foraging_worker5
 upgrade inscription_knowhow
 upgrade inscription_surplus
 upgrade inscription_thrift
+upgrade inscription_tool_aetherium
 upgrade inscription_tool_bronze
 upgrade inscription_tool_duskite
 upgrade inscription_tool_iron
@@ -854,6 +876,7 @@ upgrade inscription_worker5
 upgrade melee_knowhow
 upgrade mining_foreman
 upgrade mining_knowhow
+upgrade mining_tool_aetherium
 upgrade mining_tool_bronze
 upgrade mining_tool_duskite
 upgrade mining_tool_iron
@@ -865,6 +888,7 @@ upgrade mining_worker4
 upgrade mining_worker5
 upgrade sailing_foreman
 upgrade sailing_knowhow
+upgrade sailing_tool_aetherium
 upgrade sailing_tool_bronze
 upgrade sailing_tool_duskite
 upgrade sailing_tool_iron
@@ -877,6 +901,7 @@ upgrade sailing_worker5
 upgrade smithing_knowhow
 upgrade smithing_surplus
 upgrade smithing_thrift
+upgrade smithing_tool_aetherium
 upgrade smithing_tool_bronze
 upgrade smithing_tool_duskite
 upgrade smithing_tool_iron
@@ -887,6 +912,7 @@ upgrade smithing_worker3
 upgrade smithing_worker4
 upgrade smithing_worker5
 upgrade thieving_knowhow
+upgrade thieving_tool_aetherium
 upgrade thieving_tool_bronze
 upgrade thieving_tool_duskite
 upgrade thieving_tool_iron
@@ -898,6 +924,7 @@ upgrade thieving_worker4
 upgrade thieving_worker5
 upgrade woodcutting_foreman
 upgrade woodcutting_knowhow
+upgrade woodcutting_tool_aetherium
 upgrade woodcutting_tool_bronze
 upgrade woodcutting_tool_duskite
 upgrade woodcutting_tool_iron

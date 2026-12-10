@@ -939,7 +939,8 @@ def icon_exchange():
 
 # ---------------------------------------------------------------- shop (tools, know-how, workers)
 
-METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
+METALS = {"bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0",
+          "aetherium": "#f2dc8a"}
 
 
 def tool_axe(metal):
@@ -3774,8 +3775,10 @@ SUBJECTS = {
     "bar_steel": ("Items", bar("#7f97b4")),
     "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
     "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
+    "ore_aetherium": ("Items", ore("#3a3448", "#f2dc8a")),
     "bar_duskite": ("Items", bar("#6e52a0")),
     "bar_starsteel": ("Items", bar("#5cc8cc")),
+    "bar_aetherium": ("Items", bar("#e8c860")),
     "raw_shrimp": ("Items", shrimp("#d9a39a")),
     "shrimp": ("Items", shrimp("#ee7a45")),
     "feather": ("Items", feather()),
@@ -3795,6 +3798,7 @@ SUBJECTS = {
     "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
     "rock_duskite": ("Nodes", rock_node("#4f4a55", "#8a68c0")),
     "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
+    "rock_aetherium": ("Nodes", rock_node("#3a3448", "#f2dc8a")),
     "rock_geode": ("Nodes", rock_node("#6a6470", "#4f7fd8")),
     "rock_deep_coal": ("Nodes", rock_node("#5a554f", "#1a1817", style="vein")),
     "rock_starsteel_vein": ("Nodes", rock_node("#3f4650", "#7fe3e0", style="vein")),
@@ -3872,7 +3876,7 @@ SUBJECTS = {
     "cooking_tool_steel": ("Upgrades", tool_pan(METALS["steel"])),
     # Tool tiers past steel, for every skill
     **{"%s_tool_%s" % (sk, m): ("Upgrades", fn(METALS[m]))
-       for m in ("duskite", "starsteel")
+       for m in ("duskite", "starsteel", "aetherium")
        for sk, fn in (("woodcutting", tool_axe), ("mining", tool_pickaxe), ("fishing", tool_harpoon),
                       ("smithing", tool_hammer), ("cooking", tool_pan), ("thieving", tool_gloves))},
     # Pets (one per skill, id pet_<skill>)
@@ -3883,7 +3887,7 @@ SUBJECTS = {
     "pet_cooking": ("Pets", pet_raccoon()),
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
-    # Gear (smithed in three metals, plus monster-only pieces) and the higher monsters
+    # Gear (smithed in every metal, plus monster-only pieces) and the higher monsters
     **{"%s_%s" % (m, piece): ("Items", fn(GEAR_METALS[m]))
        for m in GEAR_METALS
        for piece, fn in (("sword", gear_sword), ("helmet", gear_helmet), ("shield", gear_shield),

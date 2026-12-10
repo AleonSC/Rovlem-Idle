@@ -179,6 +179,7 @@ static class Tests
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
+        Run("Smithing: aetherium goes up to 99: mine, smelt, smith, wear at 80, beats starsteel", SmithingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -209,6 +210,32 @@ static class Tests
         g.Tick(60);
         Check(g.State.Bank.Count("starfeast") == 2, "two feasts from two sunfruit: " + g.State.Bank.Count("starfeast"));
         Check(g.State.Bank.Count("moonray") == 1 && g.State.Bank.Count("glowcap") == 1, "one of each input used per feast");
+    }
+
+    static void SmithingReaches99()
+    {
+        int top = 0;
+        foreach (var n in content.Skill("smithing").Nodes) top = Math.Max(top, n.LevelRequired);
+        Check(top == XpTable.MaxLevel, "a smithing recipe at level 99: top is " + top);
+        Check(content.Node("smithing", "smith_aetherium_platebody").LevelRequired == 99, "the aetherium platebody is the level 99 recipe");
+        var g = NewGame();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(85);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(80);
+        string why;
+        Check(g.StartSkill("mining", "rock_aetherium", out why), "mine aetherium: " + why);
+        g.Tick(80);
+        long ore = g.State.Bank.Count("ore_aetherium");
+        Check(ore >= 5, "aetherium ore mined: " + ore);
+        g.State.Bank.Add("coal", ore * 4);
+        Check(g.StartSkill("smithing", "smelt_aetherium", out why), "smelt aetherium: " + why);
+        g.Tick(4.0 * ore + 1);
+        Check(g.State.Bank.Count("bar_aetherium") >= 5, "bars smelted: " + g.State.Bank.Count("bar_aetherium"));
+        Check(g.StartSkill("smithing", "smith_aetherium_platebody", out why), "smith an aetherium platebody: " + why);
+        g.Tick(5);
+        Check(g.Equip("aetherium_platebody", out why), "wear it at Melee 80: " + why);
+        foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+            Check(Gear.Score(content.Item("aetherium_" + p).Equip) > Gear.Score(content.Item("starsteel_" + p).Equip), "aetherium " + p + " beats starsteel");
     }
 
     static void FishingReaches99()
@@ -456,7 +483,7 @@ static class Tests
             if (n.Id.StartsWith("smelt_")) bars++;
             Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
         }
-        Check(bars == 5, "one smelt per metal");
+        Check(bars == Metals.Length, "one smelt per metal");
         foreach (var n in c.Skill("woodcutting").Nodes) Check(n.Group == null, "woodcutting has no groups");
     }
 
@@ -1884,15 +1911,15 @@ static class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 100000000);
-        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 100);
+        foreach (var m in Metals) g.State.Bank.Add("bar_" + m, 100);
         g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
         string why;
-        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
+        foreach (var m in Metals)
             Check(g.Buy("mining_tool_" + m, out why), "buy " + m + " pickaxe: " + why);
         for (int n = 2; n <= 5; n++) Check(g.Buy("mining_worker" + n, out why), "hire worker " + n + ": " + why);
         var b = g.Boosts("mining");
-        Check(Math.Abs(b.ToolBonus - 0.5) < 1e-9 && b.Tool.Material == "starsteel", "all five tools = +50%, starsteel shown");
-        Check(b.Workers == 5 && Math.Abs(b.SpeedMultiplier - 5 * 1.5) < 1e-9, "5 workers x 1.5 tools = 7.5x");
+        Check(Math.Abs(b.ToolBonus - 0.6) < 1e-9 && b.Tool.Material == "aetherium", "all six tools = +60%, aetherium shown");
+        Check(b.Workers == 5 && Math.Abs(b.SpeedMultiplier - 5 * 1.6) < 1e-9, "5 workers x 1.6 tools = 8x");
         Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
     }
 
@@ -3570,7 +3597,7 @@ static class Tests
         Check(Gear.Totals(content, back).Defence == content.Item("bronze_shield").Equip.Defence, "unknown item adds nothing");
     }
 
-    static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel" };
+    static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel", "aetherium" };
 
     static void MetalTiers()
     {

@@ -41,7 +41,7 @@ namespace Rovlem
         /// <summary>Tool: speed added (0.10 = +10%). Efficiency: speed per level. Worker: workers added.
         /// Thrift / Surplus: chance per level to keep inputs / double output.</summary>
         public double Value { get; set; }
-        /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel" (art and scene visuals use it).</summary>
+        /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel", "aetherium" (art and scene visuals use it).</summary>
         public string Material { get; set; }
         /// <summary>True for upgrades bought many times (know-how, thrift, surplus).</summary>
         public bool Repeatable { get { return MaxLevel > 1; } }
