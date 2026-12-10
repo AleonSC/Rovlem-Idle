@@ -3,8 +3,9 @@ using System.Collections.Generic;
 
 namespace Rovlem
 {
-    /// <summary>Where a piece of gear is worn. One item per slot.</summary>
-    public enum EquipSlot { Weapon, Shield, Head, Body, Legs, Amulet, Ring }
+    /// <summary>Where a piece of gear is worn. One item per slot. Pocket items go in either pocket: content always uses
+    /// <see cref="Pocket"/>, <see cref="Pocket2"/> is only the second place to wear one (<see cref="Gear.Fits"/>).</summary>
+    public enum EquipSlot { Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots, Pocket, Pocket2 }
 
     /// <summary>
     /// Combat bonuses of a wearable item (<see cref="ItemDef.Equip"/>). Accuracy and Defence scale the hit and
@@ -119,6 +120,19 @@ namespace Rovlem
             return Describe(e) + "\nAccuracy and max hit only with " + (sk != null ? sk.Name : style);
         }
 
-        public static string SlotName(EquipSlot slot) { return slot.ToString(); }
+        public static string SlotName(EquipSlot slot) { return slot == EquipSlot.Pocket2 ? "Pocket" : slot.ToString(); }
+
+        /// <summary>True if a piece can be worn in this slot: its own, or either pocket for a pocket item.</summary>
+        public static bool Fits(EquipStats e, EquipSlot slot)
+        {
+            return e != null && (e.Slot == slot || (e.Slot == EquipSlot.Pocket && slot == EquipSlot.Pocket2));
+        }
+
+        /// <summary>Where an item goes when no slot is picked: its own, or for a pocket item the first empty pocket.</summary>
+        public static EquipSlot SlotFor(GameState s, EquipStats e)
+        {
+            if (e.Slot == EquipSlot.Pocket && Worn(s, EquipSlot.Pocket) != null && Worn(s, EquipSlot.Pocket2) == null) return EquipSlot.Pocket2;
+            return e.Slot;
+        }
     }
 }

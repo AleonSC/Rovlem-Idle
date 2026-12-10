@@ -40,7 +40,7 @@ namespace UnityEngine
     public class Texture2D : Texture { }
     public class Behaviour : Component { public bool enabled; }
     public class MonoBehaviour : Behaviour { }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -121,7 +121,7 @@ namespace UnityEngine.UIElements
     public struct Angle { public static Angle Degrees(float v) { return new Angle(); } }
     public struct Rotate { public Rotate(Angle a) { } }
     public struct StyleRotate { public static implicit operator StyleRotate(Rotate r) { return new StyleRotate(); } }
-    public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } }
+    public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } public static implicit operator StyleTranslate(StyleKeyword k) { return new StyleTranslate(); } }
     public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
