@@ -75,6 +75,13 @@ namespace Rovlem.Unity.UI
             lastQuery = null;
         }
 
+        /// <summary>Put the cursor in the search box (portrait menu search hands over here), keeping any text.</summary>
+        public void FocusSearch(string q)
+        {
+            if (!string.IsNullOrEmpty(q)) SetQuery(q);
+            search.schedule.Execute(() => search.Focus());
+        }
+
         public void Open(WikiKind kind, string id)
         {
             var e = wiki.Find(kind, id);
