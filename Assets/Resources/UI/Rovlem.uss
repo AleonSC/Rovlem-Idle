@@ -1124,6 +1124,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-pet { border-color: var(--pet); background-color: var(--pet-bg); }
 .toast-pet .toast-text { color: var(--pet-light); }
 .toast-danger .toast-accent { background-color: var(--danger); }
+/* Click/tap or swipe to dismiss (Toasts.Wire). While dragged it follows the pointer, so no easing lag. */
+.toast:hover { border-color: var(--gold); }
+.toast-drag { transition-duration: 0s; }
+/* "See-through pop-ups" setting: faded and click-through. */
+.toasts-see-through .toast-in { opacity: 0.45; }
 
 /* ---------------- Modal ---------------- */
 

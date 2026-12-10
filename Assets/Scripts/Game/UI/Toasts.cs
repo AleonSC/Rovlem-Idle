@@ -13,7 +13,63 @@ namespace Rovlem.Unity.UI
         const float Lifetime = 3.5f;
         readonly Queue<VisualElement> live = new Queue<VisualElement>();
 
-        public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; }
+        const float TapSlop = 10f;        // px: a touch that moves less than this is a tap
+        const float SwipeDistance = 60f;  // px: drag at least this far sideways to swipe a toast away
+
+        public Toasts() : base("toasts") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
+
+        bool seeThrough;
+
+        /// <summary>
+        /// Click/tap a toast or swipe it sideways to dismiss it. With "See-through pop-ups" on, toasts are faded and
+        /// click-through instead (pickingMode toggled in Refresh), so they never block the UI under them.
+        /// </summary>
+        void Wire(VisualElement t)
+        {
+            Ui.NoPicking(t);
+            t.pickingMode = seeThrough ? PickingMode.Ignore : PickingMode.Position;
+            int id = -1;
+            float startX = 0, dx = 0;
+            t.RegisterCallback<PointerDownEvent>(e =>
+            {
+                id = e.pointerId; startX = e.position.x; dx = 0;
+                t.CapturePointer(id);
+                t.AddToClassList("toast-drag");
+            });
+            t.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (e.pointerId != id) return;
+                dx = e.position.x - startX;
+                t.style.translate = new Translate(dx, 0);
+            });
+            t.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.pointerId != id) return;
+                int pid = id; id = -1;
+                t.ReleasePointer(pid);
+                t.RemoveFromClassList("toast-drag");
+                float d = Mathf.Abs(dx);
+                if (d < TapSlop || d > SwipeDistance) Dismiss(t, dx);
+                else t.style.translate = StyleKeyword.Null; // not far enough: snap back
+            });
+            t.RegisterCallback<PointerCaptureOutEvent>(e =>
+            {
+                if (id < 0) return;
+                id = -1;
+                t.RemoveFromClassList("toast-drag");
+                t.style.translate = StyleKeyword.Null;
+            });
+        }
+
+        /// <summary>Fades the toast out (flying off in the swipe direction, if any) and removes it.</summary>
+        static void Dismiss(VisualElement t, float dx)
+        {
+            t.pickingMode = PickingMode.Ignore;
+            t.AddToClassList("toast-out");
+            if (Mathf.Abs(dx) >= TapSlop) t.style.translate = new Translate((dx < 0 ? -400f : 400f), 0);
+            t.RemoveFromClassList("toast-in");
+            UiRoot.After(0.3f, () => t.RemoveFromHierarchy());
+        }
 
         public void Show(string text, string cls, Color? accent = null, Texture2D icon = null, float lifetime = Lifetime)
         {
@@ -23,6 +79,7 @@ namespace Rovlem.Unity.UI
             t.Add(bar);
             if (icon != null) t.Add(Art.Sprite(icon, Art.Px2, "", "toast-icon"));
             t.Add(Ui.Text(text, "toast-text"));
+            Wire(t);
             Root.Add(t);
             live.Enqueue(t);
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
@@ -63,6 +120,7 @@ namespace Rovlem.Unity.UI
             col.Add(track);
             t.Add(col);
 
+            Wire(t);
             Root.Add(t);
             live.Enqueue(t);
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
@@ -109,7 +167,16 @@ namespace Rovlem.Unity.UI
             return n;
         }
 
-        public override void Refresh() { }
+        public override void Refresh()
+        {
+            bool st = Settings.SeeThroughPopups;
+            if (st == seeThrough) return;
+            seeThrough = st;
+            Root.EnableInClassList("toasts-see-through", st);
+            foreach (var t in live)
+                if (t.parent != null && !t.ClassListContains("toast-out"))
+                    t.pickingMode = st ? PickingMode.Ignore : PickingMode.Position;
+        }
     }
 
     /// <summary>"Welcome back" summary of offline progress; shows whenever the runner has a pending report.</summary>
