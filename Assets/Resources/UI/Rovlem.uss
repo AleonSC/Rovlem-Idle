@@ -1101,6 +1101,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .gain-row > .icon-small { margin-right: 4px; flex-shrink: 0; }
 .gain-count { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-right: 4px; }
 .gain-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gain-owned { font-size: 12px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
 /* Level-up toast (Toasts.ShowLevelUp): icon pops with a glint, the number flips old -> new, the bar fills. */
 .toast-levelup { padding: 10px 14px; border-color: var(--gold-dark); background-color: var(--panel-2); }
 .lvl-icon {

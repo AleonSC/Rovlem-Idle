@@ -6,7 +6,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Small "+3 Oak Logs" popups in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
+    /// Small "+3 Oak Logs (120)" popups (gained, then how many are banked) in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
     /// item still on screen bumps its count and restarts its timer instead of adding a row. A panel with a spare
     /// column (<see cref="IGainLane"/>, e.g. the shop under its Buy card) can host the rows instead: see <see cref="Dock"/>.
     /// </summary>
@@ -19,6 +19,7 @@ namespace Rovlem.Unity.UI
         {
             public VisualElement El;
             public Label Count;
+            public Label Owned;
             public string ItemId;
             public long Total;
             public int Version; // bumped on every merge so older fade-outs don't fire
@@ -71,6 +72,7 @@ namespace Rovlem.Unity.UI
             }
             row.Total += count;
             Ui.SetText(row.Count, "+" + Format.Compact(row.Total));
+            Ui.SetText(row.Owned, "(" + Format.Compact(game.State.Bank.Count(itemId)) + ")");
             int v = ++row.Version;
             var r0 = row;
             UiRoot.After(Lifetime, () => { if (r0.Version == v) r0.El.RemoveFromClassList("gain-in"); });
@@ -90,7 +92,9 @@ namespace Rovlem.Unity.UI
             var count = Ui.Text("", "gain-count");
             el.Add(count);
             el.Add(Ui.Text(item != null ? item.Name : itemId, "gain-name"));
-            return new Row { El = el, Count = count, ItemId = itemId };
+            var owned = Ui.Text("", "gain-owned");
+            el.Add(owned);
+            return new Row { El = el, Count = count, Owned = owned, ItemId = itemId };
         }
 
         static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr", "gain-r" }; // as Settings.GainPopupCorners
