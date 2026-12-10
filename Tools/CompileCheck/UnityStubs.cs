@@ -219,6 +219,8 @@ namespace UnityEngine.UIElements
         public Hierarchy hierarchy;
         public struct Hierarchy { public void Add(VisualElement child) { } }
         public void BringToFront() { }
+        public void PlaceBehind(VisualElement sibling) { }
+        public void PlaceInFront(VisualElement sibling) { }
         public void SendToBack() { }
         public int IndexOf(VisualElement child) { return 0; }
         public void Insert(int index, VisualElement child) { }
