@@ -392,7 +392,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splash-glyph-6 { background-image: resource("Art/Ui/title_glyph_6"); width: 54px; }
 .splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
 .splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
-.splash-tip { font-size: 13px; color: var(--text-dim); margin-top: 14px; opacity: 0; }
 
 /* Keep doors: each half shows its part of one full-width wall; an iron band with rivets runs down each inner edge,
    and the two meet as the seam (a dark gap between gold-rimmed bands). */
