@@ -93,9 +93,6 @@ namespace Rovlem.Unity.UI
                 Root.Add(hp);
             }
 
-            // Portrait shows this inside the About box instead, to save a line.
-            Root.Add(Ui.Text(hint, "hint", "skill-hint"));
-
             var scroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -155,7 +152,7 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and, in portrait, the panel's hint line).
+        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and the panel's hint line).
         /// Closed at first; the player's choice is saved.</summary>
         static VisualElement AboutBox(SkillDef skill, string hint)
         {
