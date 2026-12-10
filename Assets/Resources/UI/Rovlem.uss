@@ -1145,7 +1145,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* Equipment: the gear window's body layout (.loadout-doll); gold edge when the bank has something better */
 .gear-head { align-items: center; margin-bottom: 8px; }
-.gear-head .header-col { flex-grow: 1; }
+.gear-head .header-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.gear-head > .btn { flex-shrink: 0; }
 .gear-slot-empty { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
 .gear-hint { margin-top: 2px; white-space: normal; }
 
@@ -1458,6 +1459,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .combat-row { flex-direction: column; max-width: none; }
 /* Column direction: a 0 basis would mean 0 height, so cells take their content's height. */
 .portrait .combat-cell { margin-right: 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
+/* Stacked cards keep the full width when minimized, so the column stays even. */
+.portrait .combat-cell.minimized { align-self: stretch; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
