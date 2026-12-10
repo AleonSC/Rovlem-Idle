@@ -1637,6 +1637,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
    strips. Its bottom lines up with the strips' bottom. */
 .shop-side { width: 260px; flex-shrink: 0; margin-left: 8px; }
 .shop-gain-lane { flex-grow: 1; justify-content: flex-end; padding-top: 8px; overflow: hidden; }
+/* Portrait: the pop-ups dock over the right of the header instead, so they never cover the tiles or the Buy row. */
+.shop-gain-lane-top { display: none; position: absolute; right: 0; top: 0; bottom: 0; width: 190px; justify-content: flex-end; overflow: hidden; }
+.portrait .shop-gain-lane-top { display: flex; }
 .shop-detail {
     flex-shrink: 0; margin: 0; padding: 16px 14px; align-items: stretch;
     border-width: 2px; border-color: var(--gold-dark);

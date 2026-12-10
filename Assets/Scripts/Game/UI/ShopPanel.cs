@@ -50,6 +50,7 @@ namespace Rovlem.Unity.UI
         readonly List<Tile> tiles = new List<Tile>();
         readonly VisualElement detail;
         readonly VisualElement gainLane;
+        readonly VisualElement portraitGainLane; // portrait: in the header, clear of the tiles and the Buy row
         string selectedId;
         readonly System.Action<string, long> onBank;
         // Overtime card (null when the skill has no workers to pay).
@@ -114,6 +115,9 @@ namespace Rovlem.Unity.UI
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
             var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
+            portraitGainLane = Ui.Div("shop-gain-lane-top");
+            portraitGainLane.pickingMode = PickingMode.Ignore;
+            header.Add(portraitGainLane);
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
@@ -255,7 +259,7 @@ namespace Rovlem.Unity.UI
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
-        public VisualElement GainLane { get { return !selling && !portrait ? gainLane : null; } }
+        public VisualElement GainLane { get { if (selling) return null; return portrait ? portraitGainLane : gainLane; } }
 
         public override void OnHide() { if (selling) MarkListedSeen(); }
 
