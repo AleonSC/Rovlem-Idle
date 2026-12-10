@@ -332,7 +332,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Food/Gear/Daily/Graphs and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line and put the hint in
-  the About box.
+  the About box. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
+  panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
+  over the bottom of the grid, and the tab editor is one line.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).

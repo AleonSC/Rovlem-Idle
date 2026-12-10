@@ -47,8 +47,8 @@ namespace Rovlem.Unity.UI
             pressX = lastX = e.position.x;
             pressY = lastY = e.position.y;
             pressTime = Time.unscaledTime;
-            // Touch has to hold a tile still before it lifts, so a swipe over the grid still scrolls it.
-            touchPress = dragKind == DragKind.Item && e.pointerType != "mouse";
+            // Touch has to hold a tile or tab still before it lifts, so a swipe still scrolls the grid or the tab strip.
+            touchPress = e.pointerType != "mouse";
         }
 
         void OnMove(PointerMoveEvent e)
@@ -142,6 +142,7 @@ namespace Rovlem.Unity.UI
             if (Inside(allBtn, x, y)) return allBtn;
             if (addTabBtn.enabledSelf && Inside(addTabBtn, x, y)) return addTabBtn;
             if (!Inside(scroll, x, y)) return null;
+            if (sheetCover > 0 && Inside(detail, x, y)) return null; // tiles under the portrait item sheet
             foreach (var t in order) if (t != dragSource && Inside(t, x, y)) return t;
             return null;
         }

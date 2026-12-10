@@ -17,7 +17,8 @@ namespace Rovlem.Unity.UI
     /// here. Tiles are kept and updated
     /// in place when the bank changes. The detail card is the item's simple card (as on hover) with the item's
     /// buttons under it. It rebuilds for a new selection; only the card part rebuilds when the item's count
-    /// changes, so the buttons stay put while you click them.
+    /// changes, so the buttons stay put while you click them. Portrait: the detail is a sheet over the grid (closed
+    /// by its ✕ or by tapping the item again), and the tabs and sort chips scroll sideways (<see cref="SetPortrait"/>).
     /// </summary>
     public sealed partial class BankPanel : Panel
     {
@@ -25,7 +26,12 @@ namespace Rovlem.Unity.UI
         readonly Toasts toasts;
         readonly Action<string> openWiki;
         readonly Label statItems, statValue, statLocked, allCount;
-        readonly VisualElement tabRow, customRow;
+        readonly VisualElement tabRow, customRow, tools;
+        // Portrait only: the tabs and the sort chips each scroll sideways on one line (see SetPortrait).
+        readonly Carousel tabScroll, sortScroll;
+        bool portrait;
+        // Frames left to keep the open tab / the selected tile scrolled into view (layout settles over a few frames).
+        int revealTab, revealSelected;
         readonly Button allBtn, addTabBtn, editTabBtn;
         /// <summary>The open custom tab (index into State.BankTabs), or -1 for All.</summary>
         int custom = -1;
@@ -41,7 +47,9 @@ namespace Rovlem.Unity.UI
         readonly TextField search;
         readonly Carousel scroll;
         readonly VisualElement grid;
-        readonly VisualElement detail;
+        readonly VisualElement detail, detailBody;
+        /// <summary>How much of the grid the portrait item sheet covers (0 in landscape or with no sheet).</summary>
+        float sheetCover = -1;
         readonly KeyedRows<Tile> tiles;
         readonly Label emptyText;
         readonly List<VisualElement> order = new List<VisualElement>();
@@ -99,6 +107,8 @@ namespace Rovlem.Unity.UI
             editTabBtn = Ui.Btn("Edit tab", () => OpenEditor(custom), "btn-ghost", "btn-small", "bank-tab-edit");
             tabRow.Add(editTabBtn);
             Root.Add(tabRow);
+            tabScroll = new Carousel("bank-tab-scroll");
+            tabScroll.SetHorizontal(true);
 
             editor = Ui.Div("card", "bank-tab-editor");
             editTitle = Ui.Text("", "bank-editor-title");
@@ -111,7 +121,7 @@ namespace Rovlem.Unity.UI
             editName.AddToClassList("bank-editor-name");
             editName.textEdition.placeholder = "Tab name";
             editCol.Add(editName);
-            editCol.Add(Ui.Text("Click an item in your bank to make it this tab's icon.", "dim", "small"));
+            editCol.Add(Ui.Text("Pick an item below as this tab's icon.", "dim", "small", "bank-editor-hint"));
             editRow.Add(editCol);
             editor.Add(editRow);
             var editBtns = Ui.Div("row", "bank-editor-buttons");
@@ -125,7 +135,7 @@ namespace Rovlem.Unity.UI
 
             var split = Ui.Div("bank-split");
             var main = Ui.Div("bank-main");
-            var tools = Ui.Div("row", "bank-tools");
+            tools = Ui.Div("row", "bank-tools");
             search = new TextField { value = "" };
             search.AddToClassList("search-field");
             search.AddToClassList("bank-search");
@@ -146,6 +156,8 @@ namespace Rovlem.Unity.UI
             HoverCard.Hint(placeholderChip, "Keep an empty ghost slot when an item runs out, so it comes back in the same place. Turning this off clears them.");
             tools.Add(placeholderChip);
             main.Add(tools);
+            sortScroll = new Carousel("bank-sort-scroll");
+            sortScroll.SetHorizontal(true);
             MarkSort();
             MarkPlaceholders();
 
@@ -158,7 +170,17 @@ namespace Rovlem.Unity.UI
             main.Add(scroll);
             split.Add(main);
 
+            // Landscape: a column right of the grid. Portrait: a sheet over the bottom of the grid (USS), with a
+            // close button, hidden while nothing is selected; its contents scroll when they're taller than it.
             detail = Ui.Div("card", "item-detail");
+            var sheetBar = Ui.Div("bank-sheet-bar");
+            sheetBar.Add(Ui.Div("bank-sheet-handle"));
+            sheetBar.Add(Ui.Btn("✕", CloseDetail, "btn-ghost", "btn-small", "bank-sheet-close"));
+            detail.Add(sheetBar);
+            var detailScroll = new Carousel("item-detail-scroll") { FitContent = true };
+            detailBody = Ui.Div("item-detail-body");
+            detailScroll.Add(detailBody);
+            detail.Add(detailScroll);
             split.Add(detail);
             Root.Add(split);
 
@@ -189,6 +211,33 @@ namespace Rovlem.Unity.UI
             addTabBtn.SetEnabled(game.State.BankTabs.Count < Game.MaxBankTabs);
         }
 
+        /// <summary>
+        /// Portrait: "All" and the custom tabs go in a sideways carousel ("+" and "Edit tab" stay outside it, always
+        /// reachable), and so do the sort chips. Landscape: both wrap as plain rows.
+        /// </summary>
+        public override void SetPortrait(bool p)
+        {
+            if (p == portrait) return;
+            portrait = p;
+            if (p)
+            {
+                tabScroll.Add(allBtn);
+                tabScroll.Add(customRow);
+                tabRow.Insert(0, tabScroll);
+                sortScroll.Add(sortRow);
+                tools.Insert(1, sortScroll);
+            }
+            else
+            {
+                tabRow.Insert(0, allBtn);
+                tabRow.Insert(1, customRow);
+                tabScroll.RemoveFromHierarchy();
+                tools.Insert(1, sortRow);
+                sortScroll.RemoveFromHierarchy();
+            }
+            revealTab = 3;
+        }
+
         void MarkPlaceholders() { placeholderChip.EnableInClassList("selected", game.State.BankPlaceholders); }
 
         /// <summary>Open a custom tab (index), or -1 for All.</summary>
@@ -197,6 +246,7 @@ namespace Rovlem.Unity.UI
             custom = index;
             if (editing >= 0 && editing != index) CloseEditor();
             MarkTabs();
+            revealTab = 3;
             dirty = true;
         }
 
@@ -225,6 +275,7 @@ namespace Rovlem.Unity.UI
                 customRow.Add(b);
             }
             MarkTabs();
+            revealTab = 3;
         }
 
         // ---------------- Tab editor ----------------
@@ -305,6 +356,39 @@ namespace Rovlem.Unity.UI
                 Sync(q);
             }
             if (detailDirty) { detailDirty = false; BuildDetail(); }
+            UpdatePortraitScroll();
+        }
+
+        /// <summary>
+        /// Portrait: pad the grid by the item sheet's height so its last row can scroll clear of the sheet, keep a
+        /// newly selected tile out from under the sheet, and keep the open tab in view in the tab strip.
+        /// </summary>
+        void UpdatePortraitScroll()
+        {
+            float cover = 0;
+            if (detail.resolvedStyle.position == Position.Absolute && detail.resolvedStyle.display == DisplayStyle.Flex)
+            {
+                cover = detail.layout.height;
+                if (float.IsNaN(cover)) cover = 0;
+            }
+            if (Mathf.Abs(cover - sheetCover) > 0.5f)
+            {
+                sheetCover = cover;
+                if (cover > 0) grid.style.paddingBottom = cover + 20;
+                else grid.style.paddingBottom = new StyleLength(StyleKeyword.Null);
+            }
+            if (revealSelected > 0 && !dragging)
+            {
+                revealSelected--;
+                foreach (var t in order)
+                    if ((string)t.userData == selectedId) { scroll.ScrollIntoView(t, cover); break; }
+            }
+            if (revealTab > 0 && portrait && !dragging)
+            {
+                revealTab--;
+                var el = custom < 0 ? allBtn : custom < customRow.childCount ? customRow[custom] : null;
+                if (el != null) tabScroll.ScrollIntoView(el);
+            }
         }
 
         /// <summary>Bring the tiles in line with the bank: add/remove tiles, update counts, locks and order.</summary>
@@ -390,7 +474,15 @@ namespace Rovlem.Unity.UI
         {
             if (suppressClick) return;
             if (editing != -2) { SetEditIcon(id); return; } // the tab editor is open: pick its icon
+            if (portrait && id == selectedId) { CloseDetail(); return; } // tapping the open item again closes its sheet
             selectedId = id;
+            revealSelected = 3;
+            dirty = detailDirty = true;
+        }
+
+        void CloseDetail()
+        {
+            selectedId = null;
             dirty = detailDirty = true;
         }
 
