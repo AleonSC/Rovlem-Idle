@@ -279,9 +279,11 @@ namespace Rovlem.Unity.UI
 
             var extras = new List<string>();
             if (r.Kills > 0) extras.Add(r.Kills + " monsters defeated");
-            long trips = 0;
-            foreach (var kv in r.ForemanTrips) trips += kv.Value;
-            if (trips > 0) extras.Add(Format.Whole(trips) + " foreman trips");
+            foreach (var kv in r.ForemanTrips)
+            {
+                var fs = c.Skill(kv.Key);
+                extras.Add(Format.Whole(kv.Value) + " " + (fs != null ? fs.Name.ToLowerInvariant() + " " + fs.ForemanWord : "foreman") + (kv.Value == 1 ? " trip" : " trips"));
+            }
             foreach (var p in r.Pets) extras.Add(p.Name + " joined you");
             foreach (var a in r.Achievements) extras.Add(a.Name);
             if (r.DailyTasks.Count > 0) extras.Add(r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done"));
