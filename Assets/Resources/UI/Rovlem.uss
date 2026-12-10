@@ -1485,6 +1485,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-strip { flex-direction: column; align-items: flex-start; }
 .portrait .shop-strip-head { width: auto; margin: 0 0 8px 0; }
 .portrait .shop-tile { width: 84px; }
+/* A strip with one tile (know-how, thrift, ...): heading left, tile right, instead of a tall stack. */
+.portrait .shop-strip.single { flex-direction: row; align-items: center; padding: 8px 16px; }
+.portrait .shop-strip.single .shop-strip-head { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
 .portrait .shop-split { flex-direction: column; }
 .portrait .shop-detail { width: auto; margin: 8px 0 12px 0; }
 .portrait .shop-detail-icon { width: 64px; height: 64px; }
