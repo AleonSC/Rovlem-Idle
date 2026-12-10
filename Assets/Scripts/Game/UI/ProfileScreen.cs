@@ -7,9 +7,9 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Title screen. Left column: the "LEMROV." wordmark, one slot per profile (click to select, ✕ to delete with confirm),
-    /// a "+ New adventurer" slot (opens a name field), then the selected adventurer's card (total level, best skills,
-    /// activity, Continue). Right: the adventurer, large.
+    /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
+    /// slot is a card (name, level, Continue, ✕ to delete with confirm); the others are rows (click to select); free
+    /// places are faded "+" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: by default the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
     /// swinging at the node, as in <see cref="WorkScene"/>); or any Background cosmetic, picked with the arrows top right
     /// and kept in <see cref="Settings.MenuBackground"/> (device setting, so it shows before a profile loads). Without
@@ -27,8 +27,6 @@ namespace Rovlem.Unity.UI
 
         readonly GameRunner runner;
         readonly Transitions transitions;
-        readonly VisualElement heroInfo;
-        readonly Label slotsTitle;
         readonly VisualElement slots;
         readonly Label error;
         readonly VisualElement menuBg;
@@ -85,16 +83,12 @@ namespace Rovlem.Unity.UI
             brand.Add(Ui.Div("brand-title"));
             left.Add(brand);
             left.Add(Ui.Div("hero-spacer")); // portrait: room for the adventurer under the wordmark
-            slotsTitle = Ui.Text("", "slots-title");
-            left.Add(slotsTitle);
             var scroll = new Carousel("slots-scroll");
             slots = Ui.Div("slot-list");
             scroll.Add(slots);
             left.Add(scroll);
             error = Ui.Text("", "error-text");
             left.Add(error);
-            heroInfo = Ui.Div("hero-card");
-            left.Add(heroInfo);
             Root.Add(left);
 
             var picker = Ui.Div("menu-bg-picker");
@@ -213,66 +207,36 @@ namespace Rovlem.Unity.UI
             if (selectedId == null || !profiles.Exists(p => p.Id == selectedId))
                 selectedId = profiles.Exists(p => p.Id == pm.LastProfileId) ? pm.LastProfileId : profiles.Count > 0 ? profiles[0].Id : null;
 
-            BuildHero(profiles.Find(p => p.Id == selectedId), pm.LastProfileId);
+            Root.EnableInClassList("no-profiles", profiles.Count == 0);
             ApplyBackground();
 
-            Ui.SetText(slotsTitle, "ADVENTURERS  ·  " + profiles.Count + " / " + pm.MaxProfiles);
             slots.Clear();
-            var now = DateTime.UtcNow;
-            foreach (var p in profiles) slots.Add(Slot(p, now));
-            if (pm.CanCreate) slots.Add(creating || profiles.Count == 0 ? NewSlot(profiles.Count > 0) : NewButton());
+            foreach (var p in profiles) slots.Add(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p));
+            if (!pm.CanCreate) return;
+            bool open = creating || profiles.Count == 0;
+            for (int i = profiles.Count; i < pm.MaxProfiles; i++)
+                slots.Add(open && i == profiles.Count ? NewSlot(profiles.Count > 0) : EmptySlot());
         }
 
-        void BuildHero(ProfileSummary p, string lastId)
+        static VisualElement Portrait(ProfileSummary p)
         {
-            heroInfo.Clear();
-            Root.EnableInClassList("no-profiles", p == null);
-            if (p == null)
-            {
-                heroInfo.Add(Ui.Text("A new adventurer awaits", "hero-name"));
-                heroInfo.Add(Ui.Text("Name them above to begin.", "hero-stat"));
-                return;
-            }
-            var id = p.Id;
-            heroInfo.Add(Ui.Text(p.Name, "hero-name"));
-            heroInfo.Add(Ui.Text("TOTAL LEVEL " + p.TotalLevel + "  ·  " + Format.Duration(p.PlayTimeSeconds) + " played", "hero-level"));
-            if (p.TopSkills.Count > 0)
-            {
-                var chips = Ui.Div("hero-skills");
-                foreach (var k in p.TopSkills)
-                {
-                    var chip = Ui.Div("hero-skill");
-                    chip.Add(Art.Sprite(Art.Skill(k.SkillId), 0, k.SkillId, "hero-skill-icon"));
-                    chip.Add(Ui.Text(k.Level.ToString(), "hero-skill-level"));
-                    chips.Add(chip);
-                }
-                heroInfo.Add(chips);
-            }
-            var doing = Ui.Div("hero-activity");
-            if (p.ActivitySkillId != null) doing.Add(Art.Sprite(Art.Skill(p.ActivitySkillId), 0, p.ActivitySkillId, "hero-activity-icon"));
-            doing.Add(Ui.Text(p.Activity ?? "Idle", "hero-activity-text"));
-            heroInfo.Add(doing);
-            var name = p.Name;
-            heroInfo.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
-                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
-            heroInfo.Add(Ui.Text("Last played " + Format.Ago(p.LastSavedUtc, DateTime.UtcNow), "hero-stat"));
-        }
-
-        VisualElement Slot(ProfileSummary p, DateTime now)
-        {
-            var id = p.Id;
-            var slot = Ui.Div("slot");
-            slot.EnableInClassList("selected", id == selectedId);
-            slot.RegisterCallback<ClickEvent>(e => { if (selectedId == id) return; selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
-
             var portrait = Ui.Div("slot-portrait");
             portrait.Add(Art.Sprite(Art.Character("player"), 0, p.Name, "slot-sprite"));
-            slot.Add(portrait);
+            return portrait;
+        }
 
+        /// <summary>The selected adventurer: name, level, Continue (or the delete confirm), ✕ to delete.</summary>
+        VisualElement HeroSlot(ProfileSummary p, string lastId)
+        {
+            var id = p.Id;
+            var slot = Ui.Div("slot", "slot-hero", "selected");
+            var head = Ui.Div("slot-hero-head");
+            head.Add(Portrait(p));
             var info = Ui.Div("slot-info");
-            info.Add(Ui.Text(p.Name, "slot-name"));
-            info.Add(Ui.Text("Lv " + p.TotalLevel + "  ·  " + Format.Ago(p.LastSavedUtc, now), "slot-sub"));
-            slot.Add(info);
+            info.Add(Ui.Text(p.Name, "slot-hero-name"));
+            info.Add(Ui.Text("Level " + p.TotalLevel, "slot-hero-level"));
+            head.Add(info);
+            slot.Add(head);
 
             if (confirmDeleteId == id)
             {
@@ -282,22 +246,38 @@ namespace Rovlem.Unity.UI
                 confirm.Add(Ui.Btn("Delete", () => { runner.DeleteProfile(id); confirmDeleteId = null; Rebuild(); }, "btn-danger", "btn-small"));
                 confirm.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small"));
                 slot.Add(confirm);
+                return slot;
             }
-            else
-            {
-                var del = Ui.Text("✕", "slot-delete");
-                HoverCard.Hint(del, "Delete " + p.Name);
-                del.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); confirmDeleteId = id; Rebuild(); });
-                slot.Add(del);
-            }
+            var del = Ui.Text("✕", "slot-delete");
+            HoverCard.Hint(del, "Delete " + p.Name);
+            del.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); confirmDeleteId = id; creating = false; Rebuild(); });
+            head.Add(del);
+            var name = p.Name;
+            slot.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
+                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
             return slot;
         }
 
-        /// <summary>The collapsed "+ New adventurer" slot: opens the name field.</summary>
-        VisualElement NewButton()
+        /// <summary>Another adventurer: portrait, name, level. Click to select.</summary>
+        VisualElement Slot(ProfileSummary p)
         {
-            var slot = Ui.Div("slot", "slot-new", "slot-new-closed");
-            slot.Add(Ui.Text("+  NEW ADVENTURER", "slot-new-label"));
+            var id = p.Id;
+            var slot = Ui.Div("slot");
+            slot.RegisterCallback<ClickEvent>(e => { selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
+            slot.Add(Portrait(p));
+            var info = Ui.Div("slot-info");
+            info.Add(Ui.Text(p.Name, "slot-name"));
+            slot.Add(info);
+            slot.Add(Ui.Text("Lv " + p.TotalLevel, "slot-level"));
+            return slot;
+        }
+
+        /// <summary>A free save place: a faded "+" that opens the name field.</summary>
+        VisualElement EmptySlot()
+        {
+            var slot = Ui.Div("slot", "slot-empty");
+            slot.Add(Ui.Text("+", "slot-empty-plus"));
+            HoverCard.Hint(slot, "New adventurer");
             slot.RegisterCallback<ClickEvent>(e => { creating = true; confirmDeleteId = null; Rebuild(); });
             return slot;
         }
