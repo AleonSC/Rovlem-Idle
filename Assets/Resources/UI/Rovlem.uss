@@ -1194,9 +1194,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
     border-width: 1px; border-color: var(--border-light); border-radius: 8px;
     overflow: hidden;
     opacity: 0; translate: 40px 0;
-    transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out;
+    transition-property: opacity, translate, height, margin-top, padding-top, padding-bottom, border-top-width, border-bottom-width;
+    transition-duration: 0.3s; transition-timing-function: ease-out;
 }
 .toast-in { opacity: 1; translate: 0 0; }
+/* Leaving (Toasts.Leave): the slot shrinks while it fades, so the stack and the item pop-ups on it ease down. */
+.toast.toast-gone { height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; }
 .toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
 .toast-text { margin-left: 16px; -unity-font-style: bold; }
 /* Item gain pop-ups (GainFeed.cs): tiny "+N item" rows in the corner picked in Settings (.gain-bl/br/tl/tr).
