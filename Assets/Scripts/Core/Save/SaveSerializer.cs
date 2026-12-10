@@ -532,6 +532,12 @@ namespace Rovlem.Save
             var areas = new List<string>(s.Areas);
             areas.Sort(StringComparer.Ordinal);
             d["areas"] = new List<object>(areas);
+            // Additive: saves without it load with no Reaper waiting, holding nothing, no Mark.
+            var keep = new Dictionary<string, object>();
+            foreach (var kv in s.Reaper.Keep) if (kv.Value > 0) keep[kv.Key] = kv.Value;
+            var reaper = new Dictionary<string, object> { { "offer", new List<object>(s.Reaper.Offer) }, { "keep", keep }, { "mark", s.Reaper.MarkSeconds } };
+            if (s.Reaper.Offer.Count > 0) reaper["arrived"] = Time(s.Reaper.ArrivedUtc);
+            d["reaper"] = reaper;
             // Additive: saves without it load with no overtime.
             var overtime = new Dictionary<string, object>();
             foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
@@ -826,6 +832,26 @@ namespace Rovlem.Save
                     int charges = Json.GetInt(e, "charges");
                     if (e != null && n > 0 && charges > 0 && Enum.TryParse(kv.Key, out slot)) s.TotemStacks[slot] = new TotemStack { Count = n, Charges = charges };
                 }
+            var rp = Json.GetObject(d, "reaper");
+            if (rp != null)
+            {
+                var offer = Json.GetArray(rp, "offer");
+                if (offer != null) foreach (var o in offer) if (o is string && !s.Reaper.Offer.Contains((string)o)) s.Reaper.Offer.Add((string)o);
+                if (s.Reaper.Offer.Count > 0)
+                {
+                    var arrived = Json.GetString(rp, "arrived");
+                    s.Reaper.ArrivedUtc = arrived != null ? ParseTime(arrived) : s.LastSavedUtc;
+                }
+                var keep = Json.GetObject(rp, "keep");
+                if (keep != null)
+                    foreach (var kv in keep)
+                    {
+                        long n = Json.GetLong(keep, kv.Key);
+                        if (n > 0) s.Reaper.Keep[kv.Key] = n;
+                    }
+                double mark = Json.GetDouble(rp, "mark");
+                if (mark > 0 && !double.IsNaN(mark)) s.Reaper.MarkSeconds = Math.Min(GameRules.ReaperMarkSeconds, mark);
+            }
             var ot = Json.GetObject(d, "overtime");
             if (ot != null)
                 foreach (var kv in ot)

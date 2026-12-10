@@ -80,6 +80,15 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, HP regen, double loot, XP. Only the tree of the style in use applies. Reset is free
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
+  - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
+    knock-outs don't). Wearing gear (pockets don't count): he waits (`Reaper.Awaits`, saved offer of what you wore)
+    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank).
+    It goes to his Keep; buy it back for `Reaper.Toll` (25% of sell value, min 10g, `Game.ReclaimFromReaper`; not
+    counted as obtained). If nothing offered is left (sold), `AcceptReaperMark`. Wearing nothing: the **Reaper's
+    Mark**, −50% combat XP (`AddXp`) for 600 s of fighting (only `CombatAction` time runs it down; a new Mark restarts
+    it). Offline deaths are in the report ("The Reaper awaits…"); his popup opens by itself once the report and the
+    keep doors are gone, and the Combat panel's Reaper card has Face the Reaper, his Keep and the Mark's time left.
+    Saved as `"reaper"` (additive). Tuning in `GameRules.Reaper*`.
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
     opens after N kills of the last monster of the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town

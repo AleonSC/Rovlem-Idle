@@ -110,6 +110,8 @@ namespace Rovlem
         public readonly Dictionary<string, string> Stances = new Dictionary<string, string>();
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
+        /// <summary>What the Reaper waits for, holds, or marked you with (Reaper.cs).</summary>
+        public readonly ReaperState Reaper = new ReaperState();
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>
         public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
         /// <summary>Saved gear per skill (and one for combat), each with its loadouts (GearSets.cs). Missing = not used yet.</summary>

@@ -1774,6 +1774,31 @@ def wraith():
     return draw
 
 
+def reaper():
+    """The Reaper (Characters): a hooded black robe, a skull in the hood, a scythe held upright."""
+    robe, bone, wood, steel = hexc("#2a2430"), hexc("#e6dcc4"), hexc("#6a4a2e"), hexc("#b8c0c8")
+
+    def draw(c):
+        c.ellipse(0.20, 0.88, 0.80, 0.97, (0, 0, 0, 70))
+        c.line([(0.78, 0.94), (0.70, 0.08)], wood, 0.045)  # scythe shaft, behind him
+        c.poly([(0.70, 0.08), (0.74, 0.14), (0.52, 0.16), (0.30, 0.26), (0.40, 0.16), (0.56, 0.08)], steel)  # blade
+        c.poly([(0.70, 0.08), (0.74, 0.14), (0.56, 0.14), (0.62, 0.09)], shade(steel, 1.3))
+        c.poly([(0.34, 0.26), (0.62, 0.26), (0.74, 0.92), (0.60, 0.86), (0.50, 0.94), (0.40, 0.86), (0.24, 0.92)], robe)
+        c.poly([(0.50, 0.26), (0.62, 0.26), (0.74, 0.92), (0.60, 0.86), (0.50, 0.94)], shade(robe, 0.7))
+        c.ellipse(0.32, 0.14, 0.66, 0.50, robe)  # hood
+        c.ellipse(0.50, 0.14, 0.66, 0.50, shade(robe, 0.75))
+        c.ellipse(0.38, 0.22, 0.60, 0.46, (12, 9, 14, 255))
+        c.ellipse(0.41, 0.25, 0.57, 0.43, bone)  # skull
+        c.circle(0.455, 0.32, 0.025, (20, 14, 18, 255))
+        c.circle(0.525, 0.32, 0.025, (20, 14, 18, 255))
+        c.rect(0.46, 0.38, 0.52, 0.41, (20, 14, 18, 255))
+        c.line([(0.58, 0.44), (0.72, 0.52)], shade(robe, 0.85), 0.07)  # sleeve to the shaft
+        c.circle(0.73, 0.52, 0.035, bone)  # bony hand
+        c.line([(0.40, 0.44), (0.30, 0.62)], robe, 0.07)
+        c.circle(0.30, 0.63, 0.03, bone)
+    return draw
+
+
 def frost_giant():
     skin, beard, cloth = hexc("#8fb6d0"), hexc("#eef6fb"), hexc("#4a5f7a")
 
@@ -3610,6 +3635,7 @@ SUBJECTS = {
     "chicken": ("Monsters", chicken()),
     "goblin": ("Monsters", goblin()),
     "player": ("Characters", player()),
+    "reaper": ("Characters", reaper()),
     # Skill and menu icons
     "woodcutting": ("Skills", icon_axe()),
     "mining": ("Skills", icon_pickaxe()),

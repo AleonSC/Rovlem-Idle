@@ -174,6 +174,11 @@ static class Tests
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
+        Run("Reaper: dying in gear, he waits for a piece of it", ReaperTakesGear);
+        Run("Reaper: buying an item back from his Keep", ReaperKeepToll);
+        Run("Reaper: dying with nothing on leaves his Mark", ReaperMark);
+        Run("Reaper: offered items gone, he settles for the Mark", ReaperOfferGone);
+        Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -5207,5 +5212,142 @@ static class Tests
         var r = OfflineProgress.Apply(g, 8 * 3600);
         Check(g.State.Stats.Get(Stat.Deaths) == 1, "the fight was lost too");
         Check(r.StopReason == "Out of materials" && r.StoppedAfterSeconds <= 60, "the first stop's reason and time: " + r.StopReason + " @" + r.StoppedAfterSeconds);
+    }
+
+    // ---------------- The Reaper ----------------
+
+    /// <summary>A game with a monster that kills a level 1 player within seconds.</summary>
+    static Game DeathGame(int seed = 3)
+    {
+        var c = ContentDb.CreateDefault();
+        c.AddMonster(new MonsterDef { Id = "dragon", Name = "Dragon", Hitpoints = 100000, MaxHit = 500, AttackLevel = 99, AttackSeconds = 1 });
+        return new Game(c, GameState.CreateNew("p", "T", T0), new SystemRng(seed));
+    }
+
+    static void Die(Game g)
+    {
+        string why;
+        Check(g.StartCombat("dragon", out why), "fight the dragon: " + why);
+        g.Tick(60);
+        Check(g.IsIdle, "died");
+    }
+
+    static void ReaperTakesGear()
+    {
+        var g = DeathGame();
+        foreach (var id in new[] { "bronze_sword", "bronze_helmet", "bronze_shield" }) { g.State.Bank.Add(id, 1); Check(g.Equip(id), "wear " + id); }
+        ReaperVisit? came = null;
+        g.ReaperCame += v => came = v;
+        Die(g);
+        Check(came == ReaperVisit.Awaits && Reaper.Awaits(g.State), "he came and waits");
+        Check(g.ReaperChoices().Count == 3, "he'll take any of the 3 pieces worn: " + g.ReaperChoices().Count);
+        string why;
+        Check(!g.StartCombat("dragon", out why) && why.Contains("Reaper"), "no fighting while he waits: " + why);
+        Check(g.CanStartSkill("woodcutting", "tree_normal") == null, "skilling still works");
+        Check(g.GiveToReaper("bronze_platebody") != null, "only what you wore");
+        Check(g.GiveToReaper("bronze_sword") == null, "give him the sword");
+        Check(!Reaper.Awaits(g.State) && g.State.Reaper.Keep["bronze_sword"] == 1, "the sword is in his Keep");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("bronze_sword") == 0, "and gone from you");
+        Check(Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "the rest stays worn");
+        Check(g.StartCombat("dragon", out why), "fighting opens again: " + why);
+        Check(g.State.Stats.Get(Stat.ReaperTaken) == 1 && !Reaper.Marked(g.State), "counted, and no Mark");
+
+        // An item taken off after death (into the bank) can still be given.
+        var g2 = DeathGame();
+        g2.State.Bank.Add("bronze_helmet", 1);
+        g2.Equip("bronze_helmet");
+        Die(g2);
+        g2.Unequip(EquipSlot.Head);
+        Check(g2.GiveToReaper("bronze_helmet") == null && g2.State.Bank.Count("bronze_helmet") == 0, "taken from the bank");
+    }
+
+    static void ReaperKeepToll()
+    {
+        var item = content.Item("bronze_platebody");
+        Check(Reaper.Toll(item) == Math.Max(GameRules.ReaperTollMin, (long)Math.Ceiling(item.SellValue * GameRules.ReaperTollShare)), "toll is a share of the value");
+        Check(Reaper.Toll(content.Item("log_normal")) == GameRules.ReaperTollMin, "never below the minimum");
+        var g = DeathGame();
+        g.State.Bank.Add("bronze_platebody", 1);
+        g.Equip("bronze_platebody");
+        Die(g);
+        g.GiveToReaper("bronze_platebody");
+        long toll = Reaper.Toll(item);
+        g.State.Bank.Take(ItemIds.Coins, g.State.Coins);
+        Check(g.ReclaimFromReaper("bronze_platebody") != null, "no coins, no toll");
+        g.State.Bank.Add(ItemIds.Coins, toll);
+        double gained = g.State.Stats.Get(Stat.ItemGained("bronze_platebody"));
+        Check(g.ReclaimFromReaper("bronze_platebody") == null, "pay the toll");
+        Check(g.State.Coins == 0 && g.State.Bank.Count("bronze_platebody") == 1 && g.State.Reaper.Keep.Count == 0, "coins for the item");
+        Check(g.State.Stats.Get(Stat.ItemGained("bronze_platebody")) == gained, "a return, not a new find");
+        Check(g.State.Stats.Get(Stat.ReaperTolls) == 1 && g.State.Stats.Get(Stat.ReaperCoins) == toll, "counted");
+        Check(g.ReclaimFromReaper("bronze_platebody") != null, "nothing left to buy back");
+    }
+
+    static void ReaperMark()
+    {
+        var g = DeathGame();
+        ReaperVisit? came = null;
+        g.ReaperCame += v => came = v;
+        Die(g);
+        Check(came == ReaperVisit.Mark && !Reaper.Awaits(g.State), "nothing worn: no waiting, a Mark");
+        Check(g.State.Reaper.MarkSeconds == GameRules.ReaperMarkSeconds, "for the full time");
+        Check(Reaper.XpMultiplier(g.Content, g.State, SkillIds.Melee) == 1 - GameRules.ReaperMarkXpCut
+            && Reaper.XpMultiplier(g.Content, g.State, SkillIds.Hitpoints) < 1, "combat XP is cut");
+        Check(Reaper.XpMultiplier(g.Content, g.State, "woodcutting") == 1, "skilling XP isn't");
+        double before = g.State.Skill(SkillIds.Melee).Xp;
+        g.AddXp(SkillIds.Melee, 100);
+        Check(Math.Abs(g.State.Skill(SkillIds.Melee).Xp - before - 100 * (1 - GameRules.ReaperMarkXpCut)) < 1e-6, "half the xp");
+        Check(g.State.Stats.Get(Stat.ReaperXpLost) > 0, "the lost xp is counted");
+
+        // Only fighting runs it down.
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(300);
+        Check(g.State.Reaper.MarkSeconds == GameRules.ReaperMarkSeconds, "skilling doesn't run it down");
+        var dummy = g.Content.MonsterList[0];
+        Check(g.StartCombat(dummy.Id, out why), "fight: " + why);
+        g.Tick(100);
+        Check(Math.Abs(g.State.Reaper.MarkSeconds - (GameRules.ReaperMarkSeconds - 100)) < 1e-6, "fighting does: " + g.State.Reaper.MarkSeconds);
+        g.Tick(GameRules.ReaperMarkSeconds);
+        Check(!Reaper.Marked(g.State) && Reaper.XpMultiplier(g.Content, g.State, SkillIds.Melee) == 1, "it runs out");
+    }
+
+    static void ReaperOfferGone()
+    {
+        var g = DeathGame();
+        g.State.Bank.Add("bronze_sword", 1);
+        g.Equip("bronze_sword");
+        Die(g);
+        Check(g.AcceptReaperMark() != null, "no Mark while he can still take the sword");
+        g.Unequip(EquipSlot.Weapon);
+        g.State.Bank.Take("bronze_sword", 1); // sold since
+        Check(g.ReaperChoices().Count == 0, "nothing left to give");
+        Check(g.AcceptReaperMark() == null && !Reaper.Awaits(g.State) && Reaper.Marked(g.State), "he settles for the Mark");
+    }
+
+    static void ReaperSavedAndOffline()
+    {
+        var g = DeathGame();
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bronze_helmet", 1);
+        g.Equip("bronze_sword");
+        string why;
+        g.StartCombat("dragon", out why);
+        var r = OfflineProgress.Apply(g, 3600);
+        Check(r.ReaperAwaits && r.HasAnything && Reaper.Awaits(g.State), "an offline death leaves him waiting");
+        Check(g.State.Reaper.ArrivedUtc < DateTime.UtcNow.AddMinutes(-50), "arrived on the simulated clock (early in the absence)");
+        g.GiveToReaper("bronze_sword");
+        g.State.Reaper.MarkSeconds = 123;
+        g.State.Reaper.Offer.Add("bronze_helmet");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Reaper.Offer.Count == 1 && back.Reaper.Offer[0] == "bronze_helmet", "offer saved");
+        Check(back.Reaper.Keep["bronze_sword"] == 1 && Math.Abs(back.Reaper.MarkSeconds - 123) < 1e-9, "keep and Mark saved");
+        Check(Math.Abs((back.Reaper.ArrivedUtc - g.State.Reaper.ArrivedUtc).TotalSeconds) < 1, "arrival saved");
+
+        // No gear offline: the report says he left his Mark.
+        var g2 = DeathGame();
+        g2.StartCombat("dragon", out why);
+        var r2 = OfflineProgress.Apply(g2, 3600);
+        Check(!r2.ReaperAwaits && r2.ReaperMarks == 1, "the Mark is in the report");
     }
 }

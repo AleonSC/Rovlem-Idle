@@ -90,6 +90,13 @@ namespace Rovlem
         public const string SpellsCast = "combat.spellsCast";
         public const string ArrowsFired = "combat.arrowsFired";
         public const string Deaths = "combat.deaths";
+        /// <summary>The Reaper (Reaper.cs): visits, items he took, Marks left, tolls paid (and their coins), XP the Mark cost.</summary>
+        public const string ReaperVisits = "reaper.visits";
+        public const string ReaperTaken = "reaper.taken";
+        public const string ReaperMarks = "reaper.marks";
+        public const string ReaperTolls = "reaper.tolls";
+        public const string ReaperCoins = "reaper.coins";
+        public const string ReaperXpLost = "reaper.xpLost";
         public const string FoodEaten = "combat.foodEaten";
         public const string HpHealed = "combat.hpHealed";
         public const string CombatClicks = "combat.clicks";

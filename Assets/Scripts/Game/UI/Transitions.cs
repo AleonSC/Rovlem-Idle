@@ -159,7 +159,10 @@ namespace Rovlem.Unity.UI
             SetDoors(0);
         }
 
-        void SetPhase(Doors p) { doors = p; phaseStart = Time.unscaledTime; }
+        void SetPhase(Doors p) { doors = p; phaseStart = Time.unscaledTime; Busy = p != Doors.Idle; }
+
+        /// <summary>The keep doors are moving or shut (popups wait until they're open: they'd sit above the doors).</summary>
+        public static bool Busy { get; private set; }
 
         void TickDoors(float t)
         {
@@ -198,6 +201,7 @@ namespace Rovlem.Unity.UI
                     {
                         HideDoors();
                         doors = Doors.Idle;
+                        Busy = false;
                         if (splashStart < 0) Root.pickingMode = PickingMode.Ignore;
                     }
                     break;
@@ -250,6 +254,10 @@ namespace Rovlem.Unity.UI
             var c = runner.Game.Content;
             if (r.StopReason != null)
                 rows.Add(Row(null, "Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason, null, null, "door-row-warn"));
+            if (r.ReaperAwaits)
+                rows.Add(Row(Art.Sprite(Art.Character("reaper"), 0, "The Reaper", "door-row-icon"), ReaperUi.AwaitsLine, null, null, "door-row-reaper"));
+            else if (r.ReaperMarks > 0)
+                rows.Add(Row(Art.Sprite(Art.Character("reaper"), 0, "The Reaper", "door-row-icon"), ReaperUi.EmptyPocketsLine, null, null, "door-row-reaper"));
 
             var xp = new List<KeyValuePair<string, double>>(r.Xp);
             xp.Sort((a, b) => b.Value.CompareTo(a.Value));

@@ -35,6 +35,11 @@
     --danger-bg-hover: #7a2a24;
     --danger-wash: #3a1f1b;
     --danger-wash-soft: #33231e;
+    --reaper: #cbbde0; /* the Reaper's pale violet (ReaperUi.cs) */
+    --reaper-edge: #4a3f55;
+    --reaper-edge-bright: #8a77a6;
+    --reaper-wash: #1d1820;
+    --reaper-wash-deep: #221a28;
     --good: #79a85a;
     --steel: #6489b3;
     --steel-light: #a9c3e0;
@@ -2641,3 +2646,39 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; }
 .portrait .foreman-nodes { width: auto; margin-top: 6px; }
 .portrait .foreman-home { align-self: flex-end; margin: 6px 0 0 0; }
+
+/* ---------------- The Reaper (ReaperUi.cs): his card in Combat, his popup, report lines ---------------- */
+.reaper-card { flex-shrink: 0; max-width: 1254px; margin-bottom: 14px; border-color: var(--reaper-edge); background-color: var(--reaper-wash); }
+.reaper-card.reaper-waiting { border-color: var(--reaper-edge-bright); background-color: var(--reaper-wash-deep); }
+.reaper-card-head { flex-direction: row; align-items: center; }
+.reaper-card-art { flex-shrink: 0; margin-right: 12px; }
+.reaper-card-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.reaper-card-title { font-size: 16px; -unity-font-style: bold; color: var(--reaper); }
+.reaper-mark { color: var(--danger-light); white-space: normal; margin-top: 2px; }
+.reaper-awaits { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.reaper-awaits-text { font-size: 15px; -unity-font-style: italic; color: var(--reaper); margin-right: 12px; }
+.reaper-awaits > .dim { margin-right: 12px; }
+.reaper-keep { margin-top: 10px; }
+.reaper-keep-title { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 4px; }
+.reaper-keep-list { flex-direction: row; flex-wrap: wrap; }
+.reaper-keep-row { flex-direction: row; align-items: center; margin: 0 16px 6px 0; }
+.reaper-keep-name { margin: 0 10px 0 6px; }
+
+.reaper-popup { max-width: 520px; }
+.reaper-head { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.reaper-art { flex-shrink: 0; margin-right: 14px; }
+.reaper-words { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.reaper-quote { font-size: 15px; -unity-font-style: italic; color: var(--reaper); white-space: normal; margin-bottom: 4px; }
+.reaper-choices { margin-top: 8px; }
+.reaper-choice { flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; background-color: var(--well); }
+.reaper-choice-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
+.reaper-choice-name { color: var(--text); }
+
+.report-reaper { margin: 6px 0; }
+.reaper-report-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 8px; }
+.reaper-report-line { font-size: 15px; -unity-font-style: italic; color: var(--reaper); white-space: normal; }
+.door-row-reaper .door-row-text { color: var(--reaper); -unity-font-style: italic; }
+
+.portrait .reaper-card { margin-bottom: 10px; }
+.portrait .reaper-keep-row { margin-right: 0; width: 100%; }
+.portrait .reaper-keep-name { flex-grow: 1; }
