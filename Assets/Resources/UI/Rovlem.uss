@@ -1492,8 +1492,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-strip.single { flex-direction: row; align-items: center; padding: 8px 16px; }
 .portrait .shop-strip.single .shop-strip-head { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
 .portrait .shop-split { flex-direction: column; }
-.portrait .shop-detail { width: auto; margin: 8px 0 12px 0; }
-.portrait .shop-detail-icon { width: 64px; height: 64px; }
+/* Portrait: one compact row (icon · name/description · buy) so the tiles above keep the space. */
+.portrait .shop-detail { width: auto; margin: 6px 0 8px 0; padding: 8px 12px; flex-direction: row; align-items: center; }
+.portrait .shop-detail-icon { width: 48px; height: 48px; margin: 0 10px 0 0; }
+.portrait .shop-detail-col { flex-grow: 1; flex-shrink: 1; margin: 0 10px 0 0; }
+.portrait .shop-detail-col .h2 { -unity-text-align: middle-left; font-size: 16px; }
+.portrait .shop-detail-col .dim { margin-top: 2px; }
+.portrait .shop-detail .upgrade-mats { margin-top: 4px; }
+.portrait .shop-detail .buy-wrap { align-self: center; flex-shrink: 0; }
+.portrait .shop-detail-buy { padding: 8px 12px; font-size: 14px; }
+.portrait .shop-detail-status { flex-shrink: 0; }
 /* Wraps a Buy button so its hint (why it can't be bought) still shows while the button is disabled. */
 .buy-wrap { align-self: flex-start; }
 .shop-detail .buy-wrap { align-self: stretch; }
