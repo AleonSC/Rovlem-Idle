@@ -30,10 +30,10 @@ namespace Rovlem.Unity.UI
         string shownSaveError;
         long totalStamp, totemStamp;
         int lastClaim = -1;
-        // Active XP totems (Crafting): one chip per kind, hidden when none is active.
-        readonly Dictionary<TotemKind, VisualElement> totemChips = new Dictionary<TotemKind, VisualElement>();
-        readonly Dictionary<TotemKind, Label> totemTexts = new Dictionary<TotemKind, Label>();
-        readonly Dictionary<TotemKind, VisualElement> totemIcons = new Dictionary<TotemKind, VisualElement>();
+        // Pocketed XP totems (Crafting): one chip per pocket, hidden while it's empty.
+        readonly VisualElement[] totemChips = new VisualElement[GameRules.Pockets];
+        readonly Label[] totemTexts = new Label[GameRules.Pockets];
+        readonly VisualElement[] totemIcons = new VisualElement[GameRules.Pockets];
 
         // Sidebar + content
         readonly VisualElement sidebar;
@@ -142,17 +142,17 @@ namespace Rovlem.Unity.UI
             coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
             top.Add(coinBox);
 
-            foreach (var kind in Totems.Kinds)
+            for (int pocket = 0; pocket < GameRules.Pockets; pocket++)
             {
-                var chip = Ui.Div("totem-chip", kind == TotemKind.Combat ? "tone-danger" : "tone-good");
+                var chip = Ui.Div("totem-chip");
                 var icon = Art.Slot(Art.Px1, "totem-icon");
                 chip.Add(icon);
                 var text = Ui.Text("", "totem-text");
                 chip.Add(text);
                 chip.RegisterCallback<ClickEvent>(e => { if (game != null) Select(BankKey); });
-                totemChips[kind] = chip;
-                totemTexts[kind] = text;
-                totemIcons[kind] = icon;
+                totemChips[pocket] = chip;
+                totemTexts[pocket] = text;
+                totemIcons[pocket] = icon;
                 Ui.Show(chip, false);
                 top.Add(chip);
             }
@@ -473,23 +473,25 @@ namespace Rovlem.Unity.UI
 
         void RefreshTotems(GameState st)
         {
+            var c = game.Content;
             var stamp = new Stamp();
-            foreach (var kind in Totems.Kinds)
-            {
-                var a = Totems.Active(st, kind);
-                stamp.Add(a != null ? (long)a.Charges : -1L).Add(a != null ? a.ItemId : null);
-            }
+            foreach (var p in st.Pockets) stamp.Add(p != null ? (long)p.Charges : -1L).Add(p != null ? p.Count : -1L).Add(p != null ? p.ItemId : null);
             if (!stamp.Changed(ref totemStamp)) return;
-            foreach (var kind in Totems.Kinds)
+            for (int i = 0; i < st.Pockets.Length; i++)
             {
-                var a = Totems.Active(st, kind);
-                var it = a != null ? game.Content.Item(a.ItemId) : null;
-                Ui.Show(totemChips[kind], it != null && it.Totem != null);
-                if (it == null || it.Totem == null) continue;
-                Art.Set(totemIcons[kind], Art.Item(it.Id));
-                Ui.SetText(totemTexts[kind], "+" + Format.Percent(it.Totem.XpBonus) + "  ·  " + Format.Whole(a.Charges));
-                HoverCard.Hint(totemChips[kind], it.Name + ": +" + Format.Percent(it.Totem.XpBonus) + " " + (kind == TotemKind.Combat ? "combat" : "skilling")
-                    + " XP for " + Format.Whole(a.Charges) + " more " + Totems.Unit(kind) + ". Use more from the bank.");
+                var p = st.Pockets[i];
+                var def = Totems.Def(c, p);
+                Ui.Show(totemChips[i], def != null);
+                if (def == null) continue;
+                bool active = Totems.ActiveIndex(c, st, def.Kind) == i;
+                totemChips[i].EnableInClassList("tone-good", def.Kind == TotemKind.Skilling);
+                totemChips[i].EnableInClassList("tone-danger", def.Kind == TotemKind.Combat);
+                totemChips[i].EnableInClassList("waiting", !active);
+                Art.Set(totemIcons[i], Art.Item(p.ItemId));
+                Ui.SetText(totemTexts[i], "+" + Format.Percent(def.XpBonus) + "  ·  " + Format.Whole(p.Charges) + (p.Count > 1 ? "  ×" + Format.Compact(p.Count) : ""));
+                HoverCard.Hint(totemChips[i], Totems.PocketName(i) + ": " + Format.Whole(p.Count) + " × " + c.Item(p.ItemId).Name + ", +" + Format.Percent(def.XpBonus) + " "
+                    + (def.Kind == TotemKind.Combat ? "combat" : "skilling") + " XP. " + Format.Whole(p.Charges) + " " + Totems.Unit(def.Kind) + " left on the current one"
+                    + (active ? "." : " (waiting: an earlier pocket's totem goes first).") + " Manage pockets from the bank.");
             }
         }
 

@@ -44,7 +44,7 @@ pass. Finish the content instead.
       `Tools/ArtGen/artgen.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
-- [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear. Add it in
+- [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (it goes in a pocket). Add it in
       `ContentDb.CraftingRecipes` and its recipe id in `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`

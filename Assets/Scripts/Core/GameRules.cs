@@ -12,6 +12,8 @@ namespace Rovlem
         /// <summary>A frame longer than this (sleep, hitch, debugger) runs as offline time: capped and reported, no live popups.</summary>
         public const double MaxLiveTickSeconds = 5;
         public const int MaxProfiles = 5;
+        /// <summary>Pockets for totem stacks (Game.PocketTotem).</summary>
+        public const int Pockets = 2;
 
         // Active play: one click on the current node/monster advances its timer by this share.
         public const double ActiveClickFraction = 0.15;

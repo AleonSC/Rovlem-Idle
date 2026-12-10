@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -199,6 +199,21 @@ namespace Rovlem.Save
                 // v8 -> v9: careers (Ranks.cs). The ranks a profile has earned need content (levels, hires), so
                 // the save is marked and Game seeds them once on load (Ranks.SeedOldSave).
                 [8] = d => { d["seedRanks"] = true; },
+                // v9 -> v10: totems go in pockets. The active skilling totem fills pocket 1 and the combat one pocket 2,
+                // each a stack of one with its charges left.
+                [9] = d =>
+                {
+                    var pockets = new List<object>();
+                    var tot = Json.GetObject(d, "totems");
+                    foreach (var kind in new[] { "Skilling", "Combat" })
+                    {
+                        var e = tot != null ? Json.GetObject(tot, kind) : null;
+                        long charges = e != null ? Json.GetLong(e, "charges") : 0;
+                        pockets.Add(charges > 0 ? new Dictionary<string, object> { { "item", Json.GetString(e, "item") }, { "n", 1L }, { "charges", charges } } : null);
+                    }
+                    d.Remove("totems");
+                    d["pockets"] = pockets;
+                },
             };
 
         /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
@@ -419,10 +434,10 @@ namespace Rovlem.Save
             var gear = new Dictionary<string, object>();
             foreach (var kv in s.Equipment) gear[kv.Key.ToString()] = kv.Value;
             d["equipment"] = gear;
-            var totems = new Dictionary<string, object>();
-            foreach (var kv in s.Totems)
-                if (kv.Value.Charges > 0) totems[kv.Key.ToString()] = new Dictionary<string, object> { { "item", kv.Value.ItemId }, { "charges", (long)kv.Value.Charges } };
-            d["totems"] = totems;
+            var pockets = new List<object>();
+            foreach (var p in s.Pockets)
+                pockets.Add(p != null && p.Count > 0 ? new Dictionary<string, object> { { "item", p.ItemId }, { "n", p.Count }, { "charges", (long)p.Charges } } : null);
+            d["pockets"] = pockets;
             // Additive too: saves without it load with every skill point unspent.
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
@@ -675,15 +690,18 @@ namespace Rovlem.Save
                     int rank = Json.GetInt(tal, kv.Key);
                     if (rank > 0) s.Talents[kv.Key] = rank;
                 }
-            var tot = Json.GetObject(d, "totems");
-            if (tot != null)
-                foreach (var kv in tot)
+            // Pockets past GameRules.Pockets (if it ever shrinks) are tipped back into the bank.
+            var pk = Json.GetArray(d, "pockets");
+            if (pk != null)
+                for (int i = 0; i < pk.Count; i++)
                 {
-                    TotemKind kind;
-                    var e = kv.Value as Dictionary<string, object>;
+                    var e = pk[i] as Dictionary<string, object>;
+                    var id = Json.GetString(e, "item");
+                    long n = Json.GetLong(e, "n");
                     int charges = Json.GetInt(e, "charges");
-                    if (e != null && charges > 0 && Enum.TryParse(kv.Key, out kind))
-                        s.Totems[kind] = new ActiveTotem { ItemId = Json.GetString(e, "item"), Charges = charges };
+                    if (e == null || id == null || n <= 0 || charges <= 0) continue;
+                    if (i < s.Pockets.Length) s.Pockets[i] = new Pocket { ItemId = id, Count = n, Charges = charges };
+                    else s.Bank.Add(id, n);
                 }
             var ot = Json.GetObject(d, "overtime");
             if (ot != null)

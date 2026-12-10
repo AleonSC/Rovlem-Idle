@@ -158,48 +158,77 @@ namespace Rovlem
             return refunded;
         }
 
-        // ---------------- Totems ----------------
+        // ---------------- Totems (pockets) ----------------
 
-        /// <summary>Raised when a totem is used, runs out, or its charges change (UI refresh).</summary>
+        /// <summary>Raised when a pocket is filled or emptied, or a pocketed totem starts or runs out (UI refresh).</summary>
         public event Action TotemsChanged;
 
-        /// <summary>Null if this item can be used as a totem now, else why not.</summary>
-        public string CanUseTotem(string itemId)
+        /// <summary>Null if this item's stack can go in that pocket now, else why not.</summary>
+        public string CanPocketTotem(string itemId, int pocket)
         {
             var it = Content.Item(itemId);
             if (it == null || it.Totem == null) return "Not a totem";
-            if (!State.Bank.Has(itemId)) return "Not in your bank";
+            if (pocket < 0 || pocket >= State.Pockets.Length) return "No such pocket";
+            // A real count, not Has: with infinite dev resources an unowned stack would come back when taken out (a dupe).
+            if (State.Bank.Count(itemId) < 1) return "Not in your bank";
             return null;
         }
 
         /// <summary>
-        /// Use a totem from the bank. The same totem adds its charges to the active one; a different one replaces it
-        /// (the old one's charges are lost).
+        /// Move a totem's whole stack from the bank into a pocket. If the pocket holds the same totem the stack adds to
+        /// it; anything else in it goes back to the bank first (<see cref="EmptyPocket"/>). The bank keeps the slot as a
+        /// placeholder while placeholders are on.
         /// </summary>
-        public bool UseTotem(string itemId, out string reason)
+        public bool PocketTotem(string itemId, int pocket, out string reason)
         {
-            reason = CanUseTotem(itemId);
+            reason = CanPocketTotem(itemId, pocket);
             if (reason != null) return false;
-            var def = Content.Item(itemId).Totem;
-            State.Bank.TryRemove(itemId, 1);
-            var cur = Totems.Active(State, def.Kind);
-            if (cur != null && cur.ItemId == itemId) cur.Charges += def.Charges;
-            else State.Totems[def.Kind] = new ActiveTotem { ItemId = itemId, Charges = def.Charges };
-            State.Stats.Add(Stat.TotemsUsed, 1);
+            long n = State.Bank.Take(itemId, State.Bank.Count(itemId)); // a move, so real even with infinite resources
+            var cur = State.Pockets[pocket];
+            if (cur != null && cur.ItemId == itemId && cur.Count > 0) cur.Count += n;
+            else
+            {
+                ReturnPocket(pocket);
+                State.Pockets[pocket] = new Pocket { ItemId = itemId, Count = n, Charges = Content.Item(itemId).Totem.Charges };
+            }
             if (TotemsChanged != null) TotemsChanged();
             return true;
         }
 
-        public bool UseTotem(string itemId) { string why; return UseTotem(itemId, out why); }
+        public bool PocketTotem(string itemId, int pocket) { string why; return PocketTotem(itemId, pocket, out why); }
 
-        /// <summary>One successful action (skilling) or kill (combat): the active totem of that kind loses a charge.</summary>
+        /// <summary>Put a pocket's totems back in the bank (a started one is used up, <see cref="Totems.Refund"/>).
+        /// Returns how many went back (0 if the pocket was empty).</summary>
+        public long EmptyPocket(int pocket)
+        {
+            if (pocket < 0 || pocket >= State.Pockets.Length || State.Pockets[pocket] == null) return 0;
+            long back = ReturnPocket(pocket);
+            if (TotemsChanged != null) TotemsChanged();
+            return back;
+        }
+
+        long ReturnPocket(int pocket)
+        {
+            var p = State.Pockets[pocket];
+            State.Pockets[pocket] = null;
+            long back = Totems.Refund(Content, p);
+            if (back > 0) State.Bank.Add(p.ItemId, back);
+            return back;
+        }
+
+        /// <summary>One successful action (skilling) or kill (combat): the active totem of that kind loses a charge. When
+        /// it runs out the next one in its pocket starts; an empty pocket frees up and the next pocket of that kind takes over.</summary>
         internal void SpendTotem(TotemKind kind)
         {
-            var a = Totems.Active(State, kind);
-            if (a == null) return;
-            a.Charges--;
-            if (a.Charges <= 0) State.Totems.Remove(kind);
-            if (a.Charges <= 0 && TotemsChanged != null) TotemsChanged();
+            int i = Totems.ActiveIndex(Content, State, kind);
+            if (i < 0) return;
+            var p = State.Pockets[i];
+            var def = Totems.Def(Content, p);
+            if (p.Charges >= def.Charges) State.Stats.Add(Stat.TotemsUsed, 1); // a fresh one starts
+            if (--p.Charges > 0) return;
+            if (--p.Count > 0) p.Charges = def.Charges;
+            else State.Pockets[i] = null;
+            if (TotemsChanged != null) TotemsChanged();
         }
     }
 }
