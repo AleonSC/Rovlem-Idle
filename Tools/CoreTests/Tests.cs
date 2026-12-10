@@ -138,6 +138,21 @@ static class Tests
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);
         Run("Ranks: Validate catches a broken career", RanksValidate);
+        Run("Exchange: buying then selling back never makes coins; big trades move their own price", ExchangeNoArbitrage);
+        Run("Exchange: turning the clock back can't bring back an old price", ExchangeClockBack);
+        Run("Offline: idle time still restocks the Exchange and fades pressure", OfflineIdleExchange);
+        Run("Offline: a clock that was wrongly far ahead costs at most the cap, once", ClockWrongAhead);
+        Run("Saves stamp the time actually ticked, so unticked time is owed", SaveStampsTicked);
+        Run("Foremen: combat with a foreman's food gives the same result for any tick size", ForemanCombatTickSize);
+        Run("Foremen: a foreman feeding a recipe gives the same result for any tick size", ForemanRecipeTickSize);
+        Run("Profiles: a copied save file is its own profile and can be deleted", ProfileCopiedFile);
+        Run("Profiles: load survives an unreadable main file and a failed index write", ProfileLoadFailures);
+        Run("Profiles: long names don't split an emoji; bank counts saturate", NamesAndBankLimits);
+        Run("Combat: one big tick == many small ones, for several fights", CombatTickSize);
+        Run("Completion: an item only the other quest answer gives leaves the log", CompletionMissedChoice);
+        Run("Searching many items banks each item once", SearchManyOnce);
+        Run("Offline: daily tasks done while away are in the report", OfflineDailies);
+        Run("Validate: talent tree layout and speed upgrade values", ValidateTreesAndSpeed);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -715,7 +730,7 @@ static class Tests
         var r = OfflineProgress.Apply(g, 3600);
         Check(r.StopReason == "Out of materials" && g.IsIdle && g.State.CurrentAction == null, "stopped while away");
         Check(r.Items["ore_iron"] == -10 && r.Items["bar_iron"] >= 10, "report shows ores used and bars made");
-        Check(r.SecondsSimulated < 3600, "stopped simulating early");
+        Check(r.SecondsSimulated == 3600, "the rest of the time still runs (Exchange, history), idle");
     }
 
     static void FileStorage()
@@ -1321,8 +1336,9 @@ static class Tests
 
         g.State.Bank.Add("flax", 5000);
         double before = g.ExchangeSellPrice("flax");
-        long expect = (long)Math.Floor(5000 * before);
-        Check(g.ExchangeSell("flax", 5000) == expect && g.State.Coins == expect && !g.State.Bank.Has("flax"), "sell at the current price");
+        long expect = g.ExchangeSellValue("flax", 5000);
+        Check(expect < 5000 * before && expect > 5000 * before * Exchange.MinPressureFactor, "a big sale moves its own price: " + expect);
+        Check(g.ExchangeSell("flax", 5000) == expect && g.State.Coins == expect && !g.State.Bank.Has("flax"), "sell for the quoted value");
         Check(g.ExchangeSellPrice("flax") < before * 0.95, "selling a lot pushes the price down");
 
         // Pressure fades through Tick, and round-trips through a save.
@@ -3920,6 +3936,19 @@ static class Tests
                 "melee_second_wind", "melee_second_wind", "melee_second_wind", "melee_second_wind" }) Check(x.LearnTalent(t, out why), t + ": " + why);
         }
         Check(Math.Abs(Talents.Bonus(content, r1.State, SkillIds.Melee, TalentEffect.Regen) - 1.0) < 1e-9 && Talents.Bonus(content, r0.State, SkillIds.Melee, TalentEffect.Regen) == 0, "second wind: +100% regen at rank 4");
+        // And it really heals twice as fast in a fight: same wound, half a second before anyone swings.
+        double[] healed = new double[2];
+        for (int k = 0; k < 2; k++)
+        {
+            var x = k == 0 ? r0 : r1;
+            PlayerHealth.Ensure(x.State);
+            PlayerHealth.Hurt(x.State, 50);
+            double hp = PlayerHealth.Current(x.State);
+            Check(x.StartCombat("chicken", out why), "fight: " + why);
+            x.Tick(0.5);
+            healed[k] = PlayerHealth.Current(x.State) - hp;
+        }
+        Check(healed[0] > 0 && Math.Abs(healed[1] / healed[0] - 2) < 1e-6, "second wind doubles regen in combat: " + healed[0] + " vs " + healed[1]);
     }
 
 
@@ -4081,5 +4110,337 @@ static class Tests
         var c3 = ContentDb.CreateDefault();
         c3.Skill("cooking").Ranks[1].WorkplaceId = null;
         Check(string.Join("\n", c3.Validate().ToArray()).Contains("cooking rank Practitioner"), "a practitioner needs a workplace");
+    }
+
+    // ---------------- Audit fixes ----------------
+
+    /// <summary>A time when the item is in supply and its market multiplier is at least minMult.</summary>
+    static DateTime MarketTime(string itemId, double minMult)
+    {
+        var t = T0;
+        while (Exchange.ShortageEnds(itemId, t) != null || Exchange.Multiplier(itemId, t) < minMult) t = t.AddMinutes(20);
+        return t;
+    }
+
+    static void ExchangeNoArbitrage()
+    {
+        foreach (var mult in new[] { 0.6, 0.95, 1.2, 1.45 })
+        {
+            var g = NewGame();
+            var at = MarketTime("flax", mult);
+            g.Now = () => at;
+            g.State.Bank.Add("coins", 10000000);
+            foreach (var n in new long[] { 1, 50, 500 })
+            {
+                long before = g.State.Coins;
+                long got = g.ExchangeBuy("flax", n);
+                g.ExchangeSell("flax", got);
+                Check(got == n && g.State.Coins < before, "round trip of " + n + " at x" + Exchange.Multiplier("flax", at).ToString("0.00") + " loses coins: " + (g.State.Coins - before));
+                g.Tick(Exchange.RestockSeconds * 2); // restock and let pressure fade
+                g.State.MarketUtc = at;
+            }
+        }
+        // One big sale is priced like many small ones.
+        var a = NewGame(); var b = NewGame();
+        var t = MarketTime("log_normal", 0.6);
+        a.Now = () => t; b.Now = () => t;
+        a.State.Bank.Add("log_normal", 100000); b.State.Bank.Add("log_normal", 100000);
+        long big = a.ExchangeSell("log_normal", 100000), small = 0;
+        for (int i = 0; i < 100; i++) small += b.ExchangeSell("log_normal", 1000);
+        Check(Math.Abs(big - small) <= 100, "one sale of 100k ~ 100 sales of 1k: " + big + " vs " + small);
+        Check(big < 100000 * content.Item("log_normal").SellValue * Exchange.Multiplier("log_normal", t) * 0.6, "a huge sale isn't paid at the opening price");
+        // Buying all you can afford never overspends.
+        var c = NewGame();
+        c.Now = () => t;
+        c.State.Bank.Add("coins", 1000);
+        long bought = c.ExchangeBuy("log_normal", 500);
+        Check(bought > 0 && c.State.Coins >= 0 && c.ExchangeBuyCost("log_normal", 1) > c.State.Coins || bought == 500, "buys the most it can afford: " + bought);
+    }
+
+    static void ExchangeClockBack()
+    {
+        var g = NewGame();
+        var high = MarketTime("ore_copper", 1.0);
+        g.Now = () => high;
+        g.Tick(1);
+        double price = g.ExchangeSellPrice("ore_copper");
+        var past = high.AddDays(-3);
+        g.Now = () => past;
+        g.Tick(1);
+        Check(g.MarketNow() == high && g.ExchangeSellPrice("ore_copper") == price, "the market doesn't go back with the clock");
+        Check(g.ExchangeShortageEnds("ore_copper") == Exchange.ShortageEnds("ore_copper", high), "nor do shortages");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.MarketUtc == high, "market time saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"marketUtc\"", "\"x\""));
+        Check(old.MarketUtc == old.ClockHighUtc, "older saves start the market at the clock mark");
+        g.Now = () => high.AddHours(1);
+        Check(g.MarketNow() == high.AddHours(1), "and it moves on with real time");
+    }
+
+    static void OfflineIdleExchange()
+    {
+        var g = NewGame();
+        var at = MarketTime("ore_copper", 0.6);
+        g.Now = () => at;
+        g.State.Bank.Add("coins", 1000000);
+        g.ExchangeBuy("ore_copper", Exchange.StockCap);
+        Check(g.ExchangeStock("ore_copper") == 0 && g.IsIdle, "sold out, idle");
+        g.Now = () => at.AddHours(6); // shortages follow the market clock; pick a window in supply below
+        var r = OfflineProgress.Apply(g, 6 * 3600);
+        Check(r.SecondsSimulated == 6 * 3600 && !r.HasAnything, "idle time runs, nothing to report");
+        Check(!g.State.ExchangeTaken.ContainsKey("ore_copper"), "restocked while away");
+        Check(!g.State.ExchangePressure.ContainsKey("ore_copper") || Math.Abs(g.State.ExchangePressure["ore_copper"]) < Exchange.StockCap / 4.0, "pressure faded while away");
+        Check(g.State.History != null, "history kept");
+    }
+
+    static void ClockWrongAhead()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var s = pm.Create("A");
+        double cap = GameRules.OfflineCapHours * 3600;
+        // The phone boots in 2038, the game loads and saves; then the clock is put right.
+        clock.Advance(TimeSpan.FromDays(365 * 12));
+        Check(OfflineProgress.Claim(s, clock.UtcNow) > cap, "the wrong clock looked like a long absence");
+        s.Daily.Day = Dailies.DayOf(clock.UtcNow);
+        s.Daily.LastLoginDay = s.Daily.Day;
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromDays(-365 * 12));
+        Check(OfflineProgress.Claim(s, clock.UtcNow) == 0, "clock back: nothing now");
+        Check(s.ClockDebtSeconds == cap && s.ClockHighUtc == clock.UtcNow, "owes what the jump could have earned (the cap), mark moved back");
+        Check(s.Daily.Day == Dailies.DayOf(clock.UtcNow), "daily tasks roll again tomorrow, not in 2038");
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(30));
+        Check(Math.Abs(OfflineProgress.Claim(s, clock.UtcNow) - (30 * 3600 - cap)) < 1e-6, "the debt is paid from the next absence");
+        Check(s.ClockDebtSeconds == 0, "then it's gone");
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(2));
+        Check(Math.Abs(OfflineProgress.Claim(s, clock.UtcNow) - 7200) < 1e-6, "back to normal");
+        // Forward and back again still can't be repeated for more time.
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(10));
+        double gained = OfflineProgress.Claim(s, clock.UtcNow);
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(-10));
+        OfflineProgress.Claim(s, clock.UtcNow);
+        pm.Save(s);
+        clock.Advance(TimeSpan.FromHours(10));
+        Check(gained == 36000 && OfflineProgress.Claim(s, clock.UtcNow) == 0, "the same jump again earns nothing");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.ClockDebtSeconds == s.ClockDebtSeconds, "debt saved");
+    }
+
+    static void SaveStampsTicked()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var s = pm.Create("A");
+        clock.Advance(TimeSpan.FromHours(3)); // minimised: only 10 minutes were ticked
+        pm.Save(s, T0.AddMinutes(10));
+        Check(s.LastSavedUtc == T0.AddMinutes(10), "stamped with the ticked time");
+        Check(Math.Abs(OfflineProgress.Claim(s, clock.UtcNow) - (3 * 3600 - 600)) < 1e-6, "the rest is owed at the next load");
+        pm.Save(s, clock.UtcNow.AddHours(1));
+        Check(s.LastSavedUtc == clock.UtcNow, "never stamped in the future");
+    }
+
+    static string ForemanCombatRun(double step, double total)
+    {
+        var g = NewGame(5);
+        var s = g.State;
+        s.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(25);
+        s.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(12);
+        s.Skill("foraging").Xp = XpTable.XpForLevel(99);
+        s.Upgrades["foraging_foreman"] = 1;
+        string why;
+        Check(g.AssignForeman("foraging", "berry_bush", out why), "assign: " + why);
+        g.SetFood("wild_berries");
+        Check(g.StartCombat("bandit", out why), "fight: " + why);
+        for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
+        return "kills " + s.Stats.Get(Stat.Kills("bandit")) + " deaths " + s.Stats.Get(Stat.Deaths) + " eaten " + s.Stats.Get(Stat.FoodEaten)
+            + " berries " + s.Bank.Count("wild_berries");
+    }
+
+    static void ForemanCombatTickSize()
+    {
+        string small = ForemanCombatRun(0.05, 600), chunk = ForemanCombatRun(60, 600), one = ForemanCombatRun(600, 600);
+        Check(small == chunk && chunk == one, "same fight: " + small + " | " + chunk + " | " + one);
+    }
+
+    static string ForemanRecipeRun(double step, double total)
+    {
+        var g = NewGame(7);
+        var s = g.State;
+        s.Skill("fishing").Xp = XpTable.XpForLevel(99);
+        s.Upgrades["fishing_foreman"] = 1;
+        string why;
+        Check(g.AssignForeman("fishing", "spot_shrimp", out why), "assign: " + why);
+        s.Bank.Add("raw_shrimp", 10); // lasts past the foreman's first trip, which must land in time to be cooked
+        Check(g.StartSkill("cooking", "cook_shrimp", out why), "cook: " + why);
+        for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
+        return "cooked " + s.Stats.Get(Stat.ItemGained("shrimp")) + " raw " + s.Bank.Count("raw_shrimp") + " idle " + g.IsIdle;
+    }
+
+    static void ForemanRecipeTickSize()
+    {
+        string small = ForemanRecipeRun(0.05, 900), chunk = ForemanRecipeRun(60, 900), one = ForemanRecipeRun(900, 900);
+        Check(small == chunk && chunk == one, "same cooking: " + small + " | " + chunk + " | " + one);
+    }
+
+    static void ProfileCopiedFile()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var a = pm.Create("A");
+        store.Files["profile_" + a.ProfileId + "_backup"] = store.Files["profile_" + a.ProfileId]; // copied by hand
+        store.Files.Remove("index");
+        var pm2 = new ProfileManager(store, content, clock);
+        Check(pm2.List().Count == 2, "the copy is listed as its own profile: " + pm2.List().Count);
+        var copy = pm2.Load(a.ProfileId + "_backup");
+        Check(copy.ProfileId == a.ProfileId + "_backup", "the copy loads under its file's id");
+        copy.ProfileName = "Copy";
+        pm2.Save(copy);
+        Check(pm2.Load(a.ProfileId).ProfileName == "A", "saving the copy leaves the original alone");
+        pm2.Delete(a.ProfileId + "_backup");
+        var pm3 = new ProfileManager(store, content, clock);
+        Check(pm3.List().Count == 1 && pm3.List()[0].Id == a.ProfileId, "deleted for good");
+    }
+
+    sealed class FlakyStorage : ISaveStorage
+    {
+        public readonly MemorySaveStorage Inner = new MemorySaveStorage();
+        public string FailRead, FailWrite;
+        public bool Exists(string key) { return Inner.Exists(key); }
+        public string Read(string key) { if (key == FailRead) throw new IOException("bad sector"); return Inner.Read(key); }
+        public string ReadBackup(string key) { return Inner.ReadBackup(key); }
+        public void Write(string key, string text) { if (key == FailWrite) throw new IOException("disk full"); Inner.Write(key, text); }
+        public void Quarantine(string key) { Inner.Quarantine(key); }
+        public void Delete(string key) { Inner.Delete(key); }
+        public IEnumerable<string> Keys() { return Inner.Keys(); }
+    }
+
+    static void ProfileLoadFailures()
+    {
+        var store = new FlakyStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var a = pm.Create("A");
+        pm.Save(a); // now there's a backup
+        store.FailRead = "profile_" + a.ProfileId;
+        var back = pm.Load(a.ProfileId);
+        Check(back != null && back.ProfileName == "A" && pm.LoadWarning != null, "an unreadable main file falls back to the backup");
+        store.FailRead = null;
+        pm.LoadWarning = null;
+        store.FailWrite = "index";
+        Check(pm.Load(a.ProfileId).ProfileName == "A", "a failed index write doesn't stop the load");
+    }
+
+    static void NamesAndBankLimits()
+    {
+        var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0));
+        var name = new string('a', 23) + "\U0001F600"; // the emoji's two halves sit at 23 and 24
+        var p = pm.Create(name);
+        Check(p.ProfileName == new string('a', 23), "cut before the emoji, not through it: " + p.ProfileName.Length);
+        var bank = new Bank();
+        bank.Add("x", long.MaxValue - 5);
+        bank.Add("x", 100);
+        Check(bank.Count("x") == long.MaxValue, "counts saturate instead of wrapping negative");
+    }
+
+    static string FightRun(string monster, double step, double total, bool food)
+    {
+        var g = NewGame(11);
+        var s = g.State;
+        s.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
+        s.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(20);
+        if (food) { s.Bank.Add("wild_berries", 20); g.SetFood("wild_berries"); }
+        string why;
+        Check(g.StartCombat(monster, out why), "fight " + monster + ": " + why);
+        for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
+        return "kills " + s.Stats.Get(Stat.Kills(monster)) + " deaths " + s.Stats.Get(Stat.Deaths) + " eaten " + s.Stats.Get(Stat.FoodEaten)
+            + " hp " + PlayerHealth.Current(s).ToString("0.000") + " xp " + s.Skill(SkillIds.Melee).Xp.ToString("0.000");
+    }
+
+    static void CombatTickSize()
+    {
+        foreach (var m in new[] { "chicken", "goblin", "bandit" })
+            foreach (var food in new[] { false, true })
+            {
+                string a = FightRun(m, 0.05, 600, food), b = FightRun(m, 60, 600, food), c = FightRun(m, 600, 600, food);
+                Check(a == b && b == c, m + (food ? " with food" : "") + ": " + a + " | " + b + " | " + c);
+            }
+    }
+
+    static void CompletionMissedChoice()
+    {
+        var g = NewGame();
+        var s = g.State;
+        string item = "lamplighter_lantern";
+        QuestDef quest = null;
+        QuestChoice keep = null, other = null;
+        foreach (var q in content.QuestList)
+            foreach (var st in q.Steps)
+                foreach (var ch in st.Choices)
+                    if (ch.Reward.Items.Exists(i => i.ItemId == item)) { quest = q; keep = ch; foreach (var o in st.Choices) if (o != ch) other = o; }
+        Check(quest != null && other != null, "the lantern is a quest answer's reward");
+        int total = Completion.Of(content, s).Items.Total;
+        Check(!Completion.Missed(content, s, item), "not missed before choosing");
+        s.Quests[quest.Id] = new QuestProgress { Choice = other.Id };
+        Check(Completion.Missed(content, s, item) && Completion.Of(content, s).Items.Total == total - 1, "the other answer: left out of the log");
+        s.Quests[quest.Id].Choice = keep.Id;
+        Check(!Completion.Missed(content, s, item) && Completion.Of(content, s).Items.Total == total, "chosen: still to find");
+        Check(!Completion.Missed(content, s, "log_normal"), "ordinary items are never missed");
+    }
+
+    static void SearchManyOnce()
+    {
+        string nest = null;
+        foreach (var it in content.ItemList) if (it.Contents != null && it.Contents.Count > 0) { nest = it.Id; break; }
+        Check(nest != null, "a searchable item exists");
+        var g = NewGame();
+        g.State.Bank.Add(nest, 200000);
+        int events = 0;
+        g.ItemGained += (id, n) => events++;
+        var gained = new List<ItemStack>();
+        long n2 = g.SearchItem(nest, 200000, gained);
+        Check(n2 == 200000 && events == gained.Count && events <= content.Item(nest).Contents.Count, "one gain per item: " + events);
+        long sum = 0;
+        foreach (var st in gained) { sum += st.Count; Check(g.State.Bank.Count(st.ItemId) == st.Count, st.ItemId + " banked"); }
+        Check(sum > 0, "something came out");
+    }
+
+    static void OfflineDailies()
+    {
+        var g = NewGame();
+        g.Now = () => T0;
+        g.CheckDailies();
+        // Today's tasks: one ten-minute Woodcutting task, done while away.
+        g.State.Daily.Tasks.Clear();
+        g.State.Daily.Tasks.Add(new DailyTask { Kind = DailyKind.Train, SkillId = "woodcutting", Amount = 600,
+            Baseline = g.State.Stats.Get(Stat.SkillSeconds("woodcutting")) });
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        var r = OfflineProgress.Apply(g, 3600);
+        Check(g.State.Daily.Tasks[0].Complete(g.State) && g.State.Daily.Tasks[0].Announced, "done while away");
+        Check(r.DailyTasks.Count == 1 && r.DailyTasks[0] == g.State.Daily.Tasks[0] && r.HasAnything, "and in the report");
+    }
+
+    static void ValidateTreesAndSpeed()
+    {
+        var c = ContentDb.CreateDefault();
+        var t = c.TalentsFor(SkillIds.Melee).Find(x => x.Row == 2);
+        t.Requires = null;
+        var errs = string.Join("\n", c.Validate().ToArray());
+        Check(errs.Contains(t.Id + ": a talent below the top row requires the one above it"), "a lower talent with no requirement");
+        var c2 = ContentDb.CreateDefault();
+        var t2 = c2.TalentsFor(SkillIds.Melee).Find(x => x.Row == 1 && x.Col == 0);
+        t2.Requires = c2.TalentsFor(SkillIds.Melee).Find(x => x.Row == 0 && x.Col == 1).Id;
+        Check(string.Join("\n", c2.Validate().ToArray()).Contains(t2.Id + ": must require the talent directly above it"), "a requirement in another column");
+        var c3 = ContentDb.CreateDefault();
+        var u = c3.UpgradeList.Find(x => x.Kind == UpgradeKind.Efficiency);
+        u.Value = -0.5;
+        Check(string.Join("\n", c3.Validate().ToArray()).Contains(u.Id + ": Efficiency value per level must be > 0"), "negative speed upgrade");
     }
 }

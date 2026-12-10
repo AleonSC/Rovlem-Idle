@@ -649,6 +649,8 @@ namespace Rovlem.Unity.UI
 
         void SellAllClicked()
         {
+            // A double-click mustn't answer its own "Sure?": the confirming click has to come a moment later.
+            if (Settings.ConfirmSellAll && confirmUntil > 0 && Ui.TooSoon(confirmUntil - 4f)) return;
             if (Settings.ConfirmSellAll && confirmUntil < 0)
             {
                 confirmUntil = Time.unscaledTime + 4f;

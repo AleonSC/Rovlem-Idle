@@ -140,6 +140,7 @@ namespace Rovlem.Unity.UI
                 treeCard.Add(tree);
                 scroll.Add(treeCard);
                 game.EquipmentChanged += RedrawTree;
+                game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
             Root.Add(scroll);
 
@@ -179,7 +180,7 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
-            if (tree != null) game.EquipmentChanged -= RedrawTree;
+            if (tree != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
             scene.Unbind();
         }
 

@@ -8,6 +8,8 @@ namespace Rovlem
     /// A price is the item's SellValue times a market multiplier that drifts with time, times a pressure factor
     /// from the player's own trades (selling pushes it down, buying up; it fades back over time).
     /// The multiplier is a pure function of item id and time, so offline catch-up and reloads see the same prices.
+    /// Game reads it at <see cref="GameState.MarketUtc"/>, which never goes back, so turning the clock back can't
+    /// return to an old price.
     /// </summary>
     public static class Exchange
     {
@@ -90,6 +92,50 @@ namespace Rovlem
         public static double BuyPrice(ItemDef item, DateTime utc, double pressure)
         {
             return Math.Max(item.SellValue * (1 + Spread), SellPrice(item, utc, pressure) * (1 + Spread));
+        }
+
+        /// <summary>
+        /// Coins for selling count units in one go, starting at pressure: each unit sells at the price the units
+        /// before it left, so one big sale moves the price as much as many small ones (fractional; totals round down).
+        /// </summary>
+        public static double SellTotal(ItemDef item, DateTime utc, double pressure, long count)
+        {
+            if (count <= 0) return 0;
+            return item.SellValue * Multiplier(item.Id, utc) * FactorIntegral(pressure, pressure + count);
+        }
+
+        /// <summary>
+        /// Coins for buying count units in one go, starting at pressure: each unit costs what the units before it left.
+        /// Selling the same units straight back always returns less, so buying and selling can't make coins on its own
+        /// (fractional; totals round up).
+        /// </summary>
+        public static double BuyTotal(ItemDef item, DateTime utc, double pressure, long count)
+        {
+            if (count <= 0) return 0;
+            double m = Multiplier(item.Id, utc);
+            double a = pressure - count, b = pressure;
+            // The unit price is max(SellValue, SellValue * m * factor) * (1 + Spread); m * factor >= 1 up to x = U ln m.
+            double edge = m * MaxPressureFactor < 1 ? double.NegativeInfinity
+                : m * MinPressureFactor >= 1 ? double.PositiveInfinity
+                : PressureUnits * Math.Log(m);
+            double marketTo = Math.Min(b, edge), floorFrom = Math.Max(a, edge);
+            double units = (marketTo > a ? m * FactorIntegral(a, marketTo) : 0) + (b > floorFrom ? b - floorFrom : 0);
+            return item.SellValue * (1 + Spread) * units;
+        }
+
+        /// <summary>Integral of <see cref="PressureFactor"/> over pressure from a to b (a &lt;= b).</summary>
+        public static double FactorIntegral(double a, double b)
+        {
+            return b <= a ? 0 : FactorAntiderivative(b) - FactorAntiderivative(a);
+        }
+
+        static double FactorAntiderivative(double x)
+        {
+            double hiEdge = -PressureUnits * Math.Log(MaxPressureFactor); // below: the factor is capped at the max
+            double loEdge = -PressureUnits * Math.Log(MinPressureFactor); // above: the factor is held at the min
+            if (x <= hiEdge) return MaxPressureFactor * (x - hiEdge) - PressureUnits * MaxPressureFactor;
+            if (x >= loEdge) return MinPressureFactor * (x - loEdge) - PressureUnits * MinPressureFactor;
+            return -PressureUnits * Math.Exp(-x / PressureUnits);
         }
 
         /// <summary>Pressure left after dt seconds.</summary>

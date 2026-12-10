@@ -89,7 +89,8 @@ namespace Rovlem.Save
         {
             var state = Read(id);
             LastProfileId = id;
-            WriteIndex();
+            // Only remembers the last played profile: a failed write (disk full) mustn't stop a readable profile opening.
+            try { WriteIndex(); } catch (Exception) { }
             return state;
         }
 
@@ -97,7 +98,10 @@ namespace Rovlem.Save
         GameState Read(string id)
         {
             string key = ProfilePrefix + id;
-            string mainText = storage.Read(key);
+            string mainText = null;
+            bool mainFailed = false;
+            try { mainText = storage.Read(key); }
+            catch (Exception) { mainFailed = true; } // unreadable file (permissions, bad sector): try the backup
             GameState state = null;
             try { if (mainText != null) state = SaveSerializer.FromJson(mainText); }
             catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
@@ -107,19 +111,27 @@ namespace Rovlem.Save
                 try { state = TryParse(storage.ReadBackup(key)); }
                 catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
                 if (state == null) throw new InvalidOperationException("Profile " + id + " could not be read");
-                if (mainText != null)
+                if (mainText != null || mainFailed)
                 {
-                    storage.Quarantine(key);
+                    if (mainText != null) storage.Quarantine(key);
                     LoadWarning = "Your latest save was damaged, so the previous save was loaded. A little progress may be lost.";
                 }
             }
+            // The file name is the profile's id: a copy of another profile's file (a backup, a cloud-sync duplicate)
+            // becomes a profile of its own instead of shadowing the original.
+            state.ProfileId = id;
             return state;
         }
 
-        /// <summary>Stamps LastSavedUtc (the offline-progress anchor) and writes the profile + index.</summary>
-        public void Save(GameState state)
+        /// <summary>
+        /// Stamps LastSavedUtc (the offline-progress anchor) and writes the profile + index. simulatedTo is how far
+        /// the game has actually ticked (default now): time after it, such as a minimised window that stopped
+        /// updating, is still owed as offline time at the next load.
+        /// </summary>
+        public void Save(GameState state, DateTime? simulatedTo = null)
         {
-            state.LastSavedUtc = clock.UtcNow;
+            var now = clock.UtcNow;
+            state.LastSavedUtc = simulatedTo.HasValue && simulatedTo.Value < now ? simulatedTo.Value : now;
             if (state.LastSavedUtc > state.ClockHighUtc) state.ClockHighUtc = state.LastSavedUtc;
             storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state));
             Upsert(Summarize(state));
@@ -182,7 +194,7 @@ namespace Rovlem.Save
             var lastSaved = state.LastSavedUtc;
             state.ProfileId = Guid.NewGuid().ToString("N");
             var baseName = CleanName(state.ProfileName);
-            if (baseName.Length > 13) baseName = baseName.Substring(0, 13).Trim();
+            if (baseName.Length > 13) baseName = Cut(baseName, 13).Trim();
             state.ProfileName = baseName + " (imported)";
             storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state));
             var sum = Summarize(state);
@@ -198,7 +210,15 @@ namespace Rovlem.Save
         {
             name = (name ?? "").Trim();
             if (name.Length == 0) name = "Player";
-            return name.Length > 24 ? name.Substring(0, 24) : name;
+            return name.Length > 24 ? Cut(name, 24) : name;
+        }
+
+        /// <summary>The first n chars, without splitting an emoji (a surrogate pair) in two.</summary>
+        static string Cut(string s, int n)
+        {
+            if (s.Length <= n) return s;
+            if (n > 0 && char.IsHighSurrogate(s[n - 1])) n--;
+            return s.Substring(0, n);
         }
 
         static GameState TryParse(string json)
@@ -325,7 +345,10 @@ namespace Rovlem.Save
             GameState state;
             try { state = TryParse(storage.Read(key)) ?? TryParse(storage.ReadBackup(key)); }
             catch (SaveTooNewException) { state = null; } // listed again once the index or game is updated
-            if (state != null) Upsert(Summarize(state));
+            catch (Exception) { state = null; } // unreadable file: skip it rather than fail the whole list
+            if (state == null) return;
+            state.ProfileId = key.Substring(ProfilePrefix.Length); // the file decides the id (see Read)
+            Upsert(Summarize(state));
         }
 
         void WriteIndex()

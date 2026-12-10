@@ -111,14 +111,12 @@ namespace Rovlem.Unity.UI
             Root.RegisterCallback<ClickEvent>(e => ClickScene());
             game.CombatHit += OnHit;
             game.MonsterKilled += OnKilled;
-            game.State.Bank.Changed += OnBank;
         }
 
         public override void Unbind()
         {
             game.CombatHit -= OnHit;
             game.MonsterKilled -= OnKilled;
-            game.State.Bank.Changed -= OnBank;
         }
 
         static VisualElement Plate(string side, out Label name, out Label hpText, out Bar hp, out Bar swing, string hpTone, string swingTone)
@@ -175,16 +173,13 @@ namespace Rovlem.Unity.UI
             });
         }
 
-        // Drops land in the bank just before MonsterKilled: collect this frame's gains and pop them on the kill.
-        void OnBank(string itemId, long delta)
-        {
-            if (game.IsSimulating || delta <= 0 || !(game.CurrentAction is CombatAction)) return;
-            if (gained.Count < 8) gained.Add(new ItemStack(itemId, delta));
-        }
-
         void OnKilled(string killed)
         {
-            if (game.IsSimulating || Root.panel == null) { gained.Clear(); return; }
+            if (game.IsSimulating || Root.panel == null) return;
+            // Only the kill's own drops pop (not coins from a sale or a nest search during the fight).
+            gained.Clear();
+            var ca = game.CurrentAction as CombatAction;
+            if (ca != null) gained.AddRange(ca.LastLoot);
             // The killing blow is still travelling: fall once it lands.
             UiRoot.After(pTravel, () => { if (Root.panel != null) SetMonster(MonsterState.Death); });
             for (int i = 0; i < gained.Count && i < 3; i++)

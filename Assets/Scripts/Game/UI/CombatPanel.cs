@@ -324,10 +324,14 @@ namespace Rovlem.Unity.UI
             }
         }
 
+        float fightClicked = -1;
+
         void StartFight(MonsterDef m)
         {
             var ca = game.CurrentAction as CombatAction;
-            if (ca != null && ca.Monster == m) { game.StopAction(); return; }
+            // The second click of a double-click on Fight mustn't retreat from the fight the first one started.
+            if (ca != null && ca.Monster == m) { if (!Ui.TooSoon(fightClicked)) game.StopAction(); return; }
+            fightClicked = UnityEngine.Time.unscaledTime;
             // A locked monster's button explains why instead of starting.
             string reason;
             if (!game.StartCombat(m.Id, out reason)) toasts.Show(reason, "toast-danger");

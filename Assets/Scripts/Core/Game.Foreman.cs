@@ -161,14 +161,39 @@ namespace Rovlem
             }
         }
 
+        /// <summary>A trip this close to done counts as done, so a tick cut exactly at the trip (with rounding) lands it.</summary>
+        const double TripSlack = 1e-9;
+
+        /// <summary>
+        /// Seconds until the next foreman trip lands or a foreman's overtime runs out (their speed changes), with
+        /// busySkill's foreman resting. Tick stops the action there so everything happens in time order.
+        /// </summary>
+        double TimeToForemanEvent(string busySkill)
+        {
+            double best = double.MaxValue;
+            if (State.Foremen.Count == 0) return best;
+            foreach (var kv in State.Foremen)
+            {
+                if (kv.Key == busySkill) continue;
+                var node = ForemanJob(kv.Key);
+                if (node == null) continue;
+                double trip = ForemanSeconds(node);
+                if (trip <= 0) continue;
+                best = Math.Min(best, Math.Max(TripSlack, trip - kv.Value.Timer));
+                double overtime = State.OvertimeLeft(kv.Key);
+                if (overtime > 0 && Boosts(kv.Key).Hired > 0) best = Math.Min(best, Math.Max(TripSlack, overtime / GameRules.ForemanRate));
+            }
+            return best;
+        }
+
         void RunForeman(NodeDef node, ForemanState f, double dt)
         {
             double trip = ForemanSeconds(node);
             if (trip <= 0) return;
             f.Timer += dt;
-            while (f.Timer >= trip)
+            while (f.Timer >= trip - TripSlack)
             {
-                f.Timer -= trip;
+                f.Timer = Math.Max(0, f.Timer - trip);
                 ForemanTrip(node);
             }
         }
@@ -179,12 +204,12 @@ namespace Rovlem
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id };
             int mastery = State.Skill(node.SkillId).MasteryLevel(node.Id);
             var forage = node.Forage;
-            if (forage != null && forage.Clean(mastery) < 1) info.Junk = Rng.NextDouble() < forage.Junk(mastery);
-            if (info.Junk) RollDrops(new[] { new Drop(forage.JunkItemId) }, 1, info.Gained);
+            if (forage != null && forage.Clean(mastery) < 1) info.Junk = ForemanRng.NextDouble() < forage.Junk(mastery);
+            if (info.Junk) RollDrops(new[] { new Drop(forage.JunkItemId) }, 1, info.Gained, ForemanRng);
             else
             {
-                info.Doubled = Rng.NextDouble() < DoubleChance(node);
-                RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained);
+                info.Doubled = ForemanRng.NextDouble() < DoubleChance(node);
+                RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained, ForemanRng);
             }
             State.Stats.Add(Stat.ForemanTrips(node.SkillId), 1);
             State.Stats.Add(Stat.ForemanTripsTotal, 1);

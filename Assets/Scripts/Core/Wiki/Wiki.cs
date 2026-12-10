@@ -443,6 +443,28 @@ namespace Rovlem
                 if (box.Contents != null)
                     foreach (var d in box.Contents)
                         if (d.ItemId == it.Id) from.Add("Searching a " + box.Name, DropText(d) + "  ·  from the bank", Find(WikiKind.Item, box.Id));
+            foreach (var q in c.QuestList)
+            {
+                var ql = Find(WikiKind.Quest, q.Id);
+                int qTone = Quests.IsDone(st, q.Id) ? ToneGood : 0;
+                foreach (var i in q.Reward.Items)
+                    if (i.ItemId == it.Id) from.Add("Quest: " + q.Name, Format.Whole(i.Count) + "x  ·  reward for finishing it", ql, qTone);
+                var qp = Quests.Progress(st, q.Id);
+                foreach (var step in q.Steps)
+                {
+                    foreach (var ch in step.Choices)
+                        foreach (var i in ch.Reward.Items)
+                            if (i.ItemId == it.Id)
+                                from.Add("Quest: " + q.Name, Format.Whole(i.Count) + "x  ·  only if you choose \"" + ch.Label + "\"", ql,
+                                    qp != null && qp.Choice != null ? (qp.Choice == ch.Id ? ToneGood : ToneBad) : 0);
+                    if (step.Boss != null)
+                        foreach (var d in step.Boss.Drops)
+                            if (d.ItemId == it.Id) from.Add("Quest: " + q.Name, "dropped by " + step.Boss.Name + "  ·  " + DropText(d), ql, qTone);
+                    if (step.Node != null)
+                        foreach (var qo in step.Node.Outputs)
+                            if (qo.ItemId == it.Id) from.Add("Quest: " + q.Name, step.Node.Name + "  ·  " + DropText(qo), ql, qTone);
+                }
+            }
             if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
             if (from.Lines.Count > 0) p.Sections.Add(from);
 
@@ -472,6 +494,17 @@ namespace Rovlem
                     if (r.WorkplaceId == it.Id)
                         uses.Add(s.Name + ": become " + r.Name, "used up to claim the rank  ·  " + s.Name + " Lv " + r.Level, Find(WikiKind.Skill, s.Id),
                             Ranks.Of(st, s.Id) >= r.Index ? ToneGood : 0);
+            foreach (var q in c.QuestList)
+                foreach (var step in q.Steps)
+                {
+                    var ql = Find(WikiKind.Quest, q.Id);
+                    int qTone = Quests.IsDone(st, q.Id) ? ToneGood : 0;
+                    foreach (var i in step.Items)
+                        if (i.ItemId == it.Id) uses.Add("Quest: " + q.Name, "hand in " + Format.Whole(i.Count) + "  ·  " + step.Objective, ql, qTone);
+                    if (step.Node != null)
+                        foreach (var i in step.Node.Inputs)
+                            if (i.ItemId == it.Id) uses.Add("Quest: " + q.Name, "needs " + i.Count + " per action at " + step.Node.Name + "  ·  " + step.Count + " actions", ql, qTone);
+                }
             if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);

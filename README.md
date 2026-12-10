@@ -98,17 +98,26 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
   SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so
   offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
+  A trade is priced along the pressure curve (`Exchange.SellTotal`/`BuyTotal`): each unit at the price the ones
+  before it left, so one big sale moves the price like many small ones and buying then selling back always loses.
+  Prices read `Game.MarketNow()`: the clock, but never before `GameState.MarketUtc` (the latest time the market has
+  shown, saved as `"marketUtc"`), so setting the clock back can't return to an old price.
   Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
   don't count as obtained. Saved as `"exchange"` (pressure only; additive). The panel shows a 24h price chart.
   **Stock**: at most `Exchange.StockCap` (500) of each item is on sale; what you buy refills over
   `RestockSeconds` (4h) in `Tick` (saved as `"exchangeTaken"`, additive). In each 3h window an item has a 12% chance
   of a **shortage** (none to buy, selling still works), a pure function of item and time like prices.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
-- **Offline**: on load or resume, the saved action runs for the time since the last save, through the same code as
-  live play, so offline and online give the same results. Dates (daily reset, achievement and pet dates) follow
-  simulated time. Time counts from the latest clock any save has seen (`ClockHighUtc`), so setting the clock
-  forward and back can't be repeated. A frame longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is
-  run as offline time too.
+- **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks, the
+  same code as live play, so offline and online give the same results (idle time too: the Exchange restocks,
+  foremen gather, history moves on). Dates (daily reset, achievement and pet dates) follow simulated time.
+  `OfflineProgress.Claim` counts from the latest clock any save has seen (`ClockHighUtc`). If the clock is now
+  behind that mark it went back: the mark moves back to now (a phone that booted in 2038 can't stop offline time for
+  years) and what the jump could have earned (at most the cap) is owed (`ClockDebtSeconds`, saved as `"clockDebt"`)
+  and paid from the next absences, so forward-and-back still can't be repeated. Saves stamp the time actually
+  ticked (`GameRunner`), not the clock, so time that never ran (a minimised window) is owed at the next load. A frame
+  longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. Daily tasks finished
+  while away are listed in the report.
 - **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
   of training whatever the node, and can only drop once. Combat attacks roll for the style skill's pet and the
   Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
@@ -234,8 +243,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
     mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
-    time each action step ran, so big ticks match small ones; offline catch-up also runs while idle if a foreman
-    works. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
+    time each action step ran, and `Game.Tick` stops the action at each foreman trip (`TimeToForemanEvent`) so what
+    they bring is banked at the right moment; they roll on their own `Game.ForemanRng`. So big ticks match small
+    ones, even when a foreman feeds your food or a recipe. Saved as `"foremen"` (additive): node + trip timer per skill. The node card shows "FOREMAN"; the offline
     report counts trips. Work scene: while the foreman works and you're elsewhere, they stand in your place with a
     clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
     and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
@@ -263,7 +273,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
   Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
-  repeated for fresh tasks.
+  repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're

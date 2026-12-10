@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Rovlem
 {
@@ -250,7 +251,8 @@ namespace Rovlem
                 double twice = Talents.Bonus(c, st, style, TalentEffect.Loot);
                 bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
                 if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
-                Game.RollDrops(Monster.Drops, doubled ? 2 : 1, null);
+                LastLoot.Clear();
+                Game.RollDrops(Monster.Drops, doubled ? 2 : 1, LastLoot);
                 st.Stats.Add(Stat.Kills(Monster.Id), 1);
                 Game.SpendTotem(TotemKind.Combat);
                 Kills++;
@@ -258,6 +260,9 @@ namespace Rovlem
                 respawnTimer = GameRules.MonsterRespawnSeconds;
             }
         }
+
+        /// <summary>What the last kill dropped (filled before MonsterKilled fires), for the scene's loot pops.</summary>
+        public readonly List<ItemStack> LastLoot = new List<ItemStack>();
 
         void MonsterAttack()
         {

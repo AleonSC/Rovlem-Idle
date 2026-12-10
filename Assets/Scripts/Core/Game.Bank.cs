@@ -26,9 +26,28 @@ namespace Rovlem
             if (CanSearchItem(itemId) != null || count <= 0) return 0;
             count = Math.Min(count, State.Bank.Count(itemId));
             if (count <= 0 || State.Bank.Take(itemId, count) != count) return 0;
-            var rolled = new List<ItemStack>();
             var contents = Content.Item(itemId).Contents;
-            for (long i = 0; i < count; i++) RollDrops(contents, 1, rolled);
+            // Roll every one, but bank (and announce) each item once with its total: searching a million nests
+            // mustn't raise a million gain events.
+            var totals = new Dictionary<string, long>();
+            var order = new List<string>();
+            for (long i = 0; i < count; i++)
+                for (int k = 0; k < contents.Count; k++)
+                {
+                    var d = contents[k];
+                    if (d.Chance < 1 && Rng.NextDouble() >= d.Chance) continue;
+                    long n = Rng.Range(d.Min, d.Max);
+                    if (n <= 0) continue;
+                    long had;
+                    if (!totals.TryGetValue(d.ItemId, out had)) order.Add(d.ItemId);
+                    totals[d.ItemId] = had + n;
+                }
+            var rolled = new List<ItemStack>();
+            foreach (var id in order)
+            {
+                GainItem(id, totals[id]);
+                rolled.Add(new ItemStack(id, totals[id]));
+            }
             State.Stats.Add(Stat.ItemSearched(itemId), count);
             if (gained != null)
                 foreach (var st in rolled)

@@ -44,7 +44,7 @@ namespace Rovlem.Unity.UI
             var header = Ui.Header(Art.Badge(Art.Skill("queue"), "Queue", "tone-gold"), "Action queue",
                 "Plan up to 24 hours of actions; each runs for its time, then the next starts. Works offline.");
             var btns = Ui.Div("row", "queue-buttons");
-            startBtn = Ui.Btn("Start queue", () => { game.StartQueue(); dirty = true; }, "btn-primary", "btn-small");
+            startBtn = Ui.Btn("Start queue", StartClicked, "btn-primary", "btn-small");
             pauseBtn = Ui.Btn("Pause", () => { game.PauseQueue(); dirty = true; }, "btn-secondary", "btn-small");
             clearBtn = Ui.Btn("Clear", () => { game.ClearQueue(); dirty = true; }, "btn-ghost", "btn-small");
             btns.Add(startBtn);
@@ -111,6 +111,17 @@ namespace Rovlem.Unity.UI
                 case QueueLimit.Level: return time + "  ·  level " + game.State.Level(q.SkillId) + " / " + q.Amount;
                 default: return time;
             }
+        }
+
+        float startClicked = -1;
+
+        /// <summary>Start, or Skip once running: a double-click on Start mustn't skip (and drop) the first step.</summary>
+        void StartClicked()
+        {
+            if (game.State.QueueActive != null && Ui.TooSoon(startClicked)) return;
+            startClicked = Time.unscaledTime;
+            game.StartQueue();
+            dirty = true;
         }
 
         void Build()

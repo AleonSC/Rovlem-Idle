@@ -192,6 +192,11 @@ namespace Rovlem.Unity.UI
                     body.Add(row);
                 }
             }
+            if (r.DailyTasks.Count > 0)
+            {
+                body.Add(Ui.Text("Daily tasks done", "modal-section"));
+                foreach (var t in r.DailyTasks) body.Add(Ui.Text(t.Describe(c), "report-line", "good-text"));
+            }
             if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
             foreach (var kv in r.ForemanTrips)
                 body.Add(Ui.Text(c.Skill(kv.Key).Name + " " + c.Skill(kv.Key).ForemanWord + ": " + Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips"), "report-line"));

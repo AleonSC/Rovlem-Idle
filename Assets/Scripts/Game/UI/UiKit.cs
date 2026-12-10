@@ -9,6 +9,17 @@ namespace Rovlem.Unity.UI
     /// <summary>Small builders so screens read like layout, plus change-only setters (no per-frame churn).</summary>
     public static class Ui
     {
+        /// <summary>A second click this soon after the first is part of a double-click. Buttons whose meaning
+        /// changes when clicked (Fight becomes retreat, Start becomes Skip, Sell becomes Sure?) ignore it.</summary>
+        public const float DoubleClickSeconds = 0.5f;
+
+        /// <summary>True if this click is the second half of a double-click on a button that just changed meaning;
+        /// <paramref name="lastClick"/> remembers the click that changed it.</summary>
+        public static bool TooSoon(float lastClick)
+        {
+            return Time.unscaledTime - lastClick < DoubleClickSeconds;
+        }
+
         public static VisualElement Div(params string[] classes)
         {
             var e = new VisualElement();

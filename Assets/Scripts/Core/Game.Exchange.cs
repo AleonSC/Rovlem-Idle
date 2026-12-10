@@ -29,34 +29,49 @@ namespace Rovlem
         }
 
         /// <summary>When the item's current shortage ends, or null if it's in supply.</summary>
-        public DateTime? ExchangeShortageEnds(string itemId) { return Exchange.ShortageEnds(itemId, Now()); }
+        public DateTime? ExchangeShortageEnds(string itemId) { return Exchange.ShortageEnds(itemId, MarketNow()); }
+
+        /// <summary>The time the market reads: the clock, but never earlier than any time it has already shown
+        /// (<see cref="GameState.MarketUtc"/>), so turning the clock back can't bring back an old price.</summary>
+        public DateTime MarketNow()
+        {
+            var now = Now();
+            return now > State.MarketUtc ? now : State.MarketUtc;
+        }
 
         /// <summary>Coins per unit for selling now (0 if not traded here).</summary>
         public double ExchangeSellPrice(string itemId)
         {
-            return OnExchange(itemId) ? Exchange.SellPrice(Content.Item(itemId), Now(), Pressure(itemId)) : 0;
+            return OnExchange(itemId) ? Exchange.SellPrice(Content.Item(itemId), MarketNow(), Pressure(itemId)) : 0;
         }
 
         /// <summary>Coins per unit for buying now (0 if not traded here).</summary>
         public double ExchangeBuyPrice(string itemId)
         {
-            return OnExchange(itemId) ? Exchange.BuyPrice(Content.Item(itemId), Now(), Pressure(itemId)) : 0;
+            return OnExchange(itemId) ? Exchange.BuyPrice(Content.Item(itemId), MarketNow(), Pressure(itemId)) : 0;
         }
 
         /// <summary>The market price (no pressure from your trades) <paramref name="secondsAgo"/> before now, for charts.</summary>
         public double ExchangeMarketPrice(string itemId, double secondsAgo)
         {
             var item = Content.Item(itemId);
-            return item == null ? 0 : item.SellValue * Exchange.Multiplier(itemId, Now().AddSeconds(-secondsAgo));
+            return item == null ? 0 : item.SellValue * Exchange.Multiplier(itemId, MarketNow().AddSeconds(-secondsAgo));
         }
 
-        /// <summary>Sell up to count on the Exchange at the current price. Locked items can't be sold. Returns coins gained.</summary>
+        /// <summary>Coins selling count now would give: each unit at the price the ones before it left.</summary>
+        public long ExchangeSellValue(string itemId, long count)
+        {
+            if (!OnExchange(itemId) || count <= 0) return 0;
+            return (long)Math.Floor(Exchange.SellTotal(Content.Item(itemId), MarketNow(), Pressure(itemId), count));
+        }
+
+        /// <summary>Sell up to count on the Exchange, the price falling as you sell. Locked items can't be sold. Returns coins gained.</summary>
         public long ExchangeSell(string itemId, long count)
         {
             if (!OnExchange(itemId) || count <= 0 || State.LockedItems.Contains(itemId)) return 0;
             count = Math.Min(count, State.Bank.Count(itemId));
             if (count <= 0) return 0;
-            long coins = (long)Math.Floor(count * ExchangeSellPrice(itemId));
+            long coins = ExchangeSellValue(itemId, count);
             if (State.Bank.Take(itemId, count) != count) return 0;
             GainItem(ItemIds.Coins, coins);
             State.ExchangePressure[itemId] = Pressure(itemId) + count;
@@ -66,20 +81,30 @@ namespace Rovlem
             return coins;
         }
 
-        /// <summary>Total cost of buying count now.</summary>
+        /// <summary>Total cost of buying count now: each unit at the price the ones before it left.</summary>
         public long ExchangeBuyCost(string itemId, long count)
         {
-            return count <= 0 ? 0 : (long)Math.Ceiling(count * ExchangeBuyPrice(itemId));
+            if (!OnExchange(itemId) || count <= 0) return 0;
+            return (long)Math.Ceiling(Exchange.BuyTotal(Content.Item(itemId), MarketNow(), Pressure(itemId), count));
         }
 
         /// <summary>Buy up to count on the Exchange, as many as the stock and your coins allow. Returns how many were bought.</summary>
         public long ExchangeBuy(string itemId, long count)
         {
             if (!OnExchange(itemId) || count <= 0) return 0;
-            double price = ExchangeBuyPrice(itemId);
             count = Math.Min(count, ExchangeStock(itemId));
-            count = Math.Min(count, (long)Math.Floor(State.Coins / price));
-            while (count > 0 && ExchangeBuyCost(itemId, count) > State.Coins) count--;
+            if (count <= 0) return 0;
+            if (ExchangeBuyCost(itemId, count) > State.Coins)
+            {
+                // The cost rises with count: find the most you can afford.
+                long lo = 0, hi = count;
+                while (lo < hi)
+                {
+                    long mid = lo + (hi - lo + 1) / 2;
+                    if (ExchangeBuyCost(itemId, mid) <= State.Coins) lo = mid; else hi = mid - 1;
+                }
+                count = lo;
+            }
             if (count <= 0) return 0;
             long cost = ExchangeBuyCost(itemId, count);
             if (State.Bank.Take(ItemIds.Coins, cost) != cost) return 0;
@@ -95,6 +120,7 @@ namespace Rovlem
         /// <summary>Your trades' effect on prices fades and stock refills with time (called from Tick, so also offline).</summary>
         void TickExchange(double dt)
         {
+            State.MarketUtc = MarketNow();
             foreach (var id in new List<string>(State.ExchangeTaken.Keys))
             {
                 double left = State.ExchangeTaken[id] - Exchange.RestockPerSecond * dt;

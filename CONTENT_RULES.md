@@ -103,7 +103,7 @@ foreman). Combat skills have none.
 
 ## Talent (skill tree box)
 - [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's `Tree(...)`. Three per column, top
-      to bottom; each needs 3 ranks in the one above. The id gets the skill's prefix (`melee_might`).
+      to bottom; each needs 3 ranks in the one above (`Validate` checks the layout). The id gets the skill's prefix (`melee_might`).
 - [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
       double loot; a tree has at least as many ranks as a level 99 player has points.
 - [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` in `artgen.py`. A new effect also needs its
@@ -165,7 +165,8 @@ foreman). Combat skills have none.
 - [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
 - [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a
-      `quest_<id>` achievement automatically.
+      `quest_<id>` achievement automatically. An item only one answer gives drops out of the completion log for
+      players who pick another (`Completion.Missed`); the wiki says which answer gives it.
 - [ ] **Shipped quests: never reorder or remove steps** (saves store the step index); add new steps only at the end
       before the last Talk if at all. Ids are shipped ids (`--update-shipped`).
 - Automatic: Quests panel, wiki page, toasts, offline progress, saves, completion sources.

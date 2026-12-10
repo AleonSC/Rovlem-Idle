@@ -23,8 +23,10 @@ namespace Rovlem
         public readonly List<AchievementDef> Achievements = new List<AchievementDef>();
         /// <summary>Trips each skill's foreman made while away (their items are in Items).</summary>
         public readonly Dictionary<string, long> ForemanTrips = new Dictionary<string, long>();
+        /// <summary>Daily tasks finished while away (the live toast is skipped during catch-up).</summary>
+        public readonly List<DailyTask> DailyTasks = new List<DailyTask>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || StopReason != null; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || StopReason != null; } }
     }
 
     /// <summary>
@@ -46,13 +48,40 @@ namespace Rovlem
             return Math.Max(0, (nowUtc - from).TotalSeconds);
         }
 
+        /// <summary>
+        /// Offline seconds to simulate on load or resume, settling the clock bookkeeping in <paramref name="s"/>.
+        /// If the clock is behind the latest time a save has seen, it went back: the mark moves back to now (so a
+        /// clock that was wrongly far ahead, like a phone booting in 2038, can't stop offline time for years) and
+        /// what that jump could have earned (at most the offline cap) is owed, paid from the next absences. So going
+        /// forward and back still can't be repeated for more time.
+        /// </summary>
+        public static double Claim(GameState s, DateTime nowUtc, double capSeconds = GameRules.OfflineCapHours * 3600)
+        {
+            if (nowUtc < s.ClockHighUtc)
+            {
+                double jump = Math.Min(capSeconds, (s.ClockHighUtc - nowUtc).TotalSeconds);
+                s.ClockDebtSeconds = Math.Min(capSeconds, s.ClockDebtSeconds + jump);
+                s.ClockHighUtc = nowUtc;
+                if (s.LastSavedUtc > nowUtc) s.LastSavedUtc = nowUtc;
+                // Days only move forward, but not to a day that hasn't come: tomorrow rolls new tasks again.
+                int today = Dailies.DayOf(nowUtc);
+                if (s.Daily.Day > today) s.Daily.Day = today;
+                if (s.Daily.LastLoginDay > today) s.Daily.LastLoginDay = today;
+                return 0;
+            }
+            double away = SecondsAway(s, nowUtc);
+            double pay = Math.Min(away, s.ClockDebtSeconds);
+            s.ClockDebtSeconds -= pay;
+            return away - pay;
+        }
+
         public static OfflineReport Apply(Game game, double secondsAway, double capSeconds = GameRules.OfflineCapHours * 3600)
         {
             var report = new OfflineReport { SecondsAway = Math.Max(0, secondsAway) };
             double toSimulate = Math.Min(report.SecondsAway, capSeconds);
             report.Capped = report.SecondsAway > capSeconds;
-            // Idle still runs when a foreman is working (they gather while you're away doing nothing).
-            if ((game.IsIdle && !game.AnyForemanWorking) || toSimulate <= 0) return report;
+            // Idle time runs too: the Exchange restocks, foremen gather and history moves on as they would live.
+            if (toSimulate <= 0) return report;
 
             if (!game.IsIdle) report.ActionDescription = game.CurrentAction.Describe;
             var bankBefore = game.State.Bank.Snapshot();
@@ -77,6 +106,8 @@ namespace Rovlem
             game.PetFound += onPet;
             Action<AchievementDef> onAch = a => report.Achievements.Add(a);
             game.AchievementUnlocked += onAch;
+            Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
+            game.DailyTaskDone += onDaily;
             Action<string> onStop = reason => { if (reason != null) report.StopReason = reason; };
             game.MonsterKilled += onKill;
             game.ActionChanged += onStop;
@@ -89,7 +120,7 @@ namespace Rovlem
             try
             {
                 double done = 0;
-                while (done < toSimulate && (!game.IsIdle || game.AnyForemanWorking))
+                while (done < toSimulate)
                 {
                     double step = Math.Min(ChunkSeconds, toSimulate - done);
                     clockAt = done + step;
@@ -111,6 +142,7 @@ namespace Rovlem
                 game.ForemanCompleted -= onForeman;
                 game.PetFound -= onPet;
                 game.AchievementUnlocked -= onAch;
+                game.DailyTaskDone -= onDaily;
                 game.ActionChanged -= onStop;
             }
 

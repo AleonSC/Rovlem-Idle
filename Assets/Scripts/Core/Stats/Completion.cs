@@ -38,10 +38,56 @@ namespace Rovlem
         public static Completion Of(GameContent c, GameState s)
         {
             var r = new Completion();
-            foreach (var it in c.ItemList) { r.Items.Total++; if (HasItem(s, it.Id)) r.Items.Found++; }
+            foreach (var it in c.ItemList)
+            {
+                if (Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had, so not counted
+                r.Items.Total++;
+                if (HasItem(s, it.Id)) r.Items.Found++;
+            }
             foreach (var p in c.PetList) { r.Pets.Total++; if (HasPet(s, p.Id)) r.Pets.Found++; }
             foreach (var m in c.MonsterList) { r.Monsters.Total++; if (HasKilled(s, m.Id)) r.Monsters.Found++; }
             return r;
+        }
+
+        /// <summary>
+        /// True for an item only a quest answer gives when the player picked a different answer (and never got it):
+        /// it can no longer be obtained, so the completion log leaves it out instead of being unfinishable.
+        /// </summary>
+        public static bool Missed(GameContent c, GameState s, string itemId)
+        {
+            if (HasItem(s, itemId)) return false;
+            var givers = new List<KeyValuePair<QuestDef, QuestChoice>>();
+            foreach (var q in c.QuestList)
+                foreach (var st in q.Steps)
+                    foreach (var ch in st.Choices)
+                        foreach (var i in ch.Reward.Items)
+                            if (i.ItemId == itemId) givers.Add(new KeyValuePair<QuestDef, QuestChoice>(q, ch));
+            if (givers.Count == 0 || HasOtherSource(c, itemId)) return false;
+            foreach (var g in givers)
+            {
+                var p = Quests.Progress(s, g.Key.Id);
+                if (p == null || p.Choice == null || p.Choice == g.Value.Id) return false; // still to choose, or chose it
+            }
+            return true;
+        }
+
+        /// <summary>Any source but a quest answer: a node, a drop, a searched item, a quest's own reward or boss.</summary>
+        static bool HasOtherSource(GameContent c, string itemId)
+        {
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    foreach (var o in n.Outputs) if (o.ItemId == itemId) return true;
+                    if (n.Forage != null && n.Forage.JunkItemId == itemId) return true;
+                }
+            foreach (var m in c.MonsterList) foreach (var d in m.Drops) if (d.ItemId == itemId) return true;
+            foreach (var it in c.ItemList) if (it.Contents != null) foreach (var d in it.Contents) if (d.ItemId == itemId) return true;
+            foreach (var q in c.QuestList)
+            {
+                foreach (var i in q.Reward.Items) if (i.ItemId == itemId) return true;
+                foreach (var b in q.Steps) if (b.Boss != null) foreach (var d in b.Boss.Drops) if (d.ItemId == itemId) return true;
+            }
+            return itemId == ItemIds.Coins;
         }
 
         /// <summary>Where an item comes from, for the log's hint on items not found yet.</summary>

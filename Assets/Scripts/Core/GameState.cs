@@ -44,6 +44,10 @@ namespace Rovlem
         /// <summary>Latest wall-clock time any save has seen. Offline time counts from here, so turning the
         /// clock forward and back again can't be repeated for another 24 hours.</summary>
         public DateTime ClockHighUtc;
+        /// <summary>Latest time the Exchange has shown prices for; it never goes back (see <see cref="Game.MarketNow"/>).</summary>
+        public DateTime MarketUtc;
+        /// <summary>Offline seconds still owed after the clock went back (see <see cref="OfflineProgress.Claim"/>).</summary>
+        public double ClockDebtSeconds;
         public double PlayTimeSeconds;
 
         public readonly Bank Bank = new Bank();
@@ -158,6 +162,7 @@ namespace Rovlem
                 CreatedUtc = nowUtc,
                 LastSavedUtc = nowUtc,
                 ClockHighUtc = nowUtc,
+                MarketUtc = nowUtc,
             };
             s.Skill(SkillIds.Hitpoints);
             return s;

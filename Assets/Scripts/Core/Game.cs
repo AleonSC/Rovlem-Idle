@@ -43,6 +43,8 @@ namespace Rovlem
         public readonly GameContent Content;
         public readonly GameState State;
         public readonly IRng Rng;
+        /// <summary>Foremen roll on their own stream, so how a tick is sliced can't change what you or they roll.</summary>
+        public readonly IRng ForemanRng;
 
         GameAction current;
 
@@ -96,6 +98,8 @@ namespace Rovlem
             Content = content;
             State = state;
             Rng = rng ?? new SystemRng();
+            // A seeded game (tests) gets a seeded foreman stream too, without drawing from the main one.
+            ForemanRng = rng == null ? new SystemRng() : new SystemRng(0x5eed);
             Areas.Refresh(content, state);
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             RestoreAction();
@@ -181,13 +185,19 @@ namespace Rovlem
                     double toLimit = q.SecondsLeft;
                     if (toLimit < step) { step = toLimit; clipped = true; }
                 }
+                // Stop where a foreman's next trip lands, so what they bring (food, ore to smelt) is in the bank
+                // from that moment on, whether this is a frame or an offline chunk.
+                var sa = action as SkillAction;
+                string busy = sa == null ? null : sa.Skill.Id;
+                bool atForeman = false;
+                double toForeman = TimeToForemanEvent(busy);
+                if (toForeman < step) { step = toForeman; clipped = false; atForeman = true; }
                 double used = step - action.Tick(step);
                 // Foremen work alongside, for exactly the time this step ran (resting in the skill being trained).
-                var sa = action as SkillAction;
-                TickForemen(used, sa == null ? null : sa.Skill.Id);
+                TickForemen(used, busy);
                 if (q != null) q.Elapsed = clipped && used >= step ? q.Minutes * 60.0 : q.Elapsed + used;
                 left -= used;
-                if (current == action && !clipped) break; // still running: all of dt was used
+                if (current == action && !clipped && !atForeman) break; // still running: all of dt was used
             }
             // Time nothing ran (idle, or the action stopped part-way): foremen still work.
             if (left > 1e-12) TickForemen(left, TrainingSkill());
@@ -201,7 +211,7 @@ namespace Rovlem
         }
 
         /// <summary>Safety net: queue steps one tick may run through.</summary>
-        const int MaxStepsPerTick = 10000;
+        const int MaxStepsPerTick = 100000;
 
         // ---------------- Achievements ----------------
 
@@ -316,11 +326,16 @@ namespace Rovlem
         /// <summary>Roll a drop list into the bank. multiplier doubles counts on a mastery proc.</summary>
         public void RollDrops(IList<Drop> drops, int multiplier, List<ItemStack> gained)
         {
+            RollDrops(drops, multiplier, gained, Rng);
+        }
+
+        void RollDrops(IList<Drop> drops, int multiplier, List<ItemStack> gained, IRng rng)
+        {
             for (int i = 0; i < drops.Count; i++)
             {
                 var d = drops[i];
-                if (d.Chance < 1 && Rng.NextDouble() >= d.Chance) continue;
-                long n = (long)Rng.Range(d.Min, d.Max) * multiplier;
+                if (d.Chance < 1 && rng.NextDouble() >= d.Chance) continue;
+                long n = (long)rng.Range(d.Min, d.Max) * multiplier;
                 if (n <= 0) continue;
                 GainItem(d.ItemId, n);
                 if (gained != null) gained.Add(new ItemStack(d.ItemId, n));

@@ -28,6 +28,11 @@ namespace Rovlem.Unity
         readonly IClock clock = new SystemClock();
         double autosaveTimer;
         bool skipNextFrame;
+        /// <summary>Wall time the game had ticked up to at the last catch-up, plus the seconds ticked since. Saves
+        /// stamp that, not the clock, so time that never ran (a minimised window that stopped updating) is still
+        /// owed at the next load instead of lost.</summary>
+        DateTime tickedFromUtc;
+        double tickedSince;
 
         void Awake()
         {
@@ -104,7 +109,7 @@ namespace Rovlem.Unity
             Game.SyncState();
             try
             {
-                Profiles.Save(Game.State);
+                Profiles.Save(Game.State, tickedFromUtc.AddSeconds(tickedSince));
                 SaveError = null;
                 leaveUnsaved = false;
                 return true;
@@ -120,15 +125,20 @@ namespace Rovlem.Unity
         /// <summary>Runs the time since the last save, then saves so it can't be counted twice.</summary>
         void CatchUpOffline()
         {
-            CatchUpOffline(OfflineProgress.SecondsAway(Game.State, clock.UtcNow));
+            var now = clock.UtcNow;
+            CatchUpOffline(OfflineProgress.Claim(Game.State, now));
+            // Caught up to now (time past the offline cap is dropped, as it always was).
+            tickedFromUtc = now;
+            tickedSince = 0;
+            Save();
         }
 
+        /// <summary>Runs <paramref name="away"/> seconds through the offline path; the caller saves.</summary>
         void CatchUpOffline(double away)
         {
             var report = OfflineProgress.Apply(Game, away);
             if (report.SecondsAway >= GameRules.OfflineReportMinSeconds && report.HasAnything)
                 PendingOfflineReport = report;
-            Save();
             CatchUps++;
             skipNextFrame = true; // the frame after a long pause can carry the paused time in deltaTime
         }
@@ -140,6 +150,7 @@ namespace Rovlem.Unity
             if (Game == null || seconds <= 0) return null;
             var before = PendingOfflineReport;
             CatchUpOffline(seconds);
+            Save();
             return PendingOfflineReport != before ? PendingOfflineReport : null;
         }
 
@@ -151,8 +162,9 @@ namespace Rovlem.Unity
             if (skipNextFrame) { skipNextFrame = false; return; }
             double dt = Time.unscaledDeltaTime;
             // unscaledDeltaTime isn't clamped: after a sleep or long hitch it can hold hours.
-            if (dt > GameRules.MaxLiveTickSeconds) { CatchUpOffline(dt); return; }
+            if (dt > GameRules.MaxLiveTickSeconds) { CatchUpOffline(dt); tickedSince += dt; Save(); return; }
             Game.Tick(dt);
+            tickedSince += dt;
             autosaveTimer += dt;
             if (autosaveTimer >= GameRules.AutosaveSeconds) Save();
         }

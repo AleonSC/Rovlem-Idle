@@ -75,6 +75,8 @@ namespace Rovlem.Save
             var p = PathOf(key);
             foreach (var f in new[] { p, p + ".bak", p + ".tmp" })
                 if (File.Exists(f)) File.Delete(f);
+            // Damaged copies moved aside by Quarantine go too: a deleted profile leaves nothing behind.
+            foreach (var f in Directory.GetFiles(Root, Path.GetFileName(p) + ".corrupt-*")) File.Delete(f);
         }
 
         public IEnumerable<string> Keys()

@@ -146,6 +146,7 @@ namespace Rovlem
             if (r.Coins > 0)
             {
                 State.Bank.Add(ItemIds.Coins, r.Coins);
+                RaiseItemGained(ItemIds.Coins, r.Coins); // counts in the "Earned" history, like achievement coins
                 State.Stats.Add(Stat.CoinsFromQuests, r.Coins);
             }
             foreach (var i in r.Items) GainItem(i.ItemId, i.Count);

@@ -36,7 +36,7 @@ namespace Rovlem
         {
             // Sales go through GainItem, so ItemGained(coins) already counts them.
             return (long)(s.Stats.Get(Stat.ItemGained(ItemIds.Coins))
-                + s.Stats.Get(Stat.CoinsFromAchievements) + s.Stats.Get(Stat.CoinsFromDailies));
+                + s.Stats.Get(Stat.CoinsFromAchievements) + s.Stats.Get(Stat.CoinsFromDailies) + s.Stats.Get(Stat.CoinsFromQuests));
         }
 
         /// <summary>A sample of the state as it is now (not stored).</summary>

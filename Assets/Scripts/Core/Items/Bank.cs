@@ -44,7 +44,7 @@ namespace Rovlem
             if (string.IsNullOrEmpty(itemId) || amount <= 0) return;
             long n;
             if (!counts.TryGetValue(itemId, out n)) order.Add(itemId);
-            counts[itemId] = n + amount;
+            counts[itemId] = n > long.MaxValue - amount ? long.MaxValue : n + amount; // saturate, never wrap negative
             if (Changed != null) Changed(itemId, amount);
         }
 

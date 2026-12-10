@@ -189,6 +189,7 @@ namespace Rovlem.Unity.UI
             foreach (var it in content.ItemList)
             {
                 var id = it.Id;
+                if (Completion.Missed(content, st, id)) continue; // the other quest answer was picked: not in the log
                 items.Add(LogUi.Tile(Art.Item(id), it.Name, Completion.HasItem(st, id), () => Select("item:" + id)));
             }
             var pets = Section("Pets", c.Pets, "Found while training each skill.");

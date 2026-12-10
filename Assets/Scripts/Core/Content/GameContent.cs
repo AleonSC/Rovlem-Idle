@@ -453,6 +453,9 @@ namespace Rovlem
                 need(u.Requires == null || Upgrade(u.Requires) != null, u.Id + ": requires unknown " + u.Requires);
                 need(u.BaseCost > 0 && u.MaxLevel >= 1, u.Id + ": needs a cost and MaxLevel >= 1");
                 if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value <= 1, u.Id + ": tool speed must be in (0, 1]");
+                // Speed divides action and attack times: zero or less would make them zero or negative.
+                if (u.Kind == UpgradeKind.Efficiency || u.Kind == UpgradeKind.Worker)
+                    need(u.Value > 0, u.Id + ": " + u.Kind + " value per level must be > 0");
                 if (u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus)
                     need(u.Value > 0 && u.Value * u.MaxLevel <= 0.5, u.Id + ": chance per level must be > 0 and at most 50% when maxed");
                 var req = u.Requires == null ? null : Upgrade(u.Requires);
@@ -472,6 +475,10 @@ namespace Rovlem
                 need(t.Value > 0 && t.MaxRank >= 1, t.Id + ": talent needs a Value > 0 and MaxRank >= 1");
                 var req = t.Requires == null ? null : Talent(t.Requires);
                 need(t.Requires == null || req != null, t.Id + ": requires unknown talent " + t.Requires);
+                // Three boxes per column, top to bottom: the top one is free, each below needs the one right above it.
+                need(t.Row >= 0 && t.Row <= 2 && t.Col >= 0, t.Id + ": tree box must be in rows 0-2 and a column >= 0");
+                need((t.Row == 0) == (t.Requires == null), t.Id + (t.Row == 0 ? ": a top-row talent requires nothing" : ": a talent below the top row requires the one above it"));
+                if (req != null) need(req.Col == t.Col && req.Row == t.Row - 1, t.Id + ": must require the talent directly above it (row " + (t.Row - 1) + ", col " + t.Col + ")");
                 if (req != null)
                 {
                     need(req.SkillId == t.SkillId, t.Id + ": requires " + t.Requires + " from another tree");
