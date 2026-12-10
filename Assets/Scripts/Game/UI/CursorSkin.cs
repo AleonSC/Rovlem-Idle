@@ -115,7 +115,7 @@ namespace Rovlem.Unity.UI
             focused = nowFocused;
             var def = game != null ? game.EquippedCosmetic(CosmeticSlot.Cursor) : null;
             equippedId = def != null ? def.Id : null;
-            string id = tryId ?? equippedId;
+            string id = Device.TouchOnly ? null : tryId ?? equippedId; // no pointer (or its effects) on touch screens
             Look look;
             if (id == null || !looks.TryGetValue(id, out look)) { Show(null, null, Vector2.zero, Effect.None); overlay.Tick(); return; }
 

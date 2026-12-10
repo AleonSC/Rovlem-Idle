@@ -43,6 +43,8 @@ namespace Rovlem.Unity
             // Phones default to 30 fps, which makes scrolling feel laggy. Desktop keeps vsync.
             if (Application.isMobilePlatform) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; }
             Settings.Load();
+            Device.ApplyOrientation();
+            Settings.Changed += Device.ApplyOrientation;
 
             Content = ContentDb.CreateDefault();
             foreach (var e in Content.Validate()) Debug.LogError("[Content] " + e);
