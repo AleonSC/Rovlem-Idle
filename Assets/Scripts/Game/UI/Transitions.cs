@@ -264,13 +264,25 @@ namespace Rovlem.Unity.UI
 
             var gained = Ui.Div("door-items");
             int shown = 0, more = 0;
+            // Foreman hauls are shown on their own rows below, so leave them out here.
+            var foremanGot = new Dictionary<string, long>();
+            foreach (var f in r.ForemanItems)
+                foreach (var it in f.Value)
+                {
+                    long had;
+                    foremanGot.TryGetValue(it.Key, out had);
+                    foremanGot[it.Key] = had + it.Value;
+                }
             foreach (var kv in r.Items)
             {
-                if (kv.Value <= 0) continue;
+                long fromForeman;
+                foremanGot.TryGetValue(kv.Key, out fromForeman);
+                long own = kv.Value - fromForeman;
+                if (own <= 0) continue;
                 if (shown >= 6) { more++; continue; }
                 var chip = Ui.Div("door-item");
                 chip.Add(ItemIcon.Plain(c.Item(kv.Key), kv.Key, "icon-small"));
-                chip.Add(Ui.Text("+" + Format.Compact(kv.Value), "door-item-count"));
+                chip.Add(Ui.Text("+" + Format.Compact(own), "door-item-count"));
                 gained.Add(chip);
                 shown++;
             }
