@@ -119,6 +119,7 @@ static class Tests
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
+        Run("Skill gloves: level 99 shop, gloves slot of their set, a perk each", SkillGlovesRules);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
@@ -3256,6 +3257,120 @@ static class Tests
         var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
         foreach (var sl in Outfits.Slots) Check(Gear.Worn(back.State, sl) == O, "saved in " + sl);
         Check(back.Unequip(EquipSlot.Body) && back.State.Bank.Count(O) == 1, "loaded outfit comes off whole");
+    }
+
+    /// <summary>A game at level 99 in a skill, wearing that skill's gloves (bought, then trained), with this rng.</summary>
+    static Game GlovedGame(string skill, string node, IRng rng)
+    {
+        var g = new Game(content, GameState.CreateNew("p1", "Test", T0), rng);
+        g.DevOpenAllAreas();
+        AllMasters(g);
+        g.State.Skill(skill).Xp = XpTable.XpForLevel(99);
+        var gl = Gloves.For(content, skill);
+        g.State.Bank.Add(ItemIds.Coins, gl.Glove.Cost);
+        string why;
+        Check(g.BuyGloves(gl.Id, out why), "buy " + gl.Id + ": " + why);
+        foreach (var i in g.Inputs(content.Node(skill, node))) g.State.Bank.Add(i.ItemId, i.Count * 5);
+        Check(g.StartSkill(skill, node, out why), "train " + skill + ": " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Gloves) == gl.Id, gl.Id + " go on when training");
+        return g;
+    }
+
+    static void SkillGlovesRules()
+    {
+        string why;
+        // One pair per trade, each with its own perk
+        var perks = new HashSet<GlovePerk>();
+        foreach (var sk in content.SkillList)
+        {
+            var it = Gloves.For(content, sk.Id);
+            bool trade = sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing;
+            Check(trade == (it != null), "gloves for every trade: " + sk.Id);
+            if (it == null) continue;
+            Check(perks.Add(it.Glove.Perk), "own perk: " + it.Id);
+            Check(it.Equip.Slot == EquipSlot.Gloves && Gear.Score(it.Equip) == 0, "gloves slot, no combat stats: " + it.Id);
+            Check(!string.IsNullOrEmpty(Gloves.Describe(it.Glove)), "described: " + it.Id);
+        }
+        Check(perks.Count == Enum.GetValues(typeof(GlovePerk)).Length, "every perk used");
+
+        // Shop: locked until level 99, then costs coins
+        var g = NewGame();
+        const string G = "gloves_smithing";
+        long cost = content.Item(G).Glove.Cost;
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(!g.BuyGloves(G, out why) && why.StartsWith("Reach level 99"), "locked below 99: " + why);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(98);
+        Check(g.CanBuyGloves(G) != null, "still locked at 98");
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
+        g.State.Bank.TryRemove(ItemIds.Coins, 1);
+        Check(!g.BuyGloves(G, out why) && why.StartsWith("Need"), "costs coins: " + why);
+        g.State.Bank.Add(ItemIds.Coins, 1);
+        Check(g.BuyGloves(G, out why) && g.State.Bank.Count(G) == 1 && g.State.Coins == 0, "bought into the bank: " + why);
+        Check(Completion.HasItem(g.State, G), "counts as obtained");
+        for (int p = 0; p < GearSets.PresetCount; p++) Check(g.GearSet("smithing").Presets[p][EquipSlot.Gloves] == G, "in smithing loadout " + p);
+        Check(!g.SetLoadoutItem(GearSets.Combat, 0, EquipSlot.Gloves, G, out why) && why.StartsWith("Only for"), "not in the combat set: " + why);
+        Check(g.CanSetLoadoutItem("mining", G, EquipSlot.Gloves) != null, "nor another skill's");
+        var smelt = content.Node("smithing", "smelt_bronze");
+        double keep = g.KeepChance(smelt);
+        g.State.Bank.Add("ore_copper", 10); g.State.Bank.Add("ore_tin", 10);
+        Check(g.StartSkill("smithing", "smelt_bronze", out why) && Gear.Worn(g.State, EquipSlot.Gloves) == G, "on while smithing: " + why);
+        Check(Math.Abs(g.KeepChance(smelt) - keep - 0.15) < 1e-9, "Keep: +15% to keep materials");
+        Check(g.BestFor(EquipSlot.Gloves) == null, "equip best leaves skill gloves on");
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
+        Check(Gear.Worn(back.State, EquipSlot.Gloves) == G, "saved");
+        g.StartCombat("chicken", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Gloves) == null && g.State.Bank.Count(G) == 1, "combat set takes them off");
+        // A save with gloves in another skill's set: moved to their own on load
+        var bad = NewGame();
+        bad.State.Bank.Add("gloves_mining", 1);
+        bad.GearSet("fishing").Presets[1][EquipSlot.Gloves] = "gloves_mining";
+        var fixedUp = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(bad.State)), new SystemRng(1));
+        Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("gloves_mining") && fixedUp.GearSet("mining").Presets[0].ContainsValue("gloves_mining"), "moved to the mining set");
+
+        // Perks, one by one (FixedRng: every roll returns Value)
+        var w = GlovedGame("woodcutting", "tree_normal", new FixedRng { Value = 0.04 }); // under the 5% nest, over the tree's own
+        w.Tick(w.ActionSeconds(content.Node("woodcutting", "tree_normal")) + 0.01);
+        Check(w.State.Bank.Count("bird_nest") == 1, "Nest: a bird nest with the log");
+        var m = GlovedGame("mining", "rock_copper", new FixedRng { Value = 0.02 });
+        m.Tick(m.ActionSeconds(content.Node("mining", "rock_copper")) + 0.01);
+        Check(m.State.Bank.Count("sapphire") == 1, "Gem: a sapphire with the ore");
+        var f = GlovedGame("fishing", "spot_shrimp", new FixedRng { Value = 0.1 });
+        f.Tick(f.ActionSeconds(content.Node("fishing", "spot_shrimp")) + 0.01);
+        Check(f.State.Bank.Count("shrimp") > 0 && f.State.Bank.Count("raw_shrimp") == 0, "Cooked: the catch comes out cooked");
+        var fr = GlovedGame("foraging", "flax_patch", new FixedRng { Value = 0 }); // junk would always hit
+        fr.Tick(fr.ActionSeconds(content.Node("foraging", "flax_patch")) * 3 + 0.01);
+        Check(fr.State.Stats.Get(Stat.SkillJunk("foraging")) == 0 && fr.State.Bank.Count("flax") > 0, "NoJunk: no junk");
+        var th = GlovedGame("thieving", "npc_farmer", new SystemRng(1));
+        var farmer = content.Node("thieving", "npc_farmer");
+        double plain = TheftDef.Chance(farmer, 99, 1);
+        Check(Math.Abs(((SkillAction)th.CurrentAction).SuccessChance - (1 - (1 - plain) * 0.5)) < 1e-9, "Slippery: caught half as often");
+        var sail = content.Skill("sailing").Nodes[0];
+        var plainSail = NewGame(); plainSail.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
+        var sa = GlovedGame("sailing", sail.Id, new SystemRng(1));
+        Check(Math.Abs(plainSail.ActionSeconds(sail) / sa.ActionSeconds(sail) - 1.15) < 1e-9, "Swift: 15% faster");
+        var cook = content.Node("cooking", "cook_shrimp");
+        var plainCook = NewGame();
+        var ck = GlovedGame("cooking", "cook_shrimp", new SystemRng(1));
+        Check(Math.Abs(ck.DoubleChance(cook) - plainCook.DoubleChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
+        Check(Math.Abs(plainCook.ActionSeconds(cook) - ck.ActionSeconds(cook)) < 1e-9 && plainSail.KeepChance(cook) == ck.KeepChance(cook), "no other skill's perk");
+        // Crafting: double mastery XP; Fletching: clicks push twice as far
+        var craftNode = content.Skill("crafting").Nodes[0];
+        var cr = GlovedGame("crafting", craftNode.Id, new FixedRng { Value = 0.99 });
+        cr.Tick(cr.ActionSeconds(craftNode) + 0.01);
+        Check(Math.Abs(cr.State.Skill("crafting").GetMasteryXp(craftNode.Id) - craftNode.MasteryXpPerAction * 2) < 1e-9, "Mastery: double mastery XP");
+        var fl = GlovedGame("fletching", "fletch_crude_bow", new SystemRng(1));
+        fl.ActiveClick();
+        Check(Math.Abs(fl.CurrentAction.Progress01 - GameRules.ActiveClickFraction * 2) < 1e-9, "Nimble: a click pushes twice as far");
+        // Inscription: coins worth a quarter of what you made
+        NodeDef ins = null;
+        foreach (var n in content.Skill("inscription").Nodes) if (ins == null || n.LevelRequired < ins.LevelRequired) ins = n;
+        var sc = GlovedGame("inscription", ins.Id, new FixedRng { Value = 0.99 });
+        long paid = 0; // from the action itself (achievement rewards also pay coins)
+        sc.ActionCompleted += info => { foreach (var st in info.Gained) if (st.ItemId == ItemIds.Coins) paid += st.Count; };
+        sc.Tick(sc.ActionSeconds(ins) + 0.01);
+        var made = content.Item(ins.Outputs[0].ItemId);
+        long expect = (long)Math.Round(made.SellValue * sc.State.Bank.Count(made.Id) * 0.25);
+        Check(expect > 0 && paid == expect, "Stipend: " + paid + " coins, expected " + expect);
     }
 
     static void GearCombat()

@@ -428,6 +428,7 @@ namespace Rovlem
             Upgrades(c, "fletching", "Whittling Knife", "fletcher");
             Training(c);
             SkillingOutfits(c);
+            SkillGloves(c);
 
             // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
@@ -1239,6 +1240,30 @@ namespace Rovlem
                 var it = Item(c, "outfit_" + o.Skill, o.N + " Outfit", ItemCategory.Equipment, (int)(cost / 5));
                 it.Equip = new EquipStats { Slot = EquipSlot.Body, Covers = Outfits.Slots, Level = 1 };
                 it.Outfit = new OutfitDef { SkillId = o.Skill, XpBonus = 0.05, Cost = cost };
+            }
+        }
+
+        /// <summary>One pair of skill gloves per gathering/processing skill (Gloves.cs): sold in the skill's shop page at
+        /// level 99, worn in the gloves slot of its gear set, each with a perk of its own.</summary>
+        static void SkillGloves(GameContent c)
+        {
+            foreach (var g in new[] {
+                new { Skill = "woodcutting", N = "Lumberjack's Gloves", P = GlovePerk.Nest, V = 0.05 },
+                new { Skill = "mining", N = "Prospector's Gloves", P = GlovePerk.Gem, V = 0.03 },
+                new { Skill = "fishing", N = "Angler's Gloves", P = GlovePerk.Cooked, V = 0.25 },
+                new { Skill = "foraging", N = "Forager's Gloves", P = GlovePerk.NoJunk, V = 0.0 },
+                new { Skill = "thieving", N = "Rogue's Gloves", P = GlovePerk.Slippery, V = 0.5 },
+                new { Skill = "sailing", N = "Sailor's Gloves", P = GlovePerk.Swift, V = 0.15 },
+                new { Skill = "smithing", N = "Blacksmith's Gloves", P = GlovePerk.Keep, V = 0.15 },
+                new { Skill = "cooking", N = "Chef's Gloves", P = GlovePerk.Double, V = 0.15 },
+                new { Skill = "crafting", N = "Artisan's Gloves", P = GlovePerk.Mastery, V = 1.0 },
+                new { Skill = "fletching", N = "Fletcher's Gloves", P = GlovePerk.Nimble, V = 1.0 },
+                new { Skill = "inscription", N = "Scribe's Gloves", P = GlovePerk.Stipend, V = 0.25 } })
+            {
+                const long cost = 2000000;
+                var it = Item(c, "gloves_" + g.Skill, g.N, ItemCategory.Equipment, (int)(cost / 5));
+                it.Equip = new EquipStats { Slot = EquipSlot.Gloves, Level = 1 };
+                it.Glove = new GloveDef { SkillId = g.Skill, Perk = g.P, Value = g.V, Cost = cost };
             }
         }
 

@@ -139,9 +139,11 @@ namespace Rovlem
             reason = CanEquip(itemId);
             if (reason != null) return false;
             var it = Content.Item(itemId);
-            // A skilling outfit goes in its own skill's set: saved there if you wear another set.
+            // A skilling outfit or skill gloves go in their own skill's set: saved there if you wear another set.
             if (it.Outfit != null && it.Outfit.SkillId != State.GearSetWorn)
                 return SetLoadoutItem(it.Outfit.SkillId, GearSet(it.Outfit.SkillId).Active, EquipSlot.Body, itemId, out reason);
+            if (it.Glove != null && it.Glove.SkillId != State.GearSetWorn)
+                return SetLoadoutItem(it.Glove.SkillId, GearSet(it.Glove.SkillId).Active, EquipSlot.Gloves, itemId, out reason);
             return Equip(itemId, it.Totem != null ? Totems.SlotFor(State, itemId) : Gear.SlotFor(State, it.Equip), out reason);
         }
 
@@ -217,14 +219,14 @@ namespace Rovlem
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
-            if (worn != null && (worn.Totem != null || worn.Outfit != null)) return null; // a pocketed totem or an outfit stays until you take it out
+            if (worn != null && (worn.Totem != null || Outfits.SkillOf(worn) != null)) return null; // a pocketed totem, an outfit or skill gloves stay until you take them out
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
             string fight = CombatStyle.Of(Content, State);
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
-                if (it == null || it.Equip == null || it.Outfit != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (it == null || it.Equip == null || Outfits.SkillOf(it) != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
                 if (slot == EquipSlot.Weapon && style == null && !HasAmmoFor(it.Equip.SkillId)) continue;
                 if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;

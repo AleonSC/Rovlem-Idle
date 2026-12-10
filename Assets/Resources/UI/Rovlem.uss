@@ -1550,6 +1550,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .overtime-icon { width: 48px; height: 48px; }
 /* Skilling outfit card (ShopPanel.BuildOutfit): laid out like overtime; gold while worn. */
 .outfit-icon { flex-shrink: 0; }
+/* Skill gloves card (ShopPanel.BuildGloves): like the outfit card, with a level 99 badge; dimmed until then. */
+.gloves-art { flex-shrink: 0; }
+.gloves-art .level-badge { left: -4px; top: -4px; }
+.gloves-card.locked .outfit-icon { opacity: 0.5; }
 /* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
 .foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
 .foreman-bar.active { border-color: var(--gold); }

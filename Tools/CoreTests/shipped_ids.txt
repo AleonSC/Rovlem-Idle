@@ -302,6 +302,17 @@ item fletchers_bench
 item foragers_basket
 item frostplate
 item glimmerfin
+item gloves_cooking
+item gloves_crafting
+item gloves_fishing
+item gloves_fletching
+item gloves_foraging
+item gloves_inscription
+item gloves_mining
+item gloves_sailing
+item gloves_smithing
+item gloves_thieving
+item gloves_woodcutting
 item glowcap
 item glyph_air
 item glyph_dust

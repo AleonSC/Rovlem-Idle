@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    /// <summary>What a pair of skill gloves does while worn (<see cref="GloveDef.Perk"/>). One per skill, each different.</summary>
+    public enum GlovePerk
+    {
+        /// <summary>Woodcutting: each chop may also turn up a bird nest (chance = Value).</summary>
+        Nest,
+        /// <summary>Mining: each action may also turn up a sapphire (chance = Value).</summary>
+        Gem,
+        /// <summary>Fishing: a catch may come out already cooked (chance = Value).</summary>
+        Cooked,
+        /// <summary>Foraging: picks never turn up junk.</summary>
+        NoJunk,
+        /// <summary>Thieving: the chance of getting caught is cut by Value (0.5 = half as often).</summary>
+        Slippery,
+        /// <summary>Sailing: actions are Value faster (0.15 = 15% more per hour).</summary>
+        Swift,
+        /// <summary>Smithing: Value more chance to keep a recipe's materials.</summary>
+        Keep,
+        /// <summary>Cooking: Value more chance to double an action's output.</summary>
+        Double,
+        /// <summary>Crafting: mastery XP is multiplied by 1 + Value.</summary>
+        Mastery,
+        /// <summary>Fletching: clicks push the action 1 + Value times as far.</summary>
+        Nimble,
+        /// <summary>Inscription: each action also pays coins worth Value of what it made.</summary>
+        Stipend,
+    }
+
+    /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
+    public sealed class GloveDef
+    {
+        public string SkillId;
+        public GlovePerk Perk;
+        public double Value;
+        /// <summary>Coins in the shop (<see cref="Game.BuyGloves"/>); sold once you reach <see cref="Gloves.Level"/>.</summary>
+        public long Cost;
+    }
+
+    /// <summary>
+    /// Skill gloves: one pair per gathering and processing skill, sold in that skill's shop page once the skill reaches
+    /// level 99. They go in the gloves slot of that skill's gear set only (like outfits, <see cref="Outfits.WrongSet"/>),
+    /// and buying a pair puts it there. While worn each pair gives its skill a perk no other pair has.
+    /// </summary>
+    public static class Gloves
+    {
+        public const int Level = 99;
+
+        /// <summary>The gloves sold for a skill, or null.</summary>
+        public static ItemDef For(GameContent c, string skillId)
+        {
+            foreach (var it in c.ItemList) if (it.Glove != null && it.Glove.SkillId == skillId) return it;
+            return null;
+        }
+
+        /// <summary>The perk of the gloves worn now, if they are for this skill; else null.</summary>
+        public static GloveDef Worn(GameContent c, GameState s, string skillId)
+        {
+            var it = c.Item(Gear.Worn(s, EquipSlot.Gloves));
+            return it != null && it.Glove != null && it.Glove.SkillId == skillId ? it.Glove : null;
+        }
+
+        /// <summary>The worn gloves' value for this skill and perk, or 0.</summary>
+        public static double Value(GameContent c, GameState s, string skillId, GlovePerk perk)
+        {
+            var g = Worn(c, s, skillId);
+            return g != null && g.Perk == perk ? g.Value : 0;
+        }
+
+        /// <summary>Whether the worn gloves give this skill that perk.</summary>
+        public static bool Has(GameContent c, GameState s, string skillId, GlovePerk perk)
+        {
+            var g = Worn(c, s, skillId);
+            return g != null && g.Perk == perk;
+        }
+
+        /// <summary>The cooked item a Cooking recipe makes from one raw item, or null.</summary>
+        public static string CookedOf(GameContent c, string rawId)
+        {
+            var cooking = c.Skill("cooking");
+            if (cooking == null) return null;
+            foreach (var n in cooking.Nodes)
+                if (n.Inputs.Count == 1 && n.Inputs[0].ItemId == rawId && n.Inputs[0].Count == 1 && n.Outputs.Count > 0 && n.Outputs[0].Chance >= 1)
+                    return n.Outputs[0].ItemId;
+            return null;
+        }
+
+        /// <summary>A node's outputs with every raw fish swapped for its cooked fish (Cooked perk).</summary>
+        public static List<Drop> Cook(GameContent c, IList<Drop> drops)
+        {
+            var list = new List<Drop>(drops.Count);
+            foreach (var d in drops)
+            {
+                string cooked = CookedOf(c, d.ItemId);
+                list.Add(cooked == null ? d : new Drop(cooked, d.Min, d.Max, d.Chance));
+            }
+            return list;
+        }
+
+        /// <summary>The perk in words: "5% chance of a bird nest with each log".</summary>
+        public static string Describe(GloveDef g)
+        {
+            string p = Util.Format.Percent(g.Value);
+            switch (g.Perk)
+            {
+                case GlovePerk.Nest: return p + " chance of a bird nest with each action";
+                case GlovePerk.Gem: return p + " chance of a sapphire with each action";
+                case GlovePerk.Cooked: return p + " chance your catch comes out already cooked";
+                case GlovePerk.NoJunk: return "Picks never turn up junk";
+                case GlovePerk.Slippery: return "Caught " + p + " less often, so fewer stuns";
+                case GlovePerk.Swift: return "Actions " + p + " faster";
+                case GlovePerk.Keep: return "+" + p + " chance to keep your materials";
+                case GlovePerk.Double: return "+" + p + " chance to double your output";
+                case GlovePerk.Mastery: return "+" + p + " mastery XP";
+                case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
+                case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
+            }
+            return g.Perk.ToString();
+        }
+    }
+}
