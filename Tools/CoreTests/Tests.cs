@@ -3282,6 +3282,8 @@ static class Tests
         r.ForemanTrips.TryGetValue("woodcutting", out trips);
         Check(r.SecondsSimulated == 3600 && trips == 600 && r.Items["log_normal"] >= 600 && r.ActionDescription == null && r.HasAnything,
             "offline report: " + trips + " trips, " + r.SecondsSimulated + "s");
+        Check(r.ForemanNodes["woodcutting"]["tree_normal"] == 600 && r.ForemanItems["woodcutting"]["log_normal"] == r.Items["log_normal"],
+            "report says where the foreman worked and what they brought");
     }
 
     static void TotemRules()

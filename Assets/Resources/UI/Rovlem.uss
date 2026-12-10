@@ -1168,6 +1168,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .report-item.used .report-count { color: var(--danger-light); }
 .report-line { margin-top: 8px; }
 .report-pet > Label { margin-left: 10px; }
+.report-foreman-items { margin: 0 0 6px 22px; font-size: 12px; white-space: normal; }
 .modal-ok { align-self: center; margin: 0; padding: 9px 40px; font-size: 16px; }
 
 /* Popup (UiKit Popup.Open) */

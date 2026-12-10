@@ -25,6 +25,10 @@ namespace Rovlem
         public readonly List<AchievementDef> Achievements = new List<AchievementDef>();
         /// <summary>Trips each skill's foreman made while away (their items are in Items).</summary>
         public readonly Dictionary<string, long> ForemanTrips = new Dictionary<string, long>();
+        /// <summary>skillId -> (nodeId -> trips there): where each foreman worked.</summary>
+        public readonly Dictionary<string, Dictionary<string, long>> ForemanNodes = new Dictionary<string, Dictionary<string, long>>();
+        /// <summary>skillId -> (itemId -> count): what each foreman brought back (also counted in Items).</summary>
+        public readonly Dictionary<string, Dictionary<string, long>> ForemanItems = new Dictionary<string, Dictionary<string, long>>();
         /// <summary>Daily tasks finished while away (the live toast is skipped during catch-up).</summary>
         public readonly List<DailyTask> DailyTasks = new List<DailyTask>();
 
@@ -80,6 +84,15 @@ namespace Rovlem
             return away - pay;
         }
 
+        static void Count(Dictionary<string, Dictionary<string, long>> into, string skillId, string key, long n)
+        {
+            Dictionary<string, long> d;
+            if (!into.TryGetValue(skillId, out d)) into[skillId] = d = new Dictionary<string, long>();
+            long had;
+            d.TryGetValue(key, out had);
+            d[key] = had + n;
+        }
+
         public static OfflineReport Apply(Game game, double secondsAway, double capSeconds = GameRules.OfflineCapHours * 3600)
         {
             var report = new OfflineReport { SecondsAway = Math.Max(0, secondsAway) };
@@ -105,6 +118,8 @@ namespace Rovlem
                 long n;
                 report.ForemanTrips.TryGetValue(info.SkillId, out n);
                 report.ForemanTrips[info.SkillId] = n + 1;
+                Count(report.ForemanNodes, info.SkillId, info.NodeId, 1);
+                foreach (var st in info.Gained) Count(report.ForemanItems, info.SkillId, st.ItemId, st.Count);
             };
             game.ForemanCompleted += onForeman;
             Action<PetDef> onPet = p => report.Pets.Add(p);
