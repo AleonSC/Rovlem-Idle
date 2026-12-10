@@ -271,7 +271,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
    wordmark, save slots (the selected one is the adventurer's card). Right: the adventurer, large (ProfileScreen sizes them). */
 
 .profile-screen { background-color: var(--bg-deep); }
-/* Cosmetic backdrop: ProfileScreen puts the picked background's ".bg-swatch.<id>" (Background cosmetics, below) on
+/* Cosmetic backdrop (no activity scene): ProfileScreen puts the fallback background's ".bg-swatch.<id>" (Background cosmetics, below) on
    a full-size layer; the keep wall keeps its darker, larger title-screen look. */
 .menu-bg.bg-swatch {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
@@ -286,13 +286,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--bg-deep);
 }
-.menu-bg-picker {
-    position: absolute; top: 24px; right: 32px; flex-direction: row; align-items: center; padding: 4px 6px 4px 12px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 8px;
-}
-.menu-bg-label { font-size: 11px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; margin-right: 6px; }
-.menu-bg-name { font-size: 13px; color: var(--text); width: 130px; -unity-text-align: middle-center; }
-.btn.menu-bg-arrow { margin: 0; width: 32px; height: 32px; padding: 0; font-size: 18px; }
 
 /* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Feet sit on the scene's grass. */
 .hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; }
@@ -1267,17 +1260,28 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .portrait { font-size: 14px; }
 /* Portrait: the column takes the full width; the adventurer stands in the scene between the wordmark and the slots. */
-.portrait .menu-bg-picker { top: 10px; right: 10px; }
 .portrait .menu-scene { bottom: auto; height: 46%; }
 .portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
 .portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
 .portrait .brand { align-items: center; margin-bottom: 0; }
 .portrait .brand-title { width: 273px; height: 48px; }
 .portrait .hero-spacer { display: flex; height: 30%; }
-.portrait .hero-stage { left: 4%; right: 4%; top: 108px; bottom: auto; height: 30%; }
+.portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 27%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }
-.portrait .slot-hero-name { font-size: 24px; }
-.portrait .btn.hero-continue { align-self: stretch; height: 48px; font-size: 18px; }
+/* Compact slots so the adventurer stays in view above them. */
+.portrait .slot { min-height: 48px; padding: 6px 10px; margin-bottom: 6px; }
+.portrait .slot-portrait { width: 36px; height: 36px; margin-right: 10px; }
+.portrait .slot-sprite { width: 32px; height: 32px; }
+.portrait .slot-name { font-size: 14px; }
+.portrait .slot-empty { min-height: 40px; }
+.portrait .slot-empty-plus { font-size: 20px; }
+.portrait .slot.slot-hero { padding: 10px 12px 12px 12px; }
+.portrait .slot-hero-head { margin-bottom: 10px; }
+.portrait .slot-hero .slot-portrait { width: 48px; height: 48px; margin-right: 12px; }
+.portrait .slot-hero .slot-sprite { width: 40px; height: 40px; }
+.portrait .slot-hero-name { font-size: 20px; }
+.portrait .slot-hero-level { font-size: 13px; }
+.portrait .btn.hero-continue { align-self: stretch; height: 38px; font-size: 15px; letter-spacing: 4px; }
 .portrait .splash-letter { height: 48px; margin-right: 3px; }
 .portrait .splash-glyph-0 { width: 33px; }
 .portrait .splash-glyph-1 { width: 33px; }
@@ -1292,11 +1296,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait.short-screen .profile-left { padding-top: 44px; }
 .portrait.short-screen .brand-title { width: 182px; height: 32px; }
 .portrait.short-screen .hero-spacer { height: 22%; }
-.portrait.short-screen .hero-stage { top: 80px; height: 22%; }
+.portrait.short-screen .hero-stage { top: 72px; height: 20%; }
 .portrait.short-screen .menu-scene { height: 36%; }
 .portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
-.portrait.short-screen .slot-hero-name { font-size: 20px; }
-.portrait.short-screen .btn.hero-continue { height: 40px; font-size: 16px; }
+.portrait.short-screen .slot-hero-name { font-size: 18px; }
+.portrait.short-screen .btn.hero-continue { height: 34px; font-size: 14px; }
 /* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, coins, ☰), bottom tabs
    instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
 .portrait .topbar { height: 60px; padding: 0 8px; }
