@@ -130,7 +130,7 @@ namespace UnityEngine.UIElements
     public struct StyleRotate { public static implicit operator StyleRotate(Rotate r) { return new StyleRotate(); } }
     public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } public static implicit operator StyleTranslate(StyleKeyword k) { return new StyleTranslate(); } }
     public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
-    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
+    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public static implicit operator StyleLength(StyleKeyword k) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
