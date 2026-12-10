@@ -402,9 +402,8 @@ namespace Rovlem.Unity.UI
                     var content = panel.game.Content;
                     if (node.Materials.Count > 0)
                     {
-                        // "2 × any of": a chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
+                        // A chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
                         // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
-                        needList.Add(Ui.Text(node.Inputs[0].Count + " × any of", "node-need-count"));
                         var pick = Ui.Div("row", "material-pick");
                         foreach (var opt in node.Materials)
                         {
