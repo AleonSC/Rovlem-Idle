@@ -1088,7 +1088,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .gain-row {
     flex-direction: row; align-items: center;
     margin-top: 3px; padding: 1px 8px 1px 2px;
-    background-color: rgba(0, 0, 0, 0.55); border-radius: 6px;
+    background-color: var(--panel); border-radius: 6px;
+    border-width: 1px; border-color: var(--border-light);
     opacity: 0; translate: -24px 0; scale: 1 1;
     transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
 }
