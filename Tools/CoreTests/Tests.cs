@@ -166,6 +166,7 @@ static class Tests
         Run("Quest nodes ignore the shop's keep and double chances", QuestNodesNoShopChances);
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
+        Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
@@ -4964,6 +4965,15 @@ static class Tests
         g.Unequip(content.Item("bow_normal").Equip.Slot);
         Check(g.State.Bank.Count("bow_normal") == 1, "and get exactly it back");
         g.DevInfiniteResources = false;
+    }
+
+    static void KnowhowNotNew()
+    {
+        var g = NewGame(1);
+        g.State.Bank.Add(ItemIds.Coins, 1000000000);
+        Check(g.CanBuy("woodcutting_knowhow") == null && !g.IsNewInShop("woodcutting_knowhow"), "affordable know-how isn't new");
+        foreach (var u in g.Content.UpgradeList)
+            if (u.Kind != UpgradeKind.Efficiency) Check(g.IsNewInShop(u.Id) == (g.CanBuy(u.Id) == null), u.Id + ": new when buyable");
     }
 
     static void SaveReportsNonFinite()
