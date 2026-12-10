@@ -966,7 +966,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-dealt { color: var(--gold-bright); }
 .splat-taken { color: var(--danger-bright); }
 .splat-miss { color: var(--text-dim); font-size: 16px; }
-.combat-settings { max-width: 620px; }
+/* Combat: food + equipment column on the left, styles + skill trees on the right */
+.combat-cols { flex-direction: row; align-items: flex-start; }
+.combat-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 620px; margin-right: 14px; }
+.combat-col:last-child { margin-right: 0; }
 .settings-row { margin: 4px 0; }
 /* Scoped: the Settings panel has its own .settings-label (no fixed width). */
 .combat-settings .settings-label { width: 60px; }
@@ -1002,7 +1005,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .area-lock { color: var(--danger-light); margin-top: 2px; }
 
 /* Combat styles: a chip per style (gold = the one your weapon uses), with unspent skill points in a gold dot */
-.style-card { max-width: 620px; }
 .style-chips { margin: 8px 0 0 0; }
 .style-chip { padding-right: 10px; }
 .style-points {
@@ -1013,7 +1015,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-crit { font-size: 26px; color: var(--gold-bright); }
 
 /* Equipment: the gear window's body layout (.loadout-doll); gold edge when the bank has something better */
-.gear-card { max-width: 620px; }
 .gear-head { align-items: center; margin-bottom: 8px; }
 .gear-head .header-col { flex-grow: 1; }
 .gear-slot-empty { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
@@ -1316,6 +1317,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-plate { width: 140px; }
+.portrait .combat-cols { flex-direction: column; align-items: stretch; }
+.portrait .combat-col { max-width: none; margin-right: 0; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }

@@ -75,6 +75,14 @@ namespace Rovlem.Unity.UI
             Root.Add(scene.Root);
             Root.Add(scroll);
 
+            // ---- Two columns: food and equipment on the left, styles and skill trees on the right (stacked in portrait) ----
+            var cols = Ui.Div("combat-cols");
+            var leftCol = Ui.Div("combat-col");
+            var rightCol = Ui.Div("combat-col");
+            cols.Add(leftCol);
+            cols.Add(rightCol);
+            scroll.Add(cols);
+
             // ---- Settings ----
             var settings = Ui.Div("card", "combat-settings");
             var foodRow = Ui.Div("row", "settings-row");
@@ -83,7 +91,7 @@ namespace Rovlem.Unity.UI
             foodRow.Add(foodText);
             foodRow.Add(Ui.Btn("Change", game.CycleFood, "btn-ghost", "btn-small"));
             settings.Add(foodRow);
-            scroll.Add(settings);
+            leftCol.Add(settings);
 
             // ---- Combat style and skill trees: one chip per style (opens its tree), gold dot when points are unspent ----
             var styles = Ui.Div("card", "style-card");
@@ -155,7 +163,7 @@ namespace Rovlem.Unity.UI
             }
             arrowRow.Add(arrowPick);
             styles.Add(arrowRow);
-            scroll.Add(styles);
+            rightCol.Add(styles);
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
             var gear = Ui.Div("card", "gear-card");
@@ -172,7 +180,7 @@ namespace Rovlem.Unity.UI
             gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
             gear.Add(gearDoll.Root);
             gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint"));
-            scroll.Add(gear);
+            leftCol.Add(gear);
 
             // ---- Route map: areas from town outward ----
             scroll.Add(Ui.Text("Route from town", "section-title"));
