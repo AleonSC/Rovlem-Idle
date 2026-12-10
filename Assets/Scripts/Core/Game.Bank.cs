@@ -134,19 +134,29 @@ namespace Rovlem
         public const int MaxBankTabs = 10;
         public const int MaxBankTabName = 16;
 
-        /// <summary>Trimmed, at most <see cref="MaxBankTabName"/> characters; blank becomes "Tab N".</summary>
-        public static string CleanBankTabName(string name, int number)
+        /// <summary>Trimmed, at most <see cref="MaxBankTabName"/> characters. Blank stays blank when the tab has an
+        /// icon (icon-only tab); otherwise it becomes "Tab N".</summary>
+        public static string CleanBankTabName(string name, int number, bool hasIcon)
         {
             name = (name ?? "").Trim();
             if (name.Length > MaxBankTabName) name = name.Substring(0, MaxBankTabName).TrimEnd();
-            return name.Length == 0 ? "Tab " + number : name;
+            return name.Length == 0 && !hasIcon ? "Tab " + number : name;
+        }
+
+        /// <summary>The name to show in text for tab <paramref name="index"/>: its name, or "Tab N" for an icon-only tab.</summary>
+        public string BankTabLabel(int index)
+        {
+            if (index < 0 || index >= State.BankTabs.Count) return "";
+            var n = State.BankTabs[index].Name;
+            return string.IsNullOrEmpty(n) ? "Tab " + (index + 1) : n;
         }
 
         /// <summary>Add a tab; returns its index, or -1 when there are already <see cref="MaxBankTabs"/>.</summary>
         public int AddBankTab(string name, string iconId)
         {
             if (State.BankTabs.Count >= MaxBankTabs) return -1;
-            State.BankTabs.Add(new BankTab { Name = CleanBankTabName(name, State.BankTabs.Count + 1), IconId = Content.Item(iconId) != null ? iconId : null });
+            string icon = Content.Item(iconId) != null ? iconId : null;
+            State.BankTabs.Add(new BankTab { Name = CleanBankTabName(name, State.BankTabs.Count + 1, icon != null), IconId = icon });
             return State.BankTabs.Count - 1;
         }
 
@@ -154,8 +164,8 @@ namespace Rovlem
         {
             if (index < 0 || index >= State.BankTabs.Count) return false;
             var t = State.BankTabs[index];
-            t.Name = CleanBankTabName(name, index + 1);
             t.IconId = Content.Item(iconId) != null ? iconId : null;
+            t.Name = CleanBankTabName(name, index + 1, t.IconId != null);
             return true;
         }
 

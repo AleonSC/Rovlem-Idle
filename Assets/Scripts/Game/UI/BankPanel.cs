@@ -250,7 +250,7 @@ namespace Rovlem.Unity.UI
             dirty = true;
         }
 
-        string TabName() { return custom >= 0 ? game.State.BankTabs[custom].Name : "All"; }
+        string TabName() { return custom >= 0 ? game.BankTabLabel(custom) : "All"; }
 
         /// <summary>Rebuild the custom tab buttons after this panel added, renamed, moved or removed one.</summary>
         void BuildCustomTabs()
@@ -268,7 +268,8 @@ namespace Rovlem.Unity.UI
                 b.AddToClassList("bank-tab-custom");
                 b.userData = i;
                 if (list[i].IconId != null) b.Add(ItemIcon.Plain(game.Content.Item(list[i].IconId), list[i].IconId, "icon-small"));
-                b.Add(Ui.Text(list[i].Name, "bank-tab-name"));
+                if (!string.IsNullOrEmpty(list[i].Name)) b.Add(Ui.Text(list[i].Name, "bank-tab-name"));
+                else HoverCard.Hint(b, game.BankTabLabel(i));
                 var n = Ui.Text("0", "bank-tab-count");
                 b.Add(n);
                 customCounts.Add(n);
@@ -285,7 +286,7 @@ namespace Rovlem.Unity.UI
             if (index == -1 && game.State.BankTabs.Count >= Game.MaxBankTabs) return;
             editing = index;
             var t = index >= 0 ? game.State.BankTabs[index] : null;
-            Ui.SetText(editTitle, t == null ? "New tab" : "Edit " + t.Name);
+            Ui.SetText(editTitle, t == null ? "New tab" : "Edit " + game.BankTabLabel(index));
             editName.value = t != null ? t.Name : "";
             SetEditIcon(t != null ? t.IconId : selectedId);
             Ui.Show(deleteTabBtn, t != null);

@@ -2213,6 +2213,7 @@ static class Tests
         Check(g.AddBankTab("  Smithing stuff  ", "bar_bronze") == 0, "first tab");
         Check(g.State.BankTabs[0].Name == "Smithing stuff" && g.State.BankTabs[0].IconId == "bar_bronze", "name trimmed, icon kept");
         Check(g.AddBankTab("", "no_such_item") == 1 && g.State.BankTabs[1].Name == "Tab 2" && g.State.BankTabs[1].IconId == null, "blank name and unknown icon");
+        Check(g.EditBankTab(1, "  ", "log_normal") && g.State.BankTabs[1].Name == "" && g.BankTabLabel(1) == "Tab 2", "blank name with icon stays icon-only");
         Check(g.EditBankTab(1, "A name far too long for a tab", "log_normal") && g.State.BankTabs[1].Name.Length <= Game.MaxBankTabName, "long name cut");
         g.SetItemBankTab("bar_bronze", 0);
         g.SetItemBankTab("bronze_sword", 0);
