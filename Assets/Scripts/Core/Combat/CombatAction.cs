@@ -343,17 +343,19 @@ namespace Rovlem
             }
             Game.RaiseHit(hit);
             AutoEat();
-            if (st.PlayerHp <= 0)
-            {
-                Game.ReaperVisits(); // before the stop, so the queue's next fight already sees him waiting
-                PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name);
-                return;
-            }
+            if (st.PlayerHp <= 0) { Die(); return; }
             // Cautious: strike back after every attack, hit or miss.
             if (Game.CurrentAction == this && Countering) PlayerAttack(false, true);
         }
 
         void AutoEat() { PlayerHealth.AutoEat(Game); }
+
+        /// <summary>HP hit 0 (or the dev tool's instant death): the Reaper comes, HP refills, the fight stops.</summary>
+        internal void Die()
+        {
+            Game.ReaperVisits(); // before the stop, so the queue's next fight already sees him waiting
+            PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name);
+        }
 
         public override ActionSave Capture()
         {

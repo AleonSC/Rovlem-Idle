@@ -372,6 +372,23 @@ namespace Rovlem
                 if (State.Areas.Add(a.Id) && AreaOpened != null) AreaOpened(a);
         }
 
+        /// <summary>Dev tool: die now, as if a monster hit you to 0 HP (the Reaper comes, the fight stops). Works
+        /// outside a fight too, to test the Reaper.</summary>
+        public void DevDie()
+        {
+            var fight = current as CombatAction;
+            if (fight != null) { fight.Die(); return; }
+            ReaperVisits();
+            PlayerHealth.KnockOut(this, Stat.Deaths, "You dropped dead (dev)");
+        }
+
+        /// <summary>Dev tool: get caught with no Stature left: a thieving knockout. Null if done, else why not.</summary>
+        public string DevStatureKnockOut()
+        {
+            var sa = current as SkillAction;
+            return sa != null && sa.DevKnockOut() ? null : "Start pickpocketing first: Stature only drops while thieving";
+        }
+
         /// <summary>Dev tool: every skill at Master rank (no workplace or fee).</summary>
         public void DevMasterAll()
         {

@@ -98,6 +98,13 @@ namespace Rovlem.Unity.UI
             quick.Add(Ui.Btn("+100 of everything", GiveEverything, "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Open all areas", () => game.DevOpenAllAreas(), "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Master every skill", () => game.DevMasterAll(), "btn-secondary", "btn-small"));
+            quick.Add(Ui.Btn("Instant death", () => { game.DevDie(); SetVisible(false); }, "btn-danger", "btn-small"));
+            quick.Add(Ui.Btn("Instant Stature death", () =>
+            {
+                var why = game.DevStatureKnockOut();
+                if (why != null) toasts.Show(why, "toast-danger");
+                else SetVisible(false);
+            }, "btn-danger", "btn-small"));
             itemsView.Add(quick);
 
             itemsView.Add(Ui.Text("Sidebar carousel", "modal-section"));
