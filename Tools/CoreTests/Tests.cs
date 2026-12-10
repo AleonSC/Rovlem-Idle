@@ -3193,7 +3193,20 @@ static class Tests
         g.State.Bank.Add(ItemIds.Coins, cost);
         Check(g.BuyOutfit(O, out why) && g.State.Bank.Count(O) == 1 && g.State.Coins == 0, "bought into the bank");
         Check(Completion.HasItem(g.State, O), "counts as obtained");
+        // Only in its own skill's gear set: buying saves it in every woodcutting loadout
+        Check(g.WornGearSet != "woodcutting", "not wearing the woodcutting set yet");
+        for (int p = 0; p < GearSets.PresetCount; p++)
+            foreach (var sl in Outfits.Slots) Check(g.GearSet("woodcutting").Presets[p][sl] == O, "bought into woodcutting loadout " + p + ": " + sl);
+        Check(g.CanEquip(O, EquipSlot.Body) != null, "can't wear it in another set");
+        Check(g.CanSetLoadoutItem("fishing", O, EquipSlot.Body) != null, "can't save it in another skill's set");
+        Check(!g.SetLoadoutItem(GearSets.Combat, 1, EquipSlot.Body, O, out why) && why.StartsWith("Only for"), "nor combat: " + why);
+        g.SetLoadoutItem("woodcutting", 0, EquipSlot.Body, null, out why);
+        Check(g.Equip(O, out why) && g.GearSet("woodcutting").Presets[0][EquipSlot.Legs] == O && Gear.Worn(g.State, EquipSlot.Body) == null,
+            "equip from the bank saves it in its own set: " + why);
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "goes on when training: " + sl);
         // One item in three slots
+        g.Unequip(EquipSlot.Body);
         g.State.Bank.Add("bronze_helmet", 1);
         g.Equip("bronze_helmet");
         Check(g.Equip(O, out why), "wear: " + why);
@@ -3207,6 +3220,14 @@ static class Tests
         g.Equip("bronze_helmet");
         Check(Gear.Worn(g.State, EquipSlot.Body) == null && g.State.Bank.Count(O) == 1, "a helmet over it sends the whole outfit back");
         g.Unequip(EquipSlot.Head);
+        // A save with an outfit in another skill's set: it's moved to its own on load
+        var bad = NewGame();
+        bad.State.Bank.Add("outfit_mining", 1);
+        bad.WearGearSet("fishing", 0);
+        bad.GearSet("fishing").Presets[1][EquipSlot.Body] = "outfit_mining";
+        var fixedUp = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(bad.State)), new SystemRng(1));
+        Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("outfit_mining"), "dropped from the fishing set");
+        Check(fixedUp.GearSet("mining").Presets[0].ContainsValue("outfit_mining"), "put in the mining set");
         // XP bonus, only in its skill
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.Equip(O);

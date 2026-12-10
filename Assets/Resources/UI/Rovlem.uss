@@ -426,6 +426,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .door-item { flex-direction: row; align-items: center; margin-right: 12px; }
 .door-item-count { font-size: 13px; -unity-font-style: bold; color: var(--text); margin-left: 4px; }
 .door-item-more { font-size: 12px; color: var(--text-dim); }
+.door-row.door-foreman { flex-direction: column; align-items: stretch; }
+.door-foreman-head { flex-direction: row; align-items: center; }
+.door-foreman-where { font-size: 12px; color: var(--text-dim); margin: 2px 0 0 34px; white-space: normal; }
+.door-foreman-items { margin: 4px 0 0 34px; }
 .btn.door-collect { align-self: center; margin: 8px 0 0 0; width: 200px; height: 44px; font-size: 16px; letter-spacing: 3px; }
 
 /* ---------------- Game screen: top bar ---------------- */
@@ -1371,14 +1375,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* ---------------- Portrait phones ---------------- */
 
 .portrait { font-size: 14px; }
-/* Portrait: the column takes the full width; the adventurer stands in the scene between the wordmark and the slots. */
-.portrait .menu-scene { bottom: auto; height: 58%; }
-.portrait .menu-scrim { width: auto; right: 0; top: 38%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
+/* Portrait: the column takes the full width; the adventurer stands in the scene (top 46%) and the slots start just
+   below it, so they never cover the scene. */
+.portrait .menu-scene { bottom: auto; height: 46%; }
+.portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
 .portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
 .portrait .brand { align-items: center; margin-bottom: 0; }
 .portrait .brand-title { width: 273px; height: 48px; }
-.portrait .hero-spacer { display: flex; height: 42%; }
-.portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 39%; }
+.portrait .hero-spacer { display: flex; height: 39%; }
+.portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 27%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }
 /* Compact slots so the adventurer stays in view above them. */
 .portrait .slot { min-height: 48px; padding: 6px 10px; margin-bottom: 6px; }
@@ -1636,6 +1641,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
    strips. Its bottom lines up with the strips' bottom. */
 .shop-side { width: 260px; flex-shrink: 0; margin-left: 8px; }
 .shop-gain-lane { flex-grow: 1; justify-content: flex-end; padding-top: 8px; overflow: hidden; }
+/* Portrait: the pop-ups dock over the right of the header instead, so they never cover the tiles or the Buy row. */
+.shop-gain-lane-top { display: none; position: absolute; right: 0; top: 0; bottom: 0; width: 190px; justify-content: flex-end; overflow: hidden; }
+.portrait .shop-gain-lane-top { display: flex; }
 .shop-detail {
     flex-shrink: 0; margin: 0; padding: 16px 14px; align-items: stretch;
     border-width: 2px; border-color: var(--gold-dark);
