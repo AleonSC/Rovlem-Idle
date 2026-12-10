@@ -216,16 +216,17 @@ namespace Rovlem.Unity.UI
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
             var gear = Ui.Div("card", "gear-card", "combat-cell");
-            var gearHead = Ui.Div("row", "gear-head");
+            gear.Add(Ui.FancyHeader("Equipment"));
+            gear.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
+            gear.AddToClassList("min-corner");
+            var gearHead = Ui.Div("row", "gear-head", "min-body");
             var gearCol = Ui.Div("header-col");
-            gearCol.Add(Ui.Text("Equipment", "node-title"));
             gearTotals = Ui.Text("", "dim", "small");
             gearCol.Add(gearTotals);
             gearHead.Add(gearCol);
             equipBestBtn = Ui.Btn("Equip best", EquipBest, "btn-secondary", "btn-small");
             HoverCard.Hint(equipBestBtn, "Wear the best gear in your bank that your levels allow.");
             gearHead.Add(equipBestBtn);
-            gearHead.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
             gear.Add(gearHead);
             gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
             gearDoll.Root.AddToClassList("min-body");
