@@ -2002,17 +2002,36 @@ def arrows(tier):
 
 
 def icon_fletching():
-    """Fletching: a single arrow over a little heap of feathers."""
+    """Fletching: an arrow with red vanes crossed over a white quill feather."""
+    wood, steel, white, red = hexc("#8a5a32"), hexc("#c9ced6"), hexc("#e8e4da"), hexc("#c2483f")
+
     def draw(c):
-        for i, (x, col) in enumerate(((0.20, "#e8e4da"), (0.34, "#c2483f"), (0.48, "#e8e4da"))):
-            c.ellipse(x, 0.70 - i % 2 * 0.04, x + 0.24, 0.90 - i % 2 * 0.04, hexc(col))
-            c.line([(x + 0.02, 0.80), (x + 0.22, 0.78)], shade(hexc(col), 0.7), 0.015)
-        c.line([(0.14, 0.70), (0.80, 0.16)], shade(hexc("#8a5a32"), 0.7), 0.07)
-        c.line([(0.14, 0.70), (0.80, 0.16)], hexc("#8a5a32"), 0.04)
-        c.poly([(0.92, 0.06), (0.72, 0.14), (0.86, 0.28)], hexc("#c9ced6"))
-        c.poly([(0.92, 0.06), (0.78, 0.18), (0.86, 0.28)], shade(hexc("#c9ced6"), 0.75))
-        c.poly([(0.14, 0.70), (0.26, 0.56), (0.18, 0.52), (0.06, 0.64)], hexc("#e8e4da"))
-        c.poly([(0.14, 0.70), (0.26, 0.56), (0.30, 0.64), (0.18, 0.76)], shade(hexc("#e8e4da"), 0.8))
+        # Quill: from its stem (bottom right) to its tip (top left), notched vanes either side of the spine.
+        (x0, y0), (x1, y1), w = (0.82, 0.88), (0.16, 0.12), 0.13
+        dx, dy = x1 - x0, y1 - y0
+        n = math.hypot(dx, dy)
+        px, py = -dy / n, dx / n
+
+        def q(t, s):
+            return (x0 + dx * t + px * w * s, y0 + dy * t + py * w * s)
+        c.poly([q(0.18, 0), q(0.30, 1), q(0.75, 0.9), (x1, y1), q(0.75, -0.8), q(0.35, -1)], white)
+        c.poly([q(0.18, 0), q(0.35, -1), q(0.75, -0.8), (x1, y1)], shade(white, 0.8))
+        for t in (0.45, 0.62):
+            c.line([q(t, 0), q(t + 0.06, 1.0)], shade(white, 0.65), 0.015)
+        c.line([(x0, y0), (x1, y1)], shade(white, 0.55), 0.022)
+        # Arrow: shaft, a steel kite head at the top right, two red vanes at the tail.
+        c.line([(0.14, 0.86), (0.78, 0.22)], shade(wood, 0.7), 0.07)
+        c.line([(0.14, 0.86), (0.78, 0.22)], wood, 0.04)
+        u, k = 0.7071, 0.7071 * 0.08
+        bx, by = 0.90 - u * 0.20, 0.10 + u * 0.20
+        c.poly([(0.90, 0.10), (bx + k, by + k), (bx + u * 0.05, by - u * 0.05), (bx - k, by - k)], shade(steel, 0.75))
+        c.poly([(0.90, 0.10), (bx + k, by + k), (bx + u * 0.05, by - u * 0.05)], steel)
+        ax, ay = 0.10 + u * 0.03, 0.90 - u * 0.03
+        ex, ey = 0.10 + u * 0.22, 0.90 - u * 0.22
+        v, e = u * 0.09, u * 0.04
+        c.poly([(ax, ay), (ex, ey), (ex - e + v * 0.4, ey + e + v * 0.4), (ax + v, ay + v)], red)
+        c.poly([(ax, ay), (ex, ey), (ex - e - v * 0.4, ey + e - v * 0.4), (ax - v, ay - v)], shade(red, 0.78))
+        c.line([(ax, ay), (ex, ey)], shade(red, 0.6), 0.02)
     return draw
 
 
