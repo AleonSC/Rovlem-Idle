@@ -93,6 +93,7 @@ namespace Rovlem.Unity
         {
             if (Game != null && Game.State.ProfileId == profileId) { Game = null; PendingOfflineReport = null; GameUnloaded?.Invoke(); }
             Profiles.Delete(profileId);
+            WebSaveSync.Flush();
         }
 
         /// <summary>Why the last save failed (disk full, file locked), or null when it worked.</summary>
@@ -111,6 +112,7 @@ namespace Rovlem.Unity
             try
             {
                 Profiles.Save(Game.State, tickedFromUtc.AddSeconds(tickedSince));
+                WebSaveSync.Flush();
                 // A NaN or infinity was saved as 0: a rules bug. Say so once, loudly, rather than lose it quietly.
                 if (Profiles.LastSaveNonFinite.Count > 0 && !reportedNonFinite)
                 {
