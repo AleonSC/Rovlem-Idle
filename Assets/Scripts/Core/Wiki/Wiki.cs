@@ -403,8 +403,11 @@ namespace Rovlem
             if (it.Heal > 0) o.Add("Heals", it.Heal + " HP when eaten in combat");
             if (it.Totem != null)
             {
-                var act = Totems.Active(st, it.Totem.Kind);
-                o.Add("Totem", Totems.Describe(it.Totem) + (act != null && act.ItemId == it.Id ? "  ·  active, " + Format.Whole(act.Charges) + " left" : ""), null, act != null && act.ItemId == it.Id ? ToneGood : 0);
+                var pi = Totems.PocketOf(st, it.Id);
+                var pk = pi != null ? Totems.Stack(st, pi.Value) : null;
+                bool on = pk != null && Totems.ActiveSlot(g.Content, st, it.Totem.Kind) == pi;
+                o.Add("Totem", Totems.Describe(it.Totem) + (pk != null ? "  ·  " + Format.Whole(pk.Count) + " in " + Totems.PocketName(pi.Value).ToLowerInvariant()
+                    + (on ? ", active, " + Format.Whole(pk.Charges) + " left" : ", waiting") : ""), null, on ? ToneGood : 0);
             }
             if (it.Equip != null)
             {
@@ -505,7 +508,7 @@ namespace Rovlem
                         foreach (var i in step.Node.Inputs)
                             if (i.ItemId == it.Id) uses.Add("Quest: " + q.Name, "needs " + i.Count + " per action at " + step.Node.Name + "  ·  " + step.Count + " actions", ql, qTone);
                 }
-            if (it.Totem != null) uses.Add("XP boost", "use it from the bank: " + Totems.Describe(it.Totem));
+            if (it.Totem != null) uses.Add("XP boost", "wear the stack in a gear pocket (Gear window or bank): " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)

@@ -102,6 +102,7 @@ namespace Rovlem
             ForemanRng = rng == null ? new SystemRng() : new SystemRng(0x5eed);
             Areas.Refresh(content, state);
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
+            Totems.Normalize(content, state);
             RestoreAction();
         }
 

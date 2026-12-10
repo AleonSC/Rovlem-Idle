@@ -10,7 +10,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | Path | What |
 |---|---|
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Rovlem`. Tested without Unity. |
-| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment, totems), `Game.Shop.cs` (upgrades, cosmetics). |
+| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment incl. totems in pockets), `Game.Shop.cs` (upgrades, cosmetics). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
@@ -131,9 +131,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
   - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
     totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 100 to 250 successful actions or kills.
-    Use one from the bank (`Game.UseTotem`); one of each kind is active, the same totem adds its charges, a different
-    one replaces it. Charges are spent in `SkillAction`/`CombatAction`, so offline too. Saved as `"totems"`. The top
-    bar shows each active totem with its charges left.
+    The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
+    picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
+    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot while placeholders are on. The same
+    totem adds to its pocket; anything else there (gear or another stack) goes back to the bank, a started totem used
+    up (`Totems.Refund`). Equip best leaves pocketed totems alone. Per kind, pocket 1's totem goes before pocket 2's.
+    Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
+    Saved as `"totemStacks"` (v10; v9's `"totems"` move into free pockets). The top bar shows a chip per pocketed stack
+    (dim while waiting); clicking one opens the Gear window on that pocket.
   - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
     **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the

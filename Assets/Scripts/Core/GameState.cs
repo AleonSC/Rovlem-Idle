@@ -108,8 +108,8 @@ namespace Rovlem
         public readonly Dictionary<EquipSlot, string> Equipment = new Dictionary<EquipSlot, string>();
         /// <summary>Skill tree ranks bought, by talent id (Talents.cs).</summary>
         public readonly Dictionary<string, int> Talents = new Dictionary<string, int>();
-        /// <summary>Active XP totems (Crafting), one per kind, with charges left.</summary>
-        public readonly Dictionary<TotemKind, ActiveTotem> Totems = new Dictionary<TotemKind, ActiveTotem>();
+        /// <summary>Stacks behind totems worn in the gear pockets (Totems.cs): count and charges, by pocket slot.</summary>
+        public readonly Dictionary<EquipSlot, TotemStack> TotemStacks = new Dictionary<EquipSlot, TotemStack>();
         /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>
         public readonly HashSet<string> Areas = new HashSet<string>();
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>

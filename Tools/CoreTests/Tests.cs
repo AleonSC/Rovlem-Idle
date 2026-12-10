@@ -116,7 +116,8 @@ static class Tests
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
-        Run("Totems: use, bonus, charges, stack, replace, save", TotemRules);
+        Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
+        Run("Totems: v9 active totems become pockets", PocketMigration);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
@@ -3285,62 +3286,120 @@ static class Tests
     {
         var g = NewGame();
         string why;
-        Check(!g.UseTotem("totem_oak", out why) && why == "Not in your bank", "need one: " + why);
-        Check(!g.UseTotem("log_oak", out why) && why == "Not a totem", "logs aren't totems");
+        const EquipSlot P1 = EquipSlot.Pocket, P2 = EquipSlot.Pocket2;
+        Check(!g.Equip("totem_oak", P1, out why) && why == "Not in your bank", "need one: " + why);
         g.State.Bank.Add("totem_oak", 2);
-        g.State.Bank.Add("totem_normal", 1);
+        g.State.Bank.Add("totem_normal", 3);
         g.State.Bank.Add("bone_totem_normal", 1);
+        Check(!g.Equip("totem_oak", EquipSlot.Head, out why) && why.StartsWith("Doesn't go"), "pockets only: " + why);
         int changes = 0;
         g.TotemsChanged += () => changes++;
-        Check(g.UseTotem("totem_oak", out why), "use oak totem: " + why);
-        var a = Totems.Active(g.State, TotemKind.Skilling);
+        g.NormalizeBank();
+        // The whole stack goes in the chosen gear pocket; the bank keeps a placeholder (on by default).
+        Check(g.Equip("totem_oak", P2, out why), "pocket oak totems: " + why);
+        var p = Totems.Stack(g.State, P2);
         var def = content.Item("totem_oak").Totem;
-        Check(a != null && a.ItemId == "totem_oak" && a.Charges == def.Charges && g.State.Bank.Count("totem_oak") == 1, "active with full charges, one used up");
+        Check(Gear.Worn(g.State, P2) == "totem_oak" && p.Count == 2 && p.Charges == def.Charges && g.State.Bank.Count("totem_oak") == 0, "whole stack worn");
+        Check(g.IsBankPlaceholder("totem_oak"), "placeholder left in the bank");
+        Check(Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P2, "active from pocket 2");
+        Check(Gear.Totals(content, g.State).Accuracy == 0, "a totem adds no combat stats");
         // Skilling XP gets the bonus; combat XP doesn't.
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.Tick(30); // 10 chops
         Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 10 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
-        Check(a.Charges == def.Charges - 10, "a charge per action: " + a.Charges);
+        Check(p.Charges == def.Charges - 10 && p.Count == 2, "a charge per action: " + p.Charges);
         Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 10 * def.XpBonus) < 1e-6, "totem xp counted");
+        Check(g.State.Stats.Get(Stat.TotemsUsed) == 1, "one started");
         Check(Totems.Bonus(content, g.State, SkillIds.Melee) == 0, "skilling totem doesn't boost combat");
-        // Same totem stacks charges; a different one replaces.
-        g.UseTotem("totem_oak");
-        Check(Totems.Active(g.State, TotemKind.Skilling).Charges == 2 * def.Charges - 10, "same totem stacks");
-        g.UseTotem("totem_normal");
-        Check(Totems.Active(g.State, TotemKind.Skilling).ItemId == "totem_normal" && Totems.Active(g.State, TotemKind.Skilling).Charges == content.Item("totem_normal").Totem.Charges, "different totem replaces");
-        Check(g.State.Stats.Get(Stat.TotemsUsed) == 3, "uses counted");
-        // Runs out after its charges.
-        g.Tick(3 * 100);
-        Check(Totems.Active(g.State, TotemKind.Skilling) == null && !g.State.Totems.ContainsKey(TotemKind.Skilling), "runs out: " + changes);
-        Check(changes == 4, "event on use and on running out: " + changes);
+        // The same totem adds to its pocket, wherever no pocket is named.
+        g.State.Bank.Add("totem_oak", 1);
+        Check(g.Equip("totem_oak") && p.Count == 3 && p.Charges == def.Charges - 10, "same totem stacks");
+        // Pocket 1 goes first; pocket 2 waits.
+        Check(g.Equip("totem_normal", P1, out why) && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P1, "pocket 1 first");
+        Check(Totems.Bonus(content, g.State, "mining") == 0.05, "its bonus counts");
+        // A different totem swaps the old stack out; the started one is used up.
+        g.Tick(3); // one chop on the normal totem
+        Check(g.Equip("bone_totem_normal", P1, out why) && g.State.Bank.Count("totem_normal") == 2 && Gear.Worn(g.State, P1) == "bone_totem_normal", "swap: 2 of 3 back");
+        Check(Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P2 && Totems.ActiveSlot(content, g.State, TotemKind.Combat) == P1, "each kind finds its pocket");
+        // Untouched stacks come back whole; Equip best leaves pocketed totems alone.
+        g.Equip("totem_normal", P1, out why);
+        Check(g.State.Bank.Count("bone_totem_normal") == 1 && g.BestFor(P1) == null, "bone back; best leaves totems");
+        Check(g.Unequip(P1) && Gear.Worn(g.State, P1) == null && !g.State.TotemStacks.ContainsKey(P1) && g.State.Bank.Count("totem_normal") == 2, "unused stack back whole");
+        Check(!g.Unequip(P1), "empty pocket: nothing");
+        // A stack runs through, one totem after another, then the pocket frees up.
+        changes = 0;
+        g.Tick(3 * (def.Charges - 10 + 2 * def.Charges) + 2);
+        Check(Gear.Worn(g.State, P2) == null && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == null, "stack runs out");
+        Check(changes == 3, "event per totem finished: " + changes);
+        Check(g.State.Stats.Get(Stat.TotemsUsed) == 4, "every started totem counted: " + g.State.Stats.Get(Stat.TotemsUsed));
+        // Pocket gear and a totem share the pockets: one swaps the other out.
+        var c2 = ContentDb.CreateDefault();
+        c2.AddItem(new ItemDef { Id = "lucky_pebble", Name = "Lucky Pebble", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket, Accuracy = 2 } });
+        var pg = new Game(c2, GameState.CreateNew("p", "T", T0), new SystemRng(1));
+        pg.State.Bank.Add("lucky_pebble", 1);
+        pg.State.Bank.Add("totem_normal", 2);
+        pg.Equip("lucky_pebble");
+        Check(pg.Equip("totem_normal") && Gear.Worn(pg.State, P2) == "totem_normal", "totem takes the free pocket");
+        pg.Unequip(P1);
+        Check(pg.Equip("lucky_pebble", P2, out why) && pg.State.Bank.Count("totem_normal") == 2 && !pg.State.TotemStacks.ContainsKey(P2), "gear swaps a totem stack out whole: " + why);
         // Combat totem: spent per kill, boosts combat XP only.
-        Check(g.UseTotem("bone_totem_normal"), "use bone totem");
+        Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
         Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.05 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
         g.StartCombat("chicken", out why);
         g.Tick(300);
         double kills = g.State.Stats.Get(Stat.Kills("chicken"));
-        Check(kills > 0 && Totems.Active(g.State, TotemKind.Combat).Charges == 100 - kills, "a charge per kill");
-        // Saved; bad entries dropped.
+        Check(kills > 0 && Totems.Stack(g.State, P1).Charges == 100 - kills, "a charge per kill");
+        // Saved; a totem worn without a stack is fixed up as a stack of one.
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        var bt = Totems.Active(back, TotemKind.Combat);
-        Check(bt != null && bt.ItemId == "bone_totem_normal" && bt.Charges == 100 - kills, "totem saved");
-        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"Combat\":", "\"Nope\":")).Totems.Count == 0, "unknown kind ignored");
+        var bt = Totems.Stack(back, P1);
+        Check(Gear.Worn(back, P1) == "bone_totem_normal" && bt != null && bt.Count == 1 && bt.Charges == 100 - kills && Gear.Worn(back, P2) == null, "pockets saved");
+        back.TotemStacks.Clear();
+        back.TotemStacks[EquipSlot.Head] = new TotemStack { Count = 3, Charges = 5 };
+        new Game(content, back);
+        Check(Totems.Stack(back, P1).Count == 1 && Totems.Stack(back, P1).Charges == 100 && back.TotemStacks.Count == 1, "load fix-up");
         // Failed thefts don't use charges.
         var t = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 });
         t.State.Bank.Add("totem_normal", 1);
-        t.UseTotem("totem_normal");
+        t.Equip("totem_normal");
         t.State.Bank.Add("shrimp", 1000);
         t.SetFood("shrimp");
         t.StartSkill("thieving", "npc_farmer", out why);
         t.Tick(20);
-        Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Active(t.State, TotemKind.Skilling).Charges == 100, "fails don't spend charges");
-        // Offline (one big tick) spends the same as many small ones.
+        Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Stack(t.State, P1).Charges == 100, "fails don't spend charges");
+        // Placeholders off: the slot goes.
+        var np = NewGame();
+        np.SetBankPlaceholders(false);
+        np.State.Bank.Add("totem_normal", 1);
+        np.NormalizeBank();
+        np.Equip("totem_normal");
+        Check(!np.BankAllSlots().Contains("totem_normal"), "no placeholder when they're off");
+        // Infinite dev resources don't dupe: the move is real.
+        var inf = NewGame();
+        inf.State.Bank.Infinite = true;
+        Check(!inf.Equip("totem_normal"), "infinite: can't pocket what you don't have");
+        // Offline (one big tick) spends the same as many small ones, across totems in the stack.
         var big = NewGame(); var small = NewGame();
-        foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 1); x.UseTotem("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
-        big.Tick(300); // 100 of the willow totem's 150 charges
-        for (int i = 0; i < 300; i++) small.Tick(1);
-        Check(Totems.Active(big.State, TotemKind.Skilling).Charges == Totems.Active(small.State, TotemKind.Skilling).Charges
+        foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 2); x.Equip("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
+        big.Tick(600); // 200 actions: the first willow totem (150) and 50 of the second
+        for (int i = 0; i < 600; i++) small.Tick(1);
+        Check(Totems.Stack(big.State, P1).Count == 1 && Totems.Stack(big.State, P1).Charges == Totems.Stack(small.State, P1).Charges
               && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches");
+    }
+
+    static void PocketMigration()
+    {
+        // v9 saves had one active totem per kind: they're worn in the free gear pockets, a stack of one.
+        var d = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
+        d["version"] = 9L;
+        d.Remove("totemStacks");
+        d["equipment"] = new Dictionary<string, object> { { "Pocket", "bronze_sword" } };
+        d["totems"] = new Dictionary<string, object> {
+            { "Skilling", new Dictionary<string, object> { { "item", "totem_oak" }, { "charges", 7L } } },
+            { "Combat", new Dictionary<string, object> { { "item", "bone_totem_oak" }, { "charges", 40L } } } };
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Equipment[EquipSlot.Pocket2] == "totem_oak" && s.TotemStacks[EquipSlot.Pocket2].Count == 1 && s.TotemStacks[EquipSlot.Pocket2].Charges == 7, "skilling totem in the free pocket");
+        Check(s.Bank.Count("bone_totem_oak") == 1 && !s.TotemStacks.ContainsKey(EquipSlot.Pocket), "no pocket left: back to the bank");
     }
 
     static void CraftingUses()
