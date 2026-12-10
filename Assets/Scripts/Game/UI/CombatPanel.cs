@@ -18,7 +18,7 @@ namespace Rovlem.Unity.UI
 
         readonly Label levels;
         readonly CombatScene scene;
-        readonly Label foodText;
+        readonly FoodBox foodBox;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
@@ -57,7 +57,7 @@ namespace Rovlem.Unity.UI
             public VisualElement Root;
             public Label Sub;
         }
-        long levelsStamp, foodStamp, gearStamp;
+        long levelsStamp, gearStamp;
         int gearVersion = 1;
 
         /// <param name="openGear">Opens the Gear window at a slot (clicking a slot on the Equipment card).</param>
@@ -88,15 +88,9 @@ namespace Rovlem.Unity.UI
             scroll.Add(topRow);
             scroll.Add(bottomRow);
 
-            // ---- Settings ----
-            var settings = Ui.Div("card", "combat-settings", "combat-cell");
-            var foodRow = Ui.Div("row", "settings-row");
-            foodRow.Add(Ui.Text("Food", "settings-label"));
-            foodText = Ui.Text("", "food-text");
-            foodRow.Add(foodText);
-            foodRow.Add(Ui.Btn("Change", game.CycleFood, "btn-ghost", "btn-small"));
-            settings.Add(foodRow);
-            topRow.Add(settings);
+            // ---- Food ----
+            foodBox = new FoodBox(game);
+            topRow.Add(foodBox.Root);
 
             // ---- Combat style: one chip per style (click to fight with it), and the style's skill tree button ----
             var styles = Ui.Div("card", "style-card", "combat-cell");
@@ -503,8 +497,7 @@ namespace Rovlem.Unity.UI
             game.PreviewGearSet(GearSets.Combat, () => RefreshCombatSet(styleLevels));
 
             var ca = game.CurrentAction as CombatAction;
-            if (new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref foodStamp))
-                Ui.SetText(foodText, Ui.FoodText(game) ?? "None");
+            foodBox.Refresh();
             foreach (var kv in monsterTimers)
             {
                 bool fighting = ca != null && ca.Monster == kv.Key && ca.MonsterAlive;

@@ -1032,10 +1032,63 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stance-desc { margin-top: 3px; font-size: 10px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; }
 .ability-hint { margin: 4px 0 2px 0; font-size: 10px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; }
 .settings-row { margin: 4px 0; }
-/* Scoped: the Settings panel has its own .settings-label (no fixed width). */
-.combat-settings .settings-label { width: 60px; }
 .settings-row .btn { margin-left: 0; margin-right: 6px; }
-.food-text { flex-grow: 1; }
+/* Food card (FoodBox): big slot with the chosen food, Change opens a picker of icon tiles below. */
+.food-head { align-items: center; margin-bottom: 10px; }
+.food-head-icon { width: 24px; height: 24px; margin-right: 8px; }
+.food-title { flex-grow: 1; font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); }
+.food-status { font-size: 12px; color: var(--text-dim); }
+.food-status.warn { color: var(--danger-light); -unity-font-style: bold; }
+.food-main { align-items: center; }
+.food-slot {
+    width: 80px; height: 80px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px;
+    background-color: var(--well); border-width: 2px; border-color: var(--gold-dark);
+    transition-property: border-color, scale; transition-duration: 0.15s;
+}
+.food-slot:hover { border-color: var(--gold); scale: 1.04 1.04; }
+.food-slot.empty { border-color: var(--border-light); background-color: var(--panel-2); }
+.food-slot.empty .food-slot-art { width: 34px; height: 34px; border-radius: 17px; border-width: 2px; border-color: var(--border-light); }
+.food-slot.out { border-color: var(--danger); }
+.food-slot.out .food-slot-art { opacity: 0.4; }
+.food-slot-count {
+    position: absolute; right: 5px; bottom: 2px; font-size: 13px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.food-info { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 14px; }
+.food-name { font-size: 17px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.food-heal { margin-top: 4px; font-size: 13px; color: var(--text-dim); white-space: normal; }
+.food-heal.good { color: var(--good); -unity-font-style: bold; }
+.food-change { margin: 0; }
+.food-change.open { border-color: var(--gold); }
+.food-picker {
+    display: none; margin-top: 12px; padding: 10px; border-radius: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
+}
+.food-picker.open { display: flex; }
+.food-picker-title { margin-bottom: 8px; font-size: 12px; color: var(--text-dim); }
+.food-tiles { flex-direction: row; flex-wrap: wrap; }
+.food-tile {
+    width: 64px; height: 64px; margin: 0 6px 6px 0; align-items: center; justify-content: center; border-radius: 8px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.food-tile:hover { border-color: var(--border-light); scale: 1.06 1.06; }
+.food-tile:active { scale: 0.96 0.96; }
+.food-tile.selected { border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.food-tile.out .item-icon { opacity: 0.35; }
+.food-tile .item-icon { width: 44px; height: 44px; }
+.food-tile-none {
+    width: 30px; height: 30px; border-radius: 15px; border-width: 3px; border-color: var(--text-dim);
+    align-items: center; justify-content: center;
+}
+.food-tile-slash { width: 3px; height: 26px; background-color: var(--text-dim); rotate: 45deg; }
+.food-tile-count, .food-tile-heal {
+    position: absolute; font-size: 11px; -unity-font-style: bold; text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.food-tile-count { top: 1px; right: 4px; color: var(--text); }
+.food-tile-heal { bottom: 1px; left: 4px; color: var(--good); }
+.portrait .food-tile { width: 56px; height: 56px; }
+.portrait .food-tile .item-icon { width: 38px; height: 38px; }
 .monster-card { width: 300px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
 .monster-card .btn-primary { margin: 10px 0 0 0; align-self: flex-start; }
 .monster-card-art { border-bottom-color: var(--danger); }
