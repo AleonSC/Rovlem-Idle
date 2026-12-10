@@ -128,6 +128,7 @@ static class Tests
 
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
+        Run("Combat stances: speed, damage, defence, counters, slowed enemies; picking a style", CombatStances);
         Run("Foraging: flax becomes bowstrings, which string every bow", ForagingFlax);
         Run("Foraging: junk instead of the plant, fading out with mastery; loot shows it", ForagingJunk);
         Run("Style armour: plate Melee, leather Ranged, robes Magic; bonuses only with their style", StyleArmour);
@@ -3566,6 +3567,52 @@ static class Tests
         Check(up.Bank.Count("bark_inscription") == 5 && up.Bank.Count("bark_silver") == 5 && up.Bank.Count("bark_oak") == 0, "old bark converted");
         Check(up.NodeMaterials["inscribe_air"] == "bark_silver", "old pick converted");
         Check(up.Stats.Get(Stat.ItemGained("bark_inscription")) == 7, "old stats added up");
+    }
+
+    static void CombatStances()
+    {
+        var g = NewGame(5);
+        var st = g.State;
+        st.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
+        double baseSpeed = CombatFormulas.AttackSeconds(content, st);
+        int baseHit = CombatFormulas.PlayerMaxHit(content, st);
+        var m = content.Monster("goblin");
+        double baseTaken = CombatFormulas.MonsterHitChance(content, st, m);
+
+        Check(g.SetStance(SkillIds.Melee, "quick") != null, "a ranged stance can't go on melee");
+        Check(g.SetStance(SkillIds.Melee, "fast") == null, "pick faster");
+        Check(CombatFormulas.AttackSeconds(content, st) < baseSpeed && CombatFormulas.PlayerMaxHit(content, st) < baseHit, "faster: quicker, weaker");
+        g.SetStance(SkillIds.Melee, "strong");
+        Check(CombatFormulas.AttackSeconds(content, st) > baseSpeed && CombatFormulas.PlayerMaxHit(content, st) > baseHit, "stronger: slower, harder");
+        g.SetStance(SkillIds.Melee, "cautious");
+        Check(CombatFormulas.MonsterHitChance(content, st, m) < baseTaken, "cautious raises defence");
+        int counters = 0, plain = 0, enemy = 0;
+        g.CombatHit += h => { if (!h.ByPlayer) enemy++; else if (h.Counter) counters++; else plain++; };
+        string why;
+        Check(g.StartCombat("goblin", out why), "fight: " + why);
+        st.PlayerHp = 1e9; // don't get knocked out mid-test
+        g.Tick(60);
+        Check(counters > 0 && plain == 0, "cautious only attacks after the enemy: " + counters + " counters, " + plain + " plain");
+        Check(counters <= enemy && counters >= enemy - 1, "one counter per enemy attack: " + counters + " / " + enemy);
+        Check(st.Stats.Get(Stat.Counters) == counters, "counters counted");
+        Check(Math.Abs(CombatFormulas.AttackSecondsVs(content, st, m) - m.AttackSeconds) < 1e-9, "cautious attacks at the enemy's speed");
+        g.StopAction();
+        st.Bank.Clear(); // the goblin's loot may hold weapons
+        g.SetStance(SkillIds.Melee, null);
+        Check(Math.Abs(CombatFormulas.AttackSeconds(content, st) - baseSpeed) < 1e-9 && !Stances.Counter(content, st), "clearing goes back to plain attacks");
+
+        // Picking a style wears its best weapon; ranged stances only apply with a bow.
+        g.SetStance(SkillIds.Ranged, "sniper");
+        Check(Math.Abs(CombatFormulas.MonsterAttackSeconds(content, st, m) - m.AttackSeconds) < 1e-9, "a ranged stance doesn't apply to melee");
+        Check(g.UseStyle(SkillIds.Ranged) != null, "no bow, no ranged");
+        st.Bank.Add("bow_normal", 1);
+        Check(g.UseStyle(SkillIds.Ranged) == null && CombatStyle.Of(content, st) == SkillIds.Ranged, "picking ranged wears the bow");
+        Check(CombatFormulas.MonsterAttackSeconds(content, st, m) > m.AttackSeconds, "sniper slows enemies");
+        Check(g.UseStyle(SkillIds.Melee) == null && CombatStyle.Of(content, st) == SkillIds.Melee && st.Bank.Count("bow_normal") == 1, "melee with no sword: fists");
+
+        // Saved.
+        var loaded = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
+        Check(Stances.Picked(loaded, SkillIds.Ranged) == Stances.Get("sniper") && Stances.Picked(loaded, SkillIds.Melee) == null, "stances round-trip");
     }
 
     static void CombatStyles()

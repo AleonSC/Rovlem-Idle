@@ -979,10 +979,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-dealt { color: var(--gold-bright); }
 .splat-taken { color: var(--danger-bright); }
 .splat-miss { color: var(--text-dim); font-size: 16px; }
-/* Combat: food + equipment column on the left, styles + skill trees on the right */
-.combat-cols { flex-direction: row; align-items: flex-start; }
-.combat-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 620px; margin-right: 14px; }
-.combat-col:last-child { margin-right: 0; }
+/* Combat: two rows of two cards (food | combat style, equipment | abilities). Cells stretch to the row's tallest,
+   so the abilities box is the equipment box's size. */
+.combat-row { flex-direction: row; align-items: stretch; max-width: 1254px; }
+.combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
+.combat-cell:last-child { margin-right: 0; }
+.tree-btn { flex-direction: row; align-items: center; }
+.tree-btn .style-points { margin-left: 6px; height: 16px; min-width: 16px; font-size: 10px; border-radius: 8px; }
+.stance-pick { flex-wrap: wrap; margin-top: 8px; }
+.stance-chip { flex-direction: column; align-items: flex-start; width: 170px; padding: 6px 10px; }
+.stance-chip.picked { border-color: var(--gold); background-color: var(--panel-3); }
+.stance-desc { font-size: 10px; color: var(--text-dim); white-space: normal; }
 .settings-row { margin: 4px 0; }
 /* Scoped: the Settings panel has its own .settings-label (no fixed width). */
 .combat-settings .settings-label { width: 60px; }
@@ -1325,8 +1332,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-plate { width: 140px; }
-.portrait .combat-cols { flex-direction: column; align-items: stretch; }
-.portrait .combat-col { max-width: none; margin-right: 0; }
+.portrait .combat-row { flex-direction: column; max-width: none; }
+.portrait .combat-cell { margin-right: 0; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
