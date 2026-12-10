@@ -23,6 +23,9 @@ namespace Rovlem
         /// jewellery need <see cref="Level"/> in any one style (<see cref="CombatStyle.Level"/>).</summary>
         public string SkillId;
         public int Level = 1;
+        /// <summary>Every slot the piece fills at once (a skilling outfit: head, body and legs), or null for just
+        /// <see cref="Slot"/>. Taking it out of any of them takes the whole piece off (<see cref="Gear.SlotsOf"/>).</summary>
+        public EquipSlot[] Covers;
     }
 
     /// <summary>The bonuses of everything worn, added up.</summary>
@@ -54,6 +57,7 @@ namespace Rovlem
             {
                 var it = c.Item(kv.Value);
                 if (it == null || it.Equip == null) continue;
+                if (it.Equip.Covers != null && kv.Key != it.Equip.Slot) continue; // a multi-slot piece counts once
                 if (Counts(it.Equip, style))
                 {
                     t.Accuracy += it.Equip.Accuracy;
@@ -120,12 +124,27 @@ namespace Rovlem
             return Describe(e) + "\nAccuracy and max hit only with " + (sk != null ? sk.Name : style);
         }
 
+        /// <summary>One line for a gear list: bonuses and requirement, or for a skilling outfit what it does.</summary>
+        public static string ItemLine(GameContent c, ItemDef it)
+        {
+            if (it.Outfit != null) return Outfits.Describe(c, it.Outfit);
+            return Describe(c, it.Equip).Replace("\n", "  ·  ") + "  ·  " + Requirement(c, it.Equip);
+        }
+
         public static string SlotName(EquipSlot slot) { return slot == EquipSlot.Pocket2 ? "Pocket" : slot.ToString(); }
 
         /// <summary>True if a piece can be worn in this slot: its own, or either pocket for a pocket item.</summary>
         public static bool Fits(EquipStats e, EquipSlot slot)
         {
+            if (e != null && e.Covers != null) return Array.IndexOf(e.Covers, slot) >= 0;
             return e != null && (e.Slot == slot || (e.Slot == EquipSlot.Pocket && slot == EquipSlot.Pocket2));
+        }
+
+        /// <summary>The slots a worn piece fills: its <see cref="EquipStats.Covers"/>, else just the one slot.</summary>
+        public static EquipSlot[] SlotsOf(GameContent c, string itemId, EquipSlot slot)
+        {
+            var it = c.Item(itemId);
+            return it != null && it.Equip != null && it.Equip.Covers != null ? it.Equip.Covers : new[] { slot };
         }
 
         /// <summary>Where an item goes when no slot is picked: its own, or for a pocket item the first empty pocket.</summary>

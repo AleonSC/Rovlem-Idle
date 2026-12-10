@@ -254,7 +254,16 @@ namespace Rovlem
                 need(it.Category == ItemCategory.Currency || it.SellValue > 0, it.Id + ": needs a SellValue > 0 (shop, bank value, wiki)");
                 need((it.Category == ItemCategory.Food) == (it.Heal > 0), it.Id + ": Food items need Heal > 0, and only Food heals");
                 need((it.Category == ItemCategory.Equipment) == (it.Equip != null), it.Id + ": Equipment items need Equip stats (ContentDb.Wear), and only Equipment has them");
-                if (it.Equip != null)
+                if (it.Outfit != null)
+                {
+                    var sk = Skill(it.Outfit.SkillId);
+                    need(sk != null && (sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing), it.Id + ": an outfit is for a gathering or processing skill");
+                    need(it.Outfit.XpBonus > 0 && it.Outfit.Cost > 0 && it.SellValue < it.Outfit.Cost, it.Id + ": an outfit needs an XpBonus, a Cost, and sells for less than it costs");
+                    need(it.Equip != null && it.Equip.Covers != null && Gear.Score(it.Equip) == 0 && Array.IndexOf(it.Equip.Covers, it.Equip.Slot) >= 0,
+                        it.Id + ": an outfit is gear with no combat bonus whose Covers include its Slot (ContentDb.SkillingOutfits)");
+                    need(Outfits.For(this, it.Outfit.SkillId) == it, it.Id + ": one outfit per skill");
+                }
+                else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
                     var e = it.Equip;

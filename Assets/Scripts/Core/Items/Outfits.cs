@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    /// <summary>A skilling outfit's rules: the skill it helps, its XP bonus and its shop price.</summary>
+    public sealed class OutfitDef
+    {
+        public string SkillId;
+        /// <summary>Extra XP in <see cref="SkillId"/> while worn: 0.05 = +5%.</summary>
+        public double XpBonus;
+        /// <summary>Coins in the shop (<see cref="Game.BuyOutfit"/>).</summary>
+        public long Cost;
+    }
+
+    /// <summary>
+    /// Skilling outfits: one per gathering and processing skill, bought in that skill's shop page. One item that fills
+    /// the head, body and legs slots (<see cref="EquipStats.Covers"/>); taking it out of any of them sends the whole
+    /// outfit back to the bank. While worn it adds <see cref="OutfitDef.XpBonus"/> to its skill's XP. It suits that
+    /// skill's gear set (<see cref="GearSets"/>).
+    /// </summary>
+    public static class Outfits
+    {
+        public static readonly EquipSlot[] Slots = { EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs };
+
+        /// <summary>The outfit sold for a skill, or null.</summary>
+        public static ItemDef For(GameContent c, string skillId)
+        {
+            foreach (var it in c.ItemList) if (it.Outfit != null && it.Outfit.SkillId == skillId) return it;
+            return null;
+        }
+
+        /// <summary>XP bonus from a worn outfit for this skill (0 if none).</summary>
+        public static double Bonus(GameContent c, GameState s, string skillId)
+        {
+            var it = c.Item(Gear.Worn(s, EquipSlot.Body));
+            return it != null && it.Outfit != null && it.Outfit.SkillId == skillId ? it.Outfit.XpBonus : 0;
+        }
+
+        /// <summary>"+5% Woodcutting XP · fills head, body and legs".</summary>
+        public static string Describe(GameContent c, OutfitDef o)
+        {
+            var sk = c.Skill(o.SkillId);
+            return "+" + Util.Format.Percent(o.XpBonus) + " " + (sk != null ? sk.Name : o.SkillId) + " XP  ·  fills head, body and legs";
+        }
+    }
+}

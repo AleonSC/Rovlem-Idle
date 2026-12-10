@@ -405,6 +405,7 @@ namespace Rovlem
             Upgrades(c, "inscription", "Stylus", "scribe");
             Upgrades(c, "fletching", "Whittling Knife", "fletcher");
             Training(c);
+            SkillingOutfits(c);
 
             // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
@@ -1200,6 +1201,25 @@ namespace Rovlem
         /// Practitioner (do: claimed at 20 with a workplace another skill makes; opens the rest) and Master (direct:
         /// claimed at 40 for a guild fee; hires workers and a foreman). Sailing sets its own first.
         /// </summary>
+        /// <summary>One skilling outfit per gathering/processing skill (Outfits.cs): sold in the skill's shop page,
+        /// fills head, body and legs, +5% XP in its skill.</summary>
+        static void SkillingOutfits(GameContent c)
+        {
+            foreach (var o in new[] {
+                new { Skill = "woodcutting", N = "Lumberjack" }, new { Skill = "mining", N = "Prospector" },
+                new { Skill = "fishing", N = "Angler" }, new { Skill = "foraging", N = "Forager" },
+                new { Skill = "thieving", N = "Rogue" }, new { Skill = "sailing", N = "Sailor" },
+                new { Skill = "smithing", N = "Blacksmith" }, new { Skill = "cooking", N = "Chef" },
+                new { Skill = "crafting", N = "Artisan" }, new { Skill = "fletching", N = "Fletcher" },
+                new { Skill = "inscription", N = "Scribe" } })
+            {
+                const long cost = 25000;
+                var it = Item(c, "outfit_" + o.Skill, o.N + " Outfit", ItemCategory.Equipment, (int)(cost / 5));
+                it.Equip = new EquipStats { Slot = EquipSlot.Body, Covers = Outfits.Slots, Level = 1 };
+                it.Outfit = new OutfitDef { SkillId = o.Skill, XpBonus = 0.05, Cost = cost };
+            }
+        }
+
         static void Careers(GameContent c)
         {
             Career(c, c.Skill("woodcutting"), "logging_camp", "Fell the small trees in the woods anyone may cut.",

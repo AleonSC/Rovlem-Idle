@@ -126,6 +126,12 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     the Combat panel always shows the combat set (odds, style, Equip best) while you're skilling. The bank's Equip
     button puts the item on the worn set. Saved as `"gearSets"` (worn key + sets; additive: old saves adopt what's
     worn as the set of what they're doing, or Combat).
+  - **Skilling outfits** (`Items/Outfits.cs`, `ContentDb.SkillingOutfits`): one per gathering/processing skill
+    (Lumberjack, Prospector, Angler, ...), 25K in that skill's shop page (`Game.BuyOutfit`, into the bank, counts as
+    obtained). One item that fills head, body and legs (`EquipStats.Covers`, `Gear.SlotsOf`): equipping it empties
+    those three slots, taking it out of any of them (or putting something else there) sends the whole outfit back.
+    +5% XP in its skill while worn (`Outfits.Bonus` in `AddXp`, counted as `Stat.OutfitXp`). No combat stats; Equip
+    best leaves it on. Made to live in its skill's gear set.
 - **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
   SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so

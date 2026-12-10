@@ -112,6 +112,8 @@ namespace Rovlem
         public const string PetsFound = "pets.found";
         public const string TotemsUsed = "totems.used";
         public const string TotemXp = "totems.xp";
+        /// <summary>Extra XP skilling outfits gave (Outfits.cs).</summary>
+        public const string OutfitXp = "outfits.xp";
         public const string OvertimeShifts = "overtime.shifts";
         public const string OvertimeCoins = "overtime.coins";
         /// <summary>Trips foremen made (Game.Foreman.cs), in total and per skill.</summary>

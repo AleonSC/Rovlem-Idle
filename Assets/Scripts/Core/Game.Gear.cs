@@ -165,9 +165,11 @@ namespace Rovlem
             }
             else
             {
+                // A multi-slot piece (skilling outfit) empties and fills every slot it covers.
+                var slots = Gear.SlotsOf(Content, itemId, slot);
                 State.Bank.Take(itemId, 1);
-                TakeOff(slot);
-                State.Equipment[slot] = itemId;
+                foreach (var sl in slots) TakeOff(sl);
+                foreach (var sl in slots) State.Equipment[sl] = itemId;
                 SyncWornLoadout();
             }
             if (EquipmentChanged != null) EquipmentChanged();
@@ -189,12 +191,14 @@ namespace Rovlem
             return true;
         }
 
-        /// <summary>Empty a slot into the bank (no events). Returns how many items went back.</summary>
+        /// <summary>Empty a slot into the bank (no events). Returns how many items went back. A skilling outfit leaves
+        /// every slot it fills and goes back whole.</summary>
         long TakeOff(EquipSlot slot)
         {
             string old = Gear.Worn(State, slot);
             if (old == null) return 0;
             long back = State.TotemStacks.ContainsKey(slot) ? Totems.Refund(Content, State, slot) : 1;
+            foreach (var sl in Gear.SlotsOf(Content, old, slot)) if (Gear.Worn(State, sl) == old) State.Equipment.Remove(sl);
             State.Equipment.Remove(slot);
             State.TotemStacks.Remove(slot);
             if (back > 0) State.Bank.Add(old, back);
@@ -207,14 +211,14 @@ namespace Rovlem
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
-            if (worn != null && worn.Totem != null) return null; // a pocketed totem stays until you take it out
+            if (worn != null && (worn.Totem != null || worn.Outfit != null)) return null; // a pocketed totem or an outfit stays until you take it out
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
             string fight = CombatStyle.Of(Content, State);
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
-                if (it == null || it.Equip == null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (it == null || it.Equip == null || it.Outfit != null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
                 if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
             }

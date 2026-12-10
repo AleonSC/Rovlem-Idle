@@ -52,10 +52,10 @@ namespace Rovlem
             foreach (var slot in Gear.Slots)
             {
                 string id;
-                if (!want.TryGetValue(slot, out id)) continue;
-                if (CanEquip(id, slot) != null) { missing.Add(id); continue; }
+                if (!want.TryGetValue(slot, out id) || Gear.Worn(State, slot) == id) continue; // an outfit's other slots
+                if (CanEquip(id, slot) != null) { if (!missing.Contains(id)) missing.Add(id); continue; }
                 State.Bank.Take(id, 1);
-                State.Equipment[slot] = id;
+                foreach (var sl in Gear.SlotsOf(Content, id, slot)) { TakeOff(sl); State.Equipment[sl] = id; }
             }
             SyncWornLoadout();
             bool changed = before.Count != State.Equipment.Count - PocketsWorn();
@@ -126,13 +126,21 @@ namespace Rovlem
                 return true;
             }
             var p = GearSet(key).Presets[preset];
-            if (itemId == null) p.Remove(slot);
-            else
+            if (itemId != null)
             {
                 reason = CanSetLoadoutItem(itemId, slot);
                 if (reason != null) return false;
-                p[slot] = itemId;
             }
+            // Clearing a slot an outfit fills clears all of its slots; so does putting something else in one.
+            string old;
+            if (p.TryGetValue(slot, out old)) foreach (var sl in Gear.SlotsOf(Content, old, slot)) if (p.ContainsKey(sl) && p[sl] == old) p.Remove(sl);
+            if (itemId != null)
+                foreach (var sl in Gear.SlotsOf(Content, itemId, slot))
+                {
+                    string there;
+                    if (p.TryGetValue(sl, out there)) foreach (var s2 in Gear.SlotsOf(Content, there, sl)) if (p.ContainsKey(s2) && p[s2] == there) p.Remove(s2);
+                    p[sl] = itemId;
+                }
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
         }
