@@ -121,8 +121,7 @@ namespace Rovlem
                     "quest story questing " + (giver != null ? giver.Name : "") + " " + (a != null ? a.Name : ""));
             }
             foreach (var t in Topics)
-                Add(WikiKind.Topic, t.Key.ToString().ToLowerInvariant(), t.Key.ToString(), "Topic · how " + t.Key.ToString().ToLowerInvariant() + " works",
-                    TopicSkill(t.Key), "topic guide help " + t.Value);
+                Add(WikiKind.Topic, t[0], t[1], "Topic · how " + t[0] + " works", TopicSkill(c, t[0]), "topic guide help " + t[2]);
             foreach (var u in c.UpgradeList)
             {
                 var sk = c.Skill(u.SkillId);
@@ -540,35 +539,27 @@ namespace Rovlem
 
         // ---------------- Topics ----------------
 
-        /// <summary>Skill types with a topic page, and extra words search matches on.</summary>
-        static readonly KeyValuePair<SkillKind, string>[] Topics =
+        /// <summary>Topic pages: id, title, extra words search matches on. Skill-type topics use the SkillKind name.</summary>
+        static readonly string[][] Topics =
         {
-            new KeyValuePair<SkillKind, string>(SkillKind.Gathering, "gather gatherer resources nodes"),
-            new KeyValuePair<SkillKind, string>(SkillKind.Processing, "process processor recipe craft make inputs"),
-            new KeyValuePair<SkillKind, string>(SkillKind.Combat, "fight fighting monster style melee ranged magic food gear hitpoints"),
+            new[] { "gathering", "Gathering", "gather gatherer resources nodes" },
+            new[] { "processing", "Processing", "process processor recipe craft make inputs" },
+            new[] { "combat", "Combat", "fight fighting monster style melee ranged magic food gear hitpoints" },
+            new[] { "mastery", "Mastery", "master node recipe double output keep materials faster action time milestone" },
         };
+        public const string MasteryTopic = "mastery";
 
-        /// <summary>The skill whose colour and icon stand for a topic (by topic id), or null.</summary>
+        /// <summary>The skill whose colour and icon stand for a skill-type topic, or null (Mastery has its own icon).</summary>
         public static string TopicSkill(GameContent c, string topicId)
         {
-            foreach (var t in Topics)
-                if (t.Key.ToString().ToLowerInvariant() == topicId)
-                {
-                    if (t.Key == SkillKind.Combat && c.Skill(SkillIds.Melee) != null) return SkillIds.Melee;
-                    foreach (var s in c.SkillList) if (s.Kind == t.Key) return s.Id;
-                }
-            return null;
-        }
-
-        string TopicSkill(SkillKind kind)
-        {
-            if (kind == SkillKind.Combat && c.Skill(SkillIds.Melee) != null) return SkillIds.Melee;
-            foreach (var s in c.SkillList) if (s.Kind == kind) return s.Id;
+            if (topicId == "combat" && c.Skill(SkillIds.Melee) != null) return SkillIds.Melee;
+            foreach (var s in c.SkillList) if (s.Kind.ToString().ToLowerInvariant() == topicId) return s.Id;
             return null;
         }
 
         void TopicPage(WikiPage p, string id, Game g)
         {
+            if (id == MasteryTopic) { MasteryTopicPage(p, g); return; }
             SkillKind kind;
             try { kind = (SkillKind)Enum.Parse(typeof(SkillKind), id, true); }
             catch (ArgumentException) { return; }
@@ -580,14 +571,14 @@ namespace Rovlem
                     p.Summary = "Gathering skills take resources from nodes (trees, rocks, fishing spots) without using anything up. Everything goes to the bank.";
                     how.Add("Nodes", "pick one on the skill's page; it repeats until you stop it");
                     how.Add("Levels", "higher-level nodes give rarer resources and more XP");
-                    how.Add("Mastery", "each node has its own mastery: faster actions and a chance of double output");
+                    how.Add("Mastery", "each node has its own mastery: faster actions and a chance of double output", Find(WikiKind.Topic, MasteryTopic));
                     how.Add("Used for", "processing skills turn what you gather into bars, food and gear");
                     break;
                 case SkillKind.Processing:
                     p.Summary = "Processing skills turn items from your bank into new items (bars, food, gear). Each recipe uses up its inputs every action.";
                     how.Add("Recipes", "each one lists its inputs; it stops when the bank runs out");
                     how.Add("Inputs", "come from gathering, combat drops, or other recipes");
-                    how.Add("Mastery", "faster actions, double output, and from mastery 50 a chance to keep the inputs");
+                    how.Add("Mastery", "faster actions, double output, and from mastery 50 a chance to keep the inputs", Find(WikiKind.Topic, MasteryTopic));
                     break;
                 case SkillKind.Combat:
                     p.Summary = "Combat is idle: you and a monster attack on your own timers until one falls. Kills train your combat style and Hitpoints and drop loot into the bank.";
@@ -616,6 +607,40 @@ namespace Rovlem
                     bool open = Areas.IsOpen(st, a);
                     ar.Add(a.Name, string.Join(", ", names.ToArray()) + (open ? "" : "  ·  locked"), null, open ? 0 : ToneBad);
                 }
+            }
+        }
+
+        void MasteryTopicPage(WikiPage p, Game g)
+        {
+            var st = g.State;
+            p.Summary = "Every node and recipe has its own mastery level (1 to 99). Each action there gives mastery XP, and higher mastery makes that node better.";
+            var how = p.NewSection("How it works");
+            how.Add("Earning", "every action on a node gives mastery XP for that node only");
+            how.Add("Double output", "+" + Pct(Mastery.DoubleChance(1)) + " per level  (" + Pct(Mastery.DoubleChance(99)) + " at 99)");
+            how.Add("Action time", "−5% at mastery 25, 50 and 75; −20% at 99");
+            how.Add("Keep materials", "recipes only: from mastery 50, up to " + Pct(Mastery.PreserveChance(99)) + " at 99");
+            how.Add("Foraging", "the junk chance shrinks to nothing at mastery " + GameRules.ForageCleanMastery);
+            how.Add("Pickpocketing", "+" + Pct(GameRules.TheftChancePerMastery) + " success per level");
+            how.Add("Mastery tree", "the medal next to a node's mastery shows every step");
+            var ms = p.NewSection("Milestones");
+            foreach (int m in Mastery.Milestones)
+                ms.Add("Mastery " + m, Mastery.Benefits(m, true));
+            var best = new List<KeyValuePair<int, NodeDef>>();
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    int lv = st.Skill(s.Id).MasteryLevel(n.Id);
+                    if (lv > 1) best.Add(new KeyValuePair<int, NodeDef>(lv, n));
+                }
+            best.Sort((a, b) => b.Key.CompareTo(a.Key));
+            var yours = p.NewSection("Your highest mastery");
+            if (best.Count == 0) yours.Add("Nothing yet", "train any node to start");
+            for (int i = 0; i < best.Count && i < 10; i++)
+            {
+                var n = best[i].Value;
+                var sk = c.Skill(n.SkillId);
+                yours.Add((sk != null ? sk.Name + ": " : "") + n.Name, "mastery " + best[i].Key + "  ·  " + Mastery.Benefits(best[i].Key, n.Inputs.Count > 0),
+                    Find(WikiKind.Node, n.Id), best[i].Key >= 99 ? ToneGood : 0);
             }
         }
 
@@ -731,7 +756,7 @@ namespace Rovlem
             }
             o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
             o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
-            o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action");
+            o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action", Find(WikiKind.Topic, MasteryTopic));
             o.Add("Double output chance", Pct(g.DoubleChance(n)) + "  (mastery + shop)");
             if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(g.KeepChance(n)) + "  (mastery + shop)");
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
