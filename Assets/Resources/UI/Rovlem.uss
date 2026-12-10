@@ -2504,9 +2504,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; }
 
 /* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
-.portrait .skill-hint { display: none; }
-.about-box.open .about-hint { display: none; }
-.portrait .about-box.open .about-hint { display: flex; }
 .portrait .about-box { margin-bottom: 8px; }
 .fold-caret { margin-right: 6px; }
 .rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
