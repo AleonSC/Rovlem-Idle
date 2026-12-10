@@ -116,6 +116,25 @@ namespace Rovlem.Unity.UI
 
         public void ScrollBy(float pixels) { target = Mathf.Clamp(target + pixels, 0, max); }
 
+        /// <summary>
+        /// Scroll just enough that <paramref name="child"/> (anything inside the list) is in view, ignoring the last
+        /// <paramref name="endInset"/> pixels of the view (something covering that end, like the bank's item sheet).
+        /// Does nothing until the child has been laid out.
+        /// </summary>
+        public void ScrollIntoView(VisualElement child, float endInset = 0)
+        {
+            var c = child.worldBound;
+            var t = track.worldBound;
+            if (float.IsNaN(c.width) || c.width <= 0 || float.IsNaN(t.width)) return;
+            float pos = horizontal ? c.x - t.x : c.y - t.y;
+            float size = horizontal ? c.width : c.height;
+            float view = (horizontal ? layout.width : layout.height) - endInset;
+            if (float.IsNaN(view) || view <= 0) return;
+            if (pos < target) target = pos;
+            else if (pos + size > target + view) target = pos + size - view;
+            target = Mathf.Max(0, target); // Tick clamps the far end once it knows the list's length
+        }
+
         // ---------------- Input ----------------
 
         void OnWheel(WheelEvent e)

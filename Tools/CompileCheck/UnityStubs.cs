@@ -123,7 +123,7 @@ namespace UnityEngine.UIElements
     public struct StyleRotate { public static implicit operator StyleRotate(Rotate r) { return new StyleRotate(); } }
     public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } public static implicit operator StyleTranslate(StyleKeyword k) { return new StyleTranslate(); } }
     public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
-    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } }
+    public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
     public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
@@ -132,10 +132,11 @@ namespace UnityEngine.UIElements
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
         public float borderTopLeftRadius, borderLeftWidth, width;
         public DisplayStyle display;
+        public Position position;
     }
     public class IStyle
     {
-        public StyleLength width, height, left, top, right, bottom, marginLeft;
+        public StyleLength width, height, left, top, right, bottom, marginLeft, paddingBottom;
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor, unityBackgroundImageTintColor;
         public StyleFloat opacity;
         public StyleTranslate translate;
@@ -144,6 +145,7 @@ namespace UnityEngine.UIElements
         public StyleEnum<DisplayStyle> display;
         public StyleBackground backgroundImage;
     }
+    public enum Position { Relative, Absolute }
     public enum StyleKeyword { Undefined, Null, Auto, None, Initial }
     public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } }
     public class StyleSheet : ScriptableObject { }

@@ -884,7 +884,19 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .item-icon.sprite-missing .sprite-initials { color: var(--on-tone); }
 .icon-small .sprite-initials { font-size: 11px; }
 .item-detail { width: 260px; margin: 0 0 20px 8px; }
-.item-detail > .row { margin-bottom: 10px; }
+.item-detail-body > .row { margin-bottom: 10px; }
+.item-detail-scroll { flex-shrink: 1; }
+/* Portrait only (the item sheet): a grab handle and a close button. */
+.bank-sheet-bar { display: none; }
+.bank-sheet-handle { width: 44px; height: 4px; border-radius: 2px; background-color: var(--border); }
+.item-detail .bank-sheet-bar .bank-sheet-close { position: absolute; right: 0; top: 0; margin: 0; }
+/* Portrait sideways strips (BankPanel.SetPortrait): children keep their size and stay on one line. */
+.bank-tab-scroll { height: 44px; flex-shrink: 1; }
+.bank-tab-scroll .bank-tab, .bank-tab-scroll .bank-custom-tabs { flex-shrink: 0; flex-wrap: nowrap; }
+.bank-tab-scroll .bank-tab-name { white-space: nowrap; }
+.bank-sort-scroll { height: 30px; flex-shrink: 1; }
+.bank-sort-scroll .bank-sort { flex-shrink: 0; flex-wrap: nowrap; }
+.bank-sort-scroll .chip { flex-shrink: 0; white-space: nowrap; }
 .item-detail-card { margin-bottom: 4px; }
 .detail-line { margin-top: 6px; }
 .item-detail .btn { margin: 10px 0 0 0; }
@@ -1280,14 +1292,34 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .route-stop { width: 76px; }
 .portrait .route-link { width: 6px; }
 .portrait .bank-split { flex-direction: column; }
-.portrait .item-detail { width: auto; margin: 8px 0 12px 0; }
+/* Portrait item detail: a sheet over the bottom of the grid (the grid is padded to scroll clear of it). */
+.portrait .item-detail {
+    position: absolute; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; margin: 0; padding: 0 12px 12px 12px;
+    border-width: 2px 0 0 0; border-color: var(--gold-dark); border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+}
+.portrait .item-detail.empty, .portrait .bank-picking .item-detail { display: none; }
+.portrait .bank-sheet-bar { display: flex; flex-direction: row; align-items: center; justify-content: center; height: 32px; flex-shrink: 0; }
+.portrait .bank-panel .item-tile { width: 19%; height: 84px; margin: 0 0.5% 8px 0.5%; }
 .portrait .search-field { width: 120px; }
 .portrait .bank-stat { padding: 4px 10px; }
 .portrait .bank-stat-value { font-size: 15px; }
 .portrait .bank-tab { padding: 6px 10px; }
-.portrait .bank-tools { flex-wrap: wrap; }
+.portrait .bank-tabs { flex-wrap: nowrap; }
+.portrait .bank-tab-add, .portrait .bank-tab-edit { flex-shrink: 0; }
+.portrait .bank-tab-edit { margin-left: 6px; }
+.portrait .bank-tools { flex-wrap: wrap; margin: 0 0 8px 0; }
 .portrait .bank-search { width: auto; flex-basis: 100%; margin: 0 0 6px 0; }
-.portrait .bank-editor-name { width: auto; flex-grow: 1; }
+.portrait .bank-placeholder-chip { flex-shrink: 0; }
+/* Portrait tab editor: one line (icon, name over a short hint, buttons). */
+.portrait .bank-tab-editor { flex-direction: row; align-items: center; margin: 0 0 8px 0; padding: 6px 8px; }
+.portrait .bank-editor-title { display: none; }
+.portrait .bank-editor-row { flex-grow: 1; flex-shrink: 1; margin: 0 6px 0 0; }
+.portrait .bank-editor-icon { margin-right: 8px; }
+.portrait .bank-editor-col { flex-basis: 0; min-width: 0; }
+.portrait .bank-editor-name { width: auto; margin: 0 0 2px 0; }
+.portrait .bank-editor-hint { white-space: normal; font-size: 11px; }
+.portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
+.portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-plate { width: 140px; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }

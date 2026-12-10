@@ -395,6 +395,7 @@ namespace Rovlem.Unity.UI
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts);
                 panels[key] = p;
+                p.SetPortrait(portrait);
             }
             if (shown != null) shown.Root.RemoveFromHierarchy();
             shown = p;
@@ -403,9 +404,13 @@ namespace Rovlem.Unity.UI
             foreach (var n in navItems) n.SetClass("selected", n.Key == key);
         }
 
-        public void SetPortrait(bool portrait)
+        bool portrait;
+
+        public override void SetPortrait(bool portrait)
         {
+            this.portrait = portrait;
             carousel.SetHorizontal(portrait);
+            foreach (var p in panels.Values) p.SetPortrait(portrait);
         }
 
         // ---------------- Events -> toasts ----------------

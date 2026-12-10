@@ -47,17 +47,18 @@ namespace Rovlem.Unity.UI
 
         void BuildDetail()
         {
-            detail.Clear();
+            detailBody.Clear();
             detailCard = null;
             var item = game.Content.Item(selectedId);
+            detail.EnableInClassList("empty", item == null);
             if (item == null)
             {
-                detail.Add(Ui.Text("Select an item", "dim"));
+                detailBody.Add(Ui.Text("Select an item", "dim"));
                 return;
             }
             // Same simple card as on hover (category, sell price, bank count, sources, uses), then the buttons.
             detailCard = Ui.Div("item-detail-card");
-            detail.Add(detailCard);
+            detailBody.Add(detailCard);
             FillDetailCard();
             if (item.Contents != null && game.State.Bank.Count(item.Id) > 0)
             {
@@ -65,13 +66,13 @@ namespace Rovlem.Unity.UI
                 var search = Ui.Div("row", "sell-row", "detail-search-row");
                 search.Add(Ui.Btn("Search 1", () => { toasts.Search(game, item.Id, 1); dirty = detailDirty = true; }, "btn-primary"));
                 search.Add(Ui.Btn("Search all", () => { toasts.Search(game, item.Id, game.State.Bank.Count(item.Id)); dirty = detailDirty = true; }, "btn-primary"));
-                detail.Add(search);
+                detailBody.Add(search);
             }
-            if (openWiki != null) detail.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
+            if (openWiki != null) detailBody.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
             if (game.IsBankPlaceholder(item.Id))
             {
-                detail.Add(Ui.Text("Placeholder: this slot waits for the item to come back.", "dim", "small", "detail-line"));
-                detail.Add(Ui.Btn("Remove placeholder", () => { game.RemoveBankPlaceholder(item.Id); selectedId = null; dirty = detailDirty = true; }, "btn-ghost", "btn-small"));
+                detailBody.Add(Ui.Text("Placeholder: this slot waits for the item to come back.", "dim", "small", "detail-line"));
+                detailBody.Add(Ui.Btn("Remove placeholder", () => { game.RemoveBankPlaceholder(item.Id); selectedId = null; dirty = detailDirty = true; }, "btn-ghost", "btn-small"));
             }
             var tabsList = game.State.BankTabs;
             if (tabsList.Count > 0)
@@ -88,7 +89,7 @@ namespace Rovlem.Unity.UI
                     chip.EnableInClassList("selected", i == filed);
                     row.Add(chip);
                 }
-                detail.Add(row);
+                detailBody.Add(row);
             }
             bool locked = game.State.LockedItems.Contains(item.Id);
             if (item.Category != ItemCategory.Currency)
@@ -96,12 +97,12 @@ namespace Rovlem.Unity.UI
                 var lockBtn = Ui.Btn(locked ? "Locked: won't sell" : "Lock (keep from selling)",
                     () => { game.SetLocked(item.Id, !locked); dirty = detailDirty = true; }, locked ? "btn-primary" : "btn-ghost", "btn-small", "bank-lock");
                 lockBtn.Insert(0, LockIcon("btn-icon"));
-                detail.Add(lockBtn);
+                detailBody.Add(lockBtn);
             }
             if (item.Heal > 0)
             {
                 bool isFood = game.State.FoodItemId == item.Id;
-                detail.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
+                detailBody.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
                     () => { game.SetFood(isFood ? null : item.Id); dirty = detailDirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
             }
             if (item.Equip != null)
@@ -115,16 +116,16 @@ namespace Rovlem.Unity.UI
                     dirty = detailDirty = true;
                 }, why == null ? "btn-primary" : "btn-ghost", "btn-small");
                 equip.SetEnabled(why == null);
-                detail.Add(equip);
+                detailBody.Add(equip);
             }
             if (item.Totem != null)
             {
                 var act = Totems.Active(game.State, item.Totem.Kind);
                 var actItem = act != null ? game.Content.Item(act.ItemId) : null;
                 if (actItem != null)
-                    detail.Add(Ui.Text("Active now: " + actItem.Name + ", " + Format.Whole(act.Charges) + " " + Totems.Unit(item.Totem.Kind) + " left"
+                    detailBody.Add(Ui.Text("Active now: " + actItem.Name + ", " + Format.Whole(act.Charges) + " " + Totems.Unit(item.Totem.Kind) + " left"
                         + (act.ItemId == item.Id ? " (using this adds its charges)" : " (using this replaces it)"), "dim", "small"));
-                detail.Add(Ui.Btn("Use totem", () =>
+                detailBody.Add(Ui.Btn("Use totem", () =>
                 {
                     string reason;
                     if (game.UseTotem(item.Id, out reason)) toasts.Show(item.Name + ": " + Totems.Describe(item.Totem), "toast-level", null, Art.Item(item.Id));
