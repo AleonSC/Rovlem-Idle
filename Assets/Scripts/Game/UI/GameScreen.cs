@@ -358,6 +358,7 @@ namespace Rovlem.Unity.UI
             HoverCard.Bind(g);
             dev.Bind(g);
             gainFeed.Bind(g);
+            gainFeed.Dock(null); // before the panels holding its lane are thrown away
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
             shown = null;
@@ -748,6 +749,8 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             achievementFx.Tick();
+            var lane = shown as IGainLane;
+            gainFeed.Dock(lane != null ? lane.GainLane : null);
             if (game == null) return;
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);
