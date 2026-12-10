@@ -859,7 +859,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-file-label { margin-right: 6px; }
 .bank-file-row .chip { padding: 3px 10px; }
 .bank-file-row .chip > .icon-small { margin-right: 4px; }
-/* Totem pocket picker (BankPanel.Detail): number, then what's in the pocket */
+/* Totem pocket picker (BankPanel.Detail): the gear pocket's number, then what's in it */
 .pocket-chip { flex-direction: row; align-items: center; }
 .bank-file-row .pocket-chip > .icon-small { margin: 0 2px 0 6px; }
 .pocket-chip.empty > .pocket-count { margin-left: 6px; }
@@ -2193,6 +2193,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .loadout-slot .gear-slot-empty { width: 44px; height: 44px; }
 .loadout-slot-name { margin-top: 2px; -unity-text-align: middle-center; }
 .loadout-slot.empty .loadout-slot-name { color: var(--text-dim); }
+/* A pocketed totem stack's size, on the slot's corner */
+.loadout-slot-count { position: absolute; top: 2px; right: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); }
 .portrait .loadout-slot, .portrait .loadout-slot-gap { width: 64px; height: 64px; }
 .portrait .loadout-link-v { width: 64px; }
 .portrait .loadout-slot .gear-slot-empty { width: 40px; height: 40px; }

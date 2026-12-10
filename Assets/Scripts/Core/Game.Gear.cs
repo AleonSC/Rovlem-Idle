@@ -56,50 +56,95 @@ namespace Rovlem
         /// <summary>Raised when gear is put on or taken off.</summary>
         public event Action EquipmentChanged;
 
-        /// <summary>Null if this item can be put on now (in the bank and your levels allow it), else why not.</summary>
+        /// <summary>Null if this item can be put on now (in the bank and your levels allow it), else why not. Totems
+        /// go in a pocket (<see cref="Totems"/>).</summary>
         public string CanEquip(string itemId)
         {
-            string why = Gear.CanWear(Content, State, itemId);
+            var it = Content.Item(itemId);
+            string why = it != null && it.Totem != null ? null : Gear.CanWear(Content, State, itemId);
             if (why != null) return why;
             // A real count, not Has: with infinite dev resources an unowned item would come back on Unequip (a dupe).
             if (State.Bank.Count(itemId) < 1) return "Not in your bank";
             return null;
         }
 
+        /// <summary>Null if this item can go in that slot now, else why not.</summary>
+        public string CanEquip(string itemId, EquipSlot slot)
+        {
+            string why = CanEquip(itemId);
+            if (why != null) return why;
+            var it = Content.Item(itemId);
+            bool fits = it.Totem != null ? Totems.IsPocket(slot) : Gear.Fits(it.Equip, slot);
+            return fits ? null : "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
+        }
+
         /// <summary>Wear an item from the bank; whatever was in its slot goes back to the bank. Pocket items take the
-        /// first empty pocket (<see cref="Gear.SlotFor"/>).</summary>
+        /// first empty pocket (<see cref="Gear.SlotFor"/>); a totem the pocket already holding it (<see cref="Totems.SlotFor"/>).</summary>
         public bool Equip(string itemId, out string reason)
         {
             reason = CanEquip(itemId);
             if (reason != null) return false;
-            return Equip(itemId, Gear.SlotFor(State, Content.Item(itemId).Equip), out reason);
+            var it = Content.Item(itemId);
+            return Equip(itemId, it.Totem != null ? Totems.SlotFor(State, itemId) : Gear.SlotFor(State, it.Equip), out reason);
         }
 
-        /// <summary>Wear an item in a chosen slot it fits (<see cref="Gear.Fits"/>), e.g. the second pocket.</summary>
+        /// <summary>
+        /// Wear an item in a chosen slot it fits (<see cref="Gear.Fits"/>), e.g. the second pocket. A totem's whole stack
+        /// goes in the pocket: onto the same totem it adds to the stack, else what was there goes back to the bank
+        /// (<see cref="Unequip"/>). The bank keeps the emptied slot as a placeholder while placeholders are on.
+        /// </summary>
         public bool Equip(string itemId, EquipSlot slot, out string reason)
         {
-            reason = CanEquip(itemId);
-            if (reason == null && !Gear.Fits(Content.Item(itemId).Equip, slot)) reason = "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
+            reason = CanEquip(itemId, slot);
             if (reason != null) return false;
-            State.Bank.Take(itemId, 1); // a move, so real even with infinite resources
-            string old = Gear.Worn(State, slot);
-            if (old != null) State.Bank.Add(old, 1);
-            State.Equipment[slot] = itemId;
+            var totem = Content.Item(itemId).Totem;
+            if (totem != null)
+            {
+                long n = State.Bank.Take(itemId, State.Bank.Count(itemId)); // a move, so real even with infinite resources
+                var cur = Totems.Def(Content, State, slot) != null && Gear.Worn(State, slot) == itemId ? Totems.Stack(State, slot) : null;
+                if (cur != null) cur.Count += n;
+                else
+                {
+                    TakeOff(slot);
+                    State.Equipment[slot] = itemId;
+                    State.TotemStacks[slot] = new TotemStack { Count = n, Charges = totem.Charges };
+                }
+                if (TotemsChanged != null) TotemsChanged();
+            }
+            else
+            {
+                State.Bank.Take(itemId, 1);
+                TakeOff(slot);
+                State.Equipment[slot] = itemId;
+            }
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
         }
 
         public bool Equip(string itemId) { string why; return Equip(itemId, out why); }
 
-        /// <summary>Take off what's in a slot and put it back in the bank. False if the slot was empty.</summary>
+        /// <summary>Take off what's in a slot and put it back in the bank (a totem stack minus a started one,
+        /// <see cref="Totems.Refund"/>). False if the slot was empty.</summary>
         public bool Unequip(EquipSlot slot)
         {
-            string old = Gear.Worn(State, slot);
-            if (old == null) return false;
-            State.Equipment.Remove(slot);
-            State.Bank.Add(old, 1);
+            if (Gear.Worn(State, slot) == null) return false;
+            bool totem = State.TotemStacks.ContainsKey(slot);
+            TakeOff(slot);
+            if (totem && TotemsChanged != null) TotemsChanged();
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
+        }
+
+        /// <summary>Empty a slot into the bank (no events). Returns how many items went back.</summary>
+        long TakeOff(EquipSlot slot)
+        {
+            string old = Gear.Worn(State, slot);
+            if (old == null) return 0;
+            long back = State.TotemStacks.ContainsKey(slot) ? Totems.Refund(Content, State, slot) : 1;
+            State.Equipment.Remove(slot);
+            State.TotemStacks.Remove(slot);
+            if (back > 0) State.Bank.Add(old, back);
+            return back;
         }
 
         /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.
@@ -108,6 +153,7 @@ namespace Rovlem
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
+            if (worn != null && worn.Totem != null) return null; // a pocketed totem stays until you take it out
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
             string fight = CombatStyle.Of(Content, State);
@@ -168,76 +214,29 @@ namespace Rovlem
             return refunded;
         }
 
-        // ---------------- Totems (pockets) ----------------
+        // ---------------- Totems (worn in the gear pockets) ----------------
 
-        /// <summary>Raised when a pocket is filled or emptied, or a pocketed totem starts or runs out (UI refresh).</summary>
+        /// <summary>Raised when a totem stack is pocketed or taken out, or a pocketed totem runs out (UI refresh).</summary>
         public event Action TotemsChanged;
 
-        /// <summary>Null if this item's stack can go in that pocket now, else why not.</summary>
-        public string CanPocketTotem(string itemId, int pocket)
-        {
-            var it = Content.Item(itemId);
-            if (it == null || it.Totem == null) return "Not a totem";
-            if (pocket < 0 || pocket >= State.Pockets.Length) return "No such pocket";
-            // A real count, not Has: with infinite dev resources an unowned stack would come back when taken out (a dupe).
-            if (State.Bank.Count(itemId) < 1) return "Not in your bank";
-            return null;
-        }
-
-        /// <summary>
-        /// Move a totem's whole stack from the bank into a pocket. If the pocket holds the same totem the stack adds to
-        /// it; anything else in it goes back to the bank first (<see cref="EmptyPocket"/>). The bank keeps the slot as a
-        /// placeholder while placeholders are on.
-        /// </summary>
-        public bool PocketTotem(string itemId, int pocket, out string reason)
-        {
-            reason = CanPocketTotem(itemId, pocket);
-            if (reason != null) return false;
-            long n = State.Bank.Take(itemId, State.Bank.Count(itemId)); // a move, so real even with infinite resources
-            var cur = State.Pockets[pocket];
-            if (cur != null && cur.ItemId == itemId && cur.Count > 0) cur.Count += n;
-            else
-            {
-                ReturnPocket(pocket);
-                State.Pockets[pocket] = new Pocket { ItemId = itemId, Count = n, Charges = Content.Item(itemId).Totem.Charges };
-            }
-            if (TotemsChanged != null) TotemsChanged();
-            return true;
-        }
-
-        public bool PocketTotem(string itemId, int pocket) { string why; return PocketTotem(itemId, pocket, out why); }
-
-        /// <summary>Put a pocket's totems back in the bank (a started one is used up, <see cref="Totems.Refund"/>).
-        /// Returns how many went back (0 if the pocket was empty).</summary>
-        public long EmptyPocket(int pocket)
-        {
-            if (pocket < 0 || pocket >= State.Pockets.Length || State.Pockets[pocket] == null) return 0;
-            long back = ReturnPocket(pocket);
-            if (TotemsChanged != null) TotemsChanged();
-            return back;
-        }
-
-        long ReturnPocket(int pocket)
-        {
-            var p = State.Pockets[pocket];
-            State.Pockets[pocket] = null;
-            long back = Totems.Refund(Content, p);
-            if (back > 0) State.Bank.Add(p.ItemId, back);
-            return back;
-        }
-
         /// <summary>One successful action (skilling) or kill (combat): the active totem of that kind loses a charge. When
-        /// it runs out the next one in its pocket starts; an empty pocket frees up and the next pocket of that kind takes over.</summary>
+        /// it runs out the next one in its stack starts; an emptied pocket frees up and the other pocket's totem of that
+        /// kind takes over.</summary>
         internal void SpendTotem(TotemKind kind)
         {
-            int i = Totems.ActiveIndex(Content, State, kind);
-            if (i < 0) return;
-            var p = State.Pockets[i];
-            var def = Totems.Def(Content, p);
-            if (p.Charges >= def.Charges) State.Stats.Add(Stat.TotemsUsed, 1); // a fresh one starts
-            if (--p.Charges > 0) return;
-            if (--p.Count > 0) p.Charges = def.Charges;
-            else State.Pockets[i] = null;
+            var slot = Totems.ActiveSlot(Content, State, kind);
+            if (slot == null) return;
+            var t = Totems.Stack(State, slot.Value);
+            var def = Totems.Def(Content, State, slot.Value);
+            if (t.Charges >= def.Charges) State.Stats.Add(Stat.TotemsUsed, 1); // a fresh one starts
+            if (--t.Charges > 0) return;
+            if (--t.Count > 0) t.Charges = def.Charges;
+            else
+            {
+                State.Equipment.Remove(slot.Value);
+                State.TotemStacks.Remove(slot.Value);
+                if (EquipmentChanged != null) EquipmentChanged();
+            }
             if (TotemsChanged != null) TotemsChanged();
         }
     }

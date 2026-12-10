@@ -31,9 +31,9 @@ namespace Rovlem.Unity.UI
         long totalStamp, totemStamp;
         int lastClaim = -1;
         // Pocketed XP totems (Crafting): one chip per pocket, hidden while it's empty.
-        readonly VisualElement[] totemChips = new VisualElement[GameRules.Pockets];
-        readonly Label[] totemTexts = new Label[GameRules.Pockets];
-        readonly VisualElement[] totemIcons = new VisualElement[GameRules.Pockets];
+        readonly VisualElement[] totemChips = new VisualElement[Totems.PocketSlots.Length];
+        readonly Label[] totemTexts = new Label[Totems.PocketSlots.Length];
+        readonly VisualElement[] totemIcons = new VisualElement[Totems.PocketSlots.Length];
 
         // Sidebar + content
         readonly VisualElement sidebar;
@@ -142,14 +142,15 @@ namespace Rovlem.Unity.UI
             coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
             top.Add(coinBox);
 
-            for (int pocket = 0; pocket < GameRules.Pockets; pocket++)
+            for (int pocket = 0; pocket < Totems.PocketSlots.Length; pocket++)
             {
                 var chip = Ui.Div("totem-chip");
                 var icon = Art.Slot(Art.Px1, "totem-icon");
                 chip.Add(icon);
                 var text = Ui.Text("", "totem-text");
                 chip.Add(text);
-                chip.RegisterCallback<ClickEvent>(e => { if (game != null) Select(BankKey); });
+                var slot = Totems.PocketSlots[pocket];
+                chip.RegisterCallback<ClickEvent>(e => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(slot); });
                 totemChips[pocket] = chip;
                 totemTexts[pocket] = text;
                 totemIcons[pocket] = icon;
@@ -475,23 +476,29 @@ namespace Rovlem.Unity.UI
         {
             var c = game.Content;
             var stamp = new Stamp();
-            foreach (var p in st.Pockets) stamp.Add(p != null ? (long)p.Charges : -1L).Add(p != null ? p.Count : -1L).Add(p != null ? p.ItemId : null);
-            if (!stamp.Changed(ref totemStamp)) return;
-            for (int i = 0; i < st.Pockets.Length; i++)
+            foreach (var slot in Totems.PocketSlots)
             {
-                var p = st.Pockets[i];
-                var def = Totems.Def(c, p);
+                var t = Totems.Stack(st, slot);
+                stamp.Add(t != null ? (long)t.Charges : -1L).Add(t != null ? t.Count : -1L).Add(Gear.Worn(st, slot));
+            }
+            if (!stamp.Changed(ref totemStamp)) return;
+            for (int i = 0; i < Totems.PocketSlots.Length; i++)
+            {
+                var slot = Totems.PocketSlots[i];
+                var def = Totems.Def(c, st, slot);
                 Ui.Show(totemChips[i], def != null);
                 if (def == null) continue;
-                bool active = Totems.ActiveIndex(c, st, def.Kind) == i;
+                var t = Totems.Stack(st, slot);
+                var id = Gear.Worn(st, slot);
+                bool active = Totems.ActiveSlot(c, st, def.Kind) == slot;
                 totemChips[i].EnableInClassList("tone-good", def.Kind == TotemKind.Skilling);
                 totemChips[i].EnableInClassList("tone-danger", def.Kind == TotemKind.Combat);
                 totemChips[i].EnableInClassList("waiting", !active);
-                Art.Set(totemIcons[i], Art.Item(p.ItemId));
-                Ui.SetText(totemTexts[i], "+" + Format.Percent(def.XpBonus) + "  ·  " + Format.Whole(p.Charges) + (p.Count > 1 ? "  ×" + Format.Compact(p.Count) : ""));
-                HoverCard.Hint(totemChips[i], Totems.PocketName(i) + ": " + Format.Whole(p.Count) + " × " + c.Item(p.ItemId).Name + ", +" + Format.Percent(def.XpBonus) + " "
-                    + (def.Kind == TotemKind.Combat ? "combat" : "skilling") + " XP. " + Format.Whole(p.Charges) + " " + Totems.Unit(def.Kind) + " left on the current one"
-                    + (active ? "." : " (waiting: an earlier pocket's totem goes first).") + " Manage pockets from the bank.");
+                Art.Set(totemIcons[i], Art.Item(id));
+                Ui.SetText(totemTexts[i], "+" + Format.Percent(def.XpBonus) + "  ·  " + Format.Whole(t.Charges) + (t.Count > 1 ? "  ×" + Format.Compact(t.Count) : ""));
+                HoverCard.Hint(totemChips[i], Totems.PocketName(slot) + ": " + Format.Whole(t.Count) + " × " + c.Item(id).Name + ", +" + Format.Percent(def.XpBonus) + " "
+                    + (def.Kind == TotemKind.Combat ? "combat" : "skilling") + " XP. " + Format.Whole(t.Charges) + " " + Totems.Unit(def.Kind) + " left on the current one"
+                    + (active ? "." : " (waiting: pocket 1's totem goes first).") + " Click to open your gear.");
             }
         }
 

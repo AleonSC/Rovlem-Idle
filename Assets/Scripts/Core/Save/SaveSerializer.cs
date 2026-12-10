@@ -199,20 +199,33 @@ namespace Rovlem.Save
                 // v8 -> v9: careers (Ranks.cs). The ranks a profile has earned need content (levels, hires), so
                 // the save is marked and Game seeds them once on load (Ranks.SeedOldSave).
                 [8] = d => { d["seedRanks"] = true; },
-                // v9 -> v10: totems go in pockets. The active skilling totem fills pocket 1 and the combat one pocket 2,
-                // each a stack of one with its charges left.
+                // v9 -> v10: totems are worn in the gear pockets. The active skilling totem goes in the first free pocket,
+                // then the combat one, each a stack of one with its charges left; with no free pocket it goes back to the bank.
                 [9] = d =>
                 {
-                    var pockets = new List<object>();
+                    var gear = Json.GetObject(d, "equipment");
+                    if (gear == null) d["equipment"] = gear = new Dictionary<string, object>();
+                    var stacks = new Dictionary<string, object>();
                     var tot = Json.GetObject(d, "totems");
                     foreach (var kind in new[] { "Skilling", "Combat" })
                     {
                         var e = tot != null ? Json.GetObject(tot, kind) : null;
+                        var id = Json.GetString(e, "item");
                         long charges = e != null ? Json.GetLong(e, "charges") : 0;
-                        pockets.Add(charges > 0 ? new Dictionary<string, object> { { "item", Json.GetString(e, "item") }, { "n", 1L }, { "charges", charges } } : null);
+                        if (id == null || charges <= 0) continue;
+                        string slot = !gear.ContainsKey("Pocket") ? "Pocket" : !gear.ContainsKey("Pocket2") ? "Pocket2" : null;
+                        if (slot != null)
+                        {
+                            gear[slot] = id;
+                            stacks[slot] = new Dictionary<string, object> { { "n", 1L }, { "charges", charges } };
+                            continue;
+                        }
+                        var bank = Json.GetArray(d, "bank");
+                        if (bank == null) d["bank"] = bank = new List<object>();
+                        bank.Add(new Dictionary<string, object> { { "id", id }, { "n", 1L } });
                     }
                     d.Remove("totems");
-                    d["pockets"] = pockets;
+                    d["totemStacks"] = stacks;
                 },
             };
 
@@ -434,10 +447,10 @@ namespace Rovlem.Save
             var gear = new Dictionary<string, object>();
             foreach (var kv in s.Equipment) gear[kv.Key.ToString()] = kv.Value;
             d["equipment"] = gear;
-            var pockets = new List<object>();
-            foreach (var p in s.Pockets)
-                pockets.Add(p != null && p.Count > 0 ? new Dictionary<string, object> { { "item", p.ItemId }, { "n", p.Count }, { "charges", (long)p.Charges } } : null);
-            d["pockets"] = pockets;
+            var stacks = new Dictionary<string, object>();
+            foreach (var kv in s.TotemStacks)
+                if (kv.Value.Count > 0) stacks[kv.Key.ToString()] = new Dictionary<string, object> { { "n", kv.Value.Count }, { "charges", (long)kv.Value.Charges } };
+            d["totemStacks"] = stacks;
             // Additive too: saves without it load with every skill point unspent.
             var talents = new Dictionary<string, object>();
             foreach (var kv in s.Talents) if (kv.Value > 0) talents[kv.Key] = (long)kv.Value;
@@ -690,18 +703,16 @@ namespace Rovlem.Save
                     int rank = Json.GetInt(tal, kv.Key);
                     if (rank > 0) s.Talents[kv.Key] = rank;
                 }
-            // Pockets past GameRules.Pockets (if it ever shrinks) are tipped back into the bank.
-            var pk = Json.GetArray(d, "pockets");
-            if (pk != null)
-                for (int i = 0; i < pk.Count; i++)
+            // Checked against the worn items by Totems.Normalize when the Game is made (it needs content).
+            var stk = Json.GetObject(d, "totemStacks");
+            if (stk != null)
+                foreach (var kv in stk)
                 {
-                    var e = pk[i] as Dictionary<string, object>;
-                    var id = Json.GetString(e, "item");
+                    EquipSlot slot;
+                    var e = kv.Value as Dictionary<string, object>;
                     long n = Json.GetLong(e, "n");
                     int charges = Json.GetInt(e, "charges");
-                    if (e == null || id == null || n <= 0 || charges <= 0) continue;
-                    if (i < s.Pockets.Length) s.Pockets[i] = new Pocket { ItemId = id, Count = n, Charges = charges };
-                    else s.Bank.Add(id, n);
+                    if (e != null && n > 0 && charges > 0 && Enum.TryParse(kv.Key, out slot)) s.TotemStacks[slot] = new TotemStack { Count = n, Charges = charges };
                 }
             var ot = Json.GetObject(d, "overtime");
             if (ot != null)

@@ -10,7 +10,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | Path | What |
 |---|---|
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Rovlem`. Tested without Unity. |
-| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment, totem pockets), `Game.Shop.cs` (upgrades, cosmetics). |
+| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment incl. totems in pockets), `Game.Shop.cs` (upgrades, cosmetics). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
@@ -131,13 +131,14 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
   - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
     totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 100 to 250 successful actions or kills.
-    The whole stack goes in a **pocket** (`GameRules.Pockets` = 2, `Game.PocketTotem`), picked in the bank's detail
-    card, whose pocket chips show what each holds. The bank keeps a placeholder slot while placeholders are on. The
-    same totem adds to its pocket; a different one sends the old stack back to the bank (`Game.EmptyPocket`, also
-    "Take out"), the started one used up (`Totems.Refund`). Per kind, the first pocket holding it is active, later
-    ones wait. Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its
-    stack. Saved as `"pockets"` (v10; v9's `"totems"` migrate to pockets 1 and 2). The top bar shows a chip per
-    filled pocket (dim while waiting) with charges and stack size.
+    The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
+    picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
+    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot while placeholders are on. The same
+    totem adds to its pocket; anything else there (gear or another stack) goes back to the bank, a started totem used
+    up (`Totems.Refund`). Equip best leaves pocketed totems alone. Per kind, pocket 1's totem goes before pocket 2's.
+    Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
+    Saved as `"totemStacks"` (v10; v9's `"totems"` move into free pockets). The top bar shows a chip per pocketed stack
+    (dim while waiting); clicking one opens the Gear window on that pocket.
   - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
     **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
