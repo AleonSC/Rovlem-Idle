@@ -15,14 +15,21 @@ namespace Rovlem.Util
     {
         // ---------- Writing ----------
 
-        public static string Write(object value, bool pretty = true)
+        public static string Write(object value, bool pretty = true) { return Write(value, pretty, null); }
+
+        /// <summary>
+        /// JSON has no NaN or infinity, so they are written as 0 (a save must never fail). Their paths
+        /// ("skills.mining.xp") are added to <paramref name="nonFinite"/> when given, so a rules bug that made one
+        /// shows up instead of being quietly reset.
+        /// </summary>
+        public static string Write(object value, bool pretty, List<string> nonFinite)
         {
             var sb = new StringBuilder();
-            WriteValue(sb, value, pretty, 0);
+            WriteValue(sb, value, pretty, 0, "", nonFinite);
             return sb.ToString();
         }
 
-        static void WriteValue(StringBuilder sb, object v, bool pretty, int indent)
+        static void WriteValue(StringBuilder sb, object v, bool pretty, int indent, string path, List<string> nonFinite)
         {
             if (v == null) { sb.Append("null"); return; }
             var s = v as string;
@@ -31,7 +38,11 @@ namespace Rovlem.Util
             if (v is double || v is float || v is decimal)
             {
                 double d = Convert.ToDouble(v, CultureInfo.InvariantCulture);
-                if (double.IsNaN(d) || double.IsInfinity(d)) d = 0;
+                if (double.IsNaN(d) || double.IsInfinity(d))
+                {
+                    if (nonFinite != null) nonFinite.Add(path);
+                    d = 0;
+                }
                 sb.Append(d.ToString("R", CultureInfo.InvariantCulture));
                 return;
             }
@@ -41,13 +52,13 @@ namespace Rovlem.Util
                 return;
             }
             var dict = v as IDictionary<string, object>;
-            if (dict != null) { WriteObject(sb, dict, pretty, indent); return; }
+            if (dict != null) { WriteObject(sb, dict, pretty, indent, path, nonFinite); return; }
             var list = v as IList;
-            if (list != null) { WriteArray(sb, list, pretty, indent); return; }
+            if (list != null) { WriteArray(sb, list, pretty, indent, path, nonFinite); return; }
             throw new ArgumentException("Json: unsupported type " + v.GetType().Name);
         }
 
-        static void WriteObject(StringBuilder sb, IDictionary<string, object> dict, bool pretty, int indent)
+        static void WriteObject(StringBuilder sb, IDictionary<string, object> dict, bool pretty, int indent, string path, List<string> nonFinite)
         {
             if (dict.Count == 0) { sb.Append("{}"); return; }
             sb.Append('{');
@@ -59,13 +70,13 @@ namespace Rovlem.Util
                 NewLine(sb, pretty, indent + 1);
                 WriteString(sb, kv.Key);
                 sb.Append(pretty ? ": " : ":");
-                WriteValue(sb, kv.Value, pretty, indent + 1);
+                WriteValue(sb, kv.Value, pretty, indent + 1, path.Length == 0 ? kv.Key : path + "." + kv.Key, nonFinite);
             }
             NewLine(sb, pretty, indent);
             sb.Append('}');
         }
 
-        static void WriteArray(StringBuilder sb, IList list, bool pretty, int indent)
+        static void WriteArray(StringBuilder sb, IList list, bool pretty, int indent, string path, List<string> nonFinite)
         {
             if (list.Count == 0) { sb.Append("[]"); return; }
             // Short rows of plain values (history samples, id lists) stay on one line.
@@ -77,7 +88,7 @@ namespace Rovlem.Util
                 for (int i = 0; i < list.Count; i++)
                 {
                     if (i > 0) sb.Append(pretty ? ", " : ",");
-                    WriteValue(sb, list[i], pretty, indent + 1);
+                    WriteValue(sb, list[i], pretty, indent + 1, path + "[" + i + "]", nonFinite);
                 }
                 sb.Append(']');
                 return;
@@ -87,7 +98,7 @@ namespace Rovlem.Util
             {
                 if (i > 0) sb.Append(',');
                 NewLine(sb, pretty, indent + 1);
-                WriteValue(sb, list[i], pretty, indent + 1);
+                WriteValue(sb, list[i], pretty, indent + 1, path + "[" + i + "]", nonFinite);
             }
             NewLine(sb, pretty, indent);
             sb.Append(']');

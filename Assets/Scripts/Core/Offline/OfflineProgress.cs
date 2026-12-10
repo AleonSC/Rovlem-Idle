@@ -39,6 +39,9 @@ namespace Rovlem
     {
         /// <summary>Simulated in chunks so long absences stay responsive to future per-chunk rules.</summary>
         const double ChunkSeconds = 60;
+        /// <summary>Idle with no foreman working, nothing happens per action: bigger chunks (one graph sample each)
+        /// keep a long absence quick to catch up. Exchange decay and restock are exact for any chunk size.</summary>
+        const double IdleChunkSeconds = History.Interval;
 
         /// <summary>
         /// Seconds of offline time earned by now: since the last save, but never before the latest clock any
@@ -124,7 +127,8 @@ namespace Rovlem
                 double done = 0;
                 while (done < toSimulate)
                 {
-                    double step = Math.Min(ChunkSeconds, toSimulate - done);
+                    double chunk = game.IsIdle && !game.AnyForemanWorking ? IdleChunkSeconds : ChunkSeconds;
+                    double step = Math.Min(chunk, toSimulate - done);
                     clockAt = done + step;
                     game.Tick(step);
                     done += step;

@@ -90,6 +90,7 @@ namespace Rovlem
         {
             if (elapsed < 0) return; // stunned: clicks don't help
             elapsed += Duration * GameRules.ActiveClickFraction;
+            clicked += Duration * GameRules.ActiveClickFraction;
             Advance(true);
         }
 
@@ -100,6 +101,21 @@ namespace Rovlem
                 elapsed -= Duration;
                 Complete(fromClick);
             }
+        }
+
+        /// <summary>Action time skipped by clicks since the last completion (not real time spent).</summary>
+        double clicked;
+
+        /// <summary>
+        /// Real seconds this action took, for the pet roll: the boosted time (workers, tools, mastery, overtime) less
+        /// what clicks skipped. Pets come once per <see cref="GameRules.PetAverageHours"/> of training on average,
+        /// however fast you work, so speed-ups don't make them more common per hour.
+        /// </summary>
+        double PetSeconds()
+        {
+            double s = System.Math.Max(0, Duration - clicked);
+            clicked = 0;
+            return s;
         }
 
         void Complete(bool fromClick)
@@ -142,8 +158,9 @@ namespace Rovlem
             Game.AddXp(Skill.Id, Node.Xp);
             Game.SpendTotem(TotemKind.Skilling);
             if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction);
-            Game.RollPet(Skill.Id, Node.ActionSeconds);
-            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, Node.ActionSeconds); // quest work can turn up the Questing pet
+            double petSeconds = PetSeconds();
+            Game.RollPet(Skill.Id, petSeconds);
+            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds); // quest work can turn up the Questing pet
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -163,8 +180,9 @@ namespace Rovlem
             st.Stats.Add(Stat.TheftDamage, info.Damage);
             elapsed -= Node.Theft.StunSeconds;
             PlayerHealth.AutoEat(Game);
-            Game.RollPet(Skill.Id, Node.ActionSeconds); // every attempt counts towards the pet
-            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, Node.ActionSeconds);
+            double petSeconds = PetSeconds(); // every attempt counts towards the pet
+            Game.RollPet(Skill.Id, petSeconds);
+            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds);
             Game.RaiseCompleted(info);
             if (st.PlayerHp <= 0)
                 PlayerHealth.KnockOut(Game, Stat.KnockedOut, "Knocked out while pickpocketing the " + Node.Name + ". Bring food!");

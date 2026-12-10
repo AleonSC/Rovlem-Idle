@@ -118,8 +118,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   ticked (`GameRunner`), not the clock, so time that never ran (a minimised window) is owed at the next load. A frame
   longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. Daily tasks finished
   while away are listed in the report.
-- **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)`, so it averages one per 30 hours
-  of training whatever the node, and can only drop once. Combat attacks roll for the style skill's pet and the
+- **Pets**: each skill drops its own pet. Each action rolls `actionSeconds / (30h)` with the real time it took
+  (boosted speed, less what clicks skipped), so it averages one per 30 hours of training whatever the node or
+  speed-ups, and can only drop once. Combat attacks roll for the style skill's pet and the
   Hitpoints pet. Pets also drop offline. An owned pet gives +3% XP in its skill. In a skill's work scene the
   owned pet sits beside the player and hops on each of their hits (see Work scene).
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
@@ -268,7 +269,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   upgrade uses up (`GameContent.IsMaterial`: ores, coal, raw shrimp, bars); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Daily tasks** (`Core/Daily/Dailies.cs`, top-bar calendar → `DailyWindow`): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
-  speed, about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
+  lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three. **Login streak**: playing on consecutive days adds +10% to rewards per day, up to double
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
@@ -281,7 +282,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   choice. Node and boss steps count a stat's growth since the step began, so they finish offline too and stop the
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
   bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no mastery and
-  ignore shop speed. Saved under `"quests"`.
+  ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
 - **Stats graphs** (`Core/Stats/History.cs`, top-bar chart → `GraphsWindow`): a sample every 10 min of game time
   (offline included), the last 7 days kept (~65 KB in a save). Tabs: XP gained per skill (click a skill to hide its
   line), coins (bank and earned) and total level; ranges 1 h / 6 h / 24 h / 7 d; headline per-hour rates.

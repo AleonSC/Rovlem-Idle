@@ -132,12 +132,16 @@ namespace Rovlem.Save
         {
             var now = clock.UtcNow;
             state.LastSavedUtc = simulatedTo.HasValue && simulatedTo.Value < now ? simulatedTo.Value : now;
+            LastSaveNonFinite.Clear();
             if (state.LastSavedUtc > state.ClockHighUtc) state.ClockHighUtc = state.LastSavedUtc;
-            storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state));
+            storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state, LastSaveNonFinite));
             Upsert(Summarize(state));
             LastProfileId = state.ProfileId;
             WriteIndex();
         }
+
+        /// <summary>Fields the last <see cref="Save"/> found NaN or infinite (a rules bug) and wrote as 0. Empty when fine.</summary>
+        public readonly List<string> LastSaveNonFinite = new List<string>();
 
         public void Rename(string id, string newName)
         {

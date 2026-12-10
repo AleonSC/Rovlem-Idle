@@ -241,7 +241,7 @@ namespace Rovlem
                 bool coinsOut = best.Outputs.Count == 0 || best.Outputs[0].ItemId == ItemIds.Coins;
                 if (!coinsOut)
                 {
-                    double perMinute = 60.0 / g.ActionSeconds(best);
+                    double perMinute = 60.0 / g.ActionSeconds(best, false); // not overtime: it runs out before the day does
                     if (best.Forage != null) perMinute *= best.Forage.Clean(s.Skill(skill.Id).MasteryLevel(best.Id));
                     var kind = best.Inputs.Count > 0 ? DailyKind.Make : DailyKind.Gather;
                     pool.Add(new DailyTask { Kind = kind, SkillId = skill.Id, TargetId = best.Outputs[0].ItemId, Amount = Nice(perMinute * Minutes(rnd)), RewardCoins = reward });

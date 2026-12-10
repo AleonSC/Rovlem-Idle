@@ -12,17 +12,23 @@ namespace Rovlem
         public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
 
         /// <summary>Seconds per action for a node after mastery, shop boosts and quest rewards. Quest nodes always take their base time.</summary>
-        public double ActionSeconds(NodeDef node)
+        public double ActionSeconds(NodeDef node) { return ActionSeconds(node, true); }
+
+        /// <summary>As <see cref="ActionSeconds(NodeDef)"/>; withOvertime false leaves out overtime (it runs out, so
+        /// anything sized for a whole day, like daily tasks, uses the lasting speed).</summary>
+        public double ActionSeconds(NodeDef node, bool withOvertime)
         {
             if (node.QuestId != null) return node.ActionSeconds;
             double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
-            return node.ActionSeconds * m / (Boosts(node.SkillId).SpeedMultiplier * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            var b = Boosts(node.SkillId);
+            if (!withOvertime) b.Overtime = false;
+            return node.ActionSeconds * m / (b.SpeedMultiplier * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
         public double KeepChance(NodeDef node)
         {
-            if (node.Inputs.Count == 0) return 0;
+            if (node.Inputs.Count == 0 || node.QuestId != null) return 0; // quest nodes ignore the shop, as for speed
             int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
             return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance);
         }
@@ -30,6 +36,7 @@ namespace Rovlem
         /// <summary>Chance to double an action's output: mastery plus the shop's Surplus.</summary>
         public double DoubleChance(NodeDef node)
         {
+            if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no mastery)
             int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
             return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance);
         }

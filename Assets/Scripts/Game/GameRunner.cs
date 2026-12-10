@@ -32,6 +32,7 @@ namespace Rovlem.Unity
         /// stamp that, not the clock, so time that never ran (a minimised window that stopped updating) is still
         /// owed at the next load instead of lost.</summary>
         DateTime tickedFromUtc;
+        bool reportedNonFinite;
         double tickedSince;
 
         void Awake()
@@ -110,6 +111,12 @@ namespace Rovlem.Unity
             try
             {
                 Profiles.Save(Game.State, tickedFromUtc.AddSeconds(tickedSince));
+                // A NaN or infinity was saved as 0: a rules bug. Say so once, loudly, rather than lose it quietly.
+                if (Profiles.LastSaveNonFinite.Count > 0 && !reportedNonFinite)
+                {
+                    reportedNonFinite = true;
+                    Debug.LogError("[Save] Not a number, saved as 0: " + string.Join(", ", Profiles.LastSaveNonFinite.ToArray()));
+                }
                 SaveError = null;
                 leaveUnsaved = false;
                 return true;

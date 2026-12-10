@@ -61,17 +61,27 @@ namespace Rovlem
         {
             string why = Gear.CanWear(Content, State, itemId);
             if (why != null) return why;
-            if (!State.Bank.Has(itemId)) return "Not in your bank";
+            // A real count, not Has: with infinite dev resources an unowned item would come back on Unequip (a dupe).
+            if (State.Bank.Count(itemId) < 1) return "Not in your bank";
             return null;
         }
 
-        /// <summary>Wear an item from the bank; whatever was in its slot goes back to the bank.</summary>
+        /// <summary>Wear an item from the bank; whatever was in its slot goes back to the bank. Pocket items take the
+        /// first empty pocket (<see cref="Gear.SlotFor"/>).</summary>
         public bool Equip(string itemId, out string reason)
         {
             reason = CanEquip(itemId);
             if (reason != null) return false;
-            var slot = Content.Item(itemId).Equip.Slot;
-            State.Bank.Take(itemId, 1); // a move, so real even with infinite resources (then it may take nothing)
+            return Equip(itemId, Gear.SlotFor(State, Content.Item(itemId).Equip), out reason);
+        }
+
+        /// <summary>Wear an item in a chosen slot it fits (<see cref="Gear.Fits"/>), e.g. the second pocket.</summary>
+        public bool Equip(string itemId, EquipSlot slot, out string reason)
+        {
+            reason = CanEquip(itemId);
+            if (reason == null && !Gear.Fits(Content.Item(itemId).Equip, slot)) reason = "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
+            if (reason != null) return false;
+            State.Bank.Take(itemId, 1); // a move, so real even with infinite resources
             string old = Gear.Worn(State, slot);
             if (old != null) State.Bank.Add(old, 1);
             State.Equipment[slot] = itemId;
@@ -104,7 +114,7 @@ namespace Rovlem
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
-                if (it == null || it.Equip == null || it.Equip.Slot != slot || Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (it == null || it.Equip == null || !Gear.Fits(it.Equip, slot) || Gear.CanWear(Content, State, it.Id) != null) continue;
                 if (style != null && it.Equip.SkillId != style) continue;
                 if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
             }
@@ -118,7 +128,8 @@ namespace Rovlem
             foreach (var slot in Gear.Slots)
             {
                 var best = BestFor(slot);
-                if (best != null && best.Id != Gear.Worn(State, slot) && Equip(best.Id)) changed++;
+                string why;
+                if (best != null && best.Id != Gear.Worn(State, slot) && Equip(best.Id, slot, out why)) changed++;
             }
             return changed;
         }
