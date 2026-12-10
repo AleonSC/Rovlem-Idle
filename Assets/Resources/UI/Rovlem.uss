@@ -1503,7 +1503,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tab-sub { font-size: 13px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
 /* Portrait: the skill chips are one sideways-scrolling row (ShopPanel.SetPortrait), not three wrapped rows. */
-.shop-skill-scroll { height: 44px; flex-shrink: 0; margin: 0 0 8px 0; }
+/* flex-grow 0: .carousel grows by default, which made this row eat half the screen with the chips floating mid-gap. */
+.shop-skill-scroll { height: 44px; flex-grow: 0; flex-shrink: 0; margin: 0 0 8px 0; }
 .shop-skill-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
 .shop-skill-scroll .chip { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
 .portrait .shop-tab-icon { width: 28px; height: 28px; margin-right: 8px; }
@@ -1679,7 +1680,22 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-amount .unity-base-text-field__input { -unity-text-align: middle-center; }
 .sell-row-item .btn-small.sell-go { min-width: 110px; }
 .app.portrait .sell-row-item { flex-wrap: wrap; }
-.app.portrait .sell-counter { margin-left: auto; }
+/* Portrait (ShopPanel.PlaceSellButton): name · count · total · Sell on top, then the counter filling a line of its own;
+   ±50 is dropped so the rest fit at a usable size. */
+.sell-sort-scroll { height: 30px; flex-grow: 0; flex-shrink: 0; margin-bottom: 8px; }
+.sell-sort-scroll .sell-sort { flex-shrink: 0; flex-wrap: nowrap; margin: 0; }
+.sell-sort-scroll .chip { flex-shrink: 0; white-space: nowrap; }
+.portrait .sell-row-item .header-col { flex-shrink: 1; min-width: 0; }
+.portrait .sell-count { width: auto; margin-left: 6px; }
+.portrait .sell-total { width: auto; margin-left: 8px; }
+.app.portrait .sell-row-item .btn-small.sell-go { min-width: 72px; margin-left: 0; }
+.app.portrait .sell-counter { width: 100%; margin: 6px 0 0 0; }
+.app.portrait .sell-row-item .btn-small.sell-step, .app.portrait .sell-row-item .btn-small.sell-max {
+    flex-grow: 1; flex-basis: 0; min-width: 0; padding-left: 0; padding-right: 0; margin-left: 3px;
+}
+.app.portrait .sell-row-item .btn-small.sell-step:first-child { margin-left: 0; }
+.app.portrait .sell-amount { width: 64px; flex-shrink: 0; margin: 0 0 0 3px; }
+.portrait .sell-step.step-50 { display: none; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
 .scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }
