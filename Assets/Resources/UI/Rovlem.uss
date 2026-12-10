@@ -2436,7 +2436,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .work-scene { margin-bottom: 8px; }
 .foreman-nodes, .foreman-home { display: none; }
 .foreman-bar.open .foreman-nodes, .foreman-bar.open .foreman-home { display: flex; }
-.foreman-bar .foreman-icon { width: 32px; height: 32px; }
-.foreman-bar.open .foreman-icon { width: 48px; height: 48px; }
-.foreman-col { flex-grow: 1; }
-.foreman-bar.open .foreman-col { flex-grow: 0; }
+/* Folded, the foreman is one line like the rank head: caret, title, status. Open shows the icon and picks. */
+.foreman-bar .foreman-icon { display: none; }
+.foreman-bar.open .foreman-icon { display: flex; }
+.foreman-bar .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; margin: 0; flex-direction: row; align-items: center; }
+.foreman-bar.open .foreman-col { width: 220px; flex-grow: 0; flex-shrink: 0; margin: 0 12px; flex-direction: column; align-items: stretch; }
+.foreman-bar .card-title { font-size: 12px; margin-bottom: 0; }
+.foreman-bar.open .card-title { font-size: 15px; margin-bottom: 2px; }
+.foreman-bar .foreman-status { margin-top: 0; margin-left: 10px; flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foreman-bar.open .foreman-status { margin-top: 2px; margin-left: 0; white-space: normal; }
+.portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; }
