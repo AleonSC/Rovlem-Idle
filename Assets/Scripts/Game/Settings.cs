@@ -15,7 +15,6 @@ namespace Rovlem.Unity
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
         static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, seeThroughPopups, muted, lockPortrait;
         static float masterVolume, musicVolume, sfxVolume;
-        static string menuBackground;
         static int gainPopupCorner;
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
@@ -45,11 +44,7 @@ namespace Rovlem.Unity
         public static bool IsOpen(string key, bool defaultOpen = false) { return Get(key, defaultOpen); }
         public static void SetOpen(string key, bool open) { PlayerPrefs.SetInt(Key(key), open ? 1 : 0); PlayerPrefs.Save(); }
 
-        /// <summary>Background cosmetic id shown behind the title screen (any background, owned or not).</summary>
-        public static string MenuBackground { get { return menuBackground; } set { menuBackground = value ?? DefaultMenuBackground; SetS("menuBackground", menuBackground); } }
-        public const string DefaultMenuBackground = Rovlem.Unity.UI.ProfileScreen.SceneBackground;
-
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "seeThroughPopups", "gainPopupPos", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume", "menuBackground" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "seeThroughPopups", "gainPopupPos", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -68,7 +63,7 @@ namespace Rovlem.Unity
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);
             sfxVolume = GetF("sfxVolume", 0.8f);
-            menuBackground = PlayerPrefs.GetString(Key("menuBackground"), DefaultMenuBackground);
+            PlayerPrefs.DeleteKey(Key("menuBackground")); // the title-screen background picker is gone
             Format.FullNumbers = fullNumbers;
         }
 
@@ -84,7 +79,6 @@ namespace Rovlem.Unity
         static bool Get(string k, bool def) { return PlayerPrefs.GetInt(Key(k), def ? 1 : 0) == 1; }
         static float GetF(string k, float def) { return Mathf.Clamp01(PlayerPrefs.GetFloat(Key(k), def)); }
         static void Set(string k, bool v) { PlayerPrefs.SetInt(Key(k), v ? 1 : 0); PlayerPrefs.Save(); if (Changed != null) Changed(); }
-        static void SetS(string k, string v) { PlayerPrefs.SetString(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
         static void SetF(string k, float v) { PlayerPrefs.SetFloat(Key(k), v); PlayerPrefs.Save(); if (Changed != null) Changed(); }
     }
 }

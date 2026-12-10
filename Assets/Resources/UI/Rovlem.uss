@@ -271,7 +271,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
    wordmark, save slots (the selected one is the adventurer's card). Right: the adventurer, large (ProfileScreen sizes them). */
 
 .profile-screen { background-color: var(--bg-deep); }
-/* Cosmetic backdrop: ProfileScreen puts the picked background's ".bg-swatch.<id>" (Background cosmetics, below) on
+/* Cosmetic backdrop (no activity scene): ProfileScreen puts the fallback background's ".bg-swatch.<id>" (Background cosmetics, below) on
    a full-size layer; the keep wall keeps its darker, larger title-screen look. */
 .menu-bg.bg-swatch {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
@@ -286,13 +286,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--bg-deep);
 }
-.menu-bg-picker {
-    position: absolute; top: 24px; right: 32px; flex-direction: row; align-items: center; padding: 4px 6px 4px 12px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 8px;
-}
-.menu-bg-label { font-size: 11px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; margin-right: 6px; }
-.menu-bg-name { font-size: 13px; color: var(--text); width: 130px; -unity-text-align: middle-center; }
-.btn.menu-bg-arrow { margin: 0; width: 32px; height: 32px; padding: 0; font-size: 18px; }
 
 /* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Feet sit on the scene's grass. */
 .hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; }
@@ -791,7 +784,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
 /* Fold button (top-right of the art) and the folded card: one row of small art, name and time / xp. */
-.node-tools { justify-content: flex-end; margin: 0 14px 8px 0; }
 .node-fold {
     position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
     align-items: center; justify-content: center;
@@ -989,15 +981,56 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-miss { color: var(--text-dim); font-size: 16px; }
 /* Combat: two rows of two cards (food | combat style, equipment | abilities). Cells stretch to the row's tallest,
    so the abilities box is the equipment box's size. */
-.combat-row { flex-direction: row; align-items: stretch; max-width: 1254px; }
+.combat-row { flex-direction: row; align-items: stretch; flex-shrink: 0; max-width: 1254px; }
 .combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
 .combat-cell:last-child { margin-right: 0; }
-.tree-btn { flex-direction: row; align-items: center; }
-.tree-btn .style-points { margin-left: 6px; height: 16px; min-width: 16px; font-size: 10px; border-radius: 8px; }
-.stance-pick { flex-wrap: wrap; margin-top: 8px; }
-.stance-chip { flex-direction: column; align-items: flex-start; width: 170px; padding: 6px 10px; }
-.stance-chip.picked { border-color: var(--gold); background-color: var(--panel-3); }
-.stance-desc { font-size: 10px; color: var(--text-dim); white-space: normal; }
+/* Fancy card title: ──◆ TITLE ◆── (Ui.FancyHeader) */
+.fancy-header { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12px; }
+.fancy-line { flex-grow: 1; height: 1px; background-color: var(--gold-dark); }
+.fancy-diamond { width: 7px; height: 7px; margin: 0 8px; background-color: var(--gold); rotate: 45deg; }
+.fancy-title {
+    font-size: 15px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright); padding: 0 4px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); -unity-text-align: middle-center;
+}
+/* Combat style: one tile per style, picked one gold; free skill points as a corner badge */
+.style-tiles { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+.style-tile {
+    width: 96px; margin: 0 5px 6px 5px; padding: 8px 0 7px 0; align-items: center; border-radius: 6px;
+    background-color: var(--panel-2); border-width: 1px 1px 3px 1px; border-color: var(--border); border-bottom-color: var(--border-dark);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.style-tile:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+.style-tile:active { scale: 0.96 0.96; }
+.style-tile.selected { background-color: var(--panel-3); border-color: var(--gold); border-bottom-color: var(--gold-dark); }
+.style-tile-name { margin-top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); }
+.style-tile.selected .style-tile-name { color: var(--gold-bright); }
+.style-tile-level { font-size: 10px; color: var(--text-dim); }
+.style-tile > .style-points { position: absolute; top: -7px; right: -7px; margin-left: 0; border-width: 2px; border-color: var(--panel); }
+.tree-btn { flex-direction: row; align-items: center; align-self: center; margin: 8px 0 0 0; padding: 5px 16px; border-bottom-width: 3px; }
+.tree-btn-icon { width: 20px; height: 20px; margin-right: 6px; }
+.tree-btn-label { font-size: 12px; -unity-font-style: bold; letter-spacing: 1px; color: var(--gold-bright); }
+.tree-btn .style-points { margin-left: 8px; height: 18px; min-width: 18px; font-size: 11px; border-radius: 9px; }
+/* Attack style (stances): tiles with an icon and green/red stat tags */
+.stance-pick { justify-content: center; margin: 0; }
+.stance-chip {
+    width: 128px; flex-shrink: 1; margin: 0 4px 6px 4px; padding: 8px; align-items: center; border-radius: 6px;
+    background-color: var(--panel-2); border-width: 1px 1px 3px 1px; border-color: var(--border); border-bottom-color: var(--border-dark);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.stance-chip:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+.stance-chip:active { scale: 0.96 0.96; }
+.stance-chip.picked { background-color: var(--panel-3); border-color: var(--gold); border-bottom-color: var(--gold-dark); }
+.stance-name { margin: 4px 0 3px 0; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.stance-chip.picked .stance-name { color: var(--gold-bright); }
+.stance-tags { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.stance-tag {
+    margin: 2px; padding: 1px 5px; font-size: 10px; -unity-font-style: bold; border-radius: 3px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border);
+}
+.stance-tag.up { color: var(--good); }
+.stance-tag.down { color: var(--danger-light); }
+.stance-desc { margin-top: 3px; font-size: 10px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; }
+.ability-hint { margin: 4px 0 2px 0; font-size: 10px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; }
 .settings-row { margin: 4px 0; }
 /* Scoped: the Settings panel has its own .settings-label (no fixed width). */
 .combat-settings .settings-label { width: 60px; }
@@ -1033,8 +1066,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .area-lock { color: var(--danger-light); margin-top: 2px; }
 
 /* Combat styles: a chip per style (gold = the one your weapon uses), with unspent skill points in a gold dot */
-.style-chips { margin: 8px 0 0 0; }
-.style-chip { padding-right: 10px; }
 .style-points {
     margin-left: 8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
     background-color: var(--gold); color: var(--on-gold); font-size: 12px; -unity-font-style: bold;
@@ -1267,17 +1298,28 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .portrait { font-size: 14px; }
 /* Portrait: the column takes the full width; the adventurer stands in the scene between the wordmark and the slots. */
-.portrait .menu-bg-picker { top: 10px; right: 10px; }
 .portrait .menu-scene { bottom: auto; height: 46%; }
 .portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
 .portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
 .portrait .brand { align-items: center; margin-bottom: 0; }
 .portrait .brand-title { width: 273px; height: 48px; }
 .portrait .hero-spacer { display: flex; height: 30%; }
-.portrait .hero-stage { left: 4%; right: 4%; top: 108px; bottom: auto; height: 30%; }
+.portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 27%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }
-.portrait .slot-hero-name { font-size: 24px; }
-.portrait .btn.hero-continue { align-self: stretch; height: 48px; font-size: 18px; }
+/* Compact slots so the adventurer stays in view above them. */
+.portrait .slot { min-height: 48px; padding: 6px 10px; margin-bottom: 6px; }
+.portrait .slot-portrait { width: 36px; height: 36px; margin-right: 10px; }
+.portrait .slot-sprite { width: 32px; height: 32px; }
+.portrait .slot-name { font-size: 14px; }
+.portrait .slot-empty { min-height: 40px; }
+.portrait .slot-empty-plus { font-size: 20px; }
+.portrait .slot.slot-hero { padding: 10px 12px 12px 12px; }
+.portrait .slot-hero-head { margin-bottom: 10px; }
+.portrait .slot-hero .slot-portrait { width: 48px; height: 48px; margin-right: 12px; }
+.portrait .slot-hero .slot-sprite { width: 40px; height: 40px; }
+.portrait .slot-hero-name { font-size: 20px; }
+.portrait .slot-hero-level { font-size: 13px; }
+.portrait .btn.hero-continue { align-self: stretch; height: 38px; font-size: 15px; letter-spacing: 4px; }
 .portrait .splash-letter { height: 48px; margin-right: 3px; }
 .portrait .splash-glyph-0 { width: 33px; }
 .portrait .splash-glyph-1 { width: 33px; }
@@ -1292,11 +1334,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait.short-screen .profile-left { padding-top: 44px; }
 .portrait.short-screen .brand-title { width: 182px; height: 32px; }
 .portrait.short-screen .hero-spacer { height: 22%; }
-.portrait.short-screen .hero-stage { top: 80px; height: 22%; }
+.portrait.short-screen .hero-stage { top: 72px; height: 20%; }
 .portrait.short-screen .menu-scene { height: 36%; }
 .portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
-.portrait.short-screen .slot-hero-name { font-size: 20px; }
-.portrait.short-screen .btn.hero-continue { height: 40px; font-size: 16px; }
+.portrait.short-screen .slot-hero-name { font-size: 18px; }
+.portrait.short-screen .btn.hero-continue { height: 34px; font-size: 14px; }
 /* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, coins, ☰), bottom tabs
    instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
 .portrait .topbar { height: 60px; padding: 0 8px; }
@@ -1341,7 +1383,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-plate { width: 140px; }
 .portrait .combat-row { flex-direction: column; max-width: none; }
-.portrait .combat-cell { margin-right: 0; }
+/* Column direction: a 0 basis would mean 0 height, so cells take their content's height. */
+.portrait .combat-cell { margin-right: 0; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
@@ -2471,9 +2514,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; }
 
 /* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
-.portrait .skill-hint { display: none; }
-.about-box.open .about-hint { display: none; }
-.portrait .about-box.open .about-hint { display: flex; }
 .portrait .about-box { margin-bottom: 8px; }
 .fold-caret { margin-right: 6px; }
 .rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }

@@ -77,6 +77,22 @@ namespace Rovlem.Unity.UI
             return header;
         }
 
+        /// <summary>Centered gold card title between two ruled lines with diamonds: ──◆ TITLE ◆──. Returns the
+        /// header; <paramref name="title"/> is its label, for titles that change.</summary>
+        public static VisualElement FancyHeader(string text, out Label title)
+        {
+            var head = Div("fancy-header");
+            head.Add(Div("fancy-line"));
+            head.Add(Div("fancy-diamond"));
+            title = Text(text, "fancy-title");
+            head.Add(title);
+            head.Add(Div("fancy-diamond"));
+            head.Add(Div("fancy-line"));
+            return head;
+        }
+
+        public static VisualElement FancyHeader(string text) { Label _; return FancyHeader(text, out _); }
+
         /// <summary>Panel header with a one-line dim subtitle.</summary>
         public static VisualElement Header(VisualElement badge, string title, string subtitle)
         {

@@ -93,18 +93,6 @@ namespace Rovlem.Unity.UI
                 Root.Add(hp);
             }
 
-            // Portrait shows this inside the About box instead, to save a line.
-            Root.Add(Ui.Text(hint, "hint", "skill-hint"));
-
-            // "Fold all / Unfold all" for the cards' own fold buttons (NodeCard.SetFolded).
-            if (skill.Nodes.Count > 0)
-            {
-                var tools = Ui.Div("row", "node-tools");
-                tools.Add(Ui.Btn("Fold all", () => { foreach (var c in cards) c.SetFolded(true); }, "btn-ghost", "btn-small"));
-                tools.Add(Ui.Btn("Unfold all", () => { foreach (var c in cards) c.SetFolded(false); }, "btn-ghost", "btn-small"));
-                Root.Add(tools);
-            }
-
             var scroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -164,7 +152,7 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and, in portrait, the panel's hint line).
+        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and the panel's hint line).
         /// Closed at first; the player's choice is saved.</summary>
         static VisualElement AboutBox(SkillDef skill, string hint)
         {
@@ -411,9 +399,8 @@ namespace Rovlem.Unity.UI
                     var content = panel.game.Content;
                     if (node.Materials.Count > 0)
                     {
-                        // "2 × any of": a chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
+                        // A chip per material, "[icon] ×4 (12)" = makes 4 per action, 12 in the bank.
                         // Clicking a chip picks it (Game.SetMaterial); the count goes red when there isn't enough.
-                        needList.Add(Ui.Text(node.Inputs[0].Count + " × any of", "node-need-count"));
                         var pick = Ui.Div("row", "material-pick");
                         foreach (var opt in node.Materials)
                         {
@@ -489,7 +476,7 @@ namespace Rovlem.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            public void SetFolded(bool folded)
+            void SetFolded(bool folded)
             {
                 ApplyFolded(folded);
                 Settings.SetOpen(foldKey, !folded);
