@@ -714,7 +714,7 @@ namespace Rovlem.Unity.UI
             if (affordableFrame >= 0 && Time.frameCount - affordableFrame < 30) return affordable;
             affordableFrame = Time.frameCount;
             affordable = 0;
-            foreach (var u in game.Content.UpgradeList) if (game.CanBuy(u.Id) == null) affordable++;
+            foreach (var u in game.Content.UpgradeList) if (game.IsNewInShop(u.Id)) affordable++;
             return affordable;
         }
 

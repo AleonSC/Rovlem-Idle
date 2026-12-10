@@ -230,7 +230,7 @@ namespace Rovlem.Unity.UI
             foreach (var sid in shopSkills)
             {
                 int n = 0;
-                foreach (var u in game.Content.UpgradesForSkill(sid)) if (game.CanBuy(u.Id) == null) n++;
+                foreach (var u in game.Content.UpgradesForSkill(sid)) if (game.IsNewInShop(u.Id)) n++;
                 total += n;
                 var l = chipNew[sid];
                 Ui.SetText(l, n.ToString());
@@ -241,7 +241,11 @@ namespace Rovlem.Unity.UI
             int items = game.NewToSellCount();
             Ui.SetText(sellNew, items + " new");
             Ui.Show(sellNew, items > 0);
-            foreach (var t in tiles) t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+            foreach (var t in tiles)
+            {
+                t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+                t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
+            }
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
@@ -355,7 +359,11 @@ namespace Rovlem.Unity.UI
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
-            foreach (var t in tiles) t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+            foreach (var t in tiles)
+            {
+                t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+                t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
+            }
             foreach (var b in buyButtons)
             {
                 string why = game.CanBuy(b.Upgrade.Id);
@@ -444,7 +452,7 @@ namespace Rovlem.Unity.UI
                 : locked ? "Locked"
                 : Format.Compact(u.CostAt(lvl)) + "g";
             root.Add(Ui.Text(state, "shop-tile-state"));
-            var isNew = Ui.Text("NEW", "shop-tile-new"); // shown by USS while the tile is .can-buy
+            var isNew = Ui.Text("NEW", "shop-tile-new"); // shown by USS while the tile is .new
             isNew.pickingMode = PickingMode.Ignore;
             root.Add(isNew);
             var id = u.Id;
