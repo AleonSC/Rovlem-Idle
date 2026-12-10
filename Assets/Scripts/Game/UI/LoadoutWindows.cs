@@ -163,6 +163,9 @@ namespace Rovlem.Unity.UI
 
         public override void OnShow() { Rebuild(); }
 
+        /// <summary>Select a slot (the top bar's totem chips open their pocket).</summary>
+        public void Pick(EquipSlot pick) { slot = pick; Rebuild(); }
+
         void Rebuild() { stamp = 0; nextCheck = 0; Refresh(); }
 
         public override void Refresh()
@@ -172,10 +175,11 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             var s = new Stamp().Add((long)slot).Add(st.TotalLevel(game.Content));
             foreach (var sl in Gear.Slots) s = s.Add(Gear.Worn(st, sl));
+            foreach (var sl in Totems.PocketSlots) { var t = Totems.Stack(st, sl); if (t != null) s = s.Add(t.Count).Add((long)t.Charges); }
             foreach (var stack in st.Bank.Items)
             {
                 var it = game.Content.Item(stack.ItemId);
-                if (it != null && it.Equip != null) s = s.Add(it.Id);
+                if (it != null && (it.Equip != null || it.Totem != null)) s = s.Add(it.Id).Add(it.Totem != null ? stack.Count : 0);
             }
             if (!s.Changed(ref stamp)) return;
             Build();
@@ -202,10 +206,14 @@ namespace Rovlem.Unity.UI
                 tab.EnableInClassList("selected", sl == slot);
                 tab.EnableInClassList("upgrade", up);
                 tab.EnableInClassList("empty", worn == null);
+                var stack = Totems.Stack(st, sl);
                 if (worn != null) tab.Add(ItemIcon.Plain(worn, worn.Id, "icon-large"));
                 else tab.Add(Ui.Div("gear-slot-empty"));
+                if (stack != null && worn != null) tab.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "loadout-slot-count"));
                 tab.Add(Ui.Text(Gear.SlotName(sl), "small", "loadout-slot-name"));
-                HoverCard.Hint(tab, (worn != null ? worn.Name : "Empty") + (up ? "\nYou have a " + best.Name + " for this slot" : ""));
+                HoverCard.Hint(tab, (worn != null ? (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name : "Empty")
+                    + (stack != null && worn != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one" : "")
+                    + (up ? "\nYou have a " + best.Name + " for this slot" : ""));
             }
             bestBtn.EnableInClassList("btn-primary", better);
             bestBtn.EnableInClassList("btn-secondary", !better);
@@ -217,24 +225,48 @@ namespace Rovlem.Unity.UI
             foreach (var stack in st.Bank.Items)
             {
                 var it = c.Item(stack.ItemId);
-                if (it != null && it.Equip != null && Gear.Fits(it.Equip, slot)) options.Add(it);
+                if (it != null && (it.Equip != null ? Gear.Fits(it.Equip, slot) : it.Totem != null && Totems.IsPocket(slot))) options.Add(it);
             }
             string fight = CombatStyle.Of(c, st);
-            options.Sort((a, b) => Gear.Score(b.Equip, fight).CompareTo(Gear.Score(a.Equip, fight)));
+            // Gear by score, then totems by bonus (pockets take both).
+            options.Sort((a, b) => a.Equip != null && b.Equip != null ? Gear.Score(b.Equip, fight).CompareTo(Gear.Score(a.Equip, fight))
+                : a.Equip != null ? -1 : b.Equip != null ? 1 : b.Totem.XpBonus.CompareTo(a.Totem.XpBonus));
             foreach (var it in options) list.Add(Row(it, false));
             if (wornItem == null && options.Count == 0)
-                list.Add(Ui.Text("Nothing for your " + Gear.SlotName(slot).ToLowerInvariant() + " slot yet. Smith or craft some, or find it on monsters.", "dim", "small", "loadout-hint"));
+                list.Add(Ui.Text("Nothing for your " + Gear.SlotName(slot).ToLowerInvariant() + " slot yet. " + (Totems.IsPocket(slot)
+                    ? "Craft totems (Crafting): the whole stack goes in a pocket and boosts your XP." : "Smith or craft some, or find it on monsters."), "dim", "small", "loadout-hint"));
         }
 
         VisualElement Row(ItemDef item, bool worn)
         {
+            var st = game.State;
+            var stack = worn ? Totems.Stack(st, slot) : null;
+            long have = item.Totem != null ? (worn ? (stack != null ? stack.Count : 1) : st.Bank.Count(item.Id)) : 0;
             var row = Ui.Div("card", "loadout-row");
             row.EnableInClassList("selected", worn);
             row.Add(ItemIcon.Make(item, item.Id, "icon-large"));
             var col = Ui.Div("loadout-col");
-            col.Add(Ui.Text(item.Name + (worn ? "  (worn)" : ""), "loadout-name"));
-            string why = worn ? null : game.CanEquip(item.Id);
-            col.Add(Ui.Text(Gear.Describe(game.Content, item.Equip).Replace("\n", "  ·  ") + "  ·  " + Gear.Requirement(game.Content, item.Equip), "dim", "small"));
+            col.Add(Ui.Text((item.Totem != null ? Format.Whole(have) + " × " : "") + item.Name + (worn ? (item.Totem != null ? "  (pocketed)" : "  (worn)") : ""), "loadout-name"));
+            string why = worn ? null : game.CanEquip(item.Id, slot);
+            string desc;
+            if (item.Totem == null) desc = Gear.Describe(game.Content, item.Equip).Replace("\n", "  ·  ") + "  ·  " + Gear.Requirement(game.Content, item.Equip);
+            else
+            {
+                desc = Totems.Describe(item.Totem) + " each";
+                if (stack != null)
+                {
+                    bool active = Totems.ActiveSlot(game.Content, st, item.Totem.Kind) == slot;
+                    desc += "  ·  " + Format.Whole(stack.Charges) + " left on the current one" + (active ? "" : "  ·  waiting: pocket 1's totem goes first");
+                }
+                else if (!worn)
+                {
+                    var here = game.Content.Item(Gear.Worn(st, slot));
+                    var hereStack = Totems.Stack(st, slot);
+                    if (here != null && here.Id == item.Id) desc += "  ·  adds to this pocket";
+                    else if (hereStack != null && Totems.Refund(game.Content, st, slot) < hereStack.Count) desc += "  ·  swaps out the " + here.Name + " (the started one is used up)";
+                }
+            }
+            col.Add(Ui.Text(desc, "dim", "small"));
             if (why != null) col.Add(Ui.Text(why, "small", "loadout-why"));
             row.Add(col);
             Button btn;
@@ -243,7 +275,7 @@ namespace Rovlem.Unity.UI
             else
             {
                 string id = item.Id;
-                btn = Ui.Btn("Equip", () =>
+                btn = Ui.Btn(item.Totem != null ? "Pocket all" : "Equip", () =>
                 {
                     string reason;
                     if (!game.Equip(id, slot, out reason)) toasts.Show(reason, "toast-danger");

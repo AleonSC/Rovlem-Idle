@@ -282,7 +282,9 @@ namespace Rovlem.Unity.UI
                 if (worn != null) box.Add(ItemIcon.Make(worn, worn.Id, "icon-large"));
                 else box.Add(Ui.Div("gear-slot-empty"));
                 box.Add(Ui.Text(worn != null ? worn.Name : Gear.SlotName(kv.Key), "small", "gear-slot-name"));
-                HoverCard.Hint(box, worn != null ? Gear.Describe(c, worn.Equip) + "\nClick to take off" : up ? "You have a " + best.Name + " for this slot" : "Empty");
+                string wornText = worn == null ? null : worn.Equip != null ? Gear.Describe(c, worn.Equip)
+                    : worn.Totem != null ? Totems.Describe(worn.Totem) : worn.Name;
+                HoverCard.Hint(box, worn != null ? wornText + "\nClick to take off" : up ? "You have a " + best.Name + " for this slot" : "Empty");
             }
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
