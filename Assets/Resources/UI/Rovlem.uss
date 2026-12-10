@@ -791,7 +791,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
 /* Fold button (top-right of the art) and the folded card: one row of small art, name and time / xp. */
-.node-tools { justify-content: flex-end; margin: 0 14px 8px 0; }
 .node-fold {
     position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
     align-items: center; justify-content: center;

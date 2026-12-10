@@ -96,15 +96,6 @@ namespace Rovlem.Unity.UI
             // Portrait shows this inside the About box instead, to save a line.
             Root.Add(Ui.Text(hint, "hint", "skill-hint"));
 
-            // "Fold all / Unfold all" for the cards' own fold buttons (NodeCard.SetFolded).
-            if (skill.Nodes.Count > 0)
-            {
-                var tools = Ui.Div("row", "node-tools");
-                tools.Add(Ui.Btn("Fold all", () => { foreach (var c in cards) c.SetFolded(true); }, "btn-ghost", "btn-small"));
-                tools.Add(Ui.Btn("Unfold all", () => { foreach (var c in cards) c.SetFolded(false); }, "btn-ghost", "btn-small"));
-                Root.Add(tools);
-            }
-
             var scroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -489,7 +480,7 @@ namespace Rovlem.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            public void SetFolded(bool folded)
+            void SetFolded(bool folded)
             {
                 ApplyFolded(folded);
                 Settings.SetOpen(foldKey, !folded);
