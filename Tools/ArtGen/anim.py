@@ -541,7 +541,7 @@ SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-CRAFT_NODES = (["craft_bowstring", "craft_crude_bow", "craft_crude_staff"] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
+CRAFT_NODES = (["craft_bowstring", "craft_crude_bow", "craft_crude_staff"] + ["craft_arrow_%s" % t for t in artgen.ARROWS] + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("totem_", "bone_totem_")]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("bow_", "staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]

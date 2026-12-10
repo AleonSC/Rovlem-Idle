@@ -36,7 +36,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
+  the gear made from it), Crafting one per kind (Bows, Staves, Arrows, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
@@ -48,11 +48,20 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
     is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** (your best
     style) and gear defence, whatever you hold.
-  - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): optional for Magic. Pick one on the Combat panel (shown while
-    a staff is worn); each attack then uses its glyphs and adds a flat max hit (before ×1.25 and talents) and
+  - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it; Melee needs
+    none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
+    live and offline alike. Ammo is used hit or miss, after the damage roll.
+  - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): what Magic attacks with. Pick one on the Combat panel (shown
+    while a staff is worn); with none picked, starting a fight picks the best one the bank has glyphs for
+    (`Spells.BestCastable`). Each attack uses its glyphs and adds a flat max hit (before ×1.25 and talents) and
     accuracy bonus. 12 spells, one per glyph: Air Bolt (1, +4/+4, 1 air) to Soul Surge (90, +56/+32); each uses one
-    glyph of its element plus one supporting glyph. Out of glyphs you keep fighting with the plain
-    staff (`Game.SpellOut` toasts once). Saved as `combat.spell`.
+    glyph of its element plus one supporting glyph. Saved as `combat.spell`.
+  - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Ranged shoots. A bow fires
+    the best arrow in the bank your Ranged level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
+    like a spell. 8 tiers: Wooden (1, +3/+3; Crafting 1 from a log and a feather, 5 per action) to Elderwood (90,
+    +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
+    Ranged and Magic stay level. The Combat panel shows the arrows (and how many) while a bow is worn. Nothing extra
+    is saved: arrows are bank items.
   - **Skill trees** (`Talents.cs`, drawn by `SkillTree.cs`): shown on the Melee, Ranged and Magic pages in the
     sidebar, and as a popup from the style chips in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
@@ -141,6 +150,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (dim while waiting); clicking one opens the Gear window on that pocket.
   - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
     **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
+  - **Arrows**: Ranged ammo, see Combat styles above (Wooden Arrows at Crafting 1 from a log and a feather).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's

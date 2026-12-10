@@ -227,12 +227,12 @@ namespace Rovlem
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
-            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into bows, staves, totems and jewellery. Totems boost XP in other skills.";
+            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into bows, staves, arrows, totems and jewellery. Totems boost XP in other skills.";
             CraftingRecipes(c, crafting);
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
-            inscription.About = "Write basic magic glyphs on bark, then bind them into stronger glyphs with Silverbark. Magic spells burn glyphs as ammo.";
+            inscription.About = "Write basic magic glyphs on bark, then bind them into stronger glyphs with Silverbark. Magic spells burn glyphs as ammo: no glyphs, no Magic.";
             InscriptionRecipes(c, inscription);
             MagicSpells(c);
             RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
@@ -241,8 +241,8 @@ namespace Rovlem
             // ---- Combat skills ----
             // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
             Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").About = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in the tree below.";
-            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").About = "Bow combat style. Trains while you fight with a bow; raises your accuracy and max hit. Spend its skill points in the tree below.";
-            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; spells use glyphs from Inscription. Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").About = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Crafting (the best you have). Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in the tree below.";
             SkillTrees(c);
             Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").About = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters and failed pickpockets.";
@@ -845,6 +845,8 @@ namespace Rovlem
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
 
+            ArrowRecipes(c, crafting);
+
             // Totems: 10 logs + feathers or bones. Better logs: bigger bonus, more charges.
             var logs = new[] {
                 new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 100, Xp = 10.0, Extra = 5 },
@@ -933,6 +935,36 @@ namespace Rovlem
                 }
         }
 
+        /// <summary>
+        /// Crafting's Arrows group: Ranged ammo (<see cref="Arrows"/>), a bow fires one per shot. Wooden arrows are plain
+        /// logs and feathers at Crafting 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two
+        /// best woods). Bonuses track the spell of the same level: Ranged's lower damage and quicker shots give each
+        /// point the same damage per second as a spell's.
+        /// </summary>
+        static void ArrowRecipes(GameContent c, SkillDef crafting)
+        {
+            foreach (var t in new[] {
+                new { Id = "wooden", N = "Wooden", Bar = "", Log = "log_normal", Lvl = 1, Craft = 1, Max = 3, Acc = 3, Xp = 4.0, Out = 5 },
+                new { Id = "bronze", N = "Bronze", Bar = "bar_bronze", Log = "log_normal", Lvl = 5, Craft = 5, Max = 5, Acc = 5, Xp = 8.0, Out = 10 },
+                new { Id = "iron", N = "Iron", Bar = "bar_iron", Log = "log_oak", Lvl = 10, Craft = 15, Max = 7, Acc = 7, Xp = 14.0, Out = 10 },
+                new { Id = "steel", N = "Steel", Bar = "bar_steel", Log = "log_willow", Lvl = 20, Craft = 30, Max = 10, Acc = 9, Xp = 24.0, Out = 10 },
+                new { Id = "duskite", N = "Duskite", Bar = "bar_duskite", Log = "log_maple", Lvl = 40, Craft = 45, Max = 17, Acc = 14, Xp = 40.0, Out = 10 },
+                new { Id = "starsteel", N = "Starsteel", Bar = "bar_starsteel", Log = "log_yew", Lvl = 60, Craft = 60, Max = 28, Acc = 20, Xp = 60.0, Out = 10 },
+                new { Id = "ironwood", N = "Ironwood", Bar = "bar_starsteel", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 40, Acc = 26, Xp = 80.0, Out = 10 },
+                new { Id = "elderwood", N = "Elderwood", Bar = "bar_starsteel", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 54, Acc = 30, Xp = 105.0, Out = 10 } })
+            {
+                int feathers = t.Bar == "" ? 1 : 2;
+                int inputs = c.Item(t.Log).SellValue + feathers * c.Item("feather").SellValue + (t.Bar == "" ? 0 : c.Item(t.Bar).SellValue);
+                var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max(1, (int)Math.Round(inputs * 1.2 / t.Out)));
+                it.Arrow = new ArrowDef { Level = t.Lvl, MaxHit = t.Max, Accuracy = t.Acc };
+                c.ArrowList.Add(it);
+                var r = Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft, t.Bar == "" ? 2.0 : 2.5, t.Xp, it.Id, new ItemStack(t.Log, 1), new ItemStack("feather", feathers));
+                if (t.Bar != "") r.Inputs.Insert(0, new ItemStack(t.Bar, 1));
+                r.Outputs[0] = new Drop(it.Id, t.Out, t.Out);
+                r.Group = "Arrows";
+            }
+        }
+
         /// <summary>Crafting's last group, Robes: Magic armour from cloth and glyphs.</summary>
         static void RobeRecipes(GameContent c, SkillDef crafting)
         {
@@ -963,7 +995,7 @@ namespace Rovlem
         public const double BasicBarkChance = 0.05;
 
         /// <summary>
-        /// Magic spells, one per glyph: a boost for the Magic style. Each cast uses one glyph of its own element plus one
+        /// Magic spells, one per glyph: what the Magic style attacks with (no spell, no attack). Each cast uses one glyph of its own element plus one
         /// supporting glyph (Air Bolt needs only air), and adds a flat max hit and accuracy bonus to your staff.
         /// </summary>
         static void MagicSpells(GameContent c)

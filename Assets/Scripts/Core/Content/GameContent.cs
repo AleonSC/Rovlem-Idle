@@ -44,6 +44,9 @@ namespace Rovlem
         public readonly List<SpellDef> SpellList = new List<SpellDef>();
         readonly Dictionary<string, SpellDef> spells = new Dictionary<string, SpellDef>();
 
+        /// <summary>Arrows (items with <see cref="ItemDef.Arrow"/>), in level order; bows fire the best one you have.</summary>
+        public readonly List<ItemDef> ArrowList = new List<ItemDef>();
+
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
 
@@ -92,6 +95,7 @@ namespace Rovlem
                 foreach (var u in UpgradeList) foreach (var m in u.Materials) materials.Add(m.ItemId);
                 foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
+                foreach (var a in ArrowList) materials.Add(a.Id);
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -550,6 +554,23 @@ namespace Rovlem
                 foreach (var g in sp.Glyphs) need(Item(g.ItemId) != null && g.Count > 0, sp.Id + ": bad glyph " + g.ItemId);
                 prevSpell = sp.Level;
             }
+
+            // ---- Arrows ----
+            int prevArrow = 0;
+            foreach (var it in ItemList)
+                need(it.Arrow == null || ArrowList.Contains(it), it.Id + ": an arrow must be in ArrowList");
+            foreach (var it in ArrowList)
+            {
+                var a = it.Arrow;
+                need(a != null && Item(it.Id) == it, it.Id + ": ArrowList holds an item without Arrow stats");
+                if (a == null) continue;
+                need(it.Equip == null && it.Heal == 0 && it.Totem == null, it.Id + ": an arrow is ammo, not gear, food or a totem");
+                need(a.Level >= 1 && a.Level <= XpTable.MaxLevel && a.Level >= prevArrow, it.Id + ": arrow Level must be 1.." + XpTable.MaxLevel + ", in order");
+                need(a.MaxHit > 0 && a.Accuracy >= 0, it.Id + ": arrow MaxHit must be > 0 and Accuracy >= 0");
+                prevArrow = a.Level;
+            }
+            need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Ranged needs a level 1 arrow");
+            need(SpellList.Count > 0 && SpellList[0].Level == 1, "Magic needs a level 1 spell");
 
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })
                 need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);

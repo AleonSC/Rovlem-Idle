@@ -19,12 +19,13 @@ namespace Rovlem
 
         static double Talent(GameContent c, GameState s, string style, TalentEffect effect) { return Talents.Bonus(c, s, style, effect); }
 
-        /// <summary>Your max hit now: the style's level plus gear (plus the spell cast, if any), times the style's damage and its skill tree.</summary>
+        /// <summary>Your max hit now: the style's level plus gear (plus the spell cast or arrow fired, if any), times the style's damage and its skill tree.</summary>
         public static int PlayerMaxHit(GameContent c, GameState s)
         {
             string style = CombatStyle.Of(c, s);
             var sp = Spells.Casting(c, s);
-            int flat = PlayerMaxHit(s.Level(style), Gear.Totals(c, s).Strength) + (sp != null ? sp.MaxHit : 0);
+            var ar = Arrows.Firing(c, s);
+            int flat = PlayerMaxHit(s.Level(style), Gear.Totals(c, s).Strength) + (sp != null ? sp.MaxHit : 0) + (ar != null ? ar.Arrow.MaxHit : 0);
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
         }
 
@@ -33,7 +34,8 @@ namespace Rovlem
         {
             string style = CombatStyle.Of(c, s);
             var sp = Spells.Casting(c, s);
-            double acc = Rating(s.Level(style), Gear.Totals(c, s).Accuracy + (sp != null ? sp.Accuracy : 0)) * (1 + Talent(c, s, style, TalentEffect.Accuracy));
+            var ar = Arrows.Firing(c, s);
+            double acc = Rating(s.Level(style), Gear.Totals(c, s).Accuracy + (sp != null ? sp.Accuracy : 0) + (ar != null ? ar.Arrow.Accuracy : 0)) * (1 + Talent(c, s, style, TalentEffect.Accuracy));
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 
@@ -186,23 +188,16 @@ namespace Rovlem
             monsterTimer = Monster.AttackSeconds;
         }
 
-        bool toldOutOfGlyphs;
-
-        /// <summary>Uses the cast spell's glyphs (hit or miss). Tells the player once when a picked spell has run dry.</summary>
-        void CastSpell(SpellDef spell, string style)
+        /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or one arrow.</summary>
+        void UseAmmo(SpellDef spell, ItemDef arrow)
         {
             var st = Game.State;
             if (spell != null)
             {
                 st.Bank.TryRemoveAll(spell.Glyphs);
                 st.Stats.Add(Stat.SpellsCast, 1);
-                toldOutOfGlyphs = false;
-                return;
             }
-            var picked = Spells.Picked(Game.Content, st);
-            if (picked == null || style != SkillIds.Magic || toldOutOfGlyphs) return;
-            toldOutOfGlyphs = true;
-            Game.RaiseSpellOut(picked);
+            if (arrow != null && st.Bank.TryRemove(arrow.Id, 1)) st.Stats.Add(Stat.ArrowsFired, 1);
         }
 
         void PlayerAttack(bool fromClick)
@@ -210,12 +205,16 @@ namespace Rovlem
             if (!MonsterAlive) return;
             var st = Game.State;
             var c = Game.Content;
+            // Ranged and Magic need ammo: out of it, the fight stops (and says why) instead of swinging for nothing.
+            string noAmmo = Game.AmmoProblem();
+            if (noAmmo != null) { Game.StopAction(noAmmo); return; }
             string style = CombatStyle.Of(c, st);
             double swing = CombatFormulas.AttackSeconds(c, st);
             double chance = CombatFormulas.PlayerHitChance(c, st, Monster);
             var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = Game.Rng.NextDouble() < chance };
-            // The spell's bonus is in chance; the max hit below still sees it, so its glyphs go after the damage roll.
+            // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.
             var spell = Spells.Casting(c, st);
+            var arrow = Arrows.Firing(c, st);
             if (hit.Hit)
             {
                 // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
@@ -237,7 +236,7 @@ namespace Rovlem
                 }
             }
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
-            CastSpell(spell, style);
+            UseAmmo(spell, arrow);
             // Each attack trains the style and hitpoints, so it rolls for both pets.
             st.Stats.Add(Stat.SkillActions(style), 1);
             st.Stats.Add(Stat.SkillSeconds(style), swing);

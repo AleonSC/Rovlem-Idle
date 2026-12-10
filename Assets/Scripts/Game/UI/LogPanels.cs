@@ -375,6 +375,7 @@ namespace Rovlem.Unity.UI
             });
             Row(cb, "Damage dealt", () => Format.Whole(s.Get(Stat.DamageDealt)));
             Row(cb, "Spells cast", () => Format.Whole(s.Get(Stat.SpellsCast)));
+            Row(cb, "Arrows fired", () => Format.Whole(s.Get(Stat.ArrowsFired)));
             Row(cb, "Critical hits", () => Format.Whole(s.Get(Stat.Crits)));
             Row(cb, "Damage taken", () => Format.Whole(s.Get(Stat.DamageTaken)));
             Row(cb, "HP healed by lifesteal", () => Format.Whole(s.Get(Stat.HpLeeched)));

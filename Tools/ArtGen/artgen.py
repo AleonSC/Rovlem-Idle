@@ -1965,6 +1965,39 @@ def bow(wood):
     return draw
 
 
+# Arrows (ContentDb.ArrowRecipes): tier -> (shaft wood, head colour or None for a sharpened wooden point, fletching).
+ARROWS = {
+    "wooden": ("normal", None, "#e8e4da"),
+    "bronze": ("normal", METALS["bronze"], "#e8e4da"),
+    "iron": ("oak", METALS["iron"], "#e8e4da"),
+    "steel": ("willow", METALS["steel"], "#e8e4da"),
+    "duskite": ("maple", METALS["duskite"], "#d8d0f0"),
+    "starsteel": ("yew", METALS["starsteel"], "#c2483f"),
+    "ironwood": ("ironwood", METALS["starsteel"], "#c2483f"),
+    "elderwood": ("elderwood", METALS["starsteel"], "#e8c060"),
+}
+
+
+def arrows(tier):
+    """A bundle of three arrows, points up and to the right."""
+    wood, head, fletch = ARROWS[tier]
+    w, f = hexc(TOTEM_WOOD[wood]), hexc(fletch)
+    h = hexc(head) if head else shade(w, 1.35)
+
+    def draw(c):
+        for dx, dy in ((-0.10, 0.06), (0.0, 0.0), (0.08, 0.10)):
+            x0, y0, x1, y1 = 0.18 + dx, 0.86 + dy - 0.06, 0.74 + dx, 0.30 + dy - 0.06
+            c.line([(x0, y0), (x1, y1)], shade(w, 0.7), 0.065)
+            c.line([(x0, y0), (x1, y1)], w, 0.035)
+            # Head: a little kite at the tip.
+            c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.06, y1 - 0.02), (x1 - 0.02, y1 + 0.02), (x1 + 0.02, y1 + 0.06)], shade(h, 0.75))
+            c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.03, y1 - 0.01), (x1 + 0.01, y1 + 0.03)], h)
+            # Fletching: two vanes at the tail.
+            c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.02, y0 - 0.14), (x0 - 0.06, y0 - 0.04)], f)
+            c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.14, y0 - 0.02), (x0 + 0.04, y0 + 0.06)], shade(f, 0.8))
+    return draw
+
+
 def icon_bow():
     def draw(c):
         _bow(c, "#8a5a32", arrow=True)
@@ -3532,6 +3565,7 @@ SUBJECTS = {
     "crude_bow": ("Items", crude_bow()),
     "crude_staff": ("Items", crude_staff()),
     **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
+    **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
     **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),

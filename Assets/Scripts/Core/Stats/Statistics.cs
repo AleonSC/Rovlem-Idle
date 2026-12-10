@@ -88,6 +88,7 @@ namespace Rovlem
         public const string Hits = "combat.hits";
         public const string Misses = "combat.misses";
         public const string SpellsCast = "combat.spellsCast";
+        public const string ArrowsFired = "combat.arrowsFired";
         public const string Deaths = "combat.deaths";
         public const string FoodEaten = "combat.foodEaten";
         public const string HpHealed = "combat.hpHealed";

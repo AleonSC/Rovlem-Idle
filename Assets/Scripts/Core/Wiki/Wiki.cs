@@ -83,12 +83,14 @@ namespace Rovlem
                         foreach (var i in n.Inputs)
                             if (i.ItemId == it.Id || UsesMaterial(n, it.Id)) { kw += " " + s.Name + " " + n.Name; break; }
                 foreach (var sp in c.SpellList) foreach (var gl in sp.Glyphs) if (gl.ItemId == it.Id) kw += " magic spell " + sp.Name;
+                if (it.Arrow != null) kw += " ranged ammo arrow bow";
                 Add(WikiKind.Item, it.Id, it.Name, it.Category + " · sells for " + it.SellValue + "g", PrimarySkill(it.Id), kw);
             }
             foreach (var s in c.SkillList)
             {
                 var skw = "skill " + s.Kind;
                 if (s.Id == SkillIds.Magic) foreach (var sp in c.SpellList) skw += " spell " + sp.Name;
+                if (s.Id == SkillIds.Ranged) foreach (var a in c.ArrowList) skw += " ammo " + a.Name;
                 Add(WikiKind.Skill, s.Id, s.Name, s.Kind + " skill", s.Id, skw);
                 foreach (var n in s.Nodes)
                 {
@@ -409,6 +411,12 @@ namespace Rovlem
                 o.Add("Totem", Totems.Describe(it.Totem) + (pk != null ? "  ·  " + Format.Whole(pk.Count) + " in " + Totems.PocketName(pi.Value).ToLowerInvariant()
                     + (on ? ", active, " + Format.Whole(pk.Charges) + " left" : ", waiting") : ""), null, on ? ToneGood : 0);
             }
+            if (it.Arrow != null)
+            {
+                bool firing = Arrows.Firing(g.Content, st) == it;
+                o.Add("Arrow", Arrows.Describe(it.Arrow) + "  ·  Ranged Lv " + it.Arrow.Level + (firing ? "  ·  your bow is firing these" : ""), null,
+                    firing ? ToneGood : st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
+            }
             if (it.Equip != null)
             {
                 var e = it.Equip;
@@ -508,6 +516,8 @@ namespace Rovlem
                         foreach (var i in step.Node.Inputs)
                             if (i.ItemId == it.Id) uses.Add("Quest: " + q.Name, "needs " + i.Count + " per action at " + step.Node.Name + "  ·  " + step.Count + " actions", ql, qTone);
                 }
+            if (it.Arrow != null) uses.Add("Ranged: ammo", "a bow fires the best arrow you have, one per shot  ·  Ranged Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
+                st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             if (it.Totem != null) uses.Add("XP boost", "wear the stack in a gear pocket (Gear window or bank): " + Totems.Describe(it.Totem));
             if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -559,10 +569,18 @@ namespace Rovlem
                     var req = c.Talent(t.Requires);
                     ts.Add(t.Name + "  " + rank + "/" + t.MaxRank, t.Describe(1) + " per rank" + (req != null ? "  ·  needs " + req.Name + " " + t.RequiresRank : ""), null, rank > 0 ? ToneGood : 0);
                 }
+                if (s.Id == SkillIds.Ranged && c.ArrowList.Count > 0)
+                {
+                    var firing = Arrows.Firing(c, st);
+                    var ars = p.NewSection("Arrows (Crafting → Arrows; a bow fires the best you have, no arrows, no Ranged)");
+                    foreach (var a in c.ArrowList)
+                        ars.Add(a.Name + (a == firing ? "  (firing)" : ""), "Lv " + a.Arrow.Level + "  ·  " + Arrows.Describe(a.Arrow) + "  ·  " + Format.Whole(st.Bank.Count(a.Id)) + " in the bank",
+                            Find(WikiKind.Item, a.Id), ss.Level >= a.Arrow.Level ? (a == firing ? ToneGood : 0) : ToneBad);
+                }
                 if (s.Id == SkillIds.Magic && c.SpellList.Count > 0)
                 {
                     var picked = Spells.Picked(c, st);
-                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription)");
+                    var sps = p.NewSection("Spells (Combat → Spell, uses glyphs from Inscription; no glyphs, no Magic)");
                     foreach (var sp in c.SpellList)
                     {
                         bool ok = ss.Level >= sp.Level;

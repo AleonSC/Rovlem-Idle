@@ -123,7 +123,8 @@ static class Tests
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
-        Run("Spells: a staff plus glyphs hits harder and truer; out of glyphs, plain staff", GlyphSpells);
+        Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
+        Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);
 
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);
@@ -305,13 +306,13 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Arrow != null ? "Arrows" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Arrows,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude bow (plus a bowstring) or staff from plain logs and fight with it straight away.
         var g = NewGame(4);
@@ -3559,6 +3560,7 @@ static class Tests
         string why;
         Check(CombatStyle.Of(content, g.State) == SkillIds.Melee, "bare hands are melee");
         foreach (var id in new[] { "bow_normal", "staff_normal", "bronze_sword" }) g.State.Bank.Add(id, 1);
+        g.State.Bank.Add("arrow_wooden", 1000); g.State.Bank.Add("glyph_air", 1000); // Ranged and Magic need ammo
         Check(g.Equip("bow_normal", out why), "wear a bow at Ranged 1: " + why);
         Check(CombatStyle.Of(content, g.State) == SkillIds.Ranged, "a bow is ranged");
         Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State) - GameRules.RangedAttackSeconds) < 1e-9, "ranged attack speed");
@@ -3589,6 +3591,7 @@ static class Tests
         // Offline uses the same path.
         var off = NewGame(3);
         off.State.Bank.Add("staff_normal", 1);
+        off.State.Bank.Add("glyph_air", 1000);
         off.Equip("staff_normal");
         off.StartCombat("chicken", out why);
         var loaded = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(off.State)), new SystemRng(4));
@@ -3653,16 +3656,29 @@ static class Tests
         double aimPlain = CombatFormulas.PlayerHitChance(content, st, chicken);
         Check(withSpell > plain && aimSpell > aimPlain, "Air Bolt hits harder and truer");
 
-        // Two casts' worth of glyphs: two attacks use them, then you keep fighting with the plain staff and hear about it once.
+        // Two casts' worth of glyphs: two attacks use them, then the fight stops and says why.
         g.SetSpell("air_bolt");
-        int outs = 0;
-        g.SpellOut += sp => outs++;
-        string why;
+        string why, stopped = null;
+        g.ActionChanged += r => { if (r != null) stopped = r; };
         Check(g.StartCombat("chicken", out why), "fight: " + why);
         g.Tick(20);
         Check(st.Bank.Count("glyph_air") == 0 && st.Stats.Get(Stat.SpellsCast) == 2, "each attack used a glyph: " + st.Stats.Get(Stat.SpellsCast));
-        Check(g.CurrentAction is CombatAction && st.Stats.Get(Stat.Hits) > 2, "kept fighting with the plain staff");
-        Check(outs == 1, "told once that the glyphs ran out (" + outs + ")");
+        Check(g.IsIdle && st.Stats.Get(Stat.Hits) + st.Stats.Get(Stat.Misses) == 2, "no glyphs, no attack: the fight stopped");
+        Check(stopped != null && stopped.StartsWith("Out of glyphs for Air Bolt"), "and said why: " + stopped);
+        Check(!g.StartCombat("chicken", out why) && why.StartsWith("Out of glyphs"), "can't start a Magic fight without glyphs: " + why);
+
+        // No spell picked: starting picks the best one the bank has glyphs for.
+        g.SetSpell(null);
+        Check(!g.StartCombat("chicken", out why) && why.StartsWith("Magic needs a spell"), "no glyphs at all: " + why);
+        st.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(8);
+        st.Bank.Add("glyph_air", 5); st.Bank.Add("glyph_water", 5);
+        Check(g.StartCombat("chicken", out why) && st.SpellId == "water_bolt", "picked Water Bolt by itself: " + why + " " + st.SpellId);
+        g.StopAction();
+        // Melee needs nothing.
+        st.Bank.Add("bronze_sword", 1);
+        Check(g.Equip("bronze_sword") && Ammo.Problem(content, st) == null, "melee needs no ammo");
+        g.Equip("staff_normal");
+        g.SetSpell("air_bolt");
 
         // Saved; an edited save with a spell above your level casts nothing.
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(st));
@@ -3675,6 +3691,78 @@ static class Tests
         bool spells = false;
         foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 12;
         Check(spells, "Magic wiki lists 12 spells");
+    }
+
+    static void BowArrows()
+    {
+        Check(content.ArrowList.Count == 8 && content.ArrowList[0].Id == "arrow_wooden" && content.ArrowList[0].Arrow.Level == 1, "8 arrows from Wooden");
+        foreach (var a in content.ArrowList)
+        {
+            Check(content.IsMaterial(a.Id), a.Id + " counts as a material (Sell all keeps it)");
+            var r = content.Node("crafting", "craft_" + a.Id);
+            Check(r != null && r.Group == "Arrows" && r.Outputs[0].Min >= 5, a.Id + ": made in Crafting (Arrows), several per action");
+            long inputs = 0;
+            foreach (var i in r.Inputs) inputs += i.Count * content.Item(i.ItemId).SellValue;
+            Check(a.SellValue * r.Outputs[0].Max <= inputs * 3, a.Id + ": selling arrows doesn't print coins");
+        }
+
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 }); // every attack hits for max
+        g.DevOpenAllAreas();
+        var st = g.State;
+        string why, stopped = null;
+        g.ActionChanged += r => { if (r != null) stopped = r; };
+        st.Bank.Add("bow_normal", 1);
+        Check(g.Equip("bow_normal") && CombatStyle.Of(content, st) == SkillIds.Ranged, "a bow makes you an archer");
+        bool started = g.StartCombat("chicken", out why);
+        Check(Arrows.Firing(content, st) == null && !started && why.StartsWith("Out of arrows"), "no arrows, no fight: " + why);
+
+        // The best arrow your level allows is fired; it hits harder and truer.
+        st.Bank.Add("arrow_wooden", 2);
+        st.Bank.Add("arrow_iron", 5);
+        Check(Arrows.Firing(content, st).Id == "arrow_wooden", "iron arrows need Ranged 10");
+        var chicken = content.Monster("chicken");
+        int withArrow = CombatFormulas.PlayerMaxHit(content, st);
+        double aimArrow = CombatFormulas.PlayerHitChance(content, st, chicken);
+        st.Bank.TryRemove("arrow_wooden", 2);
+        Check(CombatFormulas.PlayerMaxHit(content, st) < withArrow && CombatFormulas.PlayerHitChance(content, st, chicken) < aimArrow, "an arrow hits harder and truer");
+        st.Bank.Add("arrow_wooden", 2);
+
+        // Two arrows: two shots, then the fight stops and says why.
+        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        g.Tick(20);
+        Check(st.Bank.Count("arrow_wooden") == 0 && st.Stats.Get(Stat.ArrowsFired) == 2, "each shot used an arrow: " + st.Stats.Get(Stat.ArrowsFired));
+        Check(g.IsIdle && stopped != null && stopped.StartsWith("Out of arrows"), "out of arrows: stopped and said why: " + stopped);
+        Check(st.Bank.Count("arrow_iron") == 5, "arrows above your level are kept");
+        st.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(10);
+        Check(Arrows.Firing(content, st).Id == "arrow_iron", "Ranged 10 fires iron");
+        // A staff doesn't use arrows.
+        st.Bank.Add("staff_normal", 1);
+        g.Equip("staff_normal");
+        Check(Arrows.Firing(content, st) == null, "arrows only for bows");
+
+        // Offline uses the same path: the fight ends when the arrows do.
+        var off = NewGame(3);
+        off.DevOpenAllAreas();
+        off.State.Bank.Add("bow_normal", 1);
+        off.Equip("bow_normal");
+        off.State.Bank.Add("arrow_wooden", 50);
+        off.StartCombat("chicken", out why);
+        var loaded = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(off.State)), new SystemRng(4));
+        OfflineProgress.Apply(loaded, 3600);
+        Check(loaded.State.Bank.Count("arrow_wooden") == 0 && loaded.State.Stats.Get(Stat.ArrowsFired) == 50 && loaded.IsIdle, "offline fired all 50 and stopped");
+
+        // Crafting wooden arrows from logs and feathers at level 1.
+        var h = NewGame(5);
+        h.State.Bank.Add("log_normal", 1); h.State.Bank.Add("feather", 1);
+        Check(h.StartSkill("crafting", "craft_arrow_wooden", out why), "craft wooden arrows: " + why);
+        h.Tick(h.ActionSeconds(content.Node("crafting", "craft_arrow_wooden")) + 0.01);
+        Check(h.State.Bank.Count("arrow_wooden") >= 5, "made " + h.State.Bank.Count("arrow_wooden"));
+
+        // Wiki: Ranged lists the arrows; an arrow's page says what it does.
+        var w = new Wiki(content);
+        bool listed = false;
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 8;
+        Check(listed, "Ranged wiki lists 8 arrows");
     }
 
     static void ForagingFlax()

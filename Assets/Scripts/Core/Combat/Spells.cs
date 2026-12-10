@@ -3,9 +3,9 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>
-    /// A Magic spell: an optional boost for the Magic style (a staff worn). While picked, each attack uses the spell's
-    /// glyphs and adds <see cref="MaxHit"/> to your flat max hit (before the style's damage and talents) and
-    /// <see cref="Accuracy"/> to your gear accuracy. Out of glyphs, you keep fighting with the plain staff.
+    /// A Magic spell: what the Magic style (a staff worn) attacks with. Each attack casts the picked spell, using its
+    /// glyphs, and adds <see cref="MaxHit"/> to your flat max hit (before the style's damage and talents) and
+    /// <see cref="Accuracy"/> to your gear accuracy. No spell or out of its glyphs, no attack: the fight stops (<see cref="Ammo"/>).
     /// </summary>
     public sealed class SpellDef
     {
@@ -36,6 +36,15 @@ namespace Rovlem
             var sp = Picked(c, s);
             if (sp == null || CombatStyle.Of(c, s) != SkillIds.Magic || !s.Bank.HasAll(sp.Glyphs)) return null;
             return sp;
+        }
+
+        /// <summary>The highest spell your Magic level allows and the bank has glyphs for, or null.</summary>
+        public static SpellDef BestCastable(GameContent c, GameState s)
+        {
+            SpellDef best = null;
+            foreach (var sp in c.SpellList)
+                if (s.Level(SkillIds.Magic) >= sp.Level && s.Bank.HasAll(sp.Glyphs)) best = sp;
+            return best;
         }
 
         /// <summary>How many casts the bank's glyphs cover.</summary>

@@ -32,6 +32,8 @@ namespace Rovlem
         public EquipStats Equip { get; set; }
         /// <summary>Used-up XP boost (Crafting totems). Null for everything else.</summary>
         public TotemDef Totem { get; set; }
+        /// <summary>Ranged ammo (<see cref="Arrows"/>): used up one per shot. Null for everything else.</summary>
+        public ArrowDef Arrow { get; set; }
         /// <summary>Searched from the bank (bird nests): each one searched is used up and rolls these. Null for everything else.</summary>
         public List<Drop> Contents { get; set; }
     }

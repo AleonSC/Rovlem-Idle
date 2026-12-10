@@ -28,11 +28,16 @@ namespace Rovlem.Unity.UI
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
         readonly List<KeyValuePair<string, Label>> stylePoints = new List<KeyValuePair<string, Label>>();
         long styleStamp, areaStamp;
-        // Magic style: a chip per spell (glyph icon, name, casts left) plus "None"; shown only while a staff is worn.
+        // Magic style: a chip per spell (glyph icon, name, casts left); shown only while a staff is worn.
         readonly VisualElement spellRow;
         readonly List<KeyValuePair<SpellDef, VisualElement>> spellChips = new List<KeyValuePair<SpellDef, VisualElement>>();
         readonly List<KeyValuePair<SpellDef, Label>> spellCasts = new List<KeyValuePair<SpellDef, Label>>();
         long spellStamp;
+        // Ranged style: a chip per arrow (icon, name, how many); the one being fired is gold. Shown only while a bow is worn.
+        readonly VisualElement arrowRow;
+        readonly List<KeyValuePair<ItemDef, VisualElement>> arrowChips = new List<KeyValuePair<ItemDef, VisualElement>>();
+        readonly List<KeyValuePair<ItemDef, Label>> arrowCounts = new List<KeyValuePair<ItemDef, Label>>();
+        long arrowStamp;
         // Route map: one stop per area, town outward. The monster list shows the selected area only.
         readonly List<AreaStop> stops = new List<AreaStop>();
         readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
@@ -56,7 +61,6 @@ namespace Rovlem.Unity.UI
             game.EquipmentChanged += OnGearChanged;
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
-            game.SpellOut += OnSpellOut;
 
             VisualElement col;
             Root.Add(Ui.Header(Art.Badge(Art.Skill("combat"), "Combat", "tone-danger"), "Combat", out col));
@@ -106,14 +110,8 @@ namespace Rovlem.Unity.UI
             }
             styles.Add(chips);
             spellRow = Ui.Div("spell-row");
-            spellRow.Add(Ui.Text("Spell: each attack uses its glyphs for more damage and accuracy", "dim", "small"));
+            spellRow.Add(Ui.Text("Spell: every attack casts it and uses its glyphs. No glyphs, no Magic", "dim", "small"));
             var spellPick = Ui.Div("chip-row", "spell-pick");
-            var none = Ui.Div("chip", "spell-chip");
-            none.Add(Ui.Text("None", "spell-chip-name"));
-            none.RegisterCallback<ClickEvent>(e => game.SetSpell(null));
-            HoverCard.Hint(none, "Plain staff: no glyphs used");
-            spellChips.Add(new KeyValuePair<SpellDef, VisualElement>(null, none));
-            spellPick.Add(none);
             foreach (var sp in game.Content.SpellList)
             {
                 var spell = sp;
@@ -137,6 +135,25 @@ namespace Rovlem.Unity.UI
             }
             spellRow.Add(spellPick);
             styles.Add(spellRow);
+            arrowRow = Ui.Div("spell-row");
+            arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Ranged", "dim", "small"));
+            var arrowPick = Ui.Div("chip-row", "spell-pick");
+            foreach (var ar in game.Content.ArrowList)
+            {
+                var chip = Ui.Div("chip", "spell-chip");
+                HoverCard.Hint(chip, ar.Name + " (Ranged " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Crafting (Arrows)");
+                chip.Add(ItemIcon.Make(ar, ar.Id, "icon-small"));
+                var arrowCol = Ui.Div("spell-chip-col");
+                arrowCol.Add(Ui.Text(ar.Name, "spell-chip-name"));
+                var count = Ui.Text("", "spell-chip-casts");
+                arrowCol.Add(count);
+                chip.Add(arrowCol);
+                arrowChips.Add(new KeyValuePair<ItemDef, VisualElement>(ar, chip));
+                arrowCounts.Add(new KeyValuePair<ItemDef, Label>(ar, count));
+                arrowPick.Add(chip);
+            }
+            arrowRow.Add(arrowPick);
+            styles.Add(arrowRow);
             scroll.Add(styles);
 
             // ---- Equipment: one box per slot (click to take off), totals, and "Equip best" ----
@@ -237,13 +254,6 @@ namespace Rovlem.Unity.UI
             game.EquipmentChanged -= OnGearChanged;
             game.TalentsChanged -= OnGearChanged;
             game.State.Bank.Changed -= OnBankChanged;
-            game.SpellOut -= OnSpellOut;
-        }
-
-        void OnSpellOut(SpellDef sp)
-        {
-            if (game.IsSimulating) return;
-            toasts.Show("Out of glyphs for " + sp.Name + ": fighting with your plain staff", "toast-danger");
         }
 
         void OnGearChanged() { gearVersion++; }
@@ -264,7 +274,7 @@ namespace Rovlem.Unity.UI
         /// attack speed change (max HP too: it decides which monsters are marked dangerous).</summary>
         void RefreshGear(long levels)
         {
-            if (!new Stamp().Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State))
+            if (!new Stamp().Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State)).Add(Arrows.Firing(game.Content, game.State))
                 .Add((long)(CombatFormulas.AttackSeconds(game.Content, game.State) * 1000)).Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
@@ -316,13 +326,39 @@ namespace Rovlem.Unity.UI
             foreach (var kv in spellChips)
             {
                 kv.Value.EnableInClassList("picked", kv.Key == picked);
-                kv.Value.EnableInClassList("locked", kv.Key != null && mag < kv.Key.Level);
+                kv.Value.EnableInClassList("locked", mag < kv.Key.Level);
             }
             foreach (var kv in spellCasts)
             {
                 long casts = Spells.CastsLeft(st, kv.Key);
                 Ui.SetText(kv.Value, mag < kv.Key.Level ? "Magic " + kv.Key.Level : Format.Compact(casts) + " casts");
                 kv.Value.EnableInClassList("short", mag >= kv.Key.Level && casts == 0);
+            }
+        }
+
+        /// <summary>Arrow chips: shown in the Ranged style; the one being fired gold, locked ones dim; how many the bank holds.</summary>
+        void RefreshArrows()
+        {
+            var c = game.Content;
+            var st = game.State;
+            bool ranged = CombatStyle.Of(c, st) == SkillIds.Ranged && c.ArrowList.Count > 0;
+            Ui.Show(arrowRow, ranged);
+            if (!ranged) return;
+            int lvl = st.Level(SkillIds.Ranged);
+            var firing = Arrows.Firing(c, st);
+            var stamp = new Stamp().Add(firing).Add((long)lvl);
+            foreach (var kv in arrowCounts) stamp = stamp.Add(st.Bank.Count(kv.Key.Id));
+            if (!stamp.Changed(ref arrowStamp)) return;
+            foreach (var kv in arrowChips)
+            {
+                kv.Value.EnableInClassList("picked", kv.Key == firing);
+                kv.Value.EnableInClassList("locked", lvl < kv.Key.Arrow.Level);
+            }
+            foreach (var kv in arrowCounts)
+            {
+                long have = st.Bank.Count(kv.Key.Id);
+                Ui.SetText(kv.Value, lvl < kv.Key.Arrow.Level ? "Ranged " + kv.Key.Arrow.Level : Format.Compact(have) + " left");
+                kv.Value.EnableInClassList("short", lvl >= kv.Key.Arrow.Level && have == 0);
             }
         }
 
@@ -355,6 +391,7 @@ namespace Rovlem.Unity.UI
             }
             RefreshGear(styleLevels);
             RefreshSpells();
+            RefreshArrows();
             string style = CombatStyle.Of(c, st);
             if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
             {

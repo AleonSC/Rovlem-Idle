@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+
+namespace Rovlem
+{
+    /// <summary>
+    /// An arrow (<see cref="ItemDef.Arrow"/>): the Ranged style's ammo. Bows fire the best arrow the bank holds that your
+    /// Ranged level allows; each shot uses one and adds <see cref="MaxHit"/> to your flat max hit (before the style's
+    /// damage and talents) and <see cref="Accuracy"/> to your gear accuracy. No arrows, no shot: the fight stops.
+    /// </summary>
+    public sealed class ArrowDef
+    {
+        /// <summary>Ranged level needed to fire it.</summary>
+        public int Level { get; set; }
+        /// <summary>Flat max hit bonus.</summary>
+        public int MaxHit { get; set; }
+        /// <summary>Accuracy bonus, added to gear accuracy.</summary>
+        public int Accuracy { get; set; }
+    }
+
+    public static class Arrows
+    {
+        /// <summary>The arrow your next shot fires: the bow is worn (Ranged style) and the bank holds it. Else null.</summary>
+        public static ItemDef Firing(GameContent c, GameState s)
+        {
+            return CombatStyle.Of(c, s) == SkillIds.Ranged ? Best(c, s) : null;
+        }
+
+        /// <summary>The best arrow in the bank your Ranged level allows (the list is in level order), whatever you hold.</summary>
+        public static ItemDef Best(GameContent c, GameState s)
+        {
+            ItemDef best = null;
+            int lvl = s.Level(SkillIds.Ranged);
+            foreach (var it in c.ArrowList)
+                if (it.Arrow.Level <= lvl && s.Bank.Count(it.Id) > 0) best = it;
+            return best;
+        }
+
+        /// <summary>"max hit +5 · accuracy +5".</summary>
+        public static string Describe(ArrowDef a)
+        {
+            return "max hit +" + a.MaxHit + " · accuracy +" + a.Accuracy;
+        }
+    }
+
+    /// <summary>What Ranged and Magic use up: arrows and glyphs. Melee needs nothing.</summary>
+    public static class Ammo
+    {
+        /// <summary>Null if your style can attack now, else why not ("Out of arrows: ...").</summary>
+        public static string Problem(GameContent c, GameState s)
+        {
+            string style = CombatStyle.Of(c, s);
+            if (style == SkillIds.Ranged)
+                return Arrows.Firing(c, s) == null ? "Out of arrows: make some in Crafting (Arrows)" : null;
+            if (style == SkillIds.Magic)
+            {
+                if (Spells.Casting(c, s) != null) return null;
+                var sp = Spells.Picked(c, s);
+                return sp == null ? "Magic needs a spell and its glyphs: make glyphs in Inscription, then pick a spell in Combat"
+                    : "Out of glyphs for " + sp.Name + " (" + Spells.Cost(c, sp) + " per cast)";
+            }
+            return null;
+        }
+    }
+}

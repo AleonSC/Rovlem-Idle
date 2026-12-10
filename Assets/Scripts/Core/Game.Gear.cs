@@ -51,6 +51,20 @@ namespace Rovlem
             return null;
         }
 
+        /// <summary>
+        /// Null if your style can attack now, else why not (<see cref="Ammo"/>): Ranged needs arrows, Magic a spell and
+        /// its glyphs. With a staff and no spell picked, it first picks the best spell the bank has glyphs for.
+        /// </summary>
+        public string AmmoProblem()
+        {
+            if (CombatStyle.Of(Content, State) == SkillIds.Magic && Spells.Picked(Content, State) == null)
+            {
+                var best = Spells.BestCastable(Content, State);
+                if (best != null) State.SpellId = best.Id;
+            }
+            return Ammo.Problem(Content, State);
+        }
+
         // ---------------- Equipment ----------------
 
         /// <summary>Raised when gear is put on or taken off.</summary>

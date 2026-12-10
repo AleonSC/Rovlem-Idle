@@ -78,6 +78,7 @@ static class Balance
             if (it.Equip != null) uses.Add("gear (" + it.Equip.Slot + ")");
             foreach (var u in c.UpgradeList) foreach (var m in u.Materials) if (m.ItemId == it.Id && !uses.Contains("tools")) uses.Add("tools");
             foreach (var sp in c.SpellList) foreach (var g in sp.Glyphs) if (g.ItemId == it.Id) uses.Add("spell " + sp.Id);
+            if (it.Arrow != null) uses.Add("arrow (Ranged " + it.Arrow.Level + ")");
             if (it.Totem != null) uses.Add("totem (+" + Format.Percent(it.Totem.XpBonus) + " xp)");
             Console.WriteLine("{0,-12} {1,5}g  {2}", it.Id, it.SellValue, uses.Count == 0 ? "SELL ONLY" : string.Join(", ", uses.ToArray()));
         }
@@ -114,7 +115,10 @@ static class Balance
                             : c.Node("smithing", "smith_" + it.Id) == null && c.Node("crafting", "craft_" + it.Id) == null) continue;
                         g.State.Bank.Add(it.Id, 1);
                     }
+                    // Ranged and Magic need ammo: plenty of every arrow and glyph (they fire the best the level allows).
+                    foreach (var it in c.ItemList) if (it.Arrow != null || it.Id.StartsWith("glyph_")) g.State.Bank.Add(it.Id, 1000000);
                     g.EquipBest();
+                    g.AmmoProblem(); // picks the best spell the level allows
                     var weapon = c.Item(Gear.Worn(g.State, EquipSlot.Weapon));
                     if (tree) foreach (var t in c.TalentsFor(style)) while (g.LearnTalent(t.Id)) { }
                     string food = su.L >= 80 ? "moonray" : su.L >= 60 ? "glimmerfin" : su.L >= 40 ? "salmon" : su.L >= 20 ? "trout" : "shrimp";

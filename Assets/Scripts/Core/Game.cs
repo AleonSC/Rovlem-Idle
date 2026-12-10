@@ -80,9 +80,6 @@ namespace Rovlem
         public event Action DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;
-        /// <summary>The picked spell ran out of glyphs mid-fight (once per run-out): attacks go on with the plain staff.</summary>
-        public event Action<SpellDef> SpellOut;
-        internal void RaiseSpellOut(SpellDef sp) { if (SpellOut != null) SpellOut(sp); }
         /// <summary>
         /// (itemId, count) arrived in the bank from any source: drops, crafting, sales, rewards, Exchange buys.
         /// Not raised for moves (unequipping) or loading a save.
@@ -140,6 +137,7 @@ namespace Rovlem
             reason = m == null ? "Unknown monster " + monsterId : Areas.Locked(Content, State, m);
             if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
                 reason = m.Name + " is a quest foe: you can only fight it on its quest step";
+            if (reason == null) reason = AmmoProblem();
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
