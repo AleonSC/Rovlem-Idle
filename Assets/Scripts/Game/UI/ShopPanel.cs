@@ -652,7 +652,7 @@ namespace Rovlem.Unity.UI
         {
             string why;
             if (!game.BuyOutfit(outfitItem.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
-            toasts.Show(outfitItem.Name + " bought: it's in your bank", "toast-level", null, Art.Item(outfitItem.Id));
+            toasts.Show(outfitItem.Name + " bought: it goes on whenever you train " + game.Content.Skill(outfitItem.Outfit.SkillId).Name, "toast-level", null, Art.Item(outfitItem.Id));
             coinsStamp = 0;
         }
 

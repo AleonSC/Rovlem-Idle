@@ -201,9 +201,10 @@ namespace Rovlem.Unity.UI
             }
             if (item.Equip != null)
             {
-                // Goes on the set you wear now (its active loadout), see GearSets.
+                // Goes on the set you wear now (its active loadout), see GearSets; a skilling outfit in its own skill's set.
                 string why = game.CanEquip(item.Id);
-                string set = GearSets.Name(game.Content, game.WornGearSet) + " " + GearSets.PresetName(game.GearSet(game.WornGearSet).Active).ToLowerInvariant();
+                string setKey = item.Outfit != null ? item.Outfit.SkillId : game.WornGearSet;
+                string set = GearSets.Name(game.Content, setKey) + " " + GearSets.PresetName(game.GearSet(setKey).Active).ToLowerInvariant();
                 var equip = Ui.Btn(why == null ? "Equip (" + set + ")" : why, () =>
                 {
                     string reason;

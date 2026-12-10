@@ -104,7 +104,8 @@ namespace Rovlem
             return null;
         }
 
-        /// <summary>Buy a skilling outfit (<see cref="Outfits"/>) into the bank; it counts as obtained.</summary>
+        /// <summary>Buy a skilling outfit (<see cref="Outfits"/>); it counts as obtained and goes in every loadout of
+        /// its skill's gear set (worn now if you wear that set).</summary>
         public bool BuyOutfit(string itemId, out string reason)
         {
             reason = CanBuyOutfit(itemId);
@@ -113,7 +114,15 @@ namespace Rovlem
             State.Bank.TryRemove(ItemIds.Coins, it.Outfit.Cost);
             State.Stats.Add(Stat.CoinsSpent, it.Outfit.Cost);
             GainItem(it.Id, 1);
+            PutOutfitInItsSet(it);
             return true;
+        }
+
+        /// <summary>Save an outfit in every loadout of its skill's set (the worn one puts it on).</summary>
+        void PutOutfitInItsSet(ItemDef it)
+        {
+            string why;
+            for (int p = 0; p < GearSets.PresetCount; p++) SetLoadoutItem(it.Outfit.SkillId, p, EquipSlot.Body, it.Id, out why);
         }
 
         /// <summary>How many of an outfit you own: in the bank plus worn.</summary>

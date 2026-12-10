@@ -235,7 +235,7 @@ namespace Rovlem.Unity.UI
             foreach (var stack in st.Bank.Items)
             {
                 var it = c.Item(stack.ItemId);
-                if (it != null && (it.Equip != null ? Gear.Fits(it.Equip, slot) : it.Totem != null && Totems.IsPocket(slot))) options.Add(it);
+                if (it != null && Outfits.WrongSet(c, it.Id, key) == null && (it.Equip != null ? Gear.Fits(it.Equip, slot) : it.Totem != null && Totems.IsPocket(slot))) options.Add(it);
             }
             string fight = CombatStyle.Of(c, st);
             // Gear by score, then totems by bonus (pockets take both).
@@ -269,7 +269,7 @@ namespace Rovlem.Unity.UI
 
         void Consider(ItemDef it, List<ItemDef> options, HashSet<string> seen)
         {
-            if (it == null || it.Equip == null || !Gear.Fits(it.Equip, slot) || !seen.Add(it.Id)) return;
+            if (it == null || it.Equip == null || !Gear.Fits(it.Equip, slot) || Outfits.WrongSet(game.Content, it.Id, Key) != null || !seen.Add(it.Id)) return;
             options.Add(it);
         }
 
@@ -281,7 +281,7 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("loadout-col");
             col.Add(Ui.Text(item.Name + (saved ? "  (in this loadout)" : ""), "loadout-name"));
             col.Add(Ui.Text(Gear.ItemLine(game.Content, item), "dim", "small"));
-            string why = saved ? null : game.CanSetLoadoutItem(item.Id, slot);
+            string why = saved ? null : game.CanSetLoadoutItem(Key, item.Id, slot);
             if (why != null) col.Add(Ui.Text(why, "small", "loadout-why"));
             row.Add(col);
             string key = Key, id = saved ? null : item.Id;
