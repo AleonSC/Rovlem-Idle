@@ -141,7 +141,7 @@ namespace Rovlem.Unity.UI
             foreach (var ar in game.Content.ArrowList)
             {
                 var chip = Ui.Div("chip", "spell-chip");
-                HoverCard.Hint(chip, ar.Name + " (Ranged " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Crafting (Arrows)");
+                HoverCard.Hint(chip, ar.Name + " (Ranged " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Fletching");
                 chip.Add(ItemIcon.Make(ar, ar.Id, "icon-small"));
                 var arrowCol = Ui.Div("spell-chip-col");
                 arrowCol.Add(Ui.Text(ar.Name, "spell-chip-name"));

@@ -36,7 +36,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Arrows, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
@@ -58,8 +58,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     glyph of its element plus one supporting glyph. Saved as `combat.spell`.
   - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Ranged shoots. A bow fires
     the best arrow in the bank your Ranged level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
-    like a spell. 8 tiers: Wooden (1, +3/+3; Crafting 1 from a log and a feather, 5 per action) to Elderwood (90,
-    +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
+    like a spell. 8 tiers made in **Fletching**: Wooden (1, +3/+3; Fletching 1 from a log and a feather, 5 per action) to
+    Elderwood (90, +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
     Ranged and Magic stay level. The Combat panel shows the arrows (and how many) while a bow is worn. Nothing extra
     is saved: arrows are bank items.
   - **Skill trees** (`Talents.cs`, drawn by `SkillTree.cs`): shown on the Melee, Ranged and Magic pages in the
@@ -150,11 +150,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (dim while waiting); clicking one opens the Gear window on that pocket.
   - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
     **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
-  - **Arrows**: Ranged ammo, see Combat styles above (Wooden Arrows at Crafting 1 from a log and a feather).
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
+    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
     Stove (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
@@ -186,6 +185,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
   Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
+- **Fletching** (processing, `ContentDb.ArrowRecipes`): the arrows Ranged shoots (see Combat styles), Wooden (Lv 1)
+  to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
+  had the arrows in Crafting (`craft_arrow_*`); the migration moves actions, queue steps, daily tasks, mastery and node
+  statistics to `fletch_arrow_*`.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).

@@ -572,7 +572,7 @@ namespace Rovlem
                 if (s.Id == SkillIds.Ranged && c.ArrowList.Count > 0)
                 {
                     var firing = Arrows.Firing(c, st);
-                    var ars = p.NewSection("Arrows (Crafting → Arrows; a bow fires the best you have, no arrows, no Ranged)");
+                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the best you have, no arrows, no Ranged)");
                     foreach (var a in c.ArrowList)
                         ars.Add(a.Name + (a == firing ? "  (firing)" : ""), "Lv " + a.Arrow.Level + "  ·  " + Arrows.Describe(a.Arrow) + "  ·  " + Format.Whole(st.Bank.Count(a.Id)) + " in the bank",
                             Find(WikiKind.Item, a.Id), ss.Level >= a.Arrow.Level ? (a == firing ? ToneGood : 0) : ToneBad);

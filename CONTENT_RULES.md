@@ -160,13 +160,13 @@ foreman). Combat skills have none.
 
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Ranged, in order),
-      `MaxHit > 0`, `Accuracy`, and its Crafting recipe (group "Arrows", several arrows per action). Keep bonuses near
+      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Keep bonuses near
       the spell of the same level so Ranged and Magic stay level (`Tools/Balance` Styles table). Ranged can't attack
       without arrows, so keep one at level 1 (`Validate()` checks).
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
-- [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/artgen.py` (`Items/arrow_<id>`; `CRAFT_NODES` in `anim.py`
-      picks it up).
+- [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/artgen.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
+      in `anim.py` picks it up).
 - Automatic: Combat arrow chips, Ranged wiki page, item page, Sell all keeps them, statistics (arrows fired).
 
 ## Quest

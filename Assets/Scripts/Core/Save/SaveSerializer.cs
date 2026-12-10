@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -227,6 +227,8 @@ namespace Rovlem.Save
                     d.Remove("totems");
                     d["totemStacks"] = stacks;
                 },
+                // v10 -> v11: arrows moved from Crafting to the new Fletching skill (craft_arrow_* -> fletch_arrow_*).
+                [10] = MoveArrowsToFletching,
             };
 
         /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
@@ -273,6 +275,52 @@ namespace Rovlem.Save
                 }
             var combat = Json.GetObject(d, "combat");
             if (combat != null && Json.GetString(combat, "spell") == "frost_blast") combat["spell"] = "storm_blast";
+        }
+
+        /// <summary>v10 -> v11: the arrow recipes are Fletching's now. An action, queue step or daily task on one follows it
+        /// (skill and node), and so do its mastery and node statistics. Crafting XP already earned from arrows is kept.</summary>
+        static void MoveArrowsToFletching(Dictionary<string, object> d)
+        {
+            const string from = "craft_arrow_", to = "fletch_arrow_";
+            Func<Dictionary<string, object>, string, bool> move = (e, key) =>
+            {
+                var id = Json.GetString(e, key);
+                if (id == null || !id.StartsWith(from, StringComparison.Ordinal)) return false;
+                e[key] = to + id.Substring(from.Length);
+                if (e.ContainsKey("skill")) e["skill"] = "fletching";
+                return true;
+            };
+            foreach (var key in new[] { "action", "queueActive" })
+            {
+                var e = Json.GetObject(d, key);
+                if (e != null) move(e, "node");
+            }
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) foreach (var o in queue) { var e = o as Dictionary<string, object>; if (e != null) move(e, "node"); }
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null) foreach (var o in tasks) { var e = o as Dictionary<string, object>; if (e != null) move(e, "target"); }
+            var skills = Json.GetObject(d, "skills");
+            var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
+            var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+            if (mastery != null)
+                foreach (var node in new List<string>(mastery.Keys))
+                {
+                    if (!node.StartsWith(from, StringComparison.Ordinal)) continue;
+                    var fl = Json.GetObject(skills, "fletching");
+                    if (fl == null) skills["fletching"] = fl = new Dictionary<string, object> { { "xp", 0.0 } };
+                    var fm = Json.GetObject(fl, "mastery");
+                    if (fm == null) fl["mastery"] = fm = new Dictionary<string, object>();
+                    fm[to + node.Substring(from.Length)] = mastery[node];
+                    mastery.Remove(node);
+                }
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var key in new List<string>(stats.Keys))
+                {
+                    int i = key.IndexOf("." + from, StringComparison.Ordinal);
+                    if (i >= 0) AddInto(stats, key, key.Substring(0, i + 1) + to + key.Substring(i + 1 + from.Length));
+                }
         }
 
         /// <summary>Adds the number at <paramref name="from"/> into <paramref name="to"/> and removes <paramref name="from"/>.</summary>

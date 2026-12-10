@@ -306,13 +306,13 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Arrow != null ? "Arrows" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Arrows,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude bow (plus a bowstring) or staff from plain logs and fight with it straight away.
         var g = NewGame(4);
@@ -3699,8 +3699,8 @@ static class Tests
         foreach (var a in content.ArrowList)
         {
             Check(content.IsMaterial(a.Id), a.Id + " counts as a material (Sell all keeps it)");
-            var r = content.Node("crafting", "craft_" + a.Id);
-            Check(r != null && r.Group == "Arrows" && r.Outputs[0].Min >= 5, a.Id + ": made in Crafting (Arrows), several per action");
+            var r = content.Node("fletching", "fletch_" + a.Id);
+            Check(r != null && r.Outputs[0].Min >= 5, a.Id + ": made in Fletching, several per action");
             long inputs = 0;
             foreach (var i in r.Inputs) inputs += i.Count * content.Item(i.ItemId).SellValue;
             Check(a.SellValue * r.Outputs[0].Max <= inputs * 3, a.Id + ": selling arrows doesn't print coins");
@@ -3751,12 +3751,31 @@ static class Tests
         OfflineProgress.Apply(loaded, 3600);
         Check(loaded.State.Bank.Count("arrow_wooden") == 0 && loaded.State.Stats.Get(Stat.ArrowsFired) == 50 && loaded.IsIdle, "offline fired all 50 and stopped");
 
-        // Crafting wooden arrows from logs and feathers at level 1.
+        // Fletching wooden arrows from logs and feathers at level 1 trains Fletching.
         var h = NewGame(5);
         h.State.Bank.Add("log_normal", 1); h.State.Bank.Add("feather", 1);
-        Check(h.StartSkill("crafting", "craft_arrow_wooden", out why), "craft wooden arrows: " + why);
-        h.Tick(h.ActionSeconds(content.Node("crafting", "craft_arrow_wooden")) + 0.01);
-        Check(h.State.Bank.Count("arrow_wooden") >= 5, "made " + h.State.Bank.Count("arrow_wooden"));
+        Check(h.StartSkill("fletching", "fletch_arrow_wooden", out why), "fletch wooden arrows: " + why);
+        h.Tick(h.ActionSeconds(content.Node("fletching", "fletch_arrow_wooden")) + 0.01);
+        Check(h.State.Bank.Count("arrow_wooden") >= 5 && h.State.Skill("fletching").Xp > 0, "made " + h.State.Bank.Count("arrow_wooden"));
+        Check(content.Skill("fletching").Kind == SkillKind.Processing && content.Item("fletchers_bench") != null
+            && content.IsRankWorkplace("fletchers_bench"), "Fletching is a trade: its practitioners claim a Fletcher's Bench");
+
+        // v10 saves: arrows were Crafting's. Action, queue, mastery and node stats follow them to Fletching.
+        var old = NewGame(6);
+        old.State.Skill("crafting").MasteryXp["craft_bowstring"] = 50;
+        var json = SaveSerializer.ToJson(old.State)
+            .Replace("\"craft_bowstring\"", "\"craft_arrow_iron\"");
+        var v10 = Json.ParseObject(json);
+        v10["version"] = 10L;
+        v10["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_arrow_bronze" }, { "timer", 1.0 } };
+        v10["queue"] = new List<object> { new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_arrow_steel" }, { "limit", "UntilStops" }, { "minutes", 60L } } };
+        var stats = Json.GetObject(v10, "stats");
+        stats["node.actions.craft_arrow_iron"] = 7L;
+        var moved = SaveSerializer.FromJson(Json.Write(v10, false, null));
+        Check(moved.CurrentAction != null && moved.CurrentAction.SkillId == "fletching" && moved.CurrentAction.NodeId == "fletch_arrow_bronze", "action moved to Fletching");
+        Check(moved.Queue.Count == 1 && moved.Queue[0].SkillId == "fletching" && moved.Queue[0].NodeId == "fletch_arrow_steel", "queue step moved");
+        Check(moved.Skill("fletching").MasteryXp.ContainsKey("fletch_arrow_iron") && !moved.Skill("crafting").MasteryXp.ContainsKey("craft_arrow_iron"), "mastery moved");
+        Check(moved.Stats.Get(Stat.NodeActions("fletch_arrow_iron")) == 7, "node stats moved");
 
         // Wiki: Ranged lists the arrows; an arrow's page says what it does.
         var w = new Wiki(content);
