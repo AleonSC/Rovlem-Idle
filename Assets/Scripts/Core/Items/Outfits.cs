@@ -36,12 +36,21 @@ namespace Rovlem
             return it != null && it.Outfit != null && it.Outfit.SkillId == skillId ? it.Outfit.XpBonus : 0;
         }
 
-        /// <summary>Null if the item may go in that gear set; for a skilling outfit outside its own skill's set, why not.</summary>
+        /// <summary>Null if the item may go in that gear set; for a skilling outfit or skill gloves outside its own skill's set, why not.</summary>
         public static string WrongSet(GameContent c, string itemId, string setKey)
         {
             var it = c.Item(itemId);
-            if (it == null || it.Outfit == null || it.Outfit.SkillId == setKey) return null;
-            return "Only for your " + GearSets.Name(c, it.Outfit.SkillId) + " gear set";
+            string skill = SkillOf(it);
+            if (skill == null || skill == setKey) return null;
+            return "Only for your " + GearSets.Name(c, skill) + " gear set";
+        }
+
+        /// <summary>The skill whose gear set a skilling outfit or skill gloves belong to, or null for any other item.</summary>
+        public static string SkillOf(ItemDef it)
+        {
+            if (it == null) return null;
+            if (it.Outfit != null) return it.Outfit.SkillId;
+            return it.Glove != null ? it.Glove.SkillId : null;
         }
 
         /// <summary>"+5% Woodcutting XP · fills head, body and legs".</summary>

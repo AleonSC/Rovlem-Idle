@@ -50,6 +50,11 @@ pass. Finish the content instead.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
       body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/artgen.py`.
+- [ ] Skill gloves (`ItemDef.Glove`: skill, `GlovePerk`, `Value`, `Cost`) go in `ContentDb.SkillGloves` (one pair per
+      gathering/processing skill, id `gloves_<skill>`), sold in the skill's shop page at level 99 (`Gloves.Level`). Gear in
+      the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
+      `GlovePerk`, its rule where the skill's actions run (`SkillAction`, `Game.ActionSeconds`/`KeepChance`/`DoubleChance`),
+      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `artgen.py`.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).
@@ -70,6 +75,7 @@ pass. Finish the content instead.
 - [ ] Defined **before** `Achievements.AddDefaults(c)`, so it gets level and action achievements.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
+- [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
       `Upgrades/<upgradeId>`.

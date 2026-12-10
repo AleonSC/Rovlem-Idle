@@ -22,7 +22,8 @@ namespace Rovlem
             double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
             var b = Boosts(node.SkillId);
             if (!withOvertime) b.Overtime = false;
-            return node.ActionSeconds * m / (b.SpeedMultiplier * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
+            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
@@ -30,7 +31,7 @@ namespace Rovlem
         {
             if (node.Inputs.Count == 0 || node.QuestId != null) return 0; // quest nodes ignore the shop, as for speed
             int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance);
+            return Math.Min(1, Mastery.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep));
         }
 
         /// <summary>Chance to double an action's output: mastery plus the shop's Surplus.</summary>
@@ -38,7 +39,7 @@ namespace Rovlem
         {
             if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no mastery)
             int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance);
+            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double));
         }
 
         /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>
@@ -118,11 +119,43 @@ namespace Rovlem
             return true;
         }
 
-        /// <summary>Save an outfit in every loadout of its skill's set (the worn one puts it on).</summary>
+        /// <summary>Save an outfit (or skill gloves) in every loadout of its skill's set (the worn one puts it on).</summary>
         void PutOutfitInItsSet(ItemDef it)
         {
             string why;
-            for (int p = 0; p < GearSets.PresetCount; p++) SetLoadoutItem(it.Outfit.SkillId, p, EquipSlot.Body, it.Id, out why);
+            var slot = it.Glove != null ? EquipSlot.Gloves : EquipSlot.Body;
+            for (int p = 0; p < GearSets.PresetCount; p++) SetLoadoutItem(Outfits.SkillOf(it), p, slot, it.Id, out why);
+        }
+
+        // ---------------- Skill gloves ----------------
+
+        /// <summary>Null if these gloves can be bought now, else why not (level 99 in their skill, coins).</summary>
+        public string CanBuyGloves(string itemId)
+        {
+            var it = Content.Item(itemId);
+            if (it == null || it.Glove == null) return "Not for sale";
+            if (State.Level(it.Glove.SkillId) < Gloves.Level) return "Reach level " + Gloves.Level + " " + Content.Skill(it.Glove.SkillId).Name;
+            if (!State.Bank.Has(ItemIds.Coins, it.Glove.Cost)) return "Need " + Util.Format.Compact(it.Glove.Cost - State.Coins) + " more coins";
+            return null;
+        }
+
+        /// <summary>Buy skill gloves (<see cref="Gloves"/>): into the bank and every loadout of their skill's gear set.</summary>
+        public bool BuyGloves(string itemId, out string reason)
+        {
+            reason = CanBuyGloves(itemId);
+            if (reason != null) return false;
+            var it = Content.Item(itemId);
+            State.Bank.TryRemove(ItemIds.Coins, it.Glove.Cost);
+            State.Stats.Add(Stat.CoinsSpent, it.Glove.Cost);
+            GainItem(it.Id, 1);
+            PutOutfitInItsSet(it);
+            return true;
+        }
+
+        /// <summary>How many of a pair of gloves you own: in the bank plus worn.</summary>
+        public long GlovesOwned(string itemId)
+        {
+            return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Gloves) == itemId ? 1 : 0);
         }
 
         /// <summary>How many of an outfit you own: in the bank plus worn.</summary>

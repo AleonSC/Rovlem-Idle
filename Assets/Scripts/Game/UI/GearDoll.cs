@@ -100,7 +100,7 @@ namespace Rovlem.Unity.UI
                 else tab.Add(Ui.Div("gear-slot-empty"));
                 if (stack != null && worn != null) tab.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "loadout-slot-count"));
                 tab.Add(Ui.Text(Gear.SlotName(sl), "small", "loadout-slot-name"));
-                string stats = worn == null ? null : worn.Outfit != null ? "\n" + Outfits.Describe(c, worn.Outfit) : worn.Equip != null ? "\n" + Gear.Describe(c, worn.Equip) : null;
+                string stats = worn == null ? null : worn.Outfit != null ? "\n" + Outfits.Describe(c, worn.Outfit) : worn.Glove != null ? "\n" + Gloves.Describe(worn.Glove) : worn.Equip != null ? "\n" + Gear.Describe(c, worn.Equip) : null;
                 HoverCard.Hint(tab, (worn != null ? (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name : Gear.SlotName(sl) + ": empty")
                     + (stats ?? "")
                     + (stack != null && worn != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one" : "")

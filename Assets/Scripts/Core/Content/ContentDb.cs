@@ -72,6 +72,12 @@ namespace Rovlem
             Item(c, "sturgeon", "Sturgeon", ItemCategory.Food, 70).Heal = 2000;
             Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
             Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
+            Item(c, "raw_anglerfish", "Raw Anglerfish", ItemCategory.Resource, 55);
+            Item(c, "anglerfish", "Anglerfish", ItemCategory.Food, 120).Heal = 3200;
+            // Late Cooking: dishes from a cooked fish and foraged food. Each heals more per bite than anything before it.
+            Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 100).Heal = 3000;
+            Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 140).Heal = 3500;
+            Item(c, "starfeast", "Starfeast Platter", ItemCategory.Food, 210).Heal = 4200;
             Item(c, "feather", "Feather", ItemCategory.Misc, 1);
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
@@ -137,6 +143,19 @@ namespace Rovlem
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
+            // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
+            var geode = Node(mining, "rock_geode", "Sapphire Geode", 60, 6.5, 36, "coal");
+            geode.Outputs[0] = new Drop("coal", 1, 2);
+            geode.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
+            var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 7.5, 52, "coal");
+            seam.Outputs[0] = new Drop("coal", 3, 5);
+            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 8.0, 60, "ore_starsteel");
+            vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
+            vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
+            var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 9.0, 72, "ore_starsteel");
+            star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
+            star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat and while Thieving.";
@@ -149,6 +168,16 @@ namespace Rovlem
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin").Group = "Lake";
             Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 7.5, 54, "raw_sturgeon").Group = "River";
             Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray").Group = "Coast";
+            // Late spots, one per water: a richer sturgeon run, the anglerfish's trench, and a deep pool with a bit of everything.
+            var falls = Node(fishing, "spot_sturgeon_falls", "Sturgeon Falls", 85, 8.0, 64, "raw_sturgeon");
+            falls.Outputs[0] = new Drop("raw_sturgeon", 2, 3);
+            falls.Group = "River";
+            Node(fishing, "spot_anglerfish", "Abyssal Trench", 90, 8.5, 70, "raw_anglerfish").Group = "Coast";
+            var pool = Node(fishing, "spot_leviathan_pool", "Leviathan's Pool", 99, 9.5, 80, "raw_anglerfish");
+            pool.Outputs[0] = new Drop("raw_anglerfish", 1, 2);
+            pool.Outputs.Add(new Drop("raw_moonray", 1, 1, 0.30));
+            pool.Outputs.Add(new Drop("sapphire", 1, 1, 0.05));
+            pool.Group = "Lake";
             // Maren's ferry landing: opens after The Lantern in the Reeds. More glimmerfin a cast, and now and then a moonray.
             var ferry = Node(fishing, "spot_ferry_landing", "Ferry Landing", 65, 7.5, 52, "raw_glimmerfin");
             ferry.Outputs[0] = new Drop("raw_glimmerfin", 1, 2);
@@ -246,6 +275,11 @@ namespace Rovlem
             Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
             Recipe(cooking, "cook_sturgeon", "Sturgeon", 70, 3.8, 72, "sturgeon", new ItemStack("raw_sturgeon", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
+            Recipe(cooking, "cook_fish_stew", "Hearty Fish Stew", 85, 4.2, 92, "fish_stew", new ItemStack("sturgeon", 1), new ItemStack("mushroom", 1));
+            Recipe(cooking, "cook_anglerfish", "Anglerfish", 90, 4.3, 96, "anglerfish", new ItemStack("raw_anglerfish", 1));
+            Recipe(cooking, "cook_glazed_moonray", "Glazed Moonray", 92, 4.5, 102, "glazed_moonray", new ItemStack("moonray", 1), new ItemStack("sunfruit", 1));
+            Recipe(cooking, "cook_starfeast", "Starfeast Platter", 99, 5.0, 118, "starfeast",
+                new ItemStack("moonray", 1), new ItemStack("glowcap", 1), new ItemStack("sunfruit", 1));
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
@@ -428,6 +462,7 @@ namespace Rovlem
             Upgrades(c, "fletching", "Whittling Knife", "fletcher");
             Training(c);
             SkillingOutfits(c);
+            SkillGloves(c);
 
             // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
@@ -1239,6 +1274,30 @@ namespace Rovlem
                 var it = Item(c, "outfit_" + o.Skill, o.N + " Outfit", ItemCategory.Equipment, (int)(cost / 5));
                 it.Equip = new EquipStats { Slot = EquipSlot.Body, Covers = Outfits.Slots, Level = 1 };
                 it.Outfit = new OutfitDef { SkillId = o.Skill, XpBonus = 0.05, Cost = cost };
+            }
+        }
+
+        /// <summary>One pair of skill gloves per gathering/processing skill (Gloves.cs): sold in the skill's shop page at
+        /// level 99, worn in the gloves slot of its gear set, each with a perk of its own.</summary>
+        static void SkillGloves(GameContent c)
+        {
+            foreach (var g in new[] {
+                new { Skill = "woodcutting", N = "Lumberjack's Gloves", P = GlovePerk.Nest, V = 0.05 },
+                new { Skill = "mining", N = "Prospector's Gloves", P = GlovePerk.Gem, V = 0.03 },
+                new { Skill = "fishing", N = "Angler's Gloves", P = GlovePerk.Cooked, V = 0.25 },
+                new { Skill = "foraging", N = "Forager's Gloves", P = GlovePerk.NoJunk, V = 0.0 },
+                new { Skill = "thieving", N = "Rogue's Gloves", P = GlovePerk.Slippery, V = 0.5 },
+                new { Skill = "sailing", N = "Sailor's Gloves", P = GlovePerk.Swift, V = 0.15 },
+                new { Skill = "smithing", N = "Blacksmith's Gloves", P = GlovePerk.Keep, V = 0.15 },
+                new { Skill = "cooking", N = "Chef's Gloves", P = GlovePerk.Double, V = 0.15 },
+                new { Skill = "crafting", N = "Artisan's Gloves", P = GlovePerk.Mastery, V = 1.0 },
+                new { Skill = "fletching", N = "Fletcher's Gloves", P = GlovePerk.Nimble, V = 1.0 },
+                new { Skill = "inscription", N = "Scribe's Gloves", P = GlovePerk.Stipend, V = 0.25 } })
+            {
+                const long cost = 2000000;
+                var it = Item(c, "gloves_" + g.Skill, g.N, ItemCategory.Equipment, (int)(cost / 5));
+                it.Equip = new EquipStats { Slot = EquipSlot.Gloves, Level = 1 };
+                it.Glove = new GloveDef { SkillId = g.Skill, Perk = g.P, Value = g.V, Cost = cost };
             }
         }
 

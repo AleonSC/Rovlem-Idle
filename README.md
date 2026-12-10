@@ -143,6 +143,12 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     those three slots, taking it out of any of them (or putting something else there) sends the whole outfit back.
     +5% XP in its skill while worn (`Outfits.Bonus` in `AddXp`, counted as `Stat.OutfitXp`). No combat stats; Equip
     best leaves it on. Made to live in its skill's gear set.
+  - **Skill gloves** (`Items/Gloves.cs`, `ContentDb.SkillGloves`): one pair per gathering/processing skill, 2M in
+    that skill's shop page once it reaches level 99 (`Game.BuyGloves`; the card shows locked before). Gloves slot,
+    only in their skill's gear set (`Outfits.WrongSet`/`SkillOf`), no combat stats. Each has its own `GlovePerk`:
+    Woodcutting bird nests, Mining sapphires, Fishing catches already cooked, Foraging no junk, Thieving caught half as
+    often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double mastery XP, Fletching clicks
+    push twice as far, Inscription coins worth 25% of what it makes. Rules in `SkillAction` and `Game.Shop.cs`.
 - **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
   SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so

@@ -128,6 +128,7 @@ namespace Rovlem
         public static string ItemLine(GameContent c, ItemDef it)
         {
             if (it.Outfit != null) return Outfits.Describe(c, it.Outfit);
+            if (it.Glove != null) return Gloves.Describe(it.Glove);
             return Describe(c, it.Equip).Replace("\n", "  ·  ") + "  ·  " + Requirement(c, it.Equip);
         }
 

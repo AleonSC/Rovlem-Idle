@@ -437,7 +437,8 @@ def coal():
     return draw
 
 
-def rock_node(rock, metal, dark_specks=False):
+def rock_node(rock, metal, dark_specks=False, style="specks"):
+    """style: "specks" (ore nuggets), "vein" (thick seams of ore) or "star" (a fallen star: glowing cracks)."""
     rock, metal = hexc(rock), hexc(metal)
 
     def draw(c):
@@ -446,6 +447,21 @@ def rock_node(rock, metal, dark_specks=False):
         c.poly([(0.06, 0.88), (0.30, 0.74), (0.62, 0.78), (0.92, 0.68), (0.92, 0.88)], shade(rock, 0.70))
         c.poly([(0.12, 0.52), (0.30, 0.28), (0.56, 0.18), (0.48, 0.32), (0.26, 0.46)], shade(rock, 1.25))
         c.line([(0.56, 0.18), (0.58, 0.48), (0.80, 0.62)], shade(rock, 0.8), 0.02)  # crack
+        if style == "vein":
+            for pts in ([(0.12, 0.62), (0.34, 0.50), (0.52, 0.58), (0.86, 0.44)], [(0.24, 0.80), (0.46, 0.70), (0.70, 0.76), (0.90, 0.66)],
+                        [(0.30, 0.36), (0.44, 0.30), (0.60, 0.36)]):
+                c.line(pts, shade(metal, 0.6), 0.07)
+                c.line(pts, metal, 0.045)
+                c.line(pts[1:3], shade(metal, 1.4), 0.02)
+            return
+        if style == "star":
+            for pts in ([(0.50, 0.22), (0.46, 0.42), (0.30, 0.56), (0.18, 0.70)], [(0.46, 0.42), (0.64, 0.56), (0.84, 0.62)],
+                        [(0.64, 0.56), (0.60, 0.80)], [(0.30, 0.56), (0.40, 0.82)]):
+                c.line(pts, shade(metal, 0.7), 0.06)
+                c.line(pts, metal, 0.035)
+            c.circle(0.46, 0.42, 0.08, metal)
+            c.circle(0.45, 0.41, 0.04, hexc("#fff6dc"))
+            return
         for x, y, r in [(0.30, 0.50, 0.07), (0.46, 0.40, 0.06), (0.70, 0.44, 0.075), (0.62, 0.64, 0.06), (0.38, 0.68, 0.055), (0.80, 0.70, 0.045), (0.20, 0.72, 0.04)]:
             c.circle(x, y, r, shade(metal, 0.7))
             c.circle(x - r * 0.15, y - r * 0.15, r * 0.75, metal)
@@ -1348,6 +1364,73 @@ def bread():
         c.ellipse(0.18, 0.34, 0.70, 0.56, shade(crust, 1.3))
         for x in (0.32, 0.50, 0.68):
             c.line([(x - 0.05, 0.62), (x + 0.05, 0.40)], shade(crust, 0.65), 0.03)
+    return draw
+
+
+def stew():
+    """A wooden bowl of fish stew: chunks of fish and mushroom, steam rising."""
+    wood, broth = hexc("#8a5a32"), hexc("#c9893f")
+
+    def draw(c):
+        c.ellipse(0.10, 0.84, 0.90, 0.96, (0, 0, 0, 70))
+        c.poly([(0.08, 0.50), (0.92, 0.50), (0.78, 0.86), (0.22, 0.86)], wood)
+        c.poly([(0.14, 0.64), (0.86, 0.64), (0.80, 0.80), (0.20, 0.80)], shade(wood, 0.8))
+        c.ellipse(0.08, 0.42, 0.92, 0.58, shade(wood, 1.2))
+        c.ellipse(0.13, 0.44, 0.87, 0.56, broth)
+        for x, y, r, col in ((0.32, 0.49, 0.05, "#f0dcc0"), (0.50, 0.47, 0.045, "#a06a4a"), (0.66, 0.50, 0.05, "#f0dcc0"),
+                             (0.42, 0.52, 0.03, "#5f8f3f")):
+            c.circle(x, y, r, hexc(col))
+        for x in (0.36, 0.56):
+            c.line([(x, 0.36), (x + 0.04, 0.26), (x, 0.16)], (236, 236, 236, 150), 0.03)
+    return draw
+
+
+def plated(items, plate="#e8e4dc", sparkle=None):
+    """A plate seen from the side with food on it. items: draw functions called in order (each draws within the plate)."""
+    plate = hexc(plate)
+
+    def draw(c):
+        c.ellipse(0.04, 0.80, 0.96, 0.96, (0, 0, 0, 70))
+        c.ellipse(0.04, 0.66, 0.96, 0.90, shade(plate, 0.75))
+        c.ellipse(0.06, 0.64, 0.94, 0.86, plate)
+        c.ellipse(0.18, 0.68, 0.82, 0.82, shade(plate, 0.92))
+        for f in items:
+            f(c)
+        if sparkle:
+            sp = hexc(sparkle)
+            for x, y in ((0.18, 0.20), (0.84, 0.16)):
+                c.line([(x - 0.05, y), (x + 0.05, y)], sp, 0.02)
+                c.line([(x, y - 0.05), (x, y + 0.05)], sp, 0.02)
+    return draw
+
+
+def _plate_fish(body, glaze, x0=0.14, x1=0.78, y=0.56):
+    body, glaze = hexc(body), hexc(glaze)
+
+    def draw(c):
+        c.poly([(x1 - 0.04, y), (x1 + 0.12, y - 0.14), (x1 + 0.10, y + 0.08)], shade(body, 0.7))  # tail
+        c.ellipse(x0, y - 0.16, x1, y + 0.14, body)
+        c.ellipse(x0 + 0.06, y - 0.14, x1 - 0.06, y - 0.02, glaze)
+        for x in (x0 + 0.18, x0 + 0.32, x0 + 0.46):
+            c.line([(x, y - 0.12), (x - 0.05, y + 0.10)], (60, 34, 18, 255), 0.025)
+        c.circle(x0 + 0.08, y - 0.03, 0.03, hexc("#f4efe6"))
+    return draw
+
+
+def _fruit_slice(x, y, r=0.07, skin="#f0a020", flesh="#ffd860"):
+    def draw(c):
+        c.circle(x, y, r, hexc(skin))
+        c.circle(x, y, r * 0.7, hexc(flesh))
+        c.circle(x, y, r * 0.2, shade(hexc(skin), 0.8))
+    return draw
+
+
+def _small_cap(x, y, cap="#3a5aa8", glow="#7fe3e0"):
+    def draw(c):
+        c.rect(x - 0.025, y, x + 0.025, y + 0.10, hexc("#c8d8f0"))
+        c.ellipse(x - 0.08, y - 0.06, x + 0.08, y + 0.04, hexc(cap))
+        c.circle(x - 0.03, y - 0.02, 0.015, hexc(glow))
+        c.circle(x + 0.03, y - 0.03, 0.015, hexc(glow))
     return draw
 
 
@@ -3545,6 +3628,64 @@ OUTFITS = {
     "inscription": ("#6f86d6", "#e6dcc4", "hood"),
 }
 
+def skill_gloves(col, trim, emblem):
+    """Level 99 skill gloves (ContentDb.SkillGloves): a glove in the trade's colour, a gold cuff and the trade's emblem."""
+    h, t = hexc(col), hexc(trim)
+    gold, gold_lt = hexc("#e0b040"), hexc("#fff0a0")
+    outline = (28, 22, 18, 255)
+
+    def draw(c):
+        hand = [(0.24, 0.80), (0.20, 0.44), (0.30, 0.16), (0.40, 0.38), (0.44, 0.10), (0.54, 0.38),
+                (0.60, 0.14), (0.68, 0.42), (0.82, 0.34), (0.76, 0.64), (0.70, 0.80)]
+        c.poly([(x + 0.02, y + 0.02) for x, y in hand], outline)
+        c.poly(hand, h)
+        c.poly([(0.50, 0.40), (0.54, 0.38), (0.60, 0.14), (0.68, 0.42), (0.82, 0.34), (0.76, 0.64), (0.70, 0.80), (0.50, 0.80)], shade(h, 0.82))
+        c.rect(0.20, 0.76, 0.74, 0.94, gold)  # the gold cuff marks level 99
+        c.rect(0.20, 0.76, 0.74, 0.79, gold_lt)
+        c.rect(0.20, 0.91, 0.74, 0.94, shade(gold, 0.7))
+        c.circle(0.47, 0.585, 0.12, shade(t, 0.55))  # emblem disc
+        c.circle(0.47, 0.57, 0.10, t)
+        e = shade(t, 0.35)
+        if emblem == "leaf":
+            c.ellipse(0.40, 0.53, 0.54, 0.61, e)
+        elif emblem == "gem":
+            c.poly([(0.47, 0.49), (0.53, 0.56), (0.47, 0.64), (0.41, 0.56)], e)
+        elif emblem == "fish":
+            c.ellipse(0.40, 0.54, 0.51, 0.60, e)
+            c.poly([(0.50, 0.57), (0.55, 0.53), (0.55, 0.61)], e)
+        elif emblem == "flower":
+            for dx, dy in ((0, -0.04), (0.04, 0), (0, 0.04), (-0.04, 0)):
+                c.circle(0.47 + dx, 0.57 + dy, 0.025, e)
+        elif emblem == "mask":
+            c.rect(0.40, 0.54, 0.54, 0.60, e)
+        elif emblem == "anchor":
+            c.rect(0.46, 0.50, 0.48, 0.63, e)
+            c.rect(0.42, 0.61, 0.52, 0.63, e)
+        elif emblem == "hammer":
+            c.rect(0.41, 0.51, 0.53, 0.55, e)
+            c.rect(0.46, 0.55, 0.48, 0.64, e)
+        elif emblem == "flame":
+            c.poly([(0.47, 0.49), (0.53, 0.60), (0.47, 0.64), (0.41, 0.60)], e)
+        elif emblem == "star":
+            c.poly([(0.47, 0.49), (0.49, 0.55), (0.54, 0.56), (0.50, 0.59), (0.51, 0.64), (0.47, 0.61),
+                    (0.43, 0.64), (0.44, 0.59), (0.40, 0.56), (0.45, 0.55)], e)
+        elif emblem == "feather":
+            c.line([(0.42, 0.63), (0.52, 0.50)], e, 0.03)
+        else:  # quill: a nib
+            c.poly([(0.43, 0.50), (0.51, 0.50), (0.47, 0.64)], e)
+    return draw
+
+
+# Skill gloves (ContentDb.SkillGloves): glove colour, emblem disc colour, emblem.
+SKILL_GLOVES = {
+    "woodcutting": ("#a83a32", "#8ac05a", "leaf"), "mining": ("#8a6a4a", "#7ab0e8", "gem"),
+    "fishing": ("#3f6a8a", "#e0b84a", "fish"), "foraging": ("#6a8a3a", "#e8a0c0", "flower"),
+    "thieving": ("#3a3448", "#9a72c4", "mask"), "sailing": ("#2f5a8a", "#e8e4dc", "anchor"),
+    "smithing": ("#5a4a3e", "#d0663c", "hammer"), "cooking": ("#ece8dc", "#e08a3a", "flame"),
+    "crafting": ("#5fb0a0", "#f0d870", "star"), "fletching": ("#5a7a4a", "#e8dcc0", "feather"),
+    "inscription": ("#6f86d6", "#e6dcc4", "quill"),
+}
+
 # Wish orbs (ContentDb, GameContent.WishOrbList): red glass with 1-7 bright star pips; the 7th's centre pip is a lemon.
 _WISH_PIPS = {
     1: [(0, 0)],
@@ -3627,6 +3768,10 @@ SUBJECTS = {
     "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
     "rock_duskite": ("Nodes", rock_node("#4f4a55", "#8a68c0")),
     "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
+    "rock_geode": ("Nodes", rock_node("#6a6470", "#4f7fd8")),
+    "rock_deep_coal": ("Nodes", rock_node("#5a554f", "#1a1817", style="vein")),
+    "rock_starsteel_vein": ("Nodes", rock_node("#3f4650", "#7fe3e0", style="vein")),
+    "rock_fallen_star": ("Nodes", rock_node("#2a2530", "#ffd27a", style="star")),
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
     "straw_dummy": ("Monsters", straw_dummy()),
@@ -3736,6 +3881,11 @@ SUBJECTS = {
     "spot_glimmerfin": ("Nodes", fish_spot("#2f8a9a", "#4fb0c8")),
     "raw_moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", spots="#eaeaff")),
     "moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", cooked=True, spots="#eaeaff")),
+    "fish_stew": ("Items", stew()),
+    "glazed_moonray": ("Items", plated([_plate_fish("#4a4a6e", "#f0a838"), _fruit_slice(0.80, 0.72)])),
+    "starfeast": ("Items", plated([_plate_fish("#4a4a6e", "#f0a838", x0=0.10, x1=0.62, y=0.52), _small_cap(0.76, 0.58),
+                                   _fruit_slice(0.26, 0.74, 0.06), _fruit_slice(0.44, 0.76, 0.06)],
+                                  plate="#e8d8a0", sparkle="#fff6c0")),
     "spot_moonray": ("Nodes", fish_spot("#2a3f6a", "#5a5a8a")),
     "raw_perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", stripes="#2f3f1a")),
     "perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", cooked=True, stripes="#2f3f1a")),
@@ -3745,6 +3895,11 @@ SUBJECTS = {
     "spot_mackerel": ("Nodes", fish_spot("#2a5f8a", "#3a7a9a")),
     "raw_sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", spots="#c8c0a8")),
     "sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", cooked=True, spots="#c8c0a8")),
+    "raw_anglerfish": ("Items", fish("#2f4a3a", "#9ab8a0", "#1f3028", spots="#b8ff9a")),
+    "anglerfish": ("Items", fish("#2f4a3a", "#9ab8a0", "#1f3028", cooked=True, spots="#b8ff9a")),
+    "spot_sturgeon_falls": ("Nodes", fish_spot("#4a8ab0", "#6a6458", foam="#f0faff")),
+    "spot_anglerfish": ("Nodes", fish_spot("#14233a", "#2f4a3a", foam="#b8ff9a")),
+    "spot_leviathan_pool": ("Nodes", fish_spot("#2a1a4a", "#2f4a3a", foam="#e0c0ff")),
     "spot_sturgeon": ("Nodes", fish_spot("#355a6a", "#6a6458")),
     "golem_helm": ("Items", golem_helm()),
     "wraith_blade": ("Items", wraith_blade()),
@@ -3842,6 +3997,7 @@ SUBJECTS = {
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in LEATHER.items()
        for p, fn in (("coif", leather_coif), ("body", leather_body), ("chaps", leather_chaps))},
     **{"outfit_" + k: ("Items", outfit(*v)) for k, v in OUTFITS.items()},
+    **{"gloves_" + k: ("Items", skill_gloves(*v)) for k, v in SKILL_GLOVES.items()},
     **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in ROBES.items()
        for p, fn in (("hat", robe_hat), ("robe_top", robe_top), ("robe_bottom", robe_bottom))},
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
