@@ -984,6 +984,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .combat-row { flex-direction: row; align-items: stretch; flex-shrink: 0; max-width: 1254px; }
 .combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
 .combat-cell:last-child { margin-right: 0; }
+/* Minimize (Ui.MinimizeButton): "minimized" hides the card's .min-body parts and stops it stretching to its row-mate. */
+.min-btn { min-width: 24px; height: 22px; padding: 0 6px; margin-left: 6px; -unity-text-align: middle-center; }
+.minimized .min-spacer { flex-grow: 1; }
+.minimized .min-body { display: none; }
+.combat-cell.minimized { align-self: flex-start; }
+.min-corner > .min-btn { position: absolute; top: 8px; right: 8px; margin-left: 0; }
+.min-corner > .fancy-header { margin-left: 28px; margin-right: 28px; }
+.min-corner.minimized > .fancy-header { margin-bottom: 0; }
+.minimized .gear-head { margin-bottom: 0; }
 /* Fancy card title: ──◆ TITLE ◆── (Ui.FancyHeader) */
 .fancy-header { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12px; }
 .fancy-line { flex-grow: 1; height: 1px; background-color: var(--gold-dark); }
@@ -1035,6 +1044,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .settings-row .btn { margin-left: 0; margin-right: 6px; }
 /* Food card (FoodBox): big slot with the chosen food, Change opens a picker of icon tiles below. */
 .food-head { align-items: center; margin-bottom: 10px; }
+.minimized .food-head { margin-bottom: 0; }
 .food-head-icon { width: 24px; height: 24px; margin-right: 8px; }
 .food-title { flex-grow: 1; font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); }
 .food-status { font-size: 12px; color: var(--text-dim); }

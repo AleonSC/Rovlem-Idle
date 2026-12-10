@@ -95,7 +95,9 @@ namespace Rovlem.Unity.UI
             // ---- Combat style: one chip per style (click to fight with it), and the style's skill tree button ----
             var styles = Ui.Div("card", "style-card", "combat-cell");
             styles.Add(Ui.FancyHeader("Combat style"));
-            var chips = Ui.Div("style-tiles");
+            styles.Add(Ui.MinimizeButton(styles, "min.combat.style"));
+            styles.AddToClassList("min-corner");
+            var chips = Ui.Div("style-tiles", "min-body");
             foreach (var id in CombatStyle.Skills)
             {
                 var sk = game.Content.Skill(id);
@@ -120,7 +122,7 @@ namespace Rovlem.Unity.UI
                 stylePoints.Add(new KeyValuePair<string, Label>(id, pts));
             }
             styles.Add(chips);
-            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-secondary", "tree-btn");
+            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-secondary", "tree-btn", "min-body");
             treeBtn.Add(Art.Sprite(Art.Load("Ui", "icon_mastery"), Art.Px1, "Skill tree", "tree-btn-icon"));
             treeBtn.Add(Ui.Text("Skill tree", "tree-btn-label"));
             treePoints = Ui.Text("", "style-points");
@@ -133,6 +135,11 @@ namespace Rovlem.Unity.UI
             // ---- Abilities: Melee and Ranged stances, Ranged arrows, Magic spells (only the current style's show) ----
             var abilities = Ui.Div("card", "abilities-card", "combat-cell");
             abilities.Add(Ui.FancyHeader("", out abilityTitle));
+            abilities.Add(Ui.MinimizeButton(abilities, "min.combat.abilities"));
+            abilities.AddToClassList("min-corner");
+            // Everything under the title, in one box the minimize button hides (the rows inside are shown per style).
+            var abilityBody = Ui.Div("min-body");
+            abilities.Add(abilityBody);
             foreach (var styleId in new[] { SkillIds.Melee, SkillIds.Ranged })
             {
                 var row = Ui.Div("chip-row", "stance-pick");
@@ -156,11 +163,11 @@ namespace Rovlem.Unity.UI
                     row.Add(chip);
                     stanceChips.Add(new KeyValuePair<StanceDef, VisualElement>(def, chip));
                 }
-                abilities.Add(row);
+                abilityBody.Add(row);
                 stanceRows.Add(new KeyValuePair<string, VisualElement>(styleId, row));
             }
             abilityHint = Ui.Text("", "ability-hint");
-            abilities.Add(abilityHint);
+            abilityBody.Add(abilityHint);
             spellRow = Ui.Div("spell-row");
             spellRow.Add(Ui.Text("Spell: every attack casts it and uses its glyphs. No glyphs, no Magic", "dim", "small"));
             var spellPick = Ui.Div("chip-row", "spell-pick");
@@ -186,7 +193,7 @@ namespace Rovlem.Unity.UI
                 spellPick.Add(chip);
             }
             spellRow.Add(spellPick);
-            abilities.Add(spellRow);
+            abilityBody.Add(spellRow);
             arrowRow = Ui.Div("spell-row");
             arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Ranged", "dim", "small"));
             var arrowPick = Ui.Div("chip-row", "spell-pick");
@@ -205,7 +212,7 @@ namespace Rovlem.Unity.UI
                 arrowPick.Add(chip);
             }
             arrowRow.Add(arrowPick);
-            abilities.Add(arrowRow);
+            abilityBody.Add(arrowRow);
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
             var gear = Ui.Div("card", "gear-card", "combat-cell");
@@ -218,10 +225,12 @@ namespace Rovlem.Unity.UI
             equipBestBtn = Ui.Btn("Equip best", EquipBest, "btn-secondary", "btn-small");
             HoverCard.Hint(equipBestBtn, "Wear the best gear in your bank that your levels allow.");
             gearHead.Add(equipBestBtn);
+            gearHead.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
             gear.Add(gearHead);
             gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
+            gearDoll.Root.AddToClassList("min-body");
             gear.Add(gearDoll.Root);
-            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint"));
+            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint", "min-body"));
             bottomRow.Add(gear);
             bottomRow.Add(abilities);
 

@@ -139,6 +139,24 @@ namespace Rovlem.Unity.UI
             });
         }
 
+        /// <summary>A small "–" / "+" button that toggles "minimized" on <paramref name="card"/> (USS hides its
+        /// ".min-body" children). Open until first toggled; saved per key.</summary>
+        public static Button MinimizeButton(VisualElement card, string key)
+        {
+            Button btn = null;
+            Action apply = null;
+            btn = Btn("", () => { Settings.SetOpen(key, card.ClassListContains("minimized")); apply(); }, "btn-ghost", "btn-small", "min-btn");
+            apply = () =>
+            {
+                bool min = !Settings.IsOpen(key, true);
+                card.EnableInClassList("minimized", min);
+                SetText(btn, min ? "+" : "–");
+                HoverCard.Hint(btn, min ? "Expand" : "Minimize");
+            };
+            apply();
+            return btn;
+        }
+
         /// <summary>Adds the class for a moment, for one-shot USS transitions (click pulse, flash).</summary>
         public static void Pulse(VisualElement e, string cls, float seconds = 0.12f)
         {

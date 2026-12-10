@@ -27,9 +27,10 @@ namespace Rovlem.Unity.UI
             head.Add(Ui.Text("Food", "food-title"));
             status = Ui.Text("", "food-status");
             head.Add(status);
+            head.Add(Ui.MinimizeButton(Root, "min.combat.food"));
             Root.Add(head);
 
-            var main = Ui.Div("row", "food-main");
+            var main = Ui.Div("row", "food-main", "min-body");
             slot = Ui.Div("food-slot");
             slotArt = Ui.Div("food-slot-art");
             slot.Add(slotArt);
@@ -48,7 +49,7 @@ namespace Rovlem.Unity.UI
             main.Add(change);
             Root.Add(main);
 
-            picker = Ui.Div("food-picker");
+            picker = Ui.Div("food-picker", "min-body");
             picker.Add(Ui.Text("Choose food", "food-picker-title"));
             tiles = Ui.Div("food-tiles");
             picker.Add(tiles);
