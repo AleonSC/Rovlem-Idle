@@ -1371,14 +1371,15 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* ---------------- Portrait phones ---------------- */
 
 .portrait { font-size: 14px; }
-/* Portrait: the column takes the full width; the adventurer stands in the scene between the wordmark and the slots. */
-.portrait .menu-scene { bottom: auto; height: 58%; }
-.portrait .menu-scrim { width: auto; right: 0; top: 38%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
+/* Portrait: the column takes the full width; the adventurer stands in the scene (top 46%) and the slots start just
+   below it, so they never cover the scene. */
+.portrait .menu-scene { bottom: auto; height: 46%; }
+.portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
 .portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
 .portrait .brand { align-items: center; margin-bottom: 0; }
 .portrait .brand-title { width: 273px; height: 48px; }
-.portrait .hero-spacer { display: flex; height: 42%; }
-.portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 39%; }
+.portrait .hero-spacer { display: flex; height: 39%; }
+.portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 27%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }
 /* Compact slots so the adventurer stays in view above them. */
 .portrait .slot { min-height: 48px; padding: 6px 10px; margin-bottom: 6px; }
