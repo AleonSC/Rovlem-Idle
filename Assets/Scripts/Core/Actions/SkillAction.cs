@@ -166,13 +166,14 @@ namespace Rovlem
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
         }
 
-        /// <summary>Failed pickpocket: no loot or XP, take a hit, get stunned; knocked out at 0 HP.</summary>
+        /// <summary>Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), take a hit, get stunned; knocked out at 0 HP.</summary>
         void Caught(ActionCompletedInfo info)
         {
             var st = Game.State;
             PlayerHealth.Ensure(st);
             info.Failed = true;
-            info.Xp = 0;
+            info.Xp = Node.Xp * GameRules.TheftFailXp;
+            Game.AddXp(Skill.Id, info.Xp);
             info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).MasteryLevel(Node.Id));
             PlayerHealth.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);

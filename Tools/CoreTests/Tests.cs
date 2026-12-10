@@ -2067,7 +2067,7 @@ static class Tests
         g.StartSkill("thieving", "npc_farmer", out why);
         double max = PlayerHealth.Max(g.State);
         g.Tick(2.5);
-        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 && g.State.Skill("thieving").Xp == 0, "fail: hurt, no loot");
+        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 && g.State.Skill("thieving").Xp == 6 * GameRules.TheftFailXp, "fail: hurt, no loot, 25% xp");
         var sa = (SkillAction)g.CurrentAction;
         Check(Math.Abs(sa.StunLeft - 3) < 1e-9 && sa.Progress01 == 0, "stunned 3 s");
         g.ActiveClick();

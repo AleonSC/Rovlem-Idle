@@ -64,7 +64,7 @@ namespace Rovlem.Unity.UI
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
-                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
+                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
