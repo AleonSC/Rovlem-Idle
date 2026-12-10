@@ -437,7 +437,8 @@ def coal():
     return draw
 
 
-def rock_node(rock, metal, dark_specks=False):
+def rock_node(rock, metal, dark_specks=False, style="specks"):
+    """style: "specks" (ore nuggets), "vein" (thick seams of ore) or "star" (a fallen star: glowing cracks)."""
     rock, metal = hexc(rock), hexc(metal)
 
     def draw(c):
@@ -446,6 +447,21 @@ def rock_node(rock, metal, dark_specks=False):
         c.poly([(0.06, 0.88), (0.30, 0.74), (0.62, 0.78), (0.92, 0.68), (0.92, 0.88)], shade(rock, 0.70))
         c.poly([(0.12, 0.52), (0.30, 0.28), (0.56, 0.18), (0.48, 0.32), (0.26, 0.46)], shade(rock, 1.25))
         c.line([(0.56, 0.18), (0.58, 0.48), (0.80, 0.62)], shade(rock, 0.8), 0.02)  # crack
+        if style == "vein":
+            for pts in ([(0.12, 0.62), (0.34, 0.50), (0.52, 0.58), (0.86, 0.44)], [(0.24, 0.80), (0.46, 0.70), (0.70, 0.76), (0.90, 0.66)],
+                        [(0.30, 0.36), (0.44, 0.30), (0.60, 0.36)]):
+                c.line(pts, shade(metal, 0.6), 0.07)
+                c.line(pts, metal, 0.045)
+                c.line(pts[1:3], shade(metal, 1.4), 0.02)
+            return
+        if style == "star":
+            for pts in ([(0.50, 0.22), (0.46, 0.42), (0.30, 0.56), (0.18, 0.70)], [(0.46, 0.42), (0.64, 0.56), (0.84, 0.62)],
+                        [(0.64, 0.56), (0.60, 0.80)], [(0.30, 0.56), (0.40, 0.82)]):
+                c.line(pts, shade(metal, 0.7), 0.06)
+                c.line(pts, metal, 0.035)
+            c.circle(0.46, 0.42, 0.08, metal)
+            c.circle(0.45, 0.41, 0.04, hexc("#fff6dc"))
+            return
         for x, y, r in [(0.30, 0.50, 0.07), (0.46, 0.40, 0.06), (0.70, 0.44, 0.075), (0.62, 0.64, 0.06), (0.38, 0.68, 0.055), (0.80, 0.70, 0.045), (0.20, 0.72, 0.04)]:
             c.circle(x, y, r, shade(metal, 0.7))
             c.circle(x - r * 0.15, y - r * 0.15, r * 0.75, metal)
@@ -3602,6 +3618,10 @@ SUBJECTS = {
     "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
     "rock_duskite": ("Nodes", rock_node("#4f4a55", "#8a68c0")),
     "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
+    "rock_geode": ("Nodes", rock_node("#6a6470", "#4f7fd8")),
+    "rock_deep_coal": ("Nodes", rock_node("#5a554f", "#1a1817", style="vein")),
+    "rock_starsteel_vein": ("Nodes", rock_node("#3f4650", "#7fe3e0", style="vein")),
+    "rock_fallen_star": ("Nodes", rock_node("#2a2530", "#ffd27a", style="star")),
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
     "straw_dummy": ("Monsters", straw_dummy()),

@@ -174,9 +174,28 @@ static class Tests
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
+        Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
+    }
+
+    static void MiningReaches99()
+    {
+        var lv = new List<int>();
+        foreach (var n in content.Skill("mining").Nodes) lv.Add(n.LevelRequired);
+        lv.Sort();
+        Check(lv[lv.Count - 1] == XpTable.MaxLevel, "a mining rock at level 99: top is " + lv[lv.Count - 1]);
+        for (int i = 1; i < lv.Count; i++) Check(lv[i] - lv[i - 1] <= 20, "mining gap " + lv[i - 1] + " -> " + lv[i]);
+        // The Fallen Star gives the most starsteel ore a second.
+        var g = NewGame();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
+        string why;
+        Check(g.StartSkill("mining", "rock_fallen_star", out why), "mine the fallen star: " + why);
+        g.Tick(90);
+        long ore = g.State.Bank.Count("ore_starsteel");
+        Check(ore >= 15, "fallen star ore in 90s: " + ore);
+        Check(g.State.Level("mining") == 99, "still level 99");
     }
 
     static void Run(string name, Action test)

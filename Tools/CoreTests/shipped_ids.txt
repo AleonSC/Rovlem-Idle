@@ -604,9 +604,13 @@ node quest_wade_reeds
 node quest_ward_lantern
 node rock_coal
 node rock_copper
+node rock_deep_coal
 node rock_duskite
+node rock_fallen_star
+node rock_geode
 node rock_iron
 node rock_starsteel
+node rock_starsteel_vein
 node rock_tin
 node sail_coastal_run
 node sail_edge_of_map

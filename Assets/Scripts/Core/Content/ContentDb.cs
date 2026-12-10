@@ -137,6 +137,19 @@ namespace Rovlem
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
+            // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
+            var geode = Node(mining, "rock_geode", "Sapphire Geode", 60, 6.5, 36, "coal");
+            geode.Outputs[0] = new Drop("coal", 1, 2);
+            geode.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
+            var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 7.5, 52, "coal");
+            seam.Outputs[0] = new Drop("coal", 3, 5);
+            seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
+            var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 8.0, 60, "ore_starsteel");
+            vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
+            vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
+            var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 9.0, 72, "ore_starsteel");
+            star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
+            star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat and while Thieving.";
