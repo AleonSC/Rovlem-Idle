@@ -255,7 +255,8 @@ namespace Rovlem
                 unique("item", it.Id);
                 need(!string.IsNullOrEmpty(it.Name), it.Id + ": item needs a name");
                 need(it.Category == ItemCategory.Currency || it.SellValue > 0, it.Id + ": needs a SellValue > 0 (shop, bank value, wiki)");
-                need((it.Category == ItemCategory.Food) == (it.Heal > 0), it.Id + ": Food items need Heal > 0, and only Food heals");
+                need((it.Category == ItemCategory.Food) == (it.Heal > 0 || it.Stature > 0), it.Id + ": Food items need Heal > 0 (food) or Stature > 0 (tea), and only Food heals or restores");
+                need(it.Heal == 0 || it.Stature == 0, it.Id + ": an item heals HP (food) or restores Stature (tea), not both");
                 need((it.Category == ItemCategory.Equipment) == (it.Equip != null), it.Id + ": Equipment items need Equip stats (ContentDb.Wear), and only Equipment has them");
                 if (it.Outfit != null)
                 {

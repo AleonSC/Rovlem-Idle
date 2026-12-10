@@ -71,6 +71,7 @@ namespace Rovlem
             State.Stats.Add(Stat.ItemSold(itemId), count);
             State.Stats.Add(Stat.CoinsFromSales, coins);
             if (State.FoodItemId == itemId && State.Bank.Count(itemId) <= 0) State.FoodItemId = null;
+            if (State.TeaItemId == itemId && State.Bank.Count(itemId) <= 0) State.TeaItemId = null;
             return coins;
         }
 
@@ -117,13 +118,13 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// What "Sell all unlocked" would sell: every unlocked item except coins and your combat food.
+        /// What "Sell all unlocked" would sell: every unlocked item except coins, your combat food and your thieving tea.
         /// </summary>
         public bool SellsWithAll(string itemId)
         {
             var item = Content.Item(itemId);
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
-                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId;
+                && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId;
         }
 
         /// <summary>Used by something: a recipe input (ores, raw food) or a shop upgrade's cost (bars).</summary>

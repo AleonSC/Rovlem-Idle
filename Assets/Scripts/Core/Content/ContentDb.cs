@@ -86,6 +86,8 @@ namespace Rovlem
             Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 1300;
             Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 2100;
             Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 2800;
+            // Teas (Cooking, from foraged plants): restore Stature while thieving, never HP. One per tier of marks.
+            foreach (var t in Teas) Item(c, t.Id, t.Name, ItemCategory.Food, t.Value).Stature = t.Stature;
             // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
             Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
             // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
@@ -190,11 +192,11 @@ namespace Rovlem
                 new { Id = "henhouse", Junk = 0.30 } })
                 foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
 
-            // ---- Thieving: pickpocket NPCs. Fails hurt (uses your combat food) and stun. ----
+            // ---- Thieving: pickpocket NPCs. Fails knock your Stature down (teas restore it) and stun. ----
             // The coin skill: at 100% success each mark earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
-            thieving.About = "Pickpocket townsfolk for coins and loot. The coin skill. Getting caught hurts and stuns you, so bring food; higher level and mastery mean better odds.";
+            thieving.About = "Pickpocket townsfolk for coins and loot. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Higher level and mastery mean better odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
@@ -237,7 +239,7 @@ namespace Rovlem
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
             var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
-            cooking.About = "Cook raw fish into food. Better fish heals more, keeping you alive in Combat and Thieving.";
+            cooking.About = "Cook raw fish into food that heals you in Combat, and brew foraged plants into teas that restore your Stature while Thieving.";
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
             Recipe(cooking, "cook_perch", "Perch", 10, 2.2, 18, "perch", new ItemStack("raw_perch", 1));
             Recipe(cooking, "cook_trout", "Trout", 20, 2.5, 26, "trout", new ItemStack("raw_trout", 1));
@@ -246,6 +248,7 @@ namespace Rovlem
             Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
             Recipe(cooking, "cook_sturgeon", "Sturgeon", 70, 3.8, 72, "sturgeon", new ItemStack("raw_sturgeon", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
+            foreach (var t in Teas) Recipe(cooking, "brew_" + t.Id, t.Name, t.Level, t.Seconds, t.Xp, t.Id, new ItemStack(t.Input, t.Amount));
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
@@ -272,7 +275,7 @@ namespace Rovlem
             Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in the tree below.";
             SkillTrees(c);
             Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").About = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
-            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters and failed pickpockets.";
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
             // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
             // Training Yard: dummies to practise on. They barely hit back, so a new player needs no food.
@@ -1316,6 +1319,30 @@ namespace Rovlem
         {
             return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Verb = verb, Phrase = phrase, Sound = sound });
         }
+
+        /// <summary>A tea: brewed by Cooking from a foraged plant, restores Stature while thieving.</summary>
+        sealed class TeaDef
+        {
+            public string Id, Name, Input;
+            public int Amount, Level, Value, Stature;
+            public double Seconds, Xp;
+        }
+
+        static TeaDef Tea(string id, string name, string input, int amount, int level, double seconds, double xp, int value, int stature)
+        {
+            return new TeaDef { Id = id, Name = name, Input = input, Amount = amount, Level = level, Seconds = seconds, Xp = xp, Value = value, Stature = stature };
+        }
+
+        /// <summary>Weakest first; Stature grows with the marks you'll need it for (max Stature: 100 at Thieving 1, 1080 at 99).</summary>
+        static readonly TeaDef[] Teas =
+        {
+            Tea("nettle_tea", "Nettle Tea", "weeds", 2, 1, 2.0, 8, 3, 30),
+            Tea("berry_tea", "Berry Tea", "wild_berries", 1, 10, 2.2, 14, 8, 60),
+            Tea("mushroom_brew", "Mushroom Brew", "mushroom", 1, 30, 2.8, 30, 20, 140),
+            Tea("sunfruit_tea", "Sunfruit Tea", "sunfruit", 1, 50, 3.2, 45, 38, 250),
+            Tea("glowcap_brew", "Glowcap Brew", "glowcap", 1, 70, 3.8, 65, 65, 400),
+            Tea("starbloom_tonic", "Starbloom Tonic", "starbloom", 1, 85, 4.2, 85, 135, 600),
+        };
 
         static NodeDef Node(SkillDef s, string id, string name, int level, double seconds, double xp, string output)
         {

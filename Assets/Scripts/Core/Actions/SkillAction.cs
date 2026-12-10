@@ -12,6 +12,8 @@ namespace Rovlem
             Skill = skill;
             Node = node;
             this.elapsed = elapsed;
+            // A save taken mid-knockout: a stun longer than the node's own can only be one.
+            knockedOut = node.Theft != null && -elapsed > node.Theft.StunSeconds;
         }
 
         public override string Describe { get { return Skill.Name + ": " + Node.Name; } }
@@ -31,6 +33,10 @@ namespace Rovlem
 
         /// <summary>Thieving: seconds of stun left after getting caught (the timer runs below zero).</summary>
         public double StunLeft { get { return elapsed < 0 ? -elapsed : 0; } }
+
+        bool knockedOut;
+        /// <summary>Thieving: the stun is a knockout (Stature hit 0), not a normal one.</summary>
+        public bool KnockedOut { get { return knockedOut && elapsed < 0; } }
 
         /// <summary>Thieving: current success chance, or 1 for normal nodes.</summary>
         public double SuccessChance
@@ -69,8 +75,8 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Thieving: HP regenerates between attempts, one slice at a time, so a big offline tick
-        /// heals exactly as much as many small live ones. Returns time not reached when it stopped.
+        /// Thieving: Stature regenerates between attempts, one slice at a time, so a big offline tick
+        /// restores exactly as much as many small live ones. Returns time not reached when it stopped.
         /// </summary>
         double TickTheft(double dt)
         {
@@ -78,7 +84,7 @@ namespace Rovlem
             while (rest > 0 && Game.CurrentAction == this)
             {
                 double step = System.Math.Min(rest, System.Math.Max(0, Duration - elapsed));
-                PlayerHealth.Regen(Game.State, step);
+                PlayerStature.Regen(Game.State, step);
                 elapsed += step;
                 rest -= step;
                 Advance(false);
@@ -167,28 +173,39 @@ namespace Rovlem
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
         }
 
-        /// <summary>Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), take a hit, get stunned; knocked out at 0 HP.</summary>
+        /// <summary>
+        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), lose Stature, get stunned. At 0
+        /// Stature you're knocked out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills
+        /// and the action carries on.
+        /// </summary>
         void Caught(ActionCompletedInfo info)
         {
             var st = Game.State;
-            PlayerHealth.Ensure(st);
+            PlayerStature.Ensure(st);
             info.Failed = true;
             info.Xp = Node.Xp * GameRules.TheftFailXp;
             Game.AddXp(Skill.Id, info.Xp);
             info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).MasteryLevel(Node.Id));
-            PlayerHealth.Hurt(st, info.Damage);
+            PlayerStature.Hurt(st, info.Damage);
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);
             st.Stats.Add(Stat.SkillFails(Skill.Id), 1);
             st.Stats.Add(Stat.TheftDamage, info.Damage);
             elapsed -= Node.Theft.StunSeconds;
-            PlayerHealth.AutoEat(Game);
+            knockedOut = false;
+            PlayerStature.AutoDrink(Game);
+            if (st.PlayerStature <= 0)
+            {
+                info.KnockedOut = true;
+                knockedOut = true;
+                elapsed -= GameRules.KnockoutStunSeconds - Node.Theft.StunSeconds;
+                PlayerStature.Refill(st);
+                st.Stats.Add(Stat.KnockedOut, 1);
+            }
             double petSeconds = PetSeconds(); // every attempt counts towards the pet
             Game.RollPet(Skill.Id, petSeconds);
             if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds);
             Game.RollWishOrb(petSeconds);
             Game.RaiseCompleted(info);
-            if (st.PlayerHp <= 0)
-                PlayerHealth.KnockOut(Game, Stat.KnockedOut, "Knocked out while pickpocketing the " + Node.Name + ". Bring food!");
         }
 
         public override ActionSave Capture()

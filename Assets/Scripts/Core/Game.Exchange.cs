@@ -78,6 +78,7 @@ namespace Rovlem
             State.Stats.Add(Stat.ItemSold(itemId), count);
             State.Stats.Add(Stat.CoinsFromSales, coins);
             if (State.FoodItemId == itemId && State.Bank.Count(itemId) <= 0) State.FoodItemId = null;
+            if (State.TeaItemId == itemId && State.Bank.Count(itemId) <= 0) State.TeaItemId = null;
             return coins;
         }
 

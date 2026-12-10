@@ -507,10 +507,10 @@ namespace Rovlem.Unity.UI
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / n));
             }
 
-            if (new Stamp().Add(active == null).Add(stunned).Add(node).Add(sessionLogs).Add(n).Changed(ref captionStamp))
+            if (new Stamp().Add(active == null).Add(stunned).Add(stunned && KnockedOut()).Add(node).Add(sessionLogs).Add(n).Changed(ref captionStamp))
             {
                 if (active == null) Ui.SetText(caption, "Click to " + phrase + node.Name);
-                else if (stunned) Ui.SetText(caption, node.Name + "  ·  stunned!");
+                else if (stunned) Ui.SetText(caption, node.Name + (KnockedOut() ? "  ·  knocked out!" : "  ·  stunned!"));
                 else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
                     (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
             }
@@ -546,6 +546,12 @@ namespace Rovlem.Unity.UI
         {
             var sa = game.CurrentAction as SkillAction;
             return sa != null && sa.Skill == skill && sa.StunLeft > 0;
+        }
+
+        bool KnockedOut()
+        {
+            var sa = game.CurrentAction as SkillAction;
+            return sa != null && sa.Skill == skill && sa.KnockedOut;
         }
 
         /// <summary>Frames: 0 ready, 1-2 raise, 3 high, 4 swing, 5 impact, 6 recover (anim.py VERB_POSES).</summary>

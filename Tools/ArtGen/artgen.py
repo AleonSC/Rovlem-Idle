@@ -2538,6 +2538,58 @@ def starbloom():
     return draw
 
 
+def tea(liquid, vessel="cup", body="#e8e0d0", garnish=None, glow=None):
+    """A Stature tea: a cup on a saucer, a clay mug, or a corked vial; steam curls above. garnish: a leaf or
+    petal on the rim; glow: sparkles for the rare brews."""
+    liquid, body = hexc(liquid), hexc(body)
+    steam = (236, 236, 244, 200)
+
+    def draw(c):
+        if vessel == "vial":
+            c.ellipse(0.24, 0.84, 0.76, 0.96, (0, 0, 0, 60))
+            c.rect(0.42, 0.10, 0.58, 0.22, hexc("#9a6a3a"))  # cork
+            c.rect(0.40, 0.20, 0.60, 0.34, shade(body, 0.85))  # neck
+            c.ellipse(0.22, 0.30, 0.78, 0.92, shade(body, 0.75))
+            c.ellipse(0.25, 0.42, 0.75, 0.90, liquid)
+            c.ellipse(0.30, 0.46, 0.60, 0.62, shade(liquid, 1.35))
+            c.rect(0.33, 0.36, 0.38, 0.70, (255, 255, 255, 150))  # glass glint
+        else:
+            mug = vessel == "mug"
+            if not mug:
+                c.ellipse(0.08, 0.78, 0.92, 0.94, shade(body, 0.7))  # saucer
+                c.ellipse(0.12, 0.76, 0.88, 0.88, body)
+            x0, x1, top, bot = (0.20, 0.72, 0.38, 0.88) if mug else (0.20, 0.76, 0.46, 0.82)
+            # handle on the right
+            c.ellipse(x1 - 0.06, top + 0.08, x1 + 0.16, bot - 0.10, shade(body, 0.7))
+            c.d.ellipse(c._box(x1 - 0.02, top + 0.14, x1 + 0.09, bot - 0.16), fill=(0, 0, 0, 0))
+            if mug:
+                c.rect(x0, top, x1, bot, shade(body, 0.85))
+                c.rect(x0, top, x0 + 0.12, bot, shade(body, 1.15))
+                c.rect(x0, top + 0.18, x1, top + 0.22, shade(body, 0.65))  # clay band
+            else:
+                c.poly([(x0, top), (x1, top), (x1 - 0.06, bot), (x0 + 0.06, bot)], body)
+                c.poly([(x0, top), (x0 + 0.12, top), (x0 + 0.16, bot), (x0 + 0.06, bot)], shade(body, 1.15))
+            c.ellipse(x0, top - 0.09, x1, top + 0.08, shade(body, 0.6))  # rim
+            c.ellipse(x0 + 0.04, top - 0.06, x1 - 0.04, top + 0.06, liquid)
+            c.ellipse(x0 + 0.10, top - 0.04, x0 + 0.26, top + 0.00, shade(liquid, 1.4))
+            if garnish:
+                g = hexc(garnish)
+                c.poly([(x1 - 0.14, top - 0.02), (x1 - 0.02, top - 0.14), (x1 + 0.02, top - 0.04)], g)
+                c.line([(x1 - 0.12, top - 0.03), (x1 - 0.02, top - 0.11)], shade(g, 0.7), 0.02)
+            for sx in (0.36, 0.54):  # steam
+                c.line([(sx, top - 0.10), (sx - 0.04, top - 0.18), (sx + 0.02, top - 0.26), (sx - 0.02, top - 0.34)], steam, 0.035)
+        if glow:
+            gl = hexc(glow)
+            for x, y, r in ((0.14, 0.22, 0.04), (0.86, 0.18, 0.035), (0.88, 0.62, 0.03)):
+                c.poly([(x, y - r * 1.8), (x + r * 0.5, y), (x, y + r * 1.8), (x - r * 0.5, y)], gl)
+                c.poly([(x - r * 1.8, y), (x, y - r * 0.5), (x + r * 1.8, y), (x, y + r * 0.5)], gl)
+    return draw
+
+
+# Tea items (ContentDb.Teas): brewed by Cooking as brew_<id>.
+TEAS = ["nettle_tea", "berry_tea", "mushroom_brew", "sunfruit_tea", "glowcap_brew", "starbloom_tonic"]
+
+
 def cliff_nests():
     """A rocky ledge with two big twig nests and feathers caught on the stone."""
     rock, twig = hexc("#6d6762"), hexc("#8a6237")
@@ -3772,6 +3824,13 @@ SUBJECTS = {
     "sunfruit": ("Items", sunfruit()),
     "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
     "starbloom": ("Items", starbloom()),
+    # Teas (Cooking): restore Stature while thieving.
+    "nettle_tea": ("Items", tea("#7a9a3a", garnish="#4f8a3a")),
+    "berry_tea": ("Items", tea("#b0344f", garnish="#7a2a8a")),
+    "mushroom_brew": ("Items", tea("#7a5a3a", vessel="mug", body="#9aa0a6")),
+    "sunfruit_tea": ("Items", tea("#f0a030", garnish="#3f7a3a")),
+    "glowcap_brew": ("Items", tea("#4fc8d0", vessel="mug", body="#3a5aa8", glow="#7fe3e0")),
+    "starbloom_tonic": ("Items", tea("#c8c0ff", vessel="vial", body="#d8e8f0", glow="#fff0c4")),
     "sunfruit_bush": ("Nodes", bush("#f0a030", leaf="#3f7a3a")),
     "cliffside_nests": ("Nodes", cliff_nests()),
     "glowcap_hollow": ("Nodes", mushroom_ring(cap="#3a5aa8", moss="#2f4a3a", glow="#7fe3e0")),

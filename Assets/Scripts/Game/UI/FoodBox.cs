@@ -9,11 +9,13 @@ namespace Rovlem.Unity.UI
     /// opens a picker of icon tiles, the same foods as the top-bar <see cref="FoodWindow"/>, plus "No food".
     /// Under the name: your HP bar (tick at the auto-eat line) and about how many fights of the current monster the
     /// food lasts (<see cref="CombatFormulas.KillsOnFood"/>). Rules are in <see cref="Game.SetFood"/>.
+    /// With <c>tea</c> it is the Thieving page's tea card instead: Stature bar, teas, <see cref="Game.SetTea"/>.
     /// </summary>
     public sealed class FoodBox
     {
         public readonly VisualElement Root;
         readonly Game game;
+        readonly bool tea;
         readonly VisualElement slot, slotArt, picker, tiles;
         readonly Label slotCount, name, heal, fights, hpText, status;
         readonly Bar hpBar;
@@ -21,13 +23,14 @@ namespace Rovlem.Unity.UI
         long stamp, hpStamp, fightsStamp;
         float nextFights;
 
-        public FoodBox(Game game)
+        public FoodBox(Game game, bool tea = false)
         {
             this.game = game;
-            Root = Ui.Div("card", "combat-settings", "combat-cell", "food-box");
+            this.tea = tea;
+            Root = Ui.Div("card", "combat-settings", tea ? "tea-box" : "combat-cell", "food-box");
 
-            Root.Add(Ui.FancyHeader("Food"));
-            Root.Add(Ui.MinimizeButton(Root, "min.combat.food"));
+            Root.Add(Ui.FancyHeader(tea ? "Tea" : "Food"));
+            Root.Add(Ui.MinimizeButton(Root, tea ? "min.thieving.tea" : "min.combat.food"));
             Root.AddToClassList("min-corner");
             status = Ui.Text("", "food-status", "min-body");
             Root.Add(status);
@@ -39,7 +42,7 @@ namespace Rovlem.Unity.UI
             slotCount = Ui.Text("", "food-slot-count");
             slot.Add(slotCount);
             slot.RegisterCallback<ClickEvent>(e => Toggle());
-            HoverCard.Hint(slot, "Choose the food you eat in combat");
+            HoverCard.Hint(slot, tea ? "Choose the tea you drink while thieving" : "Choose the food you eat in combat");
             main.Add(slot);
             var info = Ui.Div("food-info");
             name = Ui.Text("", "food-name");
@@ -52,10 +55,13 @@ namespace Rovlem.Unity.UI
             line.Add(fights);
             info.Add(line);
             hpBar = new Bar("food-hp-bar", "tone-good");
+            if (tea) hpBar.AddToClassList("stature-bar");
             var eatLine = Ui.Div("food-eat-tick");
-            eatLine.style.left = Length.Percent((float)(GameRules.AutoEatThreshold * 100));
+            eatLine.style.left = Length.Percent((float)(Threshold * 100));
             hpBar.Add(eatLine);
-            HoverCard.Hint(hpBar, "Your HP. Food is eaten below the line (" + (int)(GameRules.AutoEatThreshold * 100) + "%)");
+            HoverCard.Hint(hpBar, tea
+                ? "Your Stature. Getting caught knocks it down; at 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s. Tea is drunk below the line (" + (int)(Threshold * 100) + "%)"
+                : "Your HP. Food is eaten below the line (" + (int)(Threshold * 100) + "%)");
             info.Add(hpBar);
             hpText = Ui.Text("", "food-hp-text");
             info.Add(hpText);
@@ -65,7 +71,7 @@ namespace Rovlem.Unity.UI
             Root.Add(main);
 
             picker = Ui.Div("food-picker", "min-body");
-            picker.Add(Ui.Text("Choose food", "food-picker-title"));
+            picker.Add(Ui.Text(tea ? "Choose tea" : "Choose food", "food-picker-title"));
             tiles = Ui.Div("food-tiles");
             picker.Add(tiles);
             Root.Add(picker);
@@ -80,9 +86,16 @@ namespace Rovlem.Unity.UI
             Refresh();
         }
 
+        double Threshold { get { return tea ? GameRules.TeaThreshold : GameRules.AutoEatThreshold; } }
+
+        /// <summary>What the item restores: HP for food, Stature for tea.</summary>
+        int Restores(ItemDef item) { return tea ? item.Stature : item.Heal; }
+
+        string Chosen { get { return tea ? game.State.TeaItemId : game.State.FoodItemId; } }
+
         void Pick(string id)
         {
-            game.SetFood(id);
+            if (tea) game.SetTea(id); else game.SetFood(id);
             picker.RemoveFromClassList("open");
             change.RemoveFromClassList("open");
             stamp = 0;
@@ -99,6 +112,17 @@ namespace Rovlem.Unity.UI
         void RefreshHp()
         {
             var st = game.State;
+            if (tea)
+            {
+                double smax = PlayerStature.Max(st);
+                bool low = PlayerStature.IsLow(st);
+                hpBar.Set(PlayerStature.Current(st) / smax);
+                hpBar.EnableInClassList("tone-good", !low);
+                hpBar.EnableInClassList("tone-danger", low);
+                if (new Stamp().Add(PlayerStature.Shown(st)).Add(smax).Changed(ref hpStamp))
+                    Ui.SetText(hpText, "Stature " + Format.Whole(PlayerStature.Shown(st)) + " / " + Format.Whole(smax));
+                return;
+            }
             double max = PlayerHealth.Max(st);
             hpBar.Set(PlayerHealth.Current(st) / max);
             hpBar.EnableInClassList("tone-good", !PlayerHealth.IsLow(st));
@@ -109,6 +133,7 @@ namespace Rovlem.Unity.UI
         /// <summary>Fights left on food vs the monster you're fighting (hidden when not fighting or no food). Twice a second.</summary>
         void RefreshFights()
         {
+            if (tea) { Ui.Show(fights, false); return; }
             if (Time.unscaledTime < nextFights) return;
             nextFights = Time.unscaledTime + 0.5f;
             var c = game.Content;
@@ -128,33 +153,35 @@ namespace Rovlem.Unity.UI
         {
             var st = game.State;
             bool open = picker.ClassListContains("open");
-            var s = new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Add(open ? 1 : 0);
+            string chosenId = Chosen;
+            var s = new Stamp().Add(chosenId).Add(st.Bank.Count(chosenId)).Add(open ? 1 : 0);
             // The tile list only matters (and only costs a bank scan) while the picker is open.
-            var foods = open ? game.FoodChoices() : null;
+            var foods = open ? (tea ? game.TeaChoices() : game.FoodChoices()) : null;
             if (foods != null) foreach (var f in foods) s = s.Add(f.Id).Add(st.Bank.Count(f.Id));
             if (!s.Changed(ref stamp)) return;
 
-            var chosen = game.Content.Item(st.FoodItemId);
+            var chosen = game.Content.Item(chosenId);
             long have = chosen != null ? st.Bank.Count(chosen.Id) : 0;
             slot.EnableInClassList("empty", chosen == null);
             slot.EnableInClassList("out", chosen != null && have == 0);
             slotArt.Clear();
             if (chosen != null) slotArt.Add(ItemIcon.Plain(chosen, chosen.Id, "icon-large"));
             Ui.SetText(slotCount, chosen != null ? "×" + Format.Compact(have) : "");
-            Ui.SetText(name, chosen != null ? chosen.Name : "No food");
-            Ui.SetText(heal, chosen != null ? "Heals +" + Format.Whole(chosen.Heal) : "Pick food to heal in combat");
+            Ui.SetText(name, chosen != null ? chosen.Name : tea ? "No tea" : "No food");
+            Ui.SetText(heal, chosen != null ? (tea ? "Stature +" : "Heals +") + Format.Whole(Restores(chosen))
+                : tea ? "Brew tea (Cooking) to restore Stature" : "Pick food to heal in combat");
             heal.EnableInClassList("good", chosen != null);
-            string warn = chosen == null ? "Not eating" : have == 0 ? "None left" : null;
-            Ui.SetText(status, warn ?? "Eats below " + (int)(GameRules.AutoEatThreshold * 100) + "% HP");
+            string warn = chosen == null ? (tea ? "Not drinking" : "Not eating") : have == 0 ? "None left" : null;
+            Ui.SetText(status, warn ?? (tea ? "Drinks below " : "Eats below ") + (int)(Threshold * 100) + (tea ? "% Stature" : "% HP"));
             status.EnableInClassList("warn", warn != null);
             Ui.SetText(change, chosen == null ? "Choose" : "Change");
 
             if (foods == null) return;
             tiles.Clear();
-            tiles.Add(Tile(null, st.FoodItemId == null, 0));
+            tiles.Add(Tile(null, chosenId == null, 0));
             // The chosen food stays listed after it runs out, so you can see why it isn't eating.
             if (chosen != null && !foods.Contains(chosen)) tiles.Add(Tile(chosen, true, 0));
-            foreach (var f in foods) tiles.Add(Tile(f, f.Id == st.FoodItemId, st.Bank.Count(f.Id)));
+            foreach (var f in foods) tiles.Add(Tile(f, f.Id == chosenId, st.Bank.Count(f.Id)));
         }
 
         VisualElement Tile(ItemDef item, bool selected, long count)
@@ -168,15 +195,15 @@ namespace Rovlem.Unity.UI
                 var ring = Ui.Div("food-tile-none");
                 ring.Add(Ui.Div("food-tile-slash"));
                 t.Add(ring);
-                HoverCard.Hint(t, "No food: don't eat in combat");
+                HoverCard.Hint(t, tea ? "No tea: don't drink while thieving" : "No food: don't eat in combat");
             }
             else
             {
                 t.EnableInClassList("out", count == 0);
                 t.Add(ItemIcon.Plain(item, item.Id, "icon-large"));
                 t.Add(Ui.Text("×" + Format.Compact(count), "food-tile-count"));
-                t.Add(Ui.Text("+" + Format.Compact(item.Heal), "food-tile-heal"));
-                HoverCard.Hint(t, item.Name + ": heals " + Format.Whole(item.Heal) + ", " + Format.Whole(count) + " in bank");
+                t.Add(Ui.Text("+" + Format.Compact(Restores(item)), "food-tile-heal"));
+                HoverCard.Hint(t, item.Name + (tea ? ": restores " + Format.Whole(item.Stature) + " Stature, " : ": heals " + Format.Whole(item.Heal) + ", ") + Format.Whole(count) + " in bank");
             }
             t.RegisterCallback<ClickEvent>(e => Pick(id));
             return t;
