@@ -1910,7 +1910,7 @@ static class Tests
     static void WikiSearch()
     {
         var w = new Wiki(content);
-        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count + 3; // 3 topics: Gathering, Processing, Combat
+        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count + 4; // 4 topics: Gathering, Processing, Combat, Mastery
         foreach (var s in content.SkillList) expected += s.Nodes.Count;
         Check(w.Entries.Count == expected && w.Search("", 1000).Count == expected, "every thing has an entry");
         var e = First(w, "bronze bar");
@@ -2731,6 +2731,20 @@ static class Tests
             var tp = w.Page(found[0], g);
             Check(!string.IsNullOrEmpty(tp.Summary) && tp.Sections.Count >= 2 && tp.Sections[1].Lines.Count > 0, "topic page " + t + " has a summary and skills");
             Check(found[0].SkillId != null, "topic " + t + " has an icon skill");
+        }
+        {
+            var mt = First(w, "mastery");
+            Check(mt != null && mt.Kind == WikiKind.Topic && mt.Id == Wiki.MasteryTopic, "wiki search 'mastery' opens the Mastery topic");
+            if (mt != null)
+            {
+                var mg = NewGame();
+                var mn = content.SkillList[0].Nodes[0];
+                mg.AddMasteryXp(content.SkillList[0].Id, mn.Id, 1e6);
+                var mp = w.Page(mt, mg);
+                bool listed = false;
+                foreach (var sec in mp.Sections) foreach (var l in sec.Lines) if (l.Link != null && l.Link.Id == mn.Id) listed = true;
+                Check(!string.IsNullOrEmpty(mp.Summary) && listed, "Mastery topic lists your trained nodes");
+            }
         }
         foreach (var d in defs)
         {
