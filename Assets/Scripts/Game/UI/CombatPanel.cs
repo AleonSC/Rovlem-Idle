@@ -92,16 +92,20 @@ namespace Rovlem.Unity.UI
             var settings = Ui.Div("card", "combat-settings", "combat-cell");
             var foodRow = Ui.Div("row", "settings-row");
             foodRow.Add(Ui.Text("Food", "settings-label"));
-            foodText = Ui.Text("", "food-text");
+            foodText = Ui.Text("", "food-text", "min-body");
             foodRow.Add(foodText);
-            foodRow.Add(Ui.Btn("Change", game.CycleFood, "btn-ghost", "btn-small"));
+            foodRow.Add(Ui.Btn("Change", game.CycleFood, "btn-ghost", "btn-small", "min-body"));
+            foodRow.Add(Ui.Div("min-spacer"));
+            foodRow.Add(Ui.MinimizeButton(settings, "min.combat.food"));
             settings.Add(foodRow);
             topRow.Add(settings);
 
             // ---- Combat style: one chip per style (click to fight with it), and the style's skill tree button ----
             var styles = Ui.Div("card", "style-card", "combat-cell");
             styles.Add(Ui.FancyHeader("Combat style"));
-            var chips = Ui.Div("style-tiles");
+            styles.Add(Ui.MinimizeButton(styles, "min.combat.style"));
+            styles.AddToClassList("min-corner");
+            var chips = Ui.Div("style-tiles", "min-body");
             foreach (var id in CombatStyle.Skills)
             {
                 var sk = game.Content.Skill(id);
@@ -126,7 +130,7 @@ namespace Rovlem.Unity.UI
                 stylePoints.Add(new KeyValuePair<string, Label>(id, pts));
             }
             styles.Add(chips);
-            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-secondary", "tree-btn");
+            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-secondary", "tree-btn", "min-body");
             treeBtn.Add(Art.Sprite(Art.Load("Ui", "icon_mastery"), Art.Px1, "Skill tree", "tree-btn-icon"));
             treeBtn.Add(Ui.Text("Skill tree", "tree-btn-label"));
             treePoints = Ui.Text("", "style-points");
@@ -224,10 +228,12 @@ namespace Rovlem.Unity.UI
             equipBestBtn = Ui.Btn("Equip best", EquipBest, "btn-secondary", "btn-small");
             HoverCard.Hint(equipBestBtn, "Wear the best gear in your bank that your levels allow.");
             gearHead.Add(equipBestBtn);
+            gearHead.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
             gear.Add(gearHead);
             gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
+            gearDoll.Root.AddToClassList("min-body");
             gear.Add(gearDoll.Root);
-            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint"));
+            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint", "min-body"));
             bottomRow.Add(gear);
             bottomRow.Add(abilities);
 
