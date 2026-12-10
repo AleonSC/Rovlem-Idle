@@ -88,7 +88,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Mark**, −50% combat XP (`AddXp`) for 600 s of fighting (only `CombatAction` time runs it down; a new Mark restarts
     it). Offline deaths are in the report ("The Reaper awaits…"); his popup opens by itself once the report and the
     keep doors are gone, and the Combat panel's Reaper card has Face the Reaper, his Keep and the Mark's time left.
-    Saved as `"reaper"` (additive). Tuning in `GameRules.Reaper*`.
+    Saved as `"reaper"` (additive). Tuning in `GameRules.Reaper*`. Dev panel (F1): "Instant death" (`Game.DevDie`, the
+    real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
+    knockout; only while pickpocketing).
   - **Areas** (`Combat/Areas.cs`, `ContentDb` after the monsters): you start in town and travel outward. Each area
     opens after N kills of the last monster of the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town

@@ -181,6 +181,7 @@ static class Tests
         Run("Reaper: dying with nothing on leaves his Mark", ReaperMark);
         Run("Reaper: offered items gone, he settles for the Mark", ReaperOfferGone);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
+        Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
@@ -5594,5 +5595,37 @@ static class Tests
         g2.StartCombat("dragon", out why);
         var r2 = OfflineProgress.Apply(g2, 3600);
         Check(!r2.ReaperAwaits && r2.ReaperMarks == 1, "the Mark is in the report");
+    }
+
+    static void DevInstantDeaths()
+    {
+        // In a fight: the real death (the Reaper, HP refilled, the fight stopped with the monster's name).
+        var g = NewGame();
+        g.State.Bank.Add("bronze_sword", 1);
+        g.Equip("bronze_sword");
+        string why, stop = null;
+        g.ActionChanged += r => stop = r;
+        Check(g.StartCombat(content.MonsterList[0].Id, out why), "fight: " + why);
+        g.State.PlayerHp = 1;
+        g.DevDie();
+        Check(g.IsIdle && stop != null && stop.Contains("defeated") && Reaper.Awaits(g.State), "died in the fight: " + stop);
+        Check(g.State.Stats.Get(Stat.Deaths) == 1 && g.State.PlayerHp == PlayerHealth.Max(g.State), "counted, HP refilled");
+        // Out of a fight, with nothing on: the Mark.
+        var idle = NewGame();
+        idle.DevDie();
+        Check(Reaper.Marked(idle.State) && idle.State.Stats.Get(Stat.Deaths) == 1, "dropped dead while idle: the Mark");
+
+        // Stature: only while thieving; a knockout with the long stun, Stature refilled, the action carries on.
+        var t = NewGame();
+        Check(t.DevStatureKnockOut() != null, "not thieving: refused");
+        var mark = content.Skill("thieving").Nodes[0];
+        Check(t.StartSkill("thieving", mark.Id, out why), "pickpocket: " + why);
+        bool knocked = false;
+        t.ActionCompleted += info => knocked |= info.KnockedOut;
+        Check(t.DevStatureKnockOut() == null && knocked, "knocked out");
+        var sa = (SkillAction)t.CurrentAction;
+        Check(sa.KnockedOut && Math.Abs(sa.StunLeft - GameRules.KnockoutStunSeconds) < 1e-9, "the knockout stun: " + sa.StunLeft);
+        Check(t.State.Stats.Get(Stat.KnockedOut) == 1 && t.State.PlayerStature == PlayerStature.Max(t.State), "counted, Stature refilled");
+        Check(!Reaper.Awaits(t.State) && !Reaper.Marked(t.State) && t.State.Stats.Get(Stat.Deaths) == 0, "no Reaper for a knockout");
     }
 }

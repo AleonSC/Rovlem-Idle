@@ -214,6 +214,16 @@ namespace Rovlem
         /// Stature you're knocked out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills
         /// and the action carries on.
         /// </summary>
+        /// <summary>Dev tool: get caught now with no Stature left, so it's a knockout. False if this isn't thieving.</summary>
+        internal bool DevKnockOut()
+        {
+            if (Node.Theft == null) return false;
+            elapsed = 0; // any stun in progress ends: the knockout's stun starts from now
+            Game.State.PlayerStature = 0; // a tea can't save you at 0, and any hit keeps it there
+            Caught(new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp });
+            return true;
+        }
+
         void Caught(ActionCompletedInfo info)
         {
             var st = Game.State;
