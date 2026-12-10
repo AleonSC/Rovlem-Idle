@@ -350,6 +350,7 @@ namespace Rovlem.Unity.UI
                 game.MasteryLevelUp -= OnMasteryLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
+                game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
                 game.OvertimeEnded -= OnOvertimeEnded;
@@ -390,6 +391,7 @@ namespace Rovlem.Unity.UI
             game.MasteryLevelUp += OnMasteryLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
+            game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;
             game.OvertimeEnded += OnOvertimeEnded;
@@ -637,6 +639,14 @@ namespace Rovlem.Unity.UI
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, Art.Load("Pets", pet.Id), 8f);
+        }
+
+        void OnWishOrbFound(ItemDef orb)
+        {
+            if (game.IsSimulating) return; // the welcome-back window lists it with the other loot
+            int held = 0;
+            foreach (var o in game.Content.WishOrbList) if (game.State.Bank.Count(o.Id) > 0) held++;
+            toasts.Show("Wish orb! " + orb.Name + " (" + held + "/7)", "toast-pet", null, Art.Item(orb.Id), 8f);
         }
 
         void OnAreaOpened(AreaDef area)

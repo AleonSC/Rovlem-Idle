@@ -110,6 +110,7 @@ namespace Rovlem
         public const string OfflineSeconds = "offline.seconds";
         public const string OfflineSessions = "offline.sessions";
         public const string PetsFound = "pets.found";
+        public const string WishOrbsFound = "wishOrbs.found";
         public const string TotemsUsed = "totems.used";
         public const string TotemXp = "totems.xp";
         /// <summary>Extra XP skilling outfits gave (Outfits.cs).</summary>

@@ -435,6 +435,13 @@ item void_robe_bottom
 item void_robe_top
 item weeds
 item wild_berries
+item wish_orb_1
+item wish_orb_2
+item wish_orb_3
+item wish_orb_4
+item wish_orb_5
+item wish_orb_6
+item wish_orb_7
 item wraith_blade
 item wyvern_shield
 item wyvernhide_body

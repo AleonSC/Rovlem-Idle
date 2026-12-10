@@ -59,6 +59,10 @@ namespace Rovlem
 
         public const double PetXpBonus = 0.03;
 
+        // Wish orbs (Game.RollWishOrb)
+        /// <summary>Average hours of any action (skilling or combat) to find one wish orb you don't hold yet.</summary>
+        public const double WishOrbAverageHours = 40;
+
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>
         public const double OvertimeWorkerBonus = 0.5;

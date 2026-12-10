@@ -301,6 +301,7 @@ namespace Rovlem
             st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
             Game.RollPet(style, swing);
             Game.RollPet(SkillIds.Hitpoints, swing);
+            Game.RollWishOrb(swing);
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {

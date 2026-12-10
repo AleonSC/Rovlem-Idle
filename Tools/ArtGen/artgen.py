@@ -3520,6 +3520,41 @@ OUTFITS = {
     "inscription": ("#6f86d6", "#e6dcc4", "hood"),
 }
 
+# Wish orbs (ContentDb, GameContent.WishOrbList): red glass with 1-7 bright star pips; the 7th's centre pip is a lemon.
+_WISH_PIPS = {
+    1: [(0, 0)],
+    2: [(-3, -2), (3, 2)],
+    3: [(0, -4), (-4, 3), (4, 3)],
+    4: [(-3, -3), (3, -3), (-3, 3), (3, 3)],
+    5: [(0, 0), (-4, -4), (4, -4), (-4, 4), (4, 4)],
+    6: [(-3, -5), (3, -5), (-5, 0), (5, 0), (-3, 5), (3, 5)],
+    7: [(0, 0), (-3, -6), (3, -6), (-6, 0), (6, 0), (-3, 6), (3, 6)],
+}
+
+
+def wish_orb(stars, glass="#d22a1a", pip="#ffc21a", glint="#fff4b0"):
+    g, pip, glint = hexc(glass), hexc(pip), hexc(glint)
+    u = 1 / 32
+
+    def draw(c):
+        c.circle(0.5, 0.53, 0.40, shade(g, 0.72))
+        c.circle(0.48, 0.50, 0.37, g)
+        c.circle(0.44, 0.45, 0.27, shade(g, 1.25))
+        for i, (dx, dy) in enumerate(_WISH_PIPS[stars]):
+            px, py = (15 + dx) * u, (16 + dy) * u
+            if stars == 7 and i == 0:
+                lemon = hexc("#ffe94a")
+                c.rect(14 * u, 15 * u, 18 * u, 18 * u, lemon)
+                c.rect(13 * u, 16 * u, 19 * u, 17 * u, lemon)
+                c.rect(16 * u, 14 * u, 17 * u, 15 * u, hexc("#3f9a3a"))
+                continue
+            c.rect(px - u, py, px + 2 * u, py + u, pip)   # plus-shaped pip, bright centre
+            c.rect(px, py - u, px + u, py + 2 * u, pip)
+            c.rect(px, py, px + u, py + u, glint)
+        c.ellipse(0.28, 0.24, 0.40, 0.32, hexc("#fff6d8"))
+    return draw
+
+
 SUBJECTS = {
     # Items (one per ItemDef id)
     "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
@@ -3530,6 +3565,13 @@ SUBJECTS = {
     "log_ironwood": ("Items", log("#4f5560", "#a8aeb8")),
     "log_elderwood": ("Items", log("#4a3a5a", "#c8a8e0")),
     "bird_nest": ("Items", nest()),
+    "wish_orb_1": ("Items", wish_orb(1)),
+    "wish_orb_2": ("Items", wish_orb(2)),
+    "wish_orb_3": ("Items", wish_orb(3)),
+    "wish_orb_4": ("Items", wish_orb(4)),
+    "wish_orb_5": ("Items", wish_orb(5)),
+    "wish_orb_6": ("Items", wish_orb(6)),
+    "wish_orb_7": ("Items", wish_orb(7)),
     "ore_copper": ("Items", ore("#6d6762", "#d27a3c")),
     "ore_tin": ("Items", ore("#6d6762", "#cfd6de")),
     "ore_iron": ("Items", ore("#6d6762", "#a8563c")),

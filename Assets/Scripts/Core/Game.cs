@@ -68,6 +68,8 @@ namespace Rovlem
         /// <summary>Fires on every click that hit the current action (for click feedback).</summary>
         public event Action ActiveClicked;
         public event Action<PetDef> PetFound;
+        /// <summary>A wish orb turned up (any action, very rare).</summary>
+        public event Action<ItemDef> WishOrbFound;
         public event Action<UpgradeDef> UpgradeBought;
         /// <summary>A skill's overtime ran out (skill id).</summary>
         public event Action<string> OvertimeEnded;
@@ -418,6 +420,8 @@ namespace Rovlem
         /// <summary>Put items in the bank and count them for the statistics and completion logs.</summary>
         public void GainItem(string itemId, long count)
         {
+            var def = Content.Item(itemId);
+            if (def != null && def.Unique) count = Math.Min(count, 1 - State.Bank.Count(itemId)); // one at most
             if (count <= 0) return;
             State.Bank.Add(itemId, count);
             State.Stats.Add(Stat.ItemGained(itemId), count);
@@ -443,6 +447,29 @@ namespace Rovlem
             State.Stats.Add(Stat.PetsFound, 1);
             if (PetFound != null) PetFound(pet);
             return pet;
+        }
+
+        /// <summary>
+        /// Roll for a wish orb after one action/attack of actionSeconds (same time-based odds as pets, so fast actions
+        /// aren't favoured). Gives a random orb you don't hold; null when none drops or you hold all seven.
+        /// </summary>
+        public ItemDef RollWishOrb(double actionSeconds)
+        {
+            var missing = new List<ItemDef>();
+            foreach (var o in Content.WishOrbList) if (State.Bank.Count(o.Id) == 0) missing.Add(o);
+            if (missing.Count == 0) return null;
+            if (Rng.NextDouble() >= WishOrbChance(actionSeconds)) return null;
+            var orb = missing[Rng.Range(0, missing.Count - 1)];
+            GainItem(orb.Id, 1);
+            State.Stats.Add(Stat.WishOrbsFound, 1);
+            if (WishOrbFound != null) WishOrbFound(orb);
+            return orb;
+        }
+
+        /// <summary>Chance per action of actionSeconds to find a wish orb.</summary>
+        public static double WishOrbChance(double actionSeconds)
+        {
+            return Math.Max(0, actionSeconds) / (GameRules.WishOrbAverageHours * 3600.0);
         }
 
         internal void RaiseCompleted(ActionCompletedInfo info)

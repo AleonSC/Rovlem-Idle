@@ -46,6 +46,8 @@ namespace Rovlem
 
         /// <summary>Arrows (items with <see cref="ItemDef.Arrow"/>), in level order; bows fire the best one you have.</summary>
         public readonly List<ItemDef> ArrowList = new List<ItemDef>();
+        /// <summary>The seven wish orbs (1 to 7 stars): a very rare find on any action, one of each at most (<see cref="Game.RollWishOrb"/>).</summary>
+        public readonly List<ItemDef> WishOrbList = new List<ItemDef>();
 
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
@@ -96,6 +98,7 @@ namespace Rovlem
                 foreach (var it in ItemList) if (it.Contents != null) materials.Add(it.Id);
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
                 foreach (var a in ArrowList) materials.Add(a.Id);
+                foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -578,6 +581,12 @@ namespace Rovlem
                 need(a.MaxHit > 0 && a.Accuracy >= 0, it.Id + ": arrow MaxHit must be > 0 and Accuracy >= 0");
                 prevArrow = a.Level;
             }
+            need(WishOrbList.Count == 7, "there are seven wish orbs");
+            foreach (var o in WishOrbList)
+                need(o.Unique && o.Category == ItemCategory.Misc && o.Equip == null && o.Heal == 0 && o.Contents == null && Item(o.Id) == o,
+                    o.Id + ": a wish orb is a Unique Misc item (not food, gear or searchable)");
+            foreach (var it in ItemList)
+                need(!it.Unique || WishOrbList.Contains(it), it.Id + ": only wish orbs are Unique (Game.GainItem caps them at one)");
             need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Ranged needs a level 1 arrow");
             need(SpellList.Count > 0 && SpellList[0].Level == 1, "Magic needs a level 1 spell");
 
