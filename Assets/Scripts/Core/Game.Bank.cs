@@ -86,6 +86,25 @@ namespace Rovlem
             return v;
         }
 
+        /// <summary>Can be sold (in the bank, has a price, not coins): what the shop's Sell tab lists.</summary>
+        public bool Sellable(string itemId)
+        {
+            var item = Content.Item(itemId);
+            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && State.Bank.Count(itemId) > 0;
+        }
+
+        /// <summary>A sellable item not yet looked at in the Sell tab.</summary>
+        public bool IsNewToSell(string itemId) { return Sellable(itemId) && !State.SellSeen.Contains(itemId); }
+
+        public int NewToSellCount()
+        {
+            int n = 0;
+            foreach (var st in State.Bank.Items) if (IsNewToSell(st.ItemId)) n++;
+            return n;
+        }
+
+        public void MarkSellSeen(string itemId) { if (Content.Item(itemId) != null) State.SellSeen.Add(itemId); }
+
         public void SetLocked(string itemId, bool locked)
         {
             if (locked) State.LockedItems.Add(itemId);

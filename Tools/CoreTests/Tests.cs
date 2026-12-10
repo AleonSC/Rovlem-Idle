@@ -93,6 +93,7 @@ static class Tests
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
         Run("Bank: lock and sell all unlocked", BankLockSell);
+        Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: custom tabs", BankCustomTabs);
         Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);
@@ -2305,6 +2306,23 @@ static class Tests
         Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
         g.SetLocked("bar_bronze", false);
         Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
+    }
+
+    static void SellNewItems()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 3);
+        g.State.Bank.Add("coins", 100);
+        Check(g.IsNewToSell("log_normal") && !g.IsNewToSell("coins") && g.NewToSellCount() == 1, "a new sellable item is new; coins never");
+        g.MarkSellSeen("log_normal");
+        Check(!g.IsNewToSell("log_normal") && g.NewToSellCount() == 0, "seen items aren't new");
+        g.State.Bank.Add("ore_tin", 1);
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.SellSeen.Contains("log_normal") && !s.SellSeen.Contains("ore_tin"), "seen items saved, unseen stay new");
+        var d = Json.Parse(SaveSerializer.ToJson(g.State)) as Dictionary<string, object>;
+        d.Remove("sellSeen");
+        var old = SaveSerializer.FromJson(Json.Write(d));
+        Check(old.SellSeen.Contains("ore_tin"), "older saves count the bank as already seen");
     }
 
     static Game QueueGame()

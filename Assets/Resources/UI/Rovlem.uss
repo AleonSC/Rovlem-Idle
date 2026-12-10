@@ -1486,6 +1486,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
 }
 .shop-tab > .shop-new-count { right: 8px; top: 6px; height: 20px; border-radius: 10px; font-size: 12px; }
+.sell-new {
+    display: none; position: absolute; left: 2px; top: 2px; padding: 1px 4px; border-radius: 5px;
+    background-color: var(--danger); color: var(--text); font-size: 9px; -unity-font-style: bold; letter-spacing: 1px;
+}
+.sell-row-item.new > .sell-new { display: flex; }
+.sell-row-item.new { border-color: var(--gold-dark); }
 .chip > .shop-new-count { position: relative; right: 0; top: 0; margin-left: 6px; }
 .shop-tile.owned .shop-tile-state { color: var(--good); }
 /* The selected upgrade: a column right of the strips, as the bank's item detail. */

@@ -553,6 +553,7 @@ namespace Rovlem.Unity.UI
                 panels[key] = p;
                 p.SetPortrait(portrait);
             }
+            if (shown != null && shown != p) shown.OnHide();
             if (shown != null) shown.Root.RemoveFromHierarchy();
             shown = p;
             content.Add(p.Root);
