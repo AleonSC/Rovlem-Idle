@@ -21,7 +21,7 @@ namespace Rovlem.Unity.UI
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
-        readonly Dictionary<EquipSlot, VisualElement> slotBoxes = new Dictionary<EquipSlot, VisualElement>();
+        readonly GearDoll gearDoll;
         readonly Label gearTotals, styleText;
         readonly Button equipBestBtn;
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
@@ -54,7 +54,8 @@ namespace Rovlem.Unity.UI
         long levelsStamp, foodStamp, gearStamp;
         int gearVersion = 1;
 
-        public CombatPanel(Game game, Toasts toasts) : base("panel", "combat-panel")
+        /// <param name="openGear">Opens the Gear window at a slot (clicking a slot on the Equipment card).</param>
+        public CombatPanel(Game game, Toasts toasts, Action<EquipSlot> openGear) : base("panel", "combat-panel")
         {
             this.game = game;
             this.toasts = toasts;
@@ -156,7 +157,7 @@ namespace Rovlem.Unity.UI
             styles.Add(arrowRow);
             scroll.Add(styles);
 
-            // ---- Equipment: one box per slot (click to take off), totals, and "Equip best" ----
+            // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
             var gear = Ui.Div("card", "gear-card");
             var gearHead = Ui.Div("row", "gear-head");
             var gearCol = Ui.Div("header-col");
@@ -168,17 +169,9 @@ namespace Rovlem.Unity.UI
             HoverCard.Hint(equipBestBtn, "Wear the best gear in your bank that your levels allow.");
             gearHead.Add(equipBestBtn);
             gear.Add(gearHead);
-            var slots = Ui.Div("gear-slots");
-            foreach (var slot in Gear.Slots)
-            {
-                var sl = slot;
-                var box = Ui.Div("gear-slot");
-                box.RegisterCallback<ClickEvent>(e => { if (game.Unequip(sl)) toasts.Show("Took off your " + Gear.SlotName(sl).ToLowerInvariant() + " gear", "toast-info"); });
-                slotBoxes[slot] = box;
-                slots.Add(box);
-            }
-            gear.Add(slots);
-            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Wear gear from the bank or with Equip best.", "dim", "small", "gear-hint"));
+            gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
+            gear.Add(gearDoll.Root);
+            gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint"));
             scroll.Add(gear);
 
             // ---- Route map: areas from town outward ----
@@ -272,30 +265,20 @@ namespace Rovlem.Unity.UI
 
         /// <summary>Slot boxes, totals and each monster's odds; rebuilt only when gear, the bank's gear, talents, levels or
         /// attack speed change (max HP too: it decides which monsters are marked dangerous).</summary>
+        /// <summary>Pocketed totem stacks (their counts show on the slots).</summary>
+        Stamp AddPockets(Stamp s)
+        {
+            foreach (var sl in Totems.PocketSlots) { var t = Totems.Stack(game.State, sl); if (t != null) s = s.Add(t.Count).Add((long)t.Charges); }
+            return s;
+        }
+
         void RefreshGear(long levels)
         {
-            if (!new Stamp().Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State)).Add(Arrows.Firing(game.Content, game.State))
+            if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State)).Add(Arrows.Firing(game.Content, game.State))
                 .Add((long)(CombatFormulas.AttackSeconds(game.Content, game.State) * 1000)).Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
-            bool better = false;
-            foreach (var kv in slotBoxes)
-            {
-                var box = kv.Value;
-                box.Clear();
-                var worn = c.Item(Gear.Worn(st, kv.Key));
-                var best = game.BestFor(kv.Key);
-                bool up = best != null && (worn == null || best.Id != worn.Id);
-                better |= up;
-                box.EnableInClassList("empty", worn == null);
-                box.EnableInClassList("upgrade", up);
-                if (worn != null) box.Add(ItemIcon.Make(worn, worn.Id, "icon-large"));
-                else box.Add(Ui.Div("gear-slot-empty"));
-                box.Add(Ui.Text(worn != null ? worn.Name : Gear.SlotName(kv.Key), "small", "gear-slot-name"));
-                string wornText = worn == null ? null : worn.Equip != null ? Gear.Describe(c, worn.Equip)
-                    : worn.Totem != null ? Totems.Describe(worn.Totem) : worn.Name;
-                HoverCard.Hint(box, worn != null ? wornText + "\nClick to take off" : up ? "You have a " + best.Name + " for this slot" : "Empty");
-            }
+            bool better = gearDoll.Fill(game, null, "Click to change");
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
             var t = Gear.Totals(c, st);

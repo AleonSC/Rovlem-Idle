@@ -1012,24 +1012,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .splat-crit { font-size: 26px; color: var(--gold-bright); }
 
-/* Equipment: one box per slot; gold edge when the bank has something better for it */
+/* Equipment: the gear window's body layout (.loadout-doll); gold edge when the bank has something better */
 .gear-card { max-width: 620px; }
 .gear-head { align-items: center; margin-bottom: 8px; }
 .gear-head .header-col { flex-grow: 1; }
-.gear-slots { flex-direction: row; flex-wrap: wrap; }
-.gear-slot {
-    width: 104px; height: 104px; margin: 0 8px 8px 0; padding: 6px;
-    border-radius: 10px; border-width: 1px; border-color: var(--border);
-    background-color: var(--well);
-    align-items: center; justify-content: center;
-}
-.gear-slot:hover { background-color: var(--panel-hover); border-color: var(--border-light); }
-.gear-slot.empty { border-color: var(--border-dark); }
-.gear-slot.upgrade { border-color: var(--gold); }
 .gear-slot-empty { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
-.gear-slot-name { margin-top: 4px; -unity-text-align: middle-center; white-space: normal; }
-.gear-slot.empty .gear-slot-name { color: var(--text-dim); }
-.gear-hint { margin-top: 2px; }
+.gear-hint { margin-top: 2px; white-space: normal; }
 
 /* ---------------- Collection: pets, completion, statistics ---------------- */
 
@@ -1072,7 +1060,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .stat-cell-name > .inline-icon { display: none; }
 .portrait .stat-table-head .stat-cell { font-size: 10px; letter-spacing: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
-.portrait .gear-slot { width: 30%; }
 
 /* ---------------- Toasts ---------------- */
 

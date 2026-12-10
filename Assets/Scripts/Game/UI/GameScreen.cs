@@ -524,7 +524,7 @@ namespace Rovlem.Unity.UI
             if (!panels.TryGetValue(key, out p))
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
-                else if (key == CombatKey) p = new CombatPanel(game, toasts);
+                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(sl); });
                 else if (key == ShopKey) p = new ShopPanel(game, toasts);
                 else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
