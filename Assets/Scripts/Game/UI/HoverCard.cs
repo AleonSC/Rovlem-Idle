@@ -174,7 +174,7 @@ namespace Rovlem.Unity.UI
             card.Clear();
             card.EnableInClassList("hint", true);
             card.Add(Ui.Text(text, "tooltip-hint"));
-            NoPicking(card);
+            Ui.NoPicking(card); // never take the hover from the element under it
             return true;
         }
 
@@ -189,7 +189,7 @@ namespace Rovlem.Unity.UI
             card.EnableInClassList("hint", false);
             Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster);
             card.Add(Ui.Text("Full details in the wiki", "dim", "small", "tooltip-foot"));
-            NoPicking(card);
+            Ui.NoPicking(card); // never take the hover from the element under it
             return true;
         }
 
@@ -241,13 +241,6 @@ namespace Rovlem.Unity.UI
             }
             if (r.Kind == WikiKind.Item) return ItemIcon.Plain(game.Content.Item(r.Id), r.Id, "icon-small");
             return Art.Sprite(Art.ForWiki(game.Content, r.Kind, r.Id), Art.Px1, r.Id, "tooltip-icon");
-        }
-
-        /// <summary>The card must never take the hover from the element under it.</summary>
-        static void NoPicking(VisualElement e)
-        {
-            e.pickingMode = PickingMode.Ignore;
-            foreach (var c in e.Children()) NoPicking(c);
         }
 
         /// <summary>Below-right of the pointer, flipped to stay inside the screen.</summary>

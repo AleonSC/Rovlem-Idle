@@ -9,6 +9,13 @@ namespace Rovlem.Unity.UI
     /// <summary>Small builders so screens read like layout, plus change-only setters (no per-frame churn).</summary>
     public static class Ui
     {
+        /// <summary>Makes an element and everything in it click-through (overlays that must not block the UI under them).</summary>
+        public static void NoPicking(VisualElement e)
+        {
+            e.pickingMode = PickingMode.Ignore;
+            foreach (var c in e.Children()) NoPicking(c);
+        }
+
         /// <summary>A second click this soon after the first is part of a double-click. Buttons whose meaning
         /// changes when clicked (Fight becomes retreat, Start becomes Skip, Sell becomes Sure?) ignore it.</summary>
         public const float DoubleClickSeconds = 0.5f;

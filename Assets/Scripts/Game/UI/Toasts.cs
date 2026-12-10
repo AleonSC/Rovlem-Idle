@@ -23,6 +23,7 @@ namespace Rovlem.Unity.UI
             t.Add(bar);
             if (icon != null) t.Add(Art.Sprite(icon, Art.Px2, "", "toast-icon"));
             t.Add(Ui.Text(text, "toast-text"));
+            Ui.NoPicking(t); // click-through: toasts must never block the buttons under them
             Root.Add(t);
             live.Enqueue(t);
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
@@ -63,6 +64,7 @@ namespace Rovlem.Unity.UI
             col.Add(track);
             t.Add(col);
 
+            Ui.NoPicking(t); // click-through: toasts must never block the buttons under them
             Root.Add(t);
             live.Enqueue(t);
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
