@@ -28,6 +28,8 @@ namespace Rovlem
         public int SellValue { get; set; }
         /// <summary>HP restored when eaten (Food only).</summary>
         public int Heal { get; set; }
+        /// <summary>Stature restored when drunk while thieving (teas: Food items that don't heal HP).</summary>
+        public int Stature { get; set; }
         /// <summary>Wearable gear (Equipment only): slot, bonuses and level needed. Null for everything else.</summary>
         public EquipStats Equip { get; set; }
         /// <summary>Used-up XP boost (Crafting totems). Null for everything else.</summary>

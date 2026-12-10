@@ -199,6 +199,12 @@ namespace Rovlem.Unity.UI
                 detailBody.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
                     () => { game.SetFood(isFood ? null : item.Id); dirty = detailDirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
             }
+            if (item.Stature > 0)
+            {
+                bool isTea = game.State.TeaItemId == item.Id;
+                detailBody.Add(Ui.Btn(isTea ? "Drinking while thieving" : "Drink while thieving",
+                    () => { game.SetTea(isTea ? null : item.Id); dirty = detailDirty = true; }, isTea ? "btn-ghost" : "btn-secondary"));
+            }
             if (item.Equip != null)
             {
                 // Goes on the set you wear now (its active loadout), see GearSets; a skilling outfit or skill gloves in their own skill's set.

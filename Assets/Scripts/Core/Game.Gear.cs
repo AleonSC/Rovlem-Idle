@@ -18,7 +18,7 @@ namespace Rovlem
             return list;
         }
 
-        /// <summary>Choose the food auto-eaten in combat and thieving (null = none). False if it can't be eaten.</summary>
+        /// <summary>Choose the food auto-eaten in combat (null = none). False if it can't be eaten.</summary>
         public bool SetFood(string itemId)
         {
             if (itemId != null)
@@ -36,6 +36,27 @@ namespace Rovlem
             var foods = FoodChoices();
             int i = foods.FindIndex(f => f.Id == State.FoodItemId);
             SetFood(i + 1 < foods.Count ? foods[i + 1].Id : null);
+        }
+
+        /// <summary>Teas that can be drunk while thieving right now: they restore Stature and are in the bank.</summary>
+        public List<ItemDef> TeaChoices()
+        {
+            var list = new List<ItemDef>();
+            foreach (var it in Content.ItemList)
+                if (it.Stature > 0 && State.Bank.Has(it.Id)) list.Add(it);
+            return list;
+        }
+
+        /// <summary>Choose the tea auto-drunk while thieving (null = none). False if it isn't a tea.</summary>
+        public bool SetTea(string itemId)
+        {
+            if (itemId != null)
+            {
+                var it = Content.Item(itemId);
+                if (it == null || it.Stature <= 0) return false;
+            }
+            State.TeaItemId = itemId;
+            return true;
         }
 
         /// <summary>Pick the spell the Magic style casts (null = none). Null if done, else why not.</summary>

@@ -27,9 +27,8 @@ namespace Rovlem.Unity.UI
         readonly Label boostText;
         // Thieving: HP and food, since getting caught hurts.
         readonly bool hasTheft;
-        readonly Bar hpBar;
-        readonly Label hpText;
-        long headStamp, hpStamp;
+        readonly FoodBox teaBox;
+        long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
@@ -64,7 +63,7 @@ namespace Rovlem.Unity.UI
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
-                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but hurts and stuns you; you eat your combat food. Knocked out at 0 HP."
+                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -82,15 +81,8 @@ namespace Rovlem.Unity.UI
 
             if (hasTheft)
             {
-                var hp = Ui.Div("card", "theft-hp");
-                var hpRow = Ui.Div("row");
-                hpRow.Add(Ui.Text("Hitpoints", "card-title"));
-                hpText = Ui.Text("", "theft-hp-text");
-                hpRow.Add(hpText);
-                hp.Add(hpRow);
-                hpBar = new Bar("bar-hp", "tone-good");
-                hp.Add(hpBar);
-                Root.Add(hp);
+                teaBox = new FoodBox(game, true);
+                Root.Add(teaBox.Root);
             }
 
             var scroll = new Carousel("panel-scroll");
@@ -148,6 +140,7 @@ namespace Rovlem.Unity.UI
             {
                 if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
                 foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(info.Damage); else c.Hit(); }
+                if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
         }
@@ -202,15 +195,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(boostText, boost);
                 Ui.Show(boostText, boost.Length > 0);
             }
-            if (hasTheft)
-            {
-                double max = PlayerHealth.Max(st);
-                double hp = PlayerHealth.Current(st);
-                hpBar.Set(hp / max);
-                hpBar.EnableInClassList("low", PlayerHealth.IsLow(st));
-                if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref hpStamp))
-                    Ui.SetText(hpText, Ui.HpText(st) + "  ·  food: " + (Ui.FoodText(game) ?? "none (pick one in the bank)"));
-            }
+            if (teaBox != null) teaBox.Refresh();
             bool anyQuest = false;
             foreach (var c in questCards)
             {
@@ -494,7 +479,7 @@ namespace Rovlem.Unity.UI
             /// <summary>Chop/strike wobble, on every completed action and click.</summary>
             public void Hit() { Ui.Pulse(sprite, "chop", 0.09f); }
 
-            /// <summary>Thieving fail: red flash and a "-N" that floats up from the card.</summary>
+            /// <summary>Thieving fail: red flash and a "-N" (Stature lost) that floats up from the card.</summary>
             public void Caught(int damage)
             {
                 Ui.Pulse(Root, "caught", 0.35f);
@@ -535,7 +520,7 @@ namespace Rovlem.Unity.UI
                 {
                     var step = quest != null ? Quests.Current(game.State, quest) : null;
                     string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
-                    Ui.SetText(status, stunned ? "STUNNED " + (tenths / 10.0).ToString("0.0") + "s"
+                    Ui.SetText(status, stunned ? (sa.KnockedOut ? "KNOCKED OUT " : "STUNNED ") + (tenths / 10.0).ToString("0.0") + "s"
                         : q != null ? (active ? "WORKING · " : "") + q
                         : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }

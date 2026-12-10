@@ -76,7 +76,7 @@ namespace Rovlem
             c = content;
             foreach (var it in c.ItemList)
             {
-                var kw = it.Category + " item " + (it.Heal > 0 ? "food heal " : "");
+                var kw = it.Category + " item " + (it.Heal > 0 ? "food heal " : "") + (it.Stature > 0 ? "tea stature thieving " : "");
                 foreach (var src in Completion.Sources(c, it.Id)) kw += " " + src;
                 foreach (var s in c.SkillList)
                     foreach (var n in s.Nodes)
@@ -305,6 +305,7 @@ namespace Rovlem
                         if (rows == null || Array.IndexOf(rows, l.Label) >= 0) keep.Lines.Add(Short(l));
                     if (kind == WikiKind.Item && game.State.LockedItems.Contains(id)) keep.Add("Locked", "won't be sold", null, ToneGood);
                     if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
+                    if (kind == WikiKind.Item && game.State.TeaItemId == id) keep.Add("Thieving tea", "equipped", null, ToneGood);
                     continue;
                 }
                 bool bare = simple && sec.Title != "Pickpocketing" && sec.Title != "Picking";
@@ -402,12 +403,13 @@ namespace Rovlem
                 : it.Outfit != null ? it.Name + " is a skilling outfit from the " + c.Skill(it.Outfit.SkillId).Name + " shop: one item that fills your head, body and legs slots."
                 : it.Glove != null ? it.Name + " are skill gloves from the " + c.Skill(it.Glove.SkillId).Name + " shop, sold once you reach level " + Gloves.Level + " " + c.Skill(it.Glove.SkillId).Name + "."
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
-                : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : ".");
+                : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : it.Stature > 0 ? ": a tea you drink while thieving to restore Stature." : ".");
 
             var o = p.NewSection("Overview");
             o.Add("Category", it.Category.ToString());
             if (it.Category != ItemCategory.Currency) o.Add("Sells for", it.SellValue + "g each");
             if (it.Heal > 0) o.Add("Heals", it.Heal + " HP when eaten in combat");
+            if (it.Stature > 0) o.Add("Restores", it.Stature + " Stature when drunk while thieving");
             if (it.Totem != null)
             {
                 var pi = Totems.PocketOf(st, it.Id);
@@ -541,6 +543,8 @@ namespace Rovlem
             if (it.Outfit != null) uses.Add("Skilling outfit", Outfits.Describe(c, it.Outfit) + "  ·  wear it in your " + c.Skill(it.Outfit.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Outfit.SkillId));
             else if (it.Glove != null) uses.Add("Skill gloves", Gloves.Describe(it.Glove) + "  ·  wear them in your " + c.Skill(it.Glove.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Glove.SkillId));
             else if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
+            if (it.Stature > 0) uses.Add("Thieving tea", "restores " + it.Stature + " Stature" + (st.TeaItemId == it.Id ? "  ·  your current tea" : "  ·  drunk below " + (int)(GameRules.TeaThreshold * 100) + "% Stature"),
+                Find(WikiKind.Skill, "thieving"), st.TeaItemId == it.Id ? ToneGood : 0);
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
             if (it.Id == ItemIds.Coins)
                 uses.Add("Shop upgrades", c.UpgradeList.Count + " upgrades: workers, tools and know-how");
@@ -784,10 +788,10 @@ namespace Rovlem
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
-                p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but hurts and stuns you.";
+                p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it.";
                 var t = p.NewSection("Pickpocketing");
                 t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (50% at level " + n.LevelRequired + ", +1% per level, +0.5% per mastery, up to 100%)");
-                t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " damage (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
+                t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
             if (n.Forage != null)

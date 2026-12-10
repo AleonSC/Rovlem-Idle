@@ -388,6 +388,14 @@ namespace Rovlem.Unity.UI
             Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));
             Row(cb, "XP from outfits", () => Format.Whole(s.Get(Stat.OutfitXp)));
 
+            // ---- Thieving: Stature ----
+            var tb = Card("Thieving");
+            Row(tb, "Times caught", () => Format.Whole(s.Get(Stat.SkillFails("thieving"))));
+            Row(tb, "Stature lost", () => Format.Whole(s.Get(Stat.TheftDamage)));
+            Row(tb, "Knocked out", () => Format.Whole(s.Get(Stat.KnockedOut)));
+            Row(tb, "Tea drunk", () => Format.Whole(s.Get(Stat.TeaDrunk)));
+            Row(tb, "Stature restored by tea", () => Format.Whole(s.Get(Stat.StatureRestored)));
+
             // ---- Items ----
             var it = Card("Items obtained");
             bool any = false;

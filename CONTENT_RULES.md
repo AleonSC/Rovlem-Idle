@@ -28,7 +28,9 @@ pass. Finish the content instead.
 
 ## Item
 - [ ] `ContentDb.Item(...)`: id, name, category, `SellValue > 0` (only `Currency` may be 0).
-- [ ] `Food` ⇔ `Heal > 0`. Food is what combat and thieving auto-eat.
+- [ ] `Food` ⇔ `Heal > 0` (food, auto-eaten in combat) or `Stature > 0` (tea, auto-drunk while thieving), never
+      both (`Validate()` checks). A new tea goes in `ContentDb.Teas` (Cooking brews it as `brew_<id>`) and in `TEAS`
+      in `Tools/ArtGen/artgen.py` with a `tea(...)` sprite.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`

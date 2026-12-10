@@ -18,13 +18,13 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | Path | What |
 |---|---|
 | `Assets/Scripts/Core/` | All game rules, plain C# (no Unity), namespace `Rovlem`. Tested without Unity. |
-| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics). |
+| `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, tea, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
@@ -252,9 +252,14 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
-  take min..max-hit damage (e.g. Farmer 2–10) and are stunned 3–5 s. The hit leans high on a new NPC and
-  low once mastered (`TheftDef.RollHit`: roll^3 at mastery 99, roll^(1/3) at mastery 1; average ~75% → ~25% up the range). You auto-eat your combat food and regen HP. At 0 HP you're knocked
-  out and thieving stops. Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
+  lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and
+  low once mastered (`TheftDef.RollHit`: roll^3 at mastery 99, roll^(1/3) at mastery 1; average ~75% → ~25% up the range).
+  **Stature** (`Core/Skills/PlayerStature.cs`) is thieving's own bar, separate from HP: max 90 + 10 per Thieving
+  level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
+  Thieving page's Tea card or in the bank). At 0 Stature you're **knocked out**: a 60 s stun
+  (`GameRules.KnockoutStunSeconds`), Stature refills and thieving carries on (no items lost). Built so combat can hit
+  Stature later. Teas (Cooking, from foraged plants): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mushroom
+  Brew (30, +140), Sunfruit Tea (50, +250), Glowcap Brew (70, +400), Starbloom Tonic (85, +600). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, know-how,
   pickpockets).
 - **Action queue** (`Core/Queue`, `QueuePanel`): "+ Queue" on any node, recipe or monster adds a step. Each step
   has a time (default 1 h; −/+ in 15 min under an hour, then 1 h; Max fills the free time) and an optional early
@@ -282,7 +287,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40, duskite 60,
     starsteel 80 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
-  - Cooked food fuels combat and thieving (auto-eat). Combat drops coins and materials: Chickens drop raw shrimp
+  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is

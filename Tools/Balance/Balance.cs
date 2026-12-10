@@ -295,7 +295,7 @@ static class Balance
             g.StartCombat(foe.Id, out why);
             return;
         }
-        var cook = c.Skill("cooking").Nodes.Where(n => g.State.Level("cooking") >= n.LevelRequired && n.Inputs.All(i => g.State.Bank.Count(i.ItemId) >= i.Count * 60))
+        var cook = c.Skill("cooking").Nodes.Where(n => c.Item(n.Outputs[0].ItemId).Heal > 0 && g.State.Level("cooking") >= n.LevelRequired && n.Inputs.All(i => g.State.Bank.Count(i.ItemId) >= i.Count * 60))
             .OrderByDescending(n => n.LevelRequired).FirstOrDefault();
         if (cook != null) { g.StartSkill("cooking", cook.Id, out why); return; }
         // The best fish it can both catch and cook.

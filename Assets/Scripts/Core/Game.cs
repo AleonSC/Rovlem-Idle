@@ -16,8 +16,10 @@ namespace Rovlem
         public bool FromClick;
         /// <summary>Thieving: the pickpocket failed (no loot, 25% XP).</summary>
         public bool Failed;
-        /// <summary>Thieving: damage taken on a failed attempt.</summary>
+        /// <summary>Thieving: Stature lost on a failed attempt.</summary>
         public int Damage;
+        /// <summary>Thieving: that failure took Stature to 0 (a long stun follows).</summary>
+        public bool KnockedOut;
         /// <summary>Foraging: the pick turned up junk instead of the plant.</summary>
         public bool Junk;
     }
@@ -78,7 +80,7 @@ namespace Rovlem
         /// <summary>The queue moved on, skipped a step or finished: a message for the player.</summary>
         public event Action<string> QueueMessage;
         public event Action<AchievementDef> AchievementUnlocked;
-        /// <summary>Auto-eat used one of the chosen food (combat or thieving).</summary>
+        /// <summary>Auto-eat used one of the chosen food (combat), or auto-drink one of the chosen tea (thieving).</summary>
         public event Action<ItemDef> FoodEaten;
         /// <summary>A new day: new daily tasks (and the streak moved).</summary>
         public event Action DailyRolled;
@@ -416,6 +418,7 @@ namespace Rovlem
             if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
                 foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);
             if (skillId == SkillIds.Hitpoints && State.PlayerHp > PlayerHealth.Max(State)) State.PlayerHp = PlayerHealth.Max(State);
+            if (skillId == "thieving" && State.PlayerStature > PlayerStature.Max(State)) State.PlayerStature = PlayerStature.Max(State);
         }
 
         /// <summary>Dev tool: <see cref="DevSetLevel"/> for every skill.</summary>

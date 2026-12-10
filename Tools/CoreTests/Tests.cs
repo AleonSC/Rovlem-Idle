@@ -43,7 +43,7 @@ static class Tests
         Run("Daily: removed content still describes", DailyRemovedContent);
         Run("Offline: checks and samples see the last chunk", OfflineLastChunk);
         Run("Offline: simulated clock for dates and the daily reset", OfflineClock);
-        Run("Thieving: big ticks heal like small ones", TheftRegenTickSize);
+        Run("Thieving: big ticks restore Stature like small ones", TheftRegenTickSize);
         Run("Combat: monster swing and respawn survive a save", CombatTimersSaved);
         Run("Combat: areas open in order, from the Training Yard outward", AreasOpenInOrder);
         Run("Player HP never stores below 0", HpFloor);
@@ -92,6 +92,7 @@ static class Tests
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving: hit range leans low with mastery", TheftHitRange);
         Run("Thieving offline", TheftOffline);
+        Run("Thieving: Stature and teas", StatureTeas);
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
@@ -197,6 +198,7 @@ static class Tests
         foreach (var n in nodes)
         {
             top = Math.Max(top, n.LevelRequired);
+            if (content.Item(n.Outputs[0].ItemId).Stature > 0) continue; // teas: their own ladder (StatureTeas)
             int heal = content.Item(n.Outputs[0].ItemId).Heal;
             Check(heal > lastHeal, n.Id + " heals more than the dish before it");
             lastHeal = heal;
@@ -1052,17 +1054,17 @@ static class Tests
             var g = NewGame(7);
             string why;
             g.StartSkill("thieving", "npc_farmer", out why);
-            g.State.Bank.Add("bread", 500);
-            g.State.FoodItemId = "bread";
+            g.State.Bank.Add("nettle_tea", 500);
+            g.State.TeaItemId = "nettle_tea";
             if (big) OfflineProgress.Apply(g, 1200);
             else for (int i = 0; i < 1200 * 8; i++) g.Tick(0.125);
             return g.State;
         };
         var a = run(true);
         var b = run(false);
-        Check(a.Stats.Get(Stat.SkillFails("thieving")) > 0, "some attempts failed");
-        Check(a.Bank.Count("bread") == b.Bank.Count("bread") && Math.Abs(a.PlayerHp - b.PlayerHp) < 1e-6,
-            "same food and HP: " + a.Bank.Count("bread") + " vs " + b.Bank.Count("bread") + ", " + a.PlayerHp + " vs " + b.PlayerHp);
+        Check(a.Stats.Get(Stat.SkillFails("thieving")) > 0 && a.Bank.Count("nettle_tea") < 500, "some attempts failed, tea drunk");
+        Check(a.Bank.Count("nettle_tea") == b.Bank.Count("nettle_tea") && Math.Abs(a.PlayerStature - b.PlayerStature) < 1e-6,
+            "same tea and Stature: " + a.Bank.Count("nettle_tea") + " vs " + b.Bank.Count("nettle_tea") + ", " + a.PlayerStature + " vs " + b.PlayerStature);
     }
 
     static void CombatTimersSaved()
@@ -2240,9 +2242,9 @@ static class Tests
         int fails = 0, hurt = 0;
         g.ActionCompleted += i => { if (i.Failed) { fails++; hurt += i.Damage; } };
         g.StartSkill("thieving", "npc_farmer", out why);
-        double max = PlayerHealth.Max(g.State);
+        double max = PlayerStature.Max(g.State);
         g.Tick(2.5);
-        Check(fails == 1 && hurt == 10 && g.State.PlayerHp < max && g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 && g.State.Skill("thieving").Xp == 6 * GameRules.TheftFailXp, "fail: hurt, no loot, 25% xp");
+        Check(fails == 1 && hurt == 10 && g.State.PlayerStature == max - 10 && g.State.PlayerHp < 0 && g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 && g.State.Skill("thieving").Xp == 6 * GameRules.TheftFailXp, "fail: Stature down (not HP), no loot, 25% xp");
         var sa = (SkillAction)g.CurrentAction;
         Check(Math.Abs(sa.StunLeft - 3) < 1e-9 && sa.Progress01 == 0, "stunned 3 s");
         g.ActiveClick();
@@ -2250,19 +2252,77 @@ static class Tests
         g.Tick(5.5);
         Check(fails == 2, "next attempt after stun + action time");
 
-        // No food: knocked out at 0 HP, action stops, HP restored.
-        string stop = null;
-        g.ActionChanged += r => { if (r != null) stop = r; };
-        g.Tick(600);
-        Check(g.IsIdle && stop != null && stop.Contains("Knocked out"), "knocked out: " + stop);
-        Check(g.State.PlayerHp == max && g.State.Stats.Get(Stat.KnockedOut) == 1, "revived at full HP");
+        // No tea: knocked out at 0 Stature. A long stun, Stature refilled, and the action carries on.
+        bool ko = false;
+        g.ActionCompleted += i => { if (i.KnockedOut) ko = true; };
+        while (!ko && fails < 100) g.Tick(0.5);
+        Check(ko && g.CurrentAction == sa && g.State.Stats.Get(Stat.KnockedOut) == 1, "knocked out, still thieving");
+        Check(g.State.PlayerStature == max && sa.KnockedOut && sa.StunLeft > GameRules.KnockoutStunSeconds - 0.5, "refilled, long stun: " + sa.StunLeft);
+        // The knockout survives a save.
+        g.SyncState();
+        var sa2 = (SkillAction)new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State))).CurrentAction;
+        Check(sa2.KnockedOut && Math.Abs(sa2.StunLeft - sa.StunLeft) < 1e-6, "knockout kept in the save");
+        int before = fails;
+        g.Tick(GameRules.KnockoutStunSeconds - 1);
+        Check(fails == before && sa.KnockedOut, "no attempts while knocked out");
+        g.Tick(4);
+        Check(fails == before + 1 && !sa.KnockedOut, "back at it after the stun, a normal stun next");
 
-        // With food it eats and keeps going.
+        // With tea it drinks and doesn't get knocked out.
+        g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
+        g.State.Bank.Add("nettle_tea", 50);
         g.State.Bank.Add("bread", 50);
         g.State.FoodItemId = "bread";
+        Check(!g.SetTea("bread") && g.SetTea("nettle_tea") && g.State.TeaItemId == "nettle_tea", "only teas go in the tea slot");
+        int drunk = 0;
+        g.FoodEaten += f => { if (f.Id == "nettle_tea") drunk++; };
         g.StartSkill("thieving", "npc_farmer", out why);
         g.Tick(600);
-        Check(!g.IsIdle && g.State.Bank.Count("bread") < 50, "eats bread and keeps going");
+        Check(drunk > 0 && drunk == 50 - g.State.Bank.Count("nettle_tea") && drunk == g.State.Stats.Get(Stat.TeaDrunk), "drinks tea: " + drunk);
+        Check(g.State.Stats.Get(Stat.KnockedOut) == 0 && g.State.Bank.Count("bread") == 50, "not knocked out, bread untouched");
+    }
+
+    static void StatureTeas()
+    {
+        // Max Stature grows with Thieving; HP plays no part.
+        var g = NewGame();
+        Check(PlayerStature.Max(g.State) == GameRules.StatureBase + GameRules.StaturePerThievingLevel, "level 1 max");
+        g.DevSetLevel("thieving", 99);
+        Check(PlayerStature.Max(g.State) == GameRules.StatureBase + 99 * GameRules.StaturePerThievingLevel, "level 99 max");
+        g.State.PlayerStature = PlayerStature.Max(g.State);
+        g.DevSetLevel("thieving", 1);
+        Check(g.State.PlayerStature == PlayerStature.Max(g.State), "kept within the new max");
+
+        // Teas: brewed by Cooking from a foraged plant, each restoring more and unlocking later; Food that heals no HP.
+        int prevStature = 0, prevLevel = 0, teas = 0;
+        foreach (var it in content.ItemList)
+        {
+            if (it.Stature <= 0) continue;
+            teas++;
+            var brew = content.Node("cooking", "brew_" + it.Id);
+            Check(brew != null && brew.Outputs[0].ItemId == it.Id && brew.Inputs.Count == 1, it.Id + " is brewed by Cooking");
+            Check(it.Category == ItemCategory.Food && it.Heal == 0, it.Id + " is a tea, not HP food");
+            Check(it.Stature > prevStature && brew.LevelRequired > prevLevel, it.Id + " restores more and unlocks later");
+            prevStature = it.Stature;
+            prevLevel = brew.LevelRequired;
+        }
+        Check(teas == 6, "six teas: " + teas);
+
+        // A tea can't be both; Validate says so.
+        var c = ContentDb.CreateDefault();
+        c.Item("nettle_tea").Heal = 10;
+        Check(c.Validate().Exists(e => e.Contains("not both")), "Validate: heals or restores, not both");
+
+        // Saved; Sell all keeps the tea you drink; selling the last one clears the slot.
+        g = NewGame();
+        g.State.Bank.Add("berry_tea", 3);
+        Check(g.SetTea("berry_tea") && g.TeaChoices().Count == 1 && !g.SellsWithAll("berry_tea"), "tea slot set and kept from Sell all");
+        g.State.PlayerStature = 42.5;
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.TeaItemId == "berry_tea" && back.PlayerStature == 42.5, "tea and Stature saved");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0))).PlayerStature < 0, "new profile: full");
+        g.SellItem("berry_tea", 3);
+        Check(g.State.TeaItemId == null, "selling the last tea clears the slot");
     }
 
     static void TheftOffline()
@@ -2270,8 +2330,8 @@ static class Tests
         var g = NewGame();
         string why;
         g.StartSkill("thieving", "npc_farmer", out why);
-        g.State.Bank.Add("bread", 200);
-        g.State.FoodItemId = "bread";
+        g.State.Bank.Add("nettle_tea", 200);
+        g.State.TeaItemId = "nettle_tea";
         var r = OfflineProgress.Apply(g, 3600);
         long coins;
         r.Items.TryGetValue(ItemIds.Coins, out coins);

@@ -65,6 +65,15 @@ namespace Rovlem
         public const double TheftFailXp = 0.25;
         /// <summary>Hit roll skew (TheftDef.HitSkew): mastery 1 uses u^(1/3) (avg ~75% up the range), mastery 99 u^3 (~25%).</summary>
         public const double TheftHitSkew = 3.0;
+        /// <summary>Max Stature: base plus this per Thieving level (PlayerStature.Max).</summary>
+        public const int StatureBase = 90;
+        public const int StaturePerThievingLevel = 10;
+        /// <summary>Share of max Stature regained per second while thieving.</summary>
+        public const double StatureRegenPerSecond = 0.002;
+        /// <summary>Auto-drink tea when Stature falls below this share of max.</summary>
+        public const double TeaThreshold = 0.4;
+        /// <summary>Stun at 0 Stature (knocked out): Stature refills and the action carries on after it.</summary>
+        public const double KnockoutStunSeconds = 60;
 
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
         public const double PetXpBonus = 0.03;
