@@ -20,6 +20,9 @@ namespace Rovlem.Unity.UI
         readonly Button upgradesTab, sellTab;
         readonly VisualElement upgradesView, sellView;
         readonly VisualElement skillChips;
+        /// <summary>Portrait: the skill chips go in this sideways strip (one row) instead of wrapping.</summary>
+        readonly Carousel skillScroll;
+        bool portrait;
         readonly VisualElement upgradeBody;
         readonly VisualElement sellList;
         readonly Label sellSummary, sellTabValue;
@@ -119,6 +122,8 @@ namespace Rovlem.Unity.UI
                 skillChips.Add(chip);
             }
             upgradesView.Add(skillChips);
+            skillScroll = new Carousel("shop-skill-scroll");
+            skillScroll.SetHorizontal(true);
             // Tiles on the left, the selected upgrade in a column on the right (as the bank's item detail).
             var split = Ui.Div("shop-split");
             var scroll = new Carousel("panel-scroll", "shop-main");
@@ -204,7 +209,29 @@ namespace Rovlem.Unity.UI
             if (skillId != id) selectedId = null;
             skillId = id;
             upgradeStamp = 0;
-            foreach (var c in skillChips.Children()) c.EnableInClassList("selected", (string)c.userData == id);
+            foreach (var c in skillChips.Children())
+            {
+                bool on = (string)c.userData == id;
+                c.EnableInClassList("selected", on);
+                if (on && portrait) skillScroll.ScrollIntoView(c);
+            }
+        }
+
+        /// <summary>Portrait: the skill chips sit in a one-row sideways carousel. Landscape: they wrap.</summary>
+        public override void SetPortrait(bool p)
+        {
+            if (p == portrait) return;
+            portrait = p;
+            if (p)
+            {
+                skillScroll.Add(skillChips);
+                upgradesView.Insert(0, skillScroll);
+            }
+            else
+            {
+                upgradesView.Insert(0, skillChips);
+                skillScroll.RemoveFromHierarchy();
+            }
         }
 
         public override void Refresh()
