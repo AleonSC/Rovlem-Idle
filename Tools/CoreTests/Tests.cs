@@ -1910,7 +1910,7 @@ static class Tests
     static void WikiSearch()
     {
         var w = new Wiki(content);
-        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count;
+        int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count + 3; // 3 topics: Gathering, Processing, Combat
         foreach (var s in content.SkillList) expected += s.Nodes.Count;
         Check(w.Entries.Count == expected && w.Search("", 1000).Count == expected, "every thing has an entry");
         var e = First(w, "bronze bar");
@@ -2722,6 +2722,16 @@ static class Tests
         foreach (var m in content.MonsterList) add(WikiKind.Monster, m.Id, m.Name);
         foreach (var p in content.PetList) add(WikiKind.Pet, p.Id, p.Name);
         foreach (var u in content.UpgradeList) add(WikiKind.Upgrade, u.Id, u.Name);
+        // Topics: typing the term shows its topic page first, and the page lists that kind's skills.
+        foreach (var t in new[] { "Combat", "Processing", "Gathering" })
+        {
+            var found = w.Search(t.ToLowerInvariant());
+            Check(found.Count > 0 && found[0].Kind == WikiKind.Topic && found[0].Name == t, "wiki search '" + t + "' opens the topic first");
+            if (found.Count == 0 || found[0].Kind != WikiKind.Topic) continue;
+            var tp = w.Page(found[0], g);
+            Check(!string.IsNullOrEmpty(tp.Summary) && tp.Sections.Count >= 2 && tp.Sections[1].Lines.Count > 0, "topic page " + t + " has a summary and skills");
+            Check(found[0].SkillId != null, "topic " + t + " has an icon skill");
+        }
         foreach (var d in defs)
         {
             var e = w.Find(d.Key, d.Value.Key);
