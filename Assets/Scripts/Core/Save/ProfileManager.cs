@@ -167,13 +167,34 @@ namespace Rovlem.Save
         // ---------------- Export / import ----------------
 
         /// <summary>Prefix of an export code, so pasting anything else fails with a clear message.</summary>
-        public const string ExportPrefix = "ROVLEM1:";
+        public const string ExportPrefix = "ROVLEM2:";
+        /// <summary>Older codes: base64 JSON without compression. Still imported.</summary>
+        public const string LegacyPrefix = "ROVLEM1:";
 
-        /// <summary>The whole save as one line of text (prefix + base64 JSON) to copy somewhere safe.</summary>
+        /// <summary>The whole save as one line of text (prefix + base64 gzipped JSON) to copy somewhere safe.</summary>
         public static string Export(GameState state)
         {
-            var json = SaveSerializer.ToJson(state);
-            return ExportPrefix + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+            var bytes = System.Text.Encoding.UTF8.GetBytes(SaveSerializer.ToJson(state));
+            using (var mem = new System.IO.MemoryStream())
+            {
+                using (var gz = new System.IO.Compression.GZipStream(mem, System.IO.Compression.CompressionMode.Compress))
+                    gz.Write(bytes, 0, bytes.Length);
+                return ExportPrefix + Convert.ToBase64String(mem.ToArray());
+            }
+        }
+
+        static string DecodeExport(string code)
+        {
+            // Pasting can add line breaks or spaces inside the code; base64 never has them.
+            var sb = new System.Text.StringBuilder(code.Length);
+            foreach (char ch in code) if (!char.IsWhiteSpace(ch)) sb.Append(ch);
+            code = sb.ToString();
+            if (code.StartsWith(LegacyPrefix, StringComparison.Ordinal))
+                return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(LegacyPrefix.Length)));
+            var data = Convert.FromBase64String(code.Substring(ExportPrefix.Length));
+            using (var gz = new System.IO.Compression.GZipStream(new System.IO.MemoryStream(data), System.IO.Compression.CompressionMode.Decompress))
+            using (var reader = new System.IO.StreamReader(gz, System.Text.Encoding.UTF8))
+                return reader.ReadToEnd();
         }
 
         /// <summary>
@@ -185,12 +206,11 @@ namespace Rovlem.Save
         {
             if (!CanCreate) throw new InvalidOperationException("All " + MaxProfiles + " profile slots are in use. Delete one first.");
             code = (code ?? "").Trim();
-            if (!code.StartsWith(ExportPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
+            if (!code.StartsWith(ExportPrefix, StringComparison.Ordinal) && !code.StartsWith(LegacyPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
             GameState state;
             try
             {
-                var json = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(ExportPrefix.Length)));
-                state = SaveSerializer.FromJson(json);
+                state = SaveSerializer.FromJson(DecodeExport(code));
             }
             catch (SaveTooNewException) { throw new InvalidOperationException("This save code is from a newer version of Lemrov. Update the game to import it."); }
             catch (Exception) { state = null; }

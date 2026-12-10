@@ -19,6 +19,8 @@ namespace Rovlem.Unity.UI
         readonly Toasts toasts;
         readonly TextField importField;
         readonly Label importMsg;
+        /// <summary>A code taken by Paste. Long codes don't fit a text box, so the box only shows a preview of it.</summary>
+        string pastedCode, pastedPreview;
         Action refreshAll = () => { };
 
         public SettingsPanel(GameRunner runner, Toasts toasts) : base("panel", "settings-panel")
@@ -51,7 +53,7 @@ namespace Rovlem.Unity.UI
             Switch(prompts, "Ask before \"Sell all unlocked\"", "Click twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
 
             var save = Card(scroll, "Save");
-            save.Add(Ui.Text("Export copies this profile as one line of text. Keep it somewhere safe or move it to another device.", "dim", "small", "settings-help"));
+            save.Add(Ui.Text("Export copies this profile as one line of text (compressed). Keep it somewhere safe or move it to another device.", "dim", "small", "settings-help"));
             var exportRow = Ui.Div("row", "settings-row");
             exportRow.Add(Ui.Btn("Copy save code", Export, "btn-primary", "btn-small"));
             save.Add(exportRow);
@@ -60,7 +62,7 @@ namespace Rovlem.Unity.UI
             importField = new TextField { value = "" };
             importField.AddToClassList("settings-import");
             importRow.Add(importField);
-            importRow.Add(Ui.Btn("Paste", () => importField.value = GUIUtility.systemCopyBuffer ?? "", "btn-ghost", "btn-small"));
+            importRow.Add(Ui.Btn("Paste", Paste, "btn-ghost", "btn-small"));
             importRow.Add(Ui.Btn("Import", Import, "btn-secondary", "btn-small"));
             save.Add(importRow);
             importMsg = Ui.Text("", "small", "settings-msg");
@@ -176,12 +178,24 @@ namespace Rovlem.Unity.UI
             toasts.Show("Save code copied to the clipboard", "toast-info");
         }
 
+        void Paste()
+        {
+            pastedCode = (GUIUtility.systemCopyBuffer ?? "").Trim();
+            pastedPreview = pastedCode.Length <= 40 ? pastedCode
+                : pastedCode.Substring(0, 24) + "… (" + Format.Whole(pastedCode.Length) + " characters)";
+            importField.value = pastedPreview;
+            Ui.SetText(importMsg, "");
+        }
+
         void Import()
         {
+            // Use the pasted code unless the box was edited since (then a code typed or pasted by hand).
+            string code = pastedCode != null && importField.value == pastedPreview ? pastedCode : importField.value;
             try
             {
-                var state = runner.Profiles.Import(importField.value);
+                var state = runner.Profiles.Import(code);
                 importField.value = "";
+                pastedCode = pastedPreview = null;
                 Ui.SetText(importMsg, "Imported as \"" + state.ProfileName + "\". Opening it...");
                 importMsg.EnableInClassList("danger-text", false);
                 var id = state.ProfileId;
