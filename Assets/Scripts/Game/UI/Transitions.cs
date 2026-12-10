@@ -24,7 +24,7 @@ namespace Rovlem.Unity.UI
 
         // Splash
         const float SplashLength = 2.9f;
-        readonly VisualElement splash, splashBar, splashBarFill, splashTip;
+        readonly VisualElement splash, splashBar, splashBarFill;
         readonly List<VisualElement> letters = new List<VisualElement>();
         float splashStart = -1;
 
@@ -66,8 +66,6 @@ namespace Rovlem.Unity.UI
             splashBarFill = Ui.Div("splash-bar-fill");
             splashBar.Add(splashBarFill);
             center.Add(splashBar);
-            splashTip = Ui.Text("Stoking the forge…", "splash-tip");
-            center.Add(splashTip);
             splash.Add(center);
             splash.RegisterCallback<ClickEvent>(e => { if (splashStart >= 0) splashStart = Math.Min(splashStart, Time.unscaledTime - (SplashLength - 0.3f)); });
             Ui.Show(splash, false);
@@ -131,7 +129,6 @@ namespace Rovlem.Unity.UI
             }
             float bar = Clamp01((t - 0.9f) / 1.5f);
             splashBar.style.opacity = Clamp01((t - 0.8f) / 0.2f);
-            splashTip.style.opacity = Clamp01((t - 1.0f) / 0.35f);
             splashBarFill.style.width = Length.Percent(Mathf.Floor(bar * 12f) / 12f * 100f); // 12 blocky steps
             splash.style.opacity = 1f - Clamp01((t - (SplashLength - 0.4f)) / 0.4f);
             if (t >= SplashLength)
@@ -282,9 +279,11 @@ namespace Rovlem.Unity.UI
 
             var extras = new List<string>();
             if (r.Kills > 0) extras.Add(r.Kills + " monsters defeated");
-            long trips = 0;
-            foreach (var kv in r.ForemanTrips) trips += kv.Value;
-            if (trips > 0) extras.Add(Format.Whole(trips) + " foreman trips");
+            foreach (var kv in r.ForemanTrips)
+            {
+                var fs = c.Skill(kv.Key);
+                extras.Add(Format.Whole(kv.Value) + " " + (fs != null ? fs.Name.ToLowerInvariant() + " " + fs.ForemanWord : "foreman") + (kv.Value == 1 ? " trip" : " trips"));
+            }
             foreach (var p in r.Pets) extras.Add(p.Name + " joined you");
             foreach (var a in r.Achievements) extras.Add(a.Name);
             if (r.DailyTasks.Count > 0) extras.Add(r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done"));

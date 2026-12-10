@@ -6,8 +6,9 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Small "+3 Oak Logs" popups in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
-    /// item still on screen bumps its count and restarts its timer instead of adding a row.
+    /// Small "+3 Oak Logs (120)" popups (gained, then how many are banked) in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
+    /// item still on screen bumps its count and restarts its timer instead of adding a row. A panel with a spare
+    /// column (<see cref="IGainLane"/>, e.g. the shop under its Buy card) can host the rows instead: see <see cref="Dock"/>.
     /// </summary>
     public sealed class GainFeed : Panel
     {
@@ -18,6 +19,7 @@ namespace Rovlem.Unity.UI
         {
             public VisualElement El;
             public Label Count;
+            public Label Owned;
             public string ItemId;
             public long Total;
             public int Version; // bumped on every merge so older fade-outs don't fire
@@ -25,6 +27,9 @@ namespace Rovlem.Unity.UI
 
         readonly List<Row> live = new List<Row>();
         Game game;
+        VisualElement dock;        // the lane the rows sit in, or null for the Settings corner
+        VisualElement homeParent;  // where the feed lives when not docked
+        VisualElement homeBefore;  // its previous sibling there, so it goes back at the same depth
 
         public GainFeed() : base("gain-feed") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
 
@@ -67,6 +72,7 @@ namespace Rovlem.Unity.UI
             }
             row.Total += count;
             Ui.SetText(row.Count, "+" + Format.Compact(row.Total));
+            Ui.SetText(row.Owned, "(" + Format.Compact(game.State.Bank.Count(itemId)) + ")");
             int v = ++row.Version;
             var r0 = row;
             UiRoot.After(Lifetime, () => { if (r0.Version == v) r0.El.RemoveFromClassList("gain-in"); });
@@ -86,16 +92,47 @@ namespace Rovlem.Unity.UI
             var count = Ui.Text("", "gain-count");
             el.Add(count);
             el.Add(Ui.Text(item != null ? item.Name : itemId, "gain-name"));
-            return new Row { El = el, Count = count, ItemId = itemId };
+            var owned = Ui.Text("", "gain-owned");
+            el.Add(owned);
+            return new Row { El = el, Count = count, Owned = owned, ItemId = itemId };
         }
 
-        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr" };
+        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr", "gain-r" }; // as Settings.GainPopupCorners
 
-        /// <summary>Follows the corner chosen in Settings.</summary>
+        /// <summary>Follows the corner chosen in Settings (unless docked in a panel's lane).</summary>
         public override void Refresh()
         {
             int c = Settings.GainPopupCorner;
-            for (int i = 0; i < CornerClasses.Length; i++) Root.EnableInClassList(CornerClasses[i], i == c);
+            for (int i = 0; i < CornerClasses.Length; i++) Root.EnableInClassList(CornerClasses[i], dock == null && i == c);
+            Root.EnableInClassList("gain-docked", dock != null);
         }
+
+        /// <summary>Show the rows inside <paramref name="lane"/> (a panel's spare column), or back in the Settings corner
+        /// when null. Cheap when nothing changed, so it can be called every frame.</summary>
+        public void Dock(VisualElement lane)
+        {
+            if (lane == dock) return;
+            if (dock == null)
+            {
+                homeParent = Root.parent;
+                int i = homeParent != null ? homeParent.IndexOf(Root) : -1;
+                homeBefore = i > 0 ? homeParent[i - 1] : null;
+            }
+            dock = lane;
+            if (lane != null) lane.Add(Root);
+            else if (homeParent != null)
+            {
+                int i = homeBefore != null ? homeParent.IndexOf(homeBefore) : -1;
+                homeParent.Insert(i + 1, Root);
+            }
+            Refresh();
+        }
+    }
+
+    /// <summary>A panel with room for the item pop-ups (<see cref="GainFeed.Dock"/>).</summary>
+    public interface IGainLane
+    {
+        /// <summary>The element to show them in right now, or null for the usual corner.</summary>
+        VisualElement GainLane { get; }
     }
 }

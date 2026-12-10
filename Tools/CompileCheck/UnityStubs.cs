@@ -27,6 +27,7 @@ namespace UnityEngine
         public float r, g, b, a;
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public static Color Lerp(Color x, Color y, float t) { return x; }
+        public static Color black;
     }
     public struct Vector2Int { public Vector2Int(int x, int y) { } }
     public enum FilterMode { Point, Bilinear, Trilinear }
@@ -39,8 +40,10 @@ namespace UnityEngine
     }
     public class Texture2D : Texture { }
     public class Behaviour : Component { public bool enabled; }
+    public enum CameraClearFlags { Skybox, SolidColor, Depth, Nothing }
+    public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
     public class MonoBehaviour : Behaviour { }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -270,5 +273,55 @@ namespace UnityEditor
         public string assetPath;
         public AssetImporter assetImporter;
         public virtual uint GetVersion() { return 0; }
+    }
+}
+
+namespace UnityEngine.SceneManagement
+{
+    public struct Scene { }
+}
+
+namespace UnityEditor
+{
+    public sealed class MenuItem : System.Attribute { public MenuItem(string path) { } }
+    public static class EditorApplication { public static void Exit(int code) { } }
+    public enum BuildTarget { WebGL, Android, iOS }
+    [System.Flags] public enum BuildOptions { None = 0 }
+    public struct BuildPlayerOptions
+    {
+        public string[] scenes; public string locationPathName; public BuildTarget target; public BuildOptions options;
+    }
+    public static class BuildPipeline
+    {
+        public static Build.Reporting.BuildReport BuildPlayer(BuildPlayerOptions o) { return null; }
+    }
+    public enum WebGLCompressionFormat { Brotli, Gzip, Disabled }
+    public static class PlayerSettings
+    {
+        public static string companyName, productName, bundleVersion;
+        public static class WebGL
+        {
+            public static string template;
+            public static WebGLCompressionFormat compressionFormat;
+            public static bool nameFilesAsHashes;
+        }
+    }
+}
+
+namespace UnityEditor.Build.Reporting
+{
+    public enum BuildResult { Unknown, Succeeded, Failed, Cancelled }
+    public struct BuildSummary { public BuildResult result; public int totalErrors; }
+    public class BuildReport { public BuildSummary summary; }
+}
+
+namespace UnityEditor.SceneManagement
+{
+    public enum NewSceneSetup { EmptyScene, DefaultGameObjects }
+    public enum NewSceneMode { Single, Additive }
+    public static class EditorSceneManager
+    {
+        public static UnityEngine.SceneManagement.Scene NewScene(NewSceneSetup s, NewSceneMode m) { return default(UnityEngine.SceneManagement.Scene); }
+        public static bool SaveScene(UnityEngine.SceneManagement.Scene s, string path) { return true; }
     }
 }

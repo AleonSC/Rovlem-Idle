@@ -194,6 +194,18 @@ namespace Rovlem.Unity.UI
             {
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) menuWindow.Close();
             });
+            // Portrait: phone keyboards often send no Enter, so the menu would stay over the results. Tapping the
+            // box instead closes the menu and types in the wiki's own search box.
+            searchBox.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (!portrait) return;
+                e.StopPropagation();
+                menuWindow.Close();
+                Select(WikiKey);
+                ((WikiPanel)panels[WikiKey]).FocusSearch(topSearch.value);
+                topSearch.value = "";
+                lastTopSearch = "";
+            }, TrickleDown.TrickleDown);
             HoverCard.Hint(searchBox, "Search the wiki");
             searchBox.Add(topSearch);
             top.Add(searchBox);
@@ -358,6 +370,7 @@ namespace Rovlem.Unity.UI
             HoverCard.Bind(g);
             dev.Bind(g);
             gainFeed.Bind(g);
+            gainFeed.Dock(null); // before the panels holding its lane are thrown away
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
             shown = null;
@@ -524,7 +537,7 @@ namespace Rovlem.Unity.UI
             if (!panels.TryGetValue(key, out p))
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
-                else if (key == CombatKey) p = new CombatPanel(game, toasts);
+                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(sl); });
                 else if (key == ShopKey) p = new ShopPanel(game, toasts);
                 else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
@@ -748,6 +761,8 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             achievementFx.Tick();
+            var lane = shown as IGainLane;
+            gainFeed.Dock(lane != null && Settings.GainPopupCorner == Settings.GainRightSide ? lane.GainLane : null); // a panel's lane is the right side there
             if (game == null) return;
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);

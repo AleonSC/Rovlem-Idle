@@ -268,7 +268,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* ---------------- Profile screen ---------------- */
 /* Full-screen backdrop (the activity scene or a Background cosmetic), darkened on the left by a fade. Left column:
-   wordmark, save slots, the selected adventurer's card. Right: the adventurer, large (ProfileScreen sizes them). */
+   wordmark, save slots (the selected one is the adventurer's card). Right: the adventurer, large (ProfileScreen sizes them). */
 
 .profile-screen { background-color: var(--bg-deep); }
 /* Cosmetic backdrop: ProfileScreen puts the picked background's ".bg-swatch.<id>" (Background cosmetics, below) on
@@ -310,7 +310,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .brand { align-items: flex-start; margin-bottom: 40px; flex-shrink: 0; }
 .brand-title { width: 455px; height: 80px; background-image: resource("Art/Ui/title_wordmark"); }
 .hero-spacer { display: none; flex-shrink: 0; }
-.slots-title { font-size: 13px; -unity-font-style: bold; color: var(--gold); letter-spacing: 4px; margin: 0 0 12px 2px; flex-shrink: 0; }
 .slots-scroll { flex-grow: 1; flex-shrink: 1; }
 .slot {
     flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px; min-height: 68px;
@@ -327,7 +326,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .slot-sprite { width: 40px; height: 40px; }
 .slot-info { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .slot-name { font-size: 16px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-.slot-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 .slot-delete { font-size: 14px; color: var(--text-ghost); padding: 6px 8px; border-radius: 6px; }
 .slot-delete:hover { color: var(--danger-bright); background-color: var(--danger-wash); }
 .slot-confirm { flex-direction: row; align-items: center; }
@@ -340,29 +338,22 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .slot-new .slot-delete { margin-left: 6px; }
 .slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
 .slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 0; }
-.slot-new-closed { justify-content: center; min-height: 60px; background-color: rgba(0, 0, 0, 0); border-color: var(--gold-dark); }
-.slot-new-closed:hover { border-color: var(--gold); background-color: var(--scrim-panel); }
-.slot-new-label { font-size: 15px; -unity-font-style: bold; color: var(--gold); letter-spacing: 3px; }
-
-/* The selected adventurer's card, at the bottom of the column. */
-.hero-card {
-    flex-shrink: 0; margin-top: 16px; padding: 24px 28px 18px 28px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border-light); border-radius: 12px;
-}
-.hero-name { font-size: 44px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
-.hero-level { font-size: 16px; color: var(--gold); letter-spacing: 2px; margin: 4px 0 14px 2px; }
-.hero-skills { flex-direction: row; margin-bottom: 14px; }
-.hero-skill {
-    flex-direction: row; align-items: center; margin-right: 8px; padding: 4px 9px 4px 4px;
-    background-color: var(--scrim-panel); border-width: 1px; border-color: var(--border); border-radius: 6px;
-}
-.hero-skill-icon { width: 24px; height: 24px; margin-right: 5px; }
-.hero-skill-level { font-size: 13px; -unity-font-style: bold; color: var(--text); }
-.hero-activity { flex-direction: row; align-items: center; margin-bottom: 18px; }
-.hero-activity-icon { width: 20px; height: 20px; margin-right: 8px; }
-.hero-activity-text { font-size: 14px; color: var(--text-dim); }
+.slot-level { font-size: 14px; color: var(--text-dim); margin-left: 10px; flex-shrink: 0; }
+/* The selected adventurer's slot grows into the card: portrait, name and level, ✕, then Continue. */
+.slot.slot-hero { flex-direction: column; align-items: stretch; padding: 20px 22px 22px 22px; border-left-width: 1px; }
+.slot.slot-hero:hover { border-color: var(--gold); }
+.slot-hero-head { flex-direction: row; align-items: center; margin-bottom: 18px; }
+.slot-hero .slot-portrait { width: 72px; height: 72px; margin-right: 16px; }
+.slot-hero .slot-sprite { width: 64px; height: 64px; }
+.slot-hero .slot-delete { align-self: flex-start; }
+.slot-hero-name { font-size: 32px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.slot-hero-level { font-size: 15px; -unity-font-style: bold; color: var(--gold); margin-top: 2px; }
+.slot.slot-hero.confirming .slot-confirm { margin-top: 0; padding-left: 0; }
+/* A free save place: faded, a "+" in the middle. */
+.slot-empty { justify-content: center; min-height: 60px; opacity: 0.5; background-color: rgba(0, 0, 0, 0); border-color: var(--border-light); }
+.slot-empty:hover { opacity: 1; border-color: var(--gold-dark); background-color: var(--scrim-panel); }
+.slot-empty-plus { font-size: 26px; color: var(--gold); -unity-text-align: middle-center; }
 .btn.hero-continue { margin: 0; height: 60px; font-size: 22px; letter-spacing: 5px; border-radius: 8px; }
-.hero-stat { font-size: 13px; color: var(--text-faint); margin-top: 10px; -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 /* Narrow landscape (4:3, 5:4; UiRoot sets .narrow): a slimmer column and wordmark. */
 .narrow .profile-left { width: 540px; padding: 40px 28px 40px 40px; }
 .narrow .brand-title { width: 364px; height: 64px; }
@@ -392,7 +383,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splash-glyph-6 { background-image: resource("Art/Ui/title_glyph_6"); width: 54px; }
 .splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
 .splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
-.splash-tip { font-size: 13px; color: var(--text-dim); margin-top: 14px; opacity: 0; }
 
 /* Keep doors: each half shows its part of one full-width wall; an iron band with rivets runs down each inner edge,
    and the two meet as the seam (a dark gap between gold-rimmed bands). */
@@ -800,6 +790,29 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
+/* Fold button (top-right of the art) and the folded card: one row of small art, name and time / xp. */
+.node-tools { justify-content: flex-end; margin: 0 14px 8px 0; }
+.node-fold {
+    position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
+    align-items: center; justify-content: center;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-light); border-radius: 6px;
+}
+.node-fold:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
+.node-fold-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
+.node-card.folded { flex-direction: row; align-items: center; }
+.node-card.folded .node-fold { position: relative; top: 0; right: 0; margin-right: 8px; flex-shrink: 0; }
+.node-card.folded .node-fold-icon { rotate: 180deg; }
+.node-card.folded .node-art {
+    width: 48px; height: 48px; margin: 6px; flex-shrink: 0;
+    border-bottom-width: 2px; border-radius: 6px;
+}
+.node-card.folded .level-badge { left: 1px; top: 1px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
+.node-card.folded .node-body { flex-grow: 1; flex-shrink: 1; padding: 6px 8px 6px 0; }
+.node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
+.node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
+.node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
+.node-card.folded .mastery-bar { display: none; }
+
 .node-card .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;
     -unity-text-align: middle-center;
@@ -966,7 +979,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-dealt { color: var(--gold-bright); }
 .splat-taken { color: var(--danger-bright); }
 .splat-miss { color: var(--text-dim); font-size: 16px; }
-.combat-settings { max-width: 620px; }
+/* Combat: food + equipment column on the left, styles + skill trees on the right */
+.combat-cols { flex-direction: row; align-items: flex-start; }
+.combat-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 620px; margin-right: 14px; }
+.combat-col:last-child { margin-right: 0; }
 .settings-row { margin: 4px 0; }
 /* Scoped: the Settings panel has its own .settings-label (no fixed width). */
 .combat-settings .settings-label { width: 60px; }
@@ -1002,7 +1018,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .area-lock { color: var(--danger-light); margin-top: 2px; }
 
 /* Combat styles: a chip per style (gold = the one your weapon uses), with unspent skill points in a gold dot */
-.style-card { max-width: 620px; }
 .style-chips { margin: 8px 0 0 0; }
 .style-chip { padding-right: 10px; }
 .style-points {
@@ -1012,24 +1027,11 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .splat-crit { font-size: 26px; color: var(--gold-bright); }
 
-/* Equipment: one box per slot; gold edge when the bank has something better for it */
-.gear-card { max-width: 620px; }
+/* Equipment: the gear window's body layout (.loadout-doll); gold edge when the bank has something better */
 .gear-head { align-items: center; margin-bottom: 8px; }
 .gear-head .header-col { flex-grow: 1; }
-.gear-slots { flex-direction: row; flex-wrap: wrap; }
-.gear-slot {
-    width: 104px; height: 104px; margin: 0 8px 8px 0; padding: 6px;
-    border-radius: 10px; border-width: 1px; border-color: var(--border);
-    background-color: var(--well);
-    align-items: center; justify-content: center;
-}
-.gear-slot:hover { background-color: var(--panel-hover); border-color: var(--border-light); }
-.gear-slot.empty { border-color: var(--border-dark); }
-.gear-slot.upgrade { border-color: var(--gold); }
 .gear-slot-empty { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
-.gear-slot-name { margin-top: 4px; -unity-text-align: middle-center; white-space: normal; }
-.gear-slot.empty .gear-slot-name { color: var(--text-dim); }
-.gear-hint { margin-top: 2px; }
+.gear-hint { margin-top: 2px; white-space: normal; }
 
 /* ---------------- Collection: pets, completion, statistics ---------------- */
 
@@ -1072,7 +1074,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .stat-cell-name > .inline-icon { display: none; }
 .portrait .stat-table-head .stat-cell { font-size: 10px; letter-spacing: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
-.portrait .gear-slot { width: 30%; }
 
 /* ---------------- Toasts ---------------- */
 
@@ -1096,19 +1097,25 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .gain-br { right: 330px; bottom: 14px; align-items: flex-end; justify-content: flex-end; }
 .gain-tl { left: 244px; top: 76px; align-items: flex-start; }
 .gain-tr { right: 18px; top: 76px; align-items: flex-end; }
+/* Right side (default): the bottom of the content's right-hand column, where the shop's pop-up lane is. */
+.gain-feed.gain-r { right: 24px; bottom: 14px; width: 260px; align-items: stretch; justify-content: flex-end; }
 .gain-row {
     flex-direction: row; align-items: center;
     margin-top: 3px; padding: 1px 8px 1px 2px;
-    background-color: rgba(0, 0, 0, 0.55); border-radius: 6px;
+    background-color: var(--panel); border-radius: 6px;
+    border-width: 1px; border-color: var(--border-light);
     opacity: 0; translate: -24px 0; scale: 1 1;
     transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
 }
-.gain-br .gain-row, .gain-tr .gain-row { translate: 24px 0; }
+.gain-br .gain-row, .gain-tr .gain-row, .gain-r .gain-row, .gain-docked .gain-row { translate: 24px 0; }
+/* Docked in a panel's lane (shop): fills it, newest at the bottom, rows full width. */
+.gain-feed.gain-docked { position: relative; width: auto; flex-grow: 1; align-items: stretch; justify-content: flex-end; }
 .gain-feed .gain-row.gain-in { opacity: 1; translate: 0 0; }
 .gain-bump { scale: 1.12 1.12; }
 .gain-row > .icon-small { margin-right: 4px; flex-shrink: 0; }
 .gain-count { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-right: 4px; }
 .gain-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gain-owned { font-size: 12px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
 /* Level-up toast (Toasts.ShowLevelUp): icon pops with a glint, the number flips old -> new, the bar fills. */
 .toast-levelup { padding: 10px 14px; border-color: var(--gold-dark); background-color: var(--panel-2); }
 .lvl-icon {
@@ -1175,6 +1182,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .report-item.used .report-count { color: var(--danger-light); }
 .report-line { margin-top: 8px; }
 .report-pet > Label { margin-left: 10px; }
+.report-foreman-items { margin: 0 0 6px 22px; font-size: 12px; white-space: normal; }
 .modal-ok { align-self: center; margin: 0; padding: 9px 40px; font-size: 16px; }
 
 /* Popup (UiKit Popup.Open) */
@@ -1253,13 +1261,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .hero-spacer { display: flex; height: 30%; }
 .portrait .hero-stage { left: 4%; right: 4%; top: 108px; bottom: auto; height: 30%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }
-.portrait .hero-card { padding: 16px 18px 12px 18px; align-items: center; }
-.portrait .hero-name { font-size: 26px; }
-.portrait .hero-level { margin: 2px 0 10px 0; font-size: 13px; }
-.portrait .hero-skills { margin-bottom: 10px; }
-.portrait .hero-activity { margin-bottom: 12px; }
+.portrait .slot-hero-name { font-size: 24px; }
 .portrait .btn.hero-continue { align-self: stretch; height: 48px; font-size: 18px; }
-.portrait .hero-stat { white-space: normal; margin-top: 6px; }
 .portrait .splash-letter { height: 48px; margin-right: 3px; }
 .portrait .splash-glyph-0 { width: 33px; }
 .portrait .splash-glyph-1 { width: 33px; }
@@ -1270,7 +1273,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .splash-glyph-6 { width: 27px; }
 .portrait .splash-bar { width: 240px; }
 .portrait .door-info { width: 92%; left: 4%; margin-left: 0; }
-/* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a compact hero so ~3 slots show. */
 /* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a smaller adventurer so ~3 slots show. */
 .portrait.short-screen .profile-left { padding-top: 44px; }
 .portrait.short-screen .brand-title { width: 182px; height: 32px; }
@@ -1278,9 +1280,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait.short-screen .hero-stage { top: 80px; height: 22%; }
 .portrait.short-screen .menu-scene { height: 36%; }
 .portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
-.portrait.short-screen .hero-name { font-size: 22px; }
-.portrait.short-screen .hero-skills { margin-bottom: 6px; }
-.portrait.short-screen .hero-activity { margin-bottom: 8px; }
+.portrait.short-screen .slot-hero-name { font-size: 20px; }
 .portrait.short-screen .btn.hero-continue { height: 40px; font-size: 16px; }
 /* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, coins, ☰), bottom tabs
    instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
@@ -1325,11 +1325,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-plate { width: 140px; }
+.portrait .combat-cols { flex-direction: column; align-items: stretch; }
+.portrait .combat-col { max-width: none; margin-right: 0; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
 .portrait .gain-tl { left: 8px; top: 72px; }
 .portrait .gain-tr { right: 8px; top: 72px; }
+.portrait .gain-feed.gain-r { right: 8px; bottom: 82px; width: 190px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
 .coin-box {
@@ -1378,6 +1381,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tab-label { font-size: 20px; -unity-font-style: bold; color: var(--text); }
 .shop-tab-sub { font-size: 13px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
+/* Portrait: the skill chips are one sideways-scrolling row (ShopPanel.SetPortrait), not three wrapped rows. */
+.shop-skill-scroll { height: 44px; flex-shrink: 0; margin: 0 0 8px 0; }
+.shop-skill-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
+.shop-skill-scroll .chip { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
 .portrait .shop-tab-icon { width: 28px; height: 28px; margin-right: 8px; }
 .portrait .shop-tab-label { font-size: 16px; }
 .app.portrait .btn.shop-tab { padding: 8px 10px; }
@@ -1472,8 +1479,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* The selected upgrade: a column right of the strips, as the bank's item detail. */
 .shop-split { flex-grow: 1; flex-direction: row; }
 .shop-main { flex-shrink: 1; }
+/* Right column: the detail card, then a lane the item pop-ups dock into (GainFeed.Dock) so they never cover the
+   strips. Its bottom lines up with the strips' bottom. */
+.shop-side { width: 260px; flex-shrink: 0; margin-left: 8px; }
+.shop-gain-lane { flex-grow: 1; justify-content: flex-end; padding-top: 8px; overflow: hidden; }
 .shop-detail {
-    width: 260px; flex-shrink: 0; margin: 0 0 20px 8px; padding: 16px 14px; align-items: stretch;
+    flex-shrink: 0; margin: 0; padding: 16px 14px; align-items: stretch;
     border-width: 2px; border-color: var(--gold-dark);
 }
 .shop-detail-icon { width: 96px; height: 96px; flex-shrink: 0; align-self: center; margin-bottom: 10px; }
@@ -1492,8 +1503,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-strip.single { flex-direction: row; align-items: center; padding: 8px 16px; }
 .portrait .shop-strip.single .shop-strip-head { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
 .portrait .shop-split { flex-direction: column; }
-.portrait .shop-detail { width: auto; margin: 8px 0 12px 0; }
-.portrait .shop-detail-icon { width: 64px; height: 64px; }
+.portrait .shop-side { width: auto; margin-left: 0; }
+.portrait .shop-gain-lane { display: none; }
+/* Portrait: one compact row (icon · name/description · buy) so the tiles above keep the space. */
+.portrait .shop-detail { width: auto; margin: 6px 0 8px 0; padding: 8px 12px; flex-direction: row; align-items: center; }
+.portrait .shop-detail-icon { width: 48px; height: 48px; margin: 0 10px 0 0; }
+.portrait .shop-detail-col { flex-grow: 1; flex-shrink: 1; margin: 0 10px 0 0; }
+.portrait .shop-detail-col .h2 { -unity-text-align: middle-left; font-size: 16px; }
+.portrait .shop-detail-col .dim { margin-top: 2px; }
+.portrait .shop-detail .upgrade-mats { margin-top: 4px; }
+.portrait .shop-detail .buy-wrap { align-self: center; flex-shrink: 0; }
+.portrait .shop-detail-buy { padding: 8px 12px; font-size: 14px; }
+.portrait .shop-detail-status { flex-shrink: 0; }
 /* Wraps a Buy button so its hint (why it can't be bought) still shows while the button is disabled. */
 .buy-wrap { align-self: flex-start; }
 .shop-detail .buy-wrap { align-self: stretch; }
@@ -1653,7 +1674,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Title centred, with the time / xp box centred under it. */
 .node-title-row { flex-direction: column; align-items: center; }
 .node-title-row > .node-title { white-space: normal; -unity-text-align: middle-center; margin-bottom: 4px; }
-.node-art > .queue-add { position: absolute; top: 6px; right: 6px; }
+.node-art > .queue-add { position: absolute; top: 6px; right: 38px; }
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
 .queue-add:hover { opacity: 1; }
 
@@ -2406,22 +2427,31 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .nav-tile .nav-level { min-height: 14px; }
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; }
 
-/* ---- Portrait skill panel: the hint goes in the About box; ranks and foreman fold to one line ---- */
+/* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
 .portrait .skill-hint { display: none; }
 .about-box.open .about-hint { display: none; }
 .portrait .about-box.open .about-hint { display: flex; }
 .portrait .about-box { margin-bottom: 8px; }
-.portrait .work-scene { margin-bottom: 8px; }
-.fold-caret { display: none; }
-.portrait .fold-caret { display: flex; margin-right: 6px; }
+.fold-caret { margin-right: 6px; }
 .rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
-.rank-head { display: none; align-items: center; }
-.portrait .rank-head { display: flex; }
+.rank-head { align-items: center; }
+.rank-head:hover .rank-summary, .foreman-col:hover .card-title { color: var(--gold-bright); }
 .rank-summary { flex-shrink: 1; color: var(--text-dim); }
 .rank-bar.ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
-.portrait .rank-bar.ready { border-color: var(--gold); }
-.portrait .rank-body { display: none; margin-top: 6px; }
-.portrait .rank-bar.open .rank-body { display: flex; }
-.portrait .rank-bar, .portrait .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; }
-.portrait .foreman-nodes, .portrait .foreman-home { display: none; }
-.portrait .foreman-bar.open .foreman-nodes, .portrait .foreman-bar.open .foreman-home { display: flex; }
+.rank-bar.ready { border-color: var(--gold); }
+.rank-body { display: none; margin-top: 6px; }
+.rank-bar.open .rank-body { display: flex; }
+.rank-bar, .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; }
+.work-scene { margin-bottom: 8px; }
+.foreman-nodes, .foreman-home { display: none; }
+.foreman-bar.open .foreman-nodes, .foreman-bar.open .foreman-home { display: flex; }
+/* Folded, the foreman is one line like the rank head: caret, title, status. Open shows the icon and picks. */
+.foreman-bar .foreman-icon { display: none; }
+.foreman-bar.open .foreman-icon { display: flex; }
+.foreman-bar .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; margin: 0; flex-direction: row; align-items: center; }
+.foreman-bar.open .foreman-col { width: 220px; flex-grow: 0; flex-shrink: 0; margin: 0 12px; flex-direction: column; align-items: stretch; }
+.foreman-bar .card-title { font-size: 12px; margin-bottom: 0; }
+.foreman-bar.open .card-title { font-size: 15px; margin-bottom: 2px; }
+.foreman-bar .foreman-status { margin-top: 0; margin-left: 10px; flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foreman-bar.open .foreman-status { margin-top: 2px; margin-left: 0; white-space: normal; }
+.portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; }

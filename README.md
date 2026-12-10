@@ -6,6 +6,14 @@ Idle game with skills, mastery, a shared bank, idle combat and offline progress.
 Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns the runner and the UI
 (profile picker → skills, combat, bank, welcome-back report). Saves are in `Application.persistentDataPath/saves`.
 
+## Play on a phone
+`.github/workflows/webgl.yml` builds the browser version (`Rovlem/Build WebGL`, `Editor/WebGLBuild.cs`) on every
+push to `main` and publishes it to GitHub Pages: https://aleonsc.github.io/Rovlem-Idle/. On the phone, open the link
+and use "Add to Home Screen"; it updates itself (the new build shows after a relaunch or two). Saves stay in the
+browser (IndexedDB, flushed after each save by `WebSaveSync`).
+One-time setup: repository secrets `UNITY_EMAIL`, `UNITY_PASSWORD` and `UNITY_LICENSE` (a Personal license file,
+see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
+
 ## Layout
 | Path | What |
 |---|---|
@@ -27,9 +35,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel` (+ `CombatScene`, the animated fight), `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `GearDoll` the body-layout gear slots shared with `CombatPanel`, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel` (+ `CombatScene`, the animated fight), `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
-| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
+| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `WebGLBuild` (browser build for CI). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
 | `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 

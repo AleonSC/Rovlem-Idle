@@ -96,6 +96,15 @@ namespace Rovlem.Unity.UI
             // Portrait shows this inside the About box instead, to save a line.
             Root.Add(Ui.Text(hint, "hint", "skill-hint"));
 
+            // "Fold all / Unfold all" for the cards' own fold buttons (NodeCard.SetFolded).
+            if (skill.Nodes.Count > 0)
+            {
+                var tools = Ui.Div("row", "node-tools");
+                tools.Add(Ui.Btn("Fold all", () => { foreach (var c in cards) c.SetFolded(true); }, "btn-ghost", "btn-small"));
+                tools.Add(Ui.Btn("Unfold all", () => { foreach (var c in cards) c.SetFolded(false); }, "btn-ghost", "btn-small"));
+                Root.Add(tools);
+            }
+
             var scroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -330,6 +339,7 @@ namespace Rovlem.Unity.UI
             readonly VisualElement sprite;
             readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
+            readonly string foldKey;
             string lockReason; // null = unlocked (Game.NodeLockReason: level, and rank for skills with ranks)
             bool lockKnown;
 
@@ -463,6 +473,35 @@ namespace Rovlem.Unity.UI
 
                 lockText = Ui.Text("", "lock-text");
                 Root.Add(lockText);
+
+                // Fold button: a folded card is one short row (small art, name, time / xp); the choice is saved per node.
+                // Last child, so in the folded row it sits at the right end; open, USS pins it to the art's corner.
+                var fold = Ui.Div("node-fold");
+                fold.Add(Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "^", "node-fold-icon"));
+                HoverCard.Hint(fold, "Fold or unfold this card");
+                fold.RegisterCallback<ClickEvent>(e =>
+                {
+                    e.StopPropagation(); // folding shouldn't start/stop the card's action
+                    SetFolded(!Root.ClassListContains("folded"));
+                });
+                Root.Add(fold);
+                foldKey = "fold.node/" + node.Id;
+                ApplyFolded(!Settings.IsOpen(foldKey, true));
+            }
+
+            public void SetFolded(bool folded)
+            {
+                ApplyFolded(folded);
+                Settings.SetOpen(foldKey, !folded);
+            }
+
+            void ApplyFolded(bool folded)
+            {
+                Root.EnableInClassList("folded", folded);
+                // The sprite's size is inline (Art.Sprite), so USS can't shrink it.
+                int px = folded ? Art.Px1 : Art.Px3;
+                sprite.style.width = px;
+                sprite.style.height = px;
             }
 
             /// <summary>Chop/strike wobble, on every completed action and click.</summary>

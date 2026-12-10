@@ -265,8 +265,26 @@ namespace Rovlem.Unity.UI
                 foreach (var t in r.DailyTasks) body.Add(Ui.Text(t.Describe(c), "report-line", "good-text"));
             }
             if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
-            foreach (var kv in r.ForemanTrips)
-                body.Add(Ui.Text(c.Skill(kv.Key).Name + " " + c.Skill(kv.Key).ForemanWord + ": " + Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips"), "report-line"));
+            if (r.ForemanTrips.Count > 0)
+            {
+                var titles = new List<string>();
+                foreach (var k in r.ForemanTrips.Keys)
+                    if (!titles.Contains(c.Skill(k).ForemanTitle)) titles.Add(c.Skill(k).ForemanTitle);
+                body.Add(Ui.Text(string.Join(" & ", titles.ToArray()) + " (items only, no xp)", "modal-section"));
+                foreach (var kv in r.ForemanTrips)
+                {
+                    var skill = c.Skill(kv.Key);
+                    var row = Ui.Div("report-row", "report-foreman");
+                    var dot = Ui.Div("dot");
+                    dot.style.backgroundColor = Theme.Skill(kv.Key);
+                    row.Add(dot);
+                    row.Add(Ui.Text(skill.Name + " " + skill.ForemanWord, "report-name"));
+                    row.Add(Ui.Text(Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips") + ForemanWhere(c, r, kv.Key), "dim"));
+                    body.Add(row);
+                    string got = ForemanGot(c, r, kv.Key);
+                    if (got != null) body.Add(Ui.Text(got, "report-foreman-items", "good-text"));
+                }
+            }
             if (r.Items.Count > 0)
             {
                 body.Add(Ui.Text("Items", "modal-section"));
@@ -284,6 +302,33 @@ namespace Rovlem.Unity.UI
                 }
                 body.Add(grid);
             }
+        }
+        /// <summary>" at Oak Tree" (or " at Oak Tree, Willow Tree" if the foreman was moved), "" if unknown.</summary>
+        static string ForemanWhere(GameContent c, OfflineReport r, string skillId)
+        {
+            Dictionary<string, long> nodes;
+            if (!r.ForemanNodes.TryGetValue(skillId, out nodes) || nodes.Count == 0) return "";
+            var names = new List<string>();
+            foreach (var n in nodes.Keys)
+            {
+                var node = c.Node(skillId, n);
+                names.Add(node != null ? node.Name : n);
+            }
+            return " at " + string.Join(", ", names.ToArray());
+        }
+
+        /// <summary>"Brought back +612 Logs, +3 Bird Nest", or null if nothing.</summary>
+        static string ForemanGot(GameContent c, OfflineReport r, string skillId)
+        {
+            Dictionary<string, long> items;
+            if (!r.ForemanItems.TryGetValue(skillId, out items) || items.Count == 0) return null;
+            var parts = new List<string>();
+            foreach (var kv in items)
+            {
+                var item = c.Item(kv.Key);
+                parts.Add("+" + Format.Compact(kv.Value) + " " + (item != null ? item.Name : kv.Key));
+            }
+            return "Brought back " + string.Join(", ", parts.ToArray());
         }
     }
 

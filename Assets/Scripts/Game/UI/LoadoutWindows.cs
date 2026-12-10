@@ -66,8 +66,7 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Gear window (top-bar breastplate): the slots laid out like a body (head, cape/amulet/ammo, weapon/body/shield,
-    /// pocket/legs/pocket, gloves/boots/ring; gold edge when the bank has better),
+    /// Gear window (top-bar breastplate): the slots laid out like a body (<see cref="GearDoll"/>),
     /// and for the picked slot what you wear plus every bank item that fits it, with Equip / Take off.
     /// Rules are in <see cref="Game.Equip"/> and <see cref="Gear"/>.
     /// </summary>
@@ -75,28 +74,9 @@ namespace Rovlem.Unity.UI
     {
         readonly Game game;
         readonly Toasts toasts;
-        readonly VisualElement doll, list;
-        readonly Dictionary<EquipSlot, VisualElement> cells = new Dictionary<EquipSlot, VisualElement>();
+        readonly GearDoll doll;
+        readonly VisualElement list;
 
-        /// <summary>Where each slot sits on the 3-wide body grid (null = gap).</summary>
-        static readonly EquipSlot?[][] Layout =
-        {
-            new EquipSlot?[] { null, EquipSlot.Head, null },
-            new EquipSlot?[] { EquipSlot.Cape, EquipSlot.Amulet, EquipSlot.Ammo },
-            new EquipSlot?[] { EquipSlot.Weapon, EquipSlot.Body, EquipSlot.Shield },
-            new EquipSlot?[] { EquipSlot.Pocket, EquipSlot.Legs, EquipSlot.Pocket2 },
-            new EquipSlot?[] { EquipSlot.Gloves, EquipSlot.Boots, EquipSlot.Ring },
-        };
-
-        /// <summary>Connector lines: HLinks[row][i] joins cells i and i+1; VLinks[row][col] joins that row to the next.</summary>
-        static readonly bool[][] HLinks =
-        {
-            new[] { false, false }, new[] { true, true }, new[] { true, true }, new[] { false, false }, new[] { false, false },
-        };
-        static readonly bool[][] VLinks =
-        {
-            new[] { false, true, false }, new[] { false, true, false }, new[] { true, true, true }, new[] { true, true, true },
-        };
         readonly Label totals;
         readonly Button bestBtn;
         EquipSlot slot = EquipSlot.Weapon;
@@ -107,44 +87,8 @@ namespace Rovlem.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
-            doll = Ui.Div("loadout-doll");
-            for (int r = 0; r < Layout.Length; r++)
-            {
-                if (r > 0)
-                {
-                    var links = Ui.Div("row", "loadout-link-row");
-                    for (int c = 0; c < 3; c++)
-                    {
-                        var v = Ui.Div("loadout-link-v");
-                        var bar = Ui.Div("loadout-link-line");
-                        bar.EnableInClassList("on", VLinks[r - 1][c]);
-                        v.Add(bar);
-                        links.Add(v);
-                    }
-                    doll.Add(links);
-                }
-                var row = Ui.Div("row", "loadout-doll-row");
-                for (int c = 0; c < Layout[r].Length; c++)
-                {
-                    var cell = Layout[r][c];
-                    if (c > 0)
-                    {
-                        var h = Ui.Div("loadout-link-h");
-                        h.EnableInClassList("on", HLinks[r][c - 1]);
-                        row.Add(h);
-                    }
-                    var box = Ui.Div(cell == null ? "loadout-slot-gap" : "loadout-slot");
-                    if (cell != null)
-                    {
-                        var pick = cell.Value;
-                        box.RegisterCallback<ClickEvent>(e => { slot = pick; Rebuild(); });
-                        cells[pick] = box;
-                    }
-                    row.Add(box);
-                }
-                doll.Add(row);
-            }
-            Body.Add(doll);
+            doll = new GearDoll(pick => { slot = pick; Rebuild(); });
+            Body.Add(doll.Root);
             var head = Ui.Div("row", "loadout-head");
             totals = Ui.Text("", "dim", "small", "loadout-totals");
             head.Add(totals);
@@ -193,28 +137,7 @@ namespace Rovlem.Unity.UI
             Ui.SetText(Subtitle, "Accuracy +" + t.Accuracy + "  ·  max hit +" + t.Strength + "  ·  defence +" + t.Defence);
             Ui.SetText(totals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(CombatFormulas.AttackSeconds(c, st)));
 
-            bool better = false;
-            foreach (var sl in Gear.Slots)
-            {
-                VisualElement tab;
-                if (!cells.TryGetValue(sl, out tab)) continue;
-                tab.Clear();
-                var worn = c.Item(Gear.Worn(st, sl));
-                var best = game.BestFor(sl);
-                bool up = best != null && (worn == null || best.Id != worn.Id);
-                better |= up;
-                tab.EnableInClassList("selected", sl == slot);
-                tab.EnableInClassList("upgrade", up);
-                tab.EnableInClassList("empty", worn == null);
-                var stack = Totems.Stack(st, sl);
-                if (worn != null) tab.Add(ItemIcon.Plain(worn, worn.Id, "icon-large"));
-                else tab.Add(Ui.Div("gear-slot-empty"));
-                if (stack != null && worn != null) tab.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "loadout-slot-count"));
-                tab.Add(Ui.Text(Gear.SlotName(sl), "small", "loadout-slot-name"));
-                HoverCard.Hint(tab, (worn != null ? (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name : "Empty")
-                    + (stack != null && worn != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one" : "")
-                    + (up ? "\nYou have a " + best.Name + " for this slot" : ""));
-            }
+            bool better = doll.Fill(game, slot, null);
             bestBtn.EnableInClassList("btn-primary", better);
             bestBtn.EnableInClassList("btn-secondary", !better);
 
