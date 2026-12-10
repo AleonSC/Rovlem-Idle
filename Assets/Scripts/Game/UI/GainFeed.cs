@@ -30,6 +30,7 @@ namespace Rovlem.Unity.UI
         VisualElement dock;        // the lane the rows sit in, or null for the Settings corner
         VisualElement homeParent;  // where the feed lives when not docked
         VisualElement homeBefore;  // its previous sibling there, so it goes back at the same depth
+        float lift;                // px the feed is raised to clear the toast stack (eased)
 
         public GainFeed() : base("gain-feed") { Root.pickingMode = PickingMode.Ignore; Refresh(); }
 
@@ -106,6 +107,29 @@ namespace Rovlem.Unity.UI
             int c = Settings.GainPopupCorner;
             for (int i = 0; i < CornerClasses.Length; i++) Root.EnableInClassList(CornerClasses[i], dock == null && i == c);
             Root.EnableInClassList("gain-docked", dock != null);
+        }
+
+        const float StackGap = 6f;   // px between the feed and the toast stack under it
+        const float LiftSpeed = 14f; // easing rate: about 0.3s to settle
+
+        /// <summary>Per frame: while the feed sits in a bottom corner over <paramref name="stack"/> (the toasts), raise it
+        /// just above the stack, easing up as a toast comes in and back down as one leaves.</summary>
+        public void Avoid(VisualElement stack, float dt)
+        {
+            float target = 0f;
+            int c = Settings.GainPopupCorner;
+            bool bottom = c == 0 || c == 1 || c == Settings.GainRightSide;
+            if (dock == null && bottom && stack != null && stack.parent == Root.parent)
+            {
+                Rect f = Root.layout, s = stack.layout;
+                bool sideBySide = f.xMax <= s.xMin || s.xMax <= f.xMin;
+                if (!sideBySide && s.height > 0.5f) target = Mathf.Max(0f, f.yMax - s.yMin + StackGap);
+            }
+            float next = Mathf.Abs(target - lift) < 0.5f ? target : lift + (target - lift) * (1f - Mathf.Exp(-LiftSpeed * dt));
+            if (next == lift) return;
+            lift = next;
+            if (lift > 0f) Root.style.translate = new Translate(0, -lift);
+            else Root.style.translate = StyleKeyword.Null;
         }
 
         /// <summary>Show the rows inside <paramref name="lane"/> (a panel's spare column), or back in the Settings corner
