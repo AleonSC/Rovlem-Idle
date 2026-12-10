@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -227,6 +227,8 @@ namespace Rovlem.Save
                     d.Remove("totems");
                     d["totemStacks"] = stacks;
                 },
+                // v10 -> v11: stringing bows and arrows moved from Crafting to the new Fletching skill (craft_X -> fletch_X).
+                [10] = MoveArrowsToFletching,
             };
 
         /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
@@ -273,6 +275,56 @@ namespace Rovlem.Save
                 }
             var combat = Json.GetObject(d, "combat");
             if (combat != null && Json.GetString(combat, "spell") == "frost_blast") combat["spell"] = "storm_blast";
+        }
+
+        /// <summary>v10 -> v11: the bow and arrow recipes are Fletching's now (craft_X becomes fletch_X); Crafting carves the
+        /// bows unstrung and keeps the bowstring.
+        /// An action, queue step or daily task on one follows it (skill and node), and so do its mastery and node
+        /// statistics. Crafting XP already earned from them is kept.</summary>
+        static void MoveArrowsToFletching(Dictionary<string, object> d)
+        {
+            Func<string, string> moved = id => id != null && (id.StartsWith("craft_arrow_", StringComparison.Ordinal) || id.StartsWith("craft_bow_", StringComparison.Ordinal)
+                || id == "craft_crude_bow") ? "fletch_" + id.Substring("craft_".Length) : null;
+            Action<Dictionary<string, object>, string> move = (e, key) =>
+            {
+                var to = moved(Json.GetString(e, key));
+                if (to == null) return;
+                e[key] = to;
+                if (e.ContainsKey("skill")) e["skill"] = "fletching";
+            };
+            foreach (var key in new[] { "action", "queueActive" })
+            {
+                var e = Json.GetObject(d, key);
+                if (e != null) move(e, "node");
+            }
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) foreach (var o in queue) { var e = o as Dictionary<string, object>; if (e != null) move(e, "node"); }
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null) foreach (var o in tasks) { var e = o as Dictionary<string, object>; if (e != null) move(e, "target"); }
+            var skills = Json.GetObject(d, "skills");
+            var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
+            var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+            if (mastery != null)
+                foreach (var node in new List<string>(mastery.Keys))
+                {
+                    var to = moved(node);
+                    if (to == null) continue;
+                    var fl = Json.GetObject(skills, "fletching");
+                    if (fl == null) skills["fletching"] = fl = new Dictionary<string, object> { { "xp", 0.0 } };
+                    var fm = Json.GetObject(fl, "mastery");
+                    if (fm == null) fl["mastery"] = fm = new Dictionary<string, object>();
+                    fm[to] = mastery[node];
+                    mastery.Remove(node);
+                }
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var key in new List<string>(stats.Keys))
+                {
+                    int dot = key.LastIndexOf('.');
+                    var to = dot >= 0 && key.StartsWith("node.", StringComparison.Ordinal) ? moved(key.Substring(dot + 1)) : null;
+                    if (to != null) AddInto(stats, key, key.Substring(0, dot + 1) + to);
+                }
         }
 
         /// <summary>Adds the number at <paramref name="from"/> into <paramref name="to"/> and removes <paramref name="from"/>.</summary>
@@ -385,6 +437,8 @@ namespace Rovlem.Save
             d["upgrades"] = ups;
 
             d["locked"] = new List<object>(s.LockedItems);
+            d["sellSeen"] = new List<object>(s.SellSeen);
+            d["bankSeen"] = new List<object>(s.BankSeen);
             var bankTabs = new List<object>();
             foreach (var t in s.BankTabs)
                 bankTabs.Add(new Dictionary<string, object> { { "name", t.Name }, { "icon", t.IconId }, { "items", new List<object>(t.Items) } });
@@ -444,6 +498,10 @@ namespace Rovlem.Save
             {
                 { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
             };
+            // Additive: saves without it load with no stances, so no version bump.
+            var stances = new Dictionary<string, object>();
+            foreach (var kv in s.Stances) stances[kv.Key] = kv.Value;
+            ((Dictionary<string, object>)d["combat"])["stances"] = stances;
             // Additive: saves without it load with nothing worn, so no version bump.
             var gear = new Dictionary<string, object>();
             foreach (var kv in s.Equipment) gear[kv.Key.ToString()] = kv.Value;
@@ -622,6 +680,13 @@ namespace Rovlem.Save
             var bankOrder = Json.GetArray(d, "bankOrder");
             if (bankOrder != null) foreach (var o in bankOrder) if (o is string) s.BankOrder.Add((string)o);
             s.BankPlaceholders = Json.GetBool(d, "bankPlaceholders", true);
+            // Additive: saves without it count what's already in the bank as seen, so nothing old shows as new.
+            var sellSeen = Json.GetArray(d, "sellSeen");
+            if (sellSeen != null) { foreach (var o in sellSeen) if (o is string) s.SellSeen.Add((string)o); }
+            else foreach (var st in s.Bank.Items) s.SellSeen.Add(st.ItemId);
+            var bankSeen = Json.GetArray(d, "bankSeen");
+            if (bankSeen != null) { foreach (var o in bankSeen) if (o is string) s.BankSeen.Add((string)o); }
+            else foreach (var st in s.Bank.Items) s.BankSeen.Add(st.ItemId);
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
@@ -687,6 +752,13 @@ namespace Rovlem.Save
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
                 s.SpellId = Json.GetString(c, "spell");
+                var stances = Json.GetObject(c, "stances");
+                if (stances != null)
+                    foreach (var kv in stances)
+                    {
+                        var id = kv.Value as string;
+                        if (id != null) s.Stances[kv.Key] = id;
+                    }
             }
             var gear = Json.GetObject(d, "equipment");
             if (gear != null)

@@ -78,6 +78,10 @@ namespace Rovlem
 
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
+        /// <summary>Items already looked at in the shop's Sell tab; any other sellable bank item shows as new there.</summary>
+        public readonly HashSet<string> SellSeen = new HashSet<string>();
+        /// <summary>Items already looked at in the bank; any other item in it shows as new there.</summary>
+        public readonly HashSet<string> BankSeen = new HashSet<string>();
         /// <summary>The player's own bank tabs, in order (Game.AddBankTab and friends).</summary>
         public readonly List<BankTab> BankTabs = new List<BankTab>();
         /// <summary>Slot order of the items in no custom tab (placeholders included). Game.NormalizeBank keeps it whole.</summary>
@@ -102,6 +106,8 @@ namespace Rovlem
         public string FoodItemId;
         /// <summary>Spell the Magic style casts (<see cref="Spells"/>); null for none.</summary>
         public string SpellId;
+        /// <summary>Stance picked per combat style (Stances.cs): style skill id → stance id. Missing = plain attacks.</summary>
+        public readonly Dictionary<string, string> Stances = new Dictionary<string, string>();
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>

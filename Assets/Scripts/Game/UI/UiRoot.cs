@@ -125,6 +125,8 @@ namespace Rovlem.Unity.UI
         {
 #if ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.F1)) ToggleDev();
+            // Android back button arrives as Escape: close the top popup, then a top-bar window.
+            if (Input.GetKeyDown(KeyCode.Escape) && !Popup.CloseTop(app) && current == gameScreen) gameScreen.CloseWindow();
 #endif
             RunTimers();
             UpdateOrientation();

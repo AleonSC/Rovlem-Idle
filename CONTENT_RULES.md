@@ -43,7 +43,8 @@ pass. Finish the content instead.
       tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
       `Tools/ArtGen/artgen.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
-      `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
+      `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` (its sprite:
+      `bow(col, strung=False)` in `artgen.py`) and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
       `ContentDb.CraftingRecipes` and its recipe id in `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
@@ -160,13 +161,13 @@ foreman). Combat skills have none.
 
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Ranged, in order),
-      `MaxHit > 0`, `Accuracy`, and its Crafting recipe (group "Arrows", several arrows per action). Keep bonuses near
+      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Keep bonuses near
       the spell of the same level so Ranged and Magic stay level (`Tools/Balance` Styles table). Ranged can't attack
       without arrows, so keep one at level 1 (`Validate()` checks).
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
-- [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/artgen.py` (`Items/arrow_<id>`; `CRAFT_NODES` in `anim.py`
-      picks it up).
+- [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/artgen.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
+      in `anim.py` picks it up).
 - Automatic: Combat arrow chips, Ranged wiki page, item page, Sell all keeps them, statistics (arrows fired).
 
 ## Quest

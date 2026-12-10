@@ -24,14 +24,14 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Items/` | Item definitions and the `Bank`. |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), mastery bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Ranged, Magic (the weapon picks). `Stances`: Melee and Ranged attack options. `Talents`: a skill tree per style. `PlayerHealth`: HP, regen, auto-eat (shared with thieving). `Equipment.cs`: gear slots, bonuses, `Gear` rules. |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
-| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade. |
+| `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Mastery (rules, milestones, your highest nodes; node pages' Mastery row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
@@ -44,7 +44,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Arrows, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
@@ -59,6 +59,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it; Melee needs
     none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
     live and offline alike. Ammo is used hit or miss, after the damage roll.
+  - **Stances** (`Stances.cs`): picked per style in the Combat panel's abilities box. Melee: Faster (quicker, weaker),
+    Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Ranged:
+    Quick shot, Precision shot, Sniper shot (enemies attack 30% slower, you 15% slower). None picked = plain attacks.
   - **Spells** (`Spells.cs`, `ContentDb.MagicSpells`): what Magic attacks with. Pick one on the Combat panel (shown
     while a staff is worn); with none picked, starting a fight picks the best one the bank has glyphs for
     (`Spells.BestCastable`). Each attack uses its glyphs and adds a flat max hit (before ×1.25 and talents) and
@@ -66,8 +69,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     glyph of its element plus one supporting glyph. Saved as `combat.spell`.
   - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Ranged shoots. A bow fires
     the best arrow in the bank your Ranged level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
-    like a spell. 8 tiers: Wooden (1, +3/+3; Crafting 1 from a log and a feather, 5 per action) to Elderwood (90,
-    +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
+    like a spell. 8 tiers made in **Fletching**: Wooden (1, +3/+3; Fletching 1 from a log and a feather, 5 per action) to
+    Elderwood (90, +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
     Ranged and Magic stay level. The Combat panel shows the arrows (and how many) while a bow is worn. Nothing extra
     is saved: arrows are bank items.
   - **Skill trees** (`Talents.cs`, drawn by `SkillTree.cs`): shown on the Melee, Ranged and Magic pages in the
@@ -104,9 +107,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Bandits and Skeletons, Trolls, Wyverns, Elder Drakes. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
     glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
     at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
-  - Crafting makes a bow (8 logs + feathers + a bowstring) and a staff (8 logs + bones) from every log: wear at Ranged / Magic
-    1/10/20/40/60/75/85. Before those, a Crude Bow (4 normal logs + a bowstring) and Crude Staff (4 normal logs), both
-    Crafting 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
+  - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
+    Crafting makes a staff (8 logs + bones). One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. Before
+    those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs), all at
+    level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
     a worn weapon is only swapped for one of the same style). Click a slot to take the item off.
@@ -156,13 +160,12 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
     Saved as `"totemStacks"` (v10; v9's `"totems"` move into free pockets). The top bar shows a chip per pocketed stack
     (dim while waiting); clicking one opens the Gear window on that pocket.
-  - **Bows / Staves**: see Combat styles above (Crude Bow and Crude Staff at Crafting 1). Every bow needs a
-    **Bowstring** (Crafting 1, from 1 Flax; listed under Bows).
-  - **Arrows**: Ranged ammo, see Combat styles above (Wooden Arrows at Crafting 1 from a log and a feather).
+  - **Bows / Staves**: see Combat styles above. Crafting carves the **unstrung bows** and spins the **Bowstring**
+    (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
   - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
     Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
+    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
     Stove (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
@@ -194,6 +197,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
   Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
+- **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
+  (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
+  had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
+  queue steps, daily tasks, mastery and node statistics to `fletch_*`.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
     Inscription Bark (2) on the card (`ContentDb.Barks`).
@@ -353,6 +360,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   the About box. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid, and the tab editor is one line.
+  Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
+  cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
+  is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).

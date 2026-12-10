@@ -1944,24 +1944,27 @@ STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple
               "ironwood": "#a9c3e0", "elderwood": "#c08af0"}
 
 
-def _bow(c, wood, arrow=False):
+def _bow(c, wood, arrow=False, strung=True):
     w = hexc(wood)
     limb = [(0.20, 0.14), (0.46, 0.14), (0.70, 0.30), (0.84, 0.54), (0.84, 0.82)]
-    c.line([(0.20, 0.14), (0.84, 0.82)], hexc("#e6dcc4"), 0.03)  # string
+    if not strung:  # an unstrung stave: straighter limbs, no string
+        limb = [(0.16, 0.10), (0.40, 0.22), (0.62, 0.40), (0.80, 0.62), (0.88, 0.86)]
+    else:
+        c.line([(0.20, 0.14), (0.84, 0.82)], hexc("#e6dcc4"), 0.03)  # string
     c.line(limb, shade(w, 0.7), 0.11)
     c.line(limb, w, 0.07)
     c.line([(0.62, 0.24), (0.76, 0.38)], shade(w, 1.5), 0.05)  # grip wrap
-    c.circle(0.20, 0.14, 0.04, shade(w, 1.4))
-    c.circle(0.84, 0.82, 0.04, shade(w, 1.4))
+    c.circle(limb[0][0], limb[0][1], 0.04, shade(w, 1.4))
+    c.circle(limb[-1][0], limb[-1][1], 0.04, shade(w, 1.4))
     if arrow:
         c.line([(0.30, 0.74), (0.74, 0.28)], hexc("#c9a678"), 0.035)
         c.poly([(0.84, 0.18), (0.66, 0.24), (0.78, 0.36)], hexc("#c9ced6"))
         c.poly([(0.22, 0.82), (0.24, 0.66), (0.38, 0.80)], hexc("#c2483f"))
 
 
-def bow(wood):
+def bow(wood, strung=True):
     def draw(c):
-        _bow(c, wood)
+        _bow(c, wood, strung=strung)
     return draw
 
 
@@ -1998,6 +2001,54 @@ def arrows(tier):
     return draw
 
 
+def icon_fletching():
+    """Fletching: a single arrow over a little heap of feathers."""
+    def draw(c):
+        for i, (x, col) in enumerate(((0.20, "#e8e4da"), (0.34, "#c2483f"), (0.48, "#e8e4da"))):
+            c.ellipse(x, 0.70 - i % 2 * 0.04, x + 0.24, 0.90 - i % 2 * 0.04, hexc(col))
+            c.line([(x + 0.02, 0.80), (x + 0.22, 0.78)], shade(hexc(col), 0.7), 0.015)
+        c.line([(0.14, 0.70), (0.80, 0.16)], shade(hexc("#8a5a32"), 0.7), 0.07)
+        c.line([(0.14, 0.70), (0.80, 0.16)], hexc("#8a5a32"), 0.04)
+        c.poly([(0.92, 0.06), (0.72, 0.14), (0.86, 0.28)], hexc("#c9ced6"))
+        c.poly([(0.92, 0.06), (0.78, 0.18), (0.86, 0.28)], shade(hexc("#c9ced6"), 0.75))
+        c.poly([(0.14, 0.70), (0.26, 0.56), (0.18, 0.52), (0.06, 0.64)], hexc("#e8e4da"))
+        c.poly([(0.14, 0.70), (0.26, 0.56), (0.30, 0.64), (0.18, 0.76)], shade(hexc("#e8e4da"), 0.8))
+    return draw
+
+
+def tool_whittler(metal):
+    """Fletching's shop tool: a short whittling knife with a hooked blade, a feather tied to the grip."""
+    m = hexc(metal)
+
+    def draw(c):
+        c.line([(0.14, 0.88), (0.46, 0.56)], hexc("#6b4426"), 0.10)
+        c.line([(0.16, 0.84), (0.44, 0.56)], hexc("#8a5a32"), 0.05)
+        c.poly([(0.42, 0.52), (0.52, 0.62), (0.80, 0.30), (0.84, 0.16), (0.70, 0.26)], m)
+        c.poly([(0.52, 0.62), (0.80, 0.30), (0.84, 0.16), (0.62, 0.48)], shade(m, 0.75))
+        c.line([(0.46, 0.54), (0.74, 0.26)], shade(m, 1.5), 0.02)
+        c.poly([(0.20, 0.80), (0.06, 0.62), (0.12, 0.58), (0.26, 0.74)], hexc("#e8e4da"))
+    return draw
+
+
+def pet_porcupine():
+    body, quill, tip = hexc("#7a5a3a"), hexc("#c8b48a"), hexc("#3a2a1e")
+
+    def draw(c):
+        for i in range(9):  # quills fanning over the back
+            a = math.radians(200 - i * 20)
+            x0, y0 = 0.52 + math.cos(a) * 0.20, 0.58 - math.sin(a) * 0.20
+            x1, y1 = 0.52 + math.cos(a) * 0.42, 0.58 - math.sin(a) * 0.40
+            c.line([(x0, y0), (x1, y1)], quill, 0.035)
+            c.circle(x1, y1, 0.02, tip)
+        c.ellipse(0.24, 0.40, 0.82, 0.86, body)
+        c.ellipse(0.12, 0.56, 0.40, 0.82, shade(body, 1.25))  # face
+        c.circle(0.12, 0.70, 0.03, tip)  # nose
+        _eye(c, 0.24, 0.64)
+        for x in (0.34, 0.66):
+            c.rect(x - 0.03, 0.84, x + 0.03, 0.92, shade(body, 0.7))
+    return draw
+
+
 def icon_bow():
     def draw(c):
         _bow(c, "#8a5a32", arrow=True)
@@ -2031,12 +2082,15 @@ def icon_staff():
     return draw
 
 
-def crude_bow():
-    """A bent green stick with a twine string: no grip wrap, rough knots."""
+def crude_bow(strung=True):
+    """A bent green stick with a twine string: no grip wrap, rough knots. Unstrung: a straighter stick."""
     def draw(c):
         w = hexc("#9a7a4a")
         limb = [(0.22, 0.16), (0.44, 0.18), (0.66, 0.32), (0.80, 0.54), (0.82, 0.80)]
-        c.line([(0.22, 0.16), (0.82, 0.80)], hexc("#b8a27a"), 0.03)  # twine
+        if strung:
+            c.line([(0.22, 0.16), (0.82, 0.80)], hexc("#b8a27a"), 0.03)  # twine
+        else:
+            limb = [(0.16, 0.12), (0.40, 0.24), (0.62, 0.42), (0.80, 0.64), (0.88, 0.86)]
         c.line(limb, shade(w, 0.65), 0.10)
         c.line(limb, w, 0.06)
         for x, y in ((0.40, 0.18), (0.72, 0.42)):  # knots
@@ -3313,6 +3367,19 @@ def workplace(kind):
                 c.rect(x - 0.03, 0.34, x + 0.03, 0.84, bronze)
             c.rect(0.10, 0.46, 0.90, 0.50, bronze)
             c.rect(0.44, 0.48, 0.56, 0.60, hexc("#c9a13a"))
+        elif kind == "fletchers_bench":  # a low bench, a bundle of shafts, a pot of feathers and a finished arrow
+            c.rect(0.08, 0.50, 0.92, 0.60, wood)
+            c.rect(0.08, 0.50, 0.92, 0.53, light)
+            for x in (0.14, 0.86):
+                c.rect(x - 0.03, 0.60, x + 0.03, 0.90, dark)
+            for k in range(5):
+                c.line([(0.16 + k * 0.03, 0.48), (0.24 + k * 0.03, 0.14)], light, 0.025)
+            c.rect(0.15, 0.36, 0.35, 0.40, red)
+            c.rect(0.58, 0.32, 0.80, 0.50, iron)
+            for x, col in ((0.62, canvas), (0.69, red), (0.76, canvas)):
+                c.poly([(x, 0.34), (x - 0.04, 0.12), (x + 0.04, 0.14)], col)
+            c.line([(0.30, 0.46), (0.86, 0.44)], dark, 0.025)
+            c.poly([(0.92, 0.44), (0.84, 0.40), (0.84, 0.48)], ironl)
         elif kind == "scribes_desk":  # a slanted desk with a scroll, ink and a quill
             c.poly([(0.10, 0.36), (0.90, 0.28), (0.90, 0.40), (0.10, 0.48)], wood)
             c.poly([(0.22, 0.34), (0.62, 0.30), (0.62, 0.40), (0.22, 0.44)], canvas)
@@ -3557,12 +3624,18 @@ SUBJECTS = {
     "inscription": ("Skills", icon_inkwell()),
     "pet_inscription": ("Pets", pet_octopus()),
     **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
+    # Fletching: skill icon, pet, whittling knife tools (its arrows are with the bows below)
+    "fletching": ("Skills", icon_fletching()),
+    "pet_fletching": ("Pets", pet_porcupine()),
+    **{"fletching_tool_%s" % m: ("Upgrades", tool_whittler(METALS[m])) for m in METALS},
     # Ranged and Magic: skill icons, pets, a bow and a staff per wood, and one icon per skill-tree effect
     "ranged": ("Skills", icon_bow()),
     "magic": ("Skills", icon_staff()),
     "pet_ranged": ("Pets", pet_falcon()),
     "pet_magic": ("Pets", pet_owl()),
     "crude_bow": ("Items", crude_bow()),
+    "unstrung_crude_bow": ("Items", crude_bow(strung=False)),
+    **{"unstrung_bow_" + w: ("Items", bow(col, strung=False)) for w, col in TOTEM_WOOD.items()},
     "crude_staff": ("Items", crude_staff()),
     **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
@@ -3635,7 +3708,7 @@ SUBJECTS = {
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
     **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket", "lockpicks",
-                                               "bellows", "iron_stove", "tool_chest", "scribes_desk")},
+                                               "bellows", "iron_stove", "tool_chest", "scribes_desk", "fletchers_bench")},
     "skiff": ("Items", boat("skiff", water=None)),
     "ship": ("Items", boat("ship", water=None)),
     "sailing": ("Skills", icon_wheel()),

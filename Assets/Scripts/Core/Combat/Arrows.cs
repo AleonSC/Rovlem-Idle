@@ -50,7 +50,7 @@ namespace Rovlem
         {
             string style = CombatStyle.Of(c, s);
             if (style == SkillIds.Ranged)
-                return Arrows.Firing(c, s) == null ? "Out of arrows: make some in Crafting (Arrows)" : null;
+                return Arrows.Firing(c, s) == null ? "Out of arrows: fletch some in Fletching" : null;
             if (style == SkillIds.Magic)
             {
                 if (Spells.Casting(c, s) != null) return null;

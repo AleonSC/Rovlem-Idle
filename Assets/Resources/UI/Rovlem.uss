@@ -895,6 +895,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .item-tile:hover { border-color: var(--gold-dark); scale: 1.04 1.04; }
 .item-tile.selected { border-color: var(--gold); background-color: var(--panel-3); }
+/* New in the bank (not looked at yet): a NEW tag on the tile, "N new" on its tabs. */
+.item-new {
+    display: none; position: absolute; right: 2px; top: 2px; padding: 1px 4px; border-radius: 5px;
+    background-color: var(--danger); color: var(--text); font-size: 9px; -unity-font-style: bold; letter-spacing: 1px;
+}
+.item-tile.new > .item-new { display: flex; }
+.item-tile.new { border-color: var(--gold-dark); }
+.bank-tab-new { margin-left: 4px; padding: 0 6px; border-radius: 9px; font-size: 11px; -unity-font-style: bold; background-color: var(--danger); color: var(--text); }
 .item-count {
     position: absolute; right: 6px; bottom: 3px;
     font-size: 12px; -unity-font-style: bold; color: var(--text);
@@ -978,10 +986,17 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .splat-dealt { color: var(--gold-bright); }
 .splat-taken { color: var(--danger-bright); }
 .splat-miss { color: var(--text-dim); font-size: 16px; }
-/* Combat: food + equipment column on the left, styles + skill trees on the right */
-.combat-cols { flex-direction: row; align-items: flex-start; }
-.combat-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 620px; margin-right: 14px; }
-.combat-col:last-child { margin-right: 0; }
+/* Combat: two rows of two cards (food | combat style, equipment | abilities). Cells stretch to the row's tallest,
+   so the abilities box is the equipment box's size. */
+.combat-row { flex-direction: row; align-items: stretch; max-width: 1254px; }
+.combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
+.combat-cell:last-child { margin-right: 0; }
+.tree-btn { flex-direction: row; align-items: center; }
+.tree-btn .style-points { margin-left: 6px; height: 16px; min-width: 16px; font-size: 10px; border-radius: 8px; }
+.stance-pick { flex-wrap: wrap; margin-top: 8px; }
+.stance-chip { flex-direction: column; align-items: flex-start; width: 170px; padding: 6px 10px; }
+.stance-chip.picked { border-color: var(--gold); background-color: var(--panel-3); }
+.stance-desc { font-size: 10px; color: var(--text-dim); white-space: normal; }
 .settings-row { margin: 4px 0; }
 /* Scoped: the Settings panel has its own .settings-label (no fixed width). */
 .combat-settings .settings-label { width: 60px; }
@@ -1068,10 +1083,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .stat-cell-num { width: 80px; -unity-text-align: middle-right; }
 /* Portrait: name without the icon, slimmer card padding, so the columns fit in 480 px. */
 .portrait .log-section { padding: 8px; }
-.portrait .stat-cell-num { width: 52px; font-size: 10px; }
-.portrait .stat-cell-name { width: 70px; font-size: 11px; }
+.portrait .stat-cell-num { width: 64px; font-size: 12px; }
+.portrait .stat-cell-name { width: auto; flex-grow: 1; flex-shrink: 1; font-size: 12px; }
 .portrait .stat-cell-name > .inline-icon { display: none; }
-.portrait .stat-table-head .stat-cell { font-size: 10px; letter-spacing: 0; }
+.portrait .stat-table-head .stat-cell { font-size: 11px; letter-spacing: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
 
 /* ---------------- Toasts ---------------- */
@@ -1187,7 +1202,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Popup (UiKit Popup.Open) */
 .popup { width: 380px; padding: 20px 22px; }
 .popup-title { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 10px; }
-.popup-close { align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
+.popup-close { flex-shrink: 0; align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
 
 /* Skill tree popup (SkillTree.cs): three columns of talents, linked top to bottom */
 .skilltree-popup { width: 560px; }
@@ -1324,8 +1339,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-editor-buttons { flex-wrap: nowrap; flex-shrink: 0; }
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-plate { width: 140px; }
-.portrait .combat-cols { flex-direction: column; align-items: stretch; }
-.portrait .combat-col { max-width: none; margin-right: 0; }
+.portrait .combat-row { flex-direction: column; max-width: none; }
+.portrait .combat-cell { margin-right: 0; }
 .portrait .toasts { left: 12px; right: 12px; width: auto; bottom: 90px; }
 .portrait .gain-bl { left: 8px; bottom: 82px; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
@@ -1430,8 +1445,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .foreman-node-icon { width: 32px; height: 32px; }
 .foreman-node .level-badge { left: auto; top: auto; right: -2px; bottom: -2px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
 .foreman-home { flex-shrink: 0; margin-left: 6px; }
-.portrait .foreman-col { width: auto; flex-grow: 1; }
-.portrait .foreman-nodes { width: 100%; margin-top: 6px; }
 /* Ranks: a skill's career on its page (RankBar, Ranks.cs): three steps, what the next needs, Claim. */
 .rank-bar { margin-top: 8px; padding: 8px 12px; }
 .rank-steps { align-items: center; flex-wrap: wrap; }
@@ -1474,6 +1487,24 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tile-name { margin-top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
 .shop-tile-state { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .shop-tile.can-buy .shop-tile-state { color: var(--gold-bright); }
+/* "New" (can be bought now): a NEW tag on tiles, a count on skill chips and the Upgrades tab. */
+.shop-tile-new {
+    display: none; position: absolute; top: -8px; right: -6px; padding: 1px 5px; border-radius: 6px;
+    background-color: var(--danger); color: var(--text); font-size: 10px; -unity-font-style: bold; letter-spacing: 1px;
+}
+.shop-tile.can-buy .shop-tile-new { display: flex; }
+.shop-new-count {
+    position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+    background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.shop-tab > .shop-new-count { right: 8px; top: 6px; height: 20px; border-radius: 10px; font-size: 12px; }
+.sell-new {
+    display: none; position: absolute; left: 2px; top: 2px; padding: 1px 4px; border-radius: 5px;
+    background-color: var(--danger); color: var(--text); font-size: 9px; -unity-font-style: bold; letter-spacing: 1px;
+}
+.sell-row-item.new > .sell-new { display: flex; }
+.sell-row-item.new { border-color: var(--gold-dark); }
+.chip > .shop-new-count { position: relative; right: 0; top: 0; margin-left: 6px; }
 .shop-tile.owned .shop-tile-state { color: var(--good); }
 /* The selected upgrade: a column right of the strips, as the bank's item detail. */
 .shop-split { flex-grow: 1; flex-direction: row; }
@@ -2033,6 +2064,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .fx-glitch.button_glitch .btn, .fx-glitch .btn-swatch.button_glitch { translate: 2px 0; text-shadow: -3px 1px 0 var(--neon-cyan); }
 /* Small buttons keep their size under every button cosmetic. */
 .app .btn.btn-small { padding: 4px 11px; }
+/* Phones: small buttons still need a finger-sized target. */
+.portrait .btn-small, .portrait.app .btn.btn-small { min-height: 36px; min-width: 36px; padding-top: 8px; padding-bottom: 8px; }
 
 /* Danger and toggle buttons mean something: they keep their colours under every button cosmetic. */
 .app .btn.btn-danger { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
@@ -2440,7 +2473,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .rank-bar.ready { border-color: var(--gold); }
 .rank-body { display: none; margin-top: 6px; }
 .rank-bar.open .rank-body { display: flex; }
-.rank-bar, .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; }
+.rank-bar, .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; flex-shrink: 0; }
+.foreman-head { align-items: center; flex-grow: 1; flex-shrink: 1; }
+.foreman-bar.open .foreman-head { flex-grow: 0; }
 .work-scene { margin-bottom: 8px; }
 .foreman-nodes, .foreman-home { display: none; }
 .foreman-bar.open .foreman-nodes, .foreman-bar.open .foreman-home { display: flex; }
@@ -2453,4 +2488,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .foreman-bar.open .card-title { font-size: 15px; margin-bottom: 2px; }
 .foreman-bar .foreman-status { margin-top: 0; margin-left: 10px; flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foreman-bar.open .foreman-status { margin-top: 2px; margin-left: 0; white-space: normal; }
-.portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; }
+/* Portrait: the head, then the picks, then Send home, each on its own line. */
+.portrait .foreman-bar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; }
+.portrait .foreman-nodes { width: auto; margin-top: 6px; }
+.portrait .foreman-home { align-self: flex-end; margin: 6px 0 0 0; }

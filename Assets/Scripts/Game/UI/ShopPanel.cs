@@ -11,7 +11,8 @@ namespace Rovlem.Unity.UI
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
-    /// update when the bank changes.
+    /// update when the bank changes. What can be bought now is "new": a count on the Upgrades tab and each skill chip, a NEW tag on the tile.
+    /// Sell rows not looked at yet are new too (count on the Sell tab, NEW on the row) until pointed at or the tab is left.
     /// </summary>
     public sealed class ShopPanel : Panel, IGainLane
     {
@@ -26,6 +27,10 @@ namespace Rovlem.Unity.UI
         readonly VisualElement upgradeBody;
         readonly VisualElement sellList;
         readonly Label sellSummary, sellTabValue;
+        /// <summary>"New" = can be bought now (the same count as the sidebar's "N new"): on the Upgrades tab, each skill chip and each tile.</summary>
+        readonly Label upgradesNew, sellNew;
+        readonly Dictionary<string, Label> chipNew = new Dictionary<string, Label>();
+        int newFrame = -1;
         readonly Button sellAllBtn;
         float confirmUntil = -1;
         readonly KeyedRows<SellRow> sellRows;
@@ -104,7 +109,9 @@ namespace Rovlem.Unity.UI
             var tabs = Ui.Div("shop-tabs");
             Label unused;
             upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(false), out unused);
+            upgradesNew = NewCount(upgradesTab);
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
+            sellNew = NewCount(sellTab);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
             Root.Add(tabs);
@@ -119,6 +126,7 @@ namespace Rovlem.Unity.UI
                 chip.Add(Art.Sprite(Art.Skill(sid), Art.Px1, game.Content.Skill(sid).Name, "chip-icon"));
                 chip.Add(Ui.Text(game.Content.Skill(sid).Name, "chip-label"));
                 chip.userData = sid;
+                chipNew[sid] = NewCount(chip);
                 chip.RegisterCallback<ClickEvent>(e => SelectSkill(sid));
                 skillChips.Add(chip);
             }
@@ -197,12 +205,55 @@ namespace Rovlem.Unity.UI
             return b;
         }
 
+        /// <summary>A small count pip in the corner of a tab or chip, hidden while 0.</summary>
+        static Label NewCount(VisualElement parent)
+        {
+            var l = Ui.Text("", "shop-new-count");
+            l.pickingMode = PickingMode.Ignore;
+            Ui.Show(l, false);
+            parent.Add(l);
+            return l;
+        }
+
+        /// <summary>Counts what can be bought now, per skill, and marks the shown tiles. A few times a second, not every frame.</summary>
+        void RefreshNew()
+        {
+            if (newFrame >= 0 && Time.frameCount - newFrame < 15) return;
+            newFrame = Time.frameCount;
+            int total = 0;
+            foreach (var sid in shopSkills)
+            {
+                int n = 0;
+                foreach (var u in game.Content.UpgradesForSkill(sid)) if (game.CanBuy(u.Id) == null) n++;
+                total += n;
+                var l = chipNew[sid];
+                Ui.SetText(l, n.ToString());
+                Ui.Show(l, n > 0);
+            }
+            Ui.SetText(upgradesNew, total + " new");
+            Ui.Show(upgradesNew, total > 0);
+            int items = game.NewToSellCount();
+            Ui.SetText(sellNew, items + " new");
+            Ui.Show(sellNew, items > 0);
+            foreach (var t in tiles) t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
+        }
+
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
         public VisualElement GainLane { get { return !selling && !portrait ? gainLane : null; } }
 
+        public override void OnHide() { if (selling) MarkListedSeen(); }
+
+        /// <summary>Leaving the Sell tab: everything it listed has been seen, so it stops showing as new.</summary>
+        void MarkListedSeen()
+        {
+            foreach (var r in liveRows) game.MarkSellSeen(r.Item.Id);
+            newFrame = -1;
+        }
+
         void SetTab(bool sell)
         {
+            if (selling && !sell) MarkListedSeen();
             selling = sell;
             upgradesTab.EnableInClassList("selected", !sell);
             sellTab.EnableInClassList("selected", sell);
@@ -249,6 +300,7 @@ namespace Rovlem.Unity.UI
             if (sellDirty) Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
             if (selling) { RefreshSell(); PollAmounts(); }
             else RefreshUpgrades();
+            RefreshNew();
         }
 
         // ---------------- Upgrades ----------------
@@ -266,6 +318,10 @@ namespace Rovlem.Unity.UI
             sig = sig.Add(st.OvertimeLeft(skillId) > 0); // the speed summary changes when overtime starts or ends
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
+            // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
+            float now = UnityEngine.Time.unscaledTime;
+            if (!rebuilt && now < nextCoinRefresh) return;
+            nextCoinRefresh = now + 0.2f;
             RefreshOvertime();
             // Coins and materials (capped at what's needed) only change the "12 / 25" labels, tile prices and the Buy button.
             var have = new Stamp().Add(st.Coins).Add(selectedId);
@@ -292,6 +348,7 @@ namespace Rovlem.Unity.UI
 
         void BuildUpgrades()
         {
+            newFrame = -1; // fresh tiles: mark them this frame
             upgradeBody.Clear();
             tiles.Clear();
             var skill = game.Content.Skill(skillId);
@@ -366,6 +423,9 @@ namespace Rovlem.Unity.UI
                 : locked ? "Locked"
                 : Format.Compact(u.CostAt(lvl)) + "g";
             root.Add(Ui.Text(state, "shop-tile-state"));
+            var isNew = Ui.Text("NEW", "shop-tile-new"); // shown by USS while the tile is .can-buy
+            isNew.pickingMode = PickingMode.Ignore;
+            root.Add(isNew);
             var id = u.Id;
             root.RegisterCallback<ClickEvent>(e => Select(id));
             tiles.Add(new Tile { Root = root, Upgrade = u });
@@ -507,6 +567,8 @@ namespace Rovlem.Unity.UI
             upgradeBody.Add(overtimeCard);
         }
 
+        float nextCoinRefresh;
+
         void RefreshOvertime()
         {
             if (overtimeCard == null) return;
@@ -622,6 +684,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 row.Root.EnableInClassList("locked", locked);
+                row.Root.EnableInClassList("new", game.IsNewToSell(item.Id));
                 foreach (var b in row.Buttons) b.SetEnabled(!locked);
                 row.Amount.SetEnabled(!locked);
                 liveRows.Add(row);
@@ -645,6 +708,17 @@ namespace Rovlem.Unity.UI
         {
             var r = new SellRow { Root = Ui.Div("sell-row-item"), Item = item };
             r.Root.Add(ItemIcon.Make(item, item.Id, "icon-small"));
+            var isNew = Ui.Text("NEW", "sell-new"); // shown by USS while the row is .new
+            isNew.pickingMode = PickingMode.Ignore;
+            r.Root.Add(isNew);
+            // Pointing at a row counts as seeing it.
+            r.Root.RegisterCallback<PointerEnterEvent>(e =>
+            {
+                if (!r.Root.ClassListContains("new")) return;
+                game.MarkSellSeen(item.Id);
+                r.Root.EnableInClassList("new", false);
+                newFrame = -1;
+            });
             var col = Ui.Div("header-col");
             col.Add(WikiLinks.Item(game.Content, item.Id, "card-title"));
             col.Add(Ui.Text(item.SellValue + "g each", "dim", "small"));

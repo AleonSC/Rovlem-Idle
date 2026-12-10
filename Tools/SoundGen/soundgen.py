@@ -260,6 +260,19 @@ def carve():
     return out
 
 
+def fletch():
+    """Two quick shaving strokes along a shaft, then a soft feather brush. Own fixed seed, like carve()."""
+    r = np.random.default_rng(45)
+    sec = 0.40
+    out = np.zeros(int(SR * sec))
+    for start in (0.0, 0.11):
+        n = int(SR * 0.09)
+        out += at(lowpass(highpass(r.uniform(-1, 1, n), 1800), 6000) * env(n, 0.004, 0.04) * 0.8, start, sec)
+    n = int(SR * 0.14)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 3000), 9000) * env(n, 0.03, 0.08) * 0.35, 0.24, sec)
+    return out
+
+
 def inscribe():
     """Three quick quill scratches, then a soft chime as the glyph takes. Own fixed seed, like carve()."""
     r = np.random.default_rng(33)
@@ -345,7 +358,7 @@ SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve, "inscribe": inscribe, "forage": forage, "sail": sail,
+    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail,
     "shutter_close": shutter_close, "shutter_open": shutter_open,
 }
 

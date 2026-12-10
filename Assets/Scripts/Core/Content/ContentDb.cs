@@ -227,8 +227,13 @@ namespace Rovlem
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
-            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into bows, staves, arrows, totems and jewellery. Totems boost XP in other skills.";
-            CraftingRecipes(c, crafting);
+            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into unstrung bows, bowstrings, staves, totems, armour and jewellery. Totems boost XP in other skills.";
+
+            // ---- Fletching: bows and arrows for the Ranged style, from logs, flax, feathers and bars ----
+            var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "fletch", "fletch ", "fletch");
+            fletching.About = "String the bows Crafting carves, and whittle arrows tipped with metal and fletched with feathers. Every bow shot uses an arrow: no arrows, no Ranged.";
+            CraftingRecipes(c, crafting, fletching);
+            ArrowRecipes(c, fletching);
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
@@ -377,6 +382,7 @@ namespace Rovlem
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
             Pet(c, "pet_inscription", "Inky the Octopus", "inscription", "Signs every glyph. Eight times.");
+            Pet(c, "pet_fletching", "Quill the Porcupine", "fletching", "Grows its own arrows. Won't share them.");
             Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
             Pet(c, SkillIds.Ranged, "Talon the Falcon", SkillIds.Ranged, "Never misses. Lunch least of all.");
             Pet(c, SkillIds.Magic, "Hex the Owlet", SkillIds.Magic, "Knows one spell. It's 'hoot'.");
@@ -397,6 +403,7 @@ namespace Rovlem
             Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
+            Upgrades(c, "fletching", "Whittling Knife", "fletcher");
             Training(c);
 
             // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
@@ -825,27 +832,29 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, a bow (Ranged) and a staff
-        /// (Magic) per log, metal amulets, the sapphire ring and Inscription Bark. Items are added here too, so the recipes
-        /// and what they make stay together. Each recipe sits under a skill panel header (NodeDef.Group) by what it makes:
-        /// Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and Robes, in that order (a group's place is where its first recipe is added).
+        /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, an unstrung bow and a staff (Magic)
+        /// per log, the bowstring, metal amulets, the sapphire ring and Inscription Bark; and Fletching's bows (Ranged): it
+        /// strings each unstrung bow with a bowstring.
+        /// Items are added here too, so the recipes and what they make stay together. Each recipe sits under a skill panel
+        /// header (NodeDef.Group) by what it makes: Crafting's Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and
+        /// Robes, in that order (a group's place is where its first recipe is added); Fletching's Bows, then Arrows.
         /// </summary>
-        static void CraftingRecipes(GameContent c, SkillDef crafting)
+        static void CraftingRecipes(GameContent c, SkillDef crafting, SkillDef fletching)
         {
             // Bowstring: spun from Foraging's flax. Every bow needs one, so it sits with the bows.
             var bowstring = new ItemStack("bowstring", 1);
             int stringValue = c.Item("bowstring").SellValue;
             Recipe(crafting, "craft_bowstring", "Bowstring", 1, 2.0, 5, "bowstring", new ItemStack("flax", 1)).Group = "Bows";
 
-            // Crude Bow and Crude Staff: plain logs (and a bowstring), at Crafting 1, so combat can start right away.
-            // Weaker than wooden.
+            // Crude Bow and Crude Staff: plain logs, at level 1, so combat can start right away. Weaker than wooden.
+            // Crafting carves every bow unstrung; Fletching strings it with a bowstring.
             int crudeValue = (int)Math.Round(4 * c.Item("log_normal").SellValue * 1.2);
+            var crudeUnstrung = Item(c, "unstrung_crude_bow", "Unstrung Crude Bow", ItemCategory.Misc, crudeValue);
+            Recipe(crafting, "craft_unstrung_crude_bow", crudeUnstrung.Name, 1, 2.5, 5, crudeUnstrung.Id, new ItemStack("log_normal", 4)).Group = "Bows";
             var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, crudeValue + stringValue), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
-            Recipe(crafting, "craft_crude_bow", crudeBow.Name, 1, 3.0, 8, crudeBow.Id, new ItemStack("log_normal", 4), bowstring).Group = "Bows";
+            Recipe(fletching, "fletch_crude_bow", crudeBow.Name, 1, 2.0, 4, crudeBow.Id, new ItemStack(crudeUnstrung.Id, 1), bowstring).Group = "Bows";
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
-
-            ArrowRecipes(c, crafting);
 
             // Totems: 10 logs + feathers or bones. Better logs: bigger bonus, more charges.
             var logs = new[] {
@@ -891,9 +900,16 @@ namespace Rovlem
                     int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue + (isBow ? stringValue : 0)) * 1.2);
                     var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, value), EquipSlot.Weapon,
                         (int)Math.Round(k.Acc * w.Mult), (int)Math.Round(k.Str * w.Mult), 0, k.Skill, w.Wear);
-                    var r = Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra));
-                    r.Group = k.G;
-                    if (isBow) r.Inputs.Add(bowstring);
+                    var wood = new[] { new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra) };
+                    if (!isBow)
+                    {
+                        Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, wood).Group = k.G;
+                        continue;
+                    }
+                    // A bow: Crafting carves it unstrung (most of the XP), Fletching strings it.
+                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, value - (int)Math.Round(stringValue * 1.2));
+                    Recipe(crafting, "craft_" + unstrung.Id, unstrung.Name, k.Lvl, 3.0, t.Xp, unstrung.Id, wood).Group = k.G;
+                    Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
                 }
             }
 
@@ -936,17 +952,16 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Crafting's Arrows group: Ranged ammo (<see cref="Arrows"/>), a bow fires one per shot. Wooden arrows are plain
-        /// logs and feathers at Crafting 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two
-        /// best woods). Bonuses track the spell of the same level: Ranged's lower damage and quicker shots give each
+        /// Fletching: Ranged ammo (<see cref="Arrows"/>), a bow fires one per shot. Wooden arrows are plain logs and
+        /// feathers at Fletching 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two best woods). Bonuses track the spell of the same level: Ranged's lower damage and quicker shots give each
         /// point the same damage per second as a spell's.
         /// </summary>
-        static void ArrowRecipes(GameContent c, SkillDef crafting)
+        static void ArrowRecipes(GameContent c, SkillDef fletching)
         {
             foreach (var t in new[] {
                 new { Id = "wooden", N = "Wooden", Bar = "", Log = "log_normal", Lvl = 1, Craft = 1, Max = 3, Acc = 3, Xp = 4.0, Out = 5 },
                 new { Id = "bronze", N = "Bronze", Bar = "bar_bronze", Log = "log_normal", Lvl = 5, Craft = 5, Max = 5, Acc = 5, Xp = 8.0, Out = 10 },
-                new { Id = "iron", N = "Iron", Bar = "bar_iron", Log = "log_oak", Lvl = 10, Craft = 15, Max = 7, Acc = 7, Xp = 14.0, Out = 10 },
+                new { Id = "iron", N = "Iron", Bar = "bar_iron", Log = "log_oak", Lvl = 10, Craft = 12, Max = 7, Acc = 7, Xp = 14.0, Out = 10 },
                 new { Id = "steel", N = "Steel", Bar = "bar_steel", Log = "log_willow", Lvl = 20, Craft = 30, Max = 10, Acc = 9, Xp = 24.0, Out = 10 },
                 new { Id = "duskite", N = "Duskite", Bar = "bar_duskite", Log = "log_maple", Lvl = 40, Craft = 45, Max = 17, Acc = 14, Xp = 40.0, Out = 10 },
                 new { Id = "starsteel", N = "Starsteel", Bar = "bar_starsteel", Log = "log_yew", Lvl = 60, Craft = 60, Max = 28, Acc = 20, Xp = 60.0, Out = 10 },
@@ -958,7 +973,7 @@ namespace Rovlem
                 var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max(1, (int)Math.Round(inputs * 1.2 / t.Out)));
                 it.Arrow = new ArrowDef { Level = t.Lvl, MaxHit = t.Max, Accuracy = t.Acc };
                 c.ArrowList.Add(it);
-                var r = Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft, t.Bar == "" ? 2.0 : 2.5, t.Xp, it.Id, new ItemStack(t.Log, 1), new ItemStack("feather", feathers));
+                var r = Recipe(fletching, "fletch_" + it.Id, it.Name, t.Craft, t.Bar == "" ? 2.0 : 2.5, t.Xp, it.Id, new ItemStack(t.Log, 1), new ItemStack("feather", feathers));
                 if (t.Bar != "") r.Inputs.Insert(0, new ItemStack(t.Bar, 1));
                 r.Outputs[0] = new Drop(it.Id, t.Out, t.Out);
                 r.Group = "Arrows";
@@ -1205,6 +1220,8 @@ namespace Rovlem
                 "Work from your own tool chest: the finer gear, totems and boats.", "Hire crafters to work your benches.");
             Career(c, c.Skill("inscription"), "scribes_desk", "Copy the basic glyphs in the scriptorium.",
                 "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
+            Career(c, c.Skill("fletching"), "fletchers_bench", "String simple bows and fletch plain arrows at the bowyer's.",
+                "Work at your own bench: the finer bows, steel heads and better.", "Hire fletchers to fill your quivers.");
         }
 
         /// <summary>Gives a skill the three ranks (once) and files its level 20+ nodes under Practitioner.</summary>
@@ -1238,6 +1255,8 @@ namespace Rovlem
                 new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Workplaces";
             Recipe(crafting, "craft_scribes_desk", place("scribes_desk", "Scribe's Desk", 180).Name, 15, 10.0, 80, "scribes_desk",
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Workplaces";
+            Recipe(crafting, "craft_fletchers_bench", place("fletchers_bench", "Fletcher's Bench", 160).Name, 14, 10.0, 75, "fletchers_bench",
+                new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Workplaces";
             Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
                 new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
