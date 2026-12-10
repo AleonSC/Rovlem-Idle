@@ -14,7 +14,7 @@ namespace Rovlem.Unity.UI
     /// reorder. Items are dragged onto another slot to move there (in any tab), onto a tab to file them in it, or
     /// onto "+" to start a new tab with them. On touch, hold a tile first so a swipe still scrolls. An item that
     /// runs out leaves a placeholder (a ghost tile) while placeholders are on. Selling happens in the Shop, not
-    /// here. Tiles are kept and updated
+    /// here. Items not looked at yet show NEW (and "N new" on their tabs) until pointed at, opened, or the bank is left. Tiles are kept and updated
     /// in place when the bank changes. The detail card is the item's simple card (as on hover) with the item's
     /// buttons under it. It rebuilds for a new selection; only the card part rebuilds when the item's count
     /// changes, so the buttons stay put while you click them. Portrait: the detail is a sheet over the grid (closed
@@ -71,6 +71,10 @@ namespace Rovlem.Unity.UI
             public VisualElement Lock;
         }
 
+        /// <summary>"N new" pips on the All tab and each custom tab (items not looked at yet).</summary>
+        Label allNew;
+        readonly List<Label> customNew = new List<Label>();
+
         public BankPanel(Game game, Toasts toasts, Action<string> openWiki = null) : base("panel", "bank-panel")
         {
             this.openWiki = openWiki;
@@ -96,6 +100,7 @@ namespace Rovlem.Unity.UI
             allBtn.Add(Ui.Text("All", "bank-tab-name"));
             allCount = Ui.Text("0", "bank-tab-count");
             allBtn.Add(allCount);
+            allNew = NewPip(allBtn);
             tabRow.Add(allBtn);
             customRow = Ui.Div("bank-custom-tabs");
             tabRow.Add(customRow);
@@ -258,6 +263,7 @@ namespace Rovlem.Unity.UI
             builtTabsVersion = tabsVersion;
             customRow.Clear();
             customCounts.Clear();
+            customNew.Clear();
             var list = game.State.BankTabs;
             if (custom >= list.Count) custom = -1;
             for (int i = 0; i < list.Count; i++)
@@ -273,6 +279,7 @@ namespace Rovlem.Unity.UI
                 var n = Ui.Text("0", "bank-tab-count");
                 b.Add(n);
                 customCounts.Add(n);
+                customNew.Add(NewPip(b));
                 customRow.Add(b);
             }
             MarkTabs();
@@ -334,6 +341,31 @@ namespace Rovlem.Unity.UI
         }
 
         public override void OnShow() { dirty = detailDirty = true; }
+
+        /// <summary>Leaving the bank: every item on show has been seen.</summary>
+        public override void OnHide()
+        {
+            foreach (var t in order) game.MarkBankSeen((string)t.userData);
+            dirty = true;
+        }
+
+        static Label NewPip(VisualElement parent)
+        {
+            var l = Ui.Text("", "bank-tab-new");
+            l.pickingMode = PickingMode.Ignore;
+            Ui.Show(l, false);
+            parent.Add(l);
+            return l;
+        }
+
+        /// <summary>Pointing at or opening a new tile counts as seeing it.</summary>
+        void SeeTile(VisualElement root, string id)
+        {
+            if (!root.ClassListContains("new")) return;
+            game.MarkBankSeen(id);
+            root.EnableInClassList("new", false);
+            dirty = true; // tab pips recount
+        }
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
         void MarkSort()
@@ -423,6 +455,7 @@ namespace Rovlem.Unity.UI
                 tile.Root.EnableInClassList("locked", isLocked);
                 Ui.Show(tile.Lock, isLocked);
                 tile.Root.EnableInClassList("selected", id == selectedId);
+                tile.Root.EnableInClassList("new", game.IsNewInBank(id));
                 order.Add(tile.Root);
             }
             tiles.End();
@@ -432,20 +465,25 @@ namespace Rovlem.Unity.UI
             if (!inOrder) foreach (var e in order) e.BringToFront();
 
             long value = game.BankValue();
-            int distinct = 0, locked = 0;
+            int distinct = 0, locked = 0, fresh = 0;
             foreach (var st in bank.Items)
             {
                 if (st.Count <= 0) continue;
                 distinct++;
+                if (game.IsNewInBank(st.ItemId)) fresh++;
                 if (game.State.LockedItems.Contains(st.ItemId)) locked++;
             }
             for (int i = 0; i < tabs.Count && i < customCounts.Count; i++)
             {
                 int n = 0;
-                foreach (var id in tabs[i].Items) if (bank.Count(id) > 0) n++;
+                int nNew = 0;
+                foreach (var id in tabs[i].Items) { if (bank.Count(id) > 0) n++; if (game.IsNewInBank(id)) nNew++; }
                 Ui.SetText(customCounts[i], Format.Whole(n));
+                if (i < customNew.Count) { Ui.SetText(customNew[i], nNew + " new"); Ui.Show(customNew[i], nNew > 0); }
             }
             Ui.SetText(allCount, Format.Whole(distinct));
+            Ui.SetText(allNew, fresh + " new");
+            Ui.Show(allNew, fresh > 0);
 
             Ui.Show(emptyText, order.Count == 0);
             Ui.SetText(emptyText, distinct == 0 && custom < 0 ? "Your bank is empty. Everything you gather ends up here."
@@ -467,7 +505,12 @@ namespace Rovlem.Unity.UI
             tile.Root.Add(tile.Count);
             tile.Lock = LockIcon("item-lock");
             tile.Root.Add(tile.Lock);
-            tile.Root.RegisterCallback<ClickEvent>(e => TileClicked(id));
+            var isNew = Ui.Text("NEW", "item-new"); // shown by USS while the tile is .new
+            isNew.pickingMode = PickingMode.Ignore;
+            tile.Root.Add(isNew);
+            var root = tile.Root;
+            tile.Root.RegisterCallback<PointerEnterEvent>(e => SeeTile(root, id));
+            tile.Root.RegisterCallback<ClickEvent>(e => { SeeTile(root, id); TileClicked(id); });
             return tile;
         }
 

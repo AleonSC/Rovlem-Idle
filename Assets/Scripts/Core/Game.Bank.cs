@@ -105,6 +105,11 @@ namespace Rovlem
 
         public void MarkSellSeen(string itemId) { if (Content.Item(itemId) != null) State.SellSeen.Add(itemId); }
 
+        /// <summary>In the bank but not yet looked at there.</summary>
+        public bool IsNewInBank(string itemId) { return State.Bank.Count(itemId) > 0 && !State.BankSeen.Contains(itemId); }
+
+        public void MarkBankSeen(string itemId) { if (Content.Item(itemId) != null) State.BankSeen.Add(itemId); }
+
         public void SetLocked(string itemId, bool locked)
         {
             if (locked) State.LockedItems.Add(itemId);
