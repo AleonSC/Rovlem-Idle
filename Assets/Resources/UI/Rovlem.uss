@@ -426,6 +426,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .door-item { flex-direction: row; align-items: center; margin-right: 12px; }
 .door-item-count { font-size: 13px; -unity-font-style: bold; color: var(--text); margin-left: 4px; }
 .door-item-more { font-size: 12px; color: var(--text-dim); }
+.door-row.door-foreman { flex-direction: column; align-items: stretch; }
+.door-foreman-head { flex-direction: row; align-items: center; }
+.door-foreman-where { font-size: 12px; color: var(--text-dim); margin: 2px 0 0 34px; white-space: normal; }
+.door-foreman-items { margin: 4px 0 0 34px; }
 .btn.door-collect { align-self: center; margin: 8px 0 0 0; width: 200px; height: 44px; font-size: 16px; letter-spacing: 3px; }
 
 /* ---------------- Game screen: top bar ---------------- */

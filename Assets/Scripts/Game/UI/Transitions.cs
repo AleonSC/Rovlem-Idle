@@ -264,30 +264,86 @@ namespace Rovlem.Unity.UI
 
             var gained = Ui.Div("door-items");
             int shown = 0, more = 0;
+            // Foreman hauls are shown on their own rows below, so leave them out here.
+            var foremanGot = new Dictionary<string, long>();
+            foreach (var f in r.ForemanItems)
+                foreach (var it in f.Value)
+                {
+                    long had;
+                    foremanGot.TryGetValue(it.Key, out had);
+                    foremanGot[it.Key] = had + it.Value;
+                }
             foreach (var kv in r.Items)
             {
-                if (kv.Value <= 0) continue;
+                long fromForeman;
+                foremanGot.TryGetValue(kv.Key, out fromForeman);
+                long own = kv.Value - fromForeman;
+                if (own <= 0) continue;
                 if (shown >= 6) { more++; continue; }
                 var chip = Ui.Div("door-item");
                 chip.Add(ItemIcon.Plain(c.Item(kv.Key), kv.Key, "icon-small"));
-                chip.Add(Ui.Text("+" + Format.Compact(kv.Value), "door-item-count"));
+                chip.Add(Ui.Text("+" + Format.Compact(own), "door-item-count"));
                 gained.Add(chip);
                 shown++;
             }
             if (more > 0) gained.Add(Ui.Text("+" + more + " more", "door-item-more"));
             if (shown > 0) { gained.AddToClassList("door-row"); rows.Add(gained); }
 
+            foreach (var kv in r.ForemanTrips) rows.Add(ForemanRow(c, r, kv.Key, kv.Value));
+
             var extras = new List<string>();
             if (r.Kills > 0) extras.Add(r.Kills + " monsters defeated");
-            foreach (var kv in r.ForemanTrips)
-            {
-                var fs = c.Skill(kv.Key);
-                extras.Add(Format.Whole(kv.Value) + " " + (fs != null ? fs.Name.ToLowerInvariant() + " " + fs.ForemanWord : "foreman") + (kv.Value == 1 ? " trip" : " trips"));
-            }
             foreach (var p in r.Pets) extras.Add(p.Name + " joined you");
             foreach (var a in r.Achievements) extras.Add(a.Name);
             if (r.DailyTasks.Count > 0) extras.Add(r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done"));
             if (extras.Count > 0) rows.Add(Row(null, string.Join("  ·  ", extras.ToArray()), null, null, "door-row-extra"));
+        }
+
+        /// <summary>One foreman's trips: icon, "Woodcutting Foreman", trip count, where they worked and what they
+        /// brought back (items only, no xp).</summary>
+        VisualElement ForemanRow(GameContent c, OfflineReport r, string skillId, long trips)
+        {
+            var skill = c.Skill(skillId);
+            var u = runner.Game.ForemanUpgrade(skillId);
+            string name = skill != null ? skill.Name + " " + skill.ForemanWord : "Foreman";
+            var row = Ui.Div("door-row", "door-foreman");
+            var head = Ui.Div("door-foreman-head");
+            head.Add(u != null ? Art.Sprite(Art.Upgrade(u), 0, u.Name, "door-row-icon")
+                               : Art.Sprite(Art.Skill(skillId), 0, name, "door-row-icon"));
+            head.Add(Ui.Text(name, "door-row-text"));
+            head.Add(Ui.Text(Format.Whole(trips) + (trips == 1 ? " trip" : " trips"), "door-row-value"));
+            row.Add(head);
+
+            // Where: "Oak Tree ×52 · Willow Tree ×27" (several if they were moved).
+            Dictionary<string, long> nodes;
+            if (r.ForemanNodes.TryGetValue(skillId, out nodes) && nodes.Count > 0)
+            {
+                var where = new List<string>();
+                foreach (var n in nodes)
+                {
+                    var node = c.Node(skillId, n.Key);
+                    string nn = node != null ? node.Name : n.Key;
+                    where.Add(nodes.Count > 1 ? nn + " ×" + Format.Whole(n.Value) : nn);
+                }
+                row.Add(Ui.Text("at " + string.Join("  ·  ", where.ToArray()) + "  (items only, no xp)", "door-foreman-where"));
+            }
+
+            Dictionary<string, long> items;
+            if (r.ForemanItems.TryGetValue(skillId, out items) && items.Count > 0)
+            {
+                var got = Ui.Div("door-items", "door-foreman-items");
+                foreach (var it in items)
+                {
+                    if (it.Value <= 0) continue;
+                    var item = c.Item(it.Key);
+                    var chip = Ui.Div("door-item");
+                    chip.Add(ItemIcon.Plain(item, it.Key, "icon-small"));
+                    chip.Add(Ui.Text("+" + Format.Compact(it.Value) + " " + (item != null ? item.Name : it.Key), "door-item-count"));
+                    got.Add(chip);
+                }
+                if (got.childCount > 0) row.Add(got);
+            }
+            return row;
         }
 
         static VisualElement Row(VisualElement icon, string text, string value, string badge, string extra)
