@@ -102,6 +102,8 @@ namespace Rovlem
         public string FoodItemId;
         /// <summary>Spell the Magic style casts (<see cref="Spells"/>); null for none.</summary>
         public string SpellId;
+        /// <summary>Stance picked per combat style (Stances.cs): style skill id → stance id. Missing = plain attacks.</summary>
+        public readonly Dictionary<string, string> Stances = new Dictionary<string, string>();
         /// <summary>Current HP; negative = full.</summary>
         public double PlayerHp = -1;
         /// <summary>Gear worn, by slot. Worn items are out of the bank (they can't be sold) until taken off.</summary>

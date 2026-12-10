@@ -26,8 +26,18 @@ namespace Rovlem
             var sp = Spells.Casting(c, s);
             var ar = Arrows.Firing(c, s);
             int flat = PlayerMaxHit(s.Level(style), Gear.Totals(c, s).Strength) + (sp != null ? sp.MaxHit : 0) + (ar != null ? ar.Arrow.MaxHit : 0);
-            return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
+            return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.Damage(c, s) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
         }
+
+        /// <summary>Max hit of a Cautious counter-attack (0 when the stance has none).</summary>
+        public static int CounterMaxHit(GameContent c, GameState s)
+        {
+            double share = Stances.Counter(c, s);
+            return share > 0 ? Math.Max(1, (int)Math.Floor(PlayerMaxHit(c, s) * share + 1e-9)) : 0;
+        }
+
+        /// <summary>Seconds between this monster's attacks (slowed by the Sniper shot stance).</summary>
+        public static double MonsterAttackSeconds(GameContent c, GameState s, MonsterDef m) { return m.AttackSeconds * Stances.MonsterSlow(c, s); }
 
         /// <summary>Chance each of your attacks hits this monster (the style's level and gear accuracy vs its Defence).</summary>
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m)
@@ -42,7 +52,7 @@ namespace Rovlem
         /// <summary>Chance each of its swings hits you (its Attack vs your combat level and gear defence).</summary>
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m)
         {
-            double eva = Rating(CombatStyle.Level(s), Gear.Totals(c, s).Defence) * (1 + Talent(c, s, CombatStyle.Of(c, s), TalentEffect.Evasion));
+            double eva = Rating(CombatStyle.Level(s), Gear.Totals(c, s).Defence) * (1 + Talent(c, s, CombatStyle.Of(c, s), TalentEffect.Evasion) + Stances.Evasion(c, s));
             return HitChance(Rating(m.AttackLevel), eva);
         }
 
@@ -51,7 +61,7 @@ namespace Rovlem
         public static double AttackSeconds(GameContent c, GameState s)
         {
             string style = CombatStyle.Of(c, s);
-            return CombatStyle.AttackSeconds(style) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)))
+            return CombatStyle.AttackSeconds(style) * Stances.Speed(c, s) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)))
                 / SkillBoosts.Of(c, s, style).SpeedMultiplier;
         }
 
@@ -82,6 +92,12 @@ namespace Rovlem
         {
             double perSwing = PlayerHitChance(c, s, m) * AverageHit(c, s);
             if (perSwing <= 0) return double.PositiveInfinity;
+            int counter = CounterMaxHit(c, s);
+            if (counter > 0)
+            {
+                double dps = perSwing / AttackSeconds(c, s) + PlayerHitChance(c, s, m) * (1 + counter) / 2.0 / MonsterAttackSeconds(c, s, m);
+                return m.Hitpoints / dps + GameRules.MonsterRespawnSeconds;
+            }
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSeconds(c, s) + GameRules.MonsterRespawnSeconds;
         }
 
@@ -114,7 +130,8 @@ namespace Rovlem
         {
             Monster = monster;
             this.playerTimer = Math.Max(0, playerTimer);
-            this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monster.AttackSeconds) : monster.AttackSeconds;
+            double monsterSwing = CombatFormulas.MonsterAttackSeconds(game.Content, game.State, monster);
+            this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monsterSwing) : monsterSwing;
             this.respawnTimer = Math.Max(0, Math.Min(respawnTimer, GameRules.MonsterRespawnSeconds));
             MonsterHp = monsterHp > 0 ? monsterHp : monster.Hitpoints;
             PlayerHealth.Ensure(game.State);
@@ -126,10 +143,13 @@ namespace Rovlem
         /// <summary>Seconds between your attacks right now (style and skill tree).</summary>
         public double AttackSeconds { get { return CombatFormulas.AttackSeconds(Game.Content, Game.State); } }
 
+        /// <summary>Seconds between the monster's attacks right now (Sniper shot slows it).</summary>
+        public double MonsterAttackSeconds { get { return CombatFormulas.MonsterAttackSeconds(Game.Content, Game.State, Monster); } }
+
         /// <summary>0..1 through the player's swing.</summary>
         public double PlayerSwing01 { get { return Progress01; } }
         /// <summary>0..1 through the monster's swing (0 while respawning).</summary>
-        public double MonsterSwing01 { get { return MonsterAlive ? 1 - Math.Min(1, monsterTimer / Monster.AttackSeconds) : 0; } }
+        public double MonsterSwing01 { get { return MonsterAlive ? 1 - Math.Min(1, monsterTimer / MonsterAttackSeconds) : 0; } }
         /// <summary>0..1 through the respawn wait (1 when alive).</summary>
         public double Respawn01 { get { return MonsterAlive ? 1 : 1 - Math.Min(1, respawnTimer / GameRules.MonsterRespawnSeconds); } }
 
@@ -143,6 +163,7 @@ namespace Rovlem
             double remaining = dt;
             // A quicker weapon put on mid-swing doesn't wait out the old one's time.
             playerTimer = Math.Min(playerTimer, AttackSeconds);
+            monsterTimer = Math.Min(monsterTimer, MonsterAttackSeconds);
             while (remaining > 0 && Game.CurrentAction == this)
             {
                 if (respawnTimer > 0)
@@ -160,7 +181,7 @@ namespace Rovlem
                 remaining -= step;
                 Regen(step);
                 if (playerTimer <= 0) { playerTimer += AttackSeconds; PlayerAttack(false); }
-                if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += Monster.AttackSeconds; MonsterAttack(); }
+                if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += MonsterAttackSeconds; MonsterAttack(); }
             }
             double unused = Game.CurrentAction == this ? 0 : remaining;
             Game.State.Stats.Add(Stat.CombatSeconds, dt - unused);
@@ -185,7 +206,7 @@ namespace Rovlem
         {
             respawnTimer = 0;
             MonsterHp = Monster.Hitpoints;
-            monsterTimer = Monster.AttackSeconds;
+            monsterTimer = MonsterAttackSeconds;
         }
 
         /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or one arrow.</summary>
@@ -200,7 +221,9 @@ namespace Rovlem
             if (arrow != null && st.Bank.TryRemove(arrow.Id, 1)) st.Stats.Add(Stat.ArrowsFired, 1);
         }
 
-        void PlayerAttack(bool fromClick)
+        /// <param name="counter">A Cautious strike back after a monster attack: its own (moderate) max hit, no crit,
+        /// and it takes no time, so it isn't counted as a timed attack (stats, pets).</param>
+        void PlayerAttack(bool fromClick, bool counter = false)
         {
             if (!MonsterAlive) return;
             var st = Game.State;
@@ -211,16 +234,17 @@ namespace Rovlem
             string style = CombatStyle.Of(c, st);
             double swing = CombatFormulas.AttackSeconds(c, st);
             double chance = CombatFormulas.PlayerHitChance(c, st, Monster);
-            var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = Game.Rng.NextDouble() < chance };
+            var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Counter = counter, Hit = Game.Rng.NextDouble() < chance };
             // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.
             var spell = Spells.Casting(c, st);
             var arrow = Arrows.Firing(c, st);
             if (hit.Hit)
             {
                 // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
-                double crit = CombatFormulas.CritChance(c, st);
+                double crit = counter ? 0 : CombatFormulas.CritChance(c, st);
                 hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
-                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st) : Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(c, st));
+                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st)
+                    : Game.Rng.Range(1, counter ? CombatFormulas.CounterMaxHit(c, st) : CombatFormulas.PlayerMaxHit(c, st));
                 hit.Damage = (int)Math.Min(MonsterHp, rolled);
                 MonsterHp -= hit.Damage;
                 Game.AddXp(style, hit.Damage * CombatFormulas.StyleXpPerDamage * (1 + Talents.Bonus(c, st, style, TalentEffect.Xp)));
@@ -237,13 +261,17 @@ namespace Rovlem
             }
             st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
             UseAmmo(spell, arrow);
-            // Each attack trains the style and hitpoints, so it rolls for both pets.
-            st.Stats.Add(Stat.SkillActions(style), 1);
-            st.Stats.Add(Stat.SkillSeconds(style), swing);
-            st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
-            st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
-            Game.RollPet(style, swing);
-            Game.RollPet(SkillIds.Hitpoints, swing);
+            if (counter) st.Stats.Add(Stat.Counters, 1);
+            else
+            {
+                // Each attack trains the style and hitpoints, so it rolls for both pets.
+                st.Stats.Add(Stat.SkillActions(style), 1);
+                st.Stats.Add(Stat.SkillSeconds(style), swing);
+                st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
+                st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
+                Game.RollPet(style, swing);
+                Game.RollPet(SkillIds.Hitpoints, swing);
+            }
             Game.RaiseHit(hit);
             if (MonsterHp <= 0)
             {
@@ -276,7 +304,9 @@ namespace Rovlem
             }
             Game.RaiseHit(hit);
             AutoEat();
-            if (st.PlayerHp <= 0) PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name);
+            if (st.PlayerHp <= 0) { PlayerHealth.KnockOut(Game, Stat.Deaths, "You were defeated by " + Monster.Name); return; }
+            // Cautious: strike back after every attack, hit or miss.
+            if (Game.CurrentAction == this && CombatFormulas.CounterMaxHit(Game.Content, st) > 0) PlayerAttack(false, true);
         }
 
         void AutoEat() { PlayerHealth.AutoEat(Game); }

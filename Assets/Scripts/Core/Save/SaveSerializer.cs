@@ -444,6 +444,10 @@ namespace Rovlem.Save
             {
                 { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
             };
+            // Additive: saves without it load with no stances, so no version bump.
+            var stances = new Dictionary<string, object>();
+            foreach (var kv in s.Stances) stances[kv.Key] = kv.Value;
+            ((Dictionary<string, object>)d["combat"])["stances"] = stances;
             // Additive: saves without it load with nothing worn, so no version bump.
             var gear = new Dictionary<string, object>();
             foreach (var kv in s.Equipment) gear[kv.Key.ToString()] = kv.Value;
@@ -687,6 +691,13 @@ namespace Rovlem.Save
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
                 s.SpellId = Json.GetString(c, "spell");
+                var stances = Json.GetObject(c, "stances");
+                if (stances != null)
+                    foreach (var kv in stances)
+                    {
+                        var id = kv.Value as string;
+                        if (id != null) s.Stances[kv.Key] = id;
+                    }
             }
             var gear = Json.GetObject(d, "equipment");
             if (gear != null)

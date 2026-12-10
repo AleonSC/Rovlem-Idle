@@ -6,7 +6,8 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Idle combat: combat levels, the style your weapon sets and the three skill trees, the fight scene
+    /// Idle combat: combat levels, the combat style picker (and its skill tree button), the style's abilities (stances,
+    /// arrows or spells), the fight scene
     /// (<see cref="CombatScene"/>: you and the monster trading blows in the area's backdrop), food choice, the route map of areas from town outward
     /// (Areas.cs), and the selected area's monsters.
     /// </summary>
@@ -22,7 +23,12 @@ namespace Rovlem.Unity.UI
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
         readonly GearDoll gearDoll;
-        readonly Label gearTotals, styleText;
+        readonly Label gearTotals, styleText, treePoints, abilityTitle, abilityHint;
+        readonly Button treeBtn;
+        // Abilities box: the stance chips of Melee and Ranged (one row per style), shown for the style you fight with.
+        readonly List<KeyValuePair<string, VisualElement>> stanceRows = new List<KeyValuePair<string, VisualElement>>();
+        readonly List<KeyValuePair<StanceDef, VisualElement>> stanceChips = new List<KeyValuePair<StanceDef, VisualElement>>();
+        long stanceStamp;
         readonly Button equipBestBtn;
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
@@ -75,29 +81,38 @@ namespace Rovlem.Unity.UI
             Root.Add(scene.Root);
             Root.Add(scroll);
 
-            // ---- Two columns: food and equipment on the left, styles and skill trees on the right (stacked in portrait) ----
-            var cols = Ui.Div("combat-cols");
-            var leftCol = Ui.Div("combat-col");
-            var rightCol = Ui.Div("combat-col");
-            cols.Add(leftCol);
-            cols.Add(rightCol);
-            scroll.Add(cols);
+            // ---- Two rows of two: food | combat style, then equipment | abilities (all stacked in portrait).
+            // Cells in a row stretch to the taller one, so the abilities box matches the equipment box. ----
+            var topRow = Ui.Div("combat-row");
+            var bottomRow = Ui.Div("combat-row");
+            scroll.Add(topRow);
+            scroll.Add(bottomRow);
 
             // ---- Settings ----
-            var settings = Ui.Div("card", "combat-settings");
+            var settings = Ui.Div("card", "combat-settings", "combat-cell");
             var foodRow = Ui.Div("row", "settings-row");
             foodRow.Add(Ui.Text("Food", "settings-label"));
             foodText = Ui.Text("", "food-text");
             foodRow.Add(foodText);
             foodRow.Add(Ui.Btn("Change", game.CycleFood, "btn-ghost", "btn-small"));
             settings.Add(foodRow);
-            leftCol.Add(settings);
+            topRow.Add(settings);
 
-            // ---- Combat style and skill trees: one chip per style (opens its tree), gold dot when points are unspent ----
-            var styles = Ui.Div("card", "style-card");
-            styles.Add(Ui.Text("Skill trees: click a style to open its tree", "node-title"));
+            // ---- Combat style: one chip per style (click to fight with it), and the style's skill tree button ----
+            var styles = Ui.Div("card", "style-card", "combat-cell");
+            var styleHead = Ui.Div("row", "gear-head");
+            var styleCol = Ui.Div("header-col");
+            styleCol.Add(Ui.Text("Combat style", "node-title"));
             styleText = Ui.Text("", "dim", "small");
-            styles.Add(styleText);
+            styleCol.Add(styleText);
+            styleHead.Add(styleCol);
+            treeBtn = Ui.Btn("Skill tree", () => SkillTree.Open(treeBtn, game, CombatStyle.Of(game.Content, game.State)), "btn-secondary", "btn-small", "tree-btn");
+            treePoints = Ui.Text("", "style-points");
+            treeBtn.Add(treePoints);
+            HoverCard.Hint(treeBtn, "Open the skill tree of the style you fight with. One skill point every "
+                + GameRules.LevelsPerSkillPoint + " levels of a style.");
+            styleHead.Add(treeBtn);
+            styles.Add(styleHead);
             var chips = Ui.Div("chip-row", "style-chips");
             foreach (var id in CombatStyle.Skills)
             {
@@ -110,14 +125,48 @@ namespace Rovlem.Unity.UI
                 chip.Add(label);
                 var pts = Ui.Text("", "style-points");
                 chip.Add(pts);
-                chip.RegisterCallback<ClickEvent>(e => SkillTree.Open(chip, game, skillId));
-                HoverCard.Hint(chip, "Open the " + sk.Name + " skill tree");
+                chip.RegisterCallback<ClickEvent>(e =>
+                {
+                    var why = game.UseStyle(skillId);
+                    if (why != null) toasts.Show(why, "toast-danger");
+                });
+                HoverCard.Hint(chip, "Fight with " + sk.Name + ": wears your best " + (id == SkillIds.Melee ? "sword (or fists)" : id == SkillIds.Ranged ? "bow" : "staff"));
                 chips.Add(chip);
                 styleChips.Add(new KeyValuePair<string, VisualElement>(id, chip));
                 styleLabels.Add(new KeyValuePair<string, Label>(id, label));
                 stylePoints.Add(new KeyValuePair<string, Label>(id, pts));
             }
             styles.Add(chips);
+            topRow.Add(styles);
+
+            // ---- Abilities: Melee and Ranged stances, Ranged arrows, Magic spells (only the current style's show) ----
+            var abilities = Ui.Div("card", "abilities-card", "combat-cell");
+            abilityTitle = Ui.Text("", "node-title");
+            abilities.Add(abilityTitle);
+            abilityHint = Ui.Text("", "dim", "small");
+            abilities.Add(abilityHint);
+            foreach (var styleId in new[] { SkillIds.Melee, SkillIds.Ranged })
+            {
+                var row = Ui.Div("chip-row", "stance-pick");
+                foreach (var def in Stances.For(styleId))
+                {
+                    var stance = def;
+                    var chip = Ui.Div("chip", "stance-chip");
+                    chip.Add(Ui.Text(def.Name, "spell-chip-name"));
+                    chip.Add(Ui.Text(def.Description, "stance-desc"));
+                    HoverCard.Hint(chip, def.Name + "\n" + def.Description + "\nClick again to go back to plain attacks");
+                    chip.RegisterCallback<ClickEvent>(e =>
+                    {
+                        bool on = Stances.Picked(game.State, stance.Style) == stance;
+                        var why = game.SetStance(stance.Style, on ? null : stance.Id);
+                        if (why != null) toasts.Show(why, "toast-danger");
+                    });
+                    row.Add(chip);
+                    stanceChips.Add(new KeyValuePair<StanceDef, VisualElement>(def, chip));
+                }
+                abilities.Add(row);
+                stanceRows.Add(new KeyValuePair<string, VisualElement>(styleId, row));
+            }
             spellRow = Ui.Div("spell-row");
             spellRow.Add(Ui.Text("Spell: every attack casts it and uses its glyphs. No glyphs, no Magic", "dim", "small"));
             var spellPick = Ui.Div("chip-row", "spell-pick");
@@ -143,7 +192,7 @@ namespace Rovlem.Unity.UI
                 spellPick.Add(chip);
             }
             spellRow.Add(spellPick);
-            styles.Add(spellRow);
+            abilities.Add(spellRow);
             arrowRow = Ui.Div("spell-row");
             arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Ranged", "dim", "small"));
             var arrowPick = Ui.Div("chip-row", "spell-pick");
@@ -162,11 +211,10 @@ namespace Rovlem.Unity.UI
                 arrowPick.Add(chip);
             }
             arrowRow.Add(arrowPick);
-            styles.Add(arrowRow);
-            rightCol.Add(styles);
+            abilities.Add(arrowRow);
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
-            var gear = Ui.Div("card", "gear-card");
+            var gear = Ui.Div("card", "gear-card", "combat-cell");
             var gearHead = Ui.Div("row", "gear-head");
             var gearCol = Ui.Div("header-col");
             gearCol.Add(Ui.Text("Equipment", "node-title"));
@@ -180,7 +228,8 @@ namespace Rovlem.Unity.UI
             gearDoll = new GearDoll(sl => { if (openGear != null) openGear(sl); });
             gear.Add(gearDoll.Root);
             gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint"));
-            leftCol.Add(gear);
+            bottomRow.Add(gear);
+            bottomRow.Add(abilities);
 
             // ---- Route map: areas from town outward ----
             scroll.Add(Ui.Text("Route from town", "section-title"));
@@ -353,6 +402,18 @@ namespace Rovlem.Unity.UI
             }
         }
 
+        /// <summary>Stance chips: only the fighting style's row shows; the picked stance gold.</summary>
+        void RefreshStances(string style)
+        {
+            var st = game.State;
+            string melee, ranged;
+            st.Stances.TryGetValue(SkillIds.Melee, out melee);
+            st.Stances.TryGetValue(SkillIds.Ranged, out ranged);
+            if (!new Stamp().Add(style).Add(melee).Add(ranged).Changed(ref stanceStamp)) return;
+            foreach (var kv in stanceRows) Ui.Show(kv.Value, kv.Key == style);
+            foreach (var kv in stanceChips) kv.Value.EnableInClassList("picked", Stances.Picked(st, kv.Key.Style) == kv.Key);
+        }
+
         float fightClicked = -1;
 
         void StartFight(MonsterDef m)
@@ -386,8 +447,7 @@ namespace Rovlem.Unity.UI
             string style = CombatStyle.Of(c, st);
             if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
             {
-                Ui.SetText(styleText, "Fighting with " + c.Skill(style).Name + " (your weapon decides). One skill point every "
-                    + GameRules.LevelsPerSkillPoint + " levels of a style, for its tree.");
+                Ui.SetText(styleText, "Fighting with " + c.Skill(style).Name + ". Click a style to switch weapon.");
                 foreach (var kv in styleChips) kv.Value.EnableInClassList("selected", kv.Key == style);
                 foreach (var kv in styleLabels) Ui.SetText(kv.Value, c.Skill(kv.Key).Name + " " + st.Level(kv.Key));
                 foreach (var kv in stylePoints)
@@ -396,7 +456,14 @@ namespace Rovlem.Unity.UI
                     Ui.SetText(kv.Value, free > 0 ? free.ToString() : "");
                     Ui.Show(kv.Value, free > 0);
                 }
+                int mine = Talents.PointsFree(c, st, style);
+                Ui.SetText(treePoints, mine > 0 ? mine.ToString() : "");
+                Ui.Show(treePoints, mine > 0);
+                Ui.SetText(abilityTitle, style == SkillIds.Magic ? "Spells" : style == SkillIds.Ranged ? "Shot style" : "Attack style");
+                Ui.SetText(abilityHint, style == SkillIds.Magic ? "Pick the spell every attack casts."
+                    : "Pick how you " + (style == SkillIds.Ranged ? "shoot" : "swing") + ", or click the picked one again for plain attacks.");
             }
+            RefreshStances(style);
 
             var ca = game.CurrentAction as CombatAction;
             if (new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref foodStamp))

@@ -51,6 +51,38 @@ namespace Rovlem
             return null;
         }
 
+        /// <summary>Pick a stance for a style (null = plain attacks). Null if done, else why not.</summary>
+        public string SetStance(string style, string stanceId)
+        {
+            if (!CombatStyle.IsStyle(style)) return "Unknown style";
+            if (stanceId == null) { State.Stances.Remove(style); return null; }
+            var def = Stances.Get(stanceId);
+            if (def == null || def.Style != style) return "Unknown stance";
+            State.Stances[style] = stanceId;
+            return null;
+        }
+
+        /// <summary>Fight with a style: wear your best weapon of it (Melee with none in the bank: bare hands).
+        /// Null if done, else why not.</summary>
+        public string UseStyle(string style)
+        {
+            if (!CombatStyle.IsStyle(style)) return "Unknown style";
+            if (CombatStyle.Of(Content, State) == style) return null;
+            ItemDef best = null;
+            foreach (var st in State.Bank.Items)
+            {
+                var it = Content.Item(st.ItemId);
+                if (it == null || it.Equip == null || it.Equip.SkillId != style || !Gear.Fits(it.Equip, EquipSlot.Weapon)) continue;
+                if (Gear.CanWear(Content, State, it.Id) != null) continue;
+                if (best == null || Gear.Score(it.Equip, style) > Gear.Score(best.Equip, style)) best = it;
+            }
+            string why;
+            if (best != null) return Equip(best.Id, EquipSlot.Weapon, out why) ? null : why;
+            if (style == SkillIds.Melee) { Unequip(EquipSlot.Weapon); return null; }
+            return style == SkillIds.Ranged ? "No bow you can use in your bank: craft one from logs"
+                : "No staff you can use in your bank: craft one from logs";
+        }
+
         /// <summary>
         /// Null if your style can attack now, else why not (<see cref="Ammo"/>): Ranged needs arrows, Magic a spell and
         /// its glyphs. With a staff and no spell picked, it first picks the best spell the bank has glyphs for.
