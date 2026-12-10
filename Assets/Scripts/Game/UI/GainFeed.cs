@@ -94,6 +94,7 @@ namespace Rovlem.Unity.UI
             el.Add(Ui.Text(item != null ? item.Name : itemId, "gain-name"));
             var owned = Ui.Text("", "gain-owned");
             el.Add(owned);
+            Ui.NoPicking(el); // taps go through to the cards below
             return new Row { El = el, Count = count, Owned = owned, ItemId = itemId };
         }
 

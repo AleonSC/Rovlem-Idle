@@ -103,7 +103,7 @@ namespace UnityEngine
     public struct Vector2 { public float x, y; public Vector2(float x, float y) { this.x = x; this.y = y; } public static Vector2 zero; public static Vector2 one; public static Vector2 operator *(Vector2 v, float f) { return v; } }
     public enum CursorMode { Auto, ForceSoftware }
     public static class Cursor { public static void SetCursor(Texture2D t, Vector2 hotspot, CursorMode mode) { } }
-    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } }
+    public struct Rect { public float x, y, width, height; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } public float xMax { get { return x + width; } } public float yMax { get { return y + height; } } public static bool operator ==(Rect a, Rect b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; } public static bool operator !=(Rect a, Rect b) { return !(a == b); } public override bool Equals(object o) { return o is Rect && this == (Rect)o; } public override int GetHashCode() { return 0; } }
     public struct Vector3 { public float x, y, z; public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x, v.y); } }
 }
 namespace UnityEngine.Events
@@ -155,7 +155,7 @@ namespace UnityEngine.UIElements
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
-    public class EventBase { public void StopPropagation() { } public IEventHandler target; }
+    public class EventBase { public void StopPropagation() { } public void StopImmediatePropagation() { } public IEventHandler target; }
     public interface IEventHandler { }
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
@@ -163,6 +163,7 @@ namespace UnityEngine.UIElements
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; public int pressedButtons; }
     public class PointerCaptureOutEvent : EventBase<PointerCaptureOutEvent> { }
+    public class PointerCancelEvent : EventBase<PointerCancelEvent> { public int pointerId; }
     public enum LineJoin { Miter, Bevel, Round }
     public class Painter2D
     {
@@ -172,7 +173,7 @@ namespace UnityEngine.UIElements
     public class MeshGenerationContext { public Painter2D painter2D; }
     public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; }
     public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
-    public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; }
+    public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public static class PointerCaptureHelper
     {
         public static void CapturePointer(this VisualElement e, int id) { }

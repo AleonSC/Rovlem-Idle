@@ -28,7 +28,7 @@ namespace Rovlem.Unity.UI
         float lastLength, lastView, max;
         int wheels, drags;
         float offset, target, placed = float.NaN;
-        bool pressing;
+        bool pressing, caught;
         int pointerId = -1;
         float pressPos, pressCross, pressOffset, lastPos, lastTime, velocity;
 
@@ -94,7 +94,8 @@ namespace Rovlem.Unity.UI
             // A press can lose its release: a button under it captures the pointer, or the item is rebuilt by its
             // own click (buying a cosmetic). Then end the press, so the list never sticks to the mouse.
             RegisterCallback<PointerCaptureOutEvent>(e => EndPress());
-            RegisterCallback<ClickEvent>(e => { if (Dragged) e.StopPropagation(); }, TrickleDown.TrickleDown);
+            RegisterCallback<PointerCancelEvent>(e => EndPress());
+            RegisterCallback<ClickEvent>(e => { if (Dragged || caught) e.StopPropagation(); }, TrickleDown.TrickleDown);
             RegisterCallback<AttachToPanelEvent>(e => { if (!live.Contains(this)) live.Add(this); });
             RegisterCallback<DetachFromPanelEvent>(e => live.Remove(this));
             SetHorizontal(false);
@@ -149,8 +150,12 @@ namespace Rovlem.Unity.UI
 
         void OnDown(PointerDownEvent e)
         {
+            if (pressing && Dragged && e.pointerId != pointerId) return; // a second finger doesn't take over a scroll
             Dragged = false;
+            caught = false;
             if (!scrollable || IsControl(e.target as VisualElement)) return;
+            // A press on a moving list stops it, and doesn't click what slid under the finger.
+            if (Mathf.Abs(target - offset) > 1) { target = offset; caught = true; }
             pressing = true;
             pointerId = e.pointerId;
             pressPos = lastPos = Axis(e.position);
@@ -171,6 +176,7 @@ namespace Rovlem.Unity.UI
                 if (across > DragThreshold && across > along) { pressing = false; return; } // a sideways drag isn't a scroll
                 if (along <= DragThreshold) return;
                 Dragged = true;
+                HoverCard.Hide();
                 drags++;
                 this.CapturePointer(pointerId);
             }
@@ -187,6 +193,7 @@ namespace Rovlem.Unity.UI
             if (!pressing || e.pointerId != pointerId) return;
             pressing = false;
             if (this.HasPointerCapture(pointerId)) this.ReleasePointer(pointerId);
+            if (Time.unscaledTime - lastTime > 0.08f) velocity = 0; // the finger stopped before lifting: no fling
             if (Dragged) target = Mathf.Clamp(offset + velocity * 0.25f, 0, max); // fling
         }
 
