@@ -110,6 +110,7 @@ static class Tests
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
+        Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
@@ -2852,6 +2853,35 @@ static class Tests
         Check(got.Count == 0, "equip moves aren't gains");
     }
 
+    static void GearPockets()
+    {
+        var c = ContentDb.CreateDefault();
+        c.AddItem(new ItemDef { Id = "lucky_pebble", Name = "Lucky Pebble", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket, Accuracy = 2 } });
+        c.AddItem(new ItemDef { Id = "big_pebble", Name = "Big Pebble", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket, Accuracy = 5 } });
+        var g = new Game(c, GameState.CreateNew("p", "T", T0), new SystemRng(1));
+        string why;
+        g.State.Bank.Add("lucky_pebble", 2);
+        Check(g.Equip("lucky_pebble", out why) && g.Equip("lucky_pebble", out why), "two pebbles: " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Pocket) == "lucky_pebble" && Gear.Worn(g.State, EquipSlot.Pocket2) == "lucky_pebble", "one in each pocket");
+        Check(Gear.Totals(c, g.State).Accuracy == 4, "both pockets count");
+        Check(!g.Equip("big_pebble", EquipSlot.Weapon, out why) && why == "Not in your bank", "bank checked first");
+        g.State.Bank.Add("big_pebble", 1);
+        Check(!g.Equip("big_pebble", EquipSlot.Weapon, out why) && why.StartsWith("Doesn't go"), "pockets only: " + why);
+        Check(g.Equip("big_pebble", EquipSlot.Pocket2, out why) && g.State.Bank.Count("lucky_pebble") == 1, "chosen pocket swaps");
+        Check(Gear.SlotName(EquipSlot.Pocket2) == "Pocket", "both called Pocket");
+        g.Unequip(EquipSlot.Pocket);
+        g.Unequip(EquipSlot.Pocket2);
+        g.State.Bank.Add("big_pebble", 1);
+        Check(g.EquipBest() == 2 && Gear.Worn(g.State, EquipSlot.Pocket) == "big_pebble" && Gear.Worn(g.State, EquipSlot.Pocket2) == "big_pebble", "equip best fills both");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Gear.Worn(back, EquipSlot.Pocket2) == "big_pebble", "second pocket saved");
+        c.AddItem(new ItemDef { Id = "bad_pebble", Name = "Bad", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket2, Accuracy = 1 } });
+        Check(string.Join("\n", c.Validate().ToArray()).Contains("bad_pebble: pocket items use"), "Pocket2 content caught");
+    }
+
     static void GearEquip()
     {
         var g = NewGame();
@@ -2950,7 +2980,7 @@ static class Tests
         g.Equip("bronze_shield");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(Gear.Worn(back, EquipSlot.Shield) == "bronze_shield" && !back.Bank.Has("bronze_shield"), "worn gear saved");
-        var json = SaveSerializer.ToJson(g.State).Replace("\"Shield\"", "\"Cape\"");
+        var json = SaveSerializer.ToJson(g.State).Replace("\"Shield\"", "\"Tail\"");
         Check(SaveSerializer.FromJson(json).Equipment.Count == 0, "unknown slot ignored");
         back.Equipment[EquipSlot.Head] = "no_such_item";
         Check(Gear.Totals(content, back).Defence == content.Item("bronze_shield").Equip.Defence, "unknown item adds nothing");

@@ -2167,19 +2167,28 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--panel-2);
 }
 .loadout-doll-row { justify-content: center; }
-.loadout-slot-gap { width: 76px; height: 76px; margin: 3px 5px; }
+.loadout-slot-gap { width: 72px; height: 72px; }
+.loadout-link-h { width: 18px; height: 3px; align-self: center; }
+.loadout-link-row { justify-content: center; height: 12px; }
+.loadout-link-v { width: 72px; height: 12px; align-items: center; margin: 0 9px; }
+.loadout-link-v:first-child { margin-left: 0; }
+.loadout-link-v:last-child { margin-right: 0; }
+.loadout-link-line { width: 3px; height: 100%; }
+.loadout-link-h.on, .loadout-link-line.on { background-color: var(--border-light); }
 .loadout-slot {
-    width: 76px; height: 76px; align-items: center; justify-content: center; margin: 3px 5px; border-radius: 8px;
+    width: 72px; height: 72px; align-items: center; justify-content: center; border-radius: 8px;
     background-color: var(--panel); border-width: 1px; border-color: var(--border);
     transition-property: border-color, scale; transition-duration: 0.15s;
 }
 .loadout-slot:hover { border-color: var(--border-light); scale: 1.04 1.04; }
 .loadout-slot.upgrade { border-color: var(--gold); }
 .loadout-slot.selected { border-color: var(--gold-bright); background-color: var(--panel-3); }
-.loadout-slot .gear-slot-empty { width: 48px; height: 48px; }
+.loadout-slot .gear-slot-empty { width: 44px; height: 44px; }
 .loadout-slot-name { margin-top: 2px; -unity-text-align: middle-center; }
 .loadout-slot.empty .loadout-slot-name { color: var(--text-dim); }
-.portrait .loadout-slot, .portrait .loadout-slot-gap { width: 68px; height: 68px; }
+.portrait .loadout-slot, .portrait .loadout-slot-gap { width: 64px; height: 64px; }
+.portrait .loadout-link-v { width: 64px; }
+.portrait .loadout-slot .gear-slot-empty { width: 40px; height: 40px; }
 
 /* Daily tasks */
 .daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }
