@@ -174,7 +174,7 @@ namespace Rovlem.Save
         /// <summary>The whole save as one line of text (prefix + base64 gzipped JSON) to copy somewhere safe.</summary>
         public static string Export(GameState state)
         {
-            var bytes = System.Text.Encoding.UTF8.GetBytes(SaveSerializer.ToJson(state));
+            var bytes = System.Text.Encoding.UTF8.GetBytes(SaveSerializer.ToJson(state, null, false)); // unindented: ~10% shorter code
             using (var mem = new System.IO.MemoryStream())
             {
                 using (var gz = new System.IO.Compression.GZipStream(mem, System.IO.Compression.CompressionMode.Compress))
