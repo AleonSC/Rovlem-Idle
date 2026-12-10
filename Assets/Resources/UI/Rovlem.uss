@@ -799,6 +799,29 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
 .mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
 .mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
+/* Fold button (top-right of the art) and the folded card: one row of small art, name and time / xp. */
+.node-tools { justify-content: flex-end; margin: 0 14px 8px 0; }
+.node-fold {
+    position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
+    align-items: center; justify-content: center;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-light); border-radius: 6px;
+}
+.node-fold:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
+.node-fold-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
+.node-card.folded { flex-direction: row; align-items: center; }
+.node-card.folded .node-fold { position: relative; top: 0; right: 0; margin-right: 8px; flex-shrink: 0; }
+.node-card.folded .node-fold-icon { rotate: 180deg; }
+.node-card.folded .node-art {
+    width: 48px; height: 48px; margin: 6px; flex-shrink: 0;
+    border-bottom-width: 2px; border-radius: 6px;
+}
+.node-card.folded .level-badge { left: 1px; top: 1px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
+.node-card.folded .node-body { flex-grow: 1; flex-shrink: 1; padding: 6px 8px 6px 0; }
+.node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
+.node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
+.node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
+.node-card.folded .mastery-bar { display: none; }
+
 .node-card .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;
     -unity-text-align: middle-center;
@@ -1668,7 +1691,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Title centred, with the time / xp box centred under it. */
 .node-title-row { flex-direction: column; align-items: center; }
 .node-title-row > .node-title { white-space: normal; -unity-text-align: middle-center; margin-bottom: 4px; }
-.node-art > .queue-add { position: absolute; top: 6px; right: 6px; }
+.node-art > .queue-add { position: absolute; top: 6px; right: 38px; }
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
 .queue-add:hover { opacity: 1; }
 
