@@ -1475,6 +1475,18 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tile-name { margin-top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
 .shop-tile-state { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
 .shop-tile.can-buy .shop-tile-state { color: var(--gold-bright); }
+/* "New" (can be bought now): a NEW tag on tiles, a count on skill chips and the Upgrades tab. */
+.shop-tile-new {
+    display: none; position: absolute; top: -8px; right: -6px; padding: 1px 5px; border-radius: 6px;
+    background-color: var(--danger); color: var(--text); font-size: 10px; -unity-font-style: bold; letter-spacing: 1px;
+}
+.shop-tile.can-buy .shop-tile-new { display: flex; }
+.shop-new-count {
+    position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+    background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.shop-tab > .shop-new-count { right: 8px; top: 6px; height: 20px; border-radius: 10px; font-size: 12px; }
+.chip > .shop-new-count { position: relative; right: 0; top: 0; margin-left: 6px; }
 .shop-tile.owned .shop-tile-state { color: var(--good); }
 /* The selected upgrade: a column right of the strips, as the bank's item detail. */
 .shop-split { flex-grow: 1; flex-direction: row; }
