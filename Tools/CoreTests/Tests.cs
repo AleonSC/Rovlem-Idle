@@ -357,9 +357,9 @@ static class Tests
     static void FishingGroups()
     {
         var want = new Dictionary<string, string> {
-            { "spot_shrimp", "Coast" }, { "spot_moonray", "Coast" },
-            { "spot_trout", "River" }, { "spot_salmon", "River" },
-            { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" },
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" },
+            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" },
+            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" },
         };
         var nodes = content.Skill("fishing").Nodes;
         Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");
@@ -3287,7 +3287,7 @@ static class Tests
         Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
     }
 
-    static readonly string[] Fish = { "shrimp", "trout", "salmon", "glimmerfin", "moonray" };
+    static readonly string[] Fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "glimmerfin", "sturgeon", "moonray" };
 
     static void FoodLadder()
     {
