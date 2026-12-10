@@ -40,7 +40,7 @@ namespace Rovlem.Unity.UI
             Switch(display, "See-through pop-ups", "Pop-ups are faded and clicks pass through them. Off: click or swipe one to dismiss it.",
                 () => Settings.SeeThroughPopups, v => Settings.SeeThroughPopups = v);
             Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
-            Choice(display, "Item pop-up corner", "Where the item pop-ups appear.", Settings.GainPopupCorners,
+            Choice(display, "Item pop-up position", "Where the item pop-ups appear. Right side: under the Buy card in the shop.", Settings.GainPopupCorners,
                 () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);
 
             var sound = Card(scroll, "Sound");

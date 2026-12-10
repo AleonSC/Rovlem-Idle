@@ -1083,6 +1083,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .gain-br { right: 330px; bottom: 14px; align-items: flex-end; justify-content: flex-end; }
 .gain-tl { left: 244px; top: 76px; align-items: flex-start; }
 .gain-tr { right: 18px; top: 76px; align-items: flex-end; }
+/* Right side (default): the bottom of the content's right-hand column, where the shop's pop-up lane is. */
+.gain-feed.gain-r { right: 24px; bottom: 14px; width: 260px; align-items: stretch; justify-content: flex-end; }
 .gain-row {
     flex-direction: row; align-items: center;
     margin-top: 3px; padding: 1px 8px 1px 2px;
@@ -1090,7 +1092,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     opacity: 0; translate: -24px 0; scale: 1 1;
     transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
 }
-.gain-br .gain-row, .gain-tr .gain-row, .gain-docked .gain-row { translate: 24px 0; }
+.gain-br .gain-row, .gain-tr .gain-row, .gain-r .gain-row, .gain-docked .gain-row { translate: 24px 0; }
 /* Docked in a panel's lane (shop): fills it, newest at the bottom, rows full width. */
 .gain-feed.gain-docked { position: relative; width: auto; flex-grow: 1; align-items: stretch; justify-content: flex-end; }
 .gain-feed .gain-row.gain-in { opacity: 1; translate: 0 0; }
@@ -1319,6 +1321,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
 .portrait .gain-tl { left: 8px; top: 72px; }
 .portrait .gain-tr { right: 8px; top: 72px; }
+.portrait .gain-feed.gain-r { right: 8px; bottom: 82px; width: 190px; }
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
 .coin-box {
