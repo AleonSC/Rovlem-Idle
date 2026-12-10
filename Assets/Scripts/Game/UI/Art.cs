@@ -70,6 +70,7 @@ namespace Rovlem.Unity.UI
                 case WikiKind.Pet: return Load("Pets", id);
                 case WikiKind.Quest: return Load("Quests", id);
                 case WikiKind.Topic:
+                    if (id == Wiki.MasteryTopic) return Load("Ui", "icon_mastery");
                     var ts = Wiki.TopicSkill(content, id);
                     return ts != null ? Skill(ts) : null;
                 case WikiKind.Node:
