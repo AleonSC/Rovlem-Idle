@@ -176,7 +176,7 @@ namespace UnityEngine.UIElements
     public delegate void EventCallback<in TEventType>(TEventType evt);
     public class IPanel { public VisualElement visualTree; public VisualElement Pick(Vector2 point) { return null; } }
     public enum TrickleDown { NoTrickleDown, TrickleDown }
-    public enum KeyCode { None, F1 }
+    public enum KeyCode { None, F1, Return, KeypadEnter }
     public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }

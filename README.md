@@ -321,8 +321,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
-- Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class,
-  the sidebar becomes a bottom tab strip and cards go full width.
+- Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class
+  and cards go full width. The top bar is one row (action, totem icons, coins, ☰); the ☰ menu holds the wiki search,
+  Food/Gear/Daily/Graphs and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
+  five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
+  needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line and put the hint in
+  the About box.
 - Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).
@@ -354,7 +358,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   without spending, so skills, upgrades, food and totems are free. Moves and sales use `Bank.Take`, which is real.
 - Scrolling lists (sidebar and every panel) use `Carousel.cs`, never `ScrollView`: no scrollbar, stops at both
   ends, eased wheel, drag with fling, and a gold chevron + fade at each end that only shows while there is more
-  that way. Add children to the carousel as normal. Portrait: the bottom tab strip scrolls sideways. Fades are
+  that way. Add children to the carousel as normal. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the fight scene to work faster.
 - Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one strip of small tiles per group (Tools, Workers,

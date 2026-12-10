@@ -7,7 +7,8 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
     /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
-    /// button. Hidden for skills without ranks (combat).
+    /// button. Hidden for skills without ranks (combat). Portrait folds it to one line (rank, next, "Claim ready") that
+    /// opens on tap; landscape always shows it open.
     /// </summary>
     public sealed class RankBar
     {
@@ -19,6 +20,7 @@ namespace Rovlem.Unity.UI
         readonly List<VisualElement> steps = new List<VisualElement>();
         readonly Label needText;
         readonly Button claim;
+        readonly Label summary;
         long stamp;
 
         public RankBar(Game game, SkillDef skill, Toasts toasts)
@@ -29,6 +31,15 @@ namespace Rovlem.Unity.UI
             Root = Ui.Div("card", "rank-bar");
             Available = skill.HasRanks;
             if (!Available) return;
+
+            // Portrait only (USS): the folded line.
+            var head = Ui.Div("row", "fold-head", "rank-head");
+            head.Add(Ui.Text("▸", "loot-caret", "fold-caret"));
+            summary = Ui.Text("", "small", "rank-summary");
+            head.Add(summary);
+            Root.Add(head);
+            var body = Ui.Div("rank-body");
+            Ui.Fold(Root, head, "fold.ranks/" + skill.Id);
 
             var path = Ui.Div("row", "rank-steps");
             foreach (var r in skill.Ranks)
@@ -46,14 +57,15 @@ namespace Rovlem.Unity.UI
                 steps.Add(step);
                 path.Add(step);
             }
-            Root.Add(path);
+            body.Add(path);
 
             var next = Ui.Div("row", "rank-next");
             needText = Ui.Text("", "small", "rank-need");
             next.Add(needText);
             claim = Ui.Btn("Claim", Claim, "btn-primary", "btn-small", "rank-claim");
             next.Add(claim);
-            Root.Add(next);
+            body.Add(next);
+            Root.Add(body);
         }
 
         public void Refresh()
@@ -76,6 +88,8 @@ namespace Rovlem.Unity.UI
             {
                 Ui.SetText(needText, "You are a " + skill.Ranks[rank].Name + ". " + skill.Ranks[rank].About);
                 Ui.Show(claim, false);
+                Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  top rank");
+                Root.EnableInClassList("ready", false);
                 return;
             }
             string why = game.CanClaimRank(skill.Id);
@@ -89,6 +103,8 @@ namespace Rovlem.Unity.UI
             if (nextRank.Fee > 0) need += "  ·  guild fee " + Format.Compact(nextRank.Fee) + "g" + (st.Coins >= nextRank.Fee ? " ✓" : "");
             Ui.SetText(needText, need + "  ·  " + nextRank.About);
             Ui.Show(claim, true);
+            Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  " + (why == null ? "claim " + nextRank.Name + " now!" : "next: " + nextRank.Name + " (Lv " + nextRank.Level + ")"));
+            Root.EnableInClassList("ready", why == null);
             claim.SetEnabled(why == null);
             claim.EnableInClassList("ready", why == null);
             HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": costs " + Cost(nextRank));
