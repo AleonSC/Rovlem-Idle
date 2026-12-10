@@ -178,7 +178,7 @@ namespace Rovlem.Unity.UI
                 for (int i = -1; i < tabsList.Count; i++)
                 {
                     int index = i;
-                    var chip = Ui.Btn(i < 0 ? "None" : tabsList[i].Name, () => { game.SetItemBankTab(item.Id, index); dirty = detailDirty = true; }, "chip");
+                    var chip = Ui.Btn(i < 0 ? "None" : game.BankTabLabel(i), () => { game.SetItemBankTab(item.Id, index); dirty = detailDirty = true; }, "chip");
                     if (i >= 0 && tabsList[i].IconId != null) chip.Insert(0, ItemIcon.Plain(game.Content.Item(tabsList[i].IconId), tabsList[i].IconId, "icon-small"));
                     chip.EnableInClassList("selected", i == filed);
                     row.Add(chip);
