@@ -62,23 +62,29 @@ namespace Rovlem
             return null;
         }
 
-        /// <summary>Fight with a style: wear your best weapon of it (Melee with none in the bank: bare hands).
-        /// Null if done, else why not.</summary>
+        /// <summary>Fight with a style: put your best weapon of it in the combat set's loadout (worn now if you wear
+        /// that set; Melee with none in the bank: bare hands). Null if done, else why not.</summary>
         public string UseStyle(string style)
         {
             if (!CombatStyle.IsStyle(style)) return "Unknown style";
-            if (CombatStyle.Of(Content, State) == style) return null;
+            string now = null;
             ItemDef best = null;
-            foreach (var st in State.Bank.Items)
+            PreviewGearSet(GearSets.Combat, () =>
             {
-                var it = Content.Item(st.ItemId);
-                if (it == null || it.Equip == null || it.Equip.SkillId != style || !Gear.Fits(it.Equip, EquipSlot.Weapon)) continue;
-                if (Gear.CanWear(Content, State, it.Id) != null) continue;
-                if (best == null || Gear.Score(it.Equip, style) > Gear.Score(best.Equip, style)) best = it;
-            }
+                now = CombatStyle.Of(Content, State);
+                foreach (var st in State.Bank.Items)
+                {
+                    var it = Content.Item(st.ItemId);
+                    if (it == null || it.Equip == null || it.Equip.SkillId != style || !Gear.Fits(it.Equip, EquipSlot.Weapon)) continue;
+                    if (Gear.CanWear(Content, State, it.Id) != null) continue;
+                    if (best == null || Gear.Score(it.Equip, style) > Gear.Score(best.Equip, style)) best = it;
+                }
+            });
+            if (now == style) return null;
             string why;
-            if (best != null) return Equip(best.Id, EquipSlot.Weapon, out why) ? null : why;
-            if (style == SkillIds.Melee) { Unequip(EquipSlot.Weapon); return null; }
+            int preset = GearSet(GearSets.Combat).Active;
+            if (best != null) return SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, best.Id, out why) ? null : why;
+            if (style == SkillIds.Melee) { SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, null, out why); return null; }
             return style == SkillIds.Ranged ? "No bow you can use in your bank: carve one in Crafting, then string it in Fletching"
                 : "No staff you can use in your bank: craft one from logs";
         }
@@ -99,7 +105,7 @@ namespace Rovlem
 
         // ---------------- Equipment ----------------
 
-        /// <summary>Raised when gear is put on or taken off.</summary>
+        /// <summary>Raised when gear is put on or taken off, or a saved loadout (<see cref="GearSets"/>) changes.</summary>
         public event Action EquipmentChanged;
 
         /// <summary>Null if this item can be put on now (in the bank and your levels allow it), else why not. Totems
@@ -162,6 +168,7 @@ namespace Rovlem
                 State.Bank.Take(itemId, 1);
                 TakeOff(slot);
                 State.Equipment[slot] = itemId;
+                SyncWornLoadout();
             }
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
@@ -176,6 +183,7 @@ namespace Rovlem
             if (Gear.Worn(State, slot) == null) return false;
             bool totem = State.TotemStacks.ContainsKey(slot);
             TakeOff(slot);
+            SyncWornLoadout();
             if (totem && TotemsChanged != null) TotemsChanged();
             if (EquipmentChanged != null) EquipmentChanged();
             return true;

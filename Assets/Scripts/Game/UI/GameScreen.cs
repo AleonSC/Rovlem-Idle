@@ -359,6 +359,7 @@ namespace Rovlem.Unity.UI
                 game.DailyTaskDone -= OnDailyTaskDone;
                 game.QuestStepDone -= OnQuestStepDone;
                 game.QuestCompleted -= OnQuestCompleted;
+                game.GearSetWorn -= OnGearSetWorn;
             }
             achievementFx.Clear();
             windowHost.Clear();
@@ -398,6 +399,7 @@ namespace Rovlem.Unity.UI
             game.DailyTaskDone += OnDailyTaskDone;
             game.QuestStepDone += OnQuestStepDone;
             game.QuestCompleted += OnQuestCompleted;
+            game.GearSetWorn += OnGearSetWorn;
             dailyWindow = new DailyWindow(game, toasts);
             graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
@@ -545,7 +547,7 @@ namespace Rovlem.Unity.UI
             if (!panels.TryGetValue(key, out p))
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
-                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(sl); });
+                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(GearSets.Combat, sl); });
                 else if (key == ShopKey) p = new ShopPanel(game, toasts);
                 else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
@@ -602,6 +604,13 @@ namespace Rovlem.Unity.UI
                 (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
             if (CombatStyle.IsStyle(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
                 toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the sidebar", "toast-info", null, Art.Skill(skillId));
+        }
+
+        /// <summary>A skill's gear set went on (starting an action): only worth a toast when pieces were missing.</summary>
+        void OnGearSetWorn(string key, List<string> missing)
+        {
+            if (game.IsSimulating || missing.Count == 0) return;
+            toasts.Show(GearSets.Name(game.Content, key) + " gear: " + GearWindow.MissingText(game, missing), "toast-danger", null, Art.Skill("gear"));
         }
 
         void OnMasteryLevelUp(string skillId, string nodeId, int level)

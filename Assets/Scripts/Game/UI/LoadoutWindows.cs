@@ -66,20 +66,27 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Gear window (top-bar breastplate): the slots laid out like a body (<see cref="GearDoll"/>),
-    /// and for the picked slot what you wear plus every bank item that fits it, with Equip / Take off.
-    /// Rules are in <see cref="Game.Equip"/> and <see cref="Gear"/>.
+    /// Gear window (top-bar breastplate): a chip per gear set (Combat and each skill, <see cref="GearSets"/>) and its 3
+    /// loadouts, the slots laid out like a body (<see cref="GearDoll"/>), and for the picked slot what the loadout has
+    /// plus every item that fits it. It opens on the set you wear (the one of what you're doing). On the worn loadout
+    /// Equip / Take off move gear; on any other they only note it, and it comes out of the bank when that loadout is put on.
+    /// Rules are in <see cref="Game.Equip"/>, <see cref="Game.SetLoadoutItem"/> and <see cref="Gear"/>.
     /// </summary>
     public sealed class GearWindow : Window
     {
         readonly Game game;
         readonly Toasts toasts;
         readonly GearDoll doll;
-        readonly VisualElement list;
+        readonly VisualElement list, setRow, presetRow;
+        readonly Dictionary<string, VisualElement> setChips = new Dictionary<string, VisualElement>();
+        readonly VisualElement[] presetChips = new VisualElement[GearSets.PresetCount];
+        readonly Label setLine;
 
         readonly Label totals;
         readonly Button bestBtn;
         EquipSlot slot = EquipSlot.Weapon;
+        // The set shown; null = the one you wear (follows what you're doing).
+        string viewKey;
         long stamp;
         float nextCheck;
 
@@ -87,6 +94,32 @@ namespace Rovlem.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            var setScroll = new Carousel("gear-set-scroll");
+            setScroll.SetHorizontal(true);
+            setRow = Ui.Div("chip-row");
+            foreach (var key in GearSets.Keys(game.Content))
+            {
+                var k = key;
+                var chip = Ui.Div("chip", "gear-set-chip");
+                chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(game.Content, k), "chip-icon"));
+                chip.Add(Ui.Text(GearSets.Name(game.Content, k), "chip-label"));
+                chip.RegisterCallback<ClickEvent>(e => { if (!setScroll.Dragged) { viewKey = k == game.WornGearSet ? null : k; Rebuild(); } });
+                setChips[k] = chip;
+                setRow.Add(chip);
+            }
+            setScroll.Add(setRow);
+            Body.Add(setScroll);
+            presetRow = Ui.Div("chip-row", "gear-preset-row");
+            for (int i = 0; i < GearSets.PresetCount; i++)
+            {
+                int index = i;
+                var chip = Ui.Btn(GearSets.PresetName(i), () => PickPreset(index), "chip", "gear-preset-chip");
+                presetChips[i] = chip;
+                presetRow.Add(chip);
+            }
+            Body.Add(presetRow);
+            setLine = Ui.Text("", "dim", "small", "loadout-hint", "gear-set-line");
+            Body.Add(setLine);
             doll = new GearDoll(pick => { slot = pick; Rebuild(); });
             Body.Add(doll.Root);
             var head = Ui.Div("row", "loadout-head");
@@ -94,7 +127,7 @@ namespace Rovlem.Unity.UI
             head.Add(totals);
             bestBtn = Ui.Btn("Equip best", () =>
             {
-                int n = game.EquipBest();
+                int n = game.EquipBest(Key);
                 toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
                 Rebuild();
             }, "btn-secondary", "btn-small");
@@ -105,10 +138,35 @@ namespace Rovlem.Unity.UI
             Body.Add(list);
         }
 
-        public override void OnShow() { Rebuild(); }
+        /// <summary>The set shown.</summary>
+        string Key { get { return viewKey ?? game.WornGearSet ?? GearSets.Combat; } }
+        int Preset { get { return game.GearSet(Key).Active; } }
+        bool Worn { get { return Key == game.WornGearSet; } }
+
+        public override void OnShow() { viewKey = null; Rebuild(); }
 
         /// <summary>Select a slot (the top bar's totem chips open their pocket).</summary>
         public void Pick(EquipSlot pick) { slot = pick; Rebuild(); }
+
+        /// <summary>Show a set at a slot (the Combat panel's Equipment card opens the combat set).</summary>
+        public void Show(string key, EquipSlot pick) { viewKey = key == game.WornGearSet ? null : key; slot = pick; Rebuild(); }
+
+        void PickPreset(int index)
+        {
+            bool worn = Worn;
+            var missing = game.SetActiveLoadout(Key, index);
+            if (missing.Count > 0) toasts.Show(MissingText(game, missing), "toast-danger");
+            else if (worn) toasts.Show("Wearing " + GearSets.Name(game.Content, Key) + " " + GearSets.PresetName(index).ToLowerInvariant(), "toast-info", null, Art.Skill(Key));
+            Rebuild();
+        }
+
+        /// <summary>"Not in your bank, dropped from the loadout: Bronze Sword, Oak Bow".</summary>
+        public static string MissingText(Game game, List<string> missing)
+        {
+            var names = new List<string>();
+            foreach (var id in missing) { var it = game.Content.Item(id); names.Add(it != null ? it.Name : id); }
+            return "Not in your bank, dropped from the loadout: " + string.Join(", ", names.ToArray());
+        }
 
         void Rebuild() { stamp = 0; nextCheck = 0; Refresh(); }
 
@@ -117,8 +175,9 @@ namespace Rovlem.Unity.UI
             if (!IsOpen || Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
             var st = game.State;
-            var s = new Stamp().Add((long)slot).Add(st.TotalLevel(game.Content));
+            var s = new Stamp().Add((long)slot).Add(st.TotalLevel(game.Content)).Add(Key).Add(game.WornGearSet).Add(Preset);
             foreach (var sl in Gear.Slots) s = s.Add(Gear.Worn(st, sl));
+            foreach (var kv in game.GearSet(Key).Presets[Preset]) s = s.Add((long)kv.Key).Add(kv.Value);
             foreach (var sl in Totems.PocketSlots) { var t = Totems.Stack(st, sl); if (t != null) s = s.Add(t.Count).Add((long)t.Charges); }
             foreach (var stack in st.Bank.Items)
             {
@@ -133,15 +192,43 @@ namespace Rovlem.Unity.UI
         {
             var c = game.Content;
             var st = game.State;
-            var t = Gear.Totals(c, st);
-            Ui.SetText(Subtitle, "Accuracy +" + t.Accuracy + "  ·  max hit +" + t.Strength + "  ·  defence +" + t.Defence);
-            Ui.SetText(totals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(CombatFormulas.AttackSeconds(c, st)));
+            string key = Key;
+            int preset = Preset;
+            bool worn = Worn;
+            string setName = GearSets.Name(c, key);
+            foreach (var kv in setChips)
+            {
+                kv.Value.EnableInClassList("selected", kv.Key == key);
+                kv.Value.EnableInClassList("worn", kv.Key == game.WornGearSet);
+                HoverCard.Hint(kv.Value, GearSets.Name(c, kv.Key) + " gear" + (kv.Key == game.WornGearSet ? " (wearing now)" : "")
+                    + "\nPut on when you start " + (kv.Key == GearSets.Combat ? "a fight" : GearSets.Name(c, kv.Key)) + ".");
+            }
+            for (int i = 0; i < presetChips.Length; i++)
+            {
+                presetChips[i].EnableInClassList("selected", i == preset);
+                HoverCard.Hint(presetChips[i], worn ? (i == preset ? "Wearing this loadout" : "Wear this loadout now")
+                    : (i == preset ? "Put on next time you start " + setName : "Use this loadout for " + setName));
+            }
+            Ui.SetText(Subtitle, setName + "  ·  " + GearSets.PresetName(preset) + (worn ? "  ·  wearing" : ""));
+            Ui.SetText(setLine, worn
+                ? "You're wearing your " + setName + " gear. Changes here save to " + GearSets.PresetName(preset).ToLowerInvariant() + "."
+                : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Items stay in your bank until then. Pockets are shared.");
 
-            bool better = doll.Fill(game, slot, null);
+            // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade glows and combat totals.
+            bool better = false;
+            game.PreviewGearSet(key, () =>
+            {
+                var t = Gear.Totals(c, st);
+                Ui.SetText(totals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(CombatFormulas.AttackSeconds(c, st))
+                    + "  ·  acc +" + t.Accuracy + "  ·  def +" + t.Defence);
+                better = doll.Fill(game, slot, null);
+            });
+            var loadout = game.GearSet(key).Presets[preset];
             bestBtn.EnableInClassList("btn-primary", better);
             bestBtn.EnableInClassList("btn-secondary", !better);
 
             list.Clear();
+            if (!worn && GearSets.InSet(slot)) { BuildSaved(loadout); return; }
             var wornItem = c.Item(Gear.Worn(st, slot));
             if (wornItem != null) list.Add(Row(wornItem, true));
             var options = new List<ItemDef>();
@@ -158,6 +245,56 @@ namespace Rovlem.Unity.UI
             if (wornItem == null && options.Count == 0)
                 list.Add(Ui.Text("Nothing for your " + Gear.SlotName(slot).ToLowerInvariant() + " slot yet. " + (Totems.IsPocket(slot)
                     ? "Craft totems (Crafting): the whole stack goes in a pocket and boosts your XP." : "Smith or craft some, or find it on monsters."), "dim", "small", "loadout-hint"));
+        }
+
+        /// <summary>A loadout you don't wear: the noted item and every item you own (bank or worn) that fits the slot.</summary>
+        void BuildSaved(Dictionary<EquipSlot, string> loadout)
+        {
+            var c = game.Content;
+            var st = game.State;
+            string savedId;
+            var saved = c.Item(loadout.TryGetValue(slot, out savedId) ? savedId : null);
+            if (saved != null) list.Add(SavedRow(saved, true));
+            var options = new List<ItemDef>();
+            var seen = new HashSet<string>();
+            if (saved != null) seen.Add(saved.Id);
+            foreach (var kv in st.Equipment) Consider(c.Item(kv.Value), options, seen);
+            foreach (var stack in st.Bank.Items) Consider(c.Item(stack.ItemId), options, seen);
+            string fight = CombatStyle.Of(c, st);
+            options.Sort((a, b) => Gear.Score(b.Equip, fight).CompareTo(Gear.Score(a.Equip, fight)));
+            foreach (var it in options) list.Add(SavedRow(it, false));
+            if (saved == null && options.Count == 0)
+                list.Add(Ui.Text("Nothing for your " + Gear.SlotName(slot).ToLowerInvariant() + " slot yet. Smith or craft some, or find it on monsters.", "dim", "small", "loadout-hint"));
+        }
+
+        void Consider(ItemDef it, List<ItemDef> options, HashSet<string> seen)
+        {
+            if (it == null || it.Equip == null || !Gear.Fits(it.Equip, slot) || !seen.Add(it.Id)) return;
+            options.Add(it);
+        }
+
+        VisualElement SavedRow(ItemDef item, bool saved)
+        {
+            var row = Ui.Div("card", "loadout-row");
+            row.EnableInClassList("selected", saved);
+            row.Add(ItemIcon.Make(item, item.Id, "icon-large"));
+            var col = Ui.Div("loadout-col");
+            col.Add(Ui.Text(item.Name + (saved ? "  (in this loadout)" : ""), "loadout-name"));
+            col.Add(Ui.Text(Gear.Describe(game.Content, item.Equip).Replace("\n", "  ·  ") + "  ·  " + Gear.Requirement(game.Content, item.Equip), "dim", "small"));
+            string why = saved ? null : game.CanSetLoadoutItem(item.Id, slot);
+            if (why != null) col.Add(Ui.Text(why, "small", "loadout-why"));
+            row.Add(col);
+            string key = Key, id = saved ? null : item.Id;
+            int preset = Preset;
+            var btn = Ui.Btn(saved ? "Remove" : "Save", () =>
+            {
+                string reason;
+                if (!game.SetLoadoutItem(key, preset, slot, id, out reason)) toasts.Show(reason, "toast-danger");
+                Rebuild();
+            }, saved ? "btn-ghost" : "btn-primary", "btn-small");
+            btn.SetEnabled(why == null);
+            row.Add(btn);
+            return row;
         }
 
         VisualElement Row(ItemDef item, bool worn)

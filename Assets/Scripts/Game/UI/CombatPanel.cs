@@ -106,7 +106,7 @@ namespace Rovlem.Unity.UI
             styleText = Ui.Text("", "dim", "small");
             styleCol.Add(styleText);
             styleHead.Add(styleCol);
-            treeBtn = Ui.Btn("Skill tree", () => SkillTree.Open(treeBtn, game, CombatStyle.Of(game.Content, game.State)), "btn-secondary", "btn-small", "tree-btn");
+            treeBtn = Ui.Btn("Skill tree", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-secondary", "btn-small", "tree-btn");
             treePoints = Ui.Text("", "style-points");
             treeBtn.Add(treePoints);
             HoverCard.Hint(treeBtn, "Open the skill tree of the style you fight with. One skill point every "
@@ -316,7 +316,7 @@ namespace Rovlem.Unity.UI
 
         void EquipBest()
         {
-            int n = game.EquipBest();
+            int n = game.EquipBest(GearSets.Combat);
             toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
         }
 
@@ -333,7 +333,7 @@ namespace Rovlem.Unity.UI
         {
             if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State)).Add(Arrows.Firing(game.Content, game.State))
                 .Add((long)(CombatFormulas.AttackSeconds(game.Content, game.State) * 1000)).Add(Stances.Counter(game.Content, game.State))
-                .Add(Stances.MonsterSlow(game.Content, game.State)).Changed(ref gearStamp)) return;
+                .Add(Stances.MonsterSlow(game.Content, game.State)).Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active).Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
             bool better = gearDoll.Fill(game, null, "Click to change");
@@ -341,7 +341,8 @@ namespace Rovlem.Unity.UI
             equipBestBtn.EnableInClassList("btn-secondary", !better);
             var t = Gear.Totals(c, st);
             double swing = CombatFormulas.AttackSeconds(c, st);
-            Ui.SetText(gearTotals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            bool worn = game.WornGearSet == GearSets.Combat;
+            Ui.SetText(gearTotals, GearSets.PresetName(game.GearSet(GearSets.Combat).Active) + (worn ? "" : " (put on when you fight)") + "  ·  Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
             foreach (var kv in monsterTimers) kv.Value.SetStats(CombatFormulas.AttackSecondsVs(c, st, kv.Key), CombatFormulas.XpPerKill(kv.Key));
             foreach (var kv in oddsTexts)
             {
@@ -428,20 +429,10 @@ namespace Rovlem.Unity.UI
             if (!game.StartCombat(m.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
 
-        public override void Refresh()
+        void RefreshCombatSet(long styleLevels)
         {
             var st = game.State;
             var c = game.Content;
-            int hpl = st.Level(SkillIds.Hitpoints);
-            long styleLevels = 0;
-            foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
-            if (new Stamp().Add(styleLevels).Add(hpl).Changed(ref levelsStamp))
-            {
-                var parts = new List<string>();
-                foreach (var id in CombatStyle.Skills) parts.Add(c.Skill(id).Name + " " + st.Level(id));
-                parts.Add("Hitpoints " + hpl);
-                Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));
-            }
             RefreshGear(styleLevels);
             RefreshSpells();
             RefreshArrows();
@@ -465,6 +456,24 @@ namespace Rovlem.Unity.UI
                     : "Pick how you " + (style == SkillIds.Ranged ? "shoot" : "swing") + ", or click the picked one again for plain attacks.");
             }
             RefreshStances(style);
+        }
+
+        public override void Refresh()
+        {
+            var st = game.State;
+            var c = game.Content;
+            int hpl = st.Level(SkillIds.Hitpoints);
+            long styleLevels = 0;
+            foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
+            if (new Stamp().Add(styleLevels).Add(hpl).Changed(ref levelsStamp))
+            {
+                var parts = new List<string>();
+                foreach (var id in CombatStyle.Skills) parts.Add(c.Skill(id).Name + " " + st.Level(id));
+                parts.Add("Hitpoints " + hpl);
+                Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));
+            }
+            // Everything below shows the combat set, even while another skill's gear is worn.
+            game.PreviewGearSet(GearSets.Combat, () => RefreshCombatSet(styleLevels));
 
             var ca = game.CurrentAction as CombatAction;
             if (new Stamp().Add(st.FoodItemId).Add(st.Bank.Count(st.FoodItemId)).Changed(ref foodStamp))

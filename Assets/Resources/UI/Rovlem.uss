@@ -2245,6 +2245,16 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* Food and gear windows (top bar) */
 .loadout-window { width: 560px; }
+/* Gear sets (GearWindow): a sideways row of set chips (Combat + each skill), then the 3 loadout chips. */
+.gear-set-scroll { height: 44px; flex-shrink: 0; margin: 0 0 6px 0; }
+.gear-set-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
+.gear-set-scroll .chip { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
+.gear-set-chip.worn { border-color: var(--gold-dark); }
+.gear-set-chip.worn .chip-label { -unity-font-style: bold; }
+.gear-set-chip.selected { border-color: var(--gold); }
+.gear-preset-row { margin: 0 0 4px 0; }
+.gear-preset-chip { padding: 4px 12px; }
+.gear-set-line { margin: 0 0 6px 0; }
 .loadout-list { margin-top: 4px; }
 .loadout-row { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 8px 12px; transition-property: border-color, background-color; transition-duration: 0.15s; }
 .loadout-row:hover { border-color: var(--border-light); }
