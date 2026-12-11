@@ -453,14 +453,14 @@ namespace Rovlem.Unity.UI
             Section(list, "Processing", SkillKind.Processing);
             Section(list, "Combat skills", SkillKind.Combat);
             Section(list, "Quests", SkillKind.Quest);
-            list.Add(Ui.Text("Collection", "nav-section"));
-            AddNav(list, PetsKey, null, "Pets");
-            AddNav(list, CompletionKey, null, "Completion log");
-            AddNav(list, AchievementsKey, null, "Achievements");
-            AddNav(list, StatsKey, null, "Statistics");
-            AddNav(list, WikiKey, null, "Wiki");
-            AddNav(list, AppearanceKey, null, "Appearance");
-            AddNav(list, SettingsKey, null, "Settings");
+            var coll = NavGroup(list, "Collection", "nav.collection");
+            AddNav(coll, PetsKey, null, "Pets");
+            AddNav(coll, CompletionKey, null, "Completion log");
+            AddNav(coll, AchievementsKey, null, "Achievements");
+            AddNav(coll, StatsKey, null, "Statistics");
+            AddNav(coll, WikiKey, null, "Wiki");
+            AddNav(coll, AppearanceKey, null, "Appearance");
+            AddNav(coll, SettingsKey, null, "Settings");
 
             // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
             foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
@@ -471,9 +471,8 @@ namespace Rovlem.Unity.UI
                     if (sk.Kind != kind) continue;
                     if (grid == null)
                     {
-                        skillsSheet.Content.Add(Ui.Text(KindTitle(kind), "nav-section"));
                         grid = Ui.Div("nav-grid");
-                        skillsSheet.Content.Add(grid);
+                        NavGroup(skillsSheet.Content, KindTitle(kind), "nav." + kind).Add(grid);
                     }
                     AddTile(grid, skillsSheet, sk.Id, sk.Id, sk.Name);
                 }
@@ -518,14 +517,30 @@ namespace Rovlem.Unity.UI
 
         void Section(VisualElement list, string title, SkillKind kind)
         {
-            bool any = false;
+            VisualElement body = null;
             foreach (var s in game.Content.SkillList)
             {
                 if (s.Kind != kind) continue;
-                if (!any) list.Add(Ui.Text(title, "nav-section"));
-                any = true;
-                AddNav(list, s.Id, s.Id, s.Name);
+                if (body == null) body = NavGroup(list, title, "nav." + kind);
+                AddNav(body, s.Id, s.Id, s.Name);
             }
+        }
+
+        /// <summary>A sidebar/sheet section whose title folds it (open until toggled; saved per key, shared by the
+        /// sidebar and the portrait sheet). Returns the body to add entries to.</summary>
+        static VisualElement NavGroup(VisualElement parent, string title, string key)
+        {
+            var group = Ui.Div("nav-group");
+            var head = Ui.Div("nav-group-head");
+            head.Add(Ui.Text("▸", "nav-group-caret"));
+            head.Add(Ui.Text(title, "nav-section"));
+            HoverCard.Hint(head, "Show or hide " + title);
+            var body = Ui.Div("nav-group-body");
+            group.Add(head);
+            group.Add(body);
+            parent.Add(group);
+            Ui.Fold(group, head, key, true);
+            return body;
         }
 
         void AddNav(VisualElement list, string key, string skillId, string label)
