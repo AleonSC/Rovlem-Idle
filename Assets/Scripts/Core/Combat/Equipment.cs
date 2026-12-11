@@ -19,8 +19,8 @@ namespace Rovlem
         public int Defence;
         /// <summary>Weapons: the combat style it fights with (Melee, Ranged or Magic), whose level it needs.
         /// Armour: the style it is made for (plate Melee, leather Ranged, robes Magic) or null; its accuracy and max hit
-        /// only count while you fight with that style (<see cref="Gear.Counts"/>), its defence always. Armour and
-        /// jewellery need <see cref="Level"/> in any one style (<see cref="CombatStyle.Level"/>).</summary>
+        /// only count while you fight with that style (<see cref="Gear.Counts"/>), its defence always. Style armour needs
+        /// <see cref="Level"/> in its own style; pieces for no one style (jewellery) in any one (<see cref="CombatStyle.BestLevel"/>).</summary>
         public string SkillId;
         public int Level = 1;
         /// <summary>Every slot the piece fills at once (a skilling outfit: head, body and legs), or null for just
@@ -84,15 +84,15 @@ namespace Rovlem
             var it = c.Item(itemId);
             if (it == null || it.Equip == null) return "Can't be worn";
             var e = it.Equip;
-            int have = e.Slot == EquipSlot.Weapon ? s.Level(e.SkillId) : CombatStyle.Level(s);
+            int have = e.SkillId != null ? s.Level(e.SkillId) : CombatStyle.BestLevel(s);
             return have < e.Level ? "Requires " + Requirement(c, e) : null;
         }
 
-        /// <summary>"Ranged level 20", or for armour "Melee, Ranged or Magic level 20".</summary>
+        /// <summary>"Ranged level 20" (weapons and style armour), or for any-style pieces "Melee, Ranged or Magic level 20".</summary>
         public static string Requirement(GameContent c, EquipStats e)
         {
             var sk = c.Skill(e.SkillId);
-            return (e.Slot != EquipSlot.Weapon ? CombatStyle.AnyName(c) : sk != null ? sk.Name : e.SkillId) + " level " + e.Level;
+            return (e.SkillId == null ? CombatStyle.AnyName(c) : sk != null ? sk.Name : e.SkillId) + " level " + e.Level;
         }
 
         /// <summary>How good a piece is, to pick the best one per slot (max hit counts double: it's worth more per point).</summary>

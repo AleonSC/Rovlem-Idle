@@ -28,11 +28,13 @@ namespace Rovlem.Unity.UI
         sealed class MonsterOdds
         {
             public MonsterDef Monster;
-            public Label Threat, YouHit, YouSub, ItHit, ItSub;
+            public Label Threat, Level, YouHit, YouSub, ItHit, ItSub;
             public Bar YouBar, ItBar;
         }
 
         static readonly string[] ThreatClasses = { "threat-trivial", "threat-easy", "threat-fair", "threat-hard", "threat-deadly" };
+        /// <summary>By <see cref="Matchup"/>: the monster's level against your combat level.</summary>
+        static readonly string[] MatchupClasses = { "matchup-within", "matchup-stretch", "matchup-beyond" };
 
         /// <summary>One side of a monster card's versus row: "YOU" / "IT", hit chance, a bar of it, and a small line under.</summary>
         static VisualElement VersusSide(string who, string tone, out Label hit, out Bar bar, out Label sub)
@@ -311,6 +313,10 @@ namespace Rovlem.Unity.UI
                 var meta = Ui.Div("row", "monster-meta");
                 odds.Threat = Ui.Text("", "monster-threat");
                 meta.Add(odds.Threat);
+                odds.Level = Ui.Text("Lv " + m.CombatLevel, "monster-level");
+                HoverCard.Hint(odds.Level, "Combat level " + m.CombatLevel + ". At or below yours you can take it on; up to "
+                    + CombatFormulas.StretchLevels + " above needs good gear and food.");
+                meta.Add(odds.Level);
                 meta.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
                 headCol.Add(meta);
                 art.Add(headCol);
@@ -404,6 +410,8 @@ namespace Rovlem.Unity.UI
                 var threat = CombatFormulas.ThreatOf(c, st, m);
                 Ui.SetText(o.Threat, threat.ToString());
                 for (int i = 0; i < ThreatClasses.Length; i++) o.Threat.EnableInClassList(ThreatClasses[i], i == (int)threat);
+                var match = CombatFormulas.MatchupOf(st, m);
+                for (int i = 0; i < MatchupClasses.Length; i++) o.Level.EnableInClassList(MatchupClasses[i], i == (int)match);
             }
         }
 
@@ -550,7 +558,7 @@ namespace Rovlem.Unity.UI
             foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
             if (new Stamp().Add(styleLevels).Add(hpl).Changed(ref levelsStamp))
             {
-                var parts = new List<string>();
+                var parts = new List<string> { "Combat " + CombatStyle.Level(st) };
                 foreach (var id in CombatStyle.Skills) parts.Add(c.Skill(id).Name + " " + st.Level(id));
                 parts.Add("Hitpoints " + hpl);
                 Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));

@@ -16,6 +16,10 @@ namespace Rovlem
         public int MaxHit { get; set; }
         public readonly List<Drop> Drops = new List<Drop>();
 
+        /// <summary>How tough it is, on the player's combat level scale (<see cref="CombatStyle.Level"/>): the mean of
+        /// its Attack and Defence. At about your own combat level you can take it on.</summary>
+        public int CombatLevel { get { return Math.Max(1, (int)Math.Round((AttackLevel + DefenceLevel) / 2.0, MidpointRounding.AwayFromZero)); } }
+
         public MonsterDef()
         {
             AttackSeconds = 2.4;

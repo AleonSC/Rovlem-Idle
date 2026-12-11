@@ -636,7 +636,7 @@ namespace Rovlem
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
                     o.Add("Combat style", c.Skill(e.SkillId).Name + ": " + Format.Seconds(CombatStyle.AttackSeconds(e.SkillId)) + " attacks, ×"
                         + CombatStyle.DamageMultiplier(e.SkillId).ToString("0.##", CultureInfo.InvariantCulture) + " max hit", Find(WikiKind.Skill, e.SkillId));
-                o.Add("Requires", Gear.Requirement(c, e), e.Slot == EquipSlot.Weapon ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
+                o.Add("Requires", Gear.Requirement(c, e), e.SkillId != null ? Find(WikiKind.Skill, e.SkillId) : null, Gear.CanWear(c, st, it.Id) == null ? 0 : ToneBad);
             }
             long owned = st.Bank.Count(it.Id);
             o.Add("In your bank", Format.Whole(owned) + (owned > 0 && it.SellValue > 0 && it.Category != ItemCategory.Currency ? "  (worth " + Format.Compact(owned * it.SellValue) + "g)" : ""), null, owned > 0 ? ToneGood : 0);
@@ -1037,6 +1037,9 @@ namespace Rovlem
                     null, lockedWhy == null ? 0 : ToneBad);
                 if (lockedWhy != null) o.Add("Locked", lockedWhy.Substring(lockedWhy.IndexOf(':') + 2), null, ToneBad);
             }
+            var match = CombatFormulas.MatchupOf(st, m);
+            o.Add("Combat level", m.CombatLevel + " (yours: " + CombatStyle.Level(st) + ")", null,
+                match == Matchup.Within ? ToneGood : match == Matchup.Beyond ? ToneBad : 0);
             o.Add("Hitpoints", m.Hitpoints.ToString());
             o.Add("Max hit", m.MaxHit.ToString());
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
