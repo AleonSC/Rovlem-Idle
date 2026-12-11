@@ -28,7 +28,7 @@ namespace Rovlem.Unity.UI
         sealed class MonsterOdds
         {
             public MonsterDef Monster;
-            public Label Threat, YouHit, YouSub, ItHit, ItSub;
+            public Label Threat, Level, YouHit, YouSub, ItHit, ItSub;
             public Bar YouBar, ItBar;
         }
 
@@ -311,8 +311,10 @@ namespace Rovlem.Unity.UI
                 var meta = Ui.Div("row", "monster-meta");
                 odds.Threat = Ui.Text("", "monster-threat");
                 meta.Add(odds.Threat);
-                meta.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
+                odds.Level = Ui.Text("Lv " + CombatFormulas.MonsterLevel(m), "monster-level");
+                meta.Add(odds.Level);
                 headCol.Add(meta);
+                headCol.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
                 art.Add(headCol);
                 art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
                 card.Add(art);
@@ -401,6 +403,10 @@ namespace Rovlem.Unity.UI
                 o.ItBar.Set(taken);
                 Ui.SetText(o.ItSub, "max " + m.MaxHit + "  ·  every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(c, st, m)));
                 o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m));
+                int lvl = CombatFormulas.MonsterLevel(m), mine = CombatStyle.Level(st);
+                o.Level.EnableInClassList("above", lvl > mine);
+                HoverCard.Hint(o.Level, "Combat level " + lvl + " (average of its Attack and Defence)\nYours: " + mine
+                    + (lvl > mine ? ", " + (lvl - mine) + " below it" : lvl < mine ? ", " + (mine - lvl) + " above it" : ", the same"));
                 var threat = CombatFormulas.ThreatOf(c, st, m);
                 Ui.SetText(o.Threat, threat.ToString());
                 for (int i = 0; i < ThreatClasses.Length; i++) o.Threat.EnableInClassList(ThreatClasses[i], i == (int)threat);
@@ -550,7 +556,7 @@ namespace Rovlem.Unity.UI
             foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
             if (new Stamp().Add(styleLevels).Add(hpl).Changed(ref levelsStamp))
             {
-                var parts = new List<string>();
+                var parts = new List<string> { "Combat " + CombatStyle.Level(st) };
                 foreach (var id in CombatStyle.Skills) parts.Add(c.Skill(id).Name + " " + st.Level(id));
                 parts.Add("Hitpoints " + hpl);
                 Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));

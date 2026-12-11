@@ -1386,6 +1386,10 @@ static class Tests
         MonsterDef worst = chicken;
         foreach (var m in content.MonsterList) if (m.MaxHit > worst.MaxHit) worst = m;
         Check(CombatFormulas.IsDangerous(content, g.State, worst) && !CombatFormulas.IsDangerous(content, g.State, chicken), "danger warning: " + worst.Name + " yes, chicken no");
+        // Monster combat level: on your scale, rising with the toughest monster; dummies are level 1-4.
+        Check(CombatFormulas.MonsterLevel(content.Monster("straw_dummy")) == 1 && CombatFormulas.MonsterLevel(content.Monster("armoured_dummy")) == 4, "dummy combat levels");
+        Check(CombatFormulas.MonsterLevel(worst) > CombatFormulas.MonsterLevel(chicken), "the toughest monster out-levels a chicken");
+        foreach (var m in content.MonsterList) Check(CombatFormulas.MonsterLevel(m) >= 1 && CombatFormulas.MonsterLevel(m) <= XpTable.MaxLevel, m.Id + ": combat level in 1-99");
         // Threat tag: the dangerous one is Deadly; a training dummy barely scratches you, so it's below Fair.
         Check(CombatFormulas.ThreatOf(content, g.State, worst) == Threat.Deadly, "threat: " + worst.Name + " is Deadly");
         Check(CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")) <= Threat.Easy, "threat: straw dummy is Trivial or Easy, got " + CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")));

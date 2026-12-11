@@ -1037,6 +1037,8 @@ namespace Rovlem
                     null, lockedWhy == null ? 0 : ToneBad);
                 if (lockedWhy != null) o.Add("Locked", lockedWhy.Substring(lockedWhy.IndexOf(':') + 2), null, ToneBad);
             }
+            int lvl = CombatFormulas.MonsterLevel(m), mine = CombatStyle.Level(st);
+            o.Add("Combat level", lvl + " (yours: " + mine + ")", null, lvl > mine ? ToneBad : 0);
             o.Add("Hitpoints", m.Hitpoints.ToString());
             o.Add("Max hit", m.MaxHit.ToString());
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));

@@ -92,6 +92,14 @@ namespace Rovlem
             return MonsterHitChance(c, s, m) > 0.5 && m.MaxHit * 2 >= PlayerHealth.Max(s);
         }
 
+        /// <summary>A monster's combat level, on the same 1-99 scale as yours (<see cref="CombatStyle.Level"/>): the
+        /// average of its Attack (rolled against your combat level to hit you) and Defence (what your style's level
+        /// rolls against), rounded. Higher than yours means it out-levels you.</summary>
+        public static int MonsterLevel(MonsterDef m)
+        {
+            return Math.Max(1, (int)Math.Round((m.AttackLevel + m.DefenceLevel) / 2.0, MidpointRounding.AwayFromZero));
+        }
+
         /// <summary>How risky a monster is at your current stats, for the card's tag: Deadly if <see cref="IsDangerous"/>
         /// or you can't hurt it; otherwise by the HP food must make up per kill (<see cref="HpLostPerKill"/>) as a share
         /// of your max HP: none = Trivial, under 5% = Easy, under 25% = Fair, more = Hard.</summary>

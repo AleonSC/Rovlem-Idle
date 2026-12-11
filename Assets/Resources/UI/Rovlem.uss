@@ -1101,7 +1101,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-name { white-space: normal; margin-bottom: 4px; }
 .monster-head > .queue-add { position: relative; top: auto; right: auto; align-self: flex-start; flex-shrink: 0; margin-left: 6px; }
 .monster-meta { flex-wrap: wrap; }
-.monster-meta-text { font-size: 11px; color: var(--text-dim); }
+.monster-meta-text { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+.monster-level { font-size: 11px; -unity-font-style: bold; color: var(--text); }
+.monster-level.above { color: var(--danger-light); }
 .monster-threat { font-size: 10px; -unity-font-style: bold; padding: 1px 7px; margin-right: 6px; border-radius: 8px; border-width: 1px; }
 .monster-threat.threat-trivial, .monster-threat.threat-easy { background-color: var(--good-wash); border-color: var(--good); color: var(--good); }
 .monster-threat.threat-fair { background-color: var(--bg-deep); border-color: var(--gold-dark); color: var(--gold-bright); }
