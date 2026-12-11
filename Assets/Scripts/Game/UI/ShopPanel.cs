@@ -14,7 +14,7 @@ namespace Rovlem.Unity.UI
     /// update when the bank changes. What can be bought now is "new": a count on the Upgrades tab and each skill chip, a NEW tag on the tile.
     /// Sell rows not looked at yet are new too (count on the Sell tab, NEW on the row) until pointed at or the tab is left.
     /// </summary>
-    public sealed class ShopPanel : Panel, IGainLane
+    public sealed class ShopPanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
@@ -50,7 +50,6 @@ namespace Rovlem.Unity.UI
         readonly List<Tile> tiles = new List<Tile>();
         /// <summary>Top right of the header: holds GameScreen's coin counter.</summary>
         public readonly VisualElement CoinSlot;
-        readonly VisualElement portraitGainLane; // portrait: in the header, clear of the tiles and their Buy buttons
         readonly System.Action<string, long> onBank;
         // The skill's outfit (Outfits.cs) and gloves (Gloves.cs) items; their cards are Offer fields below.
         ItemDef outfitItem, glovesItem;
@@ -118,9 +117,6 @@ namespace Rovlem.Unity.UI
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
             var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
-            portraitGainLane = Ui.Div("shop-gain-lane-top");
-            portraitGainLane.pickingMode = PickingMode.Ignore;
-            header.Add(portraitGainLane);
             CoinSlot = Ui.Div("shop-coin-slot"); // GameScreen puts its coin counter here, top right
             header.Add(CoinSlot);
             Root.Add(header);
@@ -267,8 +263,6 @@ namespace Rovlem.Unity.UI
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
-
-        public VisualElement GainLane { get { if (selling) return null; return portrait ? portraitGainLane : null; } }
 
         public override void OnHide() { if (selling) MarkListedSeen(); }
 
