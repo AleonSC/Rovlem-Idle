@@ -101,6 +101,8 @@ static partial class Tests
         Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
         Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
         Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
+        Check(Format.Percent(0.3) == "30%" && Format.Percent(0.0025) == "0.25%", "percent: " + Format.Percent(0.0025));
+        Check(Format.PercentDone(0.996) == "99%" && Format.PercentDone(1) == "100%", "percent done: " + Format.PercentDone(0.996));
         Format.FullNumbers = true;
         string full = Format.Compact(12345678);
         Format.FullNumbers = false;

@@ -14,8 +14,6 @@ namespace Rovlem
             return null;
         }
 
-        static string Pct(double f) { return Format.Percent(f); }
-
         /// <summary>A "Current …" row (yours, with level, mastery and shop) with the base value under it.</summary>
         static void AddCurrent(WikiSection sec, string label, string current, string baseValue)
         {
@@ -27,7 +25,7 @@ namespace Rovlem
         static string DropText(Drop d)
         {
             var r = Rarity.Of(d);
-            return Format.Qty(d) + (r == DropRarity.Always ? "  ·  always" : "  ·  " + Pct(d.Chance) + " chance  ·  " + Rarity.Name(r));
+            return Format.Qty(d) + (r == DropRarity.Always ? "  ·  always" : "  ·  " + Format.Percent(d.Chance) + " chance  ·  " + Rarity.Name(r));
         }
 
         void ItemPage(WikiPage p, ItemDef it, Game g)
@@ -259,11 +257,11 @@ namespace Rovlem
             p.Summary = "Every node and recipe has its own mastery level (1 to 99). Each action there gives mastery XP, and higher mastery makes that node better.";
             var how = p.NewSection("How it works");
             how.Add("Earning", "every action on a node gives mastery XP for that node only");
-            how.Add("Double output", "+" + Pct(Mastery.DoubleChance(1)) + " per level  (" + Pct(Mastery.DoubleChance(99)) + " at 99)");
+            how.Add("Double output", "+" + Format.Percent(Mastery.DoubleChance(1)) + " per level  (" + Format.Percent(Mastery.DoubleChance(99)) + " at 99)");
             how.Add("Action time", "−5% at mastery 25, 50 and 75; −20% at 99");
-            how.Add("Keep materials", "recipes only: from mastery 50, up to " + Pct(Mastery.PreserveChance(99)) + " at 99");
+            how.Add("Keep materials", "recipes only: from mastery 50, up to " + Format.Percent(Mastery.PreserveChance(99)) + " at 99");
             how.Add("Foraging", "the junk chance shrinks to nothing at mastery " + GameRules.ForageCleanMastery);
-            how.Add("Pickpocketing", "+" + Pct(GameRules.TheftChancePerMastery) + " success per level");
+            how.Add("Pickpocketing", "+" + Format.Percent(GameRules.TheftChancePerMastery) + " success per level");
             how.Add("Mastery tree", "the medal next to a node's mastery shows every step");
             var ms = p.NewSection("Milestones");
             foreach (int m in Mastery.Milestones)
@@ -403,22 +401,22 @@ namespace Rovlem
                 bool have = Ranks.Of(st, s.Id) >= needRank.Index;
                 o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
             }
-            AddCurrent(o, "Current double output chance", Pct(g.DoubleChance(n)), Pct(Mastery.DoubleChance(1)));
-            if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Pct(g.KeepChance(n)), Pct(Mastery.PreserveChance(1)));
+            AddCurrent(o, "Current double output chance", Format.Percent(g.DoubleChance(n)), Format.Percent(Mastery.DoubleChance(1)));
+            if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Mastery.PreserveChance(1)));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
                 p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it.";
                 var t = p.NewSection("Pickpocketing");
-                AddCurrent(t, "Current success chance", Pct(TheftDef.Chance(n, ss.Level, m)), Pct(TheftDef.Chance(n, n.LevelRequired, 1)));
+                AddCurrent(t, "Current success chance", Format.Percent(TheftDef.Chance(n, ss.Level, m)), Format.Percent(TheftDef.Chance(n, n.LevelRequired, 1)));
                 t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
             if (n.Forage != null)
             {
                 var f = p.NewSection("Picking");
-                AddCurrent(f, "Current success chance", Pct(n.Forage.Clean(m)), Pct(n.Forage.Clean(1)));
-                f.Add("Junk chance", Pct(n.Forage.Junk(m)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
+                AddCurrent(f, "Current success chance", Format.Percent(n.Forage.Clean(m)), Format.Percent(n.Forage.Clean(1)));
+                f.Add("Junk chance", Format.Percent(n.Forage.Junk(m)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
                     Find(WikiKind.Item, n.Forage.JunkItemId));
                 f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and mastery");
             }
@@ -444,7 +442,7 @@ namespace Rovlem
             var outs = p.NewSection(n.Theft != null ? "Loot (per successful pickpocket)" : "Gives");
             foreach (var d in ForageDef.Loot(n, m))
             {
-                string chance = d.Chance >= 1 ? "100%" : Pct(d.Chance);
+                string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
                 string qty = Format.Qty(d).Substring(1) + " × ";
                 if (d.Label != null) { outs.Add(qty + d.Label, chance); continue; }
                 outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));
@@ -474,9 +472,9 @@ namespace Rovlem
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());
             var style = c.Skill(CombatStyle.Of(c, st));
-            o.Add("You hit it", Pct(CombatFormulas.PlayerHitChance(c, st, m)) + " of attacks, up to " + CombatFormulas.PlayerMaxHit(c, st)
+            o.Add("You hit it", Format.Percent(CombatFormulas.PlayerHitChance(c, st, m)) + " of attacks, up to " + CombatFormulas.PlayerMaxHit(c, st)
                 + (style != null ? " with " + style.Name : ""));
-            o.Add("It hits you", Pct(CombatFormulas.MonsterHitChance(c, st, m)) + " of swings");
+            o.Add("It hits you", Format.Percent(CombatFormulas.MonsterHitChance(c, st, m)) + " of swings");
             o.Add("Time per kill", "about " + Format.Seconds(CombatFormulas.SecondsPerKill(c, st, m)) + " at your levels and gear");
             double kills = st.Stats.Get(Stat.Kills(m.Id));
             o.Add("Your kills", Format.Whole(kills), null, kills > 0 ? ToneGood : 0);
@@ -531,7 +529,7 @@ namespace Rovlem
             p.Summary = pet.Flavour;
             var o = p.NewSection("Overview");
             o.Add("Skill", s != null ? s.Name : pet.SkillId, Find(WikiKind.Skill, pet.SkillId));
-            o.Add("Bonus", "+" + Pct(pet.XpBonus) + " " + (s != null ? s.Name : "") + " XP");
+            o.Add("Bonus", "+" + Format.Percent(pet.XpBonus) + " " + (s != null ? s.Name : "") + " XP");
             o.Add("Drop rate", "about 1 per " + GameRules.PetAverageHours + "h of training " + (s != null ? s.Name : "") + " (rolled every action, also offline)");
             PetRecord rec;
             if (st.Pets.TryGetValue(pet.Id, out rec))
@@ -574,8 +572,8 @@ namespace Rovlem
                 o.Add("Cost to max", Format.Whole(all) + "g");
             }
             var b = g.Boosts(s.Id);
-            if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Pct(b.KeepChance));
-            else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop double chance", Pct(b.DoubleChance));
+            if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Format.Percent(b.KeepChance));
+            else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop double chance", Format.Percent(b.DoubleChance));
             else if (u.Kind == UpgradeKind.Foreman)
             {
                 var node = g.ForemanNode(s.Id);

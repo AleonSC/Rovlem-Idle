@@ -80,7 +80,7 @@ namespace Rovlem
                 var ps = c.Skill(pet.SkillId);
                 string sn = ps != null ? ps.Name : pet.SkillId;
                 tip.Subtitle = "Pet · " + sn;
-                top.Stats.Add(new WikiStat("+" + Pct(pet.XpBonus), sn + " xp", ToneGood));
+                top.Stats.Add(new WikiStat("+" + Format.Percent(pet.XpBonus), sn + " xp", ToneGood));
                 top.Stats.Add(new WikiStat("~" + GameRules.PetAverageHours + "h", sn + " per drop"));
                 PetRecord rec;
                 tip.Notice = st.Pets.TryGetValue(pet.Id, out rec)
@@ -152,14 +152,14 @@ namespace Rovlem
             int m = ss.MasteryLevel(n.Id);
             if (n.Theft != null)
             {
-                keep.Stats.Add(new WikiStat(Pct(TheftDef.Chance(n, ss.Level, m)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(Format.Percent(TheftDef.Chance(n, ss.Level, m)), "success", ToneGood));
                 keep.Stats.Add(new WikiStat(n.Theft.MinHit + "–" + n.Theft.MaxHit, "Stature if caught", ToneBad));
                 keep.Stats.Add(new WikiStat(Format.Compact(st.Stats.Get(Stat.SkillFails(n.SkillId))), "times caught"));
             }
             else if (n.Forage != null)
             {
-                keep.Stats.Add(new WikiStat(Pct(n.Forage.Clean(m)), "success", ToneGood));
-                keep.Stats.Add(new WikiStat(Pct(n.Forage.Junk(m)), "junk chance", ToneBad));
+                keep.Stats.Add(new WikiStat(Format.Percent(n.Forage.Clean(m)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(Format.Percent(n.Forage.Junk(m)), "junk chance", ToneBad));
             }
         }
 
