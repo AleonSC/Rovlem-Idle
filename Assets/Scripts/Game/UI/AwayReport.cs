@@ -288,26 +288,20 @@ namespace Rovlem.Unity.UI
                 col.Add(Ui.Text(Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips") + Where(c, r, kv.Key), "away-dim"));
                 row.Add(col);
 
-                // One item: a named chip on the right (as in the mockup). Several: chips under the text, so the name
-                // and place keep their width.
+                // Chips under the text, the same for every foreman (the loot grid names the items).
                 Dictionary<string, long> items;
                 if (r.ForemanItems.TryGetValue(kv.Key, out items))
                 {
-                    int n = 0;
-                    foreach (var it in items) if (it.Value > 0) n++;
-                    var chips = Ui.Div("away-chips", n > 1 ? "under" : "beside");
+                    var chips = Ui.Div("away-chips", "under");
                     foreach (var it in items)
                     {
                         if (it.Value <= 0) continue;
-                        var item = c.Item(it.Key);
                         var chip = Ui.Div("away-chip");
-                        chip.Add(ItemIcon.Plain(item, it.Key, "icon-small"));
+                        chip.Add(ItemIcon.Plain(c.Item(it.Key), it.Key, "icon-small"));
                         chip.Add(Ui.Text("+" + Count(it.Value), "away-chip-count"));
-                        if (n == 1) chip.Add(Ui.Text(item != null ? item.Name : it.Key, "away-chip-text"));
                         chips.Add(chip);
                     }
-                    if (n > 1) col.Add(chips);
-                    else if (n == 1) row.Add(chips);
+                    if (chips.childCount > 0) col.Add(chips);
                 }
                 card.Add(row);
             }
