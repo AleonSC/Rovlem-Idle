@@ -64,6 +64,7 @@ namespace Rovlem.Unity
         public void CreateProfile(string name)
         {
             var state = Profiles.Create(name);
+            Settings.MarkNewProfile(state.ProfileId);
             LoadProfile(state.ProfileId);
         }
 
@@ -72,6 +73,7 @@ namespace Rovlem.Unity
             UnloadProfile();
             if (Game != null) throw new InvalidOperationException("The open profile couldn't be saved: " + SaveError);
             var state = Profiles.Load(profileId);
+            Settings.UseProfile(state.ProfileId);
             Game = new Game(Content, state);
             Game.Now = () => clock.UtcNow; // one clock for saves, offline time and the game's dates
             leaveUnsaved = false;
@@ -97,6 +99,7 @@ namespace Rovlem.Unity
         {
             if (Game != null && Game.State.ProfileId == profileId) { Game = null; PendingOfflineReport = null; GameUnloaded?.Invoke(); }
             Profiles.Delete(profileId);
+            Settings.ForgetProfile(profileId);
             WebSaveSync.Flush();
         }
 
