@@ -1,0 +1,119 @@
+/* Lemrov: "modern medieval fantasy". Dark stone panels, parchment text, gold accents.
+   Every colour is a variable here (a core test rejects hard-coded ones; only black shadows and transparent
+   borders are literal). The first block is the default Theme cosmetic (theme_stone); other themes and frames
+   are at the end ("Cosmetics") and override these. Skill colours come from content (SkillDef.Color). */
+
+:root, .theme_stone {
+    --bg: #12100e;
+    --bg-deep: #0d0b09;
+    --panel: #1c1815;
+    --panel-2: #26201b;
+    --panel-3: #312922;
+    --panel-hover: #2c251f;
+    --panel-active: #2f271e;
+    --well: #191511;
+    --border: #3e342b;
+    --border-dark: #2a231d;
+    --border-light: #5a4b3c;
+    --btn-hover: #3c3229;
+    --text: #efe3cc;
+    --text-dim: #a8977e;
+    --text-faint: rgba(239, 227, 204, 0.6);
+    --text-ghost: rgba(239, 227, 204, 0.3);
+    --gold: #d9ad55;
+    --gold-bright: #f3cd75;
+    --gold-dark: #8a6a2c;
+    --gold-pale: #fff0c4;
+    --on-gold: #1c1408;
+    --on-gold-dark: #fff6e2; /* text on --gold-dark (selected tabs, toggles on): 4.5:1 or better */
+    --on-tone: rgba(20, 14, 8, 0.85);
+    --danger: #c2483f;
+    --danger-light: #e0675e;
+    --danger-bright: #ff7a6e;
+    --danger-text: #ffd9d4;
+    --danger-bg: #5a201c;
+    --danger-bg-hover: #7a2a24;
+    --danger-wash: #3a1f1b;
+    --danger-wash-soft: #33231e;
+    --reaper: #cbbde0; /* the Reaper's pale violet (ReaperUi.cs) */
+    --reaper-edge: #4a3f55;
+    --reaper-edge-bright: #8a77a6;
+    --reaper-wash: #1d1820;
+    --reaper-wash-deep: #221a28;
+    --good: #79a85a;
+    --good-wash: #222a1c; /* behind good news (away report achievements) */
+    --stature: #8a72d0;
+    --steel: #6489b3;
+    --steel-light: #a9c3e0;
+    --silhouette: rgba(8, 6, 5, 0.92);
+    --scrim: rgba(5, 4, 3, 0.75);
+    --scrim-light: rgba(0, 0, 0, 0.45);
+    --scrim-panel: rgba(18, 16, 14, 0.7);
+    --hero-wall-tint: #3a3330;
+    --hero-glow: rgba(217, 173, 85, 0.18);
+    --brand-shadow: #5a3f14;
+    --shine: rgba(255, 240, 196, 0.18);
+    --tooltip-bg: rgba(24, 20, 17, 0.97);
+    --chart-grid: rgba(255, 255, 255, 0.08);
+    --scene-sky: #232b38;
+    --arrow-shaft: #c9a36b; --arrow-head: #e6e6e6; /* CombatScene ranged shot */
+}
+
+/* Content colours (not per theme, but a theme may override them too). */
+:root {
+    /* Background cosmetics: tint that darkens the busy tiles ~30% so small text on them stays readable. */
+    --bg-tile-dim: #b3b3b3;
+    --pet: #e7a2a8;
+    --pet-light: #ffd9de;
+    --pet-bg: #3a2a2c;
+    --flame: #e2512b;
+    --flame-tip: #f59a2f;
+    --cat-resource: #7a6a52;
+    --cat-bar: #8f8f9a;
+    --cat-food: #c0763a;
+    --cat-equipment: #6489b3;
+    --cat-currency: #d9ad55;
+    --cat-misc: #6f6475;
+    --cat-unknown: #8c7c66;
+    /* Neon cosmetics (frames, buttons, backgrounds). */
+    --neon-cyan: #22e4ff;
+    --neon-cyan-pale: #cffbff;
+    --neon-cyan-dim: #1d4a55;
+    --neon-cyan-wash: rgba(34, 228, 255, 0.16);
+    --neon-pink: #ff3df0;
+    --neon-pink-pale: #ffd0fb;
+    --neon-pink-soft: #ff8cf6;
+    --neon-pink-dim: #4a2a4a;
+    --neon-pink-wash: rgba(255, 61, 240, 0.16);
+    --neon-green: #39ff8a;
+    --neon-green-dim: #1d6b40;
+    --neon-amber: #ffb02e;
+    --neon-violet: #8a5cff;
+    --neon-violet-pale: #d6caff;
+    --neon-yellow: #ffe14d;
+    --neon-ink: #0d0b09;
+    --neon-on-pink: #2a0026;
+    --sheen: rgba(255, 250, 230, 0.75);
+    /* Button cosmetics. */
+    --wax: #a8352d;
+    --wax-light: #e0675e;
+    --wax-dark: #6e211c;
+    --parchment: #e9d8b0;
+    --parchment-light: #f4e6c4;
+    --parchment-roll: #a8885a;
+    --parchment-ink: #3a2c1b;
+    --iron: #565f69;
+    --iron-light: #8a949f;
+    --iron-dark: #1b1f24;
+    --iron-text: #eef3f8;
+    --rune-bg: #1a1630;
+    --pixel-ink: #0f1a08;
+    --pixel-ink-blue: #0a1422;
+    /* Background cosmetics: the colour under each tile (shows while it loads). */
+    --bg-night: #0a0e1a;
+    --bg-synth: #0b0716;
+    --bg-synth-sun: #2a0b3a;
+    --bg-rain: #060b14;
+    --bg-ember: #1a0f0b;
+    --bg-hex: #0b1418;
+}

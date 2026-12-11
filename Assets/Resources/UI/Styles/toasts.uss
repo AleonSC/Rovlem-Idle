@@ -1,0 +1,85 @@
+/* ---------------- Toasts ---------------- */
+
+.toasts { position: absolute; right: 18px; bottom: 18px; width: 300px; align-items: stretch; }
+.toast {
+    flex-direction: row; align-items: center;
+    margin-top: 8px; padding: 10px 14px 10px 0;
+    background-color: var(--panel-3);
+    border-width: 1px; border-color: var(--border-light); border-radius: 8px;
+    overflow: hidden;
+    opacity: 0; translate: 40px 0;
+    transition-property: opacity, translate, height, margin-top, padding-top, padding-bottom, border-top-width, border-bottom-width;
+    transition-duration: 0.3s; transition-timing-function: ease-out;
+}
+.toast-in { opacity: 1; translate: 0 0; }
+/* Leaving (Toasts.Leave): the slot shrinks while it fades, so the stack and the item pop-ups on it ease down. */
+.toast.toast-gone { height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; }
+.toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
+/* Fills the row at a fixed basis so long notices wrap onto more lines (and the toast grows to fit) instead of
+   being measured as one line and clipped by the toast's overflow. */
+.toast-text { margin-left: 16px; -unity-font-style: bold; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; white-space: normal; }
+/* Item gain pop-ups (GainFeed.cs): tiny "+N item" rows in the corner picked in Settings (.gain-bl/br/tl/tr).
+   Bottom corners stack upward, top corners downward; bottom right sits left of the toasts. */
+.gain-feed { position: absolute; width: 190px; }
+.gain-bl { left: 244px; bottom: 14px; align-items: flex-start; justify-content: flex-end; }
+.gain-br { right: 330px; bottom: 14px; align-items: flex-end; justify-content: flex-end; }
+.gain-tl { left: 244px; top: 76px; align-items: flex-start; }
+.gain-tr { right: 18px; top: 76px; align-items: flex-end; }
+/* Right side (default): the bottom of the content's right-hand column, where the shop's pop-up lane is. */
+.gain-feed.gain-r { right: 24px; bottom: 14px; width: 260px; align-items: stretch; justify-content: flex-end; }
+.gain-row {
+    flex-direction: row; align-items: center;
+    margin-top: 3px; padding: 1px 8px 1px 2px;
+    background-color: var(--panel); border-radius: 6px;
+    border-width: 1px; border-color: var(--border-light);
+    opacity: 0; translate: -24px 0; scale: 1 1;
+    transition-property: opacity, translate, scale; transition-duration: 0.25s, 0.25s, 0.12s; transition-timing-function: ease-out;
+}
+.gain-br .gain-row, .gain-tr .gain-row, .gain-r .gain-row, .gain-docked .gain-row { translate: 24px 0; }
+/* Docked in a panel's lane (shop): fills it, newest at the bottom, rows full width. */
+.gain-feed.gain-docked { position: relative; width: auto; flex-grow: 1; align-items: stretch; justify-content: flex-end; }
+.gain-feed .gain-row.gain-in { opacity: 1; translate: 0 0; }
+.gain-bump { scale: 1.12 1.12; }
+.gain-row > .icon-small { margin-right: 4px; flex-shrink: 0; }
+.gain-count { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-right: 4px; }
+.gain-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gain-owned { font-size: 12px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
+/* Level-up toast (Toasts.ShowLevelUp): icon pops with a glint, the number flips old -> new, the bar fills. */
+.toast-levelup { padding: 10px 14px; border-color: var(--gold-dark); background-color: var(--panel-2); }
+.lvl-icon {
+    width: 52px; height: 52px; margin-right: 14px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-radius: 8px; border-bottom-width: 3px; border-color: var(--gold);
+    scale: 0.4 0.4; rotate: -20deg;
+    transition-property: scale, rotate; transition-duration: 0.35s; transition-timing-function: ease-out-back;
+}
+.lvl-icon-pop { scale: 1 1; rotate: 0deg; }
+.lvl-icon-sprite { width: 40px; height: 40px; }
+.lvl-glint {
+    position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px;
+    border-width: 2px; border-color: var(--gold-bright); border-radius: 10px; opacity: 0;
+    transition-property: opacity; transition-duration: 0.35s;
+}
+.lvl-glint-on { opacity: 1; }
+.lvl-col { flex-grow: 1; flex-shrink: 1; }
+.lvl-label { font-size: 11px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold); margin: 0; padding: 0; }
+.lvl-line { flex-direction: row; align-items: center; margin: 2px 0 5px 0; }
+.lvl-word { font-size: 20px; -unity-font-style: bold; color: var(--text); margin: 0 6px 0 0; padding: 0; }
+.lvl-window { height: 26px; overflow: hidden; }
+.lvl-flip { transition-property: translate; transition-duration: 0.35s; transition-timing-function: ease-out-back; }
+.lvl-flipped { translate: 0 -26px; }
+.lvl-num { height: 26px; margin: 0; padding: 0; font-size: 20px; -unity-font-style: bold; color: var(--gold-bright); -unity-text-align: middle-left; }
+.lvl-track { height: 5px; border-radius: 3px; background-color: var(--bg-deep); overflow: hidden; }
+.lvl-fill { height: 100%; width: 0; background-color: var(--gold); transition-property: width; transition-duration: 0.8s; transition-timing-function: ease-out; }
+.toast-level { border-color: var(--gold); }
+.toast-level .toast-text { color: var(--gold-bright); }
+.toast-mastery .toast-text { color: var(--steel-light); }
+.toast-danger { border-color: var(--danger); }
+.toast-icon { margin-left: 12px; flex-shrink: 0; }
+.toast-pet { border-color: var(--pet); background-color: var(--pet-bg); }
+.toast-pet .toast-text { color: var(--pet-light); }
+.toast-danger .toast-accent { background-color: var(--danger); }
+/* Click/tap or swipe to dismiss (Toasts.Wire). While dragged it follows the pointer, so no easing lag. */
+.toast:hover { border-color: var(--gold); }
+.toast-drag { transition-duration: 0s; }
+/* "See-through pop-ups" setting: faded and click-through. */
+.toasts-see-through .toast-in { opacity: 0.45; }

@@ -229,10 +229,28 @@ static partial class Tests
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
 
+    /// <summary>Rovlem.uss with each @import replaced by the file it names, in order (what Unity applies).</summary>
+    static string ReadUss(string path = "Assets/Resources/UI/Rovlem.uss")
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(line, @"^@import url\(""([^""]+)""\);");
+            if (m.Success)
+            {
+                var part = Path.Combine(Path.GetDirectoryName(path), m.Groups[1].Value);
+                Check(File.Exists(part), "USS import missing: " + part);
+                if (File.Exists(part)) sb.AppendLine(ReadUss(part));
+            }
+            else sb.AppendLine(line);
+        }
+        return sb.ToString();
+    }
+
     static void UssColours()
     {
         // Every cosmetic and item category has its rules; skill colours come from content (SkillDef.Color).
-        var uss = File.ReadAllText("Assets/Resources/UI/Rovlem.uss");
+        var uss = ReadUss();
         foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
             Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
         foreach (var c in content.CosmeticList)

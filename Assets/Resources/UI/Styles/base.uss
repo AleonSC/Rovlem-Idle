@@ -1,0 +1,69 @@
+/* ---------------- Base ---------------- */
+
+/* Behind the app's safe-area insets (camera hole, notch, rounded corners): the app itself is inset from code. */
+.ui-root { background-color: var(--bg-deep); }
+
+.app {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+}
+
+.screen { flex-grow: 1; }
+.row { flex-direction: row; align-items: center; }
+.center { -unity-text-align: middle-center; }
+.dim { color: var(--text-dim); }
+.small { font-size: 12px; }
+.h1 { font-size: 26px; -unity-font-style: bold; color: var(--text); }
+.h2 { font-size: 18px; -unity-font-style: bold; }
+.good-text { color: var(--good); -unity-font-style: bold; }
+.gold-text { color: var(--gold-bright); -unity-font-style: bold; }
+.danger-text { color: var(--danger-light); -unity-font-style: bold; }
+.error-text { color: var(--danger-light); -unity-text-align: middle-center; margin-top: 8px; }
+.activity { color: var(--gold); }
+.hint { color: var(--text-dim); font-size: 12px; -unity-font-style: italic; margin: 0 0 12px 2px; }
+.section-title { font-size: 13px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 18px 0 8px 2px; }
+.empty-text { margin: 24px; white-space: normal; }
+
+Label { padding: 0; margin: 0; white-space: normal; }
+
+.dot {
+    width: 10px; height: 10px;
+    border-radius: 5px;
+    margin-right: 10px;
+    background-color: var(--gold);
+    flex-shrink: 0;
+}
+
+/* Cards: rounded stone tiles with a thin gold-brown edge. */
+.card {
+    background-color: var(--panel-2);
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+/* Frame cosmetics (see "Cosmetics" at the end). Here, before the card variants, so their states
+   (active, hover, found) still win. ".frame-swatch.<id>" is the Appearance preview. */
+.frame_gilded .card, .frame-swatch.frame_gilded {
+    border-width: 2px; border-color: var(--gold-dark); border-top-color: var(--gold); border-radius: 12px;
+}
+.frame_iron .card, .frame-swatch.frame_iron {
+    border-width: 3px; border-color: var(--border-light); border-bottom-color: var(--border-dark); border-radius: 2px;
+}
+/* Neon frames: the edge here, the moving light from CosmeticFx (its colours are the .fx-<id> rules in "Cosmetics"). */
+.frame_neon_trail .card, .frame-swatch.frame_neon_trail { border-color: var(--neon-cyan-dim); border-radius: 12px; }
+.frame_back_glow .card, .frame-swatch.frame_back_glow { border-color: var(--neon-pink-soft); }
+.frame_twin_comets .card, .frame-swatch.frame_twin_comets { border-color: var(--neon-pink-dim); border-radius: 12px; }
+.frame_prism .card, .frame-swatch.frame_prism { border-width: 2px; border-color: var(--border-dark); border-radius: 12px; }
+.frame_flicker .card, .frame-swatch.frame_flicker { border-width: 2px; border-color: var(--neon-green-dim); }
+.frame_circuit .card, .frame-swatch.frame_circuit { border-color: var(--border-dark); border-radius: 4px; }
+.frame_marquee .card, .frame-swatch.frame_marquee { border-color: var(--border-dark); border-radius: 12px; }
+.frame_pulse_ring .card, .frame-swatch.frame_pulse_ring { border-color: var(--neon-cyan); }
+.frame_scanline .card, .frame-swatch.frame_scanline { border-color: var(--neon-violet); }
+.frame_double_tube .card, .frame-swatch.frame_double_tube { border-width: 2px; border-color: var(--neon-pink); }
+.frame_aurora .card, .frame-swatch.frame_aurora { border-color: var(--border-light); border-radius: 12px; }
+.frame_gilded_trail .card, .frame-swatch.frame_gilded_trail { border-color: var(--gold-dark); border-radius: 12px; }

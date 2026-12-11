@@ -1,0 +1,124 @@
+/* Bank */
+.search-field { width: 200px; }
+.bank-split { flex-grow: 1; flex-direction: row; }
+.bank-main { flex-grow: 1; flex-shrink: 1; }
+.bank-stats { flex-direction: row; border-width: 1px; border-color: var(--border); border-radius: 8px; background-color: var(--well); }
+.bank-stat { padding: 6px 16px; border-left-width: 1px; border-color: var(--border-dark); }
+.bank-stat:first-child { border-left-width: 0; }
+.bank-stat-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
+.bank-stat-value.bank-stat-gold { color: var(--gold-bright); }
+.bank-tabs { flex-direction: row; flex-wrap: wrap; border-bottom-width: 1px; border-color: var(--border); margin-bottom: 10px; }
+.bank-tab {
+    flex-direction: row; align-items: center; margin: 0; padding: 8px 14px; min-height: 44px;
+    border-radius: 0; border-width: 0 0 3px 0; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0);
+}
+.bank-tab:hover { background-color: var(--panel-hover); }
+.bank-tab-name { color: var(--text-dim); font-size: 14px; }
+.bank-tab:hover .bank-tab-name { color: var(--text); }
+.bank-tab.selected { border-color: var(--gold); }
+.bank-tab.selected .bank-tab-name { color: var(--gold-bright); -unity-font-style: bold; }
+.bank-tab-count { margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; background-color: var(--panel-2); color: var(--text-dim); }
+.bank-tab.selected .bank-tab-count { background-color: var(--gold-dark); color: var(--on-gold-dark); }
+.bank-custom-tabs { flex-direction: row; flex-wrap: wrap; }
+.bank-tab-custom > .icon-small { margin-right: 6px; }
+.bank-tab-add { padding: 8px 16px; font-size: 18px; -unity-font-style: bold; color: var(--gold); }
+.bank-tab-add:disabled { opacity: 0.4; }
+.bank-tab-edit { align-self: center; margin: 0 0 0 auto; }
+.bank-tab-editor { margin: 0 8px 10px 0; padding: 10px 12px; }
+.bank-editor-title { font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 6px; }
+.bank-editor-row { align-items: center; margin-bottom: 8px; }
+.bank-editor-icon {
+    width: 56px; height: 56px; margin-right: 12px; align-items: center; justify-content: center; flex-shrink: 0;
+    border-radius: 8px; border-width: 2px; border-color: var(--gold); background-color: var(--well);
+}
+.bank-editor-noicon { font-size: 22px; -unity-font-style: bold; color: var(--text-dim); }
+.bank-editor-col { flex-grow: 1; flex-shrink: 1; }
+.bank-editor-name { width: 240px; font-size: 15px; margin: 0 0 4px 0; }
+.bank-picking .item-tile:hover { border-color: var(--gold); scale: 1.08 1.08; }
+.bank-editor-buttons { flex-wrap: wrap; }
+.bank-editor-buttons .btn { margin: 0 6px 0 0; }
+.bank-editor-delete { margin-left: auto; }
+.bank-file-row { align-items: center; margin: 10px 0 0 0; }
+.item-tile.placeholder { opacity: 0.35; background-color: rgba(0, 0, 0, 0); }
+.item-tile.drag-source { opacity: 0.3; }
+.bank-tab.tab-dragging { background-color: var(--panel-3); border-color: var(--gold); scale: 1.05 1.05; }
+.item-tile.drop-target { border-color: var(--gold-bright); border-width: 2px; scale: 1.06 1.06; }
+.bank-tab.drop-target { background-color: var(--panel-active); border-color: var(--gold-bright); }
+.bank-drag-ghost {
+    position: absolute; padding: 4px; border-radius: 8px; flex-direction: row; align-items: center;
+    background-color: var(--panel-3); border-width: 2px; border-color: var(--gold); opacity: 0.92;
+}
+.bank-file-label { margin-right: 6px; }
+.bank-file-row .chip { padding: 3px 10px; }
+.bank-file-row .chip > .icon-small { margin-right: 4px; }
+/* Totem pocket slots (BankPanel.Detail): the gear window's .loadout-slot, centred; + in an empty one */
+.pocket-slots { justify-content: center; margin: 10px 0 4px 0; }
+.pocket-slots > .pocket-slot { margin: 0 7px; }
+.pocket-plus { font-size: 30px; color: var(--text-dim); -unity-text-align: middle-center; }
+.bank-search { flex-grow: 1; flex-shrink: 1; width: auto; min-width: 140px; margin: 0 12px 0 0; font-size: 15px; }
+.item-detail-icon { position: relative; }
+.item-detail-count {
+    position: absolute; left: 2px; top: 0;
+    font-size: 13px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+/* Top/left padding: hovered or picked tiles scale up (up to 1.08), and the carousel clips at its edge. */
+.item-grid { flex-direction: row; flex-wrap: wrap; padding: 4px 0 20px 4px; }
+.item-tile {
+    width: 80px; height: 80px; margin: 0 8px 8px 0;
+    border-radius: 10px; border-width: 1px; border-color: var(--border);
+    background-color: var(--panel-2);
+    align-items: center; justify-content: center;
+    transition-property: border-color, scale; transition-duration: 0.1s;
+}
+.item-tile:hover { border-color: var(--gold-dark); scale: 1.04 1.04; }
+.item-tile.selected { border-color: var(--gold); background-color: var(--panel-3); }
+/* New in the bank (not looked at yet): a NEW tag on the tile, "N new" on its tabs. */
+.item-new {
+    display: none; position: absolute; right: 2px; top: 2px; padding: 1px 4px; border-radius: 5px;
+    background-color: var(--danger); color: var(--text); font-size: 9px; -unity-font-style: bold; letter-spacing: 1px;
+}
+.item-tile.new > .item-new { display: flex; }
+.item-tile.new { border-color: var(--gold-dark); }
+.bank-tab-new { margin-left: 4px; padding: 0 6px; border-radius: 9px; font-size: 11px; -unity-font-style: bold; background-color: var(--danger); color: var(--text); }
+.item-count {
+    position: absolute; right: 6px; bottom: 3px;
+    font-size: 12px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.item-icon.sprite-missing .sprite-initials { color: var(--on-tone); }
+.icon-small .sprite-initials { font-size: 11px; }
+.item-detail { width: 260px; margin: 0 0 20px 8px; }
+.item-detail-body > .row { margin-bottom: 10px; }
+.item-detail-scroll { flex-shrink: 1; }
+/* Portrait only (the item sheet): a grab handle and a close button. */
+.bank-sheet-bar { display: none; }
+.bank-sheet-handle { width: 44px; height: 4px; border-radius: 2px; background-color: var(--border); }
+.item-detail .bank-sheet-bar .bank-sheet-close { position: absolute; right: 0; top: 0; margin: 0; }
+/* Portrait sideways strips (BankPanel.SetPortrait): children keep their size and stay on one line. */
+.bank-tab-scroll { height: 44px; flex-shrink: 1; }
+.bank-tab-scroll .bank-tab, .bank-tab-scroll .bank-custom-tabs { flex-shrink: 0; flex-wrap: nowrap; }
+.bank-tab-scroll .bank-tab-name { white-space: nowrap; }
+.bank-sort-scroll { height: 30px; flex-shrink: 1; }
+.bank-sort-scroll .bank-sort { flex-shrink: 0; flex-wrap: nowrap; }
+.bank-sort-scroll .chip { flex-shrink: 0; white-space: nowrap; }
+.item-detail-card { margin-bottom: 4px; }
+.detail-line { margin-top: 6px; }
+.item-detail .btn { margin: 10px 0 0 0; }
+.sell-row { margin-top: 6px; }
+.sell-row .btn { margin: 4px 6px 0 0; }
+.detail-search-row .btn { flex-grow: 1; }
+.detail-search-row .btn:last-child { margin-right: 0; }
+.bank-tools { align-items: center; margin: 0 8px 8px 0; flex-wrap: nowrap; }
+.bank-sort { margin: 0; align-items: center; }
+.bank-sort-label { margin-right: 6px; }
+.bank-sort .chip { padding: 3px 10px; margin: 0 6px 0 0; }
+.sell-all.confirming { background-color: var(--danger); color: var(--text); scale: 1.04 1.04; }
+.item-tile.locked { border-color: var(--gold-dark); }
+.item-lock { position: absolute; left: 5px; top: 5px; }
+.lock-icon { width: 18px; height: 22px; }
+/* Placeholder on (bank tile, bottom-left): hidden on ghost tiles, which already show it. */
+.item-bookmark { position: absolute; left: 6px; bottom: 5px; width: 14px; height: 18px; }
+.bank-lock { flex-direction: row; align-items: center; }
+.bank-lock .btn-icon { margin-right: 6px; }
+.sell-row-item.locked { opacity: 0.45; }

@@ -1,0 +1,127 @@
+/* ---------------- Game screen: top bar ---------------- */
+
+.game-screen { flex-direction: column; }
+.topbar {
+    flex-direction: row; align-items: center;
+    height: 64px; padding: 0 16px;
+    background-color: var(--panel);
+    border-bottom-width: 1px; border-color: var(--border);
+}
+.topbar-brand { width: 198px; }
+.topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
+.action-box {
+    flex-grow: 1; flex-direction: row; align-items: center;
+    height: 46px; padding: 0 14px; margin: 0 16px;
+    background-color: var(--panel-2);
+    border-width: 1px; border-color: var(--border); border-radius: 10px;
+    transition-property: scale, border-color; transition-duration: 0.1s;
+}
+.action-box:hover { border-color: var(--gold-dark); }
+.action-box.pulse { scale: 0.985 0.985; border-color: var(--gold); }
+.action-box.idle .dot { background-color: var(--text-dim); }
+.action-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.action-text { -unity-font-style: bold; flex-shrink: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.action-hint { margin-left: 10px; font-size: 11px; color: var(--text-dim); -unity-font-style: italic; }
+.topbar-right { flex-direction: row; align-items: center; }
+.who { margin-right: 6px; align-items: flex-end; }
+.who-name { -unity-font-style: bold; color: var(--gold-bright); max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Narrow landscape (4:3, 16:10): UiRoot sets .narrow when the canvas is under 1500 px wide. */
+.narrow .topbar-brand, .narrow .action-hint { display: none; }
+.narrow .top-search { width: 150px; }
+
+/* ---------------- Game screen: sidebar ---------------- */
+
+.body { flex-grow: 1; flex-direction: row; overflow: hidden; }
+.sidebar {
+    width: 230px;
+    background-color: var(--panel);
+    border-right-width: 1px; border-color: var(--border);
+}
+
+/* Carousel (Carousel.cs): every scrolling list. No scrollbar; wheel, drag or chevrons, stopping at the ends.
+   An end's fade and chevron only show while there is more that way (more-before / more-after).
+   Fades are white ramps tinted to whatever is behind the list. */
+.carousel { flex-grow: 1; overflow: hidden; }
+.carousel-track { position: absolute; left: 0; right: 0; top: 0; }
+.carousel-fade { position: absolute; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--bg); display: none; }
+.fade-start { left: 0; right: 0; top: 0; height: 40px; }
+.fade-end { left: 0; right: 0; bottom: 0; height: 40px; }
+.carousel-chevron {
+    position: absolute; left: 50%; width: 26px; height: 26px; margin-left: -13px;
+    align-items: center; justify-content: center; border-radius: 13px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); opacity: 0.8; display: none;
+    transition-property: opacity, background-color, border-color; transition-duration: 0.12s;
+}
+.carousel-chevron:hover { opacity: 1; background-color: var(--panel-2); border-color: var(--gold-dark); }
+.carousel-chevron:active { scale: 0.9 0.9; }
+.chevron-start { top: 2px; }
+.chevron-end { bottom: 2px; }
+.chevron-icon { width: 24px; height: 16px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
+.carousel.more-before > .fade-start, .carousel.more-before > .chevron-start,
+.carousel.more-after > .fade-end, .carousel.more-after > .chevron-end { display: flex; }
+.card .carousel-fade { -unity-background-image-tint-color: var(--panel-2); }
+
+.carousel.horizontal > .carousel-track { right: auto; bottom: 0; flex-direction: row; align-items: center; }
+.carousel.horizontal > .fade-start { right: auto; bottom: 0; width: 48px; height: auto; }
+.carousel.horizontal > .fade-end { left: auto; top: 0; width: 48px; height: auto; }
+.carousel.horizontal > .carousel-chevron { left: auto; top: 50%; margin-left: 0; margin-top: -13px; }
+.carousel.horizontal > .chevron-start { left: 2px; }
+.carousel.horizontal > .chevron-end { right: 2px; bottom: auto; }
+.carousel.horizontal .chevron-icon { width: 16px; height: 24px; }
+
+/* Sidebar list */
+.nav-carousel > .carousel-track { padding: 0 8px; }
+.nav-carousel > .carousel-fade { -unity-background-image-tint-color: var(--panel); height: 56px; }
+.nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
+.nav-icon { margin-right: 10px; }
+.action-icon { margin-right: 10px; }
+.nav-item {
+    flex-direction: row; align-items: center;
+    padding: 8px 10px; margin-bottom: 2px;
+    border-radius: 8px;
+    border-left-width: 3px; border-color: rgba(0, 0, 0, 0);
+    transition-property: background-color; transition-duration: 0.12s;
+}
+.nav-item:hover { background-color: var(--panel-2); }
+.nav-item.selected { background-color: var(--panel-3); border-left-color: var(--gold); }
+.nav-item.active .nav-label { color: var(--gold-bright); }
+.nav-col { flex-grow: 1; }
+.nav-col > .row { justify-content: space-between; }
+.nav-label { font-size: 14px; }
+.nav-level { font-size: 12px; color: var(--text-dim); -unity-font-style: bold; }
+
+/* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
+
+.ach-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ach-plaque {
+    position: absolute; left: 50%; bottom: 24px; width: 540px; height: 110px; margin-left: -270px;
+    flex-direction: row; align-items: center; padding: 0 22px; overflow: hidden;
+    background-color: var(--panel-2); border-width: 2px; border-color: var(--gold-dark); border-radius: 12px;
+}
+.ach-shine { position: absolute; top: -20px; bottom: -20px; left: 0; width: 70px; background-color: var(--shine); rotate: 20deg; }
+.ach-icon {
+    width: 68px; height: 68px; margin-right: 18px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-radius: 10px; border-bottom-width: 3px; border-color: var(--gold);
+}
+.ach-icon-sprite { width: 48px; height: 48px; }
+.ach-col { flex-grow: 1; flex-shrink: 1; }
+.ach-label { font-size: 11px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold); margin: 0; padding: 0; }
+.ach-name { font-size: 21px; -unity-font-style: bold; color: var(--text); margin: 1px 0; padding: 0; }
+.ach-desc { font-size: 13px; color: var(--text-dim); margin: 0; padding: 0; }
+.ach-reward { flex-direction: row; align-items: center; margin-top: 3px; opacity: 0; }
+.ach-coin { margin-right: 6px; }
+.ach-reward-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin: 0; padding: 0; }
+.ach-stamp-box { width: 132px; height: 64px; flex-shrink: 0; align-items: center; justify-content: center; }
+.ach-stamp {
+    width: 124px; height: 52px; rotate: -14deg; opacity: 0;
+    -unity-text-align: middle-center; font-size: 18px; -unity-font-style: bold; letter-spacing: 3px; color: var(--danger-light);
+    border-width: 3px; border-color: var(--danger); border-radius: 8px;
+}
+.ach-flyer {
+    position: absolute; width: 68px; height: 68px; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-radius: 34px; border-width: 3px; border-color: var(--gold);
+}
+.portrait .ach-plaque { width: auto; left: 12px; right: 12px; margin-left: 0; bottom: 96px; height: 100px; padding: 0 14px; }
+.portrait .ach-stamp-box { width: 96px; }
+.portrait .ach-stamp { width: 92px; font-size: 14px; letter-spacing: 1px; }
+.nav-item.nav-achieved { background-color: var(--panel-active); border-left-color: var(--gold-bright); }

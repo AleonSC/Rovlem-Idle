@@ -240,9 +240,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `theme_<name>` / `frame_<name>` /
       `bg_<name>` / `button_<name>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
       only by `Game.UnlockCosmetic`.
-- [ ] Its rules in `Rovlem.uss` (the id is the USS class on `.app`), including its Appearance preview:
+- [ ] Its rules in USS, `Assets/Resources/UI/Styles/cosmetics.uss` unless noted (the id is the USS class on `.app`), including its Appearance preview:
   - Theme: a `.theme_<name> { --var: … }` block in "Cosmetics".
-  - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card`.
+  - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card` (`Styles/base.uss`).
   - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
     tile in `BACKGROUNDS` in `Tools/ArtGen/art/backgrounds.py`.
   - Button: 9-sliced sprites drawn in `BUTTONS` in `art/buttons.py` (`Art/Buttons/<id>_<primary|plain>[_hover|_pressed]`;
@@ -255,7 +255,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
 - [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
-      it with `.fx-<id> { color; border-left-color; border-right-color }` in "Cosmetics". A new kind of motion is a
+      it with `.fx-<id> { color; border-left-color; border-right-color }` in `Styles/cosmetics.uss`. A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.
 - [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.
 

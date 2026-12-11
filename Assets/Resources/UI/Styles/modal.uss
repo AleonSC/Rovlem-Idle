@@ -1,0 +1,195 @@
+/* ---------------- Modal ---------------- */
+
+.modal-layer {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--scrim);
+    align-items: center; justify-content: center;
+}
+.modal { width: 520px; max-width: 94%; max-height: 92%; padding: 24px; border-color: var(--gold-dark); }
+/* The report scrolls (Carousel sized to its content) once the modal hits max-height; Collect never shrinks away. */
+.modal-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; margin: 8px 0 16px 0; }
+.modal > .h1 { flex-shrink: 0; }
+.modal-section { font-size: 12px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 14px 0 6px 0; }
+
+/* ---------------- Away report ("Welcome back": AwayReport.cs, in the modal and on the keep doors) ---------------- */
+
+/* The frame takes the size and holds the shadow; the card inside clips. Colours step down in: panel (darkest
+   surface) > cards (panel-2) > tiles, chips and wells (well). */
+.away-frame { width: 560px; max-width: 94%; }
+.away-frame.away-wide { width: 880px; }
+.away-modal { max-height: 92%; }
+.away-doors { max-height: 100%; }
+.away-shadow {
+    position: absolute; left: -24px; right: -24px; top: -18px; bottom: -30px;
+    background-image: resource("Art/Ui/shadow_soft");
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
+}
+.card.away { flex-shrink: 1; min-height: 0; padding: 0; overflow: hidden; background-color: var(--panel); border-color: var(--gold-dark); }
+.away-header { flex-shrink: 0; align-items: center; padding: 20px 24px 16px 24px; background-color: var(--panel-2); border-bottom-width: 1px; border-color: var(--border); }
+.away-doors .away-header { padding-top: 64px; }
+.away-title { font-size: 26px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.away-subtitle { font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; margin-top: 4px; white-space: normal; }
+.away-pill {
+    flex-direction: row; align-items: center; margin-top: 10px; padding: 3px 12px 3px 6px;
+    border-width: 1px; border-color: var(--gold-dark); border-radius: 12px; background-color: var(--panel-3);
+}
+.away-pill-icon { width: 16px; height: 16px; margin-right: 6px; }
+.away-pill-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+.away-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
+.away-empty .away-scroll { display: none; }
+.away-body { padding: 16px 24px 2px 24px; }
+.away-footer { flex-shrink: 0; align-items: center; padding: 12px 24px; border-top-width: 1px; border-color: var(--border); background-color: var(--well); }
+.btn.away-collect { width: 220px; height: 44px; margin: 0; font-size: 16px; letter-spacing: 3px; }
+
+.away-sec { margin-bottom: 14px; }
+/* On the doors the sections rise in one after another (Transitions.TickDoors). */
+.away-doors .away-sec { opacity: 0; translate: 0 8px; transition-property: opacity, translate; transition-duration: 0.25s; }
+.away-doors .away-sec.shown { opacity: 1; translate: 0 0; }
+
+.away-grow { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
+.away-row { flex-direction: row; align-items: center; }
+.away-well {
+    width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 6px;
+}
+.away-icon { width: 32px; height: 32px; }
+.away-icon-small { width: 20px; height: 20px; flex-shrink: 0; }
+.away-name { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.away-dim { font-size: 12px; color: var(--text-dim); white-space: normal; }
+
+.away-alert { flex-direction: row; align-items: center; padding: 10px 12px; border-width: 1px; border-radius: 8px; border-color: var(--border); background-color: var(--panel-2); }
+.away-reaper .away-icon { width: 48px; height: 48px; }
+.away-reaper-line { font-size: 15px; -unity-font-style: italic; color: var(--reaper); white-space: normal; }
+
+.away-totals { flex-direction: row; margin: 0 -5px 14px -5px; }
+.away-stat {
+    flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 10px 12px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 8px;
+}
+.away-stat-value { font-size: 22px; -unity-font-style: bold; color: var(--text); }
+.away-stat-label { font-size: 10px; letter-spacing: 1px; color: var(--text-dim); margin-top: 2px; }
+.away-stat.tone-gold .away-stat-value { color: var(--gold-bright); }
+.away-stat.tone-good .away-stat-value { color: var(--good); }
+.away-stat.tone-danger .away-stat-value { color: var(--danger-light); }
+.away-stat.tone-pet .away-stat-value { color: var(--pet); }
+
+.away-highlights { flex-direction: row; flex-wrap: wrap; margin: 0 -5px 6px -5px; }
+.away-highlight {
+    flex-grow: 1; flex-basis: 30%; min-width: 200px; flex-direction: row; align-items: center; margin: 0 5px 8px 5px; padding: 8px 10px;
+    border-width: 1px; border-radius: 8px;
+}
+.away-highlight .away-grow { margin-right: 0; }
+.away-highlight-kind { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; }
+.away-highlight-text { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.away-highlight.tone-gold { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.away-highlight.tone-gold .away-highlight-kind { color: var(--gold-bright); }
+.away-highlight.tone-pet { background-color: var(--pet-bg); border-color: var(--pet); }
+.away-highlight.tone-pet .away-highlight-kind { color: var(--pet); }
+.away-highlight.tone-good { background-color: var(--good-wash); border-color: var(--good); }
+.away-highlight.tone-good .away-highlight-kind { color: var(--good); }
+
+.away-cols { flex-direction: row; margin: 0 -10px 14px -10px; }
+.away-col { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 10px; }
+.away-block { margin-bottom: 14px; }
+.away-section { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.away-section-title { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); }
+.away-section-note { font-size: 11px; color: var(--text-dim); margin-left: 8px; }
+.away-section-rule { flex-grow: 1; height: 1px; margin-left: 8px; background-color: var(--border-dark); }
+.away-card { padding: 10px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px; }
+.away-stopped { font-size: 12px; color: var(--danger-light); white-space: normal; margin-top: 2px; }
+.away-status { flex-direction: row; align-items: center; flex-shrink: 0; }
+.away-status-dot { width: 8px; height: 8px; border-radius: 4px; background-color: var(--good); }
+.away-status-text { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-left: 6px; }
+.away-xp { margin-top: 10px; }
+.away-xp-skill { font-size: 13px; -unity-font-style: bold; color: var(--text); margin: 0 8px 0 6px; }
+.away-lv { font-size: 12px; -unity-font-style: bold; padding: 1px 7px; border-width: 1px; border-radius: 4px; border-color: var(--border); color: var(--text-dim); }
+.away-lv.up { border-color: var(--gold-dark); color: var(--gold-bright); background-color: var(--panel-3); }
+.away-xp-amount { font-size: 12px; color: var(--good); margin-left: 8px; }
+.away-xp .away-grow { margin: 0; }
+.away-bar { height: 6px; margin-top: 6px; border-radius: 3px; overflow: hidden; background-color: var(--bg-deep); }
+.away-bar-fill { height: 100%; }
+.away-foreman { margin: 4px 0; }
+.away-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
+.away-chips.under { justify-content: flex-start; margin: 4px 0 0 -6px; }
+.away-chip {
+    flex-direction: row; align-items: center; margin: 2px 0 2px 6px; padding: 2px 10px 2px 4px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 12px;
+}
+.away-chip .item-icon { width: 20px; height: 20px; }
+.away-chip-count { font-size: 13px; -unity-font-style: bold; color: var(--good); margin-left: 4px; }
+.away-chip-text { font-size: 12px; color: var(--text); margin-left: 6px; }
+.away-extras { justify-content: flex-start; margin-left: -6px; }
+.away-loot-row { flex-direction: row; margin: 0 -8px 8px 0; }
+.away-tile {
+    flex-grow: 1; flex-basis: 0; min-width: 0; flex-direction: row; align-items: center; padding: 6px 8px; margin-right: 8px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 6px;
+}
+.away-tile-gap { visibility: hidden; }
+.away-tile .away-grow { margin: 0 0 0 8px; }
+.away-tile-count { font-size: 15px; -unity-font-style: bold; color: var(--good); }
+.away-tile.used { border-color: var(--danger); }
+.away-tile.used .away-tile-count { color: var(--danger-light); }
+.away-tile-name { font-size: 11px; color: var(--text-dim); white-space: normal; }
+
+/* Popup (UiKit Popup.Open) */
+.popup { width: 380px; padding: 20px 22px; }
+.popup-title { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 10px; }
+.popup-close { flex-shrink: 0; align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
+
+/* Skill tree popup (SkillTree.cs): three columns of talents, linked top to bottom */
+.skilltree-popup { width: 560px; }
+.skilltree-card { max-width: 620px; }
+.skilltree-card .skilltree { margin-top: 8px; }
+.skilltree-head { align-items: center; }
+.skilltree-head .header-col { flex-grow: 1; margin-left: 12px; }
+.skilltree-points { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.skilltree-points.none { color: var(--text-dim); }
+.skilltree-note { margin: 8px 0 12px 0; color: var(--text-dim); }
+.skilltree-note.active { color: var(--good); }
+.skilltree-grid { flex-direction: row; justify-content: space-between; }
+.skilltree-col { width: 31%; align-items: center; }
+.talent-link { width: 2px; height: 14px; background-color: var(--border); }
+.talent-link.open { background-color: var(--gold-dark); }
+.talent {
+    width: 100%; padding: 8px; border-radius: 10px; border-width: 1px; border-color: var(--border);
+    background-color: var(--well);
+}
+.talent:hover { background-color: var(--panel-hover); }
+.talent.learned { border-color: var(--gold-dark); background-color: var(--panel-2); }
+.talent.can { border-color: var(--gold); }
+.talent.maxed { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.talent.locked { opacity: 0.55; }
+.talent-top { align-items: center; justify-content: space-between; }
+.talent-icon { width: 32px; height: 32px; }
+.talent-rank { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
+.talent.learned .talent-rank { color: var(--gold); }
+.talent.maxed .talent-rank { color: var(--gold-bright); }
+.talent-name { margin-top: 4px; font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.talent-desc { font-size: 11px; color: var(--text-faint); white-space: normal; }
+.talent.learned .talent-desc { color: var(--steel-light); }
+.talent-need { font-size: 11px; color: var(--danger-light); white-space: normal; }
+.skilltree-status { margin-top: 10px; color: var(--danger-light); -unity-text-align: middle-center; }
+.portrait .talent { padding: 6px; }
+
+/* Mastery tree popup (MasteryTree.cs) */
+.mastery-tree-head { justify-content: space-between; align-items: center; }
+.mastery-tree-now { font-size: 11px; color: var(--steel-light); }
+.mastery-tree .bar-mastery { margin-bottom: 14px; }
+.mastery-step { flex-direction: row; padding-bottom: 12px; }
+.mastery-rail { width: 22px; align-items: center; }
+.mastery-line { position: absolute; top: 8px; bottom: -2px; left: 10px; width: 2px; background-color: var(--border); }
+.mastery-step.reached .mastery-line { background-color: var(--gold-dark); }
+.mastery-step.last .mastery-line { display: none; }
+.mastery-dot {
+    width: 12px; height: 12px; margin-top: 2px; border-radius: 6px; border-width: 2px;
+    border-color: var(--border-light); background-color: var(--well);
+}
+.mastery-step.reached .mastery-dot { border-color: var(--gold-bright); background-color: var(--gold); }
+.mastery-step.next .mastery-dot { border-color: var(--gold-bright); }
+.mastery-step-col { flex-grow: 1; margin-left: 8px; }
+.mastery-step-level { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); letter-spacing: 1px; }
+.mastery-step-line { font-size: 12px; color: var(--text-ghost); }
+.mastery-step.reached .mastery-step-level { color: var(--gold); }
+.mastery-step.reached .mastery-step-line { color: var(--text); }
+.mastery-step.next .mastery-step-level { color: var(--gold-bright); }
+.mastery-step.next .mastery-step-line { color: var(--text-faint); }

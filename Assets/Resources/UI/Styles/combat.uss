@@ -1,0 +1,237 @@
+/* Combat */
+/* Combat fight scene (CombatScene.cs): a work scene with you on the left and the monster on the right. */
+.combat-stage { left: 0; right: 0; }
+/* 48px clips at 3x, feet on the backdrop's ground like the work scene. */
+.combat-fighter { position: absolute; bottom: 0; width: 144px; height: 144px; }
+.combat-sprite { -unity-background-scale-mode: stretch-to-fill; }
+.combat-fighter > .splats { top: 24px; }
+.combat-monster.pulse { scale: 0.95 0.95; }
+.combat-shot {
+    position: absolute; top: 84px; width: 30px; height: 4px; border-radius: 2px;
+    background-color: var(--arrow-shaft); border-right-width: 6px; border-color: var(--arrow-head);
+}
+.combat-shot-magic {
+    top: 52px; width: 18px; height: 18px; border-radius: 9px; border-right-width: 0;
+    background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
+}
+.combat-plate {
+    position: absolute; top: 8px; width: 190px;
+    padding: 5px 8px; border-radius: 6px; background-color: var(--scrim-panel);
+}
+.combat-plate-left { left: 8px; }
+.combat-plate-right { right: 8px; }
+.combat-plate-row { justify-content: space-between; }
+.combat-plate-name { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.combat-plate-hp { font-size: 12px; color: var(--text-dim); }
+.combat-plate-bar { height: 8px; border-radius: 4px; margin-top: 4px; }
+.combat-plate-swing { margin-top: 3px; height: 3px; }
+.combat-caption {
+    position: absolute; bottom: 6px; left: 0; right: 0; -unity-text-align: middle-center;
+    font-size: 12px; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.combat-loot { top: 30px; }
+.splats { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.splat {
+    position: absolute; top: 40%;
+    font-size: 22px; -unity-font-style: bold;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 1);
+    transition-property: translate, opacity; transition-duration: 0.85s; transition-timing-function: ease-out;
+}
+.splat-rise { translate: 0 -46px; opacity: 0; }
+.splat-dealt { color: var(--gold-bright); }
+.splat-taken { color: var(--danger-bright); }
+.splat-miss { color: var(--text-dim); font-size: 16px; }
+/* Combat: two rows of two cards (food | combat style, equipment | abilities). Cells stretch to the row's tallest,
+   so the abilities box is the equipment box's size. */
+.combat-row { flex-direction: row; align-items: stretch; flex-shrink: 0; max-width: 1254px; }
+.combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
+.combat-cell:last-child { margin-right: 0; }
+/* Minimize (Ui.MinimizeButton): "minimized" hides the card's .min-body parts and stops it stretching to its row-mate. */
+.min-btn { min-width: 24px; height: 22px; padding: 0 6px; margin-left: 6px; -unity-text-align: middle-center; }
+.minimized .min-spacer { flex-grow: 1; }
+.minimized .min-body { display: none; }
+.combat-cell.minimized { align-self: flex-start; }
+.min-corner > .min-btn { position: absolute; top: 8px; right: 8px; margin-left: 0; }
+.min-corner > .fancy-header { margin-left: 28px; margin-right: 28px; }
+.min-corner.minimized > .fancy-header { margin-bottom: 0; }
+/* Fancy card title: ──◆ TITLE ◆── (Ui.FancyHeader) */
+.fancy-header { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12px; }
+.fancy-line { flex-grow: 1; height: 1px; background-color: var(--gold-dark); }
+.fancy-diamond { width: 7px; height: 7px; margin: 0 8px; background-color: var(--gold); rotate: 45deg; }
+.fancy-title {
+    font-size: 15px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright); padding: 0 4px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); -unity-text-align: middle-center;
+}
+/* Combat style: one tile per style, picked one gold; free skill points as a corner badge */
+.style-tiles { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+.style-tile {
+    width: 96px; margin: 0 5px 6px 5px; padding: 8px 0 7px 0; align-items: center; border-radius: 6px;
+    background-color: var(--panel-2); border-width: 1px 1px 3px 1px; border-color: var(--border); border-bottom-color: var(--border-dark);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.style-tile:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+.style-tile:active { scale: 0.96 0.96; }
+.style-tile.selected { background-color: var(--panel-3); border-color: var(--gold); border-bottom-color: var(--gold-dark); }
+.style-tile-name { margin-top: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); }
+.style-tile.selected .style-tile-name { color: var(--gold-bright); }
+.style-tile-level { font-size: 10px; color: var(--text-dim); }
+.style-tile > .style-points { position: absolute; top: -7px; right: -7px; margin-left: 0; border-width: 2px; border-color: var(--panel); }
+.tree-btn { flex-direction: row; align-items: center; align-self: center; margin: 8px 0 0 0; padding: 5px 16px; border-bottom-width: 3px; }
+.tree-btn-icon { width: 20px; height: 20px; margin-right: 6px; }
+.tree-btn-label { font-size: 12px; -unity-font-style: bold; letter-spacing: 1px; color: var(--gold-bright); }
+.tree-btn .style-points { margin-left: 8px; height: 18px; min-width: 18px; font-size: 11px; border-radius: 9px; }
+/* Attack style (stances): tiles with an icon and green/red stat tags */
+.stance-pick { justify-content: center; margin: 0; }
+.stance-chip {
+    width: 128px; flex-shrink: 1; margin: 0 4px 6px 4px; padding: 8px; align-items: center; border-radius: 6px;
+    background-color: var(--panel-2); border-width: 1px 1px 3px 1px; border-color: var(--border); border-bottom-color: var(--border-dark);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.stance-chip:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+.stance-chip:active { scale: 0.96 0.96; }
+.stance-chip.picked { background-color: var(--panel-3); border-color: var(--gold); border-bottom-color: var(--gold-dark); }
+.stance-name { margin: 4px 0 3px 0; font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.stance-chip.picked .stance-name { color: var(--gold-bright); }
+.stance-tags { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.stance-tag {
+    margin: 2px; padding: 1px 5px; font-size: 10px; -unity-font-style: bold; border-radius: 3px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border);
+}
+.stance-tag.up { color: var(--good); }
+.stance-tag.down { color: var(--danger-light); }
+.stance-desc { margin-top: 3px; font-size: 10px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; }
+.ability-hint { margin: 4px 0 2px 0; font-size: 10px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; }
+.settings-row { margin: 4px 0; }
+.settings-row .btn { margin-left: 0; margin-right: 6px; }
+/* Food card (FoodBox): big slot with the chosen food, Change opens a picker of icon tiles below. */
+.food-status { font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; margin-bottom: 8px; }
+.food-status.warn { color: var(--danger-light); -unity-font-style: bold; }
+.food-main { align-items: center; }
+.food-slot {
+    width: 80px; height: 80px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px;
+    background-color: var(--well); border-width: 2px; border-color: var(--gold-dark);
+    transition-property: border-color, scale; transition-duration: 0.15s;
+}
+.food-slot:hover { border-color: var(--gold); scale: 1.04 1.04; }
+.food-slot.empty { border-color: var(--border-light); background-color: var(--panel-2); }
+.food-slot.empty .food-slot-art { width: 34px; height: 34px; border-radius: 17px; border-width: 2px; border-color: var(--border-light); }
+.food-slot.out { border-color: var(--danger); }
+.food-slot.out .food-slot-art { opacity: 0.4; }
+.food-slot-count {
+    position: absolute; right: 5px; bottom: 2px; font-size: 13px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.food-info { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 14px; }
+.food-name { font-size: 17px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.food-heal { margin-top: 4px; font-size: 13px; color: var(--text-dim); white-space: normal; }
+.food-heal.good { color: var(--good); -unity-font-style: bold; }
+.food-line { align-items: center; flex-wrap: wrap; }
+.food-fights { margin: 4px 0 0 12px; font-size: 13px; color: var(--text-dim); }
+.food-fights.warn { color: var(--danger-light); -unity-font-style: bold; }
+.food-hp-bar { height: 10px; margin-top: 8px; overflow: visible; }
+.food-hp-bar > .bar-fill { border-radius: 4px; }
+.food-eat-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background-color: var(--text-dim); }
+.food-hp-text { margin-top: 3px; font-size: 11px; color: var(--text-dim); }
+.food-change { margin: 0; }
+.food-change.open { border-color: var(--gold); }
+.food-picker {
+    display: none; margin-top: 12px; padding: 10px; border-radius: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
+}
+.food-picker.open { display: flex; }
+.food-picker-title { margin-bottom: 8px; font-size: 12px; color: var(--text-dim); }
+.food-tiles { flex-direction: row; flex-wrap: wrap; }
+.food-tile {
+    width: 64px; height: 64px; margin: 0 6px 6px 0; align-items: center; justify-content: center; border-radius: 8px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border);
+    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+}
+.food-tile:hover { border-color: var(--border-light); scale: 1.06 1.06; }
+.food-tile:active { scale: 0.96 0.96; }
+.food-tile.selected { border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.food-tile.out .item-icon { opacity: 0.35; }
+.food-tile .item-icon { width: 44px; height: 44px; }
+.food-tile-none {
+    width: 30px; height: 30px; border-radius: 15px; border-width: 3px; border-color: var(--text-dim);
+    align-items: center; justify-content: center;
+}
+.food-tile-slash { width: 3px; height: 26px; background-color: var(--text-dim); rotate: 45deg; }
+.food-tile-count, .food-tile-heal {
+    position: absolute; font-size: 11px; -unity-font-style: bold; text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.food-tile-count { top: 1px; right: 4px; color: var(--text); }
+.food-tile-heal { bottom: 1px; left: 4px; color: var(--good); }
+.portrait .food-tile { width: 56px; height: 56px; }
+.portrait .food-tile .item-icon { width: 38px; height: 38px; }
+.monster-card { width: 300px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
+.monster-card .btn-locked { background-color: var(--panel-3); border-color: var(--border); color: var(--text-faint); }
+.monster-card .monster-fight { margin: 10px 0 0 0; align-self: center; }
+.monster-card-art { border-bottom-color: var(--danger); }
+/* Versus card: header strip (sprite, name, threat tag, stats, "+ Queue" in the corner). */
+.monster-head { height: auto; flex-direction: row; align-items: center; justify-content: flex-start; padding: 10px 12px; }
+.monster-head-sprite { flex-shrink: 0; margin-right: 10px; }
+.monster-head-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.monster-name { white-space: normal; margin-bottom: 4px; }
+.monster-head > .queue-add { position: relative; top: auto; right: auto; align-self: flex-start; flex-shrink: 0; margin-left: 6px; }
+.monster-meta { flex-wrap: wrap; }
+.monster-meta-text { font-size: 11px; color: var(--text-dim); }
+.monster-threat { font-size: 10px; -unity-font-style: bold; padding: 1px 7px; margin-right: 6px; border-radius: 8px; border-width: 1px; }
+.monster-threat.threat-trivial, .monster-threat.threat-easy { background-color: var(--good-wash); border-color: var(--good); color: var(--good); }
+.monster-threat.threat-fair { background-color: var(--bg-deep); border-color: var(--gold-dark); color: var(--gold-bright); }
+.monster-threat.threat-hard { background-color: var(--danger-wash); border-color: var(--danger); color: var(--danger-light); }
+.monster-threat.threat-deadly { background-color: var(--danger-bg); border-color: var(--danger-light); color: var(--danger-text); }
+.monster-level { font-size: 10px; -unity-font-style: bold; padding: 1px 6px; margin-right: 6px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); color: var(--text-dim); }
+.monster-level.matchup-within { border-color: var(--good); color: var(--good); }
+.monster-level.matchup-stretch { border-color: var(--gold-dark); color: var(--gold-bright); }
+.monster-level.matchup-beyond { border-color: var(--danger); color: var(--danger-light); }
+/* Your odds beside its odds. */
+.monster-versus { border-bottom-width: 1px; border-color: var(--border-dark); }
+.versus-side { flex-grow: 1; flex-basis: 0; padding: 8px 12px; }
+.versus-you { border-right-width: 1px; border-color: var(--border-dark); }
+.versus-who { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); }
+.versus-hit { font-size: 13px; -unity-font-style: bold; color: var(--text); margin-top: 2px; }
+.versus-bar { height: 6px; border-radius: 3px; margin: 4px 0; }
+.versus-sub { font-size: 11px; color: var(--text-dim); }
+/* Time / xp per kill, filling as the kill progresses. */
+.monster-kill-timer { height: 28px; margin: 10px 12px 0 12px; align-self: auto; }
+.monster-kill-timer .action-timer-time, .monster-kill-timer .action-timer-xp { font-size: 14px; }
+.monster-kill-timer .action-timer-extra { font-size: 11px; margin-left: 4px; }
+.monster-foot { padding: 8px 12px 12px 12px; }
+.monster-foot > .loot-table { margin-top: 0; }
+.monster-card.locked .node-sprite { opacity: 0.45; }
+
+/* Route map (Combat): areas from town outward; locked ones dim with kill progress, the fight's area glows red. */
+.route { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 12px 0; }
+.route-link { width: 14px; height: 3px; margin: 0 2px 28px 2px; background-color: var(--border-light); border-radius: 2px; }
+.route-stop {
+    width: 92px; padding: 6px 4px; margin: 0 0 8px 0; align-items: center;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border); border-radius: 10px;
+}
+.route-stop:hover { background-color: var(--panel-hover); border-color: var(--border-light); }
+.route-stop.selected { border-color: var(--gold); background-color: var(--panel-active); }
+.route-stop.here { border-bottom-width: 3px; border-bottom-color: var(--danger); }
+.route-icon { width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 20px; background-color: var(--well); }
+.route-sprite { width: 32px; height: 32px; }
+.route-lock { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 7px; background-color: var(--panel-3); border-width: 2px; border-color: var(--text-dim); display: none; }
+.route-stop.locked .route-sprite { opacity: 0.3; }
+.route-stop.locked .route-lock { display: flex; }
+.route-stop.locked .route-name { color: var(--text-dim); }
+.route-name { font-size: 11px; -unity-text-align: middle-center; white-space: normal; margin-top: 4px; color: var(--text); -unity-font-style: bold; }
+.route-sub { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
+.area-head { margin: 4px 0 10px 2px; }
+.area-lock { color: var(--danger-light); margin-top: 2px; }
+
+/* Combat styles: a chip per style (gold = the one your weapon uses), with unspent skill points in a gold dot */
+.style-points {
+    margin-left: 8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+    background-color: var(--gold); color: var(--on-gold); font-size: 12px; -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+.splat-crit { font-size: 26px; color: var(--gold-bright); }
+
+/* Equipment: the gear window's body layout (.loadout-doll); gold edge when the bank has something better */
+.gear-head { align-items: center; margin-bottom: 8px; }
+.gear-head .header-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.gear-head > .btn { flex-shrink: 0; }
+.gear-slot-empty { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
+.gear-hint { margin-top: 2px; white-space: normal; }

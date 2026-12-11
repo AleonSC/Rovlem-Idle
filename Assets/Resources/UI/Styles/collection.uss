@@ -1,0 +1,41 @@
+/* ---------------- Collection: pets, completion, statistics ---------------- */
+
+.locked-sprite { -unity-background-image-tint-color: var(--silhouette); }
+.inline-icon { margin-right: 8px; }
+.log-body { padding-bottom: 20px; }
+.log-section { margin: 0 14px 14px 0; }
+.log-section-head { justify-content: space-between; }
+.log-section-title { margin-bottom: 8px; }
+.log-hint { margin: 6px 0 10px 0; }
+.log-grid { flex-direction: row; flex-wrap: wrap; }
+.log-tile {
+    width: 80px; height: 80px; margin: 0 8px 8px 0;
+    border-radius: 10px; border-width: 1px; border-color: var(--border);
+    background-color: var(--well);
+    align-items: center; justify-content: center;
+    transition-property: border-color, scale; transition-duration: 0.1s;
+}
+.log-tile:hover { border-color: var(--gold-dark); scale: 1.04 1.04; }
+.log-tile.found { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: var(--text-ghost); }
+.pet-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
+.pet-card.found { border-color: var(--gold-dark); }
+.pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
+.pet-card .node-body > Label { margin-top: 4px; }
+/* Statistics: simple label / value rows, like the hover cards (dim label, plain value, no rules between). */
+.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 3px 2px; }
+.stat-name { color: var(--text-dim); font-size: 13px; flex-direction: row; align-items: center; }
+.stat-value { color: var(--text); font-size: 13px; -unity-text-align: middle-right; }
+.stat-table-row { flex-direction: row; align-items: center; padding: 4px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
+.stat-table-head { border-color: var(--border-light); }
+.stat-table-head .stat-cell { color: var(--gold); font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; }
+.stat-cell { font-size: 13px; }
+.stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
+.stat-cell-num { width: 80px; -unity-text-align: middle-right; }
+/* Portrait: name without the icon, slimmer card padding, so the columns fit in 480 px. */
+.portrait .log-section { padding: 8px; }
+.portrait .stat-cell-num { width: 64px; font-size: 12px; }
+.portrait .stat-cell-name { width: auto; flex-grow: 1; flex-shrink: 1; font-size: 12px; }
+.portrait .stat-cell-name > .inline-icon { display: none; }
+.portrait .stat-table-head .stat-cell { font-size: 11px; letter-spacing: 0; }
+.portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }

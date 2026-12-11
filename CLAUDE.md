@@ -14,8 +14,9 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
   in the matching `Tools/CoreTests/Tests.<Area>.cs` and register them in `Main` (`Tests.cs`).
 - If Mono is missing: `apt-get update && apt-get install -y mono-mcs mono-runtime`.
 - If Game code uses a Unity API the stubs lack, add it to `Tools/CompileCheck/UnityStubs.cs`.
-- UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Rovlem.uss`. Set text with `Ui.SetText`
-  (change-only), state with `EnableInClassList`, and put the look in USS, not C#. Portrait rules go under `.portrait`.
+- UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (imported in order by
+  `Rovlem.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
+  not C#. Portrait rules go under `.portrait`.
   Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
   Hover text uses `HoverCard.Hint(element, text)`, never `element.tooltip` (Unity only shows that in the editor).
   Cards for timed actions show time/xp with `ActionTimer` (fills with progress) and the level requirement with

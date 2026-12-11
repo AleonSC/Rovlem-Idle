@@ -1,0 +1,55 @@
+/* ---------------- Transitions (Transitions.cs sets the motion) ---------------- */
+
+.transitions { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* Launch splash: embers, dropping letters, blocky bar. */
+.splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); align-items: center; justify-content: center; }
+.splash-embers {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.5;
+    background-color: var(--bg-ember); background-image: resource("Art/Backgrounds/bg_embers"); background-size: 128px 128px; background-repeat: repeat repeat;
+}
+.splash-center { align-items: center; }
+.splash-title { flex-direction: row; }
+/* The wordmark's glyphs (Art/Ui/title_glyph_<i>, 16 px tall) at 6x, 3x in portrait; 1 px apart like the wordmark. */
+.splash-letter { height: 96px; margin-right: 6px; opacity: 0; }
+.splash-letter.splash-glyph-6 { margin-right: 0; }
+.splash-glyph-0 { background-image: resource("Art/Ui/title_glyph_0"); width: 66px; }
+.splash-glyph-1 { background-image: resource("Art/Ui/title_glyph_1"); width: 66px; }
+.splash-glyph-2 { background-image: resource("Art/Ui/title_glyph_2"); width: 90px; }
+.splash-glyph-3 { background-image: resource("Art/Ui/title_glyph_3"); width: 78px; }
+.splash-glyph-4 { background-image: resource("Art/Ui/title_glyph_4"); width: 78px; }
+.splash-glyph-5 { background-image: resource("Art/Ui/title_glyph_5"); width: 78px; }
+.splash-glyph-6 { background-image: resource("Art/Ui/title_glyph_6"); width: 54px; }
+.splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
+.splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
+
+/* Keep doors: each half shows its part of one full-width wall; an iron band with rivets runs down each inner edge,
+   and the two meet as the seam (a dark gap between gold-rimmed bands). */
+.door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.door-left { left: 0; }
+.door-right { right: 0; }
+.door-wall {
+    position: absolute; top: 0; bottom: 0; width: 200%;
+    background-color: var(--bg-deep); background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--hero-wall-tint);
+}
+.door-left .door-wall { left: 0; }
+.door-right .door-wall { left: -100%; }
+.door-edge {
+    position: absolute; top: 0; bottom: 0; width: 18px; justify-content: space-around; align-items: center;
+    background-color: var(--panel-3); border-color: var(--gold-dark);
+}
+.door-left .door-edge { right: 0; border-left-width: 2px; border-right-width: 1px; border-right-color: var(--bg-deep); }
+.door-right .door-edge { left: 0; border-right-width: 2px; border-left-width: 1px; border-left-color: var(--bg-deep); }
+.door-rivet { width: 6px; height: 6px; border-radius: 3px; background-color: var(--gold-dark); border-bottom-width: 1px; border-color: var(--brand-shadow); }
+.door-seal {
+    position: absolute; left: 50%; top: 9%; width: 112px; height: 112px; margin-left: -56px;
+    align-items: center; justify-content: center; border-radius: 56px;
+    background-color: var(--panel); border-width: 3px; border-color: var(--gold);
+}
+.door-seal-sprite { width: 84px; height: 84px; }
+/* Soft round shadow (ArtGen shadow_round: hollow, circle inset 24/160), its circle on the seal's outer edge. */
+.door-seal-shadow { position: absolute; left: -27px; top: -27px; width: 160px; height: 160px; background-image: resource("Art/Ui/shadow_round"); }
+.door-info { position: absolute; left: 0; right: 0; top: 9%; bottom: 3%; margin-top: 56px; align-items: center; }
+.door-bar { height: 4px; flex-shrink: 0; background-color: var(--bg-deep); }
+.door-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
