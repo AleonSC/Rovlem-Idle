@@ -358,8 +358,9 @@ namespace Rovlem
                 if (d.Chance < 1 && rng.NextDouble() >= d.Chance) continue;
                 long n = (long)rng.Range(d.Min, d.Max) * multiplier;
                 if (n <= 0) continue;
-                GainItem(d.ItemId, n);
-                if (gained != null) gained.Add(new ItemStack(d.ItemId, n));
+                string id = d.OneOf != null ? d.OneOf[rng.Range(0, d.OneOf.Length - 1)] : d.ItemId;
+                GainItem(id, n);
+                if (gained != null) gained.Add(new ItemStack(id, n));
             }
         }
 

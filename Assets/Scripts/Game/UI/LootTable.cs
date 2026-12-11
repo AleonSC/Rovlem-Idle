@@ -29,7 +29,7 @@ namespace Rovlem.Unity.UI
                 // One line: "Raw Shrimp x 1 - 100%".
                 var row = Ui.Div("row", "loot-row");
                 row.Add(ItemIcon.Make(c.Item(d.ItemId), d.ItemId, "icon-small"));
-                row.Add(WikiLinks.Item(c, d.ItemId, "loot-name"));
+                row.Add(d.Label != null ? Ui.Text(d.Label, "loot-name") : WikiLinks.Item(c, d.ItemId, "loot-name"));
                 var info = Ui.Text(Info(d), "loot-info");
                 row.Add(info);
                 if (infos != null) infos.Add(info);
