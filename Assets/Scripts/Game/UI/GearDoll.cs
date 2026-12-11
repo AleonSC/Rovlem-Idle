@@ -51,6 +51,7 @@ namespace Rovlem.Unity.UI
                         v.Add(bar);
                         links.Add(v);
                     }
+                    Ui.MarkEnds(links);
                     Root.Add(links);
                 }
                 var row = Ui.Div("row", "loadout-doll-row");

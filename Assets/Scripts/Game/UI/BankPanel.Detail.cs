@@ -202,6 +202,7 @@ namespace Rovlem.Unity.UI
                 var search = Ui.Div("row", "sell-row", "detail-search-row");
                 search.Add(Ui.Btn("Search 1", () => { toasts.Search(game, item.Id, 1); dirty = detailDirty = true; }, "btn-primary"));
                 search.Add(Ui.Btn("Search all", () => { toasts.Search(game, item.Id, game.State.Bank.Count(item.Id)); dirty = detailDirty = true; }, "btn-primary"));
+                Ui.MarkEnds(search);
                 detailBody.Add(search);
             }
             if (openWiki != null) detailBody.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));

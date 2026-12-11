@@ -805,7 +805,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-main { flex-grow: 1; flex-shrink: 1; }
 .bank-stats { flex-direction: row; border-width: 1px; border-color: var(--border); border-radius: 8px; background-color: var(--well); }
 .bank-stat { padding: 6px 16px; border-left-width: 1px; border-color: var(--border-dark); }
-.bank-stat:first-child { border-left-width: 0; }
+.bank-stat.first { border-left-width: 0; }
 .bank-stat-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
 .bank-stat-value.bank-stat-gold { color: var(--gold-bright); }
 .bank-tabs { flex-direction: row; flex-wrap: wrap; border-bottom-width: 1px; border-color: var(--border); margin-bottom: 10px; }
@@ -910,7 +910,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-row { margin-top: 6px; }
 .sell-row .btn { margin: 4px 6px 0 0; }
 .detail-search-row .btn { flex-grow: 1; }
-.detail-search-row .btn:last-child { margin-right: 0; }
+.detail-search-row .btn.last { margin-right: 0; }
 .bank-tools { align-items: center; margin: 0 8px 8px 0; flex-wrap: nowrap; }
 .bank-sort { margin: 0; align-items: center; }
 .bank-sort-label { margin-right: 6px; }
@@ -972,7 +972,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
    so the abilities box is the equipment box's size. */
 .combat-row { flex-direction: row; align-items: stretch; flex-shrink: 0; max-width: 1254px; }
 .combat-cell { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 14px; }
-.combat-cell:last-child { margin-right: 0; }
+.combat-cell.last { margin-right: 0; }
 /* Minimize (Ui.MinimizeButton): "minimized" hides the card's .min-body parts and stops it stretching to its row-mate. */
 .min-btn { min-width: 24px; height: 22px; padding: 0 6px; margin-left: 6px; -unity-text-align: middle-center; }
 .minimized .min-spacer { flex-grow: 1; }
@@ -1684,7 +1684,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
     flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; justify-content: center;
     margin: 0 8px 0 0; padding: 10px 16px; border-width: 2px; border-radius: 10px;
 }
-.app .btn.shop-tab:last-child { margin-right: 0; }
+.app .btn.shop-tab.last { margin-right: 0; }
 .shop-tab-icon { width: 40px; height: 40px; margin-right: 12px; }
 .shop-tab-col { flex-direction: column; }
 .shop-tab-label { font-size: 20px; -unity-font-style: bold; color: var(--text); }
@@ -1904,12 +1904,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .app.portrait .sell-row-item .btn-small.sell-step, .app.portrait .sell-row-item .btn-small.sell-max {
     flex-grow: 1; flex-basis: 0; min-width: 0; padding-left: 0; padding-right: 0; margin-left: 3px;
 }
-.app.portrait .sell-row-item .btn-small.sell-step:first-child { margin-left: 0; }
+.app.portrait .sell-row-item .btn-small.sell-step.first { margin-left: 0; }
 .app.portrait .sell-amount { width: 64px; flex-shrink: 0; margin: 0 0 0 3px; }
 .portrait .sell-step.step-50 { display: none; }
 
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
-.scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }
+.scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; transform-origin: left bottom; }
 .lane-helper { bottom: 14px; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
@@ -1976,7 +1976,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .wiki-name:hover { color: var(--gold-bright); border-color: var(--gold-dark); }
 .wiki-name-list { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
 .wiki-name-list > Label { margin-right: 4px; }
-.wiki-name-list > .wiki-name-plain:first-child { margin-right: 5px; }
 .wiki-comma { margin-left: -4px; }
 
 /* ---- F1 dev tools (DevPanel.cs) ---- */
@@ -2672,8 +2671,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .loadout-link-h { width: 18px; height: 3px; align-self: center; }
 .loadout-link-row { justify-content: center; height: 12px; }
 .loadout-link-v { width: 72px; height: 12px; align-items: center; margin: 0 9px; }
-.loadout-link-v:first-child { margin-left: 0; }
-.loadout-link-v:last-child { margin-right: 0; }
+.loadout-link-v.first { margin-left: 0; }
+.loadout-link-v.last { margin-right: 0; }
 .loadout-link-line { width: 3px; height: 100%; }
 .loadout-link-h.on, .loadout-link-line.on { background-color: var(--border-light); }
 .loadout-slot {

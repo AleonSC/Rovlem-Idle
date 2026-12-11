@@ -274,9 +274,15 @@ namespace Rovlem.Unity.UI
             if (!fits) spare -= petRoom;
             float gap = fits ? spare / (n + 1) : spare / (n - 1);
             float x = fits ? gap : petRoom;
+            // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
+            // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
+            float shrink = n == 1 && total > w ? w / total : 1f;
+            if (shrink < 1f) x = 0;
+            foreach (var l in lanes) l.Root.style.scale = new Scale(Vector2.one);
             foreach (var l in shown)
             {
                 l.Root.style.left = x;
+                if (shrink < 1f) l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
                 x += LaneWidth(l) + gap;
             }
         }

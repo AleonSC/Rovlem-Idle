@@ -264,6 +264,8 @@ namespace Rovlem.Unity.UI
             gear.Add(Ui.Text("Your weapon sets your style: swords are Melee, bows Ranged, staves Magic. Smith swords and armour from bars, craft bows and staves from logs, or get rare pieces from monsters. Click a slot to change it, or use Equip best.", "dim", "small", "gear-hint", "min-body"));
             bottomRow.Add(gear);
             bottomRow.Add(abilities);
+            Ui.MarkEnds(topRow);
+            Ui.MarkEnds(bottomRow);
 
             // ---- Route map: areas from town outward ----
             scroll.Add(Ui.Text("Route from town", "section-title"));
