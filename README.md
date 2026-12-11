@@ -36,7 +36,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel shared by the doors and the in-game modal), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `GearDoll` the body-layout gear slots shared with `CombatPanel`, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel` (+ `CombatScene`, the animated fight), `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Rovlem.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, `GainFeed`. `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene` and `WorkScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`) and `AchievementFx`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `WebGLBuild` (browser build for CI). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -399,9 +399,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 ## UI
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
   Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
-- Per-frame text: build a string only when the values behind it change (`Stamp` in `UiKit.cs`), then `Ui.SetText`.
+- Per-frame text: build a string only when the values behind it change (`Stamp`, `Kit/Stamp.cs`), then `Ui.SetText`.
   Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
-- Action cards (default style): time and xp sit in an `ActionTimer` (`UiKit.cs`), a bar that fills with the
+- Action cards (default style): time and xp sit in an `ActionTimer` (`Kit/Bar.cs`), a bar that fills with the
   action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are
   `Art/Ui/icon_time` and `icon_xp` (ArtGen `ui_assets`).
@@ -422,7 +422,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
   is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
-- Collection screens (`LogPanels.cs`): Pets (found pets with details, missing ones as silhouettes showing training
+- Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
   time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
   skills table, combat, items).
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows

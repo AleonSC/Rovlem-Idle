@@ -4703,7 +4703,7 @@ def _cursor_frames():
 
 def cursors():
     """Art/Cursors/<cosmetic id>.png (32x32: 16x16 art at 2x), extra animation frames as <id>_f1, _f2, ... and
-    hover variants as <id>_hover. CursorSkin (Game/UI) sets them as the hardware cursor. Sheet: out/cursors_sheet.png."""
+    hover variants as <id>_hover. CursorSkin (Game/UI/Fx) sets them as the hardware cursor. Sheet: out/cursors_sheet.png."""
     d = os.path.join(ART, "Cursors")
     os.makedirs(d, exist_ok=True)
     shown = []

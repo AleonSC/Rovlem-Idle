@@ -253,8 +253,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
     the block: keep that.
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `artgen.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
-    (`Game/UI/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
-- [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/CosmeticFx.cs`) and colour
+    (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
+- [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in "Cosmetics". A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.
 - [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.

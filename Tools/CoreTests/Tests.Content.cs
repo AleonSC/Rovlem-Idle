@@ -238,7 +238,7 @@ static partial class Tests
         foreach (var c in content.CosmeticList)
             Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
         // Cursors are sprites set by CursorSkin: each one needs its hotspot there, and CursorSkin names real cursors.
-        var cursorSkin = File.ReadAllText("Assets/Scripts/Game/UI/CursorSkin.cs");
+        var cursorSkin = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CursorSkin.cs");
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
             Check(c.IsDefault || cursorSkin.Contains("{ \"" + c.Id + "\", new Look("), "CursorSkin look for " + c.Id);
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(cursorSkin, @"\{ ""(\w+)"", new Look\("))
@@ -259,7 +259,7 @@ static partial class Tests
                 Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
         }
         // CosmeticFx (moving cosmetics) names real cosmetics.
-        var fx = File.ReadAllText("Assets/Scripts/Game/UI/CosmeticFx.cs");
+        var fx = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CosmeticFx.cs");
         int fxIds = 0;
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(fx, @"\{ ""(\w+)"", FxKind\.(\w+) \}"))
         {
