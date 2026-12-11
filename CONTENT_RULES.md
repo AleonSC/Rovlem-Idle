@@ -50,6 +50,9 @@ pass. Finish the content instead.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` (its sprite:
       `bow(col, strung=False)` in `artgen.py`) and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
+      A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
+      its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
+      `SCENE_NODES["inscription"]`).
 - [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
       `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
       `TOTEM_WOOD` (`artgen.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.

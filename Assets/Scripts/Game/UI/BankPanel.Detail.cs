@@ -119,98 +119,55 @@ namespace Rovlem.Unity.UI
             detailBody.Add(equip);
         }
 
-        // The gear pocket picked for the selected totem (null = pick a default when it's selected).
-        EquipSlot? pocketPick;
-        string pocketPickFor;
-
         /// <summary>
-        /// A totem's pocket picker over the two gear pockets: a chip per pocket showing what's worn there (gear or a
-        /// totem stack), a line on what pocketing does (adds to it, swaps it out, or waits behind the other pocket), and
-        /// Pocket / Take out buttons. Rules are in <see cref="Game.Equip(string, EquipSlot, out string)"/>.
+        /// A totem's two pocket slots, drawn like the gear window's (<see cref="GearDoll"/>): each shows what's worn there
+        /// (a + when empty). Clicking one pockets this totem there, moves it over from the other pocket, or swaps out
+        /// what was there; the slots stay so it can be moved again. Rules are in <see cref="Game.PocketTotem"/>.
         /// </summary>
         void BuildPockets(ItemDef item)
         {
             var st = game.State;
             var c = game.Content;
-            if (pocketPickFor != item.Id || pocketPick == null)
-            {
-                pocketPickFor = item.Id;
-                pocketPick = Totems.SlotFor(st, item.Id);
-            }
-            var pick = pocketPick.Value;
-            var row = Ui.Div("chip-row", "bank-file-row", "pocket-row");
-            row.Add(Ui.Text("Pocket", "dim", "small", "bank-file-label"));
+            var row = Ui.Div("row", "pocket-slots");
+            var held = Totems.PocketOf(st, item.Id);
             foreach (var slot in Totems.PocketSlots)
             {
                 var sl = slot;
                 var worn = c.Item(Gear.Worn(st, sl));
                 var stack = Totems.Stack(st, sl);
-                var chip = Ui.Btn(sl == EquipSlot.Pocket2 ? "2" : "1", () => { pocketPick = sl; detailDirty = true; }, "chip", "pocket-chip");
-                chip.EnableInClassList("selected", sl == pick);
-                chip.EnableInClassList("empty", worn == null);
-                if (worn != null)
+                var box = Ui.Div("loadout-slot", "pocket-slot");
+                box.EnableInClassList("selected", held == sl);
+                box.EnableInClassList("empty", worn == null);
+                if (worn != null) box.Add(ItemIcon.Plain(worn, worn.Id, "icon-large"));
+                else box.Add(Ui.Text("+", "pocket-plus"));
+                if (stack != null && worn != null) box.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "loadout-slot-count"));
+                box.Add(Ui.Text(Totems.PocketName(sl), "small", "loadout-slot-name"));
+                string why = game.CanPocketTotem(item.Id, sl);
+                string what = worn == null ? Totems.PocketName(sl) + ": empty"
+                    : Totems.PocketName(sl) + ": " + (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name
+                        + (stack != null && worn.Totem != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one"
+                            + (Totems.ActiveSlot(c, st, worn.Totem.Kind) == sl ? "" : " (waiting)") : "");
+                string act = why != null ? why
+                    : held != null && held != sl ? "Click to move your " + item.Name + " here" + (worn != null ? " (swaps places)" : "")
+                    : held == sl ? "Click to add the bank's " + Format.Whole(st.Bank.Count(item.Id)) + " to it"
+                    : worn != null && worn.Id != item.Id ? "Click to pocket " + item.Name + " here (" + worn.Name + " goes back to the bank)"
+                    : "Click to pocket " + item.Name + " here";
+                HoverCard.Hint(box, what + "\n" + act);
+                box.RegisterCallback<ClickEvent>(e =>
                 {
-                    chip.Add(ItemIcon.Plain(worn, worn.Id, "icon-small"));
-                    if (stack != null) chip.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "pocket-count"));
-                    HoverCard.Hint(chip, Totems.PocketName(sl) + ": " + (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name
-                        + (stack != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one"
-                            + (Totems.ActiveSlot(c, st, worn.Totem.Kind) == sl ? "" : " (waiting)") : ""));
-                }
-                else
-                {
-                    chip.Add(Ui.Text("Empty", "dim", "small", "pocket-count"));
-                    HoverCard.Hint(chip, Totems.PocketName(sl) + ": empty");
-                }
-                row.Add(chip);
+                    string reason;
+                    long have = st.Bank.Count(item.Id);
+                    bool moving = Totems.PocketOf(st, item.Id) != null && Totems.PocketOf(st, item.Id) != sl;
+                    if (game.PocketTotem(item.Id, sl, out reason))
+                        toasts.Show(moving ? item.Name + " moved to " + Totems.PocketName(sl).ToLowerInvariant()
+                            : Format.Whole(have) + " × " + item.Name + " in " + Totems.PocketName(sl).ToLowerInvariant() + ": " + Totems.Describe(item.Totem),
+                            "toast-level", null, Art.Item(item.Id));
+                    else toasts.Show(reason, "toast-danger");
+                    dirty = detailDirty = true;
+                });
+                row.Add(box);
             }
             detailBody.Add(row);
-
-            var pkItem = c.Item(Gear.Worn(st, pick));
-            var pk = Totems.Stack(st, pick);
-            string name = Totems.PocketName(pick);
-            string line;
-            if (pkItem == null) line = name + " is empty.";
-            else if (pk != null && pkItem.Id == item.Id) line = name + " holds " + Format.Whole(pk.Count) + " of these (" + Format.Whole(pk.Charges) + " " + Totems.Unit(item.Totem.Kind) + " left on the current one). Pocketing adds to it.";
-            else if (pk != null)
-            {
-                long back = Totems.Refund(c, st, pick);
-                line = name + " holds " + Format.Whole(pk.Count) + " × " + pkItem.Name + ". Pocketing sends " + (back == pk.Count ? "them" : Format.Whole(back))
-                    + " back to the bank" + (back < pk.Count ? " (the started one is used up)" : "") + ".";
-            }
-            else line = name + " holds your " + pkItem.Name + ". Pocketing sends it back to the bank.";
-            // The first pocket's totem of the same kind is used first.
-            if (pick == EquipSlot.Pocket2)
-            {
-                var d = Totems.Def(c, st, EquipSlot.Pocket);
-                if (d != null && d.Kind == item.Totem.Kind) line += " Pocket 1's totem goes first.";
-            }
-            detailBody.Add(Ui.Text(line, "dim", "small", "detail-line"));
-
-            var buttons = Ui.Div("row", "pocket-buttons");
-            long have = st.Bank.Count(item.Id);
-            string why = game.CanEquip(item.Id, pick);
-            var put = Ui.Btn(why == null ? "Pocket all (" + Format.Compact(have) + ")" : why, () =>
-            {
-                string reason;
-                if (game.Equip(item.Id, pick, out reason))
-                    toasts.Show(Format.Whole(have) + " × " + item.Name + " in " + name.ToLowerInvariant() + ": " + Totems.Describe(item.Totem), "toast-level", null, Art.Item(item.Id));
-                else toasts.Show(reason, "toast-danger");
-                dirty = detailDirty = true;
-            }, why == null ? "btn-primary" : "btn-ghost", "btn-small");
-            put.SetEnabled(why == null);
-            buttons.Add(put);
-            if (pkItem != null)
-            {
-                buttons.Add(Ui.Btn("Take out", () =>
-                {
-                    long before = st.Bank.Count(pkItem.Id);
-                    game.Unequip(pick);
-                    long back = st.Bank.Count(pkItem.Id) - before;
-                    toasts.Show(back > 0 ? Format.Whole(back) + " × " + pkItem.Name + " back to the bank" : "Emptied " + name.ToLowerInvariant() + " (the started totem was used up)", "toast-info", null, Art.Item(pkItem.Id));
-                    dirty = detailDirty = true;
-                }, "btn-ghost", "btn-small"));
-            }
-            detailBody.Add(buttons);
         }
 
         void BuildDetail()

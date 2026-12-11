@@ -107,7 +107,7 @@ namespace Rovlem
             if (best != null) return SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, best.Id, out why) ? null : why;
             if (style == SkillIds.Melee) { SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, null, out why); return null; }
             return style == SkillIds.Ranged ? "No bow you can use in your bank: carve one in Crafting, then string it in Fletching"
-                : "No staff you can use in your bank: craft one from logs";
+                : "No staff you can use in your bank: carve one in Crafting, then inscribe it in Inscription";
         }
 
         /// <summary>
@@ -205,6 +205,48 @@ namespace Rovlem
         }
 
         public bool Equip(string itemId) { string why; return Equip(itemId, out why); }
+
+        /// <summary>Null if <see cref="PocketTotem"/> would do something for this totem and pocket, else why not.</summary>
+        public string CanPocketTotem(string itemId, EquipSlot slot)
+        {
+            var it = Content.Item(itemId);
+            if (it == null || it.Totem == null) return "Not a totem";
+            if (!Totems.IsPocket(slot)) return "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
+            var held = Totems.PocketOf(State, itemId);
+            if (held != null && held.Value != slot) return null; // a move between pockets
+            if (held == slot && State.Bank.Count(itemId) < 1) return "Already in " + Totems.PocketName(slot).ToLowerInvariant();
+            return CanEquip(itemId, slot);
+        }
+
+        /// <summary>
+        /// The bank's pocket slots for a totem. Into the pocket holding it: the bank's copies join the stack. From the
+        /// other pocket: the stack moves over (started totem and all), what was in the clicked pocket takes its place, and
+        /// the bank's copies join it. Otherwise it's <see cref="Equip(string, EquipSlot, out string)"/>: the whole stack
+        /// goes in and what was there goes back to the bank.
+        /// </summary>
+        public bool PocketTotem(string itemId, EquipSlot slot, out string reason)
+        {
+            reason = CanPocketTotem(itemId, slot);
+            if (reason != null) return false;
+            var held = Totems.PocketOf(State, itemId);
+            if (held == null || held.Value == slot) return Equip(itemId, slot, out reason);
+            var from = held.Value;
+            string other;
+            TotemStack mine, theirs;
+            State.Equipment.TryGetValue(slot, out other);
+            State.TotemStacks.TryGetValue(from, out mine);
+            State.TotemStacks.TryGetValue(slot, out theirs);
+            State.Equipment[slot] = itemId;
+            State.TotemStacks[slot] = mine;
+            State.Equipment.Remove(from);
+            State.TotemStacks.Remove(from);
+            if (other != null) State.Equipment[from] = other;
+            if (theirs != null) State.TotemStacks[from] = theirs;
+            mine.Count += State.Bank.Take(itemId, State.Bank.Count(itemId));
+            if (TotemsChanged != null) TotemsChanged();
+            if (EquipmentChanged != null) EquipmentChanged();
+            return true;
+        }
 
         /// <summary>Take off what's in a slot and put it back in the bank (a totem stack minus a started one,
         /// <see cref="Totems.Refund"/>). False if the slot was empty.</summary>

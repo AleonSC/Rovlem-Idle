@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -231,7 +231,55 @@ namespace Rovlem.Save
                 [10] = MoveArrowsToFletching,
                 // v11 -> v12: loadouts you don't wear hold their items instead of noting them.
                 [11] = HoldLoadoutItems,
+                // v12 -> v13: Crafting carves blank staves (craft_staff_X -> craft_blank_staff_X); Inscription finishes them.
+                [12] = BlankStaves,
             };
+
+        /// <summary>v12 -> v13: Crafting's staff recipes make blank staves now (craft_staff_X becomes craft_blank_staff_X,
+        /// still Crafting). An action, queue step, foreman or daily task on one follows it, and so do its mastery, material pick and node
+        /// statistics.</summary>
+        static void BlankStaves(Dictionary<string, object> d)
+        {
+            const string from = "craft_staff_";
+            Func<string, string> moved = id => id != null && id.StartsWith(from, StringComparison.Ordinal) ? "craft_blank_staff_" + id.Substring(from.Length) : null;
+            Action<Dictionary<string, object>, string> move = (e, key) =>
+            {
+                var to = e != null ? moved(Json.GetString(e, key)) : null;
+                if (to != null) e[key] = to;
+            };
+            foreach (var key in new[] { "action", "queueActive" }) move(Json.GetObject(d, key), "node");
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) foreach (var o in queue) move(o as Dictionary<string, object>, "node");
+            var foremen = Json.GetObject(d, "foremen");
+            if (foremen != null) foreach (var kv in foremen) move(kv.Value as Dictionary<string, object>, "node");
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null) foreach (var o in tasks) move(o as Dictionary<string, object>, "target");
+            var skills = Json.GetObject(d, "skills");
+            var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
+            var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+            if (mastery != null)
+                foreach (var node in new List<string>(mastery.Keys))
+                {
+                    var to = moved(node);
+                    if (to != null) AddInto(mastery, node, to);
+                }
+            var mats = Json.GetObject(d, "materials");
+            if (mats != null)
+                foreach (var node in new List<string>(mats.Keys))
+                {
+                    var to = moved(node);
+                    if (to != null) { mats[to] = mats[node]; mats.Remove(node); }
+                }
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var key in new List<string>(stats.Keys))
+                {
+                    int dot = key.LastIndexOf('.');
+                    var to = dot >= 0 && key.StartsWith("node.", StringComparison.Ordinal) ? moved(key.Substring(dot + 1)) : null;
+                    if (to != null) AddInto(stats, key, key.Substring(0, dot + 1) + to);
+                }
+        }
 
         /// <summary>v11 -> v12: every loadout but the worn one (worn set, active loadout) takes its items out of the bank.
         /// A piece the bank no longer has is dropped from the loadout. An item filling several slots (an outfit) is one.</summary>

@@ -680,7 +680,8 @@ def target_clips(skill, node_id):
     if skill == "fletching":
         return bench_clips(node_id[len("fletch_"):])
     if skill == "inscription":
-        return desk_clips("glyph_" + node_id[len("inscribe_"):])
+        made = node_id[len("inscribe_"):]
+        return desk_clips(made if made.startswith("staff_") else "glyph_" + made)
     if skill == "thieving":
         return npc_clips(node_id)
     if skill == "foraging":
@@ -700,7 +701,7 @@ SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove"]
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone, t) for w in TOTEM_LOGS for bone in (False, True) for t in artgen.TOTEM_TIERS]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
-               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("unstrung_bow_", "staff_")] + ["craft_bark_inscription"]
+               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
@@ -718,7 +719,7 @@ SCENE_NODES = {
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS],
     "crafting": CRAFT_NODES,
-    "inscription": ["inscribe_" + g for g in artgen.GLYPHS],
+    "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
     "sailing": list(VOYAGES),

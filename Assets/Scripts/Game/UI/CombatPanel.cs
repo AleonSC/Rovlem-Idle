@@ -22,7 +22,31 @@ namespace Rovlem.Unity.UI
         readonly ReaperCard reaper;
         readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
-        readonly List<KeyValuePair<MonsterDef, Label>> oddsTexts = new List<KeyValuePair<MonsterDef, Label>>();
+        readonly List<MonsterOdds> oddsViews = new List<MonsterOdds>();
+
+        /// <summary>A monster card's live parts: threat tag, and your odds beside its odds.</summary>
+        sealed class MonsterOdds
+        {
+            public MonsterDef Monster;
+            public Label Threat, YouHit, YouSub, ItHit, ItSub;
+            public Bar YouBar, ItBar;
+        }
+
+        static readonly string[] ThreatClasses = { "threat-trivial", "threat-easy", "threat-fair", "threat-hard", "threat-deadly" };
+
+        /// <summary>One side of a monster card's versus row: "YOU" / "IT", hit chance, a bar of it, and a small line under.</summary>
+        static VisualElement VersusSide(string who, string tone, out Label hit, out Bar bar, out Label sub)
+        {
+            var side = Ui.Div("versus-side", "versus-" + who.ToLowerInvariant());
+            side.Add(Ui.Text(who.ToUpperInvariant(), "versus-who"));
+            hit = Ui.Text("", "versus-hit");
+            side.Add(hit);
+            bar = new Bar("bar-thin", "versus-bar", tone);
+            side.Add(bar);
+            sub = Ui.Text("", "versus-sub");
+            side.Add(sub);
+            return side;
+        }
         readonly GearDoll gearDoll;
         readonly Label gearTotals, treePoints, abilityTitle, abilityHint;
         readonly Button treeBtn;
@@ -277,27 +301,35 @@ namespace Rovlem.Unity.UI
                 var monster = m;
                 var card = Ui.Div("card", "monster-card");
                 monsterCards.Add(new KeyValuePair<MonsterDef, VisualElement>(m, card));
-                // Same layout as skill node cards: art with "+ Queue" top-right, then the title with the time / xp box under it.
-                var art = Ui.Div("node-art", "monster-card-art");
-                art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px3, m.Name, "node-sprite"), WikiKind.Monster, m.Id));
+                // Versus layout: a header strip (sprite, name, threat tag, stats, "+ Queue"), your odds beside its odds,
+                // the kill timer (time / xp per kill, fills as the kill progresses), then the Loot dropdown and Fight.
+                var odds = new MonsterOdds { Monster = m };
+                var art = Ui.Div("node-art", "monster-card-art", "monster-head");
+                art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px2, m.Name, "node-sprite", "monster-head-sprite"), WikiKind.Monster, m.Id));
+                var headCol = Ui.Div("monster-head-col");
+                headCol.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title", "monster-name"), WikiKind.Monster, m.Id));
+                var meta = Ui.Div("row", "monster-meta");
+                odds.Threat = Ui.Text("", "monster-threat");
+                meta.Add(odds.Threat);
+                meta.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
+                headCol.Add(meta);
+                art.Add(headCol);
                 art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
                 card.Add(art);
-                var info = Ui.Div("node-body");
-                var titleRow = Ui.Div("row", "node-title-row");
-                titleRow.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title"), WikiKind.Monster, m.Id));
-                // Default action-card stat line: your attack speed and xp per kill; fills as the kill progresses.
-                var timer = new ActionTimer("tone-danger", "action-timer-inline");
-                timer.SetStats(CombatFormulas.AttackSecondsVs(game.Content, game.State, m), CombatFormulas.XpPerKill(m));
-                titleRow.Add(timer);
-                info.Add(titleRow);
+
+                var versus = Ui.Div("row", "monster-versus");
+                versus.Add(VersusSide("You", "tone-gold", out odds.YouHit, out odds.YouBar, out odds.YouSub));
+                versus.Add(VersusSide("It", "tone-danger", out odds.ItHit, out odds.ItBar, out odds.ItSub));
+                card.Add(versus);
+
+                var timer = new ActionTimer("tone-danger", "action-timer-inline", "monster-kill-timer");
+                card.Add(timer);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
-                info.Add(Ui.Text(m.Hitpoints + " HP  ·  max hit " + m.MaxHit + "  ·  attacks every " + Format.Seconds(m.AttackSeconds), "dim", "small", "monster-stats"));
-                info.Add(Ui.Text("Attack " + m.AttackLevel + "  ·  Defence " + m.DefenceLevel, "dim", "small"));
-                var odds = Ui.Text("", "small", "monster-odds");
-                info.Add(odds);
-                oddsTexts.Add(new KeyValuePair<MonsterDef, Label>(m, odds));
+                oddsViews.Add(odds);
+
+                var info = Ui.Div("node-body", "monster-foot");
                 if (m.Drops.Count > 0) info.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
-                var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small");
+                var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small", "monster-fight");
                 info.Add(fight);
                 card.Add(info);
                 fightButtons.Add(new KeyValuePair<MonsterDef, Button>(m, fight));
@@ -352,12 +384,26 @@ namespace Rovlem.Unity.UI
             double swing = CombatFormulas.AttackSeconds(c, st);
             bool worn = game.WornGearSet == GearSets.Combat;
             Ui.SetText(gearTotals, GearSets.PresetName(game.GearSet(GearSets.Combat).Active) + (worn ? "" : " (put on when you fight)") + "  ·  Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
-            foreach (var kv in monsterTimers) kv.Value.SetStats(CombatFormulas.AttackSecondsVs(c, st, kv.Key), CombatFormulas.XpPerKill(kv.Key));
-            foreach (var kv in oddsTexts)
+            foreach (var kv in monsterTimers)
             {
-                double hit = CombatFormulas.PlayerHitChance(c, st, kv.Key), taken = CombatFormulas.MonsterHitChance(c, st, kv.Key);
-                Ui.SetText(kv.Value, "You hit " + Format.Percent(hit) + "  ·  it hits " + Format.Percent(taken) + "  ·  ~" + Format.Seconds(Math.Round(CombatFormulas.SecondsPerKill(c, st, kv.Key))) + " per kill");
-                kv.Value.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, kv.Key));
+                // Time / xp per kill; a kill you can't make shows no time (the threat tag says Deadly).
+                double kill = CombatFormulas.SecondsPerKill(c, st, kv.Key);
+                kv.Value.SetStats(double.IsInfinity(kill) ? 0 : Math.Round(kill, 1), CombatFormulas.XpPerKill(kv.Key), "per kill");
+            }
+            foreach (var o in oddsViews)
+            {
+                var m = o.Monster;
+                double hit = CombatFormulas.PlayerHitChance(c, st, m), taken = CombatFormulas.MonsterHitChance(c, st, m);
+                Ui.SetText(o.YouHit, "Hit " + Format.Percent(hit));
+                o.YouBar.Set(hit);
+                Ui.SetText(o.YouSub, "every " + Format.Seconds(CombatFormulas.AttackSecondsVs(c, st, m)));
+                Ui.SetText(o.ItHit, "Hit " + Format.Percent(taken));
+                o.ItBar.Set(taken);
+                Ui.SetText(o.ItSub, "max " + m.MaxHit + "  ·  every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(c, st, m)));
+                o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m));
+                var threat = CombatFormulas.ThreatOf(c, st, m);
+                Ui.SetText(o.Threat, threat.ToString());
+                for (int i = 0; i < ThreatClasses.Length; i++) o.Threat.EnableInClassList(ThreatClasses[i], i == (int)threat);
             }
         }
 

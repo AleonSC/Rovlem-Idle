@@ -402,7 +402,7 @@ static class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
@@ -1387,6 +1387,9 @@ static class Tests
         MonsterDef worst = chicken;
         foreach (var m in content.MonsterList) if (m.MaxHit > worst.MaxHit) worst = m;
         Check(CombatFormulas.IsDangerous(content, g.State, worst) && !CombatFormulas.IsDangerous(content, g.State, chicken), "danger warning: " + worst.Name + " yes, chicken no");
+        // Threat tag: the dangerous one is Deadly; a training dummy barely scratches you, so it's below Fair.
+        Check(CombatFormulas.ThreatOf(content, g.State, worst) == Threat.Deadly, "threat: " + worst.Name + " is Deadly");
+        Check(CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")) <= Threat.Easy, "threat: straw dummy is Trivial or Easy, got " + CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")));
 
         // The format version moves when the setting does, so stamped UI text is rebuilt.
         bool was = Format.FullNumbers;
@@ -4129,6 +4132,22 @@ static class Tests
         Check(pg.Equip("totem_normal") && Gear.Worn(pg.State, P2) == "totem_normal", "totem takes the free pocket");
         pg.Unequip(P1);
         Check(pg.Equip("lucky_pebble", P2, out why) && pg.State.Bank.Count("totem_normal") == 2 && !pg.State.TotemStacks.ContainsKey(P2), "gear swaps a totem stack out whole: " + why);
+        // The bank's pocket slots: a totem moves between pockets with its started one, swapping places with what's there.
+        var m = NewGame();
+        m.State.Bank.Add("totem_normal", 3);
+        m.State.Bank.Add("bone_totem_normal", 2);
+        Check(m.PocketTotem("totem_normal", P1, out why) && Totems.Stack(m.State, P1).Count == 3, "pocket into an empty slot: " + why);
+        Check(m.CanPocketTotem("totem_normal", P1) != null, "already there, none in the bank");
+        Totems.Stack(m.State, P1).Charges = 7;
+        m.PocketTotem("bone_totem_normal", P2, out why);
+        m.State.Bank.Add("totem_normal", 1);
+        Check(m.PocketTotem("totem_normal", P2, out why), "move to the other pocket: " + why);
+        Check(Gear.Worn(m.State, P2) == "totem_normal" && Totems.Stack(m.State, P2).Count == 4 && Totems.Stack(m.State, P2).Charges == 7, "moved whole, bank copies added");
+        Check(Gear.Worn(m.State, P1) == "bone_totem_normal" && Totems.Stack(m.State, P1).Count == 2 && m.State.Bank.Count("bone_totem_normal") == 0, "the other stack swapped in");
+        Check(m.PocketTotem("totem_normal", P1, out why) && Gear.Worn(m.State, P2) == "bone_totem_normal", "and back");
+        m.Unequip(P2);
+        Check(m.PocketTotem("totem_normal", P2, out why) && Gear.Worn(m.State, P1) == null && !m.State.TotemStacks.ContainsKey(P1), "move into an empty pocket leaves the old one empty");
+        Check(m.CanPocketTotem("totem_normal", EquipSlot.Head) != null && m.CanPocketTotem("bronze_sword", P1) != null, "pockets and totems only");
         // Combat totem: spent per kill, boosts combat XP only.
         Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
         Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.01 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
@@ -4265,6 +4284,7 @@ static class Tests
         foreach (var n in content.Skill("inscription").Nodes)
         {
             string outId = n.Outputs[0].ItemId;
+            if (n.Group == "Staves") continue; // staves: StyleWeapons
             if (basics.Contains(outId))
                 Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch", n.Id + " takes any bark");
             else
@@ -4836,12 +4856,22 @@ static class Tests
             {
                 var it = content.Item(kind + w);
                 bool bow = kind == "bow_";
-                // A staff is crafted from logs; a bow is carved unstrung from logs (Crafting), then strung (Fletching).
-                var recipe = content.Node("crafting", "craft_" + (bow ? "unstrung_" : "") + kind + w);
+                // A bow is carved unstrung from logs (Crafting), then strung (Fletching); a staff is carved blank, then inscribed.
+                var recipe = content.Node("crafting", "craft_" + (bow ? "unstrung_" : "blank_") + kind + w);
                 Check(it != null && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == style, kind + w + " is a " + style + " weapon");
                 Check(recipe != null && recipe.Inputs[0].ItemId == "log_" + w, kind + w + " is crafted from its logs");
                 var strung = content.Node("fletching", "fletch_" + kind + w);
                 Check(bow ? strung != null && strung.Inputs.Exists(i => i.ItemId == "bowstring") : strung == null, kind + w + ": bows are strung with a bowstring, staves aren't");
+                var inscribe = content.Node("inscription", "inscribe_" + kind + w);
+                Check(bow ? inscribe == null : inscribe != null && inscribe.Group == "Staves" && inscribe.Inputs[0].ItemId == "blank_" + kind + w
+                    && inscribe.Inputs.Count == 2 && inscribe.Inputs[1].ItemId.StartsWith("glyph_"), kind + w + ": staves are inscribed with glyphs, bows aren't");
+                if (!bow && inscribe != null)
+                {
+                    // The glyph unlocks before the staff that needs it, and inscribing adds value.
+                    var glyphNode = content.Node("inscription", "inscribe_" + inscribe.Inputs[1].ItemId.Substring("glyph_".Length));
+                    Check(glyphNode != null && glyphNode.LevelRequired <= inscribe.LevelRequired, kind + w + ": its glyph comes first");
+                    Check(content.Item("blank_" + kind + w).SellValue < it.SellValue, kind + w + ": inscribing adds value");
+                }
                 if (it == null) continue;
                 Check(Gear.Score(it.Equip) > prev && it.Equip.Level > prevLevel, kind + w + " beats the wood before");
                 prev = Gear.Score(it.Equip);
@@ -4857,6 +4887,35 @@ static class Tests
         Check(g.StartSkill("fletching", "fletch_bow_normal", out why), "fletch a bow: " + why);
         g.Tick(4.5);
         Check(g.State.Bank.Count("bow_normal") >= 1 && g.Equip("bow_normal"), "made and worn");
+        // Carve a blank staff (Crafting), inscribe it with Air glyphs (Inscription), wear it.
+        var sg = NewGame(3);
+        sg.State.Skill("crafting").Xp = XpTable.XpForLevel(9);
+        sg.State.Skill("inscription").Xp = XpTable.XpForLevel(5);
+        sg.State.Bank.Add("log_normal", 8); sg.State.Bank.Add("bones", 5); sg.State.Bank.Add("glyph_air", 10);
+        Check(sg.StartSkill("crafting", "craft_blank_staff_normal", out why), "carve a blank staff: " + why);
+        sg.Tick(sg.ActionSeconds(content.Node("crafting", "craft_blank_staff_normal")) + 0.01);
+        sg.StopAction();
+        Check(sg.StartSkill("inscription", "inscribe_staff_normal", out why), "inscribe the staff: " + why);
+        sg.Tick(sg.ActionSeconds(content.Node("inscription", "inscribe_staff_normal")) + 0.01);
+        sg.StopAction();
+        Check(sg.State.Bank.Count("staff_normal") == 1 && sg.State.Bank.Count("glyph_air") == 0 && sg.State.Bank.Count("blank_staff_normal") == 0
+            && sg.Equip("staff_normal"), "inscribed and worn");
+
+        // v12 saves: craft_staff_X becomes craft_blank_staff_X (action, queue, mastery, node stats).
+        var oldSave = NewGame(4);
+        oldSave.State.Skill("crafting").MasteryXp["craft_bowstring"] = 40;
+        var v12 = Json.ParseObject(SaveSerializer.ToJson(oldSave.State).Replace("\"craft_bowstring\"", "\"craft_staff_oak\""));
+        v12["version"] = 12L;
+        v12["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_staff_willow" }, { "timer", 1.0 } };
+        v12["queue"] = new List<object> { new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_staff_yew" }, { "limit", "UntilStops" }, { "minutes", 60L } } };
+        var st12 = Json.GetObject(v12, "stats");
+        st12["node.actions.craft_staff_oak"] = 4L;
+        st12["node.actions.craft_crude_staff"] = 2L;
+        var up = SaveSerializer.FromJson(Json.Write(v12, false, null));
+        Check(up.CurrentAction != null && up.CurrentAction.SkillId == "crafting" && up.CurrentAction.NodeId == "craft_blank_staff_willow", "v12 action carves the blank");
+        Check(up.Queue.Count == 1 && up.Queue[0].NodeId == "craft_blank_staff_yew", "v12 queue step carves the blank");
+        Check(up.Skill("crafting").MasteryXp.ContainsKey("craft_blank_staff_oak") && !up.Skill("crafting").MasteryXp.ContainsKey("craft_staff_oak"), "v12 mastery moved");
+        Check(up.Stats.Get(Stat.NodeActions("craft_blank_staff_oak")) == 4 && up.Stats.Get(Stat.NodeActions("craft_crude_staff")) == 2, "v12 node stats moved, crude staff kept");
         // New skills came with pets, achievements and a wiki page listing the tree.
         foreach (var id in new[] { SkillIds.Ranged, SkillIds.Magic })
         {
