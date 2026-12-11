@@ -469,6 +469,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.
+  Holding anything with a hover card still (mouse 0.6 s, touch 1.25 s) opens its wiki page; a small bar fills while
+  held and the release is swallowed at the root so the press doesn't also act. Drags (moving 8 px, bank tile lift) cancel it.
   - Items (icons and names everywhere): sell price, healing, owned, locked/food, top 3 sources and uses.
   - Nodes (skill cards, work-scene targets, queue, top-bar action icon): skill, level needed, your action time, XP, mastery, needs and
     gives; thieving NPCs add success chance and what happens when caught.

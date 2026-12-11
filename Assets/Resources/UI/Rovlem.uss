@@ -1999,6 +1999,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
 .tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
 .tooltip-foot { margin-top: 8px; font-size: 11px; }
+/* Long press to open the wiki (HoverCard): a small bar that fills above the pointer. */
+.wiki-hold {
+    position: absolute; width: 96px; padding: 4px 6px;
+    background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
+}
+.wiki-hold-label { font-size: 11px; color: var(--gold-bright); -unity-text-align: middle-center; margin-bottom: 3px; }
+.wiki-hold-track { height: 4px; background-color: rgba(0, 0, 0, 0.5); }
+.wiki-hold-fill { height: 100%; width: 0; background-color: var(--gold); }
 .tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
 
