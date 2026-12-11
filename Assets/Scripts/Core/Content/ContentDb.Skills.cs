@@ -560,5 +560,67 @@ namespace Rovlem
             Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
             Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
         }
+
+        /// <summary>
+        /// Sailing's voyages. An apprentice crews other people's boats for a wage (coins, a little cargo); a
+        /// practitioner sails a skiff of their own and a master a ship, bringing back cargo for other skills. Each
+        /// rank's nodes share its name as their Group. The master rank takes the Ship instead of a guild fee.
+        /// </summary>
+        /// <summary>
+        /// Farming (Game.Farm.cs): one plot per crop, opened by level. Each grows over its time (ActionSeconds) on its
+        /// own and waits ripe for a harvest, which gives a whole grow time's worth of XP at once. Crops feed Cooking
+        /// (FarmDishes); the Moonmelon is eaten raw.
+        /// </summary>
+        static void Farming(GameContent c)
+        {
+            Item(c, "potato", "Potato", ItemCategory.Resource, 3);
+            Item(c, "onion", "Onion", ItemCategory.Resource, 4);
+            Item(c, "cabbage", "Cabbage", ItemCategory.Resource, 6);
+            Item(c, "wheat", "Wheat", ItemCategory.Resource, 3);
+            Item(c, "pumpkin", "Pumpkin", ItemCategory.Resource, 25);
+            Item(c, "moonmelon", "Moonmelon", ItemCategory.Food, 40).Heal = 1800;
+            Item(c, "emberpepper", "Emberpepper", ItemCategory.Resource, 30);
+            Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
+
+            var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
+            farming.About = "Plant crops in plots that grow on their own while you train anything else, offline too. Harvest them when ripe for vegetables, grain and fruit that Cooking turns into food. Hired farmhands harvest for you.";
+            Plot(farming, "potato_patch", "Potato Patch", 1, 600, 160, "potato", 4, 6);
+            Plot(farming, "onion_patch", "Onion Patch", 8, 900, 280, "onion", 4, 6);
+            Plot(farming, "cabbage_patch", "Cabbage Patch", 15, 1500, 540, "cabbage", 3, 5);
+            Plot(farming, "wheat_field", "Wheat Field", 25, 2400, 1100, "wheat", 6, 9);
+            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 35, 3600, 2000, "pumpkin", 2, 4);
+            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 50, 5400, 4000, "moonmelon", 2, 3);
+            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 65, 7200, 6000, "emberpepper", 3, 5);
+            Plot(farming, "starwheat_field", "Starwheat Field", 85, 10800, 10000, "starwheat", 3, 5);
+        }
+
+        /// <summary>A farming plot (NodeDef.Plot): grows over growSeconds, then gives min..max of its crop per harvest.</summary>
+        static NodeDef Plot(SkillDef s, string id, string name, int level, double growSeconds, double xp, string crop, int min, int max)
+        {
+            var n = Node(s, id, name, level, growSeconds, xp, crop);
+            n.Outputs[0] = new Drop(crop, min, max);
+            n.Plot = true;
+            return n;
+        }
+
+        /// <summary>Cooking's dishes from Farming's crops (and bread from its wheat).</summary>
+        /// <summary>
+        /// Cooking's dishes from Farming's crops. Each sits between the fish on Cooking's heal ladder (CookingReaches99).
+        /// </summary>
+        static void FarmDishes(GameContent c, SkillDef cooking)
+        {
+            Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 5).Heal = 120;
+            Item(c, "vegetable_soup", "Vegetable Soup", ItemCategory.Food, 10).Heal = 360;
+            Item(c, "pumpkin_pie", "Pumpkin Pie", ItemCategory.Food, 22).Heal = 860;
+            Item(c, "ember_stew", "Ember Stew", ItemCategory.Food, 60).Heal = 1800;
+            Item(c, "starbread", "Starbread", ItemCategory.Food, 110).Heal = 3100;
+            Recipe(cooking, "cook_baked_potato", "Baked Potato", 5, 2.1, 15, "baked_potato", new ItemStack("potato", 1));
+            Recipe(cooking, "cook_vegetable_soup", "Vegetable Soup", 15, 2.4, 24, "vegetable_soup",
+                new ItemStack("potato", 1), new ItemStack("onion", 1), new ItemStack("cabbage", 1));
+            Recipe(cooking, "cook_pumpkin_pie", "Pumpkin Pie", 35, 2.9, 38, "pumpkin_pie", new ItemStack("pumpkin", 1), new ItemStack("wheat", 2));
+            Recipe(cooking, "cook_ember_stew", "Ember Stew", 65, 3.6, 68, "ember_stew",
+                new ItemStack("emberpepper", 1), new ItemStack("onion", 1), new ItemStack("potato", 1));
+            Recipe(cooking, "cook_starbread", "Starbread", 88, 4.2, 94, "starbread", new ItemStack("starwheat", 2), new ItemStack("wheat", 1));
+        }
     }
 }
