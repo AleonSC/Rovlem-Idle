@@ -1220,7 +1220,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Leaving (Toasts.Leave): the slot shrinks while it fades, so the stack and the item pop-ups on it ease down. */
 .toast.toast-gone { height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; }
 .toast-accent { width: 4px; height: 100%; position: absolute; left: 0; top: 0; bottom: 0; background-color: var(--gold); }
-.toast-text { margin-left: 16px; -unity-font-style: bold; }
+/* Fills the row at a fixed basis so long notices wrap onto more lines (and the toast grows to fit) instead of
+   being measured as one line and clipped by the toast's overflow. */
+.toast-text { margin-left: 16px; -unity-font-style: bold; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; white-space: normal; }
 /* Item gain pop-ups (GainFeed.cs): tiny "+N item" rows in the corner picked in Settings (.gain-bl/br/tl/tr).
    Bottom corners stack upward, top corners downward; bottom right sits left of the toasts. */
 .gain-feed { position: absolute; width: 190px; }
@@ -1277,7 +1279,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .toast-level .toast-text { color: var(--gold-bright); }
 .toast-mastery .toast-text { color: var(--steel-light); }
 .toast-danger { border-color: var(--danger); }
-.toast-icon { margin-left: 12px; }
+.toast-icon { margin-left: 12px; flex-shrink: 0; }
 .toast-pet { border-color: var(--pet); background-color: var(--pet-bg); }
 .toast-pet .toast-text { color: var(--pet-light); }
 .toast-danger .toast-accent { background-color: var(--danger); }
