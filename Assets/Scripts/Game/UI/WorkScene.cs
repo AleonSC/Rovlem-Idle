@@ -59,6 +59,8 @@ namespace Rovlem.Unity.UI
             public float SinceImpact = 99f;
             public int Logs;
             public Clip Chop, Idle;
+            /// <summary>The worker clip's frame size, and where the target stands in from the lane's left (units).</summary>
+            public int Units = 48, TargetAt = 48 - 26;
         }
 
         readonly Game game;
@@ -77,6 +79,9 @@ namespace Rovlem.Unity.UI
 
         NodeDef node;
         string material = "?", laneVerb;
+        /// <summary>Sailing's Captain voyages: the ship clip shown in the main lane, the hired crew aboard it. Null otherwise.</summary>
+        string shipClip;
+        bool Ship { get { return shipClip != null; } }
         int hits, sessionLogs;
         long captionStamp;
         readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
@@ -109,6 +114,7 @@ namespace Rovlem.Unity.UI
             }
             SetBackground(bg);
             Root.Add(tiles);
+            bgStrip = tiles;
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
@@ -152,6 +158,10 @@ namespace Rovlem.Unity.UI
         }
 
         readonly List<VisualElement> bgTiles = new List<VisualElement>();
+        // Under way (a node with its own boat, NodeDef.SceneVerb): the backdrop scrolls past, faster on each trip's gust.
+        const float TilePx = 128 * MainScale, CruisePx = 24f, GustPx = 60f, GustSeconds = 0.5f;
+        VisualElement bgStrip;
+        float bgScroll, bgShown;
         Texture2D skillBg, shownBg;
 
         /// <summary>The skill's backdrop, or a node's own "bg_&lt;nodeId&gt;" (Sailing's crew jobs are aboard their ship).</summary>
@@ -180,9 +190,11 @@ namespace Rovlem.Unity.UI
         {
             string mat = b.Tool != null ? b.Tool.Material : null;
             string v = SceneVerb();
-            if (lanes.Count == b.Workers && mat == material && v == laneVerb) return;
+            string ship = ShipClip(b.Workers - 1);
+            if (lanes.Count == b.Workers && mat == material && v == laneVerb && ship == shipClip) return;
             material = mat;
             laneVerb = v;
+            shipClip = ship;
             while (lanes.Count > b.Workers) { lanes[lanes.Count - 1].Root.RemoveFromHierarchy(); lanes.RemoveAt(lanes.Count - 1); }
             while (lanes.Count < b.Workers)
             {
@@ -194,16 +206,41 @@ namespace Rovlem.Unity.UI
             }
             foreach (var l in lanes)
             {
-                l.Chop = WorkerClip(l.Who, v);
-                l.Idle = WorkerClip(l.Who, v + "_idle");
-                // A whole-boat clip (Sailing's "steer") has bigger frames: the worker grows to fill the lane and
-                // the target stays TREE_OFFSET in, on top (the bow's spray).
-                int px = (l.Chop != null ? l.Chop.Size : 48) * l.Scale;
+                // On a ship the main lane shows the whole ship and crew; the other lanes are hidden (ApplyVisibility).
+                bool aboard = ship != null && l == lanes[0];
+                l.Chop = aboard ? Clip.Load(ship) : WorkerClip(l.Who, v);
+                l.Idle = aboard ? Clip.Load(ship + "_idle") : WorkerClip(l.Who, v + "_idle");
+                // A whole-boat clip (Sailing's "steer", "ship") has bigger frames: the worker grows to fill the lane
+                // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
+                l.Units = l.Chop != null ? l.Chop.Size : 48;
+                l.TargetAt = l.Units > 48 ? l.Units - 48 : 48 - 26;
+                int px = l.Units * l.Scale;
                 l.Worker.style.width = px;
                 l.Worker.style.height = px;
-                l.Tree.style.marginLeft = (48 - 26) * l.Scale - px;
+                l.Tree.style.marginLeft = l.TargetAt * l.Scale - px;
             }
+            ApplyVisibility();
             PlaceLanes();
+        }
+
+        /// <summary>
+        /// A Captain voyage's ship clip for this many hired sailors ("&lt;node&gt;_ship&lt;k&gt;", or "_mate&lt;k&gt;" while
+        /// the First Mate runs it): the most crew it has art for. Null when the node isn't sailed on a ship.
+        /// </summary>
+        string ShipClip(int crew)
+        {
+            if (node == null || node.SceneVerb != "ship") return null;
+            string kind = foremanMode ? "_mate" : "_ship";
+            for (int k = crew; k >= 0; k--)
+                if (Clip.Load(node.Id + kind + k) != null) return node.Id + kind + k;
+            return null;
+        }
+
+        /// <summary>Who's on stage: on a ship only the main lane (the crew are aboard); else the foreman stands in for you.</summary>
+        void ApplyVisibility()
+        {
+            if (foremanLane != null) Ui.Show(foremanLane.Root, foremanMode && !Ship);
+            for (int i = 0; i < lanes.Count; i++) Ui.Show(lanes[i].Root, Ship ? i == 0 : i > 0 || !foremanMode);
         }
 
         /// <summary>The shown node's own scene verb (NodeDef.SceneVerb) when its clips exist, else the skill's.</summary>
@@ -223,8 +260,8 @@ namespace Rovlem.Unity.UI
             float w = stage.resolvedStyle.width;
             if (float.IsNaN(w) || w <= 0 || lanes.Count == 0) return;
             // With the foreman in charge, they stand where you were and you're out of the line-up.
-            var shown = new List<Lane>(lanes);
-            if (foremanMode) shown[0] = foremanLane;
+            var shown = Ship ? new List<Lane> { lanes[0] } : new List<Lane>(lanes);
+            if (foremanMode && !Ship) shown[0] = foremanLane;
             int n = shown.Count;
             float total = 0;
             foreach (var l in shown) total += LaneWidth(l);
@@ -240,7 +277,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>A worker and target, or just the foreman (no target).</summary>
-        float LaneWidth(Lane l) { return l == foremanLane ? 48 * l.Scale : LaneUnits * l.Scale; }
+        float LaneWidth(Lane l) { return l == foremanLane ? 48 * l.Scale : Math.Max(LaneUnits, l.Units) * l.Scale; }
 
         /// <summary>The foreman's lane: the standing figure only, drawn first (behind the crew).</summary>
         Lane ForemanLane()
@@ -268,8 +305,7 @@ namespace Rovlem.Unity.UI
             if (on == foremanMode) return;
             foremanMode = on;
             if (on) ForemanLane();
-            if (foremanLane != null) Ui.Show(foremanLane.Root, on);
-            Ui.Show(lanes[0].Root, !on);
+            ApplyVisibility();
             hits = sessionLogs = 0;
             PlaceLanes();
         }
@@ -302,7 +338,7 @@ namespace Rovlem.Unity.UI
         void OnCompleted(ActionCompletedInfo info)
         {
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
-            var lane = lanes[hits % lanes.Count];
+            var lane = Ship ? lanes[0] : lanes[hits % lanes.Count]; // aboard ship the whole crew lands every trip
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
             if (info.Failed) { Caught(lane, info.Damage); return; }
@@ -316,11 +352,11 @@ namespace Rovlem.Unity.UI
             if (game.IsSimulating || !foremanMode || info.SkillId != skill.Id || node == null || info.NodeId != node.Id
                 || Root.panel == null || lanes.Count < 2) return;
             int m = lanes.Count - 1;
-            var lane = lanes[1 + hits % m];
+            var lane = Ship ? lanes[0] : lanes[1 + hits % m];
             hits++;
             sessionLogs++;
             Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
-            if (foremanPoint != null)
+            if (foremanPoint != null && !Ship)
                 foremanLane.Worker.Play(foremanPoint, 8f, false, () => foremanLane.Worker.Play(foremanIdle, 2f, true));
         }
 
@@ -404,7 +440,7 @@ namespace Rovlem.Unity.UI
             lane.SinceImpact = 0;
             var p = Ui.Div("scene-popup");
             p.Add(Ui.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger"));
-            p.style.left = (48 - 26) * lane.Scale;
+            p.style.left = lane.TargetAt * lane.Scale;
             Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.2f);
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
         }
@@ -442,7 +478,7 @@ namespace Rovlem.Unity.UI
             var p = Ui.Div("scene-popup");
             p.Add(ItemIcon.Make(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
             p.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
-            p.style.left = (48 - 26) * lane.Scale + 20 + (lane.Logs % 3) * 14;
+            p.style.left = lane.TargetAt * lane.Scale + 20 + (lane.Logs % 3) * 14;
             Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.0f);
         }
 
@@ -494,11 +530,12 @@ namespace Rovlem.Unity.UI
                 SetBackground(nodeBg != null ? nodeBg : skillBg); // not ??: Unity's null check
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
-                SyncLanes(boosts); // the node may have its own scene verb
             }
+            SyncLanes(boosts); // the node (its scene verb, a ship) or the foreman may have changed the clips
 
             int n = lanes.Count;
             bool stunned = Stunned();
+            ScrollBackground(dt, (active != null || fm) && !stunned);
             if (fm)
             {
                 TickForemanScene(dt);
@@ -506,7 +543,8 @@ namespace Rovlem.Unity.UI
                 return;
             }
             double total = hits + (active != null ? game.CurrentAction.Progress01 : 0);
-            for (int i = 0; i < n; i++)
+            int turns = Ship ? 1 : n; // lanes taking turns (aboard ship: one, the whole crew together)
+            for (int i = 0; i < turns; i++)
             {
                 var l = lanes[i];
                 l.StateTime += dt;
@@ -520,8 +558,8 @@ namespace Rovlem.Unity.UI
                     continue;
                 }
                 // Actions until this lane's next hit (lanes take turns), mapped to a wind-up over n actions.
-                double until = ((i - hits) % n + n) % n + (1 - (total - hits));
-                l.Worker.Show(l.Chop, Frame(l, 1 - until / n));
+                double until = ((i - hits) % turns + turns) % turns + (1 - (total - hits));
+                l.Worker.Show(l.Chop, Frame(l, 1 - until / turns));
             }
 
             if (new Stamp().Add(active == null).Add(stunned).Add(stunned && KnockedOut()).Add(node).Add(sessionLogs).Add(n).Changed(ref captionStamp))
@@ -533,10 +571,31 @@ namespace Rovlem.Unity.UI
             }
         }
 
+        /// <summary>Scrolls the backdrop while a boat node is worked (whole art pixels); other nodes stand still.</summary>
+        void ScrollBackground(float dt, bool working)
+        {
+            if (node == null || node.SceneVerb == null) bgScroll = 0;
+            else if (working && lanes.Count > 0)
+                bgScroll = (bgScroll + (lanes[0].SinceImpact < GustSeconds ? GustPx : CruisePx) * dt) % TilePx;
+            float x = -Mathf.Floor(bgScroll / MainScale) * MainScale;
+            if (x == bgShown) return;
+            bgShown = x;
+            bgStrip.style.translate = new Translate(x, 0);
+        }
+
         /// <summary>Foreman mode: the hired workers (lanes 1..) take turns per trip at the foreman's pace.</summary>
         void TickForemanScene(float dt)
         {
             foremanLane.Worker.Tick(dt);
+            if (Ship)
+            {
+                var s0 = lanes[0];
+                s0.StateTime += dt;
+                s0.Tree.Tick(dt);
+                s0.SinceImpact += dt;
+                s0.Worker.Show(s0.Chop, Frame(s0, game.ForemanProgress01(skill.Id)));
+                return;
+            }
             int m = lanes.Count - 1;
             double total = hits + game.ForemanProgress01(skill.Id);
             for (int j = 0; j < m; j++)

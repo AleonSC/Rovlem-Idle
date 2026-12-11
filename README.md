@@ -458,7 +458,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
-    are the spray at the bow); a Captain hauls a line beside the ship.
+    are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their
+    stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
+    in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
+    backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
   - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,

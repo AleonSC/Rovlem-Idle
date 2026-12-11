@@ -92,6 +92,7 @@ pass. Finish the content instead.
   - Worker clips: `<who>_<verb>[_idle][_<material>]` for the player and every worker (worker2-worker5).
   - A node whose scene differs from its skill's can set `NodeDef.SceneVerb` (Sailing's Skipper voyages: "steer");
     add it to `NODE_VERBS` in `anim.py`, which builds its worker clips too (the `ContentArt` test checks).
+    A Captain voyage ("ship") needs a row in `SHIPS` and `NODE_BACKGROUNDS` in `anim.py` instead.
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on

@@ -7,11 +7,12 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
                                                steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
+  <node>_ship<k>[_idle]  <node>_mate<k>[_idle]  Captain voyages (SHIPS): the ship with k hired sailors (SHIP_W frames)
   bg_<skill> (1)                               128x48, tiles horizontally
   bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages)
   player_fight_<style>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
-All frames are 48x48 except the steer clips (70x70, the scene in the bottom 48 rows). Frame count = strip width / strip height (backgrounds are a single frame of any width).
+All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
 Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat]   (artgen.py build also runs this)
 """
@@ -631,6 +632,17 @@ SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (
 BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
 
 
+# Captain voyages: your ship, with your hired sailors at their stations on it (WorkScene: SceneVerb "ship").
+# One clip per crew count: <node>_ship<k> (k sailors, 0-4) and <node>_mate<k> (the First Mate in your place, 1-4),
+# SHIP_W x SHIP_W frames with the scene in the bottom 48 rows. The node's own clips are the spray at the bow; WorkScene
+# puts that frame at the right end of the ship's (so SHIP_BOW is SHIP_W - 48 left of the bow in ship coordinates).
+SHIPS = {"sail_trade_route": ("#7a5130", "#efe8da"), "sail_far_isles": ("#6b4426", "#f4ead2"), "sail_edge_of_map": ("#3e3a44", "#c8c0b0")}
+SHIP_W = 160
+SHIP_CREW = 4  # stations: helm, mainmast brace, cargo hatch, crow's nest
+SHIP_BOW = (31, 31)
+MATE = dict(cloth="#4a5a6a", hat="#e0b030", skin="#d9a878", helmet=False)  # the First Mate (the foreman's colours)
+
+
 def bow_clips(node_id):
     """A steered voyage's target: a ripple at the bow; a finished trip throws spray as the gust drives her on."""
     foam = [(190, 225, 240, 220), (255, 255, 255, 230)]
@@ -638,14 +650,15 @@ def bow_clips(node_id):
     for k in range(4):
         f = frame()
         d = ImageDraw.Draw(f)
-        x, y = BOW
+        x, y = SHIP_BOW if node_id in SHIPS else BOW
         d.line([(x - 6 + k % 2, y + 8), (x - 2 + k % 2, y + 8)], fill=foam[1])
         d.line([(x - 1, y + 9 - (k % 2)), (x + 3, y + 9 - (k % 2))], fill=foam[0])
         idle.append(f)
     hit = []
     for i in range(4):
         f = frame()
-        burst(f, BOW[0], BOW[1] + 4, i + 1, foam, n=10, speed=2.2, grav=0.45, size=1, seed=9)
+        x, y = SHIP_BOW if node_id in SHIPS else BOW
+        burst(f, x, y + 4, i + 1, foam, n=12 if node_id in SHIPS else 10, speed=2.2, grav=0.45, size=1, seed=9)
         hit.append(f)
     return {"idle": idle, "hit": hit}
 
@@ -673,7 +686,7 @@ def target_clips(skill, node_id):
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "sailing":
-        if node_id in NODE_VERBS:
+        if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
         return crew_clips(node_id) if node_id in CREW_RIGS else boat_clips(node_id)
     raise KeyError(skill)
@@ -953,6 +966,142 @@ def steer_clips(who="player", metal=None):
         "steer": [steer_pose(who, metal, flag=i, **dict(dict(wake=1), **s)) for i, s in enumerate(STEER_POSES)],
         "steer_idle": [steer_pose(who, metal, fill=0.3, tiller=0.15 * b, bob=b, flag=b, wake=1) for b in (0, 1)],
     }
+
+
+def ship_pose(node_id, crew, i=0, idle=False, bob=0, mate=False):
+    """Your ship on a Captain voyage, bow right: an SHIP_W x SHIP_W frame, the scene in its bottom 48 rows.
+    crew: hired sailors on board (0-4), at the wheel, the mainmast brace, the cargo hatch and the crow's nest in that
+    order. You (or the First Mate, mate=True) steer with no crew, else command from the quarterdeck rail.
+    i: the verb frame (ready, raise, raise, high, swing, impact, recover): the wheel turns and the sails fill over the
+    trip; on impact the ship surges, you point ahead, the crate is up and the lookout waves."""
+    hullc, clothc = (hexc(c) for c in SHIPS[node_id])
+    wood, darkwood, gold, rope, ink = hexc("#7a5130"), hexc("#4a2f18"), hexc("#c9a13a"), hexc("#d9c79a"), (20, 14, 10, 255)
+    brass, flagc = hexc("#b08a3a"), hexc("#3f8fa8")
+    fill = 0.3 if idle else (0.3, 0.45, 0.6, 0.7, 0.85, 1.0, 0.8)[i]
+    pitch = 0 if idle else (0, 1, 1, 2, 1, 3, 1)[i]
+    surge = 0 if idle else (0, 0, 0, 0, 0, 2, 1)[i]
+    wheel = 5 * bob if idle else (0, 20, 40, 60, 75, 95, 95)[i]
+    impact = i == 5 and not idle
+    top = SHIP_W - F
+    boss = MATE if mate else LOOKS["player"]
+
+    def draw(c):
+        def p(x, y):
+            return ((x + surge) / SHIP_W, (y - pitch * (x - 80) / 70 + bob + top) / SHIP_W)
+
+        def poly(pts, col):
+            c.poly([p(*q) for q in pts], col)
+
+        def line(pts, col, w=1):
+            c.line([p(*q) for q in pts], col, w / SHIP_W)
+
+        def circle(x, y, r, col):
+            cx, cy = p(x, y)
+            c.circle(cx, cy, r / SHIP_W, col)
+
+        def person(look, x, fy, hands, captain=False, top_only=False):
+            hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
+            if not top_only:
+                poly([(x, fy), (x + 0.5, fy - 13), (x + 6, fy - 13), (x + 6.5, fy)], cloth)
+                poly([(x + 3.5, fy - 13), (x + 6, fy - 13), (x + 6.5, fy), (x + 3.5, fy)], shade(cloth, 0.75))
+                line([(x + 0.5, fy - 7), (x + 6, fy - 7)], hexc("#3a2a1a"))
+                if captain:  # the captain's coat: gold buttons and an epaulette
+                    line([(x + 4.5, fy - 12), (x + 4.5, fy - 2)], gold)
+                    line([(x + 1, fy - 13), (x + 4, fy - 13)], gold, 1.2)
+            hx, hy = x + 3.3, fy - 16.5
+            circle(hx, hy, 3.3, skin)
+            if captain:  # tricorne
+                poly([(hx - 5, hy - 1.5), (hx - 3, hy - 4.5), (hx + 3, hy - 4.5), (hx + 5, hy - 1.5), (hx, hy - 2.5)], hexc("#2a2430"))
+                line([(hx - 4.5, hy - 2), (hx + 4.5, hy - 2)], gold)
+            elif look["helmet"]:
+                poly([(hx - 3.4, hy), (hx - 2.6, hy - 2.8), (hx, hy - 4), (hx + 2.6, hy - 2.8), (hx + 3.4, hy - 0.6)], hat)
+            else:  # knit cap
+                poly([(hx - 3.4, hy - 0.8), (hx - 2.6, hy - 3), (hx, hy - 4.2), (hx + 2.6, hy - 3), (hx + 3.4, hy - 0.8)], hat)
+            circle(hx + 2, hy + 0.5, 0.5, ink)
+            for k, (ax, ay) in enumerate(hands):
+                sx, sy = (x + 2, fy - 11.5) if k == 0 else (x + 5, fy - 11.5)
+                line([(sx, sy), (ax, ay)], shade(cloth, 0.85 if k == 0 else 0.95), 2)
+                line([((sx + ax) / 2, (sy + ay) / 2), (ax, ay)], skin, 1.4)
+                circle(ax, ay, 0.9, skin)
+
+        def square_sail(x, y0, y1, half):
+            b = 1 + 2 * fill
+            line([(x - half - 1, y0), (x + half + 1, y0)], wood, 1.4)
+            poly([(x - half, y0 + 0.5), (x + half, y0 + 0.5), (x + half + b, (y0 + y1) / 2), (x + half, y1), (x - half, y1),
+                  (x - half + b, (y0 + y1) / 2)], clothc)
+            line([(x - half + b, (y0 + y1) / 2), (x + half + b, (y0 + y1) / 2)], shade(clothc, 0.84))
+
+        # masts, sails and rigging
+        for mx, mt in ((70, 0), (112, 3)):
+            line([(mx, 30), (mx, mt)], darkwood, 2)
+        square_sail(70, 2, 9, 12)
+        square_sail(70, 11, 19, 16)
+        square_sail(112, 15, 20, 10)
+        square_sail(112, 21, 26, 13)
+        poly([(114, 13), (152, 20), (127, 25)], shade(clothc, 0.95))  # jib to the bowsprit
+        line([(70, 1), (8, 20)], hexc("#3a2a1a"))  # backstay
+        line([(70, 1), (112, 6)], hexc("#3a2a1a"))
+        line([(6, 21), (6, 6)], darkwood, 1.4)  # ensign staff
+        poly([(6, 6), (-1 + i % 2, 7.5), (6, 10)], flagc)
+        poly([(108, 10), (116, 10), (115, 14), (109, 14)], wood)  # crow's nest
+        # the wheel's rim, where the helmsman's hands are
+        wx, wy = 24, 16
+        rim = [(wx + 4 * math.cos(math.radians(wheel + a)), wy + 4 * math.sin(math.radians(wheel + a))) for a in (200, 250)]
+        person(LOOKS["worker2"] if crew else boss, 13, 25, rim, captain=(crew == 0 and not mate))
+        if crew >= 1:  # you (or the mate) at the quarterdeck rail: spyglass up over the wind-up, point ahead on the gust
+            up = 0 if idle else (0, 0.3, 0.6, 1, 1, 0, 0.3)[i]
+            if impact:
+                person(boss, 32, 25, [(37, 15), (45, 7)], captain=not mate)
+            else:
+                person(boss, 32, 25, [(37, 15), (39 + 2 * up, 11 - 3 * up)], captain=not mate)
+                line([(38 + 2 * up, 11 - 2 * up), (43 + 2 * up, 9 - 4 * up)], brass, 1.6)
+        if crew >= 2:  # hauling the main brace hand over hand
+            a = 0 if idle else i % 2
+            h1, h2 = (63, 14 + 3 * a), (64, 18 - 3 * a)
+            line([(55, 11), h1, h2, (62, 30)], rope)
+            person(LOOKS["worker3"], 55, 30, [h1, h2])
+        if crew >= 3:  # swinging a crate up out of the hatch
+            cy = 26 - 2 * (0 if idle else (0, 1, 2, 3, 4, 2, 0)[i])
+            person(LOOKS["worker4"], 82, 30, [(89, cy - 1), (92, cy - 1)])
+            poly([(88, cy - 2), (95, cy - 2), (95, cy + 4), (88, cy + 4)], hexc("#a8784a"))
+            line([(88, cy - 2), (95, cy + 4)], wood)
+        if crew >= 4:  # the lookout: spyglass out, waving at landfall
+            if not idle and i in (5, 6):
+                person(LOOKS["worker5"], 109, 19, [(110, 11), (109, 3 + (i % 2) * 2)], top_only=True)
+            else:
+                person(LOOKS["worker5"], 109, 19, [(113, 7), (115, 7)], top_only=True)
+                line([(114, 7), (120, 6)], brass, 1.4)
+            poly([(108, 10), (116, 10), (115, 14), (109, 14)], wood)  # the nest's rim in front
+        # the wheel
+        line([(wx, wy), (wx, 25)], darkwood, 1.6)
+        circle(wx, wy, 4.6, darkwood)
+        circle(wx, wy, 3.2, (0, 0, 0, 0))
+        for a in range(0, 360, 60):
+            r = math.radians(wheel + a)
+            line([(wx, wy), (wx + 5.5 * math.cos(r), wy + 5.5 * math.sin(r))], hexc("#c99a5c"))
+        # hull: the raised quarterdeck at the stern, gun ports, bowsprit
+        line([(140, 25), (158, 17)], wood, 1.6)
+        poly([(2, 19), (44, 21), (44, 26), (140, 25), (150, 20), (142, 41), (16, 42), (5, 34)], shade(hullc, 0.65))
+        poly([(3, 20), (43, 22), (44, 27), (139, 26), (148, 21.5), (141, 40), (17, 41), (6, 34)], hullc)
+        line([(3, 20.5), (43, 22.5)], gold, 1.2)
+        line([(44, 27.5), (139, 26.5), (147, 22)], gold, 1.2)
+        for x in range(30, 136, 14):
+            poly([(x, 31), (x + 4, 31), (x + 4, 34), (x, 34)], shade(hullc, 0.4))
+        line([(10, 37), (140, 35)], shade(hullc, 0.8))
+        circle(5, 23, 1.6, hexc("#f3cd75"))  # stern lantern
+
+    return artgen.render(draw, artgen.Style("ship", SHIP_W, 1, 1, False))
+
+
+def ship_clips(node_id):
+    """Every crew count's clips for one Captain voyage: <node>_ship<k>[_idle] and <node>_mate<k>[_idle]."""
+    clips = {}
+    for mate in (False, True):
+        for k in range(1 if mate else 0, SHIP_CREW + 1):
+            name = "%s_%s%d" % (node_id, "mate" if mate else "ship", k)
+            clips[name] = [ship_pose(node_id, k, i, mate=mate) for i in range(7)]
+            clips[name + "_idle"] = [ship_pose(node_id, k, idle=True, bob=b, mate=mate) for b in (0, 1)]
+    return clips
 
 
 def player_clips(who="player", metal=None, verb="chop"):
@@ -1857,6 +2006,39 @@ def background_voyage(kind):
     return draw
 
 
+def background_open_sea(kind):
+    """Out on the open sea in your ship (Sailing's Captain voyages), seamless left-right.
+    kind: trade (a busy sea lane), isles (misty island peaks at dusk), edge (a storm at the edge of the map)."""
+    def draw(w=128, h=48):
+        img = Image.new("RGBA", (w, h))
+        if kind == "trade":
+            d = _sky(img, ["#3a6aa8", "#5a8ac0", "#8ab0d0", "#d8e4e8"])
+            sea = ("#2a6390", "#4a88b0", "#1f5078")
+            d.rectangle([0, 22, w, h], fill=hexc(sea[0]))
+            for x in (14, 66, 100):  # other ships' sails
+                d.polygon([(x, 21), (x, 14), (x + 5, 21)], fill=hexc("#d8d0c8"))
+                d.line([(x - 2, 21), (x + 6, 21)], fill=hexc("#3a2a22"))
+        elif kind == "isles":
+            d = _sky(img, ["#4a5a8a", "#7a7aa8", "#b89ab8", "#e8c8c0"])
+            sea = ("#2f8a98", "#5ab0b8", "#22707e")
+            d.rectangle([0, 22, w, h], fill=hexc(sea[0]))
+            for x, sz in ((6, 30), (60, 44), (104, 20)):
+                d.polygon([(x, 22), (x + sz // 3, 12), (x + sz // 2, 9), (x + sz * 2 // 3, 13), (x + sz, 22)], fill=hexc("#6a7a9a"))
+                d.polygon([(x + sz // 2, 9), (x + sz * 2 // 3, 13), (x + sz, 22), (x + sz // 2, 22)], fill=hexc("#5a6a8a"))
+        else:
+            d = _sky(img, ["#1a1e2a", "#252a38", "#30364a", "#3c4258"])
+            sea = ("#1f3a52", "#3a5a78", "#152a3e")
+            d.rectangle([0, 22, w, h], fill=hexc(sea[0]))
+            for x in (-20, 24, 68, 108):
+                d.ellipse([x, 2, x + 50, 14], fill=hexc("#3e3e4c"))
+            d.line([(96, 10), (92, 15), (96, 15), (91, 21)], fill=hexc("#f3e27a"))
+        for y, c in ((25, sea[1]), (29, sea[1]), (33, sea[2]), (38, sea[1]), (43, sea[2])):
+            for x in range((y * 7) % 16, w, 16):
+                d.line([(x, y), (x + (3 if y < 35 else 5), y)], fill=hexc(c))
+        return img
+    return draw
+
+
 # Nodes whose scene isn't the skill's (WorkScene loads bg_<node> first): the crew jobs are aboard their ship, the
 # Skipper voyages out on open water.
 NODE_BACKGROUNDS = {
@@ -1869,6 +2051,9 @@ NODE_BACKGROUNDS = {
     "sail_coastal_run": background_voyage("coastal"),
     "sail_island_hop": background_voyage("island"),
     "sail_river_trade": background_voyage("river"),
+    "sail_trade_route": background_open_sea("trade"),
+    "sail_far_isles": background_open_sea("isles"),
+    "sail_edge_of_map": background_open_sea("edge"),
 }
 
 
@@ -1908,6 +2093,11 @@ def build():
                     for name, frames in player_clips(who, metal, verb).items():
                         strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
                         n += 1
+        for node_id in nodes:
+            if node_id in SHIPS:
+                for name, frames in ship_clips(node_id).items():
+                    strip(frames).save(os.path.join(ANIM, name + ".png"))
+                    n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))

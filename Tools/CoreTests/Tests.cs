@@ -1639,7 +1639,19 @@ static class Tests
             var whos = new List<string> { "player" };
             foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Worker) whos.Add(u.Id.Substring(u.Id.LastIndexOf('_') + 1));
             var verbs = new List<string> { verb }; // plus nodes' own scene verbs (Sailing's "steer")
-            foreach (var n in sk.Nodes) if (n.SceneVerb != null && !verbs.Contains(n.SceneVerb)) verbs.Add(n.SceneVerb);
+            foreach (var n in sk.Nodes)
+            {
+                if (n.SceneVerb == "ship")
+                {
+                    // A ship node's own clips: the ship with 0-4 hired sailors, and with the First Mate in your place.
+                    for (int k = 0; k <= 4; k++)
+                        foreach (var kind in k == 0 ? new[] { "_ship" } : new[] { "_ship", "_mate" })
+                            foreach (var tail in new[] { "", "_idle" })
+                                if (!File.Exists(art + "Anim/" + n.Id + kind + k + tail + ".png")) missing.Add("Anim/" + n.Id + kind + k + tail);
+                    if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
+                }
+                else if (n.SceneVerb != null && !verbs.Contains(n.SceneVerb)) verbs.Add(n.SceneVerb);
+            }
             foreach (var who in whos)
                 foreach (var v in verbs)
                     foreach (var name in new[] { v, v + "_idle" })
@@ -4960,8 +4972,8 @@ static class Tests
         Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
         Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship" && sk.Ranks[2].Fee == 0, "a skiff, then a ship (no fee)");
         foreach (var n in sk.Nodes) Check(n.Group == sk.Ranks[n.Rank].Name, n.Id + " is filed under its rank");
-        // A Skipper's scene shows you steering your own skiff; the others keep the skill's verb.
-        foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : null), n.Id + " scene verb: " + n.SceneVerb);
+        // A Skipper's scene shows you steering your own skiff, a Captain's your ship and crew; Deckhands keep the skill's verb.
+        foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
         foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");

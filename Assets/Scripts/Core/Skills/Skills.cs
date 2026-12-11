@@ -125,7 +125,8 @@ namespace Rovlem
         public string Group { get; set; }
         /// <summary>
         /// The work-scene verb for this node when it differs from its skill's (Sailing's Skipper voyages: "steer", you
-        /// at the tiller of your own skiff). Null: the skill's <see cref="SkillDef.Verb"/>. Display only.
+        /// at the tiller of your own skiff). "ship": the node has its own clips of the whole ship with the hired crew on
+        /// board (Sailing's Captain voyages). Null: the skill's <see cref="SkillDef.Verb"/>. Display only.
         /// </summary>
         public string SceneVerb { get; set; }
         /// <summary>Pickpocket target (Thieving): success roll, Stature lost and stun on failure. Null for normal nodes.</summary>
