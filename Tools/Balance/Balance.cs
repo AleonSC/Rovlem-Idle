@@ -79,7 +79,7 @@ static class Balance
             foreach (var u in c.UpgradeList) foreach (var m in u.Materials) if (m.ItemId == it.Id && !uses.Contains("tools")) uses.Add("tools");
             foreach (var sp in c.SpellList) foreach (var g in sp.Glyphs) if (g.ItemId == it.Id) uses.Add("spell " + sp.Id);
             if (it.Arrow != null) uses.Add("arrow (Ranged " + it.Arrow.Level + ")");
-            if (it.Totem != null) uses.Add("totem (+" + Format.Percent(it.Totem.XpBonus) + " xp)");
+            if (it.Totem != null) uses.Add("totem (+" + Format.Percent(it.Totem.XpBonus) + (it.Totem.Kind == TotemKind.Combat ? " combat" : " skilling") + " xp)");
             Console.WriteLine("{0,-12} {1,5}g  {2}", it.Id, it.SellValue, uses.Count == 0 ? "SELL ONLY" : string.Join(", ", uses.ToArray()));
         }
         Console.WriteLine();

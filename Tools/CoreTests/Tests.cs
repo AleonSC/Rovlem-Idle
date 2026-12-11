@@ -136,6 +136,9 @@ static class Tests
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
+        Run("Gems: a rock, a ring and a use each", GemRules);
+        Run("Fletching: stringing bows and making arrows earns coins", FletchingProfit);
+        Run("XP rate and time to next level", XpRateToLevel);
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
@@ -4305,7 +4308,7 @@ static class Tests
         var j = NewGame();
         j.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
         j.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
-        j.State.Bank.Add("bar_iron", 2); j.State.Bank.Add("sapphire", 3); j.State.Bank.Add("gold_ring", 1);
+        j.State.Bank.Add("bar_iron", 2); j.State.Bank.Add("amethyst", 2); j.State.Bank.Add("sapphire", 2); j.State.Bank.Add("gold_ring", 1);
         Check(j.StartSkill("crafting", "craft_iron_amulet", out why), "craft amulet: " + why);
         j.Tick(4.5);
         Check(j.StartSkill("crafting", "craft_sapphire_ring", out why), "craft ring: " + why);
@@ -4315,6 +4318,58 @@ static class Tests
         Check(Gear.Worn(j.State, EquipSlot.Amulet) == "iron_amulet" && Gear.Worn(j.State, EquipSlot.Ring) == "sapphire_ring", "own slots");
         var t = Gear.Totals(content, j.State);
         Check(t.Defence == 8 && t.Strength == content.Item("iron_sword").Equip.Strength + 2 + 2, "ring and amulet bonuses add up: " + t.Strength);
+    }
+
+    static void GemRules()
+    {
+        foreach (var g in ContentDb.Gems)
+        {
+            var gem = content.Item(g.Id);
+            Check(gem != null && gem.Category == ItemCategory.Misc && gem.SellValue == g.Value, g.Id + ": a gem item");
+            var rock = content.Node("mining", g.Rock);
+            Check(rock != null && rock.Outputs.Count == 1 && rock.Outputs[0].ItemId == g.Id && rock.Outputs[0].Chance < 1, g.Id + ": its own rock, now and then");
+            var ring = content.Item(g.Id + "_ring");
+            Check(ring != null && ring.Equip != null && ring.Equip.Slot == EquipSlot.Ring, g.Id + ": a ring");
+            Check(content.Node("crafting", "craft_" + g.Id + "_ring") != null, g.Id + ": Crafting sets the ring");
+            // A rock earns about what ore of its level does: no gem rock beats every other rock below its level.
+            double gp = 3600 / rock.ActionSeconds * g.Chance * g.Value;
+            Check(gp < 25000, g.Id + ": rock earns " + (int)gp + " gp/h");
+        }
+        for (int i = 1; i < ContentDb.Gems.Length; i++)
+            Check(ContentDb.Gems[i].Lvl > ContentDb.Gems[i - 1].Lvl && ContentDb.Gems[i].Value > ContentDb.Gems[i - 1].Value, "gems in order: " + ContentDb.Gems[i].Id);
+        // Amulets are set with the gem of their tier.
+        Check(content.Node("crafting", "craft_bronze_amulet").Inputs.Exists(x => x.ItemId == "amethyst"), "bronze amulet takes amethyst");
+        Check(content.Node("crafting", "craft_starsteel_amulet").Inputs.Exists(x => x.ItemId == "ruby"), "starsteel amulet takes ruby");
+    }
+
+    static void FletchingProfit()
+    {
+        foreach (var n in content.Skill("fletching").Nodes)
+        {
+            long inputs = 0;
+            foreach (var i in n.Inputs) inputs += i.Count * content.Item(i.ItemId).SellValue;
+            long output = n.Outputs[0].Min * content.Item(n.Outputs[0].ItemId).SellValue;
+            Check(output > inputs, n.Id + ": sells for more than it takes (" + output + " vs " + inputs + ")");
+        }
+    }
+
+    static void XpRateToLevel()
+    {
+        var g = NewGame();
+        string why;
+        Check(g.XpRates.PerHour("woodcutting") == 0 && g.XpRates.SecondsToLevel(g.State.Skill("woodcutting")) < 0, "no rate before any XP");
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        for (int i = 0; i < 1200; i++) g.Tick(0.1);
+        double perAction = content.Node("woodcutting", "tree_normal").Xp, secs = g.ActionSeconds(content.Node("woodcutting", "tree_normal"));
+        double expect = perAction * 3600 / secs, rate = g.XpRates.PerHour("woodcutting");
+        Check(Math.Abs(rate - expect) < expect * 0.02, "steady chopping reads its rate: " + rate + " vs " + expect);
+        var ss = g.State.Skill("woodcutting");
+        double eta = g.XpRates.SecondsToLevel(ss);
+        double want = (XpTable.XpForLevel(ss.Level + 1) - ss.Xp) * 3600 / rate;
+        Check(Math.Abs(eta - want) < 1e-6 && eta > 0, "time to next level from the rate: " + eta);
+        g.StopAction();
+        g.Tick(XpRate.Window + 1);
+        Check(g.XpRates.PerHour("woodcutting") == 0, "stopping: the rate fades out");
     }
 
     static void InscriptionBark()
