@@ -87,7 +87,7 @@ static class Tests
         Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
         Run("Dev tool: spawn items", DevSpawn);
         Run("Dev tool: infinite resources", DevInfinite);
-        Run("Dev tool: max and reset skill levels", DevLevels);
+        Run("Dev tool: max and reset skill levels and ranks", DevLevels);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
@@ -2224,12 +2224,19 @@ static class Tests
         var g = NewGame();
         g.DevSetAllLevels(XpTable.MaxLevel);
         foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == XpTable.MaxLevel, s.Id + " maxed");
+        foreach (var s in content.SkillList)
+            if (s.HasRanks) Check(Ranks.Of(g.State, s.Id) == s.Ranks.Count - 1, s.Id + " at its top rank");
         string style = null;
         foreach (var s in content.SkillList) if (style == null && content.TalentsFor(s.Id).Count > 0) style = s.Id;
         g.State.Talents[content.TalentsFor(style)[0].Id] = 1;
         g.State.PlayerHp = PlayerHealth.Max(g.State);
         g.DevSetAllLevels(1);
         foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == 1 && g.State.Skill(s.Id).Xp == 0, s.Id + " reset");
+        foreach (var s in content.SkillList) Check(Ranks.Of(g.State, s.Id) == 0, s.Id + " rank reset");
+        SkillDef career = null;
+        foreach (var s in content.SkillList) if (career == null && s.HasRanks) career = s;
+        g.DevSetLevel(career.Id, career.Ranks[Ranks.Practitioner].Level);
+        Check(Ranks.Of(g.State, career.Id) == Ranks.Practitioner, "rank follows a middle level");
         Check(Talents.PointsSpent(content, g.State, style) == 0, "spent skill points refunded");
         Check(g.State.PlayerHp <= PlayerHealth.Max(g.State), "HP kept within the new max");
     }
