@@ -20,6 +20,7 @@ static class Tests
         Run("Bank", BankBasics);
         Run("Json round trip", JsonRoundTrip);
         Run("Content validates", ContentValidates);
+        Run("Content: every recipe sells for more than its ingredients", RecipesProfit);
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);
         Run("Smithing uses mining output and stops when out", SmithingChain);
@@ -367,6 +368,32 @@ static class Tests
     {
         var errors = content.Validate();
         Check(errors.Count == 0, "content errors: " + string.Join("; ", errors.ToArray()));
+    }
+
+    /// <summary>Crafting is a money maker: each recipe's expected output sells for more than its inputs (every material choice).</summary>
+    static void RecipesProfit()
+    {
+        foreach (var s in content.SkillList)
+            foreach (var n in s.Nodes)
+            {
+                if (n.Inputs.Count == 0) continue;
+                var picks = new List<MaterialOption>(n.Materials);
+                if (picks.Count == 0) picks.Add(null);
+                foreach (var m in picks)
+                {
+                    double cost = 0, worth = 0;
+                    for (int i = 0; i < n.Inputs.Count; i++)
+                        cost += n.Inputs[i].Count * content.Item(i == 0 && m != null ? m.ItemId : n.Inputs[i].ItemId).SellValue;
+                    foreach (var d in n.Outputs)
+                    {
+                        double each = 0;
+                        if (d.OneOf != null && d.OneOf.Length > 0) { foreach (var id in d.OneOf) each += content.Item(id).SellValue; each /= d.OneOf.Length; }
+                        else each = content.Item(d.ItemId).SellValue;
+                        worth += (d.Min + d.Max) / 2.0 * d.Chance * (m == null ? 1 : m.Yield) * each;
+                    }
+                    Check(worth > cost, n.Id + (m == null ? "" : " (" + m.ItemId + ")") + ": sells for " + worth + ", ingredients " + cost);
+                }
+            }
     }
 
     static void Woodcutting()

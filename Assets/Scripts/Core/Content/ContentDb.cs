@@ -920,7 +920,7 @@ namespace Rovlem
             int crudeValue = (int)Math.Round(4 * c.Item("log_normal").SellValue * 1.2);
             var crudeUnstrung = Item(c, "unstrung_crude_bow", "Unstrung Crude Bow", ItemCategory.Misc, crudeValue);
             Recipe(crafting, "craft_unstrung_crude_bow", crudeUnstrung.Name, 1, 2.5, 5, crudeUnstrung.Id, new ItemStack("log_normal", 4)).Group = "Bows";
-            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, crudeValue + stringValue), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
+            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, (int)Math.Round((crudeValue + stringValue) * 1.2)), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
             Recipe(fletching, "fletch_crude_bow", crudeBow.Name, 1, 2.0, 4, crudeBow.Id, new ItemStack(crudeUnstrung.Id, 1), bowstring).Group = "Bows";
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
@@ -967,6 +967,9 @@ namespace Rovlem
                 {
                     bool isBow = k.Skill == SkillIds.Ranged;
                     int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue + (isBow ? stringValue : 0)) * 1.2);
+                    // A bow is the unstrung bow + string marked up again, so stringing it pays too.
+                    int unstrungValue = value - (int)Math.Round(stringValue * 1.2);
+                    if (isBow) value = (int)Math.Round((unstrungValue + stringValue) * 1.2);
                     var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, value), EquipSlot.Weapon,
                         (int)Math.Round(k.Acc * w.Mult), (int)Math.Round(k.Str * w.Mult), 0, k.Skill, w.Wear);
                     var wood = new[] { new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra) };
@@ -978,7 +981,7 @@ namespace Rovlem
                         continue;
                     }
                     // A bow: Crafting carves it unstrung (most of the XP), Fletching strings it.
-                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, value - (int)Math.Round(stringValue * 1.2));
+                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, unstrungValue);
                     Recipe(crafting, "craft_" + unstrung.Id, unstrung.Name, k.Lvl, 3.0, t.Xp, unstrung.Id, wood).Group = k.G;
                     Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
                 }
@@ -1041,7 +1044,7 @@ namespace Rovlem
             {
                 int feathers = t.Bar == "" ? 1 : 2;
                 int inputs = c.Item(t.Log).SellValue + feathers * c.Item("feather").SellValue + (t.Bar == "" ? 0 : c.Item(t.Bar).SellValue);
-                var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max(1, (int)Math.Round(inputs * 1.2 / t.Out)));
+                var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max(inputs / t.Out + 1, (int)Math.Round(inputs * 1.2 / t.Out)));
                 it.Arrow = new ArrowDef { Level = t.Lvl, MaxHit = t.Max, Accuracy = t.Acc };
                 c.ArrowList.Add(it);
                 var r = Recipe(fletching, "fletch_" + it.Id, it.Name, t.Craft, t.Bar == "" ? 2.0 : 2.5, t.Xp, it.Id, new ItemStack(t.Log, 1), new ItemStack("feather", feathers));
