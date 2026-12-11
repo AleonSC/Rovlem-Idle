@@ -121,7 +121,7 @@ namespace Rovlem
         public readonly List<Drop> Outputs = new List<Drop>();
         /// <summary>Heading the skill panel files this node under ("Bronze"); null for none. All of a skill's nodes have one, or none do.</summary>
         public string Group { get; set; }
-        /// <summary>Pickpocket target (Thieving): success roll, damage and stun on failure. Null for normal nodes.</summary>
+        /// <summary>Pickpocket target (Thieving): success roll, Stature lost and stun on failure. Null for normal nodes.</summary>
         public TheftDef Theft;
         /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with mastery. Null for normal nodes.</summary>
         public ForageDef Forage;

@@ -153,7 +153,8 @@ namespace Rovlem.Unity
             if (itemId == ItemIds.Coins && delta > 0) Play("coin", 0.6f);
         }
 
-        void OnEat(ItemDef food) { if (!Quiet) Play("eat", 0.7f); }
+        /// <summary>Food or tea: FoodEaten fires for both (tea restores Stature, never HP).</summary>
+        void OnEat(ItemDef food) { if (!Quiet) Play(food.Stature > 0 ? "drink" : "eat", 0.7f); }
 
         // ---------------- playback ----------------
 

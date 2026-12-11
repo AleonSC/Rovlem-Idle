@@ -41,6 +41,7 @@
     --reaper-wash: #1d1820;
     --reaper-wash-deep: #221a28;
     --good: #79a85a;
+    --stature: #8a72d0;
     --steel: #6489b3;
     --steel-light: #a9c3e0;
     --silhouette: rgba(8, 6, 5, 0.92);
@@ -1939,6 +1940,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bar.tone-gold > .bar-fill { background-color: var(--gold); }
 .bar.tone-danger > .bar-fill { background-color: var(--danger); }
 .bar.tone-good > .bar-fill { background-color: var(--good); }
+/* Stature (thieving) has its own colour; it still turns danger-red when low. */
+.bar.stature-bar.tone-good > .bar-fill { background-color: var(--stature); }
 .bar.tone-steel > .bar-fill { background-color: var(--steel); }
 .bar.tone-pet > .bar-fill { background-color: var(--pet); }
 /* HP bars below 30%. */

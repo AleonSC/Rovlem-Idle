@@ -2,7 +2,7 @@ using System;
 
 namespace Rovlem
 {
-    /// <summary>The player's HP outside one fight: shared by combat and thieving (getting caught hurts).</summary>
+    /// <summary>The player's HP outside one fight. Combat only: thieving uses <see cref="PlayerStature"/>.</summary>
     public static class PlayerHealth
     {
         public static double Max(GameState s) { return CombatFormulas.PlayerMaxHp(s.Level(SkillIds.Hitpoints)); }

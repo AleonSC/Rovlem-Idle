@@ -299,7 +299,7 @@ namespace Rovlem.Unity.UI
             timer.SetStats(node.ActionSeconds, node.Xp);
             titleRow.Add(timer);
             col.Add(titleRow);
-            col.Add(Ui.Text(skill.Name + (node.Theft != null ? "  ·  you can get caught: bring food" : ""), "dim", "small"));
+            col.Add(Ui.Text(skill.Name + (node.Theft != null ? "  ·  you can get caught: bring tea" : ""), "dim", "small"));
             foreach (var i in node.Inputs) col.Add(HaveLine(i, "each action"));
             var bar = new Bar("bar-thin");
             bar.SetColor(Theme.Skill(node.SkillId));

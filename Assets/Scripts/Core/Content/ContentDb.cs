@@ -160,7 +160,7 @@ namespace Rovlem
             star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
-            fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat and while Thieving.";
+            fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
             // Spots are filed under the water they're in (NodeDef.Group): Coast, River, Lake, three each.
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 4.0, 10, "raw_shrimp").Group = "Coast";
             Node(fishing, "spot_perch", "Perch Pond", 10, 4.5, 15, "raw_perch").Group = "Lake";
@@ -1412,7 +1412,7 @@ namespace Rovlem
 
         static Drop Coins(int min, int max) { return new Drop(ItemIds.Coins, min, max); }
 
-        /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit damage (mastery-weighted) and a stun.</summary>
+        /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit Stature lost (mastery-weighted) and a stun.</summary>
         static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, params Drop[] loot)
         {
             var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
