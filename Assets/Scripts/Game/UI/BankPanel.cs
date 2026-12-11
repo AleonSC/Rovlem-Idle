@@ -68,6 +68,7 @@ namespace Rovlem.Unity.UI
             public VisualElement Root;
             public Label Count;
             public VisualElement Lock;
+            public VisualElement Bookmark;
         }
 
         /// <summary>"N new" pips on the All tab and each custom tab (items not looked at yet).</summary>
@@ -448,6 +449,7 @@ namespace Rovlem.Unity.UI
                 bool isLocked = game.State.LockedItems.Contains(id);
                 tile.Root.EnableInClassList("locked", isLocked);
                 Ui.Show(tile.Lock, isLocked);
+                Ui.Show(tile.Bookmark, !ghost && game.HasBankPlaceholder(id)); // a ghost tile already says it
                 tile.Root.EnableInClassList("selected", id == selectedId);
                 tile.Root.EnableInClassList("new", game.IsNewInBank(id));
                 order.Add(tile.Root);
@@ -499,6 +501,9 @@ namespace Rovlem.Unity.UI
             tile.Root.Add(tile.Count);
             tile.Lock = LockIcon("item-lock");
             tile.Root.Add(tile.Lock);
+            tile.Bookmark = Art.Sprite(Art.Load("Ui", "bookmark"), 0, "Placeholder on", "item-bookmark");
+            tile.Bookmark.pickingMode = PickingMode.Ignore;
+            tile.Root.Add(tile.Bookmark);
             var isNew = Ui.Text("NEW", "item-new"); // shown by USS while the tile is .new
             isNew.pickingMode = PickingMode.Ignore;
             tile.Root.Add(isNew);

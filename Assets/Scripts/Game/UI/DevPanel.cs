@@ -10,7 +10,7 @@ namespace Rovlem.Unity.UI
     /// F1 dev tool. Items tab: spawn any item into your bank. Pick an amount, then click items (shift-free: the
     /// amount stays selected). "Remove" mode takes items away instead. Spawns don't count towards the
     /// completion log or statistics (see Game.DevGive). Also shows the sidebar carousel's live numbers.
-    /// Skills tab: max or reset skill levels (Game.DevSetLevel). The header toggles infinite resources.
+    /// Skills tab: max or reset skill levels and ranks (Game.DevSetLevel). The header toggles infinite resources.
     /// The time row fast-forwards through the offline catch-up path (GameRunner.DevFastForward).
     /// </summary>
     public sealed class DevPanel : Panel
@@ -187,7 +187,14 @@ namespace Rovlem.Unity.UI
         void SetLevel(string skillId, int level)
         {
             game.DevSetLevel(skillId, level);
-            toasts.Show(game.Content.Skill(skillId).Name + " → level " + game.State.Level(skillId), "toast-dev", null, Art.Skill(skillId), 1.5f);
+            toasts.Show(game.Content.Skill(skillId).Name + " → level " + game.State.Level(skillId) + RankSuffix(skillId), "toast-dev", null, Art.Skill(skillId), 1.5f);
+        }
+
+        /// <summary>" · Master" for a skill with a career, else empty.</summary>
+        string RankSuffix(string skillId)
+        {
+            var sk = game.Content.Skill(skillId);
+            return sk != null && sk.HasRanks ? " · " + Ranks.Current(game.Content, game.State, skillId).Name : "";
         }
 
         void SetAll(int level)
@@ -234,7 +241,7 @@ namespace Rovlem.Unity.UI
             if (!Visible || game == null) return;
             if (showSkills)
             {
-                foreach (var kv in levelLabels) Ui.SetText(kv.Value, "Lv " + game.State.Level(kv.Key));
+                foreach (var kv in levelLabels) Ui.SetText(kv.Value, "Lv " + game.State.Level(kv.Key) + RankSuffix(kv.Key));
                 return;
             }
             string typed = search.value ?? "";
