@@ -3,7 +3,7 @@
 Every new item, skill, node, monster, pet or upgrade must plug into **every** system: shop, bank, wiki, hover
 cards, completion log, statistics, achievements, pets, queue, offline progress, saves, art, scenes and sound.
 
-All content is defined in `Assets/Scripts/Core/Content/ContentDb.cs`. Most systems pick it up from there
+All content is defined in `Assets/Scripts/Core/Content/ContentDb*.cs` (`ContentDb.cs` runs the parts in order; `.Items`, `.Skills`, `.Combat`, `.Shop`, `.Quests` hold them). Most systems pick it up from there
 automatically. The rules below cover what they can't.
 
 **Enforced:** `Tools/CoreTests/run.sh` fails if a rule is broken. The checks live in three places (`ContentArt`, `ContentWiredIn` and `ShippedIds` are in `Tools/CoreTests/Tests.Content.cs`):
