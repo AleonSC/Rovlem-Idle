@@ -134,8 +134,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     style): what you wear goes back to the bank, the loadout comes out of it. A skill set used for the first time starts
     empty (Combat, made in old saves, copies what you wear). The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
     in `Equip`/`Unequip`); a piece no longer in the bank when a loadout goes on is dropped from it and toasted. The Gear
-    window opens on the worn set and has a chip per set and per loadout: on the worn loadout Equip moves gear, on any
-    other it only saves the item (`SetLoadoutItem`). `Game.PreviewGearSet` runs read-only code as if a set were worn:
+    window opens on the worn set and has a chip per set and per loadout; for the picked slot it shows only what's in it
+    (Take off, or Remove for a loadout you don't wear, `SetLoadoutItem`). It lists no gear to put on: that's the bank's job. `Game.PreviewGearSet` runs read-only code as if a set were worn:
     the Combat panel always shows the combat set (odds, style, Equip best) while you're skilling. The bank's Equip
     button puts the item on the worn set. Saved as `"gearSets"` (worn key + sets; additive: old saves adopt what's
     worn as the set of what they're doing, or Combat). A skilling outfit or skill gloves in another set is dropped from it on load.
