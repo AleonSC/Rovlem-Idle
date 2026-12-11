@@ -22,6 +22,8 @@ namespace Rovlem
         public bool KnockedOut;
         /// <summary>Foraging: the pick turned up junk instead of the plant.</summary>
         public bool Junk;
+        /// <summary>Farming: a hired farmhand harvested this plot (not you).</summary>
+        public bool Farmhand;
     }
 
     public sealed class CombatHitInfo
@@ -123,6 +125,7 @@ namespace Rovlem
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
             if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
+            if (node.Plot) return node.Name + " grows on its own: harvest it when it's ripe";
             var locked = Ranks.NodeLock(Content, State, node);
             if (locked != null) return locked;
             if (!HasInputs(node)) return "Missing materials";
@@ -211,6 +214,8 @@ namespace Rovlem
             }
             // Time nothing ran (idle, or the action stopped part-way): foremen still work.
             if (left > 1e-12) TickForemen(left, TrainingSkill());
+            // Farming's plots grow (and farmhands harvest) for all of dt, whatever ran above.
+            TickPlots(dt);
             TickExchange(dt);
 
             // After the time has run, so samples and checks see this tick's progress (the last

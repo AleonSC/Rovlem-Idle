@@ -6,6 +6,9 @@ achievement act_cooking_10000
 achievement act_crafting_100
 achievement act_crafting_1000
 achievement act_crafting_10000
+achievement act_farming_100
+achievement act_farming_1000
+achievement act_farming_10000
 achievement act_fishing_100
 achievement act_fishing_1000
 achievement act_fishing_10000
@@ -68,6 +71,11 @@ achievement lvl_crafting_25
 achievement lvl_crafting_50
 achievement lvl_crafting_75
 achievement lvl_crafting_99
+achievement lvl_farming_10
+achievement lvl_farming_25
+achievement lvl_farming_50
+achievement lvl_farming_75
+achievement lvl_farming_99
 achievement lvl_fishing_10
 achievement lvl_fishing_25
 achievement lvl_fishing_50
@@ -248,6 +256,7 @@ item arrow_ironwood
 item arrow_starsteel
 item arrow_steel
 item arrow_wooden
+item baked_potato
 item bar_bronze
 item bar_duskite
 item bar_iron
@@ -319,6 +328,7 @@ item bronze_platebody
 item bronze_platelegs
 item bronze_shield
 item bronze_sword
+item cabbage
 item cloth
 item coal
 item coins
@@ -337,6 +347,8 @@ item duskite_platebody
 item duskite_platelegs
 item duskite_shield
 item duskite_sword
+item ember_stew
+item emberpepper
 item emerald
 item emerald_ring
 item feather
@@ -349,6 +361,7 @@ item glazed_moonray
 item glimmerfin
 item gloves_cooking
 item gloves_crafting
+item gloves_farming
 item gloves_fishing
 item gloves_fletching
 item gloves_foraging
@@ -405,6 +418,7 @@ item log_yew
 item logging_camp
 item mackerel
 item mine_cart
+item moonmelon
 item moonray
 item mushroom
 item mushroom_brew
@@ -412,6 +426,7 @@ item mystic_hat
 item mystic_robe_bottom
 item mystic_robe_top
 item nettle_tea
+item onion
 item ore_copper
 item ore_duskite
 item ore_iron
@@ -419,6 +434,7 @@ item ore_starsteel
 item ore_tin
 item outfit_cooking
 item outfit_crafting
+item outfit_farming
 item outfit_fishing
 item outfit_fletching
 item outfit_foraging
@@ -429,6 +445,9 @@ item outfit_smithing
 item outfit_thieving
 item outfit_woodcutting
 item perch
+item potato
+item pumpkin
+item pumpkin_pie
 item raw_anglerfish
 item raw_glimmerfin
 item raw_mackerel
@@ -457,6 +476,7 @@ item staff_willow
 item staff_yew
 item starbloom
 item starbloom_tonic
+item starbread
 item starfeast
 item starsteel_amulet
 item starsteel_helmet
@@ -464,6 +484,7 @@ item starsteel_platebody
 item starsteel_platelegs
 item starsteel_shield
 item starsteel_sword
+item starwheat
 item steel_amulet
 item steel_helmet
 item steel_platebody
@@ -523,10 +544,13 @@ item unstrung_bow_oak
 item unstrung_bow_willow
 item unstrung_bow_yew
 item unstrung_crude_bow
+item vegetable_soup
 item void_hat
 item void_robe_bottom
 item void_robe_top
 item weeds
+item wheat
+item wheelbarrow
 item wild_berries
 item wish_orb_1
 item wish_orb_2
@@ -562,19 +586,25 @@ node brew_mushroom_brew
 node brew_nettle_tea
 node brew_starbloom_tonic
 node brew_sunfruit_tea
+node cabbage_patch
 node cliffside_nests
 node cook_anglerfish
+node cook_baked_potato
+node cook_ember_stew
 node cook_fish_stew
 node cook_glazed_moonray
 node cook_glimmerfin
 node cook_mackerel
 node cook_moonray
 node cook_perch
+node cook_pumpkin_pie
 node cook_salmon
 node cook_shrimp
+node cook_starbread
 node cook_starfeast
 node cook_sturgeon
 node cook_trout
+node cook_vegetable_soup
 node cotton_bush
 node craft_adept_hat
 node craft_adept_robe_bottom
@@ -717,6 +747,7 @@ node craft_wyvernhide_coif
 node crew_ferry
 node crew_fishing_boat
 node crew_merchant_ship
+node emberpepper_patch
 node flax_field
 node flax_patch
 node fletch_arrow_bronze
@@ -756,6 +787,7 @@ node inscribe_steam
 node inscribe_storm
 node inscribe_void
 node inscribe_water
+node moonmelon_patch
 node mushroom_ring
 node nesting_hedge
 node npc_archmage
@@ -766,6 +798,9 @@ node npc_knight
 node npc_merchant
 node npc_noble
 node npc_treasurer
+node onion_patch
+node potato_patch
+node pumpkin_patch
 node quest_follow_feathers
 node quest_read_glyphs
 node quest_slip_past
@@ -828,6 +863,7 @@ node smith_steel_platelegs
 node smith_steel_shield
 node smith_steel_sword
 node smith_tool_chest
+node smith_wheelbarrow
 node spot_anglerfish
 node spot_ferry_landing
 node spot_glimmerfin
@@ -841,6 +877,7 @@ node spot_sturgeon
 node spot_sturgeon_falls
 node spot_trout
 node starbloom_glade
+node starwheat_field
 node sunfruit_bush
 node tree_birch
 node tree_elderwood
@@ -851,8 +888,10 @@ node tree_oak
 node tree_silverbark
 node tree_willow
 node tree_yew
+node wheat_field
 pet pet_cooking
 pet pet_crafting
+pet pet_farming
 pet pet_fishing
 pet pet_fletching
 pet pet_foraging
@@ -871,6 +910,7 @@ quest hen_thief
 quest lantern_in_the_reeds
 skill cooking
 skill crafting
+skill farming
 skill fishing
 skill fletching
 skill foraging
@@ -948,6 +988,16 @@ upgrade crafting_worker2
 upgrade crafting_worker3
 upgrade crafting_worker4
 upgrade crafting_worker5
+upgrade farming_knowhow
+upgrade farming_tool_bronze
+upgrade farming_tool_duskite
+upgrade farming_tool_iron
+upgrade farming_tool_starsteel
+upgrade farming_tool_steel
+upgrade farming_worker2
+upgrade farming_worker3
+upgrade farming_worker4
+upgrade farming_worker5
 upgrade fishing_foreman
 upgrade fishing_knowhow
 upgrade fishing_tool_bronze

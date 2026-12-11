@@ -226,6 +226,16 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
   (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): plots (`NodeDef.Plot`) that grow on their own
+  in `Game.Tick`, whatever you're doing and offline, over their grow time (`ActionSeconds`: mastery, tools and know-how
+  shorten it, workers don't). A ripe plot waits until you harvest it (`Game.Harvest`, instant: the crop, XP and mastery
+  of one action, and the pet/wish-orb rolls for the whole grow time), then grows again (`State.Plots`, saved as
+  "plots"). Potato Patch (1), Onion (8), Cabbage (15), Wheat Field (25), Pumpkin (35), Moonmelon (50, eaten raw),
+  Emberpepper (65), Starwheat Field (85). Crops feed Cooking (`FarmDishes`: Baked Potato, Vegetable Soup, Pumpkin Pie,
+  Ember Stew, Starbread, each between the fish on the heal ladder). The skill's workers are **farmhands**: the first
+  works the last open plot, the next the one before, and they harvest theirs as soon as it ripens. No foreman,
+  overtime or dailies. Outfit and Farmer's Gloves (the plot restarts 25% grown) count from Farming's gear set even
+  while you wear another. Pet: Clover the Rabbit; tools: hoes; career workplace: the Wheelbarrow.
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
@@ -469,6 +479,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
+    Farming (`FarmScene.cs`, instead of the work scene): every open plot in a row on farmland, growing through its
+    `_grow` frames and swaying ripe; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
     are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their

@@ -445,9 +445,9 @@ namespace Rovlem
         {
             var st = game.State;
             var s = c.Skill(n.SkillId);
-            tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? "pickpocket" : n.Inputs.Count > 0 ? "recipe" : "gathering");
+            tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? "pickpocket" : n.Plot ? "plot" : n.Inputs.Count > 0 ? "recipe" : "gathering");
             tip.Chips.Add(new WikiChip(WikiIcons.Mastery, st.Skill(n.SkillId).MasteryLevel(n.Id).ToString()));
-            top.Stats.Add(new WikiStat(Format.Seconds(game.ActionSeconds(n)), "per action", ToneGood));
+            top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : "per action", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(n.Xp), "xp", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction), "mastery xp", ToneGood));
             var rank = Ranks.Needed(c, n);
@@ -968,7 +968,8 @@ namespace Rovlem
             p.Chips.Add(new WikiChip(WikiIcons.Mastery, Format.Whole(n.MasteryXpPerAction) + " xp"));
             var o = p.NewSection("Overview");
             // "Current" rows are yours (level, mastery, shop); Base is the same with none of that, for comparison.
-            AddCurrent(o, "Current harvest speed", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
+            if (n.Plot) AddCurrent(o, "Current grow time", Format.Duration(g.ActionSeconds(n)), Format.Duration(n.ActionSeconds));
+            else AddCurrent(o, "Current harvest speed", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
             var needRank = Ranks.Needed(c, n);
             if (needRank != null)
             {

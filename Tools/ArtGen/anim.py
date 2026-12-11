@@ -535,6 +535,30 @@ def plant_clips(plant_id):
     return clips
 
 
+# Farming plots (ContentDb.Farming): the colour of the crop that flies up on a harvest.
+FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patch": "#8cc05a", "wheat_field": "#e0b24a",
+              "pumpkin_patch": "#e07a26", "moonmelon_patch": "#6a8ad0", "emberpepper_patch": "#d83a26",
+              "starwheat_field": "#f6e08a"}
+
+
+def plot_clips(plot_id):
+    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying) and hit
+    (the crop pulled up: bits fly off and the bed is bare again)."""
+    head = artgen.FARM_PLOTS[plot_id]
+    stages = [render(artgen.plot_crop(head, k), STYLES["pixel"]) for k in range(4)]
+    crop = hexc(FARM_CROPS[plot_id])
+    clips = {"grow": [place(l) for l in stages],
+             "idle": [place(sway(stages[3], dx)) for dx in (0, 1, 0, -1)]}
+    hit = []
+    for i in range(4):
+        f = place(stages[3] if i == 0 else stages[0])
+        burst(f, PIVOT[0] - 4, PIVOT[1] - 10, i + 1, [crop, shade(crop, 1.3), hexc("#5f9a43"), hexc("#5a3c26")],
+              n=9, speed=2.4, grav=0.5, size=1, seed=13)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 # Sailing voyages (ContentDb.Sailing): what comes aboard on each trip (a wage for deckhands, cargo after).
 VOYAGES = {"crew_ferry": "coins", "crew_fishing_boat": "coins", "crew_merchant_ship": "coins",
            "sail_coastal_run": "raw_trout", "sail_island_hop": "feather", "sail_river_trade": "log_maple",
@@ -687,6 +711,8 @@ def target_clips(skill, node_id):
         return npc_clips(node_id)
     if skill == "foraging":
         return plant_clips(node_id)
+    if skill == "farming":
+        return plot_clips(node_id)
     if skill == "sailing":
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
@@ -696,7 +722,7 @@ def target_clips(skill, node_id):
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
-SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove"]
+SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove", "wheelbarrow"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
@@ -718,11 +744,13 @@ SCENE_NODES = {
                 "spot_leviathan_pool"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
-                "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS],
+                "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
+               + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
+    "farming": list(FARM_CROPS),
     "sailing": list(VOYAGES),
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
 }
@@ -785,7 +813,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "sail":  # hauling a line up to the rigging; the tier's compass hangs at the belt
             c.line([(tx, ty), (0.98, 0.04)], hexc("#d9c79a"), 0.025)
@@ -804,6 +832,10 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             mx, my = gx + ca * 0.12 - px * 0.04, gy - sa * 0.12 - py * 0.04
             c.line([(gx, gy), (mx, my), (tx - px * 0.02, ty - py * 0.02), (tx + px * 0.08, ty + py * 0.08)], shade(steel, 0.7), 0.04)
             c.line([(gx, gy), (mx, my), (tx - px * 0.02, ty - py * 0.02), (tx + px * 0.08, ty + py * 0.08)], steel, 0.022)
+        elif tool == "harvest":  # hoe: a long handle with a flat blade bent down at its end (the tool tier)
+            c.line([(hx - ca * 0.10, hy + sa * 0.10), (tx, ty)], wood, 0.035)
+            c.line([(tx, ty), (tx + px * 0.12 + ca * 0.03, ty + py * 0.12 - sa * 0.03)], shade(steel, 0.7), 0.06)
+            c.line([(tx, ty), (tx + px * 0.11 + ca * 0.03, ty + py * 0.11 - sa * 0.03)], steel, 0.035)
         elif tool == "fletch":  # whittling knife (the tool tier) with a feather held in the other fingers
             gx, gy = hx + ca * 0.08, hy - sa * 0.08
             c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.04)
@@ -868,10 +900,11 @@ VERB_POSES = {
     "fletch": (-35, -20, -35, -20, -8, -45, -30),     # quick shaving strokes along the shaft, then a firm trim  # quick pen strokes, then a flourish down
     "forage": (-40, -30, -18, -6, -24, -58, -44),  # reach in among the stems, then a low cut
     "sail": (20, 40, 60, 75, 45, 5, 15),             # reach up the line, then haul it down hand over hand
+    "harvest": (-20, 10, 40, 70, 30, -25, -30),      # lift the hoe, then chop it into the bed
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1897,6 +1930,28 @@ def background_foraging(w=128, h=48):
     return img
 
 
+def background_farming(w=128, h=48):
+    """Farmland on a clear morning: pale sky, far hills, a fence line and tilled earth the plots stand on."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#6a86a8", "#7e98b4", "#94aabe", "#aabcc6"])
+    tau = 2 * math.pi / w
+    for x in range(w):  # far hills
+        y = int(23 + 2.5 * math.sin(x * tau * 2 + 0.5) + 1 * math.sin(x * tau * 7))
+        d.line([(x, y), (x, h)], fill=hexc("#5f7a4a"))
+    for x in range(w):  # nearer fields
+        y = int(30 + 1 * math.sin(x * tau * 3 + 1))
+        d.line([(x, y), (x, h)], fill=hexc("#7a9a4a" if (x // 16) % 2 else "#8aa858"))
+    for x in range(0, w, 8):  # fence posts and rail
+        d.rectangle([x + 2, 30, x + 3, 37], fill=hexc("#7a5a36"))
+    d.line([(0, 32), (w, 32)], fill=hexc("#a07a48"))
+    d.line([(0, 35), (w, 35)], fill=hexc("#8a6a3e"))
+    d.rectangle([0, h - 9, w, h], fill=hexc("#6b4a2e"))  # tilled earth
+    d.rectangle([0, h - 9, w, h - 8], fill=hexc("#5f8a3e"))
+    for y in (h - 6, h - 3):
+        d.line([(0, y), (w, y)], fill=hexc("#5a3c26"))
+    return img
+
+
 def background_sailing(w=128, h=48):
     """A harbour at sunset: open sea to the horizon, far sails, and the quay your own boat leaves from."""
     img = Image.new("RGBA", (w, h))
@@ -2063,7 +2118,7 @@ BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
-    "sailing": background_sailing,
+    "sailing": background_sailing, "farming": background_farming,
 }
 
 

@@ -23,7 +23,9 @@ namespace Rovlem.Unity.UI
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly List<NodeCard> questCards = new List<NodeCard>();
         readonly VisualElement questSection;
-        readonly WorkScene scene;
+        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, else <see cref="WorkScene"/>.</summary>
+        readonly Panel scene;
+        readonly bool sceneShown;
         readonly ForemanBar foreman;
         readonly RankBar ranks;
         readonly Label boostText;
@@ -70,6 +72,8 @@ namespace Rovlem.Unity.UI
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
+                : skill.HasPlots
+                ? "Plots grow on their own, offline too, while you train anything else. Click a ripe plot to harvest it. Farmhands from the Shop each work a plot, from the far end in."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -79,8 +83,20 @@ namespace Rovlem.Unity.UI
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) Root.Add(ranks.Root);
 
-            scene = new WorkScene(game, skill);
-            if (scene.Available) Root.Add(scene.Root);
+            if (skill.HasPlots)
+            {
+                var farm = new FarmScene(game, skill);
+                sceneShown = farm.Available;
+                if (sceneShown) Root.Add(farm.Root);
+                scene = farm;
+            }
+            else
+            {
+                var work = new WorkScene(game, skill);
+                sceneShown = work.Available;
+                if (sceneShown) Root.Add(work.Root);
+                scene = work;
+            }
             // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
             foreman = new ForemanBar(game, skill, toasts);
             if (foreman.Available) Root.Add(foreman.Root);
@@ -180,7 +196,7 @@ namespace Rovlem.Unity.UI
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
                 // Landscape order: header, about, ranks, scene, foreman, tea, list.
-                var before = el == ranks.Root && scene.Available ? scene.Root : nodeScroll;
+                var before = el == ranks.Root && sceneShown ? scene.Root : nodeScroll;
                 Root.Insert(Root.IndexOf(before), el);
             }
         }
@@ -259,6 +275,12 @@ namespace Rovlem.Unity.UI
         void OnCardClicked(NodeCard card)
         {
             var n = card.Node;
+            string reason;
+            if (n.Plot) // plots: a click harvests (Game.Farm.cs)
+            {
+                if (!game.Harvest(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+                return;
+            }
             var sa = game.CurrentAction as SkillAction;
             if (sa != null && sa.Node == n)
             {
@@ -267,7 +289,6 @@ namespace Rovlem.Unity.UI
                 card.Hit();
                 return;
             }
-            string reason;
             if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
 
@@ -383,7 +404,7 @@ namespace Rovlem.Unity.UI
                     e.StopPropagation();
                     panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
                 });
-                if (quest == null) art.Add(qBtn); // a quest step finishes on its own; no queue
+                if (quest == null && !node.Plot) art.Add(qBtn); // a quest step finishes on its own, a plot grows on its own: no queue
                 timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
                 titleRow.Add(timer);
@@ -537,6 +558,11 @@ namespace Rovlem.Unity.UI
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;
+                if (Node.Plot)
+                {
+                    RefreshPlot(ss, statsChanged, locked);
+                    return;
+                }
                 var sa = game.CurrentAction as SkillAction;
                 bool active = sa != null && sa.Node == Node;
                 bool canAfford = game.HasInputs(Node);
@@ -564,20 +590,7 @@ namespace Rovlem.Unity.UI
                         : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
-                int m = ss.MasteryLevel(Node.Id);
-                if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
-                {
-                    timer.SetStats(game.ActionSeconds(Node), Node.Xp);
-                    if (Node.Theft != null)
-                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
-                    if (Node.Forage != null)
-                    {
-                        var loot = ForageDef.Loot(Node, m);
-                        for (int i = 0; i < loot.Count && i < lootInfos.Count; i++) Ui.SetText(lootInfos[i], LootTable.Info(loot[i]));
-                    }
-                    Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
-                }
-                masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
+                RefreshMastery(ss, statsChanged);
 
                 if (haveLabels.Count > 0)
                 {
@@ -596,6 +609,43 @@ namespace Rovlem.Unity.UI
                             materialChips[i].EnableInClassList("picked", Node.Materials[i] == picked);
                     }
                 }
+            }
+
+            /// <summary>Speed/odds line and mastery bar (redone when mastery or the skill's stats change).</summary>
+            void RefreshMastery(SkillState ss, bool statsChanged)
+            {
+                var game = panel.game;
+                int m = ss.MasteryLevel(Node.Id);
+                if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
+                {
+                    timer.SetStats(game.ActionSeconds(Node), Node.Xp);
+                    if (Node.Theft != null)
+                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
+                    if (Node.Forage != null)
+                    {
+                        var loot = ForageDef.Loot(Node, m);
+                        for (int i = 0; i < loot.Count && i < lootInfos.Count; i++) Ui.SetText(lootInfos[i], LootTable.Info(loot[i]));
+                    }
+                    Ui.SetText(masteryText, "Mastery " + m + (m >= XpTable.MaxLevel ? " (max)" : ""));
+                }
+                masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
+            }
+
+            /// <summary>A farming plot (Game.Farm.cs): the timer fills as it grows; "RIPE", "FARMHAND" or the time left.</summary>
+            void RefreshPlot(SkillState ss, bool statsChanged, bool locked)
+            {
+                var game = panel.game;
+                bool ripe = !locked && game.PlotRipe(Node);
+                bool hand = !locked && game.FarmhandAt(Node) >= 0;
+                Root.EnableInClassList("locked", locked);
+                Root.EnableInClassList("ripe", ripe && !hand);
+                Root.EnableInClassList("foreman", hand);
+                Ui.Show(lockText, locked);
+                timer.Set(locked ? 0 : game.PlotProgress01(Node));
+                long secs = locked ? -1 : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
+                if (new Stamp().Add(secs).Changed(ref statusStamp))
+                    Ui.SetText(status, secs == -1 ? "" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
+                RefreshMastery(ss, statsChanged);
             }
         }
     }

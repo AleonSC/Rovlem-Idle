@@ -314,6 +314,21 @@ def forage():
     return out
 
 
+def harvest():
+    """A hoe biting the soil (a dull thud with a gritty scrape), then the crop pulled free with a leafy rustle.
+    Own fixed seed, like carve()."""
+    r = np.random.default_rng(46)
+    sec = 0.42
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.08)
+    out += at(lowpass(r.uniform(-1, 1, n), 600) * env(n, 0.002, 0.03) * 0.9 + sine(110, 0.08) * env(n, 0.001, 0.03) * 0.5, 0.0, sec)
+    n = int(SR * 0.06)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 1500), 5000) * env(n, 0.005, 0.03) * 0.4, 0.04, sec)
+    n = int(SR * 0.18)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 900), 4000) * env(n, 0.03, 0.08) * 0.6, 0.20, sec)
+    return out
+
+
 def _grind(r, sec, start_hz, end_hz):
     """Stone sliding on stone: low rumble noise whose brightness sweeps, with a slow wobble."""
     n = int(SR * sec)
@@ -374,7 +389,7 @@ SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail,
+    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
 }
 

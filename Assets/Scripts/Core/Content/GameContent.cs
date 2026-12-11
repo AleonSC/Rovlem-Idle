@@ -390,6 +390,10 @@ namespace Rovlem
                         need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
                             n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
+                    // Farming plots (Game.Farm.cs) grow on their own: a whole gathering skill of them, nothing else mixed in.
+                    need(n.Plot == s.Nodes[0].Plot, n.Id + ": make every node of a skill a plot (NodeDef.Plot), or none of them");
+                    if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
+                        n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)
                     {

@@ -17,7 +17,7 @@ namespace Rovlem
         /// <summary>Nodes a foreman can work: gathering ones that take nothing and can't catch you.</summary>
         public static bool ForemanCanWork(NodeDef node)
         {
-            return node != null && node.Inputs.Count == 0 && node.Theft == null;
+            return node != null && node.Inputs.Count == 0 && node.Theft == null && !node.Plot; // plots have farmhands instead
         }
 
         /// <summary>Skills that sell a foreman: gathering skills with a node a foreman can work.</summary>
