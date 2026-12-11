@@ -40,7 +40,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `WebGLBuild` (browser build for CI). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites, `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
@@ -315,7 +315,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
     75 steel bars), duskite (level 50, 120K + 150 bars) and starsteel (level 70, 750K + 300 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
-    (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
+    (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
   - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
     know-how for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
@@ -505,7 +505,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   fighters shake when hit. Anything without a sprite falls back to coloured initials.
 
 ## Art
-- All sprites are drawn by `Tools/ArtGen/artgen.py` from shapes (no hand-made files), so they can be edited and remade.
+- All sprites are drawn by `Tools/ArtGen/artgen.py` (draw functions in `art/`, one module per kind of subject) from shapes (no hand-made files), so they can be edited and remade.
   `python3 Tools/ArtGen/artgen.py build` writes `Assets/Resources/Art/{Items,Nodes,Monsters,Characters,Skills}/<id>.png`
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
@@ -523,9 +523,9 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
-  Tool icons are `Upgrades/<upgradeId>` in `artgen.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
+  Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
   `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `WorkScene.HelperLooks`.
-- **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `artgen.py` (`Pets/pet_<skill>`).
+- **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
   ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
@@ -535,7 +535,7 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
-- **Art for new content**: add a subject to `SUBJECTS` in `artgen.py` (id → folder + draw function) and run `build`.
+- **Art for new content**: add a subject to `SUBJECTS` in `Tools/ArtGen/art/subjects.py` (id → folder + draw function) and run `build`.
 
 ## Check changes
 ```bash
