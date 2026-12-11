@@ -229,6 +229,22 @@ def eat():
     return out
 
 
+def drink():
+    """Tea: two soft gulps (a falling, bubbly low tone), then the cup set down on its saucer. Own fixed seed."""
+    r = np.random.default_rng(33)
+    sec = 0.62
+    out = np.zeros(int(SR * sec))
+    for start, f0 in ((0.0, 420), (0.17, 380)):
+        n = int(SR * 0.13)
+        f = np.linspace(f0, f0 * 0.45, n)
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.01, 0.06)
+        bubble = lowpass(r.uniform(-1, 1, n), 900) * env(n, 0.005, 0.04)
+        out += at(lowpass(tone * 0.8 + bubble * 0.5, 1400), start, sec)
+    clink = bell(2600, 0.2, 0.05) * 0.35 + at(bell(3900, 0.12, 0.03) * 0.12, 0, 0.2)
+    out += at(clink, 0.42, sec)
+    return out
+
+
 def achievement():
     sec = 1.6
     out = np.zeros(int(SR * sec))
@@ -359,7 +375,7 @@ SFX = {
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
     "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail,
-    "shutter_close": shutter_close, "shutter_open": shutter_open,
+    "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
 }
 
 
