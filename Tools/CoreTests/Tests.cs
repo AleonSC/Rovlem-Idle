@@ -4157,6 +4157,22 @@ static class Tests
         Check(pg.Equip("totem_normal") && Gear.Worn(pg.State, P2) == "totem_normal", "totem takes the free pocket");
         pg.Unequip(P1);
         Check(pg.Equip("lucky_pebble", P2, out why) && pg.State.Bank.Count("totem_normal") == 2 && !pg.State.TotemStacks.ContainsKey(P2), "gear swaps a totem stack out whole: " + why);
+        // The bank's pocket slots: a totem moves between pockets with its started one, swapping places with what's there.
+        var m = NewGame();
+        m.State.Bank.Add("totem_normal", 3);
+        m.State.Bank.Add("bone_totem_normal", 2);
+        Check(m.PocketTotem("totem_normal", P1, out why) && Totems.Stack(m.State, P1).Count == 3, "pocket into an empty slot: " + why);
+        Check(m.CanPocketTotem("totem_normal", P1) != null, "already there, none in the bank");
+        Totems.Stack(m.State, P1).Charges = 7;
+        m.PocketTotem("bone_totem_normal", P2, out why);
+        m.State.Bank.Add("totem_normal", 1);
+        Check(m.PocketTotem("totem_normal", P2, out why), "move to the other pocket: " + why);
+        Check(Gear.Worn(m.State, P2) == "totem_normal" && Totems.Stack(m.State, P2).Count == 4 && Totems.Stack(m.State, P2).Charges == 7, "moved whole, bank copies added");
+        Check(Gear.Worn(m.State, P1) == "bone_totem_normal" && Totems.Stack(m.State, P1).Count == 2 && m.State.Bank.Count("bone_totem_normal") == 0, "the other stack swapped in");
+        Check(m.PocketTotem("totem_normal", P1, out why) && Gear.Worn(m.State, P2) == "bone_totem_normal", "and back");
+        m.Unequip(P2);
+        Check(m.PocketTotem("totem_normal", P2, out why) && Gear.Worn(m.State, P1) == null && !m.State.TotemStacks.ContainsKey(P1), "move into an empty pocket leaves the old one empty");
+        Check(m.CanPocketTotem("totem_normal", EquipSlot.Head) != null && m.CanPocketTotem("bronze_sword", P1) != null, "pockets and totems only");
         // Combat totem: spent per kill, boosts combat XP only.
         Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
         Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.05 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
