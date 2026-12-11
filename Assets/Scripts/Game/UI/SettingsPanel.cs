@@ -107,7 +107,7 @@ namespace Rovlem.Unity.UI
                 pill.EnableInClassList("on", on);
                 Ui.SetText(state, on ? "On" : "Off");
             };
-            pill.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); });
+            row.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); }); // the whole row toggles (easy to tap)
             refreshAll += show;
             show();
             card.Add(row);
@@ -116,7 +116,7 @@ namespace Rovlem.Unity.UI
         /// <summary>A row with a label, a hint and one button per option; the chosen one is lit.</summary>
         void Choice(VisualElement card, string label, string hint, string[] options, Func<int> get, Action<int> set)
         {
-            var row = Ui.Div("row", "settings-row");
+            var row = Ui.Div("row", "settings-row", "settings-row-choice");
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(label, "settings-label"));
             col.Add(Ui.Text(hint, "dim", "small"));

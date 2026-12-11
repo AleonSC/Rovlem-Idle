@@ -31,6 +31,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
+        int shownFormat = -1;
         int seenCatchUps = -1;
         /// <summary>His popup opened by itself for this wait (once; after that, Combat's "Face the Reaper").</summary>
         bool reaperOpened;
@@ -595,6 +596,7 @@ namespace Rovlem.Unity.UI
         public override void SetPortrait(bool on)
         {
             portrait = on;
+            if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; RefreshCoins(c); } // re-format, no pop
             foreach (var p in panels.Values) p.SetPortrait(on);
             var host = on ? menuWindow.Content : topbar;
             host.Add(searchBox);
@@ -728,10 +730,12 @@ namespace Rovlem.Unity.UI
 
         void RefreshCoins(long coins)
         {
-            if (coins == shownCoins) return;
+            if (coins == shownCoins && shownFormat == Format.Version) return;
+            if (shownFormat != Format.Version) { shownFormat = Format.Version; shownCoins = -1; } // "Full numbers" flipped: no pop
             long delta = shownCoins < 0 ? 0 : coins - shownCoins;
             shownCoins = coins;
-            Ui.SetText(coinText, Format.Whole(coins));
+            // Portrait: compact (12.3K) so a big purse never squeezes the action name out of the one-row top bar.
+            Ui.SetText(coinText, portrait ? Format.Compact(coins) : Format.Whole(coins));
             if (delta == 0) return;
             var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
             Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);

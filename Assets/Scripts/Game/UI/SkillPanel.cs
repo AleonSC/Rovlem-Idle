@@ -28,6 +28,7 @@ namespace Rovlem.Unity.UI
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
         readonly FoodBox teaBox;
+        readonly Carousel nodeScroll;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -85,7 +86,7 @@ namespace Rovlem.Unity.UI
                 Root.Add(teaBox.Root);
             }
 
-            var scroll = new Carousel("panel-scroll");
+            var scroll = nodeScroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
             {
@@ -158,6 +159,25 @@ namespace Rovlem.Unity.UI
             box.Add(Ui.Text(hint, "about-text", "about-hint"));
             Ui.Fold(box, head, "fold.about/" + skill.Id);
             return box;
+        }
+
+        /// <summary>Portrait: the rank bar, foreman and tea box scroll with the nodes (above them), so on a phone the
+        /// list keeps its room under the header and the scene. Landscape puts them back above the list.</summary>
+        public override void SetPortrait(bool portrait)
+        {
+            var movable = new List<VisualElement>();
+            if (ranks.Available) movable.Add(ranks.Root);
+            if (foreman.Available) movable.Add(foreman.Root);
+            if (teaBox != null) movable.Add(teaBox.Root);
+            for (int i = 0; i < movable.Count; i++)
+            {
+                var el = movable[i];
+                el.RemoveFromHierarchy(); // so the index below is taken without it
+                if (portrait) { nodeScroll.Insert(i, el); continue; }
+                // Landscape order: header, about, ranks, scene, foreman, tea, list.
+                var before = el == ranks.Root && scene.Available ? scene.Root : nodeScroll;
+                Root.Insert(Root.IndexOf(before), el);
+            }
         }
 
         public override void Unbind()

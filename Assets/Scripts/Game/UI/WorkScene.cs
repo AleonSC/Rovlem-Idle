@@ -76,6 +76,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement petSprite;
         float petHop = 99f, petIdle;
         bool petShown;
+        const float PetOverhang = 30f;
 
         NodeDef node;
         string material = "?", laneVerb;
@@ -265,13 +266,23 @@ namespace Rovlem.Unity.UI
             int n = shown.Count;
             float total = 0;
             foreach (var l in shown) total += LaneWidth(l);
+            // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
+            // stage), keep that strip clear so the pet isn't cut in half.
+            float petRoom = petShown && petSprite.parent == shown[0].Root ? PetOverhang : 0;
             float spare = w - total;
             bool fits = spare >= 0 || n == 1;
+            if (!fits) spare -= petRoom;
             float gap = fits ? spare / (n + 1) : spare / (n - 1);
-            float x = fits ? gap : 0;
+            float x = fits ? gap : petRoom;
+            // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
+            // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
+            float shrink = n == 1 && total > w ? w / total : 1f;
+            if (shrink < 1f) x = 0;
+            foreach (var l in lanes) l.Root.style.scale = new Scale(Vector2.one);
             foreach (var l in shown)
             {
                 l.Root.style.left = x;
+                if (shrink < 1f) l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
                 x += LaneWidth(l) + gap;
             }
         }
