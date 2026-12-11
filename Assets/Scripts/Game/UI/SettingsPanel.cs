@@ -42,7 +42,7 @@ namespace Rovlem.Unity.UI
             if (Device.IsPhone)
                 Switch(display, "Lock to portrait", "Keep the game upright. Turn off to let it turn with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
             Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
-            Choice(display, "Item pop-up position", "Where the item pop-ups appear. Right side: under the Buy card in the shop.", Settings.GainPopupCorners,
+            Choice(display, "Item pop-up position (portrait)", "Where the item pop-ups appear in portrait. Right side: under the Buy card in the shop. In landscape they sit in the Gains tray under the sidebar: unlock it to move it anywhere.", Settings.GainPopupCorners,
                 () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);
 
             var sound = Card(scroll, "Sound");
@@ -107,7 +107,7 @@ namespace Rovlem.Unity.UI
                 pill.EnableInClassList("on", on);
                 Ui.SetText(state, on ? "On" : "Off");
             };
-            pill.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); });
+            row.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); }); // the whole row toggles (easy to tap)
             refreshAll += show;
             show();
             card.Add(row);
@@ -116,7 +116,7 @@ namespace Rovlem.Unity.UI
         /// <summary>A row with a label, a hint and one button per option; the chosen one is lit.</summary>
         void Choice(VisualElement card, string label, string hint, string[] options, Func<int> get, Action<int> set)
         {
-            var row = Ui.Div("row", "settings-row");
+            var row = Ui.Div("row", "settings-row", "settings-row-choice");
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(label, "settings-label"));
             col.Add(Ui.Text(hint, "dim", "small"));

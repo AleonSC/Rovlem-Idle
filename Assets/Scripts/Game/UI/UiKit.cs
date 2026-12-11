@@ -9,6 +9,17 @@ namespace Rovlem.Unity.UI
     /// <summary>Small builders so screens read like layout, plus change-only setters (no per-frame churn).</summary>
     public static class Ui
     {
+        /// <summary>Tags a container's first and last children "first" / "last" (USS has no :first-child).</summary>
+        public static void MarkEnds(VisualElement parent)
+        {
+            int n = parent.childCount;
+            for (int i = 0; i < n; i++)
+            {
+                parent[i].EnableInClassList("first", i == 0);
+                parent[i].EnableInClassList("last", i == n - 1);
+            }
+        }
+
         /// <summary>Makes an element and everything in it click-through (overlays that must not block the UI under them).</summary>
         public static void NoPicking(VisualElement e)
         {

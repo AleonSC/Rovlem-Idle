@@ -239,6 +239,8 @@ cosmetic theme_stone
 item adept_hat
 item adept_robe_bottom
 item adept_robe_top
+item amethyst
+item amethyst_ring
 item anglerfish
 item apprentice_hat
 item apprentice_robe_bottom
@@ -333,6 +335,8 @@ item coins
 item cotton
 item crude_bow
 item crude_staff
+item diamond
+item diamond_ring
 item drakefang
 item drakehide_body
 item drakehide_chaps
@@ -345,6 +349,8 @@ item duskite_shield
 item duskite_sword
 item ember_stew
 item emberpepper
+item emerald
+item emerald_ring
 item feather
 item fish_stew
 item flax
@@ -452,6 +458,8 @@ item raw_shrimp
 item raw_sturgeon
 item raw_trout
 item rowboat
+item ruby
+item ruby_ring
 item salmon
 item sapphire
 item sapphire_ring
@@ -601,6 +609,7 @@ node cotton_bush
 node craft_adept_hat
 node craft_adept_robe_bottom
 node craft_adept_robe_top
+node craft_amethyst_ring
 node craft_apprentice_hat
 node craft_apprentice_robe_bottom
 node craft_apprentice_robe_top
@@ -655,10 +664,12 @@ node craft_bowstring
 node craft_bronze_amulet
 node craft_cloth
 node craft_crude_staff
+node craft_diamond_ring
 node craft_drakehide_body
 node craft_drakehide_chaps
 node craft_drakehide_coif
 node craft_duskite_amulet
+node craft_emerald_ring
 node craft_fletchers_bench
 node craft_foragers_basket
 node craft_hardleather_body
@@ -673,6 +684,7 @@ node craft_mystic_hat
 node craft_mystic_robe_bottom
 node craft_mystic_robe_top
 node craft_rowboat
+node craft_ruby_ring
 node craft_sapphire_ring
 node craft_scribes_desk
 node craft_ship
@@ -795,13 +807,18 @@ node quest_slip_past
 node quest_stake_out
 node quest_wade_reeds
 node quest_ward_lantern
+node rock_amethyst
 node rock_coal
 node rock_copper
 node rock_deep_coal
+node rock_diamond
 node rock_duskite
+node rock_emerald
 node rock_fallen_star
 node rock_geode
 node rock_iron
+node rock_ruby
+node rock_sapphire
 node rock_starsteel
 node rock_starsteel_vein
 node rock_tin

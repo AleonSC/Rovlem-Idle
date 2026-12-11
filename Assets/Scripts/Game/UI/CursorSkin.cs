@@ -67,7 +67,7 @@ namespace Rovlem.Unity.UI
         /// <summary>Clickable things that aren't Buttons (cards, tiles, tabs...): the hover sprite shows over these too.</summary>
         static readonly string[] clickable =
         {
-            "chip", "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "coin-box", "top-icon",
+            "chip", "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
             "legend-chip", "loot-head", "switch", "volume-seg", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link",
             "work-scene", "carousel-chevron",
         };

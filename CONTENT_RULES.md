@@ -67,6 +67,9 @@ pass. Finish the content instead.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).
+- [ ] A gem is a row in `ContentDb.Gems` (item, its Mining rock and its ring all come from it) and in `GEMS` in
+      `Tools/ArtGen/artgen.py` (gem, rock and ring sprites; `anim.py` picks up the rock clips and ring recipe). Keep the
+      rows in level and value order (`GemRules` test checks).
 - [ ] A wish orb (the seven collectables, any action, very rare) is a `Misc` item with `Unique = true`, in
       `GameContent.WishOrbList` (`Validate()` checks: exactly seven, and only they are `Unique`). `Game.GainItem` caps a
       `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `artgen.py`.

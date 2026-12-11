@@ -36,7 +36,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel shared by the doors and the in-game modal), `GameScreen` (top bar, sidebar, toasts, modal), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `GearDoll` the body-layout gear slots shared with `CombatPanel`, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel` (+ `CombatScene`, the animated fight), `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel shared by the doors and the in-game modal), `GameScreen` (top bar, sidebar, toasts, modal; item pop-ups: `GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere), `Window` (top-bar pop-ups: `LoadoutWindows` food and gear pickers, `GearDoll` the body-layout gear slots shared with `CombatPanel`, `DailyWindow`, `GraphsWindow`), `Carousel` (every scrolling list), `WikiLinks` (clickable names), `HoverCard` (hover cards and plain hints), `DevPanel` (F1), `SkillPanel`, `BankPanel` (+ `BankPanel.Drag.cs`, `BankPanel.Detail.cs`), `ShopPanel`, `WikiPanel`, `SettingsPanel`, `CombatPanel` (+ `CombatScene`, the animated fight), `AppearancePanel`, `Skin` (equipped cosmetics → USS classes), `CosmeticFx` / `FxPaint` / `FxDraw` (moving cosmetics), `UiKit` (builders, `Bar`, `Theme` colours). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `WebGLBuild` (browser build for CI). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -206,8 +206,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     (dim while waiting); clicking one opens the Gear window on that pocket.
   - **Bows / Staves**: see Combat styles above. Crafting carves the **unstrung bows** and spins the **Bowstring**
     (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
-  - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
-    Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
+  - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
+    that only sometimes gives its gem, and a ring.
+  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby;
+    Crafting 20-80) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
     Stove (iron).
@@ -317,8 +319,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
-- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
-  always visible. Shop → Upgrades sells, per gathering/processing skill:
+- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
+  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
@@ -422,13 +424,14 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class
-  and cards go full width. The top bar is one row (action, totem icons, coins, ☰); the ☰ menu holds the wiki search,
+  and cards go full width. The top bar is one row (action, totem icons, ☰); the ☰ menu holds the wiki search,
   Food/Gear/Daily/Graphs and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line and put the hint in
-  the About box. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
+  the About box, and their rank bar, foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`). The
+  shop's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
-  over the bottom of the grid, and the tab editor is one line.
+  over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
   is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.

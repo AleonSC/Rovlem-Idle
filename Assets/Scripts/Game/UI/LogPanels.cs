@@ -144,7 +144,8 @@ namespace Rovlem.Unity.UI
         readonly Label sub;
         readonly Bar bar;
         readonly VisualElement body;
-        readonly VisualElement detail;
+        readonly VisualElement detail, detailBody;
+        float sheetCover = -1;
         int builtFound = -1;
         string selected;
         float nextCheck;
@@ -158,15 +159,41 @@ namespace Rovlem.Unity.UI
             body = Ui.Div("log-body");
             scroll.Add(body);
             split.Add(scroll);
+            // Landscape: a column right of the grid. Portrait: the bank's item sheet over the bottom of the grid (USS),
+            // with a close button, hidden while nothing is selected; its contents scroll when taller than it.
             detail = Ui.Div("card", "item-detail");
+            var sheetBar = Ui.Div("bank-sheet-bar");
+            sheetBar.Add(Ui.Div("bank-sheet-handle"));
+            sheetBar.Add(Ui.Btn("✕", () => Select(null), "btn-ghost", "btn-small", "bank-sheet-close"));
+            detail.Add(sheetBar);
+            var detailScroll = new Carousel("item-detail-scroll") { FitContent = true };
+            detailBody = Ui.Div("item-detail-body");
+            detailScroll.Add(detailBody);
+            detail.Add(detailScroll);
             split.Add(detail);
             Root.Add(split);
+        }
+
+        /// <summary>Portrait: pads the tiles so the last rows scroll clear of the item sheet.</summary>
+        void PadForSheet()
+        {
+            float cover = 0;
+            if (detail.resolvedStyle.position == Position.Absolute && detail.resolvedStyle.display == DisplayStyle.Flex)
+            {
+                cover = detail.layout.height;
+                if (float.IsNaN(cover)) cover = 0;
+            }
+            if (Math.Abs(cover - sheetCover) <= 0.5f) return;
+            sheetCover = cover;
+            if (cover > 0) body.style.paddingBottom = cover + 20;
+            else body.style.paddingBottom = new StyleLength(StyleKeyword.Null);
         }
 
         public override void OnShow() { builtFound = -1; nextCheck = 0; }
 
         public override void Refresh()
         {
+            PadForSheet();
             // Counting walks every item, pet and monster: twice a second is plenty.
             if (UnityEngine.Time.unscaledTime < nextCheck) return;
             nextCheck = UnityEngine.Time.unscaledTime + 0.5f;
@@ -237,9 +264,10 @@ namespace Rovlem.Unity.UI
 
         void BuildDetail()
         {
-            detail.Clear();
+            detailBody.Clear();
             var st = game.State;
-            if (selected == null) { detail.Add(Ui.Text("Select an entry", "dim")); return; }
+            detail.EnableInClassList("empty", selected == null); // portrait: no sheet until a tile is picked
+            if (selected == null) { detailBody.Add(Ui.Text("Select an entry", "dim")); return; }
             string kind = selected.Substring(0, selected.IndexOf(':'));
             string id = selected.Substring(kind.Length + 1);
 
@@ -274,9 +302,9 @@ namespace Rovlem.Unity.UI
             var tex = wk == WikiKind.Item ? Art.Item(id) : wk == WikiKind.Pet ? Art.Load("Pets", id) : Art.Monster(id);
             var sprite = Art.Sprite(tex, Art.Px2, page.Entry.Name, "log-sprite");
             sprite.EnableInClassList("locked-sprite", !has);
-            HoverCard.Fill(detail, page, sprite, wk == WikiKind.Monster);
+            HoverCard.Fill(detailBody, page, sprite, wk == WikiKind.Monster);
             if (has || wk == WikiKind.Monster)
-                detail.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), wk, id, null, false));
+                detailBody.Add(WikiLinks.Make(Ui.Btn("Open in wiki", null, "btn-ghost", "btn-small"), wk, id, null, false));
         }
     }
 

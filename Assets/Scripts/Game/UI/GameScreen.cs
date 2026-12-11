@@ -10,7 +10,7 @@ namespace Rovlem.Unity.UI
     /// (bank, combat, skills by kind) and the content area showing one panel. Owns toasts and
     /// the "welcome back" modal.
     ///
-    /// Portrait (phones) keeps one row on top: the action, totems (icons only), coins and a ☰ button whose menu holds
+    /// Portrait (phones) keeps one row on top: the action, totems (icons only) and a ☰ button whose menu holds
     /// the wiki search, the Food/Gear/Daily/Graphs icons and the profile buttons (the same elements, moved by
     /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
     /// Bank and Shop go straight to their panel.
@@ -31,6 +31,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
+        int shownFormat = -1;
         int seenCatchUps = -1;
         /// <summary>His popup opened by itself for this wait (once; after that, Combat's "Face the Reaper").</summary>
         bool reaperOpened;
@@ -53,6 +54,7 @@ namespace Rovlem.Unity.UI
 
         readonly Toasts toasts;
         readonly GainFeed gainFeed;
+        readonly GainTray gainTray;
         readonly OfflineModal modal;
         readonly VisualElement windowHost;
         readonly Label dailyBadge;
@@ -151,14 +153,12 @@ namespace Rovlem.Unity.UI
             actionBox.Add(stopButton);
             top.Add(actionBox);
 
-            // Money counter: always visible; "+N" floats up when coins come in. Click opens the shop.
+            // Money counter: shown in the shop's header (ShopPanel.CoinSlot), not the top bar; "+N" floats up when coins come in.
             coinBox = Ui.Div("coin-box");
             coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
             coinText = Ui.Text("0", "coin-text");
             coinBox.Add(coinText);
-            HoverCard.Hint(coinBox, "Coins: click to open the shop");
-            coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
-            top.Add(coinBox);
+            HoverCard.Hint(coinBox, "Coins");
 
             for (int pocket = 0; pocket < Totems.PocketSlots.Length; pocket++)
             {
@@ -271,6 +271,7 @@ namespace Rovlem.Unity.UI
             Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
+            gainTray = new GainTray(sidebar, Root, modal.Root); // floats over the toasts, under the modal and windows
             windowHost = Ui.Div("window-host");
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
@@ -450,14 +451,14 @@ namespace Rovlem.Unity.UI
             Section(list, "Processing", SkillKind.Processing);
             Section(list, "Combat skills", SkillKind.Combat);
             Section(list, "Quests", SkillKind.Quest);
-            list.Add(Ui.Text("Collection", "nav-section"));
-            AddNav(list, PetsKey, null, "Pets");
-            AddNav(list, CompletionKey, null, "Completion log");
-            AddNav(list, AchievementsKey, null, "Achievements");
-            AddNav(list, StatsKey, null, "Statistics");
-            AddNav(list, WikiKey, null, "Wiki");
-            AddNav(list, AppearanceKey, null, "Appearance");
-            AddNav(list, SettingsKey, null, "Settings");
+            var coll = NavGroup(list, "Collection", "nav.collection");
+            AddNav(coll, PetsKey, null, "Pets");
+            AddNav(coll, CompletionKey, null, "Completion log");
+            AddNav(coll, AchievementsKey, null, "Achievements");
+            AddNav(coll, StatsKey, null, "Statistics");
+            AddNav(coll, WikiKey, null, "Wiki");
+            AddNav(coll, AppearanceKey, null, "Appearance");
+            AddNav(coll, SettingsKey, null, "Settings");
 
             // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
             foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
@@ -468,9 +469,8 @@ namespace Rovlem.Unity.UI
                     if (sk.Kind != kind) continue;
                     if (grid == null)
                     {
-                        skillsSheet.Content.Add(Ui.Text(KindTitle(kind), "nav-section"));
                         grid = Ui.Div("nav-grid");
-                        skillsSheet.Content.Add(grid);
+                        NavGroup(skillsSheet.Content, KindTitle(kind), "nav." + kind).Add(grid);
                     }
                     AddTile(grid, skillsSheet, sk.Id, sk.Id, sk.Name);
                 }
@@ -515,14 +515,30 @@ namespace Rovlem.Unity.UI
 
         void Section(VisualElement list, string title, SkillKind kind)
         {
-            bool any = false;
+            VisualElement body = null;
             foreach (var s in game.Content.SkillList)
             {
                 if (s.Kind != kind) continue;
-                if (!any) list.Add(Ui.Text(title, "nav-section"));
-                any = true;
-                AddNav(list, s.Id, s.Id, s.Name);
+                if (body == null) body = NavGroup(list, title, "nav." + kind);
+                AddNav(body, s.Id, s.Id, s.Name);
             }
+        }
+
+        /// <summary>A sidebar/sheet section whose title folds it (open until toggled; saved per key, shared by the
+        /// sidebar and the portrait sheet). Returns the body to add entries to.</summary>
+        static VisualElement NavGroup(VisualElement parent, string title, string key)
+        {
+            var group = Ui.Div("nav-group");
+            var head = Ui.Div("nav-group-head");
+            head.Add(Ui.Text("▸", "nav-group-caret"));
+            head.Add(Ui.Text(title, "nav-section"));
+            HoverCard.Hint(head, "Show or hide " + title);
+            var body = Ui.Div("nav-group-body");
+            group.Add(head);
+            group.Add(body);
+            parent.Add(group);
+            Ui.Fold(group, head, key, true);
+            return body;
         }
 
         void AddNav(VisualElement list, string key, string skillId, string label)
@@ -555,7 +571,7 @@ namespace Rovlem.Unity.UI
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
                 else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(GearSets.Combat, sl); });
-                else if (key == ShopKey) p = new ShopPanel(game, toasts);
+                else if (key == ShopKey) { var shop = new ShopPanel(game, toasts); shop.CoinSlot.Add(coinBox); p = shop; }
                 else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
@@ -593,6 +609,7 @@ namespace Rovlem.Unity.UI
         public override void SetPortrait(bool on)
         {
             portrait = on;
+            if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; RefreshCoins(c); } // re-format, no pop
             foreach (var p in panels.Values) p.SetPortrait(on);
             var host = on ? menuWindow.Content : topbar;
             host.Add(searchBox);
@@ -726,11 +743,13 @@ namespace Rovlem.Unity.UI
 
         void RefreshCoins(long coins)
         {
-            if (coins == shownCoins) return;
+            if (coins == shownCoins && shownFormat == Format.Version) return;
+            if (shownFormat != Format.Version) { shownFormat = Format.Version; shownCoins = -1; } // "Full numbers" flipped: no pop
             long delta = shownCoins < 0 ? 0 : coins - shownCoins;
             shownCoins = coins;
-            Ui.SetText(coinText, Format.Whole(coins));
-            if (delta == 0) return;
+            // Portrait: compact (12.3K) so a big purse never squeezes the action name out of the one-row top bar.
+            Ui.SetText(coinText, portrait ? Format.Compact(coins) : Format.Whole(coins));
+            if (delta == 0 || coinBox.panel == null) return; // no pop while the shop isn't built
             var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
             Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);
             Ui.Pulse(coinBox, "pulse", 0.2f);
@@ -810,8 +829,11 @@ namespace Rovlem.Unity.UI
         {
             achievementFx.Tick();
             var lane = shown as IGainLane;
-            // A panel's lane is the right side there; in portrait every corner lands on the panel, so always use it.
-            gainFeed.Dock(lane != null && (portrait || Settings.GainPopupCorner == Settings.GainRightSide) ? lane.GainLane : null);
+            // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait has no sidebar, so the
+            // corner from Settings; a panel's lane is the right side there, and every corner lands on the panel, so use it.
+            gainFeed.Dock(!portrait ? gainTray.Body : lane != null ? lane.GainLane : null);
+            gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
+            gainTray.Refresh(portrait, gainFeed.Shown);
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
             if (game == null) return;
             var st = game.State;

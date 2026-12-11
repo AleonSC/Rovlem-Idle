@@ -16,6 +16,8 @@ namespace Rovlem.Unity.UI
         readonly Toasts toasts;
         readonly Label levelText;
         readonly Label xpText;
+        readonly Label etaText;
+        long etaStamp;
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly List<NodeGroup> groups = new List<NodeGroup>();
@@ -23,12 +25,14 @@ namespace Rovlem.Unity.UI
         readonly VisualElement questSection;
         /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, else <see cref="WorkScene"/>.</summary>
         readonly Panel scene;
+        readonly bool sceneShown;
         readonly ForemanBar foreman;
         readonly RankBar ranks;
         readonly Label boostText;
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
         readonly FoodBox teaBox;
+        readonly Carousel nodeScroll;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -52,6 +56,9 @@ namespace Rovlem.Unity.UI
             col.Add(xpBar);
             xpText = Ui.Text("", "dim", "small");
             col.Add(xpText);
+            etaText = Ui.Text("", "dim", "small", "hidden");
+            HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
+            col.Add(etaText);
             header.Add(col);
             boostText = Ui.Text("", "boost-pill", "hidden");
             HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
@@ -79,13 +86,15 @@ namespace Rovlem.Unity.UI
             if (skill.HasPlots)
             {
                 var farm = new FarmScene(game, skill);
-                if (farm.Available) Root.Add(farm.Root);
+                sceneShown = farm.Available;
+                if (sceneShown) Root.Add(farm.Root);
                 scene = farm;
             }
             else
             {
                 var work = new WorkScene(game, skill);
-                if (work.Available) Root.Add(work.Root);
+                sceneShown = work.Available;
+                if (sceneShown) Root.Add(work.Root);
                 scene = work;
             }
             // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
@@ -98,7 +107,7 @@ namespace Rovlem.Unity.UI
                 Root.Add(teaBox.Root);
             }
 
-            var scroll = new Carousel("panel-scroll");
+            var scroll = nodeScroll = new Carousel("panel-scroll");
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
             {
@@ -173,6 +182,25 @@ namespace Rovlem.Unity.UI
             return box;
         }
 
+        /// <summary>Portrait: the rank bar, foreman and tea box scroll with the nodes (above them), so on a phone the
+        /// list keeps its room under the header and the scene. Landscape puts them back above the list.</summary>
+        public override void SetPortrait(bool portrait)
+        {
+            var movable = new List<VisualElement>();
+            if (ranks.Available) movable.Add(ranks.Root);
+            if (foreman.Available) movable.Add(foreman.Root);
+            if (teaBox != null) movable.Add(teaBox.Root);
+            for (int i = 0; i < movable.Count; i++)
+            {
+                var el = movable[i];
+                el.RemoveFromHierarchy(); // so the index below is taken without it
+                if (portrait) { nodeScroll.Insert(i, el); continue; }
+                // Landscape order: header, about, ranks, scene, foreman, tea, list.
+                var before = el == ranks.Root && sceneShown ? scene.Root : nodeScroll;
+                Root.Insert(Root.IndexOf(before), el);
+            }
+        }
+
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
@@ -208,6 +236,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(boostText, boost);
                 Ui.Show(boostText, boost.Length > 0);
             }
+            RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
             bool anyQuest = false;
             foreach (var c in questCards)
@@ -222,6 +251,18 @@ namespace Rovlem.Unity.UI
             scene.Refresh();
             foreman.Refresh();
             ranks.Refresh();
+        }
+
+        /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>
+        void RefreshEta(SkillState ss)
+        {
+            double secs = game.XpRates.SecondsToLevel(ss);
+            double rate = game.XpRates.PerHour(skill.Id);
+            // Redraw only when the shown minute/second or the rate's 3 figures change.
+            long shown = secs < 0 ? -1 : secs >= 3600 ? (long)(secs / 60) : (long)secs;
+            if (!new Stamp().Add(shown).Add(Math.Round(rate, rate >= 1000 ? -2 : 0)).Changed(ref etaStamp)) return;
+            Ui.Show(etaText, secs >= 0);
+            if (secs >= 0) Ui.SetText(etaText, "Next level in " + Format.Duration(secs) + " · " + Format.Compact(rate) + " xp/h");
         }
 
         long UpgradeLevels()

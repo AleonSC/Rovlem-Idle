@@ -221,6 +221,7 @@ namespace Rovlem
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).
             State.History.Tick(dt, State, Content);
+            XpRates.Tick(dt);
             sinceAchievementCheck += dt;
             if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); }
         }
@@ -310,6 +311,9 @@ namespace Rovlem
             return pet != null && State.Pets.ContainsKey(pet.Id) ? 1 + pet.XpBonus : 1;
         }
 
+        /// <summary>Recent XP per hour per skill (not saved): the skill page's time to the next level.</summary>
+        public readonly XpRate XpRates = new XpRate();
+
         public void AddXp(string skillId, double amount)
         {
             if (amount <= 0) return;
@@ -336,6 +340,7 @@ namespace Rovlem
             int before = s.Level;
             s.Xp += amount;
             State.Stats.Add(Stat.SkillXp(skillId), amount);
+            XpRates.Add(skillId, amount);
             int after = s.Level;
             if (after > before && LevelUp != null) LevelUp(skillId, after);
         }

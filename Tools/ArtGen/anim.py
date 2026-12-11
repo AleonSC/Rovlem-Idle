@@ -179,7 +179,8 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634",
          "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_geode": "#4f7fd8",
-         "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a"}
+         "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
+         **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
 
 def rock_clips(rock_id):
@@ -726,7 +727,7 @@ SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove", "wheel
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone, t) for w in TOTEM_LOGS for bone in (False, True) for t in artgen.TOTEM_TIERS]
-               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_sapphire_ring"]
+               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
