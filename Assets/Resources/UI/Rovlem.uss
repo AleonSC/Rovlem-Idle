@@ -865,7 +865,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     font-size: 13px; -unity-font-style: bold; color: var(--text);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
 }
-.item-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
+/* Top/left padding: hovered or picked tiles scale up (up to 1.08), and the carousel clips at its edge. */
+.item-grid { flex-direction: row; flex-wrap: wrap; padding: 4px 0 20px 4px; }
 .item-tile {
     width: 80px; height: 80px; margin: 0 8px 8px 0;
     border-radius: 10px; border-width: 1px; border-color: var(--border);
@@ -2835,9 +2836,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .reaper-keep-name { flex-grow: 1; }
 
 /* Bank: Equip's set and loadout picker */
-.bank-equip-sets { height: 40px; flex-shrink: 0; margin: 10px 0 0 0; }
+.bank-equip-sets { height: 46px; flex-shrink: 0; margin: 10px 0 0 0; }
 .bank-equip-sets > * > .bank-file-row, .bank-equip-sets .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
-.bank-equip-sets .chip { flex-shrink: 0; white-space: nowrap; flex-direction: row; align-items: center; }
+.bank-equip-sets .chip { flex-shrink: 0; margin-bottom: 0; white-space: nowrap; flex-direction: row; align-items: center; }
 .bank-equip-set.worn { border-color: var(--gold-dark); }
 .bank-equip-set.worn .chip-label { -unity-font-style: bold; }
 .bank-equip-set.selected { border-color: var(--gold); }
