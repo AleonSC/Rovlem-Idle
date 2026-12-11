@@ -154,9 +154,11 @@ namespace Rovlem.Unity.UI
                 chip.RegisterCallback<ClickEvent>(e => SelectSkill(sid));
                 skillChips.Add(chip);
             }
-            upgradesView.Add(skillChips);
+            // One sideways-scrolling row in both layouts, so the chips never wrap and push the strips down.
             skillScroll = new Carousel("shop-skill-scroll");
             skillScroll.SetHorizontal(true);
+            skillScroll.Add(skillChips);
+            upgradesView.Add(skillScroll);
             var scroll = new Carousel("panel-scroll", "shop-main");
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
@@ -302,26 +304,22 @@ namespace Rovlem.Unity.UI
             {
                 bool on = (string)c.userData == id;
                 c.EnableInClassList("selected", on);
-                if (on && portrait) skillScroll.ScrollIntoView(c);
+                if (on) skillScroll.ScrollIntoView(c);
             }
         }
 
-        /// <summary>Portrait: the skill chips sit in a one-row sideways carousel. Landscape: they wrap.</summary>
+        /// <summary>Portrait: the sell sort chips sit in a one-row sideways carousel. Landscape: they wrap.</summary>
         public override void SetPortrait(bool p)
         {
             if (p == portrait) return;
             portrait = p;
             if (p)
             {
-                skillScroll.Add(skillChips);
-                upgradesView.Insert(0, skillScroll);
                 sellSortScroll.Add(sellSortRow);
                 sellView.Insert(1, sellSortScroll);
             }
             else
             {
-                upgradesView.Insert(0, skillChips);
-                skillScroll.RemoveFromHierarchy();
                 sellView.Insert(1, sellSortRow);
                 sellSortScroll.RemoveFromHierarchy();
             }

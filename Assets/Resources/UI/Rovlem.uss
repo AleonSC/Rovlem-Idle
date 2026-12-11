@@ -1520,7 +1520,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tab-label { font-size: 20px; -unity-font-style: bold; color: var(--text); }
 .shop-tab-sub { font-size: 13px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
-/* Portrait: the skill chips are one sideways-scrolling row (ShopPanel.SetPortrait), not three wrapped rows. */
+/* The skill chips are one sideways-scrolling row, not wrapped rows. */
 /* flex-grow 0: .carousel grows by default, which made this row eat half the screen with the chips floating mid-gap. */
 .shop-skill-scroll { height: 44px; flex-grow: 0; flex-shrink: 0; margin: 0 0 8px 0; }
 .shop-skill-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
