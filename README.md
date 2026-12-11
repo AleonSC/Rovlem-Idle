@@ -189,7 +189,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   saved.
 - **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
   - **Totems** (10 logs + feathers or bones, one recipe pair per log): a feather totem boosts all skilling XP, a bone
-    totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 100 to 250 successful actions or kills.
+    totem all combat XP, by +1% (normal logs) to +4% (elderwood) for 100 to 250 successful actions or kills. Tiers II-V
+    (`totem_oak_3`) are carved from the tier below plus more logs and feathers/bones (sapphires at IV and V); bonus =
+    base × tier (elderwood V: +20%), charges +25% a tier, Crafting level at least 20 / 40 / 60 / 80 (`Totems.TierLevel`).
     The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
     picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
     `State.TotemStacks` the count and charges. The bank keeps a placeholder slot if that item's placeholder is on. The same

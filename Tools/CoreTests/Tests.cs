@@ -129,6 +129,7 @@ static class Tests
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
         Run("Totems: v9 active totems become pockets", PocketMigration);
+        Run("Totems: tiers I-V, each carved from the one below", TotemTierRules);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
@@ -4026,6 +4027,46 @@ static class Tests
             "report says where the foreman worked and what they brought");
     }
 
+    static void TotemTierRules()
+    {
+        var crafting = content.Skill("crafting");
+        foreach (var wood in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
+            foreach (var kind in Totems.Kinds)
+            {
+                var first = content.Item(Totems.ItemId(kind, wood, 1)).Totem;
+                Check(first.Tier == 1 && first.XpBonus <= 0.04 + 1e-9, wood + " tier I is small: " + first.XpBonus);
+                int lastLvl = 0;
+                for (int tier = 1; tier <= Totems.MaxTier; tier++)
+                {
+                    string id = Totems.ItemId(kind, wood, tier);
+                    var it = content.Item(id);
+                    Check(it != null && it.Totem != null && it.Totem.Kind == kind && it.Totem.Tier == tier, id + " exists");
+                    Check(Math.Abs(it.Totem.XpBonus - first.XpBonus * tier) < 1e-9, id + " bonus = base x tier");
+                    Check(it.Totem.Charges >= first.Charges, id + " charges never drop");
+                    NodeDef node = null;
+                    foreach (var n in crafting.Nodes) if (n.Id == "craft_" + id) node = n;
+                    Check(node != null && node.Outputs[0].ItemId == id, id + " has a recipe");
+                    Check(node.LevelRequired >= Totems.TierLevel(tier) && node.LevelRequired >= lastLvl, id + " level " + node.LevelRequired);
+                    lastLvl = node.LevelRequired;
+                    bool takesBelow = false;
+                    foreach (var inp in node.Inputs) if (inp.ItemId == Totems.ItemId(kind, wood, tier - 1)) takesBelow = true;
+                    Check(takesBelow == (tier > 1), id + " is carved from the tier below");
+                }
+            }
+        Check(content.Item("totem_elderwood_5").Totem.XpBonus == 0.2, "top totem keeps +20%");
+        Check(content.Item("totem_oak_3").Name == "Oak Totem III", "tier in the name");
+        // A tier upgrade uses up the totem below.
+        var g = NewGame();
+        string why;
+        g.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
+        g.State.Bank.Add("totem_normal", 1);
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("feather", 5);
+        Check(g.StartSkill("crafting", "craft_totem_normal_2", out why), "start upgrade: " + why);
+        g.Tick(10);
+        Check(g.State.Bank.Count("totem_normal_2") == 1 && g.State.Bank.Count("totem_normal") == 0, "upgraded: " + g.State.Bank.Count("totem_normal_2"));
+    }
+
     static void TotemRules()
     {
         var g = NewGame();
@@ -4061,7 +4102,7 @@ static class Tests
         Check(g.Equip("totem_oak") && p.Count == 3 && p.Charges == def.Charges - 10, "same totem stacks");
         // Pocket 1 goes first; pocket 2 waits.
         Check(g.Equip("totem_normal", P1, out why) && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P1, "pocket 1 first");
-        Check(Totems.Bonus(content, g.State, "mining") == 0.05, "its bonus counts");
+        Check(Totems.Bonus(content, g.State, "mining") == 0.01, "its bonus counts");
         // A different totem swaps the old stack out; the started one is used up.
         g.Tick(3); // one chop on the normal totem
         Check(g.Equip("bone_totem_normal", P1, out why) && g.State.Bank.Count("totem_normal") == 2 && Gear.Worn(g.State, P1) == "bone_totem_normal", "swap: 2 of 3 back");
@@ -4090,7 +4131,7 @@ static class Tests
         Check(pg.Equip("lucky_pebble", P2, out why) && pg.State.Bank.Count("totem_normal") == 2 && !pg.State.TotemStacks.ContainsKey(P2), "gear swaps a totem stack out whole: " + why);
         // Combat totem: spent per kill, boosts combat XP only.
         Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
-        Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.05 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
+        Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.01 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
         g.StartCombat("chicken", out why);
         g.Tick(300);
         double kills = g.State.Stats.Get(Stat.Kills("chicken"));
