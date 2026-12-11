@@ -131,8 +131,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and Combat (one set for every
     style), keeps its own gear in 3 loadouts. Starting an action puts on its skill's set in that set's active loadout
     (`Game.WearGearSet`, from `SetAction`; `StartCombat` does it before the ammo check, since the weapon picks the
-    style): what you wear goes back to the bank, the loadout comes out of it. A set used for the first time starts as a
-    copy of what you wear. The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
+    style): what you wear goes back to the bank, the loadout comes out of it. A skill set used for the first time starts
+    empty (Combat, made in old saves, copies what you wear). The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
     in `Equip`/`Unequip`); a piece no longer in the bank when a loadout goes on is dropped from it and toasted. The Gear
     window opens on the worn set and has a chip per set and per loadout: on the worn loadout Equip moves gear, on any
     other it only saves the item (`SetLoadoutItem`). `Game.PreviewGearSet` runs read-only code as if a set were worn:

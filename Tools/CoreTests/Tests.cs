@@ -3235,11 +3235,12 @@ static class Tests
         g.Equip("bronze_sword");
         g.Equip("bronze_helmet");
         g.Equip("totem_normal");
-        // First time in a skill: its set starts as a copy of what you wear.
+        // First time in a skill: its set starts empty (pockets stay).
         Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
-        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "new set copies worn gear");
-        g.Unequip(EquipSlot.Weapon);
-        Check(g.State.Bank.Count("bronze_sword") == 1, "sword back in the bank");
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == null
+            && g.State.Bank.Count("bronze_sword") == 1, "new skill set starts empty");
+        Check(Gear.Worn(g.State, EquipSlot.Pocket) == "totem_normal", "pockets kept");
+        g.Equip("bronze_helmet");
         // Combat brings its own loadout back, sword included.
         int sw = 0; g.GearSetWorn += (k, m) => sw++;
         Check(g.StartCombat("chicken", out why), "fight: " + why);
@@ -3251,9 +3252,9 @@ static class Tests
         Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "woodcutting set on");
         g.StartSkill("woodcutting", "tree_normal", out why);
         Check(sw == 2, "no switch within a skill: " + sw);
-        // Thieving gets its own (copy of woodcutting's); combat still has the sword.
+        // Thieving gets its own (empty); combat still has the sword.
         g.StartSkill("thieving", content.Skill("thieving").Nodes[0].Id, out why);
-        Check(g.WornGearSet == "thieving" && Gear.Worn(g.State, EquipSlot.Weapon) == null, "thieving set: " + why);
+        Check(g.WornGearSet == "thieving" && Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == null, "thieving set: " + why);
         // A piece gone from the bank is dropped from the loadout and reported.
         g.SellItem("bronze_sword", 1);
         List<string> missing = null;

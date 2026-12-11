@@ -13,15 +13,17 @@ namespace Rovlem
         /// <summary>The set you wear now (<see cref="GearSets.Combat"/> or a skill id).</summary>
         public string WornGearSet { get { return State.GearSetWorn; } }
 
-        /// <summary>A set's saved loadouts. A set made the first time is a copy of what you wear in loadout 1.</summary>
+        /// <summary>A set's saved loadouts. A new skill set starts empty; a new Combat set (old saves) copies what you
+        /// wear into loadout 1, so a fight never starts empty-handed.</summary>
         public GearSet GearSet(string key)
         {
             GearSet set;
             if (!State.GearSets.TryGetValue(key, out set))
             {
                 set = new GearSet();
-                foreach (var kv in GearSets.WornLoadout(State))
-                    if (Outfits.WrongSet(Content, kv.Value, key) == null) set.Presets[0][kv.Key] = kv.Value;
+                if (key == GearSets.Combat)
+                    foreach (var kv in GearSets.WornLoadout(State))
+                        if (Outfits.WrongSet(Content, kv.Value, key) == null) set.Presets[0][kv.Key] = kv.Value;
                 State.GearSets[key] = set;
             }
             return set;
