@@ -22,7 +22,7 @@ static class Balance
         Combat();
         Styles();
         Bot("All-rounder: trains its lowest skill on its best node; every 30 min sells what isn't food, gear or its 1000-a-piece stock of materials and buys any upgrade it can", hours, Rounder, null, 1800);
-        Bot("Thief: only thieving, best NPC; sells every 10 min; buys thieving upgrades", hours, g => Only(g, "thieving"), "thieving", 600);
+        Bot("Thief: only thieving, best NPC, drinks the best tea brewable at its Thieving level (handed out, cost shown below); sells every 10 min; buys thieving upgrades", hours, Thief, "thieving", 600);
         Bot("Woodcutter: only woodcutting, best tree; sells its logs every 10 min; buys woodcutting upgrades", hours, g => Only(g, "woodcutting"), "woodcutting", 600);
         Bot("Miner-smith: mines for its best bar, smelts it, sells the bars every 10 min; buys mining and smithing upgrades", hours, MinerSmith, "mining,smithing", 600);
         Bot("Fighter: fights the toughest open monster at or under its best style level, wears the best gear it finds, fishes and cooks when short of food; buys melee upgrades", hours, Fighter, "melee,hitpoints", 1800);
@@ -251,6 +251,34 @@ static class Balance
         if (best != null) g.StartSkill(s.Id, best.Id, out why);
     }
 
+    /// <summary>Teas handed to the Thief (itemId -> count), so the summary can show what it drank and their worth.</summary>
+    static readonly Dictionary<string, long> teaGiven = new Dictionary<string, long>();
+
+    /// <summary>
+    /// Thieves at its best NPC with the best tea whose brew level is at or under its Thieving level (one tea per tier
+    /// of marks). Brewing it is left to other skills: the tea is handed out, like the combat table's food.
+    /// </summary>
+    static void Thief(Game g)
+    {
+        var cooking = c.Skill("cooking");
+        int lvl = g.State.Level("thieving");
+        var tea = c.ItemList.Where(it => it.Stature > 0)
+            .Where(it => { var n = cooking.Nodes.FirstOrDefault(k => k.Id == "brew_" + it.Id); return n != null && n.LevelRequired <= lvl; })
+            .OrderByDescending(it => it.Stature).FirstOrDefault();
+        if (tea != null)
+        {
+            const long Stock = 1000;
+            long have = g.State.Bank.Count(tea.Id);
+            if (have < Stock)
+            {
+                g.State.Bank.Add(tea.Id, Stock - have);
+                long n; teaGiven.TryGetValue(tea.Id, out n); teaGiven[tea.Id] = n + Stock - have;
+            }
+            g.SetTea(tea.Id);
+        }
+        Only(g, "thieving");
+    }
+
     /// <summary>Smelts its best bar while it has the ores for 200 of them, else mines whichever ore it is shortest of.</summary>
     static void MinerSmith(Game g)
     {
@@ -317,7 +345,7 @@ static class Balance
         // "Sell all" sells everything unlocked. Everyone keeps food and gear; the all-rounder and the fighter also
         // keep materials (they use them), while single-skill bots sell what they make.
         foreach (var it in c.ItemList)
-            if (it.Heal > 0 || it.Equip != null || ((pick == Rounder || pick == Fighter) && g.IsMaterial(it.Id))
+            if (it.Heal > 0 || it.Stature > 0 || it.Equip != null || ((pick == Rounder || pick == Fighter) && g.IsMaterial(it.Id))
                 || (pick == MinerSmith && OreNode(it.Id) != null)) g.SetLocked(it.Id, true);
         Console.WriteLine("{0,4} {1,6} {2,9} {3,9} {4,4}  {5}", "hour", "total", "earned", "coins", "upg", "levels");
         long earned = 0;
@@ -332,7 +360,7 @@ static class Balance
                 earned += g.SellAllUnlocked();
                 // Kept materials: sell what is over a working stock, as a player would.
                 foreach (var it in c.ItemList)
-                    if (it.Heal <= 0 && it.Equip == null && g.State.LockedItems.Contains(it.Id) && g.State.Bank.Count(it.Id) > KeepStock)
+                    if (it.Heal <= 0 && it.Stature <= 0 && it.Equip == null && g.State.LockedItems.Contains(it.Id) && g.State.Bank.Count(it.Id) > KeepStock)
                     {
                         g.SetLocked(it.Id, false);
                         earned += g.SellItem(it.Id, g.State.Bank.Count(it.Id) - KeepStock);
@@ -376,6 +404,19 @@ static class Balance
         double kills = g.State.Stats.SumPrefix("combat.kills.");
         Console.WriteLine("achievements: {0}/{1}, knocked out: {2}, caught: {3}, kills: {4}, deaths: {5}", g.State.Achievements.Count, c.AchievementList.Count,
             g.State.Stats.Get(Stat.KnockedOut), g.State.Stats.Get(Stat.SkillFails("thieving")), kills, g.State.Stats.Get(Stat.Deaths));
+        if (pick == Thief)
+        {
+            long value = 0;
+            var drunk = new List<string>();
+            foreach (var kv in teaGiven)
+            {
+                long used = kv.Value - g.State.Bank.Count(kv.Key);
+                value += used * c.Item(kv.Key).SellValue;
+                drunk.Add(c.Item(kv.Key).Name + " x" + used);
+            }
+            Console.WriteLine("tea drunk: {0} ({1}), worth {2} at sell value (not taken off 'earned')", g.State.Stats.Get(Stat.TeaDrunk),
+                drunk.Count == 0 ? "none" : string.Join(", ", drunk.ToArray()), Format.Compact(value));
+        }
         Console.WriteLine();
     }
 }
