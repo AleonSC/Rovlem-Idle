@@ -50,6 +50,7 @@ namespace Rovlem.Unity.UI
         readonly List<Tile> tiles = new List<Tile>();
         readonly VisualElement detail;
         readonly VisualElement gainLane;
+        readonly VisualElement side; // the selected upgrade's column, right of the tabs and the strips (upgrades only)
         readonly VisualElement portraitGainLane; // portrait: in the header, clear of the tiles and the Buy row
         string selectedId;
         readonly System.Action<string, long> onBank;
@@ -132,7 +133,12 @@ namespace Rovlem.Unity.UI
             sellNew = NewCount(sellTab);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
-            Root.Add(tabs);
+            // Tabs, chips and strips share the left column, so they're all one width; the detail column sits beside them.
+            var body = Ui.Div("shop-body");
+            var left = Ui.Div("shop-left");
+            left.Add(tabs);
+            body.Add(left);
+            Root.Add(body);
 
             // ---- Upgrades ----
             upgradesView = Ui.Div("shop-view");
@@ -151,22 +157,20 @@ namespace Rovlem.Unity.UI
             upgradesView.Add(skillChips);
             skillScroll = new Carousel("shop-skill-scroll");
             skillScroll.SetHorizontal(true);
-            // Tiles on the left, the selected upgrade in a column on the right (as the bank's item detail).
-            var split = Ui.Div("shop-split");
             var scroll = new Carousel("panel-scroll", "shop-main");
             upgradeBody = Ui.Div("upgrade-body");
             scroll.Add(upgradeBody);
-            split.Add(scroll);
-            // The selected upgrade, then a lane under it for the item pop-ups so they don't cover the strips.
-            var side = Ui.Div("shop-side");
+            upgradesView.Add(scroll);
+            // The selected upgrade (as the bank's item detail), then a lane under it for the item pop-ups so they don't
+            // cover the strips.
+            side = Ui.Div("shop-side");
             detail = Ui.Div("card", "shop-detail");
             side.Add(detail);
             gainLane = Ui.Div("shop-gain-lane");
             gainLane.pickingMode = PickingMode.Ignore;
             side.Add(gainLane);
-            split.Add(side);
-            upgradesView.Add(split);
-            Root.Add(upgradesView);
+            body.Add(side);
+            left.Add(upgradesView);
 
             // ---- Sell ----
             sellView = Ui.Div("shop-view");
@@ -196,7 +200,7 @@ namespace Rovlem.Unity.UI
             sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
             sellScroll.Add(sellList);
             sellView.Add(sellScroll);
-            Root.Add(sellView);
+            left.Add(sellView);
 
             SetTab(false);
         }
@@ -283,6 +287,7 @@ namespace Rovlem.Unity.UI
             sellTab.EnableInClassList("selected", sell);
             Ui.Show(upgradesView, !sell);
             Ui.Show(sellView, sell);
+            Ui.Show(side, !sell);
             sellDirty = true;
             confirmUntil = -1;
             upgradeStamp = 0;
