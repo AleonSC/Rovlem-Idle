@@ -37,7 +37,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
 | `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Rovlem.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` and `FarmScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`) and `AchievementFx`. `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
-| `Assets/Resources/UI/` | `Rovlem.uss` (all styles and the palette), `RovlemTheme.tss` (default control theme). |
+| `Assets/Resources/UI/` | `Rovlem.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `RovlemTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `WebGLBuild` (browser build for CI). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
 | `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
@@ -420,7 +420,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   Monster cards use it too: your attack speed (`CombatFormulas.AttackSeconds`), `CombatFormulas.XpPerKill`, and it fills as the current kill progresses
   (no level badge: monsters have no level requirement).
 - Style: modern medieval fantasy. Dark stone panels, parchment text, gold accents, rounded cards. The palette lives
-  only in USS (variables at the top of `Rovlem.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
+  only in USS (variables in `Styles/palette.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class
@@ -447,7 +447,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 - Cosmetics (sidebar → Appearance, `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
-  USS class, so the look lives in `Rovlem.uss`: a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
+  USS class, so the look lives in USS (`Styles/cosmetics.uss`): a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
   a **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
   **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
   Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
@@ -541,8 +541,8 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
   Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; Thrift/Surplus share
   `Upgrades/thrift` and `Upgrades/surplus`. Scene workers are `LOOKS` in `anim.py` and `WorkScene.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
-- **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in `Rovlem.uss`
-  ("Cosmetics"): a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
+- **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
+  `Styles/cosmetics.uss`: a theme sets the palette variables it changes; a frame needs `.frame_x .card, .frame-swatch.frame_x`.
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
 - **Cosmetic slot** (e.g. fonts, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
   (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview` (and a preview

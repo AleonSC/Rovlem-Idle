@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Builds the UI Toolkit document at runtime (no scene or asset setup needed), switches between
     /// the profile screen and the game screen, and flips the layout to portrait on tall screens.
-    /// Styles: Resources/UI/Rovlem.uss. Theme: Resources/UI/RovlemTheme.tss.
+    /// Styles: Resources/UI/Rovlem.uss (imports Styles/*.uss). Theme: Resources/UI/RovlemTheme.tss.
     /// </summary>
     public sealed class UiRoot : MonoBehaviour
     {

@@ -1,0 +1,257 @@
+/* ---------------- Content panels ---------------- */
+
+.content { flex-grow: 1; padding: 20px 24px 0 24px; }
+.panel { flex-grow: 1; }
+.panel-scroll { flex-grow: 1; }
+.panel-header { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.header-col { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+/* Pixel-art sprites (Art.cs). 32x32 art shown at 32/64/96 px; sizes are set in code. */
+.sprite { flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; align-items: center; justify-content: center; }
+.sprite-missing { border-radius: 8px; background-color: var(--panel-3); }
+.sprite-initials { font-size: 14px; -unity-font-style: bold; color: var(--text-faint); }
+.badge {
+    width: 72px; height: 72px; border-radius: 12px;
+    background-color: var(--well);
+    border-width: 1px; border-color: var(--border); border-bottom-width: 3px;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.level-pill {
+    margin-left: 12px; padding: 2px 10px;
+    border-radius: 10px;
+    background-color: var(--panel-3); border-width: 1px; border-color: var(--gold-dark);
+    color: var(--gold-bright); font-size: 13px; -unity-font-style: bold;
+}
+
+/* Work scene (WorkScene.cs): 48px frames at 3x over a tiled 128x48 background at 3x. */
+.work-scene {
+    height: 144px; margin-bottom: 12px;
+    border-radius: 10px; border-width: 1px; border-color: var(--border);
+    overflow: hidden;
+    background-color: var(--scene-sky);
+}
+.scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
+/* One 128x48 background at the scene's 3x scale (WorkScene.MainScale). */
+.scene-bg-tile { width: 384px; height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
+/* Lanes spread across the full strip with equal gaps (WorkScene.PlaceLanes). */
+.scene-stage { position: absolute; left: 12px; right: 12px; bottom: 0; height: 144px; }
+.scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.scene-popup {
+    position: absolute; top: 40px;
+    flex-direction: row; align-items: center;
+    transition-property: translate, opacity; transition-duration: 0.9s; transition-timing-function: ease-out;
+}
+.scene-popup-rise { translate: 0 -44px; opacity: 0; }
+.scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
+.scene-caption {
+    position: absolute; right: 12px; top: 8px;
+    padding: 3px 10px; border-radius: 8px;
+    background-color: var(--scrim-panel);
+    font-size: 12px; color: var(--text);
+}
+.work-scene:hover { border-color: var(--gold-dark); }
+/* Level-up burst on the player (WorkScene.OnLevelUp). The player's centre is (72, 72) in the main lane. */
+.level-flash {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--gold-bright); opacity: 0.3;
+    transition-property: opacity; transition-duration: 0.55s; transition-timing-function: ease-out;
+}
+.level-flash-out { opacity: 0; }
+.level-ring {
+    position: absolute; left: 72px; top: 72px; width: 0; height: 0; translate: -50% -50%;
+    border-width: 3px; border-color: var(--gold-bright); border-radius: 110px;
+    transition-property: width, height, opacity; transition-duration: 0.6s; transition-timing-function: ease-out;
+}
+.level-ring-go { width: 220px; height: 220px; opacity: 0; }
+.level-spark {
+    position: absolute; left: 69px; top: 69px; width: 6px; height: 6px; background-color: var(--gold-bright);
+    transition-property: translate, opacity; transition-duration: 0.6s, 0.6s; transition-timing-function: ease-out-cubic, ease-in;
+}
+.level-spark-go { opacity: 0; }
+.level-pop {
+    position: absolute; left: 0; top: 2px; width: 144px; -unity-text-align: middle-center;
+    font-size: 20px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
+    text-shadow: 0 2px 0 var(--brand-shadow);
+    transition-property: translate, opacity; transition-duration: 1.6s, 0.6s; transition-delay: 0s, 1s; transition-timing-function: ease-out;
+}
+.level-pop-rise { translate: 0 -34px; opacity: 0; }
+/* The skill's pet beside the player (WorkScene.SyncPet): a 32px sprite at 2x, turned to face the work, in the empty
+   space left of the player frame. Its hop is set in code (translate). */
+.scene-pet { position: absolute; left: -34px; bottom: 2px; width: 64px; height: 64px; scale: -1 1; }
+/* Pet found / skill achievement banner across the top of the scene (WorkScene.Banner). */
+.scene-banner {
+    position: absolute; left: 50%; top: 10px; translate: -50% 0;
+    flex-direction: row; align-items: center; padding: 6px 14px 6px 8px; border-radius: 10px; border-width: 2px;
+    background-color: var(--scrim-panel); border-color: var(--gold);
+    transition-property: translate, opacity; transition-duration: 1.2s, 0.8s; transition-delay: 1.8s, 2.2s; transition-timing-function: ease-in;
+}
+.scene-banner-rise { translate: -50% -30px; opacity: 0; }
+.scene-banner-pet { border-color: var(--pet); }
+.scene-banner-icon { width: 40px; height: 40px; margin-right: 8px; }
+.scene-banner-text { flex-direction: column; }
+.scene-banner-head { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); }
+.scene-banner-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
+.scene-banner-pet .scene-banner-name { color: var(--pet); }
+
+.portrait .scene-stage { left: 4px; right: 4px; }
+.portrait .scene-caption { left: 8px; right: auto; }
+
+.card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
+
+/* Skill page "About" box: folds open on click. */
+.about-box { margin-bottom: 10px; border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel); }
+.about-head { padding: 6px 10px; align-items: center; }
+.about-head:hover { background-color: var(--panel-hover); }
+.about-caret { margin-right: 8px; }
+.about-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; }
+.about-text { display: none; padding: 0 12px 10px 28px; font-size: 13px; color: var(--text); white-space: normal; }
+.about-box.open .about-text { display: flex; }
+.about-box.open .about-caret { rotate: 90deg; }
+
+/* Folding group of node cards (smithing: one per metal) */
+.node-group { margin-bottom: 10px; }
+.node-group-head {
+    align-items: center; margin: 0 14px 10px 0; padding: 7px 10px;
+    background-color: var(--well);
+    border-width: 1px; border-color: var(--border); border-radius: 6px;
+}
+.node-group-head:hover { background-color: var(--panel-hover); }
+.node-group-head > .icon-small { margin-right: 6px; flex-shrink: 0; }
+.node-group-caret { margin-right: 8px; }
+.node-group-title { font-size: 14px; color: var(--gold); letter-spacing: 1px; -unity-font-style: bold; }
+.node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+.node-group-grid { display: none; padding-bottom: 4px; }
+.node-group.open .node-group-grid { display: flex; }
+.node-group.open .node-group-caret { rotate: 90deg; }
+.node-group.active .node-group-head { border-color: var(--gold); }
+.node-group.locked .node-group-title { color: var(--text-dim); }
+
+/* Node cards */
+.node-card {
+    width: 230px; margin: 0 14px 14px 0; padding: 0;
+    overflow: hidden;
+    transition-property: scale, border-color, background-color;
+    transition-duration: 0.12s;
+}
+.node-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+.node-card.active { border-color: var(--gold); background-color: var(--panel-active); }
+.node-card.pulse { scale: 0.97 0.97; }
+.node-card.locked { opacity: 0.5; }
+.node-card.foreman { border-color: var(--gold-dark); }
+.node-card.foreman .node-status { color: var(--text-dim); }
+/* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */
+.node-card.ripe { border-color: var(--good); }
+.node-card.ripe .node-status { color: var(--good); }
+.node-card.short .node-needs { border-color: var(--danger); }
+.node-art {
+    height: 112px;
+    background-color: var(--well);
+    border-bottom-width: 3px;
+    align-items: center; justify-content: center;
+}
+.node-sprite {
+    transform-origin: center bottom;
+    transition-property: rotate, scale; transition-duration: 0.08s; transition-timing-function: ease-out;
+}
+.node-sprite.chop { rotate: -6deg; scale: 1.06 0.95; }
+.node-card.locked .node-sprite { opacity: 0.6; }
+.node-status { position: absolute; bottom: 6px; right: 10px; font-size: 10px; letter-spacing: 1px; color: var(--gold-bright); -unity-font-style: bold; }
+.node-body { padding: 10px 12px 14px 12px; }
+.node-title { font-size: 16px; -unity-font-style: bold; margin-bottom: 2px; }
+.card-title { font-size: 15px; -unity-font-style: bold; margin-bottom: 2px; }
+/* Needs box (inputs), collapsible like Loot and open by default; between the time / xp box and the Loot header. */
+.node-needs {
+    margin-top: 6px; background-color: var(--bg-deep);
+    border-width: 1px; border-color: var(--border); border-radius: 5px;
+}
+.node-needs-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
+.node-needs.open .node-needs-list { display: flex; }
+.node-needs.open .loot-caret { rotate: 90deg; }
+.node-need { align-items: center; justify-content: center; }
+.node-need > .icon-small { margin-right: 4px; flex-shrink: 0; }
+.node-need-count { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-right: 4px; }
+.node-need-name { font-size: 12px; flex-shrink: 1; white-space: normal; }
+.node-need-have { font-size: 11px; color: var(--good); margin-left: 4px; }
+.node-need-have.short { color: var(--danger-bright); }
+/* Spell picker (Combat panel, Magic style): a chip per spell; the one in use has a gold edge, locked ones are dim. */
+.spell-row { margin-top: 6px; }
+.spell-pick { flex-wrap: wrap; }
+.spell-chip { align-items: center; }
+.spell-chip.picked { border-color: var(--gold); }
+.spell-chip.locked { opacity: 0.45; }
+.spell-chip > .icon-small { margin-right: 4px; flex-shrink: 0; }
+.spell-chip-name { font-size: 11px; -unity-font-style: bold; color: var(--text); }
+.spell-chip-casts { font-size: 10px; color: var(--text-dim); }
+.spell-chip-casts.short { color: var(--danger-bright); }
+/* Material picker (Inscription's bark): a chip per option; the one in use has a gold edge. */
+.material-pick { flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.material-chip {
+    align-items: center; padding: 1px 4px; margin: 2px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
+}
+.material-chip:hover { background-color: var(--panel-hover); }
+.material-chip.picked { border-color: var(--gold); background-color: var(--panel-hover); }
+.material-chip > .icon-small { margin-right: 2px; flex-shrink: 0; }
+.material-chip-yield { font-size: 11px; -unity-font-style: bold; color: var(--gold); }
+.material-chip .node-need-have { margin-left: 2px; }
+/* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
+.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
+.loot-head { align-items: center; justify-content: center; padding: 4px 6px; }
+.loot-head:hover { background-color: var(--panel-hover); }
+.loot-title { font-size: 12px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
+.loot-caret { font-size: 12px; color: var(--gold); transition-property: rotate; transition-duration: 0.12s; }
+.loot-table.open .loot-caret { rotate: 90deg; }
+.loot-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
+.loot-table.open .loot-list { display: flex; }
+.loot-row { align-items: center; min-height: 30px; padding: 2px 0; }
+.loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
+.loot-name { font-size: 12px; flex-shrink: 1; }
+.loot-info { font-size: 11px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
+.mastery-bar { height: 22px; margin-top: 8px; border-radius: 5px; }
+.mastery-bar > .bar-fill { opacity: 0.45; }
+.mastery-bar:hover { border-color: var(--steel-light); }
+.mastery-bar:hover .mastery-tree-btn { opacity: 1; scale: 1.15 1.15; }
+.mastery-row {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    justify-content: center; align-items: center;
+}
+.mastery-bar .mastery-text { font-size: 14px; color: var(--steel-light); margin-right: 5px; }
+/* Thieving: success / max hit box, styled like the ActionTimer box above it. */
+.theft-stats {
+    height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 5px;
+}
+.theft-stat { flex-direction: row; align-items: center; }
+.theft-sep { font-size: 11px; color: var(--text-faint); margin: 0 5px; }
+.theft-icon { width: 14px; height: 14px; margin-right: 4px; }
+.theft-success { font-size: 11px; -unity-font-style: bold; color: var(--good); }
+.theft-hit { font-size: 11px; -unity-font-style: bold; color: var(--danger-bright); }
+.mastery-text { font-size: 11px; color: var(--steel); -unity-font-style: bold; }
+.mastery-tree-btn { width: 14px; height: 18px; opacity: 0.75; transition-property: opacity, scale; transition-duration: 0.1s; }
+.mastery-tree-btn:hover { opacity: 1; scale: 1.15 1.15; }
+/* Fold button (top-right of the art) and the folded card: one row of small art, name and time / xp. */
+.node-fold {
+    position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
+    align-items: center; justify-content: center;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-light); border-radius: 6px;
+}
+.node-fold:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
+.node-fold-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
+.node-card.folded { flex-direction: row; align-items: center; align-self: flex-start; } /* not stretched to its row's tallest card */
+.node-card.folded .node-fold { position: relative; top: 0; right: 0; margin-right: 8px; flex-shrink: 0; }
+.node-card.folded .node-fold-icon { rotate: 180deg; }
+.node-card.folded .node-art {
+    width: 48px; height: 48px; margin: 6px; flex-shrink: 0;
+    border-bottom-width: 2px; border-radius: 6px;
+}
+.node-card.folded .level-badge { left: 1px; top: 1px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
+.node-card.folded .node-body { flex-grow: 1; flex-shrink: 1; padding: 6px 8px 6px 0; }
+.node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
+.node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
+.node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
+.node-card.folded .mastery-bar { display: none; }
+
+.node-card .lock-text {
+    position: absolute; left: 0; right: 0; top: 36px;
+    -unity-text-align: middle-center;
+    font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
+}
