@@ -193,10 +193,12 @@ namespace Rovlem.Unity.UI
                 sellSortRow.Add(chip);
             }
             HoverCard.Hint(sellSortRow, "Found: the order you first got them. Total: what the whole stack sells for. Price: what one sells for.");
-            sellView.Add(sellSortRow);
-            MarkSellSort();
+            // One sideways-scrolling row in both layouts, as the skill chips.
             sellSortScroll = new Carousel("sell-sort-scroll");
             sellSortScroll.SetHorizontal(true);
+            sellSortScroll.Add(sellSortRow);
+            sellView.Add(sellSortScroll);
+            MarkSellSort();
             var sellScroll = new Carousel("panel-scroll");
             sellList = Ui.Div("sell-list");
             sellRows = new KeyedRows<SellRow>(sellList, id => MakeRow(game.Content.Item(id)), r => r.Root);
@@ -308,21 +310,10 @@ namespace Rovlem.Unity.UI
             }
         }
 
-        /// <summary>Portrait: the sell sort chips sit in a one-row sideways carousel. Landscape: they wrap.</summary>
         public override void SetPortrait(bool p)
         {
             if (p == portrait) return;
             portrait = p;
-            if (p)
-            {
-                sellSortScroll.Add(sellSortRow);
-                sellView.Insert(1, sellSortScroll);
-            }
-            else
-            {
-                sellView.Insert(1, sellSortRow);
-                sellSortScroll.RemoveFromHierarchy();
-            }
             foreach (var r in liveRows) PlaceSellButton(r);
         }
 
