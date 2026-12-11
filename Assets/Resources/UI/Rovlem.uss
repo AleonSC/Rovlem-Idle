@@ -1763,21 +1763,19 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .shop-section-body { padding: 10px 12px; }
 /* Room under the last card when scrolled to the bottom, as the bank and card grids. */
 .upgrade-body { padding-bottom: 20px; }
-.overtime-row { flex-direction: row; align-items: center; }
 .overtime-card.active { border-color: var(--gold); }
-.overtime-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px 0 0; }
-.overtime-col .dim { white-space: normal; margin-top: 2px; }
-.overtime-left { margin-top: 6px; color: var(--text-dim); }
-.overtime-card.active .overtime-left { color: var(--gold); -unity-font-style: bold; }
-.overtime-bar { margin-top: 4px; height: 6px; }
-.overtime-card .buy-wrap { align-self: center; }
-.portrait .overtime-row { flex-wrap: wrap; }
-/* Skilling outfit and gloves sections (ShopPanel.BuildOutfit / BuildGloves): laid out like overtime; gold while worn. */
-.outfit-icon { flex-shrink: 0; margin-right: 16px; }
-/* Skill gloves card (ShopPanel.BuildGloves): like the outfit card, with a level 99 badge; dimmed until then. */
-.gloves-art { flex-shrink: 0; }
-.gloves-art .level-badge { left: -4px; top: -4px; }
-.gloves-card.locked .outfit-icon, .gloves-card.locked .shop-section-icon { opacity: 0.5; }
+/* Overtime, outfit and gloves (ShopPanel.MakeOffer): one card like an upgrade card, the explanation beside it. */
+.shop-offer-row { flex-direction: row; align-items: stretch; }
+.shop-offer { flex-grow: 0; flex-basis: auto; width: 240px; flex-shrink: 0; }
+.shop-tile.active { border-color: var(--gold); }
+.shop-offer-state { margin-top: 6px; font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.shop-tile.active .shop-offer-state { color: var(--gold); -unity-font-style: bold; }
+.overtime-bar { margin-top: 4px; height: 6px; align-self: stretch; }
+.shop-offer-note { flex-grow: 1; flex-shrink: 1; align-self: center; margin-left: 16px; white-space: normal; }
+.shop-tile-status.locked-status { border-color: var(--panel-3); color: var(--text-dim); background-color: var(--panel-2); }
+.gloves-card.locked .shop-section-icon { opacity: 0.5; }
+.portrait .shop-offer { width: 170px; }
+.portrait .shop-offer-note { margin-left: 10px; }
 /* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
 .foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
 .foreman-bar.active { border-color: var(--gold); }
