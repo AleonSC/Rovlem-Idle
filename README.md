@@ -225,15 +225,17 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
-  three ranks: **Apprentice** (learn, levels 1-19), **Practitioner** (do: claim at level 20 by using up a workplace
-  another skill makes; opens nodes of level 20+), **Master** (direct: level 40 + a 25,000-coin guild fee; hires
-  workers and the foreman). Claimed on the skill page. Saved as `"ranks"`; v8 saves are seeded on load (level 20+
-  → Practitioner, owning a worker or foreman → Master), so nobody loses their crew.
-- **Sailing** (gathering, `ContentDb.Sailing`): Apprentice: crew other people's ships for a wage (Harbour Ferry 1,
-  Fishing Boat 10, Merchant Ship 18: coins, a little cargo). **Practitioner** (Sailing 20 + a Skiff, Crafting 20: oak
-  logs, cloth, thread): Coastal Run 25, Island Hop 35, River Trade 45 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
-  Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
+  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
+  another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
+  workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
+  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed on the skill page. Saved as `"ranks"` (the index,
+  so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
+  so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
+- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: crew other people's ships for a wage (Harbour Ferry 1,
+  Fishing Boat 10, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
+  logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
+  maple, coal). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
@@ -250,7 +252,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
-  Archmage (80), Royal Treasurer (90). Tuned so that at 100% success each mark earns about twice the best gathering
+  Archmage (80), Royal Treasurer (90). Ranks: Cutpurse (to Merchant), Thief (level 40 + Lockpicks: Noble and up),
+  Gang Boss (level 60 + the guild fee: hires pickpockets). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
   50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives

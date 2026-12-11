@@ -450,7 +450,7 @@ namespace Rovlem
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
 
             // ---- Shop upgrades for every gathering/processing skill ----
-            // ---- Careers: Apprentice, Practitioner (own workplace), Master (hires) in every non-combat skill ----
+            // ---- Careers: Apprentice, Practitioner (own workplace, Lv 40), Master (hires, Lv 60) in every non-combat skill ----
             Careers(c);
 
             Upgrades(c, "woodcutting", "Axe", "woodcutter");
@@ -1216,7 +1216,8 @@ namespace Rovlem
             s.About = "Crew other people's boats for a wage as an apprentice, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew.";
             Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
                 "Sail your own skiff on short runs and keep the cargo.",
-                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship");
+                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship",
+                new[] { "Deckhand", "Skipper", "Captain" });
             var deck = s.Ranks[Ranks.Apprentice];
             var skip = s.Ranks[Ranks.Practitioner];
             var capt = s.Ranks[Ranks.Master];
@@ -1235,23 +1236,23 @@ namespace Rovlem
                 if (n.Outputs.Count > 0 && !fish.Contains(n.Outputs[0].ItemId)) fish.Add(n.Outputs[0].ItemId);
             voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 10, 3.5, 13, Coins(2, 4))
                 .Outputs.Add(Drop.Random("Random fish", 1, 1, 0.05, fish.ToArray()));
-            voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 18, 4.0, 18, Coins(3, 6))
+            voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
                 .Outputs.Add(Drop.Random(null, 1, 1, 0.15, "log_normal", "ore_copper", "ore_tin", "flax", "feather"));
             // Practitioner (your skiff): your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
             // same level (Tools/Balance): Thieving is the coin skill, Sailing brings materials.
-            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 25, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));
+            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));
             coast.Outputs.Add(new Drop("cotton", 2, 4, 0.35));
             coast.Outputs.Add(Coins(2, 6));
-            var islands = voyage(skip, "sail_island_hop", "Island Hop", 35, 5.0, 30, new Drop("feather", 4, 10, 0.5));
+            var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, new Drop("feather", 4, 10, 0.5));
             islands.Outputs.Add(new Drop("sunfruit", 1, 2, 0.2));
             islands.Outputs.Add(Coins(3, 8));
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
-            var river = voyage(skip, "sail_river_trade", "River Trade", 45, 5.5, 37, new Drop("log_maple", 2, 3, 0.35));
+            var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, new Drop("log_maple", 2, 3, 0.35));
             river.Outputs.Add(new Drop("coal", 2, 3, 0.3));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(new Drop("bar_iron", 1, 2, 0.08));
             // Master (your ship): long voyages for late materials.
-            var trade = voyage(capt, "sail_trade_route", "Trade Route", 55, 6.0, 45, new Drop("raw_salmon", 2, 3, 0.4));
+            var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, new Drop("raw_salmon", 2, 3, 0.4));
             trade.Outputs.Add(new Drop("bar_steel", 1, 2, 0.15));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.04));
@@ -1267,9 +1268,10 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Every gathering and processing skill's career (Ranks.cs): Apprentice (learn: the nodes below level 20),
-        /// Practitioner (do: claimed at 20 with a workplace another skill makes; opens the rest) and Master (direct:
-        /// claimed at 40 for a guild fee; hires workers and a foreman). Sailing sets its own first.
+        /// Every gathering and processing skill's career (Ranks.cs): Apprentice (learn: the nodes below level 40),
+        /// Practitioner (do: claimed at 40 with a workplace another skill makes; opens the rest) and Master (direct:
+        /// claimed at 60 for a guild fee; hires workers and a foreman). Sailing sets its own first. Thieving and
+        /// Sailing name their ranks their own way.
         /// </summary>
         /// <summary>One skilling outfit per gathering/processing skill (Outfits.cs): sold in the skill's shop page,
         /// fills head, body and legs, +5% XP in its skill.</summary>
@@ -1324,8 +1326,9 @@ namespace Rovlem
                 "Row your own boat out to the streams and runs.", "Hire fishers and a foreman to work the water.");
             Career(c, c.Skill("foraging"), "foragers_basket", "Pick the patches by the road.",
                 "Carry a proper basket to the far hedges and glades.", "Hire foragers and a foreman to pick for you.");
-            Career(c, c.Skill("thieving"), "lockpicks", "Lift purses from farmers and fishermen.",
-                "With your own lockpicks, rob guards, merchants and nobles.", "Run a gang: hire pickpockets to steal for you.");
+            Career(c, c.Skill("thieving"), "lockpicks", "Lift purses from farmers, fishermen, guards and merchants.",
+                "With your own lockpicks, rob nobles and knights.", "Run a gang: hire pickpockets to steal for you.",
+                null, new[] { "Cutpurse", "Thief", "Gang Boss" });
             Career(c, c.Skill("smithing"), "bellows", "Smelt and hammer bronze at someone else's forge.",
                 "Fire your own forge with a bellows: iron and better.", "Hire smiths to work your forge.");
             Career(c, c.Skill("cooking"), "iron_stove", "Cook shrimp at the inn's hearth.",
@@ -1338,14 +1341,19 @@ namespace Rovlem
                 "Work at your own bench: the finer bows, steel heads and better.", "Hire fletchers to fill your quivers.");
         }
 
-        /// <summary>Gives a skill the three ranks (once) and files its level 20+ nodes under Practitioner.</summary>
-        static void Career(GameContent c, SkillDef s, string workplace, string learn, string doText, string direct, string masterWorkplace = null)
+        /// <summary>
+        /// Gives a skill the three ranks (once) and files its level 40+ nodes under Practitioner. names: the skill's
+        /// own three rank names (null for Apprentice, Practitioner, Master).
+        /// </summary>
+        static void Career(GameContent c, SkillDef s, string workplace, string learn, string doText, string direct,
+            string masterWorkplace = null, string[] names = null)
         {
             if (!s.HasRanks)
             {
-                s.AddRank(new RankDef { Name = Ranks.Names[0], About = "Learn: " + learn });
-                s.AddRank(new RankDef { Name = Ranks.Names[1], Level = Ranks.PractitionerLevel, WorkplaceId = workplace, About = "Do: " + doText });
-                s.AddRank(new RankDef { Name = Ranks.Names[2], Level = Ranks.MasterLevel, WorkplaceId = masterWorkplace,
+                var nm = names ?? Ranks.Names;
+                s.AddRank(new RankDef { Name = nm[0], About = "Learn: " + learn });
+                s.AddRank(new RankDef { Name = nm[1], Level = Ranks.PractitionerLevel, WorkplaceId = workplace, About = "Do: " + doText });
+                s.AddRank(new RankDef { Name = nm[2], Level = Ranks.MasterLevel, WorkplaceId = masterWorkplace,
                     Fee = masterWorkplace == null ? Ranks.MasterFee : 0, About = "Direct: " + direct });
             }
             foreach (var n in s.Nodes)

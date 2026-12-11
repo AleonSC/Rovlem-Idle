@@ -4,9 +4,10 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>
-    /// One step of a skill's career (SkillDef.Ranks), the same three in every gathering and processing skill:
+    /// One step of a skill's career (SkillDef.Ranks), three in every gathering and processing skill:
     /// Apprentice (learn: the early nodes), Practitioner (do: your own workplace, made by another skill, opens the
-    /// rest) and Master (direct: hire workers and a foreman). Claimed on the skill page (Game.ClaimRank).
+    /// rest) and Master (direct: hire workers and a foreman). A skill can name them its own way (Thieving: Cutpurse,
+    /// Thief, Gang Boss). Claimed on the skill page (Game.ClaimRank).
     /// </summary>
     public sealed class RankDef
     {
@@ -28,17 +29,19 @@ namespace Rovlem
     /// <summary>Rank rules that only need content and state (the UI, wiki and Game share them).</summary>
     public static class Ranks
     {
-        /// <summary>Every career's three ranks, in order.</summary>
+        /// <summary>A career's three ranks, in order, unless the skill names its own (ContentDb.Career).</summary>
         public static readonly string[] Names = { "Apprentice", "Practitioner", "Master" };
         public const int Apprentice = 0, Practitioner = 1, Master = 2;
         /// <summary>Levels the later ranks are claimed at (ContentDb.Career).</summary>
-        public const int PractitionerLevel = 20, MasterLevel = 40;
+        public const int PractitionerLevel = 40, MasterLevel = 60;
+        /// <summary>The practitioner level before careers moved to 40/60: what pre-career saves had open.</summary>
+        public const int LegacyPractitionerLevel = 20;
         /// <summary>A master's guild fee in coins, where the master rank takes no workplace.</summary>
         public const long MasterFee = 25000;
 
         /// <summary>
         /// Saves from before careers (v8 and older): every skill gets the rank its level and hires already show, so
-        /// nobody loses nodes or workers. Level 20+ = Practitioner; a worker or foreman bought = Master.
+        /// nobody loses nodes or workers. Level 20+ (LegacyPractitionerLevel) = Practitioner; a worker or foreman bought = Master.
         /// </summary>
         public static void SeedOldSave(GameContent c, GameState s)
         {
@@ -46,7 +49,7 @@ namespace Rovlem
             {
                 if (!sk.HasRanks) continue;
                 int r = Of(s, sk.Id);
-                if (s.Level(sk.Id) >= sk.Ranks[Practitioner].Level) r = Math.Max(r, Practitioner);
+                if (s.Level(sk.Id) >= LegacyPractitionerLevel) r = Math.Max(r, Practitioner);
                 foreach (var u in c.UpgradesForSkill(sk.Id))
                     if ((u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman) && s.UpgradeLevel(u.Id) > 0) r = Math.Max(r, sk.Ranks.Count - 1);
                 if (r > 0) s.Ranks[sk.Id] = r;

@@ -912,7 +912,7 @@ namespace Rovlem
             }
             if (s.HasRanks)
             {
-                // Careers (Ranks.cs): apprentice, journeyman, master. Claimed on the skill page with a workplace.
+                // Careers (Ranks.cs): apprentice, practitioner, master (or the skill's own names). Claimed on the skill page with a workplace.
                 int at = Ranks.Of(st, s.Id);
                 var rs = p.NewSection("Ranks (claim the next on the skill page)");
                 foreach (var r in s.Ranks)
