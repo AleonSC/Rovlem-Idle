@@ -16,7 +16,7 @@ namespace Rovlem
     /// Skilling outfits: one per gathering and processing skill, bought in that skill's shop page. One item that fills
     /// the head, body and legs slots (<see cref="EquipStats.Covers"/>); taking it out of any of them sends the whole
     /// outfit back to the bank. While worn it adds <see cref="OutfitDef.XpBonus"/> to its skill's XP. It only goes in
-    /// that skill's gear set (<see cref="GearSets"/>), and buying one puts it there.
+    /// that skill's gear set (<see cref="GearSets"/>); buying one only puts it in the bank.
     /// </summary>
     public static class Outfits
     {

@@ -3330,14 +3330,16 @@ static class Tests
         g.State.Bank.Add(ItemIds.Coins, cost);
         Check(g.BuyOutfit(O, out why) && g.State.Bank.Count(O) == 1 && g.State.Coins == 0, "bought into the bank");
         Check(Completion.HasItem(g.State, O), "counts as obtained");
-        // Only in its own skill's gear set: buying saves it in every woodcutting loadout
-        Check(g.WornGearSet != "woodcutting", "not wearing the woodcutting set yet");
-        for (int p = 0; p < GearSets.PresetCount; p++)
-            foreach (var sl in Outfits.Slots) Check(g.GearSet("woodcutting").Presets[p][sl] == O, "bought into woodcutting loadout " + p + ": " + sl);
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(!g.BuyOutfit(O, out why) && why == "You already have one" && g.State.Coins == cost, "only one: " + why);
+        g.State.Bank.TryRemove(ItemIds.Coins, cost);
+        // Buying only fills the bank: no loadout is touched, nothing is put on
+        Check(!g.State.GearSets.ContainsKey("woodcutting"), "buying doesn't make or fill the woodcutting set");
+        Check(Gear.Worn(g.State, EquipSlot.Body) == null, "buying doesn't put it on");
+        // Only in its own skill's gear set
         Check(g.CanEquip(O, EquipSlot.Body) != null, "can't wear it in another set");
         Check(g.CanSetLoadoutItem("fishing", O, EquipSlot.Body) != null, "can't save it in another skill's set");
         Check(!g.SetLoadoutItem(GearSets.Combat, 1, EquipSlot.Body, O, out why) && why.StartsWith("Only for"), "nor combat: " + why);
-        g.SetLoadoutItem("woodcutting", 0, EquipSlot.Body, null, out why);
         Check(g.Equip(O, out why) && g.GearSet("woodcutting").Presets[0][EquipSlot.Legs] == O && Gear.Worn(g.State, EquipSlot.Body) == null,
             "equip from the bank saves it in its own set: " + why);
         g.StartSkill("woodcutting", "tree_normal", out why);
@@ -3364,7 +3366,15 @@ static class Tests
         bad.GearSet("fishing").Presets[1][EquipSlot.Body] = "outfit_mining";
         var fixedUp = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(bad.State)), new SystemRng(1));
         Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("outfit_mining"), "dropped from the fishing set");
-        Check(fixedUp.GearSet("mining").Presets[0].ContainsValue("outfit_mining"), "put in the mining set");
+        Check(!fixedUp.State.GearSets.ContainsKey("mining") && fixedUp.State.Bank.Count("outfit_mining") == 1, "left in the bank, not forced into the mining set");
+        // Taking it out of its set sticks after a reload
+        var off = NewGame();
+        off.State.Bank.Add("outfit_mining", 1);
+        off.StartSkill("mining", "rock_copper", out why);
+        Check(off.Equip("outfit_mining") && Gear.Worn(off.State, EquipSlot.Body) == "outfit_mining", "worn for mining");
+        off.Unequip(EquipSlot.Body);
+        var offBack = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(off.State)), new SystemRng(1));
+        Check(Gear.Worn(offBack.State, EquipSlot.Body) == null && !offBack.GearSet("mining").Presets[0].ContainsValue("outfit_mining"), "a removed outfit stays off after loading");
         // XP bonus, only in its skill
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.Equip(O);
@@ -3406,6 +3416,8 @@ static class Tests
         g.State.Bank.Add(ItemIds.Coins, gl.Glove.Cost);
         string why;
         Check(g.BuyGloves(gl.Id, out why), "buy " + gl.Id + ": " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Gloves) == null && !g.State.GearSets.ContainsKey(skill), "bought into the bank only: " + gl.Id);
+        Check(g.Equip(gl.Id, out why), "equip " + gl.Id + " into its set: " + why);
         foreach (var i in g.Inputs(content.Node(skill, node))) g.State.Bank.Add(i.ItemId, i.Count * 5);
         Check(g.StartSkill(skill, node, out why), "train " + skill + ": " + why);
         Check(Gear.Worn(g.State, EquipSlot.Gloves) == gl.Id, gl.Id + " go on when training");
@@ -3443,7 +3455,11 @@ static class Tests
         g.State.Bank.Add(ItemIds.Coins, 1);
         Check(g.BuyGloves(G, out why) && g.State.Bank.Count(G) == 1 && g.State.Coins == 0, "bought into the bank: " + why);
         Check(Completion.HasItem(g.State, G), "counts as obtained");
-        for (int p = 0; p < GearSets.PresetCount; p++) Check(g.GearSet("smithing").Presets[p][EquipSlot.Gloves] == G, "in smithing loadout " + p);
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(g.CanBuyGloves(G) == "You already have a pair", "only one pair");
+        g.State.Bank.TryRemove(ItemIds.Coins, cost);
+        Check(!g.State.GearSets.ContainsKey("smithing") && Gear.Worn(g.State, EquipSlot.Gloves) == null, "buying doesn't touch any loadout");
+        Check(g.Equip(G, out why) && g.GearSet("smithing").Presets[0][EquipSlot.Gloves] == G, "equip saves them in the smithing set: " + why);
         Check(!g.SetLoadoutItem(GearSets.Combat, 0, EquipSlot.Gloves, G, out why) && why.StartsWith("Only for"), "not in the combat set: " + why);
         Check(g.CanSetLoadoutItem("mining", G, EquipSlot.Gloves) != null, "nor another skill's");
         var smelt = content.Node("smithing", "smelt_bronze");
@@ -3461,7 +3477,7 @@ static class Tests
         bad.State.Bank.Add("gloves_mining", 1);
         bad.GearSet("fishing").Presets[1][EquipSlot.Gloves] = "gloves_mining";
         var fixedUp = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(bad.State)), new SystemRng(1));
-        Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("gloves_mining") && fixedUp.GearSet("mining").Presets[0].ContainsValue("gloves_mining"), "moved to the mining set");
+        Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("gloves_mining") && fixedUp.State.Bank.Count("gloves_mining") == 1, "dropped from the fishing set, still in the bank");
 
         // Perks, one by one (FixedRng: every roll returns Value)
         var w = GlovedGame("woodcutting", "tree_normal", new FixedRng { Value = 0.04 }); // under the 5% nest, over the tree's own
