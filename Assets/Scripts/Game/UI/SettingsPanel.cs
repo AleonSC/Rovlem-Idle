@@ -42,7 +42,7 @@ namespace Rovlem.Unity.UI
             if (Device.IsPhone)
                 Switch(display, "Lock to portrait", "Keep the game upright. Turn off to let it turn with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
             Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
-            Choice(display, "Item pop-up position", "Where the item pop-ups appear. Right side: under the Buy card in the shop.", Settings.GainPopupCorners,
+            Choice(display, "Item pop-up position (portrait)", "Where the item pop-ups appear in portrait. Right side: under the Buy card in the shop. In landscape they sit in the Gains tray under the sidebar: unlock it to move it anywhere.", Settings.GainPopupCorners,
                 () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);
 
             var sound = Card(scroll, "Sound");
