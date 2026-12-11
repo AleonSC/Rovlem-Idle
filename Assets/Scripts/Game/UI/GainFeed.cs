@@ -7,8 +7,8 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Small "+3 Oak Logs (120)" popups (gained, then how many are banked) in a corner for every item gained (<see cref="Game.ItemGained"/>). Corner set in Settings. A repeat of an
-    /// item still on screen bumps its count and restarts its timer instead of adding a row. A panel with a spare
-    /// column (<see cref="IGainLane"/>, e.g. the shop header in portrait) can host the rows instead: see <see cref="Dock"/>.
+    /// item still on screen bumps its count and restarts its timer instead of adding a row. Landscape docks them in the
+    /// Gains tray: see <see cref="Dock"/>.
     /// </summary>
     public sealed class GainFeed : Panel
     {
@@ -161,12 +161,5 @@ namespace Rovlem.Unity.UI
             }
             Refresh();
         }
-    }
-
-    /// <summary>A panel with room for the item pop-ups (<see cref="GainFeed.Dock"/>).</summary>
-    public interface IGainLane
-    {
-        /// <summary>The element to show them in right now, or null for the usual corner.</summary>
-        VisualElement GainLane { get; }
     }
 }

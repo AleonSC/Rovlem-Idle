@@ -828,10 +828,9 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             achievementFx.Tick();
-            var lane = shown as IGainLane;
-            // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait has no sidebar, so the
-            // corner from Settings; a panel's lane is the right side there, and every corner lands on the panel, so use it.
-            gainFeed.Dock(!portrait ? gainTray.Body : lane != null ? lane.GainLane : null);
+            // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait: the corner from Settings,
+            // the same on every panel.
+            gainFeed.Dock(!portrait ? gainTray.Body : null);
             gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
             gainTray.Refresh(portrait, gainFeed.Shown);
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them

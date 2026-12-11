@@ -1874,13 +1874,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* The shop's one column: tabs, chips and sections. */
 .shop-body { flex-grow: 1; }
 .shop-main { flex-shrink: 1; }
-/* Portrait: the item pop-ups dock over the right of the header, so they never cover the cards or their Buy buttons. */
-.shop-gain-lane-top { display: none; position: absolute; right: 0; top: 0; bottom: 0; width: 190px; justify-content: flex-end; overflow: hidden; }
-.portrait .shop-gain-lane-top { display: flex; }
-/* The coin counter (GameScreen) sits at the header's right; portrait pop-ups dock left of it. */
+/* The coin counter (GameScreen) sits at the header's right. */
 .shop-coin-slot { flex-shrink: 0; margin-left: 12px; }
 .shop-coin-slot .coin-box { margin-right: 0; }
-.portrait .shop-gain-lane-top { right: 120px; }
 /* Portrait: two or three cards a row, no arrows. */
 .portrait .shop-tile { width: 48.4%; margin: 0 1.5% 8px 0; padding: 8px 6px; }
 .portrait .shop-tile-mat { font-size: 12px; }
