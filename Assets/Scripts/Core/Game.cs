@@ -427,13 +427,23 @@ namespace Rovlem
 
         /// <summary>
         /// Dev tool: set a skill to a level (1 resets it, <see cref="XpTable.MaxLevel"/> maxes it) without level-up
-        /// events. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
+        /// events. The rank follows: the highest one the new level reaches (max = Master, reset = Apprentice), with no
+        /// workplace or fee. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
         /// </summary>
         public void DevSetLevel(string skillId, int level)
         {
-            if (Content.Skill(skillId) == null) return;
+            var skill = Content.Skill(skillId);
+            if (skill == null) return;
             level = Math.Max(1, Math.Min(XpTable.MaxLevel, level));
             State.Skill(skillId).Xp = level <= 1 ? 0 : XpTable.XpForLevel(level);
+            if (skill.HasRanks)
+            {
+                int rank = 0;
+                foreach (var r in skill.Ranks) if (r.Level <= level) rank = Math.Max(rank, r.Index);
+                int was = Ranks.Of(State, skillId);
+                if (rank == 0) State.Ranks.Remove(skillId); else State.Ranks[skillId] = rank;
+                if (rank > was && RankClaimed != null) RankClaimed(skillId, skill.Ranks[rank]);
+            }
             if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
                 foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);
             if (skillId == SkillIds.Hitpoints && State.PlayerHp > PlayerHealth.Max(State)) State.PlayerHp = PlayerHealth.Max(State);
