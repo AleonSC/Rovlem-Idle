@@ -160,7 +160,7 @@ namespace Rovlem
             reason = CanEquip(itemId);
             if (reason != null) return false;
             var it = Content.Item(itemId);
-            // A skilling outfit or skill gloves go in their own skill's set: saved there if you wear another set.
+            // A skilling outfit or skill gloves go in their own skill's set: held there if you wear another set.
             if (it.Outfit != null && it.Outfit.SkillId != State.GearSetWorn)
                 return SetLoadoutItem(it.Outfit.SkillId, GearSet(it.Outfit.SkillId).Active, EquipSlot.Body, itemId, out reason);
             if (it.Glove != null && it.Glove.SkillId != State.GearSetWorn)

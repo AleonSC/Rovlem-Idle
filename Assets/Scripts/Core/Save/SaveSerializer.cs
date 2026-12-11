@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static class SaveSerializer
     {
-        public const int CurrentVersion = 11;
+        public const int CurrentVersion = 12;
 
         /// <summary>Key = version a save is at; the action upgrades it to key + 1 in place.</summary>
         static readonly Dictionary<int, Action<Dictionary<string, object>>> Migrations =
@@ -229,7 +229,42 @@ namespace Rovlem.Save
                 },
                 // v10 -> v11: stringing bows and arrows moved from Crafting to the new Fletching skill (craft_X -> fletch_X).
                 [10] = MoveArrowsToFletching,
+                // v11 -> v12: loadouts you don't wear hold their items instead of noting them.
+                [11] = HoldLoadoutItems,
             };
+
+        /// <summary>v11 -> v12: every loadout but the worn one (worn set, active loadout) takes its items out of the bank.
+        /// A piece the bank no longer has is dropped from the loadout. An item filling several slots (an outfit) is one.</summary>
+        static void HoldLoadoutItems(Dictionary<string, object> d)
+        {
+            var gs = Json.GetObject(d, "gearSets");
+            var sets = gs != null ? Json.GetObject(gs, "sets") : null;
+            if (sets == null) return;
+            string worn = Json.GetString(gs, "worn");
+            var bank = Json.GetArray(d, "bank") ?? new List<object>();
+            foreach (var kv in sets)
+            {
+                var e = kv.Value as Dictionary<string, object>;
+                var presets = e != null ? Json.GetArray(e, "presets") : null;
+                if (presets == null) continue;
+                int active = Json.GetInt(e, "active");
+                for (int i = 0; i < presets.Count; i++)
+                {
+                    var slots = presets[i] as Dictionary<string, object>;
+                    if (slots == null || (kv.Key == worn && i == active)) continue;
+                    var ids = new List<string>();
+                    foreach (var sl in slots) if (sl.Value is string && !ids.Contains((string)sl.Value)) ids.Add((string)sl.Value);
+                    foreach (var id in ids)
+                    {
+                        Dictionary<string, object> stack = null;
+                        foreach (var o in bank) { var b = o as Dictionary<string, object>; if (b != null && Json.GetString(b, "id") == id && Json.GetLong(b, "n") > 0) stack = b; }
+                        if (stack != null) { stack["n"] = Json.GetLong(stack, "n") - 1; continue; }
+                        foreach (var key in new List<string>(slots.Keys)) if (slots[key] as string == id) slots.Remove(key);
+                    }
+                }
+            }
+            bank.RemoveAll(o => { var b = o as Dictionary<string, object>; return b != null && Json.GetLong(b, "n") <= 0; });
+        }
 
         /// <summary>v7 -> v8: Frost glyphs are gone (Storm is its nearest combination). Items, the recipe (mastery and stats
         /// add into Storm's; an action or queue step on it is dropped, since Storm takes other inputs), daily tasks and

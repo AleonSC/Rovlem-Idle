@@ -45,7 +45,7 @@ namespace Rovlem.Unity.UI
         /// <summary>
         /// Gear's Equip with a set and loadout picker: a chip per set it can go in (Combat and each skill; a skilling
         /// outfit or skill gloves only their own) and per loadout. It opens on the set you wear, or the outfit's own.
-        /// On the worn loadout Equip wears it now; on another it's saved there. Rules are in <see cref="Game.EquipTo"/>.
+        /// On the worn loadout Equip wears it now; another takes it out of the bank and holds it. Rules are in <see cref="Game.EquipTo"/>.
         /// </summary>
         void BuildEquip(ItemDef item)
         {
@@ -107,11 +107,11 @@ namespace Rovlem.Unity.UI
             bool worn = game.IsWornLoadout(key, preset);
             string set = GearSets.Name(c, key) + " " + GearSets.PresetName(preset).ToLowerInvariant();
             string why = game.CanEquipTo(key, preset, item.Id);
-            var equip = Ui.Btn(why == null ? (worn ? "Equip" : "Save to " + set) : why, () =>
+            var equip = Ui.Btn(why == null ? (worn ? "Equip" : "Equip to " + set) : why, () =>
             {
                 string reason;
                 if (game.EquipTo(key, preset, item.Id, out reason))
-                    toasts.Show((worn ? "Equipped " : "Saved ") + item.Name + " in your " + set + (worn ? "" : " (put on when you wear it)"), "toast-info", null, Art.Item(item.Id));
+                    toasts.Show("Equipped " + item.Name + " in your " + set + (worn ? "" : " (held there, out of your bank)"), "toast-info", null, Art.Item(item.Id));
                 else toasts.Show(reason, "toast-danger");
                 dirty = detailDirty = true;
             }, why == null ? "btn-primary" : "btn-ghost", "btn-small", "bank-equip-btn");
