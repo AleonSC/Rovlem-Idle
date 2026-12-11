@@ -24,6 +24,8 @@ namespace Rovlem
     {
         public string Id { get; set; }
         public string Name { get; set; }
+        /// <summary>One short line of flavour for the hover card (<see cref="Descriptions"/>).</summary>
+        public string Description { get; set; }
         public ItemCategory Category { get; set; }
         public int SellValue { get; set; }
         /// <summary>HP restored when eaten (Food only).</summary>

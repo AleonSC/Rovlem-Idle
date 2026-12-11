@@ -20,6 +20,9 @@ pass. Finish the content instead.
 - [ ] Ids are `lower_snake_case` and unique within their kind. Node ids are unique across **all** skills,
       because the wiki, queue and stats look nodes up by id alone.
 - [ ] Has a player-facing name.
+- [ ] Items, nodes and monsters: a one-line description in `Content/Descriptions.cs` (≤ 90 chars, flavour, no
+      numbers or mechanics; shown in italics on the hover card). Recipe nodes may skip it: they borrow their first
+      output's line. Pets use the `flavour` argument of `ContentDb.Pet`. `Validate()` checks.
 - [ ] Has a sprite, drawn in `Tools/ArtGen/artgen.py` (`SUBJECTS`, file name = id). Run
       `python3 Tools/ArtGen/artgen.py build` and send the contact sheet to the owner.
 - [ ] Never rename or remove an id that has shipped. Saves store ids. If you must, add a save migration

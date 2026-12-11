@@ -330,7 +330,16 @@ namespace Rovlem
             var pet = kind == WikiKind.Pet ? c.Pet(id) : null;
             var upgrade = kind == WikiKind.Upgrade ? c.Upgrade(id) : null;
             var skill = kind == WikiKind.Skill ? c.Skill(id) : null;
-            var tip = new WikiPage { Entry = e, Summary = upgrade != null ? full.Summary : null };
+            var tip = new WikiPage
+            {
+                Entry = e,
+                Summary = upgrade != null ? full.Summary
+                    : it != null ? it.Description
+                    : node != null ? node.Description
+                    : mon != null ? mon.Description
+                    : pet != null ? pet.Flavour
+                    : null,
+            };
             var top = new WikiSection(kind == WikiKind.Monster ? "Stats" : "Overview");
             tip.Sections.Add(top);
             foreach (var sec in full.Sections)

@@ -110,6 +110,8 @@ namespace Rovlem
         public string Id { get; set; }
         public string SkillId { get; set; }
         public string Name { get; set; }
+        /// <summary>One short line of flavour for the hover card (<see cref="Descriptions"/>; recipes use their output's).</summary>
+        public string Description { get; set; }
         public int LevelRequired { get; set; }
         /// <summary>Skills with ranks: the rank (index into SkillDef.Ranks) needed as well as the level. 0 = from the start.</summary>
         public int Rank { get; set; }
