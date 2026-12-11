@@ -2206,6 +2206,21 @@ def staff(wood, gem):
     return draw
 
 
+def blank_staff(wood):
+    """A carved staff before Inscription: the same shaft and prongs, holding an empty socket instead of a gem."""
+    def draw(c):
+        w = hexc(wood)
+        c.line([(0.22, 0.92), (0.62, 0.34)], shade(w, 0.7), 0.10)
+        c.line([(0.22, 0.92), (0.62, 0.34)], w, 0.06)
+        c.line([(0.54, 0.40), (0.56, 0.22)], shade(w, 1.3), 0.05)  # prongs around an empty socket
+        c.line([(0.66, 0.42), (0.82, 0.36)], shade(w, 1.3), 0.05)
+        c.circle(0.70, 0.24, 0.12, shade(w, 0.55))
+        c.circle(0.70, 0.24, 0.07, shade(w, 0.35))
+        for x, y in ((0.36, 0.72), (0.46, 0.58)):  # bare carving notches, waiting for glyphs
+            c.circle(x, y, 0.025, shade(w, 1.45))
+    return draw
+
+
 def icon_staff():
     def draw(c):
         _staff_item(c, "#6b4426", "#8a8af0", sparks=True)
@@ -3993,6 +4008,7 @@ SUBJECTS = {
     **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
     **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
+    **{"blank_staff_" + w: ("Items", blank_staff(col)) for w, col in TOTEM_WOOD.items()},
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
         ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},
