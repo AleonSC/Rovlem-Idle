@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+using UnityEngine;
+
+namespace Rovlem.Unity.UI
+{
+    // Navigation: sidebar, portrait tabs, sheets and the ☰ menu.
+    public sealed partial class GameScreen : Panel
+    {
+        /// <summary>One sidebar entry and its elements.</summary>
+        sealed class NavItem
+        {
+            public string Key;
+            public string SkillId;
+            public VisualElement Root;
+            public Label Level;
+            /// <summary>Skills only.</summary>
+            public Bar Xp;
+            long last = long.MinValue;
+
+            /// <summary>True when the value behind the level text changed since last frame.</summary>
+            public bool Changed(long v)
+            {
+                if (v == last) return false;
+                last = v;
+                return true;
+            }
+
+            public void SetLevel(string text) { Ui.SetText(Level, text); }
+            public void SetXp(double p) { if (Xp != null) Xp.Set(p); }
+            public void SetClass(string cls, bool on) { Root.EnableInClassList(cls, on); }
+        }
+
+        /// <summary>A bottom tab (portrait): icon over label. Returns the icon element (the More tab has none: its dots go in it).</summary>
+        VisualElement Tab(VisualElement bar, string key, Texture2D icon, string label, System.Action onClick)
+        {
+            var t = Ui.Div("tab-item");
+            var art = icon != null ? Art.Sprite(icon, Art.Px1, label, "tab-icon") : Ui.Div("tab-icon", "more-icon");
+            t.Add(art);
+            t.Add(Ui.Text(label, "tab-label"));
+            t.RegisterCallback<ClickEvent>(e => { if (game != null) onClick(); });
+            tabs[key] = t;
+            bar.Add(t);
+            return art;
+        }
+
+        /// <summary>The ☰ menu (portrait): <see cref="SetPortrait"/> moves the search, icons and profile box into it.</summary>
+        sealed class MenuWindow : Window
+        {
+            public MenuWindow() : base("settings", "Menu", "menu-window") { }
+            public VisualElement Content { get { return Body; } }
+            public override void Refresh() { }
+        }
+
+        /// <summary>The Skills or More sheet (portrait): a grid of tiles, filled by <see cref="BuildSidebar"/>.</summary>
+        sealed class NavSheet : Window
+        {
+            public NavSheet(string title, string cls) : base("settings", title, cls) { }
+            public VisualElement Content { get { return Body; } }
+            public override void Refresh() { }
+        }
+
+        string DefaultSelection()
+        {
+            var a = game.State.CurrentAction;
+            if (a != null && a.Kind == ActionSave.KindCombat) return CombatKey;
+            if (a != null && a.Kind == ActionSave.KindSkill) return a.SkillId;
+            return game.Content.SkillList.Count > 0 ? game.Content.SkillList[0].Id : BankKey;
+        }
+
+        void BuildSidebar()
+        {
+            navItems.Clear();
+            navByKey.Clear();
+            var list = carousel.Content;
+            list.Clear();
+            skillsSheet.Content.Clear();
+            moreSheet.Content.Clear();
+            skillsSheet.Close();
+            moreSheet.Close();
+            menuWindow.Close();
+            if (game == null) return;
+            if (game.Content.SkillList.Count > 0) Art.Set(skillsTabIcon, Art.Skill(game.Content.SkillList[0].Id));
+            AddNav(list, BankKey, null, "Bank");
+            AddNav(list, ShopKey, null, "Shop");
+            AddNav(list, ExchangeKey, null, "Exchange");
+            AddNav(list, QueueKey, null, "Queue");
+            AddNav(list, CombatKey, null, "Combat");
+            Section(list, "Gathering", SkillKind.Gathering);
+            Section(list, "Processing", SkillKind.Processing);
+            Section(list, "Combat skills", SkillKind.Combat);
+            Section(list, "Quests", SkillKind.Quest);
+            list.Add(Ui.Text("Collection", "nav-section"));
+            AddNav(list, PetsKey, null, "Pets");
+            AddNav(list, CompletionKey, null, "Completion log");
+            AddNav(list, AchievementsKey, null, "Achievements");
+            AddNav(list, StatsKey, null, "Statistics");
+            AddNav(list, WikiKey, null, "Wiki");
+            AddNav(list, AppearanceKey, null, "Appearance");
+            AddNav(list, SettingsKey, null, "Settings");
+
+            // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
+            foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
+            {
+                VisualElement grid = null;
+                foreach (var sk in game.Content.SkillList)
+                {
+                    if (sk.Kind != kind) continue;
+                    if (grid == null)
+                    {
+                        skillsSheet.Content.Add(Ui.Text(KindTitle(kind), "nav-section"));
+                        grid = Ui.Div("nav-grid");
+                        skillsSheet.Content.Add(grid);
+                    }
+                    AddTile(grid, skillsSheet, sk.Id, sk.Id, sk.Name);
+                }
+            }
+            var moreGrid = Ui.Div("nav-grid");
+            moreSheet.Content.Add(moreGrid);
+            AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
+            AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
+            AddTile(moreGrid, moreSheet, PetsKey, null, "Pets");
+            AddTile(moreGrid, moreSheet, CompletionKey, null, "Completion");
+            AddTile(moreGrid, moreSheet, AchievementsKey, null, "Achievements");
+            AddTile(moreGrid, moreSheet, StatsKey, null, "Statistics");
+            AddTile(moreGrid, moreSheet, WikiKey, null, "Wiki");
+            AddTile(moreGrid, moreSheet, AppearanceKey, null, "Appearance");
+            AddTile(moreGrid, moreSheet, SettingsKey, null, "Settings");
+        }
+
+        static string KindTitle(SkillKind kind)
+        {
+            return kind == SkillKind.Gathering ? "Gathering" : kind == SkillKind.Processing ? "Processing"
+                : kind == SkillKind.Combat ? "Combat skills" : "Quests";
+        }
+
+        /// <summary>A sheet tile (portrait): icon, name, level and XP bar. Shares <see cref="NavItem"/> with the sidebar,
+        /// so Refresh keeps both up to date.</summary>
+        void AddTile(VisualElement grid, Window sheet, string key, string skillId, string label)
+        {
+            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-tile"), Level = Ui.Text("", "nav-level") };
+            navItems.Add(item);
+            item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
+            item.Root.Add(Ui.Text(label, "nav-label"));
+            item.Root.Add(item.Level);
+            if (skillId != null)
+            {
+                item.Xp = new Bar("bar-thin");
+                item.Xp.SetColor(Theme.Skill(skillId));
+                item.Root.Add(item.Xp);
+            }
+            item.Root.RegisterCallback<ClickEvent>(e => { sheet.Close(); Select(key); });
+            grid.Add(item.Root);
+        }
+
+        void Section(VisualElement list, string title, SkillKind kind)
+        {
+            bool any = false;
+            foreach (var s in game.Content.SkillList)
+            {
+                if (s.Kind != kind) continue;
+                if (!any) list.Add(Ui.Text(title, "nav-section"));
+                any = true;
+                AddNav(list, s.Id, s.Id, s.Name);
+            }
+        }
+
+        void AddNav(VisualElement list, string key, string skillId, string label)
+        {
+            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item"), Level = Ui.Text("", "nav-level") };
+            navByKey[key] = item;
+            navItems.Add(item);
+            var col = Ui.Div("nav-col");
+            var row = Ui.Div("row");
+            row.Add(Ui.Text(label, "nav-label"));
+            row.Add(item.Level);
+            col.Add(row);
+            if (skillId != null)
+            {
+                item.Xp = new Bar("bar-thin");
+                item.Xp.SetColor(Theme.Skill(skillId));
+                col.Add(item.Xp);
+            }
+            item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
+            item.Root.Add(col);
+            if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
+            item.Root.RegisterCallback<ClickEvent>(e => Select(key)); // the carousel swallows the click that ends a drag
+            list.Add(item.Root);
+        }
+
+        void Select(string key)
+        {
+            Panel p;
+            if (!panels.TryGetValue(key, out p))
+            {
+                if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
+                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(GearSets.Combat, sl); });
+                else if (key == ShopKey) p = new ShopPanel(game, toasts);
+                else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
+                else if (key == PetsKey) p = new PetsPanel(game);
+                else if (key == CompletionKey) p = new CompletionPanel(game);
+                else if (key == StatsKey) p = new StatisticsPanel(game);
+                else if (key == WikiKey) p = new WikiPanel(game);
+                else if (key == QueueKey) p = new QueuePanel(game);
+                else if (key == AchievementsKey) p = new AchievementsPanel(game);
+                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts);
+                else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
+                else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
+                else p = new SkillPanel(game, game.Content.Skill(key), toasts);
+                panels[key] = p;
+                p.SetPortrait(portrait);
+            }
+            if (shown != null && shown != p) shown.OnHide();
+            if (shown != null) shown.Root.RemoveFromHierarchy();
+            shown = p;
+            content.Add(p.Root);
+            p.OnShow();
+            foreach (var n in navItems) n.SetClass("selected", n.Key == key);
+            // The Skills tab shows the last skill opened.
+            if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
+            foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));
+        }
+
+        /// <summary>The bottom tab (portrait) a panel belongs to.</summary>
+        string TabOf(string key)
+        {
+            if (key == CombatKey || key == BankKey || key == ShopKey) return key;
+            return game != null && game.Content.Skill(key) != null ? SkillsTab : MoreTab;
+        }
+    }
+}

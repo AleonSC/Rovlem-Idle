@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+
+namespace Rovlem.Unity.UI
+{
+    /// <summary>Small builders so screens read like layout, plus change-only setters (no per-frame churn).</summary>
+    public static class Ui
+    {
+        /// <summary>Makes an element and everything in it click-through (overlays that must not block the UI under them).</summary>
+        public static void NoPicking(VisualElement e)
+        {
+            e.pickingMode = PickingMode.Ignore;
+            foreach (var c in e.Children()) NoPicking(c);
+        }
+
+        /// <summary>A second click this soon after the first is part of a double-click. Buttons whose meaning
+        /// changes when clicked (Fight becomes retreat, Start becomes Skip, Sell becomes Sure?) ignore it.</summary>
+        public const float DoubleClickSeconds = 0.5f;
+
+        /// <summary>True if this click is the second half of a double-click on a button that just changed meaning;
+        /// <paramref name="lastClick"/> remembers the click that changed it.</summary>
+        public static bool TooSoon(float lastClick)
+        {
+            return Time.unscaledTime - lastClick < DoubleClickSeconds;
+        }
+
+        public static VisualElement Div(params string[] classes)
+        {
+            var e = new VisualElement();
+            foreach (var c in classes) e.AddToClassList(c);
+            return e;
+        }
+
+        public static Label Text(string text, params string[] classes)
+        {
+            var l = new Label(text);
+            foreach (var c in classes) l.AddToClassList(c);
+            return l;
+        }
+
+        public static Button Btn(string text, Action onClick, params string[] classes)
+        {
+            var b = new Button(onClick) { text = text };
+            b.AddToClassList("btn");
+            foreach (var c in classes) b.AddToClassList(c);
+            return b;
+        }
+
+        public static void SetText(Label l, string text)
+        {
+            if (l.text != text) l.text = text;
+        }
+
+        public static void SetText(Button b, string text)
+        {
+            if (b.text != text) b.text = text;
+        }
+
+        /// <summary>"LV 5" tag for the top-left of a card's art: the default way to show a level requirement.
+        /// Put it inside a positioned art box; a <c>.locked</c> card turns it red.</summary>
+        public static Label LevelBadge(int level) { return Text("LV " + level, "level-badge"); }
+
+        /// <summary>Show or hide with the USS "hidden" class (change-only, no inline style).</summary>
+        public static void Show(VisualElement e, bool show) { e.EnableInClassList("hidden", !show); }
+
+        /// <summary>Panel header: badge, then a column with the title. Add more lines to <paramref name="col"/>.</summary>
+        public static VisualElement Header(VisualElement badge, string title, out VisualElement col)
+        {
+            var header = Div("panel-header");
+            header.Add(badge);
+            col = Div("header-col");
+            col.Add(Text(title, "h1"));
+            header.Add(col);
+            return header;
+        }
+
+        /// <summary>Centered gold card title between two ruled lines with diamonds: ──◆ TITLE ◆──. Returns the
+        /// header; <paramref name="title"/> is its label, for titles that change.</summary>
+        public static VisualElement FancyHeader(string text, out Label title)
+        {
+            var head = Div("fancy-header");
+            head.Add(Div("fancy-line"));
+            head.Add(Div("fancy-diamond"));
+            title = Text(text, "fancy-title");
+            head.Add(title);
+            head.Add(Div("fancy-diamond"));
+            head.Add(Div("fancy-line"));
+            return head;
+        }
+
+        public static VisualElement FancyHeader(string text) { Label _; return FancyHeader(text, out _); }
+
+        /// <summary>Panel header with a one-line dim subtitle.</summary>
+        public static VisualElement Header(VisualElement badge, string title, string subtitle)
+        {
+            VisualElement col;
+            var header = Header(badge, title, out col);
+            col.Add(Text(subtitle, "dim", "small"));
+            return header;
+        }
+
+        /// <summary>
+        /// A popup that floats up and goes away (damage numbers, coin gains, "Caught!"): added to
+        /// <paramref name="layer"/>, gets <paramref name="riseClass"/> next frame (a USS transition), removed after <paramref name="life"/>.
+        /// </summary>
+        public static void FloatUp(VisualElement layer, VisualElement pop, string riseClass, float life)
+        {
+            pop.pickingMode = PickingMode.Ignore;
+            layer.Add(pop);
+            UiRoot.After(0.02f, () => pop.AddToClassList(riseClass));
+            UiRoot.After(life, () => pop.RemoveFromHierarchy());
+        }
+
+        /// <summary>"Shrimp ×12 (heals 30)", or null when no food is chosen.</summary>
+        public static string FoodText(Game game)
+        {
+            var food = game.Content.Item(game.State.FoodItemId);
+            return food == null ? null : food.Name + " ×" + Rovlem.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + food.Heal + ")";
+        }
+
+        /// <summary>"94 / 100": current HP (rounded up, see <see cref="PlayerHealth.Shown"/>) over the maximum.</summary>
+        public static string HpText(GameState s)
+        {
+            return Rovlem.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Rovlem.Util.Format.Whole(PlayerHealth.Max(s));
+        }
+
+        /// <summary>Clicking <paramref name="head"/> toggles "open" on <paramref name="box"/>. Closed (or <paramref name="defaultOpen"/>) until first toggled; saved per key.</summary>
+        public static void Fold(VisualElement box, VisualElement head, string key, bool defaultOpen = false)
+        {
+            box.EnableInClassList("open", Settings.IsOpen(key, defaultOpen));
+            head.RegisterCallback<ClickEvent>(e =>
+            {
+                bool open = !box.ClassListContains("open");
+                box.EnableInClassList("open", open);
+                Settings.SetOpen(key, open);
+            });
+        }
+
+        /// <summary>A small "–" / "+" button that toggles "minimized" on <paramref name="card"/> (USS hides its
+        /// ".min-body" children). Open until first toggled; saved per key.</summary>
+        public static Button MinimizeButton(VisualElement card, string key)
+        {
+            Button btn = null;
+            Action apply = null;
+            btn = Btn("", () => { Settings.SetOpen(key, card.ClassListContains("minimized")); apply(); }, "btn-ghost", "btn-small", "min-btn");
+            apply = () =>
+            {
+                bool min = !Settings.IsOpen(key, true);
+                card.EnableInClassList("minimized", min);
+                SetText(btn, min ? "+" : "–");
+                HoverCard.Hint(btn, min ? "Expand" : "Minimize");
+            };
+            apply();
+            return btn;
+        }
+
+        /// <summary>Adds the class for a moment, for one-shot USS transitions (click pulse, flash).</summary>
+        public static void Pulse(VisualElement e, string cls, float seconds = 0.12f)
+        {
+            e.AddToClassList(cls);
+            UiRoot.After(seconds, () => e.RemoveFromClassList(cls));
+        }
+    }
+}
