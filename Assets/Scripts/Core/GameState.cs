@@ -86,8 +86,9 @@ namespace Rovlem
         public readonly List<BankTab> BankTabs = new List<BankTab>();
         /// <summary>Slot order of the items in no custom tab (placeholders included). Game.NormalizeBank keeps it whole.</summary>
         public readonly List<string> BankOrder = new List<string>();
-        /// <summary>Keep an item's slot as a ghost when it runs out, so it comes back in the same place.</summary>
-        public bool BankPlaceholders = true;
+        /// <summary>Items whose slot stays as a ghost when they run out, so they come back in the same place
+        /// (toggled per item in the bank's item card).</summary>
+        public readonly HashSet<string> BankPlaceholderItems = new HashSet<string>();
 
         /// <summary>Unlocked achievements: id -> when.</summary>
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();

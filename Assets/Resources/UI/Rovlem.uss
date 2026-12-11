@@ -848,7 +848,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
     position: absolute; padding: 4px; border-radius: 8px; flex-direction: row; align-items: center;
     background-color: var(--panel-3); border-width: 2px; border-color: var(--gold); opacity: 0.92;
 }
-.bank-placeholder-chip { margin: 0 0 0 8px; padding: 3px 10px; }
 .bank-file-label { margin-right: 6px; }
 .bank-file-row .chip { padding: 3px 10px; }
 .bank-file-row .chip > .icon-small { margin-right: 4px; }
@@ -1532,7 +1531,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .bank-tab-edit { margin-left: 6px; }
 .portrait .bank-tools { flex-wrap: wrap; margin: 0 0 8px 0; }
 .portrait .bank-search { width: auto; flex-basis: 100%; margin: 0 0 6px 0; }
-.portrait .bank-placeholder-chip { flex-shrink: 0; }
 /* Portrait tab editor: one line (icon, name over a short hint, buttons). */
 .portrait .bank-tab-editor { flex-direction: row; align-items: center; margin: 0 0 8px 0; padding: 6px 8px; }
 .portrait .bank-editor-title { display: none; }

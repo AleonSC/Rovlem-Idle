@@ -479,7 +479,7 @@ namespace Rovlem.Save
                 bankTabs.Add(new Dictionary<string, object> { { "name", t.Name }, { "icon", t.IconId }, { "items", new List<object>(t.Items) } });
             d["bankTabs"] = bankTabs;
             d["bankOrder"] = new List<object>(s.BankOrder);
-            d["bankPlaceholders"] = s.BankPlaceholders;
+            d["bankPlaceholderItems"] = new List<object>(s.BankPlaceholderItems);
 
             var mats = new Dictionary<string, object>();
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
@@ -736,7 +736,14 @@ namespace Rovlem.Save
                 }
             var bankOrder = Json.GetArray(d, "bankOrder");
             if (bankOrder != null) foreach (var o in bankOrder) if (o is string) s.BankOrder.Add((string)o);
-            s.BankPlaceholders = Json.GetBool(d, "bankPlaceholders", true);
+            // Additive: older saves had one switch for every item ("bankPlaceholders"). Keep the ghosts they had.
+            var phItems = Json.GetArray(d, "bankPlaceholderItems");
+            if (phItems != null) { foreach (var o in phItems) if (o is string) s.BankPlaceholderItems.Add((string)o); }
+            else if (Json.GetBool(d, "bankPlaceholders", true))
+            {
+                foreach (var t in s.BankTabs) foreach (var id in t.Items) if (s.Bank.Count(id) <= 0) s.BankPlaceholderItems.Add(id);
+                foreach (var id in s.BankOrder) if (s.Bank.Count(id) <= 0) s.BankPlaceholderItems.Add(id);
+            }
             // Additive: saves without it count what's already in the bank as seen, so nothing old shows as new.
             var sellSeen = Json.GetArray(d, "sellSeen");
             if (sellSeen != null) { foreach (var o in sellSeen) if (o is string) s.SellSeen.Add((string)o); }
