@@ -1386,6 +1386,9 @@ static class Tests
         MonsterDef worst = chicken;
         foreach (var m in content.MonsterList) if (m.MaxHit > worst.MaxHit) worst = m;
         Check(CombatFormulas.IsDangerous(content, g.State, worst) && !CombatFormulas.IsDangerous(content, g.State, chicken), "danger warning: " + worst.Name + " yes, chicken no");
+        // Threat tag: the dangerous one is Deadly; a training dummy barely scratches you, so it's below Fair.
+        Check(CombatFormulas.ThreatOf(content, g.State, worst) == Threat.Deadly, "threat: " + worst.Name + " is Deadly");
+        Check(CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")) <= Threat.Easy, "threat: straw dummy is Trivial or Easy, got " + CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")));
 
         // The format version moves when the setting does, so stamped UI text is rebuilt.
         bool was = Format.FullNumbers;

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace Rovlem
 {
+    /// <summary>How risky a fight is at your current stats (<see cref="CombatFormulas.ThreatOf"/>).</summary>
+    public enum Threat { Trivial, Easy, Fair, Hard, Deadly }
+
     /// <summary>Player and monster stats derived from levels and worn gear (<see cref="Gear"/>).</summary>
     public static class CombatFormulas
     {
@@ -87,6 +90,21 @@ namespace Rovlem
         public static bool IsDangerous(GameContent c, GameState s, MonsterDef m)
         {
             return MonsterHitChance(c, s, m) > 0.5 && m.MaxHit * 2 >= PlayerHealth.Max(s);
+        }
+
+        /// <summary>How risky a monster is at your current stats, for the card's tag: Deadly if <see cref="IsDangerous"/>
+        /// or you can't hurt it; otherwise by the HP food must make up per kill (<see cref="HpLostPerKill"/>) as a share
+        /// of your max HP: none = Trivial, under 5% = Easy, under 25% = Fair, more = Hard.</summary>
+        public static Threat ThreatOf(GameContent c, GameState s, MonsterDef m)
+        {
+            if (IsDangerous(c, s, m)) return Threat.Deadly;
+            double lost = HpLostPerKill(c, s, m);
+            if (double.IsInfinity(lost)) return Threat.Deadly;
+            if (lost <= 0) return Threat.Trivial;
+            double share = lost / Math.Max(1, PlayerHealth.Max(s));
+            if (share < 0.05) return Threat.Easy;
+            if (share < 0.25) return Threat.Fair;
+            return Threat.Hard;
         }
 
         /// <summary>Average seconds per kill at your current stats, respawn included (no clicks).</summary>
