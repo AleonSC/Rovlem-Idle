@@ -48,6 +48,8 @@ namespace Rovlem.Unity.UI
         readonly List<BuyButton> buyButtons = new List<BuyButton>();
         readonly List<MatLabel> matLabels = new List<MatLabel>();
         readonly List<Tile> tiles = new List<Tile>();
+        /// <summary>Top right of the header: holds GameScreen's coin counter.</summary>
+        public readonly VisualElement CoinSlot;
         readonly VisualElement portraitGainLane; // portrait: in the header, clear of the tiles and their Buy buttons
         readonly System.Action<string, long> onBank;
         // The skill's outfit (Outfits.cs) and gloves (Gloves.cs) items; their cards are Offer fields below.
@@ -119,6 +121,8 @@ namespace Rovlem.Unity.UI
             portraitGainLane = Ui.Div("shop-gain-lane-top");
             portraitGainLane.pickingMode = PickingMode.Ignore;
             header.Add(portraitGainLane);
+            CoinSlot = Ui.Div("shop-coin-slot"); // GameScreen puts its coin counter here, top right
+            header.Add(CoinSlot);
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;

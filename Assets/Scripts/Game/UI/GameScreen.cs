@@ -10,7 +10,7 @@ namespace Rovlem.Unity.UI
     /// (bank, combat, skills by kind) and the content area showing one panel. Owns toasts and
     /// the "welcome back" modal.
     ///
-    /// Portrait (phones) keeps one row on top: the action, totems (icons only), coins and a ☰ button whose menu holds
+    /// Portrait (phones) keeps one row on top: the action, totems (icons only) and a ☰ button whose menu holds
     /// the wiki search, the Food/Gear/Daily/Graphs icons and the profile buttons (the same elements, moved by
     /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
     /// Bank and Shop go straight to their panel.
@@ -153,14 +153,12 @@ namespace Rovlem.Unity.UI
             actionBox.Add(stopButton);
             top.Add(actionBox);
 
-            // Money counter: always visible; "+N" floats up when coins come in. Click opens the shop.
+            // Money counter: shown in the shop's header (ShopPanel.CoinSlot), not the top bar; "+N" floats up when coins come in.
             coinBox = Ui.Div("coin-box");
             coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
             coinText = Ui.Text("0", "coin-text");
             coinBox.Add(coinText);
-            HoverCard.Hint(coinBox, "Coins: click to open the shop");
-            coinBox.RegisterCallback<ClickEvent>(e => { if (game != null) Select(ShopKey); });
-            top.Add(coinBox);
+            HoverCard.Hint(coinBox, "Coins");
 
             for (int pocket = 0; pocket < Totems.PocketSlots.Length; pocket++)
             {
@@ -558,7 +556,7 @@ namespace Rovlem.Unity.UI
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
                 else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(GearSets.Combat, sl); });
-                else if (key == ShopKey) p = new ShopPanel(game, toasts);
+                else if (key == ShopKey) { var shop = new ShopPanel(game, toasts); shop.CoinSlot.Add(coinBox); p = shop; }
                 else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
@@ -736,7 +734,7 @@ namespace Rovlem.Unity.UI
             shownCoins = coins;
             // Portrait: compact (12.3K) so a big purse never squeezes the action name out of the one-row top bar.
             Ui.SetText(coinText, portrait ? Format.Compact(coins) : Format.Whole(coins));
-            if (delta == 0) return;
+            if (delta == 0 || coinBox.panel == null) return; // no pop while the shop isn't built
             var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
             Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);
             Ui.Pulse(coinBox, "pulse", 0.2f);

@@ -309,8 +309,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
-- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
-  always visible. Shop → Upgrades sells, per gathering/processing skill:
+- **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
+  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
@@ -414,12 +414,12 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. On a portrait screen the root gets the `.portrait` class
-  and cards go full width. The top bar is one row (action, totem icons, coins, ☰); the ☰ menu holds the wiki search,
+  and cards go full width. The top bar is one row (action, totem icons, ☰); the ☰ menu holds the wiki search,
   Food/Gear/Daily/Graphs and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line and put the hint in
   the About box, and their rank bar, foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`). The
-  top-bar coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
+  shop's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
