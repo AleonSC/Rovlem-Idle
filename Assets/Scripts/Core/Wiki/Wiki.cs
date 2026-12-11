@@ -465,7 +465,7 @@ namespace Rovlem
                 foreach (var n in s.Nodes)
                     // Foraging chances include the junk at your mastery (ForageDef.Loot).
                     foreach (var d in ForageDef.Loot(n, st.Skill(s.Id).MasteryLevel(n.Id)))
-                        if (d.ItemId == it.Id)
+                        if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
                             from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
                                 Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
             foreach (var m in c.MonsterList)
@@ -829,6 +829,7 @@ namespace Rovlem
             foreach (var d in loot)
             {
                 var item = c.Item(d.ItemId);
+                if (d.Label != null) { outs.Add(d.Label, DropText(d)); continue; }
                 outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
             }
             // Theft only pays on success, and failures add the stun to the cycle.

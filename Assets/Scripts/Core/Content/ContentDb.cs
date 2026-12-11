@@ -1226,12 +1226,16 @@ namespace Rovlem
                 n.Outputs.Add(pay);
                 return n;
             };
-            // Apprentice: crew for a wage, and now and then something from the hold.
-            voyage(deck, "crew_ferry", "Harbour Ferry", 1, 3.0, 8, Coins(1, 3));
-            voyage(deck, "crew_fishing_boat", "Fishing Boat", 10, 3.5, 13, Coins(2, 4)).Outputs.Add(new Drop("raw_shrimp", 1, 2, 0.3));
-            var merchant = voyage(deck, "crew_merchant_ship", "Merchant Ship", 18, 4.0, 18, Coins(3, 6));
-            merchant.Outputs.Add(new Drop("flax", 1, 3, 0.25));
-            merchant.Outputs.Add(new Drop("cotton", 1, 2, 0.2));
+            // Apprentice: crew for a wage, and now and then something from the hold. Deliberately slow for materials:
+            // a shiphand's catch shouldn't beat Fishing or Foraging at them.
+            voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 1, 3.0, 8, Coins(1, 3));
+            var fish = new List<string>();
+            foreach (var n in c.Skill("fishing").Nodes)
+                if (n.Outputs.Count > 0 && !fish.Contains(n.Outputs[0].ItemId)) fish.Add(n.Outputs[0].ItemId);
+            voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 10, 3.5, 13, Coins(2, 4))
+                .Outputs.Add(Drop.Random("Random fish", 1, 1, 0.05, fish.ToArray()));
+            voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 18, 4.0, 18, Coins(3, 6))
+                .Outputs.Add(Drop.Random(null, 1, 1, 0.15, "log_normal", "ore_copper", "ore_tin", "flax", "feather"));
             // Practitioner (your skiff): your own cargo, worth more than the wage. Coins per hour stay a little under Thieving's at the
             // same level (Tools/Balance): Thieving is the coin skill, Sailing brings materials.
             var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 25, 4.5, 24, new Drop("raw_trout", 1, 3, 0.5));

@@ -190,26 +190,19 @@ namespace Rovlem.Unity.UI
         }
     }
 
-    /// <summary>"Welcome back" summary of offline progress; shows whenever the runner has a pending report.</summary>
+    /// <summary>"Welcome back" summary of offline progress (<see cref="AwayReport"/>); shows whenever the runner has a
+    /// pending report. After a profile load the keep doors show it instead.</summary>
     public sealed class OfflineModal : Panel
     {
         readonly GameRunner runner;
-        readonly VisualElement body;
-        readonly Carousel scroll;
+        readonly AwayReport report;
         OfflineReport shownReport;
 
         public OfflineModal(GameRunner runner) : base("modal-layer")
         {
             this.runner = runner;
-            var dialog = Ui.Div("card", "modal");
-            dialog.Add(Ui.Text("Welcome back", "h1"));
-            // A long report scrolls (Carousel sized to its content) once the dialog hits its max-height; Collect stays visible.
-            scroll = new Carousel("modal-scroll") { FitContent = true };
-            body = scroll.Content;
-            body.AddToClassList("modal-body");
-            dialog.Add(scroll);
-            dialog.Add(Ui.Btn("Collect", () => runner.PendingOfflineReport = null, "btn-primary", "modal-ok"));
-            Root.Add(dialog);
+            report = new AwayReport(runner, () => runner.PendingOfflineReport = null, true, "card", "away-modal");
+            Root.Add(report.Root);
             Ui.Show(Root, false);
         }
 
@@ -219,137 +212,8 @@ namespace Rovlem.Unity.UI
             Ui.Show(Root, r != null);
             if (r == null || r == shownReport) return;
             shownReport = r;
-            Build(r, runner.Game.Content);
-            scroll.ScrollToStart();
-        }
-
-        void Build(OfflineReport r, GameContent c)
-        {
-            body.Clear();
-            string away = "You were away for " + Format.Duration(r.SecondsAway);
-            if (r.Capped) away += " (only " + GameRules.OfflineCapHours + "h counts)";
-            body.Add(Ui.Text(away, "dim"));
-            if (r.ActionDescription != null) body.Add(Ui.Text(r.ActionDescription, "activity"));
-            if (r.StopReason != null) body.Add(Ui.Text("Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason, "danger-text"));
-            if (r.ReaperAwaits || r.ReaperMarks > 0)
-            {
-                var row = Ui.Div("report-row", "report-reaper");
-                row.Add(Art.Sprite(Art.Character("reaper"), Art.Px1, "The Reaper"));
-                var col = Ui.Div("reaper-report-col");
-                col.Add(Ui.Text(r.ReaperAwaits ? ReaperUi.AwaitsLine : ReaperUi.EmptyPocketsLine, "reaper-report-line"));
-                col.Add(Ui.Text(r.ReaperAwaits ? "Give him one piece of the gear you fell in to fight again." : ReaperUi.MarkText(), "dim", "small"));
-                row.Add(col);
-                body.Add(row);
-            }
-
-            if (r.Xp.Count > 0)
-            {
-                body.Add(Ui.Text("Experience", "modal-section"));
-                foreach (var kv in r.Xp)
-                {
-                    var row = Ui.Div("report-row");
-                    var dot = Ui.Div("dot");
-                    dot.style.backgroundColor = Theme.Skill(kv.Key);
-                    row.Add(dot);
-                    row.Add(Ui.Text(c.Skill(kv.Key).Name, "report-name"));
-                    row.Add(Ui.Text("+" + Format.Compact(kv.Value) + " xp", "good-text"));
-                    int[] lv;
-                    if (r.Levels.TryGetValue(kv.Key, out lv)) row.Add(Ui.Text("Lv " + lv[0] + " → " + lv[1], "gold-text"));
-                    body.Add(row);
-                }
-            }
-            if (r.Pets.Count > 0)
-            {
-                body.Add(Ui.Text("New pets!", "modal-section"));
-                foreach (var p in r.Pets)
-                {
-                    var row = Ui.Div("report-row", "report-pet");
-                    row.Add(HoverCard.Attach(Art.Sprite(Art.Load("Pets", p.Id), Art.Px2, p.Name), WikiKind.Pet, p.Id));
-                    row.Add(Ui.Text(p.Name + " joined you", "gold-text"));
-                    body.Add(row);
-                }
-            }
-            if (r.Achievements.Count > 0)
-            {
-                body.Add(Ui.Text("Achievements", "modal-section"));
-                foreach (var a in r.Achievements)
-                {
-                    var row = Ui.Div("report-row");
-                    row.Add(Art.Sprite(Art.Skill("achievements"), Art.Px1, a.Name));
-                    row.Add(Ui.Text(a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""), "gold-text"));
-                    body.Add(row);
-                }
-            }
-            if (r.DailyTasks.Count > 0)
-            {
-                body.Add(Ui.Text("Daily tasks done", "modal-section"));
-                foreach (var t in r.DailyTasks) body.Add(Ui.Text(t.Describe(c), "report-line", "good-text"));
-            }
-            if (r.Kills > 0) body.Add(Ui.Text("Monsters defeated: " + r.Kills, "report-line"));
-            if (r.ForemanTrips.Count > 0)
-            {
-                var titles = new List<string>();
-                foreach (var k in r.ForemanTrips.Keys)
-                    if (!titles.Contains(c.Skill(k).ForemanTitle)) titles.Add(c.Skill(k).ForemanTitle);
-                body.Add(Ui.Text(string.Join(" & ", titles.ToArray()) + " (items only, no xp)", "modal-section"));
-                foreach (var kv in r.ForemanTrips)
-                {
-                    var skill = c.Skill(kv.Key);
-                    var row = Ui.Div("report-row", "report-foreman");
-                    var dot = Ui.Div("dot");
-                    dot.style.backgroundColor = Theme.Skill(kv.Key);
-                    row.Add(dot);
-                    row.Add(Ui.Text(skill.Name + " " + skill.ForemanWord, "report-name"));
-                    row.Add(Ui.Text(Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips") + ForemanWhere(c, r, kv.Key), "dim"));
-                    body.Add(row);
-                    string got = ForemanGot(c, r, kv.Key);
-                    if (got != null) body.Add(Ui.Text(got, "report-foreman-items", "good-text"));
-                }
-            }
-            if (r.Items.Count > 0)
-            {
-                body.Add(Ui.Text("Items", "modal-section"));
-                var grid = Ui.Div("report-items");
-                foreach (var kv in r.Items)
-                {
-                    var item = c.Item(kv.Key);
-                    var chip = Ui.Div("report-item", kv.Value < 0 ? "used" : "gained");
-                    chip.Add(ItemIcon.Make(item, kv.Key, "icon-small"));
-                    chip.Add(Ui.Text((kv.Value > 0 ? "+" : "") + Format.Compact(kv.Value), "report-count"));
-                    chip.Add(item != null
-                        ? WikiLinks.Make(Ui.Text(item.Name, "dim", "small"), WikiKind.Item, item.Id, () => runner.PendingOfflineReport = null)
-                        : Ui.Text(kv.Key, "dim", "small"));
-                    grid.Add(chip);
-                }
-                body.Add(grid);
-            }
-        }
-        /// <summary>" at Oak Tree" (or " at Oak Tree, Willow Tree" if the foreman was moved), "" if unknown.</summary>
-        static string ForemanWhere(GameContent c, OfflineReport r, string skillId)
-        {
-            Dictionary<string, long> nodes;
-            if (!r.ForemanNodes.TryGetValue(skillId, out nodes) || nodes.Count == 0) return "";
-            var names = new List<string>();
-            foreach (var n in nodes.Keys)
-            {
-                var node = c.Node(skillId, n);
-                names.Add(node != null ? node.Name : n);
-            }
-            return " at " + string.Join(", ", names.ToArray());
-        }
-
-        /// <summary>"Brought back +612 Logs, +3 Bird Nest", or null if nothing.</summary>
-        static string ForemanGot(GameContent c, OfflineReport r, string skillId)
-        {
-            Dictionary<string, long> items;
-            if (!r.ForemanItems.TryGetValue(skillId, out items) || items.Count == 0) return null;
-            var parts = new List<string>();
-            foreach (var kv in items)
-            {
-                var item = c.Item(kv.Key);
-                parts.Add("+" + Format.Compact(kv.Value) + " " + (item != null ? item.Name : kv.Key));
-            }
-            return "Brought back " + string.Join(", ", parts.ToArray());
+            report.Build(runner.Game.State.ProfileName, false, r);
+            report.Reveal(report.SectionCount);
         }
     }
 

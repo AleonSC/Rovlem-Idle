@@ -716,6 +716,11 @@ namespace Rovlem
         void CheckDrop(Action<bool, string> need, string owner, Drop d)
         {
             need(Item(d.ItemId) != null, owner + ": unknown item " + d.ItemId);
+            if (d.OneOf != null)
+            {
+                need(d.OneOf.Length > 0 && d.OneOf[0] == d.ItemId, owner + ": a OneOf drop's ItemId is its first item (use Drop.Random)");
+                foreach (var id in d.OneOf) need(Item(id) != null, owner + ": unknown item " + id);
+            }
             need(d.Chance > 0 && d.Chance <= 1 && d.Min >= 1 && d.Max >= d.Min, owner + ": drop " + d.ItemId + " needs 0 < Chance <= 1 and 1 <= Min <= Max");
         }
 

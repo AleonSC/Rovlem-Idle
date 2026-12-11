@@ -163,7 +163,7 @@ namespace UnityEngine.UIElements
     public class EventBase<T> : EventBase where T : EventBase<T>, new() { }
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
-    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; public string pointerType; }
+    public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; public string pointerType; public int button; }
     public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; public int pressedButtons; }
     public class PointerCaptureOutEvent : EventBase<PointerCaptureOutEvent> { }
     public class PointerCancelEvent : EventBase<PointerCancelEvent> { public int pointerId; }
