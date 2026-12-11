@@ -13,7 +13,8 @@ namespace Rovlem.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, seeThroughPopups, muted, lockPortrait;
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
+        static float gainTrayX, gainTrayY;
         static float masterVolume, musicVolume, sfxVolume;
         static int gainPopupCorner;
 
@@ -24,11 +25,19 @@ namespace Rovlem.Unity
         /// <summary>Toasts are faded and click-through instead of tap/swipe-to-dismiss.</summary>
         public static bool SeeThroughPopups { get { return seeThroughPopups; } set { seeThroughPopups = value; Set("seeThroughPopups", value); } }
         public static bool LootPopups { get { return lootPopups; } set { lootPopups = value; Set("lootPopups", value); } }
-        /// <summary>Corner for item pop-ups (default 1): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
+        /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right", "Right side" };
         /// <summary>The default: bottom of the right-hand column (in the shop, the lane under the Buy card).</summary>
         public const int GainRightSide = 4;
+        /// <summary>Landscape: the item pop-ups' Gains tray sits at the bottom of the sidebar (on by default). Off: it floats
+        /// where the player dragged it (<see cref="GainTrayX"/>, <see cref="GainTrayY"/>) and the sidebar is full height.</summary>
+        public static bool GainTrayDocked { get { return gainTrayDocked; } set { gainTrayDocked = value; Set("gainTrayDocked", value); } }
+        /// <summary>The Gains tray shows only the newest pop-up.</summary>
+        public static bool GainTrayMin { get { return gainTrayMin; } set { gainTrayMin = value; Set("gainTrayMin", value); } }
+        /// <summary>Where the floating Gains tray sits, 0..1 of the free room across and down (so it stays on screen).</summary>
+        public static float GainTrayX { get { return gainTrayX; } set { gainTrayX = Mathf.Clamp01(value); SetF("gainTrayX", gainTrayX); } }
+        public static float GainTrayY { get { return gainTrayY; } set { gainTrayY = Mathf.Clamp01(value); SetF("gainTrayY", gainTrayY); } }
         /// <summary>Phones only: keep the game in portrait (on by default).</summary>
         public static bool LockPortrait { get { return lockPortrait; } set { lockPortrait = value; Set("lockPortrait", value); } }
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
@@ -44,7 +53,7 @@ namespace Rovlem.Unity
         public static bool IsOpen(string key, bool defaultOpen = false) { return Get(key, defaultOpen); }
         public static void SetOpen(string key, bool open) { PlayerPrefs.SetInt(Key(key), open ? 1 : 0); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "seeThroughPopups", "gainPopupPos", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -58,6 +67,10 @@ namespace Rovlem.Unity
             // "gainPopupPos" replaced "gainPopupCorner" so every player moves to the Right side default once.
             PlayerPrefs.DeleteKey(Key("gainPopupCorner"));
             gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupPos"), GainRightSide), 0, GainPopupCorners.Length - 1);
+            gainTrayDocked = Get("gainTrayDocked", true);
+            gainTrayMin = Get("gainTrayMin", false);
+            gainTrayX = GetF("gainTrayX", 0.2f);
+            gainTrayY = GetF("gainTrayY", 1f);
             muted = Get("muted", false);
             lockPortrait = Get("lockPortrait", true);
             masterVolume = GetF("masterVolume", 0.8f);

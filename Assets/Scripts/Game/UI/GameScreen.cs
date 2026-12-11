@@ -54,6 +54,7 @@ namespace Rovlem.Unity.UI
 
         readonly Toasts toasts;
         readonly GainFeed gainFeed;
+        readonly GainTray gainTray;
         readonly OfflineModal modal;
         readonly VisualElement windowHost;
         readonly Label dailyBadge;
@@ -272,6 +273,7 @@ namespace Rovlem.Unity.UI
             Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
+            gainTray = new GainTray(sidebar, Root, modal.Root); // floats over the toasts, under the modal and windows
             windowHost = Ui.Div("window-host");
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
@@ -814,8 +816,11 @@ namespace Rovlem.Unity.UI
         {
             achievementFx.Tick();
             var lane = shown as IGainLane;
-            // A panel's lane is the right side there; in portrait every corner lands on the panel, so always use it.
-            gainFeed.Dock(lane != null && (portrait || Settings.GainPopupCorner == Settings.GainRightSide) ? lane.GainLane : null);
+            // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait has no sidebar, so the
+            // corner from Settings; a panel's lane is the right side there, and every corner lands on the panel, so use it.
+            gainFeed.Dock(!portrait ? gainTray.Body : lane != null ? lane.GainLane : null);
+            gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
+            gainTray.Refresh(portrait, gainFeed.Shown);
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
             if (game == null) return;
             var st = game.State;

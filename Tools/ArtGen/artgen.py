@@ -4301,6 +4301,14 @@ def ui_assets():
     lock.putpixel((4, 7), dark)
     lock.putpixel((4, 8), dark)
     lock.save(os.path.join(d, "lock.png"))
+    # The same padlock opened (left leg out of the body): the sidebar Gains tray's "unlock to move" button.
+    unlock = Image.new("RGBA", (9, 11))
+    for x, y in ((2, 1), (2, 2), (6, 1), (6, 2), (6, 3), (6, 4), (3, 0), (4, 0), (5, 0)):
+        unlock.putpixel((x, y), hexc("#c9c2b4"))
+    for y in range(5, 11):
+        for x in range(0, 9):
+            unlock.putpixel((x, y), lock.getpixel((x, y)))
+    unlock.save(os.path.join(d, "unlock.png"))
     # 7x9 bookmark ribbon (bank: the item keeps a placeholder slot when it runs out).
     bm = Image.new("RGBA", (7, 9))
     rows = ["DDDDDDD", "DHHHHHD", "DGGGGGD", "DGGGGGD", "DGGGGGD", "DGGGGGD", "DGGDGGD", "DGD.DGD", "DD...DD"]

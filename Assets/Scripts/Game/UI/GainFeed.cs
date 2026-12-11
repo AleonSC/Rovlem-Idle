@@ -12,7 +12,16 @@ namespace Rovlem.Unity.UI
     /// </summary>
     public sealed class GainFeed : Panel
     {
-        const int MaxShown = 5;
+        /// <summary>Most rows shown at once (the oldest goes first). Corners show 5; the Gains tray fewer.</summary>
+        public int MaxShown
+        {
+            get { return maxShown; }
+            set { maxShown = System.Math.Max(1, value); while (live.Count > maxShown) { live[0].El.RemoveFromHierarchy(); live.RemoveAt(0); } }
+        }
+        int maxShown = CornerRows;
+        public const int CornerRows = 5;
+        /// <summary>Rows on screen now (fading ones included).</summary>
+        public int Shown { get { return live.Count; } }
         const float Lifetime = 2.5f;
 
         sealed class Row
@@ -59,7 +68,7 @@ namespace Rovlem.Unity.UI
                 row = Make(itemId);
                 live.Add(row);
                 Root.Add(row.El);
-                while (live.Count > MaxShown) { live[0].El.RemoveFromHierarchy(); live.RemoveAt(0); }
+                while (live.Count > maxShown) { live[0].El.RemoveFromHierarchy(); live.RemoveAt(0); }
                 var el = row.El;
                 UiRoot.After(0.02f, () => el.AddToClassList("gain-in"));
             }
