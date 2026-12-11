@@ -1917,6 +1917,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 /* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text. */
 .item-tooltip.hint { width: auto; max-width: 300px; padding: 6px 10px; }
+.portrait .item-tooltip { width: 260px; }
+.portrait .item-tooltip.hint { width: auto; max-width: 260px; }
 .tooltip-hint { white-space: normal; font-size: 12px; color: var(--text); }
 .tooltip-head { align-items: center; margin-bottom: 6px; }
 .tooltip-head .header-col { margin-left: 8px; }

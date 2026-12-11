@@ -52,9 +52,10 @@ namespace Rovlem.Unity.UI
         static float showAt = -1;
         static Vector2 pointer;
         static bool shown;
-        // Touch: a long press shows the card (no hover on phones); lifting hides it and the click it would make is dropped,
-        // so reading a hint never acts (unequips, spends a point...).
-        static bool touchPress, swallowClick;
+        // Touch: a long press shows the card (no hover on phones) and it stays put while the finger is down. Lifting hides
+        // it and the click it would make is dropped, so reading a hint never acts (unequips, spends a point...); lifting
+        // on the card itself opens the wiki page (OnRelease). touchInput: the last press or hover came from touch, for the footer.
+        static bool touchPress, swallowClick, touchInput;
 
         /// <summary>Create the card on top of everything (called once by UiRoot). <paramref name="root"/> is the
         /// themed ".app" element, so the card follows the equipped colour theme.</summary>
@@ -67,6 +68,23 @@ namespace Rovlem.Unity.UI
             layer.Add(card);
             root.Add(layer);
             Ui.Show(card, false);
+            // The finger can end anywhere (on the card, which takes no pointer events), so the release is watched on the root.
+            root.RegisterCallback<PointerUpEvent>(OnRelease, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(ev => { if (touchPress) Hide(); }, TrickleDown.TrickleDown);
+            // Placed again once its real size is known (a touch card doesn't follow the finger, so no move re-places it).
+            card.RegisterCallback<GeometryChangedEvent>(ev => { if (shown) Place(); });
+        }
+
+        /// <summary>Touch: lifting the finger hides the card; lifting it on a wiki card opens that wiki page.</summary>
+        static void OnRelease(PointerUpEvent ev)
+        {
+            if (!touchPress) return;
+            var r = shown && hintSource == null && source != null ? source() : default(HoverRef);
+            var b = card.worldBound;
+            bool onCard = ev.position.x >= b.xMin && ev.position.x <= b.xMax && ev.position.y >= b.yMin && ev.position.y <= b.yMax;
+            bool open = onCard && r.Id != null && r.Extra == HoverExtra.None && WikiLinks.Opener != null;
+            Hide();
+            if (open) WikiLinks.Opener(r.Kind, r.Id);
         }
 
         /// <summary>The loaded game (null on the profile picker: no cards then).</summary>
@@ -123,12 +141,14 @@ namespace Rovlem.Unity.UI
 
         static T Listen<T>(T e, Func<HoverRef> what, Func<string> hint) where T : VisualElement
         {
-            e.RegisterCallback<PointerEnterEvent>(ev => { Enter(e, what, ev.position); hintSource = hint; });
-            e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e) { pointer = ev.position; if (shown) Place(); } });
-            e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e) Hide(); });
+            e.RegisterCallback<PointerEnterEvent>(ev => { touchInput = ev.pointerType != "mouse"; Enter(e, what, ev.position); hintSource = hint; });
+            // A touch card stays where it opened, so the finger can slide onto it; leaving the element doesn't close it.
+            e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e && !(touchPress && shown)) { pointer = ev.position; if (shown) Place(); } });
+            e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e && !(touchPress && shown)) Hide(); });
             e.RegisterCallback<PointerDownEvent>(ev =>
             {
-                if (ev.pointerType != "mouse")
+                touchInput = ev.pointerType != "mouse";
+                if (touchInput)
                 {
                     if (target != e) Enter(e, what, ev.position);
                     hintSource = hint;
@@ -221,7 +241,8 @@ namespace Rovlem.Unity.UI
             card.EnableInClassList("hint", false);
             scrollers.Clear();
             Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster, scrollers);
-            card.Add(Ui.Text("Long press for Wiki page", "dim", "small", "tooltip-foot"));
+            if (r.Extra == HoverExtra.None) // achievements and cosmetics have no wiki page
+                card.Add(Ui.Text(touchInput ? "Release on card for Wiki page" : "Long press for Wiki page", "dim", "small", "tooltip-foot"));
             Ui.NoPicking(card); // never take the hover from the element under it
             return true;
         }
@@ -417,16 +438,31 @@ namespace Rovlem.Unity.UI
             return Art.Sprite(Art.ForWiki(game.Content, r.Kind, r.Id), Art.Px1, r.Id, "tooltip-icon");
         }
 
-        /// <summary>Below-right of the pointer, flipped to stay inside the screen.</summary>
+        /// <summary>Mouse: below-right of the pointer, flipped to stay inside the screen. Touch: centred on the finger and
+        /// above it, or below it when there's more room there, so the finger isn't covering it and can slide onto it.</summary>
         static void Place()
         {
             float w = layer.layout.width, h = layer.layout.height;
             float ch = float.IsNaN(card.layout.height) || card.layout.height <= 0 ? 220f : card.layout.height;
             float cw = float.IsNaN(card.layout.width) || card.layout.width <= 0 ? FallbackWidth : card.layout.width;
-            float x = pointer.x + Offset, y = pointer.y + Offset;
-            if (w > 0 && x + cw > w - 8) x = pointer.x - Offset - cw;
-            if (touchPress) y = pointer.y - Offset * 3 - ch; // above the finger, not under it
-            if (h > 0 && y + ch > h - 8) y = Mathf.Max(8f, h - 8 - ch);
+            float x, y;
+            if (touchPress)
+            {
+                float gap = Offset * 3;
+                x = pointer.x - cw / 2;
+                float above = pointer.y - gap - ch, below = pointer.y + gap;
+                bool fitsAbove = above >= 8, fitsBelow = h <= 0 || below + ch <= h - 8;
+                y = fitsAbove ? above : fitsBelow ? below
+                    : pointer.y - gap >= h - pointer.y - gap ? 8f : h - 8 - ch; // neither fits: the bigger side, clamped
+            }
+            else
+            {
+                x = pointer.x + Offset;
+                y = pointer.y + Offset;
+                if (w > 0 && x + cw > w - 8) x = pointer.x - Offset - cw;
+            }
+            if (w > 0 && x + cw > w - 8) x = w - 8 - cw;
+            if (h > 0 && y + ch > h - 8) y = h - 8 - ch;
             card.style.left = Mathf.Max(8f, x);
             card.style.top = Mathf.Max(8f, y);
         }
