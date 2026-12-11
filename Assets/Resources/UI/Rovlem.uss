@@ -1622,27 +1622,47 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 .boost-summary { flex-direction: row; align-items: center; margin-bottom: 12px; }
 .boost-summary .header-col { margin-left: 12px; }
-/* Upgrades: one strip of tiles per group; the selected tile's details sit in the column on the right. */
-.shop-strips { padding: 0; }
+/* Upgrades: one collapsible section per group (ShopPanel.MakeSection): a big header, then the tiles or card body.
+   The selected tile's details sit in the column on the right. */
+.shop-section { padding: 0; margin-bottom: 10px; overflow: hidden; }
+.shop-section-head { flex-direction: row; align-items: center; padding: 12px 16px; background-color: var(--panel); }
+.shop-section-head:hover { background-color: var(--panel-hover); }
+.shop-section.open > .shop-section-head { background-color: var(--panel-3); border-bottom-width: 1px; border-color: var(--border); }
+.shop-section-icon { width: 40px; height: 40px; flex-shrink: 0; margin-right: 12px; }
+.shop-section-col { flex-grow: 1; flex-shrink: 1; }
+.shop-section-line { align-items: center; }
+.shop-section-title { font-size: 22px; -unity-font-style: bold; color: var(--text); }
+.shop-section-new {
+    margin-left: 8px; padding: 1px 6px; border-radius: 6px; font-size: 11px; -unity-font-style: bold;
+    background-color: var(--gold); color: var(--on-gold);
+}
+.shop-section-hint { white-space: normal; }
+.shop-section-progress { flex-shrink: 0; margin: 0 10px; font-size: 14px; -unity-font-style: bold; color: var(--gold); }
+.shop-section-caret { font-size: 16px; flex-shrink: 0; }
+.shop-section.open .shop-section-caret { rotate: 90deg; }
+.shop-section-body { display: none; padding: 12px 16px; }
+.shop-section.open > .shop-section-body { display: flex; }
+.portrait .shop-section-head { padding: 10px 12px; }
+.portrait .shop-section-title { font-size: 19px; }
+.portrait .shop-section-icon { width: 32px; height: 32px; margin-right: 10px; }
+.portrait .shop-section-body { padding: 10px 12px; }
 /* Room under the last card when scrolled to the bottom, as the bank and card grids. */
 .upgrade-body { padding-bottom: 20px; }
-.overtime-card { flex-direction: row; align-items: center; margin-top: 12px; }
+.overtime-row { flex-direction: row; align-items: center; }
 .overtime-card.active { border-color: var(--gold); }
-.overtime-icon { width: 64px; height: 64px; flex-shrink: 0; }
-.overtime-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px; }
+.overtime-col { flex-grow: 1; flex-shrink: 1; margin: 0 16px 0 0; }
 .overtime-col .dim { white-space: normal; margin-top: 2px; }
 .overtime-left { margin-top: 6px; color: var(--text-dim); }
 .overtime-card.active .overtime-left { color: var(--gold); -unity-font-style: bold; }
 .overtime-bar { margin-top: 4px; height: 6px; }
 .overtime-card .buy-wrap { align-self: center; }
-.portrait .overtime-card { flex-wrap: wrap; }
-.portrait .overtime-icon { width: 48px; height: 48px; }
-/* Skilling outfit card (ShopPanel.BuildOutfit): laid out like overtime; gold while worn. */
-.outfit-icon { flex-shrink: 0; }
+.portrait .overtime-row { flex-wrap: wrap; }
+/* Skilling outfit and gloves sections (ShopPanel.BuildOutfit / BuildGloves): laid out like overtime; gold while worn. */
+.outfit-icon { flex-shrink: 0; margin-right: 16px; }
 /* Skill gloves card (ShopPanel.BuildGloves): like the outfit card, with a level 99 badge; dimmed until then. */
 .gloves-art { flex-shrink: 0; }
 .gloves-art .level-badge { left: -4px; top: -4px; }
-.gloves-card.locked .outfit-icon { opacity: 0.5; }
+.gloves-card.locked .outfit-icon, .gloves-card.locked .shop-section-icon { opacity: 0.5; }
 /* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
 .foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
 .foreman-bar.active { border-color: var(--gold); }
@@ -1681,10 +1701,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .rank-claim { flex-shrink: 0; margin-left: 8px; }
 .portrait .rank-arrow { margin: 0 3px; }
 .portrait .rank-step { padding-right: 6px; }
-.shop-strip { flex-direction: row; align-items: center; padding: 12px 16px; border-top-width: 1px; border-color: var(--border); }
-.shop-strip:first-child { border-top-width: 0; }
-.shop-strip-head { width: 170px; flex-shrink: 0; margin-right: 14px; }
-.shop-strip-head .dim { white-space: normal; }
 .shop-strip-tiles { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 1; }
 .shop-tile-arrow { color: var(--border); font-size: 18px; margin: 0 4px; }
 .shop-tile {
@@ -1746,12 +1762,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-detail-lock { margin-top: 8px; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); white-space: normal; }
 .shop-detail-status { -unity-font-style: bold; font-size: 13px; letter-spacing: 1px; -unity-text-align: middle-center; }
 .shop-detail-buy { padding: 10px 22px; font-size: 15px; -unity-font-style: bold; }
-.portrait .shop-strip { flex-direction: column; align-items: flex-start; }
-.portrait .shop-strip-head { width: auto; margin: 0 0 8px 0; }
 .portrait .shop-tile { width: 84px; }
-/* A strip with one tile (know-how, thrift, ...): heading left, tile right, instead of a tall stack. */
-.portrait .shop-strip.single { flex-direction: row; align-items: center; padding: 8px 16px; }
-.portrait .shop-strip.single .shop-strip-head { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
 .portrait .shop-body { flex-direction: column; }
 .portrait .shop-side { width: auto; margin-left: 0; }
 .portrait .shop-gain-lane { display: none; }
