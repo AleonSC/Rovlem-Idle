@@ -13,20 +13,27 @@ namespace Rovlem
         /// <summary>The set you wear now (<see cref="GearSets.Combat"/> or a skill id).</summary>
         public string WornGearSet { get { return State.GearSetWorn; } }
 
-        /// <summary>A set's saved loadouts. A new skill set starts empty; a new Combat set (old saves) copies what you
-        /// wear into loadout 1, so a fight never starts empty-handed.</summary>
+        /// <summary>A set's saved loadouts (a new set starts empty). The worn loadout is what you wear; every other
+        /// loadout holds its items itself, out of the bank.</summary>
         public GearSet GearSet(string key)
         {
             GearSet set;
             if (!State.GearSets.TryGetValue(key, out set))
             {
                 set = new GearSet();
-                if (key == GearSets.Combat)
-                    foreach (var kv in GearSets.WornLoadout(State))
-                        if (Outfits.WrongSet(Content, kv.Value, key) == null) set.Presets[0][kv.Key] = kv.Value;
                 State.GearSets[key] = set;
             }
             return set;
+        }
+
+        /// <summary>How many of an item loadouts you don't wear are holding (an outfit filling several slots is one).</summary>
+        public long HeldCount(string itemId)
+        {
+            long n = 0;
+            foreach (var kv in State.GearSets)
+                for (int i = 0; i < kv.Value.Presets.Length; i++)
+                    if (!IsWornLoadout(kv.Key, i) && kv.Value.Presets[i].ContainsValue(itemId)) n++;
+            return n;
         }
 
         /// <summary>True if this loadout is the one being worn.</summary>
@@ -36,9 +43,10 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Put on a set's loadout: what you wear (pockets aside) goes back to the bank, then each piece of the loadout
-        /// comes out of it. A piece no longer in the bank (or you can't wear) is dropped from the loadout. Returns those
-        /// item ids. Starting an action calls this for its skill's set.
+        /// Put on a set's loadout: what you wear (pockets aside) stays held by the loadout you had on, and the new
+        /// loadout's held items are worn. Nothing goes through the bank. A piece you can't wear (an item no longer in the
+        /// game, or levels you lack) goes back to the bank and is dropped from the loadout. Returns those item ids.
+        /// Starting an action calls this for its skill's set.
         /// </summary>
         public List<string> WearGearSet(string key, int preset)
         {
@@ -48,17 +56,22 @@ namespace Rovlem
             var set = GearSet(key);
             if (IsWornLoadout(key, preset)) return missing;
             var before = GearSets.WornLoadout(State);
+            bool had = State.GearSetWorn != null; // else nothing holds what you wear: it goes to the bank
             State.GearSetWorn = key;
             set.Active = preset;
             var want = new Dictionary<EquipSlot, string>(set.Presets[preset]);
-            foreach (var slot in Gear.Slots) if (GearSets.InSet(slot)) TakeOff(slot);
-            foreach (var slot in Gear.Slots)
+            // The old loadout keeps what you wore (SyncWornLoadout made them equal): off without the bank.
+            foreach (var slot in Gear.Slots) if (GearSets.InSet(slot)) { if (had) State.Equipment.Remove(slot); else TakeOff(slot); }
+            foreach (var kv in want)
             {
-                string id;
-                if (!want.TryGetValue(slot, out id) || Gear.Worn(State, slot) == id) continue; // an outfit's other slots
-                if (CanEquip(id, slot) != null) { if (!missing.Contains(id)) missing.Add(id); continue; }
-                State.Bank.Take(id, 1);
-                foreach (var sl in Gear.SlotsOf(Content, id, slot)) { TakeOff(sl); State.Equipment[sl] = id; }
+                var it = Content.Item(kv.Value);
+                if (it != null && it.Equip != null && Gear.CanWear(Content, State, kv.Value) == null && Outfits.WrongSet(Content, kv.Value, key) == null)
+                    State.Equipment[kv.Key] = kv.Value;
+                else if (!missing.Contains(kv.Value))
+                {
+                    missing.Add(kv.Value);
+                    if (it != null) State.Bank.Add(kv.Value, 1);
+                }
             }
             SyncWornLoadout();
             bool changed = before.Count != State.Equipment.Count - PocketsWorn();
@@ -101,22 +114,22 @@ namespace Rovlem
             return new List<string>();
         }
 
-        /// <summary>Null if the item can be saved in that slot of a loadout you aren't wearing: you own one (in the bank
-        /// or worn), it fits, and your levels allow it. Else why not.</summary>
+        /// <summary>Null if the item can go in that slot of a loadout you aren't wearing: it's in the bank, it fits, and
+        /// your levels allow it. Else why not.</summary>
         public string CanSetLoadoutItem(string key, string itemId, EquipSlot slot)
         {
             if (!GearSets.InSet(slot)) return "Pockets are shared by every loadout";
             string why = Outfits.WrongSet(Content, itemId, key) ?? Gear.CanWear(Content, State, itemId);
             if (why != null) return why;
             if (!Gear.Fits(Content.Item(itemId).Equip, slot)) return "Doesn't go in the " + Gear.SlotName(slot).ToLowerInvariant() + " slot";
-            bool worn = false;
-            foreach (var kv in State.Equipment) if (kv.Value == itemId) worn = true;
-            return worn || State.Bank.Count(itemId) > 0 ? null : "You don't have one";
+            // A real count, not Has: with infinite dev resources an unowned item would come back on Remove (a dupe).
+            return State.Bank.Count(itemId) > 0 ? null : "Not in your bank";
         }
 
         /// <summary>
-        /// Save an item in a loadout's slot (null = empty it). On the worn loadout this is <see cref="Equip(string, EquipSlot, out string)"/>
-        /// or <see cref="Unequip"/>; on another it only notes the item, which comes out of the bank when that loadout is put on.
+        /// Put an item in a loadout's slot (null = empty it). On the worn loadout this is <see cref="Equip(string, EquipSlot, out string)"/>
+        /// or <see cref="Unequip"/>; on another the loadout takes it out of the bank and holds it, and what it held there
+        /// goes back to the bank.
         /// </summary>
         public bool SetLoadoutItem(string key, int preset, EquipSlot slot, string itemId, out string reason)
         {
@@ -135,15 +148,16 @@ namespace Rovlem
                 if (reason != null) return false;
             }
             // Clearing a slot an outfit fills clears all of its slots; so does putting something else in one.
-            string old;
-            if (p.TryGetValue(slot, out old)) foreach (var sl in Gear.SlotsOf(Content, old, slot)) if (p.ContainsKey(sl) && p[sl] == old) p.Remove(sl);
+            ReleaseHeld(p, slot);
             if (itemId != null)
+            {
+                State.Bank.Take(itemId, 1);
                 foreach (var sl in Gear.SlotsOf(Content, itemId, slot))
                 {
-                    string there;
-                    if (p.TryGetValue(sl, out there)) foreach (var s2 in Gear.SlotsOf(Content, there, sl)) if (p.ContainsKey(s2) && p[s2] == there) p.Remove(s2);
+                    ReleaseHeld(p, sl);
                     p[sl] = itemId;
                 }
+            }
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
         }
@@ -165,7 +179,7 @@ namespace Rovlem
         }
 
         /// <summary>The bank's Equip: put an item in a set's loadout, in the slot it goes in. On the worn loadout it's
-        /// worn now (<see cref="Equip(string, EquipSlot, out string)"/>); on another it's saved there (<see cref="SetLoadoutItem"/>).</summary>
+        /// worn now (<see cref="Equip(string, EquipSlot, out string)"/>); on another it's taken out of the bank and held (<see cref="SetLoadoutItem"/>).</summary>
         public bool EquipTo(string key, int preset, string itemId, out string reason)
         {
             reason = CanEquipTo(key, preset, itemId);
@@ -173,6 +187,16 @@ namespace Rovlem
             var e = Content.Item(itemId).Equip;
             if (IsWornLoadout(key, preset)) return Equip(itemId, Gear.SlotFor(State, e), out reason);
             return SetLoadoutItem(key, preset, e.Slot, itemId, out reason);
+        }
+
+        /// <summary>A held loadout's item in a slot goes back to the bank, leaving every slot it filled.</summary>
+        void ReleaseHeld(Dictionary<EquipSlot, string> p, EquipSlot slot)
+        {
+            string old;
+            if (!p.TryGetValue(slot, out old)) return;
+            foreach (var sl in Gear.SlotsOf(Content, old, slot)) if (p.ContainsKey(sl) && p[sl] == old) p.Remove(sl);
+            p.Remove(slot);
+            if (Content.Item(old) != null) State.Bank.Add(old, 1);
         }
 
         /// <summary>
@@ -195,8 +219,8 @@ namespace Rovlem
             }
         }
 
-        /// <summary><see cref="EquipBest()"/> for a set's active loadout: on one you don't wear it saves the best item
-        /// you own per slot (pockets aside). Returns how many slots changed.</summary>
+        /// <summary><see cref="EquipBest()"/> for a set's active loadout: on one you don't wear it puts in the best item
+        /// it holds or the bank has, per slot (pockets aside). Returns how many slots changed.</summary>
         public int EquipBest(string key)
         {
             if (key == null || key == State.GearSetWorn) return EquipBest();
@@ -219,17 +243,19 @@ namespace Rovlem
 
         /// <summary>Check the sets after loading: a save from before gear sets adopts what you wear as the set of
         /// what you're doing (combat when idle); the worn loadout is made to match what you wear. A skilling outfit
-        /// (or skill gloves) only stays in its own skill's set: one anywhere else is dropped (back to the bank if worn).</summary>
+        /// (or skill gloves) only stays in its own skill's set: one anywhere else goes back to the bank.</summary>
         void NormalizeGearSets()
         {
             foreach (var kv in State.GearSets)
             {
                 if (kv.Value.Active < 0 || kv.Value.Active >= GearSets.PresetCount) kv.Value.Active = 0;
-                foreach (var p in kv.Value.Presets)
+                for (int i = 0; i < kv.Value.Presets.Length; i++)
                 {
+                    var p = kv.Value.Presets[i];
+                    bool held = !IsWornLoadout(kv.Key, i); // the worn one is rebuilt from what you wear below
                     var wrong = new List<EquipSlot>();
                     foreach (var e in p) if (Outfits.WrongSet(Content, e.Value, kv.Key) != null) wrong.Add(e.Key);
-                    foreach (var sl in wrong) p.Remove(sl);
+                    foreach (var sl in wrong) { if (held) ReleaseHeld(p, sl); else p.Remove(sl); }
                 }
             }
             if (State.GearSetWorn == null) State.GearSetWorn = GearSets.For(current) ?? GearSets.Combat;

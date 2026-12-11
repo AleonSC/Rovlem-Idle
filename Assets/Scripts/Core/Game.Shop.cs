@@ -163,16 +163,16 @@ namespace Rovlem
             return true;
         }
 
-        /// <summary>How many of a pair of gloves you own: in the bank plus worn.</summary>
+        /// <summary>How many of a pair of gloves you own: in the bank, worn, or held by a loadout.</summary>
         public long GlovesOwned(string itemId)
         {
-            return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Gloves) == itemId ? 1 : 0);
+            return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Gloves) == itemId ? 1 : 0) + HeldCount(itemId);
         }
 
-        /// <summary>How many of an outfit you own: in the bank plus worn.</summary>
+        /// <summary>How many of an outfit you own: in the bank, worn, or held by a loadout.</summary>
         public long OutfitsOwned(string itemId)
         {
-            return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Body) == itemId ? 1 : 0);
+            return State.Bank.Count(itemId) + (Gear.Worn(State, EquipSlot.Body) == itemId ? 1 : 0) + HeldCount(itemId);
         }
 
         // ---------------- Overtime ----------------

@@ -159,12 +159,12 @@ namespace Rovlem.Unity.UI
             Rebuild();
         }
 
-        /// <summary>"Not in your bank, dropped from the loadout: Bronze Sword, Oak Bow".</summary>
+        /// <summary>"Can't wear these, back to your bank: Bronze Sword, Oak Bow".</summary>
         public static string MissingText(Game game, List<string> missing)
         {
             var names = new List<string>();
             foreach (var id in missing) { var it = game.Content.Item(id); names.Add(it != null ? it.Name : id); }
-            return "Not in your bank, dropped from the loadout: " + string.Join(", ", names.ToArray());
+            return "Can't wear these, back to your bank: " + string.Join(", ", names.ToArray());
         }
 
         void Rebuild() { stamp = 0; nextCheck = 0; Refresh(); }
@@ -211,7 +211,7 @@ namespace Rovlem.Unity.UI
             Ui.SetText(Subtitle, setName + "  ·  " + GearSets.PresetName(preset) + (worn ? "  ·  wearing" : ""));
             Ui.SetText(setLine, worn
                 ? "You're wearing your " + setName + " gear. Changes here save to " + GearSets.PresetName(preset).ToLowerInvariant() + "."
-                : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Items stay in your bank until then. Pockets are shared.");
+                : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Its items are held here, out of your bank. Pockets are shared.");
 
             // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade glows and combat totals.
             bool better = false;
@@ -232,7 +232,7 @@ namespace Rovlem.Unity.UI
             list.Add(wornItem != null ? Row(wornItem) : EmptyHint());
         }
 
-        /// <summary>A loadout you don't wear: just the noted item.</summary>
+        /// <summary>A loadout you don't wear: the item it holds (Remove sends it back to the bank).</summary>
         void BuildSaved(Dictionary<EquipSlot, string> loadout)
         {
             string savedId;

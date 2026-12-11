@@ -131,14 +131,16 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and Combat (one set for every
     style), keeps its own gear in 3 loadouts. Starting an action puts on its skill's set in that set's active loadout
     (`Game.WearGearSet`, from `SetAction`; `StartCombat` does it before the ammo check, since the weapon picks the
-    style): what you wear goes back to the bank, the loadout comes out of it. A skill set used for the first time starts
-    empty (Combat, made in old saves, copies what you wear). The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
-    in `Equip`/`Unequip`); a piece no longer in the bank when a loadout goes on is dropped from it and toasted. The Gear
+    style): what you wear stays held by the loadout you had on, and the new one's held items are worn (no bank trip). Loadouts you don't wear hold their items out of
+    the bank (so they can't be sold; `Game.HeldCount` counts them as owned for the outfit and glove shops). A set used
+    for the first time starts empty. The pockets (totems) aren't in sets. The worn loadout always equals what you wear (synced
+    in `Equip`/`Unequip`); a held piece you can't wear (gone from the game) goes back to the bank when its loadout goes on, and is toasted. The Gear
     window opens on the worn set and has a chip per set and per loadout; for the picked slot it shows only what's in it
     (Take off, or Remove for a loadout you don't wear, `SetLoadoutItem`). It lists no gear to put on: that's the bank's job. `Game.PreviewGearSet` runs read-only code as if a set were worn:
     the Combat panel always shows the combat set (odds, style, Equip best) while you're skilling. The bank's Equip
-    has a set and loadout picker (`Game.EquipTo`): the worn loadout wears it now, another saves it there. Saved as `"gearSets"` (worn key + sets; additive: old saves adopt what's
-    worn as the set of what they're doing, or Combat). A skilling outfit or skill gloves in another set is dropped from it on load.
+    has a set and loadout picker (`Game.EquipTo`): the worn loadout wears it now, another takes it out of the bank and holds it. Saved as `"gearSets"` (worn key + sets; old saves adopt what's
+    worn as the set of what they're doing, or Combat; v12 made other loadouts take their noted items out of the bank,
+    dropping any the bank lacked). A skilling outfit or skill gloves in another set goes back to the bank on load.
   - **Skilling outfits** (`Items/Outfits.cs`, `ContentDb.SkillingOutfits`): one per gathering/processing skill
     (Lumberjack, Prospector, Angler, ...), 25K in that skill's shop page (`Game.BuyOutfit`, one each, into the bank only (never put on or saved in a
     loadout), counts as obtained). One item that fills head, body and legs (`EquipStats.Covers`, `Gear.SlotsOf`): equipping it empties
