@@ -270,8 +270,8 @@ namespace Rovlem
 
         /// <summary>
         /// Bring the slot lists in line with the bank: every item you have gets a slot (new ones at the end of the
-        /// untabbed slots); a slot whose item ran out stays as a placeholder while <see cref="GameState.BankPlaceholders"/>
-        /// is on, else it goes; duplicates and unknown items are dropped.
+        /// untabbed slots); a slot whose item ran out stays as a placeholder if the item is in
+        /// <see cref="GameState.BankPlaceholderItems"/>, else it goes; duplicates and unknown items are dropped.
         /// </summary>
         public void NormalizeBank()
         {
@@ -284,7 +284,7 @@ namespace Rovlem
                 {
                     var id = list[i];
                     bool keep = id != null && Content.Item(id) != null && !seen.Contains(id)
-                        && (State.Bank.Count(id) > 0 || State.BankPlaceholders);
+                        && (State.Bank.Count(id) > 0 || State.BankPlaceholderItems.Contains(id));
                     if (keep) seen.Add(id);
                     else list.RemoveAt(i--);
                 }
@@ -318,20 +318,27 @@ namespace Rovlem
             return State.Bank.Count(itemId) <= 0 && (BankTabOf(itemId) >= 0 || State.BankOrder.Contains(itemId));
         }
 
-        /// <summary>Clear a placeholder's slot. Returns false if the item isn't a placeholder.</summary>
+        /// <summary>Whether this item keeps a ghost slot when it runs out.</summary>
+        public bool HasBankPlaceholder(string itemId)
+        {
+            return itemId != null && State.BankPlaceholderItems.Contains(itemId);
+        }
+
+        /// <summary>Placeholder on or off for one item; turning it off clears its ghost slot if it has run out.</summary>
+        public void SetBankPlaceholder(string itemId, bool on)
+        {
+            if (itemId == null || Content.Item(itemId) == null) return;
+            if (on) State.BankPlaceholderItems.Add(itemId);
+            else State.BankPlaceholderItems.Remove(itemId);
+            NormalizeBank();
+        }
+
+        /// <summary>Clear a placeholder's slot (and its setting). Returns false if the item isn't a placeholder.</summary>
         public bool RemoveBankPlaceholder(string itemId)
         {
             if (!IsBankPlaceholder(itemId)) return false;
-            foreach (var t in State.BankTabs) t.Items.Remove(itemId);
-            State.BankOrder.Remove(itemId);
+            SetBankPlaceholder(itemId, false);
             return true;
-        }
-
-        /// <summary>Placeholders on or off; turning them off clears every placeholder.</summary>
-        public void SetBankPlaceholders(bool on)
-        {
-            State.BankPlaceholders = on;
-            NormalizeBank();
         }
 
         /// <summary>Coins <see cref="SellAllInBankTab"/> would earn.</summary>

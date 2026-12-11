@@ -2540,21 +2540,28 @@ static class Tests
         Check(g.BankTabOf("ore_copper") == 0 && !g.BankSlots(-1).Contains("ore_copper"), "dragged into a tab");
         Check(g.BankAllSlots()[0] == "ore_copper" && g.BankAllSlots().Count == baseCount, "All lists tabs first, nothing twice");
 
+        g.State.Bank.TryRemove("log_normal", 10);
+        Check(!g.BankSlots(-1).Contains("log_normal"), "placeholders are off by default: the slot goes");
+        g.State.Bank.Add("log_normal", 10);
+        g.SetBankPlaceholder("ore_copper", true);
+        g.SetBankPlaceholder("bar_bronze", true);
         g.State.Bank.TryRemove("ore_copper", 5);
         Check(g.BankSlots(0).Contains("ore_copper") && g.IsBankPlaceholder("ore_copper"), "ran out: placeholder keeps the slot");
         g.State.Bank.Add("ore_copper", 3);
         Check(g.BankSlots(0)[0] == "ore_copper" && !g.IsBankPlaceholder("ore_copper") && !g.BankSlots(-1).Contains("ore_copper"), "refills its old slot");
         g.State.Bank.TryRemove("ore_copper", 3);
-        Check(g.RemoveBankPlaceholder("ore_copper") && !g.BankSlots(0).Contains("ore_copper"), "placeholder removed");
+        Check(g.RemoveBankPlaceholder("ore_copper") && !g.BankSlots(0).Contains("ore_copper") && !g.HasBankPlaceholder("ore_copper"), "placeholder removed");
         Check(!g.RemoveBankPlaceholder("log_normal"), "a real stack isn't a placeholder");
         g.State.Bank.TryRemove("bar_bronze", 2);
         Check(g.IsBankPlaceholder("bar_bronze"), "another placeholder");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(s.BankOrder.Contains("bar_bronze") && s.BankPlaceholders, "slots and setting saved");
-        g.SetBankPlaceholders(false);
-        Check(!g.BankSlots(-1).Contains("bar_bronze") && !g.State.BankPlaceholders, "turning placeholders off clears them");
-        g.State.Bank.TryRemove("log_normal", 10);
-        Check(!g.BankSlots(-1).Contains("log_normal"), "with placeholders off, a slot goes when the item runs out");
+        Check(s.BankOrder.Contains("bar_bronze") && s.BankPlaceholderItems.Contains("bar_bronze") && !s.BankPlaceholderItems.Contains("ore_copper"), "slots and settings saved");
+        // Old saves: the single switch becomes per-item placeholders for the ghosts they had.
+        var oldJson = SaveSerializer.ToJson(g.State).Replace("\"bankPlaceholderItems\"", "\"bankPlaceholders\":true,\"unusedOld\"");
+        var old = SaveSerializer.FromJson(oldJson);
+        Check(old.BankPlaceholderItems.Contains("bar_bronze") && !old.BankPlaceholderItems.Contains("log_normal"), "old switch migrated to the ghosts");
+        g.SetBankPlaceholder("bar_bronze", false);
+        Check(!g.BankSlots(-1).Contains("bar_bronze") && !g.HasBankPlaceholder("bar_bronze"), "turning an item's placeholder off clears its ghost");
         g.AddBankTab("B", null);
         Check(g.MoveBankTabTo(1, 0) && g.State.BankTabs[0].Name == "B", "tab dragged to the front");
     }
@@ -3985,7 +3992,8 @@ static class Tests
         int changes = 0;
         g.TotemsChanged += () => changes++;
         g.NormalizeBank();
-        // The whole stack goes in the chosen gear pocket; the bank keeps a placeholder (on by default).
+        g.SetBankPlaceholder("totem_oak", true);
+        // The whole stack goes in the chosen gear pocket; the bank keeps a placeholder (its placeholder is on).
         Check(g.Equip("totem_oak", P2, out why), "pocket oak totems: " + why);
         var p = Totems.Stack(g.State, P2);
         var def = content.Item("totem_oak").Totem;
@@ -4059,7 +4067,6 @@ static class Tests
         Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Stack(t.State, P1).Charges == 100, "fails don't spend charges");
         // Placeholders off: the slot goes.
         var np = NewGame();
-        np.SetBankPlaceholders(false);
         np.State.Bank.Add("totem_normal", 1);
         np.NormalizeBank();
         np.Equip("totem_normal");

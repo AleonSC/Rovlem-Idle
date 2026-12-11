@@ -192,7 +192,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 100 to 250 successful actions or kills.
     The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
     picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
-    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot while placeholders are on. The same
+    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot if that item's placeholder is on. The same
     totem adds to its pocket; anything else there (gear or another stack) goes back to the bank, a started totem used
     up (`Totems.Refund`). Equip best leaves pocketed totems alone. Per kind, pocket 1's totem goes before pocket 2's.
     Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
@@ -328,16 +328,17 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
-  Count, Category) and the **Placeholders** switch over the grid; a lock toggle per item (padlock on its tile). The
+  Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock on its tile). The
   detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
   (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
   dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
   tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
   slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
   "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
-  tab with it (touch: hold the tile first). **Placeholders** (`"bankPlaceholders"`, on by default): an item that runs
-  out keeps its slot as a ghost tile and refills it when it comes back; "Remove placeholder" in its card clears one,
-  and switching placeholders off clears them all.
+  tab with it (touch: hold the tile first). **Placeholders** (per item, off by default; `State.BankPlaceholderItems`,
+  saved as `"bankPlaceholderItems"`): an item with its placeholder on keeps its slot as a ghost tile when it runs out
+  and refills it when it comes back; turning it off in the item's card clears the ghost. Old saves' single
+  `"bankPlaceholders"` switch becomes per-item placeholders for the ghosts they had.
   Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
   everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop
