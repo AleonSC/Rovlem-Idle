@@ -1,0 +1,826 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Rovlem;
+using Rovlem.Save;
+using Rovlem.Util;
+
+static partial class Tests
+{
+    static void BankBasics()
+    {
+        var b = new Bank();
+        long delta = 0;
+        b.Changed += (id, n) => delta += n;
+        b.Add("a", 5);
+        b.Add("b", 2);
+        Check(b.Count("a") == 5 && b.Has("b", 2) && !b.Has("b", 3), "counts");
+        Check(!b.TryRemove("a", 6) && b.Count("a") == 5, "can't overdraw");
+        Check(b.TryRemove("a", 5) && b.Count("a") == 0 && b.DistinctItems == 1, "remove to zero drops the entry");
+        var need = new List<ItemStack> { new ItemStack("b", 1), new ItemStack("c", 1) };
+        Check(!b.TryRemoveAll(need) && b.Count("b") == 2, "all-or-nothing removal");
+        Check(delta == 2, "change events sum to net delta");
+    }
+
+    static void Selling()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_oak", 10);
+        g.State.Bank.Add("shrimp", 2);
+        g.State.FoodItemId = "shrimp";
+        Check(g.SellItem("log_oak", 4) == 20 && g.State.Bank.Count("coins") == 20 && g.State.Bank.Count("log_oak") == 6, "sell 4 oak at 5");
+        Check(g.SellItem("log_oak", 100) == 30 && !g.State.Bank.Has("log_oak"), "sell more than owned sells all");
+        Check(g.SellItem("coins", 5) == 0, "coins can't be sold");
+        g.SellItem("shrimp", 2);
+        Check(g.State.FoodItemId == null, "selling all food clears food choice");
+        Check(History.CoinsEarned(g.State) == 50 + 2 * content.Item("shrimp").SellValue, "sales counted once in coins earned: " + History.CoinsEarned(g.State));
+    }
+
+    static void ExchangeTrading()
+    {
+        var goods = Exchange.Goods(content);
+        foreach (var id in new[] { "log_normal", "ore_copper", "ore_tin", "raw_shrimp", "flax" })
+            Check(goods.Contains(id), "exchange trades " + id);
+        Check(!goods.Contains("log_oak") && !goods.Contains("coins"), "only level 1 gathering outputs");
+
+        // Prices are a pure function of time, stay in the band, and move.
+        double lo = 9, hi = 0;
+        for (int h = 0; h < 24 * 14; h++)
+        {
+            double m = Exchange.Multiplier("log_normal", T0.AddHours(h));
+            lo = Math.Min(lo, m); hi = Math.Max(hi, m);
+        }
+        Check(lo >= Exchange.MinMultiplier && hi <= Exchange.MaxMultiplier, "multiplier in band: " + lo + ".." + hi);
+        Check(hi - lo > 0.3, "prices fluctuate: " + lo + ".." + hi);
+        Check(Exchange.Multiplier("flax", T0) == Exchange.Multiplier("flax", T0), "deterministic");
+        Check(Exchange.Multiplier("flax", T0) != Exchange.Multiplier("ore_tin", T0), "each item has its own curve");
+
+        var g = NewGame();
+        var inSupply = T0;
+        while (Exchange.ShortageEnds("flax", inSupply) != null) inSupply = inSupply.AddHours(1);
+        g.Now = () => inSupply;
+        var flax = content.Item("flax");
+        Check(g.ExchangeBuyPrice("flax") > g.ExchangeSellPrice("flax"), "buying costs more than selling");
+        Check(g.ExchangeBuyPrice("flax") > flax.SellValue, "buying never undercuts the bank's sell price");
+        Check(g.ExchangeSell("log_oak", 1) == 0 && g.ExchangeBuy("log_oak", 1) == 0, "other items aren't traded");
+
+        g.State.Bank.Add("flax", 5000);
+        double before = g.ExchangeSellPrice("flax");
+        long expect = g.ExchangeSellValue("flax", 5000);
+        Check(expect < 5000 * before && expect > 5000 * before * Exchange.MinPressureFactor, "a big sale moves its own price: " + expect);
+        Check(g.ExchangeSell("flax", 5000) == expect && g.State.Coins == expect && !g.State.Bank.Has("flax"), "sell for the quoted value");
+        Check(g.ExchangeSellPrice("flax") < before * 0.95, "selling a lot pushes the price down");
+
+        // Pressure fades through Tick, and round-trips through a save.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Math.Abs(back.ExchangePressure["flax"] - 5000) < 1e-6, "pressure saved");
+        g.Tick(Exchange.PressureHalfLifeSeconds);
+        Check(Math.Abs(g.State.ExchangePressure["flax"] - 2500) < 1, "pressure halves per half-life");
+        g.Tick(Exchange.PressureHalfLifeSeconds * 20);
+        Check(!g.State.ExchangePressure.ContainsKey("flax"), "pressure fades away");
+
+        long coins = g.State.Coins;
+        long cost = g.ExchangeBuyCost("flax", 10);
+        Check(g.ExchangeBuy("flax", 10) == 10 && g.State.Bank.Count("flax") == 10 && g.State.Coins == coins - cost, "buy");
+        Check(g.State.Stats.Get(Stat.ItemGained("flax")) == 0, "bought items don't count as obtained");
+        g.State.Bank.Take("coins", g.State.Coins);
+        g.State.Bank.Add("coins", cost / 2);
+        long got = g.ExchangeBuy("flax", 10);
+        Check(got > 0 && got < 10 && g.State.Coins >= 0, "buy only what you can afford: " + got);
+        g.State.LockedItems.Add("flax");
+        Check(g.ExchangeSell("flax", 1) == 0, "locked items aren't sold");
+    }
+
+    static void ExchangeStock()
+    {
+        // Shortages: some windows, not most, and each ends at its window's end.
+        int shortHours = 0, hours = 24 * 60;
+        for (int h = 0; h < hours; h++)
+        {
+            var t = T0.AddHours(h);
+            var end = Exchange.ShortageEnds("ore_copper", t);
+            if (end == null) continue;
+            shortHours++;
+            Check(end.Value > t && (end.Value - t).TotalSeconds <= Exchange.ShortageWindowSeconds, "shortage ends within its window");
+            Check(Exchange.ShortageEnds("ore_copper", end.Value.AddSeconds(-1)) == end, "same shortage until it ends");
+        }
+        Check(shortHours > 0 && shortHours < hours * 0.3, "shortages happen sometimes: " + shortHours + "/" + hours + "h");
+
+        var g = NewGame();
+        var now = T0;
+        while (Exchange.ShortageEnds("ore_copper", now) != null) now = now.AddHours(1);
+        g.Now = () => now;
+        g.State.Bank.Add("coins", 1000000);
+        Check(g.ExchangeStock("ore_copper") == Exchange.StockCap, "starts full");
+        Check(g.ExchangeBuy("ore_copper", 100000) == Exchange.StockCap, "can't buy past the cap");
+        Check(g.ExchangeStock("ore_copper") == 0 && g.ExchangeBuy("ore_copper", 1) == 0, "sold out");
+        Check(g.ExchangeStock("ore_tin") == Exchange.StockCap || g.ExchangeShortageEnds("ore_tin") != null, "stock is per item");
+
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Math.Abs(back.ExchangeTaken["ore_copper"] - Exchange.StockCap) < 1e-6, "stock saved");
+        g.Tick(Exchange.RestockSeconds / 2);
+        Check(Math.Abs(g.ExchangeStock("ore_copper") - Exchange.StockCap / 2) <= 1, "half restocked: " + g.ExchangeStock("ore_copper"));
+        g.Tick(Exchange.RestockSeconds);
+        Check(g.ExchangeStock("ore_copper") == Exchange.StockCap && !g.State.ExchangeTaken.ContainsKey("ore_copper"), "fully restocked");
+
+        // In a shortage nothing can be bought; selling still works.
+        var shortAt = T0;
+        while (Exchange.ShortageEnds("ore_copper", shortAt) == null) shortAt = shortAt.AddHours(1);
+        g.Now = () => shortAt;
+        Check(g.ExchangeStock("ore_copper") == 0 && g.ExchangeBuy("ore_copper", 1) == 0, "nothing to buy in a shortage");
+        Check(g.ExchangeSell("ore_copper", 10) > 0, "can still sell in a shortage");
+    }
+
+    static void WishOrbs()
+    {
+        Check(content.WishOrbList.Count == 7, "seven orbs");
+        Check(Math.Abs(1 / Game.WishOrbChance(3) * 3 / 3600 - GameRules.WishOrbAverageHours) < 1e-9, "average hours per orb");
+        Check(Completion.Sources(content, "wish_orb_1").Count == 1, "completion log names any action as the source");
+        Check(content.IsMaterial("wish_orb_7"), "Sell all keeps them");
+
+        // Lucky: one orb per action, each a new one, until all seven are held; then none.
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        int found = 0;
+        g.WishOrbFound += o => found++;
+        for (int i = 0; i < 10; i++) g.RollWishOrb(3);
+        Check(found == 7 && g.State.Stats.Get(Stat.WishOrbsFound) == 7, "all seven, then no more");
+        foreach (var o in content.WishOrbList) Check(g.State.Bank.Count(o.Id) == 1, o.Id + ": exactly one held");
+
+        // Never more than one, whatever gives it.
+        g.GainItem("wish_orb_3", 5);
+        Check(g.State.Bank.Count("wish_orb_3") == 1, "GainItem caps a unique item at one");
+        g.State.Bank.Take("wish_orb_3", 1);
+        Check(g.RollWishOrb(3).Id == "wish_orb_3", "a sold orb can turn up again");
+
+        // Any action rolls: skilling and combat.
+        var s = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
+        string why;
+        s.StartSkill("woodcutting", "tree_normal", out why);
+        s.Tick(3.5);
+        Check(s.State.Stats.Get(Stat.WishOrbsFound) >= 1, "skilling finds orbs");
+        var f = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); f.DevOpenAllAreas();
+        f.StartCombat("chicken", out why);
+        f.Tick(2.5);
+        Check(f.State.Stats.Get(Stat.WishOrbsFound) >= 1, "combat finds orbs");
+
+        // Unlucky: none.
+        var n = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
+        n.StartSkill("woodcutting", "tree_normal", out why);
+        n.Tick(60);
+        Check(n.State.Stats.Get(Stat.WishOrbsFound) == 0, "very rare: none in a minute of bad luck");
+    }
+
+    static void ShopBuy()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
+        g.State.Bank.Add(ItemIds.Coins, 1000000);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bars", "tools need bars too: " + why);
+        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
+        g.State.Bank.Add("bar_bronze", 12);
+        g.State.Bank.Add("bar_iron", 30);
+        Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
+        Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
+        Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
+        Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
+        Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
+        Check(g.Buy("woodcutting_tool_iron", out why) && g.Buy("woodcutting_worker2", out why) && g.Buy("woodcutting_worker3", out why), "buy chain: " + why);
+
+        var kh = content.Upgrade("woodcutting_knowhow");
+        long c0 = kh.CostAt(0), c1 = kh.CostAt(1);
+        Check(c1 > c0, "know-how cost rises");
+        g.Buy(kh.Id, out why);
+        g.Buy(kh.Id, out why);
+        Check(g.State.UpgradeLevel(kh.Id) == 2, "repeatable");
+        Check(g.State.Stats.Get(Stat.Bought(kh.Id)) == 2 && g.State.Stats.Get(Stat.CoinsSpent) > 0, "stats");
+        foreach (var u in content.UpgradeList)
+            Check(u.MaxLevel >= 1 && u.CostAt(u.MaxLevel - 1) > 0, u.Id + " has a cost");
+    }
+
+    static void ShopSpeed()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 10000000);
+        g.State.Bank.Add("bar_bronze", 100);
+        g.State.Bank.Add("bar_iron", 100);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        var sa = (SkillAction)g.CurrentAction;
+        double baseDur = sa.Duration;
+        g.Buy("woodcutting_worker2", out why);
+        Check(Math.Abs(sa.Duration - baseDur / 2) < 1e-9, "2 workers = half time");
+        g.Buy("woodcutting_worker3", out why);
+        Check(Math.Abs(sa.Duration - baseDur / 3) < 1e-9, "3 workers = third time");
+        g.Buy("woodcutting_tool_bronze", out why);
+        g.Buy("woodcutting_tool_iron", out why);
+        var b = g.Boosts("woodcutting");
+        Check(b.Tool != null && b.Tool.Material == "iron" && b.Tools == 2 && Math.Abs(b.ToolBonus - 0.20) < 1e-9, "tools stack: bronze + iron = +20%");
+        g.Buy("woodcutting_knowhow", out why);
+        Check(Math.Abs(g.Boosts("woodcutting").SpeedMultiplier - 3 * 1.05 * 1.2) < 1e-9, "multiplier = workers x know-how x tools");
+        Check(g.Boosts("mining").SpeedMultiplier == 1, "other skills untouched");
+
+        // 30 s of 3 s chops at 3.5x speed: 35 chops
+        int done = 0;
+        g.ActionCompleted += info => done++;
+        g.Tick(30.001); // float slack on the last chop
+        Check(done == 37, "37 chops in 30 s at 3.78x, got " + done);
+    }
+
+    static void ShopToolsAndWorkersMax()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 100000000);
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 300);
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
+        string why;
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
+            Check(g.Buy("mining_tool_" + m, out why), "buy " + m + " pickaxe: " + why);
+        for (int n = 2; n <= 5; n++) Check(g.Buy("mining_worker" + n, out why), "hire worker " + n + ": " + why);
+        var b = g.Boosts("mining");
+        Check(Math.Abs(b.ToolBonus - 0.5) < 1e-9 && b.Tool.Material == "starsteel", "all five tools = +50%, starsteel shown");
+        Check(b.Workers == 5 && Math.Abs(b.SpeedMultiplier - 5 * 1.5) < 1e-9, "5 workers x 1.5 tools = 7.5x");
+        Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
+    }
+
+    static void ShopProcessingUpgrades()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 100000000);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(30);
+        string why;
+        Check(content.Upgrade("woodcutting_thrift") == null && content.Upgrade("woodcutting_surplus") == null, "gathering has no thrift/surplus");
+        var node = content.Skill("smithing").Nodes[0];
+        double baseDouble = g.DoubleChance(node); // mastery's own
+        Check(g.KeepChance(node) == 0 && Math.Abs(baseDouble - Mastery.DoubleChance(1)) < 1e-9, "only mastery's chances without upgrades");
+        for (int i = 0; i < 10; i++) g.Buy("smithing_thrift", out why);
+        for (int i = 0; i < 10; i++) g.Buy("smithing_surplus", out why);
+        Check(g.State.UpgradeLevel("smithing_thrift") == 10 && g.State.UpgradeLevel("smithing_surplus") == 10, "both maxed");
+        Check(Math.Abs(g.KeepChance(node) - 0.20) < 1e-9 && Math.Abs(g.DoubleChance(node) - baseDouble - 0.25) < 1e-9, "thrift 20% keep, surplus 25% double");
+        Check(g.KeepChance(content.Skill("mining").Nodes[0]) == 0, "gathering nodes never keep inputs");
+
+        // 2000 smelts: about 20% keep their ore (mastery's keep only starts at 50) and at least 25% double
+        // (mastery adds its own 0.5% per level as it grows).
+        g.State.Bank.Add("ore_copper", 2000);
+        g.State.Bank.Add("ore_tin", 2000);
+        g.StartSkill("smithing", "smelt_bronze", out why);
+        int actions = 0, kept = 0, doubled = 0;
+        g.ActionCompleted += info => { actions++; if (info.Preserved) kept++; if (info.Doubled) doubled++; };
+        while (actions < 2000 && g.CurrentAction != null) g.Tick(1);
+        Check(actions >= 2000, "2000 smelts done, got " + actions);
+        Check(kept > 340 && kept < 460, "~400 of 2000 smelts kept their ore, got " + kept);
+        Check(doubled > 440, "at least ~25% of smelts doubled, got " + doubled);
+        Check(2000 - g.State.Bank.Count("ore_copper") == actions - kept, "kept smelts use no ore");
+    }
+
+    static void CosmeticsRules()
+    {
+        var g = NewGame();
+        foreach (CosmeticSlot slot in Enum.GetValues(typeof(CosmeticSlot)))
+        {
+            var def = g.EquippedCosmetic(slot);
+            Check(def != null && def.IsDefault && g.OwnsCosmetic(def.Id), slot + ": default equipped and owned");
+        }
+        string why;
+        Check(!g.EquipCosmetic("theme_ember"), "can't equip what you don't own");
+        Check(!g.BuyCosmetic("theme_ember", out why) && why.StartsWith("Need"), "too poor: " + why);
+        Check(g.CanBuyCosmetic("theme_stone") == "Owned", "default is owned");
+
+        g.State.Bank.Add(ItemIds.Coins, 60000);
+        Check(g.BuyCosmetic("theme_ember", out why), "buy: " + why);
+        Check(g.State.Coins == 10000, "cost taken: " + g.State.Coins);
+        Check(g.State.Stats.Get(Stat.CoinsSpent) == 50000 && g.State.Stats.Get(Stat.CosmeticBought("theme_ember")) == 1, "counted in stats");
+        Check(g.CanBuyCosmetic("theme_ember") == "Owned", "no double buy");
+        Check(g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_stone", "buying doesn't equip");
+
+        int changes = 0;
+        g.CosmeticsChanged += c => changes++;
+        Check(g.EquipCosmetic("theme_ember") && g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_ember", "equip");
+        Check(g.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "other slot untouched");
+        Check(g.EquipCosmetic("theme_stone") && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Theme), "default clears the slot");
+        Check(g.UnlockCosmetic("frame_gilded") && !g.UnlockCosmetic("frame_gilded"), "grant once");
+        Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
+        Check(changes == 4, "change events: " + changes);
+        g.UnlockCosmetic("bg_night_sky");
+        g.UnlockCosmetic("button_neon_fill");
+        Check(g.EquipCosmetic("bg_night_sky") && g.EquipCosmetic("button_neon_fill"), "equip background and button");
+        Check(g.EquippedCosmetic(CosmeticSlot.Background).Id == "bg_night_sky" && g.EquippedCosmetic(CosmeticSlot.Button).Id == "button_neon_fill"
+              && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
+        Check(!g.EquipCosmetic("bg_embers"), "can't equip an unowned background");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        g.UnlockCosmetic("cursor_comet");
+        Check(g.EquipCosmetic("cursor_comet") && g.EquippedCosmetic(CosmeticSlot.Cursor).Id == "cursor_comet", "equip a cursor");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Cosmetics.Equipped[CosmeticSlot.Cursor] == "cursor_comet", "cursor saved");
+        Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky" && back.Cosmetics.Equipped[CosmeticSlot.Button] == "button_neon_fill", "new slots saved");
+    }
+
+    static void CosmeticsSave()
+    {
+        var g = NewGame();
+        g.UnlockCosmetic("theme_frost");
+        g.EquipCosmetic("theme_frost");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Cosmetics.Owned.Contains("theme_frost") && s.Cosmetics.Equipped[CosmeticSlot.Theme] == "theme_frost", "round trip");
+
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d.Remove("cosmetics");
+        var old = new Game(content, SaveSerializer.FromJson(Json.Write(d)), new SystemRng(1));
+        Check(old.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "older saves load with defaults");
+
+        // Removed or unowned cosmetics fall back to the default instead of breaking the UI.
+        var bad = NewGame();
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "theme_gone";
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Frame] = "frame_iron";
+        Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault && bad.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "invalid equips fall back");
+        bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "frame_gilded";
+        bad.UnlockCosmetic("frame_gilded");
+        Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "wrong-slot equip falls back");
+    }
+
+    static void BankCustomTabs()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bar_bronze", 5);
+        Check(g.AddBankTab("  Smithing stuff  ", "bar_bronze") == 0, "first tab");
+        Check(g.State.BankTabs[0].Name == "Smithing stuff" && g.State.BankTabs[0].IconId == "bar_bronze", "name trimmed, icon kept");
+        Check(g.AddBankTab("", "no_such_item") == 1 && g.State.BankTabs[1].Name == "Tab 2" && g.State.BankTabs[1].IconId == null, "blank name and unknown icon");
+        Check(g.EditBankTab(1, "  ", "log_normal") && g.State.BankTabs[1].Name == "" && g.BankTabLabel(1) == "Tab 2", "blank name with icon stays icon-only");
+        Check(g.EditBankTab(1, "A name far too long for a tab", "log_normal") && g.State.BankTabs[1].Name.Length <= Game.MaxBankTabName, "long name cut");
+        g.SetItemBankTab("bar_bronze", 0);
+        g.SetItemBankTab("bronze_sword", 0);
+        g.SetItemBankTab("log_normal", 1);
+        Check(g.BankTabOf("bar_bronze") == 0 && g.BankTabOf("log_normal") == 1 && g.BankTabOf("coal") == -1, "items filed");
+        g.SetItemBankTab("bronze_sword", 1);
+        Check(g.BankTabOf("bronze_sword") == 1 && !g.State.BankTabs[0].Items.Contains("bronze_sword"), "an item is in one tab only");
+        g.SetLocked("bar_bronze", true);
+        Check(g.ValueOfSellAllInBankTab(0) == 0, "locked items in a tab don't count");
+        Check(g.ValueOfSellAllInBankTab(1) == 20 && g.SellAllInBankTab(1) == 20, "sell all in a custom tab");
+        Check(g.State.Bank.Count("bar_bronze") == 5 && g.BankTabOf("log_normal") == 1, "other tab kept, items stay filed when sold out");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.BankTabs.Count == 2 && s.BankTabs[0].Name == "Smithing stuff" && s.BankTabs[0].Items.Contains("bar_bronze")
+            && s.BankTabs[1].IconId == "log_normal", "tabs saved");
+        Check(g.MoveBankTab(0, 1) && g.State.BankTabs[1].Name == "Smithing stuff" && !g.MoveBankTab(1, 1), "tabs reorder");
+        Check(g.RemoveBankTab(0) && g.State.BankTabs.Count == 1 && g.BankTabOf("log_normal") == -1, "removing a tab unfiles its items");
+        for (int i = 0; i < Game.MaxBankTabs; i++) g.AddBankTab("t", null);
+        Check(g.State.BankTabs.Count == Game.MaxBankTabs, "tab limit");
+    }
+
+    static void BankSlotsAndPlaceholders()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("ore_copper", 5);
+        g.State.Bank.Add("bar_bronze", 2);
+        var slots = g.BankSlots(-1);
+        int baseCount = slots.Count;
+        Check(slots.Contains("log_normal") && slots.Contains("bar_bronze"), "every item gets a slot");
+        g.MoveBankItem("bar_bronze", -1, 0);
+        Check(g.BankSlots(-1)[0] == "bar_bronze", "dragged to the front");
+        int logAt = g.BankSlots(-1).IndexOf("log_normal");
+        g.MoveBankItem("bar_bronze", -1, logAt + 1);
+        var after = g.BankSlots(-1);
+        Check(after.IndexOf("bar_bronze") == after.IndexOf("log_normal") + 1, "dragged to just after logs");
+        g.AddBankTab("Ores", "ore_copper");
+        g.MoveBankItem("ore_copper", 0, 0);
+        Check(g.BankTabOf("ore_copper") == 0 && !g.BankSlots(-1).Contains("ore_copper"), "dragged into a tab");
+        Check(g.BankAllSlots()[0] == "ore_copper" && g.BankAllSlots().Count == baseCount, "All lists tabs first, nothing twice");
+
+        g.State.Bank.TryRemove("log_normal", 10);
+        Check(!g.BankSlots(-1).Contains("log_normal"), "placeholders are off by default: the slot goes");
+        g.State.Bank.Add("log_normal", 10);
+        g.SetBankPlaceholder("ore_copper", true);
+        g.SetBankPlaceholder("bar_bronze", true);
+        g.State.Bank.TryRemove("ore_copper", 5);
+        Check(g.BankSlots(0).Contains("ore_copper") && g.IsBankPlaceholder("ore_copper"), "ran out: placeholder keeps the slot");
+        g.State.Bank.Add("ore_copper", 3);
+        Check(g.BankSlots(0)[0] == "ore_copper" && !g.IsBankPlaceholder("ore_copper") && !g.BankSlots(-1).Contains("ore_copper"), "refills its old slot");
+        g.State.Bank.TryRemove("ore_copper", 3);
+        Check(g.RemoveBankPlaceholder("ore_copper") && !g.BankSlots(0).Contains("ore_copper") && !g.HasBankPlaceholder("ore_copper"), "placeholder removed");
+        Check(!g.RemoveBankPlaceholder("log_normal"), "a real stack isn't a placeholder");
+        g.State.Bank.TryRemove("bar_bronze", 2);
+        Check(g.IsBankPlaceholder("bar_bronze"), "another placeholder");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.BankOrder.Contains("bar_bronze") && s.BankPlaceholderItems.Contains("bar_bronze") && !s.BankPlaceholderItems.Contains("ore_copper"), "slots and settings saved");
+        // Old saves: the single switch becomes per-item placeholders for the ghosts they had.
+        var oldJson = SaveSerializer.ToJson(g.State).Replace("\"bankPlaceholderItems\"", "\"bankPlaceholders\":true,\"unusedOld\"");
+        var old = SaveSerializer.FromJson(oldJson);
+        Check(old.BankPlaceholderItems.Contains("bar_bronze") && !old.BankPlaceholderItems.Contains("log_normal"), "old switch migrated to the ghosts");
+        g.SetBankPlaceholder("bar_bronze", false);
+        Check(!g.BankSlots(-1).Contains("bar_bronze") && !g.HasBankPlaceholder("bar_bronze"), "turning an item's placeholder off clears its ghost");
+        g.AddBankTab("B", null);
+        Check(g.MoveBankTabTo(1, 0) && g.State.BankTabs[0].Name == "B", "tab dragged to the front");
+    }
+
+    static void BankLockSell()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);   // 1g, a material (Crafting totems)
+        g.State.Bank.Add("bar_bronze", 5);    // 8g
+        g.State.Bank.Add("shrimp", 4);        // 3g, food
+        g.State.FoodItemId = "shrimp";
+        g.State.Bank.Add("bronze_sword", 1);  // 10g, not a material
+        g.State.Bank.Add("ore_tin", 3);       // 2g, a material
+        g.SetLocked("bar_bronze", true);
+        Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
+        Check(g.ValueOfSellAll() == 26, "sell-all value skips locked and food");
+        Check(g.ValueOfSellAll(ItemCategory.Equipment) == 10 && g.ValueOfSellAll(ItemCategory.Bar) == 0, "sell-all value per category");
+        Check(g.SellAllUnlocked(ItemCategory.Equipment) == 10 && g.State.Bank.Count("log_normal") == 10, "category sell-all leaves other tabs");
+        Check(g.ValueOfSellAll() == 16, "rest still sells");
+        Check(g.SellAllUnlocked() == 16 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
+        g.SetLocked("bar_bronze", false);
+        Check(g.SellItem("bar_bronze", 5) == 40, "unlocked sells again");
+    }
+
+    static void BankNewItems()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 3);
+        Check(g.IsNewInBank("log_normal") && !g.IsNewInBank("ore_tin"), "a gained item is new; one not owned isn't");
+        g.MarkBankSeen("log_normal");
+        Check(!g.IsNewInBank("log_normal"), "seen items aren't new");
+        g.State.Bank.Add("ore_tin", 1);
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.BankSeen.Contains("log_normal") && !s.BankSeen.Contains("ore_tin"), "bank seen saved");
+        var d = Json.Parse(SaveSerializer.ToJson(g.State)) as Dictionary<string, object>;
+        d.Remove("bankSeen");
+        Check(SaveSerializer.FromJson(Json.Write(d)).BankSeen.Contains("ore_tin"), "older saves count the bank as seen");
+    }
+
+    static void SellNewItems()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 3);
+        g.State.Bank.Add("coins", 100);
+        Check(g.IsNewToSell("log_normal") && !g.IsNewToSell("coins") && g.NewToSellCount() == 1, "a new sellable item is new; coins never");
+        g.MarkSellSeen("log_normal");
+        Check(!g.IsNewToSell("log_normal") && g.NewToSellCount() == 0, "seen items aren't new");
+        g.State.Bank.Add("ore_tin", 1);
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.SellSeen.Contains("log_normal") && !s.SellSeen.Contains("ore_tin"), "seen items saved, unseen stay new");
+        var d = Json.Parse(SaveSerializer.ToJson(g.State)) as Dictionary<string, object>;
+        d.Remove("sellSeen");
+        var old = SaveSerializer.FromJson(Json.Write(d));
+        Check(old.SellSeen.Contains("ore_tin"), "older saves count the bank as already seen");
+    }
+
+    static void ItemGainedEvent()
+    {
+        var g = NewGame();
+        var got = new Dictionary<string, long>();
+        g.ItemGained += (id, n) => { long c; got.TryGetValue(id, out c); got[id] = c + n; };
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+        g.Tick(30);
+        g.StopAction();
+        long logs = g.State.Bank.Count("log_normal");
+        Check(logs > 0 && got.ContainsKey("log_normal") && got["log_normal"] == logs, "every log reported: " + logs);
+        long coins = g.SellItem("log_normal", 1);
+        Check(coins > 0 && got.ContainsKey(ItemIds.Coins) && got[ItemIds.Coins] == coins, "sale coins reported");
+
+        got.Clear();
+        g.State.Bank.Add("bronze_sword", 2);
+        Check(g.Equip("bronze_sword", out why) && g.Equip("bronze_sword", out why) && g.Unequip(EquipSlot.Weapon), "equip moves");
+        Check(got.Count == 0, "equip moves aren't gains");
+    }
+
+    static void SailingRanks()
+    {
+        var sk = content.Skill("sailing");
+        Check(sk != null && sk.Kind == SkillKind.Gathering && sk.Ranks.Count == 3 && content.Pet("pet_sailing") != null, "Sailing: gathering, three ranks, a pet");
+        Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
+        Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship" && sk.Ranks[2].Fee == 0, "a skiff, then a ship (no fee)");
+        foreach (var n in sk.Nodes) Check(n.Group == sk.Ranks[n.Rank].Name, n.Id + " is filed under its rank");
+        // A Skipper's scene shows you steering your own skiff, a Captain's your ship and crew; Deckhands keep the skill's verb.
+        foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
+        // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
+        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
+        foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
+        Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
+        Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
+        Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
+
+        // Shiphands: named so; the hold gives little. The fishing boat: a slow random fish of any level, one loot row.
+        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand"), n.Id + " is a shiphand job");
+        var boat = content.Node("sailing", "crew_fishing_boat");
+        var catchDrop = boat.Outputs[1];
+        Check(catchDrop.Label == "Random fish" && catchDrop.Min == 1 && catchDrop.Max == 1 && catchDrop.Chance <= 0.1
+            && Array.IndexOf(catchDrop.OneOf, "raw_moonray") >= 0 && Array.IndexOf(catchDrop.OneOf, "raw_shrimp") >= 0, "random fish of any level, slowly");
+        var boatLoot = ForageDef.Loot(boat, 1);
+        Check(boatLoot.Count == 2 && boatLoot[1].Label == "Random fish", "one 'Random fish' loot row");
+        var merchantLoot = ForageDef.Loot(content.Node("sailing", "crew_merchant_ship"), 1);
+        Check(merchantLoot.Count == 6 && merchantLoot.Exists(d => d.ItemId == "ore_tin") && merchantLoot.Exists(d => d.ItemId == "feather"), "the merchant ship lists each basic material");
+        var fishSeen = new HashSet<string>();
+        var rg = NewGame(3);
+        for (int i = 0; i < 400; i++)
+        {
+            var got = new List<ItemStack>();
+            rg.RollDrops(new[] { new Drop(catchDrop.ItemId, 1, 1, 1) { OneOf = catchDrop.OneOf, Label = catchDrop.Label } }, 1, got);
+            Check(got.Count == 1 && got[0].Count == 1 && Array.IndexOf(catchDrop.OneOf, got[0].ItemId) >= 0, "one fish from the pool");
+            fishSeen.Add(got[0].ItemId);
+        }
+        Check(fishSeen.Count == catchDrop.OneOf.Length, "every fish can come up");
+
+        var g = NewGame(1, false);
+        int claimed = 0;
+        g.RankClaimed += (id, r) => { if (id == "sailing") claimed++; };
+        string why;
+        Check(g.Rank("sailing") == 0 && Ranks.Current(content, g.State, "sailing").Name == "Deckhand", "everyone starts as a deckhand");
+        Check(g.StartSkill("sailing", "crew_ferry", out why), "crew the ferry: " + why);
+        g.Tick(3.01);
+        Check(g.State.Bank.Count(ItemIds.Coins) >= 1 && g.State.Skill("sailing").Xp > 0, "paid and trained");
+        g.StopAction();
+
+        // Level alone doesn't open a practitioner's voyage.
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
+        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why == "Requires Skipper rank", "voyage needs the rank: " + why);
+        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")) == "Requires Captain rank", "captain's voyage");
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(39);
+        Check(g.CanClaimRank("sailing") == "Requires Sailing level 40", "level first: " + g.CanClaimRank("sailing"));
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(40);
+        Check(g.CanClaimRank("sailing") == "Needs a Skiff", "then a skiff: " + g.CanClaimRank("sailing"));
+
+        // Build the skiff with Crafting (an apprentice crafter can: it's below level 40), then claim Practitioner.
+        g.State.Skill("crafting").Xp = XpTable.XpForLevel(25);
+        g.State.Ranks["crafting"] = Ranks.Practitioner;
+        var skiff = content.Node("crafting", "craft_skiff");
+        foreach (var i in skiff.Inputs) g.DevGive(i.ItemId, i.Count);
+        Check(g.StartSkill("crafting", skiff.Id, out why), "build a skiff: " + why);
+        g.Tick(g.ActionSeconds(skiff) + 0.01);
+        Check(g.State.Bank.Count("skiff") == 1, "a skiff in the bank");
+        Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 1 && claimed == 1, "claimed Skipper: " + why);
+        Check(g.State.Bank.Count("skiff") == 0, "the skiff is now yours on the water (used up)");
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(40);
+        Check(g.StartSkill("sailing", "sail_coastal_run", out why), "coastal run: " + why);
+        g.StopAction();
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(59);
+        Check(g.CanClaimRank("sailing") == "Requires Sailing level 60", "captain is later: " + g.CanClaimRank("sailing"));
+
+        // Only a master hires: workers and the foreman wait for the last rank, whatever the level and coins.
+        g.State.Skill("sailing").Xp = XpTable.XpForLevel(80);
+        g.DevGive(ItemIds.Coins, 10000000);
+        Check(!g.Buy("sailing_worker2", out why) && why.StartsWith("Requires Captain rank"), "no crew before captain: " + why);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
+        Check(g.CanBuy("woodcutting_worker2").StartsWith("Requires Master rank"), "every skill: workers need a master");
+        g.DevGive("ship", 1);
+        long coins = g.State.Coins;
+        Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 2 && g.State.Bank.Count("ship") == 0 && g.State.Coins == coins, "claimed Captain with the ship: " + why);
+        Check(g.CanClaimRank("sailing") == "Already Captain" && Ranks.Next(content, g.State, "sailing") == null, "top rank");
+        Check(g.Buy("sailing_worker2", out why), "a master hires: " + why);
+        Check(g.Buy("sailing_foreman", out why), "and a first mate (foreman): " + why);
+        Check(content.Upgrade("sailing_foreman").Name == "First Mate" && content.Skill("sailing").ForemanTitle == "First Mate"
+            && content.Upgrade("woodcutting_foreman").Name == "Woodcutting Foreman", "at sea the foreman is the First Mate");
+        Check(NewGame().CanAssignForeman("sailing", "crew_ferry") == "Hire a first mate first", "named in messages too");
+        Check(g.AssignForeman("sailing", "sail_far_isles", out why), "send the foreman on a master's voyage: " + why);
+
+        // Saved.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Ranks.Of(back, "sailing") == 2, "rank saved");
+
+        // Wiki: the skill page lists the ranks; a voyage's page and hover card say which rank it needs.
+        var w = new Wiki(content);
+        Check(PageHas(w.Page(w.Find(WikiKind.Skill, "sailing"), NewGame()), "Captain"), "skill page lists the ranks");
+        Check(PageHas(w.Page(w.Find(WikiKind.Node, "sail_coastal_run"), NewGame()), "Skipper"), "node page names its rank");
+        Check(PageHas(w.Page(w.Find(WikiKind.Item, "skiff"), NewGame()), "Skipper"), "the skiff's page says what it's for");
+    }
+
+    static void Careers()
+    {
+        // Every trade: Apprentice (learn) from level 1, Practitioner at 40 with a workplace another skill makes,
+        // Master at 60 (a guild fee, or Sailing's ship). Level 40+ nodes need a practitioner.
+        foreach (var sk in content.SkillList)
+        {
+            if (sk.Kind == SkillKind.Combat) { Check(!sk.HasRanks, sk.Id + ": combat has no career"); continue; }
+            if (sk.Kind == SkillKind.Quest) { Check(!sk.HasRanks, sk.Id + ": questing has no career"); continue; }
+            Check(sk.Ranks.Count == 3 && sk.Ranks[1].Level == Ranks.PractitionerLevel && sk.Ranks[2].Level == Ranks.MasterLevel, sk.Id + ": three ranks at 1/40/60");
+            Check(sk.Ranks[1].WorkplaceId != null, sk.Id + ": a practitioner claims a workplace");
+            Check(sk.Ranks[2].WorkplaceId != null || sk.Ranks[2].Fee == Ranks.MasterFee, sk.Id + ": a master pays the guild or brings a workplace");
+            foreach (var n in sk.Nodes) if (n.LevelRequired >= Ranks.PractitionerLevel) Check(n.Rank >= 1, n.Id + ": level 40+ needs a practitioner");
+            foreach (var u in content.UpgradesForSkill(sk.Id))
+                if (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman)
+                    Check(u.LevelRequired >= sk.Ranks[2].Level, u.Id + ": a hire's level is at least the master rank's (" + u.LevelRequired + ")");
+        }
+
+        // Claim with a fee: Woodcutting.
+        var g = NewGame(1, false);
+        string why;
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(65);
+        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why == "Requires Practitioner rank", "a maple needs a practitioner: " + why);
+        g.DevGive("logging_camp", 1);
+        Check(g.ClaimRank("woodcutting", out why) && g.Rank("woodcutting") == 1 && g.State.Bank.Count("logging_camp") == 0, "practitioner with a logging camp: " + why);
+        Check(g.StartSkill("woodcutting", "tree_maple", out why), "maples now: " + why);
+        g.StopAction();
+        Check(g.CanClaimRank("woodcutting").StartsWith("Need "), "the guild fee: " + g.CanClaimRank("woodcutting"));
+        g.DevGive(ItemIds.Coins, Ranks.MasterFee + 5);
+        double spent = g.State.Stats.Get(Stat.CoinsSpent);
+        Check(g.ClaimRank("woodcutting", out why) && g.Rank("woodcutting") == 2 && g.State.Coins == 5, "master for 25K: " + why);
+        Check(g.State.Stats.Get(Stat.CoinsSpent) - spent == Ranks.MasterFee, "the fee counts as coins spent");
+        Check(g.CanBuy("woodcutting_worker2") == null || !g.CanBuy("woodcutting_worker2").Contains("rank"), "a master hires");
+
+        // Old saves (before ranks): level 20+ (what they had open) is a practitioner; anyone with workers or a foreman is a master.
+        var old = NewGame(1, false);
+        old.State.Skill("mining").Xp = XpTable.XpForLevel(30);
+        old.State.Skill("fishing").Xp = XpTable.XpForLevel(30);
+        old.State.Upgrades["fishing_worker2"] = 1;
+        var json = SaveSerializer.ToJson(old.State).Replace("\"ranks\"", "\"ranks_gone\""); json = System.Text.RegularExpressions.Regex.Replace(json, "\"version\"\\s*:\\s*\\d+", "\"version\":8");
+        var st = SaveSerializer.FromJson(json);
+        var loaded = new Game(content, st, new SystemRng(1));
+        Check(loaded.Rank("mining") == 1 && loaded.Rank("fishing") == 2 && loaded.Rank("cooking") == 0, "old save seeded: mining "
+            + loaded.Rank("mining") + ", fishing " + loaded.Rank("fishing") + ", cooking " + loaded.Rank("cooking"));
+        Check(!SaveSerializer.ToJson(loaded.State).Contains("seedRanks"), "seeded once");
+        var dev = NewGame(1, false);
+        dev.DevMasterAll();
+        Check(dev.Rank("cooking") == 2 && dev.Rank("sailing") == 2, "dev: master every skill");
+    }
+
+    static bool PageHas(WikiPage p, string text)
+    {
+        if (p == null) return false;
+        foreach (var s in p.Sections) foreach (var r in s.Lines) if ((r.Label + " " + r.Value).Contains(text)) return true;
+        return false;
+    }
+
+    static void RanksValidate()
+    {
+        var c = ContentDb.CreateDefault();
+        var sk = c.Skill("sailing");
+        sk.Ranks[2].WorkplaceId = "log_normal"; // not made by another skill's recipe
+        sk.Ranks[1].Level = 70;                // above the rank after it
+        var errors = string.Join("\n", c.Validate().ToArray());
+        foreach (var want in new[] { "workplace log_normal must be made by another skill's recipe", "rank Captain: Level must be above the rank before",
+            "sail_coastal_run: a node of rank Skipper can't need a lower level than the rank" })
+            Check(errors.Contains(want), "expected: " + want + "\n" + errors);
+        var c2 = ContentDb.CreateDefault();
+        c2.Skill("sailing").Ranks.RemoveAt(2);
+        Check(string.Join("\n", c2.Validate().ToArray()).Contains("has a career"), "three ranks: " + string.Join("\n", c2.Validate().ToArray()));
+        var c3 = ContentDb.CreateDefault();
+        c3.Skill("cooking").Ranks[1].WorkplaceId = null;
+        Check(string.Join("\n", c3.Validate().ToArray()).Contains("cooking rank Practitioner"), "a practitioner needs a workplace");
+    }
+
+    // ---------------- Audit fixes ----------------
+
+    static void ExchangeNoArbitrage()
+    {
+        foreach (var mult in new[] { 0.6, 0.95, 1.2, 1.45 })
+        {
+            var g = NewGame();
+            var at = MarketTime("flax", mult);
+            g.Now = () => at;
+            g.State.Bank.Add("coins", 10000000);
+            foreach (var n in new long[] { 1, 50, 500 })
+            {
+                long before = g.State.Coins;
+                long got = g.ExchangeBuy("flax", n);
+                g.ExchangeSell("flax", got);
+                Check(got == n && g.State.Coins < before, "round trip of " + n + " at x" + Exchange.Multiplier("flax", at).ToString("0.00") + " loses coins: " + (g.State.Coins - before));
+                g.Tick(Exchange.RestockSeconds * 2); // restock and let pressure fade
+                g.State.MarketUtc = at;
+            }
+        }
+        // One big sale is priced like many small ones.
+        var a = NewGame(); var b = NewGame();
+        var t = MarketTime("log_normal", 0.6);
+        a.Now = () => t; b.Now = () => t;
+        a.State.Bank.Add("log_normal", 100000); b.State.Bank.Add("log_normal", 100000);
+        long big = a.ExchangeSell("log_normal", 100000), small = 0;
+        for (int i = 0; i < 100; i++) small += b.ExchangeSell("log_normal", 1000);
+        Check(Math.Abs(big - small) <= 100, "one sale of 100k ~ 100 sales of 1k: " + big + " vs " + small);
+        Check(big < 100000 * content.Item("log_normal").SellValue * Exchange.Multiplier("log_normal", t) * 0.6, "a huge sale isn't paid at the opening price");
+        // Buying all you can afford never overspends.
+        var c = NewGame();
+        c.Now = () => t;
+        c.State.Bank.Add("coins", 1000);
+        long bought = c.ExchangeBuy("log_normal", 500);
+        Check(bought > 0 && c.State.Coins >= 0 && c.ExchangeBuyCost("log_normal", 1) > c.State.Coins || bought == 500, "buys the most it can afford: " + bought);
+    }
+
+    static void ExchangeClockBack()
+    {
+        var g = NewGame();
+        var high = MarketTime("ore_copper", 1.0);
+        g.Now = () => high;
+        g.Tick(1);
+        double price = g.ExchangeSellPrice("ore_copper");
+        var past = high.AddDays(-3);
+        g.Now = () => past;
+        g.Tick(1);
+        Check(g.MarketNow() == high && g.ExchangeSellPrice("ore_copper") == price, "the market doesn't go back with the clock");
+        Check(g.ExchangeShortageEnds("ore_copper") == Exchange.ShortageEnds("ore_copper", high), "nor do shortages");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.MarketUtc == high, "market time saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State).Replace("\"marketUtc\"", "\"x\""));
+        Check(old.MarketUtc == old.ClockHighUtc, "older saves start the market at the clock mark");
+        g.Now = () => high.AddHours(1);
+        Check(g.MarketNow() == high.AddHours(1), "and it moves on with real time");
+    }
+
+    static string ForemanCombatRun(double step, double total)
+    {
+        var g = NewGame(5);
+        var s = g.State;
+        s.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(25);
+        s.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(12);
+        s.Skill("foraging").Xp = XpTable.XpForLevel(99);
+        s.Upgrades["foraging_foreman"] = 1;
+        string why;
+        Check(g.AssignForeman("foraging", "berry_bush", out why), "assign: " + why);
+        g.SetFood("wild_berries");
+        Check(g.StartCombat("bandit", out why), "fight: " + why);
+        for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
+        return "kills " + s.Stats.Get(Stat.Kills("bandit")) + " deaths " + s.Stats.Get(Stat.Deaths) + " eaten " + s.Stats.Get(Stat.FoodEaten)
+            + " berries " + s.Bank.Count("wild_berries");
+    }
+
+    static void ForemanCombatTickSize()
+    {
+        string small = ForemanCombatRun(0.05, 600), chunk = ForemanCombatRun(60, 600), one = ForemanCombatRun(600, 600);
+        Check(small == chunk && chunk == one, "same fight: " + small + " | " + chunk + " | " + one);
+    }
+
+    static string ForemanRecipeRun(double step, double total)
+    {
+        var g = NewGame(7);
+        var s = g.State;
+        s.Skill("fishing").Xp = XpTable.XpForLevel(99);
+        s.Upgrades["fishing_foreman"] = 1;
+        string why;
+        Check(g.AssignForeman("fishing", "spot_shrimp", out why), "assign: " + why);
+        s.Bank.Add("raw_shrimp", 10); // lasts past the foreman's first trip, which must land in time to be cooked
+        Check(g.StartSkill("cooking", "cook_shrimp", out why), "cook: " + why);
+        for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
+        return "cooked " + s.Stats.Get(Stat.ItemGained("shrimp")) + " raw " + s.Bank.Count("raw_shrimp") + " idle " + g.IsIdle;
+    }
+
+    static void ForemanRecipeTickSize()
+    {
+        string small = ForemanRecipeRun(0.05, 900), chunk = ForemanRecipeRun(60, 900), one = ForemanRecipeRun(900, 900);
+        Check(small == chunk && chunk == one, "same cooking: " + small + " | " + chunk + " | " + one);
+    }
+
+    static void SearchManyOnce()
+    {
+        string nest = null;
+        foreach (var it in content.ItemList) if (it.Contents != null && it.Contents.Count > 0) { nest = it.Id; break; }
+        Check(nest != null, "a searchable item exists");
+        var g = NewGame();
+        g.State.Bank.Add(nest, 200000);
+        int events = 0;
+        g.ItemGained += (id, n) => events++;
+        var gained = new List<ItemStack>();
+        long n2 = g.SearchItem(nest, 200000, gained);
+        Check(n2 == 200000 && events == gained.Count && events <= content.Item(nest).Contents.Count, "one gain per item: " + events);
+        long sum = 0;
+        foreach (var st in gained) { sum += st.Count; Check(g.State.Bank.Count(st.ItemId) == st.Count, st.ItemId + " banked"); }
+        Check(sum > 0, "something came out");
+    }
+
+    static void KnowhowNotNew()
+    {
+        var g = NewGame(1);
+        g.State.Bank.Add(ItemIds.Coins, 1000000000);
+        Check(g.CanBuy("woodcutting_knowhow") == null && !g.IsNewInShop("woodcutting_knowhow"), "affordable know-how isn't new");
+        foreach (var u in g.Content.UpgradeList)
+            if (u.Kind != UpgradeKind.Efficiency) Check(g.IsNewInShop(u.Id) == (g.CanBuy(u.Id) == null), u.Id + ": new when buyable");
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(30);
+        string why;
+        Check(g.IsNewInShop("smithing_thrift"), "thrift is new when it opens");
+        Check(g.Buy("smithing_thrift", out why) && g.CanBuy("smithing_thrift") == null && !g.IsNewInShop("smithing_thrift"), "but not again after its first level");
+    }
+
+    static void StyleTraining()
+    {
+        foreach (var style in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic })
+        {
+            var u = content.Upgrade(style + "_knowhow");
+            Check(u != null && u.Kind == UpgradeKind.Efficiency && u.SkillId == style, style + " has Training");
+            var g = NewGame(1);
+            double before = CombatFormulas.AttackSeconds(content, g.State, style);
+            g.State.Upgrades[u.Id] = 20;
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State, style) - before / 2) < 1e-9, style + ": 20 levels halve the swing");
+        }
+        var m = content.Upgrade("melee_knowhow");
+        Check(content.Upgrade("ranged_knowhow").BaseCost == m.BaseCost && content.Upgrade("magic_knowhow").CostGrowth == m.CostGrowth, "styles priced alike");
+    }
+
+    static void UpgradesNormalizedOnLoad()
+    {
+        var s = GameState.CreateNew("p1", "Test", T0);
+        s.Upgrades["woodcutting_worker2"] = 5;
+        s.Upgrades["smithing_thrift"] = 99;
+        s.Upgrades["no_such_upgrade"] = 3;
+        s.Upgrades["woodcutting_knowhow"] = 4;
+        var g = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s)));
+        Check(g.State.UpgradeLevel("woodcutting_worker2") == 1 && g.Boosts("woodcutting").Workers == 2, "one-off capped at 1");
+        Check(g.State.UpgradeLevel("smithing_thrift") == 10, "repeatable capped at MaxLevel");
+        Check(!g.State.Upgrades.ContainsKey("no_such_upgrade"), "unknown id dropped");
+        Check(g.State.UpgradeLevel("woodcutting_knowhow") == 4, "valid levels kept");
+    }
+}

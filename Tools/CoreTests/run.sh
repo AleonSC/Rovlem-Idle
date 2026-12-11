@@ -6,5 +6,5 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p Tools/CoreTests/out
 mcs -warnaserror -nologo -out:Tools/CoreTests/out/CoreTests.exe \
-  $(find Assets/Scripts/Core -name '*.cs') Tools/CoreTests/Tests.cs
+  $(find Assets/Scripts/Core -name '*.cs') Tools/CoreTests/*.cs
 mono Tools/CoreTests/out/CoreTests.exe "$@"
