@@ -53,8 +53,9 @@ pass. Finish the content instead.
       A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
-- [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
-      `ContentDb.CraftingRecipes` and its recipe id in `CRAFT_NODES` in `Tools/ArtGen/anim.py`.
+- [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
+      `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
+      `TOTEM_WOOD` (`artgen.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
       body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/artgen.py`.

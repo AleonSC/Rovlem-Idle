@@ -13,6 +13,8 @@ namespace Rovlem
     public sealed class TotemDef
     {
         public TotemKind Kind;
+        /// <summary>1-5 (<see cref="Totems.MaxTier"/>): a tier is carved from the tier below.</summary>
+        public int Tier = 1;
         /// <summary>Extra XP while active: 0.2 = +20%.</summary>
         public double XpBonus;
         public int Charges;
@@ -32,6 +34,29 @@ namespace Rovlem
     public static class Totems
     {
         public static readonly TotemKind[] Kinds = { TotemKind.Skilling, TotemKind.Combat };
+
+        /// <summary>Totems go up to tier V; each tier multiplies the wood's base bonus.</summary>
+        public const int MaxTier = 5;
+
+        /// <summary>Item id of a totem: tier I is <c>totem_oak</c>, higher tiers <c>totem_oak_3</c> (bone: <c>bone_totem_oak_3</c>).</summary>
+        public static string ItemId(TotemKind kind, string wood, int tier)
+        {
+            return (kind == TotemKind.Combat ? "bone_totem_" : "totem_") + wood + (tier > 1 ? "_" + tier : "");
+        }
+
+        /// <summary>Crafting level a tier needs at least (the wood's own level may be higher).</summary>
+        public static int TierLevel(int tier) { return tier <= 1 ? 1 : 20 * (tier - 1); }
+
+        /// <summary>Charges for a tier: +25% of tier I's per tier above it.</summary>
+        public static int TierCharges(int baseCharges, int tier) { return baseCharges + baseCharges * (tier - 1) / 4; }
+
+        /// <summary>Sapphires the upgrade to a tier takes (IV: 1, V: 2).</summary>
+        public static int Sapphires(int tier) { return tier >= 4 ? tier - 3 : 0; }
+
+        public static string Roman(int tier)
+        {
+            switch (tier) { case 1: return "I"; case 2: return "II"; case 3: return "III"; case 4: return "IV"; default: return "V"; }
+        }
 
         /// <summary>The gear slots a totem stack can go in, in the order they're used.</summary>
         public static readonly EquipSlot[] PocketSlots = { EquipSlot.Pocket, EquipSlot.Pocket2 };

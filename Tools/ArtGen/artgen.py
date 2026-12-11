@@ -1932,20 +1932,44 @@ TOTEM_WOOD = {"normal": "#8a5a32", "oak": "#6e4a2a", "willow": "#7a7444", "maple
               "ironwood": "#4f5560", "elderwood": "#4a3a5a"}
 
 
-def totem(wood, bone=False):
-    """Carved pole with a face; feather totems wear feathers, bone totems a skull."""
+TOTEM_TIERS = [1, 2, 3, 4, 5]
+# Band trim per tier (I plain wood, II bronze, III silver, IV gold, V gold) and its sapphire eyes from IV.
+TOTEM_TRIM = {2: "#b8783a", 3: "#c8ccd4", 4: "#e8b830", 5: "#f0c838"}
+
+
+def totem_id(wood, bone, tier):
+    return ("bone_totem_" if bone else "totem_") + wood + ("_%d" % tier if tier > 1 else "")
+
+
+def totem(wood, bone=False, tier=1):
+    """Carved pole with a face; feather totems wear feathers, bone totems a skull. Higher tiers get metal bands,
+    tier pips down the front, sapphire eyes (IV+) and a glow (V)."""
     wood = hexc(wood)
 
     def draw(c):
         c.ellipse(0.26, 0.86, 0.74, 0.96, (0, 0, 0, 70))
         c.rect(0.34, 0.14, 0.66, 0.92, wood)
         c.rect(0.50, 0.14, 0.66, 0.92, shade(wood, 0.78))
-        c.rect(0.30, 0.48, 0.70, 0.54, shade(wood, 1.3))  # carved bands
-        c.rect(0.30, 0.76, 0.70, 0.82, shade(wood, 1.3))
-        c.rect(0.39, 0.24, 0.45, 0.30, (28, 22, 18, 255))  # face
-        c.rect(0.55, 0.24, 0.61, 0.30, (28, 22, 18, 255))
+        band = hexc(TOTEM_TRIM[tier]) if tier > 1 else shade(wood, 1.3)
+        c.rect(0.30, 0.48, 0.70, 0.54, band)  # carved bands (metal from tier II)
+        c.rect(0.30, 0.76, 0.70, 0.82, band)
+        eye = hexc("#5aa0ff") if tier >= 4 else (28, 22, 18, 255)
+        c.rect(0.39, 0.24, 0.45, 0.30, eye)  # face
+        c.rect(0.55, 0.24, 0.61, 0.30, eye)
         c.rect(0.42, 0.36, 0.58, 0.40, (28, 22, 18, 255))
-        c.poly([(0.46, 0.58), (0.54, 0.58), (0.50, 0.70)], shade(wood, 1.45))  # carved arrow
+        if tier == 1:
+            c.poly([(0.46, 0.58), (0.54, 0.58), (0.50, 0.70)], shade(wood, 1.45))  # carved arrow
+        else:
+            for i in range(min(tier - 1, 3)):  # tier pips: one per tier above I
+                x = 0.50 - (min(tier - 1, 3) - 1) * 0.06 + i * 0.12
+                c.rect(x - 0.035, 0.67, x + 0.035, 0.73, band)
+        if tier == 5:
+            c.rect(0.30, 0.18, 0.70, 0.22, band)  # gold crown band
+            c.rect(0.30, 0.62, 0.70, 0.66, band)
+            g = hexc("#ffe680")
+            c.circle(0.24, 0.40, 0.025, g)  # sparkles
+            c.circle(0.78, 0.30, 0.02, g)
+            c.circle(0.76, 0.86, 0.02, g)
         if bone:
             ivory = hexc("#e6dcc4")
             c.ellipse(0.38, 0.02, 0.62, 0.20, ivory)  # skull cap
@@ -3980,7 +4004,7 @@ SUBJECTS = {
     "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
     **{"crafting_tool_%s" % m: ("Upgrades", tool_knife(METALS[m])) for m in METALS},
-    **{("bone_totem_" if bone else "totem_") + w: ("Items", totem(col, bone)) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
+    **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
     **{"%s_amulet" % m: ("Items", amulet(METALS[m])) for m in METALS},
     "sapphire_ring": ("Items", sapphire_ring()),
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
