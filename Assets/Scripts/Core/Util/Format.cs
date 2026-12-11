@@ -82,6 +82,9 @@ namespace Rovlem.Util
         /// <summary>A 0..1 chance as a percent: "30%", "2.5%", "0.25%".</summary>
         public static string Percent(double f) { return (f * 100).ToString(f < 0.01 ? "0.0#" : "0.#", Inv) + "%"; }
 
+        /// <summary>Progress as a whole percent, rounded down so "100%" only shows when it's done: "99%".</summary>
+        public static string PercentDone(double f) { return Math.Floor(f * 100).ToString(Inv) + "%"; }
+
         /// <summary>A drop's amount: "×3" or "×2–4".</summary>
         public static string Qty(Drop d) { return "×" + (d.Min == d.Max ? d.Min.ToString(Inv) : d.Min.ToString(Inv) + "–" + d.Max.ToString(Inv)); }
     }

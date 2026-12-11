@@ -1,0 +1,85 @@
+/* ---------------- Buttons ---------------- */
+
+.btn, .btn-swatch {
+    margin: 0 0 0 8px;
+    padding: 7px 16px;
+    border-width: 1px;
+    border-radius: 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--text);
+    background-color: var(--panel-3);
+    border-color: var(--border-light);
+    transition-property: background-color, border-color, scale;
+    transition-duration: 0.12s;
+}
+.btn:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
+.btn:active { scale: 0.96 0.96; }
+.btn-small { padding: 4px 11px; font-size: 12px; }
+.btn-primary, .btn-swatch.primary { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
+.btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); }
+.btn-secondary { background-color: var(--panel-3); border-color: var(--gold-dark); color: var(--gold-bright); }
+.btn-ghost { background-color: rgba(0, 0, 0, 0); border-color: var(--border-light); color: var(--text-dim); }
+.btn-ghost:hover { color: var(--text); background-color: var(--panel-3); }
+.btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-bright); }
+.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
+
+/* ---------------- Bars ---------------- */
+
+.bar {
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--bg-deep);
+    border-width: 1px;
+    border-color: var(--border-dark);
+    overflow: hidden;
+}
+.bar-fill { height: 100%; width: 0; background-color: var(--gold); border-radius: 4px; }
+.bar-thin { height: 4px; border-width: 0; border-radius: 2px; margin-top: 4px; }
+.bar-xp { height: 10px; margin: 8px 0 4px 0; }
+.bar-hp { height: 14px; border-radius: 7px; margin-top: 10px; }
+.bar-action { margin-top: 5px; height: 6px; }
+.bar-mastery > .bar-fill { background-color: var(--steel); }
+
+/* ActionTimer: default stat line of a timed action card (time left, xp right, fill = action progress). */
+.action-timer { height: 20px; margin-top: 6px; border-radius: 5px; border-color: var(--border); }
+.action-timer > .bar-fill { opacity: 0.5; border-radius: 4px; }
+.action-timer-row {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 0 7px;
+}
+.action-timer-stat { flex-direction: row; align-items: center; }
+.action-timer-icon { width: 10px; height: 14px; margin-right: 4px; }
+.action-timer-icon.icon-xp { width: 14px; }
+.action-timer-time { font-size: 11px; -unity-font-style: bold; color: var(--text); }
+.action-timer-xp { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.action-timer-extra { font-size: 10px; color: var(--text-dim); }
+.action-timer-sep { display: none; font-size: 11px; color: var(--text-faint); margin: 0 5px; }
+/* Inline: a compact "time / xp" box under a card title. */
+.action-timer-inline { height: 20px; margin-top: 0; flex-shrink: 0; align-self: stretch; } /* full card width, like the Loot header */
+.action-timer-inline > .action-timer-row { position: relative; justify-content: center; padding: 0 6px; height: 100%; }
+.action-timer-inline .action-timer-sep { display: flex; }
+.action-timer-inline > .bar-fill { position: absolute; left: 0; top: 0; }
+.quest-task .action-timer-inline { margin-left: 8px; }
+
+/* LevelBadge: level requirement tag in the top-left of a card's art. */
+.level-badge {
+    position: absolute; left: 8px; top: 8px;
+    padding: 1px 6px; border-radius: 4px; border-width: 1px;
+    border-color: var(--gold-dark); background-color: var(--bg-deep);
+    font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.locked .level-badge { border-color: var(--danger); color: var(--danger-bright); }
+
+/* ---------------- Text fields ---------------- */
+
+.unity-base-text-field__input, .unity-text-field__input {
+    background-color: var(--bg-deep);
+    border-color: var(--border-light);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 6px 8px;
+    font-size: 15px;
+}
+.unity-base-text-field:focus .unity-base-text-field__input { border-color: var(--gold); }

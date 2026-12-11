@@ -1,0 +1,596 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Rovlem;
+using Rovlem.Save;
+using Rovlem.Util;
+
+static partial class Tests
+{
+    static void XpCurve()
+    {
+        Check(XpTable.LevelForXp(0) == 1, "0 xp = level 1");
+        Check(XpTable.XpForLevel(2) == 83, "level 2 = 83 xp");
+        Check(XpTable.XpForLevel(10) == 1154, "level 10 = 1154 xp");
+        Check(XpTable.LevelForXp(1153) == 9 && XpTable.LevelForXp(1154) == 10, "boundary at level 10");
+        Check(XpTable.LevelForXp(1e12) == 99, "cap at 99");
+        Check(Math.Abs(XpTable.XpForLevel(99) - 13034431) < 1, "level 99 = 13,034,431 xp");
+    }
+
+    static void ContentValidates()
+    {
+        var errors = content.Validate();
+        Check(errors.Count == 0, "content errors: " + string.Join("; ", errors.ToArray()));
+    }
+
+    static void AuditHelpers()
+    {
+        var g = NewGame();
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("ore_copper", 5);
+        g.State.Bank.Add(ItemIds.Coins, 999);
+        long want = 10 * content.Item("log_normal").SellValue + 5 * content.Item("ore_copper").SellValue;
+        g.SetLocked("log_normal", true);
+        Check(g.BankValue() == want && want > 0, "bank value counts locked items, not coins: " + g.BankValue());
+
+        // Dropping onto a slot takes it; the rest shift along (from before or after).
+        g.State.Bank.Add("bar_bronze", 2);
+        g.MoveBankItemOnto("bar_bronze", "log_normal");
+        var slots = g.BankSlots(-1);
+        Check(slots.IndexOf("bar_bronze") + 1 == slots.IndexOf("log_normal"), "dropped onto logs from behind: sits just before them");
+        g.MoveBankItemOnto("bar_bronze", "ore_copper");
+        slots = g.BankSlots(-1);
+        Check(slots.IndexOf("bar_bronze") == slots.IndexOf("ore_copper") + 1 || slots.IndexOf("bar_bronze") + 1 == slots.IndexOf("ore_copper"), "dropped onto ore: next to it");
+        g.AddBankTab("Ores", "ore_copper");
+        g.MoveBankItem("ore_copper", 0, -1);
+        g.MoveBankItemOnto("bar_bronze", "ore_copper");
+        Check(g.BankTabOf("bar_bronze") == 0 && g.BankSlots(0)[0] == "bar_bronze", "dropped onto an item in a tab: joins that tab, in its slot");
+
+        // Queue steps: what would be skipped.
+        var hard = content.Skill("woodcutting").Nodes[content.Skill("woodcutting").Nodes.Count - 1];
+        Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = hard.Id }).Contains("level " + hard.LevelRequired), "queue problem: level");
+        Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = "tree_normal" }) == null, "queue problem: fine");
+        Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = "nope" }) != null
+            && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "nope" }) != null
+            && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "chicken" }) == null, "queue problem: unknown node or monster");
+
+        // HP text rounds up, so it never reads 0 while alive.
+        PlayerHealth.Ensure(g.State);
+        g.State.PlayerHp = 9.4;
+        Check(PlayerHealth.Shown(g.State) == 10, "9.4 hp shows as 10");
+        g.State.PlayerHp = 0.01;
+        Check(PlayerHealth.Shown(g.State) == 1, "0.01 hp shows as 1");
+        g.State.PlayerHp = 0;
+        Check(PlayerHealth.Shown(g.State) == 0, "0 hp shows as 0");
+
+        Check(Mastery.WorthAnnouncing(10) && Mastery.WorthAnnouncing(25) && Mastery.WorthAnnouncing(75) && Mastery.WorthAnnouncing(99)
+            && !Mastery.WorthAnnouncing(11) && !Mastery.WorthAnnouncing(98), "mastery levels worth a toast");
+
+        var s = new Statistics();
+        s.Add(Stat.Kills("chicken"), 3);
+        s.Add(Stat.Kills("goblin"), 4);
+        s.Add(Stat.CombatClicks, 9);
+        Check(s.SumPrefix("combat.kills.") == 7, "sum of a stat prefix: " + s.SumPrefix("combat.kills."));
+
+        // A weak player against the toughest monster is in danger; against a chicken, not.
+        var chicken = content.Monster("chicken");
+        MonsterDef worst = chicken;
+        foreach (var m in content.MonsterList) if (m.MaxHit > worst.MaxHit) worst = m;
+        Check(CombatFormulas.IsDangerous(content, g.State, worst) && !CombatFormulas.IsDangerous(content, g.State, chicken), "danger warning: " + worst.Name + " yes, chicken no");
+        // Threat tag: the dangerous one is Deadly; a training dummy barely scratches you, so it's below Fair.
+        Check(CombatFormulas.ThreatOf(content, g.State, worst) == Threat.Deadly, "threat: " + worst.Name + " is Deadly");
+        Check(CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")) <= Threat.Easy, "threat: straw dummy is Trivial or Easy, got " + CombatFormulas.ThreatOf(content, g.State, content.Monster("straw_dummy")));
+
+        // The format version moves when the setting does, so stamped UI text is rebuilt.
+        bool was = Format.FullNumbers;
+        int v = Format.Version;
+        Format.FullNumbers = !was;
+        Check(Format.Version == v + 1, "format version bumps on change");
+        Format.FullNumbers = !was;
+        Check(Format.Version == v + 1, "and not when set to the same value");
+        Format.FullNumbers = was;
+    }
+
+    static void FormatHelpers()
+    {
+        Check(Format.Compact(9999) == "9,999", "9,999: " + Format.Compact(9999));
+        Check(Format.Compact(12345) == "12.3K", "12.3K: " + Format.Compact(12345));
+        Check(Format.Compact(999999) == "999K", "999K: " + Format.Compact(999999));
+        Check(Format.Compact(4567000) == "4.56M", "4.56M: " + Format.Compact(4567000));
+        Check(Format.Compact(-20000) == "-20K", "-20K: " + Format.Compact(-20000));
+        Check(Format.Duration(11520) == "3h 12m" && Format.Duration(303) == "5m 3s" && Format.Duration(183600) == "2d 3h", "durations");
+        Check(Format.Ago(T0, T0.AddMinutes(5)) == "5m ago" && Format.Ago(T0, T0) == "just now", "ago");
+        Check(Format.Seconds(2.7) == "2.7s" && Format.Seconds(3) == "3.0s", "seconds: " + Format.Seconds(3));
+        Check(Format.Percent(0.3) == "30%" && Format.Percent(0.0025) == "0.25%", "percent: " + Format.Percent(0.0025));
+        Check(Format.PercentDone(0.996) == "99%" && Format.PercentDone(1) == "100%", "percent done: " + Format.PercentDone(0.996));
+        Format.FullNumbers = true;
+        string full = Format.Compact(12345678);
+        Format.FullNumbers = false;
+        Check(full == "12,345,678", "full numbers: " + full);
+    }
+
+    static void ContentArt()
+    {
+        // Sprites come from Tools/ArtGen/artgen.py build. Recipes reuse their output item's sprite.
+        const string art = "Assets/Resources/Art/";
+        var missing = new List<string>();
+        foreach (var it in content.ItemList) if (!File.Exists(art + "Items/" + it.Id + ".png")) missing.Add("Items/" + it.Id);
+        foreach (var m in content.MonsterList) if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
+        foreach (var sk in content.SkillList)
+        {
+            if (!File.Exists(art + "Skills/" + sk.Id + ".png")) missing.Add("Skills/" + sk.Id);
+            if (sk.Kind == SkillKind.Gathering)
+                foreach (var n in sk.Nodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
+        }
+        // Every non-combat skill has a work scene: background, worker clips per tool tier, and each node's clips
+        // (WorkScene.Verbs / anim.py SKILL_VERB; trees and rocks also deplete, NPCs have a "caught" alert).
+        foreach (var sk in content.SkillList)
+        {
+            if (sk.Kind == SkillKind.Combat || sk.Kind == SkillKind.Quest) continue;
+            string verb = sk.Verb;
+            if (verb == null) { missing.Add("scene verb for " + sk.Id); continue; }
+            if (!File.Exists(art + "Anim/bg_" + sk.Id + ".png")) missing.Add("Anim/bg_" + sk.Id);
+            foreach (var n in sk.Nodes)
+            {
+                var clips = new List<string> { "idle", "hit" };
+                if (sk.Depletes) clips.AddRange(new[] { "deplete", "empty", "respawn" });
+                if (n.Theft != null) clips.Add("alert");
+                foreach (var clip in clips)
+                    if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            }
+            var whos = new List<string> { "player" };
+            foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Worker) whos.Add(u.Id.Substring(u.Id.LastIndexOf('_') + 1));
+            var verbs = new List<string> { verb }; // plus nodes' own scene verbs (Sailing's "steer")
+            foreach (var n in sk.Nodes)
+            {
+                if (n.SceneVerb == "ship")
+                {
+                    // A ship node's own clips: the ship with 0-4 hired sailors, and with the First Mate in your place.
+                    for (int k = 0; k <= 4; k++)
+                        foreach (var kind in k == 0 ? new[] { "_ship" } : new[] { "_ship", "_mate" })
+                            foreach (var tail in new[] { "", "_idle" })
+                                if (!File.Exists(art + "Anim/" + n.Id + kind + k + tail + ".png")) missing.Add("Anim/" + n.Id + kind + k + tail);
+                    if (!File.Exists(art + "Anim/bg_" + n.Id + ".png")) missing.Add("Anim/bg_" + n.Id);
+                }
+                else if (n.SceneVerb != null && !verbs.Contains(n.SceneVerb)) verbs.Add(n.SceneVerb);
+            }
+            foreach (var who in whos)
+                foreach (var v in verbs)
+                    foreach (var name in new[] { v, v + "_idle" })
+                    {
+                        if (!File.Exists(art + "Anim/" + who + "_" + name + ".png")) missing.Add("Anim/" + who + "_" + name);
+                        foreach (var u in content.UpgradeList)
+                            if (u.Kind == UpgradeKind.Tool && u.SkillId == sk.Id && !File.Exists(art + "Anim/" + who + "_" + name + "_" + u.Material + ".png"))
+                                missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
+                    }
+        }
+        // The foreman's work-scene clips (WorkScene.cs, anim.py foreman_clips), shared by every skill that sells one.
+        foreach (var u in content.UpgradeList)
+            if (u.Kind == UpgradeKind.Foreman)
+            {
+                foreach (var name in new[] { "foreman_idle", "foreman_point" })
+                    if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+                break;
+            }
+        // Fight scene clips (CombatScene.cs, anim.py build_combat): each style, its sword metals, and every monster.
+        foreach (var style in CombatStyle.Skills)
+            foreach (var name in new[] { "player_fight_" + style, "player_fight_" + style + "_idle" })
+                if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+        if (!File.Exists(art + "Anim/player_hurt.png")) missing.Add("Anim/player_hurt");
+        foreach (var it in content.ItemList)
+            if (it.Equip != null && it.Id.EndsWith("_sword"))
+            {
+                string metal = it.Id.Substring(0, it.Id.Length - "_sword".Length);
+                foreach (var name in new[] { "player_fight_melee_" + metal, "player_fight_melee_idle_" + metal })
+                    if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
+            }
+        foreach (var m in content.MonsterList)
+            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
+                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
+        // Every combat area has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
+        foreach (var a in content.AreaList)
+            if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
+        foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
+        // Quests: an icon per quest, a portrait per NPC, a sprite per quest node, and each boss's sprite and fight clips.
+        foreach (var q in content.QuestList) if (!File.Exists(art + "Quests/" + q.Id + ".png")) missing.Add("Quests/" + q.Id);
+        foreach (var n in content.NpcList) if (!File.Exists(art + "Quests/npc_" + n.Id + ".png")) missing.Add("Quests/npc_" + n.Id);
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.QuestNodes) if (!File.Exists(art + "Nodes/" + n.Id + ".png")) missing.Add("Nodes/" + n.Id);
+        foreach (var m in content.QuestBossList)
+        {
+            if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
+            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
+                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
+        }
+        // Skill tree talents share one icon per effect.
+        foreach (var t in content.TalentList)
+            if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));
+        // Shop: tools have their own icon; know-how and workers share one (Art.Upgrade); scene workers per axe tier.
+        foreach (var u in content.UpgradeList)
+        {
+            string id = u.Kind == UpgradeKind.Tool ? u.Id : u.Kind == UpgradeKind.Efficiency ? "knowhow"
+                : u.Kind == UpgradeKind.Thrift ? "thrift" : u.Kind == UpgradeKind.Surplus ? "surplus" : u.Id.Substring(u.Id.LastIndexOf('_') + 1);
+            if (!File.Exists(art + "Upgrades/" + id + ".png")) missing.Add("Upgrades/" + id);
+        }
+        // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
+            if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
+        // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Button))
+            if (!c.IsDefault)
+                foreach (var state in new[] { "", "_hover", "_pressed" })
+                    if (!File.Exists(art + "Buttons/" + c.Id + "_primary" + state + ".png")) missing.Add("Buttons/" + c.Id + "_primary" + state);
+        // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
+            if (!c.IsDefault && !File.Exists(art + "Cursors/" + c.Id + ".png")) missing.Add("Cursors/" + c.Id);
+        foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
+        foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
+            if (!File.Exists(art + id + ".png")) missing.Add(id);
+        Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
+    }
+
+    /// <summary>Rovlem.uss with each @import replaced by the file it names, in order (what Unity applies).</summary>
+    static string ReadUss(string path = "Assets/Resources/UI/Rovlem.uss")
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(line, @"^@import url\(""([^""]+)""\);");
+            if (m.Success)
+            {
+                var part = Path.Combine(Path.GetDirectoryName(path), m.Groups[1].Value);
+                Check(File.Exists(part), "USS import missing: " + part);
+                if (File.Exists(part)) sb.AppendLine(ReadUss(part));
+            }
+            else sb.AppendLine(line);
+        }
+        return sb.ToString();
+    }
+
+    static void UssColours()
+    {
+        // Every cosmetic and item category has its rules; skill colours come from content (SkillDef.Color).
+        var uss = ReadUss();
+        foreach (ItemCategory cat in Enum.GetValues(typeof(ItemCategory)))
+            Check(uss.Contains(".tone-cat-" + cat.ToString().ToLowerInvariant() + " {"), "USS colour for item category " + cat);
+        foreach (var c in content.CosmeticList)
+            Check(c.IsDefault || c.Slot == CosmeticSlot.Cursor || uss.Contains("." + c.Id + " "), "USS rules for cosmetic " + c.Id);
+        // Cursors are sprites set by CursorSkin: each one needs its hotspot there, and CursorSkin names real cursors.
+        var cursorSkin = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CursorSkin.cs");
+        foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
+            Check(c.IsDefault || cursorSkin.Contains("{ \"" + c.Id + "\", new Look("), "CursorSkin look for " + c.Id);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(cursorSkin, @"\{ ""(\w+)"", new Look\("))
+            Check(content.Cosmetic(m.Groups[1].Value) != null, "CursorSkin names unknown cosmetic " + m.Groups[1].Value);
+        // Each slot's Appearance preview (AppearancePanel.Preview) is styled by its own selector.
+        var preview = new Dictionary<CosmeticSlot, string>
+        {
+            { CosmeticSlot.Frame, ".frame-swatch." }, { CosmeticSlot.Background, ".bg-swatch." }, { CosmeticSlot.Button, ".btn-swatch." },
+        };
+        foreach (var c in content.CosmeticList)
+        {
+            string sel;
+            if (!c.IsDefault && preview.TryGetValue(c.Slot, out sel)) Check(uss.Contains(sel + c.Id), "USS preview " + sel + c.Id);
+            if (!c.IsDefault && c.Slot == CosmeticSlot.Button)
+                foreach (var state in new[] { "", "_hover", "_pressed" })
+                    Check(uss.Contains("resource(\"Art/Buttons/" + c.Id + "_primary" + state + "\")"), "USS sprite for " + c.Id + "_primary" + state);
+            if (!c.IsDefault && c.Slot == CosmeticSlot.Background)
+                Check(uss.Contains("resource(\"Art/Backgrounds/" + c.Id + "\")"), "USS tile for " + c.Id);
+        }
+        // CosmeticFx (moving cosmetics) names real cosmetics.
+        var fx = File.ReadAllText("Assets/Scripts/Game/UI/Fx/CosmeticFx.cs");
+        int fxIds = 0;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(fx, @"\{ ""(\w+)"", FxKind\.(\w+) \}"))
+        {
+            fxIds++;
+            Check(content.Cosmetic(m.Groups[1].Value) != null, "CosmeticFx names unknown cosmetic " + m.Groups[1].Value);
+        }
+        Check(fxIds > 0, "CosmeticFx kinds found");
+
+        // Colours live in variables so themes reach them: outside "--name: value;" declarations only
+        // black (shadows) and transparent rgba are allowed. A variable must not point at itself.
+        var rx = System.Text.RegularExpressions.RegexOptions.Singleline;
+        var rules = System.Text.RegularExpressions.Regex.Replace(uss, @"/\*.*?\*/", "", rx);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(rules, @"(--[\w-]+)\s*:\s*var\(\1\)"))
+            Check(false, "USS variable refers to itself: " + m.Value);
+        rules = System.Text.RegularExpressions.Regex.Replace(rules, @"--[\w-]+\s*:[^;]*;", "");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(rules, @"#[0-9a-fA-F]{3,8}\b|rgba\((?!0, 0, 0,)[^)]*\)"))
+            Check(false, "hard-coded USS colour " + m.Value + " (use a palette variable)");
+    }
+
+    static void DevSpawn()
+    {
+        var g = NewGame();
+        Check(g.DevGive("bar_steel", 250) == 250 && g.State.Bank.Count("bar_steel") == 250, "spawned into bank");
+        Check(!Completion.HasItem(g.State, "bar_steel") && g.State.Stats.Get(Stat.DevSpawned("bar_steel")) == 250, "not counted as obtained");
+        Check(g.DevGive("bar_steel", -1000) == -250 && g.State.Bank.Count("bar_steel") == 0, "remove clamps to owned");
+        Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
+        g.DevGive(ItemIds.Coins, 1000000);
+        g.DevGive("bar_bronze", 10);
+        string why;
+        Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
+    }
+
+    static void DevInfinite()
+    {
+        var g = NewGame();
+        g.DevInfiniteResources = true;
+        string why;
+        SkillDef sk = null; NodeDef node = null;
+        foreach (var s in content.SkillList) foreach (var n in s.Nodes)
+            if (node == null && n.Inputs.Count > 0 && n.LevelRequired <= 1 && n.Theft == null) { sk = s; node = n; }
+        Check(g.StartSkill(sk.Id, node.Id, out why), "processing starts with an empty bank: " + why);
+        g.Tick(node.ActionSeconds * 3.5);
+        Check(g.State.Stats.Get(Stat.NodeActions(node.Id)) >= 3 && g.CurrentAction != null, "keeps going without materials");
+        foreach (var i in node.Inputs) Check(g.State.Bank.Count(i.ItemId) == 0, "nothing goes negative");
+        Check(g.Buy("woodcutting_tool_bronze", out why) && g.State.Coins == 0, "upgrades are free: " + why);
+        g.StopAction(null);
+        g.DevGive("bar_steel", 5);
+        Check(g.SellItem("bar_steel", 5) > 0 && g.State.Bank.Count("bar_steel") == 0, "selling still takes the items");
+        g.DevInfiniteResources = false;
+        Check(!g.State.Bank.Has("bar_steel") && g.CanStartSkill(sk.Id, node.Id) != null, "checks are real again");
+    }
+
+    static void DevLevels()
+    {
+        var g = NewGame();
+        g.DevSetAllLevels(XpTable.MaxLevel);
+        foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == XpTable.MaxLevel, s.Id + " maxed");
+        foreach (var s in content.SkillList)
+            if (s.HasRanks) Check(Ranks.Of(g.State, s.Id) == s.Ranks.Count - 1, s.Id + " at its top rank");
+        string style = null;
+        foreach (var s in content.SkillList) if (style == null && content.TalentsFor(s.Id).Count > 0) style = s.Id;
+        g.State.Talents[content.TalentsFor(style)[0].Id] = 1;
+        g.State.PlayerHp = PlayerHealth.Max(g.State);
+        g.DevSetAllLevels(1);
+        foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == 1 && g.State.Skill(s.Id).Xp == 0, s.Id + " reset");
+        foreach (var s in content.SkillList) Check(Ranks.Of(g.State, s.Id) == 0, s.Id + " rank reset");
+        SkillDef career = null;
+        foreach (var s in content.SkillList) if (career == null && s.HasRanks) career = s;
+        g.DevSetLevel(career.Id, career.Ranks[Ranks.Practitioner].Level);
+        Check(Ranks.Of(g.State, career.Id) == Ranks.Practitioner, "rank follows a middle level");
+        Check(Talents.PointsSpent(content, g.State, style) == 0, "spent skill points refunded");
+        Check(g.State.PlayerHp <= PlayerHealth.Max(g.State), "HP kept within the new max");
+    }
+
+    static void ContentWiredIn()
+    {
+        var missing = new List<string>();
+        foreach (var sk in content.SkillList)
+            if (sk.Sound != null && !File.Exists("Assets/Resources/Audio/Sfx/" + sk.Sound + ".wav")) missing.Add("Sfx/" + sk.Sound + " (soundgen.py)");
+        foreach (var a in content.AchievementList)
+        {
+            string icon = a.SkillId ?? a.IconId;
+            if (icon == null || !File.Exists("Assets/Resources/Art/Skills/" + icon + ".png")) missing.Add("achievement icon for " + a.Id);
+        }
+        Check(missing.Count == 0, "missing files: " + string.Join(", ", missing.ToArray()));
+
+        // Wiki: every definition has a page and can be found by name; items, nodes, monsters and pets have hover cards.
+        var w = new Wiki(content);
+        var g = NewGame();
+        var defs = new List<KeyValuePair<WikiKind, KeyValuePair<string, string>>>();
+        Action<WikiKind, string, string> add = (k, id, name) => defs.Add(new KeyValuePair<WikiKind, KeyValuePair<string, string>>(k, new KeyValuePair<string, string>(id, name)));
+        foreach (var it in content.ItemList) add(WikiKind.Item, it.Id, it.Name);
+        foreach (var sk in content.SkillList) { add(WikiKind.Skill, sk.Id, sk.Name); foreach (var n in sk.Nodes) add(WikiKind.Node, n.Id, n.Name); }
+        foreach (var m in content.MonsterList) add(WikiKind.Monster, m.Id, m.Name);
+        foreach (var p in content.PetList) add(WikiKind.Pet, p.Id, p.Name);
+        foreach (var u in content.UpgradeList) add(WikiKind.Upgrade, u.Id, u.Name);
+        // Topics: typing the term shows its topic page first, and the page lists that kind's skills.
+        foreach (var t in new[] { "Combat", "Processing", "Gathering" })
+        {
+            var found = w.Search(t.ToLowerInvariant());
+            Check(found.Count > 0 && found[0].Kind == WikiKind.Topic && found[0].Name == t, "wiki search '" + t + "' opens the topic first");
+            if (found.Count == 0 || found[0].Kind != WikiKind.Topic) continue;
+            var tp = w.Page(found[0], g);
+            Check(!string.IsNullOrEmpty(tp.Summary) && tp.Sections.Count >= 2 && tp.Sections[1].Lines.Count > 0, "topic page " + t + " has a summary and skills");
+            Check(found[0].SkillId != null, "topic " + t + " has an icon skill");
+        }
+        {
+            var mt = First(w, "mastery");
+            Check(mt != null && mt.Kind == WikiKind.Topic && mt.Id == Wiki.MasteryTopic, "wiki search 'mastery' opens the Mastery topic");
+            if (mt != null)
+            {
+                var mg = NewGame();
+                var mn = content.SkillList[0].Nodes[0];
+                mg.AddMasteryXp(content.SkillList[0].Id, mn.Id, 1e6);
+                var mp = w.Page(mt, mg);
+                bool listed = false;
+                foreach (var sec in mp.Sections) foreach (var l in sec.Lines) if (l.Link != null && l.Link.Id == mn.Id) listed = true;
+                Check(!string.IsNullOrEmpty(mp.Summary) && listed, "Mastery topic lists your trained nodes");
+            }
+        }
+        foreach (var d in defs)
+        {
+            var e = w.Find(d.Key, d.Value.Key);
+            Check(e != null, "wiki entry for " + d.Key + " " + d.Value.Key);
+            if (e == null) continue;
+            bool found = false;
+            foreach (var r in w.Search(d.Value.Value, 500)) if (r.Kind == d.Key && r.Id == d.Value.Key) found = true;
+            Check(found, "wiki search finds " + d.Value.Value);
+            if (d.Key == WikiKind.Skill || d.Key == WikiKind.Upgrade) continue; // no hover cards by design
+            var tip = w.Tip(d.Key, d.Value.Key, g);
+            Check(tip != null && (tip.Sections.Count > 0 || tip.Chips.Count > 0 || tip.Notice != null), "hover card for " + d.Key + " " + d.Value.Key);
+        }
+
+        // Completion log counts everything.
+        var c = Completion.Of(content, g.State);
+        Check(c.Items.Total == content.ItemList.Count && c.Pets.Total == content.PetList.Count && c.Monsters.Total == content.MonsterList.Count, "completion log totals");
+
+        // Every node can be started and trained (inputs given), and every monster fought.
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.Nodes)
+            {
+                var ng = NewGame();
+                ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
+                if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
+                if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
+                foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
+                ng.DevGive("shrimp", 100);
+                ng.SetFood("shrimp");
+                string why;
+                if (n.Plot) // plots grow on their own and are harvested (Game.Farm.cs)
+                {
+                    ng.Tick(n.ActionSeconds + 1);
+                    Check(ng.Harvest(sk.Id, n.Id, out why), "harvest " + n.Id + ": " + why);
+                    Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");
+                    continue;
+                }
+                Check(ng.StartSkill(sk.Id, n.Id, out why), "start " + n.Id + ": " + why);
+                ng.Tick(n.ActionSeconds * 20);
+                Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) + ng.State.Stats.Get(Stat.SkillFails(sk.Id)) > 0, n.Id + " completes actions");
+            }
+        foreach (var m in content.MonsterList)
+        {
+            var mg = NewGame();
+            string why;
+            Check(mg.StartCombat(m.Id, out why), "fight " + m.Id + ": " + why);
+            mg.Tick(5);
+        }
+
+        // Every item survives a save.
+        var sg = NewGame();
+        foreach (var it in content.ItemList) sg.DevGive(it.Id, 7);
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(sg.State));
+        foreach (var it in content.ItemList) Check(back.Bank.Count(it.Id) == sg.State.Bank.Count(it.Id), "save keeps " + it.Id);
+    }
+
+    /// <summary>A skill and item added with only an id and name: Validate lists everything still missing.</summary>
+    const string ShippedFile = "Tools/CoreTests/shipped_ids.txt";
+
+    /// <summary>"kind id" for every id a save can store.</summary>
+    static SortedSet<string> SaveableIds(GameContent c)
+    {
+        var ids = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var x in c.ItemList) ids.Add("item " + x.Id);
+        foreach (var x in c.SkillList) { ids.Add("skill " + x.Id); foreach (var n in x.Nodes) ids.Add("node " + n.Id); foreach (var n in x.QuestNodes) ids.Add("node " + n.Id); }
+        foreach (var x in c.MonsterList) ids.Add("monster " + x.Id);
+        foreach (var x in c.QuestBossList) ids.Add("monster " + x.Id);
+        foreach (var x in c.QuestList)
+        {
+            ids.Add("quest " + x.Id);
+            foreach (var st in x.Steps) foreach (var ch in st.Choices) ids.Add("choice " + x.Id + "/" + ch.Id);
+        }
+        foreach (var x in c.AreaList) ids.Add("area " + x.Id);
+        foreach (var x in c.PetList) ids.Add("pet " + x.Id);
+        foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
+        foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);
+        foreach (var x in c.CosmeticList) ids.Add("cosmetic " + x.Id);
+        foreach (var x in c.TalentList) ids.Add("talent " + x.Id);
+        foreach (var x in c.SpellList) ids.Add("spell " + x.Id);
+        return ids;
+    }
+
+    static void ShippedIds()
+    {
+        var now = SaveableIds(content);
+        var shipped = new SortedSet<string>(StringComparer.Ordinal);
+        if (File.Exists(ShippedFile))
+            foreach (var line in File.ReadAllLines(ShippedFile))
+                if (line.Trim().Length > 0 && !line.StartsWith("#")) shipped.Add(line.Trim());
+        foreach (var id in shipped)
+            Check(now.Contains(id), "shipped " + id + " is gone: saves store it. Put it back, or add a save migration that renames it and remove the line");
+        var added = new List<string>();
+        foreach (var id in now) if (!shipped.Contains(id)) added.Add(id);
+        if (updateShipped && added.Count > 0)
+        {
+            shipped.UnionWith(added);
+            var lines = new List<string> { "# Every id saves can store. Tools/CoreTests/run.sh fails if one disappears (CONTENT_RULES.md).",
+                "# New content: run Tools/CoreTests/run.sh --update-shipped and commit this file." };
+            lines.AddRange(shipped);
+            File.WriteAllLines(ShippedFile, lines.ToArray());
+            Console.WriteLine("Added " + added.Count + " ids to " + ShippedFile);
+        }
+        else Check(added.Count == 0, added.Count + " new ids not in " + ShippedFile + " (first: " + (added.Count > 0 ? added[0] : "") + "). Run Tools/CoreTests/run.sh --update-shipped and commit it");
+    }
+
+    static void ContentRulesCatchGaps()
+    {
+        var c = ContentDb.CreateDefault();
+        var s = c.AddSkill(new SkillDef { Id = "beekeeping", Name = "Beekeeping", Kind = SkillKind.Gathering });
+        s.AddNode(new NodeDef { Id = "hive_honey", Name = "Honey Hive", LevelRequired = 5, Xp = 0 });
+        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb", Category = ItemCategory.Food });
+        c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
+        var errors = string.Join("\n", c.Validate().ToArray());
+        foreach (var want in new[] {
+            "beekeeping: skill needs Color", "beekeeping: skill needs About text", "beekeeping: skill needs a pet", "beekeeping: no level achievements",
+            "beekeeping: skill needs a scene Verb", "beekeeping: skill needs a Sound", "beekeeping: skill needs shop upgrades",
+            "beekeeping: no level 1 node", "hive_honey: Xp must be > 0", "hive_honey: node gives nothing",
+            "honeycomb: needs a SellValue", "honeycomb: Food items need Heal", "honeycomb: nothing gives this item",
+            "rat: monster drops nothing", "rat: no kill achievement" })
+            Check(errors.Contains(want), "expected: " + want);
+        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb 2", SellValue = 1 });
+        Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: honeycomb"), "duplicate ids caught");
+
+        var c2 = ContentDb.CreateDefault();
+        s = c2.Skill("woodcutting");
+        s.AddNode(new NodeDef { Id = "Tree-Big", Name = "Big", LevelRequired = 1, Xp = 1, ActionSeconds = 1 });
+        c2.AddItem(new ItemDef { Id = "def_sword", Name = "Def Sword", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Weapon, Defence = 5, SkillId = SkillIds.Hitpoints } });
+        c2.AddItem(new ItemDef { Id = "str_plate", Name = "Str Plate", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Hitpoints } });
+        c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
+        c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
+        var badMat = c2.AddUpgrade(new UpgradeDef { Id = "bad_mats", Name = "Bad", Description = "b", SkillId = "woodcutting", BaseCost = 1, MaxLevel = 1 });
+        badMat.Materials.Add(new ItemStack("no_such_bar", 5));
+        badMat.Materials.Add(new ItemStack("bar_iron", 0));
+        c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
+        c2.AddTalent(new TalentDef { Id = "cooking_fast", SkillId = "cooking", Name = "", Value = 0 });
+        c2.AddTalent(new TalentDef { Id = "melee_twin", SkillId = SkillIds.Melee, Name = "Twin", Value = 0.01, Row = 0, Col = 0, Requires = "melee_nope" });
+        errors = string.Join("\n", c2.Validate().ToArray());
+        foreach (var want in new[] {
+            "bad_mats: material no_such_bar must be a real item", "bad_mats: material bar_iron must be a real item",
+            "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour's SkillId is the combat style", "str_plate: armour needs a defence bonus",
+            "cooking_fast: talent needs a name", "cooking_fast: talents belong to a combat style", "cooking_fast: talent needs a Value",
+            "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
+            "loop_a: Requires chain loops", "glow_frame: cosmetic needs a name", "glow_frame: Frame ids start with frame_" })
+            Check(errors.Contains(want), "expected: " + want);
+    }
+
+    static void ValidateTreesAndSpeed()
+    {
+        var c = ContentDb.CreateDefault();
+        var t = c.TalentsFor(SkillIds.Melee).Find(x => x.Row == 2);
+        t.Requires = null;
+        var errs = string.Join("\n", c.Validate().ToArray());
+        Check(errs.Contains(t.Id + ": a talent below the top row requires the one above it"), "a lower talent with no requirement");
+        var c2 = ContentDb.CreateDefault();
+        var t2 = c2.TalentsFor(SkillIds.Melee).Find(x => x.Row == 1 && x.Col == 0);
+        t2.Requires = c2.TalentsFor(SkillIds.Melee).Find(x => x.Row == 0 && x.Col == 1).Id;
+        Check(string.Join("\n", c2.Validate().ToArray()).Contains(t2.Id + ": must require the talent directly above it"), "a requirement in another column");
+        var c3 = ContentDb.CreateDefault();
+        var u = c3.UpgradeList.Find(x => x.Kind == UpgradeKind.Efficiency);
+        u.Value = -0.5;
+        Check(string.Join("\n", c3.Validate().ToArray()).Contains(u.Id + ": Efficiency value per level must be > 0"), "negative speed upgrade");
+    }
+
+    static void DevInstantDeaths()
+    {
+        // In a fight: the real death (the Reaper, HP refilled, the fight stopped with the monster's name).
+        var g = NewGame();
+        g.State.Bank.Add("bronze_sword", 1);
+        g.Equip("bronze_sword");
+        string why, stop = null;
+        g.ActionChanged += r => stop = r;
+        Check(g.StartCombat(content.MonsterList[0].Id, out why), "fight: " + why);
+        g.State.PlayerHp = 1;
+        g.DevDie();
+        Check(g.IsIdle && stop != null && stop.Contains("defeated") && Reaper.Awaits(g.State), "died in the fight: " + stop);
+        Check(g.State.Stats.Get(Stat.Deaths) == 1 && g.State.PlayerHp == PlayerHealth.Max(g.State), "counted, HP refilled");
+        // Out of a fight, with nothing on: the Mark.
+        var idle = NewGame();
+        idle.DevDie();
+        Check(Reaper.Marked(idle.State) && idle.State.Stats.Get(Stat.Deaths) == 1, "dropped dead while idle: the Mark");
+
+        // Stature: only while thieving; a knockout with the long stun, Stature refilled, the action carries on.
+        var t = NewGame();
+        Check(t.DevStatureKnockOut() != null, "not thieving: refused");
+        var mark = content.Skill("thieving").Nodes[0];
+        Check(t.StartSkill("thieving", mark.Id, out why), "pickpocket: " + why);
+        bool knocked = false;
+        t.ActionCompleted += info => knocked |= info.KnockedOut;
+        Check(t.DevStatureKnockOut() == null && knocked, "knocked out");
+        var sa = (SkillAction)t.CurrentAction;
+        Check(sa.KnockedOut && Math.Abs(sa.StunLeft - GameRules.KnockoutStunSeconds) < 1e-9, "the knockout stun: " + sa.StunLeft);
+        Check(t.State.Stats.Get(Stat.KnockedOut) == 1 && t.State.PlayerStature == PlayerStature.Max(t.State), "counted, Stature refilled");
+        Check(!Reaper.Awaits(t.State) && !Reaper.Marked(t.State) && t.State.Stats.Get(Stat.Deaths) == 0, "no Reaper for a knockout");
+    }
+}

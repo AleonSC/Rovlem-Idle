@@ -1,0 +1,851 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Rovlem;
+using Rovlem.Save;
+using Rovlem.Util;
+
+static partial class Tests
+{
+    static void StyleArmourNeedsOwnStyle()
+    {
+        var g = NewGame();
+        ItemDef robe = null, any = null;
+        foreach (var it in content.ItemList)
+        {
+            if (it.Equip == null || it.Equip.Slot == EquipSlot.Weapon || it.Equip.Level < 20) continue;
+            if (robe == null && it.Equip.SkillId == SkillIds.Magic) robe = it;
+            if (any == null && it.Equip.SkillId == null && Outfits.SkillOf(it) == null) any = it;
+        }
+        Check(robe != null && any != null, "content has Magic armour and an any-style piece at level 20+");
+        if (robe == null || any == null) return;
+        g.DevSetLevel(SkillIds.Melee, 99);
+        Check(Gear.CanWear(content, g.State, robe.Id) != null, "Melee 99 can't wear " + robe.Id + " (Magic " + robe.Equip.Level + ")");
+        Check(Gear.Requirement(content, robe.Equip).StartsWith("Magic level"), "requirement names Magic: " + Gear.Requirement(content, robe.Equip));
+        Check(Gear.CanWear(content, g.State, any.Id) == null, "Melee 99 wears any-style " + any.Id);
+        g.DevSetLevel(SkillIds.Magic, robe.Equip.Level);
+        Check(Gear.CanWear(content, g.State, robe.Id) == null, "Magic " + robe.Equip.Level + " wears " + robe.Id);
+
+        // Gear already worn stays on when you no longer meet its level.
+        g.State.Bank.Add(robe.Id, 1);
+        string why;
+        Check(g.Equip(robe.Id, out why), "equip " + robe.Id + ": " + why);
+        g.DevSetLevel(SkillIds.Magic, 1);
+        g.EquipBest();
+        Check(Gear.Worn(g.State, robe.Equip.Slot) == robe.Id, "worn robe stays on");
+    }
+
+    static void GearPockets()
+    {
+        var c = ContentDb.CreateDefault();
+        c.AddItem(new ItemDef { Id = "lucky_pebble", Name = "Lucky Pebble", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket, Accuracy = 2 } });
+        c.AddItem(new ItemDef { Id = "big_pebble", Name = "Big Pebble", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket, Accuracy = 5 } });
+        var g = new Game(c, GameState.CreateNew("p", "T", T0), new SystemRng(1));
+        string why;
+        g.State.Bank.Add("lucky_pebble", 2);
+        Check(g.Equip("lucky_pebble", out why) && g.Equip("lucky_pebble", out why), "two pebbles: " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Pocket) == "lucky_pebble" && Gear.Worn(g.State, EquipSlot.Pocket2) == "lucky_pebble", "one in each pocket");
+        Check(Gear.Totals(c, g.State).Accuracy == 4, "both pockets count");
+        Check(!g.Equip("big_pebble", EquipSlot.Weapon, out why) && why == "Not in your bank", "bank checked first");
+        g.State.Bank.Add("big_pebble", 1);
+        Check(!g.Equip("big_pebble", EquipSlot.Weapon, out why) && why.StartsWith("Doesn't go"), "pockets only: " + why);
+        Check(g.Equip("big_pebble", EquipSlot.Pocket2, out why) && g.State.Bank.Count("lucky_pebble") == 1, "chosen pocket swaps");
+        Check(Gear.SlotName(EquipSlot.Pocket2) == "Pocket", "both called Pocket");
+        g.Unequip(EquipSlot.Pocket);
+        g.Unequip(EquipSlot.Pocket2);
+        g.State.Bank.Add("big_pebble", 1);
+        Check(g.EquipBest() == 2 && Gear.Worn(g.State, EquipSlot.Pocket) == "big_pebble" && Gear.Worn(g.State, EquipSlot.Pocket2) == "big_pebble", "equip best fills both");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Gear.Worn(back, EquipSlot.Pocket2) == "big_pebble", "second pocket saved");
+        c.AddItem(new ItemDef { Id = "bad_pebble", Name = "Bad", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket2, Accuracy = 1 } });
+        Check(string.Join("\n", c.Validate().ToArray()).Contains("bad_pebble: pocket items use"), "Pocket2 content caught");
+    }
+
+    static void GearEquip()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.Equip("bronze_sword", out why) && why == "Not in your bank", "can't wear what you don't have: " + why);
+        Check(!g.Equip("log_normal", out why) && why == "Can't be worn", "logs can't be worn");
+        g.State.Bank.Add("bronze_sword", 2);
+        g.State.Bank.Add("iron_sword", 1);
+        int changes = 0;
+        g.EquipmentChanged += () => changes++;
+        Check(g.Equip("bronze_sword", out why), "wear bronze sword: " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 1, "sword leaves the bank");
+        Check(!g.Equip("iron_sword", out why) && why == "Requires Melee level 10", "iron needs Melee 10: " + why);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(10);
+        Check(g.Equip("iron_sword", out why), "wear iron sword");
+        Check(g.State.Bank.Count("bronze_sword") == 2 && !g.State.Bank.Has("iron_sword"), "swap puts the old one back");
+        Check(g.Unequip(EquipSlot.Weapon) && g.State.Bank.Count("iron_sword") == 1 && Gear.Worn(g.State, EquipSlot.Weapon) == null, "unequip");
+        Check(!g.Unequip(EquipSlot.Weapon), "empty slot");
+        Check(changes == 3, "event per change: " + changes);
+        // Worn gear can't be sold; equipping doesn't count as obtaining.
+        g.Equip("iron_sword");
+        Check(g.SellItem("iron_sword", 1) == 0, "worn gear isn't for sale");
+        Check(g.State.Stats.Get(Stat.ItemGained("iron_sword")) == 0, "no obtained stat from equipping");
+
+        // Equip best: highest score you can wear, per slot.
+        var b = NewGame();
+        foreach (var id in new[] { "bronze_helmet", "iron_helmet", "steel_helmet", "bronze_platebody", "bronze_shield", "steel_sword" }) b.State.Bank.Add(id, 1);
+        b.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(12);
+        Check(b.EquipBest() == 3, "head, body, shield changed");
+        Check(Gear.Worn(b.State, EquipSlot.Head) == "iron_helmet", "best helmet you can wear: " + Gear.Worn(b.State, EquipSlot.Head));
+        Check(Gear.Worn(b.State, EquipSlot.Weapon) == null, "steel sword needs Melee 20");
+        Check(b.EquipBest() == 0, "nothing better left");
+        var t = Gear.Totals(content, b.State);
+        Check(t.Defence == content.Item("iron_helmet").Equip.Defence + content.Item("bronze_platebody").Equip.Defence + content.Item("bronze_shield").Equip.Defence
+            && t.Accuracy == content.Item("iron_helmet").Equip.Accuracy + content.Item("bronze_platebody").Equip.Accuracy, "totals add up (plate is Melee armour, and you punch with Melee)");
+    }
+
+    static void GearSetsPerSkill()
+    {
+        var g = NewGame();
+        string why;
+        Check(g.WornGearSet == GearSets.Combat, "idle new game wears the combat set: " + g.WornGearSet);
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bronze_helmet", 2);
+        g.State.Bank.Add("totem_normal", 2);
+        g.State.Bank.Add("shrimp", 100);
+        g.Equip("bronze_sword");
+        g.Equip("bronze_helmet");
+        g.Equip("totem_normal");
+        // First time in a skill: its set starts empty (pockets stay).
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == null
+            && g.State.Bank.Count("bronze_sword") == 0, "new skill set starts empty");
+        Check(g.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "bronze_sword" && g.HeldCount("bronze_sword") == 1, "the combat loadout holds the sword, out of the bank");
+        Check(Gear.Worn(g.State, EquipSlot.Pocket) == "totem_normal", "pockets kept");
+        g.Equip("bronze_helmet");
+        // Combat brings its own loadout back, sword included.
+        int sw = 0; g.GearSetWorn += (k, m) => sw++;
+        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        Check(g.WornGearSet == GearSets.Combat && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && g.State.Bank.Count("bronze_sword") == 0, "combat set on");
+        Check(sw == 1, "one switch event");
+        Check(Gear.Worn(g.State, EquipSlot.Pocket) == "totem_normal", "pockets stay whatever the set");
+        // Back to woodcutting: no sword. Same skill again: nothing moves.
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "woodcutting set on");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        Check(sw == 2, "no switch within a skill: " + sw);
+        // Thieving gets its own (empty); combat still has the sword.
+        g.StartSkill("thieving", content.Skill("thieving").Nodes[0].Id, out why);
+        Check(g.WornGearSet == "thieving" && Gear.Worn(g.State, EquipSlot.Weapon) == null && Gear.Worn(g.State, EquipSlot.Head) == null, "thieving set: " + why);
+        // A held piece isn't in the bank, so it can't be sold. One no longer in the game is dropped and reported.
+        Check(g.SellItem("bronze_sword", 1) == 0 && g.HeldCount("bronze_sword") == 1, "a held sword can't be sold");
+        g.GearSet(GearSets.Combat).Presets[0][EquipSlot.Ring] = "no_such_ring";
+        List<string> missing = null;
+        g.GearSetWorn += (k, m) => missing = m;
+        g.StartCombat("chicken", out why);
+        Check(missing != null && missing.Contains("no_such_ring") && Gear.Worn(g.State, EquipSlot.Ring) == null, "gone item reported");
+        Check(!g.GearSet(GearSets.Combat).Presets[0].ContainsKey(EquipSlot.Ring) && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "and dropped from the loadout");
+        // Offline: the queue/time path is the same code, and items are never duplicated.
+        long helmets = g.State.Bank.Count("bronze_helmet") + g.HeldCount("bronze_helmet");
+        foreach (var kv in g.State.Equipment) if (kv.Value == "bronze_helmet") helmets++;
+        Check(helmets == 2, "two helmets in all: " + helmets);
+    }
+
+    static void GearSetsLoadouts()
+    {
+        var g = NewGame();
+        string why;
+        g.State.Bank.Add("bronze_sword", 1);
+        g.State.Bank.Add("bronze_shield", 1);
+        g.Equip("bronze_sword");
+        // Loadout 2 of combat: empty to start; switching to it while combat is worn changes gear now.
+        var missing = g.SetActiveLoadout(GearSets.Combat, 1);
+        Check(missing.Count == 0 && Gear.Worn(g.State, EquipSlot.Weapon) == null && g.State.Bank.Count("bronze_sword") == 0, "loadout 2 empty");
+        Check(g.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "bronze_sword", "loadout 1 holds the sword");
+        g.Equip("bronze_shield");
+        g.SetActiveLoadout(GearSets.Combat, 0);
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword" && Gear.Worn(g.State, EquipSlot.Shield) == null, "loadout 1 back");
+        Check(g.GearSet(GearSets.Combat).Presets[1][EquipSlot.Shield] == "bronze_shield", "loadout 2 kept the shield");
+        // Into a loadout you don't wear: from the bank, which it leaves; worn gear doesn't move.
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "bronze_sword", out why) && why == "Not in your bank", "a worn sword must come off first: " + why);
+        g.State.Bank.Add("bronze_sword", 1);
+        Check(g.SetLoadoutItem("woodcutting", 2, EquipSlot.Weapon, "bronze_sword", out why) && g.State.Bank.Count("bronze_sword") == 0, "held, out of the bank: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "iron_helmet", out why) && why != null, "can't note what you lack: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "bronze_sword", out why) && why.StartsWith("Doesn't go"), "slot must fit: " + why);
+        Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Pocket, "bronze_sword", out why), "pockets aren't in loadouts");
+        Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "the worn sword stays on");
+        // The bank's Equip into a chosen set and loadout.
+        g.State.Bank.Add("bronze_helmet", 1);
+        Check(g.EquipTo("mining", 1, "bronze_helmet", out why) && g.GearSet("mining").Presets[1][EquipSlot.Head] == "bronze_helmet", "bank saves to another set: " + why);
+        Check(g.State.Bank.Count("bronze_helmet") == 0 && Gear.Worn(g.State, EquipSlot.Head) == null, "held, not worn");
+        Check(!g.EquipTo("mining", 1, "bronze_helmet", out why) && why == "Already in this loadout", "no double save: " + why);
+        Check(g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why) && g.State.Bank.Count("bronze_helmet") == 1
+            && !g.GearSet("mining").Presets[1].ContainsKey(EquipSlot.Head), "remove sends it back to the bank");
+        g.EquipTo("mining", 1, "bronze_helmet", out why);
+        g.State.Bank.Add("bone_helmet", 1);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
+        Check(g.EquipTo("mining", 1, "bone_helmet", out why) && g.State.Bank.Count("bronze_helmet") == 1 && g.State.Bank.Count("bone_helmet") == 0,
+            "a swap sends the old one back: " + why);
+        g.SetLoadoutItem("mining", 1, EquipSlot.Head, null, out why);
+        g.State.Bank.TryRemove("bone_helmet", 1);
+        Check(g.EquipTo(g.WornGearSet, g.GearSet(g.WornGearSet).Active, "bronze_helmet", out why) && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "worn loadout wears it: " + why);
+        g.SetActiveLoadout("woodcutting", 2);
+        Check(g.WornGearSet == GearSets.Combat, "picking another set's loadout doesn't put it on");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "woodcutting wears loadout 3");
+        // Save round trip.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.GearSetWorn == "woodcutting" && back.GearSets["woodcutting"].Active == 2
+            && back.GearSets[GearSets.Combat].Presets[1][EquipSlot.Shield] == "bronze_shield", "sets saved");
+        var again = new Game(content, back, new SystemRng(1));
+        again.StartCombat("chicken", out why);
+        Check(Gear.Worn(again.State, EquipSlot.Weapon) == "bronze_sword", "loaded combat set works: " + why);
+        // While chopping: preview the combat set (UI odds), equip best into it, switch style into it; nothing worn moves.
+        var w = NewGame();
+        w.State.Bank.Add("bronze_sword", 1);
+        w.State.Bank.Add("bronze_helmet", 1);
+        w.State.Bank.Add("crude_bow", 1);
+        w.StartSkill("woodcutting", "tree_normal", out why);
+        Check(w.EquipBest(GearSets.Combat) == 2 && Gear.Worn(w.State, EquipSlot.Weapon) == null && w.State.Bank.Count("bronze_sword") == 0, "equip best puts into combat, wears nothing");
+        int maxHit = 0;
+        w.PreviewGearSet(GearSets.Combat, () => maxHit = CombatFormulas.PlayerMaxHit(content, w.State));
+        Check(maxHit > CombatFormulas.PlayerMaxHit(content, w.State) && Gear.Worn(w.State, EquipSlot.Weapon) == null, "preview shows the sword, then puts it back");
+        Check(w.UseStyle(SkillIds.Ranged) == null && w.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "crude_bow" && w.State.Bank.Count("crude_bow") == 0
+            && w.State.Bank.Count("bronze_sword") == 1, "style picks into the combat loadout, the sword back to the bank");
+        // A save from before gear sets: what's worn becomes the current set.
+        var old = GameState.CreateNew("p2", "Old", T0);
+        old.Equipment[EquipSlot.Weapon] = "bronze_sword";
+        var og = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(old).Replace("\"gearSets\"", "\"gearSetsGone\"")), new SystemRng(1));
+        Check(og.WornGearSet == GearSets.Combat && og.GearSet(GearSets.Combat).Presets[0][EquipSlot.Weapon] == "bronze_sword", "old save adopts worn gear");
+        // v11 save: other loadouts only noted their items. They take them out of the bank; a missing one is dropped.
+        var v11 = NewGame();
+        v11.State.Bank.Add("bronze_sword", 1);
+        v11.State.Bank.Add("bronze_helmet", 1);
+        v11.Equip("bronze_helmet");
+        v11.State.Bank.Add("bronze_helmet", 1);
+        v11.GearSet("mining").Presets[0][EquipSlot.Weapon] = "bronze_sword";
+        v11.GearSet("mining").Presets[0][EquipSlot.Head] = "bronze_helmet";
+        v11.GearSet("fishing").Presets[2][EquipSlot.Weapon] = "bronze_sword"; // one sword, noted twice
+        string j11 = SaveSerializer.ToJson(v11.State).Replace("\"version\": " + SaveSerializer.CurrentVersion, "\"version\": 11");
+        var m = new Game(content, SaveSerializer.FromJson(j11), new SystemRng(1));
+        Check(m.State.Bank.Count("bronze_sword") == 0 && m.HeldCount("bronze_sword") == 1, "noted sword held once: " + m.HeldCount("bronze_sword"));
+        Check(m.State.Bank.Count("bronze_helmet") == 0 && Gear.Worn(m.State, EquipSlot.Head) == "bronze_helmet" && m.HeldCount("bronze_helmet") == 1, "worn loadout untouched, spare helmet held");
+        Check(m.GearSet("mining").Presets[0].Count + m.GearSet("fishing").Presets[2].Count == 2, "the second note of the sword dropped");
+    }
+
+    static void SkillingOutfits()
+    {
+        var g = NewGame();
+        string why;
+        const string O = "outfit_woodcutting";
+        Check(Outfits.For(content, "woodcutting").Id == O, "one per skill");
+        foreach (var sk in content.SkillList)
+            Check((sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing) == (Outfits.For(content, sk.Id) != null), "outfit for every trade: " + sk.Id);
+        // Shop
+        Check(!g.BuyOutfit(O, out why) && why.StartsWith("Need"), "costs coins: " + why);
+        long cost = content.Item(O).Outfit.Cost;
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(g.BuyOutfit(O, out why) && g.State.Bank.Count(O) == 1 && g.State.Coins == 0, "bought into the bank");
+        Check(Completion.HasItem(g.State, O), "counts as obtained");
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(!g.BuyOutfit(O, out why) && why == "You already have one" && g.State.Coins == cost, "only one: " + why);
+        g.State.Bank.TryRemove(ItemIds.Coins, cost);
+        // Buying only fills the bank: no loadout is touched, nothing is put on
+        Check(!g.State.GearSets.ContainsKey("woodcutting"), "buying doesn't make or fill the woodcutting set");
+        Check(Gear.Worn(g.State, EquipSlot.Body) == null, "buying doesn't put it on");
+        // Only in its own skill's gear set
+        Check(g.CanEquip(O, EquipSlot.Body) != null, "can't wear it in another set");
+        Check(g.CanSetLoadoutItem("fishing", O, EquipSlot.Body) != null, "can't save it in another skill's set");
+        Check(!g.SetLoadoutItem(GearSets.Combat, 1, EquipSlot.Body, O, out why) && why.StartsWith("Only for"), "nor combat: " + why);
+        Check(g.Equip(O, out why) && g.GearSet("woodcutting").Presets[0][EquipSlot.Legs] == O && Gear.Worn(g.State, EquipSlot.Body) == null,
+            "equip from the bank saves it in its own set: " + why);
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "goes on when training: " + sl);
+        // One item in three slots
+        g.Unequip(EquipSlot.Body);
+        g.State.Bank.Add("bronze_helmet", 1);
+        g.Equip("bronze_helmet");
+        Check(g.Equip(O, out why), "wear: " + why);
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "fills " + sl);
+        Check(g.State.Bank.Count(O) == 0 && g.State.Bank.Count("bronze_helmet") == 1, "helmet came off, outfit out of the bank");
+        Check(Gear.Totals(content, g.State).Defence == 0, "no combat stats");
+        Check(g.Unequip(EquipSlot.Legs) && g.State.Bank.Count(O) == 1, "taking off the legs returns the outfit");
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == null, "all three slots empty: " + sl);
+        g.Equip(O, EquipSlot.Head, out why);
+        Check(Gear.Worn(g.State, EquipSlot.Legs) == O, "equipping in the head slot fills all three");
+        g.Equip("bronze_helmet");
+        Check(Gear.Worn(g.State, EquipSlot.Body) == null && g.State.Bank.Count(O) == 1, "a helmet over it sends the whole outfit back");
+        g.Unequip(EquipSlot.Head);
+        // A save with an outfit in another skill's set: it's moved to its own on load
+        var bad = NewGame();
+        bad.WearGearSet("fishing", 0);
+        bad.GearSet("fishing").Presets[1][EquipSlot.Body] = "outfit_mining";
+        var fixedUp = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(bad.State)), new SystemRng(1));
+        Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("outfit_mining"), "dropped from the fishing set");
+        Check(!fixedUp.State.GearSets.ContainsKey("mining") && fixedUp.State.Bank.Count("outfit_mining") == 1, "left in the bank, not forced into the mining set");
+        // Taking it out of its set sticks after a reload
+        var off = NewGame();
+        off.State.Bank.Add("outfit_mining", 1);
+        off.StartSkill("mining", "rock_copper", out why);
+        Check(off.Equip("outfit_mining") && Gear.Worn(off.State, EquipSlot.Body) == "outfit_mining", "worn for mining");
+        off.Unequip(EquipSlot.Body);
+        var offBack = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(off.State)), new SystemRng(1));
+        Check(Gear.Worn(offBack.State, EquipSlot.Body) == null && !offBack.GearSet("mining").Presets[0].ContainsValue("outfit_mining"), "a removed outfit stays off after loading");
+        // XP bonus, only in its skill
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Equip(O);
+        Check(g.BestFor(EquipSlot.Body) == null, "equip best leaves an outfit on");
+        double before = g.State.Skill("woodcutting").Xp;
+        g.AddXp("woodcutting", 100);
+        double gained = g.State.Skill("woodcutting").Xp - before;
+        Check(gained > 0 && Math.Abs(g.State.Stats.Get(Stat.OutfitXp) - gained * 0.05 / 1.05) < 1e-6, "+5% woodcutting XP: " + gained);
+        double mb = g.State.Skill("mining").Xp;
+        g.AddXp("mining", 100);
+        Check(Math.Abs(g.State.Skill("mining").Xp - mb - 100 * g.PetXpMultiplier("mining")) < 1e-6, "no bonus elsewhere");
+        // Gear sets: the outfit stays in the woodcutting set
+        Check(g.WornGearSet == "woodcutting" && Gear.Worn(g.State, EquipSlot.Head) == O, "in the woodcutting set");
+        g.StartCombat("chicken", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Body) == null && g.State.Bank.Count(O) == 0 && g.HeldCount(O) == 1, "combat set takes it off, woodcutting holds it");
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(!g.BuyOutfit(O, out why) && why == "You already have one", "a held outfit counts as owned");
+        g.State.Bank.TryRemove(ItemIds.Coins, cost);
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(g.State, sl) == O, "back on for woodcutting: " + sl);
+        Check(g.State.Bank.Count(O) == 0, "only one outfit used");
+        // Saving it into a loadout you don't wear, and clearing one slot clears all
+        g.State.Bank.Add("outfit_mining", 1);
+        Check(g.SetLoadoutItem("mining", 0, EquipSlot.Legs, "outfit_mining", out why), "note in mining: " + why);
+        foreach (var sl in Outfits.Slots) Check(g.GearSet("mining").Presets[0][sl] == "outfit_mining", "noted in " + sl);
+        g.SetLoadoutItem("mining", 0, EquipSlot.Head, null, out why);
+        Check(g.GearSet("mining").Presets[0].Count == 0, "cleared whole");
+        // Save round trip keeps it in three slots
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
+        foreach (var sl in Outfits.Slots) Check(Gear.Worn(back.State, sl) == O, "saved in " + sl);
+        Check(back.Unequip(EquipSlot.Body) && back.State.Bank.Count(O) == 1, "loaded outfit comes off whole");
+    }
+
+    /// <summary>A game at level 99 in a skill, wearing that skill's gloves (bought, then trained), with this rng.</summary>
+    static Game GlovedGame(string skill, string node, IRng rng)
+    {
+        var g = new Game(content, GameState.CreateNew("p1", "Test", T0), rng);
+        g.DevOpenAllAreas();
+        AllMasters(g);
+        g.State.Skill(skill).Xp = XpTable.XpForLevel(99);
+        var gl = Gloves.For(content, skill);
+        g.State.Bank.Add(ItemIds.Coins, gl.Glove.Cost);
+        string why;
+        Check(g.BuyGloves(gl.Id, out why), "buy " + gl.Id + ": " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Gloves) == null && !g.State.GearSets.ContainsKey(skill), "bought into the bank only: " + gl.Id);
+        Check(g.Equip(gl.Id, out why), "equip " + gl.Id + " into its set: " + why);
+        foreach (var i in g.Inputs(content.Node(skill, node))) g.State.Bank.Add(i.ItemId, i.Count * 5);
+        Check(g.StartSkill(skill, node, out why), "train " + skill + ": " + why);
+        Check(Gear.Worn(g.State, EquipSlot.Gloves) == gl.Id, gl.Id + " go on when training");
+        return g;
+    }
+
+    static void SkillGlovesRules()
+    {
+        string why;
+        // One pair per trade, each with its own perk
+        var perks = new HashSet<GlovePerk>();
+        foreach (var sk in content.SkillList)
+        {
+            var it = Gloves.For(content, sk.Id);
+            bool trade = sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing;
+            Check(trade == (it != null), "gloves for every trade: " + sk.Id);
+            if (it == null) continue;
+            Check(perks.Add(it.Glove.Perk), "own perk: " + it.Id);
+            Check(it.Equip.Slot == EquipSlot.Gloves && Gear.Score(it.Equip) == 0, "gloves slot, no combat stats: " + it.Id);
+            Check(!string.IsNullOrEmpty(Gloves.Describe(it.Glove)), "described: " + it.Id);
+        }
+        Check(perks.Count == Enum.GetValues(typeof(GlovePerk)).Length, "every perk used");
+
+        // Shop: locked until level 99, then costs coins
+        var g = NewGame();
+        const string G = "gloves_smithing";
+        long cost = content.Item(G).Glove.Cost;
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(!g.BuyGloves(G, out why) && why.StartsWith("Reach level 99"), "locked below 99: " + why);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(98);
+        Check(g.CanBuyGloves(G) != null, "still locked at 98");
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(99);
+        g.State.Bank.TryRemove(ItemIds.Coins, 1);
+        Check(!g.BuyGloves(G, out why) && why.StartsWith("Need"), "costs coins: " + why);
+        g.State.Bank.Add(ItemIds.Coins, 1);
+        Check(g.BuyGloves(G, out why) && g.State.Bank.Count(G) == 1 && g.State.Coins == 0, "bought into the bank: " + why);
+        Check(Completion.HasItem(g.State, G), "counts as obtained");
+        g.State.Bank.Add(ItemIds.Coins, cost);
+        Check(g.CanBuyGloves(G) == "You already have a pair", "only one pair");
+        g.State.Bank.TryRemove(ItemIds.Coins, cost);
+        Check(!g.State.GearSets.ContainsKey("smithing") && Gear.Worn(g.State, EquipSlot.Gloves) == null, "buying doesn't touch any loadout");
+        Check(g.Equip(G, out why) && g.GearSet("smithing").Presets[0][EquipSlot.Gloves] == G, "equip saves them in the smithing set: " + why);
+        Check(g.CanSetLoadoutItem(GearSets.Combat, G, EquipSlot.Gloves).StartsWith("Only for"), "not in the combat set");
+        Check(g.State.Bank.Count(G) == 0 && g.HeldCount(G) == 1 && g.CanBuyGloves(G) == "You already have a pair", "held by smithing, still owned");
+        Check(g.CanSetLoadoutItem("mining", G, EquipSlot.Gloves) != null, "nor another skill's");
+        var smelt = content.Node("smithing", "smelt_bronze");
+        double keep = g.KeepChance(smelt);
+        g.State.Bank.Add("ore_copper", 10); g.State.Bank.Add("ore_tin", 10);
+        Check(g.StartSkill("smithing", "smelt_bronze", out why) && Gear.Worn(g.State, EquipSlot.Gloves) == G, "on while smithing: " + why);
+        Check(Math.Abs(g.KeepChance(smelt) - keep - 0.15) < 1e-9, "Keep: +15% to keep materials");
+        Check(g.BestFor(EquipSlot.Gloves) == null, "equip best leaves skill gloves on");
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
+        Check(Gear.Worn(back.State, EquipSlot.Gloves) == G, "saved");
+        g.StartCombat("chicken", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Gloves) == null && g.State.Bank.Count(G) == 0 && g.HeldCount(G) == 1, "combat set takes them off, smithing holds them");
+        // A save with gloves in another skill's set: moved to their own on load
+        var bad = NewGame();
+        bad.GearSet("fishing").Presets[1][EquipSlot.Gloves] = "gloves_mining";
+        var fixedUp = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(bad.State)), new SystemRng(1));
+        Check(!fixedUp.GearSet("fishing").Presets[1].ContainsValue("gloves_mining") && fixedUp.State.Bank.Count("gloves_mining") == 1, "dropped from the fishing set, still in the bank");
+
+        // Perks, one by one (FixedRng: every roll returns Value)
+        var w = GlovedGame("woodcutting", "tree_normal", new FixedRng { Value = 0.04 }); // under the 5% nest, over the tree's own
+        w.Tick(w.ActionSeconds(content.Node("woodcutting", "tree_normal")) + 0.01);
+        Check(w.State.Bank.Count("bird_nest") == 1, "Nest: a bird nest with the log");
+        var m = GlovedGame("mining", "rock_copper", new FixedRng { Value = 0.02 });
+        m.Tick(m.ActionSeconds(content.Node("mining", "rock_copper")) + 0.01);
+        Check(m.State.Bank.Count("sapphire") == 1, "Gem: a sapphire with the ore");
+        var f = GlovedGame("fishing", "spot_shrimp", new FixedRng { Value = 0.1 });
+        f.Tick(f.ActionSeconds(content.Node("fishing", "spot_shrimp")) + 0.01);
+        Check(f.State.Bank.Count("shrimp") > 0 && f.State.Bank.Count("raw_shrimp") == 0, "Cooked: the catch comes out cooked");
+        var fr = GlovedGame("foraging", "flax_patch", new FixedRng { Value = 0 }); // junk would always hit
+        fr.Tick(fr.ActionSeconds(content.Node("foraging", "flax_patch")) * 3 + 0.01);
+        Check(fr.State.Stats.Get(Stat.SkillJunk("foraging")) == 0 && fr.State.Bank.Count("flax") > 0, "NoJunk: no junk");
+        var th = GlovedGame("thieving", "npc_farmer", new SystemRng(1));
+        var farmer = content.Node("thieving", "npc_farmer");
+        double plain = TheftDef.Chance(farmer, 99, 1);
+        Check(Math.Abs(((SkillAction)th.CurrentAction).SuccessChance - (1 - (1 - plain) * 0.5)) < 1e-9, "Slippery: caught half as often");
+        var sail = content.Skill("sailing").Nodes[0];
+        var plainSail = NewGame(); plainSail.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
+        var sa = GlovedGame("sailing", sail.Id, new SystemRng(1));
+        Check(Math.Abs(plainSail.ActionSeconds(sail) / sa.ActionSeconds(sail) - 1.15) < 1e-9, "Swift: 15% faster");
+        var cook = content.Node("cooking", "cook_shrimp");
+        var plainCook = NewGame();
+        var ck = GlovedGame("cooking", "cook_shrimp", new SystemRng(1));
+        Check(Math.Abs(ck.DoubleChance(cook) - plainCook.DoubleChance(cook) - 0.15) < 1e-9, "Double: +15% double output");
+        Check(Math.Abs(plainCook.ActionSeconds(cook) - ck.ActionSeconds(cook)) < 1e-9 && plainSail.KeepChance(cook) == ck.KeepChance(cook), "no other skill's perk");
+        // Crafting: double mastery XP; Fletching: clicks push twice as far
+        var craftNode = content.Skill("crafting").Nodes[0];
+        var cr = GlovedGame("crafting", craftNode.Id, new FixedRng { Value = 0.99 });
+        cr.Tick(cr.ActionSeconds(craftNode) + 0.01);
+        Check(Math.Abs(cr.State.Skill("crafting").GetMasteryXp(craftNode.Id) - craftNode.MasteryXpPerAction * 2) < 1e-9, "Mastery: double mastery XP");
+        var fl = GlovedGame("fletching", "fletch_crude_bow", new SystemRng(1));
+        fl.ActiveClick();
+        Check(Math.Abs(fl.CurrentAction.Progress01 - GameRules.ActiveClickFraction * 2) < 1e-9, "Nimble: a click pushes twice as far");
+        // Inscription: coins worth a quarter of what you made
+        NodeDef ins = null;
+        foreach (var n in content.Skill("inscription").Nodes) if (ins == null || n.LevelRequired < ins.LevelRequired) ins = n;
+        var sc = GlovedGame("inscription", ins.Id, new FixedRng { Value = 0.99 });
+        long paid = 0; // from the action itself (achievement rewards also pay coins)
+        sc.ActionCompleted += info => { foreach (var st in info.Gained) if (st.ItemId == ItemIds.Coins) paid += st.Count; };
+        sc.Tick(sc.ActionSeconds(ins) + 0.01);
+        var made = content.Item(ins.Outputs[0].ItemId);
+        long expect = (long)Math.Round(made.SellValue * sc.State.Bank.Count(made.Id) * 0.25);
+        Check(expect > 0 && paid == expect, "Stipend: " + paid + " coins, expected " + expect);
+    }
+
+    static void GearCombat()
+    {
+        var bare = NewGame();
+        var geared = NewGame();
+        foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints })
+        {
+            bare.State.Skill(sk).Xp = XpTable.XpForLevel(25);
+            geared.State.Skill(sk).Xp = XpTable.XpForLevel(25);
+        }
+        foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("steel_" + p, 1); }
+        Check(geared.EquipBest() == 5, "full steel worn");
+        var sk2 = content.Monster("skeleton");
+        Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("steel_sword").Equip.Strength
+            + content.Item("steel_helmet").Equip.Strength + content.Item("steel_platelegs").Equip.Strength + content.Item("steel_platebody").Equip.Strength, "sword and plate add max hit");
+        Check(CombatFormulas.PlayerHitChance(content, geared.State, sk2) > CombatFormulas.PlayerHitChance(content, bare.State, sk2), "accuracy helps");
+        Check(CombatFormulas.MonsterHitChance(content, geared.State, sk2) < CombatFormulas.MonsterHitChance(content, bare.State, sk2) * 0.7, "armour helps a lot");
+        Check(CombatFormulas.SecondsPerKill(content, geared.State, sk2) < CombatFormulas.SecondsPerKill(content, bare.State, sk2), "faster kills");
+        // Played out: the same 30 minutes with the same rolls kill more with gear.
+        string why;
+        foreach (var g in new[] { bare, geared }) { g.State.Bank.Add("shrimp", 5000); g.SetFood("shrimp"); g.StartCombat("skeleton", out why); g.Tick(1800); }
+        double kb = bare.State.Stats.Get(Stat.Kills("skeleton")), kg = geared.State.Stats.Get(Stat.Kills("skeleton"));
+        Check(kg > kb * 1.3, "gear kills more: " + kg + " vs " + kb);
+        Check(geared.State.Stats.Get(Stat.FoodEaten) < bare.State.Stats.Get(Stat.FoodEaten), "and eats less");
+    }
+
+    static void GearContent()
+    {
+        // Every metal makes every piece, from its own bars, and the piece is better than the metal before it.
+        foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+        {
+            int prev = 0;
+            foreach (var metal in Metals)
+            {
+                var it = content.Item(metal + "_" + piece);
+                var n = content.Node("smithing", "smith_" + metal + "_" + piece);
+                Check(it != null && it.Equip != null && n != null && n.Inputs[0].ItemId == "bar_" + metal && n.Outputs[0].ItemId == it.Id, metal + " " + piece + " is smithed from its bars");
+                if (it == null || it.Equip == null) continue;
+                Check(Gear.Score(it.Equip) > prev, it.Id + " beats the tier before");
+                prev = Gear.Score(it.Equip);
+                Check(it.SellValue > n.Inputs[0].Count * content.Item(n.Inputs[0].ItemId).SellValue, it.Id + " sells for more than its bars");
+            }
+        }
+        // Monster-only gear: dropped, not smithed, and each higher monster is tougher than the one before.
+        foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" })
+        {
+            var src = Completion.Sources(content, id);
+            Check(src.Count > 0, id + " has a source");
+            foreach (var sk in content.SkillList) foreach (var n in sk.Nodes) foreach (var o in n.Outputs) Check(o.ItemId != id, id + " is monster-only");
+        }
+        MonsterDef last = null;
+        foreach (var m in content.MonsterList)
+        {
+            if (last != null) Check(m.Hitpoints > last.Hitpoints && m.AttackLevel >= last.AttackLevel, m.Id + " is tougher than " + last.Id);
+            last = m;
+        }
+        // Worn gear survives a save; bad slots and unknown items are dropped harmlessly.
+        var g = NewGame();
+        g.State.Bank.Add("bronze_shield", 1);
+        g.Equip("bronze_shield");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(Gear.Worn(back, EquipSlot.Shield) == "bronze_shield" && !back.Bank.Has("bronze_shield"), "worn gear saved");
+        var json = SaveSerializer.ToJson(g.State).Replace("\"Shield\"", "\"Tail\"");
+        Check(SaveSerializer.FromJson(json).Equipment.Count == 0, "unknown slot ignored");
+        back.Equipment[EquipSlot.Head] = "no_such_item";
+        Check(Gear.Totals(content, back).Defence == content.Item("bronze_shield").Equip.Defence, "unknown item adds nothing");
+    }
+
+    static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel" };
+
+    static void MetalTiers()
+    {
+        // Each metal is a full tier: a bar from Smithing, gear, and a tool for every gather/process skill,
+        // and each tier unlocks later and costs more than the one before.
+        int prevSmelt = 0, prevWear = 0;
+        long prevCost = 0;
+        foreach (var metal in Metals)
+        {
+            var bar = content.Item("bar_" + metal);
+            var smelt = content.Node("smithing", "smelt_" + metal);
+            Check(bar != null && smelt != null && smelt.Outputs[0].ItemId == bar.Id, metal + " bar is smelted");
+            if (smelt == null) continue;
+            Check(smelt.LevelRequired >= prevSmelt, metal + " smelts after the metal before");
+            prevSmelt = smelt.LevelRequired;
+            int wear = content.Item(metal + "_sword").Equip.Level;
+            Check(wear > prevWear || metal == "bronze", metal + " gear is worn later than the tier before");
+            prevWear = wear;
+            foreach (var sk in content.SkillList)
+            {
+                if (sk.Kind == SkillKind.Combat || sk.Kind == SkillKind.Quest) continue;
+                var tool = content.Upgrade(sk.Id + "_tool_" + metal);
+                Check(tool != null && tool.Material == metal, sk.Id + " has a " + metal + " tool");
+                if (tool == null) continue;
+                if (sk.Id == "woodcutting") { Check(tool.BaseCost > prevCost, metal + " tool costs more"); prevCost = tool.BaseCost; }
+            }
+        }
+        // The new ores come from Mining, from level 1 up the chain works: mine, smelt, smith, wear.
+        var g = NewGame();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(70);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(80);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(60);
+        string why;
+        Check(g.StartSkill("mining", "rock_starsteel", out why), "mine starsteel: " + why);
+        g.Tick(70);
+        long ore = g.State.Bank.Count("ore_starsteel");
+        Check(ore >= 10, "starsteel ore mined: " + ore);
+        g.State.Bank.Add("coal", ore * 3);
+        Check(g.StartSkill("smithing", "smelt_starsteel", out why), "smelt starsteel: " + why);
+        g.Tick(3.5 * ore + 1);
+        Check(g.State.Bank.Count("bar_starsteel") >= ore, "bars smelted: " + g.State.Bank.Count("bar_starsteel"));
+        Check(g.StartSkill("smithing", "smith_starsteel_sword", out why), "smith a starsteel sword: " + why);
+        g.Tick(3);
+        Check(g.Equip("starsteel_sword", out why), "wear it: " + why);
+        // Steel gear still loses to the new tiers: a duskite or starsteel set beats steel.
+        Check(Gear.Score(content.Item("duskite_platebody").Equip) > Gear.Score(content.Item("steel_platebody").Equip), "duskite beats steel");
+    }
+
+    static void TotemTierRules()
+    {
+        var crafting = content.Skill("crafting");
+        foreach (var wood in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
+            foreach (var kind in Totems.Kinds)
+            {
+                var first = content.Item(Totems.ItemId(kind, wood, 1)).Totem;
+                Check(first.Tier == 1 && first.XpBonus <= 0.04 + 1e-9, wood + " tier I is small: " + first.XpBonus);
+                int lastLvl = 0;
+                for (int tier = 1; tier <= Totems.MaxTier; tier++)
+                {
+                    string id = Totems.ItemId(kind, wood, tier);
+                    var it = content.Item(id);
+                    Check(it != null && it.Totem != null && it.Totem.Kind == kind && it.Totem.Tier == tier, id + " exists");
+                    Check(Math.Abs(it.Totem.XpBonus - first.XpBonus * tier) < 1e-9, id + " bonus = base x tier");
+                    Check(it.Totem.Charges >= first.Charges, id + " charges never drop");
+                    NodeDef node = null;
+                    foreach (var n in crafting.Nodes) if (n.Id == "craft_" + id) node = n;
+                    Check(node != null && node.Outputs[0].ItemId == id, id + " has a recipe");
+                    Check(node.LevelRequired >= Totems.TierLevel(tier) && node.LevelRequired >= lastLvl, id + " level " + node.LevelRequired);
+                    lastLvl = node.LevelRequired;
+                    bool takesBelow = false;
+                    foreach (var inp in node.Inputs) if (inp.ItemId == Totems.ItemId(kind, wood, tier - 1)) takesBelow = true;
+                    Check(takesBelow == (tier > 1), id + " is carved from the tier below");
+                }
+            }
+        Check(content.Item("totem_elderwood_5").Totem.XpBonus == 0.2, "top totem keeps +20%");
+        Check(content.Item("totem_oak_3").Name == "Oak Totem III", "tier in the name");
+        // A tier upgrade uses up the totem below.
+        var g = NewGame();
+        string why;
+        g.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
+        g.State.Bank.Add("totem_normal", 1);
+        g.State.Bank.Add("log_normal", 10);
+        g.State.Bank.Add("feather", 5);
+        Check(g.StartSkill("crafting", "craft_totem_normal_2", out why), "start upgrade: " + why);
+        g.Tick(10);
+        Check(g.State.Bank.Count("totem_normal_2") == 1 && g.State.Bank.Count("totem_normal") == 0, "upgraded: " + g.State.Bank.Count("totem_normal_2"));
+    }
+
+    static void TotemRules()
+    {
+        var g = NewGame();
+        string why;
+        const EquipSlot P1 = EquipSlot.Pocket, P2 = EquipSlot.Pocket2;
+        Check(!g.Equip("totem_oak", P1, out why) && why == "Not in your bank", "need one: " + why);
+        g.State.Bank.Add("totem_oak", 2);
+        g.State.Bank.Add("totem_normal", 3);
+        g.State.Bank.Add("bone_totem_normal", 1);
+        Check(!g.Equip("totem_oak", EquipSlot.Head, out why) && why.StartsWith("Doesn't go"), "pockets only: " + why);
+        int changes = 0;
+        g.TotemsChanged += () => changes++;
+        g.NormalizeBank();
+        g.SetBankPlaceholder("totem_oak", true);
+        // The whole stack goes in the chosen gear pocket; the bank keeps a placeholder (its placeholder is on).
+        Check(g.Equip("totem_oak", P2, out why), "pocket oak totems: " + why);
+        var p = Totems.Stack(g.State, P2);
+        var def = content.Item("totem_oak").Totem;
+        Check(Gear.Worn(g.State, P2) == "totem_oak" && p.Count == 2 && p.Charges == def.Charges && g.State.Bank.Count("totem_oak") == 0, "whole stack worn");
+        Check(g.IsBankPlaceholder("totem_oak"), "placeholder left in the bank");
+        Check(Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P2, "active from pocket 2");
+        Check(Gear.Totals(content, g.State).Accuracy == 0, "a totem adds no combat stats");
+        // Skilling XP gets the bonus; combat XP doesn't.
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Tick(30); // 10 chops
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - 10 * 10 * (1 + def.XpBonus)) < 1e-6, "+7.5% woodcutting xp: " + g.State.Skill("woodcutting").Xp);
+        Check(p.Charges == def.Charges - 10 && p.Count == 2, "a charge per action: " + p.Charges);
+        Check(Math.Abs(g.State.Stats.Get(Stat.TotemXp) - 10 * 10 * def.XpBonus) < 1e-6, "totem xp counted");
+        Check(g.State.Stats.Get(Stat.TotemsUsed) == 1, "one started");
+        Check(Totems.Bonus(content, g.State, SkillIds.Melee) == 0, "skilling totem doesn't boost combat");
+        // The same totem adds to its pocket, wherever no pocket is named.
+        g.State.Bank.Add("totem_oak", 1);
+        Check(g.Equip("totem_oak") && p.Count == 3 && p.Charges == def.Charges - 10, "same totem stacks");
+        // Pocket 1 goes first; pocket 2 waits.
+        Check(g.Equip("totem_normal", P1, out why) && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P1, "pocket 1 first");
+        Check(Totems.Bonus(content, g.State, "mining") == 0.01, "its bonus counts");
+        // A different totem swaps the old stack out; the started one is used up.
+        g.Tick(3); // one chop on the normal totem
+        Check(g.Equip("bone_totem_normal", P1, out why) && g.State.Bank.Count("totem_normal") == 2 && Gear.Worn(g.State, P1) == "bone_totem_normal", "swap: 2 of 3 back");
+        Check(Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == P2 && Totems.ActiveSlot(content, g.State, TotemKind.Combat) == P1, "each kind finds its pocket");
+        // Untouched stacks come back whole; Equip best leaves pocketed totems alone.
+        g.Equip("totem_normal", P1, out why);
+        Check(g.State.Bank.Count("bone_totem_normal") == 1 && g.BestFor(P1) == null, "bone back; best leaves totems");
+        Check(g.Unequip(P1) && Gear.Worn(g.State, P1) == null && !g.State.TotemStacks.ContainsKey(P1) && g.State.Bank.Count("totem_normal") == 2, "unused stack back whole");
+        Check(!g.Unequip(P1), "empty pocket: nothing");
+        // A stack runs through, one totem after another, then the pocket frees up.
+        changes = 0;
+        g.Tick(3 * (def.Charges - 10 + 2 * def.Charges) + 2);
+        Check(Gear.Worn(g.State, P2) == null && Totems.ActiveSlot(content, g.State, TotemKind.Skilling) == null, "stack runs out");
+        Check(changes == 3, "event per totem finished: " + changes);
+        Check(g.State.Stats.Get(Stat.TotemsUsed) == 4, "every started totem counted: " + g.State.Stats.Get(Stat.TotemsUsed));
+        // Pocket gear and a totem share the pockets: one swaps the other out.
+        var c2 = ContentDb.CreateDefault();
+        c2.AddItem(new ItemDef { Id = "lucky_pebble", Name = "Lucky Pebble", Category = ItemCategory.Equipment, SellValue = 1,
+            Equip = new EquipStats { Slot = EquipSlot.Pocket, Accuracy = 2 } });
+        var pg = new Game(c2, GameState.CreateNew("p", "T", T0), new SystemRng(1));
+        pg.State.Bank.Add("lucky_pebble", 1);
+        pg.State.Bank.Add("totem_normal", 2);
+        pg.Equip("lucky_pebble");
+        Check(pg.Equip("totem_normal") && Gear.Worn(pg.State, P2) == "totem_normal", "totem takes the free pocket");
+        pg.Unequip(P1);
+        Check(pg.Equip("lucky_pebble", P2, out why) && pg.State.Bank.Count("totem_normal") == 2 && !pg.State.TotemStacks.ContainsKey(P2), "gear swaps a totem stack out whole: " + why);
+        // The bank's pocket slots: a totem moves between pockets with its started one, swapping places with what's there.
+        var m = NewGame();
+        m.State.Bank.Add("totem_normal", 3);
+        m.State.Bank.Add("bone_totem_normal", 2);
+        Check(m.PocketTotem("totem_normal", P1, out why) && Totems.Stack(m.State, P1).Count == 3, "pocket into an empty slot: " + why);
+        Check(m.CanPocketTotem("totem_normal", P1) != null, "already there, none in the bank");
+        Totems.Stack(m.State, P1).Charges = 7;
+        m.PocketTotem("bone_totem_normal", P2, out why);
+        m.State.Bank.Add("totem_normal", 1);
+        Check(m.PocketTotem("totem_normal", P2, out why), "move to the other pocket: " + why);
+        Check(Gear.Worn(m.State, P2) == "totem_normal" && Totems.Stack(m.State, P2).Count == 4 && Totems.Stack(m.State, P2).Charges == 7, "moved whole, bank copies added");
+        Check(Gear.Worn(m.State, P1) == "bone_totem_normal" && Totems.Stack(m.State, P1).Count == 2 && m.State.Bank.Count("bone_totem_normal") == 0, "the other stack swapped in");
+        Check(m.PocketTotem("totem_normal", P1, out why) && Gear.Worn(m.State, P2) == "bone_totem_normal", "and back");
+        m.Unequip(P2);
+        Check(m.PocketTotem("totem_normal", P2, out why) && Gear.Worn(m.State, P1) == null && !m.State.TotemStacks.ContainsKey(P1), "move into an empty pocket leaves the old one empty");
+        Check(m.CanPocketTotem("totem_normal", EquipSlot.Head) != null && m.CanPocketTotem("bronze_sword", P1) != null, "pockets and totems only");
+        // Combat totem: spent per kill, boosts combat XP only.
+        Check(g.Equip("bone_totem_normal", P1, out why), "pocket bone totem: " + why);
+        Check(Totems.Bonus(content, g.State, SkillIds.Hitpoints) == 0.01 && Totems.Bonus(content, g.State, "mining") == 0, "bone totem boosts combat");
+        g.StartCombat("chicken", out why);
+        g.Tick(300);
+        double kills = g.State.Stats.Get(Stat.Kills("chicken"));
+        Check(kills > 0 && Totems.Stack(g.State, P1).Charges == 100 - kills, "a charge per kill");
+        // Saved; a totem worn without a stack is fixed up as a stack of one.
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        var bt = Totems.Stack(back, P1);
+        Check(Gear.Worn(back, P1) == "bone_totem_normal" && bt != null && bt.Count == 1 && bt.Charges == 100 - kills && Gear.Worn(back, P2) == null, "pockets saved");
+        back.TotemStacks.Clear();
+        back.TotemStacks[EquipSlot.Head] = new TotemStack { Count = 3, Charges = 5 };
+        new Game(content, back);
+        Check(Totems.Stack(back, P1).Count == 1 && Totems.Stack(back, P1).Charges == 100 && back.TotemStacks.Count == 1, "load fix-up");
+        // Failed thefts don't use charges.
+        var t = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 });
+        t.State.Bank.Add("totem_normal", 1);
+        t.Equip("totem_normal");
+        t.State.Bank.Add("shrimp", 1000);
+        t.SetFood("shrimp");
+        t.StartSkill("thieving", "npc_farmer", out why);
+        t.Tick(20);
+        Check(t.State.Stats.Get(Stat.SkillFails("thieving")) > 0 && Totems.Stack(t.State, P1).Charges == 100, "fails don't spend charges");
+        // Placeholders off: the slot goes.
+        var np = NewGame();
+        np.State.Bank.Add("totem_normal", 1);
+        np.NormalizeBank();
+        np.Equip("totem_normal");
+        Check(!np.BankAllSlots().Contains("totem_normal"), "no placeholder when they're off");
+        // Infinite dev resources don't dupe: the move is real.
+        var inf = NewGame();
+        inf.State.Bank.Infinite = true;
+        Check(!inf.Equip("totem_normal"), "infinite: can't pocket what you don't have");
+        // Offline (one big tick) spends the same as many small ones, across totems in the stack.
+        var big = NewGame(); var small = NewGame();
+        foreach (var x in new[] { big, small }) { x.State.Bank.Add("totem_willow", 2); x.Equip("totem_willow"); x.StartSkill("mining", "rock_copper", out why); }
+        big.Tick(600); // 200 actions: the first willow totem (150) and 50 of the second
+        for (int i = 0; i < 600; i++) small.Tick(1);
+        Check(Totems.Stack(big.State, P1).Count == 1 && Totems.Stack(big.State, P1).Charges == Totems.Stack(small.State, P1).Charges
+              && Math.Abs(big.State.Skill("mining").Xp - small.State.Skill("mining").Xp) < 1e-6, "offline path matches");
+    }
+
+    static void PocketMigration()
+    {
+        // v9 saves had one active totem per kind: they're worn in the free gear pockets, a stack of one.
+        var d = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
+        d["version"] = 9L;
+        d.Remove("totemStacks");
+        d["equipment"] = new Dictionary<string, object> { { "Pocket", "bronze_sword" } };
+        d["totems"] = new Dictionary<string, object> {
+            { "Skilling", new Dictionary<string, object> { { "item", "totem_oak" }, { "charges", 7L } } },
+            { "Combat", new Dictionary<string, object> { { "item", "bone_totem_oak" }, { "charges", 40L } } } };
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Equipment[EquipSlot.Pocket2] == "totem_oak" && s.TotemStacks[EquipSlot.Pocket2].Count == 1 && s.TotemStacks[EquipSlot.Pocket2].Charges == 7, "skilling totem in the free pocket");
+        Check(s.Bank.Count("bone_totem_oak") == 1 && !s.TotemStacks.ContainsKey(EquipSlot.Pocket), "no pocket left: back to the bank");
+    }
+
+    static void StyleArmour()
+    {
+        // Every piece of head/body/legs gear made by a skill is tied to one style; the three kinds match in bonuses.
+        foreach (var set in new[] { new { S = SkillIds.Melee, Ids = new[] { "steel_helmet", "steel_platebody", "steel_platelegs" } },
+            new { S = SkillIds.Ranged, Ids = new[] { "hardleather_coif", "hardleather_body", "hardleather_chaps" } },
+            new { S = SkillIds.Magic, Ids = new[] { "adept_hat", "adept_robe_top", "adept_robe_bottom" } } })
+            for (int i = 0; i < 3; i++)
+            {
+                var e = content.Item(set.Ids[i]).Equip;
+                var plate = content.Item(new[] { "steel_helmet", "steel_platebody", "steel_platelegs" }[i]).Equip;
+                Check(e.SkillId == set.S && Gear.ArmourStyle(e) == set.S, set.Ids[i] + " is " + set.S + " armour");
+                Check(e.Accuracy == plate.Accuracy && e.Strength == plate.Strength, set.Ids[i] + " has the same bonuses as plate");
+                Check(set.S == SkillIds.Melee || e.Defence < plate.Defence, set.Ids[i] + " has less defence than plate");
+            }
+        Check(content.Item("hardleather_body").Equip.Defence > content.Item("adept_robe_top").Equip.Defence, "robes the least defence");
+        Check(Gear.ArmourStyle(content.Item("steel_shield").Equip) == null, "shields are any style");
+
+        // Bonuses only count with the armour's style; defence always.
+        var g = NewGame();
+        foreach (var sk in CombatStyle.Skills) g.State.Skill(sk).Xp = XpTable.XpForLevel(20);
+        g.State.Bank.Add("hardleather_body", 1);
+        g.State.Bank.Add("bow_oak", 1);
+        g.State.Bank.Add("bronze_sword", 1);
+        Check(g.Equip("hardleather_body"), "wear leather");
+        var body = content.Item("hardleather_body").Equip;
+        var melee = Gear.Totals(content, g.State);
+        Check(CombatStyle.Of(content, g.State) == SkillIds.Melee && melee.Accuracy == 0 && melee.Strength == 0 && melee.Defence == body.Defence, "punching: leather only defends");
+        int punch = CombatFormulas.PlayerMaxHit(content, g.State);
+        Check(g.Equip("bow_oak"), "wear a bow");
+        var ranged = Gear.Totals(content, g.State);
+        var bow = content.Item("bow_oak").Equip;
+        Check(ranged.Accuracy == bow.Accuracy + body.Accuracy && ranged.Strength == bow.Strength + body.Strength && ranged.Defence == body.Defence, "with a bow, leather adds accuracy and max hit");
+        Check(Gear.Totals(content, g.State, SkillIds.Magic).Strength == bow.Strength, "totals for another style leave it out");
+        Check(Gear.Describe(content, body).Contains("only with Ranged"), "the hover says which style");
+        Check(punch > 0, "max hit with fists");
+
+        // Equip best picks armour for the style you fight with.
+        var b = NewGame();
+        foreach (var sk in CombatStyle.Skills) b.State.Skill(sk).Xp = XpTable.XpForLevel(20);
+        foreach (var id in new[] { "steel_platebody", "hardleather_body", "adept_robe_top" }) b.State.Bank.Add(id, 1);
+        b.State.Bank.Add("bow_oak", 1);
+        b.Equip("bow_oak");
+        b.EquipBest();
+        Check(Gear.Worn(b.State, EquipSlot.Body) == "hardleather_body", "archers get leather: " + Gear.Worn(b.State, EquipSlot.Body));
+        b.State.Bank.Add("staff_oak", 1);
+        b.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(30);
+        b.Equip("staff_oak");
+        b.EquipBest();
+        Check(Gear.Worn(b.State, EquipSlot.Body) == "adept_robe_top", "mages get robes: " + Gear.Worn(b.State, EquipSlot.Body));
+        b.Unequip(EquipSlot.Weapon); // (Equip best would now pick a weapon first; ask for the body alone)
+        Check(b.BestFor(EquipSlot.Body).Id == "steel_platebody", "fighters get plate: " + b.BestFor(EquipSlot.Body).Id);
+
+        // Style armour needs its own style's level.
+        var w = NewGame();
+        w.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(20);
+        Check(Gear.CanWear(content, w.State, "hardleather_body") != null && Gear.CanWear(content, w.State, "adept_robe_top") != null, "Melee doesn't wear leather or robes");
+        w.State.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(20);
+        w.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(20);
+        Check(Gear.CanWear(content, w.State, "hardleather_body") == null && Gear.CanWear(content, w.State, "adept_robe_top") == null, "their own style wears them");
+        Check(Gear.CanWear(content, w.State, "trollhide_body") != null, "but the tier's level is needed");
+
+        // Where it comes from: hides from monsters + thread from flax; cloth from Foraging's cotton + glyphs.
+        foreach (var hide in new[] { new { H = "hide_leather", M = "goblin" }, new { H = "hide_hard", M = "skeleton" }, new { H = "hide_troll", M = "troll" },
+            new { H = "hide_wyvern", M = "wyvern" }, new { H = "hide_drake", M = "elder_drake" } })
+            Check(content.Monster(hide.M).Drops.Exists(d => d.ItemId == hide.H), hide.M + " drops " + hide.H);
+        var thread = content.Node("crafting", "craft_thread");
+        Check(thread.Inputs[0].ItemId == "flax" && thread.LevelRequired == 1, "thread from flax at Crafting 1");
+        var coif = content.Node("crafting", "craft_leather_coif");
+        Check(coif.Inputs.Exists(i => i.ItemId == "hide_leather") && coif.Inputs.Exists(i => i.ItemId == "thread"), "leather from hide and thread");
+        var cotton = content.Node("foraging", "cotton_bush");
+        Check(cotton != null && cotton.Outputs[0].ItemId == "cotton" && cotton.Forage != null, "cotton is foraged");
+        var cloth = content.Node("crafting", "craft_cloth");
+        Check(cloth.Inputs[0].ItemId == "cotton" && cloth.Outputs[0].ItemId == "cloth", "cloth woven from cotton");
+        var hat = content.Node("crafting", "craft_void_hat");
+        Check(hat.Inputs.Exists(i => i.ItemId == "cloth") && hat.Inputs.Exists(i => i.ItemId == "glyph_void"), "void robes need void glyphs");
+        foreach (var n in content.Skill("crafting").Nodes)
+        {
+            var e = content.Item(n.Outputs[0].ItemId).Equip;
+            if (Gear.ArmourStyle(e) == null) continue;
+            Check(n.LevelRequired >= e.Level, n.Id + " is crafted at or after the level it is worn");
+        }
+    }
+
+    static void DevEquipNoDupe()
+    {
+        var g = NewGame();
+        g.DevInfiniteResources = true;
+        string why;
+        Check(!g.Equip("bow_normal", out why) && why == "Not in your bank", "can't equip what you don't own");
+        g.State.Bank.Add("bow_normal", 1);
+        Check(g.Equip("bow_normal", out why), "can equip what you own: " + why);
+        g.Unequip(content.Item("bow_normal").Equip.Slot);
+        Check(g.State.Bank.Count("bow_normal") == 1, "and get exactly it back");
+        g.DevInfiniteResources = false;
+    }
+
+    static void EquipBestNeedsAmmo()
+    {
+        var g = NewGame();
+        var st = g.State;
+        st.Bank.Add("bow_normal", 1);
+        st.Bank.Add("staff_normal", 1);
+        Check(g.BestFor(EquipSlot.Weapon) == null, "no arrows or glyphs: empty hands stay empty");
+        g.EquipBest();
+        Check(Gear.Worn(st, EquipSlot.Weapon) == null && g.AmmoProblem() == null, "still able to fight");
+        st.Bank.Add("arrow_wooden", 10);
+        var best = g.BestFor(EquipSlot.Weapon);
+        Check(best != null && best.Id == "bow_normal", "with arrows the bow is picked");
+        st.Bank.Take("arrow_wooden", 10);
+        st.Bank.Add("glyph_air", 100);
+        best = g.BestFor(EquipSlot.Weapon);
+        Check(best != null && best.Id == "staff_normal", "with glyphs for a spell the staff is picked");
+        // A worn bow is still kept (it never switches style), even out of arrows.
+        Check(g.Equip("bow_normal") && g.EquipBest() == 0 && Gear.Worn(st, EquipSlot.Weapon) == "bow_normal", "a worn bow stays");
+    }
+}

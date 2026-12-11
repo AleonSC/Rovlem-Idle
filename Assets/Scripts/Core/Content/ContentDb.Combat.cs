@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using Rovlem.Util;
+
+namespace Rovlem
+{
+    // Combat skills, monsters, areas, spells and talent trees.
+    public static partial class ContentDb
+    {
+        static void Combat(GameContent c)
+        {
+            // ---- Combat skills ----
+            // Melee, Ranged and Magic are the combat styles: the weapon you wear picks one (CombatStyle.cs).
+            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").About = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Ranged, "Ranged", SkillKind.Combat, "#a8c24a").About = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Crafting (the best you have). Spend its skill points in the tree below.";
+            Skill(c, SkillIds.Magic, "Magic", SkillKind.Combat, "#6a6ae8").About = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. Spend its skill points in the tree below.";
+            SkillTrees(c);
+            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").About = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP; later quests need a Questing level.";
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").About = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
+
+            // ---- Monsters (HP is x10 scale like the player's), nearest to town first ----
+            // Training Yard: dummies to practise on. They barely hit back, so a new player needs no food.
+            var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
+            straw.Drops.Add(new Drop("coins", 1, 2, 0.5));
+            straw.Drops.Add(new Drop("log_normal", 1, 1, 0.2));
+            var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
+            wooden.Drops.Add(new Drop("coins", 1, 4, 0.6));
+            wooden.Drops.Add(new Drop("log_normal", 1, 2, 0.4));
+            var armoured = c.AddMonster(new MonsterDef { Id = "armoured_dummy", Name = "Armoured Dummy", Hitpoints = 16, MaxHit = 3, AttackLevel = 1, DefenceLevel = 6, AttackSeconds = 3.2 });
+            armoured.Drops.Add(new Drop("coins", 2, 6, 0.7));
+            armoured.Drops.Add(new Drop("ore_copper", 1, 2, 0.2));
+            armoured.Drops.Add(new Drop("ore_tin", 1, 2, 0.2));
+            armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
+
+            var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
+            chicken.Drops.Add(new Drop("feather", 5, 15));
+            chicken.Drops.Add(new Drop("bones"));
+            chicken.Drops.Add(new Drop("coins", 1, 6, 0.5));
+            chicken.Drops.Add(new Drop("raw_shrimp", 1, 3, 0.25));
+            chicken.Drops.Add(new Drop("log_normal", 1, 3, 0.25));
+
+            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", Name = "Goblin", Hitpoints = 70, MaxHit = 50, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
+            goblin.Drops.Add(new Drop("bones"));
+            goblin.Drops.Add(new Drop("coins", 8, 30, 0.8));
+            goblin.Drops.Add(new Drop("ore_copper", 2, 5, 0.3));
+            goblin.Drops.Add(new Drop("ore_tin", 2, 5, 0.3));
+            goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
+            goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.08));
+            goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.04));
+            goblin.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
+
+            // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
+            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", Name = "Bandit", Hitpoints = 120, MaxHit = 175, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
+            bandit.Drops.Add(new Drop("bones"));
+            bandit.Drops.Add(new Drop("coins", 15, 50, 0.8));
+            bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
+            bandit.Drops.Add(new Drop("ore_iron", 2, 4, 0.25));
+            bandit.Drops.Add(new Drop("bar_iron", 1, 2, 0.08));
+            bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
+            bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
+            bandit.Drops.Add(new Drop("staff_normal", 1, 1, 0.03));
+            bandit.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
+            bandit.Drops.Add(new Drop("hide_hard", 1, 1, 0.1));
+
+            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
+            skeleton.Drops.Add(new Drop("bones", 2, 4));
+            skeleton.Drops.Add(new Drop("coins", 20, 60, 0.6));
+            skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
+            skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
+            skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
+            skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
+            skeleton.Drops.Add(new Drop("hide_hard", 1, 2, 0.3));
+
+            var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 820, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
+            troll.Drops.Add(new Drop("bones", 2, 3));
+            troll.Drops.Add(new Drop("coins", 40, 120, 0.8));
+            troll.Drops.Add(new Drop("log_willow", 3, 8, 0.3));
+            troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
+            troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
+            troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
+            troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
+
+            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
+            wyvern.Drops.Add(new Drop("bones", 3, 5));
+            wyvern.Drops.Add(new Drop("feather", 10, 20, 0.6));
+            wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
+            wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
+            wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.12));
+            wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
+            wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
+            wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
+            wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
+
+            // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            golem.Drops.Add(new Drop("coins", 100, 260, 0.8));
+            golem.Drops.Add(new Drop("coal", 4, 10, 0.5));
+            golem.Drops.Add(new Drop("ore_duskite", 2, 5, 0.3));
+            golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
+            golem.Drops.Add(new Drop("sapphire", 1, 2, 0.05));
+            golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
+
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 1800, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            wraith.Drops.Add(new Drop("coins", 140, 340, 0.85));
+            wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
+            wraith.Drops.Add(new Drop("raw_glimmerfin", 2, 5, 0.25));
+            wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
+            wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
+
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 2200, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            giant.Drops.Add(new Drop("bones", 3, 6));
+            giant.Drops.Add(new Drop("coins", 200, 480, 0.85));
+            giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
+            giant.Drops.Add(new Drop("raw_moonray", 2, 4, 0.2));
+            giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
+            giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
+
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 2800, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            drake.Drops.Add(new Drop("bones", 4, 8));
+            drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
+            drake.Drops.Add(new Drop("coins", 300, 750, 0.9));
+            drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
+            drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
+            drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
+            drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
+            drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
+
+            // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
+            Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
+            Area(c, "town_outskirts", "Town Outskirts", 1, "armoured_dummy", 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
+            Area(c, "forest_road", "Forest Road", 3, "goblin", 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
+            Area(c, "old_barrow", "Old Barrow", 6, "bandit", 25, "A burial mound the dead don't stay in.", "skeleton");
+            Area(c, "troll_hills", "Troll Hills", 10, "skeleton", 25, "Boulders that sometimes stand up.", "troll");
+            Area(c, "wyvern_crags", "Wyvern Crags", 15, "troll", 25, "Cliffs, nests and a lot of screeching.", "wyvern");
+            Area(c, "deep_quarry", "Deep Quarry", 22, "wyvern", 25, "Abandoned when the rock started moving.", "stone_golem");
+            Area(c, "hollow_marsh", "Hollow Marsh", 30, "stone_golem", 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
+            Area(c, "frostreach", "Frostreach", 40, "wraith", 25, "Snowfields where the footprints are too big.", "frost_giant");
+            Area(c, "drakes_spire", "Drake's Spire", 55, "frost_giant", 25, "The mountain at the edge of every map.", "elder_drake");
+        }
+
+        /// <summary>
+        /// Magic spells, one per glyph: what the Magic style attacks with (no spell, no attack). Each cast uses one glyph of its own element plus one
+        /// supporting glyph (Air Bolt needs only air), and adds a flat max hit and accuracy bonus to your staff.
+        /// </summary>
+        static void MagicSpells(GameContent c)
+        {
+            foreach (var s in new[] {
+                new { Id = "air_bolt", N = "Air Bolt", Lvl = 1, Max = 4, Acc = 4, Base = "", Own = "air" },
+                new { Id = "water_bolt", N = "Water Bolt", Lvl = 8, Max = 6, Acc = 6, Base = "air", Own = "water" },
+                new { Id = "earth_bolt", N = "Earth Bolt", Lvl = 15, Max = 8, Acc = 8, Base = "air", Own = "earth" },
+                new { Id = "fire_bolt", N = "Fire Bolt", Lvl = 22, Max = 11, Acc = 10, Base = "air", Own = "fire" },
+                new { Id = "dust_blast", N = "Dust Blast", Lvl = 35, Max = 15, Acc = 13, Base = "air", Own = "dust" },
+                new { Id = "mud_blast", N = "Mud Blast", Lvl = 40, Max = 18, Acc = 15, Base = "earth", Own = "mud" },
+                new { Id = "storm_blast", N = "Storm Blast", Lvl = 45, Max = 21, Acc = 17, Base = "air", Own = "storm" },
+                new { Id = "smoke_blast", N = "Smoke Blast", Lvl = 50, Max = 24, Acc = 19, Base = "fire", Own = "smoke" },
+                new { Id = "steam_blast", N = "Steam Blast", Lvl = 55, Max = 28, Acc = 21, Base = "water", Own = "steam" },
+                new { Id = "magma_blast", N = "Magma Blast", Lvl = 65, Max = 34, Acc = 24, Base = "fire", Own = "magma" },
+                new { Id = "void_wave", N = "Void Wave", Lvl = 75, Max = 42, Acc = 28, Base = "smoke", Own = "void" },
+                new { Id = "soul_surge", N = "Soul Surge", Lvl = 90, Max = 56, Acc = 32, Base = "magma", Own = "soul" } })
+            {
+                var sp = c.AddSpell(new SpellDef { Id = s.Id, Name = s.N, Level = s.Lvl, MaxHit = s.Max, Accuracy = s.Acc });
+                if (s.Base != "") sp.Glyphs.Add(new ItemStack("glyph_" + s.Base, 1));
+                sp.Glyphs.Add(new ItemStack("glyph_" + s.Own, 1));
+            }
+        }
+
+        /// <summary>
+        /// The skill tree of each combat style: three branches (columns) of three talents. A talent needs 3 ranks in
+        /// the one above it. One point every 3 levels (33 at 99) against 45 ranks, so a tree can't be filled.
+        /// Melee leans on staying alive, Ranged on speed and accuracy, Magic on big hits.
+        /// </summary>
+        static void SkillTrees(GameContent c)
+        {
+            Tree(c, SkillIds.Melee,
+                T("might", "Might", TalentEffect.MaxHit, 0.04), T("weapon_mastery", "Weapon Mastery", TalentEffect.Accuracy, 0.05), T("frenzy", "Frenzy", TalentEffect.Speed, 0.02),
+                T("iron_skin", "Iron Skin", TalentEffect.Evasion, 0.06), T("bloodthirst", "Bloodthirst", TalentEffect.Lifesteal, 0.02), T("second_wind", "Second Wind", TalentEffect.Regen, 0.25),
+                T("veteran", "Veteran", TalentEffect.Xp, 0.02), T("plunder", "Plunder", TalentEffect.Loot, 0.03), T("brutality", "Brutality", TalentEffect.Crit, 0.02));
+            Tree(c, SkillIds.Ranged,
+                T("steady_aim", "Steady Aim", TalentEffect.Accuracy, 0.06), T("rapid_fire", "Rapid Fire", TalentEffect.Speed, 0.03), T("deadeye", "Deadeye", TalentEffect.Crit, 0.02),
+                T("fleet_foot", "Fleet Foot", TalentEffect.Evasion, 0.05), T("field_dressing", "Field Dressing", TalentEffect.Regen, 0.20), T("leeching_shots", "Leeching Shots", TalentEffect.Lifesteal, 0.015),
+                T("marksman", "Marksman", TalentEffect.Xp, 0.02), T("scavenger", "Scavenger", TalentEffect.Loot, 0.03), T("piercing_shots", "Piercing Shots", TalentEffect.MaxHit, 0.03));
+            Tree(c, SkillIds.Magic,
+                T("arcane_power", "Arcane Power", TalentEffect.MaxHit, 0.05), T("focus", "Focus", TalentEffect.Accuracy, 0.05), T("overload", "Overload", TalentEffect.Crit, 0.02),
+                T("mana_shield", "Mana Shield", TalentEffect.Evasion, 0.05), T("drain_life", "Drain Life", TalentEffect.Lifesteal, 0.02), T("meditation", "Meditation", TalentEffect.Regen, 0.20),
+                T("scholar", "Scholar", TalentEffect.Xp, 0.02), T("transmute", "Transmute", TalentEffect.Loot, 0.03), T("quicken", "Quicken", TalentEffect.Speed, 0.02));
+        }
+    }
+}

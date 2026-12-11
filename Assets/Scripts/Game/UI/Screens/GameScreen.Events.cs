@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+using UnityEngine.UIElements;
+using Rovlem.Util;
+using UnityEngine;
+
+namespace Rovlem.Unity.UI
+{
+    // ---------------- Events -> toasts ----------------
+    public sealed partial class GameScreen : Panel
+    {
+        void OnLevelUp(string skillId, int level)
+        {
+            if (game.IsSimulating || !Settings.LevelToasts) return;
+            var skill = game.Content.Skill(skillId);
+            toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
+                (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
+            if (CombatStyle.IsStyle(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
+                toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the sidebar", "toast-info", null, Art.Skill(skillId));
+        }
+
+        /// <summary>A skill's gear set went on (starting an action): only worth a toast when pieces were missing.</summary>
+        void OnGearSetWorn(string key, List<string> missing)
+        {
+            if (game.IsSimulating || missing.Count == 0) return;
+            toasts.Show(GearSets.Name(game.Content, key) + " gear: " + GearWindow.MissingText(game, missing), "toast-danger", null, Art.Skill("gear"));
+        }
+
+        void OnMasteryLevelUp(string skillId, string nodeId, int level)
+        {
+            if (game.IsSimulating) return;
+            var node = game.Content.Node(skillId, nodeId);
+            if (Mastery.WorthAnnouncing(level))
+                toasts.Show((node != null ? node.Name : nodeId) + " mastery " + level, "toast-mastery", Theme.Skill(skillId));
+        }
+
+        void OnActionChanged(string stopReason)
+        {
+            if (game.IsSimulating || stopReason == null) return;
+            toasts.Show(stopReason, "toast-danger");
+        }
+
+        void OnReaperCame(ReaperVisit visit)
+        {
+            if (game.IsSimulating || visit != ReaperVisit.Mark) return; // he waits: Refresh opens his popup
+            toasts.Show(ReaperUi.EmptyPocketsLine + " " + ReaperUi.MarkText(), "toast-danger", null, Art.Character("reaper"), 8f);
+        }
+
+        /// <summary>Once he waits, open his popup by itself: after the welcome-back report and the keep doors.</summary>
+        void RefreshReaper()
+        {
+            if (!Reaper.Awaits(game.State)) { reaperOpened = false; return; }
+            if (reaperOpened || runner.PendingOfflineReport != null || Transitions.Busy) return;
+            reaperOpened = true;
+            ReaperUi.Open(Root, game, toasts);
+        }
+
+        void OnOvertimeEnded(string skillId)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show(game.Content.Skill(skillId).Name + " overtime is over. Book more in the Shop", "toast-info", null, Art.Skill(skillId));
+        }
+
+        void OnPetFound(PetDef pet)
+        {
+            if (game.IsSimulating) return; // the welcome-back window announces offline pets
+            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, Art.Load("Pets", pet.Id), 8f);
+        }
+
+        void OnWishOrbFound(ItemDef orb)
+        {
+            if (game.IsSimulating) return; // the welcome-back window lists it with the other loot
+            int held = 0;
+            foreach (var o in game.Content.WishOrbList) if (game.State.Bank.Count(o.Id) > 0) held++;
+            toasts.Show("Wish orb! " + orb.Name + " (" + held + "/7)", "toast-pet", null, Art.Item(orb.Id), 8f);
+        }
+
+        void OnAreaOpened(AreaDef area)
+        {
+            if (game.IsSimulating) return; // the route map shows it when you look
+            var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
+            toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
+        }
+
+        void OnRankClaimed(string skillId, RankDef rank)
+        {
+            if (game.IsSimulating) return;
+            var skill = game.Content.Skill(skillId);
+            var tex = rank.WorkplaceId != null ? Art.Item(rank.WorkplaceId) : Art.Skill(skillId);
+            toasts.Show("You are now a " + rank.Name + " (" + skill.Name + ")", "toast-level", null, tex, 6f);
+        }
+
+        void OnAchievement(AchievementDef a)
+        {
+            if (game.IsSimulating) return; // the welcome-back window lists offline ones
+            achievementFx.Play(a);
+        }
+
+        /// <summary>The sidebar's Achievements item, for the unlock animation (null on the profile picker).</summary>
+        VisualElement AchievementsNavItem()
+        {
+            NavItem item;
+            if (portrait) return tabs[MoreTab]; // the sidebar is hidden: fly to the More tab
+            return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
+        }
+
+        void OnDailyRolled()
+        {
+            if (game.IsSimulating) return; // the badge shows it
+            var d = game.State.Daily;
+            toasts.Show("New daily tasks!" + (d.Streak > 1 ? "  Day " + d.Streak + " streak" : ""), "toast-level", null, Art.Skill("daily"), 5f);
+        }
+
+        void OnDailyTaskDone(DailyTask t)
+        {
+            if (game.IsSimulating) return; // the badge shows it
+            toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
+            Ui.Pulse(dailyButton, "pulse", 0.3f);
+        }
+
+        void OnQuestStepDone(QuestDef q, QuestStep step)
+        {
+            // Offline: the welcome-back window says why the action stopped. Talk, hand-in and choice steps are the
+            // player's own clicks, so only idle steps (node, boss) toast; the last step's toast is the completion one.
+            if (game.IsSimulating || Quests.IsDone(game.State, q.Id)) return;
+            if (step.Kind != QuestStepKind.Node && step.Kind != QuestStepKind.Boss) return;
+            toasts.Show(q.Name + ": " + step.Objective + " done. Open Quests to go on", "toast-level", null, Art.Skill(SkillIds.Questing), 6f);
+        }
+
+        void OnQuestCompleted(QuestDef q)
+        {
+            if (game.IsSimulating) return;
+            toasts.Show("Quest complete: " + q.Name + "!", "toast-pet", null, Art.Load("Quests", q.Id), 8f);
+        }
+
+        void OnQueueMessage(string msg)
+        {
+            if (game.IsSimulating || !Settings.QueueToasts) return;
+            toasts.Show(msg, "toast-info", null, Art.Skill("queue"), 2.5f);
+        }
+    }
+}

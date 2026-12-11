@@ -1,0 +1,29 @@
+/* ---------------- Tones (the fixed palette, for badges, bars and toasts) ---------------- */
+
+.badge.tone-gold { border-bottom-color: var(--gold); }
+.badge.tone-danger { border-bottom-color: var(--danger); }
+.badge.tone-good { border-bottom-color: var(--good); }
+.badge.tone-steel { border-bottom-color: var(--steel); }
+.badge.tone-pet { border-bottom-color: var(--pet); }
+.bar.tone-gold > .bar-fill { background-color: var(--gold); }
+.bar.tone-danger > .bar-fill { background-color: var(--danger); }
+.bar.tone-good > .bar-fill { background-color: var(--good); }
+/* Stature (thieving) has its own colour; it still turns danger-red when low. */
+.bar.stature-bar.tone-good > .bar-fill { background-color: var(--stature); }
+.bar.tone-steel > .bar-fill { background-color: var(--steel); }
+.bar.tone-pet > .bar-fill { background-color: var(--pet); }
+/* HP bars below 30%. */
+.bar.low > .bar-fill { background-color: var(--danger); }
+.toast-pet .toast-accent { background-color: var(--pet); }
+.toast-dev .toast-accent { background-color: var(--steel); }
+.sprite-missing.unknown-item { background-color: var(--cat-unknown); }
+/* Item category (Theme.Category): the tile behind an item without art. */
+.sprite-missing.tone-cat-resource { background-color: var(--cat-resource); }
+.sprite-missing.tone-cat-bar { background-color: var(--cat-bar); }
+.sprite-missing.tone-cat-food { background-color: var(--cat-food); }
+.sprite-missing.tone-cat-equipment { background-color: var(--cat-equipment); }
+.sprite-missing.tone-cat-currency { background-color: var(--cat-currency); }
+.sprite-missing.tone-cat-misc { background-color: var(--cat-misc); }
+/* Graph legend swatches; the chart lines read their colour from these (GraphsWindow.cs). */
+.legend-swatch.tone-gold { background-color: var(--gold); }
+.legend-swatch.tone-good { background-color: var(--good); }

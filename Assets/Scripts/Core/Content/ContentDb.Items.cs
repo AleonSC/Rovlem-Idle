@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using Rovlem.Util;
+
+namespace Rovlem
+{
+    // Items, raw materials and the gear smithed or dropped.
+    public static partial class ContentDb
+    {
+        static List<GearRecipe> Items(GameContent c)
+        {
+            // ---- Items ----
+            Item(c, "log_normal", "Logs", ItemCategory.Resource, 1);
+            Item(c, "log_oak", "Oak Logs", ItemCategory.Resource, 5);
+            Item(c, "log_willow", "Willow Logs", ItemCategory.Resource, 10);
+            Item(c, "log_maple", "Maple Logs", ItemCategory.Resource, 20);
+            Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
+            Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 70);
+            Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 120);
+            // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems).
+            // Worth less than searching it.
+            Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
+                new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02) };
+            // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
+            // Basic Bark, which Crafting turns into Inscription Bark. Either writes the basic glyphs (Inscription Bark
+            // makes more per action). Silverbark, from its own tree, binds glyphs into combination glyphs.
+            // Wish orbs: seven collectables, a very rare find on any action (Game.RollWishOrb); you hold one of each at most.
+            string[] orbs = { "Pocket Lint", "Mild Wish", "Overdue", "Bit Cursed", "Tax Refund", "Offline Gains", "Lemon" };
+            for (int i = 0; i < orbs.Length; i++)
+            {
+                var orb = Item(c, "wish_orb_" + (i + 1), (i + 1) + "-Star " + orbs[i] + " Orb", ItemCategory.Misc, 777 * (i + 1));
+                orb.Unique = true;
+                c.WishOrbList.Add(orb);
+            }
+            Item(c, "bark_birch", "Birch Bark", ItemCategory.Resource, 3);
+            Item(c, "bark_basic", "Basic Bark", ItemCategory.Resource, 4);
+            Item(c, "bark_inscription", "Inscription Bark", ItemCategory.Resource, 7);
+            Item(c, "bark_silver", "Silverbark", ItemCategory.Resource, 20);
+            Item(c, "ore_copper", "Copper Ore", ItemCategory.Resource, 2);
+            Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
+            Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
+            Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
+            Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
+            Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
+            Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
+            Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
+            Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
+            Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
+            Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
+            Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
+            // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
+            Item(c, "raw_perch", "Raw Perch", ItemCategory.Resource, 3);
+            Item(c, "perch", "Perch", ItemCategory.Food, 6).Heal = 240;
+            Item(c, "raw_trout", "Raw Trout", ItemCategory.Resource, 6);
+            Item(c, "trout", "Trout", ItemCategory.Food, 12).Heal = 480;
+            Item(c, "raw_mackerel", "Raw Mackerel", ItemCategory.Resource, 9);
+            Item(c, "mackerel", "Mackerel", ItemCategory.Food, 18).Heal = 720;
+            Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
+            Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 1000;
+            Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
+            Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 1600;
+            Item(c, "raw_sturgeon", "Raw Sturgeon", ItemCategory.Resource, 35);
+            Item(c, "sturgeon", "Sturgeon", ItemCategory.Food, 70).Heal = 2000;
+            Item(c, "raw_moonray", "Raw Moonray", ItemCategory.Resource, 45);
+            Item(c, "moonray", "Moonray", ItemCategory.Food, 90).Heal = 2400;
+            Item(c, "raw_anglerfish", "Raw Anglerfish", ItemCategory.Resource, 55);
+            Item(c, "anglerfish", "Anglerfish", ItemCategory.Food, 120).Heal = 3200;
+            // Late Cooking: dishes from a cooked fish and foraged food. Each heals more per bite than anything before it.
+            Item(c, "fish_stew", "Hearty Fish Stew", ItemCategory.Food, 100).Heal = 3000;
+            Item(c, "glazed_moonray", "Glazed Moonray", ItemCategory.Food, 140).Heal = 3500;
+            Item(c, "starfeast", "Starfeast Platter", ItemCategory.Food, 210).Heal = 4200;
+            Item(c, "feather", "Feather", ItemCategory.Misc, 1);
+            Item(c, "bones", "Bones", ItemCategory.Misc, 1);
+            Item(c, "coins", "Coins", ItemCategory.Currency, 1);
+            Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 80;
+            // Gems: one rock each in Mining (GemRocks), worst first. Crafting sets them in amulets and rings.
+            foreach (var g in Gems) Item(c, g.Id, g.N, ItemCategory.Misc, g.Value);
+            Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
+            // Foraging: flax (Crafting spins it into bowstrings for every bow), wild food and feathers.
+            Item(c, "flax", "Flax", ItemCategory.Resource, 2);
+            Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
+            Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 150;
+            Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 750;
+            Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 1300;
+            Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 2100;
+            Item(c, "starbloom", "Starbloom", ItemCategory.Food, 120).Heal = 2800;
+            // Teas (Cooking, from foraged plants): restore Stature while thieving, never HP. One per tier of marks.
+            foreach (var t in Teas) Item(c, t.Id, t.Name, ItemCategory.Food, t.Value).Stature = t.Stature;
+            // What a clumsy pick turns up instead of the plant (ForageDef). Sells for next to nothing.
+            Item(c, "weeds", "Weeds", ItemCategory.Misc, 1);
+            // Cotton (Foraging): Crafting weaves it into cloth for Magic robes. Thread (from flax) stitches leather.
+            Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
+            Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
+            Item(c, "thread", "Thread", ItemCategory.Resource, 3);
+            // Hides: dropped by monsters, stitched into Ranged leather armour (CraftingRecipes), one per leather tier.
+            foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
+
+            // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
+            var gearRecipes = SmithedGear(c);
+            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, null, 30);
+            Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Melee, 40);
+            Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, null, 50);
+            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, null, 55);
+            Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
+            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, null, 75);
+            Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
+            // Quest-only: kept from the Drowned Lamplighter (The Lantern in the Reeds). An off-hand that hits harder and truer.
+            Wear(Item(c, "lamplighter_lantern", "Lamplighter's Lantern", ItemCategory.Equipment, 3000), EquipSlot.Shield, 16, 12, 10, null, 60);
+            // Quest-only: Grubb's parting gift (The Hen Thief). A first amulet for new players.
+            Wear(Item(c, "grubbs_tooth", "Grubb's Lucky Tooth", ItemCategory.Equipment, 150), EquipSlot.Amulet, 2, 2, 0, null, 1);
+            return gearRecipes;
+        }
+
+        /// <summary>A gem: its Mining rock (Lvl, Sec, Xp, Chance of the gem per action) and its Crafting ring.</summary>
+        public sealed class GemDef
+        {
+            public string Id, N, Rock, RockName;
+            public int Value, Lvl, RingLvl, RingWear, RingAcc, RingStr, RingDef;
+            public double Sec, Xp, Chance, RingXp;
+        }
+
+        /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock earns about what the ore of its level
+        /// does (Tools/Balance); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
+        public static readonly GemDef[] Gems = {
+            new GemDef { Id = "amethyst", N = "Amethyst", Value = 40, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 4.5, Xp = 17, Chance = 0.18,
+                RingLvl = 25, RingXp = 90, RingWear = 10, RingAcc = 2, RingStr = 1, RingDef = 4 },
+            new GemDef { Id = "sapphire", N = "Sapphire", Value = 150, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 5.5, Xp = 26, Chance = 0.075,
+                RingLvl = 40, RingXp = 150, RingWear = 30, RingAcc = 0, RingStr = 2, RingDef = 8 },
+            new GemDef { Id = "emerald", N = "Emerald", Value = 250, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 6.25, Xp = 34, Chance = 0.07,
+                RingLvl = 58, RingXp = 200, RingWear = 45, RingAcc = 6, RingStr = 3, RingDef = 6 },
+            new GemDef { Id = "ruby", N = "Ruby", Value = 400, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 7.0, Xp = 43, Chance = 0.07,
+                RingLvl = 72, RingXp = 260, RingWear = 60, RingAcc = 4, RingStr = 7, RingDef = 8 },
+            new GemDef { Id = "diamond", N = "Diamond", Value = 700, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.75, Xp = 56, Chance = 0.06,
+                RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
+
+        /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
+        /// leather (Ranged) and robes (Magic), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
+        static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
+
+        sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp; }
+
+        /// <summary>Ranged leather: one hide per tier, dropped by monsters (goblins and bandits, then skeletons, trolls,
+        /// wyverns and elder drakes). Worn at 1/20/40/60/80; the bonuses are the first tier's times Mult.</summary>
+        static readonly LeatherTier[] LeatherTiers = {
+            new LeatherTier { Id = "leather", N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
+            new LeatherTier { Id = "hardleather", N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
+            new LeatherTier { Id = "trollhide", N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36 },
+            new LeatherTier { Id = "wyvernhide", N = "Wyvern Hide", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52 },
+            new LeatherTier { Id = "drakehide", N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70 } };
+
+        sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp; }
+
+        /// <summary>Magic robes: one glyph per tier (Inscription), worn at 1/20/40/60/80 like leather.</summary>
+        static readonly RobeTier[] RobeTiers = {
+            new RobeTier { Id = "apprentice", N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
+            new RobeTier { Id = "adept", N = "Adept", Glyph = "fire", Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
+            new RobeTier { Id = "mystic", N = "Mystic", Glyph = "storm", Wear = 40, Craft = 49, Mult = 4.0, Xp = 40 },
+            new RobeTier { Id = "arcane", N = "Arcane", Glyph = "magma", Wear = 60, Craft = 69, Mult = 5.5, Xp = 56 },
+            new RobeTier { Id = "void", N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75 } };
+
+        sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
+
+        /// <summary>
+        /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
+        /// style, at the tier's level (1/10/20/40/60). Helmet, platelegs and platebody are Melee armour (their accuracy
+        /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// </summary>
+        static List<GearRecipe> SmithedGear(GameContent c)
+        {
+            var recipes = new List<GearRecipe>();
+            foreach (var t in new[] {
+                new { M = "bronze", N = "Bronze", Wear = 1, Smith = 2, BarValue = 8, Xp = 8.0, Mult = 1.0 },
+                new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Mult = 1.75 },
+                new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Mult = 2.75 },
+                new { M = "duskite", N = "Duskite", Wear = 40, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.0 },
+                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 } })
+            {
+                // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
+                foreach (var p in new[] {
+                    new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0 },
+                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = ArmourAcc[0], Str = ArmourStr[0], Def = 4 },
+                    new { Id = "shield", N = "Shield", Slot = EquipSlot.Shield, Bars = 2, Acc = 0, Str = 0, Def = 8 },
+                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = ArmourAcc[2], Str = ArmourStr[2], Def = 6 },
+                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = ArmourAcc[1], Str = ArmourStr[1], Def = 10 } })
+                {
+                    double mult = t.Mult;
+                    var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
+                    Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
+                        p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear);
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
+                }
+            }
+            return recipes;
+        }
+
+        /// <summary>Bark the basic glyphs can use, worst first, and how many glyphs each makes per action.</summary>
+        public static readonly MaterialOption[] Barks = {
+            new MaterialOption("bark_birch", 1), new MaterialOption("bark_inscription", 2) };
+
+        /// <summary>Chance every log tree drops Basic Bark per action.</summary>
+        public const double BasicBarkChance = 0.05;
+
+        /// <summary>A tea: brewed by Cooking from a foraged plant, restores Stature while thieving.</summary>
+        sealed class TeaDef
+        {
+            public string Id, Name, Input;
+            public int Amount, Level, Value, Stature;
+            public double Seconds, Xp;
+        }
+
+        static TeaDef Tea(string id, string name, string input, int amount, int level, double seconds, double xp, int value, int stature)
+        {
+            return new TeaDef { Id = id, Name = name, Input = input, Amount = amount, Level = level, Seconds = seconds, Xp = xp, Value = value, Stature = stature };
+        }
+
+        /// <summary>Weakest first; Stature grows with the marks you'll need it for (max Stature: 100 at Thieving 1, 1080 at 99).</summary>
+        static readonly TeaDef[] Teas =
+        {
+            Tea("nettle_tea", "Nettle Tea", "weeds", 2, 1, 2.0, 8, 3, 30),
+            Tea("berry_tea", "Berry Tea", "wild_berries", 1, 10, 2.2, 14, 8, 60),
+            Tea("mushroom_brew", "Mushroom Brew", "mushroom", 1, 30, 2.8, 30, 20, 140),
+            Tea("sunfruit_tea", "Sunfruit Tea", "sunfruit", 1, 50, 3.2, 45, 38, 250),
+            Tea("glowcap_brew", "Glowcap Brew", "glowcap", 1, 70, 3.8, 65, 65, 400),
+            Tea("starbloom_tonic", "Starbloom Tonic", "starbloom", 1, 85, 4.2, 85, 135, 600),
+        };
+    }
+}

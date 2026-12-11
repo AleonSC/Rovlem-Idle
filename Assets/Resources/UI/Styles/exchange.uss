@@ -1,0 +1,103 @@
+/* ---------------- Exchange ---------------- */
+.exchange-chart-title { align-items: center; margin: 4px 0 6px 0; }
+.exchange-chart { height: 200px; margin-bottom: 10px; }
+.exchange-list { padding-bottom: 20px; }
+.exchange-row { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 10px; }
+.exchange-row.selected { border-color: var(--gold); }
+.exchange-icon { width: 32px; height: 32px; margin-right: 10px; }
+.exchange-info { width: 150px; }
+.exchange-name { -unity-font-style: bold; }
+.exchange-prices { width: 110px; margin-right: 10px; }
+.exchange-sell { color: var(--gold); -unity-font-style: bold; }
+.exchange-stock { color: var(--good); }
+.exchange-stock.empty { color: var(--danger-light); }
+.exchange-row.shortage .exchange-icon { opacity: 0.5; }
+.exchange-trend.up { color: var(--good); }
+.exchange-trend.down { color: var(--danger-light); }
+.exchange-actions { flex-grow: 1; align-items: flex-end; }
+.exchange-actions > .row { margin-bottom: 2px; }
+.exchange-actions .btn { margin-left: 4px; }
+.portrait .exchange-row { flex-wrap: wrap; }
+.portrait .exchange-actions { width: 100%; margin-top: 6px; align-items: flex-start; }
+.portrait .exchange-actions .btn { margin-left: 0; margin-right: 4px; }
+
+/* ---- Portrait navigation (GameScreen): ☰ menu, bottom tabs, Skills / More sheets ---- */
+.menu-btn { display: none; }
+.portrait .menu-btn { display: flex; margin-right: 0; }
+.menu-btn-line { width: 20px; height: 3px; margin: 2px 0; border-radius: 2px; background-color: var(--gold); }
+.top-icon-label { display: none; }
+
+.menu-window .window-head > .badge, .nav-sheet .window-head > .badge { display: none; }
+.menu-window .window-head .header-col, .nav-sheet .window-head .header-col { margin-left: 4px; }
+.menu-window .top-search { width: auto; height: 44px; margin: 0 0 12px 0; }
+.menu-window .top-icons { margin: 0 0 12px 0; justify-content: space-between; }
+.menu-window .top-icon { width: 23%; height: 72px; margin: 0; }
+.menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text-dim); }
+.menu-window .topbar-right { padding-top: 12px; border-top-width: 1px; border-color: var(--border); }
+.menu-window .who { flex-grow: 1; align-items: flex-start; }
+
+.tabbar { display: none; }
+.portrait .tabbar {
+    display: flex; flex-direction: row; height: 64px; flex-shrink: 0;
+    background-color: var(--panel); border-top-width: 1px; border-color: var(--border);
+}
+.tab-item {
+    flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center;
+    border-top-width: 3px; border-color: rgba(0, 0, 0, 0);
+    transition-property: background-color; transition-duration: 0.12s;
+}
+.tab-item.selected { border-top-color: var(--gold); background-color: var(--panel-3); }
+.tab-item.nav-achieved { background-color: var(--panel-active); border-top-color: var(--gold-bright); }
+.tab-icon { width: 32px; height: 32px; }
+.tab-label { font-size: 12px; margin-top: 2px; color: var(--text-dim); }
+.tab-item.selected .tab-label { color: var(--text); -unity-font-style: bold; }
+.tab-item.active .tab-label { color: var(--gold-bright); }
+.tab-item > .top-icon-badge { right: 18%; top: 4px; }
+.more-icon { flex-direction: row; align-items: center; justify-content: center; }
+.more-dot { width: 6px; height: 6px; margin: 0 2px; border-radius: 3px; background-color: var(--gold); }
+
+.nav-sheet .nav-group-head { margin-left: 4px; }
+.nav-grid { flex-direction: row; flex-wrap: wrap; }
+.nav-tile {
+    width: 33.3%; align-items: center; padding: 8px 4px; border-radius: 8px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0);
+}
+.nav-tile:hover { background-color: var(--panel-2); }
+.nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.nav-tile.active .nav-label { color: var(--gold-bright); }
+.nav-tile .nav-icon { margin: 0 0 4px 0; }
+.nav-tile .nav-label { font-size: 13px; -unity-text-align: middle-center; white-space: normal; }
+.nav-tile .nav-level { min-height: 14px; }
+.nav-tile .bar-thin { width: 80%; margin-top: 3px; }
+
+/* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
+.portrait .about-box { margin-bottom: 8px; }
+.fold-caret { margin-right: 6px; }
+.rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
+.rank-head { align-items: center; }
+.rank-head:hover .rank-summary, .foreman-col:hover .card-title { color: var(--gold-bright); }
+.rank-summary { flex-shrink: 1; color: var(--text-dim); }
+.rank-bar.ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
+.rank-bar.ready { border-color: var(--gold); }
+.rank-body { display: none; margin-top: 6px; }
+.rank-bar.open .rank-body { display: flex; }
+.rank-bar, .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; flex-shrink: 0; }
+.foreman-head { align-items: center; flex-grow: 1; flex-shrink: 1; }
+.foreman-bar.open .foreman-head { flex-grow: 0; }
+.work-scene { margin-bottom: 8px; }
+.foreman-nodes, .foreman-home { display: none; }
+.foreman-bar.open .foreman-nodes, .foreman-bar.open .foreman-home { display: flex; }
+/* Folded, the foreman is one line like the rank head: caret, title, status. Open shows the icon and picks. */
+.foreman-bar .foreman-icon { display: none; }
+.foreman-bar.open .foreman-icon { display: flex; }
+.foreman-bar .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; margin: 0; flex-direction: row; align-items: center; }
+.foreman-bar.open .foreman-col { width: 220px; flex-grow: 0; flex-shrink: 0; margin: 0 12px; flex-direction: column; align-items: stretch; }
+.foreman-bar .card-title { font-size: 12px; margin-bottom: 0; }
+.foreman-bar.open .card-title { font-size: 15px; margin-bottom: 2px; }
+.foreman-bar .foreman-status { margin-top: 0; margin-left: 10px; flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foreman-bar.open .foreman-status { margin-top: 2px; margin-left: 0; white-space: normal; }
+/* Portrait: the head, then the picks, then Send home, each on its own line. */
+.portrait .foreman-bar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; }
+.portrait .foreman-nodes { width: auto; margin-top: 6px; }
+.portrait .foreman-home { align-self: flex-end; margin: 6px 0 0 0; }
