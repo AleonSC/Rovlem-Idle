@@ -805,7 +805,7 @@ namespace Rovlem
                 {
                     Id = id, Name = "Hire a " + w.Name.ToLowerInvariant() + " " + worker, SkillId = skillId, Kind = UpgradeKind.Worker,
                     LevelRequired = w.Lvl, BaseCost = w.Cost, Value = 1, Requires = prev,
-                    Description = w.Name + " " + worker + " works alongside you: " + w.N + "x " + skill.Name + " progress",
+                    Description = w.Name + " " + worker + " works alongside you: " + w.N + "x " + skill.Name + " items. XP stays yours: workers don't add any",
                 });
                 prev = id;
             }

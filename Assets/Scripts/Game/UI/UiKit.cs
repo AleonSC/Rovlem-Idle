@@ -238,7 +238,7 @@ namespace Rovlem.Unity.UI
         public void SetStats(double seconds, double xpGain, string extraText = null)
         {
             Ui.SetText(time, Format.Seconds(seconds));
-            Ui.SetText(xp, "+" + Format.Whole(xpGain) + " xp");
+            Ui.SetText(xp, "+" + Format.Xp(xpGain) + " xp");
             Ui.Show(extra, !string.IsNullOrEmpty(extraText));
             if (!string.IsNullOrEmpty(extraText)) Ui.SetText(extra, extraText);
         }

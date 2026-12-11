@@ -41,6 +41,13 @@ namespace Rovlem.Util
 
         public static string Whole(double n) { return Math.Floor(n).ToString("N0", Inv); }
 
+        /// <summary>XP per action: whole when it is ("12"), one decimal under 100 when workers split it ("2.4").</summary>
+        public static string Xp(double n)
+        {
+            if (n >= 100 || Math.Abs(n - Math.Round(n)) < 1e-9) return Whole(Math.Round(n));
+            return n.ToString("0.#", Inv);
+        }
+
         /// <summary>2d 3h / 3h 12m / 5m 3s / 12s</summary>
         public static string Duration(double seconds)
         {

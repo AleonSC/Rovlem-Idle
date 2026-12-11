@@ -411,7 +411,7 @@ namespace Rovlem.Unity.UI
                 UpgradeDef firstTool = null;
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip(strips, "Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
-                Strip(strips, "Workers", "Each works as fast as you", UpgradeKind.Worker);
+                Strip(strips, "Workers", "More items, not more XP", UpgradeKind.Worker);
                 Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
                 Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
                 Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);

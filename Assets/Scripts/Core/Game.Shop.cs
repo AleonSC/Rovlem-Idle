@@ -26,6 +26,19 @@ namespace Rovlem
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
+        /// <summary>
+        /// Share of an action's XP (and mastery XP) you get: hired workers make items, not XP, so it is 1 / the crew's
+        /// combined output and your XP per hour is the same with or without them. 1 for quest nodes (no shop speed).
+        /// </summary>
+        public double WorkerXpShare(NodeDef node)
+        {
+            if (node.QuestId != null) return 1;
+            return 1 / Boosts(node.SkillId).WorkerPower;
+        }
+
+        /// <summary>XP one action gives you now: the node's XP times <see cref="WorkerXpShare"/>.</summary>
+        public double XpPerAction(NodeDef node) { return node.Xp * WorkerXpShare(node); }
+
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
         public double KeepChance(NodeDef node)
         {

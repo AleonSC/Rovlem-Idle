@@ -89,7 +89,7 @@ namespace Rovlem
         public const double OvertimeShiftSeconds = 3600;
         /// <summary>Most overtime a skill can have banked.</summary>
         public const double OvertimeMaxSeconds = 8 * 3600;
-        /// <summary>A shift costs this share of what the skill's hired workers cost to hire (all four: ~158K).</summary>
+        /// <summary>A shift costs this share of what the skill's hired workers cost to hire (all four: ~60K).</summary>
         public const double OvertimeCostShare = 0.03;
 
         // Foreman (Game.Foreman.cs): keeps a gathering skill's crew working on one node while you train something else.

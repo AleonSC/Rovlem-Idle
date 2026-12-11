@@ -781,7 +781,7 @@ namespace Rovlem
                 o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
             }
             o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
-            o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
+            o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(g.XpPerAction(n) * 3600 / g.ActionSeconds(n)) + " xp/h for you; workers make items, not XP)");
             o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action", Find(WikiKind.Topic, MasteryTopic));
             o.Add("Double output chance", Pct(g.DoubleChance(n)) + "  (mastery + shop)");
             if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(g.KeepChance(n)) + "  (mastery + shop)");

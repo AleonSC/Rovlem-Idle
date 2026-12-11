@@ -106,10 +106,12 @@ namespace Rovlem
             return null;
         }
 
-        /// <summary>Workers and foremen of a ranked skill wait for its last rank. Null when not locked by rank.</summary>
+        /// <summary>Workers and foremen of a ranked skill wait for its last rank, except the first worker (no Requires),
+        /// who opens at its own level. Null when not locked by rank.</summary>
         public static string HireLock(GameContent c, GameState s, UpgradeDef u)
         {
             if (u.Kind != UpgradeKind.Worker && u.Kind != UpgradeKind.Foreman) return null;
+            if (u.Kind == UpgradeKind.Worker && u.Requires == null) return null;
             var master = Top(c.Skill(u.SkillId));
             return master == null || Of(s, u.SkillId) >= master.Index ? null : "Requires " + master.Name + " rank: only a master hires workers";
         }

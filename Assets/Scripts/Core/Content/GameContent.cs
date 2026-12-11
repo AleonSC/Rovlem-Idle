@@ -488,6 +488,8 @@ namespace Rovlem
                 // Speed divides action and attack times: zero or less would make them zero or negative.
                 if (u.Kind == UpgradeKind.Efficiency || u.Kind == UpgradeKind.Worker)
                     need(u.Value > 0, u.Id + ": " + u.Kind + " value per level must be > 0");
+                if (u.Kind == UpgradeKind.Worker)
+                    need(u.Value >= 1 && Math.Abs(u.Value - Math.Round(u.Value)) < 1e-9, u.Id + ": workers come whole: Value must be a whole number >= 1");
                 if (u.Kind == UpgradeKind.Thrift || u.Kind == UpgradeKind.Surplus)
                     need(u.Value > 0 && u.Value * u.MaxLevel <= 0.5, u.Id + ": chance per level must be > 0 and at most 50% when maxed");
                 var req = u.Requires == null ? null : Upgrade(u.Requires);

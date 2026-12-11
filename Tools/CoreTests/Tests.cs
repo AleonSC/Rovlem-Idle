@@ -174,6 +174,7 @@ static class Tests
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
         Run("Shop: every combat style has Training", StyleTraining);
+        Run("Shop: workers make items, not XP", WorkersNoXp);
         Run("Shop: loaded upgrades are capped to the shop", UpgradesNormalizedOnLoad);
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
@@ -3129,6 +3130,7 @@ static class Tests
         c2.AddItem(new ItemDef { Id = "str_plate", Name = "Str Plate", Category = ItemCategory.Equipment, SellValue = 1,
             Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Hitpoints } });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
+        c2.AddUpgrade(new UpgradeDef { Id = "half_worker", Name = "H", Description = "h", SkillId = "woodcutting", Kind = UpgradeKind.Worker, Value = 0.5, BaseCost = 1, MaxLevel = 1 });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
         var badMat = c2.AddUpgrade(new UpgradeDef { Id = "bad_mats", Name = "Bad", Description = "b", SkillId = "woodcutting", BaseCost = 1, MaxLevel = 1 });
         badMat.Materials.Add(new ItemStack("no_such_bar", 5));
@@ -3138,7 +3140,7 @@ static class Tests
         c2.AddTalent(new TalentDef { Id = "melee_twin", SkillId = SkillIds.Melee, Name = "Twin", Value = 0.01, Row = 0, Col = 0, Requires = "melee_nope" });
         errors = string.Join("\n", c2.Validate().ToArray());
         foreach (var want in new[] {
-            "bad_mats: material no_such_bar must be a real item", "bad_mats: material bar_iron must be a real item",
+            "half_worker: workers come whole", "bad_mats: material no_such_bar must be a real item", "bad_mats: material bar_iron must be a real item",
             "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour's SkillId is the combat style", "str_plate: armour needs a defence bonus",
             "cooking_fast: talent needs a name", "cooking_fast: talents belong to a combat style", "cooking_fast: talent needs a Value",
             "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
@@ -4905,17 +4907,22 @@ static class Tests
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(39);
         Check(g.CanClaimRank("sailing") == "Requires Sailing level 40", "master is later: " + g.CanClaimRank("sailing"));
 
-        // Only a master hires: workers and the foreman wait for the last rank, whatever the level and coins.
+        // Only a master hires a crew: the first worker opens at its own level, the rest and the foreman wait for
+        // the last rank, whatever the level and coins.
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(80);
         g.DevGive(ItemIds.Coins, 10000000);
-        Check(!g.Buy("sailing_worker2", out why) && why.StartsWith("Requires Master rank"), "no crew before master: " + why);
+        Check(g.Buy("sailing_worker2", out why), "first hand before master: " + why);
+        Check(!g.Buy("sailing_worker3", out why) && why.StartsWith("Requires Master rank"), "no more crew before master: " + why);
+        Check(g.CanBuy("sailing_foreman").StartsWith("Requires Master rank"), "nor a first mate");
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
-        Check(g.CanBuy("woodcutting_worker2").StartsWith("Requires Master rank"), "every skill: workers need a master");
+        Check(g.CanBuy("woodcutting_worker2") == null, "every skill: the first worker opens at level 15");
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+        Check(g.Buy("woodcutting_worker2", out why) && g.CanBuy("woodcutting_worker3").StartsWith("Requires Master rank"), "every skill: later workers need a master");
         g.DevGive("ship", 1);
         long coins = g.State.Coins;
         Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 2 && g.State.Bank.Count("ship") == 0 && g.State.Coins == coins, "claimed Master with the ship: " + why);
         Check(g.CanClaimRank("sailing") == "Already Master" && Ranks.Next(content, g.State, "sailing") == null, "top rank");
-        Check(g.Buy("sailing_worker2", out why), "a master hires: " + why);
+        Check(g.Buy("sailing_worker3", out why), "a master hires: " + why);
         Check(g.Buy("sailing_foreman", out why), "and a first mate (foreman): " + why);
         Check(content.Upgrade("sailing_foreman").Name == "First Mate" && content.Skill("sailing").ForemanTitle == "First Mate"
             && content.Upgrade("woodcutting_foreman").Name == "Woodcutting Foreman", "at sea the foreman is the First Mate");
@@ -5437,6 +5444,33 @@ static class Tests
         string why;
         Check(g.IsNewInShop("smithing_thrift"), "thrift is new when it opens");
         Check(g.Buy("smithing_thrift", out why) && g.CanBuy("smithing_thrift") == null && !g.IsNewInShop("smithing_thrift"), "but not again after its first level");
+    }
+
+    static void WorkersNoXp()
+    {
+        Func<int, bool, Game> run = (hired, overtime) =>
+        {
+            var g = NewGame(3);
+            for (int n = 2; n < 2 + hired; n++) g.State.Upgrades["woodcutting_worker" + n] = 1;
+            if (overtime) g.State.Overtime["woodcutting"] = GameRules.OvertimeMaxSeconds;
+            string why;
+            Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+            g.Tick(1200);
+            return g;
+        };
+        var solo = run(0, false);
+        foreach (var crew in new[] { run(4, false), run(4, true) })
+        {
+            double xp = solo.State.Skill("woodcutting").Xp, xpCrew = crew.State.Skill("woodcutting").Xp;
+            Check(Math.Abs(xpCrew - xp) <= xp * 0.03, "same XP with or without workers: " + xp + " vs " + xpCrew);
+            double ms = solo.State.Skill("woodcutting").GetMasteryXp("tree_normal"), mc = crew.State.Skill("woodcutting").GetMasteryXp("tree_normal");
+            Check(Math.Abs(mc - ms) <= ms * 0.03 + 1, "same mastery XP: " + ms + " vs " + mc);
+            Check(crew.State.Bank.Count("log_normal") > solo.State.Bank.Count("log_normal") * 4, "but far more logs");
+        }
+        var g2 = run(4, false);
+        var node = content.Node("woodcutting", "tree_normal");
+        Check(Math.Abs(g2.XpPerAction(node) - node.Xp / 5) < 1e-9, "5 workers: a fifth of the XP per action");
+        Check(Format.Xp(12) == "12" && Format.Xp(2.4) == "2.4" && Format.Xp(1234.5) == "1,234", "xp labels");
     }
 
     static void StyleTraining()

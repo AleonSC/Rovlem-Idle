@@ -225,7 +225,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
   three ranks: **Apprentice** (learn, levels 1-19), **Practitioner** (do: claim at level 20 by using up a workplace
   another skill makes; opens nodes of level 20+), **Master** (direct: level 40 + a 25,000-coin guild fee; hires
-  workers and the foreman). Claimed on the skill page. Saved as `"ranks"`; v8 saves are seeded on load (level 20+
+  the 3rd worker onward and the foreman; the 2nd worker needs no rank). Claimed on the skill page. Saved as `"ranks"`; v8 saves are seeded on load (level 20+
   → Practitioner, owning a worker or foreman → Master), so nobody loses their crew.
 - **Sailing** (gathering, `ContentDb.Sailing`): Apprentice: crew other people's ships for a wage (Harbour Ferry 1,
   Fishing Boat 10, Merchant Ship 18: coins, a little cargo). **Practitioner** (Sailing 20 + a Skiff, Crafting 20: oak
@@ -295,7 +295,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
   - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
-    worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
+    worker adds 1x items, so 5 workers is 5x speed, but no XP: each action gives 1/workers of its XP and mastery XP
+    (`Game.WorkerXpShare`), so XP per hour is the same with or without a crew. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
     75 steel bars), duskite (level 50, 120K + 150 bars) and starsteel (level 70, 750K + 300 bars), bought in order,
@@ -313,7 +314,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
   - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 15,
-    50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
+    50K, after the 2nd worker and Master rank; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
     mastery or pets. Overtime runs down at 25% while only the foreman uses it. Ticked from `Game.Tick` for exactly the
