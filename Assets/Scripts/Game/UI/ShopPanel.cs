@@ -145,6 +145,7 @@ namespace Rovlem.Unity.UI
             sellNew = NewCount(sellTab);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
+            Ui.MarkEnds(tabs);
             // Tabs, chips and strips share the left column, so they're all one width; the detail column sits beside them.
             var body = Ui.Div("shop-body");
             var left = Ui.Div("shop-left");
@@ -949,6 +950,7 @@ namespace Rovlem.Unity.UI
                 long d = step;
                 var b = Ui.Btn("−" + d, () => SetAmount(r, r.Value - d), "btn-secondary", "btn-small", "sell-step");
                 if (d == 50) b.AddToClassList("step-50"); // hidden in portrait to fit
+                if (d == 100) b.AddToClassList("first"); // the counter's first button
                 counter.Add(b);
                 r.Buttons.Add(b);
             }

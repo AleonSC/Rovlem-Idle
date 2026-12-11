@@ -418,9 +418,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   Food/Gear/Daily/Graphs and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line and put the hint in
-  the About box. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
+  the About box, and their rank bar, foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`). The
+  top-bar coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
-  over the bottom of the grid, and the tab editor is one line.
+  over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
   is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.

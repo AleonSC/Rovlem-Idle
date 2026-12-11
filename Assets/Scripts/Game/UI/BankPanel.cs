@@ -90,6 +90,7 @@ namespace Rovlem.Unity.UI
             statValue = Stat(stats, "Total value");
             statValue.AddToClassList("bank-stat-gold");
             statLocked = Stat(stats, "Locked");
+            Ui.MarkEnds(stats);
             header.Add(stats);
             Root.Add(header);
 
