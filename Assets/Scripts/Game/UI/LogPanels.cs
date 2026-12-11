@@ -254,7 +254,9 @@ namespace Rovlem.Unity.UI
             {
                 Entry = new WikiEntry { Kind = tip.Entry.Kind, Id = id, Name = secret ? "???" : tip.Entry.Name },
                 Subtitle = tip.Subtitle, Summary = tip.Summary,
+                Notice = secret ? null : tip.Notice, Progress = tip.Progress,
             };
+            if (!secret) page.Chips.AddRange(tip.Chips);
             foreach (var sec in tip.Sections)
             {
                 if (secret && wk == WikiKind.Item && sec.Title != "Where to get it") continue;

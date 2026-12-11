@@ -19,8 +19,9 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters, pets, shop upgrades, skills, achievements and cosmetics: icon, name, subtitle, a
-    /// one-line summary and the short wiki page (<see cref="Wiki.Tip"/>). Attached by <see cref="ItemIcon"/>,
+    /// Hover cards for items, nodes (trees, rocks, recipes, NPCs), monsters, pets, shop upgrades, skills, achievements and cosmetics
+    /// (<see cref="Wiki.Tip"/>): icon, name with chips (price, bank count, mastery, kills), subtitle, stat boxes, one boxed
+    /// requirement / status line, and lists that scroll through a few rows while the card is open (<see cref="ScrollList"/>). Attached by <see cref="ItemIcon"/>,
     /// <see cref="WikiLinks"/> and the node, monster and pet sprites around the UI. Appears after a short
     /// hover, follows the pointer, stays on screen, hides on click (back after a pause) or when the element
     /// leaves the screen.
@@ -47,6 +48,7 @@ namespace Rovlem.Unity.UI
             new System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, HintHolder>();
 
         sealed class HintHolder { public string Text; }
+        static readonly System.Collections.Generic.List<ScrollList> scrollers = new System.Collections.Generic.List<ScrollList>();
         static float showAt = -1;
         static Vector2 pointer;
         static bool shown;
@@ -194,11 +196,13 @@ namespace Rovlem.Unity.UI
                 layer.BringToFront();
                 Place();
             }
+            if (shown) foreach (var sc in scrollers) sc.Tick(Time.unscaledDeltaTime);
         }
 
         static bool BuildHint(string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
+            scrollers.Clear();
             card.Clear();
             card.EnableInClassList("hint", true);
             card.Add(Ui.Text(text, "tooltip-hint"));
@@ -215,8 +219,9 @@ namespace Rovlem.Unity.UI
             if (tip == null) return false;
             card.Clear();
             card.EnableInClassList("hint", false);
-            Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster);
-            card.Add(Ui.Text("Full details in the wiki", "dim", "small", "tooltip-foot"));
+            scrollers.Clear();
+            Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster, scrollers);
+            card.Add(Ui.Text("Long press for Wiki page", "dim", "small", "tooltip-foot"));
             Ui.NoPicking(card); // never take the hover from the element under it
             return true;
         }
@@ -227,35 +232,176 @@ namespace Rovlem.Unity.UI
             return wiki == null || game == null ? null : wiki.Tip(kind, id, game);
         }
 
-        /// <summary>Lay out a card: icon, name and subtitle, summary, then each section's rows. Used by the
-        /// hover card and by panels that show the same card in place (the bank's detail card).</summary>
-        public static void Fill(VisualElement into, WikiPage tip, VisualElement icon, bool danger = false)
+        /// <summary>List rows a card shows at once; longer lists scroll (hover card) or end in "+N more" (in place).</summary>
+        const int ListRows = 3;
+
+        /// <summary>
+        /// Lay out a card: icon, name with its chips (price, bank count, mastery...) and subtitle, summary, the top
+        /// stat boxes and rows, the notice (requirement / found / owned), a progress bar, then each list section
+        /// titled with its count. Used by the hover card, which passes <paramref name="scroll"/> so long lists
+        /// glide through a few-row window, and by panels that show the same card in place (the bank's detail card,
+        /// the collection log), where long lists stop at a "+N more" row.
+        /// </summary>
+        public static void Fill(VisualElement into, WikiPage tip, VisualElement icon, bool danger = false, System.Collections.Generic.List<ScrollList> scroll = null)
         {
             var head = Ui.Div("row", "tooltip-head");
             head.Add(icon);
             var col = Ui.Div("header-col");
+            var nameRow = Ui.Div("tooltip-name-row");
             var name = Ui.Text(tip.Entry.Name, "tooltip-name");
             if (danger) name.AddToClassList("tooltip-name-danger");
-            col.Add(name);
+            nameRow.Add(name);
+            foreach (var ch in tip.Chips) nameRow.Add(Chip(ch));
+            col.Add(nameRow);
             col.Add(Ui.Text(tip.Subtitle ?? tip.Entry.Subtitle ?? "", "dim", "small"));
             head.Add(col);
             into.Add(head);
             if (!string.IsNullOrEmpty(tip.Summary)) into.Add(Ui.Text(tip.Summary, "tooltip-summary"));
+            bool noticeDone = false;
             foreach (var s in tip.Sections)
             {
-                if (s.Title != "Overview" && s.Title != "Stats") into.Add(Ui.Text(s.Title.ToUpperInvariant(), "tooltip-section"));
-                foreach (var l in s.Lines)
+                bool topSection = s.Title == "Overview" || s.Title == "Stats";
+                if (!topSection)
                 {
-                    var row = Ui.Div("tooltip-line");
-                    var label = Ui.Text(l.Label, "tooltip-label");
-                    row.Add(label);
-                    // A bare name ("Fishing: Shrimp Spot") carries its own tone; otherwise the value does.
-                    var v = string.IsNullOrEmpty(l.Value) ? label : Ui.Text(l.Value, "tooltip-value");
-                    if (l.Tone == Wiki.ToneGood) v.AddToClassList("good-text");
-                    else if (l.Tone == Wiki.ToneBad) v.AddToClassList("danger-text");
-                    if (v != label) row.Add(v);
-                    into.Add(row);
+                    if (!noticeDone) { AddNotice(into, tip); noticeDone = true; }
+                    var title = s.Title.ToUpperInvariant();
+                    if (s.Lines.Count > 0 && s.Stats.Count == 0) title += " (" + s.Lines.Count + ")";
+                    into.Add(Ui.Text(title, "tooltip-section"));
                 }
+                if (s.Stats.Count > 0) into.Add(Stats(s.Stats));
+                if (topSection || s.Lines.Count <= ListRows)
+                {
+                    foreach (var l in s.Lines) into.Add(Line(l));
+                }
+                else if (scroll != null)
+                {
+                    var list = new ScrollList();
+                    foreach (var l in s.Lines) list.Track.Add(Line(l));
+                    scroll.Add(list);
+                    into.Add(list.Window);
+                }
+                else
+                {
+                    for (int i = 0; i < ListRows; i++) into.Add(Line(s.Lines[i]));
+                    into.Add(Line(new WikiLine("+" + (s.Lines.Count - ListRows) + " more", "")));
+                }
+            }
+            if (!noticeDone) AddNotice(into, tip);
+        }
+
+        static void AddNotice(VisualElement into, WikiPage tip)
+        {
+            if (tip.Notice != null)
+            {
+                var n = Ui.Div("tooltip-notice");
+                n.EnableInClassList("good", tip.Notice.Tone == Wiki.ToneGood);
+                n.EnableInClassList("bad", tip.Notice.Tone == Wiki.ToneBad);
+                n.Add(Ui.Text(tip.Notice.Label, "tooltip-notice-text"));
+                if (!string.IsNullOrEmpty(tip.Notice.Value)) n.Add(Ui.Text(tip.Notice.Value, "tooltip-notice-value"));
+                into.Add(n);
+            }
+            if (tip.Progress != null)
+            {
+                var p = Ui.Div("tooltip-progress");
+                var row = Ui.Div("tooltip-progress-row");
+                row.Add(Ui.Text(tip.Progress.Label, "tooltip-label"));
+                row.Add(Ui.Text(Rovlem.Util.Format.Compact(tip.Progress.Current) + " / " + Rovlem.Util.Format.Compact(tip.Progress.Target), "tooltip-value"));
+                p.Add(row);
+                var bar = Ui.Div("tooltip-bar");
+                var fill = Ui.Div("tooltip-bar-fill");
+                fill.style.width = Length.Percent((float)(tip.Progress.Fraction * 100));
+                bar.Add(fill);
+                p.Add(bar);
+                into.Add(p);
+            }
+        }
+
+        static VisualElement Line(WikiLine l)
+        {
+            var row = Ui.Div("tooltip-line");
+            var label = Ui.Text(l.Label, "tooltip-label");
+            row.Add(label);
+            // A bare name ("Fishing: Shrimp Spot") carries its own tone; otherwise the value does.
+            var v = string.IsNullOrEmpty(l.Value) ? label : Ui.Text(l.Value, "tooltip-value");
+            Tone(v, l.Tone);
+            if (v != label) row.Add(v);
+            return row;
+        }
+
+        static void Tone(VisualElement e, int tone)
+        {
+            e.EnableInClassList("good-text", tone == Wiki.ToneGood);
+            e.EnableInClassList("danger-text", tone == Wiki.ToneBad);
+        }
+
+        static VisualElement Stats(System.Collections.Generic.List<WikiStat> stats)
+        {
+            var row = Ui.Div("tooltip-stats");
+            for (int i = 0; i < stats.Count; i++)
+            {
+                var box = Ui.Div("tooltip-stat");
+                box.EnableInClassList("last", i == stats.Count - 1);
+                var v = Ui.Text(stats[i].Value, "tooltip-stat-value");
+                Tone(v, stats[i].Tone);
+                box.Add(v);
+                box.Add(Ui.Text(stats[i].Label, "tooltip-stat-label"));
+                row.Add(box);
+            }
+            return row;
+        }
+
+        static VisualElement Chip(WikiChip ch)
+        {
+            var chip = Ui.Div("tooltip-chip");
+            chip.Add(Art.Sprite(ChipIcon(ch.Icon), 0, ch.Icon, "tooltip-chip-icon"));
+            var t = Ui.Text(ch.Text, "tooltip-chip-text");
+            Tone(t, ch.Tone);
+            chip.Add(t);
+            return chip;
+        }
+
+        static Texture2D ChipIcon(string icon)
+        {
+            switch (icon)
+            {
+                case WikiIcons.Coins: return Art.Item(ItemIds.Coins);
+                case WikiIcons.Bank: return Art.Skill("bank");
+                case WikiIcons.Mastery: return Art.Load("Ui", "icon_mastery");
+                case WikiIcons.Kills: return Art.Skill("combat");
+                default: return null;
+            }
+        }
+
+        /// <summary>A list that shows a few rows and glides to its end and back while the card is open: a pause at the
+        /// top, a slow scroll down, a pause at the bottom, a quicker scroll back. Moved by <see cref="Tick"/>.</summary>
+        public sealed class ScrollList
+        {
+            const float HoldTop = 1.2f, HoldEnd = 1.5f, DownSpeed = 18f, UpSpeed = 80f;
+            public readonly VisualElement Window, Track;
+            float t;
+
+            public ScrollList()
+            {
+                Window = Ui.Div("tooltip-scroll");
+                Track = Ui.Div("tooltip-scroll-track");
+                Track.usageHints = UsageHints.DynamicTransform;
+                Window.Add(Track);
+                var fade = Ui.Div("tooltip-scroll-fade");
+                Art.Set(fade, Art.Load("Ui", "fade_bottom"));
+                Window.Add(fade);
+            }
+
+            public void Tick(float dt)
+            {
+                float max = Track.layout.height - Window.layout.height;
+                if (float.IsNaN(max) || max <= 1f) return;
+                float down = max / DownSpeed, up = max / UpSpeed;
+                t = (t + dt) % (HoldTop + down + HoldEnd + up);
+                float y = t < HoldTop ? 0f
+                    : t < HoldTop + down ? (t - HoldTop) * DownSpeed
+                    : t < HoldTop + down + HoldEnd ? max
+                    : max - (t - HoldTop - down - HoldEnd) * UpSpeed;
+                Track.style.translate = new Translate(0, -Mathf.Clamp(y, 0f, max));
             }
         }
 

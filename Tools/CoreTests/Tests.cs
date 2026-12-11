@@ -911,25 +911,35 @@ static class Tests
         g.SetLocked("ore_copper", true);
         var tip = wiki.ItemTip("ore_copper", g);
         Check(tip != null && tip.Entry.Name == "Copper Ore", "tip for copper ore");
-        var lines = new List<string>();
-        foreach (var sec in tip.Sections) foreach (var l in sec.Lines) lines.Add(sec.Title + "|" + l.Label + "|" + l.Value);
-        string all = string.Join("\n", lines.ToArray());
-        Check(all.Contains("Overview|Sells for"), "sell price: " + all);
-        Check(all.Contains("In your bank|12"), "owned: " + all);
+        string all = TipText(tip);
+        // Sell price and bank count are chips beside the name, not rows.
+        Check(HasChip(tip, WikiIcons.Coins, content.Item("ore_copper").SellValue + "g") && HasChip(tip, WikiIcons.Bank, "12"), "price and bank chips: " + ChipText(tip));
+        Check(!all.Contains("Sells for") && !all.Contains("In your bank"), "no price / bank rows: " + all);
         Check(all.Contains("Locked"), "locked: " + all);
-        Check(all.Contains("Where to get it|Mining: Copper Rock"), "source: " + all);
-        Check(all.Contains("Used for|Smithing: Bronze Bar"), "use: " + all);
+        Check(all.Contains("Where to get it|Mining: Copper Rock|"), "bare source: " + all);
+        Check(all.Contains("Used for|Smithing: Bronze Bar|"), "use: " + all);
         Check(!all.Contains("Obtained in total") && !all.Contains("Completion log"), "trimmed overview");
-        foreach (var sec in tip.Sections) Check(sec.Lines.Count <= 4, "at most 3 + more in " + sec.Title);
-        Check(wiki.ItemTip("nope", g) == null, "unknown item");
-        var bread = wiki.ItemTip("bread", g);
-        bool heals = false;
-        foreach (var sec in bread.Sections) foreach (var l in sec.Lines) if (l.Label == "Heals") heals = true;
-        Check(heals, "food shows healing");
-        // Simple item cards: category only under the name, no summary, bare source/use names, no "Selling" use.
-        Check(tip.Subtitle == "Resource" && tip.Summary == null, "item card subtitle/summary: " + tip.Subtitle + " / " + tip.Summary);
-        Check(!all.Contains("Where to get it|Mining: Copper Rock|Lv"), "bare source: " + all);
         Check(!all.Contains("Used for|Selling"), "no selling use: " + all);
+        Check(tip.Subtitle == "Resource" && tip.Summary == null, "item card subtitle/summary: " + tip.Subtitle + " / " + tip.Summary);
+        // Lists are whole (the hover card scrolls them); a cap ends in "+N more".
+        var logs = wiki.ItemTip("log_normal", g);
+        int uses = SectionLines(logs, "Used for");
+        Check(uses > 3, "logs keep every use: " + uses);
+        var capped = wiki.ItemTip("log_normal", g, 3);
+        Check(SectionLines(capped, "Used for") == 4 && TipText(capped).Contains("Used for|+" + (uses - 3) + " more|"), "capped list: " + TipText(capped));
+        Check(wiki.ItemTip("nope", g) == null, "unknown item");
+        // Food: heals as a stat box; its only use (combat food) isn't listed.
+        var bread = wiki.ItemTip("bread", g);
+        Check(HasStat(bread, "HP healed when eaten") && !TipText(bread).Contains("Heals") && !TipText(bread).Contains("Combat food"), "food card: " + TipText(bread));
+        // Equipment: slot in the subtitle, bonuses as boxes, the level need as the notice, no "Used for: Combat gear".
+        var helm = wiki.ItemTip("bronze_helmet", g);
+        string ht = TipText(helm);
+        Check(helm.Subtitle == "Equipment · Head", "gear subtitle: " + helm.Subtitle);
+        Check(HasStat(helm, "accuracy") && HasStat(helm, "defence") && !ht.Contains("Bonuses") && !ht.Contains("Worn on"), "gear bonuses: " + ht);
+        Check(helm.Notice != null && helm.Notice.Label.StartsWith("Requires") && helm.Notice.Tone == Wiki.ToneGood, "gear requirement met");
+        Check(!ht.Contains("Combat gear"), "no combat gear use: " + ht);
+        var staff = wiki.ItemTip("staff_elderwood", g);
+        Check(staff.Notice != null && staff.Notice.Tone == Wiki.ToneBad && !staff.Notice.Label.Contains("you are"), "gear requirement not met");
     }
 
     static string TipText(WikiPage tip)
@@ -939,59 +949,93 @@ static class Tests
         return string.Join("\n", lines.ToArray());
     }
 
+    static bool HasChip(WikiPage tip, string icon, string text)
+    {
+        foreach (var ch in tip.Chips) if (ch.Icon == icon && (text == null || ch.Text == text)) return true;
+        return false;
+    }
+
+    static string ChipText(WikiPage tip)
+    {
+        var parts = new List<string>();
+        foreach (var ch in tip.Chips) parts.Add(ch.Icon + ":" + ch.Text);
+        return string.Join(", ", parts.ToArray());
+    }
+
+    static WikiStat FindStat(WikiPage tip, string label)
+    {
+        foreach (var sec in tip.Sections) foreach (var st in sec.Stats) if (st.Label == label) return st;
+        return null;
+    }
+
+    static bool HasStat(WikiPage tip, string label) { return FindStat(tip, label) != null; }
+
+    static int SectionLines(WikiPage tip, string title)
+    {
+        foreach (var sec in tip.Sections) if (sec.Title == title) return sec.Lines.Count;
+        return 0;
+    }
+
     static void OtherTips()
     {
         var g = new Game(content, GameState.CreateNew("p", "P", T0));
         var wiki = new Wiki(content);
+        // Nodes: role in the subtitle, mastery chip, time / xp / mastery xp boxes, level (and rank) as the notice.
         var node = wiki.Tip(WikiKind.Node, "rock_copper", g);
         string n = TipText(node);
-        Check(n.Contains("Overview|Level needed|1") && n.Contains("Overview|Action time") && n.Contains("Gives|Copper Ore"), "node tip: " + n);
-        Check(!n.Contains("Times done") && !n.Contains("Mastery 25"), "node tip trimmed");
-        var recipe = TipText(wiki.Tip(WikiKind.Node, "smelt_bronze", g));
+        Check(node.Subtitle == "Mining · gathering" && node.Summary == null, "node card subtitle/summary: " + node.Subtitle);
+        Check(HasChip(node, WikiIcons.Mastery, "1") && HasStat(node, "per action") && HasStat(node, "xp") && HasStat(node, "mastery xp"), "node chips and stats");
+        Check(!HasStat(node, "xp / hour") && !n.Contains("xp/h"), "no xp per hour: " + n);
+        Check(node.Notice != null && node.Notice.Label == "Requires Mining 1" && node.Notice.Tone == Wiki.ToneGood, "node requirement: " + (node.Notice != null ? node.Notice.Label : "none"));
+        Check(n.Contains("Gives|Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
+        var recipeTip = wiki.Tip(WikiKind.Node, "smelt_bronze", g);
+        string recipe = TipText(recipeTip);
+        Check(recipeTip.Subtitle == "Smithing · recipe", "recipe subtitle");
         Check(recipe.Contains("Needs|1 × Copper Ore|") && recipe.Contains("Needs|1 × Tin Ore|"), "recipe needs: " + recipe);
-        // Simple node cards: skill as subtitle, no summary, bare loot names, no "Selling it all".
-        var nodeTip = wiki.Tip(WikiKind.Node, "rock_copper", g);
-        Check(nodeTip.Subtitle == "Mining" && nodeTip.Summary == null, "node card subtitle/summary");
-        Check(n.Contains("Gives|Copper Ore|") && !n.Contains("Gives|Copper Ore|×") && !n.Contains("Selling it all") && !n.Contains("Overview|Skill"), "simple node tip: " + n);
-        var thief = TipText(wiki.Tip(WikiKind.Node, "npc_guard", g));
-        Check(thief.Contains("Pickpocketing|Success chance") && !thief.Contains("+1.5% per level"), "theft tip shortened: " + thief);
-        var mon = TipText(wiki.Tip(WikiKind.Monster, "goblin", g));
-        Check(mon.Contains("Stats|Hitpoints|70") && mon.Contains("Stats|Max hit|50") && mon.Contains("Drops|"), "monster tip: " + mon);
+        var locked = wiki.Tip(WikiKind.Node, "smith_iron_shield", g);
+        Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 20") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
+        var thief = wiki.Tip(WikiKind.Node, "npc_guard", g);
+        Check(thief.Subtitle.EndsWith("pickpocket") && HasStat(thief, "success") && HasStat(thief, "Stature if caught") && SectionLines(thief, "Loot") > 0, "theft tip: " + TipText(thief));
+        // Monsters: kills chip, hitpoints / max hit / attack boxes, no time per kill.
         var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
+        string mon = TipText(monTip);
         Check(monTip.Subtitle == "Monster" && monTip.Summary == null, "monster card subtitle/summary");
-        Check(!mon.Contains("Attack level") && !mon.Contains("Your kills"), "simple monster tip: " + mon);
+        Check(HasChip(monTip, WikiIcons.Kills, "0") && FindStat(monTip, "hitpoints").Value == "70" && FindStat(monTip, "max hit").Value == "50" && HasStat(monTip, "per attack"), "monster stats");
+        Check(!mon.Contains("Time per kill") && !mon.Contains("Attack level") && !mon.Contains("Your kills") && mon.Contains("Drops|"), "simple monster tip: " + mon);
         foreach (var sec in monTip.Sections)
             if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);
-        var pet = TipText(wiki.Tip(WikiKind.Pet, "pet_mining", g));
-        Check(pet.Contains("Bonus") && pet.Contains("Found|Not yet") && !pet.Contains("rolled every action"), "pet tip: " + pet);
+        // Pets: bonus and drop rate boxes, found as the notice.
         var petTip = wiki.Tip(WikiKind.Pet, "pet_mining", g);
-        Check(petTip.Subtitle == "Pet" && petTip.Summary == null && !pet.Contains("Overview|Skill"), "simple pet tip: " + pet);
+        Check(petTip.Subtitle == "Pet · Mining" && petTip.Summary == null && HasStat(petTip, "Mining xp") && HasStat(petTip, "Mining per drop"), "pet card");
+        Check(petTip.Notice != null && petTip.Notice.Tone == Wiki.ToneBad && petTip.Notice.Label == "Not found yet", "pet not found");
+        // Upgrades: description, price chip, one requirement notice, materials as a list.
         foreach (var u in content.UpgradeList)
         {
+            if (u.Materials.Count == 0 || u.Requires == null) continue;
             var ut = wiki.Tip(WikiKind.Upgrade, u.Id, g);
-            string utText = TipText(ut);
-            Check(ut != null && ut.Summary == u.Description + "." && ut.Subtitle != null && ut.Subtitle.Contains(content.Skill(u.SkillId).Name), "upgrade card for " + u.Id);
-            Check(utText.Contains("Overview|Level needed") && !utText.Contains("Overview|Skill") && !utText.Contains("Overview|Type") && !utText.Contains("speed|"), "simple upgrade tip: " + utText);
+            Check(ut.Summary == u.Description + "." && ut.Subtitle.Contains(content.Skill(u.SkillId).Name), "upgrade card head " + u.Id);
+            Check(HasChip(ut, WikiIcons.Coins, null) && ut.Notice != null && ut.Notice.Label.Contains(content.Upgrade(u.Requires).Name) && ut.Notice.Tone == Wiki.ToneBad, "upgrade notice " + u.Id);
+            Check(SectionLines(ut, "Also costs") == u.Materials.Count && !TipText(ut).Contains("Owned"), "upgrade materials: " + TipText(ut));
             break;
         }
         var ach = content.AchievementList[0];
         var achTip = wiki.AchievementTip(ach.Id, g);
-        string at = TipText(achTip);
         Check(achTip.Entry.Name == ach.Name && achTip.Subtitle == ach.Category + " achievement" && achTip.Summary == ach.Description, "achievement card head");
-        Check(at.Contains("Overview|Progress|") && (ach.RewardCoins == 0 || at.Contains("Overview|Reward|")), "achievement card rows: " + at);
+        Check(achTip.Progress != null && achTip.Progress.Target == ach.Target && (ach.RewardCoins == 0 || HasChip(achTip, WikiIcons.Coins, null)), "achievement progress and reward");
         Check(wiki.AchievementTip("nope", g) == null, "no card for unknown achievement");
         foreach (var cos in content.CosmeticList)
         {
             var ct = wiki.CosmeticTip(cos.Id, g);
-            string cText = TipText(ct);
             Check(ct.Entry.Name == cos.Name && ct.Subtitle == cos.Slot.ToString() && ct.Summary == cos.Description, "cosmetic card head " + cos.Id);
-            Check(cos.IsDefault ? cText.Contains("Status|Equipped") : cos.Cost > 0 ? cText.Contains("Overview|Costs|") : cText.Contains("Status|"), "cosmetic card rows " + cos.Id + ": " + cText);
+            Check(cos.IsDefault ? ct.Notice != null && ct.Notice.Label == "Equipped" : cos.Cost > 0 ? HasChip(ct, WikiIcons.Coins, null) : ct.Notice != null, "cosmetic card " + cos.Id);
         }
         Check(wiki.CosmeticTip("nope", g) == null, "no card for unknown cosmetic");
+        // Skills: level / xp to next / trained boxes, rank as the notice, whole lists.
         var skillTip = wiki.Tip(WikiKind.Skill, "mining", g);
         string sk = TipText(skillTip);
         Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
-        Check(sk.Contains("Overview|Your level|") && !sk.Contains("Overview|Type") && sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Nodes|Copper Rock|Lv"), "simple skill tip: " + sk);
+        Check(FindStat(skillTip, "level").Value == "1" && HasStat(skillTip, "xp to next") && skillTip.Notice != null && skillTip.Notice.Label.StartsWith("Rank: "), "skill stats and rank");
+        Check(sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Ranks") && SectionLines(skillTip, "Nodes") == content.Skill("mining").Nodes.Count, "skill lists: " + sk);
         Check(wiki.Tip(WikiKind.Monster, "nope", g) == null && wiki.Tip(WikiKind.Skill, "nope", g) == null, "no tip for unknowns");
         foreach (var e in wiki.Entries)
         {
@@ -999,6 +1043,8 @@ static class Tests
             if (t == null) continue;
             foreach (var sec in t.Sections) foreach (var l in sec.Lines)
                 if (l.Value != null && l.Value.Length > 80) Check(false, "long tip value in " + e.Id + ": " + l.Value);
+            foreach (var sec in t.Sections) foreach (var st in sec.Stats)
+                Check(st.Value.Length <= 8 && st.Label.Length <= 24, "short stat box in " + e.Id + ": " + st.Value + " / " + st.Label);
         }
     }
 
@@ -3011,7 +3057,7 @@ static class Tests
             Check(found, "wiki search finds " + d.Value.Value);
             if (d.Key == WikiKind.Skill || d.Key == WikiKind.Upgrade) continue; // no hover cards by design
             var tip = w.Tip(d.Key, d.Value.Key, g);
-            Check(tip != null && tip.Sections.Count > 0, "hover card for " + d.Key + " " + d.Value.Key);
+            Check(tip != null && (tip.Sections.Count > 0 || tip.Chips.Count > 0 || tip.Notice != null), "hover card for " + d.Key + " " + d.Value.Key);
         }
 
         // Completion log counts everything.

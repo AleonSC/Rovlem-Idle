@@ -30,15 +30,15 @@ namespace Rovlem.Unity.UI
             var item = game.Content.Item(selectedId);
             var tip = HoverCard.Tip(WikiKind.Item, selectedId);
             if (tip == null) return;
-            // The count goes on the icon; the "In your bank" row becomes the stack's worth.
+            // The count goes on the icon instead of the bank chip; the stack's worth gets a row.
             bool sells = item != null && item.Category != ItemCategory.Currency && item.SellValue > 0;
-            foreach (var sec in tip.Sections)
-                for (int i = sec.Lines.Count - 1; i >= 0; i--)
-                    if (sec.Lines[i].Label == "In your bank")
-                    {
-                        if (sells && detailCount > 0) sec.Lines[i] = new WikiLine("Stack worth", Format.Compact(detailCount * item.SellValue) + "g", null, Wiki.ToneGood);
-                        else sec.Lines.RemoveAt(i);
-                    }
+            tip.Chips.RemoveAll(ch => ch.Icon == WikiIcons.Bank);
+            if (sells && detailCount > 0)
+            {
+                var top = tip.Sections.Count > 0 && tip.Sections[0].Title == "Overview" ? tip.Sections[0] : null;
+                if (top == null) tip.Sections.Insert(0, top = new WikiSection("Overview"));
+                top.Add("Stack worth", Format.Compact(detailCount * item.SellValue) + "g", null, Wiki.ToneGood);
+            }
             var icon = Ui.Div("item-detail-icon");
             icon.Add(ItemIcon.Make(item, selectedId, "icon-large"));
             icon.Add(Ui.Text(Format.Compact(detailCount), "item-detail-count"));
