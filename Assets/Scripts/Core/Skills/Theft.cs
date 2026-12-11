@@ -30,7 +30,7 @@ namespace Rovlem
             return Math.Pow(GameRules.TheftHitSkew, 2 * t - 1);
         }
 
-        /// <summary>Damage when caught: MinHit..MaxHit, leaning high on a new NPC and low once mastered.</summary>
+        /// <summary>Stature lost when caught: MinHit..MaxHit, leaning high on a new NPC and low once mastered.</summary>
         public int RollHit(double u, int mastery)
         {
             int lo = Math.Max(1, MinHit), hi = Math.Max(lo, MaxHit);
@@ -38,7 +38,7 @@ namespace Rovlem
             return Math.Min(hi, hit);
         }
 
-        /// <summary>Average damage when caught (exact over the integer range).</summary>
+        /// <summary>Average Stature lost when caught (exact over the integer range).</summary>
         public double AverageHit(int mastery)
         {
             int lo = Math.Max(1, MinHit), hi = Math.Max(lo, MaxHit);
