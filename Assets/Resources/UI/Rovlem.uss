@@ -1543,6 +1543,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .boost-summary .header-col { margin-left: 12px; }
 /* Upgrades: one strip of tiles per group; the selected tile's details sit in the column on the right. */
 .shop-strips { padding: 0; }
+/* Room under the last card when scrolled to the bottom, as the bank and card grids. */
+.upgrade-body { padding-bottom: 20px; }
 .overtime-card { flex-direction: row; align-items: center; margin-top: 12px; }
 .overtime-card.active { border-color: var(--gold); }
 .overtime-icon { width: 64px; height: 64px; flex-shrink: 0; }
@@ -1694,7 +1696,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .sell-bar { flex-direction: row; align-items: center; margin-bottom: 8px; }
 .sell-summary { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 12px; }
 .sell-sort { margin-bottom: 8px; }
-.sell-list { flex-direction: column; }
+.sell-list { flex-direction: column; padding-bottom: 20px; }
 .sell-row-item {
     flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
     background-color: var(--panel-2); border-radius: 6px; border-width: 1px; border-color: var(--border);
