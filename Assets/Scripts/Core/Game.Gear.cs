@@ -107,7 +107,7 @@ namespace Rovlem
             if (best != null) return SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, best.Id, out why) ? null : why;
             if (style == SkillIds.Melee) { SetLoadoutItem(GearSets.Combat, preset, EquipSlot.Weapon, null, out why); return null; }
             return style == SkillIds.Ranged ? "No bow you can use in your bank: carve one in Crafting, then string it in Fletching"
-                : "No staff you can use in your bank: craft one from logs";
+                : "No staff you can use in your bank: carve one in Crafting, then inscribe it in Inscription";
         }
 
         /// <summary>

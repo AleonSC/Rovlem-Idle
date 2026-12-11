@@ -120,8 +120,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
     at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Crafting makes a staff (8 logs + bones). One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. Before
-    those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs), all at
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. Before
+    those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
     Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
@@ -247,6 +247,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Combination**: 1 Silverbark + 2 each of two basic glyphs make 2: Dust (30, air+earth), Mud (35, water+earth),
     Storm (40, air+water), Smoke (45, air+fire), Steam (50, water+fire), Magma (60, earth+fire).
   - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
+  - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
+    per wood: Wooden (5, 10 Air), Oak (15, 10 Earth), Willow (25, 10 Fire), Maple (45, 10 Storm), Yew (62, 10 Magma),
+    Ironwood (78, 8 Void), Elderwood (92, 8 Soul). Each glyph unlocks before its staff. Saves before v13 had
+    `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, mastery, stats).
   - XP is per action. Glyphs feed Magic spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and

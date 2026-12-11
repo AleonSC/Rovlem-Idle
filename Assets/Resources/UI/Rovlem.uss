@@ -1089,11 +1089,36 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .food-tile { width: 56px; height: 56px; }
 .portrait .food-tile .item-icon { width: 38px; height: 38px; }
 .monster-card { width: 300px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
-.monster-card .btn-primary { margin: 10px 0 0 0; align-self: flex-start; }
+.monster-card .btn-locked { background-color: var(--panel-3); border-color: var(--border); color: var(--text-faint); }
+.monster-card .monster-fight { margin: 10px 0 0 0; align-self: center; }
 .monster-card-art { border-bottom-color: var(--danger); }
-.monster-stats { margin-top: 4px; }
-.monster-odds { margin-top: 2px; color: var(--text); }
-.monster-card .btn-locked { margin: 10px 0 0 0; align-self: flex-start; background-color: var(--panel-3); border-color: var(--border); color: var(--text-faint); }
+/* Versus card: header strip (sprite, name, threat tag, stats, "+ Queue" in the corner). */
+.monster-head { height: auto; flex-direction: row; align-items: center; justify-content: flex-start; padding: 10px 12px; }
+.monster-head-sprite { flex-shrink: 0; margin-right: 10px; }
+.monster-head-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.monster-name { white-space: normal; margin-bottom: 4px; }
+.monster-head > .queue-add { position: relative; top: auto; right: auto; align-self: flex-start; flex-shrink: 0; margin-left: 6px; }
+.monster-meta { flex-wrap: wrap; }
+.monster-meta-text { font-size: 11px; color: var(--text-dim); }
+.monster-threat { font-size: 10px; -unity-font-style: bold; padding: 1px 7px; margin-right: 6px; border-radius: 8px; border-width: 1px; }
+.monster-threat.threat-trivial, .monster-threat.threat-easy { background-color: var(--good-wash); border-color: var(--good); color: var(--good); }
+.monster-threat.threat-fair { background-color: var(--bg-deep); border-color: var(--gold-dark); color: var(--gold-bright); }
+.monster-threat.threat-hard { background-color: var(--danger-wash); border-color: var(--danger); color: var(--danger-light); }
+.monster-threat.threat-deadly { background-color: var(--danger-bg); border-color: var(--danger-light); color: var(--danger-text); }
+/* Your odds beside its odds. */
+.monster-versus { border-bottom-width: 1px; border-color: var(--border-dark); }
+.versus-side { flex-grow: 1; flex-basis: 0; padding: 8px 12px; }
+.versus-you { border-right-width: 1px; border-color: var(--border-dark); }
+.versus-who { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); }
+.versus-hit { font-size: 13px; -unity-font-style: bold; color: var(--text); margin-top: 2px; }
+.versus-bar { height: 6px; border-radius: 3px; margin: 4px 0; }
+.versus-sub { font-size: 11px; color: var(--text-dim); }
+/* Time / xp per kill, filling as the kill progresses. */
+.monster-kill-timer { height: 28px; margin: 10px 12px 0 12px; align-self: auto; }
+.monster-kill-timer .action-timer-time, .monster-kill-timer .action-timer-xp { font-size: 14px; }
+.monster-kill-timer .action-timer-extra { font-size: 11px; margin-left: 4px; }
+.monster-foot { padding: 8px 12px 12px 12px; }
+.monster-foot > .loot-table { margin-top: 0; }
 .monster-card.locked .node-sprite { opacity: 0.45; }
 
 /* Route map (Combat): areas from town outward; locked ones dim with kill progress, the fight's area glows red. */

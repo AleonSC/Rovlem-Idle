@@ -287,7 +287,7 @@ namespace Rovlem
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
-            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into unstrung bows, bowstrings, staves, totems, armour and jewellery. Totems boost XP in other skills.";
+            crafting.About = "Turn logs, flax, feathers, bones, nests and gems into unstrung bows, bowstrings, blank staves, totems, armour and jewellery. Totems boost XP in other skills.";
 
             // ---- Fletching: bows and arrows for the Ranged style, from logs, flax, feathers and bars ----
             var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "fletch", "fletch ", "fletch");
@@ -297,8 +297,9 @@ namespace Rovlem
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
             var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
-            inscription.About = "Write basic magic glyphs on bark, then bind them into stronger glyphs with Silverbark. Magic spells burn glyphs as ammo: no glyphs, no Magic.";
+            inscription.About = "Write basic magic glyphs on bark, bind them into stronger glyphs with Silverbark, and inscribe the blank staves Crafting carves. Magic spells burn glyphs as ammo: no glyphs, no Magic.";
             InscriptionRecipes(c, inscription);
+            StaffInscriptions(c, inscription);
             MagicSpells(c);
             RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
             Workplaces(c, crafting, smithing); // some take cloth
@@ -900,9 +901,9 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, an unstrung bow and a staff (Magic)
+        /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, an unstrung bow and a blank staff
         /// per log, the bowstring, metal amulets, the sapphire ring and Inscription Bark; and Fletching's bows (Ranged): it
-        /// strings each unstrung bow with a bowstring.
+        /// strings each unstrung bow with a bowstring. Inscription finishes the staves (Magic): StaffInscriptions.
         /// Items are added here too, so the recipes and what they make stay together. Each recipe sits under a skill panel
         /// header (NodeDef.Group) by what it makes: Crafting's Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather and
         /// Robes, in that order (a group's place is where its first recipe is added); Fletching's Bows, then Arrows.
@@ -971,7 +972,9 @@ namespace Rovlem
                     var wood = new[] { new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra) };
                     if (!isBow)
                     {
-                        Recipe(crafting, "craft_" + it.Id, it.Name, k.Lvl, 4.0, t.Xp * 1.5, it.Id, wood).Group = k.G;
+                        // A staff: Crafting carves it blank (most of the XP), Inscription writes its glyphs (StaffInscriptions).
+                        var blank = Item(c, "blank_" + it.Id, "Blank " + it.Name, ItemCategory.Misc, value);
+                        Recipe(crafting, "craft_" + blank.Id, blank.Name, k.Lvl, 4.0, t.Xp * 1.5, blank.Id, wood).Group = k.G;
                         continue;
                     }
                     // A bow: Crafting carves it unstrung (most of the XP), Fletching strings it.
@@ -1139,6 +1142,30 @@ namespace Rovlem
                     n.Outputs[0] = new Drop(it.Id, 2, 2);
                     n.Group = g.Lvl >= 75 ? "Top glyphs" : "Combination glyphs";
                 }
+            }
+        }
+
+        /// <summary>
+        /// Inscription finishes each blank staff Crafting carves by writing glyphs on it: one glyph per wood, from the
+        /// basic glyphs up to Soul, at or above that glyph's own level. The staff is worth the blank plus its glyphs.
+        /// </summary>
+        static void StaffInscriptions(GameContent c, SkillDef inscription)
+        {
+            foreach (var s in new[] {
+                new { W = "normal", Lvl = 5, Glyph = "air", N = 10, Xp = 10.0 },
+                new { W = "oak", Lvl = 15, Glyph = "earth", N = 10, Xp = 20.0 },
+                new { W = "willow", Lvl = 25, Glyph = "fire", N = 10, Xp = 32.0 },
+                new { W = "maple", Lvl = 45, Glyph = "storm", N = 10, Xp = 48.0 },
+                new { W = "yew", Lvl = 62, Glyph = "magma", N = 10, Xp = 68.0 },
+                new { W = "ironwood", Lvl = 78, Glyph = "void", N = 8, Xp = 90.0 },
+                new { W = "elderwood", Lvl = 92, Glyph = "soul", N = 8, Xp = 120.0 } })
+            {
+                var it = c.Item("staff_" + s.W);
+                var blank = c.Item("blank_" + it.Id);
+                var glyph = c.Item("glyph_" + s.Glyph);
+                it.SellValue = blank.SellValue + (int)Math.Round(s.N * glyph.SellValue * 1.2);
+                Recipe(inscription, "inscribe_" + it.Id, it.Name, s.Lvl, 3.0, s.Xp, it.Id,
+                    new ItemStack(blank.Id, 1), new ItemStack(glyph.Id, s.N)).Group = "Staves";
             }
         }
 
