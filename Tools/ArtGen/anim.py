@@ -6,11 +6,12 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   <node>_deplete <node>_empty <node>_respawn   trees and rocks (felled / mined out every 5th action)
   <node>_alert                                 thieving NPCs (you got caught)
   <who>_<verb>[_<metal>] (7)  <who>_<verb>_idle[_<metal>] (2)   workers: verb = chop/mine/fish/smith/cook/steal/carve/inscribe/forage/sail
+                                               steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
   bg_<skill> (1)                               128x48, tiles horizontally
-  bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs)
+  bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages)
   player_fight_<style>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
-All frames are 48x48. Frame count = strip width / strip height (backgrounds are a single frame of any width).
+All frames are 48x48 except the steer clips (70x70, the scene in the bottom 48 rows). Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
 Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat]   (artgen.py build also runs this)
 """
@@ -623,6 +624,32 @@ def boat_clips(node_id):
     return clips
 
 
+# Skipper voyages: you're aboard your own skiff at the tiller. The worker clip ("<who>_steer", SW x SW frames) is the
+# whole boat with its helmsman; the node's own clips are just the water at the bow (WorkScene.cs: NodeDef.SceneVerb).
+NODE_VERBS = {"sail_coastal_run": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer"}
+SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (WorkScene.LaneUnits)
+BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
+
+
+def bow_clips(node_id):
+    """A steered voyage's target: a ripple at the bow; a finished trip throws spray as the gust drives her on."""
+    foam = [(190, 225, 240, 220), (255, 255, 255, 230)]
+    idle = []
+    for k in range(4):
+        f = frame()
+        d = ImageDraw.Draw(f)
+        x, y = BOW
+        d.line([(x - 6 + k % 2, y + 8), (x - 2 + k % 2, y + 8)], fill=foam[1])
+        d.line([(x - 1, y + 9 - (k % 2)), (x + 3, y + 9 - (k % 2))], fill=foam[0])
+        idle.append(f)
+    hit = []
+    for i in range(4):
+        f = frame()
+        burst(f, BOW[0], BOW[1] + 4, i + 1, foam, n=10, speed=2.2, grav=0.45, size=1, seed=9)
+        hit.append(f)
+    return {"idle": idle, "hit": hit}
+
+
 def target_clips(skill, node_id):
     """Every clip for one node of a skill's work scene."""
     if skill == "woodcutting":
@@ -646,6 +673,8 @@ def target_clips(skill, node_id):
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "sailing":
+        if node_id in NODE_VERBS:
+            return bow_clips(node_id)
         return crew_clips(node_id) if node_id in CREW_RIGS else boat_clips(node_id)
     raise KeyError(skill)
 
@@ -830,7 +859,105 @@ VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "ste
 SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail"}
 
 
+def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
+    """Aboard your skiff (bow right), at the tiller in the stern: an SW x SW frame, the scene in its bottom 48 rows.
+    fill: the sail, 0 luffing .. 1 full. tiller: -1..1 sweep (side on, the tiller foreshortens and the rudder swings).
+    pitch: bow up in px. surge: px forward (the gust). The tier's compass hangs at the belt."""
+    look = LOOKS[who]
+    hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
+    steel = hexc(AXE_METALS[metal])
+    wood, darkwood, hull, trim = hexc("#7a5130"), hexc("#5a3b1f"), hexc("#7a5130"), hexc("#c9a13a")
+    sail, pennant, rope = hexc("#efe8da"), hexc("#3f8fa8"), hexc("#d9c79a")
+    top = SW - F  # the scene starts this far down the frame
+
+    def draw(c):
+        def p(x, y):  # scene px -> canvas, with the boat pitched about its middle
+            return ((x + surge) / SW, (y - pitch * (x - 36) / 30 + bob + top) / SW)
+
+        def poly(pts, col):
+            c.poly([p(*q) for q in pts], col)
+
+        def line(pts, col, w=1):
+            c.line([p(*q) for q in pts], col, w / SW)
+
+        def circle(x, y, r, col):
+            cx, cy = p(x, y)
+            c.circle(cx, cy, r / SW, col)
+
+        mast, boom = 46, 26
+        clew = mast - (10 + 7 * fill)
+        belly = 2 + 3 * fill
+        # mainsail aft of the mast, jib forward, pennant streaming aft
+        poly([(mast - 1, 3), (mast - 1, boom - 1), (clew, boom - 1), (clew - belly * 0.4, 14)], sail)
+        poly([(mast - 1, 3), (mast - 1, boom - 1), (mast - 5, boom - 1)], shade(sail, 0.82))
+        line([(mast - 2, 10), (clew + 1, boom - 3)], shade(sail, 0.85))
+        poly([(mast + 1, 5), (64, 27), (mast + 3, 27), (mast + 6 + 3 * fill, 16)], shade(sail, 0.95))
+        line([(mast + 1, 3), (64, 27)], hexc("#3a2a1a"))  # forestay
+        line([(mast, 31), (mast, 1)], darkwood, 2)
+        poly([(mast, 1), (mast - 7, 2 + flag % 2), (mast, 4)], pennant)
+        line([(mast, boom), (clew - 1, boom)], wood, 2)
+        # the helmsman, seated facing the bow; mainsheet from the boom end to the front hand
+        tx, ty = 19 - 4 * abs(tiller), 28 + tiller * 2.5
+        hand = (30, 24)
+        line([(clew + 1, boom), hand], rope)
+        x0 = 17 + lean
+        poly([(x0, 32), (x0 + 2, 20), (x0 + 10, 20), (x0 + 11, 32)], cloth)
+        poly([(x0 + 6, 20), (x0 + 10, 20), (x0 + 11, 32), (x0 + 6, 32)], shade(cloth, 0.75))
+        line([(x0 + 1, 28), (x0 + 11, 28)], hexc("#5a3b1f"), 2)  # belt
+        circle(x0 + 3, 29, 1.4, steel)  # compass
+        hx, hy = x0 + 6 + lean * 0.3, 15
+        circle(hx, hy, 5, skin)
+        if look["helmet"]:
+            poly([(hx - 5, hy), (hx - 4, hy - 4), (hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1)], hat)
+            poly([(hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1), (hx + 2, hy - 1)], shade(hat, 0.75))
+        else:  # cap with a brim
+            poly([(hx - 5, hy - 1), (hx - 4, hy - 4), (hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1)], hat)
+            line([(hx - 5, hy - 1), (hx + 7, hy - 1)], shade(hat, 0.75), 1.4)
+        circle(hx + 3, hy + 1, 0.7, (20, 14, 10, 255))
+        for (sx, sy), end, sleeve in (((x0 + 3, 23), (tx, ty), 0.85), ((x0 + 8, 23), hand, 0.9)):
+            line([(sx, sy), end], shade(cloth, sleeve), 3)
+            line([((sx + end[0]) / 2, (sy + end[1]) / 2), end], skin, 2)
+        circle(hand[0], hand[1], 1.3, skin)
+        # hull, bow on the right
+        poly([(7, 31), (67, 25), (60, 41), (12, 42)], shade(hull, 0.7))
+        poly([(8, 32), (66, 26), (59, 40), (13, 41)], hull)
+        line([(8, 32.5), (65, 27)], trim, 1.4)
+        line([(15, 36), (58, 34)], shade(hull, 0.82))
+        # rudder off the transom (its blade swings with the tiller) and the tiller over the gunwale
+        sw = tiller * 2.5
+        poly([(3, 30), (7, 31), (7, 45), (1 - sw, 44)], darkwood)
+        line([(4, 31), (4 - sw * 0.6, 43)], shade(darkwood, 1.4))
+        line([(4, 29), (tx, ty)], hexc("#c99a5c"), 2)
+        circle(tx, ty, 1.3, skin)
+
+    img = artgen.render(draw, artgen.Style("steer", SW, 1, 1, False))
+    if wake:  # white water trailing the stern
+        d = ImageDraw.Draw(img)
+        for k in range(min(wake, 3)):
+            x = -2 - k * 5 + surge + (wake % 2) * 2
+            if x >= 0:
+                d.line([(x, top + 41 + k % 2), (x + 2, top + 41 + k % 2)], fill=(235, 245, 250, 210 - k * 50))
+    return img
+
+
+# Steering's 7 frames mean what every verb's do (ready, raise, raise, high, swing, impact, recover): read the wind,
+# lean on the tiller, trim in, hold, bear away, the gust (surge, bow up), settle.
+STEER_POSES = (dict(fill=0.3, tiller=0.0, pitch=0, lean=0), dict(fill=0.45, tiller=0.4, pitch=1, lean=1),
+               dict(fill=0.6, tiller=0.8, pitch=1, lean=1), dict(fill=0.7, tiller=1.0, pitch=2, lean=2),
+               dict(fill=0.85, tiller=0.5, pitch=1, lean=1), dict(fill=1.0, tiller=-0.3, pitch=3, lean=-1, surge=2, wake=3),
+               dict(fill=0.8, tiller=0.0, pitch=1, lean=0, surge=1, wake=2))
+
+
+def steer_clips(who="player", metal=None):
+    return {
+        "steer": [steer_pose(who, metal, flag=i, **dict(dict(wake=1), **s)) for i, s in enumerate(STEER_POSES)],
+        "steer_idle": [steer_pose(who, metal, fill=0.3, tiller=0.15 * b, bob=b, flag=b, wake=1) for b in (0, 1)],
+    }
+
+
 def player_clips(who="player", metal=None, verb="chop"):
+    if verb == "steer":
+        return steer_clips(who, metal)
     idle = VERB_IDLE[verb]
     return {
         verb: [render48(player_pose(a, 0, who, metal, verb)) for a in VERB_POSES[verb]],
@@ -1688,7 +1815,50 @@ def background_deck(sky, sea, rail, cap, plank, prop):
     return draw
 
 
-# Nodes whose scene isn't the skill's (WorkScene loads bg_<node> first): the crew jobs are aboard their ship.
+def background_voyage(kind):
+    """Out on open water in your own skiff (Sailing's Skipper voyages), seamless left-right.
+    kind: coastal (cliffs, a rock in the shallows), island (islets with palms), river (green banks, reeds)."""
+    def draw(w=128, h=48):
+        img = Image.new("RGBA", (w, h))
+        sky = {"coastal": ["#3a5a8a", "#5a7aa8", "#8aa8c8", "#c8d8e0"], "island": ["#2a7ab0", "#4a9ac8", "#7ab8d8", "#bfe0e8"],
+               "river": ["#4a6a9a", "#6a8ab8", "#9ab8d0", "#d0dcd8"]}[kind]
+        d = _sky(img, sky)
+        sea, light, deep = {"coastal": ("#2f6a92", "#4a88b0", "#245a80"), "island": ("#2a9aa8", "#5ac0c8", "#1f8090"),
+                            "river": ("#3a6a62", "#5a8a7a", "#2f5a52")}[kind]
+        d.rectangle([0, 22, w, h], fill=hexc(sea))
+        if kind == "coastal":
+            for x in (4, 50, 92):
+                d.polygon([(x, 22), (x + 6, 12), (x + 14, 10), (x + 22, 14), (x + 28, 22)], fill=hexc("#6a6a72"))
+                d.polygon([(x + 14, 10), (x + 22, 14), (x + 28, 22), (x + 16, 22)], fill=hexc("#55555e"))
+                d.line([(x + 6, 12), (x + 14, 10)], fill=hexc("#5f9a43"))
+        elif kind == "island":
+            for x in (8, 72):
+                d.ellipse([x, 18, x + 26, 25], fill=hexc("#d9c38a"))
+                d.ellipse([x + 4, 15, x + 22, 22], fill=hexc("#4f8a3a"))
+                d.line([(x + 18, 20), (x + 20, 9)], fill=hexc("#7a5130"))
+                for dx in (-4, 4, 0):
+                    d.line([(x + 20, 9), (x + 20 + dx, 12)], fill=hexc("#4f8a3a"))
+        else:
+            d.rectangle([0, 16, w, 22], fill=hexc("#4f7a3a"))
+            for x in range(-8, w, 16):
+                d.ellipse([x, 10, x + 14, 20], fill=hexc("#3f6a32"))
+            d.rectangle([0, 21, w, 22], fill=hexc("#8a7a5a"))
+        for y, c in ((25, light), (29, light), (33, deep), (38, light), (43, deep)):
+            for x in range((y * 7) % 16, w, 16):
+                d.line([(x, y), (x + (3 if y < 35 else 5), y)], fill=hexc(c))
+        if kind == "coastal":  # a rock in the shallows
+            d.ellipse([100, 40, 114, 48], fill=hexc("#5a5550"))
+            d.ellipse([103, 40, 110, 44], fill=hexc("#8a8580"))
+        elif kind == "river":  # reeds at the near bank
+            for x in (6, 30, 54, 100, 120):
+                d.line([(x, 48), (x + 1, 38)], fill=hexc("#7a9a4a"))
+                d.rectangle([x, 36, x + 1, 39], fill=hexc("#7a5130"))
+        return img
+    return draw
+
+
+# Nodes whose scene isn't the skill's (WorkScene loads bg_<node> first): the crew jobs are aboard their ship, the
+# Skipper voyages out on open water.
 NODE_BACKGROUNDS = {
     "crew_ferry": background_deck(["#5a8ac8", "#6a9ad0", "#8ab4dc", "#a8c8e4"], ["#2f6f9a", "#d8ecf4", "#4a8ab4"],
                                   "#e8e4dc", "#c2384a", "#c8a878", "ring"),
@@ -1696,6 +1866,9 @@ NODE_BACKGROUNDS = {
                                          "#7a6a5a", "#5a4a3a", "#9a8a72", "net"),
     "crew_merchant_ship": background_deck(["#2a3a5a", "#4a4a6a", "#8a5a62", "#d08a5a"], ["#2a5a80", "#e8b07a", "#4a80a8"],
                                           "#6b4426", "#3e2a1a", "#a07a4e", "rope"),
+    "sail_coastal_run": background_voyage("coastal"),
+    "sail_island_hop": background_voyage("island"),
+    "sail_river_trade": background_voyage("river"),
 }
 
 
@@ -1710,9 +1883,10 @@ BACKGROUNDS = {
 # ---------------------------------------------------------------- output
 
 def strip(frames):
-    s = Image.new("RGBA", (F * len(frames), F), (0, 0, 0, 0))
+    n = frames[0].height  # square frames: 48, or SW for a whole-boat clip
+    s = Image.new("RGBA", (n * len(frames), n), (0, 0, 0, 0))
     for i, f in enumerate(frames):
-        s.alpha_composite(f, (i * F, 0))
+        s.alpha_composite(f, (i * n, 0))
     return s
 
 
@@ -1727,12 +1901,13 @@ def build():
             for name, frames in target_clips(skill, node_id).items():
                 strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (node_id, name)))
                 n += 1
-        verb = SKILL_VERB[skill]
-        for who in LOOKS:
-            for metal in AXE_METALS:
-                for name, frames in player_clips(who, metal, verb).items():
-                    strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
-                    n += 1
+        verbs = [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS))
+        for verb in verbs:
+            for who in LOOKS:
+                for metal in AXE_METALS:
+                    for name, frames in player_clips(who, metal, verb).items():
+                        strip(frames).save(os.path.join(ANIM, worker_clip_name(who, name, metal) + ".png"))
+                        n += 1
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))

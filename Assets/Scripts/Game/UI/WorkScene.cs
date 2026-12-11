@@ -76,7 +76,7 @@ namespace Rovlem.Unity.UI
         bool petShown;
 
         NodeDef node;
-        string material = "?";
+        string material = "?", laneVerb;
         int hits, sessionLogs;
         long captionStamp;
         readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
@@ -179,8 +179,10 @@ namespace Rovlem.Unity.UI
         void SyncLanes(SkillBoosts b)
         {
             string mat = b.Tool != null ? b.Tool.Material : null;
-            if (lanes.Count == b.Workers && mat == material) return;
+            string v = SceneVerb();
+            if (lanes.Count == b.Workers && mat == material && v == laneVerb) return;
             material = mat;
+            laneVerb = v;
             while (lanes.Count > b.Workers) { lanes[lanes.Count - 1].Root.RemoveFromHierarchy(); lanes.RemoveAt(lanes.Count - 1); }
             while (lanes.Count < b.Workers)
             {
@@ -192,10 +194,23 @@ namespace Rovlem.Unity.UI
             }
             foreach (var l in lanes)
             {
-                l.Chop = WorkerClip(l.Who, verb);
-                l.Idle = WorkerClip(l.Who, verb + "_idle");
+                l.Chop = WorkerClip(l.Who, v);
+                l.Idle = WorkerClip(l.Who, v + "_idle");
+                // A whole-boat clip (Sailing's "steer") has bigger frames: the worker grows to fill the lane and
+                // the target stays TREE_OFFSET in, on top (the bow's spray).
+                int px = (l.Chop != null ? l.Chop.Size : 48) * l.Scale;
+                l.Worker.style.width = px;
+                l.Worker.style.height = px;
+                l.Tree.style.marginLeft = (48 - 26) * l.Scale - px;
             }
             PlaceLanes();
+        }
+
+        /// <summary>The shown node's own scene verb (NodeDef.SceneVerb) when its clips exist, else the skill's.</summary>
+        string SceneVerb()
+        {
+            string v = node != null ? node.SceneVerb : null;
+            return v != null && Clip.Load("player_" + v) != null ? v : verb;
         }
 
         /// <summary>
@@ -460,7 +475,8 @@ namespace Rovlem.Unity.UI
             if (!Available) return;
             float dt = Time.unscaledDeltaTime;
             var active = ActiveNode();
-            SyncLanes(game.Boosts(skill.Id));
+            var boosts = game.Boosts(skill.Id);
+            SyncLanes(boosts);
             SyncPet();
             TickPet(dt);
             // The foreman runs the crew while you're elsewhere (needs a hired worker to swing and the clips).
@@ -478,6 +494,7 @@ namespace Rovlem.Unity.UI
                 SetBackground(nodeBg != null ? nodeBg : skillBg); // not ??: Unity's null check
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
+                SyncLanes(boosts); // the node may have its own scene verb
             }
 
             int n = lanes.Count;
