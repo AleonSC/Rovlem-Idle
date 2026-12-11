@@ -15,7 +15,8 @@ namespace Rovlem.Unity.UI
     /// </summary>
     public sealed class AwayReport
     {
-        public readonly VisualElement Root, Header;
+        /// <summary>Root: the frame (size classes go here) holding the drop shadow and <see cref="Panel"/>, the card.</summary>
+        public readonly VisualElement Root, Panel, Header;
         public readonly VisualElement Body;
         public readonly Button Collect;
         readonly GameRunner runner;
@@ -32,7 +33,11 @@ namespace Rovlem.Unity.UI
             this.live = live;
             leave = collect;
             Root = Ui.Div(classes);
-            Root.AddToClassList("away");
+            Root.AddToClassList("away-frame");
+            // UI Toolkit has no box-shadow: a 9-sliced soft shadow sprite sits behind the card, outside its clip.
+            Root.Add(Ui.Div("away-shadow"));
+            Panel = Ui.Div("card", "away");
+            Root.Add(Panel);
 
             Header = Ui.Div("away-header");
             title = Ui.Text("", "away-title");
@@ -44,18 +49,18 @@ namespace Rovlem.Unity.UI
             Header.Add(title);
             Header.Add(subtitle);
             Header.Add(pill);
-            Root.Add(Header);
+            Panel.Add(Header);
 
             // A long report scrolls (Carousel sized to its content) once the panel hits its max-height; Collect stays.
             scroll = new Carousel("away-scroll") { FitContent = true };
             Body = scroll.Content;
             Body.AddToClassList("away-body");
-            Root.Add(scroll);
+            Panel.Add(scroll);
 
             footer = Ui.Div("away-footer");
             Collect = Ui.Btn("Collect", collect, "btn-primary", "away-collect");
             footer.Add(Collect);
-            Root.Add(footer);
+            Panel.Add(footer);
         }
 
         public int SectionCount { get { return Body.childCount; } }
@@ -107,7 +112,7 @@ namespace Rovlem.Unity.UI
             AddTo(left, Action(r, game));
             AddTo(left, Foremen(r, game));
             var right = Ui.Div("away-col");
-            AddTo(right, Loot(r, c));
+            AddTo(right, Loot(r, c, left.childCount > 0));
             AddTo(right, Extras(r));
             var cols = Ui.Div("away-sec", "away-cols");
             if (left.childCount > 0) cols.Add(left);
@@ -283,10 +288,14 @@ namespace Rovlem.Unity.UI
                 col.Add(Ui.Text(Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips") + Where(c, r, kv.Key), "away-dim"));
                 row.Add(col);
 
+                // One item: a named chip on the right (as in the mockup). Several: chips under the text, so the name
+                // and place keep their width.
                 Dictionary<string, long> items;
                 if (r.ForemanItems.TryGetValue(kv.Key, out items))
                 {
-                    var chips = Ui.Div("away-chips");
+                    int n = 0;
+                    foreach (var it in items) if (it.Value > 0) n++;
+                    var chips = Ui.Div("away-chips", n > 1 ? "under" : "beside");
                     foreach (var it in items)
                     {
                         if (it.Value <= 0) continue;
@@ -294,9 +303,11 @@ namespace Rovlem.Unity.UI
                         var chip = Ui.Div("away-chip");
                         chip.Add(ItemIcon.Plain(item, it.Key, "icon-small"));
                         chip.Add(Ui.Text("+" + Count(it.Value), "away-chip-count"));
+                        if (n == 1) chip.Add(Ui.Text(item != null ? item.Name : it.Key, "away-chip-text"));
                         chips.Add(chip);
                     }
-                    if (chips.childCount > 0) row.Add(chips);
+                    if (n > 1) col.Add(chips);
+                    else if (n == 1) row.Add(chips);
                 }
                 card.Add(row);
             }
@@ -320,17 +331,21 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Net bank change: gains (biggest first), then what was used up, in red.</summary>
-        VisualElement Loot(OfflineReport r, GameContent c)
+        VisualElement Loot(OfflineReport r, GameContent c, bool twoCols)
         {
             if (r.Items.Count == 0) return null;
             var list = new List<KeyValuePair<string, long>>(r.Items);
             list.Sort((a, b) => (a.Value < 0) != (b.Value < 0) ? (a.Value < 0 ? 1 : -1) : Math.Abs(b.Value).CompareTo(Math.Abs(a.Value)));
             var block = Ui.Div("away-block");
             block.Add(Section("Loot", list.Count == 1 ? "1 item" : list.Count + " items"));
+            // Rows built here (not a wrapping flex box: Yoga resolves % widths in a wrap late and stacks them).
+            int perRow = twoCols ? 2 : 3;
             var grid = Ui.Div("away-loot");
+            VisualElement line = null;
             foreach (var kv in list)
             {
                 if (kv.Value == 0) continue;
+                if (line == null || line.childCount == perRow) { line = Ui.Div("away-loot-row"); grid.Add(line); }
                 var item = c.Item(kv.Key);
                 var tile = Ui.Div("away-tile", kv.Value < 0 ? "used" : "gained");
                 tile.Add(live ? ItemIcon.Make(item, kv.Key, "icon-small") : ItemIcon.Plain(item, kv.Key, "icon-small"));
@@ -341,10 +356,9 @@ namespace Rovlem.Unity.UI
                     ? WikiLinks.Make(Ui.Text(n, "away-tile-name"), WikiKind.Item, item.Id, leave)
                     : Ui.Text(n, "away-tile-name"));
                 tile.Add(col);
-                var slot = Ui.Div("away-tile-slot"); // its width sets the columns, its padding the gap
-                slot.Add(tile);
-                grid.Add(slot);
+                line.Add(tile);
             }
+            if (line != null) while (line.childCount < perRow) line.Add(Ui.Div("away-tile", "away-tile-gap")); // keep widths even
             block.Add(grid);
             return block;
         }

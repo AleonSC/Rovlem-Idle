@@ -409,6 +409,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--panel); border-width: 3px; border-color: var(--gold);
 }
 .door-seal-sprite { width: 84px; height: 84px; }
+/* Soft round shadow (ArtGen shadow_round: hollow, circle inset 24/160), its circle on the seal's outer edge. */
+.door-seal-shadow { position: absolute; left: -27px; top: -27px; width: 160px; height: 160px; background-image: resource("Art/Ui/shadow_round"); }
 .door-info { position: absolute; left: 0; right: 0; top: 9%; bottom: 3%; margin-top: 56px; align-items: center; }
 .door-bar { height: 4px; flex-shrink: 0; background-color: var(--bg-deep); }
 .door-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
@@ -1271,11 +1273,19 @@ Label { padding: 0; margin: 0; white-space: normal; }
 
 /* ---------------- Away report ("Welcome back": AwayReport.cs, in the modal and on the keep doors) ---------------- */
 
-.away { padding: 0; overflow: hidden; border-color: var(--gold-dark); max-width: 94%; width: 560px; }
-.away.away-wide { width: 880px; }
+/* The frame takes the size and holds the shadow; the card inside clips. Colours step down in: panel (darkest
+   surface) > cards (panel-2) > tiles, chips and wells (well). */
+.away-frame { width: 560px; max-width: 94%; }
+.away-frame.away-wide { width: 880px; }
 .away-modal { max-height: 92%; }
 .away-doors { max-height: 100%; }
-.away-header { flex-shrink: 0; align-items: center; padding: 20px 24px 16px 24px; background-color: var(--panel); border-bottom-width: 1px; border-color: var(--border); }
+.away-shadow {
+    position: absolute; left: -24px; right: -24px; top: -18px; bottom: -30px;
+    background-image: resource("Art/Ui/shadow_soft");
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
+}
+.card.away { flex-shrink: 1; min-height: 0; padding: 0; overflow: hidden; background-color: var(--panel); border-color: var(--gold-dark); }
+.away-header { flex-shrink: 0; align-items: center; padding: 20px 24px 16px 24px; background-color: var(--panel-2); border-bottom-width: 1px; border-color: var(--border); }
 .away-doors .away-header { padding-top: 64px; }
 .away-title { font-size: 26px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
 .away-subtitle { font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; margin-top: 4px; white-space: normal; }
@@ -1288,7 +1298,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .away-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 .away-empty .away-scroll { display: none; }
 .away-body { padding: 16px 24px 2px 24px; }
-.away-footer { flex-shrink: 0; align-items: center; padding: 12px 24px; border-top-width: 1px; border-color: var(--border); background-color: var(--panel); }
+.away-footer { flex-shrink: 0; align-items: center; padding: 12px 24px; border-top-width: 1px; border-color: var(--border); background-color: var(--well); }
 .btn.away-collect { width: 220px; height: 44px; margin: 0; font-size: 16px; letter-spacing: 3px; }
 
 .away-sec { margin-bottom: 14px; }
@@ -1307,7 +1317,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .away-name { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .away-dim { font-size: 12px; color: var(--text-dim); white-space: normal; }
 
-.away-alert { flex-direction: row; align-items: center; padding: 10px 12px; border-width: 1px; border-radius: 8px; border-color: var(--border); background-color: var(--panel); }
+.away-alert { flex-direction: row; align-items: center; padding: 10px 12px; border-width: 1px; border-radius: 8px; border-color: var(--border); background-color: var(--panel-2); }
 .away-reaper .away-icon { width: 48px; height: 48px; }
 .away-reaper-line { font-size: 15px; -unity-font-style: italic; color: var(--reaper); white-space: normal; }
 
@@ -1345,7 +1355,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .away-section-title { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); }
 .away-section-note { font-size: 11px; color: var(--text-dim); margin-left: 8px; }
 .away-section-rule { flex-grow: 1; height: 1px; margin-left: 8px; background-color: var(--border-dark); }
-.away-card { padding: 10px 12px; background-color: var(--panel); border-width: 1px; border-color: var(--border); border-radius: 8px; }
+.away-card { padding: 10px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px; }
 .away-stopped { font-size: 12px; color: var(--danger-light); white-space: normal; margin-top: 2px; }
 .away-status { flex-direction: row; align-items: center; flex-shrink: 0; }
 .away-status-dot { width: 8px; height: 8px; border-radius: 4px; background-color: var(--good); }
@@ -1360,6 +1370,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .away-bar-fill { height: 100%; }
 .away-foreman { margin: 4px 0; }
 .away-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
+.away-chips.beside { flex-shrink: 0; }
+.away-chips.under { justify-content: flex-start; margin: 4px 0 0 -6px; }
 .away-chip {
     flex-direction: row; align-items: center; margin: 2px 0 2px 6px; padding: 2px 10px 2px 4px;
     background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 12px;
@@ -1368,13 +1380,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .away-chip-count { font-size: 13px; -unity-font-style: bold; color: var(--good); margin-left: 4px; }
 .away-chip-text { font-size: 12px; color: var(--text); margin-left: 6px; }
 .away-extras { justify-content: flex-start; margin-left: -6px; }
-.away-loot { flex-direction: row; flex-wrap: wrap; margin-right: -8px; }
-.away-tile-slot { width: 33.3%; padding: 0 8px 8px 0; }
-.away-cols-2 .away-tile-slot { width: 50%; }
+.away-loot-row { flex-direction: row; margin: 0 -8px 8px 0; }
 .away-tile {
-    flex-grow: 1; flex-direction: row; align-items: center; padding: 6px 8px;
+    flex-grow: 1; flex-basis: 0; min-width: 0; flex-direction: row; align-items: center; padding: 6px 8px; margin-right: 8px;
     background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 6px;
 }
+.away-tile-gap { visibility: hidden; }
 .away-tile .away-grow { margin: 0 0 0 8px; }
 .away-tile-count { font-size: 15px; -unity-font-style: bold; color: var(--good); }
 .away-tile.used { border-color: var(--danger); }
@@ -2761,7 +2772,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .reaper-choice-name { color: var(--text); }
 
 
-.portrait .away { width: 94%; }
+.portrait .away-frame { width: 94%; }
 .portrait .away-cols { flex-direction: column; margin: 0 0 14px 0; }
 .portrait .away-col { margin: 0; }
 .portrait .away-totals { flex-wrap: wrap; }

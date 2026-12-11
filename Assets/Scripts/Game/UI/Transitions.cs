@@ -78,6 +78,7 @@ namespace Rovlem.Unity.UI
             Root.Add(doorRight);
 
             seal = Ui.Div("door-seal");
+            seal.Add(Ui.Div("door-seal-shadow"));
             seal.Add(Art.Sprite(Art.Character("player"), 0, "Player", "door-seal-sprite"));
             Root.Add(seal);
 
@@ -87,7 +88,7 @@ namespace Rovlem.Unity.UI
             var bar = Ui.Div("door-bar");
             barFill = Ui.Div("door-bar-fill");
             bar.Add(barFill);
-            report.Root.Insert(report.Root.IndexOf(report.Header) + 1, bar);
+            report.Panel.Insert(report.Panel.IndexOf(report.Header) + 1, bar);
             info.Add(report.Root);
             Root.Add(info);
             // The seal sits on the panel's top edge, so it goes after it.
