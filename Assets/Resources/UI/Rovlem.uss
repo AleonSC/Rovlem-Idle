@@ -491,6 +491,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .nav-carousel > .carousel-track { padding: 0 8px; }
 .nav-carousel > .carousel-fade { -unity-background-image-tint-color: var(--panel); height: 56px; }
 .nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
+/* Foldable sections: click the head (Ui.Fold toggles "open", saved per section). */
+.nav-group-head { flex-direction: row; align-items: center; margin: 16px 0 6px 10px; }
+.nav-group-head .nav-section { margin: 0; }
+.nav-group-head:hover .nav-section, .nav-group-head:hover .nav-group-caret { color: var(--gold-bright); }
+.nav-group-caret { font-size: 10px; color: var(--gold); margin-right: 6px; }
+.nav-group.open .nav-group-caret { rotate: 90deg; }
+.nav-group-body { display: none; }
+.nav-group.open > .nav-group-body { display: flex; }
 .nav-icon { margin-right: 10px; }
 .action-icon { margin-right: 10px; }
 .nav-item {
@@ -2867,7 +2875,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .more-icon { flex-direction: row; align-items: center; justify-content: center; }
 .more-dot { width: 6px; height: 6px; margin: 0 2px; border-radius: 3px; background-color: var(--gold); }
 
-.nav-sheet .nav-section { margin-left: 4px; }
+.nav-sheet .nav-group-head { margin-left: 4px; }
 .nav-grid { flex-direction: row; flex-wrap: wrap; }
 .nav-tile {
     width: 33.3%; align-items: center; padding: 8px 4px; border-radius: 8px;
