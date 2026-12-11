@@ -13,15 +13,17 @@ namespace Rovlem
         /// <summary>The set you wear now (<see cref="GearSets.Combat"/> or a skill id).</summary>
         public string WornGearSet { get { return State.GearSetWorn; } }
 
-        /// <summary>A set's saved loadouts. A set made the first time is a copy of what you wear in loadout 1.</summary>
+        /// <summary>A set's saved loadouts. A new skill set starts empty; a new Combat set (old saves) copies what you
+        /// wear into loadout 1, so a fight never starts empty-handed.</summary>
         public GearSet GearSet(string key)
         {
             GearSet set;
             if (!State.GearSets.TryGetValue(key, out set))
             {
                 set = new GearSet();
-                foreach (var kv in GearSets.WornLoadout(State))
-                    if (Outfits.WrongSet(Content, kv.Value, key) == null) set.Presets[0][kv.Key] = kv.Value;
+                if (key == GearSets.Combat)
+                    foreach (var kv in GearSets.WornLoadout(State))
+                        if (Outfits.WrongSet(Content, kv.Value, key) == null) set.Presets[0][kv.Key] = kv.Value;
                 State.GearSets[key] = set;
             }
             return set;
@@ -190,7 +192,7 @@ namespace Rovlem
 
         /// <summary>Check the sets after loading: a save from before gear sets adopts what you wear as the set of
         /// what you're doing (combat when idle); the worn loadout is made to match what you wear. A skilling outfit
-        /// (or skill gloves) only stays in its own skill's set, and one left in the bank is put in its set.</summary>
+        /// (or skill gloves) only stays in its own skill's set: one anywhere else is dropped (back to the bank if worn).</summary>
         void NormalizeGearSets()
         {
             foreach (var kv in State.GearSets)
@@ -207,14 +209,6 @@ namespace Rovlem
             if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Body), State.GearSetWorn) != null) TakeOff(EquipSlot.Body);
             if (Outfits.WrongSet(Content, Gear.Worn(State, EquipSlot.Gloves), State.GearSetWorn) != null) TakeOff(EquipSlot.Gloves);
             SyncWornLoadout();
-            foreach (var it in Content.ItemList)
-            {
-                string skill = Outfits.SkillOf(it);
-                if (skill == null || State.Bank.Count(it.Id) < 1) continue;
-                bool inSet = false;
-                foreach (var p in GearSet(skill).Presets) if (p.ContainsValue(it.Id)) inSet = true;
-                if (!inSet) PutOutfitInItsSet(it);
-            }
         }
     }
 }

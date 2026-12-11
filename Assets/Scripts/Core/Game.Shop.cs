@@ -101,12 +101,13 @@ namespace Rovlem
         {
             var it = Content.Item(itemId);
             if (it == null || it.Outfit == null) return "Not for sale";
+            if (OutfitsOwned(itemId) > 0) return "You already have one";
             if (!State.Bank.Has(ItemIds.Coins, it.Outfit.Cost)) return "Need " + Util.Format.Compact(it.Outfit.Cost - State.Coins) + " more coins";
             return null;
         }
 
-        /// <summary>Buy a skilling outfit (<see cref="Outfits"/>); it counts as obtained and goes in every loadout of
-        /// its skill's gear set (worn now if you wear that set).</summary>
+        /// <summary>Buy a skilling outfit (<see cref="Outfits"/>) into the bank; it counts as obtained. Nothing is put
+        /// on or saved in a loadout: equip it from the bank or the Gear window.</summary>
         public bool BuyOutfit(string itemId, out string reason)
         {
             reason = CanBuyOutfit(itemId);
@@ -115,16 +116,7 @@ namespace Rovlem
             State.Bank.TryRemove(ItemIds.Coins, it.Outfit.Cost);
             State.Stats.Add(Stat.CoinsSpent, it.Outfit.Cost);
             GainItem(it.Id, 1);
-            PutOutfitInItsSet(it);
             return true;
-        }
-
-        /// <summary>Save an outfit (or skill gloves) in every loadout of its skill's set (the worn one puts it on).</summary>
-        void PutOutfitInItsSet(ItemDef it)
-        {
-            string why;
-            var slot = it.Glove != null ? EquipSlot.Gloves : EquipSlot.Body;
-            for (int p = 0; p < GearSets.PresetCount; p++) SetLoadoutItem(Outfits.SkillOf(it), p, slot, it.Id, out why);
         }
 
         // ---------------- Skill gloves ----------------
@@ -134,12 +126,13 @@ namespace Rovlem
         {
             var it = Content.Item(itemId);
             if (it == null || it.Glove == null) return "Not for sale";
+            if (GlovesOwned(itemId) > 0) return "You already have a pair";
             if (State.Level(it.Glove.SkillId) < Gloves.Level) return "Reach level " + Gloves.Level + " " + Content.Skill(it.Glove.SkillId).Name;
             if (!State.Bank.Has(ItemIds.Coins, it.Glove.Cost)) return "Need " + Util.Format.Compact(it.Glove.Cost - State.Coins) + " more coins";
             return null;
         }
 
-        /// <summary>Buy skill gloves (<see cref="Gloves"/>): into the bank and every loadout of their skill's gear set.</summary>
+        /// <summary>Buy skill gloves (<see cref="Gloves"/>) into the bank (not put on or saved in a loadout).</summary>
         public bool BuyGloves(string itemId, out string reason)
         {
             reason = CanBuyGloves(itemId);
@@ -148,7 +141,6 @@ namespace Rovlem
             State.Bank.TryRemove(ItemIds.Coins, it.Glove.Cost);
             State.Stats.Add(Stat.CoinsSpent, it.Glove.Cost);
             GainItem(it.Id, 1);
-            PutOutfitInItsSet(it);
             return true;
         }
 

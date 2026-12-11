@@ -609,7 +609,8 @@ namespace Rovlem.Unity.UI
         }
 
         // ---------------- Skilling outfit ----------------
-        // One item that fills head, body and legs and adds XP in this skill (Outfits.cs). Bought into the bank.
+        // One item that fills head, body and legs and adds XP in this skill (Outfits.cs). Bought into the bank only:
+        // the player equips it (into this skill's gear set) from the bank or the Gear window.
 
         void BuildOutfit()
         {
@@ -650,14 +651,14 @@ namespace Rovlem.Unity.UI
             outfitBuy.SetEnabled(why == null);
             outfitBuy.EnableInClassList("btn-primary", can);
             outfitBuy.EnableInClassList("btn-secondary", !can);
-            HoverCard.Hint(outfitWrap, why ?? (owned > 0 ? "You already have one" : null));
+            HoverCard.Hint(outfitWrap, why);
         }
 
         void BuyOutfit()
         {
             string why;
             if (!game.BuyOutfit(outfitItem.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
-            toasts.Show(outfitItem.Name + " bought: it goes on whenever you train " + game.Content.Skill(outfitItem.Outfit.SkillId).Name, "toast-level", null, Art.Item(outfitItem.Id));
+            toasts.Show(outfitItem.Name + " bought: it's in your bank. Equip it in your " + game.Content.Skill(outfitItem.Outfit.SkillId).Name + " gear set", "toast-level", null, Art.Item(outfitItem.Id));
             coinsStamp = 0;
         }
 
@@ -682,7 +683,7 @@ namespace Rovlem.Unity.UI
             glovesCard.Add(art);
             var col = Ui.Div("overtime-col");
             col.Add(HoverCard.Attach(Ui.Text(it.Name, "h2"), WikiKind.Item, it.Id));
-            col.Add(Ui.Text(Gloves.Describe(it.Glove) + " while worn. For the gloves slot of your " + skill.Name + " gear set: they go on whenever you train it.", "dim", "small"));
+            col.Add(Ui.Text(Gloves.Describe(it.Glove) + " while worn. Wear them in your " + skill.Name + " gear set and they go on whenever you train it.", "dim", "small"));
             glovesOwned = Ui.Text("", "small", "overtime-left");
             col.Add(glovesOwned);
             glovesCard.Add(col);
@@ -709,14 +710,14 @@ namespace Rovlem.Unity.UI
             glovesBuy.SetEnabled(why == null);
             glovesBuy.EnableInClassList("btn-primary", can);
             glovesBuy.EnableInClassList("btn-secondary", !can);
-            HoverCard.Hint(glovesWrap, why ?? (owned > 0 ? "You already have a pair" : null));
+            HoverCard.Hint(glovesWrap, why);
         }
 
         void BuyGloves()
         {
             string why;
             if (!game.BuyGloves(glovesItem.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
-            toasts.Show(glovesItem.Name + " bought: they go on whenever you train " + game.Content.Skill(glovesItem.Glove.SkillId).Name, "toast-level", null, Art.Item(glovesItem.Id));
+            toasts.Show(glovesItem.Name + " bought: they're in your bank. Equip them in your " + game.Content.Skill(glovesItem.Glove.SkillId).Name + " gear set", "toast-level", null, Art.Item(glovesItem.Id));
             coinsStamp = 0;
         }
 
