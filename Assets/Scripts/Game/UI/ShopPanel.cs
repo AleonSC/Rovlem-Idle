@@ -365,7 +365,7 @@ namespace Rovlem.Unity.UI
             foreach (var m in matLabels)
             {
                 long own = st.Bank.Count(m.ItemId);
-                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need) + " " + game.Content.ItemName(m.ItemId));
+                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need) + " " + Format.Plural(game.Content.ItemName(m.ItemId), m.Need));
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }

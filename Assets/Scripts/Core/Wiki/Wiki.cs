@@ -954,7 +954,7 @@ namespace Rovlem
             foreach (var m in u.Materials)
             {
                 long own = st.Bank.Count(m.ItemId);
-                o.Add("Also costs", Format.Whole(m.Count) + " " + ItemName(m.ItemId) + "  (you have " + Format.Compact(own) + ")",
+                o.Add("Also costs", Format.Whole(m.Count) + " " + Format.Plural(ItemName(m.ItemId), m.Count) + "  (you have " + Format.Compact(own) + ")",
                     Find(WikiKind.Item, m.ItemId), lvl > 0 ? 0 : own >= m.Count ? ToneGood : ToneBad);
             }
             if (u.MaxLevel > 1)

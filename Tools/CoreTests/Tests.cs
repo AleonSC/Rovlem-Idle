@@ -1835,7 +1835,8 @@ static class Tests
         string why;
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
-        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bar", "tools need bars too: " + why);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bars", "tools need bars too: " + why);
+        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
         g.State.Bank.Add("bar_bronze", 12);
         g.State.Bank.Add("bar_iron", 25);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
@@ -3127,11 +3128,15 @@ static class Tests
             Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Hitpoints } });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
+        var badMat = c2.AddUpgrade(new UpgradeDef { Id = "bad_mats", Name = "Bad", Description = "b", SkillId = "woodcutting", BaseCost = 1, MaxLevel = 1 });
+        badMat.Materials.Add(new ItemStack("no_such_bar", 5));
+        badMat.Materials.Add(new ItemStack("bar_iron", 0));
         c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
         c2.AddTalent(new TalentDef { Id = "cooking_fast", SkillId = "cooking", Name = "", Value = 0 });
         c2.AddTalent(new TalentDef { Id = "melee_twin", SkillId = SkillIds.Melee, Name = "Twin", Value = 0.01, Row = 0, Col = 0, Requires = "melee_nope" });
         errors = string.Join("\n", c2.Validate().ToArray());
         foreach (var want in new[] {
+            "bad_mats: material no_such_bar must be a real item", "bad_mats: material bar_iron must be a real item",
             "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour's SkillId is the combat style", "str_plate: armour needs a defence bonus",
             "cooking_fast: talent needs a name", "cooking_fast: talents belong to a combat style", "cooking_fast: talent needs a Value",
             "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",

@@ -56,7 +56,7 @@ namespace Rovlem
             foreach (var m in u.Materials)
             {
                 long have = State.Bank.Count(m.ItemId);
-                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
+                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Util.Format.Plural(Content.ItemName(m.ItemId), m.Count - have);
             }
             return null;
         }
