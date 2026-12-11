@@ -97,6 +97,6 @@ namespace Rovlem
         /// counted). Overtime runs down at the same share while only the foreman uses it.</summary>
         public const double ForemanRate = 0.25;
         public const long ForemanCost = 50000;
-        public const int ForemanLevel = 15;
+        public const int ForemanLevel = Ranks.MasterLevel;
     }
 }

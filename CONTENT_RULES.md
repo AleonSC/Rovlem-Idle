@@ -96,13 +96,14 @@ pass. Finish the content instead.
   `NodeDef` like `Theft`, and add tests.
 
 ## Ranks (every trade's career: Apprentice, Practitioner, Master)
-Every gathering and processing skill is a career (`Core/Skills/Ranks.cs`): **Apprentice** (learn: levels 1-19),
-**Practitioner** (do: level 20 + a workplace), **Master** (direct: level 40 + a 25K guild fee; hires workers and the
-foreman). Combat skills have none.
-- [ ] A new skill calls `ContentDb.Career(c, skill, practitionerWorkplace, learn, do, direct[, masterWorkplace])`
+Every gathering and processing skill is a career (`Core/Skills/Ranks.cs`): **Apprentice** (learn: levels 1-39),
+**Practitioner** (do: level 40 + a workplace), **Master** (direct: level 60 + a 25K guild fee; hires workers and the
+foreman). Combat skills have none. A skill that isn't a trade can pass its own three names (`names`, e.g. Thieving's
+Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, never the default names.
+- [ ] A new skill calls `ContentDb.Career(c, skill, practitionerWorkplace, learn, do, direct[, masterWorkplace, names])`
       in `Careers(...)`. The workplace is a new Misc item made by **another** skill's recipe (Crafting "Workplaces"
       or a Smithing metal group, `ContentDb.Workplaces`); claiming the rank uses it up (`Validate()` checks).
-- [ ] A new node of level 20+ gets `Rank = 1` automatically when added before `Careers(...)`; a node added later
+- [ ] A new node of level 40+ gets `Rank = 1` automatically when added before `Careers(...)`; a node added later
       must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
 - [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
       `Ranks.NodeLock`, never `LevelRequired` alone.
