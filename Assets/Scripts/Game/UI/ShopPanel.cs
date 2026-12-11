@@ -886,7 +886,6 @@ namespace Rovlem.Unity.UI
         {
             if (!sellDirty) return;
             sellDirty = false;
-            long total = game.BankValue();
             SortedSellStacks();
             sellRows.Begin();
             liveRows.Clear();
@@ -916,8 +915,7 @@ namespace Rovlem.Unity.UI
             for (int i = 0; inOrder && i < sellOrder.Count; i++) inOrder = sellList[i] == sellOrder[i];
             if (!inOrder) foreach (var e in sellOrder) e.BringToFront();
             Ui.SetText(sellSummary, sellRows.Count == 0
-                ? "Nothing to sell yet. Gather something first."
-                : sellRows.Count + " items  ·  everything is worth " + Format.Compact(total) + " coins");
+                ? "Nothing to sell yet. Gather something first." : "");
             UpdateSellAll();
         }
 
