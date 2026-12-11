@@ -219,39 +219,151 @@ def rock_clips(rock_id):
     return clips
 
 
+# Fishing spots are drawn ON the water where the line lands (not the node's icon sprite): rings, a float and the catch's
+# shadow under it, plus one detail per spot. spot -> (shadow colour, detail, detail colour). Details: cage (a shrimping
+# cage under a buoy, hauled up on a catch), bubbles, glints, school, big, post, foam, lure.
+SPOTS = {
+    "spot_shrimp": ("#c98a6a", "cage", None),
+    "spot_perch": ("#4a5a2a", "bubbles", "#d8f0ff"),
+    "spot_trout": ("#3a4a3a", None, None),
+    "spot_mackerel": ("#2a4a6a", "school", None),
+    "spot_salmon": ("#6a7078", "bubbles", "#e8f4fa"),
+    "spot_glimmerfin": ("#4fb0c8", "glints", "#fff6c0"),
+    "spot_sturgeon": ("#2e3236", "big", None),
+    "spot_moonray": ("#2a3050", "glints", "#c8d8ff"),
+    "spot_ferry_landing": ("#2a3a4a", "post", None),
+    "spot_sturgeon_falls": ("#3a3a40", "foam", "#f0faff"),
+    "spot_anglerfish": ("#10141c", "lure", "#d8ff9a"),
+    "spot_leviathan_pool": ("#1a1030", "lure", "#e0c0ff"),
+}
+# Where the line meets the water in the spot's frame: the fishing rod's line ends at the player frame's right edge
+# (player_draw, tool "fish"), TREE_OFFSET left of the spot frame.
+BOB = (47 - TREE_OFFSET, 32)
+RIPPLE = (190, 225, 240)
+
+
+def _ring(d, cx, cy, r, a, col=RIPPLE):
+    if a > 0:
+        d.ellipse([cx - r, cy - max(1, r // 3), cx + r, cy + max(1, r // 3)], outline=col + (int(a),))
+
+
+def _float(d, x, y):
+    d.rectangle([x - 1, y - 2, x + 1, y + 1], fill=OUTLINE)
+    d.point((x, y - 1), fill=hexc("#e04a3a"))
+    d.point((x, y), fill=hexc("#f4efe6"))
+
+
+def _buoy(d, x, y):
+    d.rectangle([x - 2, y - 2, x + 2, y + 1], fill=OUTLINE)
+    d.rectangle([x - 1, y - 2, x + 1, y], fill=hexc("#e07a3a"))
+    d.point((x, y - 2), fill=hexc("#f4efe6"))
+
+
+def _cage(f, cx, top, wet, catch=None):
+    """A wooden-framed shrimping cage with net sides and a funnel mouth; under water it's faded and tinted."""
+    c = Image.new("RGBA", (15, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    wood, mesh = hexc("#6b4a2e"), (200, 190, 160, 200)
+    for x in range(2, 14, 3):
+        d.line([(x, 1), (x, 6)], fill=mesh)
+    d.line([(1, 4), (13, 4)], fill=mesh)
+    if catch is not None:
+        c.alpha_composite(catch, (3, 0))
+    d.rectangle([0, 0, 14, 7], outline=wood)
+    d.line([(1, 0), (13, 0)], fill=shade(wood, 1.3))
+    d.ellipse([5, 2, 9, 6], outline=(40, 30, 25, 255))
+    if wet:
+        px = c.load()
+        for y in range(c.height):
+            for x in range(c.width):
+                r, g, b, a = px[x, y]
+                if a:
+                    px[x, y] = ((r + 40) // 3, (g + 90) // 3, (b + 130) // 3, int(a * 0.6))
+    f.alpha_composite(c, (cx - 7, top))
+
+
 def spot_clips(spot_id, catch_item):
-    """Fishing spot: ripples and a bobbing float; a catch is a splash with the fish leaping out."""
-    layer = node_layer(spot_id)
-    fish = item_small(catch_item, 12)
-    water_hi = (190, 225, 240, 200)
-    clips = {}
-    bob = (PIVOT[0] - 2, PIVOT[1] - 9)
-
-    def floaty(f, dy):
-        d = ImageDraw.Draw(f)
-        x, y = bob[0], bob[1] + dy
-        d.rectangle([x - 1, y - 2, x + 1, y + 1], fill=OUTLINE)
-        d.point((x, y - 1), fill=hexc("#e04a3a"))
-        d.point((x, y), fill=hexc("#f4efe6"))
-
+    """Fishing spot on the water: rings round a bobbing float, the catch's shadow circling under it and the spot's
+    detail. A catch is a splash with the fish leaping out and diving back (a cage spot hauls its cage up instead)."""
+    shadow, detail, dcol = SPOTS[spot_id]
+    shadow = hexc(shadow)
+    bx, by = BOB
     idle = []
-    for i in range(4):
-        f = place(layer)
+    for i in range(8):
+        f = frame()
         d = ImageDraw.Draw(f)
-        rr = 2 + i * 2
-        d.ellipse([bob[0] - rr, bob[1] + 1 - rr // 3, bob[0] + rr, bob[1] + 1 + rr // 3], outline=(water_hi[0], water_hi[1], water_hi[2], 200 - i * 45))
-        floaty(f, 1 if i % 2 else 0)
+        ph = i / 8 * 2 * math.pi
+        if detail == "cage":
+            _cage(f, bx, by + 3, True)
+            d.line([(bx, by + 1), (bx, by + 3)], fill=(184, 160, 112, 160))
+        else:
+            fishes = [(0, 0)] if detail != "school" else [(-4, 0), (0, 1), (4, 0)]
+            r = 7 if detail == "big" else 3
+            for k, (ox, oy) in enumerate(fishes):
+                sx = bx + ox + int(round((5 if detail != "school" else 2) * math.sin(ph + k)))
+                d.ellipse([sx - r, by + 1 + oy, sx + r, by + 3 + oy], fill=shadow[:3] + (120,))
+                tail = r + 1 if math.cos(ph + k) > 0 else -r - 1
+                d.point((sx + tail, by + 2 + oy), fill=shadow[:3] + (120,))
+        _ring(d, bx, by + 1, 2 + (i % 4) * 2, 210 - (i % 4) * 50)
+        _ring(d, bx, by + 1, 2 + ((i + 2) % 4) * 2, 140 - ((i + 2) % 4) * 35)
+        if detail == "bubbles" and i % 2 == 0:
+            d.point((bx + 4 + i % 3, by - (i % 4)), fill=hexc(dcol, 200))
+        elif detail == "glints":
+            for k in range(3):
+                a = int(120 + 120 * math.sin(ph + k * 2.4))
+                if a > 0:
+                    d.point((bx - 5 + k * 5, by - 1 - (k + i) % 3), fill=hexc(dcol, a))
+        elif detail == "lure":
+            a = int(150 + 100 * math.sin(ph))
+            d.point((bx - 3, by + 4), fill=hexc(dcol, a))
+            d.point((bx - 3, by + 3), fill=hexc(dcol, a // 3))
+        elif detail == "post":  # mooring post with a rope into the water
+            d.rectangle([bx + 9, by - 8, bx + 11, by + 2], fill=hexc("#4a3220"))
+            d.point((bx + 10, by - 8), fill=hexc("#6b4a2e"))
+            d.line([(bx + 9, by - 5), (bx + 5, by + 1)], fill=hexc("#b8a070"))
+        elif detail == "foam":
+            for k in range(5):
+                d.point((bx - 8 + k * 4 + (i + k) % 2, by - 1 + (i + k) % 2), fill=hexc(dcol, 200))
+        bobbing = 1 if i % 2 else 0
+        (_buoy if detail == "cage" else _float)(d, bx, by + bobbing)
         idle.append(f)
-    clips["idle"] = idle
+
     hit = []
-    arc = ((0, -4), (3, -11), (7, -14), (11, -11), (14, -4))
+    splash = [RIPPLE + (200,), (255, 255, 255, 230)]
+    if detail == "cage":  # hauled up dripping with the catch inside, then lowered back
+        catch = item_small(catch_item, 8)
+        for i, lift in enumerate((3, 9, 14, 15, 14, 9, 4)):
+            f = frame()
+            d = ImageDraw.Draw(f)
+            _ring(d, bx, by + 1, 3 + i * 2, 230 - i * 30, (230, 245, 250))
+            top = by + 3 - lift
+            _cage(f, bx, top, False, catch)
+            d.line([(bx, top), (bx, top - 4)], fill=hexc("#b8a070"))
+            for k in range(3):  # drips
+                yy = top + 8 + ((i * 3 + k * 4) % 7)
+                if yy < by:
+                    d.point((bx - 5 + k * 5, yy), fill=(200, 235, 250, 220))
+            if i in (0, 6):
+                burst(f, bx, by, 2, splash, n=8, speed=2.0, seed=5)
+            hit.append(f)
+        return {"idle": idle, "hit": hit}
+    fish = item_small(catch_item, 12)
+    arc = ((0, 0), (2, -7), (5, -13), (8, -16), (11, -14), (13, -8), (14, -2))
     for i, (ax, ay) in enumerate(arc):
-        f = place(layer)
-        burst(f, bob[0], bob[1], i + 1, [water_hi, (255, 255, 255, 230)], n=8, speed=2.2, seed=5)
-        f.alpha_composite(fish.rotate(-i * 35, resample=Image.NEAREST), (bob[0] - 6 + ax, bob[1] - 6 + ay))
+        f = frame()
+        d = ImageDraw.Draw(f)
+        _ring(d, bx, by + 1, 3 + i * 2, 230 - i * 30, (230, 245, 250))
+        if i < 4:  # splash crown
+            hgt = (3, 5, 3, 1)[i]
+            for dx in (-3, -1, 1, 3):
+                d.line([(bx + dx, by), (bx + dx + dx // 2, by - hgt + abs(dx) // 2)], fill=(235, 248, 255, 230))
+        burst(f, bx, by, i + 1, splash, n=10, speed=2.4, seed=5)
+        if i < 6:
+            f.alpha_composite(fish.rotate(-20 - i * 30, resample=Image.NEAREST), (bx - 6 + ax, by - 8 + ay))
+        else:  # dives back in
+            _ring(d, bx + 14, by + 1, 3, 200, (230, 245, 250))
         hit.append(f)
-    clips["hit"] = hit
-    return clips
+    return {"idle": idle, "hit": hit}
 
 
 def anvil_frame(bar_item, glow=0.0):
@@ -641,7 +753,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
         elif tool == "fish":
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (tx, ty)], wood, 0.03)
             c.line([(hx + ca * 0.10, hy - sa * 0.10), (hx + ca * 0.16, hy - sa * 0.16)], steel, 0.04)  # reel
-            c.line([(tx, ty), (0.79, 0.72)], (225, 225, 215, 200), 0.012)  # line down to the float (spot_clips bob)
+            c.line([(tx, ty), (0.985, 0.66)], (225, 225, 215, 200), 0.012)  # line out to the float (spot_clips BOB)
         elif tool == "forage":  # sickle: short grip, a hooked blade curving forward (the tool tier)
             gx, gy = hx + ca * 0.08, hy - sa * 0.08
             c.line([(hx - ca * 0.02, hy + sa * 0.02), (gx, gy)], wood, 0.045)
@@ -1106,23 +1218,42 @@ def background_mining(w=128, h=48):
 
 
 def background_fishing(w=128, h=48):
-    """Evening lake from a wooden pier."""
+    """Evening lake under a moon: tree-lined far shore, open water that darkens toward you, and the front edge of the
+    pier you stand on (posts and reeds). The spots are drawn on this water (spot_clips)."""
     img = Image.new("RGBA", (w, h))
     d = _sky(img, ["#2b3550", "#3a4260", "#59506a", "#8a6670"])
+    d.ellipse([92, 5, 98, 11], fill=hexc("#f2e6c4"))  # moon
+    d.point((94, 7), fill=hexc("#d8caa4"))
     tau = 2 * math.pi / w
+
+    def shore(x):
+        return int(21 + 2 * math.sin(x * tau * 3) + 1.5 * math.sin(x * tau * 7 + 2))
+
     for x in range(w):  # far shore
-        y = int(24 + 2 * math.sin(x * tau * 3) + 1.5 * math.sin(x * tau * 7 + 2))
-        d.line([(x, y), (x, 29)], fill=hexc("#273240"))
-    d.rectangle([0, 29, w, h], fill=hexc("#2c4a63"))
-    for y, c in ((30, "#4a7090"), (33, "#3b6080"), (37, "#355a78")):
-        for x in range((y * 7) % 9, w, 9):
-            d.line([(x, y), (x + 3, y)], fill=hexc(c))
-    d.rectangle([0, h - 9, w, h - 4], fill=hexc("#6b4a2e"))  # pier planks
+        d.line([(x, shore(x)), (x, 26)], fill=hexc("#273240"))
+    for x in range(3, w, 11):  # tree line
+        y = shore(x)
+        d.polygon([(x - 2, y + 1), (x, y - 4 - x % 3), (x + 2, y + 1)], fill=hexc("#222b38"))
+    for y0, c in ((26, "#3a5c78"), (30, "#2f5470"), (35, "#294a66"), (40, "#23405a")):  # darker toward you
+        d.rectangle([0, y0, w, h], fill=hexc(c))
+    d.line([(0, 26), (w, 26)], fill=hexc("#6a8aa4"))  # shore glint
+    for y, c in ((28, "#5a80a0"), (31, "#4a7090"), (34, "#43688a"), (38, "#3b6080")):
+        for x in range((y * 7) % 11, w, 11):
+            d.line([(x, y), (x + 2 + y % 3, y)], fill=hexc(c))
+    for i, y in enumerate(range(27, 41, 2)):  # moon path
+        x = 95 + (i % 2) * 2 - 2
+        d.line([(x - 1 - i // 3, y), (x + 1 + i // 3, y)], fill=hexc("#e8dcb8", 150 - i * 12))
+    d.rectangle([0, h - 5, w, h], fill=hexc("#6b4a2e"))  # pier front edge
+    d.line([(0, h - 5), (w, h - 5)], fill=hexc("#8a6440"))
     for x in range(0, w, 8):
-        d.line([(x, h - 9), (x, h - 4)], fill=hexc("#4a3220"))
-    d.line([(0, h - 9), (w, h - 9)], fill=hexc("#8a6440"))
-    for x in range(4, w, 32):  # posts in the water
-        d.rectangle([x, h - 4, x + 2, h], fill=hexc("#4a3220"))
+        d.line([(x, h - 4), (x, h)], fill=hexc("#4a3220"))
+    for x in range(14, w, 32):  # posts
+        d.rectangle([x, h - 9, x + 2, h - 5], fill=hexc("#4a3220"))
+        d.point((x + 1, h - 9), fill=hexc("#6b4a2e"))
+    for x in range(60, w, 64):  # reeds
+        for k, hh in enumerate((6, 9, 7)):
+            d.line([(x + k * 2, h - 5), (x + k * 2 + k - 1, h - 5 - hh)], fill=hexc("#3f5a3a"))
+            d.rectangle([x + k * 2 + k - 1, h - 5 - hh, x + k * 2 + k - 1, h - 3 - hh], fill=hexc("#6a4a2a"))
     return img
 
 
