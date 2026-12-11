@@ -1,0 +1,519 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Rovlem;
+using Rovlem.Save;
+using Rovlem.Util;
+
+static partial class Tests
+{
+    static void CookingReaches99()
+    {
+        var sk = content.Skill("cooking");
+        int top = 0, lastHeal = 0;
+        var nodes = new List<NodeDef>(sk.Nodes);
+        nodes.Sort((a, b) => a.LevelRequired.CompareTo(b.LevelRequired));
+        foreach (var n in nodes)
+        {
+            top = Math.Max(top, n.LevelRequired);
+            if (content.Item(n.Outputs[0].ItemId).Stature > 0) continue; // teas: their own ladder (StatureTeas)
+            int heal = content.Item(n.Outputs[0].ItemId).Heal;
+            Check(heal > lastHeal, n.Id + " heals more than the dish before it");
+            lastHeal = heal;
+        }
+        Check(top == XpTable.MaxLevel, "a cooking recipe at level 99: top is " + top);
+        var g = NewGame();
+        g.State.Skill("cooking").Xp = XpTable.XpForLevel(99);
+        g.State.Bank.Add("moonray", 3);
+        g.State.Bank.Add("glowcap", 3);
+        g.State.Bank.Add("sunfruit", 2);
+        string why;
+        Check(g.StartSkill("cooking", "cook_starfeast", out why), "cook a starfeast: " + why);
+        g.Tick(60);
+        Check(g.State.Bank.Count("starfeast") == 2, "two feasts from two sunfruit: " + g.State.Bank.Count("starfeast"));
+        Check(g.State.Bank.Count("moonray") == 1 && g.State.Bank.Count("glowcap") == 1, "one of each input used per feast");
+    }
+
+    static void FishingReaches99()
+    {
+        var lv = new List<int>();
+        foreach (var n in content.Skill("fishing").Nodes) lv.Add(n.LevelRequired);
+        lv.Sort();
+        Check(lv[lv.Count - 1] == XpTable.MaxLevel, "a fishing spot at level 99: top is " + lv[lv.Count - 1]);
+        for (int i = 1; i < lv.Count; i++) Check(lv[i] - lv[i - 1] <= 20, "fishing gap " + lv[i - 1] + " -> " + lv[i]);
+        // Every raw fish has a Cooking recipe.
+        foreach (var n in content.Skill("fishing").Nodes)
+        {
+            string raw = n.Outputs[0].ItemId;
+            bool cooked = false;
+            foreach (var r in content.Skill("cooking").Nodes) if (r.Inputs.Count == 1 && r.Inputs[0].ItemId == raw) cooked = true;
+            Check(cooked, raw + " can be cooked");
+        }
+        var g = NewGame();
+        g.State.Skill("fishing").Xp = XpTable.XpForLevel(99);
+        string why;
+        Check(g.StartSkill("fishing", "spot_leviathan_pool", out why), "fish the leviathan's pool: " + why);
+        g.Tick(95);
+        Check(g.State.Bank.Count("raw_anglerfish") >= 10, "anglerfish in 95s: " + g.State.Bank.Count("raw_anglerfish"));
+    }
+
+    static void MiningReaches99()
+    {
+        var lv = new List<int>();
+        foreach (var n in content.Skill("mining").Nodes) lv.Add(n.LevelRequired);
+        lv.Sort();
+        Check(lv[lv.Count - 1] == XpTable.MaxLevel, "a mining rock at level 99: top is " + lv[lv.Count - 1]);
+        for (int i = 1; i < lv.Count; i++) Check(lv[i] - lv[i - 1] <= 20, "mining gap " + lv[i - 1] + " -> " + lv[i]);
+        // The Fallen Star gives the most starsteel ore a second.
+        var g = NewGame();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
+        string why;
+        Check(g.StartSkill("mining", "rock_fallen_star", out why), "mine the fallen star: " + why);
+        g.Tick(90);
+        long ore = g.State.Bank.Count("ore_starsteel");
+        Check(ore >= 15, "fallen star ore in 90s: " + ore);
+        Check(g.State.Level("mining") == 99, "still level 99");
+    }
+
+    static void Woodcutting()
+    {
+        var g = NewGame();
+        int completions = 0;
+        g.ActionCompleted += i => completions++;
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+        g.Tick(30); // 3s per log
+        Check(completions == 10, "10 chops in 30s, got " + completions);
+        Check(g.State.Bank.Count("log_normal") >= 10, "logs in bank");
+        Check(g.State.Skill("woodcutting").Xp == 100, "100 xp");
+        Check(g.State.Skill("woodcutting").GetMasteryXp("tree_normal") > 0, "mastery xp");
+        Check(!g.IsIdle && Math.Abs(g.CurrentAction.Progress01) < 1e-9, "still running, fresh progress");
+    }
+
+    static void LevelRequirement()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.StartSkill("woodcutting", "tree_oak", out why) && why.Contains("level 15"), "oak needs 15");
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
+        Check(g.StartSkill("woodcutting", "tree_oak", out why), "oak ok at 15");
+    }
+
+    static void CraftingGroups()
+    {
+        var c = content;
+        var order = new List<string>();
+        foreach (var n in c.Skill("crafting").Nodes)
+        {
+            if (!order.Contains(n.Group)) order.Add(n.Group);
+            var it = c.Item(n.Outputs[0].ItemId);
+            string want = c.IsRankWorkplace(it.Id) ? "Workplaces" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+                : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
+                : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
+                : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
+            Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
+        }
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Bark,Leather,Robes,Workplaces", "crafting header order: " + string.Join(",", order.ToArray()));
+
+        // A new player can craft a crude staff, or carve a crude bow (Crafting) and string it (Fletching), from plain
+        // logs and fight with it straight away.
+        var g = NewGame(4);
+        g.State.Bank.Add("log_normal", 8);
+        g.State.Bank.Add("bowstring", 1);
+        foreach (var step in new[] { new { S = "crafting", N = "craft_unstrung_crude_bow", Out = "unstrung_crude_bow" },
+            new { S = "fletching", N = "fletch_crude_bow", Out = "crude_bow" }, new { S = "crafting", N = "craft_crude_staff", Out = "crude_staff" } })
+        {
+            var node = c.Node(step.S, step.N);
+            Check(node != null && node.LevelRequired == 1, step.N + ": level 1");
+            string why;
+            Check(g.StartSkill(step.S, node.Id, out why), "make " + step.Out + ": " + why);
+            g.Tick(g.ActionSeconds(node) + 0.01);
+            g.StopAction();
+            Check(g.State.Bank.Count(step.Out) == 1, "made " + step.Out);
+            if (c.Item(step.Out).Equip != null) Check(g.Equip(step.Out, out why), "wear " + step.Out + " at level 1: " + why);
+        }
+        var fl = c.Node("fletching", "fletch_crude_bow");
+        Check(fl.Inputs.Count == 2 && fl.Inputs[0].ItemId == "unstrung_crude_bow" && fl.Inputs[1].ItemId == "bowstring", "Fletching strings the unstrung bow");
+        // Every bow: Crafting carves it unstrung from logs, Fletching strings it; stringing never loses coins.
+        foreach (var it in c.ItemList)
+        {
+            if (it.Equip == null || it.Equip.Slot != EquipSlot.Weapon || it.Equip.SkillId != SkillIds.Ranged) continue;
+            var carve = c.Node("crafting", "craft_unstrung_" + it.Id);
+            var str = c.Node("fletching", "fletch_" + it.Id);
+            Check(carve != null && str != null && carve.LevelRequired <= str.LevelRequired && carve.Group == "Bows" && str.Group == "Bows", it.Id + ": carved in Crafting, strung in Fletching");
+            Check(c.Item("unstrung_" + it.Id).SellValue + c.Item("bowstring").SellValue <= it.SellValue + 1, it.Id + ": stringing adds value");
+        }
+        Check(c.Item("crude_bow").Equip.Accuracy < c.Item("bow_normal").Equip.Accuracy
+            && c.Item("crude_staff").Equip.Strength < c.Item("staff_normal").Equip.Strength, "crude is weaker than wooden");
+    }
+
+    static void FishingGroups()
+    {
+        var want = new Dictionary<string, string> {
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
+            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" }, { "spot_sturgeon_falls", "River" },
+            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
+        };
+        var nodes = content.Skill("fishing").Nodes;
+        Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");
+        foreach (var n in nodes)
+            Check(want.ContainsKey(n.Id) && want[n.Id] == n.Group, n.Id + " is under " + n.Group);
+    }
+
+    static void SmithingGroups()
+    {
+        var c = content;
+        int bars = 0;
+        foreach (var n in c.Skill("smithing").Nodes)
+        {
+            // A smelt is filed under the bar it makes, a gear recipe under the bar it uses.
+            string bar = n.Id.StartsWith("smelt_") ? n.Outputs[0].ItemId : n.Inputs[0].ItemId;
+            if (n.Id.StartsWith("smelt_")) bars++;
+            Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
+        }
+        Check(bars == 5, "one smelt per metal");
+        foreach (var n in c.Skill("woodcutting").Nodes) Check(n.Group == null, "woodcutting has no groups");
+    }
+
+    static void SmithingChain()
+    {
+        var g = NewGame();
+        string why;
+        Check(!g.StartSkill("smithing", "smelt_bronze", out why), "no ores = can't smith");
+        g.StartSkill("mining", "rock_copper", out why);
+        g.Tick(15);
+        g.StartSkill("mining", "rock_tin", out why);
+        g.Tick(9);
+        long copper = g.State.Bank.Count("ore_copper"), tin = g.State.Bank.Count("ore_tin");
+        Check(copper >= 5 && tin >= 3, "mined ores " + copper + "/" + tin);
+        string stopReason = null;
+        g.ActionChanged += r => stopReason = r;
+        Check(g.StartSkill("smithing", "smelt_bronze", out why), "start smithing: " + why);
+        g.Tick(1000);
+        Check(g.IsIdle && stopReason == "Out of materials", "stopped: " + stopReason);
+        Check(g.State.Bank.Count("bar_bronze") >= Math.Min(copper, tin), "bars made");
+        Check(g.State.Bank.Count("ore_tin") == 0 || g.State.Bank.Count("ore_copper") == 0, "used up one ore");
+    }
+
+    static void MasterySpeed()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        var a = (SkillAction)g.CurrentAction;
+        Check(Math.Abs(a.Duration - 3.0) < 1e-9, "base 3s");
+        g.State.Skill("woodcutting").MasteryXp["tree_normal"] = XpTable.XpForLevel(50);
+        Check(Math.Abs(a.Duration - 2.7) < 1e-9, "mastery 50 = -10%");
+        g.State.Skill("woodcutting").MasteryXp["tree_normal"] = XpTable.XpForLevel(99);
+        Check(Math.Abs(a.Duration - 2.4) < 1e-9, "mastery 99 = -20%");
+
+        Check(Mastery.NextMilestone(0) == 25 && Mastery.NextMilestone(25) == 50 && Mastery.NextMilestone(98) == 99
+              && Mastery.NextMilestone(99) == 0, "next milestone");
+        Check(Mastery.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Mastery.Benefits(0, true));
+        Check(Mastery.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Mastery.Benefits(35, false));
+        Check(Mastery.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Mastery.Benefits(54, true));
+        var c = ContentDb.CreateDefault();
+        foreach (var s in c.SkillList)
+            foreach (var n in s.Nodes)
+            {
+                var tree = Mastery.Tree(n);
+                Check(tree.Count == 5 && tree[0].Level == 1 && tree[4].Level == 99, "tree steps for " + n.Id);
+                bool keeps = tree[2].Lines.Exists(l => l.StartsWith("Keep materials"));
+                Check(keeps == (n.Inputs.Count > 0), "keep-materials step only on recipes: " + n.Id);
+                Check(tree[0].Lines.Exists(l => l.Contains("pickpocket")) == (n.Theft != null), "theft line only on theft: " + n.Id);
+            }
+    }
+
+    static void ActiveClick()
+    {
+        var g = NewGame();
+        string why;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        bool fromClick = false;
+        g.ActionCompleted += i => fromClick = i.FromClick;
+        for (int i = 0; i < 7; i++) g.ActiveClick(); // 7 * 15% = 105%
+        Check(g.State.Skill("woodcutting").Xp == 10 && fromClick, "7 clicks chop one log");
+        Check(!NewGame().ActiveClick(), "click while idle does nothing");
+    }
+
+    static void CraftingUses()
+    {
+        // Every item that was sell-only before Crafting is now used by a recipe.
+        foreach (var id in new[] { "log_normal", "log_oak", "log_willow", "log_maple", "log_yew", "log_ironwood", "log_elderwood", "feather", "bones", "bird_nest", "sapphire", "gold_ring" })
+            Check(content.IsMaterial(id), id + " has a use");
+        // Each log makes both totems; better logs make better totems.
+        double prev = 0;
+        foreach (var w in new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" })
+        {
+            var f = content.Item("totem_" + w); var b = content.Item("bone_totem_" + w);
+            Check(f != null && f.Totem.Kind == TotemKind.Skilling && b != null && b.Totem.Kind == TotemKind.Combat, w + " totems");
+            if (f == null) continue;
+            Check(f.Totem.XpBonus > prev && f.Totem.XpBonus * f.Totem.Charges > 0, w + " beats the log before");
+            prev = f.Totem.XpBonus;
+        }
+        // Searching nests from the bank (no skill or level) gives feathers and sometimes gems (lucky rng: every chance hits).
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); AllMasters(g);
+        g.State.Bank.Add("bird_nest", 3);
+        Check(content.Item("bird_nest").Contents != null && g.CanSearchItem("bird_nest") == null, "nests are searched from the bank at level 1");
+        foreach (var sk in content.SkillList) foreach (var n in sk.Nodes) Check(n.Inputs.TrueForAll(i => i.ItemId != "bird_nest"), "no skill node uses nests: " + n.Id);
+        var got = new List<ItemStack>();
+        Check(g.SearchItem("bird_nest", 2, got) == 2 && g.State.Bank.Count("bird_nest") == 1, "two searched, one left");
+        Check(g.State.Bank.Count("feather") >= 10 && g.State.Bank.Count("sapphire") == 2 && g.State.Bank.Count("gold_ring") == 2, "feathers and gems");
+        Check(got.Count == 3 && got.Find(x => x.ItemId == "sapphire").Count == 2, "what came out, one entry per item");
+        Check(g.State.Stats.Get(Stat.ItemSearched("bird_nest")) == 2 && g.State.Skill("crafting").Xp == 0, "counted, no XP");
+        Check(g.SearchItem("bird_nest", 99) == 1 && g.SearchItem("bird_nest", 1) == 0 && g.CanSearchItem("bird_nest") != null, "stops when out");
+        Check(g.SearchItem("feather", 1) == 0, "only searchable items");
+        Check(Completion.Sources(content, "sapphire").Contains("Searching: Bird Nest"), "completion log names the nest");
+        string why;
+        // Jewellery: crafted, then worn in its own slots alongside a full set.
+        var j = NewGame();
+        j.State.Skill("crafting").Xp = XpTable.XpForLevel(40);
+        j.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(30);
+        j.State.Bank.Add("bar_iron", 2); j.State.Bank.Add("sapphire", 3); j.State.Bank.Add("gold_ring", 1);
+        Check(j.StartSkill("crafting", "craft_iron_amulet", out why), "craft amulet: " + why);
+        j.Tick(4.5);
+        Check(j.StartSkill("crafting", "craft_sapphire_ring", out why), "craft ring: " + why);
+        j.Tick(5.5);
+        j.State.Bank.Add("iron_sword", 1);
+        Check(j.EquipBest() == 3, "sword, amulet and ring worn");
+        Check(Gear.Worn(j.State, EquipSlot.Amulet) == "iron_amulet" && Gear.Worn(j.State, EquipSlot.Ring) == "sapphire_ring", "own slots");
+        var t = Gear.Totals(content, j.State);
+        Check(t.Defence == 8 && t.Strength == content.Item("iron_sword").Equip.Strength + 2 + 2, "ring and amulet bonuses add up: " + t.Strength);
+    }
+
+    static void InscriptionBark()
+    {
+        // Bark tiers: Birch and Silverbark trees give only their bark; every log tree sometimes drops Basic Bark,
+        // which Crafting turns into Inscription Bark. Only those three go into Inscription.
+        var birch = content.Node("woodcutting", "tree_birch"); var silver = content.Node("woodcutting", "tree_silverbark");
+        Check(birch.Outputs.Count == 1 && birch.Outputs[0].ItemId == "bark_birch" && birch.Outputs[0].Chance >= 1, "birch tree gives only birch bark");
+        Check(silver.Outputs.Count == 1 && silver.Outputs[0].ItemId == "bark_silver" && silver.LevelRequired > birch.LevelRequired, "silverbark tree is the high bark tree");
+        foreach (var n in content.Skill("woodcutting").Nodes)
+        {
+            if (!n.Outputs[0].ItemId.StartsWith("log_")) continue;
+            bool basic = false;
+            foreach (var o in n.Outputs) if (o.ItemId == "bark_basic" && o.Chance == ContentDb.BasicBarkChance) basic = true;
+            Check(basic, n.Id + " drops basic bark at the same chance as every tree");
+        }
+        var craft = content.Node("crafting", "craft_bark_inscription");
+        Check(craft != null && craft.Inputs[0].ItemId == "bark_basic" && craft.Outputs[0].ItemId == "bark_inscription" && craft.Xp > 0, "Crafting turns basic bark into inscription bark");
+        Check(ContentDb.Barks.Length == 2 && ContentDb.Barks[0].ItemId == "bark_birch" && ContentDb.Barks[1].ItemId == "bark_inscription",
+            "basic glyphs take birch or inscription bark");
+        int prevYield = 0;
+        foreach (var b in ContentDb.Barks)
+        {
+            Check(content.IsMaterial(b.ItemId) && b.Yield > prevYield, b.ItemId + " is a material and beats the bark before");
+            prevYield = b.Yield;
+        }
+        Check(content.IsMaterial("bark_silver") && silver.LevelRequired == 35, "silverbark tree at Woodcutting 35");
+
+        // Tiers: basic glyphs from bark; every other glyph binds two lower glyphs with 1 Silverbark, 2 of each for 2.
+        var basics = new HashSet<string> { "glyph_air", "glyph_water", "glyph_earth", "glyph_fire" };
+        var combos = new HashSet<string> { "glyph_dust", "glyph_mud", "glyph_storm", "glyph_smoke", "glyph_steam", "glyph_magma" };
+        var made = new HashSet<string>();
+        foreach (var n in content.Skill("inscription").Nodes)
+        {
+            string outId = n.Outputs[0].ItemId;
+            if (n.Group == "Staves") continue; // staves: StyleWeapons
+            if (basics.Contains(outId))
+                Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch", n.Id + " takes any bark");
+            else
+            {
+                var lower = combos.Contains(outId) ? basics : combos;
+                Check(n.Materials.Count == 0 && n.Inputs.Count == 3 && n.Inputs[0].ItemId == "bark_silver" && n.Outputs[0].Min == 2
+                    && lower.Contains(n.Inputs[1].ItemId) && lower.Contains(n.Inputs[2].ItemId) && n.Inputs[1].ItemId != n.Inputs[2].ItemId
+                    && made.Contains(n.Inputs[1].ItemId) && made.Contains(n.Inputs[2].ItemId), n.Id + " binds two lower glyphs, unlocked before it");
+            }
+            made.Add(outId);
+        }
+        Check(made.Count == 12 && made.IsSupersetOf(combos) && made.Contains("glyph_void") && made.Contains("glyph_soul"), "4 basic, 6 combination, 2 top glyphs");
+
+        // Inscription bark makes 2 Fire Glyphs per action, birch 1; the pick is saved.
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); AllMasters(g); // no doubles or keeps
+        g.State.Skill("inscription").Xp = XpTable.XpForLevel(50);
+        g.State.Bank.Add("bark_birch", 1);
+        g.State.Bank.Add("bark_inscription", 2);
+        var fire = content.Node("inscription", "inscribe_fire");
+        string why;
+        Check(g.Material(fire).ItemId == "bark_birch" && g.Yield(fire) == 1, "first bark by default");
+        Check(!g.SetMaterial("inscription", "inscribe_fire", "bark_basic") && !g.SetMaterial("inscription", "inscribe_fire", "bark_silver")
+            && !g.SetMaterial("inscription", "inscribe_steam", "bark_birch"), "only real options (basic bark is crafted first; combinations take silverbark)");
+        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_inscription") && g.Yield(fire) == 2, "pick inscription bark");
+        Check(g.StartSkill("inscription", "inscribe_fire", out why), "start: " + why);
+        g.Tick(fire.ActionSeconds * 2 + 0.01);
+        Check(g.State.Bank.Count("glyph_fire") == 4 && g.State.Bank.Count("bark_inscription") == 0 && g.State.Bank.Count("bark_birch") == 1, "2 glyphs per inscription bark");
+        var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        string pick;
+        Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_inscription", "the pick is saved");
+        g.Tick(fire.ActionSeconds + 0.01);
+        Check(g.IsIdle, "stops when the picked bark runs out (birch is left)");
+        var t = new DailyTask { Kind = DailyKind.Make, SkillId = "inscription", TargetId = "glyph_fire", Amount = 100 };
+        Check(Dailies.MissingMaterials(g, t) == "Inscription Bark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
+        Check(g.SetMaterial("inscription", "inscribe_fire", "bark_birch") && !g.State.NodeMaterials.ContainsKey("inscribe_fire"), "the default needs no save entry");
+
+        // Steam: 1 silverbark + 2 water + 2 fire make 2 steam.
+        g.State.Bank.Add("bark_silver", 1); g.State.Bank.Add("glyph_water", 2);
+        Check(g.StartSkill("inscription", "inscribe_steam", out why), "bind steam: " + why);
+        var steam = content.Node("inscription", "inscribe_steam");
+        g.Tick(steam.ActionSeconds + 0.01);
+        Check(g.State.Bank.Count("glyph_steam") == 2 && g.State.Bank.Count("glyph_fire") == 2 && g.State.Bank.Count("glyph_water") == 0
+            && g.State.Bank.Count("bark_silver") == 0 && g.IsIdle, "2 steam from silverbark, water and fire");
+
+        // v7 saves: Frost glyphs, the Frost recipe and Frost Blast move to Storm.
+        var v7 = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
+        v7["version"] = 7L;
+        v7["bank"] = new List<object> { new Dictionary<string, object> { { "id", "glyph_frost" }, { "n", 3L } }, new Dictionary<string, object> { { "id", "glyph_storm" }, { "n", 2L } } };
+        v7["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "inscription" }, { "node", "inscribe_frost" } };
+        v7["skills"] = new Dictionary<string, object> { { "inscription", new Dictionary<string, object> { { "xp", 100.0 },
+            { "mastery", new Dictionary<string, object> { { "inscribe_frost", 50.0 }, { "inscribe_storm", 25.0 } } } } } };
+        v7["stats"] = new Dictionary<string, object> { { Stat.ItemGained("glyph_frost"), 3.0 }, { Stat.NodeActions("inscribe_frost"), 4.0 } };
+        ((Dictionary<string, object>)v7["combat"])["spell"] = "frost_blast";
+        var v8 = SaveSerializer.FromJson(Json.Write(v7));
+        Check(v8.Bank.Count("glyph_storm") == 5 && v8.Bank.Count("glyph_frost") == 0, "frost glyphs became storm");
+        Check(v8.CurrentAction == null && v8.Skill("inscription").MasteryXp["inscribe_storm"] == 75, "frost action dropped, mastery added to storm");
+        Check(v8.Stats.Get(Stat.ItemGained("glyph_storm")) == 3 && v8.Stats.Get(Stat.NodeActions("inscribe_storm")) == 4, "frost stats moved");
+        Check(v8.SpellId == "storm_blast", "Frost Blast became Storm Blast");
+
+        // v6 saves: Oak/Yew Bark become Inscription Bark, Elder Bark Silverbark (bank, picks, stats).
+        var old = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));
+        old["version"] = 6L;
+        old["bank"] = new List<object> {
+            new Dictionary<string, object> { { "id", "bark_oak" }, { "n", 3L } }, new Dictionary<string, object> { { "id", "bark_yew" }, { "n", 2L } },
+            new Dictionary<string, object> { { "id", "bark_elder" }, { "n", 5L } } };
+        old["materials"] = new Dictionary<string, object> { { "inscribe_air", "bark_elder" } };
+        old["stats"] = new Dictionary<string, object> { { Stat.ItemGained("bark_oak"), 3.0 }, { Stat.ItemGained("bark_yew"), 4.0 } };
+        var up = SaveSerializer.FromJson(Json.Write(old));
+        Check(up.Bank.Count("bark_inscription") == 5 && up.Bank.Count("bark_silver") == 5 && up.Bank.Count("bark_oak") == 0, "old bark converted");
+        Check(up.NodeMaterials["inscribe_air"] == "bark_silver", "old pick converted");
+        Check(up.Stats.Get(Stat.ItemGained("bark_inscription")) == 7, "old stats added up");
+    }
+
+    static void ForagingFlax()
+    {
+        var sk = content.Skill("foraging");
+        Check(sk != null && sk.Kind == SkillKind.Gathering && content.Pet("pet_foraging") != null, "Foraging is a gathering skill with a pet");
+        var patch = content.Node("foraging", "flax_patch");
+        Check(patch != null && patch.LevelRequired == 1 && patch.Outputs[0].ItemId == "flax", "flax at Foraging 1");
+        var spin = content.Node("crafting", "craft_bowstring");
+        Check(spin != null && spin.LevelRequired == 1 && spin.Inputs.Count == 1 && spin.Inputs[0].ItemId == "flax"
+            && spin.Outputs[0].ItemId == "bowstring", "Crafting 1 spins flax into a bowstring");
+        Check(content.IsMaterial("flax") && content.IsMaterial("bowstring"), "flax and bowstrings are materials");
+        foreach (var n in content.Skill("crafting").Nodes)
+        {
+            var it = content.Item(n.Outputs[0].ItemId);
+            bool bow = it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == SkillIds.Ranged;
+            Check(n.Inputs.Exists(i => i.ItemId == "bowstring") == bow, n.Id + (bow ? " needs" : " doesn't need") + " a bowstring");
+        }
+        // Plants all the way to 99, each later one giving more XP per hour; the late foods heal more and more.
+        var plants = content.Skill("foraging").Nodes.FindAll(n => n.RequiresQuest == null); // quest rewards sit outside the ladder
+        Check(plants[plants.Count - 1].LevelRequired == 99, "a level 99 plant");
+        for (int i = 1; i < plants.Count; i++)
+            Check(plants[i].LevelRequired > plants[i - 1].LevelRequired && plants[i].Xp / plants[i].ActionSeconds > plants[i - 1].Xp / plants[i - 1].ActionSeconds,
+                plants[i].Id + " comes later and trains faster than " + plants[i - 1].Id);
+        int prevHeal = 0;
+        foreach (var id in new[] { "wild_berries", "mushroom", "sunfruit", "glowcap", "starbloom" })
+        {
+            Check(content.Item(id).Heal > prevHeal, id + " heals more than the food before");
+            prevHeal = content.Item(id).Heal;
+        }
+        foreach (var id in new[] { "wild_berries", "mushroom", "sunfruit", "glowcap", "starbloom" })
+            Check(content.Item(id).Category == ItemCategory.Food && content.Item(id).Heal > 0, id + " is food");
+
+        // Forage flax, spin it, string a bow: the whole chain, through Game.Tick.
+        var g = NewGame(3);
+        g.State.Skill("foraging").MasteryXp["flax_patch"] = XpTable.XpForLevel(GameRules.ForageCleanMastery); // clean picks only
+        string why;
+        Check(g.StartSkill("foraging", "flax_patch", out why), "forage flax: " + why);
+        g.Tick(g.ActionSeconds(patch) * 2 + 0.01);
+        long flax = g.State.Bank.Count("flax"); // 2, or more if a pick was doubled
+        Check(flax >= 2 && g.State.Skill("foraging").Xp > 0, "two flax and foraging xp");
+        Check(g.StartSkill("crafting", "craft_bowstring", out why), "spin: " + why);
+        g.Tick(g.ActionSeconds(spin) + 0.01);
+        Check(g.State.Bank.Count("bowstring") >= 1 && g.State.Bank.Count("flax") < flax, "flax spun into a bowstring");
+        g.StopAction();
+        g.State.Bank.Add("unstrung_crude_bow", 1);
+        Check(g.StartSkill("fletching", "fletch_crude_bow", out why), "string a crude bow: " + why);
+        g.Tick(g.ActionSeconds(content.Node("fletching", "fletch_crude_bow")) + 0.01);
+        Check(g.State.Bank.Count("crude_bow") == 1, "crude bow made");
+        // No bowstring, no bow.
+        var h = NewGame(4);
+        h.State.Bank.Add("unstrung_crude_bow", 1);
+        Check(!h.StartSkill("fletching", "fletch_crude_bow", out why), "no bow without a bowstring");
+    }
+
+    static void ForagingJunk()
+    {
+        foreach (var n in content.Skill("foraging").Nodes)
+            Check(n.Forage != null && n.Forage.JunkItemId == "weeds" && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1, n.Id + " can give junk");
+        var weeds = content.Item("weeds");
+        Check(weeds != null && weeds.SellValue > 0 && weeds.SellValue < content.Item("flax").SellValue, "weeds sell for a little");
+        Check(Completion.Sources(content, "weeds").Count == content.Skill("foraging").Nodes.Count, "every plant is a source of weeds");
+
+        // Chance: full at mastery 1, falling evenly, none from the clean mastery on.
+        var patch = content.Node("foraging", "flax_patch");
+        var f = patch.Forage;
+        int clean = GameRules.ForageCleanMastery;
+        Check(f.Junk(1) == f.JunkChance && f.Clean(1) == 1 - f.JunkChance, "base chance at mastery 1");
+        Check(f.Junk(20) < f.Junk(10), "shrinks with mastery");
+        Check(Math.Abs(f.Junk(25) - f.JunkChance * (1 - 24.0 / (clean - 1))) < 1e-9, "falls evenly");
+        Check(f.Junk(clean) == 0 && f.Clean(99) == 1, "none from mastery " + clean);
+        Check(Mastery.Tree(patch).Exists(st => st.Level == clean && st.Lines.Contains("No more junk: every pick succeeds")), "mastery tree says so");
+
+        // The loot list shows the success chance on the plant and names the junk with its chance.
+        var loot1 = ForageDef.Loot(patch, 1);
+        Check(loot1.Count == 2 && loot1[0].ItemId == "flax" && Math.Abs(loot1[0].Chance - (1 - f.JunkChance)) < 1e-9
+            && loot1[1].ItemId == "weeds" && Math.Abs(loot1[1].Chance - f.JunkChance) < 1e-9, "mastery 1: flax " + loot1[0].Chance + ", weeds " + loot1[1].Chance);
+        var loot25 = ForageDef.Loot(patch, 25);
+        Check(loot25[0].Chance > loot1[0].Chance && Math.Abs(loot25[0].Chance + loot25[1].Chance - 1) < 1e-9, "evolves with mastery, adds up to 100%");
+        var mastered = ForageDef.Loot(patch, clean);
+        Check(mastered[0].Chance == 1 && mastered[1].Chance == 0, "mastered: flax 100%, weeds 0%");
+        var hedge = ForageDef.Loot(content.Node("foraging", "nesting_hedge"), 1);
+        Check(hedge.Count == 3 && Math.Abs(hedge[1].Chance - 0.01 * content.Node("foraging", "nesting_hedge").Forage.Clean(1)) < 1e-9, "extra drops scale with success too");
+        Check(ForageDef.Loot(content.Node("woodcutting", "tree_normal"), 1).Count == content.Node("woodcutting", "tree_normal").Outputs.Count, "other nodes: outputs as they are");
+
+        // Every pick gives something: junk below the chance, the plant above it. XP and mastery every time.
+        var rng = new FixedRng();
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        string why;
+        var seen = new List<ActionCompletedInfo>();
+        g.ActionCompleted += seen.Add;
+        Check(g.StartSkill("foraging", patch.Id, out why), "start: " + why);
+        foreach (var u in new[] { f.JunkChance / 2, 0.9 })
+        {
+            rng.Value = u;
+            g.Tick(g.ActionSeconds(patch) + 1e-6);
+        }
+        var bank = g.State.Bank;
+        Check(seen.Count == 2 && seen[0].Junk && seen[0].Gained.Count == 1 && !seen[1].Junk && seen[1].Gained.Count == 1, "junk, then the plant: always an item");
+        Check(bank.Count("flax") == 1 && bank.Count("weeds") == 1, "one flax, one weeds: " + bank.Count("flax") + "/" + bank.Count("weeds"));
+        Check(g.State.Skill("foraging").Xp == 2 * patch.Xp && g.State.Skill("foraging").GetMasteryXp(patch.Id) == 2 * patch.MasteryXpPerAction, "XP and mastery every pick");
+        var stats = g.State.Stats;
+        Check(stats.Get(Stat.SkillJunk("foraging")) == 1 && stats.Get(Stat.SkillFails("foraging")) == 0 && stats.Get(Stat.SkillActions("foraging")) == 2, "counted");
+
+        // Mastered: the same low roll gives the plant.
+        g.State.Skill("foraging").MasteryXp[patch.Id] = XpTable.XpForLevel(clean);
+        rng.Value = 0.0001;
+        g.Tick(g.ActionSeconds(patch) + 1e-6);
+        Check(bank.Count("flax") >= 2 && bank.Count("weeds") == 1, "mastered: no junk");
+
+        // Over many picks at mastery 1 the junk rate comes out near the chance, and no pick is empty.
+        var h = NewGame(9);
+        h.StartSkill("foraging", patch.Id, out why);
+        int picks = 4000;
+        for (int i = 0; i < picks; i++)
+        {
+            h.State.Skill("foraging").MasteryXp[patch.Id] = 0;
+            h.Tick(h.ActionSeconds(patch));
+        }
+        long got = h.State.Bank.Count("weeds") + h.State.Bank.Count("flax");
+        double junk = h.State.Bank.Count("weeds") / (double)picks;
+        Check(Math.Abs(junk - f.JunkChance) < 0.03, "junk rate " + junk);
+        Check(got >= picks, "every pick gave an item: " + got + " from " + picks);
+        // The wiki shows the chances at your mastery, junk named.
+        var wiki = new Wiki(content);
+        var page = wiki.Page(wiki.Find(WikiKind.Node, patch.Id), new Game(content, GameState.CreateNew("q", "T", T0)));
+        var gives = page.Sections.Find(sec => sec.Title == "Gives");
+        Check(page.Sections.Exists(sec => sec.Title == "Picking") && gives != null && gives.Lines.Exists(l => l.Label == "1 × Weeds")
+            && gives.Lines.Exists(l => l.Label == "1 × Flax" && l.Value == Format.Percent(1 - f.JunkChance)), "wiki: Gives lists flax at its success chance and the weeds");
+    }
+}

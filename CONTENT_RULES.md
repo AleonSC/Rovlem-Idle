@@ -6,7 +6,7 @@ cards, completion log, statistics, achievements, pets, queue, offline progress, 
 All content is defined in `Assets/Scripts/Core/Content/ContentDb.cs`. Most systems pick it up from there
 automatically. The rules below cover what they can't.
 
-**Enforced:** `Tools/CoreTests/run.sh` fails if a rule is broken. The checks live in three places:
+**Enforced:** `Tools/CoreTests/run.sh` fails if a rule is broken. The checks live in three places (`ContentArt`, `ContentWiredIn` and `ShippedIds` are in `Tools/CoreTests/Tests.Content.cs`):
 - `GameContent.Validate()`: the data rules.
 - `ContentArt`: the sprites and animations.
 - `ContentWiredIn`: sounds, wiki, hover cards, playability and saves.
