@@ -142,7 +142,7 @@ namespace Rovlem
             mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
-            Node(mining, "rock_iron", "Iron Rock", 15, 4.0, 14, "ore_iron");
+            Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 14, "ore_iron");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
@@ -261,7 +261,7 @@ namespace Rovlem
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
-            Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 10, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
@@ -770,7 +770,7 @@ namespace Rovlem
             foreach (var t in new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Bars = 10 },
                 new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Bars = 25 },
-                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Bars = 40 },
+                new { M = "steel", N = "Steel", Lvl = 30, Cost = 15000L, Bars = 40 },
                 new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Bars = 60 },
                 new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 80 } })
             {
