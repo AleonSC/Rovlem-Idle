@@ -1676,7 +1676,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
     background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 8px;
     transition-property: scale, border-color; transition-duration: 0.15s;
 }
-.coin-box:hover { border-color: var(--gold); }
 .coin-box.pulse { scale: 1.06 1.06; border-color: var(--gold-bright); }
 .coin-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); min-width: 48px; }
 .coin-pop {
@@ -1869,6 +1868,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Portrait: the item pop-ups dock over the right of the header, so they never cover the cards or their Buy buttons. */
 .shop-gain-lane-top { display: none; position: absolute; right: 0; top: 0; bottom: 0; width: 190px; justify-content: flex-end; overflow: hidden; }
 .portrait .shop-gain-lane-top { display: flex; }
+/* The coin counter (GameScreen) sits at the header's right; portrait pop-ups dock left of it. */
+.shop-coin-slot { flex-shrink: 0; margin-left: 12px; }
+.shop-coin-slot .coin-box { margin-right: 0; }
+.portrait .shop-gain-lane-top { right: 120px; }
 .shop-detail-buy { padding: 10px 22px; font-size: 15px; -unity-font-style: bold; }
 /* Portrait: two or three cards a row, no arrows. */
 .portrait .shop-tile { min-width: 120px; padding: 8px 6px; margin: 0 6px 6px 0; }
