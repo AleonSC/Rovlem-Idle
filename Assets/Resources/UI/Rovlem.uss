@@ -851,12 +851,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .bank-file-label { margin-right: 6px; }
 .bank-file-row .chip { padding: 3px 10px; }
 .bank-file-row .chip > .icon-small { margin-right: 4px; }
-/* Totem pocket picker (BankPanel.Detail): the gear pocket's number, then what's in it */
-.pocket-chip { flex-direction: row; align-items: center; }
-.bank-file-row .pocket-chip > .icon-small { margin: 0 2px 0 6px; }
-.pocket-chip.empty > .pocket-count { margin-left: 6px; }
-.pocket-buttons { margin: 6px 0 0 0; }
-.pocket-buttons > .btn { margin-right: 6px; }
+/* Totem pocket slots (BankPanel.Detail): the gear window's .loadout-slot, centred; + in an empty one */
+.pocket-slots { justify-content: center; margin: 10px 0 4px 0; }
+.pocket-slots > .pocket-slot { margin: 0 7px; }
+.pocket-plus { font-size: 30px; color: var(--text-dim); -unity-text-align: middle-center; }
 .bank-search { flex-grow: 1; flex-shrink: 1; width: auto; min-width: 140px; margin: 0 12px 0 0; font-size: 15px; }
 .item-detail-icon { position: relative; }
 .item-detail-count {
