@@ -299,7 +299,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
-  - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
+  - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
@@ -317,7 +317,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 15,
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,

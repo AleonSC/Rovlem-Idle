@@ -1893,7 +1893,7 @@ static class Tests
         Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
-        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
         Check(g.Buy("woodcutting_tool_iron", out why) && g.Buy("woodcutting_worker2", out why) && g.Buy("woodcutting_worker3", out why), "buy chain: " + why);
 
         var kh = content.Upgrade("woodcutting_knowhow");
@@ -1913,7 +1913,7 @@ static class Tests
         g.State.Bank.Add(ItemIds.Coins, 10000000);
         g.State.Bank.Add("bar_bronze", 100);
         g.State.Bank.Add("bar_iron", 100);
-        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         var sa = (SkillAction)g.CurrentAction;
@@ -1987,7 +1987,7 @@ static class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 10000000);
-        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(20);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
         string why;
         g.Buy("woodcutting_worker2", out why);
         g.Buy("woodcutting_knowhow", out why);
@@ -3813,7 +3813,7 @@ static class Tests
         {
             var x = NewGame();
             x.State.Bank.Add(ItemIds.Coins, 10000000);
-            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(40);
+            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
             return x;
         };
         var g = make();
@@ -3870,8 +3870,8 @@ static class Tests
         {
             var x = NewGame();
             x.State.Bank.Add(ItemIds.Coins, 10000000);
-            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(20);
-            x.State.Skill("mining").Xp = XpTable.XpForLevel(20);
+            x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
+            x.State.Skill("mining").Xp = XpTable.XpForLevel(60);
             return x;
         };
         string why;
@@ -3890,7 +3890,7 @@ static class Tests
         g.Buy("woodcutting_worker2", out why);
         Check(g.Buy("woodcutting_foreman", out why) && g.HasForeman("woodcutting"), "hired: " + why);
         Check(!g.ForemanWorking("woodcutting") && g.ForemanStatus("woodcutting") == "Waiting: pick a node", "waits for a node");
-        Check(!g.AssignForeman("woodcutting", "tree_yew", out why) && why.StartsWith("Requires Woodcutting level"), "level gate: " + why);
+        Check(!g.AssignForeman("woodcutting", "tree_ironwood", out why) && why.StartsWith("Requires Woodcutting level"), "level gate: " + why);
         Check(!g.AssignForeman("woodcutting", "rock_copper", out why), "only the skill's own nodes");
         Check(g.AssignForeman("woodcutting", "tree_normal", out why) && g.ForemanWorking("woodcutting"), "assigned: " + why);
         Check(g.ForemanStatus("woodcutting") == "Gathering at Normal Tree", g.ForemanStatus("woodcutting"));
@@ -4992,7 +4992,7 @@ static class Tests
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(80);
         g.DevGive(ItemIds.Coins, 10000000);
         Check(!g.Buy("sailing_worker2", out why) && why.StartsWith("Requires Captain rank"), "no crew before captain: " + why);
-        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(15);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
         Check(g.CanBuy("woodcutting_worker2").StartsWith("Requires Master rank"), "every skill: workers need a master");
         g.DevGive("ship", 1);
         long coins = g.State.Coins;
@@ -5028,6 +5028,9 @@ static class Tests
             Check(sk.Ranks[1].WorkplaceId != null, sk.Id + ": a practitioner claims a workplace");
             Check(sk.Ranks[2].WorkplaceId != null || sk.Ranks[2].Fee == Ranks.MasterFee, sk.Id + ": a master pays the guild or brings a workplace");
             foreach (var n in sk.Nodes) if (n.LevelRequired >= Ranks.PractitionerLevel) Check(n.Rank >= 1, n.Id + ": level 40+ needs a practitioner");
+            foreach (var u in content.UpgradesForSkill(sk.Id))
+                if (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman)
+                    Check(u.LevelRequired >= sk.Ranks[2].Level, u.Id + ": a hire's level is at least the master rank's (" + u.LevelRequired + ")");
         }
 
         // Claim with a fee: Woodcutting.

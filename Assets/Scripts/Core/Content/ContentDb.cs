@@ -795,11 +795,12 @@ namespace Rovlem
             kh.Description = "+" + Format.Percent(kh.Value) + " " + skill.Name + " speed per level";
 
             prev = null;
+            // Hiring needs the Master rank (level Ranks.MasterLevel), so the first hire opens there.
             foreach (var w in new[] {
-                new { N = 2, Name = "Second", Lvl = 15, Cost = 10000L },
-                new { N = 3, Name = "Third", Lvl = 40, Cost = 100000L },
-                new { N = 4, Name = "Fourth", Lvl = 60, Cost = 400000L },
-                new { N = 5, Name = "Fifth", Lvl = 80, Cost = 1500000L } })
+                new { N = 2, Name = "Second", Lvl = Ranks.MasterLevel, Cost = 10000L },
+                new { N = 3, Name = "Third", Lvl = 70, Cost = 100000L },
+                new { N = 4, Name = "Fourth", Lvl = 80, Cost = 400000L },
+                new { N = 5, Name = "Fifth", Lvl = 90, Cost = 1500000L } })
             {
                 var id = skillId + "_worker" + w.N;
                 c.AddUpgrade(new UpgradeDef
