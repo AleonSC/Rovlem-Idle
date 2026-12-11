@@ -1150,7 +1150,7 @@ namespace Rovlem
 
         /// <summary>
         /// Inscription finishes each blank staff Crafting carves by writing glyphs on it: one glyph per wood, from the
-        /// basic glyphs up to Soul, at or above that glyph's own level. The staff is worth the blank plus its glyphs.
+        /// basic glyphs up to Soul, at or above that glyph's own level. The staff is worth the blank plus its glyphs, marked up 20%.
         /// </summary>
         static void StaffInscriptions(GameContent c, SkillDef inscription)
         {
@@ -1166,7 +1166,7 @@ namespace Rovlem
                 var it = c.Item("staff_" + s.W);
                 var blank = c.Item("blank_" + it.Id);
                 var glyph = c.Item("glyph_" + s.Glyph);
-                it.SellValue = blank.SellValue + (int)Math.Round(s.N * glyph.SellValue * 1.2);
+                it.SellValue = (int)Math.Round((blank.SellValue + s.N * glyph.SellValue) * 1.2);
                 Recipe(inscription, "inscribe_" + it.Id, it.Name, s.Lvl, 3.0, s.Xp, it.Id,
                     new ItemStack(blank.Id, 1), new ItemStack(glyph.Id, s.N)).Group = "Staves";
             }
@@ -1410,16 +1410,16 @@ namespace Rovlem
                 new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Workplaces";
             Recipe(crafting, "craft_scribes_desk", place("scribes_desk", "Scribe's Desk", 180).Name, 15, 10.0, 80, "scribes_desk",
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Workplaces";
-            Recipe(crafting, "craft_fletchers_bench", place("fletchers_bench", "Fletcher's Bench", 160).Name, 14, 10.0, 75, "fletchers_bench",
+            Recipe(crafting, "craft_fletchers_bench", place("fletchers_bench", "Fletcher's Bench", 190).Name, 14, 10.0, 75, "fletchers_bench",
                 new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Workplaces";
             Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
                 new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
             Recipe(smithing, "smith_lockpicks", place("lockpicks", "Lockpicks", 40).Name, 8, 4.0, 30, "lockpicks", new ItemStack("bar_bronze", 4)).Group = "Bronze";
-            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
-            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
-            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
+            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 80).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
+            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 220).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
+            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 175).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
         }
 
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;
