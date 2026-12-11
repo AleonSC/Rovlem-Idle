@@ -31,6 +31,8 @@ namespace Rovlem
         public WikiEntry Link;
         /// <summary>Highlight (good = owned/found, bad = locked/missing), for the UI's colours.</summary>
         public int Tone;
+        /// <summary>The same stat with no bonuses (level, mastery or shop), shown under a "Current …" row for comparison; or null.</summary>
+        public string Base;
         public WikiLine(string label, string value, WikiEntry link = null, int tone = 0) { Label = label; Value = value; Link = link; Tone = tone; }
     }
 
@@ -41,12 +43,14 @@ namespace Rovlem
         public string Icon;
         public string Text;
         public int Tone;
-        public WikiChip(string icon, string text, int tone = 0) { Icon = icon; Text = text; Tone = tone; }
+        /// <summary>Opens that page when clicked (wiki pages only); with no <see cref="Icon"/>, its sprite is the chip's icon.</summary>
+        public WikiEntry Link;
+        public WikiChip(string icon, string text, int tone = 0, WikiEntry link = null) { Icon = icon; Text = text; Tone = tone; Link = link; }
     }
 
     public static class WikiIcons
     {
-        public const string Coins = "coins", Bank = "bank", Mastery = "mastery", Kills = "kills";
+        public const string Coins = "coins", Bank = "bank", Mastery = "mastery", Kills = "kills", Xp = "xp";
     }
 
     /// <summary>A boxed number on a hover card with a short label under it ("+4" / "defence").</summary>
@@ -85,7 +89,7 @@ namespace Rovlem
         /// <summary>Line under the name; null = the entry's subtitle. Item hover cards set just the category.</summary>
         public string Subtitle;
         public readonly List<WikiSection> Sections = new List<WikiSection>();
-        /// <summary>Hover cards: chips beside the name.</summary>
+        /// <summary>Hover cards: chips beside the name. Node pages: a row of chips under the name (skill, level, xp, mastery xp).</summary>
         public readonly List<WikiChip> Chips = new List<WikiChip>();
         /// <summary>Hover cards: one boxed line under the stats (a requirement, found / owned, a rank), or null.
         /// Label on the left, Value (may be empty) on the right; Tone colours it.</summary>
@@ -567,6 +571,13 @@ namespace Rovlem
 
         static string Pct(double f) { return Format.Percent(f); }
 
+        /// <summary>A "Current …" row (yours, with level, mastery and shop) with the base value under it.</summary>
+        static void AddCurrent(WikiSection sec, string label, string current, string baseValue)
+        {
+            sec.Add(label, current);
+            sec.Lines[sec.Lines.Count - 1].Base = baseValue;
+        }
+
         /// <summary>"×2–4  ·  30% chance  ·  Common", or "×3  ·  always".</summary>
         static string DropText(Drop d)
         {
@@ -949,34 +960,36 @@ namespace Rovlem
             var ss = st.Skill(n.SkillId);
             int m = ss.MasteryLevel(n.Id);
             p.Summary = (n.Inputs.Count > 0 ? "A " + s.Name + " recipe." : "A " + s.Name + " node.") + " Every action gives XP and mastery for this " + (n.Inputs.Count > 0 ? "recipe." : "node.");
-            var o = p.NewSection("Overview");
-            o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
+            // Skill, level needed and xp per action sit in a row of chips under the name, not in Overview.
             bool ok = ss.Level >= n.LevelRequired;
-            o.Add("Level needed", n.LevelRequired + (ok ? "" : "  ·  you are " + ss.Level), null, ok ? ToneGood : ToneBad);
+            p.Chips.Add(new WikiChip(null, s.Name, 0, Find(WikiKind.Skill, s.Id)));
+            p.Chips.Add(new WikiChip(null, "Lv " + n.LevelRequired, ok ? ToneGood : ToneBad));
+            p.Chips.Add(new WikiChip(WikiIcons.Xp, Format.Whole(n.Xp) + " xp"));
+            p.Chips.Add(new WikiChip(WikiIcons.Mastery, Format.Whole(n.MasteryXpPerAction) + " xp"));
+            var o = p.NewSection("Overview");
+            // "Current" rows are yours (level, mastery, shop); Base is the same with none of that, for comparison.
+            AddCurrent(o, "Current harvest speed", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
             var needRank = Ranks.Needed(c, n);
             if (needRank != null)
             {
                 bool have = Ranks.Of(st, s.Id) >= needRank.Index;
                 o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
             }
-            o.Add("Action time", Format.Seconds(n.ActionSeconds) + " base  ·  " + Format.Seconds(g.ActionSeconds(n)) + " for you");
-            o.Add("XP per action", Format.Whole(n.Xp) + "  (" + Format.Compact(n.Xp * 3600 / g.ActionSeconds(n)) + " xp/h for you)");
-            o.Add("Mastery", "level " + m + "  ·  " + Format.Whole(n.MasteryXpPerAction) + " mastery xp per action", Find(WikiKind.Topic, MasteryTopic));
-            o.Add("Double output chance", Pct(g.DoubleChance(n)) + "  (mastery + shop)");
-            if (n.Inputs.Count > 0) o.Add("Keep materials chance", Pct(g.KeepChance(n)) + "  (mastery + shop)");
+            AddCurrent(o, "Current double output chance", Pct(g.DoubleChance(n)), Pct(Mastery.DoubleChance(1)));
+            if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Pct(g.KeepChance(n)), Pct(Mastery.PreserveChance(1)));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
                 p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it.";
                 var t = p.NewSection("Pickpocketing");
-                t.Add("Success chance", Pct(TheftDef.Chance(n, ss.Level, m)) + " for you  (50% at level " + n.LevelRequired + ", +1% per level, +0.5% per mastery, up to 100%)");
+                AddCurrent(t, "Current success chance", Pct(TheftDef.Chance(n, ss.Level, m)), Pct(TheftDef.Chance(n, n.LevelRequired, 1)));
                 t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }
             if (n.Forage != null)
             {
                 var f = p.NewSection("Picking");
-                f.Add("Success chance", Pct(n.Forage.Clean(m)) + " for you  (" + Pct(1 - n.Forage.JunkChance) + " at mastery 1, 100% from mastery " + GameRules.ForageCleanMastery + ")");
+                AddCurrent(f, "Current success chance", Pct(n.Forage.Clean(m)), Pct(n.Forage.Clean(1)));
                 f.Add("Junk chance", Pct(n.Forage.Junk(m)) + " for you: " + ItemName(n.Forage.JunkItemId) + " instead of the plant",
                     Find(WikiKind.Item, n.Forage.JunkItemId));
                 f.Add("Junk so far", Format.Whole(st.Stats.Get(Stat.SkillJunk(s.Id))) + " (all " + s.Name + "); every pick gives XP and mastery");
@@ -990,39 +1003,25 @@ namespace Rovlem
                     // Any one of the options (picked on the recipe's card); better ones make more per action.
                     var picked = g.Material(n);
                     foreach (var mo in n.Materials)
-                    {
-                        long have = st.Bank.Count(mo.ItemId);
-                        ins.Add(ItemName(mo.ItemId), n.Inputs[0].Count + " per action, makes " + mo.Yield + "x" + (mo == picked ? "  ·  in use" : "") + "  ·  you have " + Format.Compact(have),
-                            Find(WikiKind.Item, mo.ItemId), have >= n.Inputs[0].Count ? ToneGood : ToneBad);
-                    }
+                        ins.Add(ItemName(mo.ItemId), n.Inputs[0].Count + " per action, makes " + mo.Yield + "x" + (mo == picked ? "  ·  in use" : ""),
+                            Find(WikiKind.Item, mo.ItemId), st.Bank.Count(mo.ItemId) >= n.Inputs[0].Count ? ToneGood : ToneBad);
                 }
                 for (int k = n.Materials.Count > 0 ? 1 : 0; k < n.Inputs.Count; k++)
                 {
                     var i = n.Inputs[k];
-                    long have = st.Bank.Count(i.ItemId);
-                    ins.Add(ItemName(i.ItemId), i.Count + " per action  ·  you have " + Format.Compact(have), Find(WikiKind.Item, i.ItemId), have >= i.Count ? ToneGood : ToneBad);
+                    ins.Add(ItemName(i.ItemId), i.Count + " per action", Find(WikiKind.Item, i.ItemId), st.Bank.Count(i.ItemId) >= i.Count ? ToneGood : ToneBad);
                 }
             }
+            // Each output as "amount × name" with its chance per action (foraging: at your mastery, junk included).
             var outs = p.NewSection(n.Theft != null ? "Loot (per successful pickpocket)" : "Gives");
-            var loot = ForageDef.Loot(n, m); // foraging: chances at your mastery, junk included
-            foreach (var d in loot)
+            foreach (var d in ForageDef.Loot(n, m))
             {
-                var item = c.Item(d.ItemId);
-                if (d.Label != null) { outs.Add(d.Label, DropText(d)); continue; }
-                outs.Add(ItemName(d.ItemId), DropText(d) + (item != null && item.SellValue > 0 ? "  ·  " + item.SellValue + "g each" : ""), Find(WikiKind.Item, d.ItemId));
+                string chance = d.Chance >= 1 ? "100%" : Pct(d.Chance);
+                string qty = Format.Qty(d).Substring(1) + " × ";
+                if (d.Label != null) { outs.Add(qty + d.Label, chance); continue; }
+                outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));
             }
-            // Theft only pays on success, and failures add the stun to the cycle.
-            double perHour = 3600 / g.ActionSeconds(n) * g.Yield(n);
             if (n.Materials.Count > 0) outs.Add("Per action", g.Yield(n) + "x with " + ItemName(g.Material(n).ItemId) + " (pick the material on the recipe's card)");
-            if (n.Theft != null)
-            {
-                double win = TheftDef.Chance(n, ss.Level, m);
-                perHour = 3600 * win / (g.ActionSeconds(n) + (1 - win) * n.Theft.StunSeconds);
-            }
-            long gp = 0;
-            foreach (var d in loot) { var item = c.Item(d.ItemId); if (item != null) gp += (long)Math.Round(item.SellValue * (d.Min + d.Max) / 2.0 * d.Chance * perHour); }
-            if (gp > 0) outs.Add("Selling it all", "about " + Format.Compact(gp) + "g per hour for you");
-            o.Add("Mastery 25 / 50 / 75 / 99", "−5% / −10% / −15% / −20% action time");
         }
 
         void MonsterPage(WikiPage p, MonsterDef m, Game g)
@@ -1134,7 +1133,7 @@ namespace Rovlem
             foreach (var m in u.Materials)
             {
                 long own = st.Bank.Count(m.ItemId);
-                o.Add("Also costs", Format.Whole(m.Count) + " " + Format.Plural(ItemName(m.ItemId), m.Count) + "  (you have " + Format.Compact(own) + ")",
+                o.Add("Also costs", Format.Whole(m.Count) + " " + Format.Plural(ItemName(m.ItemId), m.Count),
                     Find(WikiKind.Item, m.ItemId), lvl > 0 ? 0 : own >= m.Count ? ToneGood : ToneBad);
             }
             if (u.MaxLevel > 1)

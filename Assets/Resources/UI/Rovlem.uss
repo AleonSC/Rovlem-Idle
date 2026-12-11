@@ -1862,11 +1862,25 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 .wiki-line { flex-direction: row; align-items: center; min-height: 30px; padding: 3px 6px; border-radius: 6px; }
 .wiki-line .wiki-icon { margin-right: 8px; }
+.wiki-icon-space { width: 32px; height: 1px; flex-shrink: 0; }
+.wiki-base-line { min-height: 22px; margin-top: -4px; padding-top: 0; }
+.wiki-base-line .wiki-label { padding-left: 12px; font-size: 12px; }
+.wiki-base-line .wiki-value { color: var(--text-dim); font-size: 12px; }
+.wiki-chips { flex-direction: row; flex-wrap: wrap; margin: 0 0 6px 0; }
+.wiki-chip {
+    flex-direction: row; align-items: center; height: 30px; padding: 0 10px; margin: 0 6px 6px 0;
+    border-radius: 15px; background-color: var(--well); border-width: 1px; border-color: var(--border);
+}
+.wiki-chip-icon { width: 16px; height: 16px; margin-right: 6px; }
+.wiki-chip-text { font-size: 13px; color: var(--text); }
+.wiki-chip-link .wiki-chip-text { color: var(--gold-bright); }
+.wiki-chip-link:hover { background-color: var(--panel-2); }
+.wiki-chip .wiki-chevron { font-size: 16px; }
 .wiki-label { width: 40%; color: var(--text-dim); white-space: normal; }
 .wiki-value { flex-grow: 1; flex-shrink: 1; color: var(--text); white-space: normal; }
 .wiki-link .wiki-label { color: var(--gold-bright); }
 .wiki-link:hover { background-color: var(--panel-2); }
-.wiki-chevron { color: var(--gold); font-size: 18px; margin-left: 6px; }
+.wiki-chevron { color: var(--gold); font-size: 18px; margin-left: 6px; width: 10px; flex-shrink: 0; }
 .portrait .wiki-split { flex-direction: column; }
 .portrait .wiki-results-col { width: auto; height: 220px; margin: 0 0 8px 0; }
 

@@ -4277,6 +4277,14 @@ def ui_assets():
             if ch != ".":
                 star.putpixel((x, y), {"B": hexc("#d9ad55"), "Y": sand, "W": hexc("#fff0c4")}[ch])
     star.save(os.path.join(d, "icon_xp.png"))
+    # 7x7 rising graph: a skill's xp per action (wiki node pages), shown at 2x. Axes in dark gold, the line bright.
+    graph = Image.new("RGBA", (7, 7))
+    rows = ["A.....Y", "A....Y.", "A...Y..", "A.YY...", "AY.....", "A......", "AAAAAAA"]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                graph.putpixel((x, y), {"A": hexc("#8a6a2c"), "Y": hexc("#f3cd75")}[ch])
+    graph.save(os.path.join(d, "icon_graph.png"))
     # 7x9 medal: opens a node's mastery tree (node cards), shown at 2x.
     medal = Image.new("RGBA", (7, 9))
     rows = ["RR...RR", ".RR.RR.", "..RRR..", ".GGGGG.", "GGYYYGG", "GYYWYYG", "GYYYYYG", "GGYYYGG", ".GGGGG."]

@@ -493,13 +493,14 @@ namespace Rovlem.Unity.UI
             return chip;
         }
 
-        static Texture2D ChipIcon(string icon)
+        internal static Texture2D ChipIcon(string icon)
         {
             switch (icon)
             {
                 case WikiIcons.Coins: return Art.Item(ItemIds.Coins);
                 case WikiIcons.Bank: return Art.Skill("bank");
                 case WikiIcons.Mastery: return Art.Load("Ui", "icon_mastery");
+                case WikiIcons.Xp: return Art.Load("Ui", "icon_graph");
                 case WikiIcons.Kills: return Art.Skill("combat");
                 default: return null;
             }
