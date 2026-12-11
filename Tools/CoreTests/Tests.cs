@@ -922,7 +922,7 @@ static class Tests
         Check(all.Contains("Used for|Smithing: Bronze Bar|"), "use: " + all);
         Check(!all.Contains("Obtained in total") && !all.Contains("Completion log"), "trimmed overview");
         Check(!all.Contains("Used for|Selling"), "no selling use: " + all);
-        Check(tip.Subtitle == "Resource" && tip.Summary == null, "item card subtitle/summary: " + tip.Subtitle + " / " + tip.Summary);
+        Check(tip.Subtitle == "Resource" && tip.Summary != null && tip.Summary == content.Item(tip.Entry.Id).Description, "item card subtitle/summary: " + tip.Subtitle + " / " + tip.Summary);
         // Lists are whole (the hover card scrolls them); a cap ends in "+N more".
         var logs = wiki.ItemTip("log_normal", g);
         int uses = SectionLines(logs, "Used for");
@@ -985,14 +985,14 @@ static class Tests
         // Nodes: role in the subtitle, mastery chip, time / xp / mastery xp boxes, level (and rank) as the notice.
         var node = wiki.Tip(WikiKind.Node, "rock_copper", g);
         string n = TipText(node);
-        Check(node.Subtitle == "Mining · gathering" && node.Summary == null, "node card subtitle/summary: " + node.Subtitle);
+        Check(node.Subtitle == "Mining · gathering" && node.Summary != null && node.Summary == Descriptions.For("rock_copper"), "node card subtitle/summary: " + node.Subtitle);
         Check(HasChip(node, WikiIcons.Mastery, "1") && HasStat(node, "per action") && HasStat(node, "xp") && HasStat(node, "mastery xp"), "node chips and stats");
         Check(!HasStat(node, "xp / hour") && !n.Contains("xp/h"), "no xp per hour: " + n);
         Check(node.Notice != null && node.Notice.Label == "Requires Mining 1" && node.Notice.Tone == Wiki.ToneGood, "node requirement: " + (node.Notice != null ? node.Notice.Label : "none"));
         Check(n.Contains("Gives|Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
         var recipeTip = wiki.Tip(WikiKind.Node, "smelt_bronze", g);
         string recipe = TipText(recipeTip);
-        Check(recipeTip.Subtitle == "Smithing · recipe", "recipe subtitle");
+        Check(recipeTip.Subtitle == "Smithing · recipe" && recipeTip.Summary != null && recipeTip.Summary == content.Item(content.Node("smithing", "smelt_bronze").Outputs[0].ItemId).Description, "recipe subtitle, summary from its output");
         Check(recipe.Contains("Needs|1 × Copper Ore|") && recipe.Contains("Needs|1 × Tin Ore|"), "recipe needs: " + recipe);
         var locked = wiki.Tip(WikiKind.Node, "smith_iron_shield", g);
         Check(locked.Notice.Tone == Wiki.ToneBad && locked.Notice.Label.Contains("Smithing 20") && !locked.Notice.Label.Contains("you are"), "locked recipe: " + locked.Notice.Label);
@@ -1001,14 +1001,14 @@ static class Tests
         // Monsters: kills chip, hitpoints / max hit / attack boxes, no time per kill.
         var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
         string mon = TipText(monTip);
-        Check(monTip.Subtitle == "Monster" && monTip.Summary == null, "monster card subtitle/summary");
+        Check(monTip.Subtitle == "Monster" && monTip.Summary != null && monTip.Summary == content.Monster("goblin").Description, "monster card subtitle/summary");
         Check(HasChip(monTip, WikiIcons.Kills, "0") && FindStat(monTip, "hitpoints").Value == "70" && FindStat(monTip, "max hit").Value == "50" && HasStat(monTip, "per attack"), "monster stats");
         Check(!mon.Contains("Time per kill") && !mon.Contains("Attack level") && !mon.Contains("Your kills") && mon.Contains("Drops|"), "simple monster tip: " + mon);
         foreach (var sec in monTip.Sections)
             if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);
         // Pets: bonus and drop rate boxes, found as the notice.
         var petTip = wiki.Tip(WikiKind.Pet, "pet_mining", g);
-        Check(petTip.Subtitle == "Pet · Mining" && petTip.Summary == null && HasStat(petTip, "Mining xp") && HasStat(petTip, "Mining per drop"), "pet card");
+        Check(petTip.Subtitle == "Pet · Mining" && petTip.Summary == content.Pet("pet_mining").Flavour && HasStat(petTip, "Mining xp") && HasStat(petTip, "Mining per drop"), "pet card");
         Check(petTip.Notice != null && petTip.Notice.Tone == Wiki.ToneBad && petTip.Notice.Label == "Not found yet", "pet not found");
         // Upgrades: description, price chip, one requirement notice, materials as a list.
         foreach (var u in content.UpgradeList)
