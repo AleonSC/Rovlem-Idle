@@ -7,7 +7,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Food window (top-bar drumstick): every food in the bank as a row (heals, how many), click Choose to make it the
-    /// food auto-eaten in combat and thieving, or "No food". Rules are in <see cref="Game.SetFood"/>.
+    /// food auto-eaten in combat, or "No food". Rules are in <see cref="Game.SetFood"/>.
     /// </summary>
     public sealed class FoodWindow : Window
     {
@@ -21,7 +21,7 @@ namespace Rovlem.Unity.UI
             this.game = game;
             list = Ui.Div("loadout-list");
             Body.Add(list);
-            Body.Add(Ui.Text("Food is auto-eaten in combat and thieving when your HP runs low. Cook fish to get more.", "dim", "small", "loadout-hint"));
+            Body.Add(Ui.Text("Food is auto-eaten in combat when your HP runs low (thieving uses tea instead). Cook fish to get more.", "dim", "small", "loadout-hint"));
         }
 
         public override void OnShow() { stamp = 0; nextCheck = 0; Refresh(); }

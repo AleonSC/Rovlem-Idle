@@ -388,7 +388,7 @@ namespace Rovlem.Unity.UI
         {
             lane.SinceImpact = 0;
             var p = Ui.Div("scene-popup");
-            p.Add(Ui.Text("Caught!" + (damage > 0 ? "  −" + damage + " HP" : ""), "scene-popup-text", "scene-popup-danger"));
+            p.Add(Ui.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger"));
             p.style.left = (48 - 26) * lane.Scale;
             Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.2f);
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);

@@ -25,7 +25,7 @@ namespace Rovlem.Unity.UI
         readonly ForemanBar foreman;
         readonly RankBar ranks;
         readonly Label boostText;
-        // Thieving: HP and food, since getting caught hurts.
+        // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         long headStamp;
@@ -352,7 +352,7 @@ namespace Rovlem.Unity.UI
                 body.Add(titleRow);
                 if (node.Theft != null)
                 {
-                    // Thieving: "[tick] 60% success / [heart] hits 10" box under the time / xp box.
+                    // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.
                     var theft = Ui.Div("row", "theft-stats");
                     var ok = Ui.Div("theft-stat");
                     ok.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Success", "theft-icon"));
@@ -361,8 +361,9 @@ namespace Rovlem.Unity.UI
                     theft.Add(ok);
                     theft.Add(Ui.Text("/", "theft-sep"));
                     var hit = Ui.Div("theft-stat");
-                    hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Hit", "theft-icon"));
-                    hit.Add(Ui.Text("hits " + node.Theft.MinHit + "–" + node.Theft.MaxHit, "theft-hit"));
+                    hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
+                    hit.Add(Ui.Text("−" + node.Theft.MinHit + "–" + node.Theft.MaxHit + " Stature", "theft-hit"));
+                    HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
                     theft.Add(hit);
                     body.Add(theft);
                 }
