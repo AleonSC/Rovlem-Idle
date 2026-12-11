@@ -307,7 +307,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).
-  - **Overtime** (card under the strips, `Game.BuyOvertime`): with at least one hired worker, pay for 1 h shifts
+  - **Overtime** (shop section under the upgrade groups, `Game.BuyOvertime`): with at least one hired worker, pay for 1 h shifts
     (up to 8 h booked). Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
     that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
@@ -440,8 +440,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   that way. Add children to the carousel as normal. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the fight scene to work faster.
-- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one strip of small tiles per group (Tools, Workers,
-  Know-how, + Thrift/Surplus) and a detail bar for the selected tile (description, bars, Buy), and a Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
+- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one collapsible section per group with a big header (Tools, Workers,
+  Know-how, Thrift/Surplus, Overtime, Outfit, Gloves; open state kept per skill, open by default while it has something new) and a detail bar for the selected tile (description, bars, Buy), and a Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
   action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.

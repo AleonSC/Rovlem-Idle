@@ -7,7 +7,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a strip of tiles per group, tool tiers, workers, know-how, with a detail column on the right for the selected one) and a Sell
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill: a collapsible section per group (tool tiers, workers, know-how, overtime, outfit, gloves), with a detail column on the right for the selected one) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -84,6 +84,18 @@ namespace Rovlem.Unity.UI
             public string ItemId;
             public long Need;
         }
+
+        /// <summary>A collapsible shop section: big header (icon, title, "N new", hint, progress, caret) over a body.
+        /// Open/closed is kept per skill and section (Settings.IsOpen); until toggled, open when it has something new.</summary>
+        sealed class Section
+        {
+            public VisualElement Root, Body;
+            public Label Title, Progress, New;
+            public readonly List<Tile> Tiles = new List<Tile>();
+        }
+
+        readonly List<Section> sections = new List<Section>();
+        Section overtimeSection, outfitSection, glovesSection;
 
         sealed class Tile
         {
@@ -268,6 +280,13 @@ namespace Rovlem.Unity.UI
                 t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
                 t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
             }
+            foreach (var sec in sections)
+            {
+                int n = 0;
+                foreach (var t in sec.Tiles) if (game.IsNewInShop(t.Upgrade.Id)) n++;
+                Ui.SetText(sec.New, n + " new");
+                Ui.Show(sec.New, n > 0);
+            }
         }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
@@ -390,6 +409,7 @@ namespace Rovlem.Unity.UI
             newFrame = -1; // fresh tiles: mark them this frame
             upgradeBody.Clear();
             tiles.Clear();
+            sections.Clear();
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
@@ -403,21 +423,19 @@ namespace Rovlem.Unity.UI
             summary.Add(col);
             upgradeBody.Add(summary);
 
-            var strips = Ui.Div("card", "shop-strips");
             if (skill.Kind == SkillKind.Combat)
-                Strip(strips, "Training", "Repeatable: each level attacks faster", UpgradeKind.Efficiency);
+                Strip("Training", "Repeatable: each level attacks faster", UpgradeKind.Efficiency);
             else
             {
                 UpgradeDef firstTool = null;
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
-                Strip(strips, "Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
-                Strip(strips, "Workers", "Each works as fast as you", UpgradeKind.Worker);
-                Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
-                Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);
-                Strip(strips, "Surplus", "Chance of double output", UpgradeKind.Surplus);
-                Strip(strips, skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
+                Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
+                Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
+                Strip("Know-how", "+speed per level", UpgradeKind.Efficiency);
+                Strip("Thrift", "Chance to keep materials", UpgradeKind.Thrift);
+                Strip("Surplus", "Chance of double output", UpgradeKind.Surplus);
+                Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
             }
-            upgradeBody.Add(strips);
             if (skill.Kind != SkillKind.Combat) BuildOvertime();
             BuildOutfit();
             BuildGloves();
@@ -426,25 +444,59 @@ namespace Rovlem.Unity.UI
             ShowDetail();
         }
 
-        void Strip(VisualElement parent, string title, string hint, UpgradeKind kind)
+        void Strip(string title, string hint, UpgradeKind kind)
         {
             var list = new List<UpgradeDef>();
             foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
             if (list.Count == 0) return;
-            var row = Ui.Div("shop-strip");
-            row.EnableInClassList("single", list.Count == 1); // one tile: stays beside its heading in portrait
-            var head = Ui.Div("shop-strip-head");
-            head.Add(Ui.Text(title, "card-title"));
-            head.Add(Ui.Text(hint, "dim", "small"));
-            row.Add(head);
+            bool anyNew = false;
+            int owned = 0;
+            foreach (var u in list)
+            {
+                if (game.IsNewInShop(u.Id)) anyNew = true;
+                if (game.State.UpgradeLevel(u.Id) >= u.MaxLevel) owned++;
+            }
+            var sec = MakeSection(kind.ToString(), Art.Upgrade(list[0]), title, hint, anyNew);
+            Ui.SetText(sec.Progress, list.Count == 1 && list[0].MaxLevel > 1
+                ? "Lv " + game.State.UpgradeLevel(list[0].Id) + " / " + list[0].MaxLevel
+                : owned + " / " + list.Count);
             var track = Ui.Div("shop-strip-tiles");
             for (int i = 0; i < list.Count; i++)
             {
                 if (i > 0) track.Add(Ui.Text("›", "shop-tile-arrow"));
                 track.Add(MakeTile(list[i]));
+                sec.Tiles.Add(tiles[tiles.Count - 1]);
             }
-            row.Add(track);
-            parent.Add(row);
+            sec.Body.Add(track);
+            sections.Add(sec);
+        }
+
+        /// <summary>A section card added to the upgrade body; fill <see cref="Section.Body"/>.</summary>
+        Section MakeSection(string key, Texture2D icon, string title, string hint, bool defaultOpen)
+        {
+            var sec = new Section();
+            sec.Root = Ui.Div("card", "shop-section");
+            var head = Ui.Div("shop-section-head");
+            head.Add(Art.Sprite(icon, Art.Px1, title, "shop-section-icon"));
+            var col = Ui.Div("shop-section-col");
+            var line = Ui.Div("row", "shop-section-line");
+            sec.Title = Ui.Text(title, "shop-section-title");
+            line.Add(sec.Title);
+            sec.New = Ui.Text("", "shop-section-new");
+            Ui.Show(sec.New, false);
+            line.Add(sec.New);
+            col.Add(line);
+            if (!string.IsNullOrEmpty(hint)) col.Add(Ui.Text(hint, "dim", "small", "shop-section-hint"));
+            head.Add(col);
+            sec.Progress = Ui.Text("", "shop-section-progress");
+            head.Add(sec.Progress);
+            head.Add(Ui.Text("▸", "loot-caret", "shop-section-caret"));
+            sec.Root.Add(head);
+            sec.Body = Ui.Div("shop-section-body");
+            sec.Root.Add(sec.Body);
+            Ui.Fold(sec.Root, head, "fold.shop/" + skillId + "/" + key, defaultOpen);
+            upgradeBody.Add(sec.Root);
+            return sec;
         }
 
         VisualElement MakeTile(UpgradeDef u)
@@ -585,16 +637,17 @@ namespace Rovlem.Unity.UI
         void BuildOvertime()
         {
             overtimeCard = null;
+            overtimeSection = null;
             UpgradeDef firstWorker = null;
             foreach (var u in game.Content.UpgradesForSkill(skillId))
                 if (u.Kind == UpgradeKind.Worker) { firstWorker = u; break; }
             if (firstWorker == null) return;
 
             var skill = game.Content.Skill(skillId);
-            overtimeCard = Ui.Div("card", "overtime-card");
-            overtimeCard.Add(Art.Sprite(Art.Upgrade(firstWorker), Art.Px2, "Overtime", "overtime-icon"));
+            overtimeSection = MakeSection("Overtime", Art.Upgrade(firstWorker), "Overtime", "Pay your workers to go faster", false);
+            overtimeSection.Root.AddToClassList("overtime-card");
+            overtimeCard = Ui.Div("overtime-row");
             var col = Ui.Div("overtime-col");
-            col.Add(Ui.Text("Overtime", "h2"));
             col.Add(Ui.Text("Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
                 + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your " + skill.ForemanWord + " works)" : "")
                 + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.", "dim", "small"));
@@ -607,7 +660,7 @@ namespace Rovlem.Unity.UI
             overtimeWrap = Ui.Div("buy-wrap");
             overtimeWrap.Add(overtimeBuy);
             overtimeCard.Add(overtimeWrap);
-            upgradeBody.Add(overtimeCard);
+            overtimeSection.Body.Add(overtimeCard);
         }
 
         // ---------------- Skilling outfit ----------------
@@ -617,16 +670,16 @@ namespace Rovlem.Unity.UI
         void BuildOutfit()
         {
             outfitCard = null;
+            outfitSection = null;
             outfitItem = Outfits.For(game.Content, skillId);
             if (outfitItem == null) return;
             var it = outfitItem;
             var skill = game.Content.Skill(skillId);
-            outfitCard = Ui.Div("card", "overtime-card", "outfit-card");
-            var icon = ItemIcon.Make(it, it.Id, "icon-large");
-            icon.AddToClassList("outfit-icon");
-            outfitCard.Add(icon);
+            outfitSection = MakeSection("Outfit", Art.Item(it.Id), it.Name, "+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn", false);
+            outfitSection.Root.AddToClassList("overtime-card");
+            HoverCard.Attach(outfitSection.Title, WikiKind.Item, it.Id);
+            outfitCard = Ui.Div("overtime-row");
             var col = Ui.Div("overtime-col");
-            col.Add(HoverCard.Attach(Ui.Text(it.Name, "h2"), WikiKind.Item, it.Id));
             col.Add(Ui.Text("+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn. One item that fills your head, body and legs; "
                 + "taking any of them off sends the whole outfit back to the bank. Wear it in your " + skill.Name + " gear set and it goes on whenever you train it.", "dim", "small"));
             outfitOwned = Ui.Text("", "small", "overtime-left");
@@ -636,7 +689,7 @@ namespace Rovlem.Unity.UI
             outfitWrap = Ui.Div("buy-wrap");
             outfitWrap.Add(outfitBuy);
             outfitCard.Add(outfitWrap);
-            upgradeBody.Add(outfitCard);
+            outfitSection.Body.Add(outfitCard);
         }
 
         void RefreshOutfit()
@@ -645,7 +698,8 @@ namespace Rovlem.Unity.UI
             var it = outfitItem;
             bool worn = Gear.Worn(game.State, EquipSlot.Body) == it.Id;
             long owned = game.OutfitsOwned(it.Id);
-            outfitCard.EnableInClassList("active", worn);
+            outfitSection.Root.EnableInClassList("active", worn);
+            Ui.SetText(outfitSection.Progress, worn ? "Wearing" : owned > 0 ? "Owned" : Format.Compact(it.Outfit.Cost) + "g");
             Ui.SetText(outfitOwned, worn ? "Wearing it" : owned > 0 ? "In your bank: equip it from the bank or the Gear window" : "Not owned");
             Ui.SetText(outfitBuy, "Buy  " + Format.Compact(it.Outfit.Cost) + "g");
             string why = game.CanBuyOutfit(it.Id);
@@ -670,13 +724,18 @@ namespace Rovlem.Unity.UI
         void BuildGloves()
         {
             glovesCard = null;
+            glovesSection = null;
             glovesItem = Gloves.For(game.Content, skillId);
             if (glovesItem == null) return;
             var it = glovesItem;
             var skill = game.Content.Skill(skillId);
             bool locked = game.State.Level(skillId) < Gloves.Level;
-            glovesCard = Ui.Div("card", "overtime-card", "outfit-card", "gloves-card");
-            glovesCard.EnableInClassList("locked", locked);
+            glovesSection = MakeSection("Gloves", Art.Item(it.Id), it.Name, Gloves.Describe(it.Glove) + " while worn", false);
+            glovesSection.Root.AddToClassList("overtime-card");
+            glovesSection.Root.AddToClassList("gloves-card");
+            glovesSection.Root.EnableInClassList("locked", locked);
+            HoverCard.Attach(glovesSection.Title, WikiKind.Item, it.Id);
+            glovesCard = Ui.Div("overtime-row");
             var art = Ui.Div("gloves-art");
             var icon = ItemIcon.Make(it, it.Id, "icon-large");
             icon.AddToClassList("outfit-icon");
@@ -684,7 +743,6 @@ namespace Rovlem.Unity.UI
             art.Add(Ui.LevelBadge(Gloves.Level));
             glovesCard.Add(art);
             var col = Ui.Div("overtime-col");
-            col.Add(HoverCard.Attach(Ui.Text(it.Name, "h2"), WikiKind.Item, it.Id));
             col.Add(Ui.Text(Gloves.Describe(it.Glove) + " while worn. Wear them in your " + skill.Name + " gear set and they go on whenever you train it.", "dim", "small"));
             glovesOwned = Ui.Text("", "small", "overtime-left");
             col.Add(glovesOwned);
@@ -693,7 +751,7 @@ namespace Rovlem.Unity.UI
             glovesWrap = Ui.Div("buy-wrap");
             glovesWrap.Add(glovesBuy);
             glovesCard.Add(glovesWrap);
-            upgradeBody.Add(glovesCard);
+            glovesSection.Body.Add(glovesCard);
         }
 
         void RefreshGloves()
@@ -703,7 +761,8 @@ namespace Rovlem.Unity.UI
             bool worn = Gear.Worn(game.State, EquipSlot.Gloves) == it.Id;
             long owned = game.GlovesOwned(it.Id);
             bool locked = game.State.Level(skillId) < Gloves.Level;
-            glovesCard.EnableInClassList("active", worn);
+            glovesSection.Root.EnableInClassList("active", worn);
+            Ui.SetText(glovesSection.Progress, worn ? "Wearing" : owned > 0 ? "Owned" : locked ? "Lv " + Gloves.Level : Format.Compact(it.Glove.Cost) + "g");
             Ui.SetText(glovesOwned, worn ? "Wearing them" : owned > 0 ? "In your bank: equip them from the bank or the Gear window"
                 : locked ? "Unlocks at level " + Gloves.Level + " " + game.Content.Skill(skillId).Name : "Not owned");
             Ui.SetText(glovesBuy, "Buy  " + Format.Compact(it.Glove.Cost) + "g");
@@ -730,7 +789,8 @@ namespace Rovlem.Unity.UI
             if (overtimeCard == null) return;
             double left = game.State.OvertimeLeft(skillId);
             var b = game.Boosts(skillId);
-            overtimeCard.EnableInClassList("active", b.Overtime);
+            overtimeSection.Root.EnableInClassList("active", b.Overtime);
+            Ui.SetText(overtimeSection.Progress, left > 0 ? Format.Duration(left) + " left" : "Not booked");
             Ui.SetText(overtimeLeft, b.Hired == 0 ? "Hire a worker to offer overtime"
                 : left <= 0 ? "Not booked"
                 : Format.Duration(left) + " left  ·  " + b.Hired + (b.Hired == 1 ? " worker" : " workers") + " on overtime");
