@@ -1795,6 +1795,8 @@ static class Tests
         var r = OfflineProgress.Apply(g, 600);
         Check(r.Pets.Count == 1 && r.Pets[0].Id == "pet_mining" && r.HasAnything, "report lists the pet");
         Check(g.State.Pets["pet_mining"].FoundOffline, "marked offline");
+        double after;
+        Check(r.PetFoundAfterSeconds.TryGetValue("pet_mining", out after) && after > 0 && after <= 600, "report says when the pet was found");
         Check(g.State.Stats.Get(Stat.OfflineSeconds) == 600, "offline time stat");
     }
 

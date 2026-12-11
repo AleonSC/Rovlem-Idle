@@ -176,7 +176,9 @@ namespace Rovlem.Unity.UI
             {
                 var icon = Art.Sprite(Art.Load("Pets", p.Id), 0, p.Name, "away-icon");
                 if (live) HoverCard.Attach(icon, WikiKind.Pet, p.Id);
-                sec.Add(Highlight("tone-pet", icon, "NEW PET", p.Name));
+                double after;
+                string when = r.PetFoundAfterSeconds.TryGetValue(p.Id, out after) ? "Found after " + Format.Duration(Math.Max(60, after)) : null;
+                sec.Add(Highlight("tone-pet", icon, "NEW PET", p.Name, when));
             }
             foreach (var a in r.Achievements)
                 sec.Add(Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",
@@ -184,7 +186,7 @@ namespace Rovlem.Unity.UI
             return sec.childCount > 0 ? sec : null;
         }
 
-        static VisualElement Highlight(string tone, VisualElement icon, string kind, string text)
+        static VisualElement Highlight(string tone, VisualElement icon, string kind, string text, string detail = null)
         {
             var h = Ui.Div("away-highlight", tone);
             var well = Ui.Div("away-well");
@@ -193,6 +195,7 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("away-grow");
             col.Add(Ui.Text(kind, "away-highlight-kind"));
             col.Add(Ui.Text(text, "away-highlight-text"));
+            if (detail != null) col.Add(Ui.Text(detail, "away-dim"));
             h.Add(col);
             return h;
         }

@@ -22,6 +22,8 @@ namespace Rovlem
         public readonly Dictionary<string, int[]> Levels = new Dictionary<string, int[]>();
         public int Kills;
         public readonly List<PetDef> Pets = new List<PetDef>();
+        /// <summary>petId -> seconds into the absence it was found (to the minute: the end of its chunk).</summary>
+        public readonly Dictionary<string, double> PetFoundAfterSeconds = new Dictionary<string, double>();
         public readonly List<AchievementDef> Achievements = new List<AchievementDef>();
         /// <summary>Trips each skill's foreman made while away (their items are in Items).</summary>
         public readonly Dictionary<string, long> ForemanTrips = new Dictionary<string, long>();
@@ -126,7 +128,8 @@ namespace Rovlem
                 foreach (var st in info.Gained) Count(report.ForemanItems, info.SkillId, st.ItemId, st.Count);
             };
             game.ForemanCompleted += onForeman;
-            Action<PetDef> onPet = p => report.Pets.Add(p);
+            double clockAt = 0; // seconds into the absence simulated so far (end of the current chunk)
+            Action<PetDef> onPet = p => { report.Pets.Add(p); report.PetFoundAfterSeconds[p.Id] = clockAt; };
             game.PetFound += onPet;
             Action<AchievementDef> onAch = a => report.Achievements.Add(a);
             game.AchievementUnlocked += onAch;
@@ -142,7 +145,6 @@ namespace Rovlem
             // Dates (daily reset, achievement and pet dates) follow simulated time, starting when the player left.
             var realNow = game.Now;
             DateTime leftAt = realNow() - TimeSpan.FromSeconds(report.SecondsAway);
-            double clockAt = 0;
             game.Now = () => leftAt.AddSeconds(clockAt);
             try
             {
