@@ -7,6 +7,8 @@ namespace Rovlem
     {
         public string Id { get; set; }
         public string Name { get; set; }
+        /// <summary>One short line of flavour for the hover card (<see cref="Descriptions"/>).</summary>
+        public string Description { get; set; }
         public int Hitpoints { get; set; }
         public double AttackSeconds { get; set; }
         public int AttackLevel { get; set; }
@@ -608,6 +610,14 @@ namespace Rovlem
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })
                 need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);
             need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
+
+            // ---- Descriptions: one short line for every item, node and monster (Descriptions.cs) ----
+            Action<string, string> line = (id, d) =>
+                need(!string.IsNullOrEmpty(d) && d.Length <= Descriptions.MaxLength, id + ": needs a description of at most " + Descriptions.MaxLength + " characters (Descriptions.cs)");
+            foreach (var it in ItemList) line(it.Id, it.Description);
+            foreach (var m in MonsterList) line(m.Id, m.Description);
+            foreach (var s in SkillList) foreach (var n in s.Nodes) line(n.Id, n.Description);
+            foreach (var p in PetList) line(p.Id, p.Flavour);
             return errors;
         }
 

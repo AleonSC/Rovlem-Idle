@@ -534,6 +534,7 @@ namespace Rovlem
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
 
+            Descriptions.Apply(c);
             return c;
         }
 
