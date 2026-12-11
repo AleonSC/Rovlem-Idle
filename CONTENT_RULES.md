@@ -211,7 +211,9 @@ foreman). Combat skills have none.
       exactly one `UpgradeKind.Foreman` (added by `ContentDb.Upgrades`, requiring a worker); no other skill gets one
       (`Validate()` checks). It shares the `Upgrades/foreman` icon.
 - [ ] Combat skills take only repeatable speed upgrades (`UpgradeKind.Efficiency`, see `ContentDb.Training`): no
-      tools or workers. Melee's speeds up the swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
+      tools or workers. Every combat style (Melee, Ranged, Magic) gets the same Training line, which speeds up its
+      swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
+- [ ] Build descriptions from `Value` (`Format.Percent`), never a typed-in number, so they can't drift.
 - [ ] Icons:
   - Tools: `Upgrades/<id>`.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.

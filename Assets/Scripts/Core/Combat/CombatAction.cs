@@ -57,10 +57,12 @@ namespace Rovlem
         }
 
         /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree and its shop training
-        /// (Melee Training).</summary>
-        public static double AttackSeconds(GameContent c, GameState s)
+        /// (Melee, Ranged or Magic Training).</summary>
+        public static double AttackSeconds(GameContent c, GameState s) { return AttackSeconds(c, s, CombatStyle.Of(c, s)); }
+
+        /// <summary>As <see cref="AttackSeconds(GameContent, GameState)"/>, for a given style (the shop shows each style's swing).</summary>
+        public static double AttackSeconds(GameContent c, GameState s, string style)
         {
-            string style = CombatStyle.Of(c, s);
             return CombatStyle.AttackSeconds(style) * Stances.Speed(c, s) * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed)))
                 / SkillBoosts.Of(c, s, style).SpeedMultiplier;
         }

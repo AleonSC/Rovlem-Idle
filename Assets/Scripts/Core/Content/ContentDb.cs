@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Rovlem.Util;
 
 namespace Rovlem
 {
@@ -141,7 +142,7 @@ namespace Rovlem
             mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
-            Node(mining, "rock_iron", "Iron Rock", 15, 4.0, 14, "ore_iron");
+            Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 14, "ore_iron");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
@@ -260,7 +261,7 @@ namespace Rovlem
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
-            Recipe(smithing, "smelt_iron", "Iron Bar", 15, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_iron", "Iron Bar", 10, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
@@ -457,7 +458,7 @@ namespace Rovlem
             Upgrades(c, "fishing", "Harpoon", "fisher");
             Upgrades(c, "smithing", "Hammer", "smith");
             Upgrades(c, "cooking", "Pan", "cook");
-            Upgrades(c, "thieving", "Gloves", "pickpocket");
+            Upgrades(c, "thieving", "Fingerguards", "pickpocket");
             Upgrades(c, "foraging", "Sickle", "forager");
             Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
@@ -742,51 +743,55 @@ namespace Rovlem
                 Say("odda", "The henhouse is yours to pick over, feathers and all. Thank you.")).Button = "Farewell";
         }
 
+        /// <summary>Combat's shop line: Melee, Ranged and Magic Training, repeatable attack speed for that style (priced
+        /// like know-how). The same for every style, so none is ahead.</summary>
+        static void Training(GameContent c)
+        {
+            foreach (var style in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic })
+            {
+                var u = c.AddUpgrade(new UpgradeDef
+                {
+                    Id = style + "_knowhow", Name = c.Skill(style).Name + " Training", SkillId = style, Kind = UpgradeKind.Efficiency,
+                    BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
+                });
+                u.Description = "+" + Format.Percent(u.Value) + " " + c.Skill(style).Name + " attack speed per level";
+            }
+        }
+
         /// <summary>
         /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable know-how, and
         /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (double output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
-        /// <summary>Combat's shop line: Melee Training, repeatable attack speed (priced like know-how).</summary>
-        static void Training(GameContent c)
-        {
-            c.AddUpgrade(new UpgradeDef
-            {
-                Id = "melee_knowhow", Name = "Melee Training", SkillId = SkillIds.Melee, Kind = UpgradeKind.Efficiency,
-                BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
-                Description = "+5% attack speed per level",
-            });
-        }
-
         static void Upgrades(GameContent c, string skillId, string tool, string worker)
         {
             var skill = c.Skill(skillId);
             string prev = null;
             foreach (var t in new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Bars = 10 },
-                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Bars = 25 },
-                new { M = "steel", N = "Steel", Lvl = 25, Cost = 15000L, Bars = 40 },
-                new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Bars = 60 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 80 } })
+                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Bars = 30 },
+                new { M = "steel", N = "Steel", Lvl = 30, Cost = 15000L, Bars = 75 },
+                new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Bars = 150 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 300 } })
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
                 {
                     Id = id, Name = t.N + " " + tool, SkillId = skillId, Kind = UpgradeKind.Tool, Material = t.M,
                     LevelRequired = t.Lvl, BaseCost = t.Cost, Value = 0.10, Requires = prev,
-                    Description = "+10% " + skill.Name + " speed, stacking with your other tools",
                 });
+                tu.Description = "+" + Format.Percent(tu.Value) + " " + skill.Name + " speed, stacking with your other tools";
                 // Tools are forged from Smithing's bars: this is what bars are for.
                 tu.Materials.Add(new ItemStack("bar_" + t.M, t.Bars));
                 prev = id;
             }
 
-            c.AddUpgrade(new UpgradeDef
+            var kh = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_knowhow", Name = skill.Name + " Know-how", SkillId = skillId, Kind = UpgradeKind.Efficiency,
                 BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
-                Description = "+5% " + skill.Name + " speed per level",
             });
+            kh.Description = "+" + Format.Percent(kh.Value) + " " + skill.Name + " speed per level";
 
             prev = null;
             foreach (var w in new[] {
@@ -818,18 +823,18 @@ namespace Rovlem
 
             // Speed alone can't make more from the same inputs; these do.
             if (skill.Kind != SkillKind.Processing) return;
-            c.AddUpgrade(new UpgradeDef
+            var thrift = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_thrift", Name = skill.Name + " Thrift", SkillId = skillId, Kind = UpgradeKind.Thrift,
                 LevelRequired = 10, BaseCost = 5000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.02,
-                Description = "+2% chance per level to keep a " + skill.Name + " recipe's materials",
             });
-            c.AddUpgrade(new UpgradeDef
+            thrift.Description = "+" + Format.Percent(thrift.Value) + " chance per level to keep a " + skill.Name + " recipe's materials";
+            var surplus = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_surplus", Name = skill.Name + " Surplus", SkillId = skillId, Kind = UpgradeKind.Surplus,
                 LevelRequired = 25, BaseCost = 8000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.025,
-                Description = "+2.5% chance per level to make double " + skill.Name + " output",
             });
+            surplus.Description = "+" + Format.Percent(surplus.Value) + " chance per level to make double " + skill.Name + " output";
         }
 
         /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),

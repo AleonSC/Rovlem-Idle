@@ -334,7 +334,7 @@ namespace Rovlem
                     need(s.Nodes.Count == 0, s.Id + ": combat skills have no nodes");
                     foreach (var u in UpgradesForSkill(s.Id))
                         need(u.Kind == UpgradeKind.Efficiency, u.Id + ": combat skills only take repeatable speed upgrades (ContentDb.Training)");
-                    if (s.Id == SkillIds.Melee) need(UpgradesForSkill(s.Id).Count > 0, "melee needs its Training upgrade (ContentDb.Training)");
+                    if (CombatStyle.IsStyle(s.Id)) need(UpgradesForSkill(s.Id).Count > 0, s.Id + " needs its Training upgrade (ContentDb.Training)");
                     continue;
                 }
                 need(s.Nodes.Count > 0, s.Id + ": skill has no nodes");
@@ -482,6 +482,8 @@ namespace Rovlem
                 need(Skill(u.SkillId) != null, u.Id + ": unknown skill " + u.SkillId);
                 need(u.Requires == null || Upgrade(u.Requires) != null, u.Id + ": requires unknown " + u.Requires);
                 need(u.BaseCost > 0 && u.MaxLevel >= 1, u.Id + ": needs a cost and MaxLevel >= 1");
+                foreach (var m in u.Materials)
+                    need(Item(m.ItemId) != null && m.Count > 0, u.Id + ": material " + m.ItemId + " must be a real item with a count > 0");
                 if (u.Kind == UpgradeKind.Tool) need(u.Value > 0 && u.Value <= 1, u.Id + ": tool speed must be in (0, 1]");
                 // Speed divides action and attack times: zero or less would make them zero or negative.
                 if (u.Kind == UpgradeKind.Efficiency || u.Kind == UpgradeKind.Worker)

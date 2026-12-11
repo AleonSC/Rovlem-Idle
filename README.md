@@ -284,10 +284,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     mackerel (30, 720), salmon (40, 1000), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
     files its spots by water: Coast (shrimp, mackerel, moonray), River (trout, salmon, sturgeon), Lake (perch,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
-  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (15), iron + 2 coal → steel (30),
+  - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
     duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70). Wyverns also drop duskite ore.
-  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 25, steel 40, duskite 60,
-    starsteel 80 bars).
+  - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 30, steel 75, duskite 150,
+    starsteel 300 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
@@ -297,13 +297,13 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
-  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 25 iron bars), steel (level 25, 15K +
-    40 steel bars), duskite (level 50, 120K + 60 bars) and starsteel (level 70, 750K + 80 bars), bought in order,
+  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
+    75 steel bars), duskite (level 50, 120K + 150 bars) and starsteel (level 70, 750K + 300 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (artgen.py) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
-  - **Melee Training** (combat's only shop line, `ContentDb.Training`): know-how for Melee, +5% attack speed per
-    level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
+  - **Melee / Ranged / Magic Training** (combat's only shop lines, `ContentDb.Training`, the same for every style):
+    know-how for that style, +5% attack speed per level (`CombatFormulas.AttackSeconds`), so 20 levels halve the swing time. Hitpoints trains at half Melee's XP.
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to mastery's chances (`Game.KeepChance` / `Game.DoubleChance`).

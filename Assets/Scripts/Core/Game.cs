@@ -104,6 +104,7 @@ namespace Rovlem
             // A seeded game (tests) gets a seeded foreman stream too, without drawing from the main one.
             ForemanRng = rng == null ? new SystemRng() : new SystemRng(0x5eed);
             Areas.Refresh(content, state);
+            NormalizeUpgrades(content, state);
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             Totems.Normalize(content, state);
             RestoreAction();

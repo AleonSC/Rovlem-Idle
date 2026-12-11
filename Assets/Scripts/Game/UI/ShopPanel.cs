@@ -365,7 +365,7 @@ namespace Rovlem.Unity.UI
             foreach (var m in matLabels)
             {
                 long own = st.Bank.Count(m.ItemId);
-                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need) + " " + game.Content.ItemName(m.ItemId));
+                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need) + " " + Format.Plural(game.Content.ItemName(m.ItemId), m.Need));
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
@@ -398,7 +398,7 @@ namespace Rovlem.Unity.UI
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(skill.Name + " speed  ×" + b.SpeedMultiplier.ToString("0.##"), "h2"));
             col.Add(Ui.Text(skill.Kind == SkillKind.Combat
-                ? "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every " + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State))
+                ? "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every " + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State, skillId))
                 : BoostBreakdown(b), "dim", "small"));
             summary.Add(col);
             upgradeBody.Add(summary);
@@ -408,7 +408,9 @@ namespace Rovlem.Unity.UI
                 Strip(strips, "Training", "Repeatable: each level attacks faster", UpgradeKind.Efficiency);
             else
             {
-                Strip(strips, "Tools", "+10% speed each, all stack", UpgradeKind.Tool);
+                UpgradeDef firstTool = null;
+                foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
+                Strip(strips, "Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
                 Strip(strips, "Workers", "Each works as fast as you", UpgradeKind.Worker);
                 Strip(strips, "Know-how", "+speed per level", UpgradeKind.Efficiency);
                 Strip(strips, "Thrift", "Chance to keep materials", UpgradeKind.Thrift);

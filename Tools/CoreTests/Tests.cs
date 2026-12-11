@@ -173,6 +173,8 @@ static class Tests
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
+        Run("Shop: every combat style has Training", StyleTraining);
+        Run("Shop: loaded upgrades are capped to the shop", UpgradesNormalizedOnLoad);
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
@@ -1835,9 +1837,10 @@ static class Tests
         string why;
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
-        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bar", "tools need bars too: " + why);
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bars", "tools need bars too: " + why);
+        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
         g.State.Bank.Add("bar_bronze", 12);
-        g.State.Bank.Add("bar_iron", 25);
+        g.State.Bank.Add("bar_iron", 30);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
         Check(g.Buy("woodcutting_tool_bronze", out why), "bronze: " + why);
         Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
@@ -1892,7 +1895,7 @@ static class Tests
     {
         var g = NewGame();
         g.State.Bank.Add(ItemIds.Coins, 100000000);
-        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 100);
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 300);
         g.State.Skill("mining").Xp = XpTable.XpForLevel(99);
         string why;
         foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" })
@@ -3127,11 +3130,15 @@ static class Tests
             Equip = new EquipStats { Slot = EquipSlot.Body, Strength = 5, SkillId = SkillIds.Hitpoints } });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_a", Name = "A", Description = "a", SkillId = "woodcutting", Requires = "loop_b", BaseCost = 1, MaxLevel = 1 });
         c2.AddUpgrade(new UpgradeDef { Id = "loop_b", Name = "B", Description = "b", SkillId = "woodcutting", Requires = "loop_a", BaseCost = 1, MaxLevel = 1 });
+        var badMat = c2.AddUpgrade(new UpgradeDef { Id = "bad_mats", Name = "Bad", Description = "b", SkillId = "woodcutting", BaseCost = 1, MaxLevel = 1 });
+        badMat.Materials.Add(new ItemStack("no_such_bar", 5));
+        badMat.Materials.Add(new ItemStack("bar_iron", 0));
         c2.AddCosmetic(new CosmeticDef { Id = "glow_frame", Name = "", Slot = CosmeticSlot.Frame, Cost = 10 });
         c2.AddTalent(new TalentDef { Id = "cooking_fast", SkillId = "cooking", Name = "", Value = 0 });
         c2.AddTalent(new TalentDef { Id = "melee_twin", SkillId = SkillIds.Melee, Name = "Twin", Value = 0.01, Row = 0, Col = 0, Requires = "melee_nope" });
         errors = string.Join("\n", c2.Validate().ToArray());
         foreach (var want in new[] {
+            "bad_mats: material no_such_bar must be a real item", "bad_mats: material bar_iron must be a real item",
             "Tree-Big: node id must be lower_snake_case", "def_sword: weapons need a combat style SkillId", "str_plate: armour's SkillId is the combat style", "str_plate: armour needs a defence bonus",
             "cooking_fast: talent needs a name", "cooking_fast: talents belong to a combat style", "cooking_fast: talent needs a Value",
             "melee_twin: requires unknown talent melee_nope", "melee_twin: shares its tree box",
@@ -5426,6 +5433,39 @@ static class Tests
         Check(g.CanBuy("woodcutting_knowhow") == null && !g.IsNewInShop("woodcutting_knowhow"), "affordable know-how isn't new");
         foreach (var u in g.Content.UpgradeList)
             if (u.Kind != UpgradeKind.Efficiency) Check(g.IsNewInShop(u.Id) == (g.CanBuy(u.Id) == null), u.Id + ": new when buyable");
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(30);
+        string why;
+        Check(g.IsNewInShop("smithing_thrift"), "thrift is new when it opens");
+        Check(g.Buy("smithing_thrift", out why) && g.CanBuy("smithing_thrift") == null && !g.IsNewInShop("smithing_thrift"), "but not again after its first level");
+    }
+
+    static void StyleTraining()
+    {
+        foreach (var style in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic })
+        {
+            var u = content.Upgrade(style + "_knowhow");
+            Check(u != null && u.Kind == UpgradeKind.Efficiency && u.SkillId == style, style + " has Training");
+            var g = NewGame(1);
+            double before = CombatFormulas.AttackSeconds(content, g.State, style);
+            g.State.Upgrades[u.Id] = 20;
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State, style) - before / 2) < 1e-9, style + ": 20 levels halve the swing");
+        }
+        var m = content.Upgrade("melee_knowhow");
+        Check(content.Upgrade("ranged_knowhow").BaseCost == m.BaseCost && content.Upgrade("magic_knowhow").CostGrowth == m.CostGrowth, "styles priced alike");
+    }
+
+    static void UpgradesNormalizedOnLoad()
+    {
+        var s = GameState.CreateNew("p1", "Test", T0);
+        s.Upgrades["woodcutting_worker2"] = 5;
+        s.Upgrades["smithing_thrift"] = 99;
+        s.Upgrades["no_such_upgrade"] = 3;
+        s.Upgrades["woodcutting_knowhow"] = 4;
+        var g = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s)));
+        Check(g.State.UpgradeLevel("woodcutting_worker2") == 1 && g.Boosts("woodcutting").Workers == 2, "one-off capped at 1");
+        Check(g.State.UpgradeLevel("smithing_thrift") == 10, "repeatable capped at MaxLevel");
+        Check(!g.State.Upgrades.ContainsKey("no_such_upgrade"), "unknown id dropped");
+        Check(g.State.UpgradeLevel("woodcutting_knowhow") == 4, "valid levels kept");
     }
 
     static void SaveReportsNonFinite()

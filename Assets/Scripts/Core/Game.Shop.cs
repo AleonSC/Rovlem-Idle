@@ -56,17 +56,36 @@ namespace Rovlem
             foreach (var m in u.Materials)
             {
                 long have = State.Bank.Count(m.ItemId);
-                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Content.ItemName(m.ItemId);
+                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Util.Format.Plural(Content.ItemName(m.ItemId), m.Count - have);
             }
             return null;
         }
 
         /// <summary>Whether the shop flags this upgrade as NEW: it can be bought now and isn't know-how (open from the start,
-        /// so it would always be flagged).</summary>
+        /// so it would always be flagged). Other repeatables (Thrift, Surplus) are NEW only until their first level, or
+        /// they would nag every time you could afford one more.</summary>
         public bool IsNewInShop(string upgradeId)
         {
             var u = Content.Upgrade(upgradeId);
-            return u != null && u.Kind != UpgradeKind.Efficiency && CanBuy(upgradeId) == null;
+            if (u == null || u.Kind == UpgradeKind.Efficiency) return false;
+            if (u.Repeatable && State.UpgradeLevel(u.Id) > 0) return false;
+            return CanBuy(upgradeId) == null;
+        }
+
+        /// <summary>
+        /// Puts loaded upgrades back inside what the content allows: unknown ids (removed content) are dropped and
+        /// levels above MaxLevel are cut to it, so a hand-edited or stale save can't give more workers or speed than
+        /// the shop sells.
+        /// </summary>
+        internal static void NormalizeUpgrades(GameContent content, GameState state)
+        {
+            var ids = new List<string>(state.Upgrades.Keys);
+            foreach (var id in ids)
+            {
+                var u = content.Upgrade(id);
+                if (u == null) state.Upgrades.Remove(id);
+                else if (state.Upgrades[id] > u.MaxLevel) state.Upgrades[id] = u.MaxLevel;
+            }
         }
 
         /// <summary>Why an upgrade is locked (previous tier or skill level missing), or null. Ignores cost.</summary>
