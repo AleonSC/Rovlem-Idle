@@ -173,6 +173,8 @@ static class Tests
         Run("Infinite dev resources can't equip (and so duplicate) an unowned item", DevEquipNoDupe);
         Run("Saves list NaN fields they had to write as 0", SaveReportsNonFinite);
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
+        Run("Shop: every combat style has Training", StyleTraining);
+        Run("Shop: loaded upgrades are capped to the shop", UpgradesNormalizedOnLoad);
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
@@ -5403,6 +5405,39 @@ static class Tests
         Check(g.CanBuy("woodcutting_knowhow") == null && !g.IsNewInShop("woodcutting_knowhow"), "affordable know-how isn't new");
         foreach (var u in g.Content.UpgradeList)
             if (u.Kind != UpgradeKind.Efficiency) Check(g.IsNewInShop(u.Id) == (g.CanBuy(u.Id) == null), u.Id + ": new when buyable");
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(30);
+        string why;
+        Check(g.IsNewInShop("smithing_thrift"), "thrift is new when it opens");
+        Check(g.Buy("smithing_thrift", out why) && g.CanBuy("smithing_thrift") == null && !g.IsNewInShop("smithing_thrift"), "but not again after its first level");
+    }
+
+    static void StyleTraining()
+    {
+        foreach (var style in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic })
+        {
+            var u = content.Upgrade(style + "_knowhow");
+            Check(u != null && u.Kind == UpgradeKind.Efficiency && u.SkillId == style, style + " has Training");
+            var g = NewGame(1);
+            double before = CombatFormulas.AttackSeconds(content, g.State, style);
+            g.State.Upgrades[u.Id] = 20;
+            Check(Math.Abs(CombatFormulas.AttackSeconds(content, g.State, style) - before / 2) < 1e-9, style + ": 20 levels halve the swing");
+        }
+        var m = content.Upgrade("melee_knowhow");
+        Check(content.Upgrade("ranged_knowhow").BaseCost == m.BaseCost && content.Upgrade("magic_knowhow").CostGrowth == m.CostGrowth, "styles priced alike");
+    }
+
+    static void UpgradesNormalizedOnLoad()
+    {
+        var s = GameState.CreateNew("p1", "Test", T0);
+        s.Upgrades["woodcutting_worker2"] = 5;
+        s.Upgrades["smithing_thrift"] = 99;
+        s.Upgrades["no_such_upgrade"] = 3;
+        s.Upgrades["woodcutting_knowhow"] = 4;
+        var g = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s)));
+        Check(g.State.UpgradeLevel("woodcutting_worker2") == 1 && g.Boosts("woodcutting").Workers == 2, "one-off capped at 1");
+        Check(g.State.UpgradeLevel("smithing_thrift") == 10, "repeatable capped at MaxLevel");
+        Check(!g.State.Upgrades.ContainsKey("no_such_upgrade"), "unknown id dropped");
+        Check(g.State.UpgradeLevel("woodcutting_knowhow") == 4, "valid levels kept");
     }
 
     static void SaveReportsNonFinite()

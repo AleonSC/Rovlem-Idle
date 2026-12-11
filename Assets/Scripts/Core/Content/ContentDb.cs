@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Rovlem.Util;
 
 namespace Rovlem
 {
@@ -457,7 +458,7 @@ namespace Rovlem
             Upgrades(c, "fishing", "Harpoon", "fisher");
             Upgrades(c, "smithing", "Hammer", "smith");
             Upgrades(c, "cooking", "Pan", "cook");
-            Upgrades(c, "thieving", "Gloves", "pickpocket");
+            Upgrades(c, "thieving", "Fingerguards", "pickpocket");
             Upgrades(c, "foraging", "Sickle", "forager");
             Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
@@ -742,22 +743,26 @@ namespace Rovlem
                 Say("odda", "The henhouse is yours to pick over, feathers and all. Thank you.")).Button = "Farewell";
         }
 
+        /// <summary>Combat's shop line: Melee, Ranged and Magic Training, repeatable attack speed for that style (priced
+        /// like know-how). The same for every style, so none is ahead.</summary>
+        static void Training(GameContent c)
+        {
+            foreach (var style in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic })
+            {
+                var u = c.AddUpgrade(new UpgradeDef
+                {
+                    Id = style + "_knowhow", Name = c.Skill(style).Name + " Training", SkillId = style, Kind = UpgradeKind.Efficiency,
+                    BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
+                });
+                u.Description = "+" + Format.Percent(u.Value) + " " + c.Skill(style).Name + " attack speed per level";
+            }
+        }
+
         /// <summary>
         /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable know-how, and
         /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (double output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
-        /// <summary>Combat's shop line: Melee Training, repeatable attack speed (priced like know-how).</summary>
-        static void Training(GameContent c)
-        {
-            c.AddUpgrade(new UpgradeDef
-            {
-                Id = "melee_knowhow", Name = "Melee Training", SkillId = SkillIds.Melee, Kind = UpgradeKind.Efficiency,
-                BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
-                Description = "+5% attack speed per level",
-            });
-        }
-
         static void Upgrades(GameContent c, string skillId, string tool, string worker)
         {
             var skill = c.Skill(skillId);
@@ -774,19 +779,19 @@ namespace Rovlem
                 {
                     Id = id, Name = t.N + " " + tool, SkillId = skillId, Kind = UpgradeKind.Tool, Material = t.M,
                     LevelRequired = t.Lvl, BaseCost = t.Cost, Value = 0.10, Requires = prev,
-                    Description = "+10% " + skill.Name + " speed, stacking with your other tools",
                 });
+                tu.Description = "+" + Format.Percent(tu.Value) + " " + skill.Name + " speed, stacking with your other tools";
                 // Tools are forged from Smithing's bars: this is what bars are for.
                 tu.Materials.Add(new ItemStack("bar_" + t.M, t.Bars));
                 prev = id;
             }
 
-            c.AddUpgrade(new UpgradeDef
+            var kh = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_knowhow", Name = skill.Name + " Know-how", SkillId = skillId, Kind = UpgradeKind.Efficiency,
                 BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
-                Description = "+5% " + skill.Name + " speed per level",
             });
+            kh.Description = "+" + Format.Percent(kh.Value) + " " + skill.Name + " speed per level";
 
             prev = null;
             foreach (var w in new[] {
@@ -818,18 +823,18 @@ namespace Rovlem
 
             // Speed alone can't make more from the same inputs; these do.
             if (skill.Kind != SkillKind.Processing) return;
-            c.AddUpgrade(new UpgradeDef
+            var thrift = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_thrift", Name = skill.Name + " Thrift", SkillId = skillId, Kind = UpgradeKind.Thrift,
                 LevelRequired = 10, BaseCost = 5000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.02,
-                Description = "+2% chance per level to keep a " + skill.Name + " recipe's materials",
             });
-            c.AddUpgrade(new UpgradeDef
+            thrift.Description = "+" + Format.Percent(thrift.Value) + " chance per level to keep a " + skill.Name + " recipe's materials";
+            var surplus = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_surplus", Name = skill.Name + " Surplus", SkillId = skillId, Kind = UpgradeKind.Surplus,
                 LevelRequired = 25, BaseCost = 8000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.025,
-                Description = "+2.5% chance per level to make double " + skill.Name + " output",
             });
+            surplus.Description = "+" + Format.Percent(surplus.Value) + " chance per level to make double " + skill.Name + " output";
         }
 
         /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),

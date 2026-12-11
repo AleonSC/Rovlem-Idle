@@ -851,6 +851,7 @@ upgrade inscription_worker2
 upgrade inscription_worker3
 upgrade inscription_worker4
 upgrade inscription_worker5
+upgrade magic_knowhow
 upgrade melee_knowhow
 upgrade mining_foreman
 upgrade mining_knowhow
@@ -863,6 +864,7 @@ upgrade mining_worker2
 upgrade mining_worker3
 upgrade mining_worker4
 upgrade mining_worker5
+upgrade ranged_knowhow
 upgrade sailing_foreman
 upgrade sailing_knowhow
 upgrade sailing_tool_bronze

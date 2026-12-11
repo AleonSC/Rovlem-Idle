@@ -334,7 +334,7 @@ namespace Rovlem
                     need(s.Nodes.Count == 0, s.Id + ": combat skills have no nodes");
                     foreach (var u in UpgradesForSkill(s.Id))
                         need(u.Kind == UpgradeKind.Efficiency, u.Id + ": combat skills only take repeatable speed upgrades (ContentDb.Training)");
-                    if (s.Id == SkillIds.Melee) need(UpgradesForSkill(s.Id).Count > 0, "melee needs its Training upgrade (ContentDb.Training)");
+                    if (CombatStyle.IsStyle(s.Id)) need(UpgradesForSkill(s.Id).Count > 0, s.Id + " needs its Training upgrade (ContentDb.Training)");
                     continue;
                 }
                 need(s.Nodes.Count > 0, s.Id + ": skill has no nodes");
