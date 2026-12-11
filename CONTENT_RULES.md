@@ -23,7 +23,7 @@ pass. Finish the content instead.
 - [ ] Items, nodes and monsters: a one-line description in `Content/Descriptions.cs` (≤ 90 chars, flavour, no
       numbers or mechanics; shown in italics on the hover card). Recipe nodes may skip it: they borrow their first
       output's line. Pets use the `flavour` argument of `ContentDb.Pet`. `Validate()` checks.
-- [ ] Has a sprite, drawn in `Tools/ArtGen/artgen.py` (`SUBJECTS`, file name = id). Run
+- [ ] Has a sprite, drawn in `Tools/ArtGen/art/` (listed in `SUBJECTS` in `art/subjects.py`, file name = id). Run
       `python3 Tools/ArtGen/artgen.py build` and send the contact sheet to the owner.
 - [ ] Never rename or remove an id that has shipped. Saves store ids. If you must, add a save migration
       (`SaveSerializer`) and remove its line from `Tools/CoreTests/shipped_ids.txt`.
@@ -33,7 +33,7 @@ pass. Finish the content instead.
 - [ ] `ContentDb.Item(...)`: id, name, category, `SellValue > 0` (only `Currency` may be 0).
 - [ ] `Food` ⇔ `Heal > 0` (food, auto-eaten in combat) or `Stature > 0` (tea, auto-drunk while thieving), never
       both (`Validate()` checks). A new tea goes in `ContentDb.Teas` (Cooking brews it as `brew_<id>`) and in `TEAS`
-      in `Tools/ArtGen/artgen.py` with a `tea(...)` sprite.
+      in `Tools/ArtGen/art/foraging.py` with a `tea(...)` sprite.
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level)`
@@ -46,33 +46,33 @@ pass. Finish the content instead.
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
       tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
-      `Tools/ArtGen/artgen.py`; `CRAFT_NODES` in `anim.py` picks them up.
+      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` (its sprite:
-      `bow(col, strung=False)` in `artgen.py`) and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
+      `bow(col, strung=False)` in `art/ranged_magic.py`) and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
 - [ ] A totem (`ItemDef.Totem`: kind, `Tier`, `XpBonus`, `Charges`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
       `ContentDb.CraftingRecipes` (a new wood is a row in `logs`: it gets tiers I-V, ids from `Totems.ItemId`), the wood in
-      `TOTEM_WOOD` (`artgen.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.
+      `TOTEM_WOOD` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`), and in `Descriptions.TotemWoods`. The `TotemTierRules` test checks.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
-      body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/artgen.py`.
+      body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`.
 - [ ] Skill gloves (`ItemDef.Glove`: skill, `GlovePerk`, `Value`, `Cost`) go in `ContentDb.SkillGloves` (one pair per
       gathering/processing skill, id `gloves_<skill>`), sold in the skill's shop page at level 99 (`Gloves.Level`). Gear in
       the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
       `GlovePerk`, its rule where the skill's actions run (`SkillAction`, `Game.ActionSeconds`/`KeepChance`/`DoubleChance`),
-      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `artgen.py`.
+      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `art/outfits.py`.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).
 - [ ] A gem is a row in `ContentDb.Gems` (item, its Mining rock and its ring all come from it) and in `GEMS` in
-      `Tools/ArtGen/artgen.py` (gem, rock and ring sprites; `anim.py` picks up the rock clips and ring recipe). Keep the
+      `Tools/ArtGen/art/crafting.py` (gem, rock and ring sprites; `anim.py` picks up the rock clips and ring recipe). Keep the
       rows in level and value order (`GemRules` test checks).
 - [ ] A wish orb (the seven collectables, any action, very rare) is a `Misc` item with `Unique = true`, in
       `GameContent.WishOrbList` (`Validate()` checks: exactly seven, and only they are `Unique`). `Game.GainItem` caps a
-      `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `artgen.py`.
+      `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
 ## Skill (gathering or processing)
@@ -117,7 +117,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
 - [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
       `Ranks.NodeLock`, never `LevelRequired` alone.
-- [ ] Add the workplace's sprite (`artgen.py` `workplace()`) and its recipe to `CRAFT_NODES` or
+- [ ] Add the workplace's sprite (`workplace()` in `art/sailing.py`) and its recipe to `CRAFT_NODES` or
       `SMITH_WORKPLACES` in `anim.py`.
 - Automatic: rank card with Claim on the skill page (`RankBar`), node locks, shop locks, wiki (skill, node, upgrade
   and workplace pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
@@ -135,7 +135,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       to bottom; each needs 3 ranks in the one above (`Validate` checks the layout). The id gets the skill's prefix (`melee_might`).
 - [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
       double loot; a tree has at least as many ranks as a level 99 player has points.
-- [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` in `artgen.py`. A new effect also needs its
+- [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` (`talent_*` in `art/ranged_magic.py`, listed in `art/subjects.py`). A new effect also needs its
       rule in `CombatFormulas` / `CombatAction`, its text in `Talents.Describe`, and a test.
 - Automatic: skill tree popup, wiki skill page, saves.
 
@@ -201,7 +201,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       without arrows, so keep one at level 1 (`Validate()` checks).
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
-- [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/artgen.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
+- [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/art/ranged_magic.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
       in `anim.py` picks it up).
 - Automatic: Combat arrow chips, Ranged wiki page, item page, Sell all keeps them, statistics (arrows fired).
 
@@ -252,14 +252,14 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   - Theme: a `.theme_<name> { --var: … }` block in "Cosmetics".
   - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card`.
   - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
-    tile in `BACKGROUNDS` in `Tools/ArtGen/artgen.py`.
-  - Button: 9-sliced sprites drawn in `BUTTONS` in `artgen.py` (`Art/Buttons/<id>_<primary|plain>[_hover|_pressed]`;
+    tile in `BACKGROUNDS` in `Tools/ArtGen/art/backgrounds.py`.
+  - Button: 9-sliced sprites drawn in `BUTTONS` in `art/buttons.py` (`Art/Buttons/<id>_<primary|plain>[_hover|_pressed]`;
     hover and pressed are made from the base). In USS, `.button_<name> .btn` and `.button_<name> .btn-primary`
     (each paired with `.btn-swatch.button_<name>` / `.btn-swatch.primary.button_<name>`) use them with the same
     `-unity-slice-*` borders at `-unity-slice-scale: 2px`, plus `:hover` and `:active`. Greyscale sprites take
     `-unity-background-image-tint-color` so they follow the theme. Danger and toggle buttons are re-asserted after
     the block: keep that.
-  - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `artgen.py` (`Art/Cursors/<id>`, extra frames
+  - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
 - [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour

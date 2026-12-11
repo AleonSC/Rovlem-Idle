@@ -1,0 +1,267 @@
+"""Sheets"""
+
+import os
+from PIL import Image, ImageDraw, ImageFilter
+
+from .core import ART, OUT, STYLES, font, hexc, render, tile
+from .subjects import SAMPLE, SUBJECTS
+from .backgrounds import backgrounds
+from .cursors import cursors
+from .buttons import buttons
+
+
+def sample_sheet():
+    os.makedirs(OUT, exist_ok=True)
+    px, pad, label_w = 128, 18, 190
+    cols = len(SAMPLE)
+    w = label_w + cols * (px + 24 + pad) + pad
+    h = 70 + len(STYLES) * (px + 24 + pad + 22) + pad
+    sheet = Image.new("RGBA", (w, h), hexc("#12100e"))
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 18), "Rovlem Idle: art style test (same shapes, two renderers)", font=font(22, True), fill=hexc("#d9ad55"))
+    y = 70
+    for name, style in STYLES.items():
+        d.text((pad, y + px / 2), "A  Pixel 32x32" if name == "pixel" else "B  Painted 128", font=font(17, True), fill=hexc("#efe3cc"))
+        x = label_w
+        for sid in SAMPLE:
+            img = render(SUBJECTS[sid][1], style)
+            sheet.alpha_composite(tile(img, px), (x, y))
+            d.text((x + 4, y + px + 28), sid, font=font(13), fill=hexc("#a8977e"))
+            x += px + 24 + pad
+        y += px + 24 + pad + 22
+    path = os.path.join(OUT, "style_sample.png")
+    sheet.save(path)
+    print(path)
+
+
+def build(style_name):
+    style = STYLES[style_name]
+    sprites = []
+    for sid, (folder, fn) in SUBJECTS.items():
+        d = os.path.join(ART, folder)
+        os.makedirs(d, exist_ok=True)
+        img = render(fn, style)
+        img.save(os.path.join(d, sid + ".png"))
+        sprites.append((folder, sid, img))
+    contact_sheet(sprites)
+    print("built %d sprites (%s)" % (len(sprites), style_name))
+    ui_assets()
+    title_art()
+    backgrounds()
+    cursors()
+    buttons()
+    import anim  # work-scene animation strips use these sprites
+    anim.build()
+
+
+# "LEMROV." wordmark (title design 2, "engraved serif"): 13 px tall caps with thick stems, thin hairlines and
+# bracketed serifs, a gold ramp top to bottom, a dark outline and a 1 px drop shadow; the period is a red wax seal
+# in a gold ring. Shown at whole multiples (USS). Each glyph is also saved alone so the splash can drop them in.
+TITLE_GLYPHS = {
+    "L": ["#####....", ".##......", ".##......", ".##......", ".##......", ".##......", ".##......",
+          ".##......", ".##......", ".##......", ".##.....#", ".##....##", "#########"],
+    "E": ["#########", ".##....##", ".##.....#", ".##......", ".##...#..", ".######..", ".##...#..",
+          ".##......", ".##......", ".##.....#", ".##....##", ".##...###", "#########"],
+    "M": ["###.......###", ".##.......##.", ".###.....###.", ".#.##...#.##.", ".#.##...#.##.", ".#..##.#..##.",
+          ".#..##.#..##.", ".#...###..##.", ".#...###..##.", ".#....#...##.", ".#....#...##.", ".#........##.",
+          "###......####"],
+    "R": ["#######....", ".##...##...", ".##....##..", ".##....##..", ".##....##..", ".##...##...", ".######....",
+          ".##..##....", ".##...##...", ".##...##...", ".##....##..", ".##....##..", "####...####"],
+    "O": ["...#####...", "..##...##..", ".##.....##.", ".##.....##.", "##.......##", "##.......##", "##.......##",
+          "##.......##", "##.......##", ".##.....##.", ".##.....##.", "..##...##..", "...#####..."],
+    "V": ["####....###", ".##......#.", ".##......#.", "..##....#..", "..##....#..", "...##..#...", "...##..#...",
+          "....##.#...", "....##.#...", ".....###...", ".....###...", "......#....", "......#...."],
+    # The seal sits on the baseline: rows 6-12 of the 13.
+    ".": ["", "", "", "", "", "", "..ggg..", ".gRRRg.", "gRHRRRg", "gRRRRRg", "gRRRRRd", ".gRRRd.", "..ddd.."],
+}
+TITLE_WORD = "LEMROV."
+TITLE_GAP = 3
+
+
+def _title_glyph(ch):
+    """One glyph as an RGBA image: 1 px outline round it and the shadow 2 px below (width+2, 13+2+1)."""
+    rows = TITLE_GLYPHS[ch]
+    w = max(len(r) for r in rows)
+    ramp = ["#fff0c4", "#fbdc8e", "#f3cd75", "#f3cd75", "#f3cd75", "#f3cd75", "#f3cd75", "#e8bf64", "#e3b85d",
+            "#d9ad55", "#d9ad55", "#c99c46", "#b8893a"]
+    seal = {"g": hexc("#d9ad55"), "d": hexc("#8a6a2c"), "R": hexc("#c4472a"), "H": hexc("#f08a62")}
+    fill = {}
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                fill[(x, y)] = hexc(ramp[y]) if c == "#" else seal[c]
+    img = Image.new("RGBA", (w + 2, 13 + 3))
+    outline, shadow = hexc("#1c1408"), hexc("#5a3f14")
+    for (x, y) in fill:  # shadow first, then outline, then the letter on top
+        for dy in (1, 2):
+            img.putpixel((x + 1, y + 1 + dy), shadow)
+    for (x, y) in fill:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                img.putpixel((x + 1 + dx, y + 1 + dy), outline)
+    for (x, y), c in fill.items():
+        img.putpixel((x + 1, y + 1), c)
+    return img
+
+
+def title_art():
+    """Art/Ui/title_wordmark.png (whole word) and title_glyph_<i>.png (one per character, for the splash)."""
+    d = os.path.join(ART, "Ui")
+    glyphs = [_title_glyph(ch) for ch in TITLE_WORD]
+    width = sum(g.width for g in glyphs) + TITLE_GAP * (len(glyphs) - 1) - 2 * (len(glyphs) - 1)
+    word = Image.new("RGBA", (width, 16))
+    x = 0
+    for i, g in enumerate(glyphs):
+        word.alpha_composite(g, (x, 0))
+        g.save(os.path.join(d, "title_glyph_%d.png" % i))
+        x += g.width - 2 + TITLE_GAP
+    word.save(os.path.join(d, "title_wordmark.png"))
+    print("title: word %dx%d, glyphs %s" % (word.width, word.height, [g.width for g in glyphs]))
+
+
+def ui_assets():
+    """Art/Ui: carousel edge fades (white -> transparent; USS tints them to the background) and 12x8 chevrons
+    shown at 2x (white; USS tints them gold), and a soft 9-sliced drop shadow."""
+    d = os.path.join(ART, "Ui")
+    os.makedirs(d, exist_ok=True)
+    panel = (255, 255, 255)
+    n = 64
+    ramp = [int(255 * (1 - i / (n - 1)) ** 1.6) for i in range(n)]  # opaque at the edge
+    for name, size, at in (("fade_top", (1, n), lambda i: (0, i)), ("fade_bottom", (1, n), lambda i: (0, n - 1 - i)),
+                           ("fade_left", (n, 1), lambda i: (i, 0)), ("fade_right", (n, 1), lambda i: (n - 1 - i, 0))):
+        img = Image.new("RGBA", size)
+        for i, a in enumerate(ramp):
+            img.putpixel(at(i), panel + (a,))
+        img.save(os.path.join(d, name + ".png"))
+    # Soft drop shadow, 9-sliced (24 px each side) behind floating panels (the away report): UI Toolkit has no
+    # box-shadow. A rounded black rect blurred out; the middle is solid, the panel covers it.
+    sh = Image.new("L", (96, 96), 0)
+    ImageDraw.Draw(sh).rounded_rectangle((24, 24, 71, 71), radius=10, fill=170)
+    sh = sh.filter(ImageFilter.GaussianBlur(9))
+    shadow = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    shadow.putalpha(sh)
+    shadow.save(os.path.join(d, "shadow_soft.png"))
+    # The same for round things (the keep doors' seal): a hollow ring, drawn stretched, not sliced.
+    sh = Image.new("L", (160, 160), 0)
+    ImageDraw.Draw(sh).ellipse((24, 24, 135, 135), fill=230)
+    sh = sh.filter(ImageFilter.GaussianBlur(9))
+    ImageDraw.Draw(sh).ellipse((24, 24, 135, 135), fill=0)  # hollow: it's drawn over the seal, which covers the rest
+    shadow = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+    shadow.putalpha(sh)
+    shadow.save(os.path.join(d, "shadow_round.png"))
+    white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold
+    up = Image.new("RGBA", (12, 8))
+    for k in range(6):  # 2px-thick "^", rows 1..6
+        for x in (5 - k, 6 - k, 5 + k, 6 + k):
+            up.putpixel((x, k + 1), white)
+    up.save(os.path.join(d, "chevron_up.png"))
+    up.transpose(Image.FLIP_TOP_BOTTOM).save(os.path.join(d, "chevron_down.png"))
+    left = up.rotate(90, expand=True)
+    left.save(os.path.join(d, "chevron_left.png"))
+    left.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, "chevron_right.png"))
+    # 9x11 padlock (bank: locked items never sell with "Sell all").
+    lock = Image.new("RGBA", (9, 11))
+    dark, body = hexc("#5e4a22"), hexc("#d9ad55")
+    for x, y in ((2, 1), (2, 2), (2, 3), (2, 4), (6, 1), (6, 2), (6, 3), (6, 4), (3, 0), (4, 0), (5, 0)):
+        lock.putpixel((x, y), hexc("#c9c2b4"))
+    for y in range(5, 11):
+        for x in range(0, 9):
+            lock.putpixel((x, y), dark if y in (5, 10) or x in (0, 8) else body)
+    lock.putpixel((4, 7), dark)
+    lock.putpixel((4, 8), dark)
+    lock.save(os.path.join(d, "lock.png"))
+    # The same padlock opened (left leg out of the body): the sidebar Gains tray's "unlock to move" button.
+    unlock = Image.new("RGBA", (9, 11))
+    for x, y in ((2, 1), (2, 2), (6, 1), (6, 2), (6, 3), (6, 4), (3, 0), (4, 0), (5, 0)):
+        unlock.putpixel((x, y), hexc("#c9c2b4"))
+    for y in range(5, 11):
+        for x in range(0, 9):
+            unlock.putpixel((x, y), lock.getpixel((x, y)))
+    unlock.save(os.path.join(d, "unlock.png"))
+    # 7x9 bookmark ribbon (bank: the item keeps a placeholder slot when it runs out).
+    bm = Image.new("RGBA", (7, 9))
+    rows = ["DDDDDDD", "DHHHHHD", "DGGGGGD", "DGGGGGD", "DGGGGGD", "DGGGGGD", "DGGDGGD", "DGD.DGD", "DD...DD"]
+    pal = {"D": hexc("#5e4a22"), "G": hexc("#d9ad55"), "H": hexc("#f3cd75")}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                bm.putpixel((x, y), pal[ch])
+    bm.save(os.path.join(d, "bookmark.png"))
+    # Action-card stat icons (ActionTimer), shown at 2x: 5x7 hourglass (time) and 7x7 sparkle (xp).
+    wood, glass, sand = hexc("#8a6a2c"), hexc("#cfc3ad"), hexc("#f3cd75")
+    hg = Image.new("RGBA", (5, 7))
+    rows = ["WWWWW", ".GSG.", "..S..", "..G..", "..S..", ".SSS.", "WWWWW"]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                hg.putpixel((x, y), {"W": wood, "G": glass, "S": sand}[ch])
+    hg.save(os.path.join(d, "icon_time.png"))
+    star = Image.new("RGBA", (7, 7))
+    rows = ["...B...", "...B...", "..BYB..", "BBYWYBB", "..BYB..", "...B...", "...B..."]  # 4-point sparkle
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                star.putpixel((x, y), {"B": hexc("#d9ad55"), "Y": sand, "W": hexc("#fff0c4")}[ch])
+    star.save(os.path.join(d, "icon_xp.png"))
+    # 7x7 rising graph: a skill's xp per action (wiki node pages), shown at 2x. Axes in dark gold, the line bright.
+    graph = Image.new("RGBA", (7, 7))
+    rows = ["A.....Y", "A....Y.", "A...Y..", "A.YY...", "AY.....", "A......", "AAAAAAA"]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                graph.putpixel((x, y), {"A": hexc("#8a6a2c"), "Y": hexc("#f3cd75")}[ch])
+    graph.save(os.path.join(d, "icon_graph.png"))
+    # 7x9 medal: opens a node's mastery tree (node cards), shown at 2x.
+    medal = Image.new("RGBA", (7, 9))
+    rows = ["RR...RR", ".RR.RR.", "..RRR..", ".GGGGG.", "GGYYYGG", "GYYWYYG", "GYYYYYG", "GGYYYGG", ".GGGGG."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                medal.putpixel((x, y), {"R": hexc("#6489b3"), "G": hexc("#8a6a2c"), "Y": hexc("#d9ad55"), "W": hexc("#fff0c4")}[ch])
+    medal.save(os.path.join(d, "icon_mastery.png"))
+    # Thieving stat icons (node cards), shown at 2x: 7x7 green tick (success chance) and 7x7 violet shield (Stature lost when caught).
+    tick = Image.new("RGBA", (7, 7))
+    rows = [".......", "......L", ".....LG", "L...LG.", "GL.LG..", ".GLG...", "..G...."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                tick.putpixel((x, y), {"L": hexc("#a6e08a"), "G": hexc("#5fae4a")}[ch])
+    tick.save(os.path.join(d, "icon_success.png"))
+    shield = Image.new("RGBA", (7, 7))
+    rows = ["DDDDDDD", "DWRRRRD", "DWRRRRD", "DRRRRRD", ".DRRRD.", "..DRD..", "...D..."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                shield.putpixel((x, y), {"R": hexc("#8a72d0"), "D": hexc("#4e3d8a"), "W": hexc("#c8bcf2")}[ch])
+    shield.save(os.path.join(d, "icon_hit.png"))
+
+
+def contact_sheet(sprites, px=96, cols=8):
+    """Every sprite at 3x on UI tiles, grouped by folder -> Tools/ArtGen/out/contact_sheet.png"""
+    os.makedirs(OUT, exist_ok=True)
+    groups = []
+    for folder, sid, img in sprites:
+        if not groups or groups[-1][0] != folder:
+            groups.append((folder, []))
+        groups[-1][1].append((sid, img))
+    cell_w, cell_h, pad = px + 24 + 14, px + 24 + 30, 18
+    rows = sum((len(g[1]) + cols - 1) // cols for g in groups)
+    w = pad * 2 + cols * cell_w
+    h = 60 + rows * cell_h + len(groups) * 34 + pad
+    sheet = Image.new("RGBA", (w, h), hexc("#12100e"))
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 16), "Rovlem Idle art (pixel 32x32, shown at 3x)", font=font(22, True), fill=hexc("#d9ad55"))
+    y = 60
+    for folder, items in groups:
+        d.text((pad, y), folder.upper(), font=font(14, True), fill=hexc("#d9ad55"))
+        y += 26
+        for i, (sid, img) in enumerate(items):
+            x = pad + (i % cols) * cell_w
+            if i and i % cols == 0:
+                y += cell_h
+            sheet.alpha_composite(tile(img, px), (x, y))
+            d.text((x + 2, y + px + 27), sid, font=font(12), fill=hexc("#a8977e"))
+        y += cell_h + 8
+    path = os.path.join(OUT, "contact_sheet.png")
+    sheet.save(path)
+    print(path)
