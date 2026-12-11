@@ -55,16 +55,40 @@ namespace Rovlem
         public override string ToString() { return Count + "x " + ItemId; }
     }
 
-    /// <summary>One entry of a node's or monster's loot: Chance (0..1) to get Min..Max of ItemId.</summary>
+    /// <summary>One entry of a node's or monster's loot: Chance (0..1) to get Min..Max of ItemId. With OneOf set, a
+    /// hit gives one of those items at random instead (ItemId is OneOf[0], for icons). Label set: loot lists show one
+    /// row with that name ("Random fish"); unset: they list each item at Chance / OneOf.Length.</summary>
     public struct Drop
     {
         public string ItemId;
         public int Min;
         public int Max;
         public double Chance;
+        public string[] OneOf;
+        public string Label;
         public Drop(string itemId, int min = 1, int max = 1, double chance = 1)
         {
-            ItemId = itemId; Min = min; Max = max; Chance = chance;
+            ItemId = itemId; Min = min; Max = max; Chance = chance; OneOf = null; Label = null;
+        }
+
+        /// <summary>Chance to get Min..Max of one of the items, picked evenly.</summary>
+        public static Drop Random(string label, int min, int max, double chance, params string[] items)
+        {
+            var d = new Drop(items[0], min, max, chance);
+            d.OneOf = items; d.Label = label;
+            return d;
+        }
+
+        /// <summary>What a loot list shows: this drop, or for an unlabelled OneOf, each item at its own share.</summary>
+        public static List<Drop> Listed(IList<Drop> drops)
+        {
+            var list = new List<Drop>(drops.Count);
+            foreach (var d in drops)
+            {
+                if (d.OneOf == null || d.Label != null) { list.Add(d); continue; }
+                foreach (var id in d.OneOf) list.Add(new Drop(id, d.Min, d.Max, d.Chance / d.OneOf.Length));
+            }
+            return list;
         }
     }
 
