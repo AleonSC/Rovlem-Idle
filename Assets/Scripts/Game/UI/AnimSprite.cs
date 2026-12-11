@@ -14,8 +14,10 @@ namespace Rovlem.Unity.UI
         public readonly string Name;
         public readonly Sprite[] Frames;
         public int Count { get { return Frames.Length; } }
+        /// <summary>Frame size in px (frames are square): 48 for most clips.</summary>
+        public readonly int Size;
 
-        Clip(string name, Sprite[] frames) { Name = name; Frames = frames; }
+        Clip(string name, Sprite[] frames, int size) { Name = name; Frames = frames; Size = size; }
 
         static readonly Dictionary<string, Clip> cache = new Dictionary<string, Clip>();
 
@@ -37,7 +39,7 @@ namespace Rovlem.Unity.UI
                 var frames = new Sprite[n];
                 for (int i = 0; i < n; i++)
                     frames[i] = Sprite.Create(tex, new Rect(i * size, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-                clip = new Clip(name, frames);
+                clip = new Clip(name, frames, size);
             }
             cache[name] = clip;
             return clip;

@@ -1638,14 +1638,17 @@ static class Tests
             }
             var whos = new List<string> { "player" };
             foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Worker) whos.Add(u.Id.Substring(u.Id.LastIndexOf('_') + 1));
+            var verbs = new List<string> { verb }; // plus nodes' own scene verbs (Sailing's "steer")
+            foreach (var n in sk.Nodes) if (n.SceneVerb != null && !verbs.Contains(n.SceneVerb)) verbs.Add(n.SceneVerb);
             foreach (var who in whos)
-                foreach (var name in new[] { verb, verb + "_idle" })
-                {
-                    if (!File.Exists(art + "Anim/" + who + "_" + name + ".png")) missing.Add("Anim/" + who + "_" + name);
-                    foreach (var u in content.UpgradeList)
-                        if (u.Kind == UpgradeKind.Tool && u.SkillId == sk.Id && !File.Exists(art + "Anim/" + who + "_" + name + "_" + u.Material + ".png"))
-                            missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
-                }
+                foreach (var v in verbs)
+                    foreach (var name in new[] { v, v + "_idle" })
+                    {
+                        if (!File.Exists(art + "Anim/" + who + "_" + name + ".png")) missing.Add("Anim/" + who + "_" + name);
+                        foreach (var u in content.UpgradeList)
+                            if (u.Kind == UpgradeKind.Tool && u.SkillId == sk.Id && !File.Exists(art + "Anim/" + who + "_" + name + "_" + u.Material + ".png"))
+                                missing.Add("Anim/" + who + "_" + name + "_" + u.Material);
+                    }
         }
         // The foreman's work-scene clips (WorkScene.cs, anim.py foreman_clips), shared by every skill that sells one.
         foreach (var u in content.UpgradeList)
@@ -4957,6 +4960,8 @@ static class Tests
         Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
         Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship" && sk.Ranks[2].Fee == 0, "a skiff, then a ship (no fee)");
         foreach (var n in sk.Nodes) Check(n.Group == sk.Ranks[n.Rank].Name, n.Id + " is filed under its rank");
+        // A Skipper's scene shows you steering your own skiff; the others keep the skill's verb.
+        foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : null), n.Id + " scene verb: " + n.SceneVerb);
         // Apprentice jobs pay a wage: coins first. Later voyages bring cargo.
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
         foreach (var n in sk.Nodes) if (n.Rank > 0) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");

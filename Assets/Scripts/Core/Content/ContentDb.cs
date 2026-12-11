@@ -1226,6 +1226,7 @@ namespace Rovlem
             Func<RankDef, string, string, int, double, double, Drop, NodeDef> voyage = (rank, id, name, lvl, sec, xp, pay) =>
             {
                 var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = lvl, ActionSeconds = sec, Xp = xp, Rank = rank.Index, Group = rank.Name });
+                if (rank == skip) n.SceneVerb = "steer"; // the scene shows you at the tiller of your skiff
                 n.Outputs.Add(pay);
                 return n;
             };
