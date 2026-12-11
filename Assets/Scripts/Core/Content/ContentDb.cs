@@ -257,6 +257,9 @@ namespace Rovlem
             // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
             Sailing(c);
 
+            // ---- Farming: plots that grow on their own while you do anything else (Game.Farm.cs) ----
+            Farming(c);
+
             // ---- Processing (fed by gathering) ----
             var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
@@ -284,6 +287,7 @@ namespace Rovlem
             Recipe(cooking, "cook_starfeast", "Starfeast Platter", 99, 5.0, 118, "starfeast",
                 new ItemStack("moonray", 1), new ItemStack("glowcap", 1), new ItemStack("sunfruit", 1));
             foreach (var t in Teas) Recipe(cooking, "brew_" + t.Id, t.Name, t.Level, t.Seconds, t.Xp, t.Id, new ItemStack(t.Input, t.Amount));
+            FarmDishes(c, cooking);
 
             // ---- Crafting: turns logs, feathers, bones, nests and gems into totems and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
@@ -444,6 +448,7 @@ namespace Rovlem
             Pet(c, "pet_crafting", "Glint the Magpie", "crafting", "Collects the shiniest offcuts. Yours included.");
             Pet(c, "pet_inscription", "Inky the Octopus", "inscription", "Signs every glyph. Eight times.");
             Pet(c, "pet_fletching", "Quill the Porcupine", "fletching", "Grows its own arrows. Won't share them.");
+            Pet(c, "pet_farming", "Clover the Rabbit", "farming", "Guards the cabbages. Eats the cabbages.");
             Pet(c, SkillIds.Melee, "Fang the Wolf Pup", SkillIds.Melee, "Bites first, asks questions never.");
             Pet(c, SkillIds.Ranged, "Talon the Falcon", SkillIds.Ranged, "Never misses. Lunch least of all.");
             Pet(c, SkillIds.Magic, "Hex the Owlet", SkillIds.Magic, "Knows one spell. It's 'hoot'.");
@@ -465,6 +470,7 @@ namespace Rovlem
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
             Upgrades(c, "fletching", "Whittling Knife", "fletcher");
+            Upgrades(c, "farming", "Hoe", "farmhand");
             Training(c);
             SkillingOutfits(c);
             SkillGloves(c);
@@ -1258,6 +1264,63 @@ namespace Rovlem
         /// practitioner sails a skiff of their own and a master a ship, bringing back cargo for other skills. Each
         /// rank's nodes share its name as their Group. The master rank takes the Ship instead of a guild fee.
         /// </summary>
+        /// <summary>
+        /// Farming (Game.Farm.cs): one plot per crop, opened by level. Each grows over its time (ActionSeconds) on its
+        /// own and waits ripe for a harvest, which gives a whole grow time's worth of XP at once. Crops feed Cooking
+        /// (FarmDishes); the Moonmelon is eaten raw.
+        /// </summary>
+        static void Farming(GameContent c)
+        {
+            Item(c, "potato", "Potato", ItemCategory.Resource, 3);
+            Item(c, "onion", "Onion", ItemCategory.Resource, 4);
+            Item(c, "cabbage", "Cabbage", ItemCategory.Resource, 6);
+            Item(c, "wheat", "Wheat", ItemCategory.Resource, 3);
+            Item(c, "pumpkin", "Pumpkin", ItemCategory.Resource, 25);
+            Item(c, "moonmelon", "Moonmelon", ItemCategory.Food, 40).Heal = 1800;
+            Item(c, "emberpepper", "Emberpepper", ItemCategory.Resource, 30);
+            Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
+
+            var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
+            farming.About = "Plant crops in plots that grow on their own while you train anything else, offline too. Harvest them when ripe for vegetables, grain and fruit that Cooking turns into food. Hired farmhands harvest for you.";
+            Plot(farming, "potato_patch", "Potato Patch", 1, 600, 160, "potato", 4, 6);
+            Plot(farming, "onion_patch", "Onion Patch", 8, 900, 280, "onion", 4, 6);
+            Plot(farming, "cabbage_patch", "Cabbage Patch", 15, 1500, 540, "cabbage", 3, 5);
+            Plot(farming, "wheat_field", "Wheat Field", 25, 2400, 1100, "wheat", 6, 9);
+            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 35, 3600, 2000, "pumpkin", 2, 4);
+            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 50, 5400, 4000, "moonmelon", 2, 3);
+            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 65, 7200, 6000, "emberpepper", 3, 5);
+            Plot(farming, "starwheat_field", "Starwheat Field", 85, 10800, 10000, "starwheat", 3, 5);
+        }
+
+        /// <summary>A farming plot (NodeDef.Plot): grows over growSeconds, then gives min..max of its crop per harvest.</summary>
+        static NodeDef Plot(SkillDef s, string id, string name, int level, double growSeconds, double xp, string crop, int min, int max)
+        {
+            var n = Node(s, id, name, level, growSeconds, xp, crop);
+            n.Outputs[0] = new Drop(crop, min, max);
+            n.Plot = true;
+            return n;
+        }
+
+        /// <summary>Cooking's dishes from Farming's crops (and bread from its wheat).</summary>
+        /// <summary>
+        /// Cooking's dishes from Farming's crops. Each sits between the fish on Cooking's heal ladder (CookingReaches99).
+        /// </summary>
+        static void FarmDishes(GameContent c, SkillDef cooking)
+        {
+            Item(c, "baked_potato", "Baked Potato", ItemCategory.Food, 5).Heal = 120;
+            Item(c, "vegetable_soup", "Vegetable Soup", ItemCategory.Food, 10).Heal = 360;
+            Item(c, "pumpkin_pie", "Pumpkin Pie", ItemCategory.Food, 22).Heal = 860;
+            Item(c, "ember_stew", "Ember Stew", ItemCategory.Food, 60).Heal = 1800;
+            Item(c, "starbread", "Starbread", ItemCategory.Food, 110).Heal = 3100;
+            Recipe(cooking, "cook_baked_potato", "Baked Potato", 5, 2.1, 15, "baked_potato", new ItemStack("potato", 1));
+            Recipe(cooking, "cook_vegetable_soup", "Vegetable Soup", 15, 2.4, 24, "vegetable_soup",
+                new ItemStack("potato", 1), new ItemStack("onion", 1), new ItemStack("cabbage", 1));
+            Recipe(cooking, "cook_pumpkin_pie", "Pumpkin Pie", 35, 2.9, 38, "pumpkin_pie", new ItemStack("pumpkin", 1), new ItemStack("wheat", 2));
+            Recipe(cooking, "cook_ember_stew", "Ember Stew", 65, 3.6, 68, "ember_stew",
+                new ItemStack("emberpepper", 1), new ItemStack("onion", 1), new ItemStack("potato", 1));
+            Recipe(cooking, "cook_starbread", "Starbread", 88, 4.2, 94, "starbread", new ItemStack("starwheat", 2), new ItemStack("wheat", 1));
+        }
+
         static void Sailing(GameContent c)
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
@@ -1334,7 +1397,7 @@ namespace Rovlem
                 new { Skill = "thieving", N = "Rogue" }, new { Skill = "sailing", N = "Sailor" },
                 new { Skill = "smithing", N = "Blacksmith" }, new { Skill = "cooking", N = "Chef" },
                 new { Skill = "crafting", N = "Artisan" }, new { Skill = "fletching", N = "Fletcher" },
-                new { Skill = "inscription", N = "Scribe" } })
+                new { Skill = "inscription", N = "Scribe" }, new { Skill = "farming", N = "Farmer" } })
             {
                 const long cost = 25000;
                 var it = Item(c, "outfit_" + o.Skill, o.N + " Outfit", ItemCategory.Equipment, (int)(cost / 5));
@@ -1358,7 +1421,8 @@ namespace Rovlem
                 new { Skill = "cooking", N = "Chef's Gloves", P = GlovePerk.Double, V = 0.15 },
                 new { Skill = "crafting", N = "Artisan's Gloves", P = GlovePerk.Mastery, V = 1.0 },
                 new { Skill = "fletching", N = "Fletcher's Gloves", P = GlovePerk.Nimble, V = 1.0 },
-                new { Skill = "inscription", N = "Scribe's Gloves", P = GlovePerk.Stipend, V = 0.25 } })
+                new { Skill = "inscription", N = "Scribe's Gloves", P = GlovePerk.Stipend, V = 0.25 },
+                new { Skill = "farming", N = "Farmer's Gloves", P = GlovePerk.Regrow, V = 0.25 } })
             {
                 const long cost = 2000000;
                 var it = Item(c, "gloves_" + g.Skill, g.N, ItemCategory.Equipment, (int)(cost / 5));
@@ -1390,6 +1454,8 @@ namespace Rovlem
                 "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
             Career(c, c.Skill("fletching"), "fletchers_bench", "String simple bows and fletch plain arrows at the bowyer's.",
                 "Work at your own bench: the finer bows, steel heads and better.", "Hire fletchers to fill your quivers.");
+            Career(c, c.Skill("farming"), "wheelbarrow", "Tend a borrowed patch at the edge of town.",
+                "Work a field of your own, with a barrow to haul the harvest.", "Hire farmhands to harvest your plots.");
         }
 
         /// <summary>
@@ -1438,6 +1504,7 @@ namespace Rovlem
             Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
             Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
             Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
+            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
         }
 
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;

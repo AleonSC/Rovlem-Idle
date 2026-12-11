@@ -129,6 +129,8 @@ namespace Rovlem
         public readonly Dictionary<EquipSlot, TotemStack> TotemStacks = new Dictionary<EquipSlot, TotemStack>();
         /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>
         public readonly HashSet<string> Areas = new HashSet<string>();
+        /// <summary>Farming plots (Game.Farm.cs), by node id: seconds grown since planting.</summary>
+        public readonly Dictionary<string, double> Plots = new Dictionary<string, double>();
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
 

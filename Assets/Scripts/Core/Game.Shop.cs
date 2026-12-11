@@ -22,6 +22,7 @@ namespace Rovlem
             double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
             var b = Boosts(node.SkillId);
             if (!withOvertime) b.Overtime = false;
+            if (node.Plot) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
@@ -191,6 +192,8 @@ namespace Rovlem
         /// <summary>Null if a shift can be bought now, else why not.</summary>
         public string CanBuyOvertime(string skillId)
         {
+            var sk = Content.Skill(skillId);
+            if (sk != null && sk.HasPlots) return "Crops grow at their own pace: no overtime";
             if (Boosts(skillId).Hired == 0) return "Hire a worker first";
             if (State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds > GameRules.OvertimeMaxSeconds + 1e-6)
                 return "Up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h can be booked";

@@ -32,8 +32,21 @@ namespace Rovlem
         /// <summary>XP bonus from a worn outfit for this skill (0 if none).</summary>
         public static double Bonus(GameContent c, GameState s, string skillId)
         {
-            var it = c.Item(Gear.Worn(s, EquipSlot.Body));
+            var it = c.Item(InUse(c, s, skillId, EquipSlot.Body));
             return it != null && it.Outfit != null && it.Outfit.SkillId == skillId ? it.Outfit.XpBonus : 0;
+        }
+
+        /// <summary>
+        /// The item a skill's work uses in a slot: what you wear. Farming's plots grow while you wear another skill's
+        /// gear, so for it, what its own gear set's active loadout holds (put there with the bank's Equip).
+        /// </summary>
+        public static string InUse(GameContent c, GameState s, string skillId, EquipSlot slot)
+        {
+            var sk = c.Skill(skillId);
+            if (sk == null || !sk.HasPlots || s.GearSetWorn == skillId) return Gear.Worn(s, slot);
+            GearSet set;
+            string id;
+            return s.GearSets.TryGetValue(skillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
         }
 
         /// <summary>Null if the item may go in that gear set; for a skilling outfit or skill gloves outside its own skill's set, why not.</summary>

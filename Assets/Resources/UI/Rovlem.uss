@@ -683,6 +683,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .node-card.locked { opacity: 0.5; }
 .node-card.foreman { border-color: var(--gold-dark); }
 .node-card.foreman .node-status { color: var(--text-dim); }
+/* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */
+.node-card.ripe { border-color: var(--good); }
+.node-card.ripe .node-status { color: var(--good); }
 .node-card.short .node-needs { border-color: var(--danger); }
 .node-art {
     height: 112px;
@@ -1850,6 +1853,9 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* Work-scene lanes: the player in front, hired workers smaller and further back. */
 .scene-lane { position: absolute; bottom: 0; flex-direction: row; align-items: flex-end; }
 .lane-helper { bottom: 14px; }
+/* Farming (FarmScene.cs): plots in a row, farmhands at theirs, you walking between them. */
+.farm-plot:hover { opacity: 0.85; }
+.farm-player { position: absolute; bottom: 0; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 .top-search {

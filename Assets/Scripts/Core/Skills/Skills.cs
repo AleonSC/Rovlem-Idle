@@ -65,6 +65,19 @@ namespace Rovlem
 
         public SkillDef() { ForemanTitle = "Foreman"; }
 
+        /// <summary>
+        /// Farming: the skill's nodes are plots (<see cref="NodeDef.Plot"/>) that grow on their own while you do
+        /// anything else, and are harvested when ripe (Game.Farm.cs). Never an action you start.
+        /// </summary>
+        public bool HasPlots
+        {
+            get
+            {
+                for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Plot) return true;
+                return false;
+            }
+        }
+
         public RankDef AddRank(RankDef rank)
         {
             rank.Index = Ranks.Count;
@@ -133,6 +146,12 @@ namespace Rovlem
         public TheftDef Theft;
         /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with mastery. Null for normal nodes.</summary>
         public ForageDef Forage;
+        /// <summary>
+        /// Farming plot: grows by itself over ActionSeconds (the grow time) from the moment it opens, whatever you're
+        /// doing, and waits ripe until harvested (Game.Harvest; hired farmhands harvest theirs). Can't be started
+        /// as an action or queued. Rules in Game.Farm.cs.
+        /// </summary>
+        public bool Plot;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
         /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is

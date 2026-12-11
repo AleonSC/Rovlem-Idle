@@ -191,10 +191,98 @@ static class Tests
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
+        Run("Farming: plots grow on their own, wait ripe and are harvested by hand", FarmPlotsGrow);
+        Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
+        Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
         return failed == 0 ? 0 : 1;
+    }
+
+    static void FarmPlotsGrow()
+    {
+        var g = NewGame();
+        var potato = content.Node("farming", "potato_patch");
+        var onion = content.Node("farming", "onion_patch");
+        double grow = g.ActionSeconds(potato);
+        Check(g.PlotOpen(potato) && !g.PlotOpen(onion), "level 1 opens the first plot only");
+        g.Tick(grow / 2);
+        Check(Math.Abs(g.PlotProgress01(potato) - 0.5) < 1e-6 && !g.PlotRipe(potato), "half grown: " + g.PlotProgress01(potato));
+        Check(g.PlotGrown(onion) == 0, "a locked plot doesn't grow");
+        string why;
+        Check(!g.Harvest("farming", potato.Id, out why) && why.Contains("still growing"), "can't harvest while growing: " + why);
+        g.Tick(grow * 10);
+        Check(g.PlotRipe(potato) && g.PlotGrown(potato) == grow, "ripe, and waits there");
+        Check(g.State.Stats.Get(Stat.SkillSeconds("farming")) > grow, "time trained counts the field growing");
+        bool heard = false;
+        g.ActionCompleted += info => { if (info.NodeId == potato.Id && !info.Farmhand) heard = true; };
+        double xp = g.State.Skill("farming").Xp;
+        Check(g.Harvest("farming", potato.Id, out why), "harvest: " + why);
+        long got = g.State.Bank.Count("potato");
+        Check(got >= 4 && got <= 12, "4-6 potatoes (doubled at most): " + got);
+        Check(g.State.Skill("farming").Xp - xp == potato.Xp, "a harvest's xp");
+        Check(heard && g.State.Stats.Get(Stat.NodeActions(potato.Id)) == 1, "counts as one action");
+        Check(g.PlotGrown(potato) == 0 && !g.PlotRipe(potato), "replanted");
+        Check(!g.StartSkill("farming", potato.Id, out why), "plots aren't started like nodes: " + why);
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
+        g.Tick(g.ActionSeconds(onion) + 1);
+        Check(g.HarvestAll("farming") == 2, "harvest all takes both ripe plots");
+    }
+
+    static void FarmFarmhands()
+    {
+        Func<Game> make = () =>
+        {
+            var g = NewGame();
+            g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
+            g.State.Ranks["farming"] = 2;
+            g.State.Upgrades["farming_worker2"] = 1;
+            return g;
+        };
+        var potato = content.Node("farming", "potato_patch");
+        var onion = content.Node("farming", "onion_patch");
+        var a = make();
+        a.State.Skill("farming").Xp = XpTable.XpForLevel(99); // every plot open: no new one opens while it runs
+        Check(a.Boosts("farming").Hired == 1, "one farmhand hired: " + a.Boosts("farming").Hired);
+        var starwheat = content.Node("farming", "starwheat_field");
+        Check(a.FarmhandAt(starwheat) == 0 && a.FarmhandAt(onion) == -1, "the first farmhand takes the last open plot");
+        Check(a.ActionSeconds(onion) == make().ActionSeconds(onion), "hiring doesn't change grow time");
+        double hours = 48 * 3600;
+        a.Tick(hours);
+        var b = make();
+        b.State.Skill("farming").Xp = XpTable.XpForLevel(99);
+        for (int i = 0; i < 3600; i++) b.Tick(hours / 3600);
+        double na = a.State.Stats.Get(Stat.NodeActions(starwheat.Id)), nb = b.State.Stats.Get(Stat.NodeActions(starwheat.Id));
+        Check(na >= 15 && Math.Abs(na - nb) <= 1, "farmhand harvests: one big tick " + na + " vs small ticks " + nb);
+        Check(a.State.Stats.Get(Stat.NodeActions(potato.Id)) == 0 && a.PlotRipe(potato), "your own plot waits for you");
+        Check(a.State.Bank.Count("starwheat") >= na * 3, "the farmhand's crop goes to the bank");
+        var c = make();
+        Check(c.FarmhandAt(onion) == 0 && c.FarmhandAt(potato) == -1, "at level 10 the farmhand works the onions");
+        c.State.Skill("farming").Xp = XpTable.XpForLevel(15);
+        var cabbage = content.Node("farming", "cabbage_patch");
+        Check(c.FarmhandAt(cabbage) == 0 && c.FarmhandAt(onion) == -1, "a new plot at the end: the farmhand moves to it");
+    }
+
+    static void FarmExtras()
+    {
+        var g = NewGame();
+        var potato = content.Node("farming", "potato_patch");
+        g.Tick(100);
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(Math.Abs(back.PlotGrown(potato) - 100) < 1e-9, "growth is saved: " + back.PlotGrown(potato));
+        Check(g.CanBuyOvertime("farming") != null, "no overtime for crops");
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(99);
+        g.DevGive("gloves_farming", 1);
+        string why;
+        Check(g.EquipTo("farming", 0, "gloves_farming", out why), "wear the farmer's gloves in the farming set: " + why);
+        double grow = g.ActionSeconds(potato);
+        g.Tick(grow);
+        Check(g.Harvest("farming", potato.Id, out why), "harvest: " + why);
+        Check(Math.Abs(g.PlotGrown(potato) - grow * 0.25) < 1e-6, "gloves: the plot starts 25% grown: " + g.PlotGrown(potato) / grow);
+        for (int seed = 0; seed < 30; seed++)
+            foreach (var d in Dailies.Generate(g, seed))
+                Check(d.SkillId != "farming", "no farming dailies");
     }
 
     static void CookingReaches99()
@@ -3205,6 +3293,13 @@ static class Tests
                 ng.DevGive("shrimp", 100);
                 ng.SetFood("shrimp");
                 string why;
+                if (n.Plot) // plots grow on their own and are harvested (Game.Farm.cs)
+                {
+                    ng.Tick(n.ActionSeconds + 1);
+                    Check(ng.Harvest(sk.Id, n.Id, out why), "harvest " + n.Id + ": " + why);
+                    Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");
+                    continue;
+                }
                 Check(ng.StartSkill(sk.Id, n.Id, out why), "start " + n.Id + ": " + why);
                 ng.Tick(n.ActionSeconds * 20);
                 Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) + ng.State.Stats.Get(Stat.SkillFails(sk.Id)) > 0, n.Id + " completes actions");
@@ -3276,20 +3371,20 @@ static class Tests
     static void ContentRulesCatchGaps()
     {
         var c = ContentDb.CreateDefault();
-        var s = c.AddSkill(new SkillDef { Id = "farming", Name = "Farming", Kind = SkillKind.Gathering });
-        s.AddNode(new NodeDef { Id = "patch_potato", Name = "Potato Patch", LevelRequired = 5, Xp = 0 });
-        c.AddItem(new ItemDef { Id = "potato", Name = "Potato", Category = ItemCategory.Food });
+        var s = c.AddSkill(new SkillDef { Id = "beekeeping", Name = "Beekeeping", Kind = SkillKind.Gathering });
+        s.AddNode(new NodeDef { Id = "hive_honey", Name = "Honey Hive", LevelRequired = 5, Xp = 0 });
+        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb", Category = ItemCategory.Food });
         c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
         var errors = string.Join("\n", c.Validate().ToArray());
         foreach (var want in new[] {
-            "farming: skill needs Color", "farming: skill needs About text", "farming: skill needs a pet", "farming: no level achievements",
-            "farming: skill needs a scene Verb", "farming: skill needs a Sound", "farming: skill needs shop upgrades",
-            "farming: no level 1 node", "patch_potato: Xp must be > 0", "patch_potato: node gives nothing",
-            "potato: needs a SellValue", "potato: Food items need Heal", "potato: nothing gives this item",
+            "beekeeping: skill needs Color", "beekeeping: skill needs About text", "beekeeping: skill needs a pet", "beekeeping: no level achievements",
+            "beekeeping: skill needs a scene Verb", "beekeeping: skill needs a Sound", "beekeeping: skill needs shop upgrades",
+            "beekeeping: no level 1 node", "hive_honey: Xp must be > 0", "hive_honey: node gives nothing",
+            "honeycomb: needs a SellValue", "honeycomb: Food items need Heal", "honeycomb: nothing gives this item",
             "rat: monster drops nothing", "rat: no kill achievement" })
             Check(errors.Contains(want), "expected: " + want);
-        c.AddItem(new ItemDef { Id = "potato", Name = "Potato 2", SellValue = 1 });
-        Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: potato"), "duplicate ids caught");
+        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb 2", SellValue = 1 });
+        Check(string.Join("\n", c.Validate().ToArray()).Contains("item id used twice: honeycomb"), "duplicate ids caught");
 
         var c2 = ContentDb.CreateDefault();
         s = c2.Skill("woodcutting");

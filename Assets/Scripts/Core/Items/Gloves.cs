@@ -27,6 +27,8 @@ namespace Rovlem
         Nimble,
         /// <summary>Inscription: each action also pays coins worth Value of what it made.</summary>
         Stipend,
+        /// <summary>Farming: a harvested plot starts again Value of the way grown (0.25 = a quarter grown).</summary>
+        Regrow,
     }
 
     /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
@@ -58,7 +60,7 @@ namespace Rovlem
         /// <summary>The perk of the gloves worn now, if they are for this skill; else null.</summary>
         public static GloveDef Worn(GameContent c, GameState s, string skillId)
         {
-            var it = c.Item(Gear.Worn(s, EquipSlot.Gloves));
+            var it = c.Item(Outfits.InUse(c, s, skillId, EquipSlot.Gloves));
             return it != null && it.Glove != null && it.Glove.SkillId == skillId ? it.Glove : null;
         }
 
@@ -116,6 +118,7 @@ namespace Rovlem
                 case GlovePerk.Mastery: return "+" + p + " mastery XP";
                 case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
+                case GlovePerk.Regrow: return "Harvested plots start again " + p + " grown";
             }
             return g.Perk.ToString();
         }
