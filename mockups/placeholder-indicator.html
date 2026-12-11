@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><style>
+:root{--bg:#0d0b09;--panel:#1c1815;--panel2:#26201b;--border:#3e342b;--gold:#d9ad55;--goldb:#f3cd75;--goldd:#8a6a2c;--text:#efe3cc;--dim:#a8977e;--danger:#b5432f}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;margin:0;padding:24px}
+h2{font-size:13px;letter-spacing:2px;color:var(--gold);margin:22px 0 4px}
+p{color:var(--dim);font-size:12px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lbl{font-size:10px;color:var(--dim);width:80px;text-align:center}
+.tile{width:80px;height:80px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.tile>img.icon{width:64px;height:64px;image-rendering:pixelated}
+.ghost>img.icon{opacity:.35}.ghost{background:transparent}
+.count{position:absolute;right:6px;bottom:3px;font-size:12px;font-weight:bold;text-shadow:0 1px 2px #000}
+.lock{position:absolute;left:5px;top:5px;width:18px;height:22px;image-rendering:pixelated}
+/* A: pin glyph bottom-left */
+.pin{position:absolute;left:5px;bottom:5px;width:14px;height:16px}
+/* B: gold corner notch */
+.notch{position:absolute;left:0;bottom:0;width:18px;height:18px;background:var(--gold);clip-path:polygon(0 0,0 100%,100% 100%);border-bottom-left-radius:9px}
+/* C: dashed inner frame */
+.frame{position:absolute;inset:4px;border:1.5px dashed var(--goldd);border-radius:7px}
+.ghost .frame{border-color:var(--gold)}
+/* D: underline bar */
+.bar{position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:2px;background:var(--gold)}
+.ghost .pin,.ghost .notch,.ghost .bar{opacity:1}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="pinsym" viewBox="0 0 7 8" shape-rendering="crispEdges">
+<!-- pixel bookmark/ribbon -->
+<path fill="#1c1408" d="M0 0h7v8h-1v-1h-1v-1h-1v1h-1v-1h-1v1h-1v1h-1z"/>
+<path fill="#d9ad55" d="M1 0h5v6h-1v-1h-1v-0h-1v0h-1v1h-1z"/>
+<path fill="#f3cd75" d="M1 0h5v1h-5z"/>
+</symbol></defs></svg>
+<div style="font-size:20px;font-weight:bold">Bank: placeholder indicator</div><p>Each row: no placeholder · placeholder on · placeholder on + locked · ghost (ran out)</p><h2>A · Bookmark ribbon (bottom-left)</h2><p>A small gold ribbon in the one free corner (lock top-left, NEW top-right, count bottom-right).</p><div class="row"><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="count">142</div></div><div class="lbl">none</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/log_normal.png"><svg class="pin"><use href="#pinsym"/></svg><div class="count">1.2k</div></div><div class="lbl">on</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/bar_bronze.png"><img class="lock" src="../Assets/Resources/Art/Ui/lock.png"><svg class="pin"><use href="#pinsym"/></svg><div class="count">28</div></div><div class="lbl">on + locked</div></div><div class="col"><div class="tile ghost"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><svg class="pin"><use href="#pinsym"/></svg><div class="count">0</div></div><div class="lbl">ghost</div></div></div><h2>B · Gold corner fold</h2><p>A folded gold corner, bottom-left. Reads at a glance, no new art.</p><div class="row"><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="count">142</div></div><div class="lbl">none</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/log_normal.png"><div class="notch"></div><div class="count">1.2k</div></div><div class="lbl">on</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/bar_bronze.png"><img class="lock" src="../Assets/Resources/Art/Ui/lock.png"><div class="notch"></div><div class="count">28</div></div><div class="lbl">on + locked</div></div><div class="col"><div class="tile ghost"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="notch"></div><div class="count">0</div></div><div class="lbl">ghost</div></div></div><h2>C · Dashed inner frame</h2><p>A dashed gold outline inside the tile: "this slot is reserved". Brighter on ghosts.</p><div class="row"><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="count">142</div></div><div class="lbl">none</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/log_normal.png"><div class="frame"></div><div class="count">1.2k</div></div><div class="lbl">on</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/bar_bronze.png"><img class="lock" src="../Assets/Resources/Art/Ui/lock.png"><div class="frame"></div><div class="count">28</div></div><div class="lbl">on + locked</div></div><div class="col"><div class="tile ghost"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="frame"></div><div class="count">0</div></div><div class="lbl">ghost</div></div></div><h2>D · Underline bar</h2><p>A short gold bar along the bottom edge. Quietest; may clash with the selected border.</p><div class="row"><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="count">142</div></div><div class="lbl">none</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/log_normal.png"><div class="bar"></div><div class="count">1.2k</div></div><div class="lbl">on</div></div><div class="col"><div class="tile"><img class="icon" src="../Assets/Resources/Art/Items/bar_bronze.png"><img class="lock" src="../Assets/Resources/Art/Ui/lock.png"><div class="bar"></div><div class="count">28</div></div><div class="lbl">on + locked</div></div><div class="col"><div class="tile ghost"><img class="icon" src="../Assets/Resources/Art/Items/ore_copper.png"><div class="bar"></div><div class="count">0</div></div><div class="lbl">ghost</div></div></div></body></html>

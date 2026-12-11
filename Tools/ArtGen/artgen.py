@@ -4261,6 +4261,15 @@ def ui_assets():
     lock.putpixel((4, 7), dark)
     lock.putpixel((4, 8), dark)
     lock.save(os.path.join(d, "lock.png"))
+    # 7x9 bookmark ribbon (bank: the item keeps a placeholder slot when it runs out).
+    bm = Image.new("RGBA", (7, 9))
+    rows = ["DDDDDDD", "DHHHHHD", "DGGGGGD", "DGGGGGD", "DGGGGGD", "DGGGGGD", "DGGDGGD", "DGD.DGD", "DD...DD"]
+    pal = {"D": hexc("#5e4a22"), "G": hexc("#d9ad55"), "H": hexc("#f3cd75")}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                bm.putpixel((x, y), pal[ch])
+    bm.save(os.path.join(d, "bookmark.png"))
     # Action-card stat icons (ActionTimer), shown at 2x: 5x7 hourglass (time) and 7x7 sparkle (xp).
     wood, glass, sand = hexc("#8a6a2c"), hexc("#cfc3ad"), hexc("#f3cd75")
     hg = Image.new("RGBA", (5, 7))
