@@ -130,7 +130,7 @@ namespace Rovlem
                             if (i.ItemId == it.Id || UsesMaterial(n, it.Id)) { kw += " " + s.Name + " " + n.Name; break; }
                 foreach (var sp in c.SpellList) foreach (var gl in sp.Glyphs) if (gl.ItemId == it.Id) kw += " magic spell " + sp.Name;
                 if (it.Arrow != null) kw += " ranged ammo arrow bow";
-                Add(WikiKind.Item, it.Id, it.Name, it.Category + " · sells for " + it.SellValue + "g", PrimarySkill(it.Id), kw);
+                Add(WikiKind.Item, it.Id, it.Name, it.Category.ToString(), PrimarySkill(it.Id), kw);
             }
             foreach (var s in c.SkillList)
             {
@@ -923,7 +923,7 @@ namespace Rovlem
             }
             if (s.HasRanks)
             {
-                // Careers (Ranks.cs): apprentice, journeyman, master. Claimed on the skill page with a workplace.
+                // Careers (Ranks.cs): apprentice, practitioner, master (or the skill's own names). Claimed on the skill page with a workplace.
                 int at = Ranks.Of(st, s.Id);
                 var rs = p.NewSection("Ranks (claim the next on the skill page)");
                 foreach (var r in s.Ranks)

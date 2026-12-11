@@ -192,7 +192,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 100 to 250 successful actions or kills.
     The whole stack is worn in one of the two gear **pockets** (`EquipSlot.Pocket`/`Pocket2`, `Game.Equip(id, slot)`),
     picked in the Gear window or the bank card (chips show what each pocket holds). `State.Equipment` holds the id,
-    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot while placeholders are on. The same
+    `State.TotemStacks` the count and charges. The bank keeps a placeholder slot if that item's placeholder is on. The same
     totem adds to its pocket; anything else there (gear or another stack) goes back to the bank, a started totem used
     up (`Totems.Refund`). Equip best leaves pocketed totems alone. Per kind, pocket 1's totem goes before pocket 2's.
     Charges are spent in `SkillAction`/`CombatAction`, so offline too; a spent totem starts the next in its stack.
@@ -225,15 +225,17 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     chances at your mastery (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at mastery 1, Flax 100% / Weeds 0% at 50.
     Counted as `skill.junk.*` (Statistics → General).
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
-  three ranks: **Apprentice** (learn, levels 1-19), **Practitioner** (do: claim at level 20 by using up a workplace
-  another skill makes; opens nodes of level 20+), **Master** (direct: level 40 + a 25,000-coin guild fee; hires
-  workers and the foreman). Claimed on the skill page. Saved as `"ranks"`; v8 saves are seeded on load (level 20+
-  → Practitioner, owning a worker or foreman → Master), so nobody loses their crew.
-- **Sailing** (gathering, `ContentDb.Sailing`): Apprentice: crew other people's ships for a wage (Harbour Ferry 1,
-  Fishing Boat 10, Merchant Ship 18: coins, a little cargo). **Practitioner** (Sailing 20 + a Skiff, Crafting 20: oak
-  logs, cloth, thread): Coastal Run 25, Island Hop 35, River Trade 45 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal). **Master** (Sailing 40 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
-  Trade Route 55, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
+  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a workplace
+  another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
+  workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
+  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed on the skill page. Saved as `"ranks"` (the index,
+  so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
+  so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
+- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: crew other people's ships for a wage (Harbour Ferry 1,
+  Fishing Boat 10, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
+  logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
+  maple, coal). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, steel, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Coins per hour stay just under Thieving's. Pet: Gully the Seagull; tools: compasses.
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Ranged shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
@@ -250,7 +252,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
 - **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
-  Archmage (80), Royal Treasurer (90). Tuned so that at 100% success each mark earns about twice the best gathering
+  Archmage (80), Royal Treasurer (90). Ranks: Cutpurse (to Merchant), Thief (level 40 + Lockpicks: Noble and up),
+  Gang Boss (level 60 + the guild fee: hires pickpockets). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
   50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
@@ -296,7 +299,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter in the top bar is
   always visible. Shop → Upgrades sells, per gathering/processing skill:
-  - **Workers**: 2nd (level 15, 10K), 3rd (level 40, 100K), 4th (level 60, 400K) and 5th (level 80, 1.5M). Each extra
+  - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
   - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
@@ -314,7 +317,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 15,
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/know-how/overtime counted), items only: no XP,
@@ -328,16 +331,17 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
     Pets still roll per action, so faster skills find pets sooner.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
-  Count, Category) and the **Placeholders** switch over the grid; a lock toggle per item (padlock on its tile). The
+  Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock on its tile). The
   detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
   (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
   dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
   tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
   slots, then the untabbed ones. `Game.NormalizeBank` gives new items a slot at the end of the untabbed ones. With
   "Your order" sorting, drag a tile onto another slot (any tab), onto a tab to file it there, or onto "+" to start a
-  tab with it (touch: hold the tile first). **Placeholders** (`"bankPlaceholders"`, on by default): an item that runs
-  out keeps its slot as a ghost tile and refills it when it comes back; "Remove placeholder" in its card clears one,
-  and switching placeholders off clears them all.
+  tab with it (touch: hold the tile first). **Placeholders** (per item, off by default; `State.BankPlaceholderItems`,
+  saved as `"bankPlaceholderItems"`): an item with its placeholder on keeps its slot as a ghost tile when it runs out
+  and refills it when it comes back; turning it off in the item's card clears the ghost. Old saves' single
+  `"bankPlaceholders"` switch becomes per-item placeholders for the ghosts they had.
   Locked items can't be sold anywhere. "Sell all unlocked" in Shop → Sell (`Game.SellAllUnlocked()`) sells
   everything else except coins, your equipped
   food and, while **Keep materials** is on (default, saved as `"keepMaterials"`), materials: anything a recipe or shop

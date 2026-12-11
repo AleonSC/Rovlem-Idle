@@ -745,11 +745,12 @@ namespace Rovlem
         {
             foreach (var n in s.Nodes)
                 need(n.Rank >= 0 && n.Rank < Math.Max(1, s.Ranks.Count), n.Id + ": Rank must be an index into " + s.Id + "'s ranks (0 without ranks)");
-            need(s.Ranks.Count == Ranks.Names.Length, s.Id + ": every gathering and processing skill has a career: Apprentice, Practitioner and Master (ContentDb.Career)");
+            need(s.Ranks.Count == Ranks.Names.Length, s.Id + ": every gathering and processing skill has a career of three ranks (ContentDb.Career)");
             for (int i = 0; i < s.Ranks.Count; i++)
             {
                 var r = s.Ranks[i];
-                need(i < Ranks.Names.Length && r.Name == Ranks.Names[i], s.Id + " rank " + i + ": ranks are named " + string.Join(", ", Ranks.Names) + " in every skill");
+                need(!string.IsNullOrEmpty(r.Name), s.Id + " rank " + i + ": needs a Name");
+                for (int j = 0; j < i; j++) need(s.Ranks[j].Name != r.Name, s.Id + " rank " + i + ": rank names must differ (" + r.Name + ")");
                 need(!string.IsNullOrEmpty(r.About), s.Id + " rank " + r.Name + ": needs About text");
                 if (i == 0)
                 {

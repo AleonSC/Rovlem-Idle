@@ -238,10 +238,17 @@ namespace Rovlem.Unity.UI
             }
             if (openWiki != null) detailBody.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
             if (game.IsBankPlaceholder(item.Id))
-            {
                 detailBody.Add(Ui.Text("Placeholder: this slot waits for the item to come back.", "dim", "small", "detail-line"));
-                detailBody.Add(Ui.Btn("Remove placeholder", () => { game.RemoveBankPlaceholder(item.Id); selectedId = null; dirty = detailDirty = true; }, "btn-ghost", "btn-small"));
-            }
+            bool ph = game.HasBankPlaceholder(item.Id);
+            var phBtn = Ui.Btn(ph ? "Placeholder: on" : "Placeholder: off", () =>
+            {
+                bool ghost = game.IsBankPlaceholder(item.Id);
+                game.SetBankPlaceholder(item.Id, !ph);
+                if (ph && ghost) selectedId = null; // its ghost slot just went
+                dirty = detailDirty = true;
+            }, ph ? "btn-primary" : "btn-ghost", "btn-small", "bank-placeholder");
+            HoverCard.Hint(phBtn, "Keep an empty ghost slot when this item runs out, so it comes back in the same place.");
+            detailBody.Add(phBtn);
             var tabsList = game.State.BankTabs;
             if (tabsList.Count > 0)
             {

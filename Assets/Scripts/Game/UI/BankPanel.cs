@@ -8,12 +8,12 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Every item the player owns as a tile grid in slot order, with a totals strip in the header, search, sort
-    /// and the placeholder switch over the grid, and a detail card for the selected item (lock,
+    /// over the grid, and a detail card for the selected item (lock,
     /// set as combat food, file in a tab). Tabs: "All" (every tab's slots, then the untabbed ones) and the
     /// player's own tabs, made with "+" (name typed, icon picked by clicking an item in the bank) and dragged to
     /// reorder. Items are dragged onto another slot to move there (in any tab), onto a tab to file them in it, or
     /// onto "+" to start a new tab with them. On touch, hold a tile first so a swipe still scrolls. An item that
-    /// runs out leaves a placeholder (a ghost tile) while placeholders are on. Selling happens in the Shop, not
+    /// runs out leaves a placeholder (a ghost tile) if its placeholder is on (per item, in its card). Selling happens in the Shop, not
     /// here. Items not looked at yet show NEW (and "N new" on their tabs) until pointed at, opened, or the bank is left. Tiles are kept and updated
     /// in place when the bank changes. The detail card is the item's simple card (as on hover) with the item's
     /// buttons under it. It rebuilds for a new selection; only the card part rebuilds when the item's count
@@ -62,7 +62,6 @@ namespace Rovlem.Unity.UI
         enum SortBy { Slots, Name, Value, Count, Category }
         SortBy sort;
         readonly VisualElement sortRow;
-        readonly Button placeholderChip;
 
         sealed class Tile
         {
@@ -157,14 +156,10 @@ namespace Rovlem.Unity.UI
                 sortRow.Add(chip);
             }
             tools.Add(sortRow);
-            placeholderChip = Ui.Btn("Placeholders", () => { game.SetBankPlaceholders(!game.State.BankPlaceholders); MarkPlaceholders(); dirty = detailDirty = true; }, "chip", "bank-placeholder-chip");
-            HoverCard.Hint(placeholderChip, "Keep an empty ghost slot when an item runs out, so it comes back in the same place. Turning this off clears them.");
-            tools.Add(placeholderChip);
             main.Add(tools);
             sortScroll = new Carousel("bank-sort-scroll");
             sortScroll.SetHorizontal(true);
             MarkSort();
-            MarkPlaceholders();
 
             scroll = new Carousel("panel-scroll");
             grid = Ui.Div("item-grid");
@@ -243,7 +238,6 @@ namespace Rovlem.Unity.UI
             revealTab = 3;
         }
 
-        void MarkPlaceholders() { placeholderChip.EnableInClassList("selected", game.State.BankPlaceholders); }
 
         /// <summary>Open a custom tab (index), or -1 for All.</summary>
         void OpenTab(int index)
