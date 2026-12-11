@@ -164,6 +164,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Monster
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
+- [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`). A player at that
+      combat level with no gear must not find it Deadly (`MonsterLevelMatchesPlayer` test): tune HP / max hit if so.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.

@@ -30,6 +30,9 @@ static class Tests
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
         Run("Combat death stops the fight", CombatDeath);
+        Run("Combat level: every style and Hitpoints count", CombatLevelFormula);
+        Run("Gear: style armour needs its own style", StyleArmourNeedsOwnStyle);
+        Run("Combat level: a monster at your level is never Deadly", MonsterLevelMatchesPlayer);
         Run("Save round trip", SaveRoundTrip);
         Run("Newer save version is refused", NewerVersion);
         Run("Profiles: create/list/load/delete", Profiles);
@@ -582,6 +585,69 @@ static class Tests
         var og = new Game(content, old);
         Check(Areas.IsOpen(og.State, content.Area("troll_hills")) && Areas.IsOpen(og.State, content.Area("town_outskirts")) && !Areas.IsOpen(og.State, content.Area("wyvern_crags")), "old save keeps the areas it reached");
         Check(Areas.Progress(g.State, content.Area("forest_road")) == 0 && Areas.Progress(g.State, content.Area("town_outskirts")) == 20, "progress capped at the target");
+    }
+
+    static void CombatLevelFormula()
+    {
+        var g = NewGame();
+        Check(CombatStyle.Level(g.State) == 1, "fresh profile is combat 1: " + CombatStyle.Level(g.State));
+        foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 99);
+        Check(CombatStyle.Level(g.State) == 99, "all 99 is combat 99: " + CombatStyle.Level(g.State));
+        g = NewGame();
+        g.DevSetLevel(SkillIds.Melee, 50);
+        g.DevSetLevel(SkillIds.Hitpoints, 50);
+        int spec = CombatStyle.Level(g.State);
+        Check(spec == 35, "Melee 50 + Hitpoints 50 is combat 35: " + spec);
+        Check(CombatStyle.BestLevel(g.State) == 50, "best style still 50");
+        g.DevSetLevel(SkillIds.Magic, 30);
+        Check(CombatStyle.Level(g.State) > spec, "a second style raises combat level");
+        g.DevSetLevel(SkillIds.Hitpoints, 70);
+        Check(CombatStyle.Level(g.State) > spec + 4, "Hitpoints raises combat level");
+    }
+
+    static void StyleArmourNeedsOwnStyle()
+    {
+        var g = NewGame();
+        ItemDef robe = null, any = null;
+        foreach (var it in content.ItemList)
+        {
+            if (it.Equip == null || it.Equip.Slot == EquipSlot.Weapon || it.Equip.Level < 20) continue;
+            if (robe == null && it.Equip.SkillId == SkillIds.Magic) robe = it;
+            if (any == null && it.Equip.SkillId == null && Outfits.SkillOf(it) == null) any = it;
+        }
+        Check(robe != null && any != null, "content has Magic armour and an any-style piece at level 20+");
+        if (robe == null || any == null) return;
+        g.DevSetLevel(SkillIds.Melee, 99);
+        Check(Gear.CanWear(content, g.State, robe.Id) != null, "Melee 99 can't wear " + robe.Id + " (Magic " + robe.Equip.Level + ")");
+        Check(Gear.Requirement(content, robe.Equip).StartsWith("Magic level"), "requirement names Magic: " + Gear.Requirement(content, robe.Equip));
+        Check(Gear.CanWear(content, g.State, any.Id) == null, "Melee 99 wears any-style " + any.Id);
+        g.DevSetLevel(SkillIds.Magic, robe.Equip.Level);
+        Check(Gear.CanWear(content, g.State, robe.Id) == null, "Magic " + robe.Equip.Level + " wears " + robe.Id);
+
+        // Gear already worn stays on when you no longer meet its level.
+        g.State.Bank.Add(robe.Id, 1);
+        string why;
+        Check(g.Equip(robe.Id, out why), "equip " + robe.Id + ": " + why);
+        g.DevSetLevel(SkillIds.Magic, 1);
+        g.EquipBest();
+        Check(Gear.Worn(g.State, robe.Equip.Slot) == robe.Id, "worn robe stays on");
+    }
+
+    static void MonsterLevelMatchesPlayer()
+    {
+        foreach (var m in content.MonsterList)
+        {
+            Check(m.CombatLevel >= 1 && m.CombatLevel <= XpTable.MaxLevel, m.Id + " combat level in range: " + m.CombatLevel);
+            // No gear: an even match may cost food, but you can win it.
+            var g = NewGame();
+            foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, m.CombatLevel);
+            Check(CombatStyle.Level(g.State) == m.CombatLevel, m.Id + ": player built at its level");
+            Check(CombatFormulas.MatchupOf(g.State, m) == Matchup.Within, m.Id + " is within reach at its level");
+            Check(CombatFormulas.ThreatOf(content, g.State, m) != Threat.Deadly, m.Id + " (Lv " + m.CombatLevel + ") isn't Deadly at combat " + m.CombatLevel);
+        }
+        var weak = NewGame();
+        var top = content.MonsterList[content.MonsterList.Count - 1];
+        Check(CombatFormulas.MatchupOf(weak.State, top) == Matchup.Beyond, "a fresh profile sees the last monster as beyond reach");
     }
 
     static void CombatDeath()
@@ -2888,8 +2954,8 @@ static class Tests
         var g = NewGame(seed);
         foreach (var r in content.Quest(Lantern).Requires)
             if (r.Kind == RequirementKind.Skill) g.DevSetLevel(r.Id, r.Level);
-        g.DevSetLevel(SkillIds.Melee, 60);
-        g.DevSetLevel(SkillIds.Hitpoints, 60);
+        // Combat 60: every style and Hitpoints at 60.
+        foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 60);
         g.DevGive("bark_silver", 300);
         g.DevGive("sapphire", 2);
         g.DevGive("glyph_smoke", 20);
@@ -4407,15 +4473,15 @@ static class Tests
         OfflineProgress.Apply(loaded, 1800);
         Check(loaded.State.Skill(SkillIds.Magic).Xp > 0 && loaded.State.Skill(SkillIds.Melee).Xp == 0, "magic trains offline");
 
-        // Weapons need their own style; armour needs any one style (combat level).
+        // Weapons and style armour need their own style.
         var a = NewGame();
         a.State.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(20);
         foreach (var id in new[] { "steel_helmet", "steel_sword", "bow_willow", "staff_willow", "duskite_helmet" }) a.State.Bank.Add(id, 1);
-        Check(CombatStyle.Level(a.State) == 20, "combat level is the best style");
-        Check(a.Equip("steel_helmet", out why), "armour with Ranged 20: " + why);
+        Check(CombatStyle.BestLevel(a.State) == 20 && CombatStyle.Level(a.State) == 8, "best style 20, combat level 8: " + CombatStyle.Level(a.State));
+        Check(!a.Equip("steel_helmet", out why) && why == "Requires Melee level 20", "plate needs Melee: " + why);
         Check(!a.Equip("steel_sword", out why) && why == "Requires Melee level 20", "sword still needs Melee: " + why);
         Check(!a.Equip("staff_willow", out why) && why == "Requires Magic level 20", "staff needs Magic: " + why);
-        Check(!a.Equip("duskite_helmet", out why) && why == "Requires Melee, Ranged or Magic level 40", "armour names all three: " + why);
+        Check(!a.Equip("duskite_helmet", out why) && why == "Requires Melee level 40", "plate names Melee: " + why);
         Check(a.Equip("bow_willow", out why), "bow with Ranged 20");
         // Monsters roll against your combat level, whatever you hold.
         var m = content.Monster("skeleton");
@@ -4701,10 +4767,13 @@ static class Tests
         b.Unequip(EquipSlot.Weapon); // (Equip best would now pick a weapon first; ask for the body alone)
         Check(b.BestFor(EquipSlot.Body).Id == "steel_platebody", "fighters get plate: " + b.BestFor(EquipSlot.Body).Id);
 
-        // Armour needs a level in any style, whichever it is made for.
+        // Style armour needs its own style's level.
         var w = NewGame();
         w.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(20);
-        Check(Gear.CanWear(content, w.State, "hardleather_body") == null && Gear.CanWear(content, w.State, "adept_robe_top") == null, "any style's level wears it");
+        Check(Gear.CanWear(content, w.State, "hardleather_body") != null && Gear.CanWear(content, w.State, "adept_robe_top") != null, "Melee doesn't wear leather or robes");
+        w.State.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(20);
+        w.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(20);
+        Check(Gear.CanWear(content, w.State, "hardleather_body") == null && Gear.CanWear(content, w.State, "adept_robe_top") == null, "their own style wears them");
         Check(Gear.CanWear(content, w.State, "trollhide_body") != null, "but the tier's level is needed");
 
         // Where it comes from: hides from monsters + thread from flax; cloth from Foraging's cotton + glyphs.

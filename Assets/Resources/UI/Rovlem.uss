@@ -1105,6 +1105,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .monster-threat.threat-fair { background-color: var(--bg-deep); border-color: var(--gold-dark); color: var(--gold-bright); }
 .monster-threat.threat-hard { background-color: var(--danger-wash); border-color: var(--danger); color: var(--danger-light); }
 .monster-threat.threat-deadly { background-color: var(--danger-bg); border-color: var(--danger-light); color: var(--danger-text); }
+.monster-level { font-size: 10px; -unity-font-style: bold; padding: 1px 6px; margin-right: 6px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); color: var(--text-dim); }
+.monster-level.matchup-within { border-color: var(--good); color: var(--good); }
+.monster-level.matchup-stretch { border-color: var(--gold-dark); color: var(--gold-bright); }
+.monster-level.matchup-beyond { border-color: var(--danger); color: var(--danger-light); }
 /* Your odds beside its odds. */
 .monster-versus { border-bottom-width: 1px; border-color: var(--border-dark); }
 .versus-side { flex-grow: 1; flex-basis: 0; padding: 8px 12px; }

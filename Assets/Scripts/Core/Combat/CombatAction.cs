@@ -6,6 +6,10 @@ namespace Rovlem
     /// <summary>How risky a fight is at your current stats (<see cref="CombatFormulas.ThreatOf"/>).</summary>
     public enum Threat { Trivial, Easy, Fair, Hard, Deadly }
 
+    /// <summary>A monster's combat level against yours (<see cref="CombatFormulas.MatchupOf"/>): at or below you, a
+    /// little above, or well above.</summary>
+    public enum Matchup { Within, Stretch, Beyond }
+
     /// <summary>Player and monster stats derived from levels and worn gear (<see cref="Gear"/>).</summary>
     public static class CombatFormulas
     {
@@ -90,6 +94,18 @@ namespace Rovlem
         public static bool IsDangerous(GameContent c, GameState s, MonsterDef m)
         {
             return MonsterHitChance(c, s, m) > 0.5 && m.MaxHit * 2 >= PlayerHealth.Max(s);
+        }
+
+        /// <summary>How many levels above yours a monster's combat level can be and still count as a <see cref="Matchup.Stretch"/>.</summary>
+        public const int StretchLevels = 10;
+
+        /// <summary>The level-only guide on a monster card: its <see cref="MonsterDef.CombatLevel"/> against your
+        /// <see cref="CombatStyle.Level"/>. At or below yours you can take it on; up to <see cref="StretchLevels"/> above
+        /// is a stretch (gear and food); beyond that, train first. <see cref="ThreatOf"/> is the exact read.</summary>
+        public static Matchup MatchupOf(GameState s, MonsterDef m)
+        {
+            int gap = m.CombatLevel - CombatStyle.Level(s);
+            return gap <= 0 ? Matchup.Within : gap <= StretchLevels ? Matchup.Stretch : Matchup.Beyond;
         }
 
         /// <summary>How risky a monster is at your current stats, for the card's tag: Deadly if <see cref="IsDangerous"/>

@@ -55,8 +55,12 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
   - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
-    is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** (your best
-    style) and gear defence, whatever you hold.
+    is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** and gear defence,
+    whatever you hold.
+  - **Combat level** (`CombatStyle.Level`): 40% best style + 15% each other style + 30% Hitpoints (1-99). Each
+    monster has one too (`MonsterDef.CombatLevel`, mean of Attack and Defence); cards colour it by
+    `CombatFormulas.MatchupOf` (at or below yours / up to 10 above / beyond). Weapons and style armour need their own
+    style's level; any-style pieces (jewellery) need your best style (`CombatStyle.BestLevel`).
   - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Ranged and Magic can't attack without it; Melee needs
     none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
     live and offline alike. Ammo is used hit or miss, after the damage roll.

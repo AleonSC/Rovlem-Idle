@@ -21,8 +21,24 @@ namespace Rovlem
             return it != null && it.Equip != null && IsStyle(it.Equip.SkillId) ? it.Equip.SkillId : SkillIds.Melee;
         }
 
-        /// <summary>Combat level: your best style. Armour needs it, and it is the level monsters roll against to hit you.</summary>
+        /// <summary>Combat level weights: your best style, each other style, and Hitpoints. They sum to 1, so every skill
+        /// at 99 is combat 99.</summary>
+        public const double BestStyleWeight = 0.4, OtherStyleWeight = 0.15, HitpointsWeight = 0.3;
+
+        /// <summary>
+        /// Combat level (1-99): every style counts, your best most, plus Hitpoints. It is the level monsters roll against
+        /// to hit you, and the number to hold up against a monster's <see cref="MonsterDef.CombatLevel"/>.
+        /// </summary>
         public static int Level(GameState s)
+        {
+            int best = BestLevel(s), sum = 0;
+            foreach (var id in Skills) sum += s.Level(id);
+            double v = BestStyleWeight * best + OtherStyleWeight * (sum - best) + HitpointsWeight * s.Level(SkillIds.Hitpoints);
+            return Math.Max(1, Math.Min(XpTable.MaxLevel, (int)Math.Floor(v + 1e-9)));
+        }
+
+        /// <summary>Your highest style level. Pieces made for no one style (jewellery) need it.</summary>
+        public static int BestLevel(GameState s)
         {
             int best = 1;
             foreach (var id in Skills) best = Math.Max(best, s.Level(id));
