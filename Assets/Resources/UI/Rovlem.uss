@@ -1773,7 +1773,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .overtime-card.active { border-color: var(--gold); }
 /* Overtime, outfit and gloves (ShopPanel.MakeOffer): one card like an upgrade card, the explanation beside it. */
 .shop-offer-row { flex-direction: row; align-items: stretch; }
-.shop-offer { flex-grow: 0; flex-basis: auto; width: 240px; flex-shrink: 0; }
+.shop-offer { margin-bottom: 0; }
 .shop-tile.active { border-color: var(--gold); }
 .shop-offer-state { margin-top: 6px; font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 .shop-tile.active .shop-offer-state { color: var(--gold); -unity-font-style: bold; }
@@ -1781,7 +1781,6 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-offer-note { flex-grow: 1; flex-shrink: 1; align-self: center; margin-left: 16px; white-space: normal; }
 .shop-tile-status.locked-status { border-color: var(--panel-3); color: var(--text-dim); background-color: var(--panel-2); }
 .gloves-card.locked .shop-section-icon { opacity: 0.5; }
-.portrait .shop-offer { width: 170px; }
 .portrait .shop-offer-note { margin-left: 10px; }
 /* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
 .foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
@@ -1822,10 +1821,10 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .rank-arrow { margin: 0 3px; }
 .portrait .rank-step { padding-right: 6px; }
 .shop-strip-tiles { flex-direction: row; flex-wrap: wrap; align-items: stretch; flex-shrink: 1; }
-.shop-tile-arrow { color: var(--border); font-size: 18px; margin: 0 4px; align-self: center; }
-/* Upgrade cards (ShopPanel.MakeTile): share the row equally, each with its own materials and Buy button. */
+/* Upgrade cards (ShopPanel.MakeTile): fixed shares of the row (five a row, two in portrait) so wrapped text
+   measures against a real width; each has its own materials and Buy button. */
 .shop-tile {
-    flex-grow: 1; flex-basis: 0; min-width: 150px; max-width: 280px; padding: 12px 10px 10px 10px; align-items: center;
+    width: 18.9%; flex-shrink: 0; margin: 0 1% 10px 0; padding: 12px 10px 10px 10px; align-items: center;
     border-radius: 10px; background-color: var(--panel); border-width: 2px; border-color: var(--panel-3);
     transition-property: border-color; transition-duration: 0.1s;
 }
@@ -1840,11 +1839,13 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tile-level { font-size: 12px; -unity-font-style: bold; color: var(--gold); }
 .shop-tile-desc { margin-top: 2px; font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 .shop-tile-spacer { flex-grow: 1; min-height: 6px; }
-.shop-tile-mats { flex-direction: column; align-items: center; margin: 0 0 6px 0; }
-.shop-tile-mats .upgrade-mat { margin-right: 0; }
-.shop-tile-mat { -unity-font-style: bold; }
-.shop-tile-buy-wrap { align-self: stretch; }
-.shop-tile-buy { margin: 0; padding: 8px 10px; font-size: 14px; -unity-font-style: bold; }
+.shop-tile-mats { flex-direction: column; align-items: center; align-self: stretch; margin: 0 0 6px 0; }
+.shop-tile-mats .upgrade-mat { margin-right: 0; flex-shrink: 1; max-width: 100%; justify-content: center; }
+.shop-tile-mats .upgrade-mat-icon { flex-shrink: 0; }
+.shop-tile-mat { -unity-font-style: bold; flex-shrink: 1; white-space: normal; -unity-text-align: middle-center; }
+/* Buy: full width of the card, label centred (as the Owned / locked boxes). */
+.shop-tile .shop-tile-buy-wrap { align-self: stretch; align-items: stretch; }
+.app .btn.shop-tile-buy { margin: 0; padding: 8px 6px; font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center; justify-content: center; }
 .shop-tile-status, .shop-tile-lock {
     align-self: stretch; padding: 8px 6px; border-radius: 6px; border-width: 2px; font-size: 13px; -unity-font-style: bold;
     -unity-text-align: middle-center; white-space: normal;
@@ -1880,15 +1881,14 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-coin-slot { flex-shrink: 0; margin-left: 12px; }
 .shop-coin-slot .coin-box { margin-right: 0; }
 .portrait .shop-gain-lane-top { right: 120px; }
-.shop-detail-buy { padding: 10px 22px; font-size: 15px; -unity-font-style: bold; }
 /* Portrait: two or three cards a row, no arrows. */
-.portrait .shop-tile { min-width: 120px; padding: 8px 6px; margin: 0 6px 6px 0; }
-.portrait .shop-tile-arrow { display: none; }
+.portrait .shop-tile { width: 48.4%; margin: 0 1.5% 8px 0; padding: 8px 6px; }
+.portrait .shop-tile-mat { font-size: 12px; }
 .portrait .shop-tile-art { width: 56px; height: 56px; }
 .portrait .shop-tile-icon { width: 48px; height: 48px; }
 .portrait .shop-tile-name { font-size: 13px; }
 .portrait .shop-tile-desc { font-size: 11px; }
-.portrait .shop-tile-buy { padding: 7px 6px; font-size: 13px; }
+.app.portrait .btn.shop-tile-buy { padding: 7px 4px; font-size: 13px; }
 /* Wraps a Buy button so its hint (why it can't be bought) still shows while the button is disabled. */
 .buy-wrap { align-self: flex-start; }
 .boost-pill {

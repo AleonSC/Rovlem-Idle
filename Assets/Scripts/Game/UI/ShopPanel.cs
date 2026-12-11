@@ -438,7 +438,6 @@ namespace Rovlem.Unity.UI
             var track = Ui.Div("shop-strip-tiles");
             for (int i = 0; i < list.Count; i++)
             {
-                if (i > 0) track.Add(Ui.Text("›", "shop-tile-arrow"));
                 track.Add(MakeTile(list[i]));
                 sec.Tiles.Add(tiles[tiles.Count - 1]);
             }
