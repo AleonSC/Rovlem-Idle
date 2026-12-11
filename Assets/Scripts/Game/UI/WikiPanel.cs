@@ -165,8 +165,9 @@ namespace Rovlem.Unity.UI
             foreach (var s in p.Sections)
             {
                 sig = sig.Add((long)(s.Title ?? "").GetHashCode()).Add((long)s.Lines.Count);
-                foreach (var l in s.Lines) sig = sig.Add((long)(l.Label ?? "").GetHashCode()).Add(l.Link);
+                foreach (var l in s.Lines) sig = sig.Add((long)(l.Label ?? "").GetHashCode()).Add(l.Link).Add((long)(l.Base ?? "").GetHashCode());
             }
+            foreach (var ch in p.Chips) sig = sig.Add((long)(ch.Text ?? "").GetHashCode()).Add((long)ch.Tone);
             if (!sig.Changed(ref pageStamp))
             {
                 int i = 0;
@@ -185,6 +186,12 @@ namespace Rovlem.Unity.UI
             col.Add(Ui.Text(current.Subtitle, "dim", "small"));
             top.Add(col);
             page.Add(top);
+            if (p.Chips.Count > 0)
+            {
+                var chips = Ui.Div("wiki-chips");
+                foreach (var ch in p.Chips) chips.Add(Chip(ch));
+                page.Add(chips);
+            }
             if (!string.IsNullOrEmpty(p.Summary)) page.Add(Ui.Text(p.Summary, "wiki-summary"));
 
             foreach (var s in p.Sections)
@@ -193,6 +200,7 @@ namespace Rovlem.Unity.UI
                 foreach (var l in s.Lines)
                 {
                     var line = l;
+                    // Every row keeps the icon and chevron spaces, so labels and values line up across sections.
                     var row = Ui.Div("wiki-line");
                     if (l.Link != null)
                     {
@@ -200,13 +208,25 @@ namespace Rovlem.Unity.UI
                         row.Add(Icon(l.Link, Art.Px1));
                         row.RegisterCallback<ClickEvent>(ev => Show(line.Link, true));
                     }
+                    else row.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
                     row.Add(Ui.Text(l.Label, "wiki-label"));
                     var v = Ui.Text("", "wiki-value");
                     SetValue(v, l);
                     pageValues.Add(v);
                     row.Add(v);
-                    if (l.Link != null) row.Add(Ui.Text("›", "wiki-chevron"));
+                    var chev = Ui.Text(l.Link != null ? "›" : "", "wiki-chevron");
+                    row.Add(chev);
                     page.Add(row);
+                    if (l.Base != null)
+                    {
+                        // The same stat with no bonuses, dimmed under the "Current" row.
+                        var b = Ui.Div("wiki-line", "wiki-base-line");
+                        b.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
+                        b.Add(Ui.Text("Base", "wiki-label"));
+                        b.Add(Ui.Text(l.Base, "wiki-value"));
+                        b.Add(Ui.Text("", "wiki-chevron"));
+                        page.Add(b);
+                    }
                 }
             }
         }
@@ -216,6 +236,26 @@ namespace Rovlem.Unity.UI
             Ui.SetText(v, l.Value);
             v.EnableInClassList("good-text", l.Tone == Wiki.ToneGood);
             v.EnableInClassList("danger-text", l.Tone == Wiki.ToneBad);
+        }
+
+        /// <summary>A chip under a node page's name: an icon (its own, or the linked page's sprite) and a short text.</summary>
+        VisualElement Chip(WikiChip ch)
+        {
+            var chip = Ui.Div("wiki-chip");
+            var tex = ch.Icon != null ? HoverCard.ChipIcon(ch.Icon) : ch.Link != null ? IconTexture(ch.Link) : null;
+            if (tex != null) chip.Add(Art.Sprite(tex, 0, ch.Text, "wiki-chip-icon"));
+            var t = Ui.Text(ch.Text, "wiki-chip-text");
+            t.EnableInClassList("good-text", ch.Tone == Wiki.ToneGood);
+            t.EnableInClassList("danger-text", ch.Tone == Wiki.ToneBad);
+            chip.Add(t);
+            if (ch.Link != null)
+            {
+                var link = ch.Link;
+                chip.AddToClassList("wiki-chip-link");
+                chip.Add(Ui.Text("›", "wiki-chevron"));
+                chip.RegisterCallback<ClickEvent>(ev => Show(link, true));
+            }
+            return chip;
         }
 
         VisualElement Icon(WikiEntry e, int px) { return Art.Sprite(IconTexture(e), px, e.Name, "wiki-icon"); }

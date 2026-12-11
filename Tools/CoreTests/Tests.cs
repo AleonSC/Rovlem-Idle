@@ -84,6 +84,7 @@ static class Tests
         Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
+        Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
         Run("Dev tool: spawn items", DevSpawn);
         Run("Dev tool: infinite resources", DevInfinite);
         Run("Dev tool: max and reset skill levels", DevLevels);
@@ -989,7 +990,7 @@ static class Tests
         Check(HasChip(node, WikiIcons.Mastery, "1") && HasStat(node, "per action") && HasStat(node, "xp") && HasStat(node, "mastery xp"), "node chips and stats");
         Check(!HasStat(node, "xp / hour") && !n.Contains("xp/h"), "no xp per hour: " + n);
         Check(node.Notice != null && node.Notice.Label == "Requires Mining 1" && node.Notice.Tone == Wiki.ToneGood, "node requirement: " + (node.Notice != null ? node.Notice.Label : "none"));
-        Check(n.Contains("Gives|Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
+        Check(n.Contains("Gives|1 × Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
         var recipeTip = wiki.Tip(WikiKind.Node, "smelt_bronze", g);
         string recipe = TipText(recipeTip);
         Check(recipeTip.Subtitle == "Smithing · recipe" && recipeTip.Summary != null && recipeTip.Summary == content.Item(content.Node("smithing", "smelt_bronze").Outputs[0].ItemId).Description, "recipe subtitle, summary from its output");
@@ -2143,6 +2144,30 @@ static class Tests
         Check(w.Search("goblin").Exists(x => x.Id == "coins"), "drops are searchable by monster");
     }
 
+    static void WikiNodeLayout()
+    {
+        var w = new Wiki(content);
+        var g = NewGame();
+        var oak = content.Node("woodcutting", "tree_oak");
+        var p = w.Page(w.Find(WikiKind.Node, oak.Id), g);
+        // Skill, level and both xps are chips; the skill chip links to its page, the level is red below it.
+        Check(p.Chips.Count == 4 && p.Chips[0].Link != null && p.Chips[0].Link.Id == "woodcutting", "skill chip links: " + p.Chips.Count);
+        Check(p.Chips[1].Text == "Lv " + oak.LevelRequired && p.Chips[1].Tone == Wiki.ToneBad, "level chip");
+        Check(p.Chips[2].Icon == WikiIcons.Xp && p.Chips[3].Icon == WikiIcons.Mastery, "xp and mastery xp chips");
+        string text = TipText(p);
+        foreach (var gone in new[] { "|Skill|", "Level needed", "Action time", "XP per action", "|Mastery|", "Selling it all", "Mastery 25", "you have" })
+            Check(!text.Contains(gone), "node page drops " + gone);
+        var speed = p.Sections[0].Lines[0];
+        Check(speed.Label == "Current harvest speed" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
+        Check(p.Sections[0].Lines.Exists(l => l.Label == "Current double output chance" && l.Base == Format.Percent(Mastery.DoubleChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
+        Check(text.Contains("Gives|1 × Oak Logs|100%"), "gives: amount, name and chance: " + text);
+        // Recipes add the keep chance; their needs are per action only.
+        var bar = content.Node("smithing", "smelt_bronze");
+        var rp = w.Page(w.Find(WikiKind.Node, bar.Id), g);
+        Check(rp.Sections[0].Lines.Exists(l => l.Label == "Current keep materials chance" && l.Base != null), "keep chance with base");
+        Check(rp.Sections.Find(x => x.Title == "Needs").Lines.TrueForAll(l => l.Value.EndsWith("per action")), "needs: per action only");
+    }
+
     static void WikiPages()
     {
         var w = new Wiki(content);
@@ -2237,12 +2262,12 @@ static class Tests
             Check(coins && chance >= 2 && rare, n.Id + ": coins, 2+ chance drops, a rare one");
         }
 
-        // The wiki shows each drop's rarity, under a loot heading.
+        // The wiki shows each drop as "amount × name" with its chance, under a loot heading.
         var g = NewGame();
         var w = new Wiki(content);
         string text = TipText(w.Page(w.Find(WikiKind.Node, "npc_merchant"), g));
-        Check(text.Contains("Loot (per successful pickpocket)|Gold Ring|×1  ·  0.5% chance  ·  Very rare"), "wiki loot rarity: " + text);
-        Check(text.Contains("|Coins|×5–15  ·  always"), "coins always");
+        Check(text.Contains("Loot (per successful pickpocket)|1 × Gold Ring|0.5%"), "wiki loot chance: " + text);
+        Check(text.Contains("|5–15 × Coins|100%"), "coins always");
     }
 
     static void TheftChance()
@@ -4734,8 +4759,8 @@ static class Tests
         var wiki = new Wiki(content);
         var page = wiki.Page(wiki.Find(WikiKind.Node, patch.Id), new Game(content, GameState.CreateNew("q", "T", T0)));
         var gives = page.Sections.Find(sec => sec.Title == "Gives");
-        Check(page.Sections.Exists(sec => sec.Title == "Picking") && gives != null && gives.Lines.Exists(l => l.Label == "Weeds")
-            && gives.Lines.Exists(l => l.Label == "Flax" && l.Value.Contains(Format.Percent(1 - f.JunkChance))), "wiki: Gives lists flax at its success chance and the weeds");
+        Check(page.Sections.Exists(sec => sec.Title == "Picking") && gives != null && gives.Lines.Exists(l => l.Label == "1 × Weeds")
+            && gives.Lines.Exists(l => l.Label == "1 × Flax" && l.Value == Format.Percent(1 - f.JunkChance)), "wiki: Gives lists flax at its success chance and the weeds");
     }
 
     static void StyleWeapons()
