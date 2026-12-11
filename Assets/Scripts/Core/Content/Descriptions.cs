@@ -335,6 +335,34 @@ namespace Rovlem
             { "elder_drake", "Ancient, vast and wreathed in smoke. It has outlived every dragonslayer." },
         };
 
+        /// <summary>Totems of tier II-V (feather, bone): the same line for every wood, the wood named in it.</summary>
+        static readonly string[][] TotemTiers =
+        {
+            new[] { "{0}, carved deeper and feathered twice. It watches you work harder.",
+                    "{0} and bone, re-lashed tighter. The rattling has gained some rhythm." },
+            new[] { "A taller {1} figure with a crest of feathers and a very serious face.",
+                    "A {1} pole crowned with a second skull. They seem to get along." },
+            new[] { "{0} inlaid with a sapphire eye. It no longer blinks.",
+                    "{0} and bone set with a sapphire. It glints whenever something dies." },
+            new[] { "A masterwork of {1} and feathers, two sapphire eyes ablaze. Quietly demanding.",
+                    "A towering {1} and bone idol with sapphire eyes. Smells faintly of victory." },
+        };
+
+        static readonly string[][] TotemWoods =
+        {
+            new[] { "normal", "Plain wood", "wooden" }, new[] { "oak", "Oak", "oak" }, new[] { "willow", "Willow", "willow" },
+            new[] { "maple", "Maple", "maple" }, new[] { "yew", "Yew", "yew" }, new[] { "ironwood", "Ironwood", "ironwood" },
+            new[] { "elderwood", "Elderwood", "elderwood" },
+        };
+
+        static Descriptions()
+        {
+            foreach (var w in TotemWoods)
+                for (int tier = 2; tier <= Totems.MaxTier; tier++)
+                    for (int k = 0; k < 2; k++)
+                        Text[Totems.ItemId(k == 0 ? TotemKind.Skilling : TotemKind.Combat, w[0], tier)] = string.Format(TotemTiers[tier - 2][k], w[1], w[2]);
+        }
+
         /// <summary>The line for an item, node or monster id; null if it has none.</summary>
         public static string For(string id)
         {
