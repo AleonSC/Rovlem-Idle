@@ -174,7 +174,7 @@ namespace UnityEngine.UIElements
         public void BeginPath() { } public void MoveTo(Vector2 p) { } public void LineTo(Vector2 p) { } public void Stroke() { } public void Fill() { } public void ClosePath() { }
     }
     public class MeshGenerationContext { public Painter2D painter2D; }
-    public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; }
+    public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
     public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public static class PointerCaptureHelper

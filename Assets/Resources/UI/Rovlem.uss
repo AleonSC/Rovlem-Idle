@@ -2000,6 +2000,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 }
 /* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text. */
 .item-tooltip.hint { width: auto; max-width: 300px; padding: 6px 10px; }
+.portrait .item-tooltip { width: 260px; }
+.portrait .item-tooltip.hint { width: auto; max-width: 260px; }
 .tooltip-hint { white-space: normal; font-size: 12px; color: var(--text); }
 .tooltip-head { align-items: center; margin-bottom: 6px; }
 .tooltip-head .header-col { margin-left: 8px; }
@@ -2009,7 +2011,45 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .tooltip-line { flex-direction: row; justify-content: space-between; margin-top: 2px; }
 .tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
 .tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
-.tooltip-foot { margin-top: 8px; font-size: 11px; }
+.tooltip-foot { margin-top: 8px; font-size: 11px; -unity-text-align: middle-center; }
+.tooltip-name-row { flex-direction: row; align-items: center; }
+.tooltip-name-row .tooltip-name { flex-grow: 1; flex-shrink: 1; margin-right: 4px; white-space: normal; }
+/* Chips beside the name: sell price, bank count, mastery, kills, cost, reward. */
+.tooltip-chip { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 6px; }
+.tooltip-chip-icon { width: 16px; height: 16px; }
+.tooltip-chip-text { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-left: 2px; }
+.tooltip-summary { -unity-font-style: italic; }
+/* Stat boxes: a number with a short label under it. */
+.tooltip-stats { flex-direction: row; margin: 6px 0 4px 0; }
+.tooltip-stat {
+    flex-grow: 1; flex-basis: 0; align-items: center; margin-right: 6px; padding: 5px 2px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
+}
+.tooltip-stat.last { margin-right: 0; }
+.tooltip-stat-value { font-size: 15px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
+.tooltip-stat-label { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+/* One boxed line: a requirement, found / owned, a rank. Red when not met. */
+.tooltip-notice {
+    flex-direction: row; justify-content: space-between; align-items: center; margin: 2px 0; padding: 4px 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
+}
+.tooltip-notice.bad { background-color: var(--danger-wash); border-color: var(--danger-bg-hover); }
+.tooltip-notice-text { font-size: 12px; color: var(--text); white-space: normal; flex-shrink: 1; }
+.tooltip-notice-value { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); margin-left: 8px; }
+.tooltip-notice.good .tooltip-notice-text { color: var(--good); }
+.tooltip-notice.bad .tooltip-notice-text, .tooltip-notice.bad .tooltip-notice-value { color: var(--danger-text); }
+.tooltip-progress { margin: 6px 0 4px 0; }
+.tooltip-progress-row { flex-direction: row; justify-content: space-between; margin-bottom: 3px; }
+.tooltip-bar { height: 8px; border-radius: 4px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); overflow: hidden; }
+.tooltip-bar-fill { height: 100%; background-color: var(--gold); }
+/* Long lists on the hover card: three rows that glide to the end and back (HoverCard.ScrollList). */
+.tooltip-scroll { height: 57px; overflow: hidden; }
+.tooltip-scroll .tooltip-line { height: 17px; margin-top: 2px; }
+.tooltip-scroll .tooltip-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tooltip-scroll-fade {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 14px;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--tooltip-bg);
+}
 /* Long press to open the wiki (HoverCard): a small bar that fills above the pointer. */
 .wiki-hold {
     position: absolute; width: 96px; padding: 4px 6px;

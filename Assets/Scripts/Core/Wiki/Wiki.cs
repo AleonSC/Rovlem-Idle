@@ -34,10 +34,45 @@ namespace Rovlem
         public WikiLine(string label, string value, WikiEntry link = null, int tone = 0) { Label = label; Value = value; Link = link; Tone = tone; }
     }
 
+    /// <summary>A small icon and number beside a hover card's name: sell price, bank count, mastery, kills, cost, reward.
+    /// <see cref="Icon"/> is one of the <see cref="WikiIcons"/> names; the UI picks the sprite.</summary>
+    public sealed class WikiChip
+    {
+        public string Icon;
+        public string Text;
+        public int Tone;
+        public WikiChip(string icon, string text, int tone = 0) { Icon = icon; Text = text; Tone = tone; }
+    }
+
+    public static class WikiIcons
+    {
+        public const string Coins = "coins", Bank = "bank", Mastery = "mastery", Kills = "kills";
+    }
+
+    /// <summary>A boxed number on a hover card with a short label under it ("+4" / "defence").</summary>
+    public sealed class WikiStat
+    {
+        public string Value;
+        public string Label;
+        public int Tone;
+        public WikiStat(string value, string label, int tone = 0) { Value = value; Label = label; Tone = tone; }
+    }
+
+    /// <summary>A progress bar on a hover card (an achievement's progress).</summary>
+    public sealed class WikiProgress
+    {
+        public string Label;
+        public double Current, Target;
+        public WikiProgress(string label, double current, double target) { Label = label; Current = current; Target = target; }
+        public double Fraction { get { return Target <= 0 ? 1 : Math.Max(0, Math.Min(1, Current / Target)); } }
+    }
+
     public sealed class WikiSection
     {
         public string Title;
         public readonly List<WikiLine> Lines = new List<WikiLine>();
+        /// <summary>Hover cards: numbers shown as boxes above the section's lines.</summary>
+        public readonly List<WikiStat> Stats = new List<WikiStat>();
         public WikiSection(string title) { Title = title; }
         public WikiSection Add(string label, string value, WikiEntry link = null, int tone = 0) { Lines.Add(new WikiLine(label, value, link, tone)); return this; }
     }
@@ -50,6 +85,13 @@ namespace Rovlem
         /// <summary>Line under the name; null = the entry's subtitle. Item hover cards set just the category.</summary>
         public string Subtitle;
         public readonly List<WikiSection> Sections = new List<WikiSection>();
+        /// <summary>Hover cards: chips beside the name.</summary>
+        public readonly List<WikiChip> Chips = new List<WikiChip>();
+        /// <summary>Hover cards: one boxed line under the stats (a requirement, found / owned, a rank), or null.
+        /// Label on the left, Value (may be empty) on the right; Tone colours it.</summary>
+        public WikiLine Notice;
+        /// <summary>Hover cards: a progress bar, or null.</summary>
+        public WikiProgress Progress;
 
         internal WikiSection NewSection(string title)
         {
@@ -250,89 +292,213 @@ namespace Rovlem
             return p;
         }
 
-        // Overview rows a hover card keeps, per kind (null = every row). Other sections keep their first few rows.
+        // Overview rows a hover card keeps as plain lines, per kind (the rest become chips, stat boxes or the notice).
         static readonly Dictionary<WikiKind, string[]> TipRows = new Dictionary<WikiKind, string[]>
         {
-            { WikiKind.Item, new[] { "Sells for", "Heals", "Totem", "Worn on", "Bonuses", "Requires", "In your bank" } },
-            { WikiKind.Node, new[] { "Level needed", "Rank needed", "Action time", "XP per action", "Mastery" } },
-            { WikiKind.Monster, new[] { "Hitpoints", "Max hit", "Attacks every", "Time per kill" } },
-            { WikiKind.Pet, new[] { "Bonus", "Drop rate", "Found" } },
-            { WikiKind.Skill, new[] { "Your level", "XP", "Time trained" } },
-            { WikiKind.Upgrade, new[] { "Level needed", "Rank needed", "Requires", "Owned", "Costs", "Next level costs", "Also costs" } },
+            { WikiKind.Item, new[] { "Totem" } },
+            { WikiKind.Node, new string[0] },
+            { WikiKind.Monster, new string[0] },
+            { WikiKind.Pet, new string[0] },
+            { WikiKind.Skill, new string[0] },
+            { WikiKind.Upgrade, new string[0] },
         };
 
+        // Rows of a list section a card never shows: the page's sums and how-tos, and uses that only repeat what the
+        // item is (combat gear is worn, combat food is eaten).
+        static readonly string[] TipSkip = { "Selling it all", "Per action", "Combat gear", "Combat food" };
+
         /// <summary>
-        /// The short version of a page for hover cards (items, nodes, monsters, pets): the key overview rows,
-        /// then at most <paramref name="perSection"/> rows of each other section (sources, uses, needs, gives,
-        /// drops) with a "+N more" row pointing at the full page. Long values lose their "(...)" detail.
-        /// Every card is simple: a short subtitle (category / skill / skill type / "Monster" / "Pet" / upgrade type + skill), no summary, and lists as bare names
-        /// ("Fishing: Shrimp Spot", "10 × Logs") with no detail. Pickpocketing odds keep their values. Upgrades keep
-        /// their description as the summary: it is what they do.
-        /// Null for an unknown entry or a kind without cards.
+        /// The short version of a page for hover cards. Key numbers become <see cref="WikiPage.Chips"/> (sell price,
+        /// bank count, mastery, kills, cost) and <see cref="WikiSection.Stats"/> boxes (bonuses, heals, action time,
+        /// xp, monster stats, pickpocket odds); requirements, found / owned and rank become the one-line
+        /// <see cref="WikiPage.Notice"/>. Lists (sources, uses, needs, gives, drops, nodes) keep at most
+        /// <paramref name="perSection"/> rows as bare names (the hover card scrolls them), with a "+N more" row past
+        /// that. Subtitle: category (and slot) / skill and role / "Monster" / "Pet · skill" / upgrade type + skill. No
+        /// summary except upgrades, whose description is what they do. Null for an unknown entry or a kind without cards.
         /// </summary>
-        public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = 3)
+        public WikiPage Tip(WikiKind kind, string id, Game game, int perSection = int.MaxValue)
         {
             string[] rows;
             if (!TipRows.TryGetValue(kind, out rows)) return null;
             var e = Find(kind, id);
             if (e == null) return null;
+            var st = game.State;
             var full = Page(e, game);
-            bool item = kind == WikiKind.Item;
+            var it = kind == WikiKind.Item ? c.Item(id) : null;
             var node = kind == WikiKind.Node ? FindNode(id) : null;
-            bool monster = kind == WikiKind.Monster;
-            bool pet = kind == WikiKind.Pet;
+            var mon = kind == WikiKind.Monster ? c.Monster(id) : null;
+            var pet = kind == WikiKind.Pet ? c.Pet(id) : null;
             var upgrade = kind == WikiKind.Upgrade ? c.Upgrade(id) : null;
             var skill = kind == WikiKind.Skill ? c.Skill(id) : null;
-            bool simple = item || node != null || monster || pet || skill != null;
-            var tip = new WikiPage { Entry = e, Summary = simple ? null : full.Summary };
-            if (upgrade != null)
+            var tip = new WikiPage { Entry = e, Summary = upgrade != null ? full.Summary : null };
+            var top = new WikiSection(kind == WikiKind.Monster ? "Stats" : "Overview");
+            tip.Sections.Add(top);
+            foreach (var sec in full.Sections)
+                if (sec.Title == "Overview" || sec.Title == "Stats")
+                    foreach (var l in sec.Lines)
+                        if (Array.IndexOf(rows, l.Label) >= 0) top.Lines.Add(Short(l));
+
+            if (it != null) ItemTip(tip, top, it, game);
+            if (node != null) NodeTip(tip, top, node, game);
+            if (mon != null)
             {
-                var us = c.Skill(upgrade.SkillId);
-                string type = UpgradeDef.KindName(upgrade.Kind);
-                tip.Subtitle = type + (us != null ? " · " + us.Name : "");
+                tip.Subtitle = "Monster";
+                tip.Chips.Add(new WikiChip(WikiIcons.Kills, Format.Compact(st.Stats.Get(Stat.Kills(mon.Id)))));
+                top.Stats.Add(new WikiStat(Format.Whole(mon.Hitpoints), "hitpoints"));
+                top.Stats.Add(new WikiStat(Format.Whole(mon.MaxHit), "max hit", ToneBad));
+                top.Stats.Add(new WikiStat(Format.Seconds(mon.AttackSeconds), "per attack"));
+                string lockedWhy = Areas.Locked(c, st, mon);
+                if (lockedWhy != null) tip.Notice = new WikiLine(lockedWhy, "", null, ToneBad);
             }
-            if (item) tip.Subtitle = c.Item(id) != null ? c.Item(id).Category.ToString() : null;
-            if (node != null) tip.Subtitle = c.Skill(node.SkillId) != null ? c.Skill(node.SkillId).Name : null;
-            if (monster) tip.Subtitle = "Monster";
-            if (pet) tip.Subtitle = "Pet";
-            if (skill != null) tip.Subtitle = skill.Kind + " skill";
+            if (pet != null)
+            {
+                var ps = c.Skill(pet.SkillId);
+                string sn = ps != null ? ps.Name : pet.SkillId;
+                tip.Subtitle = "Pet · " + sn;
+                top.Stats.Add(new WikiStat("+" + Pct(pet.XpBonus), sn + " xp", ToneGood));
+                top.Stats.Add(new WikiStat("~" + GameRules.PetAverageHours + "h", sn + " per drop"));
+                PetRecord rec;
+                tip.Notice = st.Pets.TryGetValue(pet.Id, out rec)
+                    ? new WikiLine("Found " + rec.FoundUtc.ToString("d MMM yyyy", CultureInfo.InvariantCulture), "", null, ToneGood)
+                    : new WikiLine("Not found yet", "", null, ToneBad);
+            }
+            if (skill != null)
+            {
+                var ss = st.Skill(skill.Id);
+                tip.Subtitle = skill.Kind + " skill";
+                top.Stats.Add(new WikiStat(ss.Level.ToString(), "level"));
+                top.Stats.Add(ss.Level < XpTable.MaxLevel
+                    ? new WikiStat(Format.Compact(XpTable.XpForLevel(ss.Level + 1) - ss.Xp), "xp to next")
+                    : new WikiStat(Format.Compact(ss.Xp), "xp"));
+                top.Stats.Add(new WikiStat(Format.Duration(st.Stats.Get(Stat.SkillSeconds(skill.Id))), "trained"));
+                if (skill.HasRanks)
+                {
+                    var next = Ranks.Next(c, st, skill.Id);
+                    tip.Notice = new WikiLine("Rank: " + Ranks.Current(c, st, skill.Id).Name, next != null ? "next: " + next.Name : "");
+                }
+            }
+            if (upgrade != null) UpgradeTip(tip, upgrade, game);
+
             foreach (var sec in full.Sections)
             {
-                var keep = tip.NewSection(sec.Title);
-                if (sec.Title == "Overview" || sec.Title == "Stats")
+                if (sec.Title == "Overview" || sec.Title == "Stats" || sec.Title.StartsWith("Ranks", StringComparison.Ordinal)) continue;
+                var keep = new WikiSection(sec.Title.StartsWith("Loot", StringComparison.Ordinal) ? "Loot" : sec.Title);
+                if (node != null && (sec.Title == "Pickpocketing" || sec.Title == "Picking"))
                 {
-                    foreach (var l in sec.Lines)
-                        if (rows == null || Array.IndexOf(rows, l.Label) >= 0) keep.Lines.Add(Short(l));
-                    if (kind == WikiKind.Item && game.State.LockedItems.Contains(id)) keep.Add("Locked", "won't be sold", null, ToneGood);
-                    if (kind == WikiKind.Item && game.State.FoodItemId == id) keep.Add("Combat food", "equipped", null, ToneGood);
-                    if (kind == WikiKind.Item && game.State.TeaItemId == id) keep.Add("Thieving tea", "equipped", null, ToneGood);
+                    NodeOdds(keep, node, game);
+                    tip.Sections.Add(keep);
                     continue;
                 }
-                bool bare = simple && sec.Title != "Pickpocketing" && sec.Title != "Picking";
-                var lines = sec.Lines;
+                var lines = new List<WikiLine>();
                 if (node != null && sec.Title == "Needs")
-                {
-                    lines = new List<WikiLine>();
                     foreach (var i in node.Inputs)
                         lines.Add(new WikiLine(i.Count + " × " + ItemName(i.ItemId), "", Find(WikiKind.Item, i.ItemId),
-                            game.State.Bank.Count(i.ItemId) >= i.Count ? 0 : ToneBad));
-                }
-                if (node != null) lines = lines.FindAll(l => l.Label != "Selling it all");
-                for (int i = 0; i < lines.Count && i < perSection; i++)
-                {
-                    var l = lines[i];
-                    keep.Lines.Add(bare ? new WikiLine(l.Label, "", l.Link, l.Tone) : Short(l));
-                }
-                if (lines.Count > perSection) keep.Add("+" + (lines.Count - perSection) + " more", bare ? "" : "see the wiki");
+                            st.Bank.Count(i.ItemId) >= i.Count ? 0 : ToneBad));
+                else
+                    foreach (var l in sec.Lines)
+                        if (Array.IndexOf(TipSkip, l.Label) < 0) lines.Add(new WikiLine(l.Label, "", l.Link, l.Tone));
+                for (int i = 0; i < lines.Count && i < perSection; i++) keep.Lines.Add(lines[i]);
+                if (lines.Count > perSection) keep.Add("+" + (lines.Count - perSection) + " more", "");
+                tip.Sections.Add(keep);
             }
-            tip.Sections.RemoveAll(x => x.Lines.Count == 0);
+            tip.Sections.RemoveAll(x => x.Lines.Count == 0 && x.Stats.Count == 0);
             return tip;
+        }
+
+        void ItemTip(WikiPage tip, WikiSection top, ItemDef it, Game game)
+        {
+            var st = game.State;
+            tip.Subtitle = it.Category.ToString();
+            if (it.Category != ItemCategory.Currency) tip.Chips.Add(new WikiChip(WikiIcons.Coins, Format.Compact(it.SellValue) + "g"));
+            tip.Chips.Add(new WikiChip(WikiIcons.Bank, Format.Compact(st.Bank.Count(it.Id))));
+            var eq = it.Outfit == null && it.Glove == null ? it.Equip : null;
+            if (eq != null)
+            {
+                tip.Subtitle += " · " + Gear.SlotName(eq.Slot);
+                if (eq.Accuracy != 0) top.Stats.Add(new WikiStat("+" + eq.Accuracy, "accuracy", ToneGood));
+                if (eq.Strength != 0) top.Stats.Add(new WikiStat("+" + eq.Strength, "max hit", ToneGood));
+                if (eq.Defence != 0) top.Stats.Add(new WikiStat("+" + eq.Defence, "defence", ToneGood));
+                tip.Notice = new WikiLine("Requires " + Gear.Requirement(c, eq), "", null, Gear.CanWear(c, st, it.Id) == null ? ToneGood : ToneBad);
+                if (Gear.Worn(st, eq.Slot) == it.Id) top.Add("Wearing it", "", null, ToneGood);
+            }
+            if (it.Heal > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Heal), "HP healed when eaten", ToneGood));
+            if (it.Stature > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Stature), "Stature when drunk", ToneGood));
+            if (st.LockedItems.Contains(it.Id)) top.Add("Locked", "won't be sold", null, ToneGood);
+            if (st.FoodItemId == it.Id) top.Add("Combat food", "equipped", null, ToneGood);
+            if (st.TeaItemId == it.Id) top.Add("Thieving tea", "equipped", null, ToneGood);
+        }
+
+        void NodeTip(WikiPage tip, WikiSection top, NodeDef n, Game game)
+        {
+            var st = game.State;
+            var s = c.Skill(n.SkillId);
+            tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? "pickpocket" : n.Inputs.Count > 0 ? "recipe" : "gathering");
+            tip.Chips.Add(new WikiChip(WikiIcons.Mastery, st.Skill(n.SkillId).MasteryLevel(n.Id).ToString()));
+            top.Stats.Add(new WikiStat(Format.Seconds(game.ActionSeconds(n)), "per action", ToneGood));
+            top.Stats.Add(new WikiStat("+" + Format.Whole(n.Xp), "xp", ToneGood));
+            top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction), "mastery xp", ToneGood));
+            var rank = Ranks.Needed(c, n);
+            tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
+                Ranks.NodeLock(c, st, n) == null ? ToneGood : ToneBad);
+        }
+
+        /// <summary>A pickpocket's or a forage node's odds as stat boxes.</summary>
+        void NodeOdds(WikiSection keep, NodeDef n, Game game)
+        {
+            var st = game.State;
+            var ss = st.Skill(n.SkillId);
+            int m = ss.MasteryLevel(n.Id);
+            if (n.Theft != null)
+            {
+                keep.Stats.Add(new WikiStat(Pct(TheftDef.Chance(n, ss.Level, m)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(n.Theft.MinHit + "–" + n.Theft.MaxHit, "Stature if caught", ToneBad));
+                keep.Stats.Add(new WikiStat(Format.Compact(st.Stats.Get(Stat.SkillFails(n.SkillId))), "times caught"));
+            }
+            else if (n.Forage != null)
+            {
+                keep.Stats.Add(new WikiStat(Pct(n.Forage.Clean(m)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(Pct(n.Forage.Junk(m)), "junk chance", ToneBad));
+            }
+        }
+
+        void UpgradeTip(WikiPage tip, UpgradeDef u, Game game)
+        {
+            var st = game.State;
+            var s = c.Skill(u.SkillId);
+            int lvl = st.UpgradeLevel(u.Id);
+            tip.Subtitle = UpgradeDef.KindName(u.Kind) + (s != null ? " · " + s.Name : "");
+            if (lvl >= u.MaxLevel)
+            {
+                tip.Notice = new WikiLine(u.MaxLevel == 1 ? "Owned" : "Maxed", "", null, ToneGood);
+                return;
+            }
+            long cost = u.CostAt(lvl);
+            tip.Chips.Add(new WikiChip(WikiIcons.Coins, Format.Compact(cost) + "g", st.Coins >= cost ? 0 : ToneBad));
+            var need = new List<string>();
+            bool met = true;
+            if (s != null) { need.Add(s.Name + " " + u.LevelRequired); met &= st.Level(s.Id) >= u.LevelRequired; }
+            var master = Ranks.Top(s);
+            if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
+            {
+                need.Add(master.Name + " rank");
+                met &= Ranks.Of(st, s.Id) >= master.Index;
+            }
+            var req = u.Requires != null ? c.Upgrade(u.Requires) : null;
+            if (req != null) { need.Add(req.Name); met &= st.UpgradeLevel(req.Id) > 0; }
+            tip.Notice = new WikiLine("Requires " + string.Join(" · ", need.ToArray()), u.MaxLevel > 1 ? "owned " + lvl + " / " + u.MaxLevel : "", null, met ? ToneGood : ToneBad);
+            if (u.Materials.Count > 0)
+            {
+                var also = new WikiSection("Also costs");
+                foreach (var m in u.Materials)
+                    also.Add(Format.Whole(m.Count) + " × " + ItemName(m.ItemId), "", Find(WikiKind.Item, m.ItemId), st.Bank.Count(m.ItemId) >= m.Count ? 0 : ToneBad);
+                tip.Sections.Add(also);
+            }
         }
 
         /// <summary>
         /// Hover card for an achievement (achievements aren't wiki entries): the category as subtitle, the
-        /// description as summary (it says what to do), then progress or the unlock date, and the reward.
-        /// Null for an unknown id.
+        /// description as summary (it says what to do), the reward as a coin chip, then a progress bar, or the
+        /// unlock date as the notice. Null for an unknown id.
         /// </summary>
         public WikiPage AchievementTip(string id, Game game)
         {
@@ -340,35 +506,39 @@ namespace Rovlem
             if (a == null) return null;
             var st = game.State;
             var tip = new WikiPage { Entry = new WikiEntry { Id = a.Id, Name = a.Name, SkillId = a.SkillId }, Subtitle = a.Category + " achievement", Summary = a.Description };
-            var o = tip.NewSection("Overview");
+            if (a.RewardCoins > 0) tip.Chips.Add(new WikiChip(WikiIcons.Coins, Format.Compact(a.RewardCoins) + "g"));
             DateTime when;
             if (st.Achievements.TryGetValue(a.Id, out when))
-                o.Add("Unlocked", when.ToString("d MMM yyyy", CultureInfo.InvariantCulture), null, ToneGood);
+                tip.Notice = new WikiLine("Unlocked " + when.ToString("d MMM yyyy", CultureInfo.InvariantCulture), "", null, ToneGood);
             else
-                o.Add("Progress", Format.Compact(Math.Min(a.Value(st), a.Target)) + " / " + Format.Compact(a.Target));
-            if (a.RewardCoins > 0) o.Add("Reward", Format.Compact(a.RewardCoins) + "g");
+                tip.Progress = new WikiProgress("Progress", Math.Min(a.Value(st), a.Target), a.Target);
             return tip;
         }
 
         /// <summary>
         /// Hover card for a cosmetic (cosmetics aren't wiki entries): the slot as subtitle, the description as
-        /// summary, then whether you have it (equipped / owned) or what it costs. Null for an unknown id.
+        /// summary, then whether you have it (equipped / owned) as the notice, or its price as a coin chip (red while
+        /// you can't afford it). Null for an unknown id.
         /// </summary>
         public WikiPage CosmeticTip(string id, Game game)
         {
             var cos = c.Cosmetic(id);
             if (cos == null) return null;
             var tip = new WikiPage { Entry = new WikiEntry { Id = cos.Id, Name = cos.Name }, Subtitle = cos.Slot.ToString(), Summary = cos.Description };
-            var o = tip.NewSection("Overview");
-            if (game.EquippedCosmetic(cos.Slot) == cos) o.Add("Status", "Equipped", null, ToneGood);
-            else if (game.OwnsCosmetic(cos.Id)) o.Add("Status", "Owned", null, ToneGood);
-            else if (cos.Cost > 0) o.Add("Costs", Format.Compact(cos.Cost) + "g", null, game.State.Coins >= cos.Cost ? 0 : ToneBad);
-            else o.Add("Status", "Unlocked elsewhere");
+            if (game.EquippedCosmetic(cos.Slot) == cos) tip.Notice = new WikiLine("Equipped", "", null, ToneGood);
+            else if (game.OwnsCosmetic(cos.Id)) tip.Notice = new WikiLine("Owned", "", null, ToneGood);
+            else if (cos.Cost > 0)
+            {
+                bool afford = game.State.Coins >= cos.Cost;
+                tip.Chips.Add(new WikiChip(WikiIcons.Coins, Format.Compact(cos.Cost) + "g", afford ? 0 : ToneBad));
+                if (!afford) tip.Notice = new WikiLine("You can't afford it yet", "", null, ToneBad);
+            }
+            else tip.Notice = new WikiLine("Unlocked elsewhere", "");
             return tip;
         }
 
         /// <summary>Hover card for an item (see <see cref="Tip"/>).</summary>
-        public WikiPage ItemTip(string itemId, Game game, int perSection = 3) { return Tip(WikiKind.Item, itemId, game, perSection); }
+        public WikiPage ItemTip(string itemId, Game game, int perSection = int.MaxValue) { return Tip(WikiKind.Item, itemId, game, perSection); }
 
         const int TipValueMax = 44;
 
