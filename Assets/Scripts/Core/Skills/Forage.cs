@@ -33,7 +33,7 @@ namespace Rovlem
         public static List<Drop> Loot(NodeDef node, int mastery)
         {
             var f = node.Forage;
-            if (f == null) return new List<Drop>(node.Outputs);
+            if (f == null) return Drop.Listed(node.Outputs);
             double clean = f.Clean(mastery);
             var list = new List<Drop>();
             foreach (var d in node.Outputs) list.Add(new Drop(d.ItemId, d.Min, d.Max, d.Chance * clean));

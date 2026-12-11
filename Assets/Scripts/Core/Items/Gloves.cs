@@ -93,7 +93,7 @@ namespace Rovlem
             var list = new List<Drop>(drops.Count);
             foreach (var d in drops)
             {
-                string cooked = CookedOf(c, d.ItemId);
+                string cooked = d.OneOf != null ? null : CookedOf(c, d.ItemId);
                 list.Add(cooked == null ? d : new Drop(cooked, d.Min, d.Max, d.Chance));
             }
             return list;

@@ -4212,7 +4212,7 @@ def title_art():
 
 def ui_assets():
     """Art/Ui: carousel edge fades (white -> transparent; USS tints them to the background) and 12x8 chevrons
-    shown at 2x (white; USS tints them gold)."""
+    shown at 2x (white; USS tints them gold), and a soft 9-sliced drop shadow."""
     d = os.path.join(ART, "Ui")
     os.makedirs(d, exist_ok=True)
     panel = (255, 255, 255)
@@ -4224,6 +4224,22 @@ def ui_assets():
         for i, a in enumerate(ramp):
             img.putpixel(at(i), panel + (a,))
         img.save(os.path.join(d, name + ".png"))
+    # Soft drop shadow, 9-sliced (24 px each side) behind floating panels (the away report): UI Toolkit has no
+    # box-shadow. A rounded black rect blurred out; the middle is solid, the panel covers it.
+    sh = Image.new("L", (96, 96), 0)
+    ImageDraw.Draw(sh).rounded_rectangle((24, 24, 71, 71), radius=10, fill=170)
+    sh = sh.filter(ImageFilter.GaussianBlur(9))
+    shadow = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    shadow.putalpha(sh)
+    shadow.save(os.path.join(d, "shadow_soft.png"))
+    # The same for round things (the keep doors' seal): a hollow ring, drawn stretched, not sliced.
+    sh = Image.new("L", (160, 160), 0)
+    ImageDraw.Draw(sh).ellipse((24, 24, 135, 135), fill=230)
+    sh = sh.filter(ImageFilter.GaussianBlur(9))
+    ImageDraw.Draw(sh).ellipse((24, 24, 135, 135), fill=0)  # hollow: it's drawn over the seal, which covers the rest
+    shadow = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+    shadow.putalpha(sh)
+    shadow.save(os.path.join(d, "shadow_round.png"))
     white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold
     up = Image.new("RGBA", (12, 8))
     for k in range(6):  # 2px-thick "^", rows 1..6

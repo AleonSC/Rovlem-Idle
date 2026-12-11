@@ -1841,6 +1841,8 @@ static class Tests
         var r = OfflineProgress.Apply(g, 600);
         Check(r.Pets.Count == 1 && r.Pets[0].Id == "pet_mining" && r.HasAnything, "report lists the pet");
         Check(g.State.Pets["pet_mining"].FoundOffline, "marked offline");
+        double after;
+        Check(r.PetFoundAfterSeconds.TryGetValue("pet_mining", out after) && after > 0 && after <= 600, "report says when the pet was found");
         Check(g.State.Stats.Get(Stat.OfflineSeconds) == 600, "offline time stat");
     }
 
@@ -4885,6 +4887,27 @@ static class Tests
         Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
         Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
+
+        // Shiphands: named so; the hold gives little. The fishing boat: a slow random fish of any level, one loot row.
+        foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand"), n.Id + " is a shiphand job");
+        var boat = content.Node("sailing", "crew_fishing_boat");
+        var catchDrop = boat.Outputs[1];
+        Check(catchDrop.Label == "Random fish" && catchDrop.Min == 1 && catchDrop.Max == 1 && catchDrop.Chance <= 0.1
+            && Array.IndexOf(catchDrop.OneOf, "raw_moonray") >= 0 && Array.IndexOf(catchDrop.OneOf, "raw_shrimp") >= 0, "random fish of any level, slowly");
+        var boatLoot = ForageDef.Loot(boat, 1);
+        Check(boatLoot.Count == 2 && boatLoot[1].Label == "Random fish", "one 'Random fish' loot row");
+        var merchantLoot = ForageDef.Loot(content.Node("sailing", "crew_merchant_ship"), 1);
+        Check(merchantLoot.Count == 6 && merchantLoot.Exists(d => d.ItemId == "ore_tin") && merchantLoot.Exists(d => d.ItemId == "feather"), "the merchant ship lists each basic material");
+        var fishSeen = new HashSet<string>();
+        var rg = NewGame(3);
+        for (int i = 0; i < 400; i++)
+        {
+            var got = new List<ItemStack>();
+            rg.RollDrops(new[] { new Drop(catchDrop.ItemId, 1, 1, 1) { OneOf = catchDrop.OneOf, Label = catchDrop.Label } }, 1, got);
+            Check(got.Count == 1 && got[0].Count == 1 && Array.IndexOf(catchDrop.OneOf, got[0].ItemId) >= 0, "one fish from the pool");
+            fishSeen.Add(got[0].ItemId);
+        }
+        Check(fishSeen.Count == catchDrop.OneOf.Length, "every fish can come up");
 
         var g = NewGame(1, false);
         int claimed = 0;

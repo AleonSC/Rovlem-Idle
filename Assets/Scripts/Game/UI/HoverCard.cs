@@ -27,6 +27,9 @@ namespace Rovlem.Unity.UI
     /// leaves the screen.
     /// The same card also shows plain one-line hints (<see cref="Hint{T}(T, string)"/>): Unity's own
     /// <c>tooltip</c> only works in the editor, so nothing in the UI uses it.
+    /// Holding the pointer (mouse or finger) still on anything with a wiki page opens that page
+    /// (<see cref="WikiLinks.Opener"/>): a small bar fills while held, and the release that ends the hold is
+    /// swallowed so it doesn't also click the thing (unequip, start a node...).
     /// One card for the whole UI: <see cref="UiRoot"/> calls <see cref="Install"/> and <see cref="Tick"/>.
     /// </summary>
     public static class HoverCard
@@ -36,6 +39,12 @@ namespace Rovlem.Unity.UI
         const float LongPress = 0.45f;
         /// <summary>Until the card has been laid out (its width is in Rovlem.uss, .item-tooltip).</summary>
         const float FallbackWidth = 300f;
+        /// <summary>Hold this long to open the wiki: mouse, and touch (after the touch card shows).</summary>
+        const float WikiHoldMouse = 0.6f, WikiHoldTouch = 1.25f;
+        /// <summary>The hold bar shows after this (mouse), so ordinary clicks never flash it.</summary>
+        const float HoldBarAfter = 0.15f;
+        /// <summary>Moving further than this (px) is a drag or scroll, not a hold.</summary>
+        const float HoldSlop = 8f;
 
         static VisualElement layer, card;
         static Game game;
@@ -57,6 +66,18 @@ namespace Rovlem.Unity.UI
         // on the card itself opens the wiki page (OnRelease). touchInput: the last press or hover came from touch, for the footer.
         static bool touchPress, swallowClick, touchInput;
 
+        // Long press to open the wiki.
+        static VisualElement holdBar, holdFill, holdTarget;
+        static Func<HoverRef> holdWhat;
+        static float holdStart, holdLength, holdBarAt;
+        static Vector2 holdPos;
+        static int holdPointer;
+        static bool holdTouch;
+        // The release after a hold opened the wiki: stopped at the root so no button or card acts on it.
+        static bool swallowRelease;
+        static int swallowPointer;
+        static float swallowClickAt = -10f;
+
         /// <summary>Create the card on top of everything (called once by UiRoot). <paramref name="root"/> is the
         /// themed ".app" element, so the card follows the equipped colour theme.</summary>
         public static void Install(VisualElement root)
@@ -66,8 +87,33 @@ namespace Rovlem.Unity.UI
             card = Ui.Div("card", "item-tooltip");
             card.pickingMode = PickingMode.Ignore;
             layer.Add(card);
+            holdBar = Ui.Div("wiki-hold");
+            holdBar.Add(Ui.Text("Hold for wiki", "wiki-hold-label"));
+            var track = Ui.Div("wiki-hold-track");
+            holdFill = Ui.Div("wiki-hold-fill");
+            track.Add(holdFill);
+            holdBar.Add(track);
+            Ui.NoPicking(holdBar);
+            layer.Add(holdBar);
             root.Add(layer);
             Ui.Show(card, false);
+            Ui.Show(holdBar, false);
+            // Trickle-down on the root runs before anything under the pointer, so the hold's release never clicks.
+            root.RegisterCallback<PointerUpEvent>(ev =>
+            {
+                if (!swallowRelease || ev.pointerId != swallowPointer) return;
+                swallowRelease = false;
+                swallowClickAt = Time.unscaledTime;
+                ev.StopImmediatePropagation();
+                var held = ev.target as VisualElement; // a Button holds the pointer while pressed: let go of it
+                if (held != null && held.HasPointerCapture(ev.pointerId)) held.ReleasePointer(ev.pointerId);
+            }, TrickleDown.TrickleDown);
+            root.RegisterCallback<ClickEvent>(ev =>
+            {
+                if (Time.unscaledTime - swallowClickAt > 0.1f) return;
+                swallowClickAt = -10f;
+                ev.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
             // The finger can end anywhere (on the card, which takes no pointer events), so the release is watched on the root.
             root.RegisterCallback<PointerUpEvent>(OnRelease, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerCancelEvent>(ev => { if (touchPress) Hide(); }, TrickleDown.TrickleDown);
@@ -142,13 +188,23 @@ namespace Rovlem.Unity.UI
         static T Listen<T>(T e, Func<HoverRef> what, Func<string> hint) where T : VisualElement
         {
             e.RegisterCallback<PointerEnterEvent>(ev => { touchInput = ev.pointerType != "mouse"; Enter(e, what, ev.position); hintSource = hint; });
-            // A touch card stays where it opened, so the finger can slide onto it; leaving the element doesn't close it.
-            e.RegisterCallback<PointerMoveEvent>(ev => { if (target == e && !(touchPress && shown)) { pointer = ev.position; if (shown) Place(); } });
-            e.RegisterCallback<PointerLeaveEvent>(ev => { if (target == e && !(touchPress && shown)) Hide(); });
+            e.RegisterCallback<PointerMoveEvent>(ev =>
+            {
+                if (holdTarget == e && ev.pointerId == holdPointer)
+                {
+                    float dx = ev.position.x - holdPos.x, dy = ev.position.y - holdPos.y;
+                    if (dx * dx + dy * dy > HoldSlop * HoldSlop) CancelHold();
+                }
+                // A touch card stays where it opened, so the finger can slide onto it (OnRelease).
+                if (target == e && !(touchPress && shown)) { pointer = ev.position; if (shown) Place(); }
+            });
+            e.RegisterCallback<PointerLeaveEvent>(ev => { if (holdTarget == e) CancelHold(); if (target == e && !(touchPress && shown)) Hide(); });
             e.RegisterCallback<PointerDownEvent>(ev =>
             {
-                touchInput = ev.pointerType != "mouse";
-                if (touchInput)
+                bool touch = ev.pointerType != "mouse";
+                touchInput = touch;
+                if (what != null && (touch || ev.button == 0)) StartHold(e, what, ev.pointerId, ev.position, touch);
+                if (touch)
                 {
                     if (target != e) Enter(e, what, ev.position);
                     hintSource = hint;
@@ -160,6 +216,7 @@ namespace Rovlem.Unity.UI
             }, TrickleDown.TrickleDown);
             e.RegisterCallback<PointerUpEvent>(ev =>
             {
+                if (holdTarget == e) CancelHold();
                 if (touchPress && target == e) Hide();
             }, TrickleDown.TrickleDown);
             e.RegisterCallback<ClickEvent>(ev =>
@@ -190,9 +247,62 @@ namespace Rovlem.Unity.UI
             Ui.Show(card, false);
         }
 
+        /// <summary>Start timing a hold on <paramref name="e"/>, if what it shows has a wiki page.
+        /// The innermost element wins (its down event comes last).</summary>
+        static void StartHold(VisualElement e, Func<HoverRef> what, int pointerId, Vector2 pos, bool touch)
+        {
+            var r = what();
+            if (r.Id == null || r.Extra != HoverExtra.None) { CancelHold(); return; }
+            holdTarget = e;
+            holdWhat = what;
+            holdPointer = pointerId;
+            holdPos = pos;
+            holdTouch = touch;
+            holdStart = Time.unscaledTime;
+            holdLength = touch ? WikiHoldTouch : WikiHoldMouse;
+            holdBarAt = touch ? LongPress : HoldBarAfter; // on touch the card shows first, then the bar
+            Ui.Show(holdBar, false);
+        }
+
+        /// <summary>Stop a hold (moved, lifted, left, or a drag took over, e.g. the bank lifting a tile).</summary>
+        public static void CancelHold()
+        {
+            holdTarget = null;
+            holdWhat = null;
+            if (holdBar != null) Ui.Show(holdBar, false);
+        }
+
+        static void TickHold()
+        {
+            if (holdTarget == null) return;
+            if (game == null || holdTarget.panel == null) { CancelHold(); return; }
+            float t = Time.unscaledTime - holdStart;
+            if (t >= holdLength) { FireHold(); return; }
+            if (t < holdBarAt) return;
+            Ui.Show(holdBar, true);
+            layer.BringToFront();
+            holdFill.style.width = Length.Percent(Mathf.Clamp01((t - holdBarAt) / (holdLength - holdBarAt)) * 100f);
+            float bw = float.IsNaN(holdBar.layout.width) || holdBar.layout.width <= 0 ? 96f : holdBar.layout.width;
+            holdBar.style.left = Mathf.Max(8f, holdPos.x - bw * 0.5f);
+            holdBar.style.top = Mathf.Max(8f, holdPos.y - (holdTouch ? 52f : 40f)); // above the finger or cursor
+        }
+
+        static void FireHold()
+        {
+            var r = holdWhat();
+            int id = holdPointer;
+            CancelHold();
+            if (r.Id == null || r.Extra != HoverExtra.None || WikiLinks.Opener == null) return;
+            swallowRelease = true;
+            swallowPointer = id;
+            Hide();
+            WikiLinks.Opener(r.Kind, r.Id);
+        }
+
         /// <summary>Drop the card, e.g. when a list starts scrolling under the finger.</summary>
         public static void Hide()
         {
+            CancelHold();
             if (touchPress && shown) swallowClick = true; // the finger was reading the card, not pressing the thing
             touchPress = false;
             target = null;
@@ -206,7 +316,9 @@ namespace Rovlem.Unity.UI
         /// <summary>Per frame: show after the delay, hide if the hovered element left the screen.</summary>
         public static void Tick()
         {
-            if (target == null || card == null) return;
+            if (card == null) return;
+            TickHold();
+            if (target == null) return;
             if ((game == null && hintSource == null) || target.panel == null) { Hide(); return; }
             if (!shown && Time.unscaledTime >= showAt)
             {
@@ -242,7 +354,7 @@ namespace Rovlem.Unity.UI
             scrollers.Clear();
             Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster, scrollers);
             if (r.Extra == HoverExtra.None) // achievements and cosmetics have no wiki page
-                card.Add(Ui.Text(touchInput ? "Release on card for Wiki page" : "Long press for Wiki page", "dim", "small", "tooltip-foot"));
+                card.Add(Ui.Text(touchInput ? "Hold or release on card for Wiki page" : "Long press for Wiki page", "dim", "small", "tooltip-foot"));
             Ui.NoPicking(card); // never take the hover from the element under it
             return true;
         }

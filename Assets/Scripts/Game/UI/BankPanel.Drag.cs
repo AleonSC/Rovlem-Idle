@@ -86,6 +86,7 @@ namespace Rovlem.Unity.UI
         {
             dragging = true;
             scroll.CancelPress();
+            HoverCard.CancelHold(); // lifting a tile isn't a hold for the wiki
             Root.CapturePointer(dragPointer);
             dragSource.AddToClassList("drag-source");
             if (dragKind == DragKind.Tab) { dragSource.AddToClassList("tab-dragging"); MoveTabLive(); return; } // the tab itself slides
