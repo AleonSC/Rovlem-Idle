@@ -63,6 +63,7 @@ namespace UnityEngine
         public static void SetFloat(string k, float v) { }
         public static void SetString(string k, string v) { }
         public static void DeleteKey(string k) { }
+        public static bool HasKey(string k) { return false; }
         public static void Save() { }
     }
     public static class Mathf

@@ -48,10 +48,36 @@ namespace Rovlem.Unity
 
         /// <summary>
         /// Folding sections (skill node groups, About and Needs boxes), by a stable key such as "fold.smithing/Bronze".
-        /// <paramref name="defaultOpen"/> until the player toggles one; their choice is kept from then on.
+        /// <paramref name="defaultOpen"/> until the player toggles one; their choice is kept from then on, per profile
+        /// (see <see cref="UseProfile"/>), so a new profile starts with every section at its default.
         /// </summary>
-        public static bool IsOpen(string key, bool defaultOpen = false) { return Get(key, defaultOpen); }
-        public static void SetOpen(string key, bool open) { PlayerPrefs.SetInt(Key(key), open ? 1 : 0); PlayerPrefs.Save(); }
+        public static bool IsOpen(string key, bool defaultOpen = false)
+        {
+            if (foldProfile == null) return Get(key, defaultOpen);
+            string scoped = foldProfile + "/" + key;
+            if (PlayerPrefs.HasKey(Key(scoped))) return Get(scoped, defaultOpen);
+            // Profiles from before folds were per profile keep the device-wide choices they had.
+            return foldLegacy ? Get(key, defaultOpen) : defaultOpen;
+        }
+        public static void SetOpen(string key, bool open)
+        {
+            PlayerPrefs.SetInt(Key(foldProfile == null ? key : foldProfile + "/" + key), open ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        static string foldProfile;
+        static bool foldLegacy;
+        static string FreshKey(string profileId) { return Key("foldsFresh." + profileId); }
+
+        /// <summary>A newly created profile: its folds start at their defaults (no device-wide fallback).</summary>
+        public static void MarkNewProfile(string profileId) { PlayerPrefs.SetInt(FreshKey(profileId), 1); PlayerPrefs.Save(); }
+        /// <summary>Fold state is read and saved for this profile from now on.</summary>
+        public static void UseProfile(string profileId)
+        {
+            foldProfile = "fold@" + profileId;
+            foldLegacy = !PlayerPrefs.HasKey(FreshKey(profileId));
+        }
+        public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
         static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
