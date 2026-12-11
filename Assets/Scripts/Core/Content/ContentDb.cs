@@ -83,7 +83,8 @@ namespace Rovlem
             Item(c, "bones", "Bones", ItemCategory.Misc, 1);
             Item(c, "coins", "Coins", ItemCategory.Currency, 1);
             Item(c, "bread", "Bread", ItemCategory.Food, 4).Heal = 80;
-            Item(c, "sapphire", "Sapphire", ItemCategory.Misc, 150);
+            // Gems: one rock each in Mining (GemRocks), worst first. Crafting sets them in amulets and rings.
+            foreach (var g in Gems) Item(c, g.Id, g.N, ItemCategory.Misc, g.Value);
             Item(c, "gold_ring", "Gold Ring", ItemCategory.Misc, 500);
             // Foraging: flax (Crafting spins it into bowstrings for every bow), wild food and feathers.
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
@@ -159,6 +160,9 @@ namespace Rovlem
             var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 9.0, 72, "ore_starsteel");
             star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
             star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
+            // Gem rocks: one per gem, nothing but the gem, and only now and then (worth about the ore of the level).
+            foreach (var g in Gems)
+                Node(mining, g.Rock, g.RockName, g.Lvl, g.Sec, g.Xp, g.Id).Outputs[0] = new Drop(g.Id, 1, 1, g.Chance);
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
@@ -900,6 +904,32 @@ namespace Rovlem
             return recipes;
         }
 
+        /// <summary>A gem: its Mining rock (Lvl, Sec, Xp, Chance of the gem per action) and its Crafting ring.</summary>
+        public sealed class GemDef
+        {
+            public string Id, N, Rock, RockName;
+            public int Value, Lvl, RingLvl, RingWear, RingAcc, RingStr, RingDef;
+            public double Sec, Xp, Chance, RingXp;
+        }
+
+        /// <summary>Every gem, worst first. Sapphire keeps its old ring stats. Each rock earns about what the ore of its level
+        /// does (Tools/Balance); the ring needs the rock's level in Crafting (sapphire's stays at 40).</summary>
+        public static readonly GemDef[] Gems = {
+            new GemDef { Id = "amethyst", N = "Amethyst", Value = 40, Rock = "rock_amethyst", RockName = "Amethyst Rock", Lvl = 20, Sec = 4.5, Xp = 17, Chance = 0.18,
+                RingLvl = 25, RingXp = 90, RingWear = 10, RingAcc = 2, RingStr = 1, RingDef = 4 },
+            new GemDef { Id = "sapphire", N = "Sapphire", Value = 150, Rock = "rock_sapphire", RockName = "Sapphire Rock", Lvl = 40, Sec = 5.5, Xp = 26, Chance = 0.075,
+                RingLvl = 40, RingXp = 150, RingWear = 30, RingAcc = 0, RingStr = 2, RingDef = 8 },
+            new GemDef { Id = "emerald", N = "Emerald", Value = 250, Rock = "rock_emerald", RockName = "Emerald Rock", Lvl = 55, Sec = 6.25, Xp = 34, Chance = 0.07,
+                RingLvl = 58, RingXp = 200, RingWear = 45, RingAcc = 6, RingStr = 3, RingDef = 6 },
+            new GemDef { Id = "ruby", N = "Ruby", Value = 400, Rock = "rock_ruby", RockName = "Ruby Rock", Lvl = 70, Sec = 7.0, Xp = 43, Chance = 0.07,
+                RingLvl = 72, RingXp = 260, RingWear = 60, RingAcc = 4, RingStr = 7, RingDef = 8 },
+            new GemDef { Id = "diamond", N = "Diamond", Value = 700, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.75, Xp = 56, Chance = 0.06,
+                RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
+
+        /// <summary>A strung bow's price: the unstrung bow and its string, plus Fletching's 15% share,
+        /// so stringing earns something.</summary>
+        static int StrungValue(int unstrung, int stringValue) { return (int)Math.Round((unstrung + stringValue) * 1.15); }
+
         /// <summary>
         /// Crafting: a feather totem (skilling XP) and a bone totem (combat XP) per log, an unstrung bow and a blank staff
         /// per log, the bowstring, metal amulets, the sapphire ring and Inscription Bark; and Fletching's bows (Ranged): it
@@ -920,7 +950,7 @@ namespace Rovlem
             int crudeValue = (int)Math.Round(4 * c.Item("log_normal").SellValue * 1.2);
             var crudeUnstrung = Item(c, "unstrung_crude_bow", "Unstrung Crude Bow", ItemCategory.Misc, crudeValue);
             Recipe(crafting, "craft_unstrung_crude_bow", crudeUnstrung.Name, 1, 2.5, 5, crudeUnstrung.Id, new ItemStack("log_normal", 4)).Group = "Bows";
-            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, crudeValue + stringValue), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
+            var crudeBow = Wear(Item(c, "crude_bow", "Crude Bow", ItemCategory.Equipment, StrungValue(crudeValue, stringValue)), EquipSlot.Weapon, 6, 2, 0, SkillIds.Ranged, 1);
             Recipe(fletching, "fletch_crude_bow", crudeBow.Name, 1, 2.0, 4, crudeBow.Id, new ItemStack(crudeUnstrung.Id, 1), bowstring).Group = "Bows";
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
@@ -987,8 +1017,8 @@ namespace Rovlem
                     new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Min(97, t.Lvl + 8), G = "Staves" } })
                 {
                     bool isBow = k.Skill == SkillIds.Ranged;
-                    int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue + (isBow ? stringValue : 0)) * 1.2);
-                    var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, value), EquipSlot.Weapon,
+                    int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue) * 1.2);
+                    var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
                         (int)Math.Round(k.Acc * w.Mult), (int)Math.Round(k.Str * w.Mult), 0, k.Skill, w.Wear);
                     var wood = new[] { new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra) };
                     if (!isBow)
@@ -999,30 +1029,33 @@ namespace Rovlem
                         continue;
                     }
                     // A bow: Crafting carves it unstrung (most of the XP), Fletching strings it.
-                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, value - (int)Math.Round(stringValue * 1.2));
+                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, value);
                     Recipe(crafting, "craft_" + unstrung.Id, unstrung.Name, k.Lvl, 3.0, t.Xp, unstrung.Id, wood).Group = k.G;
                     Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
                 }
             }
 
-            // Amulets: 2 bars + sapphires, worn in the Amulet slot (combat level of the metal's gear).
+            // Amulets: 2 bars + gems (the gem of the metal's tier), worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 20, Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
-                new { M = "iron", N = "Iron", Lvl = 35, Gems = 1, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
-                new { M = "steel", N = "Steel", Lvl = 50, Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
-                new { M = "duskite", N = "Duskite", Lvl = 65, Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gems = 3, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 } };
-            int gem = c.Item("sapphire").SellValue;
+                new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Gems = 1, Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
+                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Gems = 2, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
+                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
+                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;
-                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * gem) * 1.15)),
+                var it = Wear(Item(c, a.M + "_amulet", a.N + " Amulet", ItemCategory.Equipment, (int)Math.Round((2 * c.Item(bar).SellValue + a.Gems * c.Item(a.Gem).SellValue) * 1.15)),
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
-                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack("sapphire", a.Gems)).Group = "Jewellery";
+                Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack(a.Gem, a.Gems)).Group = "Jewellery";
             }
-            var ring = Wear(Item(c, "sapphire_ring", "Sapphire Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * gem) * 1.15)),
-                EquipSlot.Ring, 0, 2, 8, null, 30);
-            Recipe(crafting, "craft_sapphire_ring", ring.Name, 40, 5.0, 150, ring.Id, new ItemStack("gold_ring", 1), new ItemStack("sapphire", 2)).Group = "Jewellery";
+            // Rings: a gold ring set with 2 gems, one per gem (GemDef.Ring*).
+            foreach (var g in Gems)
+            {
+                var ring = Wear(Item(c, g.Id + "_ring", g.N + " Ring", ItemCategory.Equipment, (int)Math.Round((c.Item("gold_ring").SellValue + 2 * g.Value) * 1.15)),
+                    EquipSlot.Ring, g.RingAcc, g.RingStr, g.RingDef, null, g.RingWear);
+                Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 5.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 2)).Group = "Jewellery";
+            }
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
@@ -1061,8 +1094,9 @@ namespace Rovlem
                 new { Id = "elderwood", N = "Elderwood", Bar = "bar_starsteel", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 54, Acc = 30, Xp = 105.0, Out = 10 } })
             {
                 int feathers = t.Bar == "" ? 1 : 2;
+                // Never worth less than what went in (rounding once made bronze arrows lose coins).
                 int inputs = c.Item(t.Log).SellValue + feathers * c.Item("feather").SellValue + (t.Bar == "" ? 0 : c.Item(t.Bar).SellValue);
-                var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max(1, (int)Math.Round(inputs * 1.2 / t.Out)));
+                var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max((int)Math.Round(inputs * 1.2 / t.Out), (int)Math.Ceiling((double)inputs / t.Out)));
                 it.Arrow = new ArrowDef { Level = t.Lvl, MaxHit = t.Max, Accuracy = t.Acc };
                 c.ArrowList.Add(it);
                 var r = Recipe(fletching, "fletch_" + it.Id, it.Name, t.Craft, t.Bar == "" ? 2.0 : 2.5, t.Xp, it.Id, new ItemStack(t.Log, 1), new ItemStack("feather", feathers));

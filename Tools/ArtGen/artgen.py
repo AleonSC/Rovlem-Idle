@@ -438,7 +438,8 @@ def coal():
 
 
 def rock_node(rock, metal, dark_specks=False, style="specks"):
-    """style: "specks" (ore nuggets), "vein" (thick seams of ore) or "star" (a fallen star: glowing cracks)."""
+    """style: "specks" (ore nuggets), "vein" (thick seams of ore), "star" (a fallen star: glowing cracks) or "crystal"
+    (gem crystals growing out of the rock)."""
     rock, metal = hexc(rock), hexc(metal)
 
     def draw(c):
@@ -453,6 +454,12 @@ def rock_node(rock, metal, dark_specks=False, style="specks"):
                 c.line(pts, shade(metal, 0.6), 0.07)
                 c.line(pts, metal, 0.045)
                 c.line(pts[1:3], shade(metal, 1.4), 0.02)
+            return
+        if style == "crystal":
+            for x, y, w, h in ((0.30, 0.62, 0.10, 0.30), (0.46, 0.50, 0.12, 0.38), (0.64, 0.58, 0.09, 0.28), (0.78, 0.70, 0.07, 0.18)):
+                c.poly([(x - w, y), (x, y - h), (x + w, y), (x, y + w * 0.8)], shade(metal, 0.65))
+                c.poly([(x - w * 0.7, y), (x, y - h * 0.9), (x + w * 0.5, y)], metal)
+                c.line([(x - w * 0.2, y - h * 0.15), (x, y - h * 0.75)], shade(metal, 1.6), 0.02)
             return
         if style == "star":
             for pts in ([(0.50, 0.22), (0.46, 0.42), (0.30, 0.56), (0.18, 0.70)], [(0.46, 0.42), (0.64, 0.56), (0.84, 0.62)],
@@ -2000,15 +2007,21 @@ def amulet(metal, gem="#3f6fd0"):
     return draw
 
 
-def sapphire_ring():
-    gold = hexc("#e2b23f")
+# Gems (ContentDb.Gems): their colour, used for the gem, its rock, its ring and the amulets set with it.
+GEMS = {"amethyst": "#9a5fd0", "sapphire": "#3f6fd0", "emerald": "#3fae6a", "ruby": "#d0405a", "diamond": "#dff2ff"}
+# The gem each metal's amulet is set with (ContentDb.CraftingRecipes amulets).
+AMULET_GEM = {"bronze": "amethyst", "iron": "amethyst", "steel": "sapphire", "duskite": "emerald", "starsteel": "ruby"}
+
+
+def gem_ring(color="#3f6fd0"):
+    gold, g = hexc("#e2b23f"), hexc(color)
 
     def draw(c):
         c.ellipse(0.16, 0.36, 0.84, 0.92, shade(gold, 0.65))
         c.ellipse(0.16, 0.34, 0.84, 0.88, gold)
         c.ellipse(0.28, 0.46, 0.72, 0.78, (0, 0, 0, 0))
-        c.poly([(0.36, 0.30), (0.50, 0.10), (0.64, 0.30), (0.50, 0.42)], hexc("#3f6fd0"))
-        c.circle(0.46, 0.22, 0.03, hexc("#cfe0ff"))
+        c.poly([(0.36, 0.30), (0.50, 0.10), (0.64, 0.30), (0.50, 0.42)], g)
+        c.circle(0.46, 0.22, 0.03, shade(g, 1.8))
     return draw
 
 
@@ -3863,6 +3876,7 @@ SUBJECTS = {
     "rock_deep_coal": ("Nodes", rock_node("#5a554f", "#1a1817", style="vein")),
     "rock_starsteel_vein": ("Nodes", rock_node("#3f4650", "#7fe3e0", style="vein")),
     "rock_fallen_star": ("Nodes", rock_node("#2a2530", "#ffd27a", style="star")),
+    **{"rock_" + g: ("Nodes", rock_node("#5f5a60", col, style="crystal")) for g, col in GEMS.items()},
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
     "straw_dummy": ("Monsters", straw_dummy()),
@@ -3895,7 +3909,7 @@ SUBJECTS = {
     "food": ("Skills", icon_food()),
     "gear": ("Skills", icon_armour()),
     "bread": ("Items", bread()),
-    "sapphire": ("Items", gem("#3f6fd0")),
+    **{g: ("Items", gem(col)) for g, col in GEMS.items()},
     "gold_ring": ("Items", ring()),
     "npc_farmer": ("Nodes", npc("#5f7a3a", prop=_pitchfork, hat=_straw_hat)),
     "npc_fisherman": ("Nodes", npc("#c9a13a", hat=_sou_wester, prop=_rod)),
@@ -4005,8 +4019,8 @@ SUBJECTS = {
     "pet_crafting": ("Pets", pet_magpie()),
     **{"crafting_tool_%s" % m: ("Upgrades", tool_knife(METALS[m])) for m in METALS},
     **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
-    **{"%s_amulet" % m: ("Items", amulet(METALS[m])) for m in METALS},
-    "sapphire_ring": ("Items", sapphire_ring()),
+    **{"%s_amulet" % m: ("Items", amulet(METALS[m], GEMS[AMULET_GEM[m]])) for m in METALS},
+    **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),

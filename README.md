@@ -206,8 +206,10 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     (dim while waiting); clicking one opens the Gear window on that pocket.
   - **Bows / Staves**: see Combat styles above. Crafting carves the **unstrung bows** and spins the **Bowstring**
     (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
-  - **Jewellery**: amulets (2 bars + sapphires, bronze to starsteel, Crafting 20-80) for the Amulet slot, and the
-    Sapphire Ring (gold ring + 2 sapphires, 40) for the Ring slot.
+  - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
+    that only sometimes gives its gem, and a ring.
+  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby;
+    Crafting 20-80) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
     Stove (iron).

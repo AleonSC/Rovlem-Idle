@@ -16,6 +16,8 @@ namespace Rovlem.Unity.UI
         readonly Toasts toasts;
         readonly Label levelText;
         readonly Label xpText;
+        readonly Label etaText;
+        long etaStamp;
         readonly Bar xpBar;
         readonly List<NodeCard> cards = new List<NodeCard>();
         readonly List<NodeGroup> groups = new List<NodeGroup>();
@@ -52,6 +54,9 @@ namespace Rovlem.Unity.UI
             col.Add(xpBar);
             xpText = Ui.Text("", "dim", "small");
             col.Add(xpText);
+            etaText = Ui.Text("", "dim", "small", "hidden");
+            HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
+            col.Add(etaText);
             header.Add(col);
             boostText = Ui.Text("", "boost-pill", "hidden");
             HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
@@ -215,6 +220,7 @@ namespace Rovlem.Unity.UI
                 Ui.SetText(boostText, boost);
                 Ui.Show(boostText, boost.Length > 0);
             }
+            RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
             bool anyQuest = false;
             foreach (var c in questCards)
@@ -229,6 +235,18 @@ namespace Rovlem.Unity.UI
             scene.Refresh();
             foreman.Refresh();
             ranks.Refresh();
+        }
+
+        /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>
+        void RefreshEta(SkillState ss)
+        {
+            double secs = game.XpRates.SecondsToLevel(ss);
+            double rate = game.XpRates.PerHour(skill.Id);
+            // Redraw only when the shown minute/second or the rate's 3 figures change.
+            long shown = secs < 0 ? -1 : secs >= 3600 ? (long)(secs / 60) : (long)secs;
+            if (!new Stamp().Add(shown).Add(Math.Round(rate, rate >= 1000 ? -2 : 0)).Changed(ref etaStamp)) return;
+            Ui.Show(etaText, secs >= 0);
+            if (secs >= 0) Ui.SetText(etaText, "Next level in " + Format.Duration(secs) + " · " + Format.Compact(rate) + " xp/h");
         }
 
         long UpgradeLevels()
