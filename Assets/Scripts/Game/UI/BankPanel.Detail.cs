@@ -122,7 +122,7 @@ namespace Rovlem.Unity.UI
         /// <summary>
         /// A totem's two pocket slots, drawn like the gear window's (<see cref="GearDoll"/>): each shows what's worn there
         /// (a + when empty). Clicking one pockets this totem there, moves it over from the other pocket, or swaps out
-        /// what was there; the slots stay so it can be moved again. Rules are in <see cref="Game.PocketTotem"/>.
+        /// what was there; clicking the one holding it takes it out; the slots stay so it can be moved again. Rules are in <see cref="Game.PocketTotem"/>.
         /// </summary>
         void BuildPockets(ItemDef item)
         {
@@ -147,14 +147,25 @@ namespace Rovlem.Unity.UI
                     : Totems.PocketName(sl) + ": " + (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name
                         + (stack != null && worn.Totem != null ? "\n" + Format.Whole(stack.Charges) + " " + Totems.Unit(worn.Totem.Kind) + " left on the current one"
                             + (Totems.ActiveSlot(c, st, worn.Totem.Kind) == sl ? "" : " (waiting)") : "");
-                string act = why != null ? why
+                long refund = held == sl ? Totems.Refund(c, st, sl) : 0;
+                string act = held == sl ? "Click to take it out (" + (refund > 0 ? Format.Whole(refund) + " back to the bank" : "the started one is used up") + ")"
+                    : why != null ? why
                     : held != null && held != sl ? "Click to move your " + item.Name + " here" + (worn != null ? " (swaps places)" : "")
-                    : held == sl ? "Click to add the bank's " + Format.Whole(st.Bank.Count(item.Id)) + " to it"
                     : worn != null && worn.Id != item.Id ? "Click to pocket " + item.Name + " here (" + worn.Name + " goes back to the bank)"
                     : "Click to pocket " + item.Name + " here";
                 HoverCard.Hint(box, what + "\n" + act);
                 box.RegisterCallback<ClickEvent>(e =>
                 {
+                    if (Totems.PocketOf(st, item.Id) == sl)
+                    {
+                        long before = st.Bank.Count(item.Id);
+                        game.Unequip(sl);
+                        long back = st.Bank.Count(item.Id) - before;
+                        toasts.Show(back > 0 ? Format.Whole(back) + " × " + item.Name + " back to the bank" : "Emptied " + Totems.PocketName(sl).ToLowerInvariant() + " (the started totem was used up)",
+                            "toast-info", null, Art.Item(item.Id));
+                        dirty = detailDirty = true;
+                        return;
+                    }
                     string reason;
                     long have = st.Bank.Count(item.Id);
                     bool moving = Totems.PocketOf(st, item.Id) != null && Totems.PocketOf(st, item.Id) != sl;
