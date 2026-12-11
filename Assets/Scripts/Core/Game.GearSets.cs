@@ -148,6 +148,33 @@ namespace Rovlem
             return true;
         }
 
+        /// <summary>Null if <see cref="EquipTo"/> can put this item in that loadout, else why not.</summary>
+        public string CanEquipTo(string key, int preset, string itemId)
+        {
+            var it = Content.Item(itemId);
+            if (it == null || it.Equip == null) return "Can't be worn";
+            if (preset < 0 || preset >= GearSets.PresetCount) return "No such loadout";
+            if (!IsWornLoadout(key, preset))
+            {
+                if (!GearSets.InSet(it.Equip.Slot)) return "Pockets are shared by every loadout";
+                string there;
+                if (GearSet(key).Presets[preset].TryGetValue(it.Equip.Slot, out there) && there == itemId) return "Already in this loadout";
+                return CanSetLoadoutItem(key, itemId, it.Equip.Slot);
+            }
+            return CanEquip(itemId, Gear.SlotFor(State, it.Equip));
+        }
+
+        /// <summary>The bank's Equip: put an item in a set's loadout, in the slot it goes in. On the worn loadout it's
+        /// worn now (<see cref="Equip(string, EquipSlot, out string)"/>); on another it's saved there (<see cref="SetLoadoutItem"/>).</summary>
+        public bool EquipTo(string key, int preset, string itemId, out string reason)
+        {
+            reason = CanEquipTo(key, preset, itemId);
+            if (reason != null) return false;
+            var e = Content.Item(itemId).Equip;
+            if (IsWornLoadout(key, preset)) return Equip(itemId, Gear.SlotFor(State, e), out reason);
+            return SetLoadoutItem(key, preset, e.Slot, itemId, out reason);
+        }
+
         /// <summary>
         /// Run <paramref name="body"/> as if a set's active loadout were worn (pockets as they are), then put back what
         /// you really wear: for showing a set you aren't wearing (combat odds while chopping, "Equip best" glows). The

@@ -137,7 +137,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     window opens on the worn set and has a chip per set and per loadout; for the picked slot it shows only what's in it
     (Take off, or Remove for a loadout you don't wear, `SetLoadoutItem`). It lists no gear to put on: that's the bank's job. `Game.PreviewGearSet` runs read-only code as if a set were worn:
     the Combat panel always shows the combat set (odds, style, Equip best) while you're skilling. The bank's Equip
-    button puts the item on the worn set. Saved as `"gearSets"` (worn key + sets; additive: old saves adopt what's
+    has a set and loadout picker (`Game.EquipTo`): the worn loadout wears it now, another saves it there. Saved as `"gearSets"` (worn key + sets; additive: old saves adopt what's
     worn as the set of what they're doing, or Combat). A skilling outfit or skill gloves in another set is dropped from it on load.
   - **Skilling outfits** (`Items/Outfits.cs`, `ContentDb.SkillingOutfits`): one per gathering/processing skill
     (Lumberjack, Prospector, Angler, ...), 25K in that skill's shop page (`Game.BuyOutfit`, one each, into the bank only (never put on or saved in a

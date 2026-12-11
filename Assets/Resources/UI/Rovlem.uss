@@ -2820,3 +2820,12 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .portrait .reaper-card { margin-bottom: 10px; }
 .portrait .reaper-keep-row { margin-right: 0; width: 100%; }
 .portrait .reaper-keep-name { flex-grow: 1; }
+
+/* Bank: Equip's set and loadout picker */
+.bank-equip-sets { height: 40px; flex-shrink: 0; margin: 10px 0 0 0; }
+.bank-equip-sets > * > .bank-file-row, .bank-equip-sets .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
+.bank-equip-sets .chip { flex-shrink: 0; white-space: nowrap; flex-direction: row; align-items: center; }
+.bank-equip-set.worn { border-color: var(--gold-dark); }
+.bank-equip-set.worn .chip-label { -unity-font-style: bold; }
+.bank-equip-set.selected { border-color: var(--gold); }
+.bank-equip-btn { margin: 8px 0 0 0; }

@@ -3343,6 +3343,12 @@ static class Tests
         Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Head, "bronze_sword", out why) && why.StartsWith("Doesn't go"), "slot must fit: " + why);
         Check(!g.SetLoadoutItem("woodcutting", 2, EquipSlot.Pocket, "bronze_sword", out why), "pockets aren't in loadouts");
         Check(Gear.Worn(g.State, EquipSlot.Weapon) == "bronze_sword", "noting moves nothing");
+        // The bank's Equip into a chosen set and loadout.
+        g.State.Bank.Add("bronze_helmet", 1);
+        Check(g.EquipTo("mining", 1, "bronze_helmet", out why) && g.GearSet("mining").Presets[1][EquipSlot.Head] == "bronze_helmet", "bank saves to another set: " + why);
+        Check(g.State.Bank.Count("bronze_helmet") == 1 && Gear.Worn(g.State, EquipSlot.Head) == null, "saving moves nothing");
+        Check(!g.EquipTo("mining", 1, "bronze_helmet", out why) && why == "Already in this loadout", "no double save: " + why);
+        Check(g.EquipTo(g.WornGearSet, g.GearSet(g.WornGearSet).Active, "bronze_helmet", out why) && Gear.Worn(g.State, EquipSlot.Head) == "bronze_helmet", "worn loadout wears it: " + why);
         g.SetActiveLoadout("woodcutting", 2);
         Check(g.WornGearSet == GearSets.Combat, "picking another set's loadout doesn't put it on");
         g.StartSkill("woodcutting", "tree_normal", out why);

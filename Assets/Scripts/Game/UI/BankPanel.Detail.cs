@@ -45,6 +45,87 @@ namespace Rovlem.Unity.UI
             HoverCard.Fill(detailCard, tip, icon);
         }
 
+        // The set and loadout the selected gear goes in (reset to the worn one when another item is selected).
+        string equipKey, equipFor;
+        int equipPreset;
+
+        /// <summary>
+        /// Gear's Equip with a set and loadout picker: a chip per set it can go in (Combat and each skill; a skilling
+        /// outfit or skill gloves only their own) and per loadout. It opens on the set you wear, or the outfit's own.
+        /// On the worn loadout Equip wears it now; on another it's saved there. Rules are in <see cref="Game.EquipTo"/>.
+        /// </summary>
+        void BuildEquip(ItemDef item)
+        {
+            var c = game.Content;
+            if (equipFor != item.Id || equipKey == null)
+            {
+                equipFor = item.Id;
+                equipKey = Outfits.SkillOf(item) ?? game.WornGearSet ?? GearSets.Combat;
+                equipPreset = game.GearSet(equipKey).Active;
+            }
+            bool shared = !GearSets.InSet(item.Equip.Slot);
+            if (shared) { equipKey = game.WornGearSet ?? GearSets.Combat; equipPreset = game.GearSet(equipKey).Active; }
+            else
+            {
+                var setScroll = new Carousel("bank-equip-sets");
+                setScroll.SetHorizontal(true);
+                var sets = Ui.Div("chip-row", "bank-file-row");
+                sets.Add(Ui.Text("Set", "dim", "small", "bank-file-label"));
+                foreach (var setKey in GearSets.Keys(c))
+                {
+                    if (Outfits.WrongSet(c, item.Id, setKey) != null) continue;
+                    var k = setKey;
+                    var chip = Ui.Div("chip", "bank-equip-set");
+                    chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(c, k), "icon-small"));
+                    chip.Add(Ui.Text(GearSets.Name(c, k), "chip-label"));
+                    chip.EnableInClassList("selected", k == equipKey);
+                    chip.EnableInClassList("worn", k == game.WornGearSet);
+                    HoverCard.Hint(chip, GearSets.Name(c, k) + " gear" + (k == game.WornGearSet ? " (wearing now)" : ""));
+                    chip.RegisterCallback<ClickEvent>(e =>
+                    {
+                        if (setScroll.Dragged) return;
+                        equipKey = k;
+                        equipPreset = game.GearSet(k).Active;
+                        detailDirty = true;
+                    });
+                    sets.Add(chip);
+                }
+                setScroll.Add(sets);
+                detailBody.Add(setScroll);
+                var presets = Ui.Div("chip-row", "bank-file-row");
+                presets.Add(Ui.Text("Loadout", "dim", "small", "bank-file-label"));
+                for (int i = 0; i < GearSets.PresetCount; i++)
+                {
+                    int index = i;
+                    var chip = Ui.Btn((i + 1).ToString(), () => { equipPreset = index; detailDirty = true; }, "chip");
+                    chip.EnableInClassList("selected", i == equipPreset);
+                    bool wearing = game.IsWornLoadout(equipKey, i);
+                    string there;
+                    var held = c.Item(game.GearSet(equipKey).Presets[i].TryGetValue(item.Equip.Slot, out there) ? there : null);
+                    HoverCard.Hint(chip, GearSets.PresetName(i) + (wearing ? " (wearing now)" : "")
+                        + "\n" + Gear.SlotName(item.Equip.Slot) + ": " + (held != null ? held.Name : "empty"));
+                    presets.Add(chip);
+                }
+                detailBody.Add(presets);
+            }
+
+            string key = equipKey;
+            int preset = equipPreset;
+            bool worn = game.IsWornLoadout(key, preset);
+            string set = GearSets.Name(c, key) + " " + GearSets.PresetName(preset).ToLowerInvariant();
+            string why = game.CanEquipTo(key, preset, item.Id);
+            var equip = Ui.Btn(why == null ? (worn ? "Equip" : "Save to " + set) : why, () =>
+            {
+                string reason;
+                if (game.EquipTo(key, preset, item.Id, out reason))
+                    toasts.Show((worn ? "Equipped " : "Saved ") + item.Name + " in your " + set + (worn ? "" : " (put on when you wear it)"), "toast-info", null, Art.Item(item.Id));
+                else toasts.Show(reason, "toast-danger");
+                dirty = detailDirty = true;
+            }, why == null ? "btn-primary" : "btn-ghost", "btn-small", "bank-equip-btn");
+            equip.SetEnabled(why == null);
+            detailBody.Add(equip);
+        }
+
         // The gear pocket picked for the selected totem (null = pick a default when it's selected).
         EquipSlot? pocketPick;
         string pocketPickFor;
@@ -205,22 +286,7 @@ namespace Rovlem.Unity.UI
                 detailBody.Add(Ui.Btn(isTea ? "Drinking while thieving" : "Drink while thieving",
                     () => { game.SetTea(isTea ? null : item.Id); dirty = detailDirty = true; }, isTea ? "btn-ghost" : "btn-secondary"));
             }
-            if (item.Equip != null)
-            {
-                // Goes on the set you wear now (its active loadout), see GearSets; a skilling outfit or skill gloves in their own skill's set.
-                string why = game.CanEquip(item.Id);
-                string setKey = Outfits.SkillOf(item) ?? game.WornGearSet;
-                string set = GearSets.Name(game.Content, setKey) + " " + GearSets.PresetName(game.GearSet(setKey).Active).ToLowerInvariant();
-                var equip = Ui.Btn(why == null ? "Equip (" + set + ")" : why, () =>
-                {
-                    string reason;
-                    if (game.Equip(item.Id, out reason)) toasts.Show("Equipped " + item.Name + " in your " + set, "toast-info", null, Art.Item(item.Id));
-                    else toasts.Show(reason, "toast-danger");
-                    dirty = detailDirty = true;
-                }, why == null ? "btn-primary" : "btn-ghost", "btn-small");
-                equip.SetEnabled(why == null);
-                detailBody.Add(equip);
-            }
+            if (item.Equip != null) BuildEquip(item);
             if (item.Totem != null) BuildPockets(item);
         }
     }
