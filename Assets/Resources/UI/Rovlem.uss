@@ -1521,7 +1521,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .shop-tab-label { font-size: 20px; -unity-font-style: bold; color: var(--text); }
 .shop-tab-sub { font-size: 13px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label, .shop-tab.selected .shop-tab-sub { color: var(--on-gold-dark); }
-/* Portrait: the skill chips are one sideways-scrolling row (ShopPanel.SetPortrait), not three wrapped rows. */
+/* The skill chips are one sideways-scrolling row, not wrapped rows. */
 /* flex-grow 0: .carousel grows by default, which made this row eat half the screen with the chips floating mid-gap. */
 .shop-skill-scroll { height: 44px; flex-grow: 0; flex-shrink: 0; margin: 0 0 8px 0; }
 .shop-skill-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
@@ -1640,7 +1640,8 @@ Label { padding: 0; margin: 0; white-space: normal; }
 .chip > .shop-new-count { position: relative; right: 0; top: 0; margin-left: 6px; }
 .shop-tile.owned .shop-tile-state { color: var(--good); }
 /* The selected upgrade: a column right of the strips, as the bank's item detail. */
-.shop-split { flex-grow: 1; flex-direction: row; }
+.shop-body { flex-grow: 1; flex-direction: row; }
+.shop-left { flex-grow: 1; flex-shrink: 1; }
 .shop-main { flex-shrink: 1; }
 /* Right column: the detail card, then a lane the item pop-ups dock into (GainFeed.Dock) so they never cover the
    strips. Its bottom lines up with the strips' bottom. */
@@ -1668,7 +1669,7 @@ Label { padding: 0; margin: 0; white-space: normal; }
 /* A strip with one tile (know-how, thrift, ...): heading left, tile right, instead of a tall stack. */
 .portrait .shop-strip.single { flex-direction: row; align-items: center; padding: 8px 16px; }
 .portrait .shop-strip.single .shop-strip-head { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; }
-.portrait .shop-split { flex-direction: column; }
+.portrait .shop-body { flex-direction: column; }
 .portrait .shop-side { width: auto; margin-left: 0; }
 .portrait .shop-gain-lane { display: none; }
 /* Portrait: one compact row (icon · name/description · buy) so the tiles above keep the space. */
