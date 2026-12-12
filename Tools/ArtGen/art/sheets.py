@@ -227,6 +227,15 @@ def ui_assets():
             if ch != ".":
                 tick.putpixel((x, y), {"L": hexc("#a6e08a"), "G": hexc("#5fae4a")}[ch])
     tick.save(os.path.join(d, "icon_success.png"))
+    # 11x11 green "+" badge (farm scene: an empty plot you have the seed for; click to plant), shown at 2x.
+    plant = Image.new("RGBA", (11, 11))
+    rows = ["...DDDDD...", "..DGGGGGD..", ".DGGGWGGGD.", "DGGGGWGGGGD", "DGGGGWGGGGD", "DGWWWWWWWGD",
+            "DGGGGWGGGGD", "DGGGGWGGGGD", ".DGGGWGGGD.", "..DGGGGGD..", "...DDDDD..."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                plant.putpixel((x, y), {"D": hexc("#14200e"), "G": hexc("#6fbf4f"), "W": hexc("#ffffff")}[ch])
+    plant.save(os.path.join(d, "icon_plant.png"))
     shield = Image.new("RGBA", (7, 7))
     rows = ["DDDDDDD", "DWRRRRD", "DWRRRRD", "DRRRRRD", ".DRRRD.", "..DRD..", "...D..."]
     for y, row in enumerate(rows):

@@ -164,7 +164,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `art/farming.py`) that is **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source). Every node of a
       plot skill is a plot, in a gathering skill, with no theft, forage or scene verb (`Validate()` checks). The
       skill's workers are its farmhands (they harvest the last plots); no foreman, overtime or dailies. Art: the ripe
-      bed as `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle` and `_hit` (`anim.py` `FARM_CROPS`).
+      bed as `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py` `FARM_CROPS`).
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
 - [ ] Art:
