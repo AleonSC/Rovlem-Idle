@@ -4,7 +4,7 @@ from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, f
 from .icons import icon_anvil, icon_axe, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
-from .thieving import _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
+from .thieving import _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wyvern
 from .late_monsters import drakefang, elder_drake, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
 from .crafting import AMULET_GEM, GEMS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
@@ -113,6 +113,25 @@ SUBJECTS = {
     "npc_knight": ("Nodes", npc("#8a8f98", hat=_knight_helm, prop=_knight_sword)),
     "npc_archmage": ("Nodes", npc("#2f3a7a", hat=_wizard_hat, prop=_staff)),
     "npc_treasurer": ("Nodes", npc("#c9a13a", skin="#c48e64", hat=_chain_cap, prop=_key_ring)),
+    "npc_courier": ("Nodes", npc("#3a6a8a", hat=_cap, prop=_satchel)),
+    "npc_banker": ("Nodes", npc("#2a2a3a", skin="#d8a880", hat=_top_hat, prop=_ledger)),
+    "chest_farmhouse": ("Nodes", chest("#9a6a3a", "#6a5a4a", lock="#8a7a6a")),
+    "chest_tackle_box": ("Nodes", chest("#4a7a6a", "#c58a45", lock="#c58a45")),
+    "chest_guardhouse": ("Nodes", chest("#6b4426", "#9aa0a8", lock="#9aa0a8")),
+    "chest_strongbox": ("Nodes", chest("#5a4a3a", "#2e3036", lock="#c9d6e4")),
+    "chest_noble_coffer": ("Nodes", chest("#8a2f3a", "#e2b23f", gold="#efe3cc")),
+    "chest_footlocker": ("Nodes", chest("#3f4a5a", "#c9ced6", lock="#8a68c0")),
+    "chest_royal_strongbox": ("Nodes", chest("#5a2a6a", "#e2b23f", gold="#e2b23f", lock="#7fe3e0")),
+    "breakin_townhouse": ("Nodes", building("#c8b49a", "#8a3a2a")),
+    "breakin_warehouse": ("Nodes", building("#8a6a4a", "#5a5a62", door="#3a2a1a", extra=_crates)),
+    "breakin_jeweller": ("Nodes", building("#d8cbb8", "#2f4a6a", windows=3, extra=_gem_sign)),
+    "breakin_barracks": ("Nodes", building("#8a8494", "#4a4450", windows=3, extra=_banners)),
+    "breakin_estate": ("Nodes", building("#e6dcc8", "#3a5a4a", windows=3, extra=_ivy)),
+    "heist_bank_vault": ("Nodes", vault()),
+    "heist_wizard_tower": ("Nodes", tower()),
+    "heist_royal_treasury": ("Nodes", treasury()),
+    **{("lockpicks" if m == "bronze" else "lockpick_" + m): ("Items", lockpick(METALS[m])) for m in ("bronze", "iron", "steel", "duskite", "starsteel")},
+    "crowbar": ("Items", crowbar()),
     "thieving": ("Skills", icon_mask()),
     "pet_thieving": ("Pets", pet_ferret()),
     "thieving_tool_bronze": ("Upgrades", tool_gloves(METALS["bronze"])),
@@ -317,7 +336,7 @@ SUBJECTS = {
     "sail_trade_route": ("Nodes", boat("ship", hull="#7a5130", water="#2a6390")),
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
-    **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket", "lockpicks",
+    **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket",
                                                "bellows", "iron_stove", "tool_chest", "scribes_desk", "fletchers_bench")},
     "skiff": ("Items", boat("skiff", water=None)),
     "ship": ("Items", boat("ship", water=None)),

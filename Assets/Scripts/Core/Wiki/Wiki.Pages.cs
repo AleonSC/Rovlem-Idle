@@ -261,9 +261,9 @@ namespace Rovlem
             how.Add("Earning", "every action on a node gives mastery XP for that node only");
             how.Add("Double output", "+" + Format.Percent(Mastery.DoubleChance(1)) + " per level  (" + Format.Percent(Mastery.DoubleChance(99)) + " at 99)");
             how.Add("Action time", "−5% at mastery 25, 50 and 75; −20% at 99");
-            how.Add("Keep materials", "recipes only: from mastery 50, up to " + Format.Percent(Mastery.PreserveChance(99)) + " at 99");
+            how.Add("Keep materials", "recipes and chests: from mastery 50, up to " + Format.Percent(Mastery.PreserveChance(99)) + " at 99");
             how.Add("Foraging", "the junk chance shrinks to nothing at mastery " + GameRules.ForageCleanMastery);
-            how.Add("Pickpocketing", "+" + Format.Percent(GameRules.TheftChancePerMastery) + " success per level");
+            how.Add("Thieving", "+" + Format.Percent(GameRules.TheftChancePerMastery) + " success per level");
             how.Add("Mastery tree", "the medal next to a node's mastery shows every step");
             var ms = p.NewSection("Milestones");
             foreach (int m in Mastery.Milestones)
@@ -412,8 +412,9 @@ namespace Rovlem
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
             {
-                p.Summary = "A pickpocket target for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it.";
-                var t = p.NewSection("Pickpocketing");
+                p.Summary = "A " + TheftDef.Noun(n.Theft.Kind) + " for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it."
+                    + (n.Inputs.Count > 0 ? " Each attempt uses up a " + g.Content.ItemName(n.Inputs[0].ItemId) + ", caught or not." : "");
+                var t = p.NewSection("Thieving");
                 AddCurrent(t, "Current success chance", Format.Percent(TheftDef.Chance(n, ss.Level, m)), Format.Percent(TheftDef.Chance(n, n.LevelRequired, 1)));
                 t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
@@ -451,7 +452,7 @@ namespace Rovlem
                     st.Bank.Count(n.Seed) > 0 || g.PlotPlanted(n) ? ToneGood : ToneBad);
             }
             // Each output as "amount × name" with its chance per action (foraging: at your mastery, junk included).
-            var outs = p.NewSection(n.Theft != null ? "Loot (per successful pickpocket)" : "Gives");
+            var outs = p.NewSection(n.Theft != null ? TheftDef.LootHeading(n.Theft.Kind) : "Gives");
             foreach (var d in ForageDef.Loot(n, m))
             {
                 string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);

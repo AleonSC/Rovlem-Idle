@@ -186,4 +186,72 @@ static partial class Tests
         g.SellItem("berry_tea", 3);
         Check(g.State.TeaItemId == null, "selling the last tea clears the slot");
     }
+
+    /// <summary>The three ranks' jobs: Cutpurse pickpockets and chests, Thief adds break-ins, Gang Boss heists and the
+    /// top job of every kind. Every chest takes one lockpick that Smithing makes.</summary>
+    static void TheftKinds()
+    {
+        var sk = content.Skill("thieving");
+        Check(sk.Ranks[0].Name == "Cutpurse" && sk.Ranks[1].Name == "Thief" && sk.Ranks[2].Name == "Gang Boss", "Cutpurse, Thief, Gang Boss");
+        Check(sk.Ranks[1].WorkplaceId == "crowbar" && content.Node("smithing", "smith_crowbar") != null, "the Thief rank takes a smithed Crowbar");
+        var kinds = new[] { new HashSet<TheftKind>(), new HashSet<TheftKind>(), new HashSet<TheftKind>() };
+        foreach (var n in sk.Nodes)
+        {
+            kinds[n.Rank].Add(n.Theft.Kind);
+            Check(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + " is filed under its kind");
+            Check(n.Rank == (n.LevelRequired >= Ranks.MasterLevel ? Ranks.Master : n.LevelRequired >= Ranks.PractitionerLevel ? Ranks.Practitioner : 0), n.Id + ": rank follows its level");
+            if (n.Theft.Kind == TheftKind.Heist) Check(n.Rank == Ranks.Master, n.Id + ": heists are a Gang Boss's");
+            if (n.Theft.Kind == TheftKind.Chest)
+            {
+                string pick = n.Inputs[0].ItemId;
+                bool smithed = false;
+                foreach (var r in content.Skill("smithing").Nodes) if (r.Outputs[0].ItemId == pick) smithed = true;
+                Check(n.Inputs.Count == 1 && n.Inputs[0].Count == 1 && smithed && pick.StartsWith("lockpick", StringComparison.Ordinal), n.Id + ": one smithed lockpick per attempt");
+            }
+            else Check(n.Inputs.Count == 0, n.Id + ": only chests take inputs");
+        }
+        Check(kinds[0].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest }), "Cutpurse: pickpockets and chests");
+        Check(kinds[1].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest, TheftKind.BreakIn }), "Thief: break-ins too");
+        Check(kinds[2].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest, TheftKind.BreakIn, TheftKind.Heist }), "Gang Boss: heists and every other kind");
+
+        // A Thief at level 99 still can't rob the Knight: that takes the Gang Boss rank.
+        var g = NewGame();
+        g.DevSetLevel("thieving", 99);
+        g.State.Ranks["thieving"] = Ranks.Practitioner;
+        var knight = content.Node("thieving", "npc_knight");
+        Check(Ranks.NodeLock(content, g.State, knight) == "Requires Gang Boss rank", "knight needs Gang Boss: " + Ranks.NodeLock(content, g.State, knight));
+        Check(Ranks.NodeLock(content, g.State, content.Node("thieving", "breakin_jeweller")) == null, "a Thief can break in");
+        g.State.Ranks["thieving"] = Ranks.Master;
+        Check(Ranks.NodeLock(content, g.State, knight) == null, "a Gang Boss can");
+
+        // The scene and wiki speak of each kind in its own words.
+        Check(TheftDef.Phrase(TheftKind.Chest) == "pick the lock of the " && TheftDef.Noun(TheftKind.Heist) == "heist", "wording per kind");
+        var w = new Wiki(content);
+        string text = TipText(w.Page(w.Find(WikiKind.Node, "chest_farmhouse"), g));
+        Check(text.Contains("Loot (per chest opened)|") && text.Contains("Needs|Bronze Lockpick|1 per action"), "chest wiki: " + text);
+    }
+
+    /// <summary>A chest uses up one lockpick per attempt, caught or not, and stops when they run out.</summary>
+    static void ChestPicks()
+    {
+        foreach (bool caught in new[] { false, true })
+        {
+            var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = caught ? 0.999 : 0.1 });
+            g.DevSetLevel("thieving", 10);
+            g.State.Bank.Add("lockpicks", 3);
+            int tries = 0, fails = 0;
+            g.ActionCompleted += i => { tries++; if (i.Failed) fails++; };
+            string why;
+            Check(g.StartSkill("thieving", "chest_farmhouse", out why), "start: " + why);
+            g.Tick(3.0);
+            Check(tries == 1 && g.State.Bank.Count("lockpicks") == 2 && fails == (caught ? 1 : 0), (caught ? "caught" : "opened") + ": one pick gone");
+            for (int k = 0; k < 100 && g.CurrentAction != null; k++) g.Tick(1);
+            Check(tries == 3 && g.State.Bank.Count("lockpicks") == 0 && g.CurrentAction == null, (caught ? "caught" : "opened") + ": three picks, three tries, then it stops");
+            Check(caught ? g.State.Stats.Get(Stat.ItemGained(ItemIds.Coins)) == 0 : g.State.Coins >= 3 * 2, "loot only when opened");
+        }
+        var g2 = NewGame();
+        g2.DevSetLevel("thieving", 10);
+        string why2;
+        Check(!g2.StartSkill("thieving", "chest_farmhouse", out why2), "no lockpick, no start");
+    }
 }

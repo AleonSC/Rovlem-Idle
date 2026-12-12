@@ -334,6 +334,7 @@ item cloth
 item coal
 item coins
 item cotton
+item crowbar
 item crude_bow
 item crude_staff
 item diamond
@@ -409,6 +410,10 @@ item lamplighter_lantern
 item leather_body
 item leather_chaps
 item leather_coif
+item lockpick_duskite
+item lockpick_iron
+item lockpick_starsteel
+item lockpick_steel
 item lockpicks
 item log_elderwood
 item log_ironwood
@@ -588,6 +593,11 @@ monster wooden_dummy
 monster wraith
 monster wyvern
 node berry_bush
+node breakin_barracks
+node breakin_estate
+node breakin_jeweller
+node breakin_townhouse
+node breakin_warehouse
 node brew_berry_tea
 node brew_glowcap_brew
 node brew_mushroom_brew
@@ -595,6 +605,13 @@ node brew_nettle_tea
 node brew_starbloom_tonic
 node brew_sunfruit_tea
 node cabbage_patch
+node chest_farmhouse
+node chest_footlocker
+node chest_guardhouse
+node chest_noble_coffer
+node chest_royal_strongbox
+node chest_strongbox
+node chest_tackle_box
 node cliffside_nests
 node cook_anglerfish
 node cook_baked_potato
@@ -775,6 +792,9 @@ node fletch_bow_willow
 node fletch_bow_yew
 node fletch_crude_bow
 node glowcap_hollow
+node heist_bank_vault
+node heist_royal_treasury
+node heist_wizard_tower
 node henhouse
 node inscribe_air
 node inscribe_dust
@@ -799,6 +819,8 @@ node moonmelon_patch
 node mushroom_ring
 node nesting_hedge
 node npc_archmage
+node npc_banker
+node npc_courier
 node npc_farmer
 node npc_fisherman
 node npc_guard
@@ -847,6 +869,7 @@ node smith_bronze_platebody
 node smith_bronze_platelegs
 node smith_bronze_shield
 node smith_bronze_sword
+node smith_crowbar
 node smith_duskite_helmet
 node smith_duskite_platebody
 node smith_duskite_platelegs
@@ -858,6 +881,10 @@ node smith_iron_platelegs
 node smith_iron_shield
 node smith_iron_stove
 node smith_iron_sword
+node smith_lockpick_duskite
+node smith_lockpick_iron
+node smith_lockpick_starsteel
+node smith_lockpick_steel
 node smith_lockpicks
 node smith_mine_cart
 node smith_starsteel_helmet

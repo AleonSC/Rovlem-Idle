@@ -583,7 +583,7 @@ namespace Rovlem.Unity.UI
 
             if (new Stamp().Add(active == null).Add(stunned).Add(stunned && KnockedOut()).Add(node).Add(sessionLogs).Add(n).Changed(ref captionStamp))
             {
-                if (active == null) Ui.SetText(caption, "Click to " + phrase + node.Name);
+                if (active == null) Ui.SetText(caption, "Click to " + (node.Theft != null ? TheftDef.Phrase(node.Theft.Kind) : phrase) + node.Name);
                 else if (stunned) Ui.SetText(caption, node.Name + (KnockedOut() ? "  ·  knocked out!" : "  ·  stunned!"));
                 else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
                     (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
