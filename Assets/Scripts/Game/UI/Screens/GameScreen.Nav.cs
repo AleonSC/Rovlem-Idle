@@ -61,8 +61,8 @@ namespace Rovlem.Unity.UI
             public override void Refresh() { }
         }
 
-        /// <summary>The Skills sheet (portrait, a centred window of tiles) or the More sheet (a dropdown rising from
-        /// its tab), filled by <see cref="BuildSidebar"/>.</summary>
+        /// <summary>The Skills or More sheet (portrait): a dropdown of tiles rising from its tab, filled by
+        /// <see cref="BuildSidebar"/>.</summary>
         sealed class NavSheet : Window
         {
             public NavSheet(string title, string cls, bool dropUp = false) : base("settings", title, cls)
