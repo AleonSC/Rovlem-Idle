@@ -70,17 +70,19 @@
 .nav-tile .nav-level { min-height: 14px; }
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; }
 
-/* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
+/* ---- Skill panel: the foreman folds to one line (click the head); ranks fold sideways (Ui.SideFold) ---- */
 .fold-caret { margin-right: 6px; }
-.rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
+.foreman-bar.open .fold-caret { rotate: 90deg; }
+.foreman-col:hover .card-title { color: var(--gold-bright); }
 .rank-head { align-items: center; }
-.rank-head:hover .rank-summary, .foreman-col:hover .card-title { color: var(--gold-bright); }
 .rank-summary { flex-shrink: 1; color: var(--text-dim); }
 .rank-bar.ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
 .rank-bar.ready { border-color: var(--gold); }
-.rank-body { display: none; margin-top: 6px; }
-.rank-bar.open .rank-body { display: flex; }
-.rank-bar, .foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; flex-shrink: 0; }
+.rank-bar.ready > .side-fold-tab { background-color: var(--gold-dark); }
+.rank-bar.ready .side-fold-label, .rank-bar.ready .side-fold-caret { color: var(--on-gold-dark); }
+.rank-head { margin-bottom: 4px; }
+.rank-bar { margin-bottom: 8px; }
+.foreman-bar { padding: 6px 10px; margin-top: 0; margin-bottom: 8px; flex-shrink: 0; }
 .foreman-head { align-items: center; flex-grow: 1; flex-shrink: 1; }
 .foreman-bar.open .foreman-head { flex-grow: 0; }
 .work-scene { margin-bottom: 8px; }

@@ -142,10 +142,10 @@
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
 .portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }
 /* Fold heads, fold button, loot/needs heads and mastery bar: ~36 px tap targets (a miss starts or stops the action). */
-.portrait .rank-bar, .portrait .foreman-bar { padding-top: 0; padding-bottom: 0; }
-.portrait .rank-head, .portrait .foreman-bar .foreman-col { min-height: 36px; }
-.portrait .rank-bar.open, .portrait .foreman-bar.open { padding-bottom: 8px; }
-.portrait .about-tab { width: 36px; }
+.portrait .foreman-bar { padding-top: 0; padding-bottom: 0; }
+.portrait .foreman-bar .foreman-col { min-height: 36px; }
+.portrait .foreman-bar.open { padding-bottom: 8px; }
+.portrait .side-fold-tab { width: 36px; }
 /* Portrait header: About goes full width under the name and XP (the ranks scroll with the nodes). */
 .portrait .skill-header { flex-wrap: wrap; }
 .portrait .skill-header-main { width: 100%; }
@@ -285,7 +285,6 @@
 .foreman-node .level-badge { left: auto; top: auto; right: -2px; bottom: -2px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
 .foreman-home { flex-shrink: 0; margin-left: 6px; }
 /* Ranks: a skill's career on its page (RankBar, Ranks.cs): three steps, what the next needs, Claim. */
-.rank-bar { margin-top: 8px; padding: 8px 12px; }
 .rank-steps { align-items: center; flex-wrap: wrap; }
 .rank-arrow { color: var(--text-dim); font-size: 18px; margin: 0 6px; }
 .rank-step {

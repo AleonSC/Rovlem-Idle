@@ -179,17 +179,10 @@ namespace Rovlem.Unity.UI
         static VisualElement AboutBox(SkillDef skill, string hint)
         {
             var box = Ui.Div("about-box");
-            var tab = Ui.Div("about-tab");
-            tab.Add(Ui.Text("▸", "loot-caret", "about-caret"));
-            tab.Add(Ui.Text("ABOUT", "about-tab-label"));
-            HoverCard.Hint(tab, "About " + skill.Name);
-            box.Add(tab);
-            var body = Ui.Div("about-body");
-            body.Add(Ui.Text("About " + skill.Name, "about-title"));
+            var body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
+            body.Add(Ui.Text("About " + skill.Name, "side-fold-title"));
             body.Add(Ui.Text(skill.About ?? "", "about-text"));
             body.Add(Ui.Text(hint, "about-text", "about-hint"));
-            box.Add(body);
-            Ui.Fold(box, tab, "fold.about/" + skill.Id, true);
             return box;
         }
 

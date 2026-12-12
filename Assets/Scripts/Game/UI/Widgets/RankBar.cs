@@ -7,8 +7,8 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
     /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
-    /// button. Hidden for skills without ranks (combat). Folds to one line (rank, next, "Claim ready") that
-    /// opens on click; closed by default, the choice is saved.
+    /// button. Hidden for skills without ranks (combat). Folds sideways to a "MASTERY" tab (Ui.SideFold), lit gold
+    /// while a claim is ready; open by default, the choice is saved.
     /// </summary>
     public sealed class RankBar
     {
@@ -28,18 +28,16 @@ namespace Rovlem.Unity.UI
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
-            Root = Ui.Div("card", "rank-bar");
+            Root = Ui.Div("rank-bar");
             Available = skill.HasRanks;
             if (!Available) return;
 
-            // The folded line; click to open.
-            var head = Ui.Div("row", "fold-head", "rank-head");
-            head.Add(Ui.Text("▸", "loot-caret", "fold-caret"));
+            var body = Ui.SideFold(Root, "MASTERY", skill.Name + " mastery", "fold.ranks/" + skill.Id);
+            var head = Ui.Div("row", "rank-head");
+            head.Add(Ui.Text("Mastery", "side-fold-title"));
             summary = Ui.Text("", "small", "rank-summary");
             head.Add(summary);
-            Root.Add(head);
-            var body = Ui.Div("rank-body");
-            Ui.Fold(Root, head, "fold.ranks/" + skill.Id);
+            body.Add(head);
 
             var path = Ui.Div("row", "rank-steps");
             foreach (var r in skill.Ranks)
@@ -65,7 +63,6 @@ namespace Rovlem.Unity.UI
             claim = Ui.Btn("Claim", Claim, "btn-primary", "btn-small", "rank-claim");
             next.Add(claim);
             body.Add(next);
-            Root.Add(body);
         }
 
         public void Refresh()
