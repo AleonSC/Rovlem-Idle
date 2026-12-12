@@ -26,8 +26,8 @@ namespace Rovlem.Unity.UI
         readonly Label actionHint;
         readonly Bar actionBar;
         readonly Button stopButton;
-        readonly Label profileName;
-        readonly Label totalLevel;
+        Label profileName;
+        Label totalLevel;
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
@@ -66,7 +66,9 @@ namespace Rovlem.Unity.UI
         readonly DevPanel dev;
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
-        readonly VisualElement topbar, searchBox, topIcons, whoBox;
+        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox;
+        readonly VisualElement sidebarHead, sidebarExpand;
+        readonly Dictionary<string, VisualElement> profileEntries = new Dictionary<string, VisualElement>();
         readonly Label menuBadge;
         readonly MenuWindow menuWindow;
         readonly NavSheet skillsSheet, moreSheet;
@@ -102,6 +104,14 @@ namespace Rovlem.Unity.UI
             var brand = Ui.Div("topbar-brand"); // the "LEMROV." wordmark at 2x
             brand.Add(Ui.Div("topbar-wordmark"));
             top.Add(brand);
+            top.Add(Ui.Div("topbar-spacer"));
+
+            // Food and gear pickers left of the action box; daily tasks (badge = ready to claim) and stats graphs
+            // right of it. Each opens a window.
+            topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
+            TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
+            TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
+            top.Add(topIconsLeft);
 
             actionBox = Ui.Div("action-box");
             actionBox.RegisterCallback<ClickEvent>(e => ClickAction());
@@ -152,6 +162,17 @@ namespace Rovlem.Unity.UI
                 top.Add(chip);
             }
 
+            topIconsRight = Ui.Div("row", "top-icons", "top-icons-right");
+            dailyButton = TopIcon(topIconsRight, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
+            dailyBadge = Ui.Text("", "top-icon-badge");
+            dailyBadge.pickingMode = PickingMode.Ignore;
+            dailyButton.Add(dailyBadge);
+            TopIcon(topIconsRight, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
+            top.Add(topIconsRight);
+            rightSpacer = Ui.Div("topbar-spacer");
+            top.Add(rightSpacer);
+            menuIcons = Ui.Div("row", "menu-icons"); // portrait: both icon groups, in the ☰ menu
+
             // Portrait only (USS): opens the menu that holds the search, icons and profile buttons below.
             var menuButton = Ui.Div("top-icon", "menu-btn");
             for (int i = 0; i < 3; i++) menuButton.Add(Ui.Div("menu-btn-line"));
@@ -188,39 +209,31 @@ namespace Rovlem.Unity.UI
             searchBox.Add(topSearch);
             top.Add(searchBox);
 
-            // Food and gear pickers, daily tasks (badge = ready to claim) and stats graphs: each opens a window.
-            var icons = topIcons = Ui.Div("row", "top-icons");
-            TopIcon(icons, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
-            TopIcon(icons, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
-            dailyButton = TopIcon(icons, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
-            dailyBadge = Ui.Text("", "top-icon-badge");
-            dailyBadge.pickingMode = PickingMode.Ignore;
-            dailyButton.Add(dailyBadge);
-            TopIcon(icons, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
-            top.Add(icons);
-
-            var who = whoBox = Ui.Div("topbar-right");
-            var whoCol = Ui.Div("who");
-            profileName = Ui.Text("", "who-name");
-            totalLevel = Ui.Text("", "dim", "small");
-            whoCol.Add(profileName);
-            whoCol.Add(totalLevel);
-            who.Add(whoCol);
-            who.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
-            who.Add(Ui.Btn("Profiles", () =>
-            {
-                runner.UnloadProfile();
-                // Still here: the save failed. The runner lets a second press leave without saving.
-                if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
-            }, "btn-ghost", "btn-small"));
-            top.Add(who);
             Root.Add(top);
 
             // ---- Body ----
             var body = Ui.Div("body");
             sidebar = Ui.Div("sidebar");
+            sidebarHead = Ui.Div("sidebar-head");
+            profileBox = BuildProfileBox();
+            sidebarHead.Add(profileBox);
+            var collapse = Ui.Btn("", () => SetSidebarOpen(false), "btn-ghost", "sidebar-toggle", "sidebar-collapse");
+            var collapseIcon = Ui.Div("sidebar-toggle-icon");
+            Art.Set(collapseIcon, Art.Load("Ui", "chevron_left"));
+            collapse.Add(collapseIcon);
+            HoverCard.Hint(collapse, "Hide the sidebar");
+            sidebarHead.Add(collapse);
+            sidebar.Add(sidebarHead);
+            // Shown only while collapsed (USS): the thin rail's one button.
+            sidebarExpand = Ui.Btn("", () => SetSidebarOpen(true), "btn-ghost", "sidebar-toggle", "sidebar-expand");
+            var expandIcon = Ui.Div("sidebar-toggle-icon");
+            Art.Set(expandIcon, Art.Load("Ui", "chevron_right"));
+            sidebarExpand.Add(expandIcon);
+            HoverCard.Hint(sidebarExpand, "Show the sidebar");
+            sidebar.Add(sidebarExpand);
             carousel = new Carousel("nav-carousel");
             sidebar.Add(carousel);
+            sidebar.EnableInClassList("collapsed", !Settings.IsOpen(SidebarKey, true));
             content = Ui.Div("content");
             body.Add(sidebar);
             // Portrait only (USS). The body is column-reversed there, so this sits under the content.
@@ -260,6 +273,66 @@ namespace Rovlem.Unity.UI
             windowHost.Add(moreSheet.Root);
             dev = new DevPanel(toasts, () => carousel.DebugInfo);
             Root.Add(dev.Root);
+        }
+
+        const string SidebarKey = "sidebar";
+
+        void SetSidebarOpen(bool open)
+        {
+            Settings.SetOpen(SidebarKey, open);
+            sidebar.EnableInClassList("collapsed", !open);
+        }
+
+        /// <summary>Top of the sidebar: profile name and total level; clicking it folds open a menu with Appearance,
+        /// Settings, Save and Profiles. Portrait moves it into the ☰ menu, where the menu always shows.</summary>
+        VisualElement BuildProfileBox()
+        {
+            var box = Ui.Div("profile-box");
+            var head = Ui.Div("profile-head");
+            var col = Ui.Div("who");
+            profileName = Ui.Text("", "who-name");
+            totalLevel = Ui.Text("", "dim", "small");
+            col.Add(profileName);
+            col.Add(totalLevel);
+            head.Add(col);
+            var caret = Ui.Div("profile-caret");
+            Art.Set(caret, Art.Load("Ui", "chevron_down"));
+            head.Add(caret);
+            HoverCard.Hint(head, "Profile menu");
+            head.RegisterCallback<ClickEvent>(e => box.EnableInClassList("open", !box.ClassListContains("open")));
+            box.Add(head);
+
+            var menu = Ui.Div("profile-menu");
+            ProfileEntry(menu, AppearanceKey, "Appearance");
+            ProfileEntry(menu, SettingsKey, "Settings");
+            menu.Add(Ui.Div("profile-menu-rule"));
+            var row = Ui.Div("row", "profile-menu-btns");
+            row.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
+            row.Add(Ui.Btn("Profiles", () =>
+            {
+                runner.UnloadProfile();
+                // Still here: the save failed. The runner lets a second press leave without saving.
+                if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
+            }, "btn-ghost", "btn-small"));
+            menu.Add(row);
+            box.Add(menu);
+            return box;
+        }
+
+        void ProfileEntry(VisualElement menu, string key, string label)
+        {
+            var e = Ui.Div("profile-entry");
+            e.Add(Art.Sprite(Art.Skill(key.Substring(1)), Art.Px1, label, "profile-entry-icon"));
+            e.Add(Ui.Text(label, "profile-entry-label"));
+            e.RegisterCallback<ClickEvent>(ev =>
+            {
+                if (game == null) return;
+                profileBox.RemoveFromClassList("open");
+                menuWindow.Close();
+                Select(key);
+            });
+            profileEntries[key] = e;
+            menu.Add(e);
         }
 
         static VisualElement TopIcon(VisualElement row, Texture2D icon, string title, System.Action onClick)
@@ -380,16 +453,32 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Portrait moves the search, top icons and profile box into the ☰ menu; landscape puts them back
-        /// at the end of the top bar (where they were built).</summary>
+        /// where they were built (icons beside the action box, search at the end, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
         {
             portrait = on;
             if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; RefreshCoins(c); } // re-format, no pop
             foreach (var p in panels.Values) p.SetPortrait(on);
-            var host = on ? menuWindow.Content : topbar;
-            host.Add(searchBox);
-            host.Add(topIcons);
-            host.Add(whoBox);
+            if (on)
+            {
+                var menu = menuWindow.Content;
+                menu.Add(searchBox);
+                menuIcons.Add(topIconsLeft);
+                menuIcons.Add(topIconsRight);
+                menu.Add(menuIcons);
+                menu.Add(profileBox);
+            }
+            else
+            {
+                // Detach first: an index taken while they're still in the top bar is off by one.
+                topIconsLeft.RemoveFromHierarchy();
+                topIconsRight.RemoveFromHierarchy();
+                topbar.Insert(topbar.IndexOf(actionBox), topIconsLeft);
+                topbar.Insert(topbar.IndexOf(rightSpacer), topIconsRight);
+                topbar.Add(searchBox);
+                sidebarHead.Insert(0, profileBox);
+                menuIcons.RemoveFromHierarchy();
+            }
             if (!on) { menuWindow.Close(); skillsSheet.Close(); moreSheet.Close(); }
         }
 
