@@ -16,7 +16,7 @@ from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse,
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .outfits import OUTFITS, outfit, skill_gloves
-from .farming import FARM_PLOTS, SEEDS, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
+from .farming import FARM_PLOTS, SEEDS, plot_untilled, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
 
 SUBJECTS = {
@@ -339,6 +339,7 @@ SUBJECTS = {
     "starbread": ("Items", starbread()),
     "wheelbarrow": ("Items", wheelbarrow()),
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
+    "plot_untilled": ("Ui", plot_untilled()),  # an empty plot's card art (SkillPanel)
     "farming": ("Skills", icon_watering_can()),
     "pet_farming": ("Pets", pet_rabbit()),
     **{"farming_tool_%s" % m: ("Upgrades", tool_hoe(METALS[m])) for m in METALS},

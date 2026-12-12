@@ -22,6 +22,26 @@ def plot_empty():
             c.circle(x, 0.72, 0.025, hexc("#3a2616"))
     return draw
 
+def plot_untilled():
+    """An empty plot nothing is planted in (FarmScene, node cards): dry, pale, cracked soil, grey timber, weeds."""
+    s = hexc("#8a6a48")
+
+    def draw(c):
+        c.ellipse(0.04, 0.70, 0.96, 0.98, (0, 0, 0, 70))
+        c.poly([(0.08, 0.70), (0.92, 0.70), (0.96, 0.90), (0.04, 0.90)], shade(s, 0.7))
+        c.poly([(0.10, 0.64), (0.90, 0.64), (0.94, 0.84), (0.06, 0.84)], s)
+        for pts in ([(0.22, 0.68), (0.30, 0.74), (0.28, 0.80)], [(0.60, 0.67), (0.66, 0.72), (0.74, 0.71)], [(0.44, 0.76), (0.52, 0.80)]):
+            c.line(pts, shade(s, 0.65), 0.02)  # dry cracks
+        c.rect(0.06, 0.84, 0.94, 0.90, hexc("#6a5e52"))  # weathered timber
+        c.line([(0.06, 0.85), (0.94, 0.85)], hexc("#8a8072"), 0.015)
+        g = hexc("#9ac85a")
+        for x in (0.18, 0.80):  # weed tufts
+            c.line([(x, 0.70), (x - 0.06, 0.54)], g, 0.04)
+            c.line([(x, 0.70), (x + 0.01, 0.50)], shade(g, 1.2), 0.04)
+            c.line([(x, 0.70), (x + 0.07, 0.56)], g, 0.04)
+    return draw
+
+
 def plot_sprout():
     leaf = hexc("#7cc04a")
     def draw(c):

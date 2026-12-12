@@ -486,7 +486,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming (`FarmScene.cs`, instead of the work scene): every open plot in a row on farmland, growing through its
-    `_grow` frames and swaying ripe; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
+    `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
+    when you have its seed; a harvest walks you over to swing the hoe, and farmhands stand at their own plots. Empty
+    plot cards show the same bare soil (`Ui/plot_untilled`) with a big Plant button, or a red edge and where the seed drops.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
     are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their

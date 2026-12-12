@@ -542,13 +542,14 @@ FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patc
 
 
 def plot_clips(plot_id):
-    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying) and hit
-    (the crop pulled up: bits fly off and the bed is bare again)."""
+    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying), hit
+    (the crop pulled up: bits fly off and the bed is bare again) and untilled (1 frame: nothing planted)."""
     head = artgen.FARM_PLOTS[plot_id]
     stages = [render(artgen.plot_crop(head, k), STYLES["pixel"]) for k in range(4)]
     crop = hexc(FARM_CROPS[plot_id])
     clips = {"grow": [place(l) for l in stages],
-             "idle": [place(sway(stages[3], dx)) for dx in (0, 1, 0, -1)]}
+             "idle": [place(sway(stages[3], dx)) for dx in (0, 1, 0, -1)],
+             "untilled": [place(render(artgen.plot_untilled(), STYLES["pixel"]))]}
     hit = []
     for i in range(4):
         f = place(stages[3] if i == 0 else stages[0])

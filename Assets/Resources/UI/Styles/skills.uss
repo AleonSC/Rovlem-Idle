@@ -160,10 +160,23 @@
 .node-card.ripe { border-color: var(--good); }
 .node-card.ripe .node-status { color: var(--good); }
 .node-card.short .node-needs { border-color: var(--danger); }
-/* A plot with nothing planted (no seed in the bank): the status says NEEDS SEED in red. */
+/* A plot with nothing planted (SkillPanel.RefreshPlot): bare-soil art and a dimmed name. With the seed: a gold edge
+   and a big green Plant button over the bed. Without: a red edge, a greyed bed and NEEDS SEED. */
 .node-card.short .node-status { color: var(--danger); }
-/* Farm scene: an empty plot is bare soil, faded until a seed turns up. */
-.farm-plot.empty .scene-tree { opacity: 0.45; }
+.node-card.plot-empty { border-color: var(--gold-dark); background-color: var(--panel); }
+.node-card.plot-empty .node-title { color: var(--text-dim); }
+.node-card.plot-needseed { border-color: var(--danger); }
+.node-card.plot-needseed .node-sprite { opacity: 0.55; -unity-background-image-tint-color: var(--text-dim); }
+.plot-hint { font-size: 11px; color: var(--text-dim); margin-top: 4px; white-space: normal; }
+.node-card.plot-needseed .plot-hint { color: var(--danger-light); }
+.btn.plot-plant, .plot-plant {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    padding: 6px 16px; font-size: 14px; -unity-font-style: bold; border-radius: 5px; border-width: 1px;
+    background-color: var(--good); border-color: var(--good-wash); color: var(--on-tone);
+}
+.btn.plot-plant:hover, .plot-plant:hover { background-color: var(--good-bright); }
+/* Farm scene: an empty plot you have the seed for wears a green "+" (FarmScene.cs; the bed itself is the untilled clip). */
+.farm-plant-badge { position: absolute; left: 25px; bottom: 30px; width: 22px; height: 22px; }
 .node-art {
     height: 112px;
     background-color: var(--well);
@@ -270,7 +283,7 @@
 .node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
 .node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
 .node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
-.node-card.folded .mastery-bar { display: none; }
+.node-card.folded .mastery-bar, .node-card.folded .plot-plant, .node-card.folded .plot-hint { display: none; }
 
 .node-card .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;

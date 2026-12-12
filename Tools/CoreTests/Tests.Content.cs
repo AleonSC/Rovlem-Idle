@@ -135,6 +135,7 @@ static partial class Tests
                 var clips = new List<string> { "idle", "hit" };
                 if (sk.Depletes) clips.AddRange(new[] { "deplete", "empty", "respawn" });
                 if (n.Theft != null) clips.Add("alert");
+                if (n.Plot) clips.AddRange(new[] { "grow", "untilled" }); // FarmScene: growth stages, nothing planted
                 foreach (var clip in clips)
                     if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
             }
