@@ -7,7 +7,7 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, three groups: Skill upgrades (tools, know-how, thrift, surplus), Crew (workers, foreman, overtime) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, three groups: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman, overtime) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -389,8 +389,7 @@ namespace Rovlem.Unity.UI
                 foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == UpgradeKind.Tool) { firstTool = u; break; }
                 Strip("Tools", firstTool == null ? "" : "+" + Format.Percent(firstTool.Value) + " speed each, all stack", UpgradeKind.Tool);
                 Strip("Know-how", "+speed per level", UpgradeKind.Efficiency);
-                Strip("Thrift", "Chance to keep materials", UpgradeKind.Thrift);
-                Strip("Surplus", "Chance of double output", UpgradeKind.Surplus);
+                Strip("Yield", "Chance to keep materials or make double", UpgradeKind.Thrift, UpgradeKind.Surplus);
                 Group("Crew", "People who work " + skill.Name + " for you");
                 Strip("Workers", "Each works as fast as you", UpgradeKind.Worker);
                 Strip(skill.ForemanTitle, "Gathers while you're elsewhere", UpgradeKind.Foreman);
@@ -418,21 +417,27 @@ namespace Rovlem.Unity.UI
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
         }
 
-        void Strip(string title, string hint, UpgradeKind kind)
+        /// <summary>A section of every upgrade of the given kinds (in kind order). The first kind names its fold state.</summary>
+        void Strip(string title, string hint, params UpgradeKind[] kinds)
         {
             var list = new List<UpgradeDef>();
-            foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
+            foreach (var kind in kinds)
+                foreach (var u in game.Content.UpgradesForSkill(skillId)) if (u.Kind == kind) list.Add(u);
             if (list.Count == 0) return;
-            bool anyNew = false;
-            int owned = 0;
+            bool anyNew = false, allRepeatable = true;
+            int owned = 0, levels = 0, maxLevels = 0;
             foreach (var u in list)
             {
                 if (game.IsNewInShop(u.Id)) anyNew = true;
                 if (game.State.UpgradeLevel(u.Id) >= u.MaxLevel) owned++;
+                if (u.MaxLevel <= 1) allRepeatable = false;
+                levels += game.State.UpgradeLevel(u.Id);
+                maxLevels += u.MaxLevel;
             }
-            var sec = MakeSection(kind.ToString(), Art.Upgrade(list[0]), title, hint, anyNew);
-            Ui.SetText(sec.Progress, list.Count == 1 && list[0].MaxLevel > 1
-                ? "Lv " + game.State.UpgradeLevel(list[0].Id) + " / " + list[0].MaxLevel
+            var sec = MakeSection(kinds.Length == 1 ? kinds[0].ToString() : title, Art.Upgrade(list[0]), title, hint, anyNew);
+            // Repeatable upgrades (know-how; thrift + surplus) count levels; one-off tiers (tools, workers) count owned.
+            Ui.SetText(sec.Progress, allRepeatable
+                ? "Lv " + levels + " / " + maxLevels
                 : owned + " / " + list.Count);
             var track = Ui.Div("shop-strip-tiles");
             for (int i = 0; i < list.Count; i++)

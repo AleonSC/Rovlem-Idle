@@ -330,7 +330,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
   top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
-  (tools, know-how, thrift, surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
+  (tools, know-how, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
