@@ -23,7 +23,8 @@ namespace Rovlem
         /// <summary>Skills that sell a foreman: gathering skills with a node a foreman can work.</summary>
         public static bool ForemanSkill(SkillDef skill)
         {
-            if (skill == null || skill.Kind != SkillKind.Gathering) return false;
+            // Farming: a farm owner's hands work the plots (farmhands), not someone else's field.
+            if (skill == null || skill.Kind != SkillKind.Gathering || skill.HasPlots) return false;
             foreach (var n in skill.Nodes) if (ForemanCanWork(n)) return true;
             return false;
         }

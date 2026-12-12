@@ -4,9 +4,11 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>
-    /// Farming: a field of <see cref="GameRules.FarmPlotCount"/> plots (<see cref="GameState.FarmPlots"/>). The first
+    /// Farming: a career in three ranks. A Farmhand picks crops in other people's fields (plain gathering nodes). A
+    /// Farmer works a field of <see cref="GameRules.FarmPlotCount"/> plots (<see cref="GameState.FarmPlots"/>); a
+    /// Farm Owner opens the last of them (<see cref="GameRules.FarmPlotRanks"/>) and hires farmhands. The first plot
     /// is open; the rest are unlocked in order at a Farming level for coins (<see cref="UnlockPlot"/>). The skill's
-    /// nodes are crops (<see cref="NodeDef.Plot"/>): you choose which one to plant in an empty plot
+    /// plot nodes are crops (<see cref="NodeDef.Plot"/>): you choose which one to plant in an empty plot
     /// (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from the bank and needs the crop's
     /// Farming level. Seeds are loot (monsters, pickpockets, bird nests). A planted plot grows on its own, whatever
     /// you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>: mastery, tools and know-how make
@@ -42,12 +44,23 @@ namespace Rovlem
 
         public bool PlotUnlocked(int plot) { return InField(plot) && plot < State.FarmPlotsOpen; }
 
+        /// <summary>Null if your Farming rank works this plot (GameRules.FarmPlotRanks), else which rank it needs.</summary>
+        public string PlotRankLock(int plot)
+        {
+            var skill = FarmSkill;
+            if (!InField(plot) || skill == null || !skill.HasRanks) return null;
+            int need = Math.Min(GameRules.FarmPlotRanks[plot], skill.Ranks.Count - 1);
+            return Ranks.Of(State, skill.Id) >= need ? null : "Requires " + skill.Ranks[need].Name + " rank";
+        }
+
         /// <summary>Null if you can unlock the plot now (the next one, your level, the coins), else why not.</summary>
         public string CanUnlockPlot(int plot)
         {
             if (!InField(plot)) return "No such plot";
             if (PlotUnlocked(plot)) return "Already unlocked";
             if (plot != State.FarmPlotsOpen) return "Unlock the plots before it first";
+            var rank = PlotRankLock(plot);
+            if (rank != null) return rank;
             var skill = FarmSkill;
             int level = GameRules.FarmPlotLevels[plot];
             if (skill != null && State.Level(skill.Id) < level) return "Requires " + skill.Name + " level " + level;
@@ -144,6 +157,8 @@ namespace Rovlem
         {
             if (!PlotUnlocked(plot)) return "That plot is locked";
             if (PlotPlanted(plot)) return "Something is already growing there";
+            var rankLock = PlotRankLock(plot);
+            if (rankLock != null) return rankLock;
             var crop = FarmSkill != null && cropId != null ? FarmSkill.Node(cropId) : null;
             if (crop == null || !crop.Plot) return "That isn't a crop";
             var locked = Ranks.NodeLock(Content, State, crop);

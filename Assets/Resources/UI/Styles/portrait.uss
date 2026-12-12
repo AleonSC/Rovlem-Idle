@@ -60,6 +60,11 @@
 .portrait .sidebar { display: none; }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
+/* Farming's plots fill the column, one per row, with a taller bed and bigger seed chips to tap. */
+.portrait .plot-card { width: 100%; margin-right: 0; }
+.portrait .plot-art { height: 128px; }
+.portrait .plot-sprite { width: 128px; height: 128px; }
+.portrait .plot-seed { padding: 4px 8px 4px 4px; margin: 0 6px 6px 0; }
 /* Phones: a tapped card keeps :hover, so no lift there (the click pulse and unlock bounce still show). */
 .portrait .node-card:hover { scale: 1 1; translate: 0 0; }
 .portrait .node-card.pulse { scale: 0.97 0.97; }

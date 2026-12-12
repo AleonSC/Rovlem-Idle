@@ -222,7 +222,28 @@ namespace Rovlem.Save
                 [12] = BlankStaves,
                 // v13 -> v14: Farming's plots stop being one per crop and become a field of plots you plant crops in.
                 [13] = FarmField,
+                [14] = FarmerRank,
             };
+
+        /// <summary>v14 -> v15: Farming's field needs the Farmer rank now (a Farmhand picks crops instead). A save that
+        /// already worked its field (something planted, or a plot bought) keeps it: Farming starts at Farmer.</summary>
+        static void FarmerRank(Dictionary<string, object> d)
+        {
+            var farm = Json.GetObject(d, "farm");
+            if (farm == null) return;
+            bool worked = Json.GetInt(farm, "open") > 1;
+            var plots = Json.GetArray(farm, "plots");
+            if (plots != null)
+                foreach (var o in plots)
+                {
+                    var p = o as Dictionary<string, object>;
+                    if (p != null && Json.GetBool(p, "planted")) worked = true;
+                }
+            if (!worked) return;
+            var ranks = Json.GetObject(d, "ranks");
+            if (ranks == null) d["ranks"] = ranks = new Dictionary<string, object>();
+            if (Json.GetInt(ranks, "farming") < 1) ranks["farming"] = 1L;
+        }
 
         /// <summary>v13 -> v14: the old "plots" (crop node id → seconds grown, one plot per crop) become "farm": the
         /// crops that were growing fill the new field's plots in order and those plots open (at least one). A crop

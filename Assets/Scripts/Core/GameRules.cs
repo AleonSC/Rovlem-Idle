@@ -5,8 +5,10 @@ namespace Rovlem
     {
         /// <summary>Farming's plots (Game.Farm.cs). Each is unlocked in order at a Farming level for coins; the first is free.</summary>
         public const int FarmPlotCount = 5;
-        public static readonly int[] FarmPlotLevels = { 1, 1, 15, 30, 50 };
-        public static readonly long[] FarmPlotCosts = { 0, 500, 5000, 25000, 100000 };
+        public static readonly int[] FarmPlotLevels = { 40, 40, 50, 60, 70 };
+        public static readonly long[] FarmPlotCosts = { 0, 2000, 10000, 40000, 120000 };
+        /// <summary>Farming rank each plot needs (Ranks index): a Farmer works the first three, a Farm Owner all five.</summary>
+        public static readonly int[] FarmPlotRanks = { 1, 1, 1, 2, 2 };
 
         /// <summary>Most offline time that counts on load (hours).</summary>
         public const double OfflineCapHours = 24;

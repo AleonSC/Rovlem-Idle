@@ -841,6 +841,10 @@ node npc_merchant
 node npc_noble
 node npc_treasurer
 node onion_patch
+node pick_cabbages
+node pick_onions
+node pick_potatoes
+node pick_pumpkins
 node potato_patch
 node pumpkin_patch
 node quest_follow_feathers
@@ -849,6 +853,7 @@ node quest_slip_past
 node quest_stake_out
 node quest_wade_reeds
 node quest_ward_lantern
+node reap_wheat
 node rock_amethyst
 node rock_coal
 node rock_copper

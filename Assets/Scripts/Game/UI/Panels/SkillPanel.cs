@@ -27,6 +27,9 @@ namespace Rovlem.Unity.UI
         /// else <see cref="WorkScene"/>.</summary>
         readonly Panel scene;
         readonly bool sceneShown;
+        /// <summary>Farming below the Farmer rank: a farmhand picks in someone else's field (a WorkScene) in place of
+        /// the FarmScene, which shows once you have plots of your own. Null for other skills.</summary>
+        readonly WorkScene pickScene;
         readonly ForemanBar foreman;
         readonly RankBar ranks;
         readonly Label boostText;
@@ -88,7 +91,7 @@ namespace Rovlem.Unity.UI
                 : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
-                ? "Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again. Unlock more plots with coins as you level. Farmhands from the Shop each work a plot from the far end in, replanting its crop for you."
+                ? "Farmhand: pick crops in other people's fields (now and then you keep a seed). Farmer: a field of your own. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again. Farm Owner: open the last plots and hire farmhands from the Shop; each works a plot from the far end in, replanting its crop for you."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -124,6 +127,8 @@ namespace Rovlem.Unity.UI
                 sceneShown = farm.Available;
                 if (sceneShown) Root.Add(farm.Root);
                 scene = farm;
+                var pick = new WorkScene(game, skill);
+                if (pick.Available) { pickScene = pick; Root.Add(pick.Root); }
             }
             else if (skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt)
             {
@@ -275,6 +280,7 @@ namespace Rovlem.Unity.UI
         public override void SetPortrait(bool portrait)
         {
             scene.SetPortrait(portrait);
+            if (pickScene != null) pickScene.SetPortrait(portrait);
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);
@@ -293,6 +299,7 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted -= onCompleted;
             if (tree != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
             scene.Unbind();
+            if (pickScene != null) pickScene.Unbind();
         }
 
         VisualElement tree;
@@ -325,7 +332,19 @@ namespace Rovlem.Unity.UI
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
-            if (farmField != null) farmField.Refresh();
+            // Farming: a farmhand picks in someone else's field; a Farmer has a field of their own.
+            bool ownField = !skill.HasPlots || game.Rank(skill.Id) >= Ranks.Practitioner;
+            if (farmField != null)
+            {
+                Ui.Show(farmField.Root, ownField);
+                if (ownField) farmField.Refresh();
+            }
+            if (pickScene != null)
+            {
+                Ui.Show(pickScene.Root, !ownField);
+                if (sceneShown) Ui.Show(scene.Root, ownField);
+                if (!ownField) { try { pickScene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
+            }
             bool anyQuest = false;
             foreach (var c in questCards)
             {
@@ -337,7 +356,7 @@ namespace Rovlem.Unity.UI
             // Guarded one by one: a card that throws must not freeze the other cards and the scene's animations.
             foreach (var c in cards) { try { c.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
             foreach (var g in groups) { try { g.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
-            try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            if (ownField) { try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             // Cartography: only the picked tile's node shows under the map (none for sea or town).
             var map = scene as MapScene;
             if (map != null)

@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
