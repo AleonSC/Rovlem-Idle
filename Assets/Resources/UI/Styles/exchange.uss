@@ -71,7 +71,6 @@
 .nav-tile .bar-thin { width: 80%; margin-top: 3px; }
 
 /* ---- Skill panel: ranks and foreman fold to one line (click the head); portrait puts the hint in the About box ---- */
-.portrait .about-box { margin-bottom: 8px; }
 .fold-caret { margin-right: 6px; }
 .rank-bar.open .fold-caret, .foreman-bar.open .fold-caret { rotate: 90deg; }
 .rank-head { align-items: center; }

@@ -97,15 +97,31 @@
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
-/* Skill page "About" box: folds open on click. */
-.about-box { margin-bottom: 10px; border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel); }
-.about-head { padding: 6px 10px; align-items: center; }
-.about-head:hover { background-color: var(--panel-hover); }
-.about-caret { margin-right: 8px; }
-.about-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; }
-.about-text { display: none; padding: 0 12px 10px 28px; font-size: 13px; color: var(--text); white-space: normal; }
-.about-box.open .about-text { display: flex; }
-.about-box.open .about-caret { rotate: 90deg; }
+/* Skill page header: badge, name and a short XP bar on the left; ranks and About on the right. */
+.skill-header { align-items: stretch; }
+.skill-header-main { align-items: center; width: 34%; flex-shrink: 0; }
+.skill-header-side { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 12px; justify-content: flex-end; }
+.skill-header-side > .rank-bar { flex-grow: 3; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 10px 0 0; align-self: flex-start; }
+
+/* "About" box: a tab on its left edge folds it sideways to just the tab (caret points back out). */
+.about-box {
+    flex-direction: row; flex-shrink: 0; min-height: 72px; overflow: hidden;
+    border-width: 1px; border-color: var(--border); border-radius: 6px; background-color: var(--panel);
+}
+.about-box.open { flex-grow: 2; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.about-tab { width: 24px; flex-shrink: 0; align-items: center; padding-top: 6px; background-color: var(--panel-2); }
+.about-tab:hover { background-color: var(--panel-hover); }
+.about-box.open .about-tab { border-right-width: 1px; border-color: var(--border); }
+.about-caret { rotate: 180deg; }
+.about-box.open .about-caret { rotate: 0deg; }
+.about-tab-label {
+    position: absolute; left: 50%; top: 58%; translate: -50% -50%; rotate: 270deg;
+    font-size: 10px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; white-space: nowrap;
+}
+.about-body { display: none; flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 6px 10px; }
+.about-box.open .about-body { display: flex; }
+.about-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; margin-bottom: 2px; }
+.about-text { margin-top: 2px; font-size: 12px; color: var(--text); white-space: normal; }
 
 /* Folding group of node cards (smithing: one per metal) */
 .node-group { margin-bottom: 10px; }

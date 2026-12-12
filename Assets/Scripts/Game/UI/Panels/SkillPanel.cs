@@ -33,6 +33,8 @@ namespace Rovlem.Unity.UI
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         readonly Carousel nodeScroll;
+        /// <summary>Right of the XP bar in the header: the rank bar and the About box.</summary>
+        readonly VisualElement headerSide;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -43,8 +45,11 @@ namespace Rovlem.Unity.UI
             this.toasts = toasts;
             var color = Theme.Skill(skill.Id);
 
-            var header = Ui.Div("panel-header");
-            header.Add(HoverCard.Attach(Art.Badge(Art.Skill(skill.Id), skill.Name, color), WikiKind.Skill, skill.Id));
+            // Header: badge, name and XP on the left; ranks and About beside them on the right.
+            var header = Ui.Div("panel-header", "skill-header");
+            var main = Ui.Div("row", "skill-header-main");
+            header.Add(main);
+            main.Add(HoverCard.Attach(Art.Badge(Art.Skill(skill.Id), skill.Name, color), WikiKind.Skill, skill.Id));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
@@ -59,10 +64,12 @@ namespace Rovlem.Unity.UI
             etaText = Ui.Text("", "dim", "small", "hidden");
             HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
             col.Add(etaText);
-            header.Add(col);
+            main.Add(col);
             boostText = Ui.Text("", "boost-pill", "hidden");
             HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
-            if (game.Content.UpgradesForSkill(skill.Id).Count > 0) header.Add(boostText);
+            if (game.Content.UpgradesForSkill(skill.Id).Count > 0) main.Add(boostText);
+            headerSide = Ui.Div("skill-header-side");
+            header.Add(headerSide);
             Root.Add(header);
 
             bool style = CombatStyle.IsStyle(skill.Id);
@@ -78,10 +85,10 @@ namespace Rovlem.Unity.UI
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
 
-            Root.Add(AboutBox(skill, hint));
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
-            if (ranks.Available) Root.Add(ranks.Root);
+            if (ranks.Available) headerSide.Add(ranks.Root);
+            headerSide.Add(AboutBox(skill, hint));
 
             if (skill.HasPlots)
             {
@@ -167,18 +174,22 @@ namespace Rovlem.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and the panel's hint line).
-        /// Closed at first; the player's choice is saved.</summary>
+        /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
+        /// left edge folds it sideways down to the tab. Open at first; the player's choice is saved.</summary>
         static VisualElement AboutBox(SkillDef skill, string hint)
         {
             var box = Ui.Div("about-box");
-            var head = Ui.Div("row", "about-head");
-            head.Add(Ui.Text("▸", "loot-caret", "about-caret"));
-            head.Add(Ui.Text("About " + skill.Name, "about-title"));
-            box.Add(head);
-            box.Add(Ui.Text(skill.About ?? "", "about-text"));
-            box.Add(Ui.Text(hint, "about-text", "about-hint"));
-            Ui.Fold(box, head, "fold.about/" + skill.Id);
+            var tab = Ui.Div("about-tab");
+            tab.Add(Ui.Text("▸", "loot-caret", "about-caret"));
+            tab.Add(Ui.Text("ABOUT", "about-tab-label"));
+            HoverCard.Hint(tab, "About " + skill.Name);
+            box.Add(tab);
+            var body = Ui.Div("about-body");
+            body.Add(Ui.Text("About " + skill.Name, "about-title"));
+            body.Add(Ui.Text(skill.About ?? "", "about-text"));
+            body.Add(Ui.Text(hint, "about-text", "about-hint"));
+            box.Add(body);
+            Ui.Fold(box, tab, "fold.about/" + skill.Id, true);
             return box;
         }
 
@@ -195,9 +206,9 @@ namespace Rovlem.Unity.UI
                 var el = movable[i];
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
-                // Landscape order: header, about, ranks, scene, foreman, tea, list.
-                var before = el == ranks.Root && sceneShown ? scene.Root : nodeScroll;
-                Root.Insert(Root.IndexOf(before), el);
+                // Landscape: the ranks go back in the header, left of About; foreman and tea sit above the list.
+                if (el == ranks.Root) { headerSide.Insert(0, el); continue; }
+                Root.Insert(Root.IndexOf(nodeScroll), el);
             }
         }
 
