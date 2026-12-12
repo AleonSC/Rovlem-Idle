@@ -9,12 +9,12 @@
 }
 .topbar-brand { width: 198px; }
 .topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
-/* Centred between two spacers: food and gear left of the action box, daily and graphs right of it. */
-.topbar-spacer { flex-grow: 1; }
+/* Food, gear and appearance left of the action box, which fills the rest; daily, graphs and settings right of it.
+   Appearance and Settings open panels, lit (.selected) while shown. */
 .topbar .top-icons { margin-right: 0; }
 .top-icons-right { margin-left: 6px; }
 .action-box {
-    width: 520px; flex-shrink: 1; min-width: 0; flex-direction: row; align-items: center;
+    flex-grow: 1; flex-shrink: 1; min-width: 0; flex-direction: row; align-items: center;
     height: 46px; padding: 0 14px; margin: 0 10px 0 4px;
     background-color: var(--panel-2);
     border-width: 1px; border-color: var(--border); border-radius: 10px;
@@ -56,7 +56,7 @@
 .sidebar-expand { height: 30px; margin-left: 0; }
 .sidebar-toggle-icon { width: 8px; height: 12px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
 
-/* Profile (GameScreen.BuildProfileBox): name and total level; click to fold open Appearance, Settings, Save, Profiles. */
+/* Profile (GameScreen.BuildProfileBox): name and total level; click to fold open Save and Profiles. */
 .profile-box { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .profile-head {
     flex-direction: row; align-items: center; height: 42px; padding: 0 10px;
@@ -71,15 +71,6 @@
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
 }
 .profile-box.open > .profile-menu { display: flex; }
-.profile-entry {
-    flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 2px; border-radius: 6px;
-    border-left-width: 3px; border-color: rgba(0, 0, 0, 0);
-}
-.profile-entry:hover { background-color: var(--panel-hover); }
-.profile-entry.selected { background-color: var(--panel-3); border-left-color: var(--gold); }
-.profile-entry-icon { margin-right: 10px; }
-.profile-entry-label { font-size: 14px; }
-.profile-menu-rule { height: 1px; margin: 4px 0 6px 0; background-color: var(--border); }
 .profile-menu-btns { justify-content: space-between; }
 
 /* Carousel (Carousel.cs): every scrolling list. No scrollbar; wheel, drag or chevrons, stopping at the ends.
