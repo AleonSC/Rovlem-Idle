@@ -120,13 +120,8 @@
 .portrait .switch { width: 54px; height: 32px; border-radius: 16px; padding: 4px; }
 .portrait .switch-knob { width: 22px; height: 22px; border-radius: 11px; }
 .portrait .switch.on .switch-knob { translate: 22px 0; }
-.portrait .volume { height: 32px; }
-.portrait .volume-seg { width: 20px; margin-right: 5px; }
-/* Option rows (e.g. item pop-up position): the buttons go on their own line under the label. */
-.portrait .settings-row-choice { flex-wrap: wrap; }
-.portrait .settings-row-choice > .header-col { flex-basis: 100%; }
-.portrait .settings-choice { flex-basis: 100%; justify-content: flex-start; margin-top: 6px; }
-.portrait .settings-choice-btn { margin-left: 0; margin-right: 6px; }
+.portrait .set-row { min-height: 48px; }
+.portrait .volume-seg { width: 16px; margin-right: 4px; }
 /* Wiki search: the placeholder stops before Clear instead of running under it. */
 .portrait .wiki-placeholder { right: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Sort and file chips: phone-sized touch targets (the sideways strips grow to hold them). */
@@ -586,25 +581,54 @@
 .achievement-row .bar-thin { margin-top: 6px; }
 .achievement-right { align-items: flex-end; margin-left: 12px; min-width: 90px; }
 
-/* Settings */
-.settings-card { margin: 0 0 12px 0; }
-.settings-row { align-items: center; margin-top: 8px; }
-.settings-row .header-col { flex-grow: 1; }
-.settings-label { font-size: 15px; color: var(--text); }
-.settings-help { margin-top: 6px; }
+/* Settings (SettingsPanel): a compact list of grouped cards, one line per setting. */
+.set-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 14px 0 6px 12px; }
+.set-sec-row { flex-direction: row; align-items: center; justify-content: space-between; margin-right: 12px; }
+.set-card { padding: 0; overflow: hidden; }
+.set-card > * { border-top-width: 1px; border-color: var(--panel-3); }
+.set-card > .set-first { border-top-width: 0; }
+.set-row { flex-direction: row; align-items: center; min-height: 44px; padding: 0 14px; }
+.set-row:hover { background-color: var(--panel-3); }
+.set-label { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: var(--text); white-space: normal; }
+.set-hint-text { font-size: 12px; color: var(--text-dim); white-space: normal; }
+.set-hint { display: none; padding: 0 14px 10px 14px; margin-top: -4px; }
+.hint-open .set-hint { display: flex; }
+.set-meta { font-size: 12px; color: var(--text-dim); margin-right: 10px; }
+.set-chevron {
+    width: 8px; height: 8px; margin-right: 4px; rotate: -45deg;
+    border-right-width: 2px; border-bottom-width: 2px; border-color: var(--text-dim);
+}
+.set-fold.open .set-chevron { rotate: 45deg; }
+.set-danger .set-label { color: var(--danger-light); }
+.set-body { display: none; padding: 0 14px 12px 14px; }
+.set-fold.open .set-body { display: flex; }
+.set-actions { margin-top: 8px; align-items: center; }
+.set-actions .btn { margin-left: 0; margin-right: 6px; }
+.set-mute { flex-direction: row; align-items: center; margin-top: 8px; }
+.set-mute-label { font-size: 12px; color: var(--text-dim); margin-right: 8px; }
+.set-vol { min-height: 40px; }
+.set-vol-label { flex-grow: 0; width: 72px; }
+.set-foot { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin: 14px 0 20px 0; }
+/* Item pop-up corner: a little phone with a button in each corner. */
+.set-sub { flex-direction: row; align-items: center; padding: 0 14px 12px 28px; }
+.set-sub-label { flex-grow: 1; flex-shrink: 1; font-size: 12px; color: var(--text-dim); white-space: normal; }
+.set-phone { width: 52px; height: 74px; border-width: 2px; border-color: var(--border); border-radius: 8px; }
+.set-corner {
+    position: absolute; width: 16px; height: 12px; margin: 0; padding: 0;
+    border-width: 0; border-radius: 2px; background-color: var(--panel-3);
+}
+.set-corner:hover { background-color: var(--gold-dark); }
+.set-corner.on { background-color: var(--gold-bright); }
+.set-corner-tl { left: 4px; top: 4px; } .set-corner-tr { right: 4px; top: 4px; }
+.set-corner-bl { left: 4px; bottom: 4px; } .set-corner-br { right: 4px; bottom: 4px; }
 .settings-import { flex-grow: 1; margin-right: 6px; }
-.settings-row .btn-small { margin-left: 4px; }
 .settings-msg { margin-top: 6px; color: var(--good); }
-.settings-choice { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
-.settings-choice-btn { margin-left: 4px; margin-top: 2px; }
-.settings-choice-btn.selected { color: var(--gold-bright); border-color: var(--gold); background-color: var(--panel-3); }
 .error-log-list { margin-top: 4px; }
 .error-log-row {
     margin-top: 6px; padding: 6px 8px; border-radius: 4px;
     background-color: var(--panel-3); border-left-width: 3px; border-color: var(--danger-light);
 }
 .error-log-msg { white-space: normal; color: var(--text); }
-.switch-text { margin-right: 8px; color: var(--text-dim); width: 28px; -unity-text-align: middle-right; }
 .switch {
     width: 44px; height: 24px; border-radius: 12px; padding: 3px;
     background-color: var(--panel-3); border-width: 1px; border-color: var(--border);
@@ -616,7 +640,6 @@
 }
 .switch.on { background-color: var(--gold-dark); border-color: var(--gold); }
 .switch.on .switch-knob { translate: 20px 0; background-color: var(--gold-bright); }
-.settings-vol-label { width: 80px; }
 .volume { flex-grow: 1; align-items: flex-end; height: 28px; }
 .volume-seg {
     width: 14px; margin-right: 4px; border-radius: 2px;

@@ -237,6 +237,7 @@ namespace UnityEngine.UIElements
         public VisualElement this[int index] { get { return null; } }
         public void AddToClassList(string c) { }
         public void RemoveFromClassList(string c) { }
+        public void ToggleInClassList(string c) { }
         public void EnableInClassList(string c, bool on) { }
         public bool ClassListContains(string c) { return false; }
         public void SetEnabled(bool v) { }

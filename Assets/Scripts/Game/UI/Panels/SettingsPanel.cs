@@ -7,10 +7,10 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Settings: number format, sound (master / music / effects + mute), confirmation prompts, which toasts
-    /// show, save export/import, and the error log (copyable for bug reports). Everything except the save lives in <see cref="Settings"/> (PlayerPrefs),
-    /// so it's shared by every profile. Export copies a one-line code to the clipboard; import adds it as a
-    /// new profile and opens it.
+    /// Settings as a compact list: one line per setting in grouped cards (General, Pop-ups, Effects, Sound, Data).
+    /// Tapping a row toggles it and opens its one-line explanation. Data rows (import, error log) open in place.
+    /// Everything except the save lives in <see cref="Settings"/> (PlayerPrefs), so it's shared by every profile.
+    /// Export copies a one-line code to the clipboard; import adds it as a new profile and opens it.
     /// </summary>
     public sealed class SettingsPanel : Panel
     {
@@ -22,76 +22,90 @@ namespace Rovlem.Unity.UI
         /// <summary>A code taken by Paste. Long codes don't fit a text box, so the box only shows a preview of it.</summary>
         string pastedCode, pastedPreview;
         Action refreshAll = () => { };
-        readonly Label errorSummary;
+        readonly Label errorSummary, errorMeta;
         readonly VisualElement errorList;
         int errorVersion = -1;
         const int ErrorRowsShown = 5;
+        /// <summary>The row whose explanation is open (one at a time).</summary>
+        VisualElement openHint;
+        readonly System.Collections.Generic.List<VisualElement> cards = new System.Collections.Generic.List<VisualElement>();
 
         public SettingsPanel(GameRunner runner, Toasts toasts) : base("panel", "settings-panel")
         {
             this.runner = runner;
             this.toasts = toasts;
 
-            Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Shared by every profile on this device."));
+            Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Tap a setting to see what it does."));
 
             var scroll = new Carousel("panel-scroll");
             Root.Add(scroll);
 
-            var display = Card(scroll, "Display");
-            Switch(display, "Full numbers", "Show 12,345,678 instead of 12.3M.", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
-            Switch(display, "Level-up toasts", "Pop-ups for new skill levels.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
-            Switch(display, "Queue toasts", "Pop-ups when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
-            Switch(display, "See-through pop-ups", "Pop-ups are faded and clicks pass through them. Off: click or swipe one to dismiss it.",
-                () => Settings.SeeThroughPopups, v => Settings.SeeThroughPopups = v);
+            var general = Section(scroll, "General");
+            Switch(general, "Full numbers", "Show 12,345,678 instead of 12.3M.", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
             if (Device.IsPhone)
-                Switch(display, "Lock to portrait", "Keep the game upright. Turn off to let it turn with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
-            Switch(display, "Item pop-ups", "Small +N pop-ups in the corner for items you gain.", () => Settings.LootPopups, v => Settings.LootPopups = v);
-            Switch(display, "Xp pop-ups", "\"+7 xp\" rising over a skill's scene on each action.", () => Settings.XpPopups, v => Settings.XpPopups = v);
-            Switch(display, "Screen shake", "Critical hits shake the fight and freeze it for a moment.", () => Settings.ScreenShake, v => Settings.ScreenShake = v);
-            Switch(display, "Rare-find moments", "Pets and wish orbs stop the screen with a fanfare. Off: a toast.", () => Settings.RareMoments, v => Settings.RareMoments = v);
-            Switch(display, "Scene particles", "Wood chips, sparks, droplets and dust in skill scenes.", () => Settings.SceneParticles, v => Settings.SceneParticles = v);
-            Choice(display, "Item pop-up position (portrait)", "Where the item pop-ups appear in portrait. In landscape they sit in the Gains tray under the sidebar: unlock it to move it anywhere.", Settings.GainPopupCorners,
-                () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);
+                Switch(general, "Lock to portrait", "Keep the game upright. Off: it turns with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
+            Switch(general, "Confirm \"Sell all\"", "Click \"Sell all unlocked\" twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
 
-            var sound = Card(scroll, "Sound");
-            Switch(sound, "Mute everything", "Silences music and effects.", () => Settings.Muted, v => Settings.Muted = v);
+            var popups = Section(scroll, "Pop-ups");
+            Switch(popups, "Level-up toasts", "A toast for each new skill level.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
+            Switch(popups, "Queue toasts", "A toast when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
+            var items = Switch(popups, "Item pop-ups", "Small +N pop-ups for items you gain. In landscape they sit in the Gains tray under the sidebar: unlock it to move it.",
+                () => Settings.LootPopups, v => Settings.LootPopups = v);
+            CornerPicker(items);
+            Switch(popups, "Xp pop-ups", "\"+7 xp\" rising over a skill's scene on each action.", () => Settings.XpPopups, v => Settings.XpPopups = v);
+            Switch(popups, "See-through pop-ups", "Pop-ups are faded and clicks pass through them. Off: click or swipe one to dismiss it.",
+                () => Settings.SeeThroughPopups, v => Settings.SeeThroughPopups = v);
+
+            var effects = Section(scroll, "Effects");
+            Switch(effects, "Screen shake", "Critical hits shake the fight and freeze it for a moment.", () => Settings.ScreenShake, v => Settings.ScreenShake = v);
+            Switch(effects, "Rare-find moments", "Pets and wish orbs get a full-screen fanfare. Off: a toast.", () => Settings.RareMoments, v => Settings.RareMoments = v);
+            Switch(effects, "Scene particles", "Wood chips, sparks, droplets and dust in skill scenes.", () => Settings.SceneParticles, v => Settings.SceneParticles = v);
+
+            var soundHead = Ui.Div("set-sec-row");
+            soundHead.Add(Ui.Text("SOUND", "set-sec"));
+            var mute = Ui.Div("set-mute");
+            mute.Add(Ui.Text("Mute", "set-mute-label"));
+            mute.Add(Pill(() => Settings.Muted));
+            mute.RegisterCallback<ClickEvent>(e => { Settings.Muted = !Settings.Muted; refreshAll(); });
+            soundHead.Add(mute);
+            scroll.Add(soundHead);
+            var sound = Ui.Div("card", "set-card");
+            scroll.Add(sound);
+            cards.Add(sound);
             Volume(sound, "Master", () => Settings.MasterVolume, v => Settings.MasterVolume = v);
             Volume(sound, "Music", () => Settings.MusicVolume, v => Settings.MusicVolume = v);
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
 
-            var prompts = Card(scroll, "Confirmations");
-            Switch(prompts, "Ask before \"Sell all unlocked\"", "Click twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
+            var data = Section(scroll, "Data");
+            Link(data, "Copy save code", "", Export);
 
-            var save = Card(scroll, "Save");
-            save.Add(Ui.Text("Export copies this profile as one line of text (compressed). Keep it somewhere safe or move it to another device.", "dim", "small", "settings-help"));
-            var exportRow = Ui.Div("row", "settings-row");
-            exportRow.Add(Ui.Btn("Copy save code", Export, "btn-primary", "btn-small"));
-            save.Add(exportRow);
-            save.Add(Ui.Text("Import adds a pasted code as a new profile (it never overwrites one).", "dim", "small", "settings-help"));
-            var importRow = Ui.Div("row", "settings-row");
+            var import = Fold(data, "Import a save", "adds a profile");
+            import.Add(Ui.Text("Paste a save code. It's added as a new profile: it never overwrites one.", "set-hint-text"));
+            var importRow = Ui.Div("row", "set-actions");
             importField = new TextField { value = "" };
             importField.AddToClassList("settings-import");
             importRow.Add(importField);
             importRow.Add(Ui.Btn("Paste", Paste, "btn-ghost", "btn-small"));
             importRow.Add(Ui.Btn("Import", Import, "btn-secondary", "btn-small"));
-            save.Add(importRow);
+            import.Add(importRow);
             importMsg = Ui.Text("", "small", "settings-msg");
-            save.Add(importMsg);
+            import.Add(importMsg);
 
-            var errors = Card(scroll, "Error log");
-            errors.Add(Ui.Text("Errors the game ran into on this device. If something breaks, copy the log and send it to us.", "dim", "small", "settings-help"));
+            var errors = Fold(data, "Error log", "", out errorMeta);
+            errors.Add(Ui.Text("Errors the game ran into on this device. If something breaks, copy the log and send it to us.", "set-hint-text"));
             errorSummary = Ui.Text("", "small", "settings-msg");
             errors.Add(errorSummary);
             errorList = Ui.Div("error-log-list");
             errors.Add(errorList);
-            var errorRow = Ui.Div("row", "settings-row");
+            var errorRow = Ui.Div("row", "set-actions");
             errorRow.Add(Ui.Btn("Copy error log", CopyErrors, "btn-primary", "btn-small"));
             errorRow.Add(Ui.Btn("Clear", () => { ErrorLog.Clear(); toasts.Show("Error log cleared", "toast-info"); }, "btn-ghost", "btn-small"));
             errors.Add(errorRow);
 
-            var reset = Ui.Div("row", "settings-row");
-            reset.Add(Ui.Btn("Reset settings to default", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); }, "btn-ghost", "btn-small"));
-            scroll.Add(reset);
+            Link(data, "Reset settings", "", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); }).AddToClassList("set-danger");
+
+            scroll.Add(Ui.Text("Shared by every profile on this device.", "set-foot"));
+            foreach (var c in cards) if (c.childCount > 0) c[0].AddToClassList("set-first"); // no line above the first row
         }
 
         public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; Refresh(); }
@@ -101,6 +115,8 @@ namespace Rovlem.Unity.UI
             if (ErrorLog.Version == errorVersion) return;
             errorVersion = ErrorLog.Version;
             var list = ErrorLog.Snapshot();
+            Ui.SetText(errorMeta, list.Count == 0 ? "none" : Format.Whole(list.Count));
+            errorMeta.EnableInClassList("danger-text", list.Count > 0);
             Ui.SetText(errorSummary, list.Count == 0 ? "No errors recorded."
                 : list.Count == 1 ? "1 error recorded." : list.Count + " errors recorded" + (list.Count > ErrorRowsShown ? " (newest " + ErrorRowsShown + " shown)." : "."));
             errorSummary.EnableInClassList("danger-text", list.Count > 0);
@@ -124,68 +140,119 @@ namespace Rovlem.Unity.UI
             toasts.Show(ErrorLog.Count == 0 ? "Copied (no errors recorded)" : "Error log copied to the clipboard", "toast-info");
         }
 
-        static VisualElement Card(VisualElement parent, string title)
+        /// <summary>A gold section title and the card under it.</summary>
+        VisualElement Section(VisualElement parent, string title)
         {
-            var card = Ui.Div("card", "settings-card");
-            card.Add(Ui.Text(title.ToUpperInvariant(), "modal-section"));
+            parent.Add(Ui.Text(title.ToUpperInvariant(), "set-sec"));
+            var card = Ui.Div("card", "set-card");
             parent.Add(card);
+            cards.Add(card);
             return card;
         }
 
-        /// <summary>A row with a label, a hint and an On/Off pill.</summary>
-        void Switch(VisualElement card, string label, string hint, Func<bool> get, Action<bool> set)
+        /// <summary>An On/Off pill that follows <paramref name="get"/>.</summary>
+        VisualElement Pill(Func<bool> get)
         {
-            var row = Ui.Div("row", "settings-row");
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(label, "settings-label"));
-            col.Add(Ui.Text(hint, "dim", "small"));
-            row.Add(col);
             var pill = Ui.Div("switch");
-            var knob = Ui.Div("switch-knob");
-            pill.Add(knob);
-            var state = Ui.Text("", "switch-text");
-            row.Add(state);
-            row.Add(pill);
-            Action show = () =>
-            {
-                bool on = get();
-                pill.EnableInClassList("on", on);
-                Ui.SetText(state, on ? "On" : "Off");
-            };
-            row.RegisterCallback<ClickEvent>(e => { set(!get()); refreshAll(); }); // the whole row toggles (easy to tap)
+            pill.Add(Ui.Div("switch-knob"));
+            Action show = () => pill.EnableInClassList("on", get());
             refreshAll += show;
             show();
-            card.Add(row);
+            return pill;
         }
 
-        /// <summary>A row with a label, a hint and one button per option; the chosen one is lit.</summary>
-        void Choice(VisualElement card, string label, string hint, string[] options, Func<int> get, Action<int> set)
+        /// <summary>One line: a label and a pill. Tapping toggles it and opens its explanation underneath.
+        /// Returns the item, so extra controls can go under it.</summary>
+        VisualElement Switch(VisualElement card, string label, string hint, Func<bool> get, Action<bool> set)
         {
-            var row = Ui.Div("row", "settings-row", "settings-row-choice");
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(label, "settings-label"));
-            col.Add(Ui.Text(hint, "dim", "small"));
-            row.Add(col);
-            var group = Ui.Div("settings-choice");
-            var btns = new Button[options.Length];
-            for (int i = 0; i < options.Length; i++)
+            var item = Ui.Div("set-item");
+            var row = Ui.Div("set-row");
+            row.Add(Ui.Text(label, "set-label"));
+            row.Add(Pill(get));
+            item.Add(row);
+            item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
+            row.RegisterCallback<ClickEvent>(e => { set(!get()); OpenHint(item); refreshAll(); }); // the whole row toggles (easy to tap)
+            card.Add(item);
+            return item;
+        }
+
+        void OpenHint(VisualElement item)
+        {
+            if (openHint != null && openHint != item) openHint.RemoveFromClassList("hint-open");
+            openHint = item;
+            item.AddToClassList("hint-open");
+        }
+
+        /// <summary>The portrait item pop-up corner: a little phone with a button in each corner. Shown while item
+        /// pop-ups are on.</summary>
+        void CornerPicker(VisualElement item)
+        {
+            var sub = Ui.Div("set-sub");
+            var name = Ui.Text("", "set-sub-label");
+            sub.Add(name);
+            var phone = Ui.Div("set-phone");
+            string[] cls = { "set-corner-bl", "set-corner-br", "set-corner-tl", "set-corner-tr" }; // as Settings.GainPopupCorners
+            var btns = new Button[cls.Length];
+            for (int i = 0; i < cls.Length; i++)
             {
                 int n = i;
-                btns[i] = Ui.Btn(options[i], () => { set(n); refreshAll(); }, "btn-ghost", "btn-small", "settings-choice-btn");
-                group.Add(btns[i]);
+                btns[i] = Ui.Btn("", () => { Settings.GainPopupCorner = n; refreshAll(); }, "set-corner", cls[i]);
+                HoverCard.Hint(btns[i], Settings.GainPopupCorners[i]);
+                phone.Add(btns[i]);
             }
-            row.Add(group);
-            Action show = () => { int v = get(); for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == v); };
+            sub.Add(phone);
+            item.Add(sub);
+            Action show = () =>
+            {
+                int v = Settings.GainPopupCorner;
+                for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("on", i == v);
+                Ui.SetText(name, "Position in portrait: " + Settings.GainPopupCorners[v]);
+                Ui.Show(sub, Settings.LootPopups);
+            };
             refreshAll += show;
             show();
+        }
+
+        /// <summary>A row that does something when tapped: label, dim note, chevron.</summary>
+        VisualElement Link(VisualElement card, string label, string meta, Action onClick)
+        {
+            Label m;
+            var row = LinkRow(label, meta, out m);
+            row.RegisterCallback<ClickEvent>(e => onClick());
             card.Add(row);
+            return row;
+        }
+
+        static VisualElement LinkRow(string label, string meta, out Label metaLabel)
+        {
+            var row = Ui.Div("set-row", "set-link");
+            row.Add(Ui.Text(label, "set-label"));
+            metaLabel = Ui.Text(meta, "set-meta");
+            row.Add(metaLabel);
+            row.Add(Ui.Div("set-chevron"));
+            return row;
+        }
+
+        VisualElement Fold(VisualElement card, string label, string meta) { Label m; return Fold(card, label, meta, out m); }
+
+        /// <summary>A link row that opens a body underneath (tap again to close). Returns the body.</summary>
+        VisualElement Fold(VisualElement card, string label, string meta, out Label metaLabel)
+        {
+            var item = Ui.Div("set-item", "set-fold");
+            var row = LinkRow(label, meta, out metaLabel);
+            var body = Ui.Div("set-body");
+            row.RegisterCallback<ClickEvent>(e => item.ToggleInClassList("open"));
+            item.Add(row);
+            item.Add(body);
+            card.Add(item);
+            return body;
         }
 
         /// <summary>A row of 10 clickable bars (click the first lit bar again to go to 0).</summary>
         void Volume(VisualElement card, string label, Func<float> get, Action<float> set)
         {
-            var row = Ui.Div("row", "settings-row");
-            row.Add(Ui.Text(label, "settings-label", "settings-vol-label"));
+            var row = Ui.Div("set-row", "set-vol");
+            row.Add(Ui.Text(label, "set-label", "set-vol-label"));
             var bars = Ui.Div("row", "volume");
             var pct = Ui.Text("", "dim", "small", "volume-pct");
             var segs = new VisualElement[Segments];
