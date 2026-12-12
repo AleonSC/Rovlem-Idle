@@ -459,7 +459,8 @@
 .wiki-kind { font-size: 9px; letter-spacing: 1px; color: var(--gold); -unity-font-style: bold; }
 .wiki-page-card { flex-grow: 1; margin-bottom: 20px; }
 .wiki-back { align-self: flex-start; margin-bottom: 6px; }
-.wiki-page-head { align-items: center; margin-bottom: 8px; }
+.wiki-close { position: absolute; top: 8px; right: 8px; }
+.wiki-page-head { align-items: center; margin-bottom: 8px; padding-right: 36px; }
 .wiki-page-head .header-col { margin-left: 12px; }
 .wiki-summary { white-space: normal; color: var(--text); margin: 4px 0 6px 0; font-size: 14px; }
 .wiki-section {
