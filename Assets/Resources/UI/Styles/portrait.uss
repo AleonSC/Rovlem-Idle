@@ -232,6 +232,15 @@
 /* Upgrades: one collapsible section per group (ShopPanel.MakeSection): a big header, then the tiles or card body.
    The selected tile's details sit in the column on the right. */
 .shop-section { padding: 0; margin-bottom: 10px; overflow: hidden; }
+/* Groups of sections (ShopPanel.Group): Skill upgrades, Crew, Gear. A gold heading with a rule under it. */
+.shop-group { margin-top: 6px; margin-bottom: 8px; }
+.shop-group-head {
+    align-items: flex-end; padding: 0 2px 6px 2px; margin-bottom: 10px;
+    border-bottom-width: 2px; border-color: var(--gold-dark);
+}
+.shop-group-title { font-size: 18px; -unity-font-style: bold; color: var(--gold); }
+.shop-group-hint { margin-left: 10px; margin-bottom: 2px; flex-shrink: 1; white-space: normal; }
+.portrait .shop-group-title { font-size: 16px; }
 .shop-section-head { flex-direction: row; align-items: center; padding: 12px 16px; background-color: var(--panel); }
 .shop-section-head:hover { background-color: var(--panel-hover); }
 .shop-section.open > .shop-section-head { background-color: var(--panel-3); border-bottom-width: 1px; border-color: var(--border); }
