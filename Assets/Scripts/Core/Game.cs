@@ -24,6 +24,8 @@ namespace Rovlem
         public bool Junk;
         /// <summary>Farming: a hired farmhand harvested this plot (not you).</summary>
         public bool Farmhand;
+        /// <summary>Farming: which plot (index in field order) was harvested; -1 for other actions.</summary>
+        public int Plot = -1;
         /// <summary>Cartography: the map tile this action surveyed (Cartography.NoTile when patrolling charted land).</summary>
         public int SurveyedTile = Cartography.NoTile;
         /// <summary>Cartography: the point of interest this action explored on (else null), and whether that finished it.</summary>

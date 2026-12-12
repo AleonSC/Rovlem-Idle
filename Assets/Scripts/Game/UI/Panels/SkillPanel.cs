@@ -33,6 +33,7 @@ namespace Rovlem.Unity.UI
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
         readonly FoodBox teaBox;
+        readonly FarmField farmField; // Farming only: the plots
         readonly Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         readonly VisualElement nodeArea;
@@ -87,7 +88,7 @@ namespace Rovlem.Unity.UI
                 : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
-                ? "Plant each plot with its seed (Plant, or click the empty plot): seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Click a ripe plot to harvest it, then plant it again. Farmhands from the Shop each work a plot, from the far end in, planting and harvesting it for you."
+                ? "Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again. Unlock more plots with coins as you level. Farmhands from the Shop each work a plot from the far end in, replanting its crop for you."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -150,6 +151,12 @@ namespace Rovlem.Unity.UI
             }
 
             var scroll = nodeScroll = new Carousel("panel-scroll");
+            // Farming: the field of plots above the crops (choose a seed per plot, harvest, unlock more).
+            if (skill.HasPlots)
+            {
+                farmField = new FarmField(game, skill, toasts);
+                scroll.Add(farmField.Root);
+            }
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
             {
@@ -318,6 +325,7 @@ namespace Rovlem.Unity.UI
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
+            if (farmField != null) farmField.Refresh();
             bool anyQuest = false;
             foreach (var c in questCards)
             {
@@ -366,14 +374,21 @@ namespace Rovlem.Unity.UI
             return sum;
         }
 
+        /// <summary>A crop card's click or Plant: its seed in the first empty plot of the field.</summary>
+        bool PlantInFirstEmpty(NodeDef crop, out string reason)
+        {
+            int plot = game.FirstEmptyPlot();
+            if (plot < 0) { reason = "No empty plot: harvest one, or unlock another"; return false; }
+            return game.Plant(plot, crop.Id, out reason);
+        }
+
         void OnCardClicked(NodeCard card)
         {
             var n = card.Node;
             string reason;
-            if (n.Plot) // plots: a click plants an empty one and harvests a ripe one (Game.Farm.cs)
+            if (n.Plot) // a crop: a click plants it in the first empty plot (Game.Farm.cs)
             {
-                bool ok = game.PlotNeedsSeed(n) ? game.Plant(skill.Id, n.Id, out reason) : game.Harvest(skill.Id, n.Id, out reason);
-                if (!ok) toasts.Show(reason, "toast-danger");
+                if (!PlantInFirstEmpty(n, out reason)) toasts.Show(reason, "toast-danger");
                 return;
             }
             var sa = game.CurrentAction as SkillAction;
@@ -472,10 +487,9 @@ namespace Rovlem.Unity.UI
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
             readonly Label lockText;
             readonly VisualElement sprite;
-            readonly Button plantBtn; // plots only: shown while the plot is empty and you have its seed
-            readonly Label plotHint; // plots only: "Empty · plant a seed…" or where the missing seed drops
-            readonly UnityEngine.Texture2D ripeArt, untilledArt; // plots only: the card art swaps to bare soil while empty
-            readonly string seedSources; // plots only: "Chicken, Farmer, Bird Nest"
+            readonly Button plantBtn; // crops only: shown while a plot is empty and you could plant this
+            readonly Label plotHint; // crops only: where the seed drops, while you have none
+            readonly string seedSources; // crops only: "Chicken, Farmer, Bird Nest"
             readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
             readonly string foldKey;
@@ -514,25 +528,20 @@ namespace Rovlem.Unity.UI
                 if (quest == null && !node.Plot) art.Add(qBtn); // a quest step finishes on its own, a plot grows on its own: no queue
                 if (node.Plot)
                 {
-                    // Plot: a big Plant button over the empty bed (one seed from the bank).
-                    plantBtn = Ui.Btn("+ Plant", null, "plot-plant");
+                    // Crop: "+ Plant" puts its seed in the first empty plot (shown while one is empty and you could).
+                    plantBtn = Ui.Btn("+ Plant", null, "btn-small", "queue-add", "crop-plant");
                     plantBtn.RegisterCallback<ClickEvent>(e =>
                     {
                         e.StopPropagation();
                         string why;
-                        if (!panel.game.Plant(node.SkillId, node.Id, out why)) panel.toasts.Show(why, "toast-danger");
+                        if (!panel.PlantInFirstEmpty(node, out why)) panel.toasts.Show(why, "toast-danger");
                     });
-                    HoverCard.Hint(plantBtn, "Plant a " + panel.game.Content.ItemName(node.Seed) + " from your bank");
+                    HoverCard.Hint(plantBtn, "Plant a " + panel.game.Content.ItemName(node.Seed) + " in your first empty plot");
                     Ui.Show(plantBtn, false);
                     art.Add(plantBtn);
                     plotHint = Ui.Text("", "plot-hint");
                     Ui.Show(plotHint, false);
-                    ripeArt = Art.Node(node);
-                    untilledArt = Art.Load("Ui", "plot_untilled");
-                    var names = new List<string>();
-                    foreach (var src in Completion.Sources(panel.game.Content, node.Seed))
-                        if (names.Count < 3) names.Add(src.Substring(src.IndexOf(": ", StringComparison.Ordinal) + 2));
-                    seedSources = string.Join(", ", names.ToArray());
+                    seedSources = FarmField.SeedSources(panel.game.Content, node);
                 }
                 timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
@@ -778,33 +787,23 @@ namespace Rovlem.Unity.UI
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
             }
 
-            /// <summary>A farming plot (Game.Farm.cs): the timer fills as it grows; "RIPE", "FARMHAND" or the time left. Empty: see below.</summary>
+            /// <summary>A crop (Game.Farm.cs): how many plots grow it; "+ Plant" while a plot is empty and you could plant
+            /// it; without a seed, a red Needs box and where the seed drops. The field itself is <see cref="FarmField"/>.</summary>
             void RefreshPlot(SkillState ss, bool statsChanged, bool locked)
             {
                 var game = panel.game;
-                bool ripe = !locked && game.PlotRipe(Node);
-                bool hand = !locked && game.FarmhandAt(Node) >= 0;
-                bool empty = !locked && game.PlotNeedsSeed(Node);
+                bool seeds = game.State.Bank.Has(Node.Seed);
+                int growing = locked ? 0 : game.CropsGrowing(Node);
                 Root.EnableInClassList("locked", locked);
-                bool seeds = empty && game.State.Bank.Has(Node.Seed);
-                // Empty: bare soil instead of the crop, no timer, a big Plant button (gold edge) or, without the seed,
-                // a red edge and where the seed drops (skills.uss .plot-empty / .plot-needseed).
-                Root.EnableInClassList("plot-empty", empty);
-                Root.EnableInClassList("plot-needseed", empty && !seeds);
-                Root.EnableInClassList("short", empty && !seeds);
-                Art.Set(sprite, empty ? untilledArt : ripeArt);
-                Ui.Show(plantBtn, seeds && !hand);
-                Ui.Show(timer, !empty);
-                Ui.Show(plotHint, empty);
-                if (empty) Ui.SetText(plotHint, seeds ? "Empty · plant a seed to start it growing"
-                    : "No " + game.Content.ItemName(Node.Seed) + " · drops from " + seedSources);
-                Root.EnableInClassList("ripe", ripe && !hand);
-                Root.EnableInClassList("foreman", hand);
+                Root.EnableInClassList("short", !locked && !seeds);
+                Root.EnableInClassList("active", growing > 0);
                 Ui.Show(lockText, locked);
-                timer.Set(locked ? 0 : game.PlotProgress01(Node));
-                long secs = locked ? -1 : empty ? (seeds ? -5 : -4) : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
-                if (new Stamp().Add(secs).Changed(ref statusStamp))
-                    Ui.SetText(status, secs == -1 ? "" : secs == -5 ? "" : secs == -4 ? "NEEDS SEED" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
+                Ui.Show(plantBtn, !locked && seeds && game.FirstEmptyPlot() >= 0);
+                Ui.Show(plotHint, !locked && !seeds);
+                if (!locked && !seeds) Ui.SetText(plotHint, "No " + game.Content.ItemName(Node.Seed) + " · drops from " + seedSources);
+                timer.Set(0);
+                if (new Stamp().Add(growing).Changed(ref statusStamp))
+                    Ui.SetText(status, growing == 0 ? "" : growing == 1 ? "GROWING" : "GROWING ×" + growing);
                 RefreshMastery(ss, statsChanged);
                 RefreshHave();
             }

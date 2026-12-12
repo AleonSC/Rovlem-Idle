@@ -41,7 +41,7 @@ namespace Rovlem.Unity.UI
             search = new TextField { value = "" };
             search.AddToClassList("wiki-search-field");
             box.Add(search);
-            placeholder = Ui.Text("Type anything: copper, bronze bar, goblin, pets, axe...", "wiki-placeholder");
+            placeholder = Ui.Text("Try: copper, goblin, pets...", "wiki-placeholder");
             placeholder.pickingMode = PickingMode.Ignore;
             box.Add(placeholder);
             box.Add(Ui.Btn("Clear", () => SetQuery(""), "btn-ghost", "btn-small"));
@@ -60,6 +60,7 @@ namespace Rovlem.Unity.UI
             var right = Ui.Div("card", "wiki-page-card");
             back = Ui.Btn("‹ Back", GoBack, "btn-ghost", "btn-small", "wiki-back");
             right.Add(back);
+            right.Add(Ui.CloseBtn(ClosePage, "Close page", "wiki-close"));
             pageScroll = new Carousel("panel-scroll");
             page = Ui.Div("wiki-page");
             pageScroll.Add(page);
@@ -143,6 +144,15 @@ namespace Rovlem.Unity.UI
             current = history[history.Count - 1];
             history.RemoveAt(history.Count - 1);
             pageScroll.ScrollToStart();
+            BuildPage();
+        }
+
+        /// <summary>Close the page so the results list gets the whole panel (portrait hides the empty page card).</summary>
+        void ClosePage()
+        {
+            current = null;
+            history.Clear();
+            foreach (var r in results.Children()) r.EnableInClassList("selected", false);
             BuildPage();
         }
 

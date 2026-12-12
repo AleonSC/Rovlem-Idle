@@ -23,7 +23,7 @@ def plot_empty():
     return draw
 
 def plot_untilled():
-    """An empty plot nothing is planted in (FarmScene, node cards): dry, pale, cracked soil, grey timber, weeds."""
+    """An empty plot nothing is planted in (FarmScene, FarmField cards): dry, pale, cracked soil, grey timber, weeds."""
     s = hexc("#8a6a48")
 
     def draw(c):

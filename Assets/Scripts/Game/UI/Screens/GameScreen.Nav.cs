@@ -13,6 +13,7 @@ namespace Rovlem.Unity.UI
         {
             public string Key;
             public string SkillId;
+            public string Label;
             public VisualElement Root;
             public Label Level;
             /// <summary>Skills only.</summary>
@@ -153,6 +154,16 @@ namespace Rovlem.Unity.UI
             // Appearance and Settings are in the ☰ menu instead.
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
+            UpdateNavHints();
+        }
+
+        /// <summary>Collapsed, the sidebar shows only icons: entries without a wiki card (Bank, Shop...) get their
+        /// name as a hint. Open, the label is visible, so no hint.</summary>
+        void UpdateNavHints()
+        {
+            bool collapsed = sidebar.ClassListContains("collapsed");
+            foreach (var n in navByKey.Values)
+                if (n.SkillId == null) HoverCard.Hint(n.Root, collapsed ? n.Label : null);
         }
 
         /// <summary>A More tile that opens a window (Food, Gear) instead of a panel.</summary>
@@ -230,7 +241,7 @@ namespace Rovlem.Unity.UI
 
         void AddNav(VisualElement list, string key, string skillId, string label)
         {
-            var item = new NavItem { Key = key, SkillId = skillId, Root = Ui.Div("nav-item"), Level = Ui.Text("", "nav-level") };
+            var item = new NavItem { Key = key, SkillId = skillId, Label = label, Root = Ui.Div("nav-item"), Level = Ui.Text("", "nav-level") };
             navByKey[key] = item;
             navItems.Add(item);
             var col = Ui.Div("nav-col");
