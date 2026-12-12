@@ -557,6 +557,16 @@ FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patc
               "pumpkin_patch": "#e07a26", "moonmelon_patch": "#6a8ad0", "emberpepper_patch": "#d83a26",
               "starwheat_field": "#f6e08a"}
 
+# A farmhand's picking jobs (Farming rank 0): the same crop beds as the plots, ripe, picked again and again.
+FARM_PICKS = {"pick_potatoes": "potato_patch", "pick_onions": "onion_patch", "pick_cabbages": "cabbage_patch",
+              "reap_wheat": "wheat_field", "pick_pumpkins": "pumpkin_patch"}
+
+
+def pick_clips(node_id):
+    """Farming's picking jobs (WorkScene.cs): the ripe bed swaying (idle) and its crop pulled up (hit)."""
+    clips = plot_clips(FARM_PICKS[node_id])
+    return {"idle": clips["idle"], "hit": clips["hit"]}
+
 
 def plot_clips(plot_id):
     """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying), hit
@@ -730,7 +740,7 @@ def target_clips(skill, node_id):
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "farming":
-        return plot_clips(node_id)
+        return pick_clips(node_id) if node_id in FARM_PICKS else plot_clips(node_id)
     if skill == "cartography":
         return survey_clips(node_id)
     if skill == "sailing":
@@ -772,7 +782,7 @@ SCENE_NODES = {
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
-    "farming": list(FARM_CROPS),
+    "farming": list(FARM_PICKS) + list(FARM_CROPS),
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS),
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",

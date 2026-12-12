@@ -748,7 +748,7 @@ namespace Rovlem
             Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
 
             var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
-            farming.About = "Plant seeds from your loot (monsters, pickpocketing, bird nests) in plots that grow on their own while you train anything else, offline too. Harvest them when ripe for vegetables, grain and fruit that Cooking turns into food. Hired farmhands harvest for you.";
+            farming.About = "Three steps: as a farmhand you pick crops in other people's fields. As a farmer you work your own field: plant seeds from your loot (monsters, pickpocketing, bird nests) in plots that grow on their own while you train anything else, offline too. As a farm owner you open the last plots and hire farmhands to harvest for you. Cooking turns the crops into food.";
             // Seeds are loot (monsters, pickpockets, bird nests): planting a plot uses one up.
             Item(c, "potato_seed", "Potato Seed", ItemCategory.Resource, 1);
             Item(c, "onion_seed", "Onion Seed", ItemCategory.Resource, 1);
@@ -758,6 +758,13 @@ namespace Rovlem
             Item(c, "moonmelon_seed", "Moonmelon Seed", ItemCategory.Resource, 8);
             Item(c, "emberpepper_seed", "Emberpepper Seed", ItemCategory.Resource, 10);
             Item(c, "starwheat_seed", "Starwheat Seed", ItemCategory.Resource, 15);
+            // Farmhand (rank 0): pick crops in someone else's field, now and then pocketing a seed.
+            Pick(farming, "pick_potatoes", "Pick Potatoes", 1, 3.0, 8, "potato", "potato_seed");
+            Pick(farming, "pick_onions", "Pick Onions", 8, 3.5, 13, "onion", "onion_seed");
+            Pick(farming, "pick_cabbages", "Pick Cabbages", 15, 4.0, 19, "cabbage", "cabbage_seed");
+            Pick(farming, "reap_wheat", "Reap Wheat", 25, 4.5, 26, "wheat", "wheat_seed");
+            Pick(farming, "pick_pumpkins", "Pick Pumpkins", 33, 5.0, 33, "pumpkin", "pumpkin_seed");
+            // Farmer (rank 1): crops for your own field (Game.Farm.cs). Their level is the planting level.
             Plot(farming, "potato_patch", "Potato Patch", 1, 600, 160, "potato", "potato_seed", 4, 6);
             Plot(farming, "onion_patch", "Onion Patch", 8, 900, 280, "onion", "onion_seed", 4, 6);
             Plot(farming, "cabbage_patch", "Cabbage Patch", 15, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
@@ -775,6 +782,17 @@ namespace Rovlem
             n.Outputs[0] = new Drop(crop, min, max);
             n.Plot = true;
             n.Seed = seed;
+            n.Rank = Ranks.Practitioner; // your own field: Farmer and up (the farmhand picks instead)
+            n.Group = "Your field";
+            return n;
+        }
+
+        /// <summary>A farmhand's job (Farming rank 0): pick a crop in someone else's field, with a small chance of its seed.</summary>
+        static NodeDef Pick(SkillDef s, string id, string name, int level, double seconds, double xp, string crop, string seed)
+        {
+            var n = Node(s, id, name, level, seconds, xp, crop);
+            n.Outputs.Add(new Drop(seed, 1, 1, 0.05));
+            n.Group = "Farmhand work";
             return n;
         }
 

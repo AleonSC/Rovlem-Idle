@@ -245,10 +245,13 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
   (`Game/UI/Scenes`): a click picks a tile (and aims its node there), a second click surveys it; under the map only the
   picked tile's node card shows (`SkillPanel`); an Auto explore button toggles the setting. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
-- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a **field of 5 plots** (`State.FarmPlots`,
-  `GameRules.FarmPlotCount`, saved as "farm"). Plot 1 is open; the rest unlock in order for a Farming level and coins
-  (`Game.UnlockPlot`; `GameRules.FarmPlotLevels` 1/1/15/30/50, `FarmPlotCosts` 0/500/5K/25K/100K). The skill's nodes
-  are **crops** (`NodeDef.Plot`): you choose which seed to plant in an empty plot (`Game.Plant(plot, crop)`), which
+- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks. **Farmhand** (1-39):
+  pick crops in other people's fields, plain timed nodes (Pick Potatoes 1, Pick Onions 8, Pick Cabbages 15, Reap Wheat
+  25, Pick Pumpkins 33; 5% chance of the crop's seed). **Farmer** (40, claims the Wheelbarrow): a **field of 5 plots**
+  (`State.FarmPlots`, `GameRules.FarmPlotCount`, saved as "farm"); a Farmer works the first three, a **Farm Owner**
+  (60, guild fee) all five and hires farmhands (`GameRules.FarmPlotRanks`, `Game.PlotRankLock`). Plot 1 is open; the
+  rest unlock in order for a Farming level and coins (`Game.UnlockPlot`; `GameRules.FarmPlotLevels` 40/40/50/60/70,
+  `FarmPlotCosts` 0/2K/10K/40K/120K). The skill's plot nodes (Rank 1, the "Your field" group) are **crops** (`NodeDef.Plot`): you choose which seed to plant in an empty plot (`Game.Plant(plot, crop)`), which
   needs the crop's Farming level and uses one of its seed (`NodeDef.Seed`, e.g. Potato Seed). **Seeds are loot**:
   monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets (Farmer potato/onion/cabbage … Archmage,
   Royal Treasurer starwheat) and bird nests (low-tier seeds). A planted plot grows on its own, whatever you're doing
@@ -263,7 +266,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   the first works the last open plot, the next the one before; they replant its crop when a seed turns up and harvest
   it as soon as it ripens. No foreman, overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when
   planted) count from Farming's gear set even while you wear another. Pet: Clover the Rabbit; tools: hoes; career
-  workplace: the Wheelbarrow. Saves before v14 (one plot per crop) fill the field with what was growing.
+  workplace: the Wheelbarrow. Saves before v14 (one plot per crop) fill the field with what was growing; a v14 save
+  that had worked its field starts at Farmer (v15).
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
@@ -517,7 +521,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
-    Farming (`FarmScene.cs`, instead of the work scene): every open plot in a row on farmland, growing through its
+    Farming: a Farmhand gets the work scene (picking a ripe bed); from Farmer on, `FarmScene.cs` takes its place: every open plot in a row on farmland, growing through its
     `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
     when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on

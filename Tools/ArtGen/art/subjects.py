@@ -359,6 +359,9 @@ SUBJECTS = {
     "starbread": ("Items", starbread()),
     "wheelbarrow": ("Items", wheelbarrow()),
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
+    # a farmhand's picking jobs: the ripe bed of the plot they pick from
+    **{n: ("Nodes", plot_crop(FARM_PLOTS[p], 3)) for n, p in {"pick_potatoes": "potato_patch", "pick_onions": "onion_patch",
+       "pick_cabbages": "cabbage_patch", "reap_wheat": "wheat_field", "pick_pumpkins": "pumpkin_patch"}.items()},
     "farming": ("Skills", icon_watering_can()),
     "pet_farming": ("Pets", pet_rabbit()),
     **{"farming_tool_%s" % m: ("Upgrades", tool_hoe(METALS[m])) for m in METALS},

@@ -165,8 +165,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `ActionSeconds` (the grow time) in `Game.Tick`, waits ripe, and is harvested with `Game.Harvest(plot)` (never
       `StartSkill`). Its seed is a new item (`<crop>_seed`, sprite: a row in `SEEDS` in `art/farming.py`) that is
       **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source), and add it to the
-      v14 save migration's seed map only if it existed before v14 (it didn't need to). Every node of a plot skill is a
-      crop, in a gathering skill, with no theft, forage or scene verb (`Validate()` checks). The skill's workers are its
+      v14 save migration's seed map only if it existed before v14 (it didn't need to). A crop is a plain gathering node
+      (no theft, forage or scene verb; `Validate()` checks) at the Farmer rank (`Plot` sets it); its level is the
+      planting level, so it may sit below the rank's. A Farmhand's picking job is a plain node from `Pick(...)` (the
+      crop plus a 5% seed), with art from `anim.py` `FARM_PICKS` (the crop's bed) and a `subjects.py` node icon. The skill's workers are its
       farmhands (they work the last plots); no foreman, overtime or dailies. Art: the ripe bed as `Nodes/<id>`, and
       `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py` `FARM_CROPS`).
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on

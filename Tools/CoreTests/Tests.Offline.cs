@@ -39,7 +39,8 @@ static partial class Tests
         c.State.Ranks["farming"] = 2;
         c.State.Upgrades["farming_worker2"] = 1;
         Check(c.FarmhandAt(0) == 0, "with one plot open the farmhand works it");
-        c.DevGive("coins", 1000);
+        c.DevGive("coins", 100000);
+        c.State.Skill("farming").Xp = XpTable.XpForLevel(40);
         string why2;
         c.UnlockPlot(1, out why2);
         Check(c.FarmhandAt(1) == 0 && c.FarmhandAt(0) == -1, "a new plot at the end: the farmhand moves to it");

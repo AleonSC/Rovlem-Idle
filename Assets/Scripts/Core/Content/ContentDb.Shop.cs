@@ -282,8 +282,10 @@ namespace Rovlem
                 "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
             Career(c, c.Skill("fletching"), "fletchers_bench", "String simple bows and fletch plain arrows at the bowyer's.",
                 "Work at your own bench: the finer bows, steel heads and better.", "Hire fletchers to fill your quivers.");
-            Career(c, c.Skill("farming"), "wheelbarrow", "Tend a borrowed patch at the edge of town.",
-                "Work a field of your own, with a barrow to haul the harvest.", "Hire farmhands to harvest your plots.");
+            Career(c, c.Skill("farming"), "wheelbarrow", "Pick crops as a farmhand in other people's fields.",
+                "Work a field of your own, with a barrow to haul the harvest: choose the seeds, plant and harvest your plots.",
+                "Run your own farm: open the last plots and hire farmhands to harvest them for you.",
+                null, new[] { "Farmhand", "Farmer", "Farm Owner" });
         }
 
         /// <summary>

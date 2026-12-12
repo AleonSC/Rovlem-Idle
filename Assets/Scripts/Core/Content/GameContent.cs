@@ -400,8 +400,7 @@ namespace Rovlem
                         need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
                             n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
-                    // Farming plots (Game.Farm.cs) grow on their own: a whole gathering skill of them, nothing else mixed in.
-                    need(n.Plot == s.Nodes[0].Plot, n.Id + ": make every node of a skill a plot (NodeDef.Plot), or none of them");
+                    // Farming plots (Game.Farm.cs) grow on their own: plain gathering nodes (a farmhand picks the plain ones beside them).
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
                     // A plot is planted with its seed (Game.Farm.cs), and seeds are loot: something must drop it.
@@ -817,7 +816,7 @@ namespace Rovlem
                 need(r.WorkplaceId != null || r.Fee > 0, s.Id + " rank " + r.Name + ": needs a WorkplaceId item or a Fee to claim");
                 if (i == Ranks.Practitioner) need(r.WorkplaceId != null && Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + r.Name + ": a practitioner claims a workplace and opens nodes");
                 foreach (var n in Ranks.NodesAt(s, i))
-                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
+                    need(n.LevelRequired >= r.Level || n.Plot, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
                 if (r.WorkplaceId == null) continue;
                 var item = Item(r.WorkplaceId);
                 need(item != null, s.Id + " rank " + r.Name + ": unknown workplace " + r.WorkplaceId);

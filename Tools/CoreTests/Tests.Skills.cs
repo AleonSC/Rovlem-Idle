@@ -16,6 +16,12 @@ static partial class Tests
         Check(g.PlotCount == 5 && g.PlotUnlocked(0) && !g.PlotUnlocked(1), "five plots, the first one open");
         Check(g.PlotEmpty(0) && g.PlotCrop(0) == null, "it starts empty");
         string why;
+        g.State.Ranks["farming"] = Ranks.Apprentice; // NewGame starts every skill at its top rank
+        g.DevGive("potato_seed", 2);
+        Check(!g.Plant(0, potato.Id, out why) && why == "Requires Farmer rank", "a farmhand has no field: " + why);
+        Check(g.CanStartSkill("farming", "pick_potatoes") == null, "a farmhand picks crops instead");
+        g.State.Ranks["farming"] = Ranks.Practitioner;
+        g.State.Bank.TryRemove("potato_seed", 2);
         Check(!g.Plant(0, potato.Id, out why) && why.Contains("Potato Seed"), "no seed, no planting: " + why);
         g.DevGive("potato_seed", 2);
         g.DevGive("onion_seed", 1);
@@ -42,21 +48,27 @@ static partial class Tests
         Check(g.PlotEmpty(0), "an empty plot isn't planted by itself");
         Check(!g.StartSkill("farming", potato.Id, out why), "crops aren't started like nodes: " + why);
 
-        // Unlocking: in order, at a level, for coins.
+        // Unlocking: in order, at a level, for coins; the last two need a Farm Owner.
         Check(g.CanUnlockPlot(2) != null, "plots open in order");
+        Check(g.CanUnlockPlot(1).Contains("level 40"), "the second plot needs Farming 40: " + g.CanUnlockPlot(1));
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(40);
         Check(g.CanUnlockPlot(1).Contains("coins"), "the second plot costs coins: " + g.CanUnlockPlot(1));
         g.DevGive("coins", 1000000);
         Check(g.UnlockPlot(1, out why) && g.PlotUnlocked(1) && g.State.Bank.Count("coins") == 1000000 - GameRules.FarmPlotCosts[1], "unlock the second: " + why);
-        Check(g.CanUnlockPlot(2).Contains("level 15"), "the third needs Farming 15: " + g.CanUnlockPlot(2));
-        g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
-        Check(g.Plant(1, onion.Id, out why), "level 8: onions now: " + why);
+        Check(g.CanUnlockPlot(2).Contains("level 50"), "the third needs Farming 50: " + g.CanUnlockPlot(2));
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(60);
+        Check(g.UnlockPlot(2, out why), "unlock the third: " + why);
+        Check(g.CanUnlockPlot(3) == "Requires Farm Owner rank", "a Farmer works three plots: " + g.CanUnlockPlot(3));
+        g.State.Ranks["farming"] = Ranks.Master;
+        Check(g.UnlockPlot(3, out why), "a Farm Owner opens the fourth: " + why);
+        Check(g.Plant(1, onion.Id, out why), "onions in the new plot: " + why);
         Check(g.SuggestedCrop(0) == potato, "a quick plant uses the plot's last crop");
         g.State.Bank.TryRemove("potato_seed", 1);
         g.DevGive("onion_seed", 1);
         Check(g.SuggestedCrop(0) == onion, "or the best crop you have a seed for");
         g.DevGive("potato_seed", 1);
         Check(g.PlantAll() == 1 && g.PlotCrop(0) == potato, "plant all replants each plot with its last crop");
-        Check(g.FirstEmptyPlot() == -1 && g.CropsGrowing(potato) == 1 && g.CropsGrowing(onion) == 1, "both growing");
+        Check(g.FirstEmptyPlot() == 2 && g.CropsGrowing(potato) == 1 && g.CropsGrowing(onion) == 1, "both growing");
         g.Tick(g.ActionSeconds(onion) + 1);
         Check(g.HarvestAll() == 2, "harvest all takes both ripe plots");
     }
@@ -71,7 +83,8 @@ static partial class Tests
         g.Tick(100);
         var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
         Check(Math.Abs(back.PlotGrown(0) - 100) < 1e-9 && back.PlotCrop(0) == potato && back.PlotPlanted(0), "the field is saved: " + back.PlotGrown(0));
-        g.DevGive("coins", 1000);
+        g.DevGive("coins", 100000);
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(40);
         g.UnlockPlot(1, out why);
         g.HarvestAll();
         back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
@@ -105,6 +118,18 @@ static partial class Tests
             "v13 save: five growing crops fill the field");
         Check(m.State.Bank.Count("moonmelon_seed") == 1, "the sixth gives its seed back");
 
+        // v14 saves: the field needs the Farmer rank now. One that worked its field keeps it; a fresh one starts as a Farmhand.
+        foreach (var worked in new[] { true, false })
+        {
+            var e = Json.Parse(SaveSerializer.ToJson(g.State)) as Dictionary<string, object>;
+            e["version"] = 14L;
+            e["ranks"] = new Dictionary<string, object>();
+            e["farm"] = new Dictionary<string, object> { { "open", 1L }, { "plots", new List<object> {
+                new Dictionary<string, object> { { "crop", "potato_patch" }, { "planted", worked }, { "grown", 10.0 } } } } };
+            var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+            Check(v.Rank("farming") == (worked ? Ranks.Practitioner : Ranks.Apprentice), "v14 save " + (worked ? "with" : "without") + " a crop growing: rank " + v.Rank("farming"));
+        }
+
         // A farmhand plants and replants their plot with its last crop while there are seeds, then leaves it empty.
         var potato = content.Node("farming", "potato_patch");
         double grow = g.ActionSeconds(potato);
@@ -126,6 +151,7 @@ static partial class Tests
         var w = new Wiki(content);
         foreach (var n in content.Skill("farming").Nodes)
         {
+            if (!n.Plot) continue; // a farmhand's picking job
             Check(n.Seed != null && content.IsMaterial(n.Seed), n.Id + ": a seed that Sell all keeps");
             bool dropped = false;
             foreach (var mo in content.MonsterList) foreach (var dr in mo.Drops) if (dr.ItemId == n.Seed) dropped = true;
