@@ -29,6 +29,8 @@ namespace Rovlem
         Stipend,
         /// <summary>Farming: a harvested plot starts again Value of the way grown (0.25 = a quarter grown).</summary>
         Regrow,
+        /// <summary>Cartography: a survey may count twice towards charting its tile (chance = Value).</summary>
+        Pathfinder,
     }
 
     /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
@@ -119,6 +121,7 @@ namespace Rovlem
                 case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
                 case GlovePerk.Regrow: return "Plots start " + p + " grown when planted";
+                case GlovePerk.Pathfinder: return p + " chance a survey counts twice towards charting";
             }
             return g.Perk.ToString();
         }

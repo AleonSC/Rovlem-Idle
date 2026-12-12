@@ -24,6 +24,10 @@ namespace Rovlem
         public bool Junk;
         /// <summary>Farming: a hired farmhand harvested this plot (not you).</summary>
         public bool Farmhand;
+        /// <summary>Cartography: the map tile this action surveyed (Cartography.NoTile when patrolling charted land).</summary>
+        public int SurveyedTile = Cartography.NoTile;
+        /// <summary>Cartography: that survey charted the tile.</summary>
+        public bool Charted;
     }
 
     public sealed class CombatHitInfo

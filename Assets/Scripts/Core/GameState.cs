@@ -76,6 +76,13 @@ namespace Rovlem
         /// <summary>Recipes with a material choice (NodeDef.Materials): node id -> the material picked. No entry = first option.</summary>
         public readonly Dictionary<string, string> NodeMaterials = new Dictionary<string, string>();
 
+        /// <summary>Cartography (Cartography.cs): map tiles charted (town is always charted and isn't stored).</summary>
+        public readonly HashSet<int> MapCharted = new HashSet<int>();
+        /// <summary>Cartography: surveys done on tiles not yet charted, by tile.</summary>
+        public readonly Dictionary<int, int> MapSurveys = new Dictionary<int, int>();
+        /// <summary>Cartography: the tile each survey node was told to work (node id -> tile). No entry = nearest in reach.</summary>
+        public readonly Dictionary<string, int> SurveyTargets = new Dictionary<string, int>();
+
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();
         /// <summary>Items already looked at in the shop's Sell tab; any other sellable bank item shows as new there.</summary>

@@ -93,6 +93,10 @@ static partial class Tests
         Run("Dev tool: spawn items", DevSpawn);
         Run("Dev tool: infinite resources", DevInfinite);
         Run("Dev tool: max and reset skill levels and ranks", DevLevels);
+        Run("Cartography: map, reach, targets", CartographyMap);
+        Run("Cartography: surveys chart tiles and open the land around", CartographyCharting);
+        Run("Cartography: raft and ship locks", CartographyLocks);
+        Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);

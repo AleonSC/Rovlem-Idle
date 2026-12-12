@@ -431,6 +431,27 @@ namespace Rovlem
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                 }
+            // Cartography: one survey node per terrain on the world map, and nothing else surveys (Cartography.cs).
+            var terrains = new HashSet<char>();
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Survey == null) continue;
+                    need(s.Id == Cartography.SkillId && s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && !n.Plot,
+                        n.Id + ": survey nodes are plain gathering nodes of the " + Cartography.SkillId + " skill");
+                    need(terrains.Add(n.Survey.Terrain) && WorldMap.TilesOf(n.Survey.Terrain).Count > 0,
+                        n.Id + ": a survey node needs its own terrain letter that is on WorldMap");
+                    var sv = n.Survey;
+                    var reach = sv.NeedsSkill == null ? null : Skill(sv.NeedsSkill);
+                    need(sv.NeedsSkill == null || reach != null && sv.NeedsRank > 0 && sv.NeedsRank < reach.Ranks.Count && !string.IsNullOrEmpty(sv.NeedsWhat),
+                        n.Id + ": NeedsSkill must name a skill with that rank, and NeedsWhat what it takes");
+                    bool byFoot = false;
+                    foreach (int t in WorldMap.TilesOf(sv.Terrain)) if (WorldMap.Distance[t] != WorldMap.Unreachable) byFoot = true;
+                    need(byFoot || sv.NeedsSkill != null, n.Id + ": land you can't walk to needs NeedsSkill (how you get there)");
+                }
+            if (Skill(Cartography.SkillId) != null)
+                for (int i = 0; i < WorldMap.Tiles; i++)
+                    need(!WorldMap.Chartable(i) || terrains.Contains(WorldMap.At(i)), "WorldMap terrain '" + WorldMap.At(i) + "' has no survey node");
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                     if (n.RequiresQuest != null)

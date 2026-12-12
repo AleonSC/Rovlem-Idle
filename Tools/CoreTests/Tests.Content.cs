@@ -424,6 +424,7 @@ static partial class Tests
                 ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
+                if (n.Survey != null) ng.DevChartMap(); // Cartography: its terrain must be in reach (or patrolled)
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 ng.DevGive("shrimp", 100);
                 ng.SetFood("shrimp");

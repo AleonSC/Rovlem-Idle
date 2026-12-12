@@ -165,6 +165,7 @@ namespace Rovlem
                 Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
                 GlovePerks(info);
             }
+            if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
 
             var stats = Game.State.Stats;
             stats.Add(Stat.SkillActions(Skill.Id), 1);
