@@ -215,7 +215,14 @@ namespace Rovlem.Unity.UI
             var r = runner.PendingOfflineReport;
             runner.PendingOfflineReport = null;
             hasReport = r != null;
-            report.Build(enterName, enterNew, r);
+            try { report.Build(enterName, enterNew, r); }
+            catch (Exception e)
+            {
+                // A report that can't be built must not keep the doors shut: greet without it.
+                UiRoot.Report(e);
+                hasReport = false;
+                report.Build(enterName, enterNew, null);
+            }
             rowsShown = 0;
             report.Reveal(0);
             report.Root.EnableInClassList("away-has-report", hasReport);

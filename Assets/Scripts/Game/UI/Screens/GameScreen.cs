@@ -295,6 +295,14 @@ namespace Rovlem.Unity.UI
         public void Bind(Game g)
         {
             if (game == g) return;
+            // A bind that fails halfway must not count as done: the next Bind of the same game would return early
+            // and leave a half-built screen.
+            try { BindNow(g); }
+            catch { game = null; throw; }
+        }
+
+        void BindNow(Game g)
+        {
             if (game != null)
             {
                 game.LevelUp -= OnLevelUp;

@@ -77,8 +77,19 @@ namespace Rovlem.Unity
             Game = new Game(Content, state);
             Game.Now = () => clock.UtcNow; // one clock for saves, offline time and the game's dates
             leaveUnsaved = false;
-            CatchUpOffline();
-            GameLoaded?.Invoke(Game);
+            try
+            {
+                CatchUpOffline();
+                GameLoaded?.Invoke(Game);
+            }
+            catch
+            {
+                // Don't leave a half-loaded game ticking (and autosaving) behind the profile screen, which says it failed.
+                Game = null;
+                PendingOfflineReport = null;
+                try { GameUnloaded?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+                throw;
+            }
         }
 
         /// <summary>
