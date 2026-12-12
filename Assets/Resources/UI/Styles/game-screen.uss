@@ -41,11 +41,19 @@
     background-color: var(--panel);
     border-right-width: 1px; border-color: var(--border);
 }
-/* Collapsed (the chevron by the profile; saved): a thin rail holding only the expand button. */
-.sidebar.collapsed { width: 44px; }
-.sidebar.collapsed > .sidebar-head, .sidebar.collapsed > .nav-carousel, .sidebar.collapsed > .gain-tray { display: none; }
+/* Collapsed (the chevron by the profile; saved): a thin rail of the expand button and every nav entry's icon.
+   Section heads hide and folded sections open, so each entry stays one click away; names show on hover. */
+.sidebar.collapsed { width: 56px; }
+.sidebar.collapsed > .sidebar-head, .sidebar.collapsed > .gain-tray { display: none; }
 .sidebar-expand { display: none; }
-.sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin-top: 10px; }
+.sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin: 10px 0 6px 0; flex-shrink: 0; }
+.sidebar.collapsed .nav-carousel > .carousel-track { padding: 0 4px; }
+.sidebar.collapsed .nav-group-head, .sidebar.collapsed .nav-col { display: none; }
+.sidebar.collapsed .nav-group-body { display: flex; }
+.sidebar.collapsed .nav-group { margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-color: var(--border); }
+.sidebar.collapsed .nav-item { padding: 4px; justify-content: center; }
+.sidebar.collapsed .nav-icon { margin-right: 0; }
+.sidebar.collapsed .nav-new-dot { left: 28px; top: 2px; }
 .sidebar-head {
     flex-direction: row; align-items: flex-start; padding: 8px;
     border-bottom-width: 1px; border-color: var(--border);
