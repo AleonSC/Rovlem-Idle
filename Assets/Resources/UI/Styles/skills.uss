@@ -43,6 +43,22 @@
 }
 .scene-popup-rise { translate: 0 -44px; opacity: 0; }
 .scene-popup-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
+.scene-popup-doubled .scene-popup-text { font-size: 22px; }
+.scene-popup-x2 {
+    margin-left: 4px; padding: 0 5px; border-radius: 4px;
+    background-color: var(--gold); color: var(--bg-deep);
+    font-size: 14px; -unity-font-style: bold;
+}
+/* A gold burst behind a doubled loot pop-up (WorkScene.Popup): grows and fades. */
+.scene-popup-spark {
+    position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; translate: -50% -50%;
+    border-radius: 8px; background-color: var(--gold-bright); opacity: 0.8;
+    transition-property: scale, opacity; transition-duration: 0.5s; transition-timing-function: ease-out;
+}
+.scene-popup-spark-go { scale: 4 4; opacity: 0; }
+/* "+7 xp" beside the loot (WorkScene.XpPopup): smaller and paler so the loot leads. */
+.scene-popup-xp { top: 58px; }
+.scene-popup-xp-text { font-size: 13px; -unity-font-style: bold; color: var(--text); opacity: 0.8; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
 .scene-caption {
     position: absolute; right: 12px; top: 8px;
     padding: 3px 10px; border-radius: 8px;
@@ -91,6 +107,9 @@
 .scene-banner-head { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); }
 .scene-banner-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-banner-pet .scene-banner-name { color: var(--pet); }
+/* A mastery milestone (WorkScene.OnMastery): steel, like the mastery bar. */
+.scene-banner-mastery { border-color: var(--steel); }
+.scene-banner-mastery .scene-banner-name { color: var(--steel-light); }
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
@@ -232,13 +251,18 @@
 .node-card {
     width: 230px; margin: 0 14px 14px 0; padding: 0;
     overflow: hidden;
-    transition-property: scale, border-color, background-color;
+    transition-property: scale, translate, border-color, background-color, opacity;
     transition-duration: 0.12s;
 }
-.node-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+/* Hover lifts the card a little (touch has no hover to lift: see portrait.uss). */
+.node-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); scale: 1.02 1.02; translate: 0 -2px; }
 .node-card.active { border-color: var(--gold); background-color: var(--panel-active); }
 .node-card.pulse { scale: 0.97 0.97; }
 .node-card.locked { opacity: 0.5; }
+.node-card.locked:hover { scale: 1 1; translate: 0 0; }
+/* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
+.node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
+.node-card.unlock-bounce { scale: 1.06 1.06; }
 .node-card.foreman { border-color: var(--gold-dark); }
 .node-card.foreman .node-status { color: var(--text-dim); }
 /* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */

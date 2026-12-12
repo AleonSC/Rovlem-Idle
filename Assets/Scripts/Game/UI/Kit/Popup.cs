@@ -17,10 +17,33 @@ namespace Rovlem.Unity.UI
         public static bool CloseTop(VisualElement app)
         {
             VisualElement top = null;
-            foreach (var c in app.Children()) if (c.ClassListContains("popup-layer")) top = c;
+            foreach (var c in app.Children()) if (c.ClassListContains("popup-layer") && !c.ClassListContains("ui-closing")) top = c;
             if (top == null) return false;
-            top.RemoveFromHierarchy();
+            Dismiss(top);
             return true;
+        }
+
+        /// <summary>Seconds the open/close motion takes (".ui-anim" in modal.uss).</summary>
+        public const float AnimSeconds = 0.14f;
+
+        /// <summary>Animate a layer in: add the classes, show it, and a frame later ".ui-open" starts the transition.</summary>
+        public static void AnimateIn(VisualElement layer)
+        {
+            layer.AddToClassList("ui-anim");
+            layer.RemoveFromClassList("ui-closing");
+            UiRoot.After(0.02f, () => { if (!layer.ClassListContains("ui-closing")) layer.AddToClassList("ui-open"); });
+            AudioManager.Sfx("open", 0.5f);
+        }
+
+        /// <summary>Close a popup layer: it shrinks and fades, then leaves the tree. Safe to call twice.</summary>
+        public static void Dismiss(VisualElement layer)
+        {
+            if (layer.ClassListContains("ui-closing") || layer.parent == null) return;
+            layer.AddToClassList("ui-closing");
+            layer.RemoveFromClassList("ui-open");
+            layer.pickingMode = PickingMode.Ignore;
+            AudioManager.Sfx("close", 0.4f);
+            UiRoot.After(AnimSeconds, () => layer.RemoveFromHierarchy());
         }
 
         public static VisualElement Open(VisualElement from, string title, VisualElement body, params string[] classes)
@@ -35,10 +58,11 @@ namespace Rovlem.Unity.UI
             var scroll = new Carousel("modal-scroll") { FitContent = true };
             scroll.Add(body);
             dialog.Add(scroll);
-            dialog.Add(Ui.Btn("Close", () => layer.RemoveFromHierarchy(), "btn-ghost", "popup-close"));
+            dialog.Add(Ui.Btn("Close", () => Dismiss(layer), "btn-ghost", "popup-close"));
             layer.Add(dialog);
-            layer.RegisterCallback<ClickEvent>(e => { if (e.target == layer) layer.RemoveFromHierarchy(); });
+            layer.RegisterCallback<ClickEvent>(e => { if (e.target == layer) Dismiss(layer); });
             host.Add(layer);
+            AnimateIn(layer);
             return layer;
         }
     }

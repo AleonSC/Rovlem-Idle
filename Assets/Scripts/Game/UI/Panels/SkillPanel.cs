@@ -65,7 +65,7 @@ namespace Rovlem.Unity.UI
             levelText = Ui.Text("", "level-pill");
             row.Add(levelText);
             col.Add(row);
-            xpBar = new Bar("bar-xp");
+            xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
             xpText = Ui.Text("", "dim", "small");
@@ -611,7 +611,7 @@ namespace Rovlem.Unity.UI
                     body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, ForageDef.Loot(node, 1), node.Forage != null ? lootInfos : null));
 
                 // Mastery bar with "Mastery 51 [tree]" centred on it.
-                masteryBar = new Bar("bar-mastery", "mastery-bar");
+                masteryBar = new Bar("bar-mastery", "mastery-bar").Ease();
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
@@ -678,8 +678,17 @@ namespace Rovlem.Unity.UI
                 // Level or rank only change with statsChanged: work the lock out then, not every frame.
                 if (statsChanged || !lockKnown)
                 {
+                    bool wasLocked = lockKnown && lockReason != null;
                     lockKnown = true;
                     lockReason = game.NodeLockReason(Node);
+                    // Just opened (a level-up, or a rank): the card glows and bounces once, so the new thing is seen.
+                    if (wasLocked && lockReason == null && !game.IsSimulating)
+                    {
+                        Root.AddToClassList("just-unlocked");
+                        Ui.Pulse(Root, "unlock-bounce", 0.18f);
+                        var r = Root;
+                        UiRoot.After(2.5f, () => r.RemoveFromClassList("just-unlocked"));
+                    }
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;

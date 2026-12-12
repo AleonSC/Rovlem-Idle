@@ -92,6 +92,7 @@ namespace Rovlem.Unity.UI
         const string AppearanceKey = "#appearance";
         readonly GameRunner runner;
         readonly AchievementFx achievementFx;
+        readonly LootFlight lootFlight;
         GameAction shownAction;
         TextField topSearch;
         string lastTopSearch = "";
@@ -254,6 +255,8 @@ namespace Rovlem.Unity.UI
 
             achievementFx = new AchievementFx(AchievementsNavItem);
             Root.Add(achievementFx.Root);
+            lootFlight = new LootFlight(LootNavItem);
+            Root.Add(lootFlight.Root);
             toasts = new Toasts();
             UiRoot.ErrorShown += msg => toasts.Show(msg, "toast-danger", null, null, 20f);
             Root.Add(toasts.Root);
@@ -388,6 +391,7 @@ namespace Rovlem.Unity.UI
                 game.ActiveClicked -= OnActiveClicked;
             }
             achievementFx.Clear();
+            lootFlight.Clear();
             windowHost.Clear();
             windowHost.Add(menuWindow.Root);
             windowHost.Add(skillsSheet.Root);
@@ -397,6 +401,7 @@ namespace Rovlem.Unity.UI
             foodWindow = null;
             gearWindow = null;
             game = g;
+            freshUnlocks.Clear();
             shownCoins = -1;
             shownSaveError = null;
             totalStamp = 0;
@@ -449,7 +454,7 @@ namespace Rovlem.Unity.UI
         public override void SetPortrait(bool on)
         {
             portrait = on;
-            if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; RefreshCoins(c); } // re-format, no pop
+            if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; rolledText = -1; RefreshCoins(c); } // re-format, no pop
             foreach (var p in panels.Values) p.SetPortrait(on);
             if (on)
             {
@@ -513,18 +518,43 @@ namespace Rovlem.Unity.UI
             }
         }
 
+        /// <summary>The number the coin counter shows while it rolls toward the purse (-1: snap on next refresh).</summary>
+        double rollCoins = -1;
+        long rolledText = -1;
+        /// <summary>The counter closes this share of the gap per second (it rolls fast, then settles).</summary>
+        const float CoinRollRate = 9f;
+
         void RefreshCoins(long coins)
         {
-            if (coins == shownCoins && shownFormat == Format.Version) return;
-            if (shownFormat != Format.Version) { shownFormat = Format.Version; shownCoins = -1; } // "Full numbers" flipped: no pop
-            long delta = shownCoins < 0 ? 0 : coins - shownCoins;
-            shownCoins = coins;
+            if (coins != shownCoins || shownFormat != Format.Version)
+            {
+                bool snap = shownCoins < 0 || shownFormat != Format.Version;
+                if (shownFormat != Format.Version) { shownFormat = Format.Version; rolledText = -1; } // "Full numbers" flipped: no pop
+                long delta = snap ? 0 : coins - shownCoins;
+                shownCoins = coins;
+                if (snap || coinBox.panel == null) rollCoins = coins; // no roll (or pop) while the shop isn't built
+                else
+                {
+                    var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
+                    Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);
+                    Ui.Pulse(coinBox, "pulse", 0.2f);
+                }
+            }
+            // Roll the shown number toward the purse: a fast ease that always moves at least 1 coin a frame.
+            if (rollCoins < 0) rollCoins = coins;
+            double gap = coins - rollCoins;
+            if (gap != 0)
+            {
+                double step = gap * Mathf.Min(1f, Time.unscaledDeltaTime * CoinRollRate);
+                if (System.Math.Abs(step) < 1) step = System.Math.Sign(gap);
+                rollCoins = System.Math.Abs(step) >= System.Math.Abs(gap) ? coins : rollCoins + step;
+            }
+            long show = (long)System.Math.Round(rollCoins);
+            if (show == rolledText) return;
+            rolledText = show;
+            coinBox.EnableInClassList("coin-rolling", show != coins);
             // Portrait: compact (12.3K) so a big purse never squeezes the action name out of the one-row top bar.
-            Ui.SetText(coinText, portrait ? Format.Compact(coins) : Format.Whole(coins));
-            if (delta == 0 || coinBox.panel == null) return; // no pop while the shop isn't built
-            var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");
-            Ui.FloatUp(coinBox, pop, "coin-pop-rise", 1.1f);
-            Ui.Pulse(coinBox, "pulse", 0.2f);
+            Ui.SetText(coinText, portrait ? Format.Compact(show) : Format.Whole(show));
         }
 
         int affordable, affordableFrame = -1;
@@ -556,6 +586,7 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             achievementFx.Tick();
+            lootFlight.Refresh();
             // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait: the corner from Settings,
             // the same on every panel.
             gainFeed.Dock(!portrait ? gainTray.Body : null);
@@ -665,7 +696,9 @@ namespace Rovlem.Unity.UI
                     if (n.Changed(active ? 1 : 0)) n.SetLevel(active ? "fighting" : "");
                 }
                 n.SetClass("active", active);
+                if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
             }
+            tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 

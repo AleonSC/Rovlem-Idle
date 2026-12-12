@@ -54,7 +54,7 @@ namespace Rovlem.Unity.UI
             HoverCard.Hint(fights, "About how many fights of this monster your food lasts, at your current stats");
             line.Add(fights);
             info.Add(line);
-            hpBar = new Bar("food-hp-bar", "tone-good");
+            hpBar = new Bar("food-hp-bar", "tone-good").Ease(true);
             if (tea) hpBar.AddToClassList("stature-bar");
             var eatLine = Ui.Div("food-eat-tick");
             eatLine.style.left = Length.Percent((float)(Threshold * 100));

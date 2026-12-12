@@ -125,5 +125,26 @@ namespace Rovlem
 
         /// <summary>USS class suffix: "always", "common", "uncommon", "rare", "veryrare".</summary>
         public static string Key(DropRarity r) { return r.ToString().ToLowerInvariant(); }
+
+        /// <summary>
+        /// How rare <paramref name="itemId"/> is in these drops: its likeliest entry (one of a OneOf at its share),
+        /// or null when none of them gives it.
+        /// </summary>
+        public static DropRarity? OfItem(IList<Drop> drops, string itemId)
+        {
+            double best = -1;
+            if (drops != null)
+                foreach (var d in drops)
+                {
+                    double c = -1;
+                    if (d.OneOf != null) { if (System.Array.IndexOf(d.OneOf, itemId) >= 0) c = d.Chance / d.OneOf.Length; }
+                    else if (d.ItemId == itemId) c = d.Chance;
+                    if (c > best) best = c;
+                }
+            return best < 0 ? (DropRarity?)null : Of(best);
+        }
+
+        /// <summary>Rare or very rare (under 5% a roll): a drop worth a fanfare.</summary>
+        public static bool IsRare(DropRarity? r) { return r.HasValue && r.Value >= DropRarity.Rare; }
     }
 }
