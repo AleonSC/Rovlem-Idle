@@ -28,7 +28,8 @@ namespace Rovlem.Unity.UI
             public NodeDef Node;
             public VisualElement Root;
             public AnimSprite Sprite;
-            public Clip Grow, Idle, Hit;
+            public Clip Grow, Idle, Hit, Untilled; // Untilled: nothing planted
+            public VisualElement Badge; // green "+" over an empty plot you have the seed for (click to plant)
             public bool Hitting;
             public float X;
             public AnimSprite Hand; // the farmhand working this plot, if any
@@ -106,10 +107,14 @@ namespace Rovlem.Unity.UI
             plots.Clear();
             foreach (var n in open)
             {
-                var p = new Plot { Node = n, Grow = Clip.Load(n.Id + "_grow"), Idle = Clip.Load(n.Id + "_idle"), Hit = Clip.Load(n.Id + "_hit") };
+                var p = new Plot { Node = n, Grow = Clip.Load(n.Id + "_grow"), Idle = Clip.Load(n.Id + "_idle"), Hit = Clip.Load(n.Id + "_hit"), Untilled = Clip.Load(n.Id + "_untilled") };
                 p.Root = Ui.Div("scene-lane", "farm-plot");
                 p.Sprite = new AnimSprite(Frame48, "scene-tree");
                 p.Root.Add(p.Sprite);
+                p.Badge = Art.Sprite(Art.Load("Ui", "icon_plant"), 0, "+", "farm-plant-badge");
+                p.Badge.pickingMode = PickingMode.Ignore;
+                Ui.Show(p.Badge, false);
+                p.Root.Add(p.Badge);
                 var node = n;
                 HoverCard.Attach(p.Root, () => new HoverRef(WikiKind.Node, node.Id));
                 p.Root.RegisterCallback<ClickEvent>(e =>
@@ -228,13 +233,14 @@ namespace Rovlem.Unity.UI
             {
                 if (p.Hand != null) p.Hand.Tick(dt);
                 if (p.Hitting) { p.Sprite.Tick(dt); continue; }
-                bool bare = game.PlotNeedsSeed(p.Node); // nothing planted: no seed in the bank
-                p.Root.EnableInClassList("empty", bare);
+                bool bare = game.PlotNeedsSeed(p.Node); // nothing planted
+                bool canPlant = bare && p.Hand == null && game.State.Bank.Has(p.Node.Seed);
+                Ui.Show(p.Badge, canPlant);
                 if (bare)
                 {
                     empty++;
-                    if (p.Hand == null && game.State.Bank.Has(p.Node.Seed)) plantable++;
-                    p.Sprite.Show(p.Grow, 0);
+                    if (canPlant) plantable++;
+                    p.Sprite.Show(p.Untilled ?? p.Grow, 0);
                     continue;
                 }
                 if (game.PlotRipe(p.Node))

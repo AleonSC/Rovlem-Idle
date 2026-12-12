@@ -108,7 +108,7 @@ namespace Rovlem
             {
                 if (sec.Title == "Overview" || sec.Title == "Stats" || sec.Title.StartsWith("Ranks", StringComparison.Ordinal)) continue;
                 var keep = new WikiSection(sec.Title.StartsWith("Loot", StringComparison.Ordinal) ? "Loot" : sec.Title);
-                if (node != null && (sec.Title == "Pickpocketing" || sec.Title == "Picking"))
+                if (node != null && (sec.Title == "Thieving" || sec.Title == "Picking"))
                 {
                     NodeOdds(keep, node, game);
                     tip.Sections.Add(keep);
@@ -137,7 +137,7 @@ namespace Rovlem
         {
             var st = game.State;
             var s = c.Skill(n.SkillId);
-            tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? "pickpocket" : n.Plot ? "plot" : n.Inputs.Count > 0 ? "recipe" : "gathering");
+            tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? TheftDef.Noun(n.Theft.Kind) : n.Plot ? "plot" : n.Inputs.Count > 0 ? "recipe" : "gathering");
             tip.Chips.Add(new WikiChip(WikiIcons.Mastery, st.Skill(n.SkillId).MasteryLevel(n.Id).ToString()));
             top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : "per action", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(n.Xp), "xp", ToneGood));

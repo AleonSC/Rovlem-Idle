@@ -97,9 +97,23 @@ namespace Rovlem
         /// <summary>A pickpocket target: loot on success; on failure minHit..maxHit Stature lost (mastery-weighted) and a stun.</summary>
         static NodeDef Mark(SkillDef s, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, params Drop[] loot)
         {
-            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
+            return Job(s, TheftKind.Pickpocket, id, name, level, seconds, xp, minHit, maxHit, stun, loot);
+        }
+
+        /// <summary>A Thieving node of any kind (TheftDef), filed under its kind's header.</summary>
+        static NodeDef Job(SkillDef s, TheftKind kind, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, params Drop[] loot)
+        {
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, Group = TheftDef.Group(kind) });
             n.Outputs.AddRange(loot);
-            n.Theft = new TheftDef { MinHit = minHit, MaxHit = maxHit, StunSeconds = stun };
+            n.Theft = new TheftDef { Kind = kind, MinHit = minHit, MaxHit = maxHit, StunSeconds = stun };
+            return n;
+        }
+
+        /// <summary>A locked chest: like a mark, but every attempt uses up one lockpick (caught or not).</summary>
+        static NodeDef Chest(SkillDef s, string id, string name, int level, double seconds, double xp, int minHit, int maxHit, double stun, string pick, params Drop[] loot)
+        {
+            var n = Job(s, TheftKind.Chest, id, name, level, seconds, xp, minHit, maxHit, stun, loot);
+            n.Inputs.Add(new ItemStack(pick, 1));
             return n;
         }
 

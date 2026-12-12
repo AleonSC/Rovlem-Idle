@@ -227,6 +227,15 @@ def ui_assets():
             if ch != ".":
                 tick.putpixel((x, y), {"L": hexc("#a6e08a"), "G": hexc("#5fae4a")}[ch])
     tick.save(os.path.join(d, "icon_success.png"))
+    # 11x11 green "+" badge (farm scene: an empty plot you have the seed for; click to plant), shown at 2x.
+    plant = Image.new("RGBA", (11, 11))
+    rows = ["...DDDDD...", "..DGGGGGD..", ".DGGGWGGGD.", "DGGGGWGGGGD", "DGGGGWGGGGD", "DGWWWWWWWGD",
+            "DGGGGWGGGGD", "DGGGGWGGGGD", ".DGGGWGGGD.", "..DGGGGGD..", "...DDDDD..."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                plant.putpixel((x, y), {"D": hexc("#14200e"), "G": hexc("#6fbf4f"), "W": hexc("#ffffff")}[ch])
+    plant.save(os.path.join(d, "icon_plant.png"))
     shield = Image.new("RGBA", (7, 7))
     rows = ["DDDDDDD", "DWRRRRD", "DWRRRRD", "DRRRRRD", ".DRRRD.", "..DRD..", "...D..."]
     for y, row in enumerate(rows):
@@ -248,6 +257,15 @@ def ui_assets():
         cross.putpixel((k, k), (255, 255, 255, 255))
         cross.putpixel((6 - k, k), (255, 255, 255, 255))
     cross.save(os.path.join(d, "icon_close.png"))
+    # 11x9 open book: opens a skill's About popup (portrait skill header), shown at 2x. Gold cover, cream pages, brown lines.
+    book = Image.new("RGBA", (11, 9))
+    rows = [".PPPP.PPPP.", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP",
+            "PPPPPGPPPPP", "YYYYYGYYYYY", ".YYYY.YYYY."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                book.putpixel((x, y), {"P": hexc("#f3e6c4"), "L": hexc("#8a6a2c"), "G": hexc("#b8873a"), "Y": hexc("#f3cd75")}[ch])
+    book.save(os.path.join(d, "icon_about.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

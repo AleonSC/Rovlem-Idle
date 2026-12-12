@@ -559,13 +559,14 @@ FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patc
 
 
 def plot_clips(plot_id):
-    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying) and hit
-    (the crop pulled up: bits fly off and the bed is bare again)."""
+    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying), hit
+    (the crop pulled up: bits fly off and the bed is bare again) and untilled (1 frame: nothing planted)."""
     head = artgen.FARM_PLOTS[plot_id]
     stages = [render(artgen.plot_crop(head, k), STYLES["pixel"]) for k in range(4)]
     crop = hexc(FARM_CROPS[plot_id])
     clips = {"grow": [place(l) for l in stages],
-             "idle": [place(sway(stages[3], dx)) for dx in (0, 1, 0, -1)]}
+             "idle": [place(sway(stages[3], dx)) for dx in (0, 1, 0, -1)],
+             "untilled": [place(render(artgen.plot_untilled(), STYLES["pixel"]))]}
     hit = []
     for i in range(4):
         f = place(stages[3] if i == 0 else stages[0])
@@ -741,7 +742,9 @@ def target_clips(skill, node_id):
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
-SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove", "wheelbarrow"]
+SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
+# Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
+SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
@@ -761,7 +764,7 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
@@ -772,7 +775,10 @@ SCENE_NODES = {
     "farming": list(FARM_CROPS),
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS),
-    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
+    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
+                 "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
+                 "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
+                 "breakin_jeweller", "breakin_barracks", "breakin_estate", "heist_bank_vault", "heist_wizard_tower", "heist_royal_treasury"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
@@ -780,7 +786,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
-RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES})
+RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS})
 
 
 # ---------------------------------------------------------------- player

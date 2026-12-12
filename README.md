@@ -211,8 +211,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby;
     Crafting 20-80) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
-    Stove (iron).
+    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
+    Stove, Wheelbarrow, Crowbar (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
@@ -287,9 +287,15 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
-- **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
-  Archmage (80), Royal Treasurer (90). Ranks: Cutpurse (to Merchant), Thief (level 40 + Lockpicks: Noble and up),
-  Gang Boss (level 60 + the guild fee: hires pickpockets). Tuned so that at 100% success each mark earns about twice the best gathering
+- **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
+  **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
+  **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
+  hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
+  Guardhouse Chest), **Thief** (level 40 + a smithed Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
+  Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60 + the guild fee, `Rank = Master`: Bank Vault,
+  Archmage's Tower, Royal Treasury; Knight, Archmage, Royal Treasurer; Barracks Armoury, Noble Estate; Knight's
+  Footlocker, Royal Strongbox; hires pickpockets). Lockpicks (`ContentDb.Lockpicks`) are smithed five from a bar, one tier
+  per metal (bronze keeps the old id `lockpicks`, which was the Thief workplace before the Crowbar). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
   50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
@@ -497,7 +503,9 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming (`FarmScene.cs`, instead of the work scene): every open plot in a row on farmland, growing through its
-    `_grow` frames and swaying ripe; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
+    `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
+    when you have its seed; a harvest walks you over to swing the hoe, and farmhands stand at their own plots. Empty
+    plot cards show the same bare soil (`Ui/plot_untilled`) with a big Plant button, or a red edge and where the seed drops.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
     are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their

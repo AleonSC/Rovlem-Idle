@@ -35,6 +35,12 @@ namespace Rovlem.Unity.UI
         readonly Carousel nodeScroll;
         /// <summary>The header row: name and XP, then the rank bar and the About box. Folding those gives the XP bar room.</summary>
         readonly VisualElement header;
+        /// <summary>The About fold: in the header in landscape, at the top of the node list in portrait.</summary>
+        readonly VisualElement about;
+        /// <summary>Portrait only (USS): icon buttons right of the name that open About and Mastery as popups.</summary>
+        readonly Button aboutBtn, masteryBtn;
+        readonly VisualElement masteryIcon;
+        int masteryIconRank = -1;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -86,7 +92,27 @@ namespace Rovlem.Unity.UI
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) header.Add(ranks.Root);
-            header.Add(AboutBox(skill, hint));
+            VisualElement aboutBody;
+            about = AboutBox(skill, hint, out aboutBody);
+            header.Add(about);
+
+            var icons = Ui.Div("skill-header-icons");
+            Button aBtn = null;
+            aBtn = aboutBtn = Ui.Btn("", () => Lend(aBtn, "About " + skill.Name, aboutBody), "btn-ghost", "header-icon-btn");
+            aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
+            HoverCard.Hint(aboutBtn, "About " + skill.Name);
+            icons.Add(aboutBtn);
+            if (ranks.Available)
+            {
+                Button mBtn = null;
+                var rankBody = ranks.Body;
+                mBtn = masteryBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " mastery", rankBody), "btn-ghost", "header-icon-btn", "header-mastery-btn");
+                masteryIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Mastery", "header-icon", "header-rank-icon");
+                masteryBtn.Add(masteryIcon);
+                HoverCard.Hint(masteryBtn, skill.Name + " mastery: ranks and the next claim");
+                icons.Add(masteryBtn);
+            }
+            main.Add(icons);
 
             if (skill.HasPlots)
             {
@@ -174,22 +200,37 @@ namespace Rovlem.Unity.UI
 
         /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
         /// left edge folds it sideways down to the tab. Open at first; the player's choice is saved.</summary>
-        static VisualElement AboutBox(SkillDef skill, string hint)
+        static VisualElement AboutBox(SkillDef skill, string hint, out VisualElement body)
         {
             var box = Ui.Div("about-box");
-            var body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
+            body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
             body.Add(Ui.Text("About " + skill.Name, "side-fold-title"));
             body.Add(Ui.Text(skill.About ?? "", "about-text"));
+            HoverCard.Hint(body, skill.About ?? ""); // in landscape the box has a fixed height, so long text can be cut
             body.Add(Ui.Text(hint, "about-text", "about-hint"));
             return box;
         }
 
-        /// <summary>Portrait: the rank bar, foreman and tea box scroll with the nodes (above them), so on a phone the
-        /// list keeps its room under the header and the scene. Landscape puts them back above the list.</summary>
+        /// <summary>Portrait: shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
+        /// back in their fold when the popup closes.</summary>
+        static void Lend(VisualElement from, string title, VisualElement body)
+        {
+            var home = body.parent;
+            int index = home.IndexOf(body);
+            var layer = Popup.Open(from, title, body, "fold-popup");
+            layer.RegisterCallback<DetachFromPanelEvent>(e =>
+            {
+                // Next frame: not while the popup is still being taken off the panel.
+                home.schedule.Execute(() => { if (body.parent != home) home.Insert(Math.Min(index, home.childCount), body); });
+            });
+        }
+
+        /// <summary>Portrait: the foreman and tea box scroll with the nodes (above them), so on a phone the list keeps
+        /// its room under the header and the scene; About and the ranks hide behind the header's icon buttons (USS).
+        /// Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
             var movable = new List<VisualElement>();
-            if (ranks.Available) movable.Add(ranks.Root);
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);
             for (int i = 0; i < movable.Count; i++)
@@ -197,8 +238,7 @@ namespace Rovlem.Unity.UI
                 var el = movable[i];
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
-                // Landscape: the ranks go back in the header, left of About; foreman and tea sit above the list.
-                if (el == ranks.Root) { header.Insert(1, el); continue; }
+                // Landscape: foreman and tea sit above the list.
                 Root.Insert(Root.IndexOf(nodeScroll), el);
             }
         }
@@ -254,6 +294,12 @@ namespace Rovlem.Unity.UI
             try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            if (masteryBtn != null)
+            {
+                masteryBtn.EnableInClassList("ready", ranks.Ready);
+                int rank = game.Rank(skill.Id);
+                if (rank != masteryIconRank) { masteryIconRank = rank; Art.Set(masteryIcon, ranks.Icon(skill.Ranks[rank])); }
+            }
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>
@@ -373,7 +419,10 @@ namespace Rovlem.Unity.UI
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
             readonly Label lockText;
             readonly VisualElement sprite;
-            readonly Button plantBtn; // plots only: shown while the plot is empty
+            readonly Button plantBtn; // plots only: shown while the plot is empty and you have its seed
+            readonly Label plotHint; // plots only: "Empty · plant a seed…" or where the missing seed drops
+            readonly UnityEngine.Texture2D ripeArt, untilledArt; // plots only: the card art swaps to bare soil while empty
+            readonly string seedSources; // plots only: "Chicken, Farmer, Bird Nest"
             readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
             readonly string foldKey;
@@ -412,8 +461,8 @@ namespace Rovlem.Unity.UI
                 if (quest == null && !node.Plot) art.Add(qBtn); // a quest step finishes on its own, a plot grows on its own: no queue
                 if (node.Plot)
                 {
-                    // Plot: a Plant button (one seed from the bank) while it's empty, where the queue button would be.
-                    plantBtn = Ui.Btn("Plant", null, "btn-small", "queue-add", "plot-plant");
+                    // Plot: a big Plant button over the empty bed (one seed from the bank).
+                    plantBtn = Ui.Btn("+ Plant", null, "plot-plant");
                     plantBtn.RegisterCallback<ClickEvent>(e =>
                     {
                         e.StopPropagation();
@@ -423,11 +472,20 @@ namespace Rovlem.Unity.UI
                     HoverCard.Hint(plantBtn, "Plant a " + panel.game.Content.ItemName(node.Seed) + " from your bank");
                     Ui.Show(plantBtn, false);
                     art.Add(plantBtn);
+                    plotHint = Ui.Text("", "plot-hint");
+                    Ui.Show(plotHint, false);
+                    ripeArt = Art.Node(node);
+                    untilledArt = Art.Load("Ui", "plot_untilled");
+                    var names = new List<string>();
+                    foreach (var src in Completion.Sources(panel.game.Content, node.Seed))
+                        if (names.Count < 3) names.Add(src.Substring(src.IndexOf(": ", StringComparison.Ordinal) + 2));
+                    seedSources = string.Join(", ", names.ToArray());
                 }
                 timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
                 titleRow.Add(timer);
                 body.Add(titleRow);
+                if (plotHint != null) body.Add(plotHint);
                 if (node.Theft != null)
                 {
                     // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.
@@ -658,7 +716,7 @@ namespace Rovlem.Unity.UI
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
             }
 
-            /// <summary>A farming plot (Game.Farm.cs): the timer fills as it grows; "RIPE", "FARMHAND", "NEEDS SEED" or the time left.</summary>
+            /// <summary>A farming plot (Game.Farm.cs): the timer fills as it grows; "RIPE", "FARMHAND" or the time left. Empty: see below.</summary>
             void RefreshPlot(SkillState ss, bool statsChanged, bool locked)
             {
                 var game = panel.game;
@@ -667,15 +725,24 @@ namespace Rovlem.Unity.UI
                 bool empty = !locked && game.PlotNeedsSeed(Node);
                 Root.EnableInClassList("locked", locked);
                 bool seeds = empty && game.State.Bank.Has(Node.Seed);
+                // Empty: bare soil instead of the crop, no timer, a big Plant button (gold edge) or, without the seed,
+                // a red edge and where the seed drops (skills.uss .plot-empty / .plot-needseed).
+                Root.EnableInClassList("plot-empty", empty);
+                Root.EnableInClassList("plot-needseed", empty && !seeds);
                 Root.EnableInClassList("short", empty && !seeds);
-                Ui.Show(plantBtn, empty && !hand);
+                Art.Set(sprite, empty ? untilledArt : ripeArt);
+                Ui.Show(plantBtn, seeds && !hand);
+                Ui.Show(timer, !empty);
+                Ui.Show(plotHint, empty);
+                if (empty) Ui.SetText(plotHint, seeds ? "Empty · plant a seed to start it growing"
+                    : "No " + game.Content.ItemName(Node.Seed) + " · drops from " + seedSources);
                 Root.EnableInClassList("ripe", ripe && !hand);
                 Root.EnableInClassList("foreman", hand);
                 Ui.Show(lockText, locked);
                 timer.Set(locked ? 0 : game.PlotProgress01(Node));
                 long secs = locked ? -1 : empty ? (seeds ? -5 : -4) : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
                 if (new Stamp().Add(secs).Changed(ref statusStamp))
-                    Ui.SetText(status, secs == -1 ? "" : secs == -5 ? "EMPTY" : secs == -4 ? "NEEDS SEED" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
+                    Ui.SetText(status, secs == -1 ? "" : secs == -5 ? "" : secs == -4 ? "NEEDS SEED" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
                 RefreshMastery(ss, statsChanged);
                 RefreshHave();
             }

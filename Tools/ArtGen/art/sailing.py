@@ -152,14 +152,6 @@ def workplace(kind):
                 c.line([(0.18, y), (0.82, y)], wood, 0.02)
             for x in (0.32, 0.50, 0.68):
                 c.line([(x, 0.50), (x, 0.86)], wood, 0.02)
-        elif kind == "lockpicks":  # a leather roll with picks and a tension wrench
-            c.rect(0.12, 0.54, 0.88, 0.84, hexc("#7a4a2a"))
-            c.rect(0.12, 0.54, 0.88, 0.60, hexc("#9a6a3a"))
-            for i, x in enumerate((0.28, 0.42, 0.56, 0.70)):
-                c.line([(x, 0.58), (x + 0.02, 0.16 + i * 0.03)], bronze, 0.03)
-                c.line([(x + 0.02, 0.16 + i * 0.03), (x + 0.07, 0.14 + i * 0.03)], bronze, 0.025)
-                c.rect(x - 0.03, 0.62, x + 0.03, 0.78, dark)
-            c.line([(0.18, 0.70), (0.84, 0.70)], hexc("#c9a13a"), 0.02)
         elif kind == "bellows":  # a pair of forge bellows
             c.poly([(0.20, 0.30), (0.72, 0.40), (0.72, 0.62), (0.20, 0.72)], hexc("#7a4a2a"))
             for k in range(3):

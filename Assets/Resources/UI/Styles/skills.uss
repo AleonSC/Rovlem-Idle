@@ -104,6 +104,26 @@
 .skill-header > .rank-bar, .skill-header > .about-box { margin: 0 0 0 10px; }
 .skill-header > .rank-bar.open { flex-grow: 3; }
 .skill-header > .about-box.open { flex-grow: 2; }
+/* Landscape: the fold boxes keep one height open or folded, so opening one never pushes the page down.
+   Their content is fitted to it: rank steps on one row, the "Next: ..." line cut short (full text on hover). */
+.skill-header > .side-fold { height: 108px; }
+.skill-header .rank-steps { flex-wrap: nowrap; overflow: hidden; }
+.skill-header .rank-step { flex-shrink: 1; min-width: 0; }
+.skill-header .rank-col { flex-shrink: 1; min-width: 0; }
+.skill-header .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skill-header .rank-next { margin-top: 4px; }
+.skill-header .rank-need { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skill-header .about-box .side-fold-title { flex-grow: 0; }
+
+/* Portrait-only icon buttons in the skill header (shown by portrait.uss): About (book) and Mastery (current rank). */
+.skill-header-icons { display: none; flex-direction: row; flex-shrink: 0; align-self: flex-start; margin-left: 8px; }
+.header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
+.header-icon { width: 22px; height: 18px; }
+.header-rank-icon { width: 32px; height: 32px; }
+.header-mastery-btn.ready { border-color: var(--gold); background-color: var(--gold-dark); }
+/* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
+.fold-popup .side-fold-body { display: flex; padding: 0; }
+.fold-popup .side-fold-title { display: none; }
 
 /* Ui.SideFold (ranks, About): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
 .side-fold {
@@ -160,10 +180,23 @@
 .node-card.ripe { border-color: var(--good); }
 .node-card.ripe .node-status { color: var(--good); }
 .node-card.short .node-needs { border-color: var(--danger); }
-/* A plot with nothing planted (no seed in the bank): the status says NEEDS SEED in red. */
+/* A plot with nothing planted (SkillPanel.RefreshPlot): bare-soil art and a dimmed name. With the seed: a gold edge
+   and a big green Plant button over the bed. Without: a red edge, a greyed bed and NEEDS SEED. */
 .node-card.short .node-status { color: var(--danger); }
-/* Farm scene: an empty plot is bare soil, faded until a seed turns up. */
-.farm-plot.empty .scene-tree { opacity: 0.45; }
+.node-card.plot-empty { border-color: var(--gold-dark); background-color: var(--panel); }
+.node-card.plot-empty .node-title { color: var(--text-dim); }
+.node-card.plot-needseed { border-color: var(--danger); }
+.node-card.plot-needseed .node-sprite { opacity: 0.55; -unity-background-image-tint-color: var(--text-dim); }
+.plot-hint { font-size: 11px; color: var(--text-dim); margin-top: 4px; white-space: normal; }
+.node-card.plot-needseed .plot-hint { color: var(--danger-light); }
+.btn.plot-plant, .plot-plant {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    padding: 6px 16px; font-size: 14px; -unity-font-style: bold; border-radius: 5px; border-width: 1px;
+    background-color: var(--good); border-color: var(--good-wash); color: var(--on-tone);
+}
+.btn.plot-plant:hover, .plot-plant:hover { background-color: var(--good-bright); }
+/* Farm scene: an empty plot you have the seed for wears a green "+" (FarmScene.cs; the bed itself is the untilled clip). */
+.farm-plant-badge { position: absolute; left: 25px; bottom: 30px; width: 22px; height: 22px; }
 .node-art {
     height: 112px;
     background-color: var(--well);
@@ -270,7 +303,7 @@
 .node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }
 .node-card.folded .queue-add, .node-card.folded .node-status, .node-card.folded .lock-text,
 .node-card.folded .theft-stats, .node-card.folded .node-needs, .node-card.folded .loot-table,
-.node-card.folded .mastery-bar { display: none; }
+.node-card.folded .mastery-bar, .node-card.folded .plot-plant, .node-card.folded .plot-hint { display: none; }
 
 .node-card .lock-text {
     position: absolute; left: 0; right: 0; top: 36px;

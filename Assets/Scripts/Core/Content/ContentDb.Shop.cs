@@ -268,8 +268,9 @@ namespace Rovlem
                 "Row your own boat out to the streams and runs.", "Hire fishers and a foreman to work the water.");
             Career(c, c.Skill("foraging"), "foragers_basket", "Pick the patches by the road.",
                 "Carry a proper basket to the far hedges and glades.", "Hire foragers and a foreman to pick for you.");
-            Career(c, c.Skill("thieving"), "lockpicks", "Lift purses from farmers, fishermen, guards and merchants.",
-                "With your own lockpicks, rob nobles and knights.", "Run a gang: hire pickpockets to steal for you.",
+            Career(c, c.Skill("thieving"), "crowbar", "Lift purses in town and pick the locks of small chests.",
+                "With a crowbar of your own, break into townhouses and shops, and rob couriers, nobles and bankers.",
+                "Run a gang: pull heists, take on the richest marks and hire pickpockets to steal for you.",
                 null, new[] { "Cutpurse", "Thief", "Gang Boss" });
             Career(c, c.Skill("smithing"), "bellows", "Smelt and hammer bronze at someone else's forge.",
                 "Fire your own forge with a bellows: iron and better.", "Hire smiths to work your forge.");

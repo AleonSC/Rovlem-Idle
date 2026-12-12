@@ -103,6 +103,8 @@ static partial class Tests
         Run("Thieving: hit range leans low with mastery", TheftHitRange);
         Run("Thieving offline", TheftOffline);
         Run("Thieving: Stature and teas", StatureTeas);
+        Run("Thieving: ranks and kinds of job", TheftKinds);
+        Run("Thieving: a lockpick per chest attempt", ChestPicks);
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);

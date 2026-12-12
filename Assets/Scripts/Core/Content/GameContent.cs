@@ -385,8 +385,12 @@ namespace Rovlem
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
                     need(n.Outputs.Count > 0, n.Id + ": node gives nothing");
                     if (n.LevelRequired == 1) startable = true;
+                    bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
-                    else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
+                    else if (chest) need(n.Inputs.Count == 1 && n.Inputs[0].Count == 1, n.Id + ": a chest takes one lockpick per attempt (one input of 1)");
+                    else need(n.Inputs.Count == 0, n.Id + ": only processing nodes and chests take inputs");
+                    // Thieving nodes sit under their kind's header (Pickpockets, Chests, Break-ins, Heists).
+                    if (n.Theft != null) need(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + ": a theft node's Group is its kind's (TheftDef.Group: " + TheftDef.Group(n.Theft.Kind) + ")");
                     if (n.Forage != null)
                         need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
                             n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
