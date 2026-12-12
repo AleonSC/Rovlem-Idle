@@ -34,6 +34,8 @@ namespace Rovlem.Unity.UI
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         readonly Carousel nodeScroll;
+        /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
+        readonly VisualElement nodeArea;
         /// <summary>The header row: name and XP, then the About and Mastery icon buttons (their folds stay hidden).</summary>
         readonly VisualElement header;
         /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
@@ -196,7 +198,10 @@ namespace Rovlem.Unity.UI
                 game.EquipmentChanged += RedrawTree;
                 game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
-            Root.Add(scroll);
+            nodeArea = Ui.Div("row", "node-area");
+            nodeArea.Add(scroll);
+            if (groups.Count > 0 || cards.Count > 0) nodeArea.Add(FoldAllStrip());
+            Root.Add(nodeArea);
 
             onCompleted = info =>
             {
@@ -205,6 +210,30 @@ namespace Rovlem.Unity.UI
                 if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
+        }
+
+        /// <summary>Two buttons right of the node list: unfold every group and card, or fold them all (saved like a
+        /// click on each).</summary>
+        VisualElement FoldAllStrip()
+        {
+            var strip = Ui.Div("fold-all-strip");
+            strip.Add(FoldAllButton(false, "chevron_down", "Unfold all"));
+            strip.Add(FoldAllButton(true, "chevron_up", "Fold all"));
+            return strip;
+        }
+
+        Button FoldAllButton(bool folded, string chevron, string hint)
+        {
+            var btn = Ui.Btn("", () =>
+            {
+                foreach (var g in groups) g.SetOpen(!folded);
+                foreach (var c in cards) c.SetFolded(folded);
+            }, "btn-ghost", "fold-all-btn");
+            // Two chevrons stacked: "all" rather than one card's fold.
+            btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
+            btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
+            HoverCard.Hint(btn, hint);
+            return btn;
         }
 
         /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
@@ -248,7 +277,7 @@ namespace Rovlem.Unity.UI
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
                 // Landscape: foreman and tea sit above the list.
-                Root.Insert(Root.IndexOf(nodeScroll), el);
+                Root.Insert(Root.IndexOf(nodeArea), el);
             }
         }
 
@@ -360,6 +389,7 @@ namespace Rovlem.Unity.UI
             readonly Label info;
             readonly List<NodeCard> cards = new List<NodeCard>();
             readonly Game game;
+            readonly string foldKey;
             public NodeGroup(SkillPanel panel, NodeDef first)
             {
                 Name = first.Group;
@@ -381,10 +411,17 @@ namespace Rovlem.Unity.UI
                 Root.Add(head);
                 grid = Ui.Div("card-grid", "node-group-grid");
                 Root.Add(grid);
-                Ui.Fold(Root, head, "fold." + first.SkillId + "/" + Name);
+                foldKey = "fold." + first.SkillId + "/" + Name;
+                Ui.Fold(Root, head, foldKey);
             }
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
+
+            public void SetOpen(bool open)
+            {
+                Root.EnableInClassList("open", open);
+                Settings.SetOpen(foldKey, open);
+            }
 
             public void Refresh(SkillState ss, bool statsChanged)
             {
@@ -609,7 +646,7 @@ namespace Rovlem.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            void SetFolded(bool folded)
+            public void SetFolded(bool folded)
             {
                 ApplyFolded(folded);
                 Settings.SetOpen(foldKey, !folded);
