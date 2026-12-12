@@ -16,10 +16,13 @@ static partial class Tests
         Check(g.PlotOpen(potato) && !g.PlotOpen(onion), "level 1 opens the first plot only");
         g.DevGive("potato_seed", 2);
         g.DevGive("onion_seed", 1);
+        string why;
+        Check(g.Plant("farming", potato.Id, out why) && g.State.Bank.Count("potato_seed") == 1, "plant: one seed: " + why);
+        Check(!g.Plant("farming", potato.Id, out why) && why.Contains("already"), "can't plant twice: " + why);
+        Check(!g.Plant("farming", onion.Id, out why), "can't plant a locked plot");
         g.Tick(grow / 2);
         Check(Math.Abs(g.PlotProgress01(potato) - 0.5) < 1e-6 && !g.PlotRipe(potato), "half grown: " + g.PlotProgress01(potato));
         Check(g.PlotGrown(onion) == 0, "a locked plot doesn't grow");
-        string why;
         Check(!g.Harvest("farming", potato.Id, out why) && why.Contains("still growing"), "can't harvest while growing: " + why);
         g.Tick(grow * 10);
         Check(g.PlotRipe(potato) && g.PlotGrown(potato) == grow, "ripe, and waits there");
@@ -32,10 +35,12 @@ static partial class Tests
         Check(got >= 4 && got <= 12, "4-6 potatoes (doubled at most): " + got);
         Check(g.State.Skill("farming").Xp - xp == potato.Xp, "a harvest's xp");
         Check(heard && g.State.Stats.Get(Stat.NodeActions(potato.Id)) == 1, "counts as one action");
-        Check(g.PlotPlanted(potato) && g.PlotGrown(potato) == 0 && !g.PlotRipe(potato), "replanted");
-        Check(g.State.Bank.Count("potato_seed") == 0, "with the second seed");
+        Check(!g.PlotPlanted(potato) && g.PlotNeedsSeed(potato) && g.State.Bank.Count("potato_seed") == 1, "harvested: left empty, the seed is still yours");
+        g.Tick(grow * 2);
+        Check(!g.PlotPlanted(potato), "an empty plot isn't planted by itself");
         Check(!g.StartSkill("farming", potato.Id, out why), "plots aren't started like nodes: " + why);
         g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
+        Check(g.PlantAll("farming") == 2 && g.State.Bank.Count("potato_seed") == 0 && g.State.Bank.Count("onion_seed") == 0, "plant all plants both");
         g.Tick(g.ActionSeconds(onion) + 1);
         Check(g.HarvestAll("farming") == 2, "harvest all takes both ripe plots");
     }
@@ -45,17 +50,19 @@ static partial class Tests
         var g = NewGame();
         var potato = content.Node("farming", "potato_patch");
         g.DevGive("potato_seed", 10);
+        string why;
+        g.Plant("farming", potato.Id, out why);
         g.Tick(100);
         var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
         Check(Math.Abs(back.PlotGrown(potato) - 100) < 1e-9, "growth is saved: " + back.PlotGrown(potato));
         Check(g.CanBuyOvertime("farming") != null, "no overtime for crops");
         g.State.Skill("farming").Xp = XpTable.XpForLevel(99);
         g.DevGive("gloves_farming", 1);
-        string why;
         Check(g.EquipTo("farming", 0, "gloves_farming", out why), "wear the farmer's gloves in the farming set: " + why);
         double grow = g.ActionSeconds(potato);
         g.Tick(grow);
         Check(g.Harvest("farming", potato.Id, out why), "harvest: " + why);
+        Check(g.Plant("farming", potato.Id, out why), "replant: " + why);
         Check(Math.Abs(g.PlotGrown(potato) - grow * 0.25) < 1e-6, "gloves: the plot starts 25% grown: " + g.PlotGrown(potato) / grow);
         for (int seed = 0; seed < 30; seed++)
             foreach (var d in Dailies.Generate(g, seed))
@@ -72,20 +79,22 @@ static partial class Tests
         Check(g.State.Stats.Get(Stat.SkillSeconds("farming")) == 0, "an empty field isn't time trained");
         string why;
         Check(!g.Harvest("farming", potato.Id, out why) && why.Contains("Potato Seed"), "nothing to harvest, and it says which seed: " + why);
+        Check(!g.Plant("farming", potato.Id, out why) && why.Contains("Potato Seed"), "no seed, no planting: " + why);
         g.DevGive("potato_seed", 1);
         g.Tick(1);
-        Check(g.PlotPlanted(potato) && g.State.Bank.Count("potato_seed") == 0, "a seed in the bank is planted by itself");
+        Check(!g.PlotPlanted(potato), "a seed in the bank waits for you to plant it");
+        Check(g.Plant("farming", potato.Id, out why) && g.PlotPlanted(potato) && g.State.Bank.Count("potato_seed") == 0, "planted by hand: " + why);
         g.Tick(grow);
         Check(g.Harvest("farming", potato.Id, out why), "harvest: " + why);
-        Check(!g.PlotPlanted(potato) && g.State.Bank.Count("potato") > 0, "no seed left: harvested and left empty");
+        Check(!g.PlotPlanted(potato) && g.State.Bank.Count("potato") > 0, "harvested and left empty");
         var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
         Check(!back.PlotPlanted(potato), "an empty plot stays empty after a save");
         g.DevGive("potato_seed", 1);
-        g.Tick(0.001);
+        g.Plant("farming", potato.Id, out why);
         back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
         Check(back.PlotPlanted(potato), "a just-planted plot is saved");
 
-        // A farmhand replants while there are seeds, then leaves the plot empty.
+        // A farmhand plants and replants their plot while there are seeds, then leaves it empty.
         var f = NewGame();
         f.State.Ranks["farming"] = 2;
         f.State.Upgrades["farming_worker2"] = 1;

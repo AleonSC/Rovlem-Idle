@@ -22,6 +22,7 @@ static partial class Tests
         var onion = content.Node("farming", "onion_patch");
         var a = make();
         a.State.Skill("farming").Xp = XpTable.XpForLevel(99); // every plot open: no new one opens while it runs
+        a.PlantAll("farming"); // your own plots: planted by hand
         Check(a.Boosts("farming").Hired == 1, "one farmhand hired: " + a.Boosts("farming").Hired);
         var starwheat = content.Node("farming", "starwheat_field");
         Check(a.FarmhandAt(starwheat) == 0 && a.FarmhandAt(onion) == -1, "the first farmhand takes the last open plot");

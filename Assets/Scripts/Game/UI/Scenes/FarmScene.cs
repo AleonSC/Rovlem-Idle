@@ -80,7 +80,7 @@ namespace Rovlem.Unity.UI
             Root.Add(caption);
 
             // A click on the field (not on a plot) harvests everything ripe.
-            Root.RegisterCallback<ClickEvent>(e => game.HarvestAll(skill.Id));
+            Root.RegisterCallback<ClickEvent>(e => { game.HarvestAll(skill.Id); game.PlantAll(skill.Id); });
             game.ActionCompleted += OnCompleted;
         }
 
@@ -116,7 +116,8 @@ namespace Rovlem.Unity.UI
                 {
                     e.StopPropagation(); // not the field's Harvest all
                     string why;
-                    if (!game.Harvest(skill.Id, node.Id, out why)) Ui.Pulse(p.Root, "chop", 0.09f);
+                    bool ok = game.PlotNeedsSeed(node) ? game.Plant(skill.Id, node.Id, out why) : game.Harvest(skill.Id, node.Id, out why);
+                    if (!ok) Ui.Pulse(p.Root, "chop", 0.09f);
                 });
                 int hand = game.FarmhandAt(n);
                 if (hand >= 0)
@@ -221,7 +222,7 @@ namespace Rovlem.Unity.UI
             if (!Available) return;
             float dt = Time.unscaledDeltaTime;
             SyncPlots();
-            int ripe = 0, empty = 0;
+            int ripe = 0, empty = 0, plantable = 0;
             double soonest = double.MaxValue;
             foreach (var p in plots)
             {
@@ -232,6 +233,7 @@ namespace Rovlem.Unity.UI
                 if (bare)
                 {
                     empty++;
+                    if (p.Hand == null && game.State.Bank.Has(p.Node.Seed)) plantable++;
                     p.Sprite.Show(p.Grow, 0);
                     continue;
                 }
@@ -248,10 +250,11 @@ namespace Rovlem.Unity.UI
             }
             TickPlayer(dt);
             long left = soonest == double.MaxValue ? -1 : (long)Math.Ceiling(soonest);
-            if (new Stamp().Add(ripe).Add(left).Add(plots.Count).Add(empty).Changed(ref captionStamp))
+            if (new Stamp().Add(ripe).Add(left).Add(plots.Count).Add(empty).Add(plantable).Changed(ref captionStamp))
             {
                 Ui.SetText(caption, plots.Count == 0 ? "No plots yet"
-                    : ripe > 0 ? ripe + " ripe  ·  click to harvest"
+                    : ripe > 0 ? ripe + " ripe  ·  click to harvest" + (plantable > 0 ? " and plant" : "")
+                    : plantable > 0 ? plantable + " empty  ·  click to plant"
                     : left >= 0 ? "Next harvest in " + Format.Duration(left)
                     : empty == plots.Count ? "No seeds: monsters, pickpockets and bird nests drop them"
                     : empty > 0 && left < 0 ? "Your farmhands are harvesting  ·  " + empty + " plot" + (empty == 1 ? "" : "s") + " need seeds"

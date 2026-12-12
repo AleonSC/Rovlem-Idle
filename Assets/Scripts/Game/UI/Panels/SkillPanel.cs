@@ -80,7 +80,7 @@ namespace Rovlem.Unity.UI
                 : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
-                ? "Each plot is planted with its seed from your bank: seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Click a ripe plot to harvest it; it's replanted if you have another seed. Farmhands from the Shop each work a plot, from the far end in."
+                ? "Plant each plot with its seed (Plant, or click the empty plot): seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Click a ripe plot to harvest it, then plant it again. Farmhands from the Shop each work a plot, from the far end in, planting and harvesting it for you."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -281,9 +281,10 @@ namespace Rovlem.Unity.UI
         {
             var n = card.Node;
             string reason;
-            if (n.Plot) // plots: a click harvests (Game.Farm.cs)
+            if (n.Plot) // plots: a click plants an empty one and harvests a ripe one (Game.Farm.cs)
             {
-                if (!game.Harvest(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+                bool ok = game.PlotNeedsSeed(n) ? game.Plant(skill.Id, n.Id, out reason) : game.Harvest(skill.Id, n.Id, out reason);
+                if (!ok) toasts.Show(reason, "toast-danger");
                 return;
             }
             var sa = game.CurrentAction as SkillAction;
@@ -374,6 +375,7 @@ namespace Rovlem.Unity.UI
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
             readonly Label lockText;
             readonly VisualElement sprite;
+            readonly Button plantBtn; // plots only: shown while the plot is empty
             readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
             readonly string foldKey;
@@ -410,6 +412,20 @@ namespace Rovlem.Unity.UI
                     panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
                 });
                 if (quest == null && !node.Plot) art.Add(qBtn); // a quest step finishes on its own, a plot grows on its own: no queue
+                if (node.Plot)
+                {
+                    // Plot: a Plant button (one seed from the bank) while it's empty, where the queue button would be.
+                    plantBtn = Ui.Btn("Plant", null, "btn-small", "queue-add", "plot-plant");
+                    plantBtn.RegisterCallback<ClickEvent>(e =>
+                    {
+                        e.StopPropagation();
+                        string why;
+                        if (!panel.game.Plant(node.SkillId, node.Id, out why)) panel.toasts.Show(why, "toast-danger");
+                    });
+                    HoverCard.Hint(plantBtn, "Plant a " + panel.game.Content.ItemName(node.Seed) + " from your bank");
+                    Ui.Show(plantBtn, false);
+                    art.Add(plantBtn);
+                }
                 timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
                 titleRow.Add(timer);
@@ -652,14 +668,16 @@ namespace Rovlem.Unity.UI
                 bool hand = !locked && game.FarmhandAt(Node) >= 0;
                 bool empty = !locked && game.PlotNeedsSeed(Node);
                 Root.EnableInClassList("locked", locked);
-                Root.EnableInClassList("short", empty);
+                bool seeds = empty && game.State.Bank.Has(Node.Seed);
+                Root.EnableInClassList("short", empty && !seeds);
+                Ui.Show(plantBtn, empty && !hand);
                 Root.EnableInClassList("ripe", ripe && !hand);
                 Root.EnableInClassList("foreman", hand);
                 Ui.Show(lockText, locked);
                 timer.Set(locked ? 0 : game.PlotProgress01(Node));
-                long secs = locked ? -1 : empty ? -4 : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
+                long secs = locked ? -1 : empty ? (seeds ? -5 : -4) : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
                 if (new Stamp().Add(secs).Changed(ref statusStamp))
-                    Ui.SetText(status, secs == -1 ? "" : secs == -4 ? "NEEDS SEED" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
+                    Ui.SetText(status, secs == -1 ? "" : secs == -5 ? "EMPTY" : secs == -4 ? "NEEDS SEED" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
                 RefreshMastery(ss, statsChanged);
                 RefreshHave();
             }

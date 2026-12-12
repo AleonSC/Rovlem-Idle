@@ -158,7 +158,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source
       for the wiki and completion log.
-- [ ] Farming plots: use `Plot(...)` (sets `NodeDef.Plot` and `NodeDef.Seed`). A plot is planted with one seed from
+- [ ] Farming plots: use `Plot(...)` (sets `NodeDef.Plot` and `NodeDef.Seed`). A plot is planted (`Game.Plant`) with one seed from
       the bank, grows on its own over `ActionSeconds` (the grow time) in `Game.Tick`, waits ripe, and is harvested
       with `Game.Harvest` (never `StartSkill`). Its seed is a new item (`<crop>_seed`, sprite: a row in `SEEDS` in
       `art/farming.py`) that is **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source). Every node of a

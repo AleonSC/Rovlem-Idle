@@ -4,11 +4,11 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>
-    /// Farming (<see cref="NodeDef.Plot"/>): every plot you've opened (level and rank) is planted with its
-    /// <see cref="NodeDef.Seed"/> from the bank (one seed per crop; seeds are loot: monsters, pickpockets, bird nests).
+    /// Farming (<see cref="NodeDef.Plot"/>): every plot you've opened (level and rank) is planted (<see cref="Plant"/>)
+    /// with its <see cref="NodeDef.Seed"/> from the bank (one seed per crop; seeds are loot: monsters, pickpockets, bird nests).
     /// A planted plot grows on its own, whatever you're doing, over its grow time (<see cref="ActionSeconds(NodeDef)"/>: mastery, tools and know-how make it faster; hired
     /// workers don't). A ripe plot waits until you harvest it (<see cref="Harvest"/>, instant: the crop, XP and mastery
-    /// of one action) and is replanted if the bank has a seed, else it stays empty until one turns up. Hired farmhands (the skill's workers) each work a plot, from the far end
+    /// of one action) and is left empty: you plant it again (<see cref="Plant"/>, one seed). Hired farmhands (the skill's workers) each work a plot, from the far end
     /// of the field inwards: the last open plot first, the next one in for the second, and so on. A farmhand harvests
     /// their plot the moment it ripens. All of it runs in <see cref="Tick"/>, so offline time grows and harvests too.
     /// </summary>
@@ -86,19 +86,59 @@ namespace Rovlem
             if (node == null || !node.Plot) return "That isn't a plot";
             var locked = Ranks.NodeLock(Content, State, node);
             if (locked != null) return locked;
-            if (!PlotPlanted(node)) return "Nothing planted: " + node.Name + " needs a " + Content.ItemName(node.Seed) + " (loot)";
+            if (!PlotPlanted(node)) return "Nothing planted in " + node.Name + ": plant a " + Content.ItemName(node.Seed);
             if (!PlotRipe(node)) return node.Name + " is still growing: ripe in " + Util.Format.Duration(PlotSecondsLeft(node));
             return null;
         }
 
-        /// <summary>Harvest a ripe plot by hand: its crop, XP and mastery, then it's replanted if you have a seed.</summary>
+        /// <summary>Harvest a ripe plot by hand: its crop, XP and mastery. The plot is left empty for you to plant
+        /// again (a farmhand's plot is replanted by them).</summary>
         public bool Harvest(string skillId, string nodeId, out string reason)
         {
             reason = CanHarvest(skillId, nodeId);
             if (reason != null) return false;
             var node = Content.Node(skillId, nodeId);
-            Replant(node, HarvestPlot(node, false));
+            double head = HarvestPlot(node, false);
+            if (FarmhandAt(node) >= 0) Replant(node, head);
+            else State.Plots.Remove(node.Id);
             return true;
+        }
+
+        /// <summary>Null if you can plant the plot now (open, empty, a seed in the bank), else why not.</summary>
+        public string CanPlant(string skillId, string nodeId)
+        {
+            var node = Content.Node(skillId, nodeId);
+            if (node == null || !node.Plot) return "That isn't a plot";
+            var locked = Ranks.NodeLock(Content, State, node);
+            if (locked != null) return locked;
+            if (!PlotOpen(node)) return node.Name + " isn't open";
+            if (PlotPlanted(node)) return node.Name + " is already planted";
+            if (!State.Bank.Has(node.Seed)) return "No " + Content.ItemName(node.Seed) + ": seeds drop from monsters, pickpockets and bird nests";
+            return null;
+        }
+
+        /// <summary>Plant an empty plot with one seed from the bank (the Farmer's Gloves give it a head start).</summary>
+        public bool Plant(string skillId, string nodeId, out string reason)
+        {
+            reason = CanPlant(skillId, nodeId);
+            if (reason != null) return false;
+            var node = Content.Node(skillId, nodeId);
+            Replant(node, ActionSeconds(node) * Gloves.Value(Content, State, node.SkillId, GlovePerk.Regrow));
+            return true;
+        }
+
+        /// <summary>Plant every empty plot of the skill you have a seed for. Returns how many.</summary>
+        public int PlantAll(string skillId)
+        {
+            int n = 0;
+            var skill = Content.Skill(skillId);
+            if (skill == null) return 0;
+            foreach (var p in skill.Nodes)
+            {
+                string why;
+                if (PlotNeedsSeed(p) && Plant(skillId, p.Id, out why)) n++;
+            }
+            return n;
         }
 
         /// <summary>Plant an empty plot with a seed from the bank, starting <paramref name="grown"/> seconds in. False (and the plot empty) without one.</summary>
@@ -128,7 +168,7 @@ namespace Rovlem
         }
 
         /// <summary>One harvest: the crop (doubled on a mastery proc), XP, mastery, pet and wish-orb rolls. Returns the
-        /// seconds the replanted plot starts on (the Farmer's Gloves give it a head start).</summary>
+        /// seconds a farmhand's replanted plot starts on (the Farmer's Gloves give it a head start).</summary>
         double HarvestPlot(NodeDef node, bool farmhand)
         {
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp, Farmhand = farmhand };
@@ -150,8 +190,8 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Empty plots are planted (a seed from the bank), planted ones grow for dt; a farmhand's plot is harvested
-        /// each time it ripens (as often as dt allows, while there are seeds to replant it).
+        /// Planted plots grow for dt. Yours wait ripe for you; a farmhand plants theirs (a seed from the bank) and
+        /// harvests it each time it ripens (as often as dt allows, while there are seeds to replant it).
         /// </summary>
         void TickPlots(double dt)
         {
@@ -162,7 +202,8 @@ namespace Rovlem
                 foreach (var node in skill.Nodes)
                 {
                     if (!PlotOpen(node)) continue;
-                    if (!PlotPlanted(node) && !Replant(node, 0)) continue; // no seed: it waits empty
+                    // Empty: yours waits for you to plant it (Plant); a farmhand plants theirs when a seed turns up.
+                    if (!PlotPlanted(node) && (FarmhandAt(node) < 0 || !Replant(node, 0))) continue;
                     growing = true;
                     double grow = ActionSeconds(node), t = PlotGrown(node) + dt;
                     if (FarmhandAt(node) < 0)
@@ -174,7 +215,7 @@ namespace Rovlem
                     {
                         t -= grow;
                         double head = HarvestPlot(node, true);
-                        if (!Replant(node, 0)) break; // out of seeds: the plot is left empty
+                        if (!Replant(node, head)) break; // out of seeds: the plot is left empty
                         t += head;
                         grow = ActionSeconds(node); // mastery may have made it quicker
                         // A level from that harvest may open a plot further out: the farmhand moves to it and this one
