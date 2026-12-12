@@ -112,8 +112,6 @@
 .stance-tag.down { color: var(--danger-light); }
 .stance-desc { margin-top: 3px; font-size: 10px; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center; }
 .ability-hint { margin: 4px 0 2px 0; font-size: 10px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; }
-.settings-row { margin: 4px 0; }
-.settings-row .btn { margin-left: 0; margin-right: 6px; }
 /* Food card (FoodBox): big slot with the chosen food, Change opens a picker of icon tiles below. */
 .food-status { font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; margin-bottom: 8px; }
 .food-status.warn { color: var(--danger-light); -unity-font-style: bold; }

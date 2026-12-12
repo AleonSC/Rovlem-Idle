@@ -73,7 +73,7 @@ namespace Rovlem.Unity.UI
             root.RegisterCallback<ClickEvent>(e =>
             {
                 for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
-                    if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("volume-seg"))
+                    if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("set-row") || ve.ClassListContains("set-mute") || ve.ClassListContains("volume-seg"))
                     {
                         if (AudioManager.Instance != null) AudioManager.Instance.Play("click", 0.5f, 0.05f);
                         return;

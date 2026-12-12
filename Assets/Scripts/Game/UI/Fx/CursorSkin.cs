@@ -68,7 +68,7 @@ namespace Rovlem.Unity.UI
         static readonly string[] clickable =
         {
             "chip", "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
-            "legend-chip", "loot-head", "switch", "volume-seg", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link",
+            "legend-chip", "loot-head", "switch", "set-row", "set-mute", "volume-seg", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link",
             "work-scene", "carousel-chevron",
         };
 
