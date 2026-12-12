@@ -151,6 +151,22 @@ namespace Rovlem.Unity.UI
             return Rovlem.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Rovlem.Util.Format.Whole(PlayerHealth.Max(s));
         }
 
+        /// <summary>A box that folds sideways: a tab on its left edge (caret and a vertical <paramref name="label"/>)
+        /// toggles "open" on <paramref name="box"/>; closed, only the tab shows. Returns the body to fill. Saved per key.</summary>
+        public static VisualElement SideFold(VisualElement box, string label, string hint, string key, bool defaultOpen = true)
+        {
+            box.AddToClassList("side-fold");
+            var tab = Div("side-fold-tab");
+            tab.Add(Text("▸", "loot-caret", "side-fold-caret"));
+            tab.Add(Text(label, "side-fold-label"));
+            HoverCard.Hint(tab, hint);
+            box.Add(tab);
+            var body = Div("side-fold-body");
+            box.Add(body);
+            Fold(box, tab, key, defaultOpen);
+            return body;
+        }
+
         /// <summary>Clicking <paramref name="head"/> toggles "open" on <paramref name="box"/>. Closed (or <paramref name="defaultOpen"/>) until first toggled; saved per key.</summary>
         public static void Fold(VisualElement box, VisualElement head, string key, bool defaultOpen = false)
         {
