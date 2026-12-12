@@ -68,7 +68,7 @@ namespace Rovlem.Unity.UI
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
         readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox;
         readonly VisualElement sidebarHead, sidebarExpand;
-        readonly Dictionary<string, VisualElement> profileEntries = new Dictionary<string, VisualElement>();
+        readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
         readonly Label menuBadge;
         readonly MenuWindow menuWindow;
         readonly NavSheet skillsSheet, moreSheet;
@@ -106,11 +106,13 @@ namespace Rovlem.Unity.UI
             top.Add(brand);
             top.Add(Ui.Div("topbar-spacer"));
 
-            // Food and gear pickers left of the action box; daily tasks (badge = ready to claim) and stats graphs
-            // right of it. Each opens a window.
+            // Food and gear pickers and Appearance left of the action box (which fills the rest); daily tasks
+            // (badge = ready to claim), stats graphs and Settings right of it. Appearance and Settings open panels,
+            // the others windows.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
             TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
+            PanelIcon(topIconsLeft, AppearanceKey, "Appearance");
             top.Add(topIconsLeft);
 
             actionBox = Ui.Div("action-box");
@@ -168,6 +170,7 @@ namespace Rovlem.Unity.UI
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
             TopIcon(topIconsRight, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
+            PanelIcon(topIconsRight, SettingsKey, "Settings");
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
@@ -283,8 +286,7 @@ namespace Rovlem.Unity.UI
             sidebar.EnableInClassList("collapsed", !open);
         }
 
-        /// <summary>Top of the sidebar: profile name and total level; clicking it folds open a menu with Appearance,
-        /// Settings, Save and Profiles. Portrait moves it into the ☰ menu, where the menu always shows.</summary>
+        /// <summary>Top of the sidebar: profile name and total level; clicking it folds open Save and Profiles. Portrait moves it into the ☰ menu, where the menu always shows.</summary>
         VisualElement BuildProfileBox()
         {
             var box = Ui.Div("profile-box");
@@ -303,9 +305,6 @@ namespace Rovlem.Unity.UI
             box.Add(head);
 
             var menu = Ui.Div("profile-menu");
-            ProfileEntry(menu, AppearanceKey, "Appearance");
-            ProfileEntry(menu, SettingsKey, "Settings");
-            menu.Add(Ui.Div("profile-menu-rule"));
             var row = Ui.Div("row", "profile-menu-btns");
             row.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
             row.Add(Ui.Btn("Profiles", () =>
@@ -319,20 +318,15 @@ namespace Rovlem.Unity.UI
             return box;
         }
 
-        void ProfileEntry(VisualElement menu, string key, string label)
+        /// <summary>A top-bar icon that opens a panel (Appearance, Settings) instead of a window; lit while shown.</summary>
+        void PanelIcon(VisualElement row, string key, string title)
         {
-            var e = Ui.Div("profile-entry");
-            e.Add(Art.Sprite(Art.Skill(key.Substring(1)), Art.Px1, label, "profile-entry-icon"));
-            e.Add(Ui.Text(label, "profile-entry-label"));
-            e.RegisterCallback<ClickEvent>(ev =>
+            panelIcons[key] = TopIcon(row, Art.Skill(key.Substring(1)), title, () =>
             {
                 if (game == null) return;
-                profileBox.RemoveFromClassList("open");
                 menuWindow.Close();
                 Select(key);
             });
-            profileEntries[key] = e;
-            menu.Add(e);
         }
 
         static VisualElement TopIcon(VisualElement row, Texture2D icon, string title, System.Action onClick)
