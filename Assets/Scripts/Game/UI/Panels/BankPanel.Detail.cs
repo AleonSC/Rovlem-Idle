@@ -235,14 +235,6 @@ namespace Rovlem.Unity.UI
                 }
                 detailBody.Add(row);
             }
-            bool locked = game.State.LockedItems.Contains(item.Id);
-            if (item.Category != ItemCategory.Currency)
-            {
-                var lockBtn = Ui.Btn(locked ? "Locked: won't sell" : "Lock (keep from selling)",
-                    () => { game.SetLocked(item.Id, !locked); dirty = detailDirty = true; }, locked ? "btn-primary" : "btn-ghost", "btn-small", "bank-lock");
-                lockBtn.Insert(0, LockIcon("btn-icon"));
-                detailBody.Add(lockBtn);
-            }
             if (item.Heal > 0)
             {
                 bool isFood = game.State.FoodItemId == item.Id;
