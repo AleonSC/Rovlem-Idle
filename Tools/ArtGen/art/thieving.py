@@ -356,8 +356,11 @@ def _crates(c):
 
 
 def _gem_sign(c):
-    c.rect(0.30, 0.30, 0.70, 0.40, hexc("#2a2230"))
-    c.poly([(0.44, 0.32), (0.56, 0.32), (0.60, 0.35), (0.50, 0.39), (0.40, 0.35)], hexc("#5aa8e0"))
+    """A dark shop board over the door, between the windows, with a big blue gem on it."""
+    c.rect(0.33, 0.47, 0.67, 0.63, hexc("#e2b23f"))  # gold frame
+    c.rect(0.35, 0.49, 0.65, 0.61, hexc("#2a2230"))
+    c.poly([(0.42, 0.52), (0.58, 0.52), (0.62, 0.55), (0.50, 0.60), (0.38, 0.55)], hexc("#5aa8e0"))
+    c.poly([(0.44, 0.52), (0.50, 0.52), (0.48, 0.55), (0.40, 0.55)], hexc("#cfeaff"))  # glint
 
 
 def _banners(c):
