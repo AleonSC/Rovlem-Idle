@@ -155,7 +155,18 @@
 .map-legend-poi { background-image: resource("Art/Ui/map_poi"); -unity-background-scale-mode: stretch-to-fill; border-width: 0; }
 .map-info-reward { white-space: normal; color: var(--gold-bright); margin-bottom: 8px; }
 .portrait .map-scene.expanded { flex-direction: column; }
-.portrait .map-scene.expanded .map-info { width: auto; border-left-width: 0; border-top-width: 1px; }
+.portrait .map-scene.expanded .map-info { width: auto; border-left-width: 0; border-top-width: 1px; flex-grow: 1; flex-shrink: 1; min-height: 0; overflow: hidden; padding-top: 8px; padding-bottom: 8px; }
+/* Portrait, expanded: the map takes the panel (the node list hides) and its side panel tightens up. */
+.portrait .skill-panel.map-expanded > .panel-scroll { display: none; }
+.portrait .skill-panel > .map-scene.expanded { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 0; }
+.portrait .map-scene.expanded .map-view { align-self: center; }
+.portrait .map-scene.expanded .map-toggle { left: auto; right: 8px; top: 8px; bottom: auto; }
+.portrait .map-info-title { font-size: 17px; margin-bottom: 2px; }
+.portrait .map-info-text { font-size: 12px; margin-bottom: 4px; }
+.portrait .map-info-node { margin: 2px 0 6px 0; }
+.portrait .map-info-art, .portrait .map-info-sprite { width: 44px; height: 44px; }
+.portrait .map-info-act { margin-bottom: 6px; }
+.portrait .map-legend { display: none; }
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 

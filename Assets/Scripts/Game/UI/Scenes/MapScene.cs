@@ -162,6 +162,7 @@ namespace Rovlem.Unity.UI
             Root.Add(toggle);
             SetExpanded(Settings.IsOpen(ExpandKey, false));
 
+            Root.RegisterCallback<AttachToPanelEvent>(e => MarkParent());
             view.RegisterCallback<GeometryChangedEvent>(e => { if (!expanded) Layout(); });
             Root.RegisterCallback<GeometryChangedEvent>(e => { if (expanded) Layout(); });
             onCompleted = info2 =>
@@ -188,9 +189,16 @@ namespace Rovlem.Unity.UI
             expanded = on;
             Settings.SetOpen(ExpandKey, on);
             Root.EnableInClassList("expanded", on);
+            MarkParent();
             Ui.SetText(toggle, on ? "Collapse map" : "Expand map");
             panStamp = 0;
             Layout();
+        }
+
+        /// <summary>Tells the skill panel the map is open (USS: in portrait the node list makes way for it).</summary>
+        void MarkParent()
+        {
+            if (Root.parent != null) Root.parent.EnableInClassList("map-expanded", expanded);
         }
 
         // ---------------- What's where ----------------
@@ -330,7 +338,13 @@ namespace Rovlem.Unity.UI
                 // Landscape: the side panel takes 280 px (USS .map-info); portrait: the map fills the width.
                 float room = portrait ? Root.layout.width : Root.layout.width - 280;
                 scale = Mathf.Max(1, Mathf.Floor(Mathf.Min(room / mw, (portrait ? 9999 : 450) / (float)mh)));
-                if (portrait) scale = Mathf.Max(1, room / mw); // a phone: fill the width, whole pixels or not
+                if (portrait)
+                {
+                    // A phone: fill the width, whole pixels or not, but leave the side panel (below) half the room.
+                    scale = Mathf.Max(1, room / mw);
+                    float tall = Root.parent != null ? Root.parent.layout.height : float.NaN;
+                    if (!float.IsNaN(tall) && tall > 0) scale = Mathf.Max(1, Mathf.Min(scale, tall * 0.5f / mh));
+                }
                 view.style.width = mw * scale;
                 view.style.height = mh * scale;
                 vw = mw * scale;
