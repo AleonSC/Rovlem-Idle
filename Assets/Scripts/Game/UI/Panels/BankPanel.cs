@@ -27,6 +27,8 @@ namespace Rovlem.Unity.UI
         readonly Action<string> openWiki;
         readonly Label statItems, statValue, statLocked, allCount;
         readonly VisualElement tabRow, customRow, tools;
+        // The totals strip: at the foot of the detail card in landscape, in the header in portrait (see SetPortrait).
+        readonly VisualElement header, stats;
         // Portrait only: the tabs and the sort chips each scroll sideways on one line (see SetPortrait).
         readonly Carousel tabScroll, sortScroll;
         bool portrait;
@@ -84,14 +86,13 @@ namespace Rovlem.Unity.UI
             game.State.Bank.Changed += onBank;
 
             VisualElement col;
-            var header = Ui.Header(Art.Badge(Art.Skill("bank"), "Bank", "tone-gold"), "Bank", out col);
-            var stats = Ui.Div("bank-stats");
+            header = Ui.Header(Art.Badge(Art.Skill("bank"), "Bank", "tone-gold"), "Bank", out col);
+            stats = Ui.Div("bank-stats");
             statItems = Stat(stats, "Items");
             statValue = Stat(stats, "Total value");
             statValue.AddToClassList("bank-stat-gold");
             statLocked = Stat(stats, "Locked");
             Ui.MarkEnds(stats);
-            header.Add(stats);
             Root.Add(header);
 
             // Plain Buttons, not Ui.Btn: the skins' .btn looks would fight the underline tab style.
@@ -183,6 +184,7 @@ namespace Rovlem.Unity.UI
             detailBody = Ui.Div("item-detail-body");
             detailScroll.Add(detailBody);
             detail.Add(detailScroll);
+            detail.Add(stats);
             split.Add(detail);
             Root.Add(split);
 
@@ -228,6 +230,7 @@ namespace Rovlem.Unity.UI
                 tabRow.Insert(0, tabScroll);
                 sortScroll.Add(sortRow);
                 tools.Insert(1, sortScroll);
+                header.Add(stats);
             }
             else
             {
@@ -236,6 +239,7 @@ namespace Rovlem.Unity.UI
                 tabScroll.RemoveFromHierarchy();
                 tools.Insert(1, sortRow);
                 sortScroll.RemoveFromHierarchy();
+                detail.Add(stats);
             }
             revealTab = 3;
         }

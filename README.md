@@ -237,6 +237,11 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
   Gloves (25% chance a survey counts twice).
+  **Points of interest** (`PoiDef`, `GameContent.PoiList`, 14 in `CartographySkill`): a site on one tile, found when
+  the tile is charted. At its level, that terrain's node explores it (3 surveys, `State.PoiProgress`) for a one-time
+  reward and bonus XP (10 of the node's surveys); then it's in `State.PoisExplored`. The player picks it on the map
+  (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
+  (`Game/UI/Scenes`), art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): plots (`NodeDef.Plot`). You plant each with its
   seed (`NodeDef.Seed`, e.g. Potato Seed) from the bank: `Game.Plant` (the card's Plant button or a click on the empty
   plot; a click on the farm scene's field harvests and plants all). An empty plot says EMPTY, or NEEDS SEED without one. **Seeds are loot**: monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets

@@ -9,13 +9,15 @@ namespace Rovlem
 
         /// <summary>
         /// Point a survey node at a tile of its terrain that's in reach, from its next survey on. Surveys already
-        /// done on the old target stay on that tile. False if the tile isn't the node's terrain or isn't in reach.
+        /// done on the old target stay on that tile. False if the tile isn't the node's terrain, or is neither in reach
+        /// nor an open point of interest.
         /// </summary>
         public bool SetSurveyTarget(string nodeId, int tile)
         {
             var node = Content.Node(Cartography.SkillId, nodeId);
             if (node == null || node.Survey == null || !WorldMap.InRange(tile)) return false;
-            if (WorldMap.At(tile) != node.Survey.Terrain || !Cartography.InReach(Content, State, tile)) return false;
+            if (WorldMap.At(tile) != node.Survey.Terrain) return false;
+            if (!Cartography.InReach(Content, State, tile) && !Cartography.PoiOpen(Content, State, Content.PoiAt(tile))) return false;
             State.SurveyTargets[nodeId] = tile;
             return true;
         }
@@ -26,9 +28,10 @@ namespace Rovlem
             int tile = SurveyTarget(node);
             info.SurveyedTile = tile;
             if (tile == Cartography.NoTile) return; // patrolling charted land: XP and loot only
-            int done = Cartography.Surveys(State, tile) + 1;
             double twice = Gloves.Value(Content, State, node.SkillId, GlovePerk.Pathfinder);
-            if (twice > 0 && Rng.NextDouble() < twice) done++; // the Pathfinder gloves
+            int step = twice > 0 && Rng.NextDouble() < twice ? 2 : 1; // the Pathfinder gloves
+            if (Cartography.Charted(State, tile)) { Explore(node, Content.PoiAt(tile), step, info); return; }
+            int done = Cartography.Surveys(State, tile) + step;
             if (done < Cartography.SurveysPerTile) { State.MapSurveys[tile] = done; return; }
             State.MapSurveys.Remove(tile);
             State.MapCharted.Add(tile);
@@ -37,6 +40,23 @@ namespace Rovlem
             info.Charted = true;
             Drop find;
             if (Cartography.Find(tile, out find)) RollDrops(new[] { find }, 1, info.Gained);
+        }
+
+        /// <summary>A survey on a point of interest (Target only gives a charted tile for an open one): explored on the
+        /// last, with its reward and bonus XP.</summary>
+        void Explore(NodeDef node, PoiDef poi, int step, ActionCompletedInfo info)
+        {
+            if (poi == null) return;
+            info.Poi = poi;
+            int done = Cartography.PoiProgress(State, poi) + step;
+            if (done < Cartography.PoiSurveys) { State.PoiProgress[poi.Id] = done; return; }
+            State.PoiProgress.Remove(poi.Id);
+            State.PoisExplored.Add(poi.Id);
+            State.SurveyTargets.Remove(node.Id);
+            State.Stats.Add(Stat.PoisExplored, 1);
+            info.PoiExplored = true;
+            RollDrops(poi.Reward, 1, info.Gained);
+            AddXp(Cartography.SkillId, poi.Xp);
         }
 
         /// <summary>Dev tool: chart the whole map.</summary>
