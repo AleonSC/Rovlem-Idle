@@ -110,7 +110,7 @@ namespace Rovlem.Unity.UI
             var town = NavGroup(list, "Town", "nav.town");
             AddNav(town, BankKey, null, "Bank");
             AddNav(town, ShopKey, null, "Shop");
-            AddNav(town, ExchangeKey, null, "Exchange");
+            if (ShowExchange) AddNav(town, ExchangeKey, null, "Exchange");
             var activity = NavGroup(list, "Activity", "nav.activity");
             AddNav(activity, QueueKey, null, "Queue");
             AddNav(activity, CombatKey, null, "Combat");
@@ -143,7 +143,7 @@ namespace Rovlem.Unity.UI
             }
             var moreGrid = Ui.Div("nav-grid");
             moreSheet.Content.Add(moreGrid);
-            AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
+            if (ShowExchange) AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
             AddTile(moreGrid, moreSheet, PetsKey, null, "Pets");
             AddTile(moreGrid, moreSheet, CompletionKey, null, "Completion");
