@@ -180,6 +180,7 @@ namespace Rovlem.Unity.UI
             var body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
             body.Add(Ui.Text("About " + skill.Name, "side-fold-title"));
             body.Add(Ui.Text(skill.About ?? "", "about-text"));
+            HoverCard.Hint(body, skill.About ?? ""); // in landscape the box has a fixed height, so long text can be cut
             body.Add(Ui.Text(hint, "about-text", "about-hint"));
             return box;
         }

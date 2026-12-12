@@ -149,6 +149,7 @@
 /* Portrait header: open About goes full width under the name and XP; folded, its tab sits beside them
    (the ranks scroll with the nodes). */
 .portrait .skill-header { flex-wrap: wrap; }
+.portrait .skill-header > .side-fold { height: auto; }
 .portrait .skill-header > .about-box.open { width: 100%; flex-basis: auto; margin: 8px 0 0 0; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
