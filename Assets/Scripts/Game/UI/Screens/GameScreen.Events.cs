@@ -79,8 +79,17 @@ namespace Rovlem.Unity.UI
         void OnPetFound(PetDef pet)
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
-            LootFlight.Fly(Art.Load("Pets", pet.Id), content, true);
-            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, Art.Load("Pets", pet.Id), 8f);
+            var tex = Art.Load("Pets", pet.Id);
+            if (Settings.RareMoments)
+            {
+                var skill = game.Content.Skill(pet.SkillId);
+                string sn = skill != null ? skill.Name : pet.SkillId;
+                rareFindFx.Play(new RareFindFx.Find { Icon = tex, Heading = "NEW PET!", Name = pet.Name, Pet = true, Tone = "rare-pet",
+                    Sub = sn + " pet  ·  +" + Format.Percent(pet.XpBonus) + " " + sn + " xp" });
+                return;
+            }
+            LootFlight.Fly(tex, content, true);
+            toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, tex, 8f);
         }
 
         void OnWishOrbFound(ItemDef orb)
@@ -88,6 +97,12 @@ namespace Rovlem.Unity.UI
             if (game.IsSimulating) return; // the welcome-back window lists it with the other loot
             int held = 0;
             foreach (var o in game.Content.WishOrbList) if (game.State.Bank.Count(o.Id) > 0) held++;
+            if (Settings.RareMoments)
+            {
+                rareFindFx.Play(new RareFindFx.Find { Icon = Art.Item(orb.Id), Heading = "WISH ORB!", Name = orb.Name, Tone = "rare-orb",
+                    Sub = "Very rare  ·  " + held + " of 7 wish orbs collected" });
+                return;
+            }
             LootFlight.Fly(Art.Item(orb.Id), content);
             toasts.Show("Wish orb! " + orb.Name + " (" + held + "/7)", "toast-pet", null, Art.Item(orb.Id), 8f);
         }

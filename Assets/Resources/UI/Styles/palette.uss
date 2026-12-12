@@ -41,7 +41,7 @@
     --reaper-wash: #1d1820;
     --reaper-wash-deep: #221a28;
     --good: #79a85a;
-    --good-bright: #92c46e; /* hovered green buttons (a plot's Plant) */
+    --good-bright: #92c46e; /* hovered green buttons (a plot's Harvest) */
     --good-wash: #222a1c; /* behind good news (away report achievements) */
     --stature: #8a72d0;
     --steel: #6489b3;
@@ -67,6 +67,16 @@
     --map-reach-fog: rgba(52, 48, 44, 0.32);
     --map-target: rgba(243, 205, 117, 0.28);
     --map-sea: #16324c;
+    /* Scene particles (SceneParticles.cs, "pt-*" in skills.uss): what flies off a hit. */
+    --pt-wood: #c8a26a; --pt-wood-dark: #8a5a2e; --pt-wood-pale: #e8cfa0;
+    --pt-leaf: #5e9e3c; --pt-leaf-light: #79a85a;
+    --pt-stone: #8f8f9a; --pt-stone-dark: #6b6b75; --pt-stone-pale: #b8b8c0;
+    --pt-water: #7fb8e0; --pt-water-light: #a9d4f0; --pt-water-pale: #e6f4ff;
+    --pt-dirt: #8a6a44; --pt-dirt-dark: #6b5236;
+    --pt-paper-dark: #c9b896;
+    --pt-dust: #b8ad9a; --pt-dust-dark: #8f8572;
+    /* The veil behind a rare find (RareFindFx). */
+    --rare-veil: rgba(5, 4, 3, 0.85);
     /* Background cosmetics: tint that darkens the busy tiles ~30% so small text on them stays readable. */
     --bg-tile-dim: #b3b3b3;
     --pet: #e7a2a8;

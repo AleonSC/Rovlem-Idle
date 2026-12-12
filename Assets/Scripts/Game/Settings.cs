@@ -13,7 +13,7 @@ namespace Rovlem.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
         static float gainTrayX, gainTrayY;
         static float masterVolume, musicVolume, sfxVolume;
         static int gainPopupCorner;
@@ -29,6 +29,10 @@ namespace Rovlem.Unity
         public static bool XpPopups { get { return xpPopups; } set { xpPopups = value; Set("xpPopups", value); } }
         /// <summary>Critical hits shake the combat scene and freeze it for a moment (on by default).</summary>
         public static bool ScreenShake { get { return screenShake; } set { screenShake = value; Set("screenShake", value); } }
+        /// <summary>Pets and wish orbs found live stop the screen (RareFindFx); off: a toast (on by default).</summary>
+        public static bool RareMoments { get { return rareMoments; } set { rareMoments = value; Set("rareMoments", value); } }
+        /// <summary>Chips, sparks, droplets and dust in skill scenes (SceneParticles; on by default).</summary>
+        public static bool SceneParticles { get { return sceneParticles; } set { sceneParticles = value; Set("sceneParticles", value); } }
         /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right", "Right side" };
@@ -83,7 +87,7 @@ namespace Rovlem.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -94,6 +98,8 @@ namespace Rovlem.Unity
             queueToasts = Get("queueToasts", true);
             xpPopups = Get("xpPopups", true);
             screenShake = Get("screenShake", true);
+            rareMoments = Get("rareMoments", true);
+            sceneParticles = Get("sceneParticles", true);
             lootPopups = Get("lootPopups", true);
             seeThroughPopups = Get("seeThroughPopups", false);
             // "gainPopupPos" replaced "gainPopupCorner" so every player moves to the Right side default once.

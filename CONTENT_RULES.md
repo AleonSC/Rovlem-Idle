@@ -101,6 +101,8 @@ pass. Finish the content instead.
     add it to `NODE_VERBS` in `anim.py`, which builds its worker clips too (the `ContentArt` test checks).
     A Captain voyage ("ship") needs a row in `SHIPS` and `NODE_BACKGROUNDS` in `anim.py` instead.
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
+- [ ] Scene particles: what flies off on each hit, a row in `Kits` in `Game/UI/Scenes/SceneParticles.cs`
+  (chips, sparks, splashes...; colours are `pt-*` classes in `skills.uss`). Without one the skill gets a small dust puff.
 - Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
   `NodeDef` like `Theft`, and add tests.
@@ -158,13 +160,15 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source
       for the wiki and completion log.
-- [ ] Farming plots: use `Plot(...)` (sets `NodeDef.Plot` and `NodeDef.Seed`). A plot is planted (`Game.Plant`) with one seed from
-      the bank, grows on its own over `ActionSeconds` (the grow time) in `Game.Tick`, waits ripe, and is harvested
-      with `Game.Harvest` (never `StartSkill`). Its seed is a new item (`<crop>_seed`, sprite: a row in `SEEDS` in
-      `art/farming.py`) that is **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source). Every node of a
-      plot skill is a plot, in a gathering skill, with no theft, forage or scene verb (`Validate()` checks). The
-      skill's workers are its farmhands (they harvest the last plots); no foreman, overtime or dailies. Art: the ripe
-      bed as `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py` `FARM_CROPS`).
+- [ ] Farming crops: use `Plot(...)` (sets `NodeDef.Plot` and `NodeDef.Seed`). The player plants a crop in one of the
+      field's plots (`Game.Plant(plot, crop)`: its level, one seed from the bank); it grows on its own over
+      `ActionSeconds` (the grow time) in `Game.Tick`, waits ripe, and is harvested with `Game.Harvest(plot)` (never
+      `StartSkill`). Its seed is a new item (`<crop>_seed`, sprite: a row in `SEEDS` in `art/farming.py`) that is
+      **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source), and add it to the
+      v14 save migration's seed map only if it existed before v14 (it didn't need to). Every node of a plot skill is a
+      crop, in a gathering skill, with no theft, forage or scene verb (`Validate()` checks). The skill's workers are its
+      farmhands (they work the last plots); no foreman, overtime or dailies. Art: the ripe bed as `Nodes/<id>`, and
+      `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py` `FARM_CROPS`).
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
       `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks

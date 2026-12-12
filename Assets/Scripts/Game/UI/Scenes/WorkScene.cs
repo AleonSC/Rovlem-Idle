@@ -69,6 +69,7 @@ namespace Rovlem.Unity.UI
         readonly VisualElement stage;
         readonly Label caption;
         readonly List<Lane> lanes = new List<Lane>();
+        readonly SceneParticles particles = new SceneParticles();
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -478,6 +479,9 @@ namespace Rovlem.Unity.UI
             lane.Logs++;
             if (info.Gained.Count > 0) Popup(lane, info.Gained[0], info.Doubled);
             if (info.Xp > 0) XpPopup(lane, info.Xp);
+            // What flies off the target where the tool lands (the target's frame: TargetAt units in, 48 units square).
+            float s = lane.Scale, frameLeft = lane.TargetAt * s;
+            particles.Hit(lane.Popups, skill.Id, frameLeft + 20 * s, 34 * s, frameLeft, 46 * s, lane.Scale);
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
@@ -485,6 +489,13 @@ namespace Rovlem.Unity.UI
             if (lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
+            if (deplete)
+            {
+                // Dust rolls out as it comes down (the deplete clip lands about half a second in).
+                var layer = lane.Popups;
+                float x = (lane.TargetAt + 24) * lane.Scale, ground = 46 * lane.Scale;
+                UiRoot.After(0.45f, () => { if (layer.panel != null) particles.Dust(layer, x, ground); });
+            }
         }
 
         void Click()
@@ -567,6 +578,7 @@ namespace Rovlem.Unity.UI
         {
             if (!Available) return;
             float dt = Time.unscaledDeltaTime;
+            particles.Tick(dt);
             var active = ActiveNode();
             var boosts = game.Boosts(skill.Id);
             SyncLanes(boosts);

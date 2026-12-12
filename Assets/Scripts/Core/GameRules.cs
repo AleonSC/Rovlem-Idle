@@ -3,6 +3,11 @@ namespace Rovlem
     /// <summary>Global tuning numbers in one place. Move to a ScriptableObject once balancing starts.</summary>
     public static class GameRules
     {
+        /// <summary>Farming's plots (Game.Farm.cs). Each is unlocked in order at a Farming level for coins; the first is free.</summary>
+        public const int FarmPlotCount = 5;
+        public static readonly int[] FarmPlotLevels = { 1, 1, 15, 30, 50 };
+        public static readonly long[] FarmPlotCosts = { 0, 500, 5000, 25000, 100000 };
+
         /// <summary>Most offline time that counts on load (hours).</summary>
         public const double OfflineCapHours = 24;
         /// <summary>Offline time shorter than this is simulated silently with no report.</summary>
