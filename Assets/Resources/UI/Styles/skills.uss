@@ -170,26 +170,12 @@
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
-/* Skill page header: badge, name and a short XP bar on the left; ranks and About on the right. */
+/* Skill page header: badge, name and XP, then icon buttons for About (book) and Mastery (current rank). Each opens
+   its fold's contents in a popup (SkillPanel.Lend); the folds themselves stay hidden. */
 .skill-header { align-items: stretch; }
-/* Shares of the row: name/XP 2.5, open ranks 3, open About 2. A folded box is just its tab, so the XP bar takes its share. */
-.skill-header-main { align-items: center; flex-grow: 2.5; flex-shrink: 1; flex-basis: 0; min-width: 260px; }
-.skill-header > .rank-bar, .skill-header > .about-box { margin: 0 0 0 10px; }
-.skill-header > .rank-bar.open { flex-grow: 3; }
-.skill-header > .about-box.open { flex-grow: 2; }
-/* Landscape: the fold boxes keep one height open or folded, so opening one never pushes the page down.
-   Their content is fitted to it: rank steps on one row, the "Next: ..." line cut short (full text on hover). */
-.skill-header > .side-fold { height: 108px; }
-.skill-header .rank-steps { flex-wrap: nowrap; overflow: hidden; }
-.skill-header .rank-step { flex-shrink: 1; min-width: 0; }
-.skill-header .rank-col { flex-shrink: 1; min-width: 0; }
-.skill-header .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.skill-header .rank-next { margin-top: 4px; }
-.skill-header .rank-need { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.skill-header .about-box .side-fold-title { flex-grow: 0; }
-
-/* Portrait-only icon buttons in the skill header (shown by portrait.uss): About (book) and Mastery (current rank). */
-.skill-header-icons { display: none; flex-direction: row; flex-shrink: 0; align-self: flex-start; margin-left: 8px; }
+.skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.skill-header > .side-fold { display: none; }
+.skill-header-icons { flex-direction: row; flex-shrink: 0; align-self: flex-start; margin-left: 8px; }
 .header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 32px; height: 32px; }
@@ -217,6 +203,12 @@
 .side-fold.open > .side-fold-body { display: flex; }
 .side-fold-title { font-size: 13px; color: var(--gold); -unity-font-style: bold; margin-bottom: 2px; flex-grow: 1; }
 .about-text { margin-top: 2px; font-size: 12px; color: var(--text); white-space: normal; }
+
+/* Node list and, on its right, the "unfold all" / "fold all" buttons (SkillPanel.FoldAllStrip). */
+.node-area { flex-grow: 1; flex-shrink: 1; min-height: 0; align-items: stretch; }
+.fold-all-strip { flex-shrink: 0; margin-left: 4px; }
+.fold-all-btn { width: 32px; height: 40px; padding: 0; margin: 0 0 6px 0; align-items: center; justify-content: center; }
+.fold-all-icon { width: 16px; height: 10px; }
 
 /* Folding group of node cards (smithing: one per metal) */
 .node-group { margin-bottom: 10px; }

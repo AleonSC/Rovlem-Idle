@@ -147,10 +147,6 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
-/* Portrait header: About and Mastery are icon buttons right of the name and XP (SkillPanel); each opens its fold's
-   contents in a popup. The folds themselves stay hidden. */
-.portrait .skill-header > .side-fold { display: none; }
-.portrait .skill-header-icons { display: flex; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
 .portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
