@@ -242,6 +242,7 @@ namespace Rovlem.Unity.UI
             achievementFx = new AchievementFx(AchievementsNavItem);
             Root.Add(achievementFx.Root);
             toasts = new Toasts();
+            UiRoot.ErrorShown += msg => toasts.Show(msg, "toast-danger", null, null, 20f);
             Root.Add(toasts.Root);
             gainFeed = new GainFeed();
             Root.Add(gainFeed.Root);

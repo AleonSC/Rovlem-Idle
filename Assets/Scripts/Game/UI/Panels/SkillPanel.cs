@@ -246,11 +246,12 @@ namespace Rovlem.Unity.UI
                 anyQuest |= on;
             }
             if (questSection != null) Ui.Show(questSection, anyQuest);
-            foreach (var c in cards) c.Refresh(ss, headChanged);
-            foreach (var g in groups) g.Refresh(ss, headChanged);
-            scene.Refresh();
-            foreman.Refresh();
-            ranks.Refresh();
+            // Guarded one by one: a card that throws must not freeze the other cards and the scene's animations.
+            foreach (var c in cards) { try { c.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
+            foreach (var g in groups) { try { g.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
+            try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>

@@ -142,13 +142,30 @@ namespace Rovlem.Unity.UI
             try { HoverCard.Tick(); } catch (Exception e) { Report(e); }
         }
 
-        /// <summary>Logs an exception from the frame loop, each distinct one once (it would repeat every frame).</summary>
-        static void Report(Exception e)
+        /// <summary>
+        /// Logs an exception from the frame loop, each distinct one once (it would repeat every frame), and shows it
+        /// as a toast so a tester on a phone or tablet (no console) can screenshot it.
+        /// </summary>
+        public static void Report(Exception e)
         {
             string key = e.GetType().Name + e.Message + e.StackTrace;
-            if (reported.Add(key)) Debug.LogException(e);
+            if (!reported.Add(key)) return;
+            Debug.LogException(e);
+            if (ErrorShown != null) ErrorShown("UI error (please screenshot): " + e.GetType().Name + ": " + e.Message + "\n" + TopFrames(e.StackTrace, 3));
         }
         static readonly HashSet<string> reported = new HashSet<string>();
+
+        /// <summary>Where <see cref="Report"/> shows errors (the game screen's toasts).</summary>
+        public static event Action<string> ErrorShown;
+
+        static string TopFrames(string trace, int n)
+        {
+            if (string.IsNullOrEmpty(trace)) return "";
+            var lines = trace.Split('\n');
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < lines.Length && i < n; i++) sb.Append(lines[i].Trim()).Append('\n');
+            return sb.ToString().TrimEnd();
+        }
 
         void RunTimers()
         {
