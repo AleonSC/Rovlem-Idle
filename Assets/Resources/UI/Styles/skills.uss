@@ -104,6 +104,16 @@
 .skill-header > .rank-bar, .skill-header > .about-box { margin: 0 0 0 10px; }
 .skill-header > .rank-bar.open { flex-grow: 3; }
 .skill-header > .about-box.open { flex-grow: 2; }
+/* Landscape: the fold boxes keep one height open or folded, so opening one never pushes the page down.
+   Their content is fitted to it: rank steps on one row, the "Next: ..." line cut short (full text on hover). */
+.skill-header > .side-fold { height: 108px; }
+.skill-header .rank-steps { flex-wrap: nowrap; overflow: hidden; }
+.skill-header .rank-step { flex-shrink: 1; min-width: 0; }
+.skill-header .rank-col { flex-shrink: 1; min-width: 0; }
+.skill-header .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skill-header .rank-next { margin-top: 4px; }
+.skill-header .rank-need { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skill-header .about-box .side-fold-title { flex-grow: 0; }
 
 /* Ui.SideFold (ranks, About): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
 .side-fold {

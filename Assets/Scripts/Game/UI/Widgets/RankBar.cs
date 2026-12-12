@@ -83,7 +83,7 @@ namespace Rovlem.Unity.UI
             }
             if (nextRank == null)
             {
-                Ui.SetText(needText, "You are a " + skill.Ranks[rank].Name + ". " + skill.Ranks[rank].About);
+                SetNeed("You are a " + skill.Ranks[rank].Name + ". " + skill.Ranks[rank].About);
                 Ui.Show(claim, false);
                 Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  top rank");
                 Root.EnableInClassList("ready", false);
@@ -98,13 +98,20 @@ namespace Rovlem.Unity.UI
                     + (have > 0 ? " ✓" : ", made with " + MadeBy(nextRank.WorkplaceId));
             }
             if (nextRank.Fee > 0) need += "  ·  guild fee " + Format.Compact(nextRank.Fee) + "g" + (st.Coins >= nextRank.Fee ? " ✓" : "");
-            Ui.SetText(needText, need + "  ·  " + nextRank.About);
+            SetNeed(need + "  ·  " + nextRank.About);
             Ui.Show(claim, true);
             Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  " + (why == null ? "claim " + nextRank.Name + " now!" : "next: " + nextRank.Name + " (Lv " + nextRank.Level + ")"));
             Root.EnableInClassList("ready", why == null);
             claim.SetEnabled(why == null);
             claim.EnableInClassList("ready", why == null);
             HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": costs " + Cost(nextRank));
+        }
+
+        /// <summary>In the header the line is cut to one row, so hovering it shows all of it.</summary>
+        void SetNeed(string text)
+        {
+            Ui.SetText(needText, text);
+            HoverCard.Hint(needText, text);
         }
 
         /// <summary>"a Logging Camp (used up)", "a 25K coin guild fee".</summary>
