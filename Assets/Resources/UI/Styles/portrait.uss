@@ -578,6 +578,12 @@
 .settings-choice { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
 .settings-choice-btn { margin-left: 4px; margin-top: 2px; }
 .settings-choice-btn.selected { color: var(--gold-bright); border-color: var(--gold); background-color: var(--panel-3); }
+.error-log-list { margin-top: 4px; }
+.error-log-row {
+    margin-top: 6px; padding: 6px 8px; border-radius: 4px;
+    background-color: var(--panel-3); border-left-width: 3px; border-color: var(--danger-light);
+}
+.error-log-msg { white-space: normal; color: var(--text); }
 .switch-text { margin-right: 8px; color: var(--text-dim); width: 28px; -unity-text-align: middle-right; }
 .switch {
     width: 44px; height: 24px; border-radius: 12px; padding: 3px;

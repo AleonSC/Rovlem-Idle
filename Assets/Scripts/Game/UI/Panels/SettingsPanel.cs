@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Settings: number format, sound (master / music / effects + mute), confirmation prompts, which toasts
-    /// show, and save export/import. Everything except the save lives in <see cref="Settings"/> (PlayerPrefs),
+    /// show, save export/import, and the error log (copyable for bug reports). Everything except the save lives in <see cref="Settings"/> (PlayerPrefs),
     /// so it's shared by every profile. Export copies a one-line code to the clipboard; import adds it as a
     /// new profile and opens it.
     /// </summary>
@@ -22,6 +22,10 @@ namespace Rovlem.Unity.UI
         /// <summary>A code taken by Paste. Long codes don't fit a text box, so the box only shows a preview of it.</summary>
         string pastedCode, pastedPreview;
         Action refreshAll = () => { };
+        readonly Label errorSummary;
+        readonly VisualElement errorList;
+        int errorVersion = -1;
+        const int ErrorRowsShown = 5;
 
         public SettingsPanel(GameRunner runner, Toasts toasts) : base("panel", "settings-panel")
         {
@@ -70,14 +74,51 @@ namespace Rovlem.Unity.UI
             importMsg = Ui.Text("", "small", "settings-msg");
             save.Add(importMsg);
 
+            var errors = Card(scroll, "Error log");
+            errors.Add(Ui.Text("Errors the game ran into on this device. If something breaks, copy the log and send it to us.", "dim", "small", "settings-help"));
+            errorSummary = Ui.Text("", "small", "settings-msg");
+            errors.Add(errorSummary);
+            errorList = Ui.Div("error-log-list");
+            errors.Add(errorList);
+            var errorRow = Ui.Div("row", "settings-row");
+            errorRow.Add(Ui.Btn("Copy error log", CopyErrors, "btn-primary", "btn-small"));
+            errorRow.Add(Ui.Btn("Clear", () => { ErrorLog.Clear(); toasts.Show("Error log cleared", "toast-info"); }, "btn-ghost", "btn-small"));
+            errors.Add(errorRow);
+
             var reset = Ui.Div("row", "settings-row");
             reset.Add(Ui.Btn("Reset settings to default", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); }, "btn-ghost", "btn-small"));
             scroll.Add(reset);
         }
 
-        public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); }
+        public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; Refresh(); }
 
-        public override void Refresh() { }
+        public override void Refresh()
+        {
+            if (ErrorLog.Version == errorVersion) return;
+            errorVersion = ErrorLog.Version;
+            var list = ErrorLog.Snapshot();
+            Ui.SetText(errorSummary, list.Count == 0 ? "No errors recorded."
+                : list.Count == 1 ? "1 error recorded." : list.Count + " errors recorded" + (list.Count > ErrorRowsShown ? " (newest " + ErrorRowsShown + " shown)." : "."));
+            errorSummary.EnableInClassList("danger-text", list.Count > 0);
+            errorList.Clear();
+            for (int i = 0; i < list.Count && i < ErrorRowsShown; i++)
+            {
+                var e = list[i];
+                var row = Ui.Div("error-log-row");
+                string when = e.Time.ToString(e.Time.Date == DateTime.Today ? "HH:mm:ss" : "MMM d HH:mm");
+                row.Add(Ui.Text(when + "  " + e.Type + (e.Count > 1 ? "  x" + e.Count : ""), "dim", "small", "error-log-head"));
+                string first = e.Message.Split('\n')[0];
+                if (first.Length > 160) first = first.Substring(0, 160) + "…";
+                row.Add(Ui.Text(first, "small", "error-log-msg"));
+                errorList.Add(row);
+            }
+        }
+
+        void CopyErrors()
+        {
+            GUIUtility.systemCopyBuffer = ErrorLog.Report();
+            toasts.Show(ErrorLog.Count == 0 ? "Copied (no errors recorded)" : "Error log copied to the clipboard", "toast-info");
+        }
 
         static VisualElement Card(VisualElement parent, string title)
         {
