@@ -101,6 +101,8 @@ pass. Finish the content instead.
     add it to `NODE_VERBS` in `anim.py`, which builds its worker clips too (the `ContentArt` test checks).
     A Captain voyage ("ship") needs a row in `SHIPS` and `NODE_BACKGROUNDS` in `anim.py` instead.
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
+- [ ] Scene particles: what flies off on each hit, a row in `Kits` in `Game/UI/Scenes/SceneParticles.cs`
+  (chips, sparks, splashes...; colours are `pt-*` classes in `skills.uss`). Without one the skill gets a small dust puff.
 - Automatic: sidebar, skill panel, queue, offline, statistics table, wiki, toasts, total level.
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
   `NodeDef` like `Theft`, and add tests.

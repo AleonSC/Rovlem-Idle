@@ -73,6 +73,7 @@ namespace UnityEngine
     public static class Mathf
     {
         public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
+        public static int FloorToInt(float v) { return (int)Math.Floor(v); }
         public static float MoveTowards(float a, float b, float d) { return a; }
         public static float Abs(float v) { return Math.Abs(v); }
         public static float Max(float a, float b) { return Math.Max(a, b); }
@@ -133,9 +134,9 @@ namespace UnityEngine.UIElements
     public struct Scale { public Scale(Vector2 s) { } }
     public struct Angle { public static Angle Degrees(float v) { return new Angle(); } }
     public struct Rotate { public Rotate(Angle a) { } }
-    public struct StyleRotate { public static implicit operator StyleRotate(Rotate r) { return new StyleRotate(); } }
+    public struct StyleRotate { public static implicit operator StyleRotate(Rotate r) { return new StyleRotate(); } public static implicit operator StyleRotate(StyleKeyword k) { return new StyleRotate(); } }
     public struct StyleTranslate { public static implicit operator StyleTranslate(Translate t) { return new StyleTranslate(); } public static implicit operator StyleTranslate(StyleKeyword k) { return new StyleTranslate(); } }
-    public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } }
+    public struct StyleScale { public static implicit operator StyleScale(Scale s) { return new StyleScale(); } public static implicit operator StyleScale(StyleKeyword k) { return new StyleScale(); } }
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public static implicit operator StyleLength(StyleKeyword k) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
@@ -149,7 +150,7 @@ namespace UnityEngine.UIElements
     }
     public class IStyle
     {
-        public StyleLength width, height, left, top, right, bottom, marginLeft, paddingBottom;
+        public StyleLength width, height, left, top, right, bottom, marginLeft, paddingBottom, letterSpacing;
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor, unityBackgroundImageTintColor;
         public StyleFloat opacity;
         public StyleTranslate translate;

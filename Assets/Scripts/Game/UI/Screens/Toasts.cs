@@ -210,10 +210,14 @@ namespace Rovlem.Unity.UI
         {
             var r = runner.PendingOfflineReport;
             Ui.Show(Root, r != null);
-            if (r == null || r == shownReport) return;
-            shownReport = r;
-            report.Build(runner.Game.State.ProfileName, false, r);
-            report.Reveal(report.SectionCount);
+            if (r == null) return;
+            if (r != shownReport)
+            {
+                shownReport = r;
+                report.Build(runner.Game.State.ProfileName, false, r);
+                report.Play();
+            }
+            report.Tick(Time.unscaledDeltaTime);
         }
     }
 

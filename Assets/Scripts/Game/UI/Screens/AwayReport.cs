@@ -10,8 +10,13 @@ namespace Rovlem.Unity.UI
     /// (<see cref="Transitions"/>): a header (title, subtitle, time-away pill), a scrolling body of report sections and
     /// a Collect footer. Sections, in order: alerts (Reaper), totals, highlights (level-ups, pets, achievements), then
     /// two columns: your action and foremen on the left, loot and extras on the right. Empty ones are left out.
-    /// Each section is a direct child of <see cref="Body"/> with class "away-sec", so the doors can reveal them
-    /// one after another (<see cref="Reveal"/>). The look is in Rovlem.uss ("Away report").
+    /// Each section is a direct child of <see cref="Body"/> with class "away-sec".
+    ///
+    /// Reveal (<see cref="Play"/>, then <see cref="Tick"/> each frame): every row is a "beat" (a stat chip, a
+    /// highlight, an xp row, a foreman, a loot tile) that slides in after the one before, with a tick, while its
+    /// number rolls up from 0 and its xp bar fills. Its section fades in with its first beat. Level-ups, pets and rare
+    /// loot get their own sound (rare tiles also glow). The whole reveal is squeezed into <see cref="MaxSeconds"/>, and a
+    /// tap on the card skips to the end (<see cref="Finish"/>). The look is in Rovlem.uss ("Away report").
     /// </summary>
     public sealed class AwayReport
     {
@@ -26,6 +31,30 @@ namespace Rovlem.Unity.UI
         /// <summary>Hover cards and wiki links on items (off on the doors: they sit above the hover layer).</summary>
         readonly bool live;
         readonly Action leave;
+
+        // ---------------- Reveal timeline ----------------
+
+        /// <summary>Seconds between beats (times each beat's weight), the roll-up of each number, and the longest reveal.</summary>
+        const float Gap = 0.13f, CountSeconds = 0.5f, MaxSeconds = 3.6f;
+
+        sealed class Beat
+        {
+            public VisualElement El, Section, Bar;
+            public float BarTo; // % width the xp bar fills to
+            public Label Count;
+            public double Target;
+            public Func<double, string> Fmt;
+            public string Sound;
+            public float Volume = 0.35f, Weight = 1f, At;
+            public bool Started, Flash;
+        }
+
+        readonly List<Beat> beats = new List<Beat>();
+        float clock = -1;
+        bool done = true;
+
+        /// <summary>Every beat is in and every number has finished rolling (or there was nothing to reveal).</summary>
+        public bool Done { get { return done; } }
 
         public AwayReport(GameRunner runner, Action collect, bool live, params string[] classes)
         {
@@ -57,18 +86,99 @@ namespace Rovlem.Unity.UI
             Body.AddToClassList("away-body");
             Panel.Add(scroll);
 
+            // A tap on the card while it is still revealing skips to the end.
+            Panel.RegisterCallback<PointerDownEvent>(e => { if (!done) Finish(); });
+
             footer = Ui.Div("away-footer");
             Collect = Ui.Btn("Collect", collect, "btn-primary", "away-collect");
             footer.Add(Collect);
             Panel.Add(footer);
         }
 
-        public int SectionCount { get { return Body.childCount; } }
-
-        /// <summary>Show the first <paramref name="n"/> sections (the rest stay faded out).</summary>
-        public void Reveal(int n)
+        /// <summary>Start the reveal (the report is hidden from <see cref="Build"/> until now). Call <see cref="Tick"/> every frame.</summary>
+        public void Play()
         {
-            for (int i = 0; i < Body.childCount; i++) Body[i].EnableInClassList("shown", i < n);
+            float t = 0.1f;
+            foreach (var b in beats) { b.At = t; t += Gap * b.Weight; }
+            float squeeze = t > MaxSeconds ? MaxSeconds / t : 1f;
+            foreach (var b in beats)
+            {
+                b.At *= squeeze;
+                for (var p = b.El.parent; p != null && p != Body; p = p.parent)
+                    if (p.ClassListContains("away-sec")) { b.Section = p; break; }
+                if (b.Count != null) Ui.SetText(b.Count, b.Fmt(0));
+                if (b.Bar != null) b.Bar.style.width = Length.Percent(0);
+            }
+            clock = 0;
+            done = false;
+            // Sections without beats (the Reaper alert) come in at the start.
+            for (int i = 0; i < Body.childCount; i++)
+            {
+                bool hasBeat = false;
+                foreach (var b in beats) if (b.Section == Body[i]) { hasBeat = true; break; }
+                if (!hasBeat) Body[i].AddToClassList("shown");
+            }
+            if (beats.Count == 0) Finish();
+        }
+
+        /// <summary>Advance the reveal by <paramref name="dt"/> seconds (unscaled).</summary>
+        public void Tick(float dt)
+        {
+            if (done || clock < 0) return;
+            clock += dt;
+            bool all = true;
+            foreach (var b in beats)
+            {
+                if (!b.Started && clock >= b.At) Start(b, true);
+                if (b.Count != null && b.Started)
+                {
+                    float k = Math.Min(1f, (clock - b.At) / CountSeconds);
+                    float e = 1f - (1f - k) * (1f - k) * (1f - k);
+                    Ui.SetText(b.Count, b.Fmt(b.Target * (k >= 1f ? 1.0 : e)));
+                    if (k < 1f) all = false;
+                }
+                if (!b.Started) all = false;
+            }
+            if (all) done = true;
+        }
+
+        /// <summary>Show everything at once, numbers final, no sounds.</summary>
+        public void Finish()
+        {
+            foreach (var b in beats)
+            {
+                if (!b.Started) Start(b, false);
+                if (b.Count != null) Ui.SetText(b.Count, b.Fmt(b.Target));
+            }
+            for (int i = 0; i < Body.childCount; i++) Body[i].AddToClassList("shown");
+            done = true;
+        }
+
+        void Start(Beat b, bool sound)
+        {
+            b.Started = true;
+            b.El.AddToClassList("beat-in");
+            if (b.Section != null) b.Section.AddToClassList("shown");
+            if (b.Bar != null) b.Bar.style.width = Length.Percent(b.BarTo);
+            if (b.Flash) Ui.Pulse(b.El, "beat-flash", 0.25f);
+            if (sound && b.Sound != null) AudioManager.Sfx(b.Sound, b.Volume);
+        }
+
+        /// <summary>Make <paramref name="el"/> a beat of the reveal, in the order it is called (the order on screen).</summary>
+        Beat AddBeat(VisualElement el, string sound = "click", float volume = 0.3f, float weight = 1f)
+        {
+            el.AddToClassList("away-beat");
+            var b = new Beat { El = el, Sound = sound, Volume = volume, Weight = weight };
+            beats.Add(b);
+            return b;
+        }
+
+        /// <summary>Roll <paramref name="label"/> up from 0 to <paramref name="target"/> while the beat comes in.</summary>
+        static void Counts(Beat b, Label label, double target, Func<double, string> fmt)
+        {
+            b.Count = label;
+            b.Target = target;
+            b.Fmt = fmt;
         }
 
         public void ShowCollect(bool show) { Ui.Show(footer, show); }
@@ -82,6 +192,11 @@ namespace Rovlem.Unity.UI
             if (r != null)
                 Ui.SetText(pillText, Format.Duration(r.SecondsAway) + " away" + (r.Capped ? "  ·  only " + GameRules.OfflineCapHours + "h counts" : ""));
             Body.Clear();
+            beats.Clear();
+            clock = -1;
+            done = true;
+            // Hidden until Play (a report only): the doors fill their bar first, the modal plays at once.
+            Root.EnableInClassList("away-play", r != null);
             Root.EnableInClassList("away-empty", r == null);
             Root.EnableInClassList("away-wide", false);
             if (r != null && runner.Game != null) BuildSections(r, runner.Game);
@@ -141,7 +256,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>The headline numbers; left out unless there are at least two worth showing.</summary>
-        static VisualElement Totals(OfflineReport r)
+        VisualElement Totals(OfflineReport r)
         {
             int levels = 0;
             foreach (var lv in r.Levels.Values) levels += lv[1] - lv[0];
@@ -151,20 +266,24 @@ namespace Rovlem.Unity.UI
             foreach (var v in r.Items.Values) if (v > 0) gained += v;
 
             var sec = Ui.Div("away-totals");
-            if (levels > 0) sec.Add(Stat("+" + levels, levels == 1 ? "Level" : "Levels", "tone-gold"));
-            if (xp > 0) sec.Add(Stat(Format.Compact(xp), "XP earned", null));
-            if (gained > 0) sec.Add(Stat("+" + Format.Compact(gained), "Items gained", "tone-good"));
-            if (r.Kills > 0) sec.Add(Stat(Format.Whole(r.Kills), r.Kills == 1 ? "Kill" : "Kills", "tone-danger"));
-            if (r.Pets.Count > 0) sec.Add(Stat(r.Pets.Count.ToString(), r.Pets.Count == 1 ? "New pet" : "New pets", "tone-pet"));
-            return sec.childCount >= 2 ? sec : null;
+            int n = (levels > 0 ? 1 : 0) + (xp > 0 ? 1 : 0) + (gained > 0 ? 1 : 0) + (r.Kills > 0 ? 1 : 0) + (r.Pets.Count > 0 ? 1 : 0);
+            if (n < 2) return null;
+            if (levels > 0) sec.Add(Stat(levels, v => "+" + Math.Round(v), levels == 1 ? "Level" : "Levels", "tone-gold"));
+            if (xp > 0) sec.Add(Stat(xp, v => Format.Compact(v), "XP earned", null));
+            if (gained > 0) sec.Add(Stat(gained, v => "+" + Format.Compact(Math.Round(v)), "Items gained", "tone-good"));
+            if (r.Kills > 0) sec.Add(Stat(r.Kills, v => Format.Whole(Math.Round(v)), r.Kills == 1 ? "Kill" : "Kills", "tone-danger"));
+            if (r.Pets.Count > 0) sec.Add(Stat(r.Pets.Count, v => Math.Round(v).ToString(), r.Pets.Count == 1 ? "New pet" : "New pets", "tone-pet"));
+            return sec;
         }
 
-        static VisualElement Stat(string value, string label, string tone)
+        VisualElement Stat(double value, Func<double, string> fmt, string label, string tone)
         {
             var t = Ui.Div("away-stat");
             if (tone != null) t.AddToClassList(tone);
-            t.Add(Ui.Text(value, "away-stat-value"));
+            var v = Ui.Text(fmt(value), "away-stat-value");
+            t.Add(v);
             t.Add(Ui.Text(label.ToUpperInvariant(), "away-stat-label"));
+            Counts(AddBeat(t, "click", 0.4f, 1.5f), v, value, fmt);
             return t;
         }
 
@@ -175,7 +294,9 @@ namespace Rovlem.Unity.UI
             {
                 var skill = c.Skill(kv.Key);
                 string n = skill != null ? skill.Name : kv.Key;
-                sec.Add(Highlight("tone-gold", Art.Sprite(Art.Skill(kv.Key), 0, n, "away-icon"), "LEVEL UP", n + " " + kv.Value[0] + " → " + kv.Value[1]));
+                var h = Highlight("tone-gold", Art.Sprite(Art.Skill(kv.Key), 0, n, "away-icon"), "LEVEL UP", n + " " + kv.Value[0] + " → " + kv.Value[1]);
+                AddBeat(h, "mastery", 0.6f, 2f).Flash = true;
+                sec.Add(h);
             }
             foreach (var p in r.Pets)
             {
@@ -183,11 +304,17 @@ namespace Rovlem.Unity.UI
                 if (live) HoverCard.Attach(icon, WikiKind.Pet, p.Id);
                 double after;
                 string when = r.PetFoundAfterSeconds.TryGetValue(p.Id, out after) ? "Found after " + Format.Duration(Math.Max(60, after)) : null;
-                sec.Add(Highlight("tone-pet", icon, "NEW PET", p.Name, when));
+                var h = Highlight("tone-pet", icon, "NEW PET", p.Name, when);
+                AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
+                sec.Add(h);
             }
             foreach (var a in r.Achievements)
-                sec.Add(Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",
-                    a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : "")));
+            {
+                var h = Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",
+                    a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""));
+                AddBeat(h, "claim", 0.5f, 2f);
+                sec.Add(h);
+            }
             return sec.childCount > 0 ? sec : null;
         }
 
@@ -206,7 +333,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>The action you left running: whether it still is, and the xp each skill got (with its level bar).</summary>
-        static VisualElement Action(OfflineReport r, Game game)
+        VisualElement Action(OfflineReport r, Game game)
         {
             if (r.ActionDescription == null && r.Xp.Count == 0) return null;
             var c = game.Content;
@@ -235,6 +362,7 @@ namespace Rovlem.Unity.UI
                 head.Add(status);
             }
             card.Add(head);
+            AddBeat(head);
 
             foreach (var kv in xp)
             {
@@ -249,7 +377,8 @@ namespace Rovlem.Unity.UI
                 if (xp.Count > 1) line.Add(Art.Sprite(Art.Skill(kv.Key), 0, skill != null ? skill.Name : kv.Key, "away-icon-small"));
                 if (xp.Count > 1) line.Add(Ui.Text(skill != null ? skill.Name : kv.Key, "away-xp-skill"));
                 line.Add(Ui.Text(up ? "Lv " + lv[0] + " → " + lv[1] : "Lv " + level, "away-lv", up ? "up" : "same"));
-                line.Add(Ui.Text("+" + Format.Compact(kv.Value) + " xp", "away-xp-amount"));
+                var amount = Ui.Text("+" + Format.Compact(kv.Value) + " xp", "away-xp-amount");
+                line.Add(amount);
                 line.Add(Ui.Div("away-grow"));
                 if (level < XpTable.MaxLevel)
                     line.Add(Ui.Text(Format.Percent(XpTable.ProgressToNext(now)) + " to " + (level + 1), "away-dim"));
@@ -261,13 +390,18 @@ namespace Rovlem.Unity.UI
                 bar.Add(fill);
                 row.Add(bar);
                 card.Add(row);
+                var beat = AddBeat(row, up ? "levelup" : "click", up ? 0.5f : 0.3f, up ? 2f : 1.2f);
+                beat.Bar = fill;
+                beat.BarTo = (float)(XpTable.ProgressToNext(now) * 100);
+                beat.Flash = up;
+                Counts(beat, amount, kv.Value, v => "+" + Format.Compact(v) + " xp");
             }
             block.Add(card);
             return block;
         }
 
         /// <summary>One row per foreman: where they worked and what they brought back (items only, no xp).</summary>
-        static VisualElement Foremen(OfflineReport r, Game game)
+        VisualElement Foremen(OfflineReport r, Game game)
         {
             if (r.ForemanTrips.Count == 0) return null;
             var c = game.Content;
@@ -304,6 +438,7 @@ namespace Rovlem.Unity.UI
                     if (chips.childCount > 0) col.Add(chips);
                 }
                 card.Add(row);
+                AddBeat(row);
             }
             block.Add(card);
             return block;
@@ -342,9 +477,16 @@ namespace Rovlem.Unity.UI
                 if (line == null || line.childCount == perRow) { line = Ui.Div("away-loot-row"); grid.Add(line); }
                 var item = c.Item(kv.Key);
                 var tile = Ui.Div("away-tile", kv.Value < 0 ? "used" : "gained");
+                bool rare = kv.Value > 0 && IsRare(item, kv.Key);
+                tile.EnableInClassList("away-tile-rare", rare);
                 tile.Add(live ? ItemIcon.Make(item, kv.Key, "icon-small") : ItemIcon.Plain(item, kv.Key, "icon-small"));
                 var col = Ui.Div("away-grow");
-                col.Add(Ui.Text((kv.Value > 0 ? "+" : "−") + Count(Math.Abs(kv.Value)), "away-tile-count"));
+                string sign = kv.Value > 0 ? "+" : "−";
+                var count = Ui.Text(sign + Count(Math.Abs(kv.Value)), "away-tile-count");
+                col.Add(count);
+                var beat = AddBeat(tile, rare ? "gem" : "click", rare ? 0.6f : 0.25f, rare ? 2f : 0.8f);
+                beat.Flash = rare;
+                Counts(beat, count, Math.Abs(kv.Value), v => sign + Count((long)Math.Round(v)));
                 string n = item != null ? item.Name : kv.Key;
                 col.Add(live && item != null
                     ? WikiLinks.Make(Ui.Text(n, "away-tile-name"), WikiKind.Item, item.Id, leave)
@@ -357,11 +499,26 @@ namespace Rovlem.Unity.UI
             return block;
         }
 
-        static VisualElement Extras(OfflineReport r)
+        /// <summary>Worth a fanfare: a one-of-a-kind item (wish orbs), or under 5% a roll in what you were doing.</summary>
+        bool IsRare(ItemDef item, string itemId)
+        {
+            if (item != null && item.Unique) return true;
+            var game = runner.Game;
+            if (game == null) return false;
+            IList<Drop> drops = null;
+            var sa = game.CurrentAction as SkillAction;
+            if (sa != null) drops = sa.Node.Forage != null ? ForageDef.Loot(sa.Node, 1) : sa.Node.Outputs;
+            var ca = game.CurrentAction as CombatAction;
+            if (ca != null) drops = ca.Monster.Drops;
+            return Rarity.IsRare(Rarity.OfItem(drops, itemId));
+        }
+
+        VisualElement Extras(OfflineReport r)
         {
             var chips = Ui.Div("away-chips", "away-extras");
             if (r.DailyTasks.Count > 0) chips.Add(Extra("daily", r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done")));
             if (r.Kills > 0) chips.Add(Extra("combat", Format.Whole(r.Kills) + (r.Kills == 1 ? " monster defeated" : " monsters defeated")));
+            foreach (var chip in chips.Children()) AddBeat(chip);
             return chips.childCount > 0 ? chips : null;
         }
 
