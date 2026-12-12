@@ -28,9 +28,9 @@
 
 .portrait .away-frame { width: 94%; }
 .portrait .away-cols { flex-direction: column; margin: 0 0 14px 0; }
-.portrait .away-col { margin: 0; }
+.portrait .away-col { margin: 0; flex-grow: 0; flex-basis: auto; } /* stacked: basis 0 would collapse each column */
 .portrait .away-totals { flex-wrap: wrap; }
-.portrait .away-stat { min-width: 40%; margin-bottom: 8px; }
+.portrait .away-stat { flex-basis: 40%; margin-bottom: 8px; } /* basis 0 + wrap makes Yoga mis-size the rows */
 .portrait .reaper-card { margin-bottom: 10px; }
 .portrait .reaper-keep-row { margin-right: 0; width: 100%; }
 .portrait .reaper-keep-name { flex-grow: 1; }
