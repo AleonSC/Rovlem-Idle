@@ -8,8 +8,8 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// A skill's career (Ranks.cs) on its page: Apprentice, Practitioner, Master as steps (reached ones lit), what the
     /// next one needs (level, and a workplace from another skill or a guild fee, with what you have) and a Claim
-    /// button. Hidden for skills without ranks (combat). Folds sideways to a "MASTERY" tab (Ui.SideFold), lit gold
-    /// while a claim is ready; open by default, the choice is saved.
+    /// button. Hidden for skills without ranks (combat). Its body opens in a popup from the skill header's Mastery icon,
+    /// which is lit gold while a claim is ready.
     /// </summary>
     public sealed class RankBar
     {

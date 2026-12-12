@@ -309,7 +309,8 @@ namespace Rovlem.Unity.UI
                 // the kill timer (time / xp per kill, fills as the kill progresses), then the Loot dropdown and Fight.
                 var odds = new MonsterOdds { Monster = m };
                 var art = Ui.Div("node-art", "monster-card-art", "monster-head");
-                art.Add(HoverCard.Attach(Art.Sprite(Art.Monster(m.Id), Art.Px2, m.Name, "node-sprite", "monster-head-sprite"), WikiKind.Monster, m.Id));
+                var headSprite = Art.Sprite(Art.Monster(m.Id), Art.Px2, m.Name, "node-sprite", "monster-head-sprite");
+                art.Add(HoverCard.Attach(headSprite, WikiKind.Monster, m.Id));
                 var headCol = Ui.Div("monster-head-col");
                 headCol.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title", "monster-name"), WikiKind.Monster, m.Id));
                 var meta = Ui.Div("row", "monster-meta");
@@ -323,6 +324,28 @@ namespace Rovlem.Unity.UI
                 headCol.Add(meta);
                 art.Add(headCol);
                 art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
+                // Fold button, as on skill node cards: folded, the card is its header, kill timer and Fight; saved per monster.
+                var fold = Ui.Div("node-fold");
+                fold.Add(Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "^", "node-fold-icon"));
+                HoverCard.Hint(fold, "Fold or unfold this card");
+                string foldKey = "fold.monster/" + m.Id;
+                Action<bool> applyFold = folded =>
+                {
+                    card.EnableInClassList("folded", folded);
+                    // The sprite's size is inline (Art.Sprite), so USS can't shrink it.
+                    int px = folded ? Art.Px1 : Art.Px2;
+                    headSprite.style.width = px;
+                    headSprite.style.height = px;
+                };
+                fold.RegisterCallback<ClickEvent>(e =>
+                {
+                    e.StopPropagation();
+                    bool folded = !card.ClassListContains("folded");
+                    applyFold(folded);
+                    Settings.SetOpen(foldKey, !folded);
+                });
+                art.Add(fold);
+                applyFold(!Settings.IsOpen(foldKey, true));
                 card.Add(art);
 
                 var versus = Ui.Div("row", "monster-versus");

@@ -44,6 +44,15 @@
 .bar-hp { height: 14px; border-radius: 7px; margin-top: 10px; }
 .bar-action { margin-top: 5px; height: 6px; }
 .bar-mastery > .bar-fill { background-color: var(--steel); }
+/* Bar.Ease: amount bars (xp, hp) glide to new values; ".bar-trail" (hp) is the pale strip of what was just lost,
+   draining after a short wait. ".bar-snap" (one frame) jumps without the glide: first value, a level wrap, a respawn. */
+.bar-eased > .bar-fill { transition-property: width; transition-duration: 0.18s; transition-timing-function: ease-out; }
+.bar-trail {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background-color: var(--gold-pale); opacity: 0.55; border-radius: 4px;
+    transition-property: width; transition-duration: 0.45s; transition-delay: 0.3s; transition-timing-function: ease-in-out;
+}
+.bar-snap > .bar-fill, .bar-snap > .bar-trail { transition-duration: 0s; transition-delay: 0s; }
 
 /* ActionTimer: default stat line of a timed action card (time left, xp right, fill = action progress). */
 .action-timer { height: 20px; margin-top: 6px; border-radius: 5px; border-color: var(--border); }

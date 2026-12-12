@@ -170,3 +170,25 @@
 .portrait .ach-stamp-box { width: 96px; }
 .portrait .ach-stamp { width: 92px; font-size: 14px; letter-spacing: 1px; }
 .nav-item.nav-achieved { background-color: var(--panel-active); border-left-color: var(--gold-bright); }
+
+/* ---------------- New node unlocked (GameScreen.OnLevelUp, NodeCard.Refresh) ---------------- */
+
+/* A gold dot on a skill's nav entry (and the portrait Skills tab) until the player opens that skill. */
+.nav-new-dot {
+    display: none; position: absolute; left: 30px; top: 6px; width: 9px; height: 9px;
+    border-radius: 5px; background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep);
+}
+.fresh > .nav-new-dot { display: flex; }
+.tab-item > .nav-new-dot { left: 50%; margin-left: 10px; top: 4px; }
+
+/* ---------------- Rare finds fly home (LootFlight.cs sets the motion) ---------------- */
+
+.loot-flight { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.loot-flyer {
+    position: absolute; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px;
+    align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-radius: 22px; border-width: 2px; border-color: var(--gold-bright);
+}
+.loot-flyer-sprite { width: 32px; height: 32px; }
+/* The entry it lands in flashes. */
+.nav-item.nav-catch, .tab-item.nav-catch { background-color: var(--panel-active); border-left-color: var(--gold-bright); border-top-color: var(--gold-bright); }

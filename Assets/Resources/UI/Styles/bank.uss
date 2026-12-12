@@ -5,6 +5,10 @@
 .bank-stats { flex-direction: row; border-width: 1px; border-color: var(--border); border-radius: 8px; background-color: var(--well); }
 .bank-stat { padding: 6px 16px; border-left-width: 1px; border-color: var(--border-dark); }
 .bank-stat.first { border-left-width: 0; }
+/* Landscape: the strip sits at the foot of the detail card, its cells sharing the card's width. */
+.item-detail > .bank-stats { margin-top: auto; flex-shrink: 0; }
+.item-detail > .bank-stats > .bank-stat { flex-grow: 1; flex-basis: 0; padding: 6px 10px; }
+.item-detail > .bank-stats .bank-stat-value { font-size: 16px; }
 .bank-stat-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
 .bank-stat-value.bank-stat-gold { color: var(--gold-bright); }
 .bank-tabs { flex-direction: row; flex-wrap: wrap; border-bottom-width: 1px; border-color: var(--border); margin-bottom: 10px; }
@@ -118,8 +122,10 @@
 .item-tile.locked { border-color: var(--gold-dark); }
 .item-lock { position: absolute; left: 5px; top: 5px; }
 .lock-icon { width: 18px; height: 22px; }
+/* Selected tile's padlock is the lock toggle; the open one is dimmer until hovered. */
+.item-lock:hover { scale: 1.15 1.15; }
+.item-lock.open { opacity: 0.75; }
+.item-lock.open:hover { opacity: 1; }
 /* Placeholder on (bank tile, bottom-left): hidden on ghost tiles, which already show it. */
 .item-bookmark { position: absolute; left: 6px; bottom: 5px; width: 14px; height: 18px; }
-.bank-lock { flex-direction: row; align-items: center; }
-.bank-lock .btn-icon { margin-right: 6px; }
 .sell-row-item.locked { opacity: 0.45; }

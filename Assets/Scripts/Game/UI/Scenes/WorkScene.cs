@@ -138,6 +138,7 @@ namespace Rovlem.Unity.UI
             game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
+            game.MasteryLevelUp += OnMastery;
             game.AchievementUnlocked += OnAchievement;
             game.ActiveClicked += OnActiveClicked;
         }
@@ -148,6 +149,7 @@ namespace Rovlem.Unity.UI
             game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
+            game.MasteryLevelUp -= OnMastery;
             game.AchievementUnlocked -= OnAchievement;
             game.ActiveClicked -= OnActiveClicked;
         }
@@ -356,7 +358,7 @@ namespace Rovlem.Unity.UI
             hits++;
             if (info.Failed) { Caught(lane, info.Damage); return; }
             sessionLogs++;
-            Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+            Land(lane, info);
         }
 
         /// <summary>A foreman trip: the next hired worker lands (they take turns) and the foreman points.</summary>
@@ -368,7 +370,7 @@ namespace Rovlem.Unity.UI
             var lane = Ship ? lanes[0] : lanes[1 + hits % m];
             hits++;
             sessionLogs++;
-            Land(lane, info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null);
+            Land(lane, info);
             if (foremanPoint != null && !Ship)
                 foremanLane.Worker.Play(foremanPoint, 8f, false, () => foremanLane.Worker.Play(foremanIdle, 2f, true));
         }
@@ -408,6 +410,18 @@ namespace Rovlem.Unity.UI
             SyncPet();
             petHop = 0;
             Banner(Art.Load("Pets", found.Id), found.Name, "Pet found!", "scene-banner-pet");
+        }
+
+        /// <summary>A mastery milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
+        void OnMastery(string skillId, string nodeId, int level)
+        {
+            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            if (Array.IndexOf(Mastery.Milestones, level) < 0) return;
+            var n = game.Content.Node(skillId, nodeId);
+            if (n == null) return;
+            string gives = null;
+            foreach (var step in Mastery.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
+            Banner(Art.Node(n), n.Name, "Mastery " + level + (gives != null ? "  ·  " + gives : ""), "scene-banner-mastery");
         }
 
         void OnAchievement(AchievementDef a)
@@ -458,11 +472,16 @@ namespace Rovlem.Unity.UI
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
         }
 
-        void Land(Lane lane, ItemStack? gained)
+        void Land(Lane lane, ActionCompletedInfo info)
         {
             lane.SinceImpact = 0;
             lane.Logs++;
-            if (gained.HasValue) Popup(lane, gained.Value);
+            if (info.Gained.Count > 0) Popup(lane, info.Gained[0], info.Doubled);
+            if (info.Xp > 0) XpPopup(lane, info.Xp);
+            // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
+            var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
+            foreach (var g in info.Gained)
+                if (Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
             if (lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
@@ -492,12 +511,31 @@ namespace Rovlem.Unity.UI
             if (main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
 
-        void Popup(Lane lane, ItemStack gained)
+        /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
+        void Popup(Lane lane, ItemStack gained, bool doubled)
         {
             var p = Ui.Div("scene-popup");
+            p.EnableInClassList("scene-popup-doubled", doubled);
             p.Add(ItemIcon.Plain(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
             p.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
+            if (doubled)
+            {
+                p.Add(Ui.Text("x2", "scene-popup-x2"));
+                var spark = Ui.Div("scene-popup-spark");
+                p.Insert(0, spark);
+                UiRoot.After(0.02f, () => spark.AddToClassList("scene-popup-spark-go"));
+            }
             p.style.left = lane.TargetAt * lane.Scale + 20 + (lane.Logs % 3) * 14;
+            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", doubled ? 1.3f : 1.0f);
+        }
+
+        /// <summary>A faint "+7 xp" rising beside the loot, so skilling shows its xp like combat shows damage.</summary>
+        void XpPopup(Lane lane, double xp)
+        {
+            if (!Settings.XpPopups) return;
+            var p = Ui.Div("scene-popup", "scene-popup-xp");
+            p.Add(Ui.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text"));
+            p.style.left = lane.TargetAt * lane.Scale - 18 + (lane.Logs % 3) * 10;
             Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.0f);
         }
 

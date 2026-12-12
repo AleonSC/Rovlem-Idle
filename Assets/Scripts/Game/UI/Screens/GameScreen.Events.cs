@@ -8,14 +8,30 @@ namespace Rovlem.Unity.UI
     // ---------------- Events -> toasts ----------------
     public sealed partial class GameScreen : Panel
     {
+        /// <summary>Skills whose level-up unlocked a node the player hasn't looked at yet: their nav entry shows a dot.</summary>
+        readonly HashSet<string> freshUnlocks = new HashSet<string>();
+
         void OnLevelUp(string skillId, int level)
         {
-            if (game.IsSimulating || !Settings.LevelToasts) return;
+            if (game.IsSimulating) return;
+            Panel open;
+            bool looking = panels.TryGetValue(skillId, out open) && open == shown;
+            if (!looking && UnlocksNode(skillId, level)) freshUnlocks.Add(skillId);
+            if (!Settings.LevelToasts) return;
             var skill = game.Content.Skill(skillId);
             toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
                 (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
             if (CombatStyle.IsStyle(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
                 toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the sidebar", "toast-info", null, Art.Skill(skillId));
+        }
+
+        /// <summary>This level opened one of the skill's nodes (its level requirement met, and no rank still in the way).</summary>
+        bool UnlocksNode(string skillId, int level)
+        {
+            var skill = game.Content.Skill(skillId);
+            if (skill == null) return false;
+            foreach (var n in skill.Nodes) if (n.LevelRequired == level && game.NodeLockReason(n) == null) return true;
+            return false;
         }
 
         /// <summary>A skill's gear set went on (starting an action): only worth a toast when pieces were missing.</summary>
@@ -63,6 +79,7 @@ namespace Rovlem.Unity.UI
         void OnPetFound(PetDef pet)
         {
             if (game.IsSimulating) return; // the welcome-back window announces offline pets
+            LootFlight.Fly(Art.Load("Pets", pet.Id), content, true);
             toasts.Show("New pet! " + pet.Name + " joined you", "toast-pet", null, Art.Load("Pets", pet.Id), 8f);
         }
 
@@ -71,6 +88,7 @@ namespace Rovlem.Unity.UI
             if (game.IsSimulating) return; // the welcome-back window lists it with the other loot
             int held = 0;
             foreach (var o in game.Content.WishOrbList) if (game.State.Bank.Count(o.Id) > 0) held++;
+            LootFlight.Fly(Art.Item(orb.Id), content);
             toasts.Show("Wish orb! " + orb.Name + " (" + held + "/7)", "toast-pet", null, Art.Item(orb.Id), 8f);
         }
 
@@ -101,6 +119,14 @@ namespace Rovlem.Unity.UI
             NavItem item;
             if (portrait) return tabs[MoreTab]; // the sidebar is hidden: fly to the More tab
             return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
+        }
+
+        /// <summary>Where a rare find lands (<see cref="LootFlight"/>): the Bank or Pets entry; portrait, the Bank or More tab.</summary>
+        VisualElement LootNavItem(bool pet)
+        {
+            NavItem item;
+            if (portrait) return tabs[pet ? MoreTab : BankKey];
+            return navByKey.TryGetValue(pet ? PetsKey : BankKey, out item) && item.Root.panel != null ? item.Root : null;
         }
 
         void OnDailyRolled()

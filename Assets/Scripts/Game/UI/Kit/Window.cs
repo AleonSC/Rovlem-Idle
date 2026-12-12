@@ -47,16 +47,22 @@ namespace Rovlem.Unity.UI
 
         public void Open()
         {
+            if (!IsOpen) Popup.AnimateIn(Root);
             IsOpen = true;
             Ui.Show(Root, true);
             Root.BringToFront();
             OnShow();
         }
 
+        /// <summary>Shrinks and fades out (see <see cref="Popup.Dismiss"/>), then hides; reopening meanwhile wins.</summary>
         public void Close()
         {
+            if (!IsOpen) return;
             IsOpen = false;
-            Ui.Show(Root, false);
+            Root.RemoveFromClassList("ui-open");
+            Root.AddToClassList("ui-closing");
+            AudioManager.Sfx("close", 0.4f);
+            UiRoot.After(Popup.AnimSeconds, () => { if (!IsOpen) Ui.Show(Root, false); });
         }
     }
 }

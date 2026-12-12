@@ -6,6 +6,13 @@
     align-items: center; justify-content: center;
 }
 .modal { width: 520px; max-width: 94%; max-height: 92%; padding: 24px; border-color: var(--gold-dark); }
+/* Popup.AnimateIn / Dismiss and Window.Open / Close: the backdrop fades and the card pops from a little smaller.
+   ".ui-open" is added a frame after the layer appears and removed to close (Popup.AnimSeconds). */
+.ui-anim { opacity: 0; transition-property: opacity; transition-duration: 0.12s; transition-timing-function: ease-out; }
+.ui-anim.ui-open { opacity: 1; }
+.ui-anim > .card { scale: 0.92 0.92; transition-property: scale; transition-duration: 0.14s; transition-timing-function: ease-out-back; }
+.ui-anim.ui-open > .card { scale: 1 1; }
+.ui-anim.ui-closing > .card { transition-timing-function: ease-in; }
 /* The report scrolls (Carousel sized to its content) once the modal hits max-height; Collect never shrinks away. */
 .modal-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; margin: 8px 0 16px 0; }
 .modal > .h1 { flex-shrink: 0; }
