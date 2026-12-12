@@ -12,35 +12,37 @@ static partial class Tests
         Func<Game> make = () =>
         {
             var g = NewGame();
-            g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
+            g.State.Skill("farming").Xp = XpTable.XpForLevel(99);
             g.State.Ranks["farming"] = 2;
             g.State.Upgrades["farming_worker2"] = 1;
+            g.State.FarmPlotsOpen = GameRules.FarmPlotCount;
             foreach (var n in content.Skill("farming").Nodes) g.DevGive(n.Seed, 1000);
+            string why;
+            g.Plant(0, "potato_patch", out why);
+            g.Plant(4, "starwheat_field", out why);
             return g;
         };
-        var potato = content.Node("farming", "potato_patch");
-        var onion = content.Node("farming", "onion_patch");
-        var a = make();
-        a.State.Skill("farming").Xp = XpTable.XpForLevel(99); // every plot open: no new one opens while it runs
-        a.PlantAll("farming"); // your own plots: planted by hand
-        Check(a.Boosts("farming").Hired == 1, "one farmhand hired: " + a.Boosts("farming").Hired);
         var starwheat = content.Node("farming", "starwheat_field");
-        Check(a.FarmhandAt(starwheat) == 0 && a.FarmhandAt(onion) == -1, "the first farmhand takes the last open plot");
-        Check(a.ActionSeconds(onion) == make().ActionSeconds(onion), "hiring doesn't change grow time");
+        var a = make();
+        Check(a.Boosts("farming").Hired == 1, "one farmhand hired: " + a.Boosts("farming").Hired);
+        Check(a.FarmhandAt(4) == 0 && a.FarmhandAt(3) == -1 && a.FarmhandAt(0) == -1, "the first farmhand takes the last open plot");
+        Check(a.ActionSeconds(starwheat) == make().ActionSeconds(starwheat), "hiring doesn't change grow time");
         double hours = 48 * 3600;
         a.Tick(hours);
         var b = make();
-        b.State.Skill("farming").Xp = XpTable.XpForLevel(99);
         for (int i = 0; i < 3600; i++) b.Tick(hours / 3600);
         double na = a.State.Stats.Get(Stat.NodeActions(starwheat.Id)), nb = b.State.Stats.Get(Stat.NodeActions(starwheat.Id));
         Check(na >= 15 && Math.Abs(na - nb) <= 1, "farmhand harvests: one big tick " + na + " vs small ticks " + nb);
-        Check(a.State.Stats.Get(Stat.NodeActions(potato.Id)) == 0 && a.PlotRipe(potato), "your own plot waits for you");
+        Check(a.State.Stats.Get(Stat.NodeActions("potato_patch")) == 0 && a.PlotRipe(0), "your own plot waits for you");
         Check(a.State.Bank.Count("starwheat") >= na * 3, "the farmhand's crop goes to the bank");
-        var c = make();
-        Check(c.FarmhandAt(onion) == 0 && c.FarmhandAt(potato) == -1, "at level 10 the farmhand works the onions");
-        c.State.Skill("farming").Xp = XpTable.XpForLevel(15);
-        var cabbage = content.Node("farming", "cabbage_patch");
-        Check(c.FarmhandAt(cabbage) == 0 && c.FarmhandAt(onion) == -1, "a new plot at the end: the farmhand moves to it");
+        var c = NewGame();
+        c.State.Ranks["farming"] = 2;
+        c.State.Upgrades["farming_worker2"] = 1;
+        Check(c.FarmhandAt(0) == 0, "with one plot open the farmhand works it");
+        c.DevGive("coins", 1000);
+        string why2;
+        c.UnlockPlot(1, out why2);
+        Check(c.FarmhandAt(1) == 0 && c.FarmhandAt(0) == -1, "a new plot at the end: the farmhand moves to it");
     }
 
     static void OfflineViaSave()

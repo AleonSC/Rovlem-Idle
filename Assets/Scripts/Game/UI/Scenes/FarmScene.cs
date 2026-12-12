@@ -8,8 +8,9 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// The scene at the top of a plot skill's panel (Farming, <see cref="SkillDef.HasPlots"/>), shown in place of
-    /// <see cref="WorkScene"/>: every open plot stands in a row over the tiled background, growing through its
-    /// "&lt;plot&gt;_grow" frames (bare, sprouts, leafy) and swaying ripe ("_idle") once it's ready.
+    /// <see cref="WorkScene"/>: every open plot of the field (Game.PlotUnlocked) stands in a row over the tiled
+    /// background, showing its crop's "&lt;crop&gt;_grow" frames (bare, sprouts, leafy) and swaying ripe ("_idle") once
+    /// it's ready; an empty plot is "_untilled", with a green "+" when a click would plant it (Game.SuggestedCrop).
     ///
     /// Harvests are instant in Core (Game.Farm.cs); the walk is only shown. When you harvest a plot (click it here or
     /// its card), you walk over to it, swing the hoe, and the plot plays its "_hit" clip with the crop popping up. Several
@@ -25,10 +26,9 @@ namespace Rovlem.Unity.UI
 
         sealed class Plot
         {
-            public NodeDef Node;
+            public int Index; // in the field (Game.FarmPlots)
             public VisualElement Root;
             public AnimSprite Sprite;
-            public Clip Grow, Idle, Hit, Untilled; // Untilled: nothing planted
             public VisualElement Badge; // green "+" over an empty plot you have the seed for (click to plant)
             public bool Hitting;
             public float X;
@@ -80,8 +80,8 @@ namespace Rovlem.Unity.UI
             caption = Ui.Text("", "scene-caption");
             Root.Add(caption);
 
-            // A click on the field (not on a plot) harvests everything ripe.
-            Root.RegisterCallback<ClickEvent>(e => { game.HarvestAll(skill.Id); game.PlantAll(skill.Id); });
+            // A click on the field (not on a plot) harvests everything ripe and replants each plot's last crop.
+            Root.RegisterCallback<ClickEvent>(e => { game.HarvestAll(); game.PlantAll(); });
             game.ActionCompleted += OnCompleted;
         }
 
@@ -95,19 +95,19 @@ namespace Rovlem.Unity.UI
         /// <summary>Rebuilds the row when a plot opens or a farmhand is hired (or the tool tier changes).</summary>
         void SyncPlots()
         {
-            var open = game.OpenPlots(skill.Id);
+            int open = game.State.FarmPlotsOpen;
             var b = game.Boosts(skill.Id);
             string mat = b.Tool != null ? b.Tool.Material : null;
-            var stamp = new Stamp().Add(open.Count).Add(b.Hired).Add(mat ?? "");
+            var stamp = new Stamp().Add(open).Add(b.Hired).Add(mat ?? "");
             if (!stamp.Changed(ref plotsStamp)) return;
             material = mat;
             playerIdle = WorkerClip("player", skill.Verb + "_idle");
             playerChop = WorkerClip("player", skill.Verb);
             stage.Clear();
             plots.Clear();
-            foreach (var n in open)
+            for (int i = 0; i < open; i++)
             {
-                var p = new Plot { Node = n, Grow = Clip.Load(n.Id + "_grow"), Idle = Clip.Load(n.Id + "_idle"), Hit = Clip.Load(n.Id + "_hit"), Untilled = Clip.Load(n.Id + "_untilled") };
+                var p = new Plot { Index = i };
                 p.Root = Ui.Div("scene-lane", "farm-plot");
                 p.Sprite = new AnimSprite(Frame48, "scene-tree");
                 p.Root.Add(p.Sprite);
@@ -115,16 +115,21 @@ namespace Rovlem.Unity.UI
                 p.Badge.pickingMode = PickingMode.Ignore;
                 Ui.Show(p.Badge, false);
                 p.Root.Add(p.Badge);
-                var node = n;
-                HoverCard.Attach(p.Root, () => new HoverRef(WikiKind.Node, node.Id));
+                int index = i;
+                HoverCard.Attach(p.Root, () =>
+                {
+                    var c = game.PlotCrop(index) ?? game.SuggestedCrop(index);
+                    return c != null ? new HoverRef(WikiKind.Node, c.Id) : new HoverRef(WikiKind.Skill, skill.Id);
+                });
                 p.Root.RegisterCallback<ClickEvent>(e =>
                 {
                     e.StopPropagation(); // not the field's Harvest all
-                    string why;
-                    bool ok = game.PlotNeedsSeed(node) ? game.Plant(skill.Id, node.Id, out why) : game.Harvest(skill.Id, node.Id, out why);
+                    string why = "nothing to plant";
+                    var crop = game.SuggestedCrop(index);
+                    bool ok = game.PlotEmpty(index) ? crop != null && game.Plant(index, crop.Id, out why) : game.Harvest(index, out why);
                     if (!ok) Ui.Pulse(p.Root, "chop", 0.09f);
                 });
-                int hand = game.FarmhandAt(n);
+                int hand = game.FarmhandAt(i);
                 if (hand >= 0)
                 {
                     string who = HelperLooks[hand % HelperLooks.Length];
@@ -182,10 +187,16 @@ namespace Rovlem.Unity.UI
             return 0;
         }
 
-        Plot PlotOf(string nodeId)
+        Plot PlotOf(int index)
         {
-            foreach (var p in plots) if (p.Node.Id == nodeId) return p;
+            foreach (var p in plots) if (p.Index == index) return p;
             return null;
+        }
+
+        /// <summary>The crop's clip ("potato_patch_grow"); empty plots show any crop's untilled bed.</summary>
+        Clip CropClip(NodeDef crop, string clip)
+        {
+            return Clip.Load((crop ?? skill.Nodes[0]).Id + "_" + clip);
         }
 
         // ---------------- Events ----------------
@@ -193,7 +204,7 @@ namespace Rovlem.Unity.UI
         void OnCompleted(ActionCompletedInfo info)
         {
             if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
-            var p = PlotOf(info.NodeId);
+            var p = PlotOf(info.Plot);
             if (p == null) return;
             if (info.Farmhand && p.Hand != null)
             {
@@ -206,10 +217,11 @@ namespace Rovlem.Unity.UI
 
         void PlotHit(Plot p, ActionCompletedInfo info)
         {
-            if (p.Hit != null)
+            var hit = CropClip(game.Content.Node(info.SkillId, info.NodeId), "hit");
+            if (hit != null)
             {
                 p.Hitting = true;
-                p.Sprite.Play(p.Hit, 10f, false, () => p.Hitting = false);
+                p.Sprite.Play(hit, 10f, false, () => p.Hitting = false);
             }
             if (info.Gained.Count == 0) return;
             var gained = info.Gained[0];
@@ -233,34 +245,37 @@ namespace Rovlem.Unity.UI
             {
                 if (p.Hand != null) p.Hand.Tick(dt);
                 if (p.Hitting) { p.Sprite.Tick(dt); continue; }
-                bool bare = game.PlotNeedsSeed(p.Node); // nothing planted
-                bool canPlant = bare && p.Hand == null && game.State.Bank.Has(p.Node.Seed);
+                int i = p.Index;
+                var crop = game.PlotCrop(i);
+                bool bare = game.PlotEmpty(i); // nothing growing
+                bool canPlant = bare && p.Hand == null && game.SuggestedCrop(i) != null;
                 Ui.Show(p.Badge, canPlant);
                 if (bare)
                 {
                     empty++;
                     if (canPlant) plantable++;
-                    p.Sprite.Show(p.Untilled ?? p.Grow, 0);
+                    p.Sprite.Show(CropClip(crop, "untilled"), 0);
                     continue;
                 }
-                if (game.PlotRipe(p.Node))
+                if (game.PlotRipe(i))
                 {
                     if (p.Hand == null) ripe++;
-                    if (p.Sprite.Current != p.Idle) p.Sprite.Play(p.Idle, 3f, true);
+                    var idle = CropClip(crop, "idle");
+                    if (p.Sprite.Current != idle) p.Sprite.Play(idle, 3f, true);
                     p.Sprite.Tick(dt);
                     continue;
                 }
-                if (p.Hand == null) soonest = Math.Min(soonest, game.PlotSecondsLeft(p.Node));
-                double g = game.PlotProgress01(p.Node);
-                p.Sprite.Show(p.Grow, g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
+                if (p.Hand == null) soonest = Math.Min(soonest, game.PlotSecondsLeft(i));
+                double g = game.PlotProgress01(i);
+                p.Sprite.Show(CropClip(crop, "grow"), g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
             }
             TickPlayer(dt);
             long left = soonest == double.MaxValue ? -1 : (long)Math.Ceiling(soonest);
             if (new Stamp().Add(ripe).Add(left).Add(plots.Count).Add(empty).Add(plantable).Changed(ref captionStamp))
             {
                 Ui.SetText(caption, plots.Count == 0 ? "No plots yet"
-                    : ripe > 0 ? ripe + " ripe  ·  click to harvest" + (plantable > 0 ? " and plant" : "")
-                    : plantable > 0 ? plantable + " empty  ·  click to plant"
+                    : ripe > 0 ? ripe + " ripe  ·  click to harvest"
+                    : plantable > 0 ? plantable + " empty  ·  click a plot to plant it"
                     : left >= 0 ? "Next harvest in " + Format.Duration(left)
                     : empty == plots.Count ? "No seeds: monsters, pickpockets and bird nests drop them"
                     : empty > 0 && left < 0 ? "Your farmhands are harvesting  ·  " + empty + " plot" + (empty == 1 ? "" : "s") + " need seeds"
@@ -277,7 +292,7 @@ namespace Rovlem.Unity.UI
             {
                 if (walks.Count == 0) return;
                 walkingTo = walks.Dequeue();
-                var p0 = PlotOf(walkingTo.NodeId);
+                var p0 = PlotOf(walkingTo.Plot);
                 if (p0 == null) { walkingTo = null; return; }
                 targetX = p0.X - TargetAt;
                 player.Play(playerIdle, 6f, true); // a quick bob while walking
@@ -287,7 +302,7 @@ namespace Rovlem.Unity.UI
             player.style.left = playerX;
             if (playerX != targetX) return;
             var info = walkingTo;
-            var p = PlotOf(info.NodeId);
+            var p = PlotOf(info.Plot);
             swinging = true;
             player.Play(playerChop, 18f, false, () =>
             {

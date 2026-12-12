@@ -4,174 +4,246 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>
-    /// Farming (<see cref="NodeDef.Plot"/>): every plot you've opened (level and rank) is planted (<see cref="Plant"/>)
-    /// with its <see cref="NodeDef.Seed"/> from the bank (one seed per crop; seeds are loot: monsters, pickpockets, bird nests).
-    /// A planted plot grows on its own, whatever you're doing, over its grow time (<see cref="ActionSeconds(NodeDef)"/>: mastery, tools and know-how make it faster; hired
-    /// workers don't). A ripe plot waits until you harvest it (<see cref="Harvest"/>, instant: the crop, XP and mastery
-    /// of one action) and is left empty: you plant it again (<see cref="Plant"/>, one seed). Hired farmhands (the skill's workers) each work a plot, from the far end
-    /// of the field inwards: the last open plot first, the next one in for the second, and so on. A farmhand harvests
-    /// their plot the moment it ripens. All of it runs in <see cref="Tick"/>, so offline time grows and harvests too.
+    /// Farming: a field of <see cref="GameRules.FarmPlotCount"/> plots (<see cref="GameState.FarmPlots"/>). The first
+    /// is open; the rest are unlocked in order at a Farming level for coins (<see cref="UnlockPlot"/>). The skill's
+    /// nodes are crops (<see cref="NodeDef.Plot"/>): you choose which one to plant in an empty plot
+    /// (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from the bank and needs the crop's
+    /// Farming level. Seeds are loot (monsters, pickpockets, bird nests). A planted plot grows on its own, whatever
+    /// you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>: mastery, tools and know-how make
+    /// it faster; hired workers don't), then waits ripe until harvested (<see cref="Harvest"/>, instant: the crop, XP
+    /// and mastery of one action) and is left empty; the plot remembers its crop for <see cref="PlantAll"/>.
+    /// Hired farmhands (the skill's workers) each work a plot from the far end of the open field inwards: they plant
+    /// it with its last crop when a seed turns up, harvest it the moment it ripens and replant it. All of it runs in
+    /// <see cref="Tick"/>, so offline time grows and harvests too.
     /// </summary>
     public sealed partial class Game
     {
-        /// <summary>Plots grow from the moment they open: false while the level, rank or quest is missing.</summary>
-        public bool PlotOpen(NodeDef node)
+        SkillDef farmSkill;
+        bool farmSkillKnown;
+
+        /// <summary>The skill whose nodes are crops (Farming), or null.</summary>
+        public SkillDef FarmSkill
         {
-            return node != null && node.Plot && node.QuestId == null && Ranks.NodeLock(Content, State, node) == null;
+            get
+            {
+                if (!farmSkillKnown)
+                {
+                    farmSkillKnown = true;
+                    foreach (var s in Content.SkillList) if (s.HasPlots) { farmSkill = s; break; }
+                }
+                return farmSkill;
+            }
         }
 
-        /// <summary>Something is growing in the plot (planted with its seed and not yet harvested).</summary>
-        public bool PlotPlanted(NodeDef node)
+        /// <summary>Plots in the field, open or not.</summary>
+        public int PlotCount { get { return State.FarmPlots.Length; } }
+
+        static bool InField(int plot) { return plot >= 0 && plot < GameRules.FarmPlotCount; }
+
+        public bool PlotUnlocked(int plot) { return InField(plot) && plot < State.FarmPlotsOpen; }
+
+        /// <summary>Null if you can unlock the plot now (the next one, your level, the coins), else why not.</summary>
+        public string CanUnlockPlot(int plot)
         {
-            return node != null && State.Plots.ContainsKey(node.Id);
+            if (!InField(plot)) return "No such plot";
+            if (PlotUnlocked(plot)) return "Already unlocked";
+            if (plot != State.FarmPlotsOpen) return "Unlock the plots before it first";
+            var skill = FarmSkill;
+            int level = GameRules.FarmPlotLevels[plot];
+            if (skill != null && State.Level(skill.Id) < level) return "Requires " + skill.Name + " level " + level;
+            long cost = GameRules.FarmPlotCosts[plot];
+            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Needs " + Util.Format.Whole(cost) + " coins";
+            return null;
         }
 
-        /// <summary>An open plot with nothing in it: it's waiting for a seed.</summary>
-        public bool PlotNeedsSeed(NodeDef node)
+        /// <summary>Pay for the next plot and open it.</summary>
+        public bool UnlockPlot(int plot, out string reason)
         {
-            return PlotOpen(node) && !PlotPlanted(node);
+            reason = CanUnlockPlot(plot);
+            if (reason != null) return false;
+            long cost = GameRules.FarmPlotCosts[plot];
+            if (cost > 0) State.Bank.TryRemove(ItemIds.Coins, cost);
+            State.FarmPlotsOpen = plot + 1;
+            return true;
         }
 
-        /// <summary>Seconds a plot has grown since it was planted (capped at its grow time while it waits ripe; 0 when empty).</summary>
-        public double PlotGrown(NodeDef node)
+        /// <summary>A crop you may plant: a plot node with its level (and rank) reached.</summary>
+        public bool CropOpen(NodeDef crop)
         {
-            double g;
-            return node != null && State.Plots.TryGetValue(node.Id, out g) ? g : 0;
+            return crop != null && crop.Plot && crop.QuestId == null && Ranks.NodeLock(Content, State, crop) == null;
         }
 
-        /// <summary>0..1: how far a plot has grown.</summary>
-        public double PlotProgress01(NodeDef node)
+        /// <summary>The crop growing in (or last planted in) the plot, or null.</summary>
+        public NodeDef PlotCrop(int plot)
         {
-            double grow = ActionSeconds(node);
-            return grow <= 0 ? 1 : Math.Min(1, PlotGrown(node) / grow);
+            if (!InField(plot) || FarmSkill == null) return null;
+            var id = State.FarmPlots[plot].CropId;
+            return id != null ? FarmSkill.Node(id) : null;
         }
 
-        /// <summary>Seconds until a plot is ripe (0 once it is).</summary>
-        public double PlotSecondsLeft(NodeDef node)
+        /// <summary>Something is growing in the plot.</summary>
+        public bool PlotPlanted(int plot)
         {
-            return Math.Max(0, ActionSeconds(node) - PlotGrown(node));
+            return PlotUnlocked(plot) && State.FarmPlots[plot].Planted && PlotCrop(plot) != null;
         }
 
-        /// <summary>An open plot that has finished growing.</summary>
-        public bool PlotRipe(NodeDef node)
+        /// <summary>An open plot with nothing growing in it.</summary>
+        public bool PlotEmpty(int plot) { return PlotUnlocked(plot) && !PlotPlanted(plot); }
+
+        /// <summary>Seconds the plot has grown since it was planted (capped at its grow time while it waits ripe; 0 when empty).</summary>
+        public double PlotGrown(int plot) { return PlotPlanted(plot) ? State.FarmPlots[plot].Grown : 0; }
+
+        /// <summary>0..1: how far the plot has grown.</summary>
+        public double PlotProgress01(int plot)
         {
-            return PlotOpen(node) && PlotPlanted(node) && PlotGrown(node) >= ActionSeconds(node) - 1e-9;
+            if (!PlotPlanted(plot)) return 0;
+            double grow = ActionSeconds(PlotCrop(plot));
+            return grow <= 0 ? 1 : Math.Min(1, PlotGrown(plot) / grow);
         }
 
-        /// <summary>A skill's open plots, in field order (the skill's node order).</summary>
-        public List<NodeDef> OpenPlots(string skillId)
+        /// <summary>Seconds until the plot is ripe (0 once it is, or when empty).</summary>
+        public double PlotSecondsLeft(int plot)
         {
-            var list = new List<NodeDef>();
-            var skill = Content.Skill(skillId);
-            if (skill != null) foreach (var n in skill.Nodes) if (PlotOpen(n)) list.Add(n);
-            return list;
+            return PlotPlanted(plot) ? Math.Max(0, ActionSeconds(PlotCrop(plot)) - PlotGrown(plot)) : 0;
+        }
+
+        public bool PlotRipe(int plot)
+        {
+            return PlotPlanted(plot) && PlotGrown(plot) >= ActionSeconds(PlotCrop(plot)) - 1e-9;
+        }
+
+        /// <summary>Plots growing this crop right now.</summary>
+        public int CropsGrowing(NodeDef crop)
+        {
+            int n = 0;
+            if (crop != null)
+                for (int i = 0; i < PlotCount; i++) if (PlotPlanted(i) && PlotCrop(i) == crop) n++;
+            return n;
+        }
+
+        /// <summary>The first open plot with nothing growing, or -1.</summary>
+        public int FirstEmptyPlot()
+        {
+            for (int i = 0; i < PlotCount; i++) if (PlotEmpty(i)) return i;
+            return -1;
         }
 
         /// <summary>
         /// Which hired farmhand works this plot: 0 for the first hired (the last open plot), 1 for the second (the one
-        /// before it), and so on; -1 when it's yours to harvest.
+        /// before it), and so on; -1 when it's yours.
         /// </summary>
-        public int FarmhandAt(NodeDef node)
+        public int FarmhandAt(int plot)
         {
-            if (!PlotOpen(node)) return -1;
-            var open = OpenPlots(node.SkillId);
-            int fromEnd = open.Count - 1 - open.IndexOf(node);
-            return fromEnd < Boosts(node.SkillId).Hired ? fromEnd : -1;
+            if (!PlotUnlocked(plot) || FarmSkill == null) return -1;
+            int fromEnd = State.FarmPlotsOpen - 1 - plot;
+            return fromEnd < Boosts(FarmSkill.Id).Hired ? fromEnd : -1;
+        }
+
+        /// <summary>Null if you can plant this crop in the plot now (open and empty, the crop's level, a seed), else why not.</summary>
+        public string CanPlant(int plot, string cropId)
+        {
+            if (!PlotUnlocked(plot)) return "That plot is locked";
+            if (PlotPlanted(plot)) return "Something is already growing there";
+            var crop = FarmSkill != null && cropId != null ? FarmSkill.Node(cropId) : null;
+            if (crop == null || !crop.Plot) return "That isn't a crop";
+            var locked = Ranks.NodeLock(Content, State, crop);
+            if (locked != null) return locked;
+            if (!State.Bank.Has(crop.Seed)) return "No " + Content.ItemName(crop.Seed) + ": seeds drop from monsters, pickpockets and bird nests";
+            return null;
+        }
+
+        /// <summary>Plant a crop in an empty plot: one seed from the bank (the Farmer's Gloves give it a head start).</summary>
+        public bool Plant(int plot, string cropId, out string reason)
+        {
+            reason = CanPlant(plot, cropId);
+            if (reason != null) return false;
+            var crop = FarmSkill.Node(cropId);
+            State.Bank.TryRemove(crop.Seed, 1);
+            var p = State.FarmPlots[plot];
+            p.CropId = crop.Id;
+            p.Planted = true;
+            p.Grown = ActionSeconds(crop) * Gloves.Value(Content, State, crop.SkillId, GlovePerk.Regrow);
+            return true;
+        }
+
+        /// <summary>
+        /// The crop a quick click plants in an empty plot: the one it last grew if you can plant it now, else the
+        /// highest-level crop you have a seed and the level for. Null when you can plant nothing.
+        /// </summary>
+        public NodeDef SuggestedCrop(int plot)
+        {
+            if (!PlotEmpty(plot)) return null;
+            var last = PlotCrop(plot);
+            if (last != null && CanPlant(plot, last.Id) == null) return last;
+            NodeDef best = null;
+            if (FarmSkill != null)
+                foreach (var n in FarmSkill.Nodes)
+                    if (CanPlant(plot, n.Id) == null && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+            return best;
+        }
+
+        /// <summary>Plant every empty plot again with the crop it last grew, where you have its seed. Returns how many.</summary>
+        public int PlantAll()
+        {
+            int n = 0;
+            string why;
+            for (int i = 0; i < PlotCount; i++)
+                if (PlotEmpty(i) && State.FarmPlots[i].CropId != null && Plant(i, State.FarmPlots[i].CropId, out why)) n++;
+            return n;
         }
 
         /// <summary>Null if you can harvest the plot now, else why not.</summary>
-        public string CanHarvest(string skillId, string nodeId)
+        public string CanHarvest(int plot)
         {
-            var node = Content.Node(skillId, nodeId);
-            if (node == null || !node.Plot) return "That isn't a plot";
-            var locked = Ranks.NodeLock(Content, State, node);
-            if (locked != null) return locked;
-            if (!PlotPlanted(node)) return "Nothing planted in " + node.Name + ": plant a " + Content.ItemName(node.Seed);
-            if (!PlotRipe(node)) return node.Name + " is still growing: ripe in " + Util.Format.Duration(PlotSecondsLeft(node));
+            if (!PlotUnlocked(plot)) return "That plot is locked";
+            if (!PlotPlanted(plot)) return "Nothing is growing there: plant a seed";
+            if (!PlotRipe(plot)) return PlotCrop(plot).Name + " is still growing: ripe in " + Util.Format.Duration(PlotSecondsLeft(plot));
             return null;
         }
 
-        /// <summary>Harvest a ripe plot by hand: its crop, XP and mastery. The plot is left empty for you to plant
-        /// again (a farmhand's plot is replanted by them).</summary>
-        public bool Harvest(string skillId, string nodeId, out string reason)
+        /// <summary>Harvest a ripe plot by hand: the crop, XP and mastery. Your plot is left empty for you to plant
+        /// again; a farmhand's is replanted by them.</summary>
+        public bool Harvest(int plot, out string reason)
         {
-            reason = CanHarvest(skillId, nodeId);
+            reason = CanHarvest(plot);
             if (reason != null) return false;
-            var node = Content.Node(skillId, nodeId);
-            double head = HarvestPlot(node, false);
-            if (FarmhandAt(node) >= 0) Replant(node, head);
-            else State.Plots.Remove(node.Id);
+            double head = HarvestPlot(plot, false);
+            if (FarmhandAt(plot) < 0 || !Replant(plot, head)) State.FarmPlots[plot].Planted = false;
             return true;
         }
 
-        /// <summary>Null if you can plant the plot now (open, empty, a seed in the bank), else why not.</summary>
-        public string CanPlant(string skillId, string nodeId)
-        {
-            var node = Content.Node(skillId, nodeId);
-            if (node == null || !node.Plot) return "That isn't a plot";
-            var locked = Ranks.NodeLock(Content, State, node);
-            if (locked != null) return locked;
-            if (!PlotOpen(node)) return node.Name + " isn't open";
-            if (PlotPlanted(node)) return node.Name + " is already planted";
-            if (!State.Bank.Has(node.Seed)) return "No " + Content.ItemName(node.Seed) + ": seeds drop from monsters, pickpockets and bird nests";
-            return null;
-        }
-
-        /// <summary>Plant an empty plot with one seed from the bank (the Farmer's Gloves give it a head start).</summary>
-        public bool Plant(string skillId, string nodeId, out string reason)
-        {
-            reason = CanPlant(skillId, nodeId);
-            if (reason != null) return false;
-            var node = Content.Node(skillId, nodeId);
-            Replant(node, ActionSeconds(node) * Gloves.Value(Content, State, node.SkillId, GlovePerk.Regrow));
-            return true;
-        }
-
-        /// <summary>Plant every empty plot of the skill you have a seed for. Returns how many.</summary>
-        public int PlantAll(string skillId)
+        /// <summary>Harvest every ripe plot. Returns how many.</summary>
+        public int HarvestAll()
         {
             int n = 0;
-            var skill = Content.Skill(skillId);
-            if (skill == null) return 0;
-            foreach (var p in skill.Nodes)
-            {
-                string why;
-                if (PlotNeedsSeed(p) && Plant(skillId, p.Id, out why)) n++;
-            }
+            string why;
+            for (int i = 0; i < PlotCount; i++) if (PlotRipe(i) && Harvest(i, out why)) n++;
             return n;
         }
 
-        /// <summary>Plant an empty plot with a seed from the bank, starting <paramref name="grown"/> seconds in. False (and the plot empty) without one.</summary>
-        bool Replant(NodeDef node, double grown)
+        /// <summary>A farmhand replants the plot with its last crop, starting <paramref name="grown"/> seconds in.
+        /// False (and the plot left empty) without a seed or the crop's level.</summary>
+        bool Replant(int plot, double grown)
         {
-            if (node.Seed != null && State.Bank.TryRemove(node.Seed, 1))
+            var p = State.FarmPlots[plot];
+            var crop = PlotCrop(plot);
+            if (CropOpen(crop) && State.Bank.TryRemove(crop.Seed, 1))
             {
-                State.Plots[node.Id] = grown;
+                p.Planted = true;
+                p.Grown = grown;
                 return true;
             }
-            State.Plots.Remove(node.Id);
+            p.Planted = false;
+            p.Grown = 0;
             return false;
-        }
-
-        /// <summary>Harvest every ripe plot of the skill (none worked by farmhands: they've already done theirs). Returns how many.</summary>
-        public int HarvestAll(string skillId)
-        {
-            int n = 0;
-            var skill = Content.Skill(skillId);
-            if (skill == null) return 0;
-            foreach (var p in skill.Nodes)
-            {
-                string why;
-                if (PlotRipe(p) && Harvest(skillId, p.Id, out why)) n++;
-            }
-            return n;
         }
 
         /// <summary>One harvest: the crop (doubled on a mastery proc), XP, mastery, pet and wish-orb rolls. Returns the
         /// seconds a farmhand's replanted plot starts on (the Farmer's Gloves give it a head start).</summary>
-        double HarvestPlot(NodeDef node, bool farmhand)
+        double HarvestPlot(int plot, bool farmhand)
         {
-            var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp, Farmhand = farmhand };
+            var node = PlotCrop(plot);
+            var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp, Farmhand = farmhand, Plot = plot };
             double grow = ActionSeconds(node);
             info.Doubled = Rng.NextDouble() < DoubleChance(node);
             RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained);
@@ -190,43 +262,40 @@ namespace Rovlem
         }
 
         /// <summary>
-        /// Planted plots grow for dt. Yours wait ripe for you; a farmhand plants theirs (a seed from the bank) and
-        /// harvests it each time it ripens (as often as dt allows, while there are seeds to replant it).
+        /// Planted plots grow for dt. Yours wait ripe for you; a farmhand plants theirs with its last crop when a seed
+        /// turns up and harvests it each time it ripens (as often as dt allows, while there are seeds to replant it).
         /// </summary>
         void TickPlots(double dt)
         {
-            foreach (var skill in Content.SkillList)
+            var skill = FarmSkill;
+            if (skill == null) return;
+            bool growing = false;
+            for (int i = 0; i < PlotCount; i++)
             {
-                if (!skill.HasPlots) continue;
-                bool growing = false;
-                foreach (var node in skill.Nodes)
+                if (!PlotUnlocked(i)) continue;
+                var p = State.FarmPlots[i];
+                bool hand = FarmhandAt(i) >= 0;
+                if (!PlotPlanted(i) && (!hand || p.CropId == null || !Replant(i, 0))) continue;
+                growing = true;
+                var crop = PlotCrop(i);
+                double grow = ActionSeconds(crop), t = p.Grown + dt;
+                if (!hand)
                 {
-                    if (!PlotOpen(node)) continue;
-                    // Empty: yours waits for you to plant it (Plant); a farmhand plants theirs when a seed turns up.
-                    if (!PlotPlanted(node) && (FarmhandAt(node) < 0 || !Replant(node, 0))) continue;
-                    growing = true;
-                    double grow = ActionSeconds(node), t = PlotGrown(node) + dt;
-                    if (FarmhandAt(node) < 0)
-                    {
-                        State.Plots[node.Id] = Math.Min(grow, t); // waits ripe for you
-                        continue;
-                    }
-                    for (int guard = 0; t >= grow && guard < MaxHarvestsPerTick; guard++)
-                    {
-                        t -= grow;
-                        double head = HarvestPlot(node, true);
-                        if (!Replant(node, head)) break; // out of seeds: the plot is left empty
-                        t += head;
-                        grow = ActionSeconds(node); // mastery may have made it quicker
-                        // A level from that harvest may open a plot further out: the farmhand moves to it and this one
-                        // waits ripe for you, as it would between small ticks.
-                        if (FarmhandAt(node) < 0) break;
-                    }
-                    if (PlotPlanted(node)) State.Plots[node.Id] = Math.Min(grow, t);
+                    p.Grown = Math.Min(grow, t); // waits ripe for you
+                    continue;
                 }
-                // "Time trained" for Farming is the time its field has been growing.
-                if (growing) State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
+                for (int guard = 0; t >= grow && guard < MaxHarvestsPerTick; guard++)
+                {
+                    t -= grow;
+                    double head = HarvestPlot(i, true);
+                    if (!Replant(i, head)) break; // out of seeds: the plot is left empty
+                    t += head;
+                    grow = ActionSeconds(crop); // mastery may have made it quicker
+                }
+                if (p.Planted) p.Grown = Math.Min(grow, t);
             }
+            // "Time trained" for Farming is the time its field has been growing.
+            if (growing) State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
         }
 
         /// <summary>Safety net: harvests one plot may make in a single tick.</summary>

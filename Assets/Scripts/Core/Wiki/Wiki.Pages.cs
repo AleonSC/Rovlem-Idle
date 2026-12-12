@@ -144,7 +144,7 @@ namespace Rovlem
                         if (mo.ItemId == it.Id)
                             uses.Add(s.Name + ": " + n.Name, n.Inputs[0].Count + " per action, makes " + mo.Yield + "x  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
                     if (n.Seed == it.Id)
-                        uses.Add(s.Name + ": " + n.Name, "planted, 1 per crop (from the bank, by itself)  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
+                        uses.Add(s.Name + ": " + n.Name, "planted in a plot, 1 per crop  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
                 }
             foreach (var u in c.UpgradeList)
                 foreach (var m in u.Materials)
@@ -397,7 +397,8 @@ namespace Rovlem
             // "Current" rows are yours (level, mastery, shop); Base is the same with none of that, for comparison.
             if (n.Plot)
             {
-                p.Summary = "A " + s.Name + " plot. It's planted with a " + ItemName(n.Seed) + " from your bank (seeds are loot), grows on its own and waits ripe for you to harvest. Each harvest gives XP and mastery, then a new seed is planted if you have one.";
+                p.Summary = "A " + s.Name + " crop. Plant a " + ItemName(n.Seed) + " (seeds are loot) in an empty plot from " + s.Name + " level " + n.LevelRequired + ": it grows on its own and waits ripe for you to harvest. Each harvest gives XP and mastery.";
+                o.Add("Growing now", g.CropsGrowing(n) + " of your plots");
                 AddCurrent(o, "Current grow time", Format.Duration(g.ActionSeconds(n)), Format.Duration(n.ActionSeconds));
             }
             else AddCurrent(o, "Current harvest speed", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
@@ -449,7 +450,7 @@ namespace Rovlem
             {
                 var ins = p.NewSection("Needs");
                 ins.Add(ItemName(n.Seed), "1 per crop  ·  " + Format.Whole(st.Bank.Count(n.Seed)) + " in the bank", Find(WikiKind.Item, n.Seed),
-                    st.Bank.Count(n.Seed) > 0 || g.PlotPlanted(n) ? ToneGood : ToneBad);
+                    st.Bank.Count(n.Seed) > 0 || g.CropsGrowing(n) > 0 ? ToneGood : ToneBad);
             }
             // Each output as "amount × name" with its chance per action (foraging: at your mastery, junk included).
             var outs = p.NewSection(n.Theft != null ? TheftDef.LootHeading(n.Theft.Kind) : "Gives");

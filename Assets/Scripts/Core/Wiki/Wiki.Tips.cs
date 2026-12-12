@@ -117,7 +117,7 @@ namespace Rovlem
                 var lines = new List<WikiLine>();
                 if (node != null && sec.Title == "Needs" && node.Seed != null)
                     lines.Add(new WikiLine("1 × " + ItemName(node.Seed), "", Find(WikiKind.Item, node.Seed),
-                        st.Bank.Count(node.Seed) > 0 || game.PlotPlanted(node) ? 0 : ToneBad));
+                        st.Bank.Count(node.Seed) > 0 || game.CropsGrowing(node) > 0 ? 0 : ToneBad));
                 else if (node != null && sec.Title == "Needs")
                     foreach (var i in node.Inputs)
                         lines.Add(new WikiLine(i.Count + " × " + ItemName(i.ItemId), "", Find(WikiKind.Item, i.ItemId),

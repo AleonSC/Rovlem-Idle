@@ -203,10 +203,10 @@ static partial class Tests
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
-        Run("Farming: plots grow on their own, wait ripe and are harvested by hand", FarmPlotsGrow);
+        Run("Farming: five plots; choose a crop your level allows, plant its seed, harvest by hand; unlock plots", FarmPlotsGrow);
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
-        Run("Farming: plots are planted with seeds from loot, and wait empty without one", FarmSeeds);
+        Run("Farming: old saves fill the field, farmhands replant, seeds are loot", FarmSeeds);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");

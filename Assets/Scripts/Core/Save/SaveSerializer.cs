@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -205,10 +205,15 @@ namespace Rovlem.Save
             var overtime = new Dictionary<string, object>();
             foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
             d["overtime"] = overtime;
-            // Additive: saves without it load with every plot empty. A plot in it is planted (0 = just planted).
-            var plots = new Dictionary<string, object>();
-            foreach (var kv in s.Plots) plots[kv.Key] = Math.Max(0, kv.Value);
-            d["plots"] = plots;
+            // Farming's field (v14; older saves are migrated by FarmField).
+            var plots = new List<object>();
+            foreach (var p in s.FarmPlots)
+            {
+                var e = new Dictionary<string, object> { { "planted", p.Planted }, { "grown", Math.Max(0, p.Grown) } };
+                if (p.CropId != null) e["crop"] = p.CropId;
+                plots.Add(e);
+            }
+            d["farm"] = new Dictionary<string, object> { { "open", (long)s.FarmPlotsOpen }, { "plots", plots } };
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
             foreach (var kv in s.Foremen)
@@ -568,13 +573,22 @@ namespace Rovlem.Save
                     double left = Math.Min(GameRules.OvertimeMaxSeconds, Json.GetDouble(ot, kv.Key));
                     if (left > 0) s.Overtime[kv.Key] = left;
                 }
-            var pl = Json.GetObject(d, "plots");
-            if (pl != null)
-                foreach (var kv in pl)
+            var farm = Json.GetObject(d, "farm");
+            if (farm != null)
+            {
+                s.FarmPlotsOpen = Math.Max(1, Math.Min(GameRules.FarmPlotCount, Json.GetInt(farm, "open", 1)));
+                var fp = Json.GetArray(farm, "plots");
+                for (int i = 0; fp != null && i < fp.Count && i < s.FarmPlots.Length; i++)
                 {
-                    double grown = Json.GetDouble(pl, kv.Key);
-                    if (grown >= 0 && !double.IsNaN(grown) && !double.IsInfinity(grown)) s.Plots[kv.Key] = grown;
+                    var e = fp[i] as Dictionary<string, object>;
+                    if (e == null) continue;
+                    double grown = Json.GetDouble(e, "grown");
+                    var p = s.FarmPlots[i];
+                    p.CropId = Json.GetString(e, "crop");
+                    p.Planted = p.CropId != null && Json.GetBool(e, "planted");
+                    p.Grown = grown >= 0 && !double.IsNaN(grown) && !double.IsInfinity(grown) ? grown : 0;
                 }
+            }
             var ex = Json.GetObject(d, "exchange");
             if (ex != null)
                 foreach (var kv in ex)
