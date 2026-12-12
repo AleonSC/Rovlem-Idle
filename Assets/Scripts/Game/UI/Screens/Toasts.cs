@@ -84,8 +84,22 @@ namespace Rovlem.Unity.UI
             UiRoot.After(0.4f, () => t.RemoveFromHierarchy());
         }
 
+        /// <summary>A "can't do that" toast still up, by its text: the same refusal again shakes it instead of stacking a copy.</summary>
+        readonly Dictionary<string, VisualElement> refusals = new Dictionary<string, VisualElement>();
+        /// <summary>When each toast is due to leave (pushed back while its refusal is repeated).</summary>
+        readonly Dictionary<VisualElement, float> leaveAt = new Dictionary<VisualElement, float>();
+        readonly Dictionary<VisualElement, float> shakeUntil = new Dictionary<VisualElement, float>();
+        const float ShakeLength = 0.3f, ShakeStep = 0.035f, ShakePx = 6f;
+
         public void Show(string text, string cls, Color? accent = null, Texture2D icon = null, float lifetime = Lifetime)
         {
+            VisualElement same;
+            if (cls == "toast-danger" && refusals.TryGetValue(text, out same) && same.parent != null && !same.ClassListContains("toast-out"))
+            {
+                leaveAt[same] = Time.unscaledTime + lifetime;
+                Shake(same);
+                return;
+            }
             var t = Ui.Div("toast", cls);
             var bar = Ui.Div("toast-accent");
             if (accent.HasValue) bar.style.backgroundColor = accent.Value;
@@ -96,9 +110,74 @@ namespace Rovlem.Unity.UI
             Root.Add(t);
             live.Enqueue(t);
             while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
+            if (cls == "toast-danger") refusals[text] = t;
 
             UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
-            UiRoot.After(lifetime, () => Leave(t));
+            leaveAt[t] = Time.unscaledTime + lifetime;
+            UiRoot.After(lifetime, () => Expire(t, text));
+        }
+
+        /// <summary>Leaves when its (possibly pushed back) time is up.</summary>
+        void Expire(VisualElement t, string text)
+        {
+            float at;
+            if (leaveAt.TryGetValue(t, out at) && at > Time.unscaledTime + 0.01f) { UiRoot.After(at - Time.unscaledTime, () => Expire(t, text)); return; }
+            leaveAt.Remove(t);
+            VisualElement r;
+            if (refusals.TryGetValue(text, out r) && r == t) refusals.Remove(text);
+            Leave(t);
+        }
+
+        /// <summary>Side-to-side wobble (".toast-shake" turns easing off), kept going while it is asked again.</summary>
+        void Shake(VisualElement t)
+        {
+            bool running = shakeUntil.ContainsKey(t);
+            shakeUntil[t] = Time.unscaledTime + ShakeLength;
+            if (running) return;
+            t.AddToClassList("toast-shake");
+            int step = 0;
+            Action tick = null;
+            tick = () =>
+            {
+                float until;
+                bool going = shakeUntil.TryGetValue(t, out until) && Time.unscaledTime < until && t.parent != null
+                    && !t.ClassListContains("toast-out") && !t.ClassListContains("toast-drag");
+                if (!going)
+                {
+                    shakeUntil.Remove(t);
+                    t.RemoveFromClassList("toast-shake");
+                    if (!t.ClassListContains("toast-drag") && !t.ClassListContains("toast-out")) t.style.translate = StyleKeyword.Null;
+                    return;
+                }
+                float k = (until - Time.unscaledTime) / ShakeLength; // dies down unless clicked again
+                t.style.translate = new Translate((step++ % 2 == 0 ? 1f : -1f) * ShakePx * (0.4f + 0.6f * k), 0);
+                UiRoot.After(ShakeStep, tick);
+            };
+            tick();
+        }
+
+        float lift;
+        const float LiftGap = 10f, LiftSpeed = 14f;
+
+        /// <summary>
+        /// Every frame: while the achievement plaque (<paramref name="cover"/>, in the same parent's space) is up under
+        /// the stack, the stack rises above it instead of the two overlapping. A margin, not a translate, so the item
+        /// pop-ups riding on the stack (<see cref="GainFeed.Avoid"/>) rise with it.
+        /// </summary>
+        public void Avoid(Rect? cover, float dt)
+        {
+            float target = 0f;
+            if (cover.HasValue && Root.layout.height > 0.5f)
+            {
+                Rect c = cover.Value, s = Root.layout;
+                bool sideBySide = c.xMax <= s.xMin || s.xMax <= c.xMin;
+                if (!sideBySide) target = Mathf.Max(0f, s.yMax + lift - c.yMin + LiftGap);
+            }
+            float next = Mathf.Abs(target - lift) < 0.5f ? target : lift + (target - lift) * (1f - Mathf.Exp(-LiftSpeed * dt));
+            if (next == lift) return;
+            lift = next;
+            if (lift > 0f) Root.style.marginBottom = lift;
+            else Root.style.marginBottom = StyleKeyword.Null;
         }
 
         /// <summary>

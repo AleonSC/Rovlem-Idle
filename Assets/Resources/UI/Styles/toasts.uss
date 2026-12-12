@@ -109,5 +109,7 @@
 /* Click/tap or swipe to dismiss (Toasts.Wire). While dragged it follows the pointer, so no easing lag. */
 .toast:hover { border-color: var(--gold); }
 .toast-drag { transition-duration: 0s; }
+/* The same refusal again (Toasts.Show): the toast wobbles in place instead of a copy stacking. */
+.toast-shake { transition-duration: 0s; }
 /* "See-through pop-ups" setting: faded and click-through. */
 .toasts-see-through .toast-in { opacity: 0.45; }

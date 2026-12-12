@@ -71,6 +71,18 @@ namespace Rovlem.Unity.UI
             foreach (var c in e.Children()) SetAll(f, c);
         }
 
+        /// <summary>Where the plaque sits while one plays (in <see cref="Root"/>'s parent's space), so the toasts can
+        /// rise above it (<see cref="Toasts.Avoid"/>); null when nothing plays.</summary>
+        public Rect? Covers
+        {
+            get
+            {
+                if (playing == null || Time.unscaledTime - start >= FlyAt + 0.4f) return null; // gone once it slides away
+                Rect p = plaque.layout, r = Root.layout;
+                return new Rect(p.x + r.x, p.y + r.y, p.width, p.height);
+            }
+        }
+
         public void Play(AchievementDef a)
         {
             queue.Enqueue(a);

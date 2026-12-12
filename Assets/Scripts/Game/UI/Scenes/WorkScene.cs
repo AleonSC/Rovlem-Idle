@@ -431,8 +431,24 @@ namespace Rovlem.Unity.UI
             Banner(Art.Skill(a.SkillId), a.Name, "Achievement unlocked", "scene-banner-achievement");
         }
 
-        /// <summary>A banner across the top of the scene: icon, a small heading and the name; rises and fades.</summary>
+        /// <summary>When the banner showing now has risen out of the way: the next one waits until then, so they
+        /// take turns instead of piling up on the same spot.</summary>
+        float bannerFreeAt;
+        const float BannerTurn = 2.9f, MaxBannerWait = 4 * BannerTurn;
+
+        /// <summary>A banner across the top of the scene: icon, a small heading and the name; rises and fades.
+        /// Several at once (achievement + mastery + pet) play one after another.</summary>
         void Banner(Texture2D icon, string name, string heading, string tone)
+        {
+            float now = Time.unscaledTime;
+            float wait = Mathf.Max(0f, bannerFreeAt - now);
+            if (wait > MaxBannerWait) return; // a flood: the toasts and the achievements list still have them
+            bannerFreeAt = now + wait + BannerTurn;
+            if (wait <= 0f) ShowBanner(icon, name, heading, tone);
+            else UiRoot.After(wait, () => { if (Root.panel != null) ShowBanner(icon, name, heading, tone); });
+        }
+
+        void ShowBanner(Texture2D icon, string name, string heading, string tone)
         {
             var b = Ui.Div("scene-banner", tone);
             b.Add(Art.Sprite(icon, 0, name, "scene-banner-icon"));

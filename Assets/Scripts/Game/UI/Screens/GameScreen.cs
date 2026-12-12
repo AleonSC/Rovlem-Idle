@@ -601,6 +601,7 @@ namespace Rovlem.Unity.UI
             gainFeed.Dock(!portrait ? gainTray.Body : null);
             gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
             gainTray.Refresh(portrait, gainFeed.Shown);
+            toasts.Avoid(achievementFx.Covers, Time.unscaledDeltaTime); // above the achievement plaque, not under it
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
             if (game == null) return;
             var st = game.State;
