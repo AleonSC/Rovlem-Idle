@@ -59,6 +59,9 @@ namespace Rovlem
             AddXp(Cartography.SkillId, poi.Xp);
         }
 
+        /// <summary>Cartography: go on to the next tile after charting one (else the survey stops there).</summary>
+        public void SetAutoExplore(bool on) { State.MapAutoExplore = on; }
+
         /// <summary>Dev tool: chart the whole map.</summary>
         public void DevChartMap()
         {

@@ -54,6 +54,14 @@ static partial class Tests
         Check(Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == 0, "the last survey charts it");
         Check(done[done.Count - 1].Charted && g.State.Stats.Get(Stat.TilesCharted) == 1, "charted: event and stat");
         Check(g.SurveyTarget(grass) != t, "moves on to the next tile");
+        // Auto explore off (the default): charting a tile stops the survey. On: it goes on to the next tile.
+        Check(!g.State.MapAutoExplore && g.CurrentAction == null, "stops after charting a tile");
+        g.SetAutoExplore(true);
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start again: " + why);
+        int next = g.SurveyTarget(grass);
+        for (int i = 0; i < Cartography.SurveysPerTile; i++) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, next) && g.CurrentAction != null && g.SurveyTarget(grass) != next, "auto explore goes on");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).MapAutoExplore, "auto explore saved");
         // Charting opens the land around it.
         foreach (int n in WorldMap.Neighbours(t))
             if (WorldMap.Chartable(n) && !Cartography.Charted(g.State, n) && Cartography.CanReach(g.State, Cartography.NodeFor(content, WorldMap.At(n)).Survey))
@@ -116,6 +124,7 @@ static partial class Tests
         {
             var x = NewGame(3);
             string why;
+            x.SetAutoExplore(true);
             x.StartSkill(Cartography.SkillId, "survey_grassland", out why);
             if (big) OfflineProgress.Apply(x, 600);
             else for (int i = 0; i < 600 * 8; i++) x.Tick(0.125);

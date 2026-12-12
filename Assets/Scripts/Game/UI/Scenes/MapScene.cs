@@ -9,7 +9,7 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// Cartography's scene: the world map (Art/Ui/world_map, painted from Core's WorldMap by Tools/ArtGen) in place of
     /// the work scene. A tile overlay shows what's charted, what's in reach (gold edge) and what's still fog; the tile
-    /// being surveyed glows and shows its survey pips, with the surveyor's pennant on it.
+    /// being surveyed glows and shows its survey progress bar, with the surveyor's pennant on it.
     ///
     /// Folded, the strip is the work scene's height (the map at 3x, more if needed to fill its width) and pans to the
     /// focus tile (the one being surveyed, or the one picked). "Expand map" opens the whole map with a side panel about
@@ -30,12 +30,12 @@ namespace Rovlem.Unity.UI
         readonly Toasts toasts;
         readonly VisualElement view, canvas, marker, info;
         readonly VisualElement[] tiles = new VisualElement[WorldMap.Tiles];
-        readonly VisualElement[][] pips = new VisualElement[WorldMap.Tiles][];
+        readonly VisualElement[] bars = new VisualElement[WorldMap.Tiles];
         readonly VisualElement[] poiSigns = new VisualElement[WorldMap.Tiles];
         readonly Texture2D poiArt, poiDoneArt;
         readonly string[] hints = new string[WorldMap.Tiles];
         readonly Label caption;
-        readonly Button toggle;
+        readonly Button toggle, autoBtn;
         // Side panel (expanded)
         readonly Label infoStatus, infoCoord, infoTitle, infoText, infoWhy, infoNodeName, infoSurveys, infoTerrain, infoTotal, infoReward, infoPois;
         readonly VisualElement infoNode, infoNodeArt;
@@ -49,7 +49,7 @@ namespace Rovlem.Unity.UI
 
         int picked = Cartography.NoTile, lastTarget = Cartography.NoTile;
         bool expanded, portrait;
-        long mapStamp, infoStamp, panStamp;
+        long mapStamp, infoStamp, panStamp, autoStamp;
         readonly Action<ActionCompletedInfo> onCompleted;
 
         public MapScene(Game game, SkillDef skill, Toasts toasts) : base("work-scene", "map-scene")
@@ -79,10 +79,10 @@ namespace Rovlem.Unity.UI
                 HoverCard.Hint(el, "");
                 if (WorldMap.Chartable(t))
                 {
-                    var row = Ui.Div("map-pips");
-                    pips[t] = new VisualElement[Cartography.SurveysPerTile];
-                    for (int i = 0; i < Cartography.SurveysPerTile; i++) { pips[t][i] = Ui.Div("map-pip"); row.Add(pips[t][i]); }
-                    el.Add(row);
+                    var bar = Ui.Div("map-bar");
+                    bars[t] = Ui.Div("map-bar-fill");
+                    bar.Add(bars[t]);
+                    el.Add(bar);
                 }
                 if (game.Content.PoiAt(t) != null && poiArt != null)
                 {
@@ -159,7 +159,12 @@ namespace Rovlem.Unity.UI
             Ui.NoPicking(caption);
             Root.Add(caption);
             toggle = Ui.Btn("", () => SetExpanded(!expanded), "btn-primary", "btn-small", "map-toggle");
-            Root.Add(toggle);
+            autoBtn = Ui.Btn("", () => { game.SetAutoExplore(!game.State.MapAutoExplore); autoStamp = 0; }, "btn-small", "map-auto");
+            HoverCard.Hint(autoBtn, "On: after charting a tile, go on to the next tile of the same land. Off: stop there.");
+            var buttons = Ui.Div("row", "map-buttons");
+            buttons.Add(autoBtn);
+            buttons.Add(toggle);
+            Root.Add(buttons);
             SetExpanded(Settings.IsOpen(ExpandKey, false));
 
             Root.RegisterCallback<AttachToPanelEvent>(e => MarkParent());
@@ -274,11 +279,14 @@ namespace Rovlem.Unity.UI
 
         // ---------------- Clicks ----------------
 
+        /// <summary>A click on a tile: the first picks it (its node card shows below the map, and a tile in reach becomes
+        /// its node's target); a second click on the picked tile surveys it.</summary>
         void Pick(int tile, bool act)
         {
+            bool again = picked == tile;
             picked = tile;
             infoStamp = 0;
-            panStamp = 0;
+            mapStamp = 0;
             if (!act || !WorldMap.Chartable(tile)) return;
             var n = NodeAt(tile);
             if (n == null) return;
@@ -287,7 +295,7 @@ namespace Rovlem.Unity.UI
                 var poi = FoundPoi(tile);
                 if (poi == null || Cartography.PoiExplored(game.State, poi)) return; // just look
                 var locked = Cartography.PoiLock(game.Content, game.State, poi) ?? game.NodeLockReason(n);
-                if (locked == null) Survey(n, tile);
+                if (locked == null) Aim(n, tile, again);
                 else if (!expanded) toasts.Show(locked, "toast-danger");
                 return;
             }
@@ -298,7 +306,22 @@ namespace Rovlem.Unity.UI
                 toasts.Show(why ?? "Out of reach: chart the land next to it first", "toast-danger");
                 return;
             }
-            Survey(n, tile);
+            Aim(n, tile, again);
+        }
+
+        /// <summary>Point the node at the tile; on a second click, survey it too.</summary>
+        void Aim(NodeDef n, int tile, bool again)
+        {
+            if (again) { Survey(n, tile); return; }
+            game.SetSurveyTarget(n.Id, tile);
+        }
+
+        /// <summary>The node of the picked tile (else the one the view centres on): the only card shown under the map.
+        /// Null for sea and town, which show none.</summary>
+        public NodeDef FocusNode()
+        {
+            int t = Focus();
+            return WorldMap.Chartable(t) ? NodeAt(t) : null;
         }
 
         /// <summary>Survey this tile: retarget its terrain's node and start it, or work faster if it's already the target.</summary>
@@ -365,12 +388,13 @@ namespace Rovlem.Unity.UI
         }
 
         float lastScale = FoldedScale;
+        int panTile = WorldMap.Tile(9, 11);
 
         void Pan(float scale, float vw, float vh)
         {
             lastScale = scale;
             if (expanded) { canvas.style.left = 0f; canvas.style.top = 0f; return; }
-            int f = Focus();
+            int f = panTile;
             float tile = TilePx * scale;
             float mw = WorldMap.Cols * tile, mh = WorldMap.Rows * tile;
             float x = vw / 2 - (WorldMap.Col(f) + 0.5f) * tile;
@@ -401,12 +425,18 @@ namespace Rovlem.Unity.UI
             if (new Stamp().Add(st.MapCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)levelStamp).Changed(ref mapStamp))
                 RedrawTiles(target);
             int focus = Focus();
-            if (new Stamp().Add(focus).Add(expanded).Changed(ref panStamp))
+            if (target != Cartography.NoTile || picked == Cartography.NoTile) panTile = focus;
+            if (new Stamp().Add(panTile).Add(expanded).Changed(ref panStamp))
             {
                 float vw = view.layout.width, vh = view.layout.height;
                 if (!float.IsNaN(vw) && vw > 0) Pan(lastScale, vw, vh);
             }
             RefreshCaption(target);
+            if (new Stamp().Add(st.MapAutoExplore).Changed(ref autoStamp))
+            {
+                Ui.SetText(autoBtn, st.MapAutoExplore ? "Auto explore: On" : "Auto explore: Off");
+                autoBtn.EnableInClassList("btn-primary", st.MapAutoExplore);
+            }
             if (expanded) RefreshInfo(focus, target);
         }
 
@@ -436,7 +466,8 @@ namespace Rovlem.Unity.UI
                 }
                 el.EnableInClassList("poi-open", poi != null && Cartography.PoiOpen(game.Content, st, poi));
                 el.EnableInClassList("surveyed", done > 0 || t == target);
-                if (pips[t] != null) for (int i = 0; i < pips[t].Length; i++) pips[t][i].EnableInClassList("on", i < done);
+                if (bars[t] != null)
+                    bars[t].style.width = Length.Percent(100f * done / (poi != null ? Cartography.PoiSurveys : Cartography.SurveysPerTile));
                 string hint = Hint(t, s);
                 if (hint != hints[t]) { hints[t] = hint; HoverCard.Hint(el, hint); }
             }
@@ -485,7 +516,7 @@ namespace Rovlem.Unity.UI
             else if (active != null)
                 text = "Patrolling the " + active.Name + ": nothing left in reach to chart";
             else
-                text = "Click a gold-edged tile to survey it";
+                text = "Click a gold-edged tile, then click it again to survey it";
             Ui.SetText(caption, text);
         }
 

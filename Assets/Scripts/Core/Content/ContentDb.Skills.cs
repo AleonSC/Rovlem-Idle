@@ -278,14 +278,14 @@ namespace Rovlem
 
         /// <summary>
         /// Cartography: one survey node per terrain on the world map (WorldMap). A survey works the nearest tile of its
-        /// terrain in reach (or the one the player picks); three chart it and open the land around it. A Surveyor's raft
+        /// terrain in reach (or the one the player picks); twenty chart it and open the land around it. A Surveyor's raft
         /// (Crafting) opens the lake; only a ship (Sailing's Captain rank) reaches the tower isle.
         /// </summary>
         static void CartographySkill(GameContent c)
         {
             var s = Skill(c, Cartography.SkillId, "Cartography", SkillKind.Gathering, "#8a9bb0", "survey", "chart the ", "survey");
             s.ForemanTitle = "Head Scout";
-            s.About = "Explore the land tile by tile on the world map. Each terrain has a survey node: three surveys chart a tile and open the land around it. "
+            s.About = "Explore the land tile by tile on the world map. Each terrain has a survey node: twenty surveys chart a tile and open the land around it. Turn on Auto explore to go straight on to the next tile. "
                 + "Charting turns up coins and nests now and then, and charted land can still be patrolled for XP. A raft (Crafting) takes you onto the lake.";
             foreach (var t in new[] {
                 new { Id = "survey_grassland", N = "Grassland", T = 'G', Lvl = 1, Sec = 3.0, Xp = 8.0, Lo = 1, Hi = 2 },

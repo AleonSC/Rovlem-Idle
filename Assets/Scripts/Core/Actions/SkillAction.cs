@@ -183,6 +183,8 @@ namespace Rovlem
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
+            else if ((info.Charted || info.PoiExplored) && !Game.State.MapAutoExplore)
+                Game.StopAction(info.Charted ? "Tile charted" : "Explored"); // Cartography: auto explore off
         }
 
         /// <summary>The skill gloves' extra finds: a bird nest, a sapphire, or Inscription's coins.</summary>

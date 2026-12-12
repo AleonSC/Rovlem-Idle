@@ -302,6 +302,13 @@ namespace Rovlem.Unity.UI
             foreach (var c in cards) { try { c.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
             foreach (var g in groups) { try { g.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
             try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            // Cartography: only the picked tile's node shows under the map (none for sea or town).
+            var map = scene as MapScene;
+            if (map != null)
+            {
+                var focus = map.FocusNode();
+                foreach (var c in cards) if (c.Node.Survey != null) Ui.Show(c.Root, c.Node == focus);
+            }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (masteryBtn != null)

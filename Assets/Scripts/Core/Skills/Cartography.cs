@@ -110,11 +110,13 @@ namespace Rovlem
     /// only survey a tile of its terrain that is in reach: next to a charted tile (town counts), or, for land you
     /// can't walk to, any tile once you can get there (<see cref="SurveyDef.NeedsSkill"/>). Each node keeps a target:
     /// the player's pick, or else the nearest tile in reach. A node with no tile in reach and nothing charted is locked.
+    /// Charting a tile (or exploring a point of interest) stops the survey unless <see cref="GameState.MapAutoExplore"/>
+    /// is on: then the node goes on to its next target.
     /// </summary>
     public static class Cartography
     {
         public const string SkillId = "cartography";
-        public const int SurveysPerTile = 3;
+        public const int SurveysPerTile = 20;
         /// <summary>No tile (a node with nothing left in reach to chart).</summary>
         public const int NoTile = -1;
 
@@ -192,7 +194,7 @@ namespace Rovlem
         // ---------------- Points of interest (PoiDef) ----------------
 
         /// <summary>Surveys to explore a point of interest.</summary>
-        public const int PoiSurveys = 3;
+        public const int PoiSurveys = 20;
 
         /// <summary>Its tile is charted, so the player knows it's there.</summary>
         public static bool PoiFound(GameState s, PoiDef p) { return p != null && Charted(s, p.Tile); }
