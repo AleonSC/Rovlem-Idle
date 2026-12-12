@@ -7,7 +7,9 @@
     background-color: var(--panel);
     border-bottom-width: 1px; border-color: var(--border);
 }
-.topbar-brand { width: 198px; }
+/* Sidebar width (230) + content padding (24) - top bar padding (16): the first top icon (Food) starts where the
+   content does, just right of the sidebar. Kept on narrow screens too, so the line-up holds there. */
+.topbar-brand { width: 238px; flex-shrink: 0; }
 .topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
 /* Food, gear and appearance left of the action box, which fills the rest; daily, graphs and settings right of it.
    Appearance and Settings open panels, lit (.selected) while shown. */
@@ -29,7 +31,7 @@
 .who { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 6px; }
 .who-name { -unity-font-style: bold; color: var(--gold-bright); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Narrow landscape (4:3, 16:10): UiRoot sets .narrow when the canvas is under 1500 px wide. */
-.narrow .topbar-brand, .narrow .action-hint { display: none; }
+.narrow .action-hint { display: none; }
 
 /* ---------------- Game screen: sidebar ---------------- */
 
