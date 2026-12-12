@@ -26,6 +26,7 @@ static partial class Tests
         Run("Smithing uses mining output and stops when out", SmithingChain);
         Run("Smithing recipes are grouped by metal", SmithingGroups);
         Run("Fishing spots are grouped by body of water", FishingGroups);
+        Run("Mining rocks are grouped into Core Ores and Gem Rocks", MiningGroups);
         Run("Crafting recipes are grouped by kind; crude weapons at level 1", CraftingGroups);
         Run("Mastery speeds up actions", MasterySpeed);
         Run("Active click speeds up an action", ActiveClick);

@@ -52,7 +52,13 @@ namespace Rovlem
             star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
             // Gem rocks: one per gem, nothing but the gem, and only now and then (worth about the ore of the level).
             foreach (var g in Gems)
-                Node(mining, g.Rock, g.RockName, g.Lvl, g.Sec, g.Xp, g.Id).Outputs[0] = new Drop(g.Id, 1, 1, g.Chance);
+            {
+                var rock = Node(mining, g.Rock, g.RockName, g.Lvl, g.Sec, g.Xp, g.Id);
+                rock.Outputs[0] = new Drop(g.Id, 1, 1, g.Chance);
+                rock.Group = "Gem Rocks";
+            }
+            // Headers: the gem rocks above, everything else (ore, coal, the late rocks) under Core Ores.
+            foreach (var n in mining.Nodes) if (n.Group == null) n.Group = "Core Ores";
 
             var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
             fishing.About = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
