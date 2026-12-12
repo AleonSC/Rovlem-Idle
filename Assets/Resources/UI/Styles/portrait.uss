@@ -476,6 +476,9 @@
 .wiki-chevron { color: var(--gold); font-size: 18px; margin-left: 6px; width: 10px; flex-shrink: 0; }
 .portrait .wiki-split { flex-direction: column; }
 .portrait .wiki-results-col { width: auto; height: 220px; margin: 0 0 8px 0; }
+/* Nothing open yet: the list takes the whole height and the empty page card hides. */
+.portrait .wiki-split.wiki-empty .wiki-results-col { height: auto; flex-grow: 1; margin-bottom: 12px; }
+.portrait .wiki-split.wiki-empty .wiki-page-card { display: none; }
 
 /* Item names that open the wiki (WikiLinks.cs): gold underline on hover. */
 .wiki-name { border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0); transition-property: color, border-color; transition-duration: 0.1s; }
