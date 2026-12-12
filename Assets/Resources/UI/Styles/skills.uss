@@ -95,6 +95,62 @@
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
 
+/* ---- Cartography's map scene (MapScene.cs): folded, a strip the work scene's height panned to the focus tile;
+   expanded, the whole map with the picked tile's side panel. Tiles are laid out in % of the map (C#). ---- */
+.map-scene { background-color: var(--map-sea); }
+.map-scene.expanded { height: auto; flex-direction: row; }
+.map-view { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.map-scene.expanded .map-view { position: relative; flex-shrink: 0; }
+.map-canvas { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.map-tile {
+    position: absolute;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0);
+    align-items: center; justify-content: flex-end;
+}
+.map-tile.fog { background-color: var(--map-fog); }
+.map-tile.reach { background-color: var(--map-reach-fog); border-color: var(--gold-bright); }
+.map-tile.reach-locked { background-color: var(--map-fog); border-color: var(--text-dim); }
+.map-tile.charted:hover, .map-tile.reach:hover { background-color: var(--shine); }
+.map-tile.fog:hover, .map-tile.reach-locked:hover { border-color: var(--text-faint); }
+.map-tile.target { background-color: var(--map-target); border-color: var(--gold-bright); border-width: 2px; }
+.map-tile.picked { border-color: var(--text); border-width: 2px; }
+.map-tile-flash { background-color: var(--gold-bright); transition-property: background-color; transition-duration: 0.5s; }
+.map-pips { flex-direction: row; display: none; margin-bottom: 2px; }
+.map-tile.surveyed .map-pips { display: flex; }
+.map-pip { width: 4px; height: 4px; margin: 0 1px; border-radius: 2px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark); }
+.map-pip.on { background-color: var(--gold-bright); }
+.map-marker { position: absolute; translate: -50% -100%; }
+.map-marker.idle { opacity: 0.6; }
+.map-toggle { position: absolute; right: 12px; bottom: 10px; }
+.map-scene.expanded .map-toggle { right: auto; left: 12px; }
+.map-info { display: none; }
+.map-scene.expanded .map-info {
+    display: flex; flex-grow: 1; width: 280px; padding: 14px 16px 44px 16px;
+    background-color: var(--panel); border-left-width: 1px; border-color: var(--border);
+}
+.map-info-head { justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.map-info-status { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); }
+.map-info-title { font-size: 22px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 6px; }
+.map-info-text { font-size: 13px; white-space: normal; color: var(--text); margin-bottom: 6px; }
+.map-info-why { font-size: 12px; white-space: normal; color: var(--danger-bright); margin-bottom: 6px; }
+.map-info-node { align-items: center; margin: 4px 0 10px 0; }
+.map-info-art { width: 64px; height: 64px; margin-right: 10px; background-color: var(--well); border-radius: 6px; align-items: center; justify-content: center; }
+.map-info-sprite { width: 64px; height: 64px; }
+.map-info-art .level-badge { position: absolute; left: 2px; top: 2px; }
+.map-info-node-name { font-size: 15px; -unity-font-style: bold; }
+.map-info-act { align-self: flex-start; margin-bottom: 10px; }
+.map-info-foot { margin-top: auto; }
+.map-info-total { justify-content: space-between; margin-top: 6px; }
+.map-total-bar { margin: 4px 0 8px 0; }
+.map-legend { flex-wrap: wrap; }
+.map-legend-item { align-items: center; margin-right: 12px; }
+.map-legend-swatch { width: 12px; height: 12px; margin-right: 5px; border-width: 1px; border-color: var(--border-light); }
+.map-legend-charted { background-color: var(--good); }
+.map-legend-reach { background-color: var(--map-reach-fog); border-color: var(--gold-bright); }
+.map-legend-fog { background-color: var(--map-fog); }
+.portrait .map-scene.expanded { flex-direction: column; }
+.portrait .map-scene.expanded .map-info { width: auto; border-left-width: 0; border-top-width: 1px; }
+
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
 /* Skill page header: badge, name and a short XP bar on the left; ranks and About on the right. */

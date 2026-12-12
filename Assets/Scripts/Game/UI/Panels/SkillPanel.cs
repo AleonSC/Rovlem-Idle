@@ -23,7 +23,8 @@ namespace Rovlem.Unity.UI
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly List<NodeCard> questCards = new List<NodeCard>();
         readonly VisualElement questSection;
-        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, else <see cref="WorkScene"/>.</summary>
+        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, <see cref="MapScene"/> for Cartography,
+        /// else <see cref="WorkScene"/>.</summary>
         readonly Panel scene;
         readonly bool sceneShown;
         readonly ForemanBar foreman;
@@ -120,6 +121,14 @@ namespace Rovlem.Unity.UI
                 sceneShown = farm.Available;
                 if (sceneShown) Root.Add(farm.Root);
                 scene = farm;
+            }
+            else if (skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt)
+            {
+                // Cartography: the world map in place of the work scene (expandable for this skill only).
+                var map = new MapScene(game, skill, toasts);
+                sceneShown = true;
+                Root.Add(map.Root);
+                scene = map;
             }
             else
             {
@@ -230,6 +239,7 @@ namespace Rovlem.Unity.UI
         /// Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
+            scene.SetPortrait(portrait);
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);

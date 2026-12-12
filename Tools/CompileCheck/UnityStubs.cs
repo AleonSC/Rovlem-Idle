@@ -86,6 +86,7 @@ namespace UnityEngine
         public static float Cos(float v) { return (float)Math.Cos(v); }
         public static float Sqrt(float v) { return (float)Math.Sqrt(v); }
         public static float Floor(float v) { return (float)Math.Floor(v); }
+        public static float Ceil(float v) { return (float)Math.Ceiling(v); }
         public const float PI = (float)Math.PI, Deg2Rad = (float)(Math.PI / 180);
     }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }

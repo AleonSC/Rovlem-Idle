@@ -70,12 +70,20 @@ namespace Rovlem
             if (c < Cols - 1) yield return tile + 1;
         }
 
-        /// <summary>Every tile of one terrain, in map order.</summary>
+        static readonly Dictionary<char, List<int>> byTerrain = new Dictionary<char, List<int>>();
+
+        /// <summary>Every tile of one terrain, in map order. Shared and cached (the map scene asks every frame): don't change it.</summary>
         public static List<int> TilesOf(char terrain)
         {
-            var list = new List<int>();
-            for (int i = 0; i < Tiles; i++) if (At(i) == terrain) list.Add(i);
-            return list;
+            List<int> list;
+            lock (byTerrain)
+            {
+                if (byTerrain.TryGetValue(terrain, out list)) return list;
+                list = new List<int>();
+                for (int i = 0; i < Tiles; i++) if (At(i) == terrain) list.Add(i);
+                byTerrain[terrain] = list;
+                return list;
+            }
         }
 
         static int[] Walk()

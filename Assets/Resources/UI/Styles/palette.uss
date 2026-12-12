@@ -62,6 +62,11 @@
 
 /* Content colours (not per theme, but a theme may override them too). */
 :root {
+    /* Cartography's map (MapScene): fog over uncharted land, a lighter veil and a gold edge on what's in reach. */
+    --map-fog: rgba(40, 38, 36, 0.6);
+    --map-reach-fog: rgba(52, 48, 44, 0.32);
+    --map-target: rgba(243, 205, 117, 0.28);
+    --map-sea: #16324c;
     /* Background cosmetics: tint that darkens the busy tiles ~30% so small text on them stays readable. */
     --bg-tile-dim: #b3b3b3;
     --pet: #e7a2a8;
