@@ -297,7 +297,7 @@ namespace Rovlem.Unity.UI
             return slot;
         }
 
-        /// <summary>The name field and Begin; with <paramref name="canClose"/> a ✕ folds it back.</summary>
+        /// <summary>The name field and Begin; with <paramref name="canClose"/> an "x" folds it back.</summary>
         VisualElement NewSlot(bool canClose)
         {
             var slot = Ui.Div("slot", "slot-new");
@@ -314,10 +314,7 @@ namespace Rovlem.Unity.UI
             }, "btn-primary"));
             if (canClose)
             {
-                var close = Ui.Text("✕", "slot-delete");
-                HoverCard.Hint(close, "Cancel");
-                close.RegisterCallback<ClickEvent>(e => { creating = false; Rebuild(); });
-                slot.Add(close);
+                slot.Add(Ui.CloseBtn(() => { creating = false; Rebuild(); }, "Cancel", "slot-cancel"));
                 field.schedule.Execute(() => field.Focus());
             }
             return slot;

@@ -51,15 +51,13 @@
 .slot-sprite { width: 40px; height: 40px; }
 .slot-info { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .slot-name { font-size: 16px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-.slot-delete { font-size: 14px; color: var(--text-ghost); padding: 6px 8px; border-radius: 6px; }
-.slot-delete:hover { color: var(--danger-bright); background-color: var(--danger-wash); }
 .slot-new { background-color: var(--scrim-panel); border-color: var(--border); }
 .slot-new:hover { border-color: var(--border); }
-.slot-new .slot-delete { margin-left: 6px; }
+.slot-cancel { margin-left: 6px; }
 .slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
 .slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 0; }
 .slot-level { font-size: 14px; color: var(--text-dim); margin-left: 10px; flex-shrink: 0; }
-/* The selected adventurer's slot grows into the card: portrait, name and level, ✕, then Continue. */
+/* The selected adventurer's slot grows into the card: portrait, name and level, then Continue and the trash button. */
 .slot.slot-hero { flex-direction: column; align-items: stretch; padding: 20px 22px 22px 22px; border-left-width: 1px; }
 .slot.slot-hero:hover { border-color: var(--gold); }
 .slot-hero-head { flex-direction: row; align-items: center; margin-bottom: 18px; }

@@ -60,6 +60,19 @@ namespace Rovlem.Unity.UI
             return b;
         }
 
+        /// <summary>
+        /// A close/cancel button: the pixel "x" (Art/Ui/icon_close) as a small ghost button. Use it instead of a "✕"
+        /// label: the default font has no ✕, so the button shows up empty on device.
+        /// </summary>
+        public static Button CloseBtn(Action onClick, string hint, params string[] classes)
+        {
+            var b = Btn("", onClick, "btn-ghost", "btn-small", "btn-close");
+            foreach (var c in classes) b.AddToClassList(c);
+            b.Add(Art.Sprite(Art.Load("Ui", "icon_close"), 0, hint, "btn-close-icon"));
+            HoverCard.Hint(b, hint);
+            return b;
+        }
+
         public static void SetText(Label l, string text)
         {
             if (l.text != text) l.text = text;

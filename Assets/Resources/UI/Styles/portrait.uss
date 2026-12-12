@@ -112,7 +112,7 @@
 .portrait .ach-name { font-size: 17px; }
 /* Touch targets (~34 px) for chips and small controls. */
 .portrait .graphs-ranges .chip, .portrait .legend-chip, .portrait .gear-preset-chip { min-height: 34px; }
-.portrait .slot-delete { padding: 10px 12px; }
+.portrait .slot-cancel { padding: 10px 12px; }
 .portrait .switch { width: 54px; height: 32px; border-radius: 16px; padding: 4px; }
 .portrait .switch-knob { width: 22px; height: 22px; border-radius: 11px; }
 .portrait .switch.on .switch-knob { translate: 22px 0; }

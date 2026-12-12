@@ -177,7 +177,7 @@ namespace Rovlem.Unity.UI
             detail = Ui.Div("card", "item-detail");
             var sheetBar = Ui.Div("bank-sheet-bar");
             sheetBar.Add(Ui.Div("bank-sheet-handle"));
-            sheetBar.Add(Ui.Btn("✕", CloseDetail, "btn-ghost", "btn-small", "bank-sheet-close"));
+            sheetBar.Add(Ui.CloseBtn(CloseDetail, "Close", "bank-sheet-close"));
             detail.Add(sheetBar);
             var detailScroll = new Carousel("item-detail-scroll") { FitContent = true };
             detailBody = Ui.Div("item-detail-body");

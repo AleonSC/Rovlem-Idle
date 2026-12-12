@@ -29,7 +29,7 @@ namespace Rovlem.Unity.UI
             Subtitle = Ui.Text("", "dim", "small");
             col.Add(Subtitle);
             head.Add(col);
-            head.Add(Ui.Btn("✕", Close, "btn-ghost", "btn-small", "window-close"));
+            head.Add(Ui.CloseBtn(Close, "Close", "window-close"));
             card.Add(head);
 
             // The body scrolls once the card reaches its max-height (e.g. the graphs legend on a short portrait screen).
