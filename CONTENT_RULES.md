@@ -150,7 +150,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `Game.HasInputs(node)`, never `node.Inputs`, wherever the picked material matters (checked by `Validate()`).
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
 - [ ] `Group` (optional): the folding header the skill panel files the node under. Smithing groups by metal
-      ("Bronze": the bar and everything made from it). A skill's nodes all have one or none do (`Validate` checks).
+      ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other rock under
+      "Core Ores". A skill's nodes all have one or none do (`Validate` checks).
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
 - [ ] Foraging plants: give the node a `ForageDef` (junk item and junk chance at mastery 1; it reaches 0 at

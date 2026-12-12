@@ -211,6 +211,15 @@ static partial class Tests
             Check(want.ContainsKey(n.Id) && want[n.Id] == n.Group, n.Id + " is under " + n.Group);
     }
 
+    static void MiningGroups()
+    {
+        var gems = new HashSet<string>();
+        foreach (var g in ContentDb.Gems) gems.Add(g.Rock);
+        foreach (var n in content.Skill("mining").Nodes)
+            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : "Core Ores"), n.Id + " is under " + n.Group);
+        Check(content.Skill("mining").Nodes[0].Group == "Core Ores", "Core Ores header comes first");
+    }
+
     static void SmithingGroups()
     {
         var c = content;
