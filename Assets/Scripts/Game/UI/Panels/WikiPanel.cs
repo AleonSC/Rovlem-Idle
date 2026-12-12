@@ -18,7 +18,7 @@ namespace Rovlem.Unity.UI
         readonly Label placeholder;
         readonly Label resultCount;
         readonly VisualElement results;
-        readonly VisualElement page;
+        readonly VisualElement page, split;
         readonly Carousel pageScroll, resultsScroll;
         readonly Button back;
         readonly List<WikiEntry> history = new List<WikiEntry>();
@@ -47,7 +47,7 @@ namespace Rovlem.Unity.UI
             box.Add(Ui.Btn("Clear", () => SetQuery(""), "btn-ghost", "btn-small"));
             Root.Add(box);
 
-            var split = Ui.Div("wiki-split");
+            split = Ui.Div("wiki-split");
             var left = Ui.Div("wiki-results-col");
             resultCount = Ui.Text("", "dim", "small", "wiki-count");
             left.Add(resultCount);
@@ -150,6 +150,7 @@ namespace Rovlem.Unity.UI
         {
             nextPageRefresh = Time.unscaledTime + 0.5f;
             Ui.Show(back, history.Count > 0);
+            split.EnableInClassList("wiki-empty", current == null);
             if (current == null)
             {
                 pageStamp = 0;
