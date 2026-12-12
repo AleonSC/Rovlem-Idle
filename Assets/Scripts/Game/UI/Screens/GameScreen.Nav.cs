@@ -82,11 +82,13 @@ namespace Rovlem.Unity.UI
             menuWindow.Close();
             if (game == null) return;
             if (game.Content.SkillList.Count > 0) Art.Set(skillsTabIcon, Art.Skill(game.Content.SkillList[0].Id));
-            AddNav(list, BankKey, null, "Bank");
-            AddNav(list, ShopKey, null, "Shop");
-            AddNav(list, ExchangeKey, null, "Exchange");
-            AddNav(list, QueueKey, null, "Queue");
-            AddNav(list, CombatKey, null, "Combat");
+            var town = NavGroup(list, "Town", "nav.town");
+            AddNav(town, BankKey, null, "Bank");
+            AddNav(town, ShopKey, null, "Shop");
+            AddNav(town, ExchangeKey, null, "Exchange");
+            var activity = NavGroup(list, "Activity", "nav.activity");
+            AddNav(activity, QueueKey, null, "Queue");
+            AddNav(activity, CombatKey, null, "Combat");
             Section(list, "Gathering", SkillKind.Gathering);
             Section(list, "Processing", SkillKind.Processing);
             Section(list, "Combat skills", SkillKind.Combat);
