@@ -56,6 +56,7 @@ namespace Rovlem.Unity.UI
         /// </summary>
         public bool FitContent;
         float fitHeight = -1;
+        const float FitSlack = 2.5f;
 
         /// <summary>Pixels one chevron click scrolls (about three items).</summary>
         public float Step = 150f;
@@ -239,7 +240,9 @@ namespace Rovlem.Unity.UI
                 float onScreen = horizontal ? root.layout.width - worldBound.x : root.layout.height - worldBound.y;
                 if (!float.IsNaN(onScreen) && onScreen > 0) view = Mathf.Min(view, onScreen);
             }
-            if (FitContent && !horizontal && !float.IsNaN(length) && Mathf.Abs(length - fitHeight) > 0.5f)
+            // Grow at once, but shrink only past a couple of pixels: in a centred window, a new height moves the list by
+            // half a pixel, which can round its measured height 1px the other way and flip-flop every frame (vibration).
+            if (FitContent && !horizontal && !float.IsNaN(length) && (length > fitHeight + 0.5f || length < fitHeight - FitSlack))
             {
                 fitHeight = length;
                 style.height = length;
