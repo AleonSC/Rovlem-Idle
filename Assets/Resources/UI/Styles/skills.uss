@@ -228,6 +228,12 @@
 .fold-all-strip { flex-shrink: 0; margin-left: 4px; }
 .fold-all-btn { width: 32px; height: 40px; padding: 0; margin: 0 0 6px 0; align-items: center; justify-content: center; }
 .fold-all-icon { width: 16px; height: 10px; }
+/* Portrait: the buttons become one wide row above the list (column-reverse: the strip is added after it), so the
+   cards get the full width back. */
+.portrait .node-area { flex-direction: column-reverse; }
+.portrait .fold-all-strip { flex-direction: row; margin: 0 0 6px 0; }
+.portrait .fold-all-btn { flex-grow: 1; flex-basis: 0; width: auto; height: 28px; margin: 0; }
+.portrait .fold-all-btn:first-child { margin-right: 6px; }
 
 /* Folding group of node cards (smithing: one per metal) */
 .node-group { margin-bottom: 10px; }
