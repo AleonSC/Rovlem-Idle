@@ -266,7 +266,7 @@ namespace Rovlem.Unity.UI
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
             menuWindow = new MenuWindow();
-            skillsSheet = new NavSheet("Skills", "nav-sheet");
+            skillsSheet = new NavSheet("Skills", "skills-sheet", true);
             moreSheet = new NavSheet("More", "more-sheet", true);
             windowHost.Add(menuWindow.Root);
             windowHost.Add(skillsSheet.Root);

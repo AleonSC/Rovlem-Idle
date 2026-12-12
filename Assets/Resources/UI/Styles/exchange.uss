@@ -30,8 +30,6 @@
 .search-btn { display: none; }
 .portrait .search-btn { display: flex; }
 .portrait .top-icons-left, .portrait .top-search { display: none; } /* Food, Gear: More tiles; search: .search-btn */
-.nav-sheet .window-head > .badge { display: none; }
-.nav-sheet .window-head .header-col { margin-left: 4px; }
 
 /* Dropdowns (GameScreen.Dropdown): the ☰ menu hangs from the top bar, More rises from its tab. Neither covers
    its bar, and a pointer marks the button that opened it. */
@@ -68,6 +66,17 @@
 .more-sheet .nav-tile:hover { border-color: var(--gold); }
 .more-sheet .nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
 
+/* Skills: 4-column tiles (icon, name, level, XP bar) under each kind's foldable heading; pointer over the Skills tab. */
+.skills-sheet .dropdown-pointer { right: auto; left: 10%; margin-right: 0; margin-left: -7px; }
+.skills-sheet .nav-group-head { margin: 2px 0 6px 2px; }
+.skills-sheet .nav-group { margin-bottom: 4px; }
+.skills-sheet .nav-tile { width: 24.25%; margin: 0 0.375% 6px 0.375%; padding: 6px 2px; justify-content: center; background-color: var(--panel-2); border-color: var(--border); border-radius: 10px; }
+.skills-sheet .nav-tile:hover { border-color: var(--gold); }
+.skills-sheet .nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.skills-sheet .nav-tile .nav-icon { margin: 0 0 3px 0; }
+.skills-sheet .nav-tile .nav-label { font-size: 11px; white-space: nowrap; }
+.skills-sheet .nav-tile .nav-level { font-size: 10px; min-height: 12px; }
+
 .tabbar { display: none; }
 .portrait .tabbar {
     display: flex; flex-direction: row; height: 64px; flex-shrink: 0;
@@ -88,7 +97,6 @@
 .more-icon { flex-direction: row; align-items: center; justify-content: center; }
 .more-dot { width: 6px; height: 6px; margin: 0 2px; border-radius: 3px; background-color: var(--gold); }
 
-.nav-sheet .nav-group-head { margin-left: 4px; }
 .nav-grid { flex-direction: row; flex-wrap: wrap; }
 .nav-tile {
     width: 33.3%; align-items: center; padding: 8px 4px; border-radius: 8px;
