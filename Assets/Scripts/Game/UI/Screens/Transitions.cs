@@ -40,7 +40,7 @@ namespace Rovlem.Unity.UI
         string enterName;
         bool enterNew, hasReport;
         Func<bool> load;
-        int rowsShown;
+        bool reportPlayed;
 
         public Transitions(GameRunner runner)
         {
@@ -184,10 +184,10 @@ namespace Rovlem.Unity.UI
                     barFill.style.width = Length.Percent(barK * 100f);
                     if (barK >= 1f)
                     {
-                        // Report sections appear one after another, then Collect; no report: open on our own.
-                        int want = Math.Min(report.SectionCount, (int)((t - 0.95f) / 0.22f) + 1);
-                        if (want > rowsShown) { rowsShown = want; report.Reveal(want); }
-                        if (hasReport && rowsShown >= report.SectionCount) report.ShowCollect(true);
+                        // The report reveals row by row (AwayReport.Play), then Collect; no report: open on our own.
+                        if (!reportPlayed) { reportPlayed = true; report.Play(); }
+                        report.Tick(Time.unscaledDeltaTime);
+                        if (hasReport && report.Done) report.ShowCollect(true);
                         if (!hasReport && t >= 1.0f) Open();
                     }
                     break;
@@ -226,8 +226,7 @@ namespace Rovlem.Unity.UI
                 hasReport = false;
                 report.Build(enterName, enterNew, null);
             }
-            rowsShown = 0;
-            report.Reveal(0);
+            reportPlayed = false;
             report.Root.EnableInClassList("away-has-report", hasReport);
             seal.style.opacity = 1;
             seal.style.scale = new Scale(Vector2.zero);

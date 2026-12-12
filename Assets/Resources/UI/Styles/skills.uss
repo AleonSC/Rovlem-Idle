@@ -405,3 +405,27 @@
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }
+
+/* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
+.scene-particle { position: absolute; width: 8px; height: 8px; }
+.pt-wood { background-color: var(--pt-wood); }
+.pt-wood-dark { background-color: var(--pt-wood-dark); }
+.pt-wood-pale { background-color: var(--pt-wood-pale); }
+.pt-leaf { background-color: var(--pt-leaf); }
+.pt-leaf-light { background-color: var(--pt-leaf-light); }
+.pt-stone { background-color: var(--pt-stone); }
+.pt-stone-dark { background-color: var(--pt-stone-dark); }
+.pt-stone-pale { background-color: var(--pt-stone-pale); }
+.pt-spark { background-color: var(--flame-tip); }
+.pt-spark-gold { background-color: var(--gold-bright); }
+.pt-spark-pale { background-color: var(--gold-pale); }
+.pt-ember { background-color: var(--flame); }
+.pt-water { background-color: var(--pt-water); }
+.pt-water-light { background-color: var(--pt-water-light); }
+.pt-water-pale { background-color: var(--pt-water-pale); }
+.pt-dirt { background-color: var(--pt-dirt); }
+.pt-dirt-dark { background-color: var(--pt-dirt-dark); }
+.pt-paper { background-color: var(--text); }
+.pt-paper-dark { background-color: var(--pt-paper-dark); }
+.pt-dust { background-color: var(--pt-dust); opacity: 0.8; }
+.pt-dust-dark { background-color: var(--pt-dust-dark); opacity: 0.8; }

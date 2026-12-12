@@ -192,3 +192,34 @@
 .loot-flyer-sprite { width: 32px; height: 32px; }
 /* The entry it lands in flashes. */
 .nav-item.nav-catch, .tab-item.nav-catch { background-color: var(--panel-active); border-left-color: var(--gold-bright); border-top-color: var(--gold-bright); }
+
+/* ---------------- Rare find (RareFindFx.cs sets the motion) ---------------- */
+
+.rare-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.rare-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--rare-veil); overflow: hidden; }
+/* Everything turns around this point (the icon's centre), a little above the middle. */
+.rare-centre { position: absolute; left: 50%; top: 40%; width: 0; height: 0; }
+.rare-rays { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.rare-ray { position: absolute; left: -16px; top: -340px; width: 32px; height: 680px; opacity: 0.22; }
+.rare-pet .rare-ray { background-color: var(--pet); }
+.rare-orb .rare-ray { background-color: var(--gold-bright); }
+.rare-halo { position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; border-radius: 120px; opacity: 0.35; align-items: center; justify-content: center; }
+.rare-halo-inner { width: 150px; height: 150px; border-radius: 75px; opacity: 0.8; }
+.rare-pet .rare-halo, .rare-pet .rare-halo-inner { background-color: var(--pet); }
+.rare-orb .rare-halo, .rare-orb .rare-halo-inner { background-color: var(--gold-bright); }
+.rare-sparks { position: absolute; left: -4px; top: -4px; width: 0; height: 0; }
+.rare-spark { position: absolute; width: 8px; height: 8px; rotate: 45deg; }
+.rare-pet .rare-spark { background-color: var(--pet); }
+.rare-orb .rare-spark { background-color: var(--gold-bright); }
+.rare-spark.rare-spark-pale { background-color: var(--gold-pale); }
+.rare-icon { position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; }
+.rare-icon-sprite { width: 128px; height: 128px; }
+.rare-text { position: absolute; left: 0; right: 0; top: 40%; margin-top: 110px; align-items: center; }
+.rare-heading { font-size: 14px; -unity-font-style: bold; margin-bottom: 8px; }
+.rare-pet .rare-heading { color: var(--pet); }
+.rare-orb .rare-heading { color: var(--gold-bright); }
+.rare-name { font-size: 40px; -unity-font-style: bold; color: var(--gold-pale); text-shadow: 0 3px 0 rgba(0, 0, 0, 1); min-height: 50px; -unity-text-align: middle-center; }
+.rare-sub { font-size: 14px; color: var(--text); margin-top: 8px; }
+.rare-tap { font-size: 13px; color: var(--text-dim); margin-top: 28px; }
+.portrait .rare-name { font-size: 30px; }
+.portrait .rare-ray { top: -260px; height: 520px; }

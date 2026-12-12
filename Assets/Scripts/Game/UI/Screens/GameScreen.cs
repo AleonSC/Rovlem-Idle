@@ -93,6 +93,7 @@ namespace Rovlem.Unity.UI
         readonly GameRunner runner;
         readonly AchievementFx achievementFx;
         readonly LootFlight lootFlight;
+        readonly RareFindFx rareFindFx;
         GameAction shownAction;
         TextField topSearch;
         string lastTopSearch = "";
@@ -255,8 +256,6 @@ namespace Rovlem.Unity.UI
 
             achievementFx = new AchievementFx(AchievementsNavItem);
             Root.Add(achievementFx.Root);
-            lootFlight = new LootFlight(LootNavItem);
-            Root.Add(lootFlight.Root);
             toasts = new Toasts();
             UiRoot.ErrorShown += msg => toasts.Show(msg, "toast-danger", null, null, 20f);
             Root.Add(toasts.Root);
@@ -268,6 +267,11 @@ namespace Rovlem.Unity.UI
             windowHost = Ui.Div("window-host");
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
+            // A rare find covers everything, windows too; its icon then flies home over it (LootFlight on top).
+            rareFindFx = new RareFindFx();
+            Root.Add(rareFindFx.Root);
+            lootFlight = new LootFlight(LootNavItem);
+            Root.Add(lootFlight.Root);
             menuWindow = new MenuWindow();
             skillsSheet = new NavSheet("Skills", "skills-sheet", true);
             moreSheet = new NavSheet("More", "more-sheet", true);
@@ -392,6 +396,7 @@ namespace Rovlem.Unity.UI
             }
             achievementFx.Clear();
             lootFlight.Clear();
+            rareFindFx.Clear();
             windowHost.Clear();
             windowHost.Add(menuWindow.Root);
             windowHost.Add(skillsSheet.Root);
@@ -586,6 +591,7 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             achievementFx.Tick();
+            rareFindFx.Tick();
             lootFlight.Refresh();
             // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait: the corner from Settings,
             // the same on every panel.
