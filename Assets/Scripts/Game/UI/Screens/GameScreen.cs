@@ -308,6 +308,7 @@ namespace Rovlem.Unity.UI
                 game.LevelUp -= OnLevelUp;
                 game.MasteryLevelUp -= OnMasteryLevelUp;
                 game.ActionChanged -= OnActionChanged;
+                game.ActiveClicked -= OnActiveClicked;
                 game.PetFound -= OnPetFound;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
@@ -351,6 +352,7 @@ namespace Rovlem.Unity.UI
             game.LevelUp += OnLevelUp;
             game.MasteryLevelUp += OnMasteryLevelUp;
             game.ActionChanged += OnActionChanged;
+            game.ActiveClicked += OnActiveClicked;
             game.PetFound += OnPetFound;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
@@ -460,8 +462,13 @@ namespace Rovlem.Unity.UI
         void ClickAction()
         {
             if (game == null || game.IsIdle) return;
-            game.ActiveClick();
-            Ui.Pulse(actionBox, "pulse");
+            game.ActiveClick(); // feedback: OnActiveClicked
+        }
+
+        // Every click (action bar, card, scene) pulses the action bar.
+        void OnActiveClicked()
+        {
+            if (!game.IsSimulating) Ui.Pulse(actionBox, "pulse");
         }
 
         // ---------------- Per frame ----------------

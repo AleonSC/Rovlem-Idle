@@ -165,6 +165,15 @@ namespace Rovlem.Unity.UI
                 if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
+            game.ActiveClicked += OnActiveClicked;
+        }
+
+        // Every click (card, action bar, scene) shows the same feedback on the card being worked.
+        void OnActiveClicked()
+        {
+            var sa = game.CurrentAction as SkillAction;
+            if (game.IsSimulating || sa == null || sa.Skill != skill || Root.panel == null) return;
+            foreach (var c in cards) if (c.Node == sa.Node) { Ui.Pulse(c.Root, "pulse"); c.Hit(); }
         }
 
         /// <summary>A folding "About Woodcutting ▸" box with SkillDef.About (and the panel's hint line).
@@ -204,6 +213,7 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= onCompleted;
+            game.ActiveClicked -= OnActiveClicked;
             if (tree != null) { game.EquipmentChanged -= RedrawTree; game.TalentsChanged -= RedrawTree; }
             scene.Unbind();
         }
@@ -285,9 +295,7 @@ namespace Rovlem.Unity.UI
             var sa = game.CurrentAction as SkillAction;
             if (sa != null && sa.Node == n)
             {
-                game.ActiveClick();
-                Ui.Pulse(card.Root, "pulse");
-                card.Hit();
+                game.ActiveClick(); // feedback: OnActiveClicked
                 return;
             }
             if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");

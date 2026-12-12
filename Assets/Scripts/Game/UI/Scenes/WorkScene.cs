@@ -135,6 +135,7 @@ namespace Rovlem.Unity.UI
 
             Root.RegisterCallback<ClickEvent>(e => Click());
             game.ActionCompleted += OnCompleted;
+            game.ActiveClicked += OnActiveClicked;
             game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
@@ -144,6 +145,7 @@ namespace Rovlem.Unity.UI
         public override void Unbind()
         {
             game.ActionCompleted -= OnCompleted;
+            game.ActiveClicked -= OnActiveClicked;
             game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
@@ -476,7 +478,13 @@ namespace Rovlem.Unity.UI
                 if (node != null) game.StartSkill(skill.Id, node.Id, out reason);
                 return;
             }
-            game.ActiveClick();
+            game.ActiveClick(); // feedback: OnActiveClicked
+        }
+
+        // Every click (scene, card, action bar) shows the same quick extra swing.
+        void OnActiveClicked()
+        {
+            if (game.IsSimulating || ActiveNode() == null || Root.panel == null || lanes.Count == 0) return;
             if (petHop > HopSeconds) petHop = 0;
             // A click is a quick extra swing by the player: show the hit even if it didn't finish the action.
             var main = lanes[0];
