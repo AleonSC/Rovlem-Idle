@@ -502,6 +502,8 @@
 .daily-bar { height: 10px; }
 .daily-meta { justify-content: space-between; margin-top: 4px; }
 .daily-claim { min-width: 72px; }
+/* Not claimable yet: a plain button with dim text, not a faded gold one (dark text on dim gold is unreadable). */
+.daily-claim:disabled { opacity: 1; color: var(--text-dim); }
 .daily-bonus { align-items: center; padding: 10px 12px; margin-top: 4px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); }
 .daily-bonus-text { flex-grow: 1; margin-left: 8px; white-space: normal; }
 .daily-reset { margin-top: 10px; -unity-text-align: middle-center; }
