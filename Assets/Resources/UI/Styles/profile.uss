@@ -53,11 +53,6 @@
 .slot-name { font-size: 16px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .slot-delete { font-size: 14px; color: var(--text-ghost); padding: 6px 8px; border-radius: 6px; }
 .slot-delete:hover { color: var(--danger-bright); background-color: var(--danger-wash); }
-.slot-confirm { flex-direction: row; align-items: center; }
-/* Confirming a delete: the question and buttons take their own line, so the name keeps its width. */
-.slot.confirming { flex-wrap: wrap; }
-.slot.confirming .slot-confirm { width: 100%; margin-top: 8px; padding-left: 62px; }
-.slot-confirm .danger-text { flex-grow: 1; }
 .slot-new { background-color: var(--scrim-panel); border-color: var(--border); }
 .slot-new:hover { border-color: var(--border); }
 .slot-new .slot-delete { margin-left: 6px; }
@@ -70,10 +65,28 @@
 .slot-hero-head { flex-direction: row; align-items: center; margin-bottom: 18px; }
 .slot-hero .slot-portrait { width: 72px; height: 72px; margin-right: 16px; }
 .slot-hero .slot-sprite { width: 64px; height: 64px; }
-.slot-hero .slot-delete { align-self: flex-start; }
 .slot-hero-name { font-size: 32px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .slot-hero-level { font-size: 15px; -unity-font-style: bold; color: var(--gold); margin-top: 2px; }
-.slot.slot-hero.confirming .slot-confirm { margin-top: 0; padding-left: 0; }
+/* Continue and the trash button share a row; the trash button turns the card into the hold-to-delete confirm. */
+.hero-actions { flex-direction: row; align-items: stretch; }
+.hero-actions .hero-continue { flex-grow: 1; }
+.hero-delete {
+    width: 60px; margin-left: 10px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px;
+    border-width: 1px; border-color: var(--danger); background-color: var(--danger-wash);
+    transition-property: background-color, border-color; transition-duration: 0.15s;
+}
+.hero-delete:hover { background-color: var(--danger-bg); border-color: var(--danger-light); }
+.hero-delete-icon { width: 21px; height: 27px; -unity-background-image-tint-color: var(--danger-bright); }
+.slot.slot-hero.confirming, .slot.slot-hero.confirming:hover { border-color: var(--danger); background-color: var(--danger-wash); }
+.slot.confirming .slot-hero-level { color: var(--danger-bright); }
+.hold-keep { align-self: flex-start; }
+/* Hold-to-delete: a red Bar the height of Continue; the fill grows while held, the label sits on top. */
+.bar.hold-delete { height: 60px; margin: 0; border-radius: 8px; border-width: 1px; border-color: var(--danger); background-color: var(--danger-bg); }
+.bar.hold-delete > .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; height: auto; border-radius: 0; background-color: var(--danger); }
+.hold-delete-label {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-text-align: middle-center;
+    font-size: 18px; -unity-font-style: bold; letter-spacing: 4px; color: var(--danger-text);
+}
 /* A free save place: faded, a "+" in the middle. */
 .slot-empty { justify-content: center; min-height: 60px; opacity: 0.5; background-color: rgba(0, 0, 0, 0); border-color: var(--border-light); }
 .slot-empty:hover { opacity: 1; border-color: var(--gold-dark); background-color: var(--scrim-panel); }
