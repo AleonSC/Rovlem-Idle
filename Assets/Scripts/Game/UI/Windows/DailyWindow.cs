@@ -54,7 +54,7 @@ namespace Rovlem.Unity.UI
             bonus.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "daily-bonus-icon"));
             bonusText = Ui.Text("", "daily-bonus-text");
             bonus.Add(bonusText);
-            bonusBtn = Ui.Btn("Claim bonus", ClaimBonus, "btn-primary", "btn-small");
+            bonusBtn = Ui.Btn("Claim bonus", ClaimBonus, "btn-small", "daily-claim");
             bonus.Add(bonusBtn);
             Body.Add(bonus);
 
@@ -110,7 +110,7 @@ namespace Rovlem.Unity.UI
                 r.Missing = Ui.Text("", "danger-text", "small", "daily-missing");
                 col.Add(r.Missing);
                 r.Root.Add(col);
-                r.Claim = Ui.Btn("Claim", () => Claim(index), "btn-primary", "btn-small", "daily-claim");
+                r.Claim = Ui.Btn("Claim", () => Claim(index), "btn-small", "daily-claim");
                 r.Root.Add(r.Claim);
                 rows.Add(r);
                 list.Add(r.Root);
@@ -140,8 +140,9 @@ namespace Rovlem.Unity.UI
                 r.Bar.Set(t.Progress(st));
                 Ui.SetText(r.Progress, t.ProgressText(st));
                 Ui.SetText(r.Reward, (t.Claimed ? "claimed " : "+") + Format.Compact(Dailies.RewardFor(game, t)) + " coins");
-                Ui.SetText(r.Claim, t.Claimed ? "Done" : done ? "Claim" : "…");
+                Ui.SetText(r.Claim, t.Claimed ? "Done" : "Claim");
                 r.Claim.SetEnabled(done && !t.Claimed);
+                r.Claim.EnableInClassList("btn-primary", done && !t.Claimed);
                 string missing = Dailies.MissingMaterials(game, t);
                 Ui.SetText(r.Missing, missing == null ? "" : "Out of " + missing + ": gather more to keep going");
                 Ui.Show(r.Missing, missing != null);
@@ -152,6 +153,7 @@ namespace Rovlem.Unity.UI
             bool can = Dailies.CanClaimBonus(st);
             Ui.SetText(bonusText, d.BonusClaimed ? "Bonus claimed. See you tomorrow!" : "Finish all " + d.Tasks.Count + " for a bonus of " + Format.Compact(Dailies.BonusFor(game)) + " coins");
             bonusBtn.SetEnabled(can);
+            bonusBtn.EnableInClassList("btn-primary", can);
             Ui.Show(bonusBtn, !d.BonusClaimed);
             Ui.SetText(Subtitle, Dailies.Claimable(st) > 0 ? Dailies.Claimable(st) + " ready to claim" : "Three new tasks every day");
         }
