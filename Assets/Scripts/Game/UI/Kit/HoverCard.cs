@@ -76,6 +76,7 @@ namespace Rovlem.Unity.UI
         // The release after a hold opened the wiki: stopped at the root so no button or card acts on it.
         static bool swallowRelease;
         static int swallowPointer;
+        static float swallowSince;
         static float swallowClickAt = -10f;
 
         /// <summary>Create the card on top of everything (called once by UiRoot). <paramref name="root"/> is the
@@ -103,6 +104,7 @@ namespace Rovlem.Unity.UI
             {
                 if (!swallowRelease || ev.pointerId != swallowPointer) return;
                 swallowRelease = false;
+                if (Time.unscaledTime - swallowSince > 1f) return; // stale (its release was lost): don't eat a later tap
                 swallowClickAt = Time.unscaledTime;
                 ev.StopImmediatePropagation();
                 var held = ev.target as VisualElement; // a Button holds the pointer while pressed: let go of it
@@ -116,7 +118,7 @@ namespace Rovlem.Unity.UI
             }, TrickleDown.TrickleDown);
             // The finger can end anywhere (on the card, which takes no pointer events), so the release is watched on the root.
             root.RegisterCallback<PointerUpEvent>(OnRelease, TrickleDown.TrickleDown);
-            root.RegisterCallback<PointerCancelEvent>(ev => { if (touchPress) Hide(); }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(ev => { swallowRelease = false; if (touchPress) Hide(); }, TrickleDown.TrickleDown);
             // Placed again once its real size is known (a touch card doesn't follow the finger, so no move re-places it).
             card.RegisterCallback<GeometryChangedEvent>(ev => { if (shown) Place(); });
         }
@@ -295,6 +297,7 @@ namespace Rovlem.Unity.UI
             if (r.Id == null || r.Extra != HoverExtra.None || WikiLinks.Opener == null) return;
             swallowRelease = true;
             swallowPointer = id;
+            swallowSince = Time.unscaledTime;
             Hide();
             WikiLinks.Opener(r.Kind, r.Id);
         }

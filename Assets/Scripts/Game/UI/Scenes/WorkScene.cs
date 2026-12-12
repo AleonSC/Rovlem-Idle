@@ -487,7 +487,7 @@ namespace Rovlem.Unity.UI
         void Popup(Lane lane, ItemStack gained)
         {
             var p = Ui.Div("scene-popup");
-            p.Add(ItemIcon.Make(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
+            p.Add(ItemIcon.Plain(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
             p.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
             p.style.left = lane.TargetAt * lane.Scale + 20 + (lane.Logs % 3) * 14;
             Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.0f);

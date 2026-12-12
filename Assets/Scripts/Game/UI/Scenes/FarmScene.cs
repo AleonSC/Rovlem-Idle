@@ -208,7 +208,7 @@ namespace Rovlem.Unity.UI
             if (info.Gained.Count == 0) return;
             var gained = info.Gained[0];
             var pop = Ui.Div("scene-popup");
-            pop.Add(ItemIcon.Make(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
+            pop.Add(ItemIcon.Plain(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
             pop.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
             pop.style.left = p.X + 20 + (popups0++ % 3) * 14;
             Ui.FloatUp(popups, pop, "scene-popup-rise", 1.0f);

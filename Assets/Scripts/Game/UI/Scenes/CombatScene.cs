@@ -186,7 +186,7 @@ namespace Rovlem.Unity.UI
             {
                 var g = gained[i];
                 var p = Ui.Div("scene-popup", "combat-loot");
-                p.Add(ItemIcon.Make(game.Content.Item(g.ItemId), g.ItemId, "icon-small"));
+                p.Add(ItemIcon.Plain(game.Content.Item(g.ItemId), g.ItemId, "icon-small"));
                 p.Add(Ui.Text("+" + Format.Compact(g.Count), "scene-popup-text"));
                 p.style.left = MonsterX() + MonsterBody - 40 + i * 34;
                 p.style.top = 30 + i * 6;

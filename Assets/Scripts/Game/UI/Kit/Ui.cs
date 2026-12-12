@@ -119,7 +119,7 @@ namespace Rovlem.Unity.UI
         /// </summary>
         public static void FloatUp(VisualElement layer, VisualElement pop, string riseClass, float life)
         {
-            pop.pickingMode = PickingMode.Ignore;
+            NoPicking(pop); // children too: a pop-up over the tree/monster must never take the tap meant for it
             layer.Add(pop);
             UiRoot.After(0.02f, () => pop.AddToClassList(riseClass));
             UiRoot.After(life, () => pop.RemoveFromHierarchy());
