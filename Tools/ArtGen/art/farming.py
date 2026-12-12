@@ -187,6 +187,59 @@ def starwheat():
             c.poly([(x - 0.06, y), (x, y - 0.02), (x + 0.06, y), (x, y + 0.02)], hexc("#fff6c8"))
     return draw
 
+class _Inset:
+    """Draws onto part of a canvas: (x, y) in 0..1 lands at (ox + x * k, oy + y * k)."""
+
+    def __init__(self, c, ox, oy, k):
+        self.c, self.ox, self.oy, self.k = c, ox, oy, k
+
+    def _x(self, x):
+        return self.ox + x * self.k
+
+    def _y(self, y):
+        return self.oy + y * self.k
+
+    def ellipse(self, x0, y0, x1, y1, col):
+        self.c.ellipse(self._x(x0), self._y(y0), self._x(x1), self._y(y1), col)
+
+    def circle(self, cx, cy, r, col):
+        self.c.circle(self._x(cx), self._y(cy), r * self.k, col)
+
+    def rect(self, x0, y0, x1, y1, col):
+        self.c.rect(self._x(x0), self._y(y0), self._x(x1), self._y(y1), col)
+
+    def poly(self, pts, col):
+        self.c.poly([(self._x(x), self._y(y)) for x, y in pts], col)
+
+    def line(self, pts, col, w):
+        self.c.line([(self._x(x), self._y(y)) for x, y in pts], col, w * self.k)
+
+
+def seed_pouch(crop_draw, seed):
+    """A Farming seed (ContentDb.Farming): a tied cloth pouch with its crop on the front and seeds spilling out."""
+    cloth, sd = hexc("#c8b088"), hexc(seed)
+
+    def draw(c):
+        c.ellipse(0.06, 0.84, 0.94, 0.96, (0, 0, 0, 60))
+        c.poly([(0.36, 0.26), (0.64, 0.26), (0.88, 0.54), (0.84, 0.90), (0.16, 0.90), (0.12, 0.54)], shade(cloth, 0.7))
+        c.poly([(0.37, 0.26), (0.63, 0.26), (0.85, 0.53), (0.81, 0.86), (0.19, 0.86), (0.15, 0.53)], cloth)
+        c.poly([(0.32, 0.08), (0.42, 0.18), (0.50, 0.06), (0.58, 0.18), (0.68, 0.08), (0.62, 0.28), (0.38, 0.28)], shade(cloth, 0.9))
+        c.line([(0.34, 0.27), (0.66, 0.27)], hexc("#7a5130"), 0.05)  # string
+        crop_draw(_Inset(c, 0.22, 0.32, 0.56))  # the crop, on the front
+        for x, y in ((0.86, 0.90), (0.94, 0.86), (0.08, 0.90)):  # spilled seeds
+            c.ellipse(x - 0.05, y - 0.035, x + 0.05, y + 0.035, shade(sd, 0.65))
+            c.ellipse(x - 0.045, y - 0.04, x + 0.035, y + 0.02, sd)
+    return draw
+
+
+# Farming seeds (ContentDb.Farming): seed id -> (the crop drawn on the pouch, seed colour).
+SEEDS = {
+    "potato_seed": (potato, "#a07a44"), "onion_seed": (onion, "#3a3028"), "cabbage_seed": (cabbage, "#6b4426"),
+    "wheat_seed": (wheat, "#d8b46a"), "pumpkin_seed": (pumpkin, "#f0e6c8"), "moonmelon_seed": (moonmelon, "#8fd0f0"),
+    "emberpepper_seed": (emberpepper, "#ff9a3a"), "starwheat_seed": (starwheat, "#fff6c8"),
+}
+
+
 def icon_watering_can():
     m = hexc("#6f8a9a")
     def draw(c):

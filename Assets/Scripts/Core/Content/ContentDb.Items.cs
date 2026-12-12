@@ -17,10 +17,11 @@ namespace Rovlem
             Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
             Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 70);
             Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 120);
-            // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems).
+            // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems), or seeds.
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
-                new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02) };
+                new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02),
+                new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05) };
             // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
             // Basic Bark, which Crafting turns into Inscription Bark. Either writes the basic glyphs (Inscription Bark
             // makes more per action). Silverbark, from its own tree, binds glyphs into combination glyphs.

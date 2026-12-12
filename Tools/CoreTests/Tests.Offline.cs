@@ -15,12 +15,14 @@ static partial class Tests
             g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
             g.State.Ranks["farming"] = 2;
             g.State.Upgrades["farming_worker2"] = 1;
+            foreach (var n in content.Skill("farming").Nodes) g.DevGive(n.Seed, 1000);
             return g;
         };
         var potato = content.Node("farming", "potato_patch");
         var onion = content.Node("farming", "onion_patch");
         var a = make();
         a.State.Skill("farming").Xp = XpTable.XpForLevel(99); // every plot open: no new one opens while it runs
+        a.PlantAll("farming"); // your own plots: planted by hand
         Check(a.Boosts("farming").Hired == 1, "one farmhand hired: " + a.Boosts("farming").Hired);
         var starwheat = content.Node("farming", "starwheat_field");
         Check(a.FarmhandAt(starwheat) == 0 && a.FarmhandAt(onion) == -1, "the first farmhand takes the last open plot");

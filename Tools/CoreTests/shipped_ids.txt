@@ -329,6 +329,7 @@ item bronze_platelegs
 item bronze_shield
 item bronze_sword
 item cabbage
+item cabbage_seed
 item cloth
 item coal
 item coins
@@ -349,6 +350,7 @@ item duskite_shield
 item duskite_sword
 item ember_stew
 item emberpepper
+item emberpepper_seed
 item emerald
 item emerald_ring
 item feather
@@ -419,6 +421,7 @@ item logging_camp
 item mackerel
 item mine_cart
 item moonmelon
+item moonmelon_seed
 item moonray
 item mushroom
 item mushroom_brew
@@ -427,6 +430,7 @@ item mystic_robe_bottom
 item mystic_robe_top
 item nettle_tea
 item onion
+item onion_seed
 item ore_copper
 item ore_duskite
 item ore_iron
@@ -446,8 +450,10 @@ item outfit_thieving
 item outfit_woodcutting
 item perch
 item potato
+item potato_seed
 item pumpkin
 item pumpkin_pie
+item pumpkin_seed
 item raw_anglerfish
 item raw_glimmerfin
 item raw_mackerel
@@ -485,6 +491,7 @@ item starsteel_platelegs
 item starsteel_shield
 item starsteel_sword
 item starwheat
+item starwheat_seed
 item steel_amulet
 item steel_helmet
 item steel_platebody
@@ -550,6 +557,7 @@ item void_robe_bottom
 item void_robe_top
 item weeds
 item wheat
+item wheat_seed
 item wheelbarrow
 item wild_berries
 item wish_orb_1

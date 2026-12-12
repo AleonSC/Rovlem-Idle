@@ -188,9 +188,9 @@ namespace Rovlem.Save
             var overtime = new Dictionary<string, object>();
             foreach (var kv in s.Overtime) if (kv.Value > 0) overtime[kv.Key] = kv.Value;
             d["overtime"] = overtime;
-            // Additive: saves without it load with every plot freshly planted.
+            // Additive: saves without it load with every plot empty. A plot in it is planted (0 = just planted).
             var plots = new Dictionary<string, object>();
-            foreach (var kv in s.Plots) if (kv.Value > 0) plots[kv.Key] = kv.Value;
+            foreach (var kv in s.Plots) plots[kv.Key] = Math.Max(0, kv.Value);
             d["plots"] = plots;
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
@@ -527,7 +527,7 @@ namespace Rovlem.Save
                 foreach (var kv in pl)
                 {
                     double grown = Json.GetDouble(pl, kv.Key);
-                    if (grown > 0 && !double.IsNaN(grown) && !double.IsInfinity(grown)) s.Plots[kv.Key] = grown;
+                    if (grown >= 0 && !double.IsNaN(grown) && !double.IsInfinity(grown)) s.Plots[kv.Key] = grown;
                 }
             var ex = Json.GetObject(d, "exchange");
             if (ex != null)

@@ -125,7 +125,7 @@ namespace Rovlem
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
             if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
-            if (node.Plot) return node.Name + " grows on its own: harvest it when it's ripe";
+            if (node.Plot) return node.Name + " grows on its own once a seed is planted: harvest it when it's ripe";
             var locked = Ranks.NodeLock(Content, State, node);
             if (locked != null) return locked;
             if (!HasInputs(node)) return "Missing materials";

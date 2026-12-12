@@ -199,6 +199,7 @@ static partial class Tests
         Run("Farming: plots grow on their own, wait ripe and are harvested by hand", FarmPlotsGrow);
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
+        Run("Farming: plots are planted with seeds from loot, and wait empty without one", FarmSeeds);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");

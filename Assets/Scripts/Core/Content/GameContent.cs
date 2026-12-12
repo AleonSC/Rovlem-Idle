@@ -84,8 +84,8 @@ namespace Rovlem
         HashSet<string> materials;
 
         /// <summary>
-        /// Item something uses up: a recipe input (ores, raw food), a shop upgrade's material (bars) or an item
-        /// searched from the bank (bird nests).
+        /// Item something uses up: a recipe input (ores, raw food), a shop upgrade's material (bars), a plot's seed or
+        /// an item searched from the bank (bird nests).
         /// Worked out on first call, so call it only once content is built.
         /// </summary>
         public bool IsMaterial(string itemId)
@@ -105,6 +105,7 @@ namespace Rovlem
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
                 foreach (var a in ArrowList) materials.Add(a.Id);
                 foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
+                foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -394,6 +395,10 @@ namespace Rovlem
                     need(n.Plot == s.Nodes[0].Plot, n.Id + ": make every node of a skill a plot (NodeDef.Plot), or none of them");
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
+                    // A plot is planted with its seed (Game.Farm.cs), and seeds are loot: something must drop it.
+                    if (n.Plot) need(Item(n.Seed) != null && Completion.Sources(this, n.Seed).Count > 0,
+                        n.Id + ": a plot needs a Seed item that something drops (a monster, a pickpocket target, a bird nest)");
+                    else need(n.Seed == null, n.Id + ": only plots have a Seed");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)
                     {

@@ -147,11 +147,13 @@ namespace Rovlem
         /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with mastery. Null for normal nodes.</summary>
         public ForageDef Forage;
         /// <summary>
-        /// Farming plot: grows by itself over ActionSeconds (the grow time) from the moment it opens, whatever you're
-        /// doing, and waits ripe until harvested (Game.Harvest; hired farmhands harvest theirs). Can't be started
-        /// as an action or queued. Rules in Game.Farm.cs.
+        /// Farming plot: once planted with a <see cref="Seed"/> it grows by itself over ActionSeconds (the grow time),
+        /// whatever you're doing, and waits ripe until harvested (Game.Harvest; hired farmhands harvest theirs). Can't
+        /// be started as an action or queued. Rules in Game.Farm.cs.
         /// </summary>
         public bool Plot;
+        /// <summary>Farming plot: the seed item planting it uses up (one per crop; seeds are loot). Null for other nodes.</summary>
+        public string Seed;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
         /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is
