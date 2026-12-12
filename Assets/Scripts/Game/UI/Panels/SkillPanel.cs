@@ -37,6 +37,10 @@ namespace Rovlem.Unity.UI
         readonly VisualElement header;
         /// <summary>The About fold: in the header in landscape, at the top of the node list in portrait.</summary>
         readonly VisualElement about;
+        /// <summary>Portrait only (USS): icon buttons right of the name that open About and Mastery as popups.</summary>
+        readonly Button aboutBtn, masteryBtn;
+        readonly VisualElement masteryIcon;
+        int masteryIconRank = -1;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -88,8 +92,27 @@ namespace Rovlem.Unity.UI
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) header.Add(ranks.Root);
-            about = AboutBox(skill, hint);
+            VisualElement aboutBody;
+            about = AboutBox(skill, hint, out aboutBody);
             header.Add(about);
+
+            var icons = Ui.Div("skill-header-icons");
+            Button aBtn = null;
+            aBtn = aboutBtn = Ui.Btn("", () => Lend(aBtn, "About " + skill.Name, aboutBody), "btn-ghost", "header-icon-btn");
+            aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
+            HoverCard.Hint(aboutBtn, "About " + skill.Name);
+            icons.Add(aboutBtn);
+            if (ranks.Available)
+            {
+                Button mBtn = null;
+                var rankBody = ranks.Body;
+                mBtn = masteryBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " mastery", rankBody), "btn-ghost", "header-icon-btn", "header-mastery-btn");
+                masteryIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Mastery", "header-icon", "header-rank-icon");
+                masteryBtn.Add(masteryIcon);
+                HoverCard.Hint(masteryBtn, skill.Name + " mastery: ranks and the next claim");
+                icons.Add(masteryBtn);
+            }
+            main.Add(icons);
 
             if (skill.HasPlots)
             {
@@ -177,10 +200,10 @@ namespace Rovlem.Unity.UI
 
         /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
         /// left edge folds it sideways down to the tab. Open at first; the player's choice is saved.</summary>
-        static VisualElement AboutBox(SkillDef skill, string hint)
+        static VisualElement AboutBox(SkillDef skill, string hint, out VisualElement body)
         {
             var box = Ui.Div("about-box");
-            var body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
+            body = Ui.SideFold(box, "ABOUT", "About " + skill.Name, "fold.about/" + skill.Id);
             body.Add(Ui.Text("About " + skill.Name, "side-fold-title"));
             body.Add(Ui.Text(skill.About ?? "", "about-text"));
             HoverCard.Hint(body, skill.About ?? ""); // in landscape the box has a fixed height, so long text can be cut
@@ -188,13 +211,26 @@ namespace Rovlem.Unity.UI
             return box;
         }
 
-        /// <summary>Portrait: About, the rank bar, foreman and tea box scroll with the nodes (above them), so on a phone
-        /// the list keeps its room under the header and the scene. Landscape puts them back above the list.</summary>
+        /// <summary>Portrait: shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
+        /// back in their fold when the popup closes.</summary>
+        static void Lend(VisualElement from, string title, VisualElement body)
+        {
+            var home = body.parent;
+            int index = home.IndexOf(body);
+            var layer = Popup.Open(from, title, body, "fold-popup");
+            layer.RegisterCallback<DetachFromPanelEvent>(e =>
+            {
+                // Next frame: not while the popup is still being taken off the panel.
+                home.schedule.Execute(() => { if (body.parent != home) home.Insert(Math.Min(index, home.childCount), body); });
+            });
+        }
+
+        /// <summary>Portrait: the foreman and tea box scroll with the nodes (above them), so on a phone the list keeps
+        /// its room under the header and the scene; About and the ranks hide behind the header's icon buttons (USS).
+        /// Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
             var movable = new List<VisualElement>();
-            movable.Add(about);
-            if (ranks.Available) movable.Add(ranks.Root);
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);
             for (int i = 0; i < movable.Count; i++)
@@ -202,9 +238,7 @@ namespace Rovlem.Unity.UI
                 var el = movable[i];
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
-                // Landscape: About goes back at the header's end with the ranks left of it; foreman and tea sit above the list.
-                if (el == about) { header.Add(el); continue; }
-                if (el == ranks.Root) { header.Insert(1, el); continue; }
+                // Landscape: foreman and tea sit above the list.
                 Root.Insert(Root.IndexOf(nodeScroll), el);
             }
         }
@@ -260,6 +294,12 @@ namespace Rovlem.Unity.UI
             try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            if (masteryBtn != null)
+            {
+                masteryBtn.EnableInClassList("ready", ranks.Ready);
+                int rank = game.Rank(skill.Id);
+                if (rank != masteryIconRank) { masteryIconRank = rank; Art.Set(masteryIcon, ranks.Icon(skill.Ranks[rank])); }
+            }
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>

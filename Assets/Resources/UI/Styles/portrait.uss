@@ -146,10 +146,10 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
-/* Portrait: About and the ranks scroll with the nodes, stacked. Their landscape flex-basis 0 would squash them to
-   min-height in a column (text spilling out), so they size to their content; folded, just the tab shows. */
-.portrait .carousel-track > .side-fold { flex-basis: auto; flex-grow: 0; flex-shrink: 0; align-self: flex-start; margin: 0 0 8px 0; }
-.portrait .carousel-track > .side-fold.open { align-self: stretch; }
+/* Portrait header: About and Mastery are icon buttons right of the name and XP (SkillPanel); each opens its fold's
+   contents in a popup. The folds themselves stay hidden. */
+.portrait .skill-header > .side-fold { display: none; }
+.portrait .skill-header-icons { display: flex; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
