@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Every item the player owns as a tile grid in slot order, with a totals strip in the header, search, sort
-    /// over the grid, and a detail card for the selected item (lock,
+    /// over the grid, and a detail card for the selected item (the lock toggle is a padlock on the selected tile;
     /// set as combat food, file in a tab). Tabs: "All" (every tab's slots, then the untabbed ones) and the
     /// player's own tabs, made with "+" (name typed, icon picked by clicking an item in the bank) and dragged to
     /// reorder. Items are dragged onto another slot to move there (in any tab), onto a tab to file them in it, or
@@ -70,6 +70,7 @@ namespace Rovlem.Unity.UI
             public VisualElement Root;
             public Label Count;
             public VisualElement Lock;
+            public int LockShown = -1; // which padlock art is set: -1 none yet, 0 open, 1 locked
             public VisualElement Bookmark;
         }
 
@@ -453,7 +454,16 @@ namespace Rovlem.Unity.UI
                 tile.Root.EnableInClassList("placeholder", ghost);
                 bool isLocked = game.State.LockedItems.Contains(id);
                 tile.Root.EnableInClassList("locked", isLocked);
-                Ui.Show(tile.Lock, isLocked);
+                // The padlock: always on locked tiles; on the selected tile it's also shown open, as the lock toggle.
+                bool canLock = item == null || item.Category != ItemCategory.Currency;
+                Ui.Show(tile.Lock, isLocked || (canLock && id == selectedId));
+                tile.Lock.EnableInClassList("open", !isLocked);
+                if (tile.LockShown != (isLocked ? 1 : 0))
+                {
+                    tile.LockShown = isLocked ? 1 : 0;
+                    Art.Set(tile.Lock, Art.Load("Ui", isLocked ? "lock" : "unlock"));
+                    HoverCard.Hint(tile.Lock, isLocked ? "Locked: won't be sold. Click to unlock." : "Click to lock (keep from selling).");
+                }
                 Ui.Show(tile.Bookmark, !ghost && game.HasBankPlaceholder(id)); // a ghost tile already says it
                 tile.Root.EnableInClassList("selected", id == selectedId);
                 tile.Root.EnableInClassList("new", game.IsNewInBank(id));
@@ -504,7 +514,14 @@ namespace Rovlem.Unity.UI
             tile.Root.Add(ItemIcon.Make(item, id, "icon-large"));
             tile.Count = Ui.Text("", "item-count");
             tile.Root.Add(tile.Count);
-            tile.Lock = LockIcon("item-lock");
+            tile.Lock = Art.Slot(0, "item-lock", "lock-icon");
+            tile.Lock.RegisterCallback<ClickEvent>(e =>
+            {
+                e.StopPropagation();
+                if (suppressClick || editing != -2) return;
+                game.SetLocked(id, !game.State.LockedItems.Contains(id));
+                dirty = detailDirty = true;
+            });
             tile.Root.Add(tile.Lock);
             tile.Bookmark = Art.Sprite(Art.Load("Ui", "bookmark"), 0, "Placeholder on", "item-bookmark");
             tile.Bookmark.pickingMode = PickingMode.Ignore;
@@ -552,11 +569,6 @@ namespace Rovlem.Unity.UI
         {
             var it = game.Content.Item(id);
             return it != null ? it.SellValue * game.State.Bank.Count(id) : 0;
-        }
-
-        static VisualElement LockIcon(string cls)
-        {
-            return Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", cls, "lock-icon");
         }
     }
 }

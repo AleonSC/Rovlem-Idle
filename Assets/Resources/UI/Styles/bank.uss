@@ -122,8 +122,10 @@
 .item-tile.locked { border-color: var(--gold-dark); }
 .item-lock { position: absolute; left: 5px; top: 5px; }
 .lock-icon { width: 18px; height: 22px; }
+/* Selected tile's padlock is the lock toggle; the open one is dimmer until hovered. */
+.item-lock:hover { scale: 1.15 1.15; }
+.item-lock.open { opacity: 0.75; }
+.item-lock.open:hover { opacity: 1; }
 /* Placeholder on (bank tile, bottom-left): hidden on ghost tiles, which already show it. */
 .item-bookmark { position: absolute; left: 6px; bottom: 5px; width: 14px; height: 18px; }
-.bank-lock { flex-direction: row; align-items: center; }
-.bank-lock .btn-icon { margin-right: 6px; }
 .sell-row-item.locked { opacity: 0.45; }
