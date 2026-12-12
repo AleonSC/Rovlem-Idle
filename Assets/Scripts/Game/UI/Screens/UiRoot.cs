@@ -128,17 +128,27 @@ namespace Rovlem.Unity.UI
             // Android back button arrives as Escape: close the top popup, then a top-bar window.
             if (Input.GetKeyDown(KeyCode.Escape) && !Popup.CloseTop(app) && current == gameScreen) gameScreen.CloseWindow();
 #endif
-            RunTimers();
-            UpdateOrientation();
-            UpdateSafeArea();
-            skin.Apply(current == gameScreen ? Runner.Game : null);
-            fx.Tick(current == gameScreen ? Runner.Game : null);
-            cursor.Tick(current == gameScreen ? Runner.Game : null);
-            Carousel.TickAll(Time.unscaledDeltaTime); // every screen's lists, the profile picker's included
-            if (current != null) current.Refresh();
-            transitions.Tick();
-            HoverCard.Tick();
+            // Each step is guarded: one that throws every frame (a bad save tripping a panel) must not stop the rest,
+            // above all the keep doors, which would otherwise stay shut over a running game.
+            var game = current == gameScreen ? Runner.Game : null;
+            RunTimers(); // guards each timer itself
+            try { UpdateOrientation(); UpdateSafeArea(); } catch (Exception e) { Report(e); }
+            try { skin.Apply(game); } catch (Exception e) { Report(e); }
+            try { fx.Tick(game); } catch (Exception e) { Report(e); }
+            try { cursor.Tick(game); } catch (Exception e) { Report(e); }
+            try { Carousel.TickAll(Time.unscaledDeltaTime); } catch (Exception e) { Report(e); } // every screen's lists, the profile picker's included
+            try { if (current != null) current.Refresh(); } catch (Exception e) { Report(e); }
+            try { transitions.Tick(); } catch (Exception e) { Report(e); }
+            try { HoverCard.Tick(); } catch (Exception e) { Report(e); }
         }
+
+        /// <summary>Logs an exception from the frame loop, each distinct one once (it would repeat every frame).</summary>
+        static void Report(Exception e)
+        {
+            string key = e.GetType().Name + e.Message + e.StackTrace;
+            if (reported.Add(key)) Debug.LogException(e);
+        }
+        static readonly HashSet<string> reported = new HashSet<string>();
 
         void RunTimers()
         {
@@ -148,7 +158,7 @@ namespace Rovlem.Unity.UI
                 if (timers[i].Key > now) continue;
                 var a = timers[i].Value;
                 timers.RemoveAt(i);
-                a();
+                try { a(); } catch (Exception e) { Report(e); }
             }
         }
 
