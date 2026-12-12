@@ -225,7 +225,7 @@ namespace Rovlem.Unity.UI
             HoverCard.Hint(collapse, "Hide the sidebar");
             sidebarHead.Add(collapse);
             sidebar.Add(sidebarHead);
-            // Shown only while collapsed (USS): the thin rail's one button.
+            // Shown only while collapsed (USS): atop the thin rail of nav icons.
             sidebarExpand = Ui.Btn("", () => SetSidebarOpen(true), "btn-ghost", "sidebar-toggle", "sidebar-expand");
             var expandIcon = Ui.Div("sidebar-toggle-icon");
             Art.Set(expandIcon, Art.Load("Ui", "chevron_right"));
@@ -284,6 +284,7 @@ namespace Rovlem.Unity.UI
         {
             Settings.SetOpen(SidebarKey, open);
             sidebar.EnableInClassList("collapsed", !open);
+            UpdateNavHints();
         }
 
         /// <summary>Top of the sidebar: profile name and total level; clicking it folds open Save and Profiles. Portrait moves it into the ☰ menu, where the menu always shows.</summary>
