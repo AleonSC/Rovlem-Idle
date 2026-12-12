@@ -34,11 +34,11 @@ namespace Rovlem.Unity.UI
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         readonly Carousel nodeScroll;
-        /// <summary>The header row: name and XP, then the rank bar and the About box. Folding those gives the XP bar room.</summary>
+        /// <summary>The header row: name and XP, then the About and Mastery icon buttons (their folds stay hidden).</summary>
         readonly VisualElement header;
-        /// <summary>The About fold: in the header in landscape, at the top of the node list in portrait.</summary>
+        /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
         readonly VisualElement about;
-        /// <summary>Portrait only (USS): icon buttons right of the name that open About and Mastery as popups.</summary>
+        /// <summary>Icon buttons right of the name that open About and Mastery as popups.</summary>
         readonly Button aboutBtn, masteryBtn;
         readonly VisualElement masteryIcon;
         int masteryIconRank = -1;
@@ -52,7 +52,7 @@ namespace Rovlem.Unity.UI
             this.toasts = toasts;
             var color = Theme.Skill(skill.Id);
 
-            // Header: badge, name and XP on the left; ranks and About beside them on the right.
+            // Header: badge, name and XP; About and Mastery icon buttons on the right open their folds in popups.
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
@@ -220,7 +220,7 @@ namespace Rovlem.Unity.UI
             return box;
         }
 
-        /// <summary>Portrait: shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
+        /// <summary>Shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
         /// back in their fold when the popup closes.</summary>
         static void Lend(VisualElement from, string title, VisualElement body)
         {
@@ -235,8 +235,7 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Portrait: the foreman and tea box scroll with the nodes (above them), so on a phone the list keeps
-        /// its room under the header and the scene; About and the ranks hide behind the header's icon buttons (USS).
-        /// Landscape puts them back above the list.</summary>
+        /// its room under the header and the scene. Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
             scene.SetPortrait(portrait);
