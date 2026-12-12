@@ -27,19 +27,46 @@
 .menu-btn-line { width: 20px; height: 3px; margin: 2px 0; border-radius: 2px; background-color: var(--gold); }
 .top-icon-label { display: none; }
 
-.menu-window .window-head > .badge, .nav-sheet .window-head > .badge { display: none; }
-.menu-window .window-head .header-col, .nav-sheet .window-head .header-col { margin-left: 4px; }
-.menu-window .top-search { width: auto; height: 44px; margin: 0 0 12px 0; }
-.menu-window .top-icons { margin: 0 0 12px 0; justify-content: space-between; }
-.menu-window .top-icon { width: 23%; height: 72px; margin: 0; }
-.menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text-dim); }
-.menu-window .menu-icons { flex-direction: column; margin: 0 0 4px 0; }
-.menu-window .menu-icons > .top-icons { margin: 0 0 8px 0; justify-content: space-between; }
-.menu-window .menu-icons .top-icon { width: 31%; }
-.menu-window .profile-box { flex-grow: 0; padding-top: 12px; border-top-width: 1px; border-color: var(--border); }
-.menu-window .profile-head { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; }
+.search-btn { display: none; }
+.portrait .search-btn { display: flex; }
+.portrait .top-icons-left, .portrait .top-search { display: none; } /* Food, Gear: More tiles; search: .search-btn */
+.nav-sheet .window-head > .badge { display: none; }
+.nav-sheet .window-head .header-col { margin-left: 4px; }
+
+/* Dropdowns (GameScreen.Dropdown): the ☰ menu hangs from the top bar, More rises from its tab. Neither covers
+   its bar, and a pointer marks the button that opened it. */
+.dropdown-layer { background-color: var(--scrim-light); align-items: flex-end; }
+.dropdown-layer.drop-down { top: 60px; justify-content: flex-start; padding: 0 8px; }
+.dropdown-layer.drop-up { bottom: 64px; justify-content: flex-end; }
+.dropdown { width: 340px; max-width: 100%; max-height: 100%; padding: 12px; background-color: var(--panel); border-color: var(--gold-dark); }
+.drop-down .dropdown { border-top-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.drop-up .dropdown { width: 100%; border-width: 1px 0 0 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.dropdown .window-head { display: none; }
+.dropdown .carousel-fade { -unity-background-image-tint-color: var(--panel); }
+.dropdown-pointer {
+    position: absolute; width: 14px; height: 14px; rotate: 45deg;
+    background-color: var(--panel); border-color: var(--gold-dark);
+}
+.drop-down .dropdown-pointer { top: -7px; right: 13px; border-left-width: 1px; border-top-width: 1px; } /* under ☰ */
+.drop-up .dropdown-pointer { bottom: -7px; right: 10%; margin-right: -7px; border-right-width: 1px; border-bottom-width: 1px; } /* over More */
+
+/* ☰ menu: Daily, Graphs, Appearance, Settings in a row, then the profile with Save and Profiles. */
+.menu-window .menu-icons { flex-direction: column; margin: 0 0 10px 0; }
+.menu-window .top-icons { margin: 0; justify-content: space-between; }
+.menu-window .top-icon { width: 23.5%; height: 80px; margin: 0; padding: 0 2px; background-color: var(--panel-2); border-radius: 10px; }
+.menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text); white-space: normal; -unity-text-align: middle-center; }
+.menu-window .top-icon-badge { right: 4px; top: 4px; } /* inside the card: the scroll view clips past its edge */
+.menu-window .profile-box { flex-grow: 0; flex-direction: row; align-items: center; padding-top: 10px; border-top-width: 1px; border-color: var(--border); }
+.menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; height: auto; background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; }
 .menu-window .profile-caret { display: none; }
-.menu-window .profile-menu { display: flex; }
+.menu-window .profile-menu { display: flex; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.menu-window .profile-menu-btns .btn { margin: 0 0 0 6px; }
+
+/* More: a 3-column grid of tiles (BuildSidebar). */
+.more-sheet .nav-grid { justify-content: space-between; }
+.more-sheet .nav-tile { width: 32.5%; min-height: 84px; justify-content: center; margin-bottom: 6px; background-color: var(--panel-2); border-color: var(--border); border-radius: 10px; }
+.more-sheet .nav-tile:hover { border-color: var(--gold); }
+.more-sheet .nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
 
 .tabbar { display: none; }
 .portrait .tabbar {

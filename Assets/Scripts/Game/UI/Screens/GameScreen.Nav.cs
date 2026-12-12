@@ -39,26 +39,50 @@ namespace Rovlem.Unity.UI
             var art = icon != null ? Art.Sprite(icon, Art.Px1, label, "tab-icon") : Ui.Div("tab-icon", "more-icon");
             t.Add(art);
             t.Add(Ui.Text(label, "tab-label"));
-            t.RegisterCallback<ClickEvent>(e => { if (game != null) onClick(); });
+            t.RegisterCallback<ClickEvent>(e =>
+            {
+                if (game == null) return;
+                // The ☰ menu and More dropdowns leave the tab bar uncovered: another tab closes them.
+                menuWindow.Close();
+                if (key != MoreTab) moreSheet.Close();
+                onClick();
+            });
             tabs[key] = t;
             bar.Add(t);
             return art;
         }
 
-        /// <summary>The ☰ menu (portrait): <see cref="SetPortrait"/> moves the search, icons and profile box into it.</summary>
+        /// <summary>The ☰ menu (portrait): a dropdown hanging from the ☰ button. <see cref="SetPortrait"/> moves the
+        /// right-hand top icons, Appearance and the profile box into it.</summary>
         sealed class MenuWindow : Window
         {
-            public MenuWindow() : base("settings", "Menu", "menu-window") { }
+            public MenuWindow() : base("settings", "Menu", "menu-window") { Dropdown(this, "drop-down"); }
             public VisualElement Content { get { return Body; } }
             public override void Refresh() { }
         }
 
-        /// <summary>The Skills or More sheet (portrait): a grid of tiles, filled by <see cref="BuildSidebar"/>.</summary>
+        /// <summary>The Skills sheet (portrait, a centred window of tiles) or the More sheet (a dropdown rising from
+        /// its tab), filled by <see cref="BuildSidebar"/>.</summary>
         sealed class NavSheet : Window
         {
-            public NavSheet(string title, string cls) : base("settings", title, cls) { }
+            public NavSheet(string title, string cls, bool dropUp = false) : base("settings", title, cls)
+            {
+                if (dropUp) Dropdown(this, "drop-up");
+            }
             public VisualElement Content { get { return Body; } }
             public override void Refresh() { }
+        }
+
+        /// <summary>Turns a window into a dropdown anchored to its button (USS: no head, a pointer toward the button,
+        /// the top bar or tab bar left uncovered). <paramref name="dir"/> is "drop-down" (from the top bar) or "drop-up".</summary>
+        static void Dropdown(Window w, string dir)
+        {
+            w.Root.AddToClassList("dropdown-layer");
+            w.Root.AddToClassList(dir);
+            w.Card.AddToClassList("dropdown");
+            var pointer = Ui.Div("dropdown-pointer");
+            pointer.pickingMode = PickingMode.Ignore;
+            w.Card.Add(pointer);
         }
 
         string DefaultSelection()
@@ -125,8 +149,20 @@ namespace Rovlem.Unity.UI
             AddTile(moreGrid, moreSheet, AchievementsKey, null, "Achievements");
             AddTile(moreGrid, moreSheet, StatsKey, null, "Statistics");
             AddTile(moreGrid, moreSheet, WikiKey, null, "Wiki");
-            AddTile(moreGrid, moreSheet, AppearanceKey, null, "Appearance");
-            AddTile(moreGrid, moreSheet, SettingsKey, null, "Settings");
+            // Appearance and Settings are in the ☰ menu instead.
+            WindowTile(moreGrid, "food", "Food", () => foodWindow);
+            WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
+        }
+
+        /// <summary>A More tile that opens a window (Food, Gear) instead of a panel.</summary>
+        void WindowTile(VisualElement grid, string iconId, string label, System.Func<Window> window)
+        {
+            var tile = Ui.Div("nav-tile");
+            tile.Add(Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon"));
+            tile.Add(Ui.Text(label, "nav-label"));
+            tile.Add(Ui.Text("", "nav-level"));
+            tile.RegisterCallback<ClickEvent>(e => OpenOnly(window()));
+            grid.Add(tile);
         }
 
         static string KindTitle(SkillKind kind)
