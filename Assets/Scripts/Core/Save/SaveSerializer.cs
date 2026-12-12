@@ -109,7 +109,7 @@ namespace Rovlem.Save
             var poiSurveys = new Dictionary<string, object>();
             foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -407,6 +407,7 @@ namespace Rovlem.Save
                     }
                 var targets = Json.GetObject(map, "targets");
                 if (targets != null) foreach (var kv in targets) if (kv.Value is long) s.SurveyTargets[kv.Key] = Json.GetInt(targets, kv.Key);
+                s.MapAutoExplore = Json.GetBool(map, "auto");
                 var pois = Json.GetArray(map, "pois");
                 if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
                 var poiSurveys = Json.GetObject(map, "poiSurveys");
