@@ -429,6 +429,7 @@ static partial class Tests
                 string why;
                 if (n.Plot) // plots grow on their own and are harvested (Game.Farm.cs)
                 {
+                    ng.DevGive(n.Seed, 1);
                     ng.Tick(n.ActionSeconds + 1);
                     Check(ng.Harvest(sk.Id, n.Id, out why), "harvest " + n.Id + ": " + why);
                     Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");

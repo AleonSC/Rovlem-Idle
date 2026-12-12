@@ -15,6 +15,7 @@ static partial class Tests
             g.State.Skill("farming").Xp = XpTable.XpForLevel(10);
             g.State.Ranks["farming"] = 2;
             g.State.Upgrades["farming_worker2"] = 1;
+            foreach (var n in content.Skill("farming").Nodes) g.DevGive(n.Seed, 1000);
             return g;
         };
         var potato = content.Node("farming", "potato_patch");

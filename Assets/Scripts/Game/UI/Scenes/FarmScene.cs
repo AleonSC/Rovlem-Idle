@@ -221,12 +221,20 @@ namespace Rovlem.Unity.UI
             if (!Available) return;
             float dt = Time.unscaledDeltaTime;
             SyncPlots();
-            int ripe = 0;
+            int ripe = 0, empty = 0;
             double soonest = double.MaxValue;
             foreach (var p in plots)
             {
                 if (p.Hand != null) p.Hand.Tick(dt);
                 if (p.Hitting) { p.Sprite.Tick(dt); continue; }
+                bool bare = game.PlotNeedsSeed(p.Node); // nothing planted: no seed in the bank
+                p.Root.EnableInClassList("empty", bare);
+                if (bare)
+                {
+                    empty++;
+                    p.Sprite.Show(p.Grow, 0);
+                    continue;
+                }
                 if (game.PlotRipe(p.Node))
                 {
                     if (p.Hand == null) ripe++;
@@ -240,11 +248,13 @@ namespace Rovlem.Unity.UI
             }
             TickPlayer(dt);
             long left = soonest == double.MaxValue ? -1 : (long)Math.Ceiling(soonest);
-            if (new Stamp().Add(ripe).Add(left).Add(plots.Count).Changed(ref captionStamp))
+            if (new Stamp().Add(ripe).Add(left).Add(plots.Count).Add(empty).Changed(ref captionStamp))
             {
                 Ui.SetText(caption, plots.Count == 0 ? "No plots yet"
                     : ripe > 0 ? ripe + " ripe  ·  click to harvest"
                     : left >= 0 ? "Next harvest in " + Format.Duration(left)
+                    : empty == plots.Count ? "No seeds: monsters, pickpockets and bird nests drop them"
+                    : empty > 0 && left < 0 ? "Your farmhands are harvesting  ·  " + empty + " plot" + (empty == 1 ? "" : "s") + " need seeds"
                     : "Your farmhands are harvesting");
             }
         }

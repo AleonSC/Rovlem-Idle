@@ -80,7 +80,7 @@ namespace Rovlem.Unity.UI
                 : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
-                ? "Plots grow on their own, offline too, while you train anything else. Click a ripe plot to harvest it. Farmhands from the Shop each work a plot, from the far end in."
+                ? "Each plot is planted with its seed from your bank: seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Click a ripe plot to harvest it; it's replanted if you have another seed. Farmhands from the Shop each work a plot, from the far end in."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -432,7 +432,7 @@ namespace Rovlem.Unity.UI
                     body.Add(theft);
                 }
 
-                if (node.Inputs.Count > 0)
+                if (node.Inputs.Count > 0 || node.Seed != null)
                 {
                     // Needs box: a "Needs ▾" header (click to fold; closed by default, the choice is saved) over one line per input,
                     // "[icon] 1 × Raw Shrimp (79)"; names link to the wiki and the bank count goes green or red live.
@@ -472,9 +472,11 @@ namespace Rovlem.Unity.UI
                         }
                         needList.Add(pick);
                     }
-                    for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++)
+                    var needs1 = new List<ItemStack>();
+                    for (int k = node.Materials.Count > 0 ? 1 : 0; k < node.Inputs.Count; k++) needs1.Add(node.Inputs[k]);
+                    if (node.Seed != null) needs1.Add(new ItemStack(node.Seed, 1)); // a plot's seed: one per crop (Game.Farm.cs)
+                    foreach (var input in needs1)
                     {
-                        var input = node.Inputs[k];
                         var line = Ui.Div("row", "node-need");
                         line.Add(ItemIcon.Make(content.Item(input.ItemId), input.ItemId, "icon-small"));
                         line.Add(Ui.Text(input.Count + " ×", "node-need-count"));
@@ -596,7 +598,13 @@ namespace Rovlem.Unity.UI
                 }
 
                 RefreshMastery(ss, statsChanged);
+                RefreshHave();
+            }
 
+            /// <summary>Bank counts on the Needs lines (and the picked material chip), when they change.</summary>
+            void RefreshHave()
+            {
+                var game = panel.game;
                 if (haveLabels.Count > 0)
                 {
                     var picked = game.Material(Node);
@@ -636,21 +644,24 @@ namespace Rovlem.Unity.UI
                 masteryBar.Set(XpTable.ProgressToNext(ss.GetMasteryXp(Node.Id)));
             }
 
-            /// <summary>A farming plot (Game.Farm.cs): the timer fills as it grows; "RIPE", "FARMHAND" or the time left.</summary>
+            /// <summary>A farming plot (Game.Farm.cs): the timer fills as it grows; "RIPE", "FARMHAND", "NEEDS SEED" or the time left.</summary>
             void RefreshPlot(SkillState ss, bool statsChanged, bool locked)
             {
                 var game = panel.game;
                 bool ripe = !locked && game.PlotRipe(Node);
                 bool hand = !locked && game.FarmhandAt(Node) >= 0;
+                bool empty = !locked && game.PlotNeedsSeed(Node);
                 Root.EnableInClassList("locked", locked);
+                Root.EnableInClassList("short", empty);
                 Root.EnableInClassList("ripe", ripe && !hand);
                 Root.EnableInClassList("foreman", hand);
                 Ui.Show(lockText, locked);
                 timer.Set(locked ? 0 : game.PlotProgress01(Node));
-                long secs = locked ? -1 : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
+                long secs = locked ? -1 : empty ? -4 : hand ? -3 : ripe ? -2 : (long)Math.Ceiling(game.PlotSecondsLeft(Node));
                 if (new Stamp().Add(secs).Changed(ref statusStamp))
-                    Ui.SetText(status, secs == -1 ? "" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
+                    Ui.SetText(status, secs == -1 ? "" : secs == -4 ? "NEEDS SEED" : secs == -3 ? "FARMHAND" : secs == -2 ? "RIPE" : Format.Duration(secs));
                 RefreshMastery(ss, statsChanged);
+                RefreshHave();
             }
         }
     }
