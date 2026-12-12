@@ -535,6 +535,23 @@ def plant_clips(plant_id):
     return clips
 
 
+def survey_clips(node_id):
+    """Cartography: the land patch with its pennant fluttering; a survey kicks up dust and a scrap of map paper."""
+    ground, feat, _ = artgen.SURVEYS[node_id]
+    layer = node_layer(node_id)
+    clips = {"idle": [place(layer), place(layer, 0, 0)]}
+    d = ImageDraw.Draw(clips["idle"][1])  # the pennant's tip flicks
+    tip = (PIVOT[0] - BASE32[0] + 12, PIVOT[1] - BASE32[1] + 19)
+    d.point([tip], fill=hexc("#c8402e"))
+    hit = []
+    for i in range(4):
+        f = place(layer, 0, -1 if i == 0 else 0)
+        burst(f, PIVOT[0] - 6, PIVOT[1] - 6, i + 1, [shade(hexc(ground), 1.3), hexc("#e6d4a6"), hexc(feat)], n=8, speed=2.2, grav=0.6, size=1, seed=21)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
+
+
 # Farming plots (ContentDb.Farming): the colour of the crop that flies up on a harvest.
 FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patch": "#8cc05a", "wheat_field": "#e0b24a",
               "pumpkin_patch": "#e07a26", "moonmelon_patch": "#6a8ad0", "emberpepper_patch": "#d83a26",
@@ -714,6 +731,8 @@ def target_clips(skill, node_id):
         return plant_clips(node_id)
     if skill == "farming":
         return plot_clips(node_id)
+    if skill == "cartography":
+        return survey_clips(node_id)
     if skill == "sailing":
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
@@ -723,7 +742,9 @@ def target_clips(skill, node_id):
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
-SMITH_WORKPLACES = ["lockpicks", "tool_chest", "mine_cart", "iron_stove", "wheelbarrow"]
+SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
+# Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
+SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
@@ -733,7 +754,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship"])
+                  "craft_skiff", "craft_ship", "craft_raft"])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
@@ -743,7 +764,7 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
@@ -753,7 +774,11 @@ SCENE_NODES = {
     "foraging": list(PLANTS),
     "farming": list(FARM_CROPS),
     "sailing": list(VOYAGES),
-    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer"],
+    "cartography": list(artgen.SURVEYS),
+    "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
+                 "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
+                 "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
+                 "breakin_jeweller", "breakin_barracks", "breakin_estate", "heist_bank_vault", "heist_wizard_tower", "heist_royal_treasury"],
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
@@ -761,7 +786,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
-RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES})
+RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS})
 
 
 # ---------------------------------------------------------------- player
@@ -814,8 +839,17 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34}[tool]
         tx, ty = sx + ca * length, sy - sa * length
+        if tool == "survey":  # a leather spyglass with rings in the tier's metal
+            c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
+            c.line([(hx + ca * 0.10, hy - sa * 0.10), (tx, ty)], hexc("#8a5a32"), 0.06)
+            for k, w in ((-0.03, 0.10), (0.10, 0.09), (0.19, 0.08)):  # eyepiece, the joint, the far end
+                rx, ry = hx + ca * k, hy - sa * k
+                c.line([(rx - ca * 0.015, ry + sa * 0.015), (rx + ca * 0.015, ry - sa * 0.015)], steel, w)
+            c.circle(tx, ty, 0.02, hexc("#bfe6f2"))
+            c.circle(hx, hy, 0.03, skin)
+            return
         if tool == "sail":  # hauling a line up to the rigging; the tier's compass hangs at the belt
             c.line([(tx, ty), (0.98, 0.04)], hexc("#d9c79a"), 0.025)
             c.line([(tx, ty), (tx - 0.05, 0.90)], shade(hexc("#d9c79a"), 0.8), 0.02)  # the slack end
@@ -902,10 +936,11 @@ VERB_POSES = {
     "forage": (-40, -30, -18, -6, -24, -58, -44),  # reach in among the stems, then a low cut
     "sail": (20, 40, 60, 75, 45, 5, 15),             # reach up the line, then haul it down hand over hand
     "harvest": (-20, 10, 40, 70, 30, -25, -30),      # lift the hoe, then chop it into the bed
+    "survey": (-10, 5, 18, 26, 30, 4, -6),            # raise the spyglass to the eye, hold, lower it on the sighting
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1953,6 +1988,31 @@ def background_farming(w=128, h=48):
     return img
 
 
+def background_cartography(w=128, h=48):
+    """Open country seen from a rise: far blue peaks, rolling green hills, a road and a signpost."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#6a8ab0", "#7e9cc0", "#98b2cc", "#b4c6d2"])
+    tau = 2 * math.pi / w
+    for x in range(w):  # far peaks, snow on the tops
+        y = int(16 + 5 * abs(math.sin(x * tau * 3 + 0.4)) * -1 + 3 * math.sin(x * tau * 7))
+        d.line([(x, y + 5), (x, h)], fill=hexc("#7a88a0"))
+        d.point([(x, y + 5)], fill=hexc("#e8eef4"))
+    for x in range(w):  # rolling hills
+        y = int(27 + 3 * math.sin(x * tau * 2 + 1.3) + 1 * math.sin(x * tau * 5))
+        d.line([(x, y), (x, h)], fill=hexc("#5f8a44"))
+    for x in range(w):
+        y = int(33 + 2 * math.sin(x * tau * 3 + 2.1))
+        d.line([(x, y), (x, h)], fill=hexc("#6f9a4e"))
+    d.rectangle([0, h - 9, w, h], fill=hexc("#7a9a50"))  # the near grass the survey sites stand on
+    d.line([(0, h - 9), (w, h - 9)], fill=hexc("#8aac5c"))
+    for x in range(0, w, 6):
+        d.line([(x + 2, h - 6), (x + 2, h - 5)], fill=hexc("#5f8a44"))
+    for x in (40, 104):  # signposts
+        d.line([(x, h - 18), (x, h - 9)], fill=hexc("#6b4426"))
+        d.rectangle([x - 4, h - 17, x + 4, h - 15], fill=hexc("#a8784a"))
+    return img
+
+
 def background_sailing(w=128, h=48):
     """A harbour at sunset: open sea to the horizon, far sails, and the quay your own boat leaves from."""
     img = Image.new("RGBA", (w, h))
@@ -2119,7 +2179,7 @@ BACKGROUNDS = {
     "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
-    "sailing": background_sailing, "farming": background_farming,
+    "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
 }
 
 

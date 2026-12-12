@@ -385,12 +385,151 @@ def sail():
     return out
 
 
+def survey():
+    """A map unfolded with a papery crackle, then two quick pen scratches as the sighting is marked.
+    Own fixed seed, like carve()."""
+    r = np.random.default_rng(47)
+    sec = 0.42
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.16)
+    crackle = highpass(r.uniform(-1, 1, n), 1800) * env(n, 0.01, 0.06) * (r.uniform(0, 1, n) > 0.55)
+    out += at(lowpass(crackle, 7000) * 0.7, 0.0, sec)
+    for start in (0.22, 0.31):
+        n = int(SR * 0.06)
+        scratch = lowpass(highpass(r.uniform(-1, 1, n), 3000), 8000) * env(n, 0.004, 0.025)
+        out += at(scratch * 0.5, start, sec)
+    return out
+
+
+# ---- event stingers (each its own fixed seed, so adding them leaves the sounds above unchanged) ----
+
+def mastery():
+    """A node's mastery level: two quick steel bells, rising (softer and shorter than levelup)."""
+    sec = 0.6
+    out = np.zeros(int(SR * sec))
+    for i, s in enumerate((10, 17)):  # G D
+        out += at(bell(note(s), 0.45, 0.18, ((1, 1), (3.1, 0.25))), i * 0.08, sec) * 0.7
+    return out
+
+
+def quest():
+    """Quest complete: a plucked run up, then a held chord and a high ring."""
+    sec = 1.8
+    out = np.zeros(int(SR * sec))
+    for i, s in enumerate((-9, -5, -2, 3)):  # C E G C
+        out += at(pluck(note(s), 0.4, 0.15, 0.7), i * 0.1, sec) * 0.6
+    for s in (3, 7, 10, 15):
+        out += at(bell(note(s), 1.3, 0.55), 0.42, sec) * 0.4
+    out += at(bell(note(27), 1.0, 0.5) * 0.3, 0.5, sec)
+    return out
+
+
+def claim():
+    """Claiming a reward (daily task, rank): coins spill onto a soft chime."""
+    sec = 0.8
+    out = np.zeros(int(SR * sec))
+    for i, s in enumerate((14, 19, 17, 21)):
+        out += at(bell(note(s), 0.25, 0.08, ((1, 1), (3, 0.2))) * 0.6, i * 0.05, sec)
+    out += at(bell(note(10), 0.6, 0.3) * 0.5, 0.18, sec)
+    return out
+
+
+def area():
+    """A new area opens: a low horn swell and a fifth above it."""
+    sec = 1.2
+    n = int(SR * sec)
+    swell = np.sin(np.pi * np.arange(n) / n) ** 1.5
+    horn = sum(sine(note(-21) * k, sec) * a for k, a in ((1, 1), (2, 0.5), (3, 0.25), (4, 0.12))) * swell
+    fifth = sum(sine(note(-14) * k, sec) * a for k, a in ((1, 1), (2, 0.4))) * swell
+    return lowpass(horn * 0.6 + at(fifth[: int(SR * 0.9)] * 0.4, 0.3, sec), 1800)
+
+
+def deny():
+    """A refusal or a stopped action: two low, dull buzzes."""
+    sec = 0.32
+    out = np.zeros(int(SR * sec))
+    for i in range(2):
+        n = int(SR * 0.1)
+        tone = np.sign(np.sin(2 * np.pi * 150 * t(0.1))) * env(n, 0.004, 0.05)
+        out += at(lowpass(tone, 900) * 0.5, i * 0.14, sec)
+    return out
+
+
+def notify():
+    """A soft tick for info notices (new daily tasks, a quest step done)."""
+    sec = 0.3
+    return mix(bell(note(19), 0.25, 0.08, ((1, 1),)) * 0.6, at(bell(note(24), 0.2, 0.06, ((1, 1),)) * 0.4, 0.06, sec))
+
+
+def kill():
+    """A monster falls: a heavy thump and a dusty puff."""
+    r = np.random.default_rng(61)
+    sec = 0.5
+    n = int(SR * sec)
+    f = np.linspace(110, 40, n)
+    thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 0.12)
+    puff = lowpass(r.uniform(-1, 1, n), 1200) * env(n, 0.02, 0.15) * 0.5
+    return mix(thump, at(puff, 0.03, sec))
+
+
+def crit():
+    """A critical hit: the hit's thump, harder and brighter, with a metal ring on top."""
+    r = np.random.default_rng(62)
+    sec = 0.35
+    n = int(SR * sec)
+    f = np.linspace(220, 55, n)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.001, 0.08)
+    snap = lowpass(r.uniform(-1, 1, n), 5000) * env(n, 0.0005, 0.03)
+    ring = bell(1250, 0.3, 0.08, ((1, 1), (2.4, 0.5))) * 0.3
+    return mix(body, snap, ring)
+
+
+def equip():
+    """Putting gear on: a short metal clink and a leather rustle."""
+    r = np.random.default_rng(63)
+    sec = 0.3
+    n = int(SR * 0.12)
+    rustle = lowpass(highpass(r.uniform(-1, 1, n), 800), 3000) * env(n, 0.01, 0.04) * 0.4
+    return mix(at(rustle, 0, sec), at(bell(1700, 0.2, 0.05, ((1, 1), (2.7, 0.4))) * 0.5, 0.05, sec))
+
+
+def _whoosh(r, rising):
+    sec = 0.18
+    n = int(SR * sec)
+    x = r.uniform(-1, 1, n)
+    lo, hi = lowpass(x, 500), lowpass(x, 2400)
+    k = np.linspace(0, 1, n) if rising else np.linspace(1, 0, n)
+    return (lo * (1 - k) + hi * k) * np.sin(np.pi * np.arange(n) / n) ** 2 * 0.5
+
+
+def open_sfx():
+    """A window or popup opens: a short, rising whoosh."""
+    return _whoosh(np.random.default_rng(64), True)
+
+
+def close_sfx():
+    """A window or popup closes: the same whoosh, falling."""
+    return _whoosh(np.random.default_rng(65), False)
+
+
+def reaper():
+    """The reaper arrives: a low, slow bell with a dark undertone."""
+    sec = 1.6
+    n = int(SR * sec)
+    toll = bell(note(-26), 1.6, 0.8, ((1, 1), (2.0, 0.4), (2.76, 0.3)))
+    drone = lowpass(sine(note(-33), sec) + 0.5 * sine(note(-32), sec), 300) * env(n, 0.2, 0.6) * 0.5
+    return mix(toll, drone)
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest,
+    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
+    # Appended last so the shared rng the sounds above draw from is untouched by them.
+    "mastery": mastery, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
+    "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
 }
 
 

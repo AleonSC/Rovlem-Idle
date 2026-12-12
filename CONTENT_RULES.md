@@ -165,6 +165,14 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       plot skill is a plot, in a gathering skill, with no theft, forage or scene verb (`Validate()` checks). The
       skill's workers are its farmhands (they harvest the last plots); no foreman, overtime or dailies. Art: the ripe
       bed as `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py` `FARM_CROPS`).
+- [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
+      `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
+      you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks
+      go through `Ranks.NodeLock`, so the queue, foreman and dailies respect them. Art: a row in `TERRAINS` in
+      `art/cartography.py` (sprite and scene clips).
+- [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
+      tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
+      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
 - [ ] Art:

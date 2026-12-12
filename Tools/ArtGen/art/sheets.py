@@ -135,6 +135,8 @@ def ui_assets():
         img.save(os.path.join(d, name + ".png"))
     # Soft drop shadow, 9-sliced (24 px each side) behind floating panels (the away report): UI Toolkit has no
     # box-shadow. A rounded black rect blurred out; the middle is solid, the panel covers it.
+    from . import worldmap  # Cartography's world map and marker, painted from Core's WorldMap grid
+    worldmap.build_map(d)
     sh = Image.new("L", (96, 96), 0)
     ImageDraw.Draw(sh).rounded_rectangle((24, 24, 71, 71), radius=10, fill=170)
     sh = sh.filter(ImageFilter.GaussianBlur(9))

@@ -23,7 +23,8 @@ namespace Rovlem.Unity.UI
         readonly List<NodeGroup> groups = new List<NodeGroup>();
         readonly List<NodeCard> questCards = new List<NodeCard>();
         readonly VisualElement questSection;
-        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, else <see cref="WorkScene"/>.</summary>
+        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, <see cref="MapScene"/> for Cartography,
+        /// else <see cref="WorkScene"/>.</summary>
         readonly Panel scene;
         readonly bool sceneShown;
         readonly ForemanBar foreman;
@@ -33,11 +34,13 @@ namespace Rovlem.Unity.UI
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         readonly Carousel nodeScroll;
-        /// <summary>The header row: name and XP, then the rank bar and the About box. Folding those gives the XP bar room.</summary>
+        /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
+        readonly VisualElement nodeArea;
+        /// <summary>The header row: name and XP, then the About and Mastery icon buttons (their folds stay hidden).</summary>
         readonly VisualElement header;
-        /// <summary>The About fold: in the header in landscape, at the top of the node list in portrait.</summary>
+        /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
         readonly VisualElement about;
-        /// <summary>Portrait only (USS): icon buttons right of the name that open About and Mastery as popups.</summary>
+        /// <summary>Icon buttons right of the name that open About and Mastery as popups.</summary>
         readonly Button aboutBtn, masteryBtn;
         readonly VisualElement masteryIcon;
         int masteryIconRank = -1;
@@ -51,7 +54,7 @@ namespace Rovlem.Unity.UI
             this.toasts = toasts;
             var color = Theme.Skill(skill.Id);
 
-            // Header: badge, name and XP on the left; ranks and About beside them on the right.
+            // Header: badge, name and XP; About and Mastery icon buttons on the right open their folds in popups.
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
@@ -62,7 +65,7 @@ namespace Rovlem.Unity.UI
             levelText = Ui.Text("", "level-pill");
             row.Add(levelText);
             col.Add(row);
-            xpBar = new Bar("bar-xp");
+            xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
             xpText = Ui.Text("", "dim", "small");
@@ -120,6 +123,14 @@ namespace Rovlem.Unity.UI
                 sceneShown = farm.Available;
                 if (sceneShown) Root.Add(farm.Root);
                 scene = farm;
+            }
+            else if (skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt)
+            {
+                // Cartography: the world map in place of the work scene (expandable for this skill only).
+                var map = new MapScene(game, skill, toasts);
+                sceneShown = true;
+                Root.Add(map.Root);
+                scene = map;
             }
             else
             {
@@ -187,7 +198,10 @@ namespace Rovlem.Unity.UI
                 game.EquipmentChanged += RedrawTree;
                 game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
-            Root.Add(scroll);
+            nodeArea = Ui.Div("row", "node-area");
+            nodeArea.Add(scroll);
+            if (groups.Count > 0 || cards.Count > 0) nodeArea.Add(FoldAllStrip());
+            Root.Add(nodeArea);
 
             onCompleted = info =>
             {
@@ -196,6 +210,30 @@ namespace Rovlem.Unity.UI
                 if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
+        }
+
+        /// <summary>Two buttons right of the node list: unfold every group and card, or fold them all (saved like a
+        /// click on each).</summary>
+        VisualElement FoldAllStrip()
+        {
+            var strip = Ui.Div("fold-all-strip");
+            strip.Add(FoldAllButton(false, "chevron_down", "Unfold all"));
+            strip.Add(FoldAllButton(true, "chevron_up", "Fold all"));
+            return strip;
+        }
+
+        Button FoldAllButton(bool folded, string chevron, string hint)
+        {
+            var btn = Ui.Btn("", () =>
+            {
+                foreach (var g in groups) g.SetOpen(!folded);
+                foreach (var c in cards) c.SetFolded(folded);
+            }, "btn-ghost", "fold-all-btn");
+            // Two chevrons stacked: "all" rather than one card's fold.
+            btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
+            btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
+            HoverCard.Hint(btn, hint);
+            return btn;
         }
 
         /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
@@ -211,7 +249,7 @@ namespace Rovlem.Unity.UI
             return box;
         }
 
-        /// <summary>Portrait: shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
+        /// <summary>Shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
         /// back in their fold when the popup closes.</summary>
         static void Lend(VisualElement from, string title, VisualElement body)
         {
@@ -226,10 +264,10 @@ namespace Rovlem.Unity.UI
         }
 
         /// <summary>Portrait: the foreman and tea box scroll with the nodes (above them), so on a phone the list keeps
-        /// its room under the header and the scene; About and the ranks hide behind the header's icon buttons (USS).
-        /// Landscape puts them back above the list.</summary>
+        /// its room under the header and the scene. Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
+            scene.SetPortrait(portrait);
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);
@@ -239,7 +277,7 @@ namespace Rovlem.Unity.UI
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
                 // Landscape: foreman and tea sit above the list.
-                Root.Insert(Root.IndexOf(nodeScroll), el);
+                Root.Insert(Root.IndexOf(nodeArea), el);
             }
         }
 
@@ -351,6 +389,7 @@ namespace Rovlem.Unity.UI
             readonly Label info;
             readonly List<NodeCard> cards = new List<NodeCard>();
             readonly Game game;
+            readonly string foldKey;
             public NodeGroup(SkillPanel panel, NodeDef first)
             {
                 Name = first.Group;
@@ -372,10 +411,17 @@ namespace Rovlem.Unity.UI
                 Root.Add(head);
                 grid = Ui.Div("card-grid", "node-group-grid");
                 Root.Add(grid);
-                Ui.Fold(Root, head, "fold." + first.SkillId + "/" + Name);
+                foldKey = "fold." + first.SkillId + "/" + Name;
+                Ui.Fold(Root, head, foldKey);
             }
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
+
+            public void SetOpen(bool open)
+            {
+                Root.EnableInClassList("open", open);
+                Settings.SetOpen(foldKey, open);
+            }
 
             public void Refresh(SkillState ss, bool statsChanged)
             {
@@ -565,7 +611,7 @@ namespace Rovlem.Unity.UI
                     body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, ForageDef.Loot(node, 1), node.Forage != null ? lootInfos : null));
 
                 // Mastery bar with "Mastery 51 [tree]" centred on it.
-                masteryBar = new Bar("bar-mastery", "mastery-bar");
+                masteryBar = new Bar("bar-mastery", "mastery-bar").Ease();
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);
@@ -600,7 +646,7 @@ namespace Rovlem.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            void SetFolded(bool folded)
+            public void SetFolded(bool folded)
             {
                 ApplyFolded(folded);
                 Settings.SetOpen(foldKey, !folded);
@@ -632,8 +678,17 @@ namespace Rovlem.Unity.UI
                 // Level or rank only change with statsChanged: work the lock out then, not every frame.
                 if (statsChanged || !lockKnown)
                 {
+                    bool wasLocked = lockKnown && lockReason != null;
                     lockKnown = true;
                     lockReason = game.NodeLockReason(Node);
+                    // Just opened (a level-up, or a rank): the card glows and bounces once, so the new thing is seen.
+                    if (wasLocked && lockReason == null && !game.IsSimulating)
+                    {
+                        Root.AddToClassList("just-unlocked");
+                        Ui.Pulse(Root, "unlock-bounce", 0.18f);
+                        var r = Root;
+                        UiRoot.After(2.5f, () => r.RemoveFromClassList("just-unlocked"));
+                    }
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;

@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using Rovlem;
+using Rovlem.Save;
+
+static partial class Tests
+{
+    /// <summary>Run the current skill action for exactly one action's time.</summary>
+    static void OneAction(Game g, NodeDef n) { g.Tick(g.ActionSeconds(n)); }
+
+    static void CartographyMap()
+    {
+        int town = WorldMap.Tile(9, 11);
+        Check(WorldMap.At(town) == WorldMap.Town && WorldMap.Distance[town] == 0, "town is at distance 0");
+        Check(WorldMap.Distance[WorldMap.Tile(0, 0)] == WorldMap.Unreachable, "sea is unreachable on foot");
+        foreach (int z in WorldMap.TilesOf('Z')) Check(WorldMap.Distance[z] == WorldMap.Unreachable, "the tower isle is out at sea");
+        // Every terrain on the map has exactly one survey node, and every survey node has land to chart.
+        var seen = new HashSet<char>();
+        for (int i = 0; i < WorldMap.Tiles; i++)
+            if (WorldMap.Chartable(i) && seen.Add(WorldMap.At(i)))
+                Check(Cartography.NodeFor(content, WorldMap.At(i)) != null, "survey node for terrain " + WorldMap.At(i));
+        foreach (var n in content.Skill(Cartography.SkillId).Nodes)
+            Check(n.Survey != null && WorldMap.TilesOf(n.Survey.Terrain).Count > 0, n.Id + " has land to chart");
+
+        var g = NewGame();
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        int t = g.SurveyTarget(grass);
+        Check(t != Cartography.NoTile && Cartography.InReach(content, g.State, t), "grassland next to town is in reach");
+        Check(WorldMap.Distance[t] == 1, "the first target is next to town: " + t);
+        Check(!Cartography.InReach(content, g.State, WorldMap.Tile(5, 1)), "far grassland isn't in reach yet");
+        Check(g.CanStartSkill(Cartography.SkillId, "survey_marsh") != null, "the marsh is out of reach at the start");
+        // Picking a target: only a tile of the node's terrain that's in reach.
+        int other = Cartography.NoTile;
+        foreach (int x in WorldMap.TilesOf('G')) if (x != t && Cartography.InReach(content, g.State, x)) { other = x; break; }
+        Check(other != Cartography.NoTile && g.SetSurveyTarget("survey_grassland", other) && g.SurveyTarget(grass) == other, "pick another tile in reach");
+        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Tile(5, 1)), "can't pick a tile out of reach");
+        Check(!g.SetSurveyTarget("survey_grassland", WorldMap.Tile(11, 11)), "can't pick another terrain's tile");
+        Check(!g.SetSurveyTarget("survey_grassland", -1) && !g.SetSurveyTarget("tree_normal", other), "bad tile or node");
+    }
+
+    static void CartographyCharting()
+    {
+        var g = NewGame();
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        int t = g.SurveyTarget(grass);
+        var done = new List<ActionCompletedInfo>();
+        g.ActionCompleted += i => done.Add(i);
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start grassland: " + why);
+        for (int i = 0; i < Cartography.SurveysPerTile - 1; i++) OneAction(g, grass);
+        Check(!Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == Cartography.SurveysPerTile - 1, "surveys count up on the target");
+        Check(done.Count == Cartography.SurveysPerTile - 1 && done[0].SurveyedTile == t && !done[0].Charted, "each action surveys the target");
+        OneAction(g, grass);
+        Check(Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == 0, "the last survey charts it");
+        Check(done[done.Count - 1].Charted && g.State.Stats.Get(Stat.TilesCharted) == 1, "charted: event and stat");
+        Check(g.SurveyTarget(grass) != t, "moves on to the next tile");
+        // Charting opens the land around it.
+        foreach (int n in WorldMap.Neighbours(t))
+            if (WorldMap.Chartable(n) && !Cartography.Charted(g.State, n) && Cartography.CanReach(g.State, Cartography.NodeFor(content, WorldMap.At(n)).Survey))
+                Check(Cartography.InReach(content, g.State, n), "neighbour " + n + " now in reach");
+
+        // Finds are fixed per tile: the same for everyone.
+        Drop a, b;
+        Check(Cartography.Find(t, out a) == Cartography.Find(t, out b) && a.ItemId == b.ItemId, "finds are fixed per tile");
+
+        // Chart everything: the node keeps training (patrolling), with nothing left to chart.
+        g.DevChartMap();
+        Check(g.SurveyTarget(grass) == Cartography.NoTile && g.CanStartSkill(Cartography.SkillId, grass.Id) == null, "patrol charted land");
+        double xp = g.State.Skill(Cartography.SkillId).Xp;
+        OneAction(g, grass);
+        Check(g.State.Skill(Cartography.SkillId).Xp > xp && done[done.Count - 1].SurveyedTile == Cartography.NoTile, "patrolling still trains");
+        Check(Cartography.ChartedTotal(g.State) == Cartography.ChartableTotal(), "whole map charted");
+    }
+
+    static void CartographyLocks()
+    {
+        var g = NewGame(1, false);
+        g.DevChartMap();
+        g.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        string lake = g.CanStartSkill(Cartography.SkillId, "survey_lake");
+        Check(lake != null && lake.Contains("Surveyor"), "the lake needs the Surveyor rank (a raft): " + lake);
+        Check(content.Skill(Cartography.SkillId).Ranks[Ranks.Practitioner].WorkplaceId == "raft", "Surveyor's workplace is the raft");
+        g.State.Ranks[Cartography.SkillId] = Ranks.Master;
+        Check(g.CanStartSkill(Cartography.SkillId, "survey_lake") == null, "with the rank, the lake opens");
+        string isle = g.CanStartSkill(Cartography.SkillId, "survey_tower_isle");
+        Check(isle != null && isle.Contains("ship"), "the tower isle needs a ship: " + isle);
+        g.State.Ranks["sailing"] = Ranks.Master;
+        Check(g.CanStartSkill(Cartography.SkillId, "survey_tower_isle") == null, "a Captain reaches it");
+        // By sea, the isle is in reach without charted land next to it.
+        var h = NewGame();
+        h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        Check(h.CanStartSkill(Cartography.SkillId, "survey_tower_isle") == null, "a ship reaches the isle from the start");
+        Check(Cartography.InReach(content, h.State, WorldMap.TilesOf('Z')[0]), "isle tile in reach by sea");
+        // Foremen and dailies use the same lock (Ranks.NodeLock).
+        Check(Ranks.NodeLock(content, h.State, content.Node(Cartography.SkillId, "survey_marsh")) != null, "NodeLock has the map lock");
+    }
+
+    static void CartographySaveOffline()
+    {
+        var g = NewGame();
+        g.DevChartMap();
+        var s = g.State;
+        int some = WorldMap.TilesOf('G')[3];
+        s.MapCharted.Remove(some);
+        s.MapSurveys[some] = 2;
+        s.SurveyTargets["survey_grassland"] = some;
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.MapCharted.SetEquals(s.MapCharted), "charted tiles saved");
+        Check(back.MapSurveys.Count == 1 && back.MapSurveys[some] == 2, "surveys saved");
+        Check(back.SurveyTargets["survey_grassland"] == some, "targets saved");
+        var old = SaveSerializer.FromJson(SaveSerializer.ToJson(NewGame().State).Replace("\"map\"", "\"_gone\""));
+        Check(old.MapCharted.Count == 0 && old.MapSurveys.Count == 0, "a save without the map starts at town");
+
+        // One big offline tick charts the same as many small live ones.
+        Func<bool, GameState> run = big =>
+        {
+            var x = NewGame(3);
+            string why;
+            x.StartSkill(Cartography.SkillId, "survey_grassland", out why);
+            if (big) OfflineProgress.Apply(x, 600);
+            else for (int i = 0; i < 600 * 8; i++) x.Tick(0.125);
+            return x.State;
+        };
+        var a = run(true);
+        var b = run(false);
+        Check(a.MapCharted.Count > 5 && a.MapCharted.SetEquals(b.MapCharted), "offline charts like live: " + a.MapCharted.Count + " vs " + b.MapCharted.Count);
+    }
+
+    static void CartographyPois()
+    {
+        Check(content.PoiList.Count >= 10, "points of interest on the map: " + content.PoiList.Count);
+        var barn = content.Poi("poi_old_barn");
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        Check(barn != null && WorldMap.At(barn.Tile) == 'G' && content.PoiAt(barn.Tile) == barn, "the old barn is on grassland");
+
+        var g = NewGame();
+        var s = g.State;
+        Check(!Cartography.PoiFound(s, barn) && !g.SetSurveyTarget(grass.Id, barn.Tile), "unfound until its tile is charted");
+        s.MapCharted.Add(barn.Tile);
+        Check(Cartography.PoiFound(s, barn) && Cartography.PoiLock(content, s, barn).Contains("level " + barn.Level), "found, but needs its level");
+        Check(!g.SetSurveyTarget(grass.Id, barn.Tile), "can't target it under its level");
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(barn.Level);
+        Check(Cartography.PoiOpen(content, s, barn), "open at its level");
+        Check(g.SurveyTarget(grass) != barn.Tile, "charting comes first by default");
+        Check(g.SetSurveyTarget(grass.Id, barn.Tile) && g.SurveyTarget(grass) == barn.Tile, "pick it to explore it");
+
+        var done = new List<ActionCompletedInfo>();
+        g.ActionCompleted += i => done.Add(i);
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start: " + why);
+        long coins = s.Bank.Count(ItemIds.Coins);
+        for (int i = 0; i < Cartography.PoiSurveys - 1; i++) OneAction(g, grass);
+        Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys - 1, "progress saved");
+        double xp = s.Skill(Cartography.SkillId).Xp;
+        OneAction(g, grass);
+        var last = done[done.Count - 1];
+        Check(last.PoiExplored && Cartography.PoiExplored(s, barn) && Cartography.PoiProgress(s, barn) == 0, "the last survey explores it");
+        Check(s.Skill(Cartography.SkillId).Xp >= xp + barn.Xp + grass.Xp - 0.01, "bonus XP");
+        Check(s.Bank.Count(ItemIds.Coins) >= coins + 250 && s.Bank.Count("wheat_seed") >= 5, "its reward");
+        Check(s.Stats.Get(Stat.PoisExplored) == 1, "stat");
+        Check(g.SurveyTarget(grass) != barn.Tile && !g.SetSurveyTarget(grass.Id, barn.Tile), "explored once only");
+        back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.PoisExplored.Contains("poi_old_barn") && back.PoiProgress.Count == 0, "explored saved");
+
+        // With nothing left to chart, the node explores open sites on its land before patrolling.
+        var h = NewGame();
+        h.DevChartMap();
+        h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        var tomb = content.Poi("poi_barrow");
+        Check(WorldMap.At(tomb.Tile) == 'G' && h.SurveyTarget(grass) == barn.Tile, "auto-explores the first open site");
+        h.State.PoisExplored.Add(barn.Id);
+        Check(h.SurveyTarget(grass) == tomb.Tile, "then the next");
+        h.State.PoisExplored.Add(tomb.Id);
+        Check(h.SurveyTarget(grass) == Cartography.NoTile, "then patrols");
+    }
+}

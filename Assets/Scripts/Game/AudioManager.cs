@@ -104,6 +104,17 @@ namespace Rovlem.Unity
                 game.UpgradeBought -= OnBought;
                 game.AchievementUnlocked -= OnAchievement;
                 game.FoodEaten -= OnEat;
+                game.MasteryLevelUp -= OnMastery;
+                game.QuestCompleted -= OnQuest;
+                game.QuestStepDone -= OnQuestStep;
+                game.RankClaimed -= OnRank;
+                game.AreaOpened -= OnArea;
+                game.ActionChanged -= OnStopped;
+                game.DailyRolled -= OnDailyRolled;
+                game.DailyTaskDone -= OnDailyDone;
+                game.MonsterKilled -= OnKill;
+                game.EquipmentChanged -= OnEquip;
+                game.ReaperCame -= OnReaper;
                 game.State.Bank.Changed -= OnBank;
             }
             game = g;
@@ -118,6 +129,17 @@ namespace Rovlem.Unity
                 game.UpgradeBought += OnBought;
                 game.AchievementUnlocked += OnAchievement;
                 game.FoodEaten += OnEat;
+                game.MasteryLevelUp += OnMastery;
+                game.QuestCompleted += OnQuest;
+                game.QuestStepDone += OnQuestStep;
+                game.RankClaimed += OnRank;
+                game.AreaOpened += OnArea;
+                game.ActionChanged += OnStopped;
+                game.DailyRolled += OnDailyRolled;
+                game.DailyTaskDone += OnDailyDone;
+                game.MonsterKilled += OnKill;
+                game.EquipmentChanged += OnEquip;
+                game.ReaperCame += OnReaper;
                 game.State.Bank.Changed += OnBank;
             }
         }
@@ -144,6 +166,7 @@ namespace Rovlem.Unity
         void OnHit(CombatHitInfo h)
         {
             if (Quiet) return;
+            if (h.Hit && h.Crit) { Play("crit", 0.8f, 0.05f); return; }
             Play(h.Hit ? "hit" : "miss", h.ByPlayer ? 0.7f : 0.5f, 0.1f);
         }
 
@@ -156,7 +179,31 @@ namespace Rovlem.Unity
         /// <summary>Food or tea: FoodEaten fires for both (tea restores Stature, never HP).</summary>
         void OnEat(ItemDef food) { if (!Quiet) Play(food.Stature > 0 ? "drink" : "eat", 0.7f); }
 
+        void OnMastery(string skillId, string nodeId, int level) { if (!Quiet && Mastery.WorthAnnouncing(level)) Play("mastery", 0.7f); }
+        void OnQuest(QuestDef q) { if (!Quiet) Play("quest"); }
+        /// <summary>Same steps as the toast: idle ones (node, boss) that aren't the last.</summary>
+        void OnQuestStep(QuestDef q, QuestStep step)
+        {
+            if (Quiet || Quests.IsDone(game.State, q.Id)) return;
+            if (step.Kind == QuestStepKind.Node || step.Kind == QuestStepKind.Boss) Play("notify", 0.7f);
+        }
+        void OnRank(string skillId, RankDef rank) { if (!Quiet) Play("claim"); }
+        void OnArea(AreaDef area) { if (!Quiet) Play("area", 0.8f); }
+        /// <summary>An action stopped with a reason (out of inputs, ammo, food...).</summary>
+        void OnStopped(string stopReason) { if (!Quiet && stopReason != null) Play("deny", 0.6f); }
+        void OnDailyRolled() { if (!Quiet) Play("notify", 0.7f); }
+        void OnDailyDone(DailyTask t) { if (!Quiet) Play("notify", 0.7f); }
+        void OnKill(string monsterId) { if (!Quiet) Play("kill", 0.7f, 0.08f); }
+        void OnEquip() { if (!Quiet) Play("equip", 0.6f, 0.08f); }
+        void OnReaper(ReaperVisit visit) { if (!Quiet) Play("reaper", 0.8f, 0f); }
+
         // ---------------- playback ----------------
+
+        /// <summary>Play a UI sound if the audio is up (windows opening, claims). Same rate limit and mute as events.</summary>
+        public static void Sfx(string name, float volume = 1f)
+        {
+            if (Instance != null) Instance.Play(name, volume);
+        }
 
         /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
         public void Play(string name, float volume = 1f, float pitchJitter = 0.03f)

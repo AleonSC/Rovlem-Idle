@@ -204,6 +204,11 @@ namespace Rovlem
         public QuestDef Quest(string id) { QuestDef v; return id != null && quests.TryGetValue(id, out v) ? v : null; }
 
         /// <summary>People who speak in quests.</summary>
+        /// <summary>Cartography points of interest (PoiDef), one per tile at most.</summary>
+        public readonly List<PoiDef> PoiList = new List<PoiDef>();
+        public PoiDef Poi(string id) { foreach (var p in PoiList) if (p.Id == id) return p; return null; }
+        public PoiDef PoiAt(int tile) { foreach (var p in PoiList) if (p.Tile == tile) return p; return null; }
+
         public readonly List<NpcDef> NpcList = new List<NpcDef>();
         readonly Dictionary<string, NpcDef> npcs = new Dictionary<string, NpcDef>();
         public NpcDef AddNpc(NpcDef n) { npcs[n.Id] = n; NpcList.Add(n); return n; }
@@ -385,8 +390,12 @@ namespace Rovlem
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
                     need(n.Outputs.Count > 0, n.Id + ": node gives nothing");
                     if (n.LevelRequired == 1) startable = true;
+                    bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
-                    else need(n.Inputs.Count == 0, n.Id + ": only processing nodes take inputs");
+                    else if (chest) need(n.Inputs.Count == 1 && n.Inputs[0].Count == 1, n.Id + ": a chest takes one lockpick per attempt (one input of 1)");
+                    else need(n.Inputs.Count == 0, n.Id + ": only processing nodes and chests take inputs");
+                    // Thieving nodes sit under their kind's header (Pickpockets, Chests, Break-ins, Heists).
+                    if (n.Theft != null) need(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + ": a theft node's Group is its kind's (TheftDef.Group: " + TheftDef.Group(n.Theft.Kind) + ")");
                     if (n.Forage != null)
                         need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
                             n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
@@ -427,6 +436,39 @@ namespace Rovlem
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                     if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                 }
+            // Cartography: one survey node per terrain on the world map, and nothing else surveys (Cartography.cs).
+            var terrains = new HashSet<char>();
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Survey == null) continue;
+                    need(s.Id == Cartography.SkillId && s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && !n.Plot,
+                        n.Id + ": survey nodes are plain gathering nodes of the " + Cartography.SkillId + " skill");
+                    need(terrains.Add(n.Survey.Terrain) && WorldMap.TilesOf(n.Survey.Terrain).Count > 0,
+                        n.Id + ": a survey node needs its own terrain letter that is on WorldMap");
+                    var sv = n.Survey;
+                    var reach = sv.NeedsSkill == null ? null : Skill(sv.NeedsSkill);
+                    need(sv.NeedsSkill == null || reach != null && sv.NeedsRank > 0 && sv.NeedsRank < reach.Ranks.Count && !string.IsNullOrEmpty(sv.NeedsWhat),
+                        n.Id + ": NeedsSkill must name a skill with that rank, and NeedsWhat what it takes");
+                    bool byFoot = false;
+                    foreach (int t in WorldMap.TilesOf(sv.Terrain)) if (WorldMap.Distance[t] != WorldMap.Unreachable) byFoot = true;
+                    need(byFoot || sv.NeedsSkill != null, n.Id + ": land you can't walk to needs NeedsSkill (how you get there)");
+                }
+            var poiIds = new HashSet<string>();
+            var poiTiles = new HashSet<int>();
+            foreach (var p in PoiList)
+            {
+                var node = WorldMap.InRange(p.Tile) && WorldMap.Chartable(p.Tile) ? Cartography.NodeFor(this, WorldMap.At(p.Tile)) : null;
+                need(!string.IsNullOrEmpty(p.Id) && poiIds.Add(p.Id) && poiTiles.Add(p.Tile), "point of interest " + p.Id + ": needs a unique id and tile");
+                need(node != null, p.Id + ": a point of interest sits on chartable land");
+                need(node == null || p.Level >= node.LevelRequired && p.Level <= 99, p.Id + ": Level must be at least its terrain node's");
+                need(!string.IsNullOrEmpty(p.Name) && !string.IsNullOrEmpty(p.Verb) && !string.IsNullOrEmpty(p.Description) && p.Xp > 0 && p.Reward.Count > 0,
+                    p.Id + ": needs Name, Verb, Description, Xp and a reward");
+                foreach (var d in p.Reward) CheckDrop(need, p.Id, d);
+            }
+            if (Skill(Cartography.SkillId) != null)
+                for (int i = 0; i < WorldMap.Tiles; i++)
+                    need(!WorldMap.Chartable(i) || terrains.Contains(WorldMap.At(i)), "WorldMap terrain '" + WorldMap.At(i) + "' has no survey node");
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                     if (n.RequiresQuest != null)

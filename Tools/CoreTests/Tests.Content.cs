@@ -227,6 +227,17 @@ static partial class Tests
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
+        // Cartography's map scene (MapScene.cs): the world map, 10 px a tile of WorldMap (art/worldmap.py), and the marker.
+        if (content.Skill(Cartography.SkillId) != null)
+        {
+            foreach (var id in new[] { "Ui/world_map", "Ui/map_marker", "Ui/map_poi", "Ui/map_poi_done" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
+            if (File.Exists(art + "Ui/world_map.png"))
+            {
+                var png = File.ReadAllBytes(art + "Ui/world_map.png");
+                int pw = png[16] << 24 | png[17] << 16 | png[18] << 8 | png[19], ph = png[20] << 24 | png[21] << 16 | png[22] << 8 | png[23];
+                Check(pw == WorldMap.Cols * 10 && ph == WorldMap.Rows * 10, "world map is 10 px a tile of WorldMap: " + pw + "x" + ph);
+            }
+        }
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
 
@@ -424,6 +435,7 @@ static partial class Tests
                 ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
+                if (n.Survey != null) ng.DevChartMap(); // Cartography: its terrain must be in reach (or patrolled)
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 ng.DevGive("shrimp", 100);
                 ng.SetFood("shrimp");

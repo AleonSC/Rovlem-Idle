@@ -47,6 +47,7 @@ OUTFITS = {
     "smithing": ("#5a4a3e", "#d0663c", "cap"), "cooking": ("#ece8dc", "#d99a3f", "toque"),
     "crafting": ("#5fb0a0", "#8a6a4a", "cap"), "fletching": ("#5a7a4a", "#b89a5a", "hood"),
     "inscription": ("#6f86d6", "#e6dcc4", "hood"), "farming": ("#4a6a9a", "#e0c070", "cap"),
+    "cartography": ("#6a5a3e", "#8a9bb0", "tricorn"),
 }
 
 def skill_gloves(col, trim, emblem):
@@ -94,6 +95,9 @@ def skill_gloves(col, trim, emblem):
             c.line([(0.47, 0.64), (0.47, 0.54)], e, 0.025)
             c.ellipse(0.40, 0.50, 0.47, 0.56, e)
             c.ellipse(0.47, 0.49, 0.54, 0.55, e)
+        elif emblem == "compass":  # a needle, north half red
+            c.poly([(0.47, 0.49), (0.50, 0.57), (0.44, 0.57)], hexc("#c8402e"))
+            c.poly([(0.47, 0.65), (0.50, 0.57), (0.44, 0.57)], e)
         elif emblem == "feather":
             c.line([(0.42, 0.63), (0.52, 0.50)], e, 0.03)
         else:  # quill: a nib

@@ -36,7 +36,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Rovlem.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` and `FarmScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`) and `AchievementFx`. `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Rovlem.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` and `FarmScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx` and `LootFlight` (rare finds fly to the Bank or Pets entry). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `RovlemTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `WebGLBuild` (browser build for CI). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -211,8 +211,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby;
     Crafting 20-80) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Lockpicks, Tool Chest (bronze), Mine Cart, Iron
-    Stove (iron).
+    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
+    Stove, Wheelbarrow, Crowbar (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns and Elder Drakes, so late totems don't send you back to Chickens.
@@ -226,6 +226,22 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
   (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
+- **Cartography** (gathering, `ContentDb.CartographySkill`, `Core/Skills/Cartography.cs`, `Core/Game.Cartography.cs`):
+  chart the world map (`WorldMap`: a 20x15 grid of terrain letters, town in the south). One survey node per terrain
+  (`NodeDef.Survey`): Grassland (1), Farmland (5), Kingswood (10), River Valley (15), Copper Hills (20), Hollow Marsh (25),
+  Troll Hills (30), Old-Growth Pines (35), Mirror Lake (40), Sunken Coast (45), Lake Isle (50), Starfall Crater (60),
+  Whitepeaks (70), Tower Isle (85). Each action surveys the node's target tile (the player's pick, `Game.SetSurveyTarget`,
+  else the nearest in reach); 3 surveys chart it (`State.MapCharted`, saved as "map") and open the tiles around it.
+  Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
+  is locked (`Ranks.NodeLock`); with everything charted it still trains (patrol). Career: Wanderer, Surveyor (40, a
+  Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
+  head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
+  Gloves (25% chance a survey counts twice).
+  **Points of interest** (`PoiDef`, `GameContent.PoiList`, 14 in `CartographySkill`): a site on one tile, found when
+  the tile is charted. At its level, that terrain's node explores it (3 surveys, `State.PoiProgress`) for a one-time
+  reward and bonus XP (10 of the node's surveys); then it's in `State.PoisExplored`. The player picks it on the map
+  (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
+  (`Game/UI/Scenes`), art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): plots (`NodeDef.Plot`). You plant each with its
   seed (`NodeDef.Seed`, e.g. Potato Seed) from the bank: `Game.Plant` (the card's Plant button or a click on the empty
   plot; a click on the farm scene's field harvests and plants all). An empty plot says EMPTY, or NEEDS SEED without one. **Seeds are loot**: monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets
@@ -276,9 +292,15 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
-- **Thieving**: pickpocket NPCs: Farmer (1), Fisherman (10), Guard (20), Merchant (35), Noble (50), Knight (65),
-  Archmage (80), Royal Treasurer (90). Ranks: Cutpurse (to Merchant), Thief (level 40 + Lockpicks: Noble and up),
-  Gang Boss (level 60 + the guild fee: hires pickpockets). Tuned so that at 100% success each mark earns about twice the best gathering
+- **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
+  **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
+  **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
+  hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
+  Guardhouse Chest), **Thief** (level 40 + a smithed Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
+  Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60 + the guild fee, `Rank = Master`: Bank Vault,
+  Archmage's Tower, Royal Treasury; Knight, Archmage, Royal Treasurer; Barracks Armoury, Noble Estate; Knight's
+  Footlocker, Royal Strongbox; hires pickpockets). Lockpicks (`ContentDb.Lockpicks`) are smithed five from a bar, one tier
+  per metal (bronze keeps the old id `lockpicks`, which was the Thief workplace before the Crowbar). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
   50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
   e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
@@ -323,7 +345,8 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
-  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill:
+  top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
+  (tools, know-how, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
     worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).

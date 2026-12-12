@@ -122,41 +122,100 @@ namespace Rovlem
                 new { Id = "henhouse", Junk = 0.30 } })
                 foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
 
-            // ---- Thieving: pickpocket NPCs. Fails knock your Stature down (teas restore it) and stun. ----
-            // The coin skill: at 100% success each mark earns about twice the best gathering node of its level
+            // ---- Thieving: pickpockets, chests, break-ins and heists. Fails knock your Stature down (teas restore it) and stun. ----
+            // The coin skill: at 100% success each pickpocket earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
-            thieving.About = "Pickpocket townsfolk for coins and loot. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Higher level and mastery mean better odds.";
+            thieving.About = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Higher level and mastery mean better odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
+            // Four kinds of job (TheftKind), each under its own header. Cutpurse (1-39): pickpockets and chests;
+            // Thief (40-59): break-ins too; Gang Boss (60+, Rank = Master): heists and the top job of every kind.
+            // A chest uses up a lockpick (Smithing, one tier per metal) per attempt, caught or not, and pays in items.
+            // A break-in takes longer and hits harder: materials and gems. A heist is a long job with the biggest
+            // hits, for the biggest payout. XP per second follows the marks' curve (about 2.4 + 0.12 per level).
+            var gangBoss = Ranks.Master;
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
                 new Drop("bird_nest", 1, 1, 0.01), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
                 new Drop("cabbage_seed", 1, 1, 0.03));
+            Chest(thieving, "chest_farmhouse", "Farmhouse Chest", 5, 3.0, 9, 3, 12, 3, "lockpicks", Coins(3, 7),
+                new Drop("bread", 1, 2, 0.30), new Drop("potato_seed", 1, 3, 0.20), new Drop("onion_seed", 1, 3, 0.10),
+                new Drop("cabbage_seed", 1, 2, 0.05), new Drop("bird_nest", 1, 1, 0.02));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 6),
                 new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
+            Chest(thieving, "chest_tackle_box", "Tackle Box", 15, 3.0, 13, 5, 22, 3, "lockpicks", Coins(3, 8),
+                new Drop("raw_perch", 2, 4, 0.30), new Drop("feather", 5, 12, 0.25), new Drop("raw_trout", 1, 3, 0.15),
+                new Drop("bird_nest", 1, 1, 0.02));
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 9),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
                 new Drop("bar_steel", 1, 1, 0.02), new Drop("wheat_seed", 1, 2, 0.08));
+            Chest(thieving, "chest_guardhouse", "Guardhouse Chest", 28, 3.5, 20, 7, 35, 4, "lockpick_iron", Coins(5, 12),
+                new Drop("bread", 2, 3, 0.25), new Drop("bar_iron", 1, 3, 0.20), new Drop("wheat_seed", 1, 3, 0.10),
+                new Drop("bar_steel", 1, 2, 0.06), new Drop("amethyst", 1, 1, 0.03));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(5, 15),
                 new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
                 new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06));
+            Job(thieving, TheftKind.BreakIn, "breakin_townhouse", "Townhouse", 40, 8.0, 58, 15, 60, 5, Coins(30, 60),
+                new Drop("cloth", 2, 4, 0.30), new Drop("thread", 3, 6, 0.25), new Drop("bar_steel", 1, 2, 0.12),
+                new Drop("pumpkin_seed", 1, 3, 0.08), new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01));
+            Mark(thieving, "npc_courier", "Courier", 43, 3.5, 26, 9, 45, 4, Coins(10, 26),
+                new Drop("bread", 1, 2, 0.25), new Drop("cloth", 1, 2, 0.15), new Drop("pumpkin_seed", 1, 2, 0.06),
+                new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.008));
+            Chest(thieving, "chest_strongbox", "Merchant's Strongbox", 45, 4.0, 31, 10, 50, 4, "lockpick_steel", Coins(10, 24),
+                new Drop("bar_iron", 2, 4, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("pumpkin_seed", 1, 3, 0.10),
+                new Drop("sapphire", 1, 1, 0.08), new Drop("gold_ring", 1, 1, 0.02));
+            Job(thieving, TheftKind.BreakIn, "breakin_warehouse", "Warehouse", 47, 9.0, 72, 18, 75, 5, Coins(30, 60),
+                new Drop("coal", 5, 10, 0.35), new Drop("ore_iron", 4, 8, 0.30), new Drop("log_willow", 4, 8, 0.25),
+                new Drop("cloth", 2, 5, 0.15), new Drop("bar_duskite", 1, 1, 0.03));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(8, 20),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05));
+            Chest(thieving, "chest_noble_coffer", "Noble's Coffer", 54, 4.0, 36, 12, 62, 5, "lockpick_steel", Coins(14, 30),
+                new Drop("bar_steel", 1, 3, 0.15), new Drop("sapphire", 1, 1, 0.10), new Drop("moonmelon_seed", 1, 2, 0.08),
+                new Drop("emerald", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.03));
+            Job(thieving, TheftKind.BreakIn, "breakin_jeweller", "Jeweller's Shop", 55, 10.0, 90, 22, 90, 6, Coins(20, 45),
+                new Drop("amethyst", 1, 3, 0.30), new Drop("sapphire", 1, 2, 0.15), new Drop("emerald", 1, 1, 0.06),
+                new Drop("gold_ring", 1, 1, 0.05), new Drop("ruby", 1, 1, 0.01));
+            Mark(thieving, "npc_banker", "Banker", 57, 4.0, 37, 14, 70, 5, Coins(15, 35),
+                new Drop("bread", 2, 3, 0.25), new Drop("sapphire", 1, 1, 0.06), new Drop("moonmelon_seed", 1, 2, 0.05),
+                new Drop("gold_ring", 1, 1, 0.02));
+            Job(thieving, TheftKind.Heist, "heist_bank_vault", "Bank Vault", 62, 30.0, 295, 40, 200, 10, Coins(300, 600),
+                new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 1, 2, 0.05), new Drop("ruby", 1, 1, 0.02)).Rank = gangBoss;
             Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(15, 35),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
-                new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04));
+                new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04)).Rank = gangBoss;
+            Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(60, 110),
+                new Drop("bar_steel", 2, 4, 0.30), new Drop("bar_duskite", 1, 2, 0.15), new Drop("emberpepper_seed", 1, 2, 0.05),
+                new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01)).Rank = gangBoss;
+            Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(20, 45),
+                new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.15), new Drop("emerald", 1, 1, 0.06),
+                new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02)).Rank = gangBoss;
+            Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(700, 1300),
+                new Drop("sapphire", 2, 4, 0.30), new Drop("bar_starsteel", 1, 2, 0.15), new Drop("ruby", 1, 1, 0.10),
+                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.02)).Rank = gangBoss;
             Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(25, 60),
                 new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.12), new Drop("bar_starsteel", 1, 1, 0.05),
-                new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04));
+                new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04)).Rank = gangBoss;
+            Job(thieving, TheftKind.BreakIn, "breakin_estate", "Noble Estate", 85, 12.0, 151, 40, 170, 7, Coins(100, 200),
+                new Drop("emerald", 1, 2, 0.12), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08),
+                new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 1, 0.015)).Rank = gangBoss;
             Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(60, 120),
                 new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
-                new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04));
+                new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04)).Rank = gangBoss;
+            Chest(thieving, "chest_royal_strongbox", "Royal Strongbox", 92, 5.5, 74, 30, 150, 6, "lockpick_starsteel", Coins(70, 140),
+                new Drop("ruby", 1, 1, 0.10), new Drop("bar_starsteel", 1, 2, 0.10), new Drop("gold_ring", 1, 1, 0.05),
+                new Drop("diamond", 1, 1, 0.04)).Rank = gangBoss;
+            Job(thieving, TheftKind.Heist, "heist_royal_treasury", "Royal Treasury", 95, 60.0, 828, 80, 350, 15, Coins(2000, 3600),
+                new Drop("gold_ring", 2, 4, 0.30), new Drop("ruby", 1, 2, 0.25), new Drop("diamond", 1, 1, 0.15),
+                new Drop("starwheat_seed", 2, 4, 0.10), new Drop("moonray", 2, 4, 0.04)).Rank = gangBoss;
 
             // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
             // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
             Sailing(c);
+
+            // ---- Cartography: chart the world map tile by tile (Cartography.cs). After Sailing: the tower isle needs a ship. ----
+            CartographySkill(c);
 
             // ---- Farming: plots that grow on their own while you do anything else (Game.Farm.cs) ----
             Farming(c);
@@ -216,6 +275,83 @@ namespace Rovlem
         /// <summary>A strung bow's price: the unstrung bow and its string, plus Fletching's 15% share,
         /// so stringing earns something.</summary>
         static int StrungValue(int unstrung, int stringValue) { return (int)Math.Round((unstrung + stringValue) * 1.15); }
+
+        /// <summary>
+        /// Cartography: one survey node per terrain on the world map (WorldMap). A survey works the nearest tile of its
+        /// terrain in reach (or the one the player picks); three chart it and open the land around it. A Surveyor's raft
+        /// (Crafting) opens the lake; only a ship (Sailing's Captain rank) reaches the tower isle.
+        /// </summary>
+        static void CartographySkill(GameContent c)
+        {
+            var s = Skill(c, Cartography.SkillId, "Cartography", SkillKind.Gathering, "#8a9bb0", "survey", "chart the ", "survey");
+            s.ForemanTitle = "Head Scout";
+            s.About = "Explore the land tile by tile on the world map. Each terrain has a survey node: three surveys chart a tile and open the land around it. "
+                + "Charting turns up coins and nests now and then, and charted land can still be patrolled for XP. A raft (Crafting) takes you onto the lake.";
+            foreach (var t in new[] {
+                new { Id = "survey_grassland", N = "Grassland", T = 'G', Lvl = 1, Sec = 3.0, Xp = 8.0, Lo = 1, Hi = 2 },
+                new { Id = "survey_farmland", N = "Farmland", T = 'A', Lvl = 5, Sec = 3.2, Xp = 11.0, Lo = 1, Hi = 3 },
+                new { Id = "survey_kingswood", N = "Kingswood", T = 'F', Lvl = 10, Sec = 3.5, Xp = 14.0, Lo = 2, Hi = 4 },
+                new { Id = "survey_river", N = "River Valley", T = 'R', Lvl = 15, Sec = 3.8, Xp = 17.0, Lo = 2, Hi = 5 },
+                new { Id = "survey_copper_hills", N = "Copper Hills", T = 'C', Lvl = 20, Sec = 4.0, Xp = 20.0, Lo = 3, Hi = 6 },
+                new { Id = "survey_marsh", N = "Hollow Marsh", T = 'M', Lvl = 25, Sec = 4.5, Xp = 24.0, Lo = 3, Hi = 7 },
+                new { Id = "survey_troll_hills", N = "Troll Hills", T = 'H', Lvl = 30, Sec = 5.0, Xp = 28.0, Lo = 4, Hi = 8 },
+                new { Id = "survey_pines", N = "Old-Growth Pines", T = 'P', Lvl = 35, Sec = 5.5, Xp = 32.0, Lo = 4, Hi = 9 },
+                new { Id = "survey_lake", N = "Mirror Lake", T = 'L', Lvl = 40, Sec = 5.5, Xp = 36.0, Lo = 5, Hi = 10 },
+                new { Id = "survey_sunken_coast", N = "Sunken Coast", T = 'U', Lvl = 45, Sec = 6.0, Xp = 40.0, Lo = 5, Hi = 11 },
+                new { Id = "survey_lake_isle", N = "Lake Isle", T = 'K', Lvl = 50, Sec = 6.5, Xp = 45.0, Lo = 6, Hi = 12 },
+                new { Id = "survey_crater", N = "Starfall Crater", T = 'X', Lvl = 60, Sec = 7.0, Xp = 52.0, Lo = 8, Hi = 15 },
+                new { Id = "survey_whitepeaks", N = "Whitepeaks", T = 'S', Lvl = 70, Sec = 7.5, Xp = 60.0, Lo = 10, Hi = 18 },
+                new { Id = "survey_tower_isle", N = "Tower Isle", T = 'Z', Lvl = 85, Sec = 8.5, Xp = 72.0, Lo = 14, Hi = 26 } })
+            {
+                var n = s.AddNode(new NodeDef { Id = t.Id, Name = t.N, LevelRequired = t.Lvl, ActionSeconds = t.Sec, Xp = t.Xp });
+                n.Outputs.Add(Coins(t.Lo, t.Hi));
+                n.Survey = new SurveyDef { Terrain = t.T };
+            }
+            // The tower isle is out at sea: only a ship gets you there.
+            s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', NeedsSkill = "sailing", NeedsRank = Ranks.Master, NeedsWhat = "a ship" };
+            // Points of interest: a site on one tile, found by charting it, explored once by that terrain's node.
+            // Bonus XP is ten of that node's surveys.
+            foreach (var p in new[] {
+                new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 7, R = 10, Lvl = 5,
+                    D = "A leaning barn, door off its hinges. Something has been living in the hayloft.", Rw = new[] { new Drop(ItemIds.Coins, 250, 250), new Drop("wheat_seed", 5, 5) } },
+                new { Id = "poi_watchtower", N = "Ruined Watchtower", V = "Climb the watchtower", C = 12, R = 10, Lvl = 12,
+                    D = "A broken stone tower above the trees. From the top you can see half the kingdom.", Rw = new[] { new Drop(ItemIds.Coins, 400, 400), new Drop("bird_nest", 2, 2) } },
+                new { Id = "poi_old_mill", N = "Old Mill", V = "Visit the old mill", C = 15, R = 6, Lvl = 18,
+                    D = "The wheel still turns, but nobody has ground flour here in years.", Rw = new[] { new Drop(ItemIds.Coins, 300, 300), new Drop("bread", 10, 10) } },
+                new { Id = "poi_sturgeon_falls", N = "Sturgeon Falls", V = "Follow the riverbank", C = 14, R = 7, Lvl = 20,
+                    D = "Where the river drops over a ledge, big fish leap the falls.", Rw = new[] { new Drop("raw_sturgeon", 5, 5), new Drop("raw_salmon", 10, 10) } },
+                new { Id = "poi_old_pits", N = "Old Pits", V = "Peer down the old pits", C = 7, R = 8, Lvl = 24,
+                    D = "Shafts sunk by miners long gone. The seams below aren't worked out.", Rw = new[] { new Drop("coal", 25, 25), new Drop("ore_iron", 25, 25) } },
+                new { Id = "poi_barrow", N = "Barrow Mound", V = "Enter the barrow", C = 17, R = 9, Lvl = 28,
+                    D = "A grassy mound with a stone door. Old kings were buried with their gold.", Rw = new[] { new Drop(ItemIds.Coins, 800, 800), new Drop("gold_ring", 1, 1), new Drop("bones", 20, 20) } },
+                new { Id = "poi_marsh_shrine", N = "Marsh Shrine", V = "Follow the marsh lights", C = 4, R = 7, Lvl = 30,
+                    D = "Pale lights drift over the reeds and lead to a sunken shrine.", Rw = new[] { new Drop(ItemIds.Coins, 500, 500), new Drop("sapphire", 1, 1) } },
+                new { Id = "poi_troll_cave", N = "Troll Cave", V = "Find the troll cave", C = 10, R = 5, Lvl = 36,
+                    D = "A cave that smells of smoke and wet dog. The trolls keep what they dig up.", Rw = new[] { new Drop("hide_troll", 10, 10), new Drop("ore_duskite", 15, 15) } },
+                new { Id = "poi_hermit", N = "Hermit's Hut", V = "Find the hermit", C = 3, R = 3, Lvl = 40,
+                    D = "Deep in the pines lives a hermit who trades in odd things.", Rw = new[] { new Drop("log_yew", 30, 30), new Drop("emerald", 1, 1) } },
+                new { Id = "poi_drowned_bell", N = "Drowned Bell", V = "Ring the drowned bell", C = 0, R = 12, Lvl = 50,
+                    D = "At low tide the old bell tower rises out of the sea. Ring it and the tide gives something back.", Rw = new[] { new Drop(ItemIds.Coins, 2500, 2500), new Drop("gold_ring", 1, 1) } },
+                new { Id = "poi_lake_cave", N = "Lakeheart Cave", V = "Enter the lake cave", C = 10, R = 7, Lvl = 55,
+                    D = "A cave under the island, half full of glowing water.", Rw = new[] { new Drop("raw_glimmerfin", 15, 15), new Drop("ruby", 1, 1) } },
+                new { Id = "poi_star_heart", N = "Heart of the Star", V = "Touch the heart of the star", C = 8, R = 2, Lvl = 65,
+                    D = "At the bottom of the crater, the fallen star still glows warm.", Rw = new[] { new Drop("ore_starsteel", 25, 25), new Drop("diamond", 1, 1) } },
+                new { Id = "poi_summit", N = "Whitepeak Summit", V = "Reach the summit", C = 12, R = 2, Lvl = 75,
+                    D = "The highest point in the land. Someone left a cairn at the top.", Rw = new[] { new Drop(ItemIds.Coins, 5000, 5000), new Drop("diamond", 1, 1) } },
+                new { Id = "poi_stormwatch", N = "Stormwatch Tower", V = "Climb the Stormwatch Tower", C = 18, R = 2, Lvl = 90,
+                    D = "A lighthouse-tower on a rock at sea, lit by no one. The keeper's hoard is still inside.", Rw = new[] { new Drop(ItemIds.Coins, 10000, 10000), new Drop("bar_starsteel", 10, 10) } } })
+            {
+                int tile = WorldMap.Tile(p.C, p.R);
+                var node = Cartography.NodeFor(c, WorldMap.At(tile));
+                var poi = new PoiDef { Id = p.Id, Name = p.N, Verb = p.V, Description = p.D, Tile = tile, Level = p.Lvl, Xp = node != null ? node.Xp * 10 : 0 };
+                poi.Reward.AddRange(p.Rw);
+                c.PoiList.Add(poi);
+            }
+            // Surveyor (40): your own raft, for the lake and everything past it.
+            Career(c, s, "raft", "Walk the open country around town on foot.",
+                "Pole your own raft out onto the lake, and range further afield.", "Hire scouts and a head scout to chart for you.",
+                null, new[] { "Wanderer", "Surveyor", "Cartographer" });
+        }
 
         static void Sailing(GameContent c)
         {
@@ -559,14 +695,36 @@ namespace Rovlem
                 new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Workplaces";
             Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
                 new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_raft", place("raft", "Raft", 250).Name, 18, 12.0, 90, "raft",
+                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
-            Recipe(smithing, "smith_lockpicks", place("lockpicks", "Lockpicks", 40).Name, 8, 4.0, 30, "lockpicks", new ItemStack("bar_bronze", 4)).Group = "Bronze";
             Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 6.0, 50, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
             Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 15, 8.0, 120, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
             Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 18, 8.0, 100, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
             Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 12, 7.0, 90, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 8.0, 110, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
+            Lockpicks(c, smithing);
         }
+
+        /// <summary>
+        /// Thieving's lockpicks: one tier per metal, five from a bar. A chest (TheftKind.Chest) uses up one per attempt,
+        /// caught or not. The bronze tier keeps the id "lockpicks" (it used to be the Thief rank's workplace, now the Crowbar).
+        /// </summary>
+        static void Lockpicks(GameContent c, SkillDef smithing)
+        {
+            foreach (var t in new[] {
+                new { Id = "lockpicks", M = "bronze", N = "Bronze", Lvl = 4, Sec = 2.5, Xp = 8.0, Value = 2 },
+                new { Id = "lockpick_iron", M = "iron", N = "Iron", Lvl = 15, Sec = 3.0, Xp = 15.0, Value = 4 },
+                new { Id = "lockpick_steel", M = "steel", N = "Steel", Lvl = 33, Sec = 3.5, Xp = 24.0, Value = 8 },
+                new { Id = "lockpick_duskite", M = "duskite", N = "Duskite", Lvl = 53, Sec = 4.0, Xp = 36.0, Value = 16 },
+                new { Id = "lockpick_starsteel", M = "starsteel", N = "Starsteel", Lvl = 73, Sec = 4.5, Xp = 50.0, Value = 30 } })
+            {
+                var it = Item(c, t.Id, t.N + " Lockpick", ItemCategory.Misc, t.Value);
+                var n = Recipe(smithing, t.Id == "lockpicks" ? "smith_lockpicks" : "smith_" + t.Id, it.Name, t.Lvl, t.Sec, t.Xp, t.Id, new ItemStack("bar_" + t.M, 1));
+                n.Outputs[0] = new Drop(t.Id, 5, 5);
+                n.Group = t.N;
+            }        }
 
         /// <summary>
         /// Sailing's voyages. An apprentice crews other people's boats for a wage (coins, a little cargo); a

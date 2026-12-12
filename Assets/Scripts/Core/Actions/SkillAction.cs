@@ -139,7 +139,6 @@ namespace Rovlem
 
         void Complete(bool fromClick)
         {
-            var bank = Game.State.Bank;
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
 
             int mastery = MasteryLevel;
@@ -151,11 +150,7 @@ namespace Rovlem
                 return;
             }
 
-            if (Node.Inputs.Count > 0)
-            {
-                info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
-                if (!info.Preserved) bank.TryRemoveAll(Game.Inputs(Node));
-            }
+            UseInputs(info);
 
             // Foraging: a pick may turn up junk instead of the plant; the chance fades out with mastery (no roll once gone).
             var forage = Node.Forage;
@@ -170,12 +165,12 @@ namespace Rovlem
                 Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
                 GlovePerks(info);
             }
+            if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
 
             var stats = Game.State.Stats;
             stats.Add(Stat.SkillActions(Skill.Id), 1);
             stats.Add(Stat.NodeActions(Node.Id), 1);
             if (info.Doubled) stats.Add(Stat.SkillDoubles(Skill.Id), 1);
-            if (info.Preserved) stats.Add(Stat.SkillPreserved(Skill.Id), 1);
             if (info.Junk) stats.Add(Stat.SkillJunk(Skill.Id), 1);
 
             Game.AddXp(Skill.Id, Node.Xp);
@@ -224,6 +219,15 @@ namespace Rovlem
             return true;
         }
 
+        /// <summary>Use up the node's inputs, unless a keep roll saves them. A chest's lockpick goes on every attempt, caught or not.</summary>
+        void UseInputs(ActionCompletedInfo info)
+        {
+            if (Node.Inputs.Count == 0) return;
+            info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
+            if (!info.Preserved) Game.State.Bank.TryRemoveAll(Game.Inputs(Node));
+            if (info.Preserved) Game.State.Stats.Add(Stat.SkillPreserved(Skill.Id), 1);
+        }
+
         void Caught(ActionCompletedInfo info)
         {
             var st = Game.State;
@@ -251,7 +255,9 @@ namespace Rovlem
             Game.RollPet(Skill.Id, petSeconds);
             if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds);
             Game.RollWishOrb(petSeconds);
+            UseInputs(info); // the lockpick snaps even when you're caught
             Game.RaiseCompleted(info);
+            if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
         }
 
         public override ActionSave Capture()

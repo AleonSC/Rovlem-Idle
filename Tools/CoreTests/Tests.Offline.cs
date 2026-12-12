@@ -384,7 +384,7 @@ static partial class Tests
         {
             bool sells = false;
             foreach (var u in content.UpgradesForSkill(sk.Id)) if (u.Kind == UpgradeKind.Foreman) sells = true;
-            bool want = sk.Id == "woodcutting" || sk.Id == "mining" || sk.Id == "fishing" || sk.Id == "foraging" || sk.Id == "sailing";
+            bool want = sk.Id == "woodcutting" || sk.Id == "mining" || sk.Id == "fishing" || sk.Id == "foraging" || sk.Id == "sailing" || sk.Id == "cartography";
             Check(sells == want, sk.Id + (want ? " sells a foreman" : " sells no foreman"));
         }
         var g = make();

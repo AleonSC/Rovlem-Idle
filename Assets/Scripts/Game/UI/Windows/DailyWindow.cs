@@ -159,6 +159,7 @@ namespace Rovlem.Unity.UI
         void Claim(int index)
         {
             long coins = Dailies.Claim(game, index);
+            if (coins > 0) AudioManager.Sfx("claim");
             if (coins > 0) toasts.Show("Daily task: +" + Format.Compact(coins) + " coins", "toast-level", null, Art.Skill("daily"));
             stamp = 0;
             nextCheck = 0;
@@ -167,6 +168,7 @@ namespace Rovlem.Unity.UI
         void ClaimBonus()
         {
             long coins = Dailies.ClaimBonus(game);
+            if (coins > 0) AudioManager.Sfx("claim");
             if (coins > 0) toasts.Show("All daily tasks done: +" + Format.Compact(coins) + " coins", "toast-level", null, Art.Skill("daily"), 5f);
             stamp = 0;
             nextCheck = 0;

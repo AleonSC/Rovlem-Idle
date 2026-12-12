@@ -60,6 +60,10 @@
 .portrait .sidebar { display: none; }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
+/* Phones: a tapped card keeps :hover, so no lift there (the click pulse and unlock bounce still show). */
+.portrait .node-card:hover { scale: 1 1; translate: 0 0; }
+.portrait .node-card.pulse { scale: 0.97 0.97; }
+.portrait .node-card.unlock-bounce { scale: 1.06 1.06; }
 .portrait .route-stop { width: 76px; }
 .portrait .route-link { width: 6px; }
 .portrait .bank-split { flex-direction: column; }
@@ -147,18 +151,16 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
-/* Portrait header: About and Mastery are icon buttons right of the name and XP (SkillPanel); each opens its fold's
-   contents in a popup. The folds themselves stay hidden. */
-.portrait .skill-header > .side-fold { display: none; }
-.portrait .skill-header-icons { display: flex; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
+.portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
 .portrait .mastery-bar { height: 30px; }
 /* Scene caption: stays inside the scene. */
 .portrait .scene-caption { max-width: 96%; font-size: 11px; }
 /* Combat: plates wide enough for "Elder Drake 2200 / 2200" on one line; stacked cards get a gap. */
 .portrait .combat-plate { width: 172px; }
+.portrait .combat-streak { top: 66px; } /* below the nameplates, which fill the width */
 .portrait .combat-cell { margin-bottom: 10px; }
 .portrait .node-group-head { margin-right: 0; }
 .portrait .min-corner > .fancy-header { margin-left: 36px; margin-right: 36px; }
@@ -175,6 +177,8 @@
     position: absolute; right: 8px; top: 2px; font-size: 14px; -unity-font-style: bold;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1); transition-property: translate, opacity; transition-duration: 1s;
 }
+/* While the counter rolls toward a new total (GameScreen.RefreshCoins) the number glows. */
+.coin-rolling .coin-text { color: var(--gold-pale); }
 .coin-gain { color: var(--good); }
 .coin-spend { color: var(--danger-light); }
 .coin-pop-rise { translate: 0 -26px; opacity: 0; }
@@ -232,6 +236,15 @@
 /* Upgrades: one collapsible section per group (ShopPanel.MakeSection): a big header, then the tiles or card body.
    The selected tile's details sit in the column on the right. */
 .shop-section { padding: 0; margin-bottom: 10px; overflow: hidden; }
+/* Groups of sections (ShopPanel.Group): Skill upgrades, Crew, Gear. A gold heading with a rule under it. */
+.shop-group { margin-top: 6px; margin-bottom: 8px; }
+.shop-group-head {
+    align-items: flex-end; padding: 0 2px 6px 2px; margin-bottom: 10px;
+    border-bottom-width: 2px; border-color: var(--gold-dark);
+}
+.shop-group-title { font-size: 18px; -unity-font-style: bold; color: var(--gold); }
+.shop-group-hint { margin-left: 10px; margin-bottom: 2px; flex-shrink: 1; white-space: normal; }
+.portrait .shop-group-title { font-size: 16px; }
 .shop-section-head { flex-direction: row; align-items: center; padding: 12px 16px; background-color: var(--panel); }
 .shop-section-head:hover { background-color: var(--panel-hover); }
 .shop-section.open > .shop-section-head { background-color: var(--panel-3); border-bottom-width: 1px; border-color: var(--border); }

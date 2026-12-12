@@ -94,6 +94,23 @@ namespace Rovlem.Save
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
             d["materials"] = mats;
 
+            // Cartography (additive): charted tiles, surveys on the rest, and each survey node's picked target.
+            var charted = new List<object>();
+            foreach (int t in s.MapCharted) charted.Add((long)t);
+            charted.Sort();
+            var surveys = new Dictionary<string, object>();
+            foreach (var kv in s.MapSurveys) surveys[kv.Key.ToString(System.Globalization.CultureInfo.InvariantCulture)] = (long)kv.Value;
+            var targets = new Dictionary<string, object>();
+            foreach (var kv in s.SurveyTargets) targets[kv.Key] = (long)kv.Value;
+            var poiIds = new List<string>(s.PoisExplored);
+            poiIds.Sort(System.StringComparer.Ordinal);
+            var pois = new List<object>();
+            foreach (var id in poiIds) pois.Add(id);
+            var poiSurveys = new Dictionary<string, object>();
+            foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
+            d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
+                { "pois", pois }, { "poiSurveys", poiSurveys } };
+
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
             d["achievements"] = ach;
@@ -367,6 +384,34 @@ namespace Rovlem.Save
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
+
+            var map = Json.GetObject(d, "map");
+            if (map != null)
+            {
+                var charted = Json.GetArray(map, "charted");
+                if (charted != null)
+                    foreach (var o in charted)
+                        if (o is long && WorldMap.InRange((int)(long)o) && WorldMap.Chartable((int)(long)o)) s.MapCharted.Add((int)(long)o);
+                var surveys = Json.GetObject(map, "surveys");
+                if (surveys != null)
+                    foreach (var kv in surveys)
+                    {
+                        int tile, n = Json.GetInt(surveys, kv.Key);
+                        if (int.TryParse(kv.Key, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out tile)
+                            && WorldMap.InRange(tile) && !s.MapCharted.Contains(tile) && n > 0) s.MapSurveys[tile] = n;
+                    }
+                var targets = Json.GetObject(map, "targets");
+                if (targets != null) foreach (var kv in targets) if (kv.Value is long) s.SurveyTargets[kv.Key] = Json.GetInt(targets, kv.Key);
+                var pois = Json.GetArray(map, "pois");
+                if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
+                var poiSurveys = Json.GetObject(map, "poiSurveys");
+                if (poiSurveys != null)
+                    foreach (var kv in poiSurveys)
+                    {
+                        int n = Json.GetInt(poiSurveys, kv.Key);
+                        if (n > 0 && !s.PoisExplored.Contains(kv.Key)) s.PoiProgress[kv.Key] = n;
+                    }
+            }
 
             var ach = Json.GetObject(d, "achievements");
             if (ach != null) foreach (var kv in ach) s.Achievements[kv.Key] = ParseTime(kv.Value as string);

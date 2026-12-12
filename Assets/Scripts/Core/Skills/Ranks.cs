@@ -106,7 +106,7 @@ namespace Rovlem
             if (s.Level(sk.Id) < node.LevelRequired) return "Requires " + sk.Name + " level " + node.LevelRequired;
             var need = Needed(c, node);
             if (need != null && Of(s, sk.Id) < need.Index) return "Requires " + need.Name + " rank";
-            return null;
+            return Cartography.Lock(c, s, node);
         }
 
         /// <summary>Workers and foremen of a ranked skill wait for its last rank. Null when not locked by rank.</summary>
