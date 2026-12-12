@@ -261,7 +261,7 @@ namespace Rovlem.Unity.UI
             double rate = game.XpRates.PerHour(skill.Id);
             // Redraw only when the shown minute/second or the rate's 3 figures change.
             long shown = secs < 0 ? -1 : secs >= 3600 ? (long)(secs / 60) : (long)secs;
-            if (!new Stamp().Add(shown).Add(Math.Round(rate, rate >= 1000 ? -2 : 0)).Changed(ref etaStamp)) return;
+            if (!new Stamp().Add(shown).Add((rate >= 1000 ? Math.Round(rate / 100) * 100 : Math.Round(rate))).Changed(ref etaStamp)) return;
             Ui.Show(etaText, secs >= 0);
             if (secs >= 0) Ui.SetText(etaText, "Next level in " + Format.Duration(secs) + " · " + Format.Compact(rate) + " xp/h");
         }
