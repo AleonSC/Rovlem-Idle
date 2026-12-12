@@ -210,6 +210,17 @@
 .monster-foot { padding: 8px 12px 12px 12px; }
 .monster-foot > .loot-table { margin-top: 0; }
 .monster-card.locked .node-sprite { opacity: 0.45; }
+/* Fold button at the header's right end; folded, the card keeps its header (small sprite, name, tags), kill timer and Fight. */
+.monster-head > .node-fold { position: relative; top: auto; right: auto; align-self: flex-start; flex-shrink: 0; margin-left: 6px; }
+.monster-card.folded { align-self: flex-start; } /* not stretched to its row's tallest card */
+.monster-card.folded .node-fold-icon { rotate: 180deg; }
+.monster-card.folded .monster-head { padding: 6px 10px; }
+.monster-card.folded .monster-name { margin-bottom: 2px; }
+.monster-card.folded .monster-meta-text, .monster-card.folded .monster-head > .queue-add,
+.monster-card.folded .monster-versus, .monster-card.folded .loot-table { display: none; }
+.monster-card.folded .monster-kill-timer { margin-top: 8px; }
+.monster-card.folded .monster-foot { padding: 6px 12px 8px 12px; }
+.monster-card.folded .monster-fight { margin-top: 0; }
 
 /* Route map (Combat): areas from town outward; locked ones dim with kill progress, the fight's area glows red. */
 .route { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 12px 0; }
