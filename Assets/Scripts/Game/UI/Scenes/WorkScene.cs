@@ -139,6 +139,7 @@ namespace Rovlem.Unity.UI
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
             game.AchievementUnlocked += OnAchievement;
+            game.ActiveClicked += OnActiveClicked;
         }
 
         public override void Unbind()
@@ -148,6 +149,7 @@ namespace Rovlem.Unity.UI
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
             game.AchievementUnlocked -= OnAchievement;
+            game.ActiveClicked -= OnActiveClicked;
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
@@ -476,9 +478,15 @@ namespace Rovlem.Unity.UI
                 if (node != null) game.StartSkill(skill.Id, node.Id, out reason);
                 return;
             }
-            game.ActiveClick();
+            game.ActiveClick(); // the swing shows in OnActiveClicked, as for a click on the node card or action bar
+        }
+
+        /// <summary>Any active click on this scene's node (scene, node card, action bar) is a quick extra swing.</summary>
+        void OnActiveClicked()
+        {
+            if (game.IsSimulating || Root.panel == null || lanes.Count == 0 || ActiveNode() != node || node == null) return;
             if (petHop > HopSeconds) petHop = 0;
-            // A click is a quick extra swing by the player: show the hit even if it didn't finish the action.
+            // Show the hit even if it didn't finish the action.
             var main = lanes[0];
             if (main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
             if (main.State == TreeState.Idle) SetTree(main, TreeState.Hit);

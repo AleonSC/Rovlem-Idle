@@ -321,6 +321,7 @@ namespace Rovlem.Unity.UI
                 game.QuestCompleted -= OnQuestCompleted;
                 game.GearSetWorn -= OnGearSetWorn;
                 game.ReaperCame -= OnReaperCame;
+                game.ActiveClicked -= OnActiveClicked;
             }
             achievementFx.Clear();
             windowHost.Clear();
@@ -364,6 +365,7 @@ namespace Rovlem.Unity.UI
             game.QuestCompleted += OnQuestCompleted;
             game.GearSetWorn += OnGearSetWorn;
             game.ReaperCame += OnReaperCame;
+            game.ActiveClicked += OnActiveClicked;
             dailyWindow = new DailyWindow(game, toasts);
             graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
@@ -460,8 +462,13 @@ namespace Rovlem.Unity.UI
         void ClickAction()
         {
             if (game == null || game.IsIdle) return;
-            game.ActiveClick();
-            Ui.Pulse(actionBox, "pulse");
+            game.ActiveClick(); // pulses in OnActiveClicked
+        }
+
+        /// <summary>The action bar pulses on every active click: its own, the node card's, the scene's.</summary>
+        void OnActiveClicked()
+        {
+            if (!game.IsSimulating) Ui.Pulse(actionBox, "pulse");
         }
 
         // ---------------- Per frame ----------------

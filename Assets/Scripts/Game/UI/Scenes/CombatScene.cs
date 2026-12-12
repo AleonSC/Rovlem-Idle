@@ -111,12 +111,14 @@ namespace Rovlem.Unity.UI
             Root.RegisterCallback<ClickEvent>(e => ClickScene());
             game.CombatHit += OnHit;
             game.MonsterKilled += OnKilled;
+            game.ActiveClicked += OnActiveClicked;
         }
 
         public override void Unbind()
         {
             game.CombatHit -= OnHit;
             game.MonsterKilled -= OnKilled;
+            game.ActiveClicked -= OnActiveClicked;
         }
 
         static VisualElement Plate(string side, out Label name, out Label hpText, out Bar hp, out Bar swing, string hpTone, string swingTone)
@@ -199,6 +201,12 @@ namespace Rovlem.Unity.UI
         {
             if (!(game.CurrentAction is CombatAction)) return;
             game.ActiveClick();
+        }
+
+        /// <summary>Pulse on every active click, wherever it came from (scene, action bar).</summary>
+        void OnActiveClicked()
+        {
+            if (game.IsSimulating || Root.panel == null || !(game.CurrentAction is CombatAction)) return;
             Ui.Pulse(monster, "pulse");
         }
 
