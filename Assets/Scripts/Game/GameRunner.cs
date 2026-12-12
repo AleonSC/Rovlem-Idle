@@ -40,6 +40,7 @@ namespace Rovlem.Unity
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            ErrorLog.Install();
             // Phones default to 30 fps, which makes scrolling feel laggy. Desktop keeps vsync.
             if (Application.isMobilePlatform) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; }
             Settings.Load();

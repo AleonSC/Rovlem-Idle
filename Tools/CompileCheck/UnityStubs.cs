@@ -44,7 +44,11 @@ namespace UnityEngine
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
     public class MonoBehaviour : Behaviour { }
     public static class QualitySettings { public static int vSyncCount; }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; public static int targetFrameRate; }
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform;
+        public delegate void LogCallback(string condition, string stackTrace, LogType type);
+        public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); } }
+    public enum LogType { Error, Assert, Warning, Log, Exception }
+    public enum RuntimePlatform { WindowsPlayer, OSXPlayer, LinuxPlayer, Android, IPhonePlayer, WebGLPlayer }
     public class AudioClip : Object { }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour
@@ -88,7 +92,7 @@ namespace UnityEngine
     public static class Screen { public static int width, height; public static Rect safeArea; public static float dpi; public static ScreenOrientation orientation; public static bool autorotateToPortrait, autorotateToPortraitUpsideDown, autorotateToLandscapeLeft, autorotateToLandscapeRight; }
     public enum ScreenOrientation { Portrait, PortraitUpsideDown, LandscapeLeft, LandscapeRight, AutoRotation }
     public enum DeviceType { Unknown, Handheld, Console, Desktop }
-    public static class SystemInfo { public static DeviceType deviceType; }
+    public static class SystemInfo { public static DeviceType deviceType; public static string operatingSystem, deviceModel; }
     public static class Debug
     {
         public static void Log(object m) { }
