@@ -99,11 +99,11 @@
 
 /* Skill page header: badge, name and a short XP bar on the left; ranks and About on the right. */
 .skill-header { align-items: stretch; }
-.skill-header-main { align-items: center; width: 34%; flex-shrink: 0; }
-.skill-header-side { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 12px; justify-content: flex-end; }
-.skill-header-side > .rank-bar { margin: 0 10px 0 0; }
-.skill-header-side > .rank-bar.open { flex-grow: 3; }
-.skill-header-side > .about-box.open { flex-grow: 2; }
+/* Shares of the row: name/XP 2.5, open ranks 3, open About 2. A folded box is just its tab, so the XP bar takes its share. */
+.skill-header-main { align-items: center; flex-grow: 2.5; flex-shrink: 1; flex-basis: 0; min-width: 260px; }
+.skill-header > .rank-bar, .skill-header > .about-box { margin: 0 0 0 10px; }
+.skill-header > .rank-bar.open { flex-grow: 3; }
+.skill-header > .about-box.open { flex-grow: 2; }
 
 /* Ui.SideFold (ranks, About): a tab on the left edge folds the box sideways to just the tab (caret points back out). */
 .side-fold {
