@@ -158,8 +158,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source
       for the wiki and completion log.
-- [ ] Farming plots: use `Plot(...)` (sets `NodeDef.Plot`). A plot grows on its own over `ActionSeconds` (the
-      grow time) in `Game.Tick`, waits ripe, and is harvested with `Game.Harvest` (never `StartSkill`). Every node of a
+- [ ] Farming plots: use `Plot(...)` (sets `NodeDef.Plot` and `NodeDef.Seed`). A plot is planted (`Game.Plant`) with one seed from
+      the bank, grows on its own over `ActionSeconds` (the grow time) in `Game.Tick`, waits ripe, and is harvested
+      with `Game.Harvest` (never `StartSkill`). Its seed is a new item (`<crop>_seed`, sprite: a row in `SEEDS` in
+      `art/farming.py`) that is **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source). Every node of a
       plot skill is a plot, in a gathering skill, with no theft, forage or scene verb (`Validate()` checks). The
       skill's workers are its farmhands (they harvest the last plots); no foreman, overtime or dailies. Art: the ripe
       bed as `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle` and `_hit` (`anim.py` `FARM_CROPS`).

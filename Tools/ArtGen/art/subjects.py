@@ -16,7 +16,7 @@ from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse,
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .outfits import OUTFITS, outfit, skill_gloves
-from .farming import FARM_PLOTS, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
+from .farming import FARM_PLOTS, SEEDS, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
 
 SUBJECTS = {
@@ -331,6 +331,7 @@ SUBJECTS = {
     "moonmelon": ("Items", moonmelon()),
     "emberpepper": ("Items", emberpepper()),
     "starwheat": ("Items", starwheat()),
+    **{sid: ("Items", seed_pouch(crop(), sd)) for sid, (crop, sd) in SEEDS.items()},
     "baked_potato": ("Items", baked_potato()),
     "vegetable_soup": ("Items", soup("#c8a050", ((0.32, 0.49, 0.05, "#e6d4a0"), (0.50, 0.47, 0.045, "#c8743a"), (0.66, 0.50, 0.05, "#8cc05a")))),
     "pumpkin_pie": ("Items", pumpkin_pie()),

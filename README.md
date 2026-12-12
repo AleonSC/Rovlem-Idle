@@ -226,15 +226,18 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 2100), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 2800, the best food, + 3% sapphire). Flax → Bowstring
   (Crafting) → every bow, and Flax → Thread → leather armour. The foods need no cooking but heal a little less than fish of the same level. Pet: Bramble the Hedgehog; tools: sickles.
-- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): plots (`NodeDef.Plot`) that grow on their own
-  in `Game.Tick`, whatever you're doing and offline, over their grow time (`ActionSeconds`: mastery, tools and know-how
+- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): plots (`NodeDef.Plot`). You plant each with its
+  seed (`NodeDef.Seed`, e.g. Potato Seed) from the bank: `Game.Plant` (the card's Plant button or a click on the empty
+  plot; a click on the farm scene's field harvests and plants all). An empty plot says EMPTY, or NEEDS SEED without one. **Seeds are loot**: monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets
+  (Farmer potato/onion/cabbage … Archmage, Royal Treasurer starwheat) and bird nests (low-tier seeds). A planted plot
+  grows on its own, whatever you're doing and offline, over its grow time (`ActionSeconds`: mastery, tools and know-how
   shorten it, workers don't). A ripe plot waits until you harvest it (`Game.Harvest`, instant: the crop, XP and mastery
-  of one action, and the pet/wish-orb rolls for the whole grow time), then grows again (`State.Plots`, saved as
-  "plots"). Potato Patch (1), Onion (8), Cabbage (15), Wheat Field (25), Pumpkin (35), Moonmelon (50, eaten raw),
+  of one action, and the pet/wish-orb rolls for the whole grow time), then is left empty for you to plant again (`State.Plots`: planted plots only, saved as "plots"; old saves keep what was growing). Potato Patch (1), Onion (8), Cabbage (15), Wheat Field (25), Pumpkin (35), Moonmelon (50, eaten raw),
   Emberpepper (65), Starwheat Field (85). Crops feed Cooking (`FarmDishes`: Baked Potato, Vegetable Soup, Pumpkin Pie,
   Ember Stew, Starbread, each between the fish on the heal ladder). The skill's workers are **farmhands**: the first
-  works the last open plot, the next the one before, and they harvest theirs as soon as it ripens. No foreman,
-  overtime or dailies. Outfit and Farmer's Gloves (the plot restarts 25% grown) count from Farming's gear set even
+  works the last open plot, the next the one before, and they harvest theirs as soon as it ripens and plant and
+  replant it themselves while there are seeds. No foreman,
+  overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when planted) count from Farming's gear set even
   while you wear another. Pet: Clover the Rabbit; tools: hoes; career workplace: the Wheelbarrow.
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)

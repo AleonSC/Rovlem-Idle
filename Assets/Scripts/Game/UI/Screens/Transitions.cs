@@ -15,7 +15,7 @@ namespace Rovlem.Unity.UI
     /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
     /// </list>
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
-    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Rovlem.uss ("Transitions"). Click skips the splash.
+    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Rovlem.uss ("Transitions"). Click fast-forwards the splash.
     /// </summary>
     public sealed class Transitions
     {
@@ -26,7 +26,8 @@ namespace Rovlem.Unity.UI
         const float SplashLength = 2.9f;
         readonly VisualElement splash, splashBar, splashBarFill;
         readonly List<VisualElement> letters = new List<VisualElement>();
-        float splashStart = -1;
+        const float SplashSkipSpeed = 6f; // a click plays the rest this much faster (a jump to the end looked frozen)
+        float splashT = -1, splashSpeed = 1, splashLast;
 
         // Doors
         enum Doors { Idle, Closing, Shut, Opening }
@@ -66,7 +67,7 @@ namespace Rovlem.Unity.UI
             splashBar.Add(splashBarFill);
             center.Add(splashBar);
             splash.Add(center);
-            splash.RegisterCallback<ClickEvent>(e => { if (splashStart >= 0) splashStart = Math.Min(splashStart, Time.unscaledTime - (SplashLength - 0.3f)); });
+            splash.RegisterCallback<PointerDownEvent>(e => { if (splashT >= 0) splashSpeed = SplashSkipSpeed; });
             Ui.Show(splash, false);
             Root.Add(splash);
 
@@ -110,7 +111,9 @@ namespace Rovlem.Unity.UI
 
         public void PlaySplash()
         {
-            splashStart = Time.unscaledTime;
+            splashT = 0;
+            splashSpeed = 1;
+            splashLast = Time.unscaledTime;
             Ui.Show(splash, true);
             Root.pickingMode = PickingMode.Position;
             TickSplash(0);
@@ -130,7 +133,7 @@ namespace Rovlem.Unity.UI
             splash.style.opacity = 1f - Clamp01((t - (SplashLength - 0.4f)) / 0.4f);
             if (t >= SplashLength)
             {
-                splashStart = -1;
+                splashT = -1;
                 Ui.Show(splash, false);
                 if (doors == Doors.Idle) Root.pickingMode = PickingMode.Ignore;
             }
@@ -199,7 +202,7 @@ namespace Rovlem.Unity.UI
                         HideDoors();
                         doors = Doors.Idle;
                         Busy = false;
-                        if (splashStart < 0) Root.pickingMode = PickingMode.Ignore;
+                        if (splashT < 0) Root.pickingMode = PickingMode.Ignore;
                     }
                     break;
             }
@@ -266,7 +269,12 @@ namespace Rovlem.Unity.UI
         public void Tick()
         {
             float now = Time.unscaledTime;
-            if (splashStart >= 0) TickSplash(now - splashStart);
+            if (splashT >= 0)
+            {
+                splashT += Math.Min(now - splashLast, 0.1f) * splashSpeed; // capped: a launch hitch doesn't skip it
+                splashLast = now;
+                TickSplash(splashT);
+            }
             if (doors != Doors.Idle) TickDoors(now - phaseStart);
         }
 

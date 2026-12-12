@@ -160,6 +160,10 @@
 .node-card.ripe { border-color: var(--good); }
 .node-card.ripe .node-status { color: var(--good); }
 .node-card.short .node-needs { border-color: var(--danger); }
+/* A plot with nothing planted (no seed in the bank): the status says NEEDS SEED in red. */
+.node-card.short .node-status { color: var(--danger); }
+/* Farm scene: an empty plot is bare soil, faded until a seed turns up. */
+.farm-plot.empty .scene-tree { opacity: 0.45; }
 .node-art {
     height: 112px;
     background-color: var(--well);

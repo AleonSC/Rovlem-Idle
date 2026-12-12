@@ -118,7 +118,7 @@ namespace Rovlem
                 case GlovePerk.Mastery: return "+" + p + " mastery XP";
                 case GlovePerk.Nimble: return "Clicks push the action " + Util.Format.Percent(1 + g.Value) + " as far";
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
-                case GlovePerk.Regrow: return "Harvested plots start again " + p + " grown";
+                case GlovePerk.Regrow: return "Plots start " + p + " grown when planted";
             }
             return g.Perk.ToString();
         }

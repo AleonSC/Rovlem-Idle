@@ -130,28 +130,29 @@ namespace Rovlem
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 3),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.15), new Drop("log_normal", 1, 3, 0.10),
-                new Drop("bird_nest", 1, 1, 0.01));
+                new Drop("bird_nest", 1, 1, 0.01), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
+                new Drop("cabbage_seed", 1, 1, 0.03));
             Mark(thieving, "npc_fisherman", "Fisherman", 10, 3.0, 10, 4, 18, 3, Coins(2, 6),
                 new Drop("raw_shrimp", 2, 4, 0.30), new Drop("feather", 3, 8, 0.20), new Drop("shrimp", 1, 2, 0.08),
                 new Drop("bird_nest", 1, 1, 0.01));
             Mark(thieving, "npc_guard", "Guard", 20, 3.0, 15, 6, 30, 4, Coins(3, 9),
                 new Drop("bread", 1, 2, 0.25), new Drop("bar_bronze", 1, 2, 0.15), new Drop("bar_iron", 1, 1, 0.10),
-                new Drop("bar_steel", 1, 1, 0.02));
+                new Drop("bar_steel", 1, 1, 0.02), new Drop("wheat_seed", 1, 2, 0.08));
             Mark(thieving, "npc_merchant", "Merchant", 35, 3.5, 22, 8, 40, 4, Coins(5, 15),
                 new Drop("coal", 2, 5, 0.25), new Drop("bar_iron", 1, 3, 0.12), new Drop("bar_steel", 1, 2, 0.05),
-                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005));
+                new Drop("sapphire", 1, 1, 0.03), new Drop("gold_ring", 1, 1, 0.005), new Drop("pumpkin_seed", 1, 2, 0.06));
             Mark(thieving, "npc_noble", "Noble", 50, 4.0, 32, 12, 60, 5, Coins(8, 20),
                 new Drop("bread", 2, 3, 0.30), new Drop("bar_steel", 1, 3, 0.10), new Drop("sapphire", 1, 1, 0.06),
-                new Drop("gold_ring", 1, 1, 0.02));
+                new Drop("gold_ring", 1, 1, 0.02), new Drop("moonmelon_seed", 1, 1, 0.05));
             Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(15, 35),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.15), new Drop("bar_duskite", 1, 2, 0.10),
-                new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01));
+                new Drop("sapphire", 1, 1, 0.04), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04));
             Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(25, 60),
                 new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.12), new Drop("bar_starsteel", 1, 1, 0.05),
-                new Drop("gold_ring", 1, 1, 0.02));
+                new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04));
             Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(60, 120),
                 new Drop("sapphire", 1, 3, 0.10), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.04),
-                new Drop("moonray", 1, 1, 0.15));
+                new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04));
 
             // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
             // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
@@ -589,23 +590,33 @@ namespace Rovlem
             Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
 
             var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
-            farming.About = "Plant crops in plots that grow on their own while you train anything else, offline too. Harvest them when ripe for vegetables, grain and fruit that Cooking turns into food. Hired farmhands harvest for you.";
-            Plot(farming, "potato_patch", "Potato Patch", 1, 600, 160, "potato", 4, 6);
-            Plot(farming, "onion_patch", "Onion Patch", 8, 900, 280, "onion", 4, 6);
-            Plot(farming, "cabbage_patch", "Cabbage Patch", 15, 1500, 540, "cabbage", 3, 5);
-            Plot(farming, "wheat_field", "Wheat Field", 25, 2400, 1100, "wheat", 6, 9);
-            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 35, 3600, 2000, "pumpkin", 2, 4);
-            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 50, 5400, 4000, "moonmelon", 2, 3);
-            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 65, 7200, 6000, "emberpepper", 3, 5);
-            Plot(farming, "starwheat_field", "Starwheat Field", 85, 10800, 10000, "starwheat", 3, 5);
+            farming.About = "Plant seeds from your loot (monsters, pickpocketing, bird nests) in plots that grow on their own while you train anything else, offline too. Harvest them when ripe for vegetables, grain and fruit that Cooking turns into food. Hired farmhands harvest for you.";
+            // Seeds are loot (monsters, pickpockets, bird nests): planting a plot uses one up.
+            Item(c, "potato_seed", "Potato Seed", ItemCategory.Resource, 1);
+            Item(c, "onion_seed", "Onion Seed", ItemCategory.Resource, 1);
+            Item(c, "cabbage_seed", "Cabbage Seed", ItemCategory.Resource, 2);
+            Item(c, "wheat_seed", "Wheat Seed", ItemCategory.Resource, 2);
+            Item(c, "pumpkin_seed", "Pumpkin Seed", ItemCategory.Resource, 5);
+            Item(c, "moonmelon_seed", "Moonmelon Seed", ItemCategory.Resource, 8);
+            Item(c, "emberpepper_seed", "Emberpepper Seed", ItemCategory.Resource, 10);
+            Item(c, "starwheat_seed", "Starwheat Seed", ItemCategory.Resource, 15);
+            Plot(farming, "potato_patch", "Potato Patch", 1, 600, 160, "potato", "potato_seed", 4, 6);
+            Plot(farming, "onion_patch", "Onion Patch", 8, 900, 280, "onion", "onion_seed", 4, 6);
+            Plot(farming, "cabbage_patch", "Cabbage Patch", 15, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
+            Plot(farming, "wheat_field", "Wheat Field", 25, 2400, 1100, "wheat", "wheat_seed", 6, 9);
+            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 35, 3600, 2000, "pumpkin", "pumpkin_seed", 2, 4);
+            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 50, 5400, 4000, "moonmelon", "moonmelon_seed", 2, 3);
+            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 65, 7200, 6000, "emberpepper", "emberpepper_seed", 3, 5);
+            Plot(farming, "starwheat_field", "Starwheat Field", 85, 10800, 10000, "starwheat", "starwheat_seed", 3, 5);
         }
 
-        /// <summary>A farming plot (NodeDef.Plot): grows over growSeconds, then gives min..max of its crop per harvest.</summary>
-        static NodeDef Plot(SkillDef s, string id, string name, int level, double growSeconds, double xp, string crop, int min, int max)
+        /// <summary>A farming plot (NodeDef.Plot): planted with one seed, grows over growSeconds, then gives min..max of its crop per harvest.</summary>
+        static NodeDef Plot(SkillDef s, string id, string name, int level, double growSeconds, double xp, string crop, string seed, int min, int max)
         {
             var n = Node(s, id, name, level, growSeconds, xp, crop);
             n.Outputs[0] = new Drop(crop, min, max);
             n.Plot = true;
+            n.Seed = seed;
             return n;
         }
 
