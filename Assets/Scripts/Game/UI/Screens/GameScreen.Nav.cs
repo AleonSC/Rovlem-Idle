@@ -182,7 +182,7 @@ namespace Rovlem.Unity.UI
             item.Root.Add(item.Level);
             if (skillId != null)
             {
-                item.Xp = new Bar("bar-thin");
+                item.Xp = new Bar("bar-thin").Ease();
                 item.Xp.SetColor(Theme.Skill(skillId));
                 item.Root.Add(item.Xp);
             }
@@ -230,7 +230,7 @@ namespace Rovlem.Unity.UI
             col.Add(row);
             if (skillId != null)
             {
-                item.Xp = new Bar("bar-thin");
+                item.Xp = new Bar("bar-thin").Ease();
                 item.Xp.SetColor(Theme.Skill(skillId));
                 col.Add(item.Xp);
             }

@@ -47,7 +47,7 @@ namespace Rovlem.Unity.UI
             titleRow.Add(levelText);
             col.Add(titleRow);
             header.Add(col);
-            xpBar = new Bar("bar-xp");
+            xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
             summary = Ui.Text("", "dim", "small");

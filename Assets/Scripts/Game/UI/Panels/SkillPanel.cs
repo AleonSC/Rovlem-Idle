@@ -63,7 +63,7 @@ namespace Rovlem.Unity.UI
             levelText = Ui.Text("", "level-pill");
             row.Add(levelText);
             col.Add(row);
-            xpBar = new Bar("bar-xp");
+            xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
             xpText = Ui.Text("", "dim", "small");
@@ -575,7 +575,7 @@ namespace Rovlem.Unity.UI
                     body.Add(LootTable.Make(panel.game.Content, "node:" + node.Id, ForageDef.Loot(node, 1), node.Forage != null ? lootInfos : null));
 
                 // Mastery bar with "Mastery 51 [tree]" centred on it.
-                masteryBar = new Bar("bar-mastery", "mastery-bar");
+                masteryBar = new Bar("bar-mastery", "mastery-bar").Ease();
                 var mrow = Ui.Div("row", "mastery-row");
                 masteryText = Ui.Text("", "mastery-text");
                 mrow.Add(masteryText);

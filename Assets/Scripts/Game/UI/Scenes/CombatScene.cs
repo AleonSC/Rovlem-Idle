@@ -31,6 +31,8 @@ namespace Rovlem.Unity.UI
         const float ShotSeconds = 0.16f, KnockSeconds = 0.16f, ImpactSeconds = 0.12f, RecoverSeconds = 0.14f, HurtSeconds = 0.26f;
         /// <summary>The monster starts its wind-up frames once its swing bar is this full.</summary>
         const double WindUpFrom = 0.55;
+        /// <summary>A critical hit freezes the fight this long, then shakes the stage (<see cref="Settings.ScreenShake"/>).</summary>
+        const float CritFreezeSeconds = 0.07f, ShakeSeconds = 0.25f, ShakePixels = 5f;
 
         enum MonsterState { Idle, Attack, Hit, Death, Gone }
 
@@ -55,6 +57,7 @@ namespace Rovlem.Unity.UI
         // Seconds since each motion started; large = not playing. pTravel: how long your last blow took to arrive.
         float pAtk = 99f, mAtk = 99f, pKnock = 99f, mKnock = 99f, pHurt = 99f, shotT = 99f;
         float pTravel = DashSeconds;
+        float freeze, shakeT = 99f, shownShake;
         bool pDashes, shotMagic;
 
         public CombatScene(Game game) : base("work-scene", "combat-scene")
@@ -131,7 +134,7 @@ namespace Rovlem.Unity.UI
             hpText = Ui.Text("", "combat-plate-hp");
             row.Add(hpText);
             plate.Add(row);
-            hp = new Bar("combat-plate-bar", hpTone);
+            hp = new Bar("combat-plate-bar", hpTone).Ease(true);
             plate.Add(hp);
             swing = new Bar("bar-thin", "combat-plate-swing", swingTone);
             plate.Add(swing);
@@ -162,6 +165,7 @@ namespace Rovlem.Unity.UI
             UiRoot.After(travel, () =>
             {
                 if (Root.panel == null) return;
+                if (h.Hit && h.Crit && h.ByPlayer && Settings.ScreenShake) { freeze = CritFreezeSeconds; shakeT = 0; }
                 if (h.Hit)
                 {
                     if (h.ByPlayer) { mKnock = 0; if (mState == MonsterState.Idle || mState == MonsterState.Attack) SetMonster(MonsterState.Hit); }
@@ -290,6 +294,11 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             float dt = Time.unscaledDeltaTime;
+            // Hit-stop: a crit holds every motion still for a moment (the rules run on; only the drawing waits).
+            if (freeze > 0) { freeze -= dt; dt = 0; }
+            else shakeT += dt;
+            float shake = shakeT < ShakeSeconds ? Mathf.Sin(shakeT * 90f) * ShakePixels * (1f - shakeT / ShakeSeconds) : 0f;
+            if (shake != shownShake) { shownShake = shake; stage.style.translate = new Translate(shake, shake * 0.4f); }
             pAtk += dt; mAtk += dt; pKnock += dt; mKnock += dt; pHurt += dt; shotT += dt;
 
             var c = game.Content;

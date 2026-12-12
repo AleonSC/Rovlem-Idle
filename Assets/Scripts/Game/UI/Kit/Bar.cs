@@ -51,6 +51,8 @@ namespace Rovlem.Unity.UI
     public class Bar : VisualElement
     {
         readonly VisualElement fill;
+        VisualElement trail;
+        bool eased;
         double last = -1;
 
         public Bar(params string[] classes)
@@ -62,13 +64,41 @@ namespace Rovlem.Unity.UI
             Add(fill);
         }
 
+        /// <summary>
+        /// For bars that show an amount (xp, hp), never an action's progress: the fill glides to each new value
+        /// ("bar-eased" in controls.uss). <paramref name="trail"/>: a pale strip of what was just lost lingers
+        /// behind the fill and drains after it (hp). The first value and big drops (a level wrapping to 0, a
+        /// respawn) snap instead of sliding back.
+        /// </summary>
+        public Bar Ease(bool trail = false)
+        {
+            eased = true;
+            AddToClassList("bar-eased");
+            if (trail && this.trail == null)
+            {
+                this.trail = new VisualElement();
+                this.trail.AddToClassList("bar-trail");
+                this.trail.pickingMode = PickingMode.Ignore;
+                Insert(IndexOf(fill), this.trail);
+            }
+            return this;
+        }
+
         public void Set(double p)
         {
             if (double.IsNaN(p)) p = 0;
             p = Math.Max(0, Math.Min(1, p));
             if (Math.Abs(p - last) < 0.0005) return;
+            if (eased && (last < 0 || p < last - 0.5))
+            {
+                // Snap: no transition this frame, then glide again.
+                AddToClassList("bar-snap");
+                UiRoot.After(0.05f, () => RemoveFromClassList("bar-snap"));
+            }
             last = p;
-            fill.style.width = Length.Percent((float)(p * 100));
+            var w = Length.Percent((float)(p * 100));
+            fill.style.width = w;
+            if (trail != null) trail.style.width = w;
         }
 
         Color? color;
