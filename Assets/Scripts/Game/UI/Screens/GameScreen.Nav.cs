@@ -39,6 +39,7 @@ namespace Rovlem.Unity.UI
             var art = icon != null ? Art.Sprite(icon, Art.Px1, label, "tab-icon") : Ui.Div("tab-icon", "more-icon");
             t.Add(art);
             t.Add(Ui.Text(label, "tab-label"));
+            t.Add(NewDot()); // only the Skills tab is ever ".fresh"
             t.RegisterCallback<ClickEvent>(e =>
             {
                 if (game == null) return;
@@ -186,8 +187,17 @@ namespace Rovlem.Unity.UI
                 item.Xp.SetColor(Theme.Skill(skillId));
                 item.Root.Add(item.Xp);
             }
+            if (skillId != null) item.Root.Add(NewDot());
             item.Root.RegisterCallback<ClickEvent>(e => { sheet.Close(); Select(key); });
             grid.Add(item.Root);
+        }
+
+        /// <summary>The gold dot on a skill's nav entry, shown (".fresh") while a level-up's new node is unseen.</summary>
+        static VisualElement NewDot()
+        {
+            var d = Ui.Div("nav-new-dot");
+            d.pickingMode = PickingMode.Ignore;
+            return d;
         }
 
         void Section(VisualElement list, string title, SkillKind kind)
@@ -236,6 +246,7 @@ namespace Rovlem.Unity.UI
             }
             item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
             item.Root.Add(col);
+            if (skillId != null) item.Root.Add(NewDot());
             if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
             item.Root.RegisterCallback<ClickEvent>(e => Select(key)); // the carousel swallows the click that ends a drag
             list.Add(item.Root);
@@ -263,6 +274,7 @@ namespace Rovlem.Unity.UI
                 panels[key] = p;
                 p.SetPortrait(portrait);
             }
+            freshUnlocks.Remove(key); // its new nodes are seen now
             if (shown != null && shown != p) shown.OnHide();
             if (shown != null) shown.Root.RemoveFromHierarchy();
             shown = p;

@@ -32,6 +32,10 @@ static partial class Tests
         Check(Rarity.Of(1) == DropRarity.Always && Rarity.Of(0.25) == DropRarity.Common && Rarity.Of(0.2499) == DropRarity.Uncommon, "common from 25%");
         Check(Rarity.Of(0.05) == DropRarity.Uncommon && Rarity.Of(0.01) == DropRarity.Rare && Rarity.Of(0.005) == DropRarity.VeryRare, "rare from 1%");
         Check(Rarity.Name(DropRarity.VeryRare) == "Very rare" && Rarity.Key(DropRarity.VeryRare) == "veryrare", "names and keys");
+        var drops = new List<Drop> { new Drop("a", 1, 1, 0.02), new Drop("a", 1, 1, 0.3), Drop.Random("Gems", 1, 1, 0.08, "g1", "g2", "g3", "g4") };
+        Check(Rarity.OfItem(drops, "a") == DropRarity.Common && Rarity.OfItem(drops, "g2") == DropRarity.Rare && Rarity.OfItem(drops, "z") == null,
+            "item rarity: likeliest entry, OneOf at its share, null when absent");
+        Check(Rarity.IsRare(DropRarity.Rare) && Rarity.IsRare(DropRarity.VeryRare) && !Rarity.IsRare(DropRarity.Uncommon) && !Rarity.IsRare(null), "rare from Rare up");
         Check(Format.Percent(0.3) == "30%" && Format.Percent(0.005) == "0.5%" && Format.Qty(new Drop("x", 2, 4)) == "×2–4" && Format.Qty(new Drop("x", 3, 3)) == "×3", "percent and qty");
 
         // Every mark pays coins always, plus at least two chance drops, at least one of them rare or rarer.

@@ -107,6 +107,9 @@
 .scene-banner-head { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); }
 .scene-banner-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 2px rgba(0, 0, 0, 1); }
 .scene-banner-pet .scene-banner-name { color: var(--pet); }
+/* A mastery milestone (WorkScene.OnMastery): steel, like the mastery bar. */
+.scene-banner-mastery { border-color: var(--steel); }
+.scene-banner-mastery .scene-banner-name { color: var(--steel-light); }
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
@@ -256,13 +259,18 @@
 .node-card {
     width: 230px; margin: 0 14px 14px 0; padding: 0;
     overflow: hidden;
-    transition-property: scale, border-color, background-color;
+    transition-property: scale, translate, border-color, background-color, opacity;
     transition-duration: 0.12s;
 }
-.node-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+/* Hover lifts the card a little (touch has no hover to lift: see portrait.uss). */
+.node-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); scale: 1.02 1.02; translate: 0 -2px; }
 .node-card.active { border-color: var(--gold); background-color: var(--panel-active); }
 .node-card.pulse { scale: 0.97 0.97; }
 .node-card.locked { opacity: 0.5; }
+.node-card.locked:hover { scale: 1 1; translate: 0 0; }
+/* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
+.node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
+.node-card.unlock-bounce { scale: 1.06 1.06; }
 .node-card.foreman { border-color: var(--gold-dark); }
 .node-card.foreman .node-status { color: var(--text-dim); }
 /* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */

@@ -642,8 +642,17 @@ namespace Rovlem.Unity.UI
                 // Level or rank only change with statsChanged: work the lock out then, not every frame.
                 if (statsChanged || !lockKnown)
                 {
+                    bool wasLocked = lockKnown && lockReason != null;
                     lockKnown = true;
                     lockReason = game.NodeLockReason(Node);
+                    // Just opened (a level-up, or a rank): the card glows and bounces once, so the new thing is seen.
+                    if (wasLocked && lockReason == null && !game.IsSimulating)
+                    {
+                        Root.AddToClassList("just-unlocked");
+                        Ui.Pulse(Root, "unlock-bounce", 0.18f);
+                        var r = Root;
+                        UiRoot.After(2.5f, () => r.RemoveFromClassList("just-unlocked"));
+                    }
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;

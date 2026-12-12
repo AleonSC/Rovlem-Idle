@@ -138,6 +138,7 @@ namespace Rovlem.Unity.UI
             game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
+            game.MasteryLevelUp += OnMastery;
             game.AchievementUnlocked += OnAchievement;
             game.ActiveClicked += OnActiveClicked;
         }
@@ -148,6 +149,7 @@ namespace Rovlem.Unity.UI
             game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
+            game.MasteryLevelUp -= OnMastery;
             game.AchievementUnlocked -= OnAchievement;
             game.ActiveClicked -= OnActiveClicked;
         }
@@ -410,6 +412,18 @@ namespace Rovlem.Unity.UI
             Banner(Art.Load("Pets", found.Id), found.Name, "Pet found!", "scene-banner-pet");
         }
 
+        /// <summary>A mastery milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
+        void OnMastery(string skillId, string nodeId, int level)
+        {
+            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            if (Array.IndexOf(Mastery.Milestones, level) < 0) return;
+            var n = game.Content.Node(skillId, nodeId);
+            if (n == null) return;
+            string gives = null;
+            foreach (var step in Mastery.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
+            Banner(Art.Node(n), n.Name, "Mastery " + level + (gives != null ? "  ·  " + gives : ""), "scene-banner-mastery");
+        }
+
         void OnAchievement(AchievementDef a)
         {
             if (game.IsSimulating || a.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
@@ -464,6 +478,10 @@ namespace Rovlem.Unity.UI
             lane.Logs++;
             if (info.Gained.Count > 0) Popup(lane, info.Gained[0], info.Doubled);
             if (info.Xp > 0) XpPopup(lane, info.Xp);
+            // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
+            var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
+            foreach (var g in info.Gained)
+                if (Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), lane.Popups);
             if (lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
             bool deplete = lane.Logs % FellEvery == 0 && Clip.Load(node.Id + "_deplete") != null;
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);

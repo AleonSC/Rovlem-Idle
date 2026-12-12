@@ -41,7 +41,10 @@ namespace Rovlem.Unity.UI
         readonly VisualElement stage, player, monster, playerSplats, monsterSplats, popups, shot;
         readonly AnimSprite playerSprite, monsterSprite;
         readonly Bar playerHp, playerSwing, monsterHp, monsterSwing;
-        readonly Label playerHpText, monsterName, monsterHpText, caption;
+        readonly Label playerHpText, monsterName, monsterHpText, caption, streak;
+        /// <summary>Kill counts where the streak badge steps up a tier (bigger, warmer): "streak-1" from the first, and so on.</summary>
+        static readonly int[] StreakTiers = { 2, 10, 25, 50, 100 };
+        int shownStreak = -1;
         readonly List<ItemStack> gained = new List<ItemStack>();
         readonly System.Random rand = new System.Random();
 
@@ -110,6 +113,11 @@ namespace Rovlem.Unity.UI
             caption = Ui.Text("", "combat-caption");
             caption.pickingMode = PickingMode.Ignore;
             Root.Add(caption);
+
+            streak = Ui.Text("", "combat-streak");
+            streak.pickingMode = PickingMode.Ignore;
+            Ui.Show(streak, false);
+            Root.Add(streak);
 
             Root.RegisterCallback<ClickEvent>(e => ClickScene());
             game.CombatHit += OnHit;
@@ -188,6 +196,11 @@ namespace Rovlem.Unity.UI
             if (ca != null) gained.AddRange(ca.LastLoot);
             // The killing blow is still travelling: fall once it lands.
             UiRoot.After(pTravel, () => { if (Root.panel != null) SetMonster(MonsterState.Death); });
+            if (ca != null) ShowStreak(ca.Kills, true);
+            // Rare drops fly to the Bank.
+            if (ca != null)
+                foreach (var g in gained)
+                    if (Rarity.IsRare(Rarity.OfItem(ca.Monster.Drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), monster);
             for (int i = 0; i < gained.Count && i < 3; i++)
             {
                 var g = gained[i];
@@ -199,6 +212,22 @@ namespace Rovlem.Unity.UI
                 Ui.FloatUp(popups, p, "scene-popup-rise", 1.2f);
             }
             gained.Clear();
+        }
+
+        /// <summary>"×12" kills this fight, top centre: from the 2nd kill, a tier bigger and warmer at each of
+        /// <see cref="StreakTiers"/>; it pops on every kill.</summary>
+        void ShowStreak(int kills, bool pop)
+        {
+            if (kills == shownStreak) return;
+            shownStreak = kills;
+            bool show = kills >= StreakTiers[0];
+            Ui.Show(streak, show);
+            if (!show) return;
+            Ui.SetText(streak, "×" + kills);
+            int tier = 0;
+            for (int i = 0; i < StreakTiers.Length; i++) if (kills >= StreakTiers[i]) tier = i + 1;
+            for (int i = 1; i <= StreakTiers.Length; i++) streak.EnableInClassList("streak-" + i, i == tier);
+            if (pop) Ui.Pulse(streak, "streak-pop", 0.15f);
         }
 
         void ClickScene()
@@ -382,6 +411,7 @@ namespace Rovlem.Unity.UI
                 monsterStamp = 0;
             }
 
+            ShowStreak(ca != null ? ca.Kills : 0, false); // a new fight (or none) resets it without a pop
             if (new Stamp().Add(ca != null).Add(ca != null ? ca.Kills : 0).Add(ca != null ? ca.Monster : null).Changed(ref captionStamp))
                 Ui.SetText(caption, ca == null ? "Pick a foe on the route below"
                     : (ca.Kills > 0 ? ca.Kills + " kill" + (ca.Kills == 1 ? "" : "s") + "  ·  " : "") + "click to attack sooner");
