@@ -153,7 +153,7 @@
 .portrait .side-fold-tab { width: 36px; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
-.portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
+.portrait .monster-card .monster-head > .queue-add { position: relative; top: auto; right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
 .portrait .mastery-bar { height: 30px; }
 /* Scene caption: stays inside the scene. */
