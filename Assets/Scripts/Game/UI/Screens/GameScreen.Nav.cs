@@ -233,7 +233,7 @@ namespace Rovlem.Unity.UI
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetClass("selected", n.Key == key);
-            foreach (var kv in profileEntries) kv.Value.EnableInClassList("selected", kv.Key == key);
+            foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
             foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));

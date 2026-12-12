@@ -52,7 +52,6 @@
    instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
 .portrait .topbar { height: 60px; padding: 0 8px; }
 .portrait .topbar-brand, .portrait .action-hint, .portrait .totem-text { display: none; }
-.portrait .topbar-spacer { display: none; }
 .portrait .action-box { flex-grow: 1; width: auto; flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px; }
 .portrait .action-icon { margin-right: 8px; }
 .portrait .totem-chip { padding: 0 4px; }
