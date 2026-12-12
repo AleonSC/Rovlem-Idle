@@ -35,6 +35,8 @@ namespace Rovlem.Unity.UI
         readonly Carousel nodeScroll;
         /// <summary>The header row: name and XP, then the rank bar and the About box. Folding those gives the XP bar room.</summary>
         readonly VisualElement header;
+        /// <summary>The About fold: in the header in landscape, at the top of the node list in portrait.</summary>
+        readonly VisualElement about;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -86,7 +88,8 @@ namespace Rovlem.Unity.UI
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) header.Add(ranks.Root);
-            header.Add(AboutBox(skill, hint));
+            about = AboutBox(skill, hint);
+            header.Add(about);
 
             if (skill.HasPlots)
             {
@@ -184,11 +187,12 @@ namespace Rovlem.Unity.UI
             return box;
         }
 
-        /// <summary>Portrait: the rank bar, foreman and tea box scroll with the nodes (above them), so on a phone the
-        /// list keeps its room under the header and the scene. Landscape puts them back above the list.</summary>
+        /// <summary>Portrait: About, the rank bar, foreman and tea box scroll with the nodes (above them), so on a phone
+        /// the list keeps its room under the header and the scene. Landscape puts them back above the list.</summary>
         public override void SetPortrait(bool portrait)
         {
             var movable = new List<VisualElement>();
+            movable.Add(about);
             if (ranks.Available) movable.Add(ranks.Root);
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);
@@ -197,7 +201,8 @@ namespace Rovlem.Unity.UI
                 var el = movable[i];
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
-                // Landscape: the ranks go back in the header, left of About; foreman and tea sit above the list.
+                // Landscape: About goes back at the header's end with the ranks left of it; foreman and tea sit above the list.
+                if (el == about) { header.Add(el); continue; }
                 if (el == ranks.Root) { header.Insert(1, el); continue; }
                 Root.Insert(Root.IndexOf(nodeScroll), el);
             }

@@ -146,10 +146,10 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
-/* Portrait header: open About goes full width under the name and XP; folded, its tab sits beside them
-   (the ranks scroll with the nodes). */
-.portrait .skill-header { flex-wrap: wrap; }
-.portrait .skill-header > .about-box.open { width: 100%; flex-basis: auto; margin: 8px 0 0 0; }
+/* Portrait: About and the ranks scroll with the nodes, stacked. Their landscape flex-basis 0 would squash them to
+   min-height in a column (text spilling out), so they size to their content; folded, just the tab shows. */
+.portrait .carousel-track > .side-fold { flex-basis: auto; flex-grow: 0; flex-shrink: 0; align-self: flex-start; margin: 0 0 8px 0; }
+.portrait .carousel-track > .side-fold.open { align-self: stretch; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
