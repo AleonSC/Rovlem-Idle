@@ -33,8 +33,13 @@
 .menu-window .top-icons { margin: 0 0 12px 0; justify-content: space-between; }
 .menu-window .top-icon { width: 23%; height: 72px; margin: 0; }
 .menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text-dim); }
-.menu-window .topbar-right { padding-top: 12px; border-top-width: 1px; border-color: var(--border); }
-.menu-window .who { flex-grow: 1; align-items: flex-start; }
+.menu-window .menu-icons { margin: 0 0 12px 0; justify-content: space-between; }
+.menu-window .menu-icons > .top-icons { width: 49%; margin: 0; }
+.menu-window .menu-icons .top-icon { width: 47%; }
+.menu-window .profile-box { flex-grow: 0; padding-top: 12px; border-top-width: 1px; border-color: var(--border); }
+.menu-window .profile-head { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; }
+.menu-window .profile-caret { display: none; }
+.menu-window .profile-menu { display: flex; }
 
 .tabbar { display: none; }
 .portrait .tabbar {

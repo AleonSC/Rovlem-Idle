@@ -99,8 +99,7 @@ namespace Rovlem.Unity.UI
             AddNav(coll, AchievementsKey, null, "Achievements");
             AddNav(coll, StatsKey, null, "Statistics");
             AddNav(coll, WikiKey, null, "Wiki");
-            AddNav(coll, AppearanceKey, null, "Appearance");
-            AddNav(coll, SettingsKey, null, "Settings");
+            // Appearance and Settings live in the profile menu atop the sidebar (BuildProfileBox).
 
             // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
             foreach (var kind in new[] { SkillKind.Gathering, SkillKind.Processing, SkillKind.Combat, SkillKind.Quest })
@@ -234,6 +233,7 @@ namespace Rovlem.Unity.UI
             content.Add(p.Root);
             p.OnShow();
             foreach (var n in navItems) n.SetClass("selected", n.Key == key);
+            foreach (var kv in profileEntries) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
             foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));

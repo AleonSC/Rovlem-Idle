@@ -52,7 +52,8 @@
    instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
 .portrait .topbar { height: 60px; padding: 0 8px; }
 .portrait .topbar-brand, .portrait .action-hint, .portrait .totem-text { display: none; }
-.portrait .action-box { flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px; }
+.portrait .topbar-spacer { display: none; }
+.portrait .action-box { flex-grow: 1; width: auto; flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px; }
 .portrait .action-icon { margin-right: 8px; }
 .portrait .totem-chip { padding: 0 4px; }
 .portrait .body { flex-direction: column-reverse; }
@@ -146,10 +147,10 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
-/* Portrait header: About goes full width under the name and XP (the ranks scroll with the nodes). */
+/* Portrait header: open About goes full width under the name and XP; folded, its tab sits beside them
+   (the ranks scroll with the nodes). */
 .portrait .skill-header { flex-wrap: wrap; }
-.portrait .skill-header-main { width: 100%; }
-.portrait .skill-header-side { width: 100%; margin: 8px 0 0 0; }
+.portrait .skill-header > .about-box.open { width: 100%; flex-basis: auto; margin: 8px 0 0 0; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
@@ -419,7 +420,7 @@
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
 .top-search {
-    flex-direction: row; align-items: center; width: 210px; height: 40px; margin-right: 12px; padding-left: 6px;
+    flex-direction: row; align-items: center; width: 260px; height: 40px; margin-right: 8px; padding-left: 6px; /* = the bank's item panel, edges lined up */
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
 }
 .top-search:hover { border-color: var(--gold-dark); }
@@ -475,6 +476,9 @@
 .wiki-chevron { color: var(--gold); font-size: 18px; margin-left: 6px; width: 10px; flex-shrink: 0; }
 .portrait .wiki-split { flex-direction: column; }
 .portrait .wiki-results-col { width: auto; height: 220px; margin: 0 0 8px 0; }
+/* Nothing open yet: the list takes the whole height and the empty page card hides. */
+.portrait .wiki-split.wiki-empty .wiki-results-col { height: auto; flex-grow: 1; margin-bottom: 12px; }
+.portrait .wiki-split.wiki-empty .wiki-page-card { display: none; }
 
 /* Item names that open the wiki (WikiLinks.cs): gold underline on hover. */
 .wiki-name { border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0); transition-property: color, border-color; transition-duration: 0.1s; }

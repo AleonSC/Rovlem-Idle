@@ -33,8 +33,8 @@ namespace Rovlem.Unity.UI
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         readonly Carousel nodeScroll;
-        /// <summary>Right of the XP bar in the header: the rank bar and the About box.</summary>
-        readonly VisualElement headerSide;
+        /// <summary>The header row: name and XP, then the rank bar and the About box. Folding those gives the XP bar room.</summary>
+        readonly VisualElement header;
         long headStamp;
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -46,7 +46,7 @@ namespace Rovlem.Unity.UI
             var color = Theme.Skill(skill.Id);
 
             // Header: badge, name and XP on the left; ranks and About beside them on the right.
-            var header = Ui.Div("panel-header", "skill-header");
+            header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
             main.Add(HoverCard.Attach(Art.Badge(Art.Skill(skill.Id), skill.Name, color), WikiKind.Skill, skill.Id));
@@ -68,8 +68,6 @@ namespace Rovlem.Unity.UI
             boostText = Ui.Text("", "boost-pill", "hidden");
             HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
             if (game.Content.UpgradesForSkill(skill.Id).Count > 0) main.Add(boostText);
-            headerSide = Ui.Div("skill-header-side");
-            header.Add(headerSide);
             Root.Add(header);
 
             bool style = CombatStyle.IsStyle(skill.Id);
@@ -87,8 +85,8 @@ namespace Rovlem.Unity.UI
 
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
-            if (ranks.Available) headerSide.Add(ranks.Root);
-            headerSide.Add(AboutBox(skill, hint));
+            if (ranks.Available) header.Add(ranks.Root);
+            header.Add(AboutBox(skill, hint));
 
             if (skill.HasPlots)
             {
@@ -200,7 +198,7 @@ namespace Rovlem.Unity.UI
                 el.RemoveFromHierarchy(); // so the index below is taken without it
                 if (portrait) { nodeScroll.Insert(i, el); continue; }
                 // Landscape: the ranks go back in the header, left of About; foreman and tea sit above the list.
-                if (el == ranks.Root) { headerSide.Insert(0, el); continue; }
+                if (el == ranks.Root) { header.Insert(1, el); continue; }
                 Root.Insert(Root.IndexOf(nodeScroll), el);
             }
         }

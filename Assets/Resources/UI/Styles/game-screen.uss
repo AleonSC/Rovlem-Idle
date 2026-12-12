@@ -9,9 +9,13 @@
 }
 .topbar-brand { width: 198px; }
 .topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
+/* Centred between two spacers: food and gear left of the action box, daily and graphs right of it. */
+.topbar-spacer { flex-grow: 1; }
+.topbar .top-icons { margin-right: 0; }
+.top-icons-right { margin-left: 6px; }
 .action-box {
-    flex-grow: 1; flex-direction: row; align-items: center;
-    height: 46px; padding: 0 14px; margin: 0 16px;
+    width: 520px; flex-shrink: 1; min-width: 0; flex-direction: row; align-items: center;
+    height: 46px; padding: 0 14px; margin: 0 10px 0 4px;
     background-color: var(--panel-2);
     border-width: 1px; border-color: var(--border); border-radius: 10px;
     transition-property: scale, border-color; transition-duration: 0.1s;
@@ -22,12 +26,10 @@
 .action-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .action-text { -unity-font-style: bold; flex-shrink: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .action-hint { margin-left: 10px; font-size: 11px; color: var(--text-dim); -unity-font-style: italic; }
-.topbar-right { flex-direction: row; align-items: center; }
-.who { margin-right: 6px; align-items: flex-end; }
-.who-name { -unity-font-style: bold; color: var(--gold-bright); max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.who { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 6px; }
+.who-name { -unity-font-style: bold; color: var(--gold-bright); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Narrow landscape (4:3, 16:10): UiRoot sets .narrow when the canvas is under 1500 px wide. */
 .narrow .topbar-brand, .narrow .action-hint { display: none; }
-.narrow .top-search { width: 150px; }
 
 /* ---------------- Game screen: sidebar ---------------- */
 
@@ -37,6 +39,48 @@
     background-color: var(--panel);
     border-right-width: 1px; border-color: var(--border);
 }
+/* Collapsed (the chevron by the profile; saved): a thin rail holding only the expand button. */
+.sidebar.collapsed { width: 44px; }
+.sidebar.collapsed > .sidebar-head, .sidebar.collapsed > .nav-carousel, .sidebar.collapsed > .gain-tray { display: none; }
+.sidebar-expand { display: none; }
+.sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin-top: 10px; }
+.sidebar-head {
+    flex-direction: row; align-items: flex-start; padding: 8px;
+    border-bottom-width: 1px; border-color: var(--border);
+}
+.sidebar-toggle {
+    width: 30px; height: 42px; margin: 0 0 0 6px; padding: 0; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.sidebar-toggle:hover { border-color: var(--gold-dark); }
+.sidebar-expand { height: 30px; margin-left: 0; }
+.sidebar-toggle-icon { width: 8px; height: 12px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
+
+/* Profile (GameScreen.BuildProfileBox): name and total level; click to fold open Appearance, Settings, Save, Profiles. */
+.profile-box { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.profile-head {
+    flex-direction: row; align-items: center; height: 42px; padding: 0 10px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.profile-head:hover { border-color: var(--gold-dark); }
+.profile-box.open > .profile-head { border-color: var(--gold-dark); }
+.profile-caret { width: 12px; height: 8px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
+.profile-box.open .profile-caret { rotate: 180deg; }
+.profile-menu {
+    display: none; margin-top: 4px; padding: 6px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.profile-box.open > .profile-menu { display: flex; }
+.profile-entry {
+    flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 2px; border-radius: 6px;
+    border-left-width: 3px; border-color: rgba(0, 0, 0, 0);
+}
+.profile-entry:hover { background-color: var(--panel-hover); }
+.profile-entry.selected { background-color: var(--panel-3); border-left-color: var(--gold); }
+.profile-entry-icon { margin-right: 10px; }
+.profile-entry-label { font-size: 14px; }
+.profile-menu-rule { height: 1px; margin: 4px 0 6px 0; background-color: var(--border); }
+.profile-menu-btns { justify-content: space-between; }
 
 /* Carousel (Carousel.cs): every scrolling list. No scrollbar; wheel, drag or chevrons, stopping at the ends.
    An end's fade and chevron only show while there is more that way (more-before / more-after).
