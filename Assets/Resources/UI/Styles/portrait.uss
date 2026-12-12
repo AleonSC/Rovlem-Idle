@@ -104,7 +104,6 @@
 .portrait .gain-br { left: auto; right: 8px; bottom: 82px; }
 .portrait .gain-tl { left: 8px; top: 72px; }
 .portrait .gain-tr { right: 8px; top: 72px; }
-.portrait .gain-feed.gain-r { right: 8px; bottom: 82px; width: 190px; }
 .portrait .coin-box { flex-shrink: 0; padding: 0 8px 0 4px; }
 .portrait .coin-text { font-size: 16px; min-width: 0; }
 /* A worn item's 64 px icon + name overflowed the 64 px portrait slot into the next row: shrink the icon. */

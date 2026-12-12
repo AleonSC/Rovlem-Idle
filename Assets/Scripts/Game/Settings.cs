@@ -35,9 +35,8 @@ namespace Rovlem.Unity
         public static bool SceneParticles { get { return sceneParticles; } set { sceneParticles = value; Set("sceneParticles", value); } }
         /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
-        public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right", "Right side" };
+        public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
         /// <summary>The default: bottom of the right-hand column (in the shop, the lane under the Buy card).</summary>
-        public const int GainRightSide = 4;
         /// <summary>Landscape: the item pop-ups' Gains tray sits at the bottom of the sidebar (on by default). Off: it floats
         /// where the player dragged it (<see cref="GainTrayX"/>, <see cref="GainTrayY"/>) and the sidebar is full height.</summary>
         public static bool GainTrayDocked { get { return gainTrayDocked; } set { gainTrayDocked = value; Set("gainTrayDocked", value); } }
@@ -102,9 +101,9 @@ namespace Rovlem.Unity
             sceneParticles = Get("sceneParticles", true);
             lootPopups = Get("lootPopups", true);
             seeThroughPopups = Get("seeThroughPopups", false);
-            // "gainPopupPos" replaced "gainPopupCorner" so every player moves to the Right side default once.
-            PlayerPrefs.DeleteKey(Key("gainPopupCorner"));
-            gainPopupCorner = Mathf.Clamp(PlayerPrefs.GetInt(Key("gainPopupPos"), GainRightSide), 0, GainPopupCorners.Length - 1);
+            PlayerPrefs.DeleteKey(Key("gainPopupCorner")); // old key
+            int pos = PlayerPrefs.GetInt(Key("gainPopupPos"), 1);
+            gainPopupCorner = pos < 0 || pos >= GainPopupCorners.Length ? 1 : pos; // the removed "Right side" (4) → Bottom right
             gainTrayDocked = Get("gainTrayDocked", true);
             gainTrayMin = Get("gainTrayMin", false);
             gainTrayX = GetF("gainTrayX", 0.2f);

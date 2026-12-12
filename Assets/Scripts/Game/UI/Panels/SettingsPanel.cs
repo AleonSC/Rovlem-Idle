@@ -50,7 +50,7 @@ namespace Rovlem.Unity.UI
             Switch(display, "Screen shake", "Critical hits shake the fight and freeze it for a moment.", () => Settings.ScreenShake, v => Settings.ScreenShake = v);
             Switch(display, "Rare-find moments", "Pets and wish orbs stop the screen with a fanfare. Off: a toast.", () => Settings.RareMoments, v => Settings.RareMoments = v);
             Switch(display, "Scene particles", "Wood chips, sparks, droplets and dust in skill scenes.", () => Settings.SceneParticles, v => Settings.SceneParticles = v);
-            Choice(display, "Item pop-up position (portrait)", "Where the item pop-ups appear in portrait. Right side: under the Buy card in the shop. In landscape they sit in the Gains tray under the sidebar: unlock it to move it anywhere.", Settings.GainPopupCorners,
+            Choice(display, "Item pop-up position (portrait)", "Where the item pop-ups appear in portrait. In landscape they sit in the Gains tray under the sidebar: unlock it to move it anywhere.", Settings.GainPopupCorners,
                 () => Settings.GainPopupCorner, v => Settings.GainPopupCorner = v);
 
             var sound = Card(scroll, "Sound");

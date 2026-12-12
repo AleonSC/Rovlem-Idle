@@ -108,7 +108,7 @@ namespace Rovlem.Unity.UI
             return new Row { El = el, Count = count, Owned = owned, ItemId = itemId };
         }
 
-        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr", "gain-r" }; // as Settings.GainPopupCorners
+        static readonly string[] CornerClasses = { "gain-bl", "gain-br", "gain-tl", "gain-tr" }; // as Settings.GainPopupCorners
 
         /// <summary>Follows the corner chosen in Settings (unless docked in a panel's lane).</summary>
         public override void Refresh()
@@ -127,7 +127,7 @@ namespace Rovlem.Unity.UI
         {
             float target = 0f;
             int c = Settings.GainPopupCorner;
-            bool bottom = c == 0 || c == 1 || c == Settings.GainRightSide;
+            bool bottom = c == 0 || c == 1;
             if (dock == null && bottom && stack != null && stack.parent == Root.parent)
             {
                 Rect f = Root.layout, s = stack.layout;
