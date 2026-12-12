@@ -82,6 +82,10 @@ namespace Rovlem
         public readonly Dictionary<int, int> MapSurveys = new Dictionary<int, int>();
         /// <summary>Cartography: the tile each survey node was told to work (node id -> tile). No entry = nearest in reach.</summary>
         public readonly Dictionary<string, int> SurveyTargets = new Dictionary<string, int>();
+        /// <summary>Cartography: points of interest explored (PoiDef ids).</summary>
+        public readonly HashSet<string> PoisExplored = new HashSet<string>();
+        /// <summary>Cartography: surveys done on points of interest not yet explored, by id.</summary>
+        public readonly Dictionary<string, int> PoiProgress = new Dictionary<string, int>();
 
         /// <summary>Bank items the player locked: never sold (protects them from Sell all).</summary>
         public readonly HashSet<string> LockedItems = new HashSet<string>();

@@ -230,7 +230,7 @@ static partial class Tests
         // Cartography's map scene (MapScene.cs): the world map, 10 px a tile of WorldMap (art/worldmap.py), and the marker.
         if (content.Skill(Cartography.SkillId) != null)
         {
-            foreach (var id in new[] { "Ui/world_map", "Ui/map_marker" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
+            foreach (var id in new[] { "Ui/world_map", "Ui/map_marker", "Ui/map_poi", "Ui/map_poi_done" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
             if (File.Exists(art + "Ui/world_map.png"))
             {
                 var png = File.ReadAllBytes(art + "Ui/world_map.png");

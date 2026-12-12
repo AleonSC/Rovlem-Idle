@@ -15,6 +15,9 @@ namespace Rovlem.Unity.UI
     /// focus tile (the one being surveyed, or the one picked). "Expand map" opens the whole map with a side panel about
     /// the picked tile; only this skill's scene expands. Clicking a tile picks it; a tile in reach is also made its terrain's survey target and that survey
     /// starts (clicking the tile already being surveyed works faster, like clicking the node card).
+    ///
+    /// Points of interest (PoiDef) show a gold sign on their tile once it's charted (a faded one when explored);
+    /// clicking an open one sends its terrain's node to explore it.
     /// </summary>
     public sealed class MapScene : Panel
     {
@@ -28,11 +31,13 @@ namespace Rovlem.Unity.UI
         readonly VisualElement view, canvas, marker, info;
         readonly VisualElement[] tiles = new VisualElement[WorldMap.Tiles];
         readonly VisualElement[][] pips = new VisualElement[WorldMap.Tiles][];
+        readonly VisualElement[] poiSigns = new VisualElement[WorldMap.Tiles];
+        readonly Texture2D poiArt, poiDoneArt;
         readonly string[] hints = new string[WorldMap.Tiles];
         readonly Label caption;
         readonly Button toggle;
         // Side panel (expanded)
-        readonly Label infoStatus, infoCoord, infoTitle, infoText, infoWhy, infoNodeName, infoSurveys, infoTerrain, infoTotal;
+        readonly Label infoStatus, infoCoord, infoTitle, infoText, infoWhy, infoNodeName, infoSurveys, infoTerrain, infoTotal, infoReward, infoPois;
         readonly VisualElement infoNode, infoNodeArt;
         readonly Label infoLevel;
         readonly Button infoAct;
@@ -55,6 +60,8 @@ namespace Rovlem.Unity.UI
             var map = Art.Load("Ui", "world_map");
             Available = map != null;
             if (!Available) return;
+            poiArt = Art.Load("Ui", "map_poi");
+            poiDoneArt = Art.Load("Ui", "map_poi_done");
 
             view = Ui.Div("map-view");
             canvas = Ui.Div("map-canvas");
@@ -76,6 +83,12 @@ namespace Rovlem.Unity.UI
                     pips[t] = new VisualElement[Cartography.SurveysPerTile];
                     for (int i = 0; i < Cartography.SurveysPerTile; i++) { pips[t][i] = Ui.Div("map-pip"); row.Add(pips[t][i]); }
                     el.Add(row);
+                }
+                if (game.Content.PoiAt(t) != null && poiArt != null)
+                {
+                    poiSigns[t] = Ui.Div("map-poi");
+                    Ui.NoPicking(poiSigns[t]);
+                    el.Insert(0, poiSigns[t]);
                 }
                 tiles[t] = el;
                 canvas.Add(el);
@@ -113,6 +126,8 @@ namespace Rovlem.Unity.UI
             col.Add(infoSurveys);
             infoNode.Add(col);
             info.Add(infoNode);
+            infoReward = Ui.Text("", "map-info-reward", "small");
+            info.Add(infoReward);
             infoAct = Ui.Btn("", Act, "btn-primary", "map-info-act");
             info.Add(infoAct);
             var foot = Ui.Div("map-info-foot");
@@ -126,8 +141,10 @@ namespace Rovlem.Unity.UI
             totalBar = new Bar("bar-xp", "map-total-bar");
             totalBar.SetColor(Theme.Skill(skill.Id));
             foot.Add(totalBar);
+            infoPois = Ui.Text("", "dim", "small", "map-info-pois");
+            foot.Add(infoPois);
             var legend = Ui.Div("row", "map-legend");
-            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "fog", "Uncharted" } })
+            foreach (var l in new[] { new[] { "charted", "Charted" }, new[] { "reach", "In reach" }, new[] { "fog", "Uncharted" }, new[] { "poi", "Point of interest" } })
             {
                 var item = Ui.Div("row", "map-legend-item");
                 item.Add(Ui.Div("map-legend-swatch", "map-legend-" + l[0]));
@@ -149,8 +166,11 @@ namespace Rovlem.Unity.UI
             Root.RegisterCallback<GeometryChangedEvent>(e => { if (expanded) Layout(); });
             onCompleted = info2 =>
             {
-                if (game.IsSimulating || info2.SkillId != skill.Id || !info2.Charted || Root.panel == null) return;
-                if (WorldMap.InRange(info2.SurveyedTile)) Ui.Pulse(tiles[info2.SurveyedTile], "map-tile-flash", 0.5f);
+                if (game.IsSimulating || info2.SkillId != skill.Id || Root.panel == null) return;
+                if (info2.PoiExplored && info2.Poi != null)
+                    toasts.Show("Explored the " + info2.Poi.Name + "! " + RewardText(info2.Poi), "toast-accent");
+                if ((info2.Charted || info2.PoiExplored) && WorldMap.InRange(info2.SurveyedTile))
+                    Ui.Pulse(tiles[info2.SurveyedTile], "map-tile-flash", 0.5f);
             };
             game.ActionCompleted += onCompleted;
         }
@@ -225,6 +245,25 @@ namespace Rovlem.Unity.UI
             return n != null && game.NodeLockReason(n) == null ? TileState.Reach : TileState.ReachLocked;
         }
 
+        /// <summary>The point of interest on this tile, if the player has found it (its tile is charted).</summary>
+        PoiDef FoundPoi(int t)
+        {
+            var p = game.Content.PoiAt(t);
+            return Cartography.PoiFound(game.State, p) ? p : null;
+        }
+
+        string RewardText(PoiDef p)
+        {
+            var parts = new List<string>();
+            foreach (var d in p.Reward)
+            {
+                var item = game.Content.Item(d.ItemId);
+                parts.Add(Format.Whole(d.Min) + " " + (item != null ? item.Name : d.ItemId));
+            }
+            parts.Add(Format.Whole(p.Xp) + " XP");
+            return string.Join(", ", parts.ToArray());
+        }
+
         // ---------------- Clicks ----------------
 
         void Pick(int tile, bool act)
@@ -232,10 +271,18 @@ namespace Rovlem.Unity.UI
             picked = tile;
             infoStamp = 0;
             panStamp = 0;
-            if (!act) return;
-            if (!WorldMap.Chartable(tile) || Cartography.Charted(game.State, tile)) return; // just look
+            if (!act || !WorldMap.Chartable(tile)) return;
             var n = NodeAt(tile);
             if (n == null) return;
+            if (Cartography.Charted(game.State, tile))
+            {
+                var poi = FoundPoi(tile);
+                if (poi == null || Cartography.PoiExplored(game.State, poi)) return; // just look
+                var locked = Cartography.PoiLock(game.Content, game.State, poi) ?? game.NodeLockReason(n);
+                if (locked == null) Survey(n, tile);
+                else if (!expanded) toasts.Show(locked, "toast-danger");
+                return;
+            }
             var why = game.NodeLockReason(n);
             if (why != null || !Cartography.InReach(game.Content, game.State, tile))
             {
@@ -263,7 +310,7 @@ namespace Rovlem.Unity.UI
             int t = Focus();
             var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
             if (n == null) return;
-            if (!Cartography.Charted(game.State, t)) { Survey(n, t); return; }
+            if (!Cartography.Charted(game.State, t) || Cartography.PoiOpen(game.Content, game.State, FoundPoi(t))) { Survey(n, t); return; }
             string reason;
             if (Active() != n && !game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
@@ -333,6 +380,8 @@ namespace Rovlem.Unity.UI
             }
             int surveyed = 0;
             foreach (var kv in st.MapSurveys) surveyed += kv.Value * (kv.Key + 1);
+            foreach (var kv in st.PoiProgress) surveyed += kv.Value * 7;
+            surveyed += st.PoisExplored.Count * 1000;
             int levelStamp = 0;
             foreach (var n in skill.Nodes) levelStamp = levelStamp * 3 + (game.NodeLockReason(n) == null ? 1 : 0);
             if (new Stamp().Add(st.MapCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)levelStamp).Changed(ref mapStamp))
@@ -362,6 +411,16 @@ namespace Rovlem.Unity.UI
                 el.EnableInClassList("target", t == target);
                 el.EnableInClassList("picked", t == picked);
                 int done = WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
+                var poi = s == TileState.Charted ? FoundPoi(t) : null;
+                bool explored = Cartography.PoiExplored(st, poi);
+                if (poi != null && !explored) done = Cartography.PoiProgress(st, poi);
+                if (poiSigns[t] != null)
+                {
+                    Ui.Show(poiSigns[t], poi != null);
+                    if (poi != null) poiSigns[t].style.backgroundImage = new StyleBackground(explored ? poiDoneArt : poiArt);
+                    poiSigns[t].EnableInClassList("locked", poi != null && !explored && Cartography.PoiLock(game.Content, st, poi) != null);
+                }
+                el.EnableInClassList("poi-open", poi != null && Cartography.PoiOpen(game.Content, st, poi));
                 el.EnableInClassList("surveyed", done > 0 || t == target);
                 if (pips[t] != null) for (int i = 0; i < pips[t].Length; i++) pips[t][i].EnableInClassList("on", i < done);
                 string hint = Hint(t, s);
@@ -378,6 +437,13 @@ namespace Rovlem.Unity.UI
         {
             string name = PlaceName(t) + " (" + Coord(t) + ")";
             var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
+            var poi = s == TileState.Charted ? FoundPoi(t) : null;
+            if (poi != null)
+            {
+                if (Cartography.PoiExplored(game.State, poi)) return poi.Name + " (" + Coord(t) + "): explored";
+                string locked = Cartography.PoiLock(game.Content, game.State, poi);
+                return poi.Name + " (" + Coord(t) + "): " + (locked ?? poi.Verb + ". Click to explore it");
+            }
             switch (s)
             {
                 case TileState.Charted: return name + ": charted";
@@ -394,9 +460,13 @@ namespace Rovlem.Unity.UI
         {
             var active = Active();
             int done = target == Cartography.NoTile ? 0 : Cartography.Surveys(game.State, target);
+            var exploring = target != Cartography.NoTile && Cartography.Charted(game.State, target) ? game.Content.PoiAt(target) : null;
+            if (exploring != null) done = Cartography.PoiProgress(game.State, exploring);
             if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Changed(ref captionStamp)) return;
             string text;
-            if (active != null && target != Cartography.NoTile)
+            if (active != null && exploring != null)
+                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveys;
+            else if (active != null && target != Cartography.NoTile)
                 text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysPerTile;
             else if (active != null)
                 text = "Patrolling the " + active.Name + ": nothing left in reach to chart";
@@ -410,44 +480,67 @@ namespace Rovlem.Unity.UI
             var st = game.State;
             var active = Active();
             var s = StateOf(t);
-            int done = WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
-            if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Changed(ref infoStamp)) return;
+            var poi = s == TileState.Charted ? FoundPoi(t) : null;
+            bool explored = Cartography.PoiExplored(st, poi);
+            string poiLock = Cartography.PoiLock(game.Content, st, poi);
+            int done = poi != null ? Cartography.PoiProgress(st, poi) : WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
+            if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.PoisExplored.Count)
+                .Add(st.Level(skill.Id)).Changed(ref infoStamp)) return;
             var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
             string status = WorldMap.At(t) == WorldMap.Town ? "TOWN" : n == null ? "NO LAND TO CHART"
+                : poi != null ? (explored ? "EXPLORED" : t == target ? "EXPLORING" : "POINT OF INTEREST")
                 : s == TileState.Charted ? "CHARTED" : s == TileState.Fog ? "UNCHARTED" : t == target ? "SURVEYING" : "IN REACH";
             Ui.SetText(infoStatus, status);
-            infoStatus.EnableInClassList("good-text", s == TileState.Charted || WorldMap.At(t) == WorldMap.Town);
-            infoStatus.EnableInClassList("gold-text", s == TileState.Reach || s == TileState.ReachLocked);
+            infoStatus.EnableInClassList("good-text", (s == TileState.Charted && (poi == null || explored)) || WorldMap.At(t) == WorldMap.Town);
+            infoStatus.EnableInClassList("gold-text", s == TileState.Reach || s == TileState.ReachLocked || (poi != null && !explored));
             Ui.SetText(infoCoord, "Tile " + Coord(t));
-            Ui.SetText(infoTitle, PlaceName(t));
-            Ui.SetText(infoText, n != null ? n.Description ?? ""
+            Ui.SetText(infoTitle, poi != null ? poi.Name : PlaceName(t));
+            Ui.SetText(infoText, poi != null ? poi.Description : n != null ? n.Description ?? ""
                 : WorldMap.At(t) == WorldMap.Town ? "Home. Already on every map you'll ever draw."
                 : WorldMap.At(t) == WorldMap.Isles ? "Little isles off the south coast. Only a boat goes there." : "Open water.");
             string why = null;
-            if (n != null && s != TileState.Charted)
+            if (poi != null) why = poiLock;
+            else if (n != null && s != TileState.Charted)
                 why = s == TileState.Fog ? "Out of reach: chart the land next to it first." : game.NodeLockReason(n);
             Ui.SetText(infoWhy, why ?? "");
             Ui.Show(infoWhy, why != null);
+            Ui.SetText(infoReward, poi != null ? (explored ? "Found: " : "Reward: ") + RewardText(poi) : "");
+            Ui.Show(infoReward, poi != null);
             Ui.Show(infoNode, n != null);
             if (n != null)
             {
                 Art.Set(infoNodeArt, Art.Node(n));
-                Ui.SetText(infoLevel, "LV " + n.LevelRequired);
-                Ui.SetText(infoNodeName, n.Name);
-                Ui.SetText(infoSurveys, s == TileState.Charted ? "Charted" : "Surveys " + done + " / " + Cartography.SurveysPerTile);
+                Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : n.LevelRequired));
+                Ui.SetText(infoNodeName, poi != null ? poi.Verb : n.Name);
+                Ui.SetText(infoSurveys, poi != null ? (explored ? "Explored" : "Explore " + done + " / " + Cartography.PoiSurveys)
+                    : s == TileState.Charted ? "Charted" : "Surveys " + done + " / " + Cartography.SurveysPerTile);
                 Ui.SetText(infoTerrain, n.Name + ": " + Cartography.ChartedCount(st, n.Survey.Terrain) + " / "
                     + WorldMap.TilesOf(n.Survey.Terrain).Count + " tiles charted");
             }
             Ui.Show(infoTerrain, n != null);
-            bool canAct = n != null && game.NodeLockReason(n) == null && (s == TileState.Reach || s == TileState.Charted);
-            string act = s == TileState.Charted ? (active == n ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
-                : t == target ? "Survey faster" : "Survey here";
+            bool canAct;
+            string act;
+            if (poi != null && !explored)
+            {
+                canAct = poiLock == null && game.NodeLockReason(n) == null;
+                act = t == target ? "Explore faster" : "Explore";
+            }
+            else
+            {
+                bool patrolling = s == TileState.Charted && active == n && target == Cartography.NoTile;
+                canAct = n != null && game.NodeLockReason(n) == null && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
+                act = s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
+                    : t == target ? "Survey faster" : "Survey here";
+            }
             Ui.SetText(infoAct, act);
-            infoAct.SetEnabled(canAct && !(s == TileState.Charted && active == n));
+            infoAct.SetEnabled(canAct);
             Ui.Show(infoAct, n != null);
             int total = Cartography.ChartableTotal();
             Ui.SetText(infoTotal, Cartography.ChartedTotal(st) + " / " + total);
             totalBar.Set((double)Cartography.ChartedTotal(st) / total);
+            int found = 0;
+            foreach (var p in game.Content.PoiList) if (Cartography.PoiFound(st, p)) found++;
+            Ui.SetText(infoPois, "Points of interest: " + st.PoisExplored.Count + " explored, " + found + " / " + game.Content.PoiList.Count + " found");
         }
     }
 }

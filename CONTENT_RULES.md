@@ -170,6 +170,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks
       go through `Ranks.NodeLock`, so the queue, foreman and dailies respect them. Art: a row in `TERRAINS` in
       `art/cartography.py` (sprite and scene clips).
+- [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
+      tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
+      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
 - [ ] Art:

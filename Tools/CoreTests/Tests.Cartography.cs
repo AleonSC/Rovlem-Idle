@@ -125,4 +125,54 @@ static partial class Tests
         var b = run(false);
         Check(a.MapCharted.Count > 5 && a.MapCharted.SetEquals(b.MapCharted), "offline charts like live: " + a.MapCharted.Count + " vs " + b.MapCharted.Count);
     }
+
+    static void CartographyPois()
+    {
+        Check(content.PoiList.Count >= 10, "points of interest on the map: " + content.PoiList.Count);
+        var barn = content.Poi("poi_old_barn");
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        Check(barn != null && WorldMap.At(barn.Tile) == 'G' && content.PoiAt(barn.Tile) == barn, "the old barn is on grassland");
+
+        var g = NewGame();
+        var s = g.State;
+        Check(!Cartography.PoiFound(s, barn) && !g.SetSurveyTarget(grass.Id, barn.Tile), "unfound until its tile is charted");
+        s.MapCharted.Add(barn.Tile);
+        Check(Cartography.PoiFound(s, barn) && Cartography.PoiLock(content, s, barn).Contains("level " + barn.Level), "found, but needs its level");
+        Check(!g.SetSurveyTarget(grass.Id, barn.Tile), "can't target it under its level");
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(barn.Level);
+        Check(Cartography.PoiOpen(content, s, barn), "open at its level");
+        Check(g.SurveyTarget(grass) != barn.Tile, "charting comes first by default");
+        Check(g.SetSurveyTarget(grass.Id, barn.Tile) && g.SurveyTarget(grass) == barn.Tile, "pick it to explore it");
+
+        var done = new List<ActionCompletedInfo>();
+        g.ActionCompleted += i => done.Add(i);
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start: " + why);
+        long coins = s.Bank.Count(ItemIds.Coins);
+        for (int i = 0; i < Cartography.PoiSurveys - 1; i++) OneAction(g, grass);
+        Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys - 1, "progress saved");
+        double xp = s.Skill(Cartography.SkillId).Xp;
+        OneAction(g, grass);
+        var last = done[done.Count - 1];
+        Check(last.PoiExplored && Cartography.PoiExplored(s, barn) && Cartography.PoiProgress(s, barn) == 0, "the last survey explores it");
+        Check(s.Skill(Cartography.SkillId).Xp >= xp + barn.Xp + grass.Xp - 0.01, "bonus XP");
+        Check(s.Bank.Count(ItemIds.Coins) >= coins + 250 && s.Bank.Count("wheat_seed") >= 5, "its reward");
+        Check(s.Stats.Get(Stat.PoisExplored) == 1, "stat");
+        Check(g.SurveyTarget(grass) != barn.Tile && !g.SetSurveyTarget(grass.Id, barn.Tile), "explored once only");
+        back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.PoisExplored.Contains("poi_old_barn") && back.PoiProgress.Count == 0, "explored saved");
+
+        // With nothing left to chart, the node explores open sites on its land before patrolling.
+        var h = NewGame();
+        h.DevChartMap();
+        h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        var tomb = content.Poi("poi_barrow");
+        Check(WorldMap.At(tomb.Tile) == 'G' && h.SurveyTarget(grass) == barn.Tile, "auto-explores the first open site");
+        h.State.PoisExplored.Add(barn.Id);
+        Check(h.SurveyTarget(grass) == tomb.Tile, "then the next");
+        h.State.PoisExplored.Add(tomb.Id);
+        Check(h.SurveyTarget(grass) == Cartography.NoTile, "then patrols");
+    }
 }
