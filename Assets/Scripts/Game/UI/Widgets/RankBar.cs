@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Rovlem.Util;
 
@@ -14,6 +15,8 @@ namespace Rovlem.Unity.UI
     {
         public readonly VisualElement Root;
         public readonly bool Available;
+        /// <summary>The fold's contents: portrait lends it to a popup (SkillPanel), which hands it back on close.</summary>
+        public readonly VisualElement Body;
         readonly Game game;
         readonly SkillDef skill;
         readonly Toasts toasts;
@@ -32,7 +35,7 @@ namespace Rovlem.Unity.UI
             Available = skill.HasRanks;
             if (!Available) return;
 
-            var body = Ui.SideFold(Root, "MASTERY", skill.Name + " mastery", "fold.ranks/" + skill.Id);
+            var body = Body = Ui.SideFold(Root, "MASTERY", skill.Name + " mastery", "fold.ranks/" + skill.Id);
             var head = Ui.Div("row", "rank-head");
             head.Add(Ui.Text("Mastery", "side-fold-title"));
             summary = Ui.Text("", "small", "rank-summary");
@@ -44,9 +47,7 @@ namespace Rovlem.Unity.UI
             {
                 if (r.Index > 0) path.Add(Ui.Text("›", "rank-arrow"));
                 var step = Ui.Div("rank-step");
-                // The first rank is the skill itself; later ones show their workplace (a logging camp) or the fee's coins.
-                var tex = r.WorkplaceId != null ? Art.Item(r.WorkplaceId) : r.Fee > 0 ? Art.Item(ItemIds.Coins) : Art.Skill(skill.Id);
-                step.Add(Art.Sprite(tex, Art.Px1, r.Name, "rank-icon"));
+                step.Add(Art.Sprite(Icon(r), Art.Px1, r.Name, "rank-icon"));
                 var col = Ui.Div("rank-col");
                 col.Add(Ui.Text(r.Name, "rank-name"));
                 col.Add(Ui.Text(r.Index == 0 ? "start" : "Lv " + r.Level, "rank-level"));
@@ -113,6 +114,16 @@ namespace Rovlem.Unity.UI
             Ui.SetText(needText, text);
             HoverCard.Hint(needText, text);
         }
+
+        /// <summary>A rank's picture: the first rank is the skill itself; later ones show their workplace (a logging
+        /// camp) or the fee's coins.</summary>
+        public Texture2D Icon(RankDef r)
+        {
+            return r.WorkplaceId != null ? Art.Item(r.WorkplaceId) : r.Fee > 0 ? Art.Item(ItemIds.Coins) : Art.Skill(skill.Id);
+        }
+
+        /// <summary>Whether the next rank can be claimed now (lit gold).</summary>
+        public bool Ready { get { return Available && Root.ClassListContains("ready"); } }
 
         /// <summary>"a Logging Camp (used up)", "a 25K coin guild fee".</summary>
         string Cost(RankDef r)
