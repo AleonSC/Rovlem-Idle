@@ -12,13 +12,15 @@ namespace Rovlem.Unity.UI
     {
         protected readonly VisualElement Body;
         protected readonly Label Subtitle;
+        /// <summary>The card itself (Body sits inside it), for windows that restyle or decorate it.</summary>
+        public readonly VisualElement Card;
         public bool IsOpen { get; private set; }
 
         protected Window(string iconId, string title, string extraClass) : this(Art.Skill(iconId), title, extraClass) { }
 
         protected Window(Texture2D icon, string title, string extraClass) : base("window-layer")
         {
-            var card = Ui.Div("card", "window", extraClass);
+            var card = Card = Ui.Div("card", "window", extraClass);
             card.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             Root.RegisterCallback<ClickEvent>(e => Close());
 

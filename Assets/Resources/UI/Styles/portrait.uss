@@ -48,8 +48,9 @@
 .portrait.short-screen .slot-hero-name { font-size: 18px; }
 .portrait.short-screen .btn.hero-continue { height: 34px; font-size: 14px; }
 .portrait.short-screen .bar.hold-delete { height: 34px; }
-/* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, coins, ☰), bottom tabs
-   instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
+/* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, search, ☰), bottom tabs
+   instead of the sidebar. The right-hand top icons, Appearance and the profile box move into the ☰ menu
+   (.menu-window); Food and Gear are More tiles. */
 .portrait .topbar { height: 60px; padding: 0 8px; }
 .portrait .topbar-brand, .portrait .action-hint, .portrait .totem-text { display: none; }
 .portrait .action-box { flex-grow: 1; width: auto; flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px; }
@@ -146,10 +147,10 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
-/* Portrait header: open About goes full width under the name and XP; folded, its tab sits beside them
-   (the ranks scroll with the nodes). */
-.portrait .skill-header { flex-wrap: wrap; }
-.portrait .skill-header > .about-box.open { width: 100%; flex-basis: auto; margin: 8px 0 0 0; }
+/* Portrait header: About and Mastery are icon buttons right of the name and XP (SkillPanel); each opens its fold's
+   contents in a popup. The folds themselves stay hidden. */
+.portrait .skill-header > .side-fold { display: none; }
+.portrait .skill-header-icons { display: flex; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }

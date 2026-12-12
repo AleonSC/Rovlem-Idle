@@ -257,6 +257,15 @@ def ui_assets():
         cross.putpixel((k, k), (255, 255, 255, 255))
         cross.putpixel((6 - k, k), (255, 255, 255, 255))
     cross.save(os.path.join(d, "icon_close.png"))
+    # 11x9 open book: opens a skill's About popup (portrait skill header), shown at 2x. Gold cover, cream pages, brown lines.
+    book = Image.new("RGBA", (11, 9))
+    rows = [".PPPP.PPPP.", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP",
+            "PPPPPGPPPPP", "YYYYYGYYYYY", ".YYYY.YYYY."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                book.putpixel((x, y), {"P": hexc("#f3e6c4"), "L": hexc("#8a6a2c"), "G": hexc("#b8873a"), "Y": hexc("#f3cd75")}[ch])
+    book.save(os.path.join(d, "icon_about.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

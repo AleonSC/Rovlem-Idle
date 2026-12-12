@@ -66,7 +66,7 @@ namespace Rovlem.Unity.UI
         readonly DevPanel dev;
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
-        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox;
+        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox, appearanceIcon;
         readonly VisualElement sidebarHead, sidebarExpand;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
         readonly Label menuBadge;
@@ -108,11 +108,12 @@ namespace Rovlem.Unity.UI
 
             // Food and gear pickers and Appearance left of the action box (which fills the rest); daily tasks
             // (badge = ready to claim), stats graphs and Settings right of it. Appearance and Settings open panels,
-            // the others windows.
+            // the others windows. Portrait (SetPortrait): Food and Gear are More tiles; the rest go in the ☰ menu.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
             TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
             PanelIcon(topIconsLeft, AppearanceKey, "Appearance");
+            appearanceIcon = panelIcons[AppearanceKey];
             top.Add(topIconsLeft);
 
             actionBox = Ui.Div("action-box");
@@ -174,9 +175,22 @@ namespace Rovlem.Unity.UI
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
-            menuIcons = Ui.Div("row", "menu-icons"); // portrait: both icon groups, in the ☰ menu
+            menuIcons = Ui.Div("row", "menu-icons"); // portrait: the right-hand icons and Appearance, in the ☰ menu
 
-            // Portrait only (USS): opens the menu that holds the search, icons and profile buttons below.
+            // Portrait only (USS): the wiki search, a button that opens the wiki's own search box.
+            var searchButton = Ui.Div("top-icon", "search-btn");
+            searchButton.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search the wiki", "top-icon-sprite"));
+            searchButton.RegisterCallback<ClickEvent>(e =>
+            {
+                if (game == null) return;
+                menuWindow.Close();
+                moreSheet.Close();
+                Select(WikiKey);
+                ((WikiPanel)panels[WikiKey]).FocusSearch("");
+            });
+            top.Add(searchButton);
+
+            // Portrait only (USS): opens the dropdown that holds the icons and profile buttons below.
             var menuButton = Ui.Div("top-icon", "menu-btn");
             for (int i = 0; i < 3; i++) menuButton.Add(Ui.Div("menu-btn-line"));
             menuBadge = Ui.Text("", "top-icon-badge");
@@ -186,28 +200,11 @@ namespace Rovlem.Unity.UI
             menuButton.RegisterCallback<ClickEvent>(e => OpenOnly(menuWindow));
             top.Add(menuButton);
 
-            // Wiki search: typing here opens the wiki with the same query.
+            // Wiki search (landscape; portrait hides it for the search button): typing here opens the wiki with the same query.
             searchBox = Ui.Div("top-search");
             searchBox.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Wiki", "top-search-icon"));
             topSearch = new TextField { value = "" };
             topSearch.AddToClassList("top-search-field");
-            // Portrait: Enter closes the menu to show the wiki results behind it.
-            topSearch.RegisterCallback<KeyDownEvent>(e =>
-            {
-                if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) menuWindow.Close();
-            });
-            // Portrait: phone keyboards often send no Enter, so the menu would stay over the results. Tapping the
-            // box instead closes the menu and types in the wiki's own search box.
-            searchBox.RegisterCallback<PointerDownEvent>(e =>
-            {
-                if (!portrait) return;
-                e.StopPropagation();
-                menuWindow.Close();
-                Select(WikiKey);
-                ((WikiPanel)panels[WikiKey]).FocusSearch(topSearch.value);
-                topSearch.value = "";
-                lastTopSearch = "";
-            }, TrickleDown.TrickleDown);
             HoverCard.Hint(searchBox, "Search the wiki");
             searchBox.Add(topSearch);
             top.Add(searchBox);
@@ -269,8 +266,8 @@ namespace Rovlem.Unity.UI
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
             menuWindow = new MenuWindow();
-            skillsSheet = new NavSheet("Skills", "nav-sheet");
-            moreSheet = new NavSheet("More", "nav-sheet");
+            skillsSheet = new NavSheet("Skills", "skills-sheet", true);
+            moreSheet = new NavSheet("More", "more-sheet", true);
             windowHost.Add(menuWindow.Root);
             windowHost.Add(skillsSheet.Root);
             windowHost.Add(moreSheet.Root);
@@ -446,8 +443,9 @@ namespace Rovlem.Unity.UI
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
         }
 
-        /// <summary>Portrait moves the search, top icons and profile box into the ☰ menu; landscape puts them back
-        /// where they were built (icons beside the action box, search at the end, profile atop the sidebar).</summary>
+        /// <summary>Portrait moves the right-hand top icons, Appearance and the profile box into the ☰ menu (Food and
+        /// Gear are More tiles; USS hides the left icons and the search box); landscape puts them back where they were
+        /// built (icons beside the action box, profile atop the sidebar).</summary>
         public override void SetPortrait(bool on)
         {
             portrait = on;
@@ -456,8 +454,8 @@ namespace Rovlem.Unity.UI
             if (on)
             {
                 var menu = menuWindow.Content;
-                menu.Add(searchBox);
-                menuIcons.Add(topIconsLeft);
+                appearanceIcon.RemoveFromHierarchy();
+                topIconsRight.Insert(2, appearanceIcon); // Daily, Graphs, Appearance, Settings
                 menuIcons.Add(topIconsRight);
                 menu.Add(menuIcons);
                 menu.Add(profileBox);
@@ -465,11 +463,10 @@ namespace Rovlem.Unity.UI
             else
             {
                 // Detach first: an index taken while they're still in the top bar is off by one.
-                topIconsLeft.RemoveFromHierarchy();
                 topIconsRight.RemoveFromHierarchy();
-                topbar.Insert(topbar.IndexOf(actionBox), topIconsLeft);
+                appearanceIcon.RemoveFromHierarchy();
+                topIconsLeft.Add(appearanceIcon);
                 topbar.Insert(topbar.IndexOf(rightSpacer), topIconsRight);
-                topbar.Add(searchBox);
                 sidebarHead.Insert(0, profileBox);
                 menuIcons.RemoveFromHierarchy();
             }
