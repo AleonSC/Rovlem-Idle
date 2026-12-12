@@ -234,6 +234,20 @@ def ui_assets():
             if ch != ".":
                 shield.putpixel((x, y), {"R": hexc("#8a72d0"), "D": hexc("#4e3d8a"), "W": hexc("#c8bcf2")}[ch])
     shield.save(os.path.join(d, "icon_hit.png"))
+    # 7x9 trash can (profile screen: delete an adventurer), shown at 2x. White and light grey: USS tints it red.
+    trash = Image.new("RGBA", (7, 9))
+    rows = ["..WWW..", "WWWWWWW", ".......", ".WWWWW.", ".WGWGW.", ".WGWGW.", ".WGWGW.", ".WGWGW.", "..WWW.."]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                trash.putpixel((x, y), {"W": (255, 255, 255, 255), "G": hexc("#9a9a9a")}[ch])
+    trash.save(os.path.join(d, "icon_trash.png"))
+    # 7x7 "x" (close and cancel buttons, Ui.CloseBtn), shown at 2x. White: USS tints it. The default font has no ✕.
+    cross = Image.new("RGBA", (7, 7))
+    for k in range(7):
+        cross.putpixel((k, k), (255, 255, 255, 255))
+        cross.putpixel((6 - k, k), (255, 255, 255, 255))
+    cross.save(os.path.join(d, "icon_close.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

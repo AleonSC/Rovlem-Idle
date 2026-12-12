@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
-    /// slot is a card (name, level, Continue, ✕ to delete with confirm); the others are rows (click to select); free
+    /// slot is a card (name, level, Continue, a trash button that turns it into a hold-to-delete bar); the others are rows (click to select); free
     /// places are faded "+" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: always the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
     /// swinging at the node, as in <see cref="WorkScene"/>). Without scene art (idle, combat) it falls back to the
@@ -21,6 +21,8 @@ namespace Rovlem.Unity.UI
         // Frames are 48 px (Tools/ArtGen/anim.py); the node is drawn 26 px into the worker's frame, as in WorkScene.
         const int Frame = 48, NodeOffset = 26;
         const float SwingFps = 10f, IdleFps = 2f, HitFps = 12f, SwingPause = 0.6f;
+        /// <summary>Seconds the hold-to-delete bar must be held: long enough that a stray tap can't delete a save.</summary>
+        const float HoldToDelete = 1.5f;
 
         readonly GameRunner runner;
         readonly Transitions transitions;
@@ -35,6 +37,9 @@ namespace Rovlem.Unity.UI
         string selectedId;
         string confirmDeleteId;
         bool creating;
+        // The hold-to-delete bar while confirming: how long it has been held (-1 = not held).
+        Bar holdBar;
+        float held = -1f;
 
         // The scene's swing loop: wind up and land, the node shakes, a short pause, again.
         Clip swing, stand, nodeIdle, nodeHit;
@@ -89,6 +94,20 @@ namespace Rovlem.Unity.UI
         }
 
         public override void OnShow() { selectedId = null; confirmDeleteId = null; creating = false; Rebuild(); }
+
+        /// <summary>Advances the hold-to-delete bar; deletes once it's full.</summary>
+        void TickHold(float dt)
+        {
+            if (holdBar == null || held < 0f) return;
+            held += dt;
+            holdBar.Set(held / HoldToDelete);
+            if (held < HoldToDelete) return;
+            var id = confirmDeleteId;
+            held = -1f;
+            confirmDeleteId = null;
+            runner.DeleteProfile(id);
+            Rebuild();
+        }
 
         /// <summary>
         /// The selected profile's activity scene, or (without one) the fallback cosmetic's ".bg-swatch.&lt;id&gt;" class on
@@ -161,8 +180,9 @@ namespace Rovlem.Unity.UI
 
         public override void Refresh()
         {
-            if (swing == null) return;
             float dt = UnityEngine.Time.unscaledDeltaTime;
+            TickHold(dt);
+            if (swing == null) return;
             worker.Tick(dt);
             target.Tick(dt);
             if (pause >= 0f && (pause -= dt) < 0f) Swing();
@@ -179,6 +199,8 @@ namespace Rovlem.Unity.UI
             ApplyBackground();
 
             slots.Clear();
+            holdBar = null;
+            held = -1f;
             foreach (var p in profiles) slots.Add(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p));
             if (!pm.CanCreate) return;
             bool open = creating || profiles.Count == 0;
@@ -193,37 +215,62 @@ namespace Rovlem.Unity.UI
             return portrait;
         }
 
-        /// <summary>The selected adventurer: name, level, Continue (or the delete confirm), ✕ to delete.</summary>
+        /// <summary>
+        /// The selected adventurer: name, level, Continue and a trash button. The trash button turns the card red with
+        /// a bar to hold for <see cref="HoldToDelete"/> seconds (fills while held, empties if let go early) and Keep.
+        /// </summary>
         VisualElement HeroSlot(ProfileSummary p, string lastId)
         {
             var id = p.Id;
+            bool confirming = confirmDeleteId == id;
             var slot = Ui.Div("slot", "slot-hero", "selected");
+            slot.EnableInClassList("confirming", confirming);
             var head = Ui.Div("slot-hero-head");
             head.Add(Portrait(p));
             var info = Ui.Div("slot-info");
             info.Add(Ui.Text(p.Name, "slot-hero-name"));
-            info.Add(Ui.Text("Level " + p.TotalLevel, "slot-hero-level"));
+            info.Add(Ui.Text(confirming ? "Hold to delete forever" : "Level " + p.TotalLevel, "slot-hero-level"));
             head.Add(info);
             slot.Add(head);
 
-            if (confirmDeleteId == id)
+            if (confirming)
             {
-                slot.AddToClassList("confirming");
-                var confirm = Ui.Div("slot-confirm");
-                confirm.Add(Ui.Text("Delete forever?", "danger-text"));
-                confirm.Add(Ui.Btn("Delete", () => { runner.DeleteProfile(id); confirmDeleteId = null; Rebuild(); }, "btn-danger", "btn-small"));
-                confirm.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small"));
-                slot.Add(confirm);
+                head.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small", "hold-keep"));
+                slot.Add(HoldBar());
                 return slot;
             }
-            var del = Ui.Text("✕", "slot-delete");
+            var actions = Ui.Div("hero-actions");
+            var name = p.Name;
+            actions.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
+                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
+            var del = Ui.Div("hero-delete");
+            del.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Delete", "hero-delete-icon"));
             HoverCard.Hint(del, "Delete " + p.Name);
             del.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); confirmDeleteId = id; creating = false; Rebuild(); });
-            head.Add(del);
-            var name = p.Name;
-            slot.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
-                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
+            actions.Add(del);
+            slot.Add(actions);
             return slot;
+        }
+
+        /// <summary>"HOLD TO DELETE": fills while pressed (<see cref="TickHold"/>), resets when let go or left.</summary>
+        VisualElement HoldBar()
+        {
+            var bar = new Bar("hold-delete");
+            var label = Ui.Text("HOLD TO DELETE", "hold-delete-label");
+            label.pickingMode = PickingMode.Ignore;
+            bar.Add(label);
+            bar.RegisterCallback<PointerDownEvent>(e => { held = 0f; bar.CapturePointer(e.pointerId); });
+            bar.RegisterCallback<PointerUpEvent>(e => { bar.ReleasePointer(e.pointerId); StopHold(); });
+            bar.RegisterCallback<PointerCaptureOutEvent>(e => StopHold());
+            bar.RegisterCallback<PointerLeaveEvent>(e => StopHold());
+            holdBar = bar;
+            return bar;
+        }
+
+        void StopHold()
+        {
+            held = -1f;
+            if (holdBar != null) holdBar.Set(0);
         }
 
         /// <summary>Another adventurer: portrait, name, level. Click to select.</summary>
@@ -250,7 +297,7 @@ namespace Rovlem.Unity.UI
             return slot;
         }
 
-        /// <summary>The name field and Begin; with <paramref name="canClose"/> a ✕ folds it back.</summary>
+        /// <summary>The name field and Begin; with <paramref name="canClose"/> an "x" folds it back.</summary>
         VisualElement NewSlot(bool canClose)
         {
             var slot = Ui.Div("slot", "slot-new");
@@ -267,10 +314,7 @@ namespace Rovlem.Unity.UI
             }, "btn-primary"));
             if (canClose)
             {
-                var close = Ui.Text("✕", "slot-delete");
-                HoverCard.Hint(close, "Cancel");
-                close.RegisterCallback<ClickEvent>(e => { creating = false; Rebuild(); });
-                slot.Add(close);
+                slot.Add(Ui.CloseBtn(() => { creating = false; Rebuild(); }, "Cancel", "slot-cancel"));
                 field.schedule.Execute(() => field.Focus());
             }
             return slot;

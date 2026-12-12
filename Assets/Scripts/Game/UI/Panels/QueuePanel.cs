@@ -200,7 +200,7 @@ namespace Rovlem.Unity.UI
             row.Add(limit);
             row.Add(Ui.Btn("▲", () => { game.MoveQueued(i, -1); }, "btn-ghost", "btn-small"));
             row.Add(Ui.Btn("▼", () => { game.MoveQueued(i, +1); }, "btn-ghost", "btn-small"));
-            row.Add(Ui.Btn("✕", () => { game.RemoveQueued(i); }, "btn-ghost", "btn-small"));
+            row.Add(Ui.CloseBtn(() => { game.RemoveQueued(i); }, "Remove from queue"));
             return row;
         }
 

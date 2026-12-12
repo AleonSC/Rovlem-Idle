@@ -54,7 +54,7 @@ namespace Rovlem.Unity.UI
             infiniteToggle = Ui.Btn("Infinite resources", ToggleInfinite, "btn-ghost", "btn-small", "dev-infinite");
             HoverCard.Hint(infiniteToggle, "Skills, upgrades, food and totems need nothing and spend nothing. Not saved.");
             head.Add(infiniteToggle);
-            head.Add(Ui.Btn("✕", () => SetVisible(false), "btn-ghost", "btn-small", "dev-close"));
+            head.Add(Ui.CloseBtn(() => SetVisible(false), "Close", "dev-close"));
             win.Add(head);
 
             var time = Ui.Div("row", "dev-time");

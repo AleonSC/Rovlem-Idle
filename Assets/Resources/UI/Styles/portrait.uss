@@ -25,6 +25,10 @@
 .portrait .slot-hero-name { font-size: 20px; }
 .portrait .slot-hero-level { font-size: 13px; }
 .portrait .btn.hero-continue { align-self: stretch; height: 38px; font-size: 15px; letter-spacing: 4px; }
+.portrait .hero-delete { width: 46px; margin-left: 8px; }
+.portrait .hero-delete-icon { width: 14px; height: 18px; }
+.portrait .bar.hold-delete { height: 38px; }
+.portrait .hold-delete-label { font-size: 14px; letter-spacing: 3px; }
 .portrait .splash-letter { height: 48px; margin-right: 3px; }
 .portrait .splash-glyph-0 { width: 33px; }
 .portrait .splash-glyph-1 { width: 33px; }
@@ -43,6 +47,7 @@
 .portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
 .portrait.short-screen .slot-hero-name { font-size: 18px; }
 .portrait.short-screen .btn.hero-continue { height: 34px; font-size: 14px; }
+.portrait.short-screen .bar.hold-delete { height: 34px; }
 /* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, coins, ☰), bottom tabs
    instead of the sidebar. The search, top icons and profile box move into the ☰ menu (.menu-window). */
 .portrait .topbar { height: 60px; padding: 0 8px; }
@@ -107,7 +112,7 @@
 .portrait .ach-name { font-size: 17px; }
 /* Touch targets (~34 px) for chips and small controls. */
 .portrait .graphs-ranges .chip, .portrait .legend-chip, .portrait .gear-preset-chip { min-height: 34px; }
-.portrait .slot-delete { padding: 10px 12px; }
+.portrait .slot-cancel { padding: 10px 12px; }
 .portrait .switch { width: 54px; height: 32px; border-radius: 16px; padding: 4px; }
 .portrait .switch-knob { width: 22px; height: 22px; border-radius: 11px; }
 .portrait .switch.on .switch-knob { translate: 22px 0; }

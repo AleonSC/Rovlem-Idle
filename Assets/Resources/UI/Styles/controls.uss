@@ -16,6 +16,10 @@
 .btn:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
 .btn:active { scale: 0.96 0.96; }
 .btn-small { padding: 4px 11px; font-size: 12px; }
+/* Ui.CloseBtn: the pixel "x" at 2x, dim until hovered. */
+.btn-close { align-items: center; justify-content: center; min-width: 30px; min-height: 26px; }
+.btn-close-icon { width: 14px; height: 14px; -unity-background-image-tint-color: var(--text-dim); }
+.btn-close:hover .btn-close-icon { -unity-background-image-tint-color: var(--text); }
 .btn-primary, .btn-swatch.primary { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
 .btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); }
 .btn-secondary { background-color: var(--panel-3); border-color: var(--gold-dark); color: var(--gold-bright); }

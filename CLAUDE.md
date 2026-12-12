@@ -18,6 +18,7 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
   `Rovlem.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
   not C#. Portrait rules go under `.portrait`.
   Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
+  Close/cancel buttons use `Ui.CloseBtn`: the default font has no ✕ (or other symbol glyphs), so draw icons as art.
   Hover text uses `HoverCard.Hint(element, text)`, never `element.tooltip` (Unity only shows that in the editor).
   Cards for timed actions show time/xp with `ActionTimer` (fills with progress) and the level requirement with
   `Ui.LevelBadge` in the art: don't write a plain "1.9s · 7 xp · Lv 1" line.
