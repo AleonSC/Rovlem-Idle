@@ -171,18 +171,54 @@ namespace Rovlem
             return "None in reach yet: chart the land next to it first";
         }
 
-        /// <summary>The tile the node surveys next: the player's pick if still in reach, else the nearest in reach to
-        /// town (ties: map order). <see cref="NoTile"/> when nothing of its terrain is left in reach.</summary>
+        /// <summary>The tile the node surveys next: the player's pick if still in reach (or an open point of interest),
+        /// else the nearest in reach to town (ties: map order), else an open point of interest on its land.
+        /// <see cref="NoTile"/> when there's none of those (patrolling).</summary>
         public static int Target(GameContent c, GameState s, NodeDef node)
         {
             if (node.Survey == null) return NoTile;
             int picked;
             if (s.SurveyTargets.TryGetValue(node.Id, out picked) && WorldMap.InRange(picked)
-                && WorldMap.At(picked) == node.Survey.Terrain && InReach(c, s, picked)) return picked;
+                && WorldMap.At(picked) == node.Survey.Terrain && (InReach(c, s, picked) || PoiOpen(c, s, c.PoiAt(picked)))) return picked;
             int best = NoTile;
             foreach (int t in WorldMap.TilesOf(node.Survey.Terrain))
                 if (InReach(c, s, t) && (best == NoTile || WorldMap.Distance[t] < WorldMap.Distance[best])) best = t;
-            return best;
+            if (best != NoTile) return best;
+            // Nothing left to chart: explore a point of interest found on this land (the first in the list).
+            foreach (var p in c.PoiList) if (WorldMap.At(p.Tile) == node.Survey.Terrain && PoiOpen(c, s, p)) return p.Tile;
+            return NoTile;
+        }
+
+        // ---------------- Points of interest (PoiDef) ----------------
+
+        /// <summary>Surveys to explore a point of interest.</summary>
+        public const int PoiSurveys = 3;
+
+        /// <summary>Its tile is charted, so the player knows it's there.</summary>
+        public static bool PoiFound(GameState s, PoiDef p) { return p != null && Charted(s, p.Tile); }
+
+        public static bool PoiExplored(GameState s, PoiDef p) { return p != null && s.PoisExplored.Contains(p.Id); }
+
+        /// <summary>Surveys done on a point of interest not yet explored.</summary>
+        public static int PoiProgress(GameState s, PoiDef p)
+        {
+            int n;
+            return p != null && s.PoiProgress.TryGetValue(p.Id, out n) ? n : 0;
+        }
+
+        /// <summary>Why a found point of interest can't be explored now (level, a ship), or null. Null once explored too.</summary>
+        public static string PoiLock(GameContent c, GameState s, PoiDef p)
+        {
+            if (p == null || !PoiFound(s, p) || PoiExplored(s, p)) return null;
+            if (s.Level(SkillId) < p.Level) return "Needs Cartography level " + p.Level;
+            var node = NodeFor(c, WorldMap.At(p.Tile));
+            return node == null ? "No way there" : Lock(c, s, node) ?? (s.Level(SkillId) < node.LevelRequired ? "Needs Cartography level " + node.LevelRequired : null);
+        }
+
+        /// <summary>Found, not explored, and the player can explore it now.</summary>
+        public static bool PoiOpen(GameContent c, GameState s, PoiDef p)
+        {
+            return p != null && PoiFound(s, p) && !PoiExplored(s, p) && PoiLock(c, s, p) == null;
         }
 
         /// <summary>Charted tiles of a terrain, and how many it has.</summary>

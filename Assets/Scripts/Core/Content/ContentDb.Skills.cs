@@ -309,6 +309,44 @@ namespace Rovlem
             }
             // The tower isle is out at sea: only a ship gets you there.
             s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', NeedsSkill = "sailing", NeedsRank = Ranks.Master, NeedsWhat = "a ship" };
+            // Points of interest: a site on one tile, found by charting it, explored once by that terrain's node.
+            // Bonus XP is ten of that node's surveys.
+            foreach (var p in new[] {
+                new { Id = "poi_old_barn", N = "Old Barn", V = "Search the old barn", C = 7, R = 10, Lvl = 5,
+                    D = "A leaning barn, door off its hinges. Something has been living in the hayloft.", Rw = new[] { new Drop(ItemIds.Coins, 250, 250), new Drop("wheat_seed", 5, 5) } },
+                new { Id = "poi_watchtower", N = "Ruined Watchtower", V = "Climb the watchtower", C = 12, R = 10, Lvl = 12,
+                    D = "A broken stone tower above the trees. From the top you can see half the kingdom.", Rw = new[] { new Drop(ItemIds.Coins, 400, 400), new Drop("bird_nest", 2, 2) } },
+                new { Id = "poi_old_mill", N = "Old Mill", V = "Visit the old mill", C = 15, R = 6, Lvl = 18,
+                    D = "The wheel still turns, but nobody has ground flour here in years.", Rw = new[] { new Drop(ItemIds.Coins, 300, 300), new Drop("bread", 10, 10) } },
+                new { Id = "poi_sturgeon_falls", N = "Sturgeon Falls", V = "Follow the riverbank", C = 14, R = 7, Lvl = 20,
+                    D = "Where the river drops over a ledge, big fish leap the falls.", Rw = new[] { new Drop("raw_sturgeon", 5, 5), new Drop("raw_salmon", 10, 10) } },
+                new { Id = "poi_old_pits", N = "Old Pits", V = "Peer down the old pits", C = 7, R = 8, Lvl = 24,
+                    D = "Shafts sunk by miners long gone. The seams below aren't worked out.", Rw = new[] { new Drop("coal", 25, 25), new Drop("ore_iron", 25, 25) } },
+                new { Id = "poi_barrow", N = "Barrow Mound", V = "Enter the barrow", C = 17, R = 9, Lvl = 28,
+                    D = "A grassy mound with a stone door. Old kings were buried with their gold.", Rw = new[] { new Drop(ItemIds.Coins, 800, 800), new Drop("gold_ring", 1, 1), new Drop("bones", 20, 20) } },
+                new { Id = "poi_marsh_shrine", N = "Marsh Shrine", V = "Follow the marsh lights", C = 4, R = 7, Lvl = 30,
+                    D = "Pale lights drift over the reeds and lead to a sunken shrine.", Rw = new[] { new Drop(ItemIds.Coins, 500, 500), new Drop("sapphire", 1, 1) } },
+                new { Id = "poi_troll_cave", N = "Troll Cave", V = "Find the troll cave", C = 10, R = 5, Lvl = 36,
+                    D = "A cave that smells of smoke and wet dog. The trolls keep what they dig up.", Rw = new[] { new Drop("hide_troll", 10, 10), new Drop("ore_duskite", 15, 15) } },
+                new { Id = "poi_hermit", N = "Hermit's Hut", V = "Find the hermit", C = 3, R = 3, Lvl = 40,
+                    D = "Deep in the pines lives a hermit who trades in odd things.", Rw = new[] { new Drop("log_yew", 30, 30), new Drop("emerald", 1, 1) } },
+                new { Id = "poi_drowned_bell", N = "Drowned Bell", V = "Ring the drowned bell", C = 0, R = 12, Lvl = 50,
+                    D = "At low tide the old bell tower rises out of the sea. Ring it and the tide gives something back.", Rw = new[] { new Drop(ItemIds.Coins, 2500, 2500), new Drop("gold_ring", 1, 1) } },
+                new { Id = "poi_lake_cave", N = "Lakeheart Cave", V = "Enter the lake cave", C = 10, R = 7, Lvl = 55,
+                    D = "A cave under the island, half full of glowing water.", Rw = new[] { new Drop("raw_glimmerfin", 15, 15), new Drop("ruby", 1, 1) } },
+                new { Id = "poi_star_heart", N = "Heart of the Star", V = "Touch the heart of the star", C = 8, R = 2, Lvl = 65,
+                    D = "At the bottom of the crater, the fallen star still glows warm.", Rw = new[] { new Drop("ore_starsteel", 25, 25), new Drop("diamond", 1, 1) } },
+                new { Id = "poi_summit", N = "Whitepeak Summit", V = "Reach the summit", C = 12, R = 2, Lvl = 75,
+                    D = "The highest point in the land. Someone left a cairn at the top.", Rw = new[] { new Drop(ItemIds.Coins, 5000, 5000), new Drop("diamond", 1, 1) } },
+                new { Id = "poi_stormwatch", N = "Stormwatch Tower", V = "Climb the Stormwatch Tower", C = 18, R = 2, Lvl = 90,
+                    D = "A lighthouse-tower on a rock at sea, lit by no one. The keeper's hoard is still inside.", Rw = new[] { new Drop(ItemIds.Coins, 10000, 10000), new Drop("bar_starsteel", 10, 10) } } })
+            {
+                int tile = WorldMap.Tile(p.C, p.R);
+                var node = Cartography.NodeFor(c, WorldMap.At(tile));
+                var poi = new PoiDef { Id = p.Id, Name = p.N, Verb = p.V, Description = p.D, Tile = tile, Level = p.Lvl, Xp = node != null ? node.Xp * 10 : 0 };
+                poi.Reward.AddRange(p.Rw);
+                c.PoiList.Add(poi);
+            }
             // Surveyor (40): your own raft, for the lake and everything past it.
             Career(c, s, "raft", "Walk the open country around town on foot.",
                 "Pole your own raft out onto the lake, and range further afield.", "Hire scouts and a head scout to chart for you.",

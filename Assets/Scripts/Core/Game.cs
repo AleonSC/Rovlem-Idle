@@ -26,6 +26,9 @@ namespace Rovlem
         public bool Farmhand;
         /// <summary>Cartography: the map tile this action surveyed (Cartography.NoTile when patrolling charted land).</summary>
         public int SurveyedTile = Cartography.NoTile;
+        /// <summary>Cartography: the point of interest this action explored on (else null), and whether that finished it.</summary>
+        public PoiDef Poi;
+        public bool PoiExplored;
         /// <summary>Cartography: that survey charted the tile.</summary>
         public bool Charted;
     }

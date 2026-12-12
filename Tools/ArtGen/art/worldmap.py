@@ -348,10 +348,41 @@ def map_marker():
     return img
 
 
+def map_poi(done=False):
+    """10x10, one map tile: a point of interest's round sign. Gold with a "!" while there's something to find;
+    faded with a tick once explored (MapScene)."""
+    img = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    px = img.load()
+    outline = (28, 20, 14, 255)
+    face, shade, light = (("#8d8576", "#6b6458", "#b3aa98") if done else ("#f3cd75", "#c9952f", "#fff1c2"))
+    for y in range(10):
+        for x in range(10):
+            dx, dy = x - 4.5, y - 4.5
+            r = (dx * dx + dy * dy) ** 0.5
+            if r <= 5.0:
+                px[x, y] = outline
+            if r <= 4.0:
+                px[x, y] = hexc(shade) if dx + dy > 2.5 else hexc(face)
+    px[3, 2] = hexc(light)
+    px[2, 3] = hexc(light)
+    if done:
+        for x, y in ((2, 5), (3, 6), (4, 7), (5, 6), (6, 5), (7, 4), (7, 3)):
+            px[x, y] = outline
+    else:
+        for y in (2, 3, 4, 5):
+            px[4, y] = outline
+            px[5, y] = outline
+        px[4, 7] = outline
+        px[5, 7] = outline
+    return img
+
+
 def build_map(d):
     os.makedirs(d, exist_ok=True)
     world_map().save(os.path.join(d, "world_map.png"))
     map_marker().save(os.path.join(d, "map_marker.png"))
+    map_poi().save(os.path.join(d, "map_poi.png"))
+    map_poi(True).save(os.path.join(d, "map_poi_done.png"))
 
 
 def build():

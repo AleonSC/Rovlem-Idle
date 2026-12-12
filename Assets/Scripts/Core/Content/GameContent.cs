@@ -204,6 +204,11 @@ namespace Rovlem
         public QuestDef Quest(string id) { QuestDef v; return id != null && quests.TryGetValue(id, out v) ? v : null; }
 
         /// <summary>People who speak in quests.</summary>
+        /// <summary>Cartography points of interest (PoiDef), one per tile at most.</summary>
+        public readonly List<PoiDef> PoiList = new List<PoiDef>();
+        public PoiDef Poi(string id) { foreach (var p in PoiList) if (p.Id == id) return p; return null; }
+        public PoiDef PoiAt(int tile) { foreach (var p in PoiList) if (p.Tile == tile) return p; return null; }
+
         public readonly List<NpcDef> NpcList = new List<NpcDef>();
         readonly Dictionary<string, NpcDef> npcs = new Dictionary<string, NpcDef>();
         public NpcDef AddNpc(NpcDef n) { npcs[n.Id] = n; NpcList.Add(n); return n; }
@@ -449,6 +454,18 @@ namespace Rovlem
                     foreach (int t in WorldMap.TilesOf(sv.Terrain)) if (WorldMap.Distance[t] != WorldMap.Unreachable) byFoot = true;
                     need(byFoot || sv.NeedsSkill != null, n.Id + ": land you can't walk to needs NeedsSkill (how you get there)");
                 }
+            var poiIds = new HashSet<string>();
+            var poiTiles = new HashSet<int>();
+            foreach (var p in PoiList)
+            {
+                var node = WorldMap.InRange(p.Tile) && WorldMap.Chartable(p.Tile) ? Cartography.NodeFor(this, WorldMap.At(p.Tile)) : null;
+                need(!string.IsNullOrEmpty(p.Id) && poiIds.Add(p.Id) && poiTiles.Add(p.Tile), "point of interest " + p.Id + ": needs a unique id and tile");
+                need(node != null, p.Id + ": a point of interest sits on chartable land");
+                need(node == null || p.Level >= node.LevelRequired && p.Level <= 99, p.Id + ": Level must be at least its terrain node's");
+                need(!string.IsNullOrEmpty(p.Name) && !string.IsNullOrEmpty(p.Verb) && !string.IsNullOrEmpty(p.Description) && p.Xp > 0 && p.Reward.Count > 0,
+                    p.Id + ": needs Name, Verb, Description, Xp and a reward");
+                foreach (var d in p.Reward) CheckDrop(need, p.Id, d);
+            }
             if (Skill(Cartography.SkillId) != null)
                 for (int i = 0; i < WorldMap.Tiles; i++)
                     need(!WorldMap.Chartable(i) || terrains.Contains(WorldMap.At(i)), "WorldMap terrain '" + WorldMap.At(i) + "' has no survey node");
