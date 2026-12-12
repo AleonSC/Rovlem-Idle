@@ -140,8 +140,10 @@ namespace Rovlem
         public readonly Dictionary<EquipSlot, TotemStack> TotemStacks = new Dictionary<EquipSlot, TotemStack>();
         /// <summary>Fighting areas opened (Areas.cs). Never close.</summary>
         public readonly HashSet<string> Areas = new HashSet<string>();
-        /// <summary>Farming plots (Game.Farm.cs), by node id: seconds grown since planting.</summary>
-        public readonly Dictionary<string, double> Plots = new Dictionary<string, double>();
+        /// <summary>Farming's plots (Game.Farm.cs), <see cref="GameRules.FarmPlotCount"/> of them in field order.</summary>
+        public readonly FarmPlot[] FarmPlots = FarmPlot.NewField();
+        /// <summary>How many plots are unlocked (the first ones in field order). The first is free.</summary>
+        public int FarmPlotsOpen = 1;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
 
@@ -196,6 +198,24 @@ namespace Rovlem
             };
             s.Skill(SkillIds.Hitpoints);
             return s;
+        }
+    }
+
+    /// <summary>
+    /// One farming plot (Game.Farm.cs): the crop (a plot node) last planted in it, kept after a harvest so the plot
+    /// can be replanted with it (Plant all, farmhands); whether something is growing; seconds grown.
+    /// </summary>
+    public sealed class FarmPlot
+    {
+        public string CropId;
+        public bool Planted;
+        public double Grown;
+
+        public static FarmPlot[] NewField()
+        {
+            var a = new FarmPlot[GameRules.FarmPlotCount];
+            for (int i = 0; i < a.Length; i++) a[i] = new FarmPlot();
+            return a;
         }
     }
 }

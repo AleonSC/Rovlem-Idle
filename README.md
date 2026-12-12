@@ -242,19 +242,25 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
   reward and bonus XP (10 of the node's surveys); then it's in `State.PoisExplored`. The player picks it on the map
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
   (`Game/UI/Scenes`), art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
-- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): plots (`NodeDef.Plot`). You plant each with its
-  seed (`NodeDef.Seed`, e.g. Potato Seed) from the bank: `Game.Plant` (the card's Plant button or a click on the empty
-  plot; a click on the farm scene's field harvests and plants all). An empty plot says EMPTY, or NEEDS SEED without one. **Seeds are loot**: monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets
-  (Farmer potato/onion/cabbage … Archmage, Royal Treasurer starwheat) and bird nests (low-tier seeds). A planted plot
-  grows on its own, whatever you're doing and offline, over its grow time (`ActionSeconds`: mastery, tools and know-how
-  shorten it, workers don't). A ripe plot waits until you harvest it (`Game.Harvest`, instant: the crop, XP and mastery
-  of one action, and the pet/wish-orb rolls for the whole grow time), then is left empty for you to plant again (`State.Plots`: planted plots only, saved as "plots"; old saves keep what was growing). Potato Patch (1), Onion (8), Cabbage (15), Wheat Field (25), Pumpkin (35), Moonmelon (50, eaten raw),
-  Emberpepper (65), Starwheat Field (85). Crops feed Cooking (`FarmDishes`: Baked Potato, Vegetable Soup, Pumpkin Pie,
-  Ember Stew, Starbread, each between the fish on the heal ladder). The skill's workers are **farmhands**: the first
-  works the last open plot, the next the one before, and they harvest theirs as soon as it ripens and plant and
-  replant it themselves while there are seeds. No foreman,
-  overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when planted) count from Farming's gear set even
-  while you wear another. Pet: Clover the Rabbit; tools: hoes; career workplace: the Wheelbarrow.
+- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a **field of 5 plots** (`State.FarmPlots`,
+  `GameRules.FarmPlotCount`, saved as "farm"). Plot 1 is open; the rest unlock in order for a Farming level and coins
+  (`Game.UnlockPlot`; `GameRules.FarmPlotLevels` 1/1/15/30/50, `FarmPlotCosts` 0/500/5K/25K/100K). The skill's nodes
+  are **crops** (`NodeDef.Plot`): you choose which seed to plant in an empty plot (`Game.Plant(plot, crop)`), which
+  needs the crop's Farming level and uses one of its seed (`NodeDef.Seed`, e.g. Potato Seed). **Seeds are loot**:
+  monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets (Farmer potato/onion/cabbage … Archmage,
+  Royal Treasurer starwheat) and bird nests (low-tier seeds). A planted plot grows on its own, whatever you're doing
+  and offline, over the crop's grow time (`ActionSeconds`: mastery, tools and know-how shorten it, workers don't). A
+  ripe plot waits until you harvest it (`Game.Harvest(plot)`, instant: the crop, XP and mastery of one action, and the
+  pet/wish-orb rolls for the whole grow time), then is left empty; it remembers its crop for **Plant all**
+  (`Game.PlantAll`) and a quick click (`Game.SuggestedCrop`: its last crop, else the best one you can plant). Crops:
+  Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (35), Moonmelon (50, eaten raw), Emberpepper (65),
+  Starwheat (85). They feed Cooking (`FarmDishes`: Baked Potato, Vegetable Soup, Pumpkin Pie, Ember Stew, Starbread,
+  each between the fish on the heal ladder). UI: `FarmField` (a card per plot with a seed picker, Harvest, Unlock)
+  above the crop cards (mastery, seeds, "+ Plant" into the first empty plot). The skill's workers are **farmhands**:
+  the first works the last open plot, the next the one before; they replant its crop when a seed turns up and harvest
+  it as soon as it ripens. No foreman, overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when
+  planted) count from Farming's gear set even while you wear another. Pet: Clover the Rabbit; tools: hoes; career
+  workplace: the Wheelbarrow. Saves before v14 (one plot per crop) fill the field with what was growing.
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
@@ -510,8 +516,7 @@ see game.ci "Activation"), and Settings → Pages → Source: GitHub Actions.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming (`FarmScene.cs`, instead of the work scene): every open plot in a row on farmland, growing through its
     `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
-    when you have its seed; a harvest walks you over to swing the hoe, and farmhands stand at their own plots. Empty
-    plot cards show the same bare soil (`Ui/plot_untilled`) with a big Plant button, or a red edge and where the seed drops.
+    when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on
     open water (the node's `SceneVerb` "steer": one 70px clip of boat and helmsman filling the lane, the node's own clips
     are the spray at the bow); a Captain stands on their ship's quarterdeck with the hired sailors aboard at their

@@ -220,7 +220,40 @@ namespace Rovlem.Save
                 [11] = HoldLoadoutItems,
                 // v12 -> v13: Crafting carves blank staves (craft_staff_X -> craft_blank_staff_X); Inscription finishes them.
                 [12] = BlankStaves,
+                // v13 -> v14: Farming's plots stop being one per crop and become a field of plots you plant crops in.
+                [13] = FarmField,
             };
+
+        /// <summary>v13 -> v14: the old "plots" (crop node id → seconds grown, one plot per crop) become "farm": the
+        /// crops that were growing fill the new field's plots in order and those plots open (at least one). A crop
+        /// that doesn't fit gives its seed back.</summary>
+        static void FarmField(Dictionary<string, object> d)
+        {
+            var seeds = new Dictionary<string, string>
+            {
+                { "potato_patch", "potato_seed" }, { "onion_patch", "onion_seed" }, { "cabbage_patch", "cabbage_seed" },
+                { "wheat_field", "wheat_seed" }, { "pumpkin_patch", "pumpkin_seed" }, { "moonmelon_patch", "moonmelon_seed" },
+                { "emberpepper_patch", "emberpepper_seed" }, { "starwheat_field", "starwheat_seed" },
+            };
+            var plots = new List<object>();
+            var old = Json.GetObject(d, "plots");
+            if (old != null)
+                foreach (var kv in old)
+                {
+                    if (plots.Count < GameRules.FarmPlotCount)
+                    {
+                        plots.Add(new Dictionary<string, object> { { "crop", kv.Key }, { "planted", true }, { "grown", Json.GetDouble(old, kv.Key) } });
+                        continue;
+                    }
+                    string seed;
+                    if (!seeds.TryGetValue(kv.Key, out seed)) continue;
+                    var bank = Json.GetArray(d, "bank");
+                    if (bank == null) d["bank"] = bank = new List<object>();
+                    bank.Add(new Dictionary<string, object> { { "id", seed }, { "n", 1L } });
+                }
+            d.Remove("plots");
+            d["farm"] = new Dictionary<string, object> { { "open", (long)Math.Max(1, plots.Count) }, { "plots", plots } };
+        }
 
         /// <summary>v12 -> v13: Crafting's staff recipes make blank staves now (craft_staff_X becomes craft_blank_staff_X,
         /// still Crafting). An action, queue step, foreman or daily task on one follows it, and so do its mastery, material pick and node
