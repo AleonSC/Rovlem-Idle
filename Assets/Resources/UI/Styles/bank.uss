@@ -5,6 +5,10 @@
 .bank-stats { flex-direction: row; border-width: 1px; border-color: var(--border); border-radius: 8px; background-color: var(--well); }
 .bank-stat { padding: 6px 16px; border-left-width: 1px; border-color: var(--border-dark); }
 .bank-stat.first { border-left-width: 0; }
+/* Landscape: the strip sits at the foot of the detail card, its cells sharing the card's width. */
+.item-detail > .bank-stats { margin-top: auto; flex-shrink: 0; }
+.item-detail > .bank-stats > .bank-stat { flex-grow: 1; flex-basis: 0; padding: 6px 10px; }
+.item-detail > .bank-stats .bank-stat-value { font-size: 16px; }
 .bank-stat-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
 .bank-stat-value.bank-stat-gold { color: var(--gold-bright); }
 .bank-tabs { flex-direction: row; flex-wrap: wrap; border-bottom-width: 1px; border-color: var(--border); margin-bottom: 10px; }
