@@ -158,6 +158,9 @@ namespace Rovlem
             // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
             Sailing(c);
 
+            // ---- Cartography: chart the world map tile by tile (Cartography.cs). After Sailing: the tower isle needs a ship. ----
+            CartographySkill(c);
+
             // ---- Farming: plots that grow on their own while you do anything else (Game.Farm.cs) ----
             Farming(c);
         }
@@ -216,6 +219,45 @@ namespace Rovlem
         /// <summary>A strung bow's price: the unstrung bow and its string, plus Fletching's 15% share,
         /// so stringing earns something.</summary>
         static int StrungValue(int unstrung, int stringValue) { return (int)Math.Round((unstrung + stringValue) * 1.15); }
+
+        /// <summary>
+        /// Cartography: one survey node per terrain on the world map (WorldMap). A survey works the nearest tile of its
+        /// terrain in reach (or the one the player picks); three chart it and open the land around it. A Surveyor's raft
+        /// (Crafting) opens the lake; only a ship (Sailing's Captain rank) reaches the tower isle.
+        /// </summary>
+        static void CartographySkill(GameContent c)
+        {
+            var s = Skill(c, Cartography.SkillId, "Cartography", SkillKind.Gathering, "#8a9bb0", "survey", "chart the ", "survey");
+            s.ForemanTitle = "Head Scout";
+            s.About = "Explore the land tile by tile on the world map. Each terrain has a survey node: three surveys chart a tile and open the land around it. "
+                + "Charting turns up coins and nests now and then, and charted land can still be patrolled for XP. A raft (Crafting) takes you onto the lake.";
+            foreach (var t in new[] {
+                new { Id = "survey_grassland", N = "Grassland", T = 'G', Lvl = 1, Sec = 3.0, Xp = 8.0, Lo = 1, Hi = 2 },
+                new { Id = "survey_farmland", N = "Farmland", T = 'A', Lvl = 5, Sec = 3.2, Xp = 11.0, Lo = 1, Hi = 3 },
+                new { Id = "survey_kingswood", N = "Kingswood", T = 'F', Lvl = 10, Sec = 3.5, Xp = 14.0, Lo = 2, Hi = 4 },
+                new { Id = "survey_river", N = "River Valley", T = 'R', Lvl = 15, Sec = 3.8, Xp = 17.0, Lo = 2, Hi = 5 },
+                new { Id = "survey_copper_hills", N = "Copper Hills", T = 'C', Lvl = 20, Sec = 4.0, Xp = 20.0, Lo = 3, Hi = 6 },
+                new { Id = "survey_marsh", N = "Hollow Marsh", T = 'M', Lvl = 25, Sec = 4.5, Xp = 24.0, Lo = 3, Hi = 7 },
+                new { Id = "survey_troll_hills", N = "Troll Hills", T = 'H', Lvl = 30, Sec = 5.0, Xp = 28.0, Lo = 4, Hi = 8 },
+                new { Id = "survey_pines", N = "Old-Growth Pines", T = 'P', Lvl = 35, Sec = 5.5, Xp = 32.0, Lo = 4, Hi = 9 },
+                new { Id = "survey_lake", N = "Mirror Lake", T = 'L', Lvl = 40, Sec = 5.5, Xp = 36.0, Lo = 5, Hi = 10 },
+                new { Id = "survey_sunken_coast", N = "Sunken Coast", T = 'U', Lvl = 45, Sec = 6.0, Xp = 40.0, Lo = 5, Hi = 11 },
+                new { Id = "survey_lake_isle", N = "Lake Isle", T = 'K', Lvl = 50, Sec = 6.5, Xp = 45.0, Lo = 6, Hi = 12 },
+                new { Id = "survey_crater", N = "Starfall Crater", T = 'X', Lvl = 60, Sec = 7.0, Xp = 52.0, Lo = 8, Hi = 15 },
+                new { Id = "survey_whitepeaks", N = "Whitepeaks", T = 'S', Lvl = 70, Sec = 7.5, Xp = 60.0, Lo = 10, Hi = 18 },
+                new { Id = "survey_tower_isle", N = "Tower Isle", T = 'Z', Lvl = 85, Sec = 8.5, Xp = 72.0, Lo = 14, Hi = 26 } })
+            {
+                var n = s.AddNode(new NodeDef { Id = t.Id, Name = t.N, LevelRequired = t.Lvl, ActionSeconds = t.Sec, Xp = t.Xp });
+                n.Outputs.Add(Coins(t.Lo, t.Hi));
+                n.Survey = new SurveyDef { Terrain = t.T };
+            }
+            // The tower isle is out at sea: only a ship gets you there.
+            s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', NeedsSkill = "sailing", NeedsRank = Ranks.Master, NeedsWhat = "a ship" };
+            // Surveyor (40): your own raft, for the lake and everything past it.
+            Career(c, s, "raft", "Walk the open country around town on foot.",
+                "Pole your own raft out onto the lake, and range further afield.", "Hire scouts and a head scout to chart for you.",
+                null, new[] { "Wanderer", "Surveyor", "Cartographer" });
+        }
 
         static void Sailing(GameContent c)
         {
@@ -559,6 +601,8 @@ namespace Rovlem
                 new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Workplaces";
             Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
                 new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Workplaces";
+            Recipe(crafting, "craft_raft", place("raft", "Raft", 250).Name, 18, 12.0, 90, "raft",
+                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Workplaces";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Workplaces";
             Recipe(smithing, "smith_lockpicks", place("lockpicks", "Lockpicks", 40).Name, 8, 4.0, 30, "lockpicks", new ItemStack("bar_bronze", 4)).Group = "Bronze";

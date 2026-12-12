@@ -1,5 +1,8 @@
 # Every id saves can store. Tools/CoreTests/run.sh fails if one disappears (CONTENT_RULES.md).
 # New content: run Tools/CoreTests/run.sh --update-shipped and commit this file.
+achievement act_cartography_100
+achievement act_cartography_1000
+achievement act_cartography_10000
 achievement act_cooking_100
 achievement act_cooking_1000
 achievement act_cooking_10000
@@ -61,6 +64,11 @@ achievement kills_10
 achievement kills_100
 achievement kills_1000
 achievement kills_10000
+achievement lvl_cartography_10
+achievement lvl_cartography_25
+achievement lvl_cartography_50
+achievement lvl_cartography_75
+achievement lvl_cartography_99
 achievement lvl_cooking_10
 achievement lvl_cooking_25
 achievement lvl_cooking_50
@@ -361,6 +369,7 @@ item foragers_basket
 item frostplate
 item glazed_moonray
 item glimmerfin
+item gloves_cartography
 item gloves_cooking
 item gloves_crafting
 item gloves_farming
@@ -436,6 +445,7 @@ item ore_duskite
 item ore_iron
 item ore_starsteel
 item ore_tin
+item outfit_cartography
 item outfit_cooking
 item outfit_crafting
 item outfit_farming
@@ -454,6 +464,7 @@ item potato_seed
 item pumpkin
 item pumpkin_pie
 item pumpkin_seed
+item raft
 item raw_anglerfish
 item raw_glimmerfin
 item raw_mackerel
@@ -691,6 +702,7 @@ node craft_logging_camp
 node craft_mystic_hat
 node craft_mystic_robe_bottom
 node craft_mystic_robe_top
+node craft_raft
 node craft_rowboat
 node craft_ruby_ring
 node craft_sapphire_ring
@@ -887,6 +899,20 @@ node spot_trout
 node starbloom_glade
 node starwheat_field
 node sunfruit_bush
+node survey_copper_hills
+node survey_crater
+node survey_farmland
+node survey_grassland
+node survey_kingswood
+node survey_lake
+node survey_lake_isle
+node survey_marsh
+node survey_pines
+node survey_river
+node survey_sunken_coast
+node survey_tower_isle
+node survey_troll_hills
+node survey_whitepeaks
 node tree_birch
 node tree_elderwood
 node tree_ironwood
@@ -897,6 +923,7 @@ node tree_silverbark
 node tree_willow
 node tree_yew
 node wheat_field
+pet pet_cartography
 pet pet_cooking
 pet pet_crafting
 pet pet_farming
@@ -916,6 +943,7 @@ pet pet_thieving
 pet pet_woodcutting
 quest hen_thief
 quest lantern_in_the_reeds
+skill cartography
 skill cooking
 skill crafting
 skill farming
@@ -972,6 +1000,17 @@ talent ranged_piercing_shots
 talent ranged_rapid_fire
 talent ranged_scavenger
 talent ranged_steady_aim
+upgrade cartography_foreman
+upgrade cartography_knowhow
+upgrade cartography_tool_bronze
+upgrade cartography_tool_duskite
+upgrade cartography_tool_iron
+upgrade cartography_tool_starsteel
+upgrade cartography_tool_steel
+upgrade cartography_worker2
+upgrade cartography_worker3
+upgrade cartography_worker4
+upgrade cartography_worker5
 upgrade cooking_knowhow
 upgrade cooking_surplus
 upgrade cooking_thrift

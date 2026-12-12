@@ -385,11 +385,27 @@ def sail():
     return out
 
 
+def survey():
+    """A map unfolded with a papery crackle, then two quick pen scratches as the sighting is marked.
+    Own fixed seed, like carve()."""
+    r = np.random.default_rng(47)
+    sec = 0.42
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.16)
+    crackle = highpass(r.uniform(-1, 1, n), 1800) * env(n, 0.01, 0.06) * (r.uniform(0, 1, n) > 0.55)
+    out += at(lowpass(crackle, 7000) * 0.7, 0.0, sec)
+    for start in (0.22, 0.31):
+        n = int(SR * 0.06)
+        scratch = lowpass(highpass(r.uniform(-1, 1, n), 3000), 8000) * env(n, 0.004, 0.025)
+        out += at(scratch * 0.5, start, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest,
+    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
 }
 

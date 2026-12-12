@@ -77,6 +77,8 @@ namespace Rovlem
         public static string SkillFails(string skillId) { return Key("skill.fails.", skillId); }
         /// <summary>Foraging: picks that turned up junk.</summary>
         public static string SkillJunk(string skillId) { return Key("skill.junk.", skillId); }
+        /// <summary>Cartography: map tiles charted.</summary>
+        public const string TilesCharted = "cartography.tilesCharted";
         /// <summary>Stature lost when caught.</summary>
         public const string TheftDamage = "thieving.damageTaken";
         public const string KnockedOut = "thieving.knockedOut";

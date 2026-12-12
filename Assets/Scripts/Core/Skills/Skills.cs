@@ -146,6 +146,8 @@ namespace Rovlem
         public TheftDef Theft;
         /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with mastery. Null for normal nodes.</summary>
         public ForageDef Forage;
+        /// <summary>Cartography: the terrain this node charts on the world map (Cartography.cs). Null for normal nodes.</summary>
+        public SurveyDef Survey;
         /// <summary>
         /// Farming plot: once planted with a <see cref="Seed"/> it grows by itself over ActionSeconds (the grow time),
         /// whatever you're doing, and waits ripe until harvested (Game.Harvest; hired farmhands harvest theirs). Can't
