@@ -140,12 +140,16 @@
 .portrait.short-screen .quest-list-scroll { height: 120px; }
 .portrait.short-screen .exchange-chart { height: 110px; }
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
-.portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header, .portrait .skill-panel > .about-box { flex-shrink: 0; }
+.portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }
 /* Fold heads, fold button, loot/needs heads and mastery bar: ~36 px tap targets (a miss starts or stops the action). */
 .portrait .rank-bar, .portrait .foreman-bar { padding-top: 0; padding-bottom: 0; }
 .portrait .rank-head, .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .rank-bar.open, .portrait .foreman-bar.open { padding-bottom: 8px; }
-.portrait .about-head { min-height: 36px; }
+.portrait .about-tab { width: 36px; }
+/* Portrait header: About goes full width under the name and XP (the ranks scroll with the nodes). */
+.portrait .skill-header { flex-wrap: wrap; }
+.portrait .skill-header-main { width: 100%; }
+.portrait .skill-header-side { width: 100%; margin: 8px 0 0 0; }
 .portrait .node-fold { width: 36px; height: 36px; }
 .portrait .node-art > .queue-add { right: 48px; }
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
