@@ -92,9 +92,9 @@ namespace Lemrov.Unity.UI
             xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
-            Halo(title, "tier-halo-text", 16);
-            Halo(tierTag, "tier-halo-text", 16);
-            Halo(xpBar, "tier-halo-bar", 16);
+            Halo(title, "tier-halo-text", 40);
+            Halo(tierTag, "tier-halo-text", 40);
+            Halo(xpBar, "tier-halo-bar", 40);
             // The xp line: level pill, then "412 / 1,358 XP · 946 to Lv 13" (numbers in gold).
             var xpRow = Ui.Div("row", "skill-xp-row");
             levelText = Ui.Text("", "level-pill");
@@ -183,7 +183,7 @@ namespace Lemrov.Unity.UI
             if (sceneShown)
             {
                 AddCorners(scene.Root);
-                Halo(scene.Root, "tier-halo-scene", 28);
+                Halo(scene.Root, "tier-halo-scene", 40);
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -491,7 +491,7 @@ namespace Lemrov.Unity.UI
         {
             var halo = Glow("tier-halo");
             halo.AddToClassList(kind);
-            Follow(target, halo, true, pad, 64);
+            Follow(target, halo, true, pad, 96); // glow_soft is sliced at 48 a side
         }
 
         /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain), on an
