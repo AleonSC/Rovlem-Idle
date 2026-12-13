@@ -1,6 +1,7 @@
 """Subjects"""
 
-from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, rock_node, shrimp, straw_dummy, tree, wooden_dummy
+from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
+from .rocks import ROCK_DRAW
 from .icons import icon_anvil, icon_axe, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
@@ -61,17 +62,7 @@ SUBJECTS = {
     "tree_yew": ("Nodes", tree("#2f5a3a", trunk="#5a3a28", shape="pine")),
     "tree_ironwood": ("Nodes", tree("#5f7f8a", trunk="#4f5560", shape="oak")),
     "tree_elderwood": ("Nodes", tree("#9a72c4", trunk="#4a3a5a", shape="willow")),
-    "rock_copper": ("Nodes", rock_node("#6d6762", "#d27a3c")),
-    "rock_tin": ("Nodes", rock_node("#6d6762", "#cfd6de")),
-    "rock_iron": ("Nodes", rock_node("#6d6762", "#a8563c")),
-    "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
-    "rock_duskite": ("Nodes", rock_node("#4f4a55", "#8a68c0")),
-    "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
-    "rock_geode": ("Nodes", rock_node("#6a6470", "#4f7fd8")),
-    "rock_deep_coal": ("Nodes", rock_node("#5a554f", "#1a1817", style="vein")),
-    "rock_starsteel_vein": ("Nodes", rock_node("#3f4650", "#7fe3e0", style="vein")),
-    "rock_fallen_star": ("Nodes", rock_node("#2a2530", "#ffd27a", style="star")),
-    **{"rock_" + g: ("Nodes", rock_node("#5f5a60", col, style="crystal")) for g, col in GEMS.items()},
+    **{rock_id: ("Nodes", draw) for rock_id, draw in ROCK_DRAW.items()},  # rocks.py: ore as it sits in stone
     "spot_shrimp": ("Nodes", fishing_spot()),
     # Monsters and the player
     "straw_dummy": ("Monsters", straw_dummy()),

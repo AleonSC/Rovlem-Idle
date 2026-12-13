@@ -1,16 +1,25 @@
-"""Mockup: ore veins in the mine wall, rough rock, lanterns, a pulsing fallen star and restyled rock nodes.
-Not wired into the game. Run: python3 Mockups/mining_veins/mockup.py (needs Pillow)."""
-import sys, os, random
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
-from PIL import Image, ImageDraw
-import anim, artgen
-from artgen import hexc, shade
-
-
+"""Mining backdrops: a rough rock tunnel lit by lanterns, and one wall per rock showing how that ore really sits in
+stone (anim.py writes them as bg_<rockId>, WorkScene shows a node's own backdrop):
+  copper  - veins, mostly weathered brown and green (verdigris), green staining around them
+  tin     - clumps of small blocky crystals (cassiterite)
+  iron    - thin seams, the rock below stained rust-orange
+  coal    - flat horizontal beds with shale partings
+  gems    - rough mottled clumps with a few crystal points (cut gems only look like gems after cutting)
+  fantasy - (duskite, starsteel) branching veins
+  fallen star - an impact node in a crater, cracks radiating out with metal seeped into them, glowing. It pulses:
+            the backdrop is the dim state and bgglow_rock_fallen_star the bright one (WorkScene fades it in and out).
+Everything is seeded, so a rebuild draws the same pixels (check.py)."""
 import math
+import random
+
+from PIL import Image, ImageDraw, ImageFilter
+
+from .core import hexc, shade
+from .crafting import GEMS
+
 def rough_wall(w=128, h=48, seed=8):
-    """Rough-hewn tunnel: lumpy natural rock instead of blocks; same props, lanterns and floor."""
+    """Rough-hewn tunnel: lumpy natural rock (periodic value noise, so it tiles), timber props, beam and floor.
+    No lanterns: lanterns() adds them (and their light) last, over any ore drawn on the wall."""
     img = Image.new("RGBA", (w, h))
     px = img.load()
     rnd = random.Random(seed)
@@ -65,7 +74,6 @@ def rough_wall(w=128, h=48, seed=8):
         d.point((x + (x * 3) % 4, h - 5 + (x % 3)), fill=hexc("#4a433e"))
     return img
 
-from PIL import ImageFilter
 def add_light(img, cx, cy, r, col, strength, ry=1.0, steps=5):
     """Additive light with stepped falloff (pixel-art bands); wraps horizontally so tiles still match."""
     px = img.load(); w, h = img.size
@@ -126,8 +134,6 @@ def luminesce(img, mask, col, node=None, k=1.0):
                 px[x, y] = (min(255, int(o[0] + col[0] * a)), min(255, int(o[1] + col[1] * a)), min(255, int(o[2] + col[2] * a)), 255)
     if node: add_light(img, node[0], node[1], 22, col, .2 * k, .8)
 
-
-def lum(c): return 0.3*c[0]+0.59*c[1]+0.11*c[2]
 
 def mix(a, b, t):
     return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (255,)
@@ -272,24 +278,6 @@ def fantasy(ore):
         wl.paint(m, lambda x, y: c, shade(c, .5))
     return f
 
-STYLES = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_coal": coal}
-
-def wall_for(rock):
-    wl = Wall()
-    fn = STYLES.get(rock) or (gem_clumps(anim.ROCKS[rock]) if rock[5:] in artgen.GEMS else fantasy(anim.ROCKS[rock]))
-    fn(wl)
-    return wl.img
-
-def scene(bg, rock):
-    bg = lanterns(bg.copy())
-    img = Image.new("RGBA", (256, 48))
-    img.alpha_composite(bg, (0, 0)); img.alpha_composite(bg, (128, 0))
-    pose = anim.player_clips("player", "iron", "mine")["mine"][3]
-    tgt = anim.target_clips("mining", rock)["idle"][0]
-    img.alpha_composite(pose, (8, 0)); img.alpha_composite(tgt, (8 + anim.TREE_OFFSET, 0))
-    return img
-
-
 def fallen_star(wl, cx=118, cy=23, pulse=1.0):
     """Impact: a lump of star metal in a shattered crater; cracks radiate out and the metal has seeped into them,
     thick near the node and thinning out, drifting downward as if carried by water. Cracks run on past the metal."""
@@ -336,232 +324,56 @@ def fallen_star(wl, cx=118, cy=23, pulse=1.0):
     for (x, y) in m:                                      # the metal itself dims and brightens with the pulse
         wl.px[x, y] = mix(hexc("#7a5420"), wl.px[x, y], .45 + .55 * pulse)
     luminesce(wl.img, m, (255, 200, 110), (cx, cy), pulse)
-    for i in range(7):                                    # drifting motes of light, rising slowly with the pulse
+    for i in range(7):                                    # motes of light around the impact
         a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(9, 20)
-        mx, my = int(cx + math.cos(a) * r * 1.4), int(cy + math.sin(a) * r * .7 - (pulse * 3 + i) % 4)
+        mx, my = int(cx + math.cos(a) * r * 1.4), int(cy + math.sin(a) * r * .7)
         wl.set(mx, my, mix(hexc("#5a4a30"), hexc("#ffe9a8"), min(1, .3 + .7 * pulse)))
 
 
 from artgen import render, STYLES
 from art.core import Canvas
 
-BASE = {"rock_copper": "#6d6762", "rock_tin": "#6d6762", "rock_iron": "#6d6762", "rock_coal": "#55504b",
-        "rock_deep_coal": "#5a554f", "rock_duskite": "#4f4a55", "rock_starsteel": "#3f4650", "rock_starsteel_vein": "#3f4650",
-        "rock_geode": "#6a6470", "rock_fallen_star": "#2a2530"}
 
-class Px:
-    """Pixel access to a node canvas, clipped to the rock body (1px in from its edge)."""
-    def __init__(self, c, seed):
-        self.c, self.p, self.n = c, c.img.load(), c.n
-        self.rnd = random.Random(seed)
-        self.body = {(x, y) for y in range(self.n) for x in range(self.n) if self.p[x, y][3] == 255}
-    def inside(self, x, y):
-        return all((x + dx, y + dy) in self.body for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
-    def set(self, x, y, c):
-        x, y = int(round(x)), int(round(y))
-        if self.inside(x, y): self.p[x, y] = c
-    def get(self, x, y): return self.p[int(x), int(y)]
-    def tint(self, x, y, c, t):
-        x, y = int(round(x)), int(round(y))
-        if self.inside(x, y): self.p[x, y] = mix(self.p[x, y], c, t)
-    def walk(self, x, y, ang, n, w=1, turn=.4, down=0.0):
-        pts = []
-        for i in range(n):
-            pts.append((int(round(x)), int(round(y))))
-            if w > 1 and i < n * .7: pts.append((int(round(x)), int(round(y)) + 1))
-            ang += self.rnd.uniform(-turn, turn)
-            x += math.cos(ang); y += math.sin(ang) + down
-        return [p for p in pts if self.inside(*p)]
+WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_coal": coal, "rock_deep_coal": coal}
+# Ore colour of the rocks whose wall is drawn from it (gems, the geode, the fantasy metals).
+ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_geode": "#4f7fd8",
+       **{"rock_" + g: c for g, c in GEMS.items()}}
 
-def rough_base(rock):
-    rock = hexc(rock)
-    def base(c):
-        c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
-        c.poly([(0.06, 0.88), (0.08, 0.66), (0.14, 0.50), (0.22, 0.38), (0.34, 0.27), (0.46, 0.22), (0.58, 0.18),
-                (0.70, 0.24), (0.82, 0.32), (0.88, 0.46), (0.95, 0.60), (0.92, 0.88)], rock)
-        c.poly([(0.06, 0.88), (0.22, 0.78), (0.40, 0.80), (0.62, 0.76), (0.80, 0.70), (0.92, 0.66), (0.92, 0.88)], shade(rock, 0.70))
-        c.poly([(0.14, 0.50), (0.22, 0.38), (0.34, 0.27), (0.46, 0.22), (0.58, 0.18), (0.50, 0.30), (0.36, 0.36), (0.24, 0.48)], shade(rock, 1.22))
-        px = Px(c, 5)
-        for (x, y) in list(px.body):                  # mottling + grit: natural stone, not a smooth block
-            r = px.rnd.random()
-            if r < .06: px.p[x, y] = shade(px.p[x, y], .9)
-            elif r < .09: px.p[x, y] = shade(px.p[x, y], 1.12)
-        for pts in (px.walk(17, 7, 1.6, 6, turn=.5), px.walk(25, 11, 2.2, 5, turn=.5)):   # cracks
-            for x, y in pts: px.p[x, y] = shade(rock, .6)
-        return px
-    return base
 
-def node_copper(c):
-    px = rough_base(BASE["rock_copper"])(c)
-    cu, brown, green, pale = hexc("#d0844a"), hexc("#7a4a2c"), hexc("#3f8f6e"), hexc("#8fd4ae")
-    for x, y, a in ((5, 17, -.2), (9, 24, -.35), (12, 12, .3)):
-        run, colr = 0, cu
-        for i, (vx, vy) in enumerate(px.walk(x, y, a, 20, w=2, turn=.3)):
-            if run <= 0:
-                colr, run = px.rnd.choice((cu, brown, green, green)), px.rnd.randint(3, 6)
-            run -= 1
-            px.set(vx, vy, colr)
-            if colr == cu and i % 3 == 0: px.set(vx, vy, shade(cu, 1.35))
-            if colr == green and px.rnd.random() < .3: px.set(vx, vy - 1, pale)
-            px.tint(vx, vy + 2, green, .3)
+def background_mining(w=128, h=48):
+    """The skill's backdrop (a rock with no wall of its own, and the Deep Quarry combat area)."""
+    return lanterns(rough_wall(w, h))
 
-def node_tin(c):
-    px = rough_base(BASE["rock_tin"])(c)
-    t = hexc("#cfd6de")
-    for cx, cy in ((11, 16), (20, 12), (19, 22), (9, 24)):
-        for _ in range(px.rnd.randint(3, 5)):
-            x, y = cx + px.rnd.randint(-2, 2), cy + px.rnd.randint(-2, 2)
-            px.set(x, y - 1, shade(t, 1.35)); px.set(x - 1, y, shade(t, 1.15)); px.set(x, y, t)
-            px.set(x + 1, y, shade(t, .7)); px.set(x, y + 1, shade(t, .55))
 
-def node_iron(c):
-    px = rough_base(BASE["rock_iron"])(c)
-    rust, seam = hexc("#c0662a"), hexc("#5a2c1c")
-    for x, y, a in ((6, 15, .1), (10, 22, -.25)):
-        for vx, vy in px.walk(x, y, a, 20, turn=.22):
-            for d in range(1, px.rnd.randint(3, 6)):
-                px.tint(vx, vy + d, rust, .75 - d * .12)
-            px.tint(vx, vy - 1, rust, .45)
-            px.set(vx, vy, seam)
-    for x in range(6, 28, 5):                         # streaks down the face
-        for d in range(px.rnd.randint(3, 7)):
-            px.tint(x, 15 + d + x % 3, rust, .5 - d * .06)
-
-def node_coal(rock):
-    def draw(c):
-        px = rough_base(BASE[rock])(c)
-        for y0, th in ((13, 2), (19, 3), (25, 2)):
-            for x in range(32):
-                y = y0 + int(round(math.sin(x * .35 + y0) * .6))
-                for k in range(th):
-                    px.set(x, y + k, hexc("#121010") if k else hexc("#2e2a28"))
-                if x % 6 == 2: px.set(x, y + th - 1, hexc("#6a6662"))
-                px.set(x, y - 1, shade(hexc(BASE[rock]), 1.25))
-    return draw
-
-def node_gem(col):
-    col = hexc(col)
-    def draw(c):
-        px = rough_base("#5f5a60")(c)
-        shades = (shade(col, .5), shade(col, .72), shade(col, .9), col)
-        for cx, cy, r in ((12, 18, 4), (21, 21, 3.2), (17, 11, 2.6)):
-            for y in range(int(cy - r), int(cy + r) + 1):
-                for x in range(int(cx - r - 1), int(cx + r) + 2):
-                    if math.hypot((x - cx) / 1.2, y - cy) + px.rnd.uniform(-.6, .6) < r:
-                        px.set(x, y, shade(col, 1.25) if y <= cy - r + 1 or (x < cx and y < cy and px.rnd.random() < .3) else px.rnd.choice(shades[1:] + shades[2:]) if y < cy + r - 1 else shades[0])
-            for _ in range(2):                         # stubby crystal points
-                x = cx + px.rnd.randint(-2, 2)
-                for t in range(px.rnd.randint(2, 3)):
-                    px.set(x, cy - r - t + 1, shade(col, 1.45 - t * .1))
-                px.set(x + 1, cy - r + 1, shade(col, .6))
-    return draw
-
-def node_geode(c):
-    px = rough_base(BASE["rock_geode"])(c)
-    col = hexc(anim.ROCKS["rock_geode"])
-    cx, cy = 16, 18
-    for y in range(32):
-        for x in range(32):
-            d = math.hypot((x - cx) / 1.3, y - cy)
-            if d < 1.8: px.set(x, y, hexc("#141020"))                       # deep middle
-            elif d < 5.2:                                                     # crystals lining the hollow
-                lit = y > cy                                                  # light falls on the far (lower) wall
-                px.set(x, y, px.rnd.choice((shade(col, 1.45), col, col)) if lit else px.rnd.choice((shade(col, .55), shade(col, .75))))
-            elif d < 6.2: px.set(x, y, hexc("#d8d4dc"))   # pale rind
-
-def node_fantasy(rock, col):
-    col = hexc(col)
-    def draw(c):
-        px = rough_base(BASE[rock])(c)
-        for x, y, a in ((6, 16, -.15), (10, 25, -.3), (14, 10, .4)):
-            for i, (vx, vy) in enumerate(px.walk(x, y, a, 20, w=2)):
-                px.set(vx, vy, col if (vx + vy) % 4 else shade(col, 1.4))
-                px.set(vx, vy + 2, shade(col, .5))
-    return draw
-
-def node_star(c):
-    px = rough_base(BASE["rock_fallen_star"])(c)
-    star, core = hexc("#ffd27a"), hexc("#fffbe8")
-    cx, cy = 16, 17
-    for y in range(32):                                 # crater
-        for x in range(32):
-            d = math.hypot((x - cx) / 1.2, y - cy)
-            if d < 6.5: px.tint(x, y, hexc("#0c0a0e"), .6)
-            elif d < 7.6 and y < cy: px.tint(x, y, hexc("#6a6470"), .5)
-    for i in range(6):
-        ang = i / 6 * 2 * math.pi + .3
-        for k, (vx, vy) in enumerate(px.walk(cx + math.cos(ang) * 3, cy + math.sin(ang) * 2.5, ang, 10, turn=.35, down=.1)):
-            px.set(vx, vy, star if k < 6 else shade(star, .65))
-    for y in range(cy - 3, cy + 4):
-        for x in range(cx - 3, cx + 4):
-            d = math.hypot(x - cx, (y - cy) * 1.15)
-            if d < 3.3: px.set(x, y, core if d < 1.3 else shade(star, 1.15) if d < 2.3 else star)
-
-NODE_DRAW = {"rock_copper": node_copper, "rock_tin": node_tin, "rock_iron": node_iron,
-             "rock_coal": node_coal("rock_coal"), "rock_deep_coal": node_coal("rock_deep_coal"),
-             "rock_duskite": node_fantasy("rock_duskite", "#8a68c0"), "rock_starsteel": node_fantasy("rock_starsteel", "#7fe3e0"),
-             "rock_starsteel_vein": node_fantasy("rock_starsteel_vein", "#7fe3e0"), "rock_geode": node_geode,
-             "rock_fallen_star": node_star, **{"rock_" + g: node_gem(col) for g, col in artgen.GEMS.items()}}
-
-def new_node(rock): return render(NODE_DRAW[rock], STYLES["pixel"])
-
-STYLES_WALL = dict(STYLES)
-def wall_for2(rock, pulse=1.0):
-    if rock == "rock_fallen_star":
-        wl = Wall(seed=27); fallen_star(wl, pulse=pulse); return wl.img
-    if rock in ("rock_deep_coal",): rock = "rock_coal"
+def rock_wall(rock_id, pulse=1.0):
+    """The backdrop while mining rock_id."""
+    if rock_id == "rock_fallen_star":
+        wl = Wall(seed=27)
+        fallen_star(wl, pulse=pulse)
+        return lanterns(wl.img)
     wl = Wall()
-    if rock == "rock_geode": gem_clumps(anim.ROCKS["rock_geode"])(wl)
-    elif rock == "rock_starsteel_vein": fantasy(anim.ROCKS[rock])(wl)
-    else:
-        fn = STYLES.get(rock) if False else None
-        wall_fn = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_coal": coal}.get(rock) \
-            or (gem_clumps(anim.ROCKS[rock]) if rock[5:] in artgen.GEMS else fantasy(anim.ROCKS[rock]))
-        wall_fn(wl)
-    return wl.img
+    fn = WALLS.get(rock_id)
+    if fn is None:
+        ore = ORE[rock_id]
+        fn = gem_clumps(ore) if rock_id[5:] in GEMS or rock_id == "rock_geode" else fantasy(ore)
+    fn(wl)
+    return lanterns(wl.img)
 
-def scene2(bg, rock, pulse=1.0):
-    bg = lanterns(bg.copy())
-    img = Image.new("RGBA", (256, 48))
-    img.alpha_composite(bg, (0, 0)); img.alpha_composite(bg, (128, 0))
-    if rock == "rock_fallen_star":                      # the node lights the floor and you
-        add_light(img, 8 + anim.TREE_OFFSET + 18, 34, 20, (255, 200, 110), .22 * pulse, .7)
-    pose = anim.player_clips("player", "iron", "mine")["mine"][3]
-    img.alpha_composite(pose, (8, 0))
-    img.alpha_composite(anim.place(new_node(rock)), (8 + anim.TREE_OFFSET, 0))
-    if rock == "rock_fallen_star":
-        add_light(img, 8 + anim.TREE_OFFSET + 18, 32, 7, (255, 210, 130), .35 * pulse, 1)
-    return img
 
-def labelled(rows, S, out):
-    sheet = Image.new("RGBA", (rows[0][1].width * S, len(rows) * (rows[0][1].height * S + 6)), (18, 16, 14, 255))
-    d = ImageDraw.Draw(sheet); y = 0
-    for name, im in rows:
-        sheet.alpha_composite(im.resize((im.width * S, im.height * S), Image.NEAREST), (0, y))
-        d.rectangle([4, y + 4, 8 + 7 * len(name), y + 16], fill=(0, 0, 0, 170))
-        d.text((6, y + 5), name, fill=(240, 230, 210, 255))
-        y += im.height * S + 6
-    sheet.save(out); print(out)
+def rock_wall_glow(rock_id):
+    """For a pulsing wall: the bright state, only where it differs from the dim backdrop (else None)."""
+    if rock_id != "rock_fallen_star":
+        return None
+    dim, bright = rock_wall(rock_id, PULSE_LOW), rock_wall(rock_id, 1.0)
+    out = Image.new("RGBA", dim.size, (0, 0, 0, 0))
+    a, b, o = dim.load(), bright.load(), out.load()
+    for y in range(dim.height):
+        for x in range(dim.width):
+            if a[x, y] != b[x, y]:
+                o[x, y] = b[x, y]
+    return out
 
-ALL = list(anim.ROCKS)
-# 1) icons: old vs new
-cell = 32 * 4 + 8
-icons = Image.new("RGBA", (len(ALL) * 2 // 2 * 0 + 6 * (cell * 2 + 16), ((len(ALL) + 5) // 6) * (cell + 22)), (18, 16, 14, 255))
-d = ImageDraw.Draw(icons)
-for i, r in enumerate(ALL):
-    x, y = (i % 6) * (cell * 2 + 16), (i // 6) * (cell + 22)
-    old = render(artgen.SUBJECTS[r][1], STYLES["pixel"]).resize((128, 128), Image.NEAREST)
-    new = new_node(r).resize((128, 128), Image.NEAREST)
-    icons.alpha_composite(old, (x + 4, y + 18)); icons.alpha_composite(new, (x + cell + 4, y + 18))
-    d.text((x + 6, y + 3), r[5:] + "   (old -> new)", fill=(240, 230, 210, 255))
-icons.save(os.path.join(HERE, "mockup_rocks_icons.png"))
-# 2) scenes with new rocks
-labelled([(r[5:], scene2(wall_for2(r, .8), r, .8)) for r in ALL], 3, os.path.join(HERE, "mockup_rocks_scenes.png"))
-# 3) pulsing fallen star
-frames = []
-N = 20
-for i in range(N):
-    p = .1 + .9 * (0.5 - 0.5 * math.cos(i / N * 2 * math.pi))
-    frames.append(scene2(wall_for2("rock_fallen_star", p), "rock_fallen_star", p).resize((256 * 3, 48 * 3), Image.NEAREST).convert("RGB"))
-frames[0].save(os.path.join(HERE, "mockup_fallen_star_pulse.gif"), save_all=True, append_images=frames[1:], duration=110, loop=0)
-print("gif")
+
+PULSE_LOW = 0.1  # the backdrop's (dim) glow; WorkScene fades bgglow_ in over it
+ROCK_WALLS = ["rock_copper", "rock_tin", "rock_iron", "rock_coal", "rock_deep_coal", "rock_duskite", "rock_starsteel",
+              "rock_starsteel_vein", "rock_geode", "rock_fallen_star"] + ["rock_" + g for g in GEMS]

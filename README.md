@@ -522,6 +522,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     stations (`SceneVerb` "ship": one lane, clips `<node>_ship<k>` for k sailors and `<node>_mate<k>` with the First Mate
     in your place; the whole crew lands every trip, the first hired takes the wheel). While a boat node is worked the
     backdrop scrolls past, faster on each trip's gust (`WorkScene.ScrollBackground`).
+    Mining: each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
+    green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
+    sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
+    and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
   - Pet and achievements (`WorkScene.SyncPet` / `Banner`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,

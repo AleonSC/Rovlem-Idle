@@ -111,6 +111,9 @@ namespace Rovlem.Unity.UI
             for (int i = 0; i < 6; i++)
             {
                 var t = Ui.Div("scene-bg-tile");
+                var g = Ui.Div("scene-bg-glow");
+                t.Add(g);
+                glowTiles.Add(g);
                 bgTiles.Add(t);
                 tiles.Add(t);
             }
@@ -164,6 +167,11 @@ namespace Rovlem.Unity.UI
         }
 
         readonly List<VisualElement> bgTiles = new List<VisualElement>();
+        // A pulsing backdrop (the fallen star): its bright state "bgglow_<nodeId>" fades in and out over bg_<nodeId>.
+        readonly List<VisualElement> glowTiles = new List<VisualElement>();
+        const float GlowPeriod = 2.4f;
+        Texture2D shownGlow;
+        float glowShown = -1;
         // Under way (a node with its own boat, NodeDef.SceneVerb): the backdrop scrolls past, faster on each trip's gust.
         const float TilePx = 128 * MainScale, CruisePx = 24f, GustPx = 60f, GustSeconds = 0.5f;
         VisualElement bgStrip;
@@ -176,6 +184,28 @@ namespace Rovlem.Unity.UI
             if (bg == shownBg) return;
             shownBg = bg;
             foreach (var t in bgTiles) t.style.backgroundImage = new StyleBackground(bg);
+        }
+
+        void SetGlow(Texture2D glow)
+        {
+            if (glow == shownGlow) return;
+            shownGlow = glow;
+            foreach (var g in glowTiles)
+            {
+                g.style.backgroundImage = glow != null ? new StyleBackground(glow) : new StyleBackground(StyleKeyword.None);
+                g.EnableInClassList("hidden", glow == null);
+            }
+        }
+
+        /// <summary>Breathes the glow layer in and out (0..1 opacity, in 1/16 steps so it isn't restyled every frame).</summary>
+        void PulseGlow()
+        {
+            if (shownGlow == null) return;
+            float k = 0.5f - 0.5f * Mathf.Cos(Time.unscaledTime / GlowPeriod * 2f * Mathf.PI);
+            k = Mathf.Round(k * 16f) / 16f;
+            if (k == glowShown) return;
+            glowShown = k;
+            foreach (var g in glowTiles) g.style.opacity = k;
         }
 
         NodeDef FirstNodeWithArt()
@@ -613,6 +643,7 @@ namespace Rovlem.Unity.UI
                 node = want;
                 var nodeBg = node != null ? Art.Load("Anim", "bg_" + node.Id) : null;
                 SetBackground(nodeBg != null ? nodeBg : skillBg); // not ??: Unity's null check
+                SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
             }
@@ -621,6 +652,7 @@ namespace Rovlem.Unity.UI
             int n = lanes.Count;
             bool stunned = Stunned();
             ScrollBackground(dt, (active != null || fm) && !stunned);
+            PulseGlow();
             if (fm)
             {
                 TickForemanScene(dt);

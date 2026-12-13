@@ -9,7 +9,8 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
                                                steer: a node's own verb (NODE_VERBS), frames SW x SW: the whole skiff
   <node>_ship<k>[_idle]  <node>_mate<k>[_idle]  Captain voyages (SHIPS): the ship with k hired sailors (SHIP_W frames)
   bg_<skill> (1)                               128x48, tiles horizontally
-  bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages)
+  bg_<node> (1)                                the same, for a node whose scene differs (NODE_BACKGROUNDS: Sailing's crew jobs, Skipper voyages, each rock's wall)
+  bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
   player_fight_<style>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and ship (160x160) clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
@@ -24,6 +25,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
+from art import mine_walls
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
 F = 48  # frame size
@@ -183,6 +185,23 @@ ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d"
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
 
+def star_pulse(f, pulse):
+    """A fallen star frame at glow `pulse` (0 dim .. 1 bright): dims its gold and lays a soft halo over the node."""
+    px = f.load()
+    dim = hexc("#7a5420")
+    for y in range(f.height):
+        for x in range(f.width):
+            r, g, b, a = px[x, y]
+            if a and r > 200 and g > 140 and b < 230:  # the metal (gold and its white-hot core)
+                px[x, y] = mine_walls.mix(dim, (r, g, b, a), .3 + .7 * pulse)
+    cx, cy = PIVOT[0] - BASE32[0] + 16, PIVOT[1] - BASE32[1] + 17
+    halo = Image.new("RGBA", f.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(halo)
+    for k, r in enumerate((9, 6, 3)):
+        d.ellipse([cx - r, cy - r * 0.8, cx + r, cy + r * 0.8], fill=(255, 210, 120, int((24 + k * 22) * (0.2 + 0.8 * pulse))))
+    return Image.alpha_composite(f, halo)
+
+
 def rock_clips(rock_id):
     layer = node_layer(rock_id)
     ore = hexc(ROCKS[rock_id])
@@ -197,6 +216,8 @@ def rock_clips(rock_id):
             for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
                 d.point((gx + dx, gy + dy), fill=(255, 250, 220, 255 if dx == dy == 0 else 170))
         idle.append(f)
+    if rock_id == "rock_fallen_star":  # the star breathes: its metal dims and brightens, with a halo (mine_walls' pulse)
+        idle = [star_pulse(place(layer), 0.5 - 0.5 * math.cos(i / 8 * 2 * math.pi)) for i in range(8)]
     clips["idle"] = idle
     hit = []
     for i, shake in enumerate((-1, 1, 0, 0)):
@@ -1541,37 +1562,8 @@ def _sky(img, bands):
 
 
 def background_mining(w=128, h=48):
-    """Lantern-lit mine tunnel: stone wall, timber props, gravel floor."""
-    img = Image.new("RGBA", (w, h))
-    d = _sky(img, ["#1d1a19", "#23201e", "#292523", "#2e2a27"])
-    rnd = random.Random(8)
-    for row in range(5):  # irregular stone blocks
-        y = 4 + row * 7
-        x = -(row * 5) % 13
-        while x < w:
-            bw = rnd.randint(9, 15)
-            c = hexc(rnd.choice(["#3a3431", "#403936", "#36302d"]))
-            d.rectangle([x, y, x + bw - 2, y + 5], fill=c)
-            d.line([(x, y), (x + bw - 2, y)], fill=shade(c, 1.2))
-            x += bw
-    for px in (20, 84):  # timber props + beam
-        d.rectangle([px, 6, px + 3, h - 8], fill=hexc("#5a3d24"))
-        d.line([(px, 6), (px, h - 8)], fill=hexc("#7a5532"))
-        d.rectangle([px + 4, 8, px + 6, 10], fill=hexc("#2a2420"))
-        d.ellipse([px + 4, 10, px + 9, 15], fill=hexc("#f2c25a"))  # lantern
-        d.point((px + 6, 12), fill=hexc("#fff2b8"))
-        glow = Image.new("RGBA", (w, h))
-        ImageDraw.Draw(glow).ellipse([px - 10, 0, px + 24, 26], fill=(242, 180, 80, 26))
-        img.alpha_composite(glow)
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 4, w, 6], fill=hexc("#4a3320"))
-    d.rectangle([0, h - 8, w, h], fill=hexc("#3d3631"))
-    d.rectangle([0, h - 8, w, h - 7], fill=hexc("#57504a"))
-    for x in range(0, w, 4):
-        d.point((x + (x * 3) % 4, h - 5 + (x % 3)), fill=hexc("#6a625b"))
-    for x in range(10, w, 37):  # ore glints in the wall
-        d.point((x, 16 + (x % 11)), fill=hexc("#d0844a"))
-    return img
+    """Lantern-lit rough rock tunnel (art/mine_walls.py; each rock also has its own wall, see NODE_BACKGROUNDS)."""
+    return mine_walls.background_mining(w, h)
 
 
 def background_fishing(w=128, h=48):
@@ -2182,6 +2174,8 @@ NODE_BACKGROUNDS = {
     "sail_trade_route": background_open_sea("trade"),
     "sail_far_isles": background_open_sea("isles"),
     "sail_edge_of_map": background_open_sea("edge"),
+    # Each rock's wall shows its ore in the stone around you (mine_walls.py).
+    **{rock: (lambda r=rock: mine_walls.rock_wall(r, mine_walls.PULSE_LOW)) for rock in mine_walls.ROCK_WALLS},
 }
 
 
@@ -2229,6 +2223,9 @@ def build():
         BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     for node_id, fn in NODE_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_%s.png" % node_id))
+        glow = mine_walls.rock_wall_glow(node_id)  # a pulsing wall's bright state (WorkScene fades it in and out)
+        if glow is not None:
+            glow.save(os.path.join(ANIM, "bgglow_%s.png" % node_id))
     for name, frames in foreman_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1

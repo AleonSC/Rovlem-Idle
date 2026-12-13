@@ -317,45 +317,6 @@ def coal():
     return draw
 
 
-def rock_node(rock, metal, dark_specks=False, style="specks"):
-    """style: "specks" (ore nuggets), "vein" (thick seams of ore), "star" (a fallen star: glowing cracks) or "crystal"
-    (gem crystals growing out of the rock)."""
-    rock, metal = hexc(rock), hexc(metal)
-
-    def draw(c):
-        c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
-        c.poly([(0.06, 0.88), (0.12, 0.52), (0.30, 0.28), (0.56, 0.18), (0.80, 0.30), (0.94, 0.58), (0.92, 0.88)], rock)
-        c.poly([(0.06, 0.88), (0.30, 0.74), (0.62, 0.78), (0.92, 0.68), (0.92, 0.88)], shade(rock, 0.70))
-        c.poly([(0.12, 0.52), (0.30, 0.28), (0.56, 0.18), (0.48, 0.32), (0.26, 0.46)], shade(rock, 1.25))
-        c.line([(0.56, 0.18), (0.58, 0.48), (0.80, 0.62)], shade(rock, 0.8), 0.02)  # crack
-        if style == "vein":
-            for pts in ([(0.12, 0.62), (0.34, 0.50), (0.52, 0.58), (0.86, 0.44)], [(0.24, 0.80), (0.46, 0.70), (0.70, 0.76), (0.90, 0.66)],
-                        [(0.30, 0.36), (0.44, 0.30), (0.60, 0.36)]):
-                c.line(pts, shade(metal, 0.6), 0.07)
-                c.line(pts, metal, 0.045)
-                c.line(pts[1:3], shade(metal, 1.4), 0.02)
-            return
-        if style == "crystal":
-            for x, y, w, h in ((0.30, 0.62, 0.10, 0.30), (0.46, 0.50, 0.12, 0.38), (0.64, 0.58, 0.09, 0.28), (0.78, 0.70, 0.07, 0.18)):
-                c.poly([(x - w, y), (x, y - h), (x + w, y), (x, y + w * 0.8)], shade(metal, 0.65))
-                c.poly([(x - w * 0.7, y), (x, y - h * 0.9), (x + w * 0.5, y)], metal)
-                c.line([(x - w * 0.2, y - h * 0.15), (x, y - h * 0.75)], shade(metal, 1.6), 0.02)
-            return
-        if style == "star":
-            for pts in ([(0.50, 0.22), (0.46, 0.42), (0.30, 0.56), (0.18, 0.70)], [(0.46, 0.42), (0.64, 0.56), (0.84, 0.62)],
-                        [(0.64, 0.56), (0.60, 0.80)], [(0.30, 0.56), (0.40, 0.82)]):
-                c.line(pts, shade(metal, 0.7), 0.06)
-                c.line(pts, metal, 0.035)
-            c.circle(0.46, 0.42, 0.08, metal)
-            c.circle(0.45, 0.41, 0.04, hexc("#fff6dc"))
-            return
-        for x, y, r in [(0.30, 0.50, 0.07), (0.46, 0.40, 0.06), (0.70, 0.44, 0.075), (0.62, 0.64, 0.06), (0.38, 0.68, 0.055), (0.80, 0.70, 0.045), (0.20, 0.72, 0.04)]:
-            c.circle(x, y, r, shade(metal, 0.7))
-            c.circle(x - r * 0.15, y - r * 0.15, r * 0.75, metal)
-            c.circle(x - r * 0.35, y - r * 0.35, r * 0.3, hexc("#8f8c88") if dark_specks else shade(metal, 1.5))
-    return draw
-
-
 def fishing_spot():
     water, foam = hexc("#3f7fa6"), hexc("#bfe2f0")
 

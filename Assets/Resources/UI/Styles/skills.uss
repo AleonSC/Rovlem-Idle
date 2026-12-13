@@ -33,6 +33,8 @@
 .scene-bg { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: row; }
 /* One 128x48 background at the scene's 3x scale (WorkScene.MainScale). */
 .scene-bg-tile { width: 384px; height: 144px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
+/* A pulsing backdrop's bright state over the tile (WorkScene.PulseGlow sets its opacity). */
+.scene-bg-glow { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
 /* Lanes spread across the full strip with equal gaps (WorkScene.PlaceLanes). */
 .scene-stage { position: absolute; left: 12px; right: 12px; bottom: 0; height: 144px; }
 .scene-popups { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
