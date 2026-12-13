@@ -69,7 +69,7 @@ namespace Lemrov.Unity.UI
         {
             "chip", "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
             "legend-chip", "loot-head", "switch", "set-row", "set-mute", "volume-seg", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link",
-            "work-scene", "carousel-chevron",
+            "work-scene", "carousel-chevron", "stats-fold-head",
         };
 
         static bool IsClickable(VisualElement ve)

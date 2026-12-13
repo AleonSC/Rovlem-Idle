@@ -69,8 +69,7 @@ namespace Lemrov.Unity.UI
             Tile(tiles, Art.Item("wish_orb_1"), "Wish orbs found", () => Format.Whole(s.Get(Stat.WishOrbsFound)), null);
             Tile(tiles, Art.Skill("achievements"), "Achievements", () => st.Achievements.Count.ToString(), () => "/ " + c.AchievementList.Count);
 
-            body.Add(Ui.Text("GRAPHS", "stats-sec"));
-            body.Add(graphs.Root); // kept across rebuilds, so the chosen tab, range and hidden lines stay
+            Fold(body, "Graphs", "graphs").Add(graphs.Root); // kept across rebuilds, so the chosen tab, range and hidden lines stay
 
             Skills();
 
@@ -231,10 +230,10 @@ namespace Lemrov.Unity.UI
                 return t != 0 ? t : order[a.Id].CompareTo(order[b.Id]);
             });
 
-            body.Add(Ui.Text("SKILLS  ·  TIME SPENT", "stats-sec"));
+            var skills = Fold(body, "Skills  ·  Time spent", "skills");
             double total = Sum("skill.seconds.");
             var split = Ui.Div("card", "stats-split");
-            body.Add(split);
+            skills.Add(split);
             var strip = Ui.Div("stats-split-bar");
             var legend = Ui.Div("stats-legend");
             split.Add(strip);
@@ -264,7 +263,7 @@ namespace Lemrov.Unity.UI
             }
 
             var grid = Ui.Div("stats-skills");
-            body.Add(grid);
+            skills.Add(grid);
             foreach (var sk in list)
             {
                 var id = sk.Id;
@@ -331,10 +330,28 @@ namespace Lemrov.Unity.UI
         {
             var col = parent.ClassListContains("stats-col") || parent == body ? parent : Ui.Div("stats-col");
             if (col != parent) parent.Add(col);
-            col.Add(Ui.Text(title.ToUpperInvariant(), "stats-sec"));
             var card = Ui.Div("card", "stats-card");
-            col.Add(card);
+            Fold(col, title, title.ToLowerInvariant()).Add(card);
             return card;
+        }
+
+        /// <summary>A gold section title that folds what follows it (open until toggled; saved per profile).
+        /// Returns the body to add the section's content to.</summary>
+        static VisualElement Fold(VisualElement parent, string title, string key)
+        {
+            var box = Ui.Div("stats-fold");
+            var head = Ui.Div("stats-fold-head");
+            var caret = Ui.Div("stats-fold-caret");
+            Art.Set(caret, Art.Load("Ui", "chevron_down"));
+            head.Add(caret);
+            head.Add(Ui.Text(title.ToUpperInvariant(), "stats-sec"));
+            HoverCard.Hint(head, "Show or hide " + title);
+            var foldBody = Ui.Div("stats-fold-body");
+            box.Add(head);
+            box.Add(foldBody);
+            parent.Add(box);
+            Ui.Fold(box, head, "fold.stats/" + key, true);
+            return foldBody;
         }
 
         /// <summary>"first" / "last" on rows, tiles and columns: no line above a card's first row, no gap after the last.</summary>

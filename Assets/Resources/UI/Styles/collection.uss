@@ -69,6 +69,15 @@
 
 /* Section titles as in Settings: small gold capitals over the card. */
 .stats-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 20px 0 6px 12px; }
+/* Foldable section titles (StatisticsPanel.Fold): click the title to show or hide its content; saved per profile. */
+.stats-fold-head { flex-direction: row; align-items: center; align-self: flex-start; margin: 20px 0 6px 12px; }
+.stats-fold-head .stats-sec { margin: 0; }
+.stats-fold-caret { width: 10px; height: 7px; margin-right: 6px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); rotate: -90deg; }
+.stats-fold.open .stats-fold-caret { rotate: 0deg; }
+.stats-fold-head:hover .stats-sec { color: var(--gold-bright); }
+.stats-fold-head:hover .stats-fold-caret { -unity-background-image-tint-color: var(--gold-bright); }
+.stats-fold-body { display: none; }
+.stats-fold.open > .stats-fold-body { display: flex; }
 .stats-split { padding: 14px 16px; }
 .stats-graphs { padding: 14px 16px; }
 .graphs-subtitle { margin-bottom: 8px; }
