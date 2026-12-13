@@ -161,6 +161,12 @@
     font-size: 11px; padding: 0 6px; min-width: 22px; -unity-text-align: middle-center;
     border-width: 1px; border-radius: 5px;
 }
+/* Selected skill: its colour fading out to the right (NavItem.Paint tints the white ramp). */
+.nav-item.nav-skill.selected {
+    background-color: var(--panel-2);
+    background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
+}
+.sidebar.collapsed .nav-item.nav-skill.selected { background-image: none; background-color: var(--panel-3); }
 /* Maxed: a gold chip and a full gold bar. */
 .nav-item.maxed .nav-chip { color: var(--on-gold); background-color: var(--gold-bright); border-color: var(--gold); }
 .nav-item.maxed .bar-fill { background-color: var(--gold); }
