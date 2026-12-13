@@ -283,6 +283,7 @@ namespace Rovlem.Unity.UI
         {
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
+            if (farmField != null) farmField.SetPortrait(portrait);
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);

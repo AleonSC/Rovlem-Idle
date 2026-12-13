@@ -296,6 +296,9 @@
 .farm-plots { height: 300px; flex-grow: 0; flex-shrink: 0; margin-right: 14px; }
 .farm-plots .plot-card { flex-shrink: 0; margin-bottom: 0; align-self: flex-start; }
 .btn.plot-uproot { align-self: center; margin-top: 2px; }
+/* Portrait (FarmField.SetPortrait): the plots stacked down the column instead. */
+.farm-plots-stack { flex-direction: column; }
+.farm-plots-stack .plot-card { width: auto; margin: 0 0 10px 0; }
 .plot-card { width: 230px; margin: 0 14px 14px 0; padding: 8px 10px 10px 10px; }
 .plot-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
 .plot-card.empty { border-color: var(--gold-dark); }
@@ -304,7 +307,15 @@
 .plot-card.foreman .node-status { color: var(--text-dim); }
 .plot-card.locked { background-color: var(--panel); }
 .plot-card.locked .plot-sprite { opacity: 0.4; }
-.plot-head { justify-content: space-between; align-items: center; }
+.plot-head { align-items: center; }
+/* The head folds the card (FarmField.PlotCard): folded, only the head and Harvest stay. */
+.plot-caret { margin-right: 6px; }
+.plot-caret { rotate: 90deg; }
+.plot-card.folded .plot-caret { rotate: 0deg; }
+.plot-title { flex-grow: 1; }
+.plot-card.folded .plot-art, .plot-card.folded .plot-bar, .plot-card.folded .plot-picker,
+.plot-card.folded .plot-locked, .plot-card.folded .plot-uproot { display: none; }
+.plot-card.folded .plot-action { margin-top: 6px; }
 .plot-title { font-size: 15px; -unity-font-style: bold; }
 .plot-crop { font-size: 13px; color: var(--text-dim); }
 .plot-card.ripe .plot-crop { color: var(--good); }
