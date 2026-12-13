@@ -92,9 +92,9 @@ namespace Lemrov.Unity.UI
             xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
-            Halo(title, "tier-halo-text", 40);
-            Halo(tierTag, "tier-halo-text", 40);
-            Halo(xpBar, "tier-halo-bar", 40);
+            // Master: a faint wide light behind the badge, a short glow around the bar (the title glows by text-shadow).
+            Halo(badge, "tier-halo-badge", 40, false);
+            Halo(xpBar, "tier-halo-bar", 16, true);
             // The xp line: level pill, then "412 / 1,358 XP · 946 to Lv 13" (numbers in gold).
             var xpRow = Ui.Div("row", "skill-xp-row");
             levelText = Ui.Text("", "level-pill");
@@ -183,7 +183,7 @@ namespace Lemrov.Unity.UI
             if (sceneShown)
             {
                 AddCorners(scene.Root);
-                Halo(scene.Root, "tier-halo-scene", 40);
+                Halo(scene.Root, "tier-halo-scene", 16, true);
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -487,11 +487,12 @@ namespace Lemrov.Unity.UI
         /// <summary>A Master glow BEHIND <paramref name="target"/> (a sibling just before it, kept on its box
         /// <paramref name="pad"/> px out), so it shines from behind: the scene and bar cover its middle, and behind text
         /// it's a soft light. A box can't glow outside itself here (the scene clips its children).</summary>
-        static void Halo(VisualElement target, string kind, int pad)
+        static void Halo(VisualElement target, string kind, int pad, bool tight)
         {
             var halo = Glow("tier-halo");
+            halo.AddToClassList(tight ? "tier-halo-tight" : "tier-halo-wide");
             halo.AddToClassList(kind);
-            Follow(target, halo, true, pad, 96); // glow_soft is sliced at 48 a side
+            Follow(target, halo, true, pad, tight ? 48 : 96); // the art is sliced at 24 (glow_tight) or 48 (glow_soft) a side
         }
 
         /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain), on an
