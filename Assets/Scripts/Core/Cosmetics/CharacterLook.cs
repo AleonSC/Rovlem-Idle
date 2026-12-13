@@ -107,6 +107,10 @@ namespace Lemrov
             new Outfit("hooded", "Hooded", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("robe", "Robe", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("wizard", "Wizard", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("knight", "Knight", LookPart.Skin, LookPart.Tunic, LookPart.Helm),
+            new Outfit("pirate", "Pirate", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("ranger", "Ranger", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
         };
 
         /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>
