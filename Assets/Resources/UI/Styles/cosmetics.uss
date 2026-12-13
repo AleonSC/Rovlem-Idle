@@ -1,45 +1,7 @@
 /* ---------------- Cosmetics (Core/Cosmetics, AppearancePanel.cs, Skin.cs) ----------------
-   The equipped cosmetic ids are classes on .app. A theme is a block of palette variables, so it also styles
-   its own preview tile; it only needs the variables it changes. Frames are next to .card (above).
+   The equipped cosmetic ids are classes on .app. Colours are the player's own (theme-colors.uss, generated).
+   Frames are next to .card (above).
    Add a cosmetic: ContentDb.Cosmetic(...) + rules here (a core test checks they exist). */
-
-.theme_ember {
-    --on-gold-dark: #f4e0cf;
-    --bg: #110d0c; --bg-deep: #0a0707; --panel: #1b1412; --panel-2: #261a16; --panel-3: #33221c;
-    --panel-hover: #2e1f1a; --panel-active: #36221a; --well: #160f0d;
-    --border: #4a2c22; --border-dark: #2e1c16; --border-light: #6e3f2c; --btn-hover: #432a20;
-    --text: #f4e0cf; --text-dim: #b08a74;
-    --text-faint: rgba(244, 224, 207, 0.6); --text-ghost: rgba(244, 224, 207, 0.3);
-    --gold: #e8743a; --gold-bright: #ffa35c; --gold-dark: #8c3f1d; --gold-pale: #ffd9b8;
-    --on-gold: #200b03; --on-tone: rgba(32, 11, 3, 0.85);
-    --silhouette: rgba(10, 7, 7, 0.92); --scrim: rgba(10, 6, 5, 0.75); --scrim-panel: rgba(27, 20, 18, 0.7);
-    --tooltip-bg: rgba(27, 20, 18, 0.97); --scene-sky: #2e2020;
-}
-.theme_frost {
-    --on-gold-dark: #e6f6ff;
-    --bg: #0d1116; --bg-deep: #080b0f; --panel: #151b23; --panel-2: #1c2430; --panel-3: #26303e;
-    --panel-hover: #222c39; --panel-active: #243244; --well: #111720;
-    --border: #2f3c4d; --border-dark: #1f2833; --border-light: #48596e; --btn-hover: #2d3a4b;
-    --text: #e4edf5; --text-dim: #8fa1b4;
-    --text-faint: rgba(228, 237, 245, 0.6); --text-ghost: rgba(228, 237, 245, 0.3);
-    --gold: #8cc8e8; --gold-bright: #c2e6fa; --gold-dark: #3e6f8c; --gold-pale: #e6f6ff;
-    --on-gold: #06141d; --on-tone: rgba(6, 20, 29, 0.85);
-    --silhouette: rgba(8, 11, 15, 0.92); --scrim: rgba(5, 8, 12, 0.75); --scrim-panel: rgba(21, 27, 35, 0.7);
-    --tooltip-bg: rgba(21, 27, 35, 0.97); --scene-sky: #22303f;
-    --danger-wash: #2e1f26; --danger-wash-soft: #2a2430;
-}
-.theme_grove {
-    --on-gold-dark: #eef7c8;
-    --bg: #0f120d; --bg-deep: #090b08; --panel: #171c14; --panel-2: #1f261b; --panel-3: #2a3324;
-    --panel-hover: #252e20; --panel-active: #283421; --well: #131810;
-    --border: #36432c; --border-dark: #232c1d; --border-light: #536643; --btn-hover: #33402a;
-    --text: #e9ecd6; --text-dim: #9aa585;
-    --text-faint: rgba(233, 236, 214, 0.6); --text-ghost: rgba(233, 236, 214, 0.3);
-    --gold: #a8c25a; --gold-bright: #cfe27e; --gold-dark: #5a6e2a; --gold-pale: #eef7c8;
-    --on-gold: #121805; --on-tone: rgba(18, 24, 5, 0.85);
-    --silhouette: rgba(9, 11, 8, 0.92); --scrim: rgba(6, 8, 5, 0.75); --scrim-panel: rgba(23, 28, 20, 0.7);
-    --tooltip-bg: rgba(23, 28, 20, 0.97); --scene-sky: #24302a;
-}
 
 /* Button cosmetics: 9-sliced pixel sprites (Art/Buttons/<id>_<primary|plain>[_hover|_pressed], ArtGen buttons(),
    slices as in its BUTTONS table) drawn at 2x. ".button_x .btn" is every button, ".btn-primary" the main one;
@@ -418,11 +380,6 @@
     height: 96px; padding: 12px; flex-direction: row; align-items: center; justify-content: center;
     background-color: var(--bg); border-bottom-width: 1px; border-color: var(--border);
 }
-.theme-swatch { width: 34px; height: 34px; margin: 0 4px; border-radius: 6px; border-width: 1px; border-color: var(--border-light); }
-.swatch-panel { background-color: var(--panel-2); }
-.swatch-text { background-color: var(--text); }
-.swatch-gold { background-color: var(--gold); }
-.swatch-good { background-color: var(--good); }
 .frame-swatch {
     width: 150px; height: 64px; padding: 10px;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 10px;
@@ -434,7 +391,6 @@
 .cosmetic-buttons .btn-swatch { margin: 0 6px; }
 .cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
 .cosmetic-tile .cosmetic-preview { height: 54px; padding: 6px; }
-.cosmetic-tile .theme-swatch { width: 20px; height: 20px; margin: 0 2px; border-radius: 4px; }
 .cosmetic-tile .frame-swatch { width: 96px; height: 40px; padding: 6px; border-radius: 7px; }
 .cosmetic-tile .frame-swatch-line { height: 4px; margin-bottom: 5px; }
 .cosmetic-tile .bg-swatch { width: 112px; height: 42px; border-radius: 6px; }
@@ -447,7 +403,6 @@
 .portrait .cosmetic-tile { width: 31%; margin-right: 2%; }
 .portrait .cosmetic-tile .bg-swatch { width: 90%; }
 .portrait .cosmetic-tile .frame-swatch { width: 85%; }
-.portrait .cosmetic-tile .theme-swatch { width: 16px; height: 16px; }
 .portrait .cosmetic-tile .cosmetic-buttons .btn-swatch { padding: 3px 5px; }
 
 /* Character customizer (AppearancePanel.CharacterCard): previews on top, a swatch row per part. */
@@ -473,6 +428,17 @@
 .char-buttons .btn { margin: 0 8px 0 0; }
 .portrait .appear-main .char-card { border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .portrait .char-swatch { width: 30px; height: 30px; margin: 0 6px 6px 0; }
+
+/* Colour scheme (AppearancePanel.ColorsCard): a wheel per part (ColorWheel.cs draws the cells; `color` is its marker). */
+.appear-colors { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.appear-colors-hint { white-space: normal; margin-bottom: 10px; }
+.appear-wheels { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
+.wheel-box { width: 160px; margin: 0 8px 12px 0; }
+.color-wheel { width: 160px; height: 160px; color: var(--text); }
+.appear-presets { flex-wrap: wrap; margin-top: 4px; }
+.appear-presets .btn { margin: 0 8px 8px 0; }
+.portrait .wheel-box { width: 100px; margin: 0 4px 10px 0; }
+.portrait .color-wheel { width: 100px; height: 100px; }
 
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }

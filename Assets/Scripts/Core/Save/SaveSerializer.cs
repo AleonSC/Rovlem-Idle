@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 16;
+        public const int CurrentVersion = 17;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -159,6 +159,10 @@ namespace Lemrov.Save
             var equipped = new Dictionary<string, object>();
             foreach (var kv in s.Cosmetics.Equipped) equipped[kv.Key.ToString()] = kv.Value;
             d["cosmetics"] = new Dictionary<string, object> { { "owned", owned }, { "equipped", equipped } };
+            // Additive: no "themeColors" = the default theme's colours.
+            var colors = new Dictionary<string, object>();
+            foreach (var kv in s.Cosmetics.Colors) colors[kv.Key.ToString()] = ThemeColors.Encode(kv.Value);
+            if (colors.Count > 0) d["themeColors"] = colors;
             // Additive too: no "look" = the default colours.
             var look = new Dictionary<string, object>();
             foreach (var kv in s.Look.Picked) look[kv.Key.ToString()] = kv.Value;
@@ -368,6 +372,16 @@ namespace Lemrov.Save
                         if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Cosmetics.Equipped[slot] = (string)kv.Value;
                     }
             }
+
+            var colorsObj = Json.GetObject(d, "themeColors");
+            if (colorsObj != null)
+                foreach (var kv in colorsObj)
+                {
+                    ThemePart part;
+                    ThemePick pick;
+                    if (Enum.TryParse(kv.Key, out part) && Enum.IsDefined(typeof(ThemePart), part) && ThemeColors.TryDecode(kv.Value as string, out pick))
+                        s.Cosmetics.Colors[part] = pick;
+                }
 
             var lookObj = Json.GetObject(d, "look");
             if (lookObj != null)

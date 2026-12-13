@@ -499,11 +499,18 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
+- Colour scheme (Appearance → Colours tab, `Core/Cosmetics/ThemeColors.cs`): free. A colour wheel (`ColorWheel.cs`) per
+  `ThemePart` (Background, Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
+  UI Toolkit can't set USS variables at runtime, so the wheel is a grid (24 hues × 4 rings + grey) and each cell is a
+  generated class in `Styles/theme-colors.uss` (`Tools/CoreTests/run.sh --update-theme`; a test checks it's current)
+  that `Skin` puts on `.app`. Each variable keeps the default theme's luminance whatever the hue (contrast is tested).
+  Saved as `"themeColors"` (part → `h05r3`; none = the default `theme_stone` palette). The paid themes were removed
+  in v17: owned ones refunded, the worn one became its preset.
 - Cosmetics (sidebar → Appearance, `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
-  USS class, so the look lives in USS (`Styles/cosmetics.uss`): a **theme** is a block of palette variables (`.theme_ember { --gold: … }`),
-  a **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
+  USS class, so the look lives in USS (`Styles/cosmetics.uss`): a
+  **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
   **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
   Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
   (`CosmeticFx.cs`): Painter2D drawing from each card's, button's or the content area's own `generateVisualContent`

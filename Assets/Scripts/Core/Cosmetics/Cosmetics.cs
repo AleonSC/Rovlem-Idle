@@ -8,7 +8,8 @@ namespace Lemrov
     /// </summary>
     public enum CosmeticSlot
     {
-        /// <summary>Colour palette (the USS variables: background, panels, text, accents).</summary>
+        /// <summary>Colour palette (the USS variables: background, panels, text, accents). Only the default lives here:
+        /// players set their own colours for free (<see cref="ThemeColors"/>, <see cref="CosmeticState.Colors"/>).</summary>
         Theme,
         /// <summary>Card and panel edges.</summary>
         Frame,
@@ -22,7 +23,7 @@ namespace Lemrov
 
     /// <summary>
     /// A purely visual unlock. Its id is also the USS class the UI puts on the app root while it is
-    /// equipped, so its look lives in Lemrov.uss (".theme_ember { --gold: ... }").
+    /// equipped, so its look lives in Lemrov.uss (".frame_iron .card { ... }").
     /// </summary>
     public sealed class CosmeticDef
     {
@@ -44,5 +45,7 @@ namespace Lemrov
         public readonly HashSet<string> Owned = new HashSet<string>();
         /// <summary>Slot -> cosmetic id. A missing slot means the slot's default.</summary>
         public readonly Dictionary<CosmeticSlot, string> Equipped = new Dictionary<CosmeticSlot, string>();
+        /// <summary>The player's own colours, a wheel pick per part. A missing part keeps the default theme's colours.</summary>
+        public readonly Dictionary<ThemePart, ThemePick> Colors = new Dictionary<ThemePart, ThemePick>();
     }
 }
