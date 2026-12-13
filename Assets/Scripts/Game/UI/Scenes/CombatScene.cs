@@ -39,6 +39,7 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly List<VisualElement> tiles = new List<VisualElement>();
         readonly VisualElement stage, player, monster, playerSplats, monsterSplats, popups, shot;
+        readonly PopLayer playerSplatPops, monsterSplatPops, lootPops;
         readonly AnimSprite playerSprite, monsterSprite;
         readonly Bar playerHp, playerSwing, monsterHp, monsterSwing;
         readonly Label playerHpText, monsterName, monsterHpText, caption, streak;
@@ -62,18 +63,16 @@ namespace Lemrov.Unity.UI
         float pTravel = DashSeconds;
         float freeze, shakeT = 99f, shownShake;
         bool pDashes, shotMagic;
+        Action fall;
+        // The fight clips for the worn weapon (its style, a sword's metal), looked up again only when it changes.
+        bool fightClipsSet;
+        string fightWeapon;
+        Clip fightIdle, fightAttack, hurt;
 
         public CombatScene(Game game) : base("work-scene", "combat-scene")
         {
             this.game = game;
-            var bgRow = Ui.Div("scene-bg");
-            for (int i = 0; i < 6; i++)
-            {
-                var t = Ui.Div("scene-bg-tile");
-                tiles.Add(t);
-                bgRow.Add(t);
-            }
-            Root.Add(bgRow);
+            Root.Add(SceneKit.BgStrip(tiles));
 
             stage = Ui.Div("scene-stage", "combat-stage");
             Root.Add(stage);
@@ -82,6 +81,7 @@ namespace Lemrov.Unity.UI
             playerSprite = new AnimSprite(FramePx, "combat-sprite");
             player.Add(playerSprite);
             playerSplats = Ui.Div("splats");
+            playerSplatPops = new PopLayer(playerSplats, game, true);
             player.Add(playerSplats);
             stage.Add(player);
 
@@ -95,6 +95,7 @@ namespace Lemrov.Unity.UI
             });
             monster.Add(monsterSprite);
             monsterSplats = Ui.Div("splats");
+            monsterSplatPops = new PopLayer(monsterSplats, game, true);
             monster.Add(monsterSplats);
             stage.Add(monster);
 
@@ -103,6 +104,7 @@ namespace Lemrov.Unity.UI
             stage.Add(shot);
             popups = Ui.Div("scene-popups");
             popups.pickingMode = PickingMode.Ignore;
+            lootPops = new PopLayer(popups, game);
             stage.Add(popups);
 
             Label youName;
@@ -169,22 +171,25 @@ namespace Lemrov.Unity.UI
                 mAtk = 0;
                 if (mState == MonsterState.Idle || mState == MonsterState.Hit) SetMonster(MonsterState.Attack);
             }
-            // The splat, the target's reaction and knockback land when the blow arrives.
-            UiRoot.After(travel, () =>
+            // The splat, the target's reaction and knockback land when the blow arrives. Only the event's fields are
+            // kept (copied now), never the event object itself.
+            bool byPlayer = h.ByPlayer, hit = h.Hit, crit = h.Crit;
+            int damage = h.Damage;
+            UiRoot.After(travel, () => Land(byPlayer, hit, crit, damage));
+        }
+
+        void Land(bool byPlayer, bool hit, bool crit, int damage)
+        {
+            if (Root.panel == null) return;
+            if (hit && crit && byPlayer && Settings.ScreenShake) { freeze = CritFreezeSeconds; shakeT = 0; }
+            if (hit)
             {
-                if (Root.panel == null) return;
-                if (h.Hit && h.Crit && h.ByPlayer && Settings.ScreenShake) { freeze = CritFreezeSeconds; shakeT = 0; }
-                if (h.Hit)
-                {
-                    if (h.ByPlayer) { mKnock = 0; if (mState == MonsterState.Idle || mState == MonsterState.Attack) SetMonster(MonsterState.Hit); }
-                    else { pKnock = 0; pHurt = 0; }
-                }
-                var layer = h.ByPlayer ? monsterSplats : playerSplats;
-                var splat = Ui.Text(h.Hit ? h.Damage + (h.Crit ? "!" : "") : "miss", "splat", h.Hit ? (h.ByPlayer ? "splat-dealt" : "splat-taken") : "splat-miss");
-                splat.EnableInClassList("splat-crit", h.Crit);
-                splat.style.left = Length.Percent(h.ByPlayer ? 30 + (float)rand.NextDouble() * 30 : 10 + (float)rand.NextDouble() * 30);
-                Ui.FloatUp(layer, splat, "splat-rise", 0.9f);
-            });
+                if (byPlayer) { mKnock = 0; if (mState == MonsterState.Idle || mState == MonsterState.Attack) SetMonster(MonsterState.Hit); }
+                else { pKnock = 0; pHurt = 0; }
+            }
+            var layer = byPlayer ? monsterSplatPops : playerSplatPops;
+            layer.Splat(hit ? damage + (crit ? "!" : "") : "miss", hit ? (byPlayer ? "splat-dealt" : "splat-taken") : "splat-miss", crit,
+                byPlayer ? 30 + (float)rand.NextDouble() * 30 : 10 + (float)rand.NextDouble() * 30, 0.9f);
         }
 
         void OnKilled(string killed)
@@ -195,22 +200,15 @@ namespace Lemrov.Unity.UI
             var ca = game.CurrentAction as CombatAction;
             if (ca != null) gained.AddRange(ca.LastLoot);
             // The killing blow is still travelling: fall once it lands.
-            UiRoot.After(pTravel, () => { if (Root.panel != null) SetMonster(MonsterState.Death); });
+            if (fall == null) fall = () => { if (Root.panel != null) SetMonster(MonsterState.Death); };
+            UiRoot.After(pTravel, fall);
             if (ca != null) ShowStreak(ca.Kills, true);
             // Rare drops fly to the Bank.
             if (ca != null)
                 foreach (var g in gained)
                     if (Rarity.IsRare(Rarity.OfItem(ca.Monster.Drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), monster);
             for (int i = 0; i < gained.Count && i < 3; i++)
-            {
-                var g = gained[i];
-                var p = Ui.Div("scene-popup", "combat-loot");
-                p.Add(ItemIcon.Plain(game.Content.Item(g.ItemId), g.ItemId, "icon-small"));
-                p.Add(Ui.Text("+" + Format.Compact(g.Count), "scene-popup-text"));
-                p.style.left = MonsterX() + MonsterBody - 40 + i * 34;
-                p.style.top = 30 + i * 6;
-                Ui.FloatUp(popups, p, "scene-popup-rise", 1.2f);
-            }
+                lootPops.Loot(gained[i], MonsterX() + MonsterBody - 40 + i * 34, 1.2f, false, "combat-loot", 30 + i * 6);
             gained.Clear();
         }
 
@@ -286,16 +284,27 @@ namespace Lemrov.Unity.UI
             shownArea = area;
             shownBg = true;
             var tex = (area != null ? Art.Load("Anim", "bg_area_" + area.Id) : null) ?? Art.Load("Anim", "bg_woodcutting");
-            foreach (var t in tiles) t.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
+            SceneKit.SetTiles(tiles, tex);
+        }
+
+        /// <summary>Look the fight clips up again when the worn weapon (and so the style) changes.</summary>
+        void SyncFightClips()
+        {
+            var weapon = Gear.Worn(game.State, EquipSlot.Weapon);
+            if (fightClipsSet && (object)weapon == (object)fightWeapon) return;
+            fightClipsSet = true;
+            fightWeapon = weapon;
+            string style = CombatStyle.Of(game.Content, game.State);
+            fightIdle = FightClip(style, true, weapon);
+            fightAttack = FightClip(style, false, weapon);
         }
 
         /// <summary>The style's clip, with the worn sword's metal for Melee ("iron_sword" → "_iron").</summary>
-        Clip FightClip(string style, bool idle)
+        static Clip FightClip(string style, bool idle, string weapon)
         {
             string name = "player_fight_" + style + (idle ? "_idle" : "");
             if (style == SkillIds.Melee)
             {
-                var weapon = Gear.Worn(game.State, EquipSlot.Weapon);
                 if (weapon != null && weapon.EndsWith("_sword"))
                 {
                     var metal = Clip.Load(name + "_" + weapon.Substring(0, weapon.Length - "_sword".Length));
@@ -339,17 +348,16 @@ namespace Lemrov.Unity.UI
 
             float px = PlayerX(), mx = MonsterX();
             float reach = Math.Max(0, (mx + MonsterBody) - (px + PlayerBody) - 80f);
-            string style = CombatStyle.Of(c, st);
+            SyncFightClips();
 
             // You: wind up with the swing bar, dash in on a melee blow, flinch when hit.
-            var hurt = Clip.Load("player_hurt");
+            if (hurt == null) hurt = Clip.Load("player_hurt");
             if (pHurt < HurtSeconds && hurt != null) playerSprite.Show(hurt, (int)(pHurt / HurtSeconds * hurt.Count));
             else if (ca == null)
             {
-                var idle = FightClip(style, true);
-                if (playerSprite.Current != idle) playerSprite.Play(idle, 2f, true);
+                if (playerSprite.Current != fightIdle) playerSprite.Play(fightIdle, 2f, true);
             }
-            else playerSprite.Show(FightClip(style, false), AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
+            else playerSprite.Show(fightAttack, AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
             playerSprite.Tick(dt);
             float pOff = (pDashes ? Lunge(pAtk, reach) : 0) - Knock(pKnock, 10f);
             player.style.left = px;

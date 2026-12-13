@@ -53,6 +53,25 @@ namespace Lemrov.Unity.UI
         /// <summary>Painters on screen (they add and remove themselves as their host attaches to and leaves the panel).</summary>
         internal static readonly List<FxPaint> Live = new List<FxPaint>();
 
+        internal static void AddLive(FxPaint f)
+        {
+            if (f.LiveIndex >= 0 && f.LiveIndex < Live.Count && Live[f.LiveIndex] == f) return;
+            f.LiveIndex = Live.Count;
+            Live.Add(f);
+        }
+
+        /// <summary>Out of <see cref="Live"/> in O(1): the last painter takes its place (the order doesn't matter).</summary>
+        internal static void RemoveLive(FxPaint f)
+        {
+            int i = f.LiveIndex;
+            f.LiveIndex = -1;
+            if (i < 0 || i >= Live.Count || Live[i] != f) return;
+            var last = Live[Live.Count - 1];
+            Live[i] = last;
+            last.LiveIndex = i;
+            Live.RemoveAt(Live.Count - 1);
+        }
+
         /// <summary>Cosmetic id -> hidden ".fx-probe.fx-&lt;id&gt;" in the app that <see cref="FxPaint"/> reads its colours
         /// from (inside the app so themes reach them).</summary>
         internal static readonly Dictionary<string, VisualElement> Probes = new Dictionary<string, VisualElement>();
@@ -61,13 +80,15 @@ namespace Lemrov.Unity.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetLive() { Live.Clear(); Probes.Clear(); }
 
-        const float ScanEvery = 0.2f;
+        /// <summary>New cards and buttons are looked for this often for a moment after a click or a screen change
+        /// (when they're built), and every <see cref="IdleScanEvery"/> otherwise (a card a level-up adds).</summary>
+        const float ScanEvery = 0.2f, IdleScanEvery = 1f, BusyFor = 0.6f;
         /// <summary>Decorative motion repaints at most this often (about 20 fps), not every frame.</summary>
         const float RepaintEvery = 0.05f;
         static readonly CosmeticSlot[] FxSlots = { CosmeticSlot.Frame, CosmeticSlot.Button, CosmeticSlot.Background };
         readonly VisualElement app;
         readonly Dictionary<CosmeticSlot, string> equipped = new Dictionary<CosmeticSlot, string>();
-        float nextScan, nextRepaint;
+        float nextScan, nextRepaint, busyUntil;
         bool glitchOn;
 
         /// <summary>One class of elements that follows a slot. The query and the callback are built once.</summary>
@@ -92,6 +113,9 @@ namespace Lemrov.Unity.UI
         public CosmeticFx(VisualElement app)
         {
             this.app = app;
+            // Clicks (tabs, nav, opening a window) and resizes are what build new cards: look again soon after.
+            app.RegisterCallback<ClickEvent>(e => Rescan(), TrickleDown.TrickleDown);
+            app.RegisterCallback<GeometryChangedEvent>(e => Rescan());
             scans = new[] { Target(CosmeticSlot.Frame, "card"), Target(CosmeticSlot.Button, "btn"), Target(CosmeticSlot.Background, "content") };
             Probes.Clear();
             foreach (var kv in kinds)
@@ -111,6 +135,13 @@ namespace Lemrov.Unity.UI
             new FxPaint(host, null).SetCosmetic(cosmeticId);
         }
 
+        /// <summary>Look for new cards and buttons on the next tick, and often for a moment (a screen was switched).</summary>
+        public void Rescan()
+        {
+            nextScan = 0;
+            busyUntil = Now + BusyFor;
+        }
+
         /// <summary>Every frame from UiRoot, after Skin. <paramref name="game"/> null = defaults (profile screen).</summary>
         public void Tick(Game game)
         {
@@ -127,7 +158,7 @@ namespace Lemrov.Unity.UI
 
             if (changed || Now >= nextScan)
             {
-                nextScan = Now + ScanEvery;
+                nextScan = Now + (Now < busyUntil ? ScanEvery : IdleScanEvery);
                 foreach (var t in scans) Scan(t);
             }
 

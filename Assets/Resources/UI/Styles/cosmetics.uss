@@ -448,6 +448,7 @@
 .appear-wheels { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
 .wheel-box { width: 140px; margin: 0 8px 12px 0; }
 .color-wheel { width: 140px; height: 140px; color: var(--text); }
+.color-wheel-marker { position: absolute; left: 0; top: 0; } /* ColorWheel sizes and moves it (translate) */
 .appear-presets { flex-wrap: wrap; margin-top: 4px; }
 .appear-presets .btn { margin: 0 8px 8px 0; }
 .portrait .wheel-box { width: 78px; margin: 0 4px 10px 0; }
@@ -588,11 +589,13 @@
     background-color: var(--well); border-width: 1px; border-color: var(--border);
 }
 .line-chart { flex-grow: 1; }
-/* Never drawn: LineChart reads their background colours for the grid, offline bands and the hover line. */
+/* Never drawn: LineChart reads their background colours for the grid and offline bands. */
 .chart-probe { position: absolute; width: 0; height: 0; visibility: hidden; }
 .chart-grid { background-color: var(--chart-grid); }
 .chart-band { background-color: var(--chart-band); }
 .chart-cross { background-color: var(--chart-cross); }
+/* The hover line: a 1px element over the plot (below its 6px top margin), moved with translate by LineChart. */
+.chart-crosshair { position: absolute; left: 0; top: 6px; bottom: 0; width: 1px; }
 .chart-y { position: absolute; left: -44px; width: 38px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; }
 .chart-y-top { top: 0; }
 .chart-y-mid { top: 50%; }

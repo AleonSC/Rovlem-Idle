@@ -32,6 +32,7 @@ namespace Lemrov.Unity.UI
         readonly Queue<Find> queue = new Queue<Find>();
         Find playing;
         float t = -1, leaveAt = -1;
+        int shownTyped; // letters of the name typed so far (the text changes only when this does)
 
         public bool Busy { get { return t >= 0; } }
 
@@ -110,6 +111,7 @@ namespace Lemrov.Unity.UI
             icon.Add(Art.Sprite(playing.Icon, 0, playing.Name, "rare-icon-sprite"));
             Ui.SetText(heading, playing.Heading);
             Ui.SetText(name, "");
+            shownTyped = 0;
             Ui.SetText(sub, playing.Sub);
             Ui.Show(Root, true);
             Tick();
@@ -129,25 +131,25 @@ namespace Lemrov.Unity.UI
             if (t < 0) return;
             t += Time.unscaledDeltaTime;
             if (leaveAt < 0 && t >= HoldSeconds) Continue();
-            float gone = leaveAt >= 0 ? Clamp01((t - leaveAt) / LeaveLength) : 0f;
+            float gone = leaveAt >= 0 ? Mathf.Clamp01((t - leaveAt) / LeaveLength) : 0f;
             veil.pickingMode = leaveAt < 0 ? PickingMode.Position : PickingMode.Ignore;
 
-            veil.style.opacity = EaseOut(Clamp01(t / Dim)) * (1f - gone);
-            float rk = Clamp01((t - RaysAt) / 0.6f);
-            float glow = Clamp01((t - RaysAt) / 0.4f) * (1f - gone);
+            veil.style.opacity = Motion.EaseOut(Mathf.Clamp01(t / Dim)) * (1f - gone);
+            float rk = Mathf.Clamp01((t - RaysAt) / 0.6f);
+            float glow = Mathf.Clamp01((t - RaysAt) / 0.4f) * (1f - gone);
             rays.style.opacity = glow;
-            rays.style.scale = new Scale(Vector2.one * (0.3f + 0.7f * EaseOut(rk)));
+            rays.style.scale = new Scale(Vector2.one * (0.3f + 0.7f * Motion.EaseOut(rk)));
             rays.style.rotate = new Rotate(Angle.Degrees(t * 35f));
             halo.style.opacity = glow;
             halo.style.scale = new Scale(Vector2.one * (0.95f + 0.05f * Mathf.Sin(t * 4f)));
 
-            float drop = BackOut(Clamp01((t - DropAt) / DropLength));
-            float bob = leaveAt < 0 ? Mathf.Sin(t / 0.38f) * 5f * Clamp01((t - 0.9f) / 0.4f) : 0f;
-            if (leaveAt < 0) icon.style.opacity = Clamp01((t - DropAt) / 0.12f);
+            float drop = Motion.BackOut(Mathf.Clamp01((t - DropAt) / DropLength));
+            float bob = leaveAt < 0 ? Mathf.Sin(t / 0.38f) * 5f * Mathf.Clamp01((t - 0.9f) / 0.4f) : 0f;
+            if (leaveAt < 0) icon.style.opacity = Mathf.Clamp01((t - DropAt) / 0.12f);
             icon.style.translate = new Translate(0, -(1f - drop) * 160f + bob);
             icon.style.scale = new Scale(Vector2.one * (0.4f + 0.6f * drop));
 
-            float sparkIn = Clamp01((t - 0.5f) / 0.3f) * (1f - gone);
+            float sparkIn = Mathf.Clamp01((t - 0.5f) / 0.3f) * (1f - gone);
             for (int i = 0; i < sparks.Count; i++)
             {
                 float a = i / (float)sparks.Count * Mathf.PI * 2f + t / 1.4f;
@@ -159,25 +161,15 @@ namespace Lemrov.Unity.UI
                 s.style.opacity = sparkIn * (0.4f + 0.6f * tw);
             }
 
-            heading.style.opacity = Clamp01((t - HeadAt) / 0.2f) * (1f - gone);
-            heading.style.letterSpacing = 12f - 8f * EaseOut(Clamp01((t - HeadAt) / 0.4f));
-            int typed = Mathf.FloorToInt(playing.Name.Length * Clamp01((t - TypeAt) / TypeLength));
-            Ui.SetText(name, playing.Name.Substring(0, typed));
+            heading.style.opacity = Mathf.Clamp01((t - HeadAt) / 0.2f) * (1f - gone);
+            heading.style.letterSpacing = 12f - 8f * Motion.EaseOut(Mathf.Clamp01((t - HeadAt) / 0.4f));
+            int typed = Mathf.FloorToInt(playing.Name.Length * Mathf.Clamp01((t - TypeAt) / TypeLength));
+            if (typed != shownTyped) { shownTyped = typed; Ui.SetText(name, playing.Name.Substring(0, typed)); }
             name.style.opacity = 1f - gone;
-            sub.style.opacity = Clamp01((t - SubAt) / 0.3f) * (1f - gone);
-            tap.style.opacity = leaveAt >= 0 ? 0f : Clamp01((t - TapAt) / 0.3f) * (0.55f + 0.45f * Mathf.Sin(t / 0.25f));
+            sub.style.opacity = Mathf.Clamp01((t - SubAt) / 0.3f) * (1f - gone);
+            tap.style.opacity = leaveAt >= 0 ? 0f : Mathf.Clamp01((t - TapAt) / 0.3f) * (0.55f + 0.45f * Mathf.Sin(t / 0.25f));
 
             if (leaveAt >= 0 && gone >= 1f) Next();
-        }
-
-        static float Clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-        static float EaseOut(float k) { return 1 - (1 - k) * (1 - k) * (1 - k); }
-        static float BackOut(float k)
-        {
-            if (k <= 0) return 0;
-            const float c = 2.2f;
-            float x = k - 1;
-            return 1 + (c + 1) * x * x * x + c * x * x;
         }
     }
 }

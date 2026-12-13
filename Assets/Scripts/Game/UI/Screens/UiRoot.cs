@@ -74,13 +74,13 @@ namespace Lemrov.Unity.UI
             // Every button clicks, and a mouse moving onto one ticks softly (one listener each for the whole UI).
             root.RegisterCallback<ClickEvent>(e =>
             {
-                if (Clickable(e.target as VisualElement) != null && AudioManager.Instance != null)
+                if (Clickables.Control(e.target as VisualElement) != null && AudioManager.Instance != null)
                     AudioManager.Instance.Play("click", 0.5f, 0.05f);
             }, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerOverEvent>(e =>
             {
                 if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) return; // a tap already clicks
-                var over = Hoverable(e.target as VisualElement);
+                var over = Clickables.Hoverable(e.target as VisualElement);
                 if (over == hovered) return; // moving between a button's children
                 hovered = over;
                 if (over != null && over.enabledInHierarchy && AudioManager.Instance != null)
@@ -97,23 +97,6 @@ namespace Lemrov.Unity.UI
         }
 
         VisualElement hovered;
-
-        /// <summary>The clickable element (button, chip, switch, settings row) at or above <paramref name="ve"/>, or null.</summary>
-        /// <summary>Like <see cref="Clickable"/>, but also anything wired with <see cref="Ui.OnClick"/> (nav tabs, cards, chips...).</summary>
-        static VisualElement Hoverable(VisualElement ve)
-        {
-            for (; ve != null; ve = ve.parent)
-                if (ve.ClassListContains("clickable") || Clickable(ve) == ve) return ve;
-            return null;
-        }
-
-        static VisualElement Clickable(VisualElement ve)
-        {
-            for (; ve != null; ve = ve.parent)
-                if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("set-row") || ve.ClassListContains("set-mute") || ve.ClassListContains("volume-seg"))
-                    return ve;
-            return null;
-        }
 
         void ShowProfiles()
         {
@@ -136,6 +119,7 @@ namespace Lemrov.Unity.UI
             app.Add(panel.Root);
             transitions.Root.BringToFront(); // transitions stay over every screen
             panel.OnShow();
+            fx.Rescan(); // the new screen's cards and buttons get their cosmetic layers
         }
 
         int devToggledFrame = -1;

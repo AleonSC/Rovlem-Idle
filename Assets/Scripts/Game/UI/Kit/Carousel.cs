@@ -99,7 +99,10 @@ namespace Lemrov.Unity.UI
             RegisterCallback<PointerCaptureOutEvent>(e => EndPress());
             RegisterCallback<PointerCancelEvent>(e => EndPress());
             RegisterCallback<ClickEvent>(e => { if (Dragged || caught) e.StopPropagation(); }, TrickleDown.TrickleDown);
-            RegisterCallback<AttachToPanelEvent>(e => { if (!live.Contains(this)) live.Add(this); });
+            RegisterCallback<AttachToPanelEvent>(e => { hiddenKnown = false; if (!live.Contains(this)) live.Add(this); });
+            // Hiding it (or an ancestor) zeroes its layout and showing it lays it out again: both change its geometry,
+            // so that's when the display walk in Hidden() is redone, not every frame.
+            RegisterCallback<GeometryChangedEvent>(e => hiddenKnown = false);
             RegisterCallback<DetachFromPanelEvent>(e => live.Remove(this));
             SetHorizontal(false);
         }
@@ -242,7 +245,9 @@ namespace Lemrov.Unity.UI
         /// <summary>Measure, ease towards the target and place the track.</summary>
         void Tick(float dt)
         {
-            if (Hidden()) return; // closed windows keep their carousels attached with display: none
+            // Closed windows keep their carousels attached with display: none (their zeroed layout would reset the scroll).
+            if (!hiddenKnown) { hidden = Hidden(); hiddenKnown = true; }
+            if (hidden) return;
             float length = horizontal ? track.layout.width : track.layout.height;
             float view = horizontal ? layout.width : layout.height;
             // Only the part on screen counts, in case a parent grew past the bottom of the window.
@@ -282,6 +287,8 @@ namespace Lemrov.Unity.UI
             }
             Place();
         }
+
+        bool hidden, hiddenKnown;
 
         bool Hidden()
         {
