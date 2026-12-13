@@ -730,7 +730,10 @@ namespace Lemrov.Unity.UI
                 sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
                 if (quest == null) HoverCard.Attach(sprite, WikiKind.Node, node.Id); // quest nodes have no wiki page
                 art.Add(sprite);
-                art.Add(Ui.LevelBadge(node.LevelRequired));
+                // Top-left corner: the level badge with "+ Queue" (or "+ Plant") stacked under it, all the same size.
+                var corner = Ui.Div("node-corner");
+                corner.Add(Ui.LevelBadge(node.LevelRequired));
+                art.Add(corner);
                 status = Ui.Text("", "node-status");
                 art.Add(status);
                 Root.Add(art);
@@ -745,7 +748,7 @@ namespace Lemrov.Unity.UI
                     e.StopPropagation();
                     panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
                 });
-                if (quest == null && !node.Plot) art.Add(qBtn); // a quest step finishes on its own, a plot grows on its own: no queue
+                if (quest == null && !node.Plot) corner.Add(qBtn); // a quest step finishes on its own, a plot grows on its own: no queue
                 if (node.Plot)
                 {
                     // Crop: "+ Plant" puts its seed in the first empty plot (shown while one is empty and you could).
@@ -758,7 +761,7 @@ namespace Lemrov.Unity.UI
                     });
                     HoverCard.Hint(plantBtn, "Plant a " + panel.game.Content.ItemName(node.Seed) + " in your first empty plot");
                     Ui.Show(plantBtn, false);
-                    art.Add(plantBtn);
+                    corner.Add(plantBtn);
                     plotHint = Ui.Text("", "plot-hint");
                     Ui.Show(plotHint, false);
                     seedSources = FarmField.SeedSources(panel.game.Content, node);
