@@ -248,7 +248,7 @@ namespace Rovlem
             tip.Subtitle = it.Category.ToString();
             if (it.Category != ItemCategory.Currency) tip.Chips.Add(new WikiChip(WikiIcons.Coins, Format.Compact(it.SellValue) + "g"));
             tip.Chips.Add(new WikiChip(WikiIcons.Bank, Format.Compact(st.Bank.Count(it.Id))));
-            var eq = it.Outfit == null && it.Glove == null ? it.Equip : null;
+            var eq = it.Outfit == null && it.Glove == null && it.Jewel == null ? it.Equip : null;
             if (eq != null)
             {
                 tip.Subtitle += " · " + Gear.SlotName(eq.Slot);
@@ -257,6 +257,12 @@ namespace Rovlem
                 if (eq.Defence != 0) top.Stats.Add(new WikiStat("+" + eq.Defence, "defence", ToneGood));
                 tip.Notice = new WikiLine("Requires " + Gear.Requirement(c, eq), "", null, Gear.CanWear(c, st, it.Id) == null ? ToneGood : ToneBad);
                 if (Gear.Worn(st, eq.Slot) == it.Id) top.Add("Wearing it", "", null, ToneGood);
+            }
+            if (it.Jewel != null)
+            {
+                tip.Subtitle += " · " + Gear.SlotName(it.Equip.Slot);
+                top.Stats.Add(new WikiStat("+" + Format.Percent(it.Jewel.Value), it.Jewel.Kind == JewelKind.Speed ? "speed" : "XP", ToneGood));
+                top.Add(Jewellery.Describe(c, it.Jewel), "", null, Gear.Worn(st, it.Equip.Slot) == it.Id ? ToneGood : 0);
             }
             if (it.Heal > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Heal), "HP healed when eaten", ToneGood));
             if (it.Stature > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Stature), "Stature when drunk", ToneGood));

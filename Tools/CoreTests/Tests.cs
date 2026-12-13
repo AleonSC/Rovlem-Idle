@@ -140,6 +140,7 @@ static partial class Tests
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
         Run("Skill gloves: level 99 shop, gloves slot of their set, a perk each", SkillGlovesRules);
+        Run("Skilling jewellery: every trade covered, speed and XP, any gear set", SkillingJewellery);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);

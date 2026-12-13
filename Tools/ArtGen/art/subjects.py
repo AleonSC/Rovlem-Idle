@@ -7,7 +7,7 @@ from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, i
 from .thieving import _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wyvern
 from .late_monsters import drakefang, elder_drake, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
-from .crafting import AMULET_GEM, GEMS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
+from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_regen, talent_speed, talent_xp, tool_whittler
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds
@@ -44,6 +44,10 @@ SUBJECTS = {
     "bar_bronze": ("Items", bar("#c98a3d")),
     "bar_iron": ("Items", bar("#9aa0a8")),
     "bar_steel": ("Items", bar("#7f97b4")),
+    "ore_silver": ("Items", ore("#6d6762", "#d4dae2")),
+    "ore_gold": ("Items", ore("#6d6762", "#f0c848")),
+    "bar_silver": ("Items", bar("#c4ccd6")),
+    "bar_gold": ("Items", bar("#d9a830")),
     "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
     "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
     "bar_duskite": ("Items", bar("#6e52a0")),
@@ -64,7 +68,9 @@ SUBJECTS = {
     "rock_copper": ("Nodes", rock_node("#6d6762", "#d27a3c")),
     "rock_tin": ("Nodes", rock_node("#6d6762", "#cfd6de")),
     "rock_iron": ("Nodes", rock_node("#6d6762", "#a8563c")),
+    "rock_silver": ("Nodes", rock_node("#6d6762", "#d4dae2")),
     "rock_coal": ("Nodes", rock_node("#55504b", "#1f1d1c", dark_specks=True)),
+    "rock_gold": ("Nodes", rock_node("#6d6762", "#f0c848")),
     "rock_duskite": ("Nodes", rock_node("#4f4a55", "#8a68c0")),
     "rock_starsteel": ("Nodes", rock_node("#3f4650", "#7fe3e0")),
     "rock_geode": ("Nodes", rock_node("#6a6470", "#4f7fd8")),
@@ -236,6 +242,8 @@ SUBJECTS = {
     **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
     **{"%s_amulet" % m: ("Items", amulet(METALS[m], GEMS[AMULET_GEM[m]])) for m in METALS},
     **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
+    **{"%s_%s_band" % (m, g): ("Items", gem_ring(GEMS[g], col)) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
+    **{"%s_%s_pendant" % (m, g): ("Items", amulet(col, GEMS[g])) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),

@@ -45,6 +45,8 @@ namespace Rovlem
         public OutfitDef Outfit { get; set; }
         /// <summary>Skill gloves (<see cref="Gloves"/>): bought in the shop at level 99, a perk for one skill. Null for everything else.</summary>
         public GloveDef Glove { get; set; }
+        /// <summary>Skilling jewellery (<see cref="Jewellery"/>): crafted, speeds up or adds XP to a few skills. Null for everything else.</summary>
+        public JewelDef Jewel { get; set; }
         /// <summary>You can hold at most one (wish orbs): <see cref="Game.GainItem"/> drops any extra.</summary>
         public bool Unique { get; set; }
     }

@@ -129,6 +129,7 @@ namespace Rovlem
         {
             if (it.Outfit != null) return Outfits.Describe(c, it.Outfit);
             if (it.Glove != null) return Gloves.Describe(it.Glove);
+            if (it.Jewel != null) return Jewellery.Describe(c, it.Jewel);
             return Describe(c, it.Equip).Replace("\n", "  ·  ") + "  ·  " + Requirement(c, it.Equip);
         }
 

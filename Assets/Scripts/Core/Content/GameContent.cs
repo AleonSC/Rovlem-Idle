@@ -291,6 +291,20 @@ namespace Rovlem
                     foreach (var o in ItemList)
                         need(o == it || o.Glove == null || o.Glove.Perk != it.Glove.Perk, it.Id + ": every pair of skill gloves has its own perk (" + it.Glove.Perk + " is also on " + o.Id + ")");
                 }
+                else if (it.Jewel != null)
+                {
+                    var j = it.Jewel;
+                    need(j.Skills != null && j.Skills.Length > 0, it.Id + ": skilling jewellery needs at least one skill");
+                    if (j.Skills != null)
+                        foreach (var id in j.Skills)
+                        {
+                            var sk = Skill(id);
+                            need(sk != null && (sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing), it.Id + ": skilling jewellery helps gathering or processing skills (" + id + ")");
+                        }
+                    need(j.Value > 0 && j.Value <= 0.25, it.Id + ": skilling jewellery needs a Value in (0, 25%]");
+                    need(it.Equip != null && it.Equip.Slot == Jewellery.SlotOf(j.Kind) && it.Equip.Covers == null && Gear.Score(it.Equip) == 0,
+                        it.Id + ": skilling jewellery is gear with no combat bonus, bands in the ring slot and pendants in the amulet slot (ContentDb.JewelGems)");
+                }
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
