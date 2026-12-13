@@ -67,6 +67,8 @@ namespace Rovlem.Unity.UI
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
         readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox, appearanceIcon;
+        /// <summary>Phones only: the magnifier's top-bar icon (landscape) and More tile (portrait).</summary>
+        VisualElement magnifierButton, magnifierTile;
         readonly VisualElement sidebarHead, sidebarExpand;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
         readonly Label menuBadge;
@@ -176,6 +178,9 @@ namespace Rovlem.Unity.UI
             dailyButton.Add(dailyBadge);
             TopIcon(topIconsRight, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             PanelIcon(topIconsRight, SettingsKey, "Settings");
+            // Phones in landscape (USS hides it in portrait, where the More sheet has it).
+            if (Magnifier.Available) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
+            if (magnifierButton != null) magnifierButton.AddToClassList("top-magnifier");
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
@@ -603,6 +608,8 @@ namespace Rovlem.Unity.UI
             gainTray.Refresh(portrait, gainFeed.Shown);
             toasts.Avoid(achievementFx.Covers, Time.unscaledDeltaTime); // above the achievement plaque, not under it
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
+            if (magnifierButton != null) magnifierButton.EnableInClassList("selected", Magnifier.IsOn);
+            if (magnifierTile != null) magnifierTile.EnableInClassList("selected", Magnifier.IsOn);
             if (game == null) return;
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);

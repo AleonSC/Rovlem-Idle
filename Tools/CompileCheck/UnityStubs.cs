@@ -39,6 +39,8 @@ namespace UnityEngine
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
     }
     public class Texture2D : Texture { }
+    public enum RenderTextureFormat { ARGB32, Default }
+    public class RenderTexture : Texture { public RenderTexture(int w, int h, int depth, RenderTextureFormat f) { } public bool Create() { return true; } public void Release() { } }
     public class Behaviour : Component { public bool enabled; }
     public enum CameraClearFlags { Skybox, SolidColor, Depth, Nothing }
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
@@ -74,6 +76,7 @@ namespace UnityEngine
     {
         public static float Clamp01(float v) { return Math.Max(0f, Math.Min(1f, v)); }
         public static int FloorToInt(float v) { return (int)Math.Floor(v); }
+        public static int RoundToInt(float v) { return (int)Math.Round(v); }
         public static float MoveTowards(float a, float b, float d) { return a; }
         public static float Abs(float v) { return Math.Abs(v); }
         public static float Max(float a, float b) { return Math.Max(a, b); }
@@ -161,7 +164,8 @@ namespace UnityEngine.UIElements
     }
     public enum Position { Relative, Absolute }
     public enum StyleKeyword { Undefined, Null, Auto, None, Initial }
-    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } }
+    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } public StyleBackground(Background b) { } }
+    public struct Background { public static Background FromRenderTexture(RenderTexture t) { return new Background(); } }
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
     public class VisualElementStyleSheetSet { public void Add(StyleSheet s) { } }
@@ -266,6 +270,10 @@ namespace UnityEngine.UIElements
         public Vector2Int referenceResolution;
         public float match;
         public float sortingOrder;
+        public RenderTexture targetTexture;
+        public bool clearColor;
+        public Color colorClearValue;
+        public void SetScreenToPanelSpaceFunction(System.Func<Vector2, Vector2> f) { }
     }
     public class UIDocument : MonoBehaviour { public PanelSettings panelSettings; public VisualElement rootVisualElement; }
 }
