@@ -9,7 +9,8 @@ namespace Lemrov.Unity.UI
     /// Line chart drawn with UI Toolkit's vector API: grid lines, one polyline per series (or stacked, filled areas),
     /// shaded bands (offline time), a total label at the end of each series, axis labels and an optional hover
     /// crosshair with a card the owner fills (<see cref="Hovered"/>, <see cref="Tip"/>). Values are plain doubles;
-    /// the chart scales itself. Colours come from USS (probe elements and the series' swatches).
+    /// the chart scales itself. Colours come from USS (probe elements and the series' swatches). The crosshair is a
+    /// child element moved with translate, so hovering never re-tessellates the lines.
     /// </summary>
     public sealed class LineChart : VisualElement
     {
@@ -39,13 +40,19 @@ namespace Lemrov.Unity.UI
 
         double yMax = 1, hoverAt = -1;
         readonly Label yTop, yMid, xLeft, xRight;
-        /// <summary>Hidden elements whose USS background colours (.chart-grid, .chart-band, .chart-cross) are the drawing
-        /// colours, so themes can set them.</summary>
-        readonly VisualElement gridProbe, bandProbe, crossProbe;
+        /// <summary>Hidden elements whose USS background colours (.chart-grid, .chart-band) are the drawing colours, so
+        /// themes can set them. The crosshair is drawn by its own element (.chart-cross).</summary>
+        readonly VisualElement gridProbe, bandProbe, cross;
         readonly List<Label> ticks = new List<Label>(), ends = new List<Label>(), bandLabels = new List<Label>();
         readonly List<KeyValuePair<double, string>> tickAt = new List<KeyValuePair<double, string>>();
         // Value at each series' end (stacked: the top of its area), for the end labels.
         readonly List<double> endValues = new List<double>();
+        // Scratch buffers reused by every redraw and paint (stacked sums, end-label order).
+        readonly List<double> sums = new List<double>(), basis = new List<double>(), tops = new List<double>();
+        readonly List<KeyValuePair<float, Label>> endOrder = new List<KeyValuePair<float, Label>>();
+        static readonly Comparison<KeyValuePair<float, Label>> ByY = (a, b) => a.Key.CompareTo(b.Key);
+        static readonly double[] NiceFactors = { 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10 };
+        float drawW, drawH; // the plot area of the paint in progress (X, Y)
 
         public LineChart()
         {
@@ -53,7 +60,11 @@ namespace Lemrov.Unity.UI
             generateVisualContent += Draw;
             gridProbe = Probe("chart-grid");
             bandProbe = Probe("chart-band");
-            crossProbe = Probe("chart-cross");
+            cross = Ui.Div("chart-cross", "chart-crosshair");
+            cross.pickingMode = PickingMode.Ignore;
+            cross.usageHints |= UsageHints.DynamicTransform;
+            Ui.Show(cross, false);
+            Add(cross);
             yTop = Label("chart-y", "chart-y-top");
             yMid = Label("chart-y", "chart-y-mid");
             Label("chart-y", "chart-y-zero").text = "0";
@@ -64,7 +75,7 @@ namespace Lemrov.Unity.UI
             Tip.pickingMode = PickingMode.Ignore;
             Ui.Show(Tip, false);
             Add(Tip);
-            RegisterCallback<GeometryChangedEvent>(e => PlaceEndLabels());
+            RegisterCallback<GeometryChangedEvent>(e => { PlaceEndLabels(); PlaceCross(); });
             RegisterCallback<PointerMoveEvent>(OnMove);
             RegisterCallback<PointerLeaveEvent>(e => EndHover());
         }
@@ -100,14 +111,14 @@ namespace Lemrov.Unity.UI
             endValues.Clear();
             if (Stacked)
             {
-                var sum = new double[MaxPoints()];
+                Zero(sums, MaxPoints());
                 for (int k = Lines.Count - 1; k >= 0; k--)
                 {
                     var pts = Lines[k].Points;
-                    for (int i = 0; i < pts.Count && i < sum.Length; i++) sum[i] += pts[i].y;
-                    endValues.Insert(0, pts.Count > 0 ? sum[pts.Count - 1] : 0);
+                    for (int i = 0; i < pts.Count && i < sums.Count; i++) sums[i] += pts[i].y;
+                    endValues.Insert(0, pts.Count > 0 ? sums[pts.Count - 1] : 0);
                 }
-                foreach (var v in sum) yMax = Math.Max(yMax, v);
+                foreach (var v in sums) yMax = Math.Max(yMax, v);
             }
             else
                 foreach (var s in Lines)
@@ -151,10 +162,17 @@ namespace Lemrov.Unity.UI
             }
             Trim(ends, n);
             PlaceEndLabels();
+            PlaceCross();
             MarkDirtyRepaint();
         }
 
         int MaxPoints() { int m = 0; foreach (var s in Lines) m = Math.Max(m, s.Points.Count); return m; }
+
+        static void Zero(List<double> list, int n)
+        {
+            list.Clear();
+            for (int i = 0; i < n; i++) list.Add(0);
+        }
 
         Label Pooled(List<Label> pool, int i, params string[] cls)
         {
@@ -171,7 +189,8 @@ namespace Lemrov.Unity.UI
         {
             float h = contentRect.height - Top;
             if (h <= 0) return;
-            var shown = new List<KeyValuePair<float, Label>>();
+            var shown = endOrder;
+            shown.Clear();
             foreach (var l in ends)
             {
                 if (l.ClassListContains("hidden")) continue;
@@ -179,7 +198,7 @@ namespace Lemrov.Unity.UI
                 if (k >= endValues.Count) continue;
                 shown.Add(new KeyValuePair<float, Label>(Top + h - (float)(endValues[k] / yMax) * h, l));
             }
-            shown.Sort((a, b) => a.Key.CompareTo(b.Key));
+            shown.Sort(ByY);
             float last = -1000;
             foreach (var kv in shown)
             {
@@ -195,7 +214,7 @@ namespace Lemrov.Unity.UI
         {
             if (v <= 0) return 1;
             double mag = Math.Pow(10, Math.Floor(Math.Log10(v)));
-            foreach (var f in new[] { 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10 }) if (f * mag >= v) return f * mag;
+            foreach (var f in NiceFactors) if (f * mag >= v) return f * mag;
             return 10 * mag;
         }
 
@@ -211,7 +230,16 @@ namespace Lemrov.Unity.UI
             if (px < w / 2) { Tip.style.left = px + 12; Tip.style.right = StyleKeyword.Auto; }
             else { Tip.style.left = StyleKeyword.Auto; Tip.style.right = w - px + 12; }
             Ui.Show(Tip, true);
-            MarkDirtyRepaint();
+            PlaceCross();
+        }
+
+        /// <summary>The crosshair at <see cref="hoverAt"/>: a 1px line over the plot (below the top margin).</summary>
+        void PlaceCross()
+        {
+            float w = contentRect.width;
+            bool show = hoverAt >= 0 && w >= 10 && contentRect.height >= 10;
+            Ui.Show(cross, show);
+            if (show) cross.style.translate = new Translate((float)(hoverAt / XSpan) * w - 0.5f, 0);
         }
 
         void EndHover()
@@ -219,7 +247,7 @@ namespace Lemrov.Unity.UI
             if (hoverAt < 0) return;
             hoverAt = -1;
             Ui.Show(Tip, false);
-            MarkDirtyRepaint();
+            Ui.Show(cross, false);
         }
 
         void Draw(MeshGenerationContext ctx)
@@ -228,8 +256,8 @@ namespace Lemrov.Unity.UI
             if (r.width < 10 || r.height < 10) return;
             var p = ctx.painter2D;
             float w = r.width, h = r.height - Top;
-            Func<double, float> X = x => (float)(x / XSpan) * w;
-            Func<double, float> Y = v => Top + h - (float)(v / yMax) * h;
+            drawW = w;
+            drawH = h;
 
             var band = bandProbe.resolvedStyle.backgroundColor;
             foreach (var b in Bands)
@@ -245,7 +273,8 @@ namespace Lemrov.Unity.UI
                 p.Fill();
                 p.lineWidth = 1;
                 p.strokeColor = new Color(band.r, band.g, band.b, Mathf.Min(1, band.a * 2.5f));
-                foreach (var x in new[] { x0, x1 }) { p.BeginPath(); p.MoveTo(new Vector2(x, Top)); p.LineTo(new Vector2(x, Top + h)); p.Stroke(); }
+                Edge(p, x0, h);
+                Edge(p, x1, h);
             }
 
             p.lineWidth = 1;
@@ -262,13 +291,14 @@ namespace Lemrov.Unity.UI
             p.lineJoin = LineJoin.Round;
             if (Stacked)
             {
-                var basis = new double[MaxPoints()];
+                Zero(basis, MaxPoints());
+                var top = tops;
                 for (int k = Lines.Count - 1; k >= 0; k--)
                 {
                     var s = Lines[k];
                     int n = s.Points.Count;
                     if (n < 2) continue;
-                    var top = new double[n];
+                    Zero(top, n);
                     for (int i = 0; i < n; i++) top[i] = basis[i] + s.Points[i].y;
                     var c = s.Resolved;
                     p.fillColor = new Color(c.r, c.g, c.b, 0.3f);
@@ -309,16 +339,17 @@ namespace Lemrov.Unity.UI
                     p.Stroke();
                 }
             }
+        }
 
-            if (hoverAt >= 0)
-            {
-                p.lineWidth = 1;
-                p.strokeColor = crossProbe.resolvedStyle.backgroundColor;
-                p.BeginPath();
-                p.MoveTo(new Vector2(X(hoverAt), Top));
-                p.LineTo(new Vector2(X(hoverAt), Top + h));
-                p.Stroke();
-            }
+        float X(double x) { return (float)(x / XSpan) * drawW; }
+        float Y(double v) { return Top + drawH - (float)(v / yMax) * drawH; }
+
+        static void Edge(Painter2D p, float x, float h)
+        {
+            p.BeginPath();
+            p.MoveTo(new Vector2(x, Top));
+            p.LineTo(new Vector2(x, Top + h));
+            p.Stroke();
         }
     }
 }
