@@ -44,6 +44,8 @@ namespace Lemrov.Unity.UI
         // The scene's swing loop: wind up and land, the node shakes, a short pause, again.
         Clip swing, stand, nodeIdle, nodeHit;
         float pause = -1f;
+        // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront: mining).
+        bool workerInFront;
         int scale;
 
         public ProfileScreen(GameRunner runner, Transitions transitions) : base("screen", "profile-screen")
@@ -128,6 +130,7 @@ namespace Lemrov.Unity.UI
         bool SetScene(ProfileSummary p)
         {
             swing = stand = nodeIdle = nodeHit = null;
+            workerInFront = false;
             UnityEngine.Texture2D bg = null;
             var skill = p != null ? runner.Content.Skill(p.ActivitySkillId) : null;
             var node = p != null ? runner.Content.Node(p.ActivitySkillId, p.ActivityNodeId) : null;
@@ -138,12 +141,14 @@ namespace Lemrov.Unity.UI
                 stand = Clip.Load("player_" + skill.Verb + "_idle") ?? swing;
                 nodeIdle = Clip.Load(node.Id + "_idle");
                 nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
+                workerInFront = WorkScene.WorkerInFront.Contains(skill.Verb);
             }
             bool ok = bg != null && swing != null && nodeIdle != null;
             if (!ok) swing = stand = nodeIdle = nodeHit = null;
             sceneBg.style.backgroundImage = ok ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
             if (ok)
             {
+                LayerFigure();
                 target.Play(nodeIdle, IdleFps, true);
                 Swing();
             }
@@ -172,10 +177,20 @@ namespace Lemrov.Unity.UI
             int px = Frame * s;
             worker.style.width = px; worker.style.height = px;
             target.style.width = px; target.style.height = px;
-            target.style.marginLeft = -NodeOffset * s;
+            LayerFigure();
             // The standing sprite is 32 px art: the same height in whole pixels.
             int still = 32 * Math.Max(1, px / 32);
             heroSprite.style.width = still; heroSprite.style.height = still;
+        }
+
+        /// <summary>Worker then node (the node 26 px into the worker's frame), or the node first with the worker pulled
+        /// back over it: the same spot either way.</summary>
+        void LayerFigure()
+        {
+            int s = Math.Max(1, scale), px = Frame * s, at = (Frame - NodeOffset) * s;
+            if (workerInFront) target.PlaceBehind(worker); else worker.PlaceBehind(target);
+            target.style.marginLeft = workerInFront ? at : -NodeOffset * s;
+            worker.style.marginLeft = workerInFront ? -(at + px) : 0;
         }
 
         public override void Refresh()
