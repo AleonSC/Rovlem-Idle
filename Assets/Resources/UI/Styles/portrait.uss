@@ -16,6 +16,11 @@
 .portrait .slot-portrait { width: 36px; height: 36px; margin-right: 10px; }
 .portrait .slot-sprite { width: 32px; height: 32px; }
 .portrait .slot-name { font-size: 14px; }
+.portrait .slot.slot-row { min-height: 44px; padding: 4px 10px 4px 6px; }
+.portrait .slot-row .slot-portrait { width: 36px; height: 36px; }
+.portrait .row-plank { min-width: 110px; height: 26px; padding: 0 10px; }
+.portrait .slot-row .slot-name { font-size: 13px; letter-spacing: 1px; }
+.portrait .slot-row .slot-level { font-size: 11px; padding: 1px 8px; }
 .portrait .slot-empty { min-height: 40px; }
 .portrait .empty-line { width: 40px; }
 .portrait .empty-diamond { width: 16px; height: 16px; margin: 0 10px; }
