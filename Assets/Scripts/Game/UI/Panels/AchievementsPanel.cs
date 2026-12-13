@@ -19,8 +19,10 @@ namespace Lemrov.Unity.UI
         readonly VisualElement chips;
         readonly VisualElement list;
         string category = "Next up";
-        float nextBuild;
+        Throttle buildCheck;
         long builtStamp;
+        /// <summary>Each achievement's value this refresh (AchievementDef.Value, read once) and its progress from it.</summary>
+        readonly Dictionary<AchievementDef, double> values = new Dictionary<AchievementDef, double>();
         readonly Dictionary<AchievementDef, double> progress = new Dictionary<AchievementDef, double>();
         readonly List<RowRefs> rows = new List<RowRefs>();
 
@@ -29,6 +31,7 @@ namespace Lemrov.Unity.UI
             public AchievementDef Def;
             public Bar Bar;
             public Label Value;
+            public long Stamp;
         }
 
         public AchievementsPanel(Game game) : base("panel", "achievements-panel")
@@ -48,7 +51,7 @@ namespace Lemrov.Unity.UI
                 var chip = Ui.Div("chip");
                 chip.Add(Ui.Text(c, "chip-label"));
                 chip.userData = c;
-                Ui.OnClick(chip, e => { category = cat; builtStamp = 0; nextBuild = 0; MarkChips(); });
+                Ui.OnClick(chip, e => { category = cat; builtStamp = 0; buildCheck.Reset(); MarkChips(); });
                 chips.Add(chip);
             }
             Root.Add(chips);
@@ -60,17 +63,14 @@ namespace Lemrov.Unity.UI
             Root.Add(scroll);
         }
 
-        void MarkChips()
-        {
-            foreach (var c in chips.Children()) c.EnableInClassList("selected", (string)c.userData == category);
-        }
+        void MarkChips() { Ui.MarkSelected(chips, category); }
 
-        public override void OnShow() { builtStamp = 0; nextBuild = 0; }
+        // The rows are rebuilt only when which show (or what's unlocked) changed, so opening keeps them.
+        public override void OnShow() { buildCheck.Reset(); }
 
         public override void Refresh()
         {
-            if (Time.unscaledTime < nextBuild) return;
-            nextBuild = Time.unscaledTime + 0.5f;
+            if (!buildCheck.Due(0.5f)) return;
             var st = game.State;
             var all = game.Content.AchievementList;
             int done = 0;
@@ -78,7 +78,9 @@ namespace Lemrov.Unity.UI
             foreach (var a in all)
             {
                 if (st.Achievements.ContainsKey(a.Id)) done++;
-                progress[a] = a.Progress(st);
+                double v = a.Value(st);
+                values[a] = v;
+                progress[a] = Math.Min(1, Math.Max(0, v) / a.Target); // as AchievementDef.Progress, without reading Value again
             }
             Ui.SetText(summary, done + " / " + all.Count + " unlocked  ·  " + Format.Compact(st.Stats.Get(Stat.CoinsFromAchievements)) + " coins earned from them");
             summaryBar.Set(all.Count == 0 ? 0 : (double)done / all.Count);
@@ -98,13 +100,13 @@ namespace Lemrov.Unity.UI
             foreach (var r in rows)
             {
                 r.Bar.Set(progress[r.Def]);
-                Ui.SetText(r.Value, ValueText(r.Def, st));
+                if (new Stamp().Add(values[r.Def]).Changed(ref r.Stamp)) Ui.SetText(r.Value, ValueText(r.Def));
             }
         }
 
-        static string ValueText(AchievementDef a, GameState st)
+        string ValueText(AchievementDef a)
         {
-            return Format.Compact(Math.Min(a.Value(st), a.Target)) + " / " + Format.Compact(a.Target);
+            return Format.Compact(Math.Min(values[a], a.Target)) + " / " + Format.Compact(a.Target);
         }
 
         List<AchievementDef> Pick(List<AchievementDef> all, GameState st)
@@ -146,9 +148,22 @@ namespace Lemrov.Unity.UI
             }
             row.Add(col);
             var right = Ui.Div("achievement-right");
-            var value = Ui.Text(has ? "✔ " + when.ToLocalTime().ToString("d MMM yyyy") : ValueText(a, st), has ? "good-text" : "dim", "small");
-            right.Add(value);
-            if (!has) rows.Add(new RowRefs { Def = a, Bar = bar, Value = value });
+            if (has)
+            {
+                // The tick is art: the font has no such glyph.
+                var date = Ui.Div("row", "achievement-when");
+                date.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Unlocked", "achievement-check"));
+                date.Add(Ui.Text(when.ToLocalTime().ToString("d MMM yyyy"), "good-text", "small"));
+                right.Add(date);
+            }
+            else
+            {
+                var value = Ui.Text(ValueText(a), "dim", "small");
+                right.Add(value);
+                var refs = new RowRefs { Def = a, Bar = bar, Value = value };
+                new Stamp().Add(values[a]).Changed(ref refs.Stamp);
+                rows.Add(refs);
+            }
             if (a.RewardCoins > 0) right.Add(Ui.Text(Format.Compact(a.RewardCoins) + "g", "gold-text", "small"));
             row.Add(right);
             return row;
