@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// The character customizer on screen: recolours every player sprite (Art/Anim/player_*, Art/Characters/player)
+    /// to the profile's <see cref="CharacterLook"/>. <see cref="Art.Load"/> hands out a copy of each such texture
+    /// (<see cref="Dress"/>); a change repaints the copies in place, so clips and sprites already showing update at once.
+    /// The art is drawn in the default colours (Tools/ArtGen anim.py LOOKS["player"]) and their shades
+    /// (ArtGen core.shade, f 0.50-1.00): each of those exact colours maps to the same shade of the picked colour.
+    /// Needs the textures readable (PixelArtImporter); an unreadable one is shown as drawn.
+    /// </summary>
+    public static class PlayerLook
+    {
+        /// <summary>Copies made so far: (source as drawn, copy shown).</summary>
+        static readonly List<KeyValuePair<Texture2D, Texture2D>> made = new List<KeyValuePair<Texture2D, Texture2D>>();
+        static readonly LookOption[] current = new LookOption[CharacterLooks.Parts.Length];
+        /// <summary>Drawn colour (rgb packed) -> (part index, shade factor). Built once.</summary>
+        static Dictionary<int, KeyValuePair<int, double>> keys;
+        /// <summary>Drawn colour -> colour now. Rebuilt when the look changes.</summary>
+        static readonly Dictionary<int, Color32> map = new Dictionary<int, Color32>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { made.Clear(); map.Clear(); Array.Clear(current, 0, current.Length); }
+
+        /// <summary>Whether Art/&lt;folder&gt;/&lt;id&gt; shows the player (and so is recoloured).</summary>
+        public static bool IsPlayerArt(string folder, string id)
+        {
+            return (folder == "Anim" && id.StartsWith("player_", StringComparison.Ordinal)) || (folder == "Characters" && id == "player");
+        }
+
+        /// <summary>A recoloured copy of a player texture, kept in step with the look from then on.</summary>
+        public static Texture2D Dress(Texture2D src)
+        {
+            if (src == null || !src.isReadable) return src;
+            var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
+            copy.name = src.name;
+            copy.filterMode = FilterMode.Point;
+            copy.wrapMode = TextureWrapMode.Clamp;
+            made.Add(new KeyValuePair<Texture2D, Texture2D>(src, copy));
+            Paint(src, copy);
+            return copy;
+        }
+
+        /// <summary>Follow the profile's look (the defaults with no game, e.g. on the profile picker). Cheap when unchanged.</summary>
+        public static void Apply(Game game)
+        {
+            bool changed = false;
+            for (int i = 0; i < current.Length; i++)
+            {
+                var part = CharacterLooks.Parts[i];
+                var o = game != null ? game.LookOf(part) : CharacterLooks.Default(part);
+                if (current[i] == o) continue;
+                current[i] = o;
+                changed = true;
+            }
+            if (!changed) return;
+            BuildMap();
+            foreach (var kv in made) if (kv.Value != null && kv.Key != null) Paint(kv.Key, kv.Value);
+        }
+
+        /// <summary>A look's colour as a UI colour (swatches).</summary>
+        public static Color ColorOf(LookOption o)
+        {
+            var c = Parse(o.Hex);
+            return new Color(c.r / 255f, c.g / 255f, c.b / 255f, 1f);
+        }
+
+        static void Paint(Texture2D src, Texture2D dst)
+        {
+            if (map.Count == 0 && current[0] == null) Apply(null);
+            var px = src.GetPixels32();
+            for (int i = 0; i < px.Length; i++)
+            {
+                var p = px[i];
+                if (p.a == 0) continue;
+                Color32 to;
+                if (map.TryGetValue(Pack(p.r, p.g, p.b), out to)) { to.a = p.a; px[i] = to; }
+            }
+            dst.SetPixels32(px);
+            dst.Apply(false);
+        }
+
+        static void BuildMap()
+        {
+            if (keys == null)
+            {
+                keys = new Dictionary<int, KeyValuePair<int, double>>();
+                for (int i = 0; i < CharacterLooks.Parts.Length; i++)
+                {
+                    var b = Parse(CharacterLooks.Default(CharacterLooks.Parts[i]).Hex);
+                    for (int f = 50; f <= 100; f++)
+                    {
+                        int k = Pack(Shade(b.r, f / 100.0), Shade(b.g, f / 100.0), Shade(b.b, f / 100.0));
+                        if (!keys.ContainsKey(k)) keys[k] = new KeyValuePair<int, double>(i, f / 100.0);
+                    }
+                }
+            }
+            map.Clear();
+            foreach (var kv in keys)
+            {
+                var o = current[kv.Value.Key];
+                if (o == null || o == CharacterLooks.Default(CharacterLooks.Parts[kv.Value.Key])) continue; // as drawn
+                var t = Parse(o.Hex);
+                double f = kv.Value.Value;
+                map[kv.Key] = new Color32(Shade(t.r, f), Shade(t.g, f), Shade(t.b, f), 255);
+            }
+        }
+
+        /// <summary>ArtGen's core.shade for f &lt;= 1: int(v * f).</summary>
+        static byte Shade(byte v, double f) { return (byte)(int)(v * f); }
+        static int Pack(byte r, byte g, byte b) { return (r << 16) | (g << 8) | b; }
+
+        static Color32 Parse(string hex)
+        {
+            int v = Convert.ToInt32(hex.Substring(1, 6), 16);
+            return new Color32((byte)(v >> 16), (byte)(v >> 8), (byte)v, 255);
+        }
+    }
+}

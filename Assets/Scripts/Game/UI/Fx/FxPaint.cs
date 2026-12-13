@@ -107,7 +107,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Cards with <c>overflow: hidden</c> in Lemrov.uss (to round their art's corners): anything drawn
         /// outside them is cut off, so their glows go inward instead. Keep in step with the USS.</summary>
-        static readonly string[] clippingCards = { "node-card", "monster-card", "pet-card", "cosmetic-card" };
+        static readonly string[] clippingCards = { "node-card", "monster-card", "pet-card", "char-card" };
 
         static bool Clips(VisualElement e)
         {

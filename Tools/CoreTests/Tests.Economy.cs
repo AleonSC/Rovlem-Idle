@@ -342,6 +342,37 @@ static partial class Tests
         Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "wrong-slot equip falls back");
     }
 
+    static void CharacterLookRules()
+    {
+        var g = NewGame();
+        foreach (var part in CharacterLooks.Parts)
+        {
+            Check(g.LookOf(part) == CharacterLooks.Default(part), part + " starts at its default");
+            var ids = new HashSet<string>();
+            foreach (var o in CharacterLooks.Options(part))
+                Check(ids.Add(o.Id) && o.Hex.Length == 7 && o.Hex[0] == '#', part + " option " + o.Id + ": unique id, #rrggbb");
+        }
+        Check(CharacterLooks.Parts.Length == Enum.GetValues(typeof(LookPart)).Length, "every part listed");
+        Check(g.SetLook(LookPart.Tunic, "navy") && g.LookOf(LookPart.Tunic).Id == "navy", "pick a tunic");
+        Check(!g.SetLook(LookPart.Tunic, "nope") && g.LookOf(LookPart.Tunic).Id == "navy", "unknown id refused");
+        Check(g.SetLook(LookPart.Skin, "umber"), "pick a skin");
+        Check(g.SetLook(LookPart.Helm, "steel") && !g.State.Look.Picked.ContainsKey(LookPart.Helm), "the default isn't stored");
+
+        var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(s.Look.Picked[LookPart.Tunic] == "navy" && s.Look.Picked[LookPart.Skin] == "umber" && s.Look.Picked.Count == 2, "round trip");
+
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d["look"] = new Dictionary<string, object> { { "Tunic", "gone" }, { "Nonsense", "navy" }, { "Skin", 5L } };
+        var bad = new Game(content, SaveSerializer.FromJson(Json.Write(d)), new SystemRng(1));
+        Check(bad.LookOf(LookPart.Tunic) == CharacterLooks.Default(LookPart.Tunic) && bad.LookOf(LookPart.Skin) == CharacterLooks.Default(LookPart.Skin), "bad data falls back");
+        d.Remove("look");
+        var old = new Game(content, SaveSerializer.FromJson(Json.Write(d)), new SystemRng(1));
+        Check(old.State.Look.Picked.Count == 0, "older saves load with defaults");
+
+        g.ResetLook();
+        Check(g.LookOf(LookPart.Tunic) == CharacterLooks.Default(LookPart.Tunic) && g.State.Look.Picked.Count == 0, "reset");
+    }
+
     static void BankCustomTabs()
     {
         var g = NewGame();

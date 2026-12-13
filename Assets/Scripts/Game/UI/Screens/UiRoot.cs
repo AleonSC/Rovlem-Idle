@@ -135,7 +135,7 @@ namespace Lemrov.Unity.UI
             var game = current == gameScreen ? Runner.Game : null;
             RunTimers(); // guards each timer itself
             try { UpdateOrientation(); UpdateSafeArea(); } catch (Exception e) { Report(e); }
-            try { skin.Apply(game); } catch (Exception e) { Report(e); }
+            try { skin.Apply(game); PlayerLook.Apply(game); } catch (Exception e) { Report(e); }
             try { fx.Tick(game); } catch (Exception e) { Report(e); }
             try { cursor.Tick(game); } catch (Exception e) { Report(e); }
             try { Carousel.TickAll(Time.unscaledDeltaTime); } catch (Exception e) { Report(e); } // every screen's lists, the profile picker's included

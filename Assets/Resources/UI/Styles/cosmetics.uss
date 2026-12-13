@@ -377,10 +377,43 @@
 .cursor-fx-cursor_comet { color: var(--neon-cyan-pale); border-left-color: var(--neon-cyan); }
 
 /* Appearance panel */
-.cosmetic-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
-.cosmetic-card.equipped { border-color: var(--gold); }
-.cosmetic-card .node-body { padding: 12px 14px 14px 14px; }
-.cosmetic-card .btn { margin: 10px 0 0 0; align-self: flex-start; }
+/* ---------------- Appearance (AppearancePanel.cs) ----------------
+   Landscape: the character column (.appear-side) left of the cosmetics card (.appear-main: tabs, tile grid, detail
+   bar). Portrait: the column moves into the card as the Character tab. */
+.appear-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 14px; }
+.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 12px; }
+.appear-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; flex-shrink: 0; }
+.appear-tab {
+    margin: 0 6px 6px 0; padding: 6px 14px; border-radius: 16px; font-size: 13px;
+    background-color: var(--panel-3); border-color: var(--border); color: var(--text);
+}
+.appear-tab.on { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
+.appear-grid-scroll { flex-grow: 1; flex-shrink: 1; }
+.appear-grid { flex-direction: row; flex-wrap: wrap; }
+.appear-detail {
+    flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 10px; padding: 10px 12px; min-height: 44px;
+    background-color: var(--panel-3); border-width: 1px; border-color: var(--border); border-radius: 8px;
+}
+.appear-detail-text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
+.appear-detail-name { font-size: 14px; -unity-font-style: bold; color: var(--text); }
+.appear-detail-desc { white-space: normal; }
+.appear-detail .btn { margin: 0; flex-shrink: 0; }
+.appear-detail .cosmetic-tag { margin: 0; flex-shrink: 0; }
+
+/* A cosmetic tile: its preview (the same elements as before, shrunk), name and Equipped / Owned / price. */
+.cosmetic-tile {
+    width: 132px; margin: 0 10px 10px 0; overflow: hidden;
+    background-color: var(--panel); border-width: 2px; border-color: var(--border); border-radius: 8px;
+}
+.cosmetic-tile:hover { border-color: var(--border-light); }
+.cosmetic-tile.equipped { border-color: var(--gold-dark); }
+.cosmetic-tile.picked { border-color: var(--gold-bright); }
+.tile-info { padding: 5px 8px 6px 8px; }
+.tile-name { font-size: 12px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-state { font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-state.state-equipped { color: var(--gold-bright); }
+.tile-state.state-owned { color: var(--good); }
 .cosmetic-preview {
     height: 96px; padding: 12px; flex-direction: row; align-items: center; justify-content: center;
     background-color: var(--bg); border-bottom-width: 1px; border-color: var(--border);
@@ -400,7 +433,46 @@
 .cursor-swatch { width: 64px; height: 64px; }
 .cosmetic-buttons .btn-swatch { margin: 0 6px; }
 .cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
-.portrait .cosmetic-card { width: 100%; margin-right: 0; }
+.cosmetic-tile .cosmetic-preview { height: 54px; padding: 6px; }
+.cosmetic-tile .theme-swatch { width: 20px; height: 20px; margin: 0 2px; border-radius: 4px; }
+.cosmetic-tile .frame-swatch { width: 96px; height: 40px; padding: 6px; border-radius: 7px; }
+.cosmetic-tile .frame-swatch-line { height: 4px; margin-bottom: 5px; }
+.cosmetic-tile .bg-swatch { width: 112px; height: 42px; border-radius: 6px; }
+.cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
+.cosmetic-tile .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
+.portrait .appear-body { flex-direction: column; }
+.portrait .appear-side { width: auto; margin-right: 0; flex-grow: 1; }
+.portrait .appear-main { padding: 10px; }
+.portrait .appear-tab { padding: 6px 11px; font-size: 12px; }
+.portrait .cosmetic-tile { width: 31%; margin-right: 2%; }
+.portrait .cosmetic-tile .bg-swatch { width: 90%; }
+.portrait .cosmetic-tile .frame-swatch { width: 85%; }
+.portrait .cosmetic-tile .theme-swatch { width: 16px; height: 16px; }
+.portrait .cosmetic-tile .cosmetic-buttons .btn-swatch { padding: 3px 5px; }
+
+/* Character customizer (AppearancePanel.CharacterCard): previews on top, a swatch row per part. */
+.char-card { padding: 0; overflow: hidden; }
+.char-stage {
+    flex-direction: row; align-items: flex-end; justify-content: center; padding: 12px;
+    background-color: var(--bg); border-bottom-width: 1px; border-color: var(--border);
+}
+.char-side { margin-left: 4px; }
+.char-parts { padding: 12px 14px; }
+.char-row { margin-bottom: 8px; }
+.char-label { flex-direction: row; justify-content: space-between; margin-bottom: 3px; }
+.char-part { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); -unity-font-style: bold; }
+.char-picked { font-size: 12px; color: var(--text); }
+.char-swatches { flex-direction: row; flex-wrap: wrap; }
+.char-swatch {
+    width: 22px; height: 22px; margin: 0 4px 4px 0; border-radius: 5px;
+    border-width: 2px; border-color: var(--border-dark);
+}
+.char-swatch:hover { border-color: var(--border-light); }
+.char-swatch.picked { border-color: var(--gold-bright); }
+.char-buttons { margin-top: 4px; }
+.char-buttons .btn { margin: 0 8px 0 0; }
+.portrait .appear-main .char-card { border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.portrait .char-swatch { width: 30px; height: 30px; margin: 0 6px 6px 0; }
 
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }
