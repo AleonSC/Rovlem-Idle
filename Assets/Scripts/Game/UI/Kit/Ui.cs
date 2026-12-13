@@ -69,15 +69,37 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// A close/cancel button: the pixel "x" (Art/Ui/icon_close) as a small ghost button. Use it instead of a "✕"
-        /// label: the default font has no ✕, so the button shows up empty on device.
+        /// A small ghost button showing one pixel icon from Art/Ui (chevrons, close, ...). Use it for every icon-only
+        /// button instead of a text symbol (▲, ›, ✕): the default font has few symbol glyphs, and art matches the rest.
+        /// </summary>
+        public static Button IconBtn(string icon, Action onClick, string hint, params string[] classes)
+        {
+            var b = Btn("", onClick, "btn-ghost", "btn-small", "btn-icon");
+            foreach (var c in classes) b.AddToClassList(c);
+            b.Add(Art.Sprite(Art.Load("Ui", icon), 0, hint, "btn-icon-img"));
+            HoverCard.Hint(b, hint);
+            return b;
+        }
+
+        /// <summary>
+        /// A close/cancel button: the pixel "x" (Art/Ui/icon_close) as a small ghost icon button. Use it instead of a "✕"
+        /// label: the default font has no ✕, so the button shows up empty on device. Every Window and Popup has one
+        /// top-right; don't add a "Close" text button.
         /// </summary>
         public static Button CloseBtn(Action onClick, string hint, params string[] classes)
         {
-            var b = Btn("", onClick, "btn-ghost", "btn-small", "btn-close");
+            var b = IconBtn("icon_close", onClick, hint, "btn-close");
             foreach (var c in classes) b.AddToClassList(c);
-            b.Add(Art.Sprite(Art.Load("Ui", "icon_close"), 0, hint, "btn-close-icon"));
-            HoverCard.Hint(b, hint);
+            return b;
+        }
+
+        /// <summary>A text button led by a pixel icon from Art/Ui (e.g. chevron_left + "Back").</summary>
+        public static Button IconTextBtn(string icon, string text, Action onClick, params string[] classes)
+        {
+            var b = Btn("", onClick, classes);
+            b.AddToClassList("btn-icon-text");
+            b.Add(Art.Sprite(Art.Load("Ui", icon), 0, text, "btn-icon-img"));
+            b.Add(Text(text, "btn-icon-label"));
             return b;
         }
 

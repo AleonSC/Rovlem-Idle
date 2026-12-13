@@ -160,6 +160,7 @@ namespace Lemrov.Unity.UI
                 if (!replant && game.PlotEmpty(i) && last != null && game.CanPlantNow(i, last.Id)) replant = true;
             }
             harvestAll.SetEnabled(ripe);
+            harvestAll.EnableInClassList("btn-primary", ripe);
             plantAll.SetEnabled(replant);
             // Folded, the head still says what's waiting.
             int plotsOpen = game.PlotsOpen;
@@ -243,7 +244,7 @@ namespace Lemrov.Unity.UI
                 bar = new Bar("bar-mastery", "plot-bar");
                 bar.SetColor(Theme.Skill(field.skill.Id));
                 Root.Add(bar);
-                harvest = Ui.Btn("Harvest", null, "plot-action");
+                harvest = Ui.Btn("Harvest", null, "btn-primary", "btn-small", "plot-action");
                 Ui.OnClick(harvest, e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
                 Root.Add(harvest);
                 // A tree stays after a harvest: dig it up to plant a better one.

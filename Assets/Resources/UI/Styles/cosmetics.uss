@@ -224,7 +224,7 @@
 .app .btn.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
 /* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
-.app .btn.chip.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.app .btn.chip.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 .app .btn.btn-danger.sell-all.confirming { background-color: var(--danger); color: var(--text); }
 /* Small buttons under a sprite cosmetic: clear the sprite's 2x corner slices (so text doesn't sit on the rim) and
    keep its bevel offset and press shift. Scroll's plain look is an underline, so only its primary needs room. */
@@ -260,7 +260,6 @@
 .button_iron .chip { padding-left: 4px; padding-right: 12px; }
 .button_iron .bank-sort .chip { padding-left: 10px; padding-right: 10px; }
 .button_iron .away-collect { padding-left: 40px; padding-right: 40px; }
-.button_iron .popup-close { padding-left: 28px; padding-right: 28px; }
 
 /* Background cosmetics: a pixel tile (Art/Backgrounds/<id>, ArtGen) behind the content area, drawn at 2x.
    ".bg-swatch.<id>" is the Appearance preview. Moving layers (embers, stars, grid, sweep, rain): CosmeticFx. */
@@ -346,11 +345,8 @@
 .appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 14px; }
 .appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 12px; }
 .appear-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; flex-shrink: 0; }
-.appear-tab {
-    margin: 0 6px 6px 0; padding: 6px 14px; border-radius: 16px; font-size: 13px;
-    background-color: var(--panel-3); border-color: var(--border); color: var(--text);
-}
-.appear-tab.on { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
+/* Plain .tab look (portrait.uss); only the wrapping row's spacing is its own. */
+.appear-tab { margin: 0 6px 6px 0; }
 .appear-grid-scroll { flex-grow: 1; flex-shrink: 1; }
 .appear-grid { flex-direction: row; flex-wrap: wrap; }
 .appear-detail {
@@ -391,7 +387,7 @@
 .cosmetic-buttons .btn-swatch { margin: 0 6px; }
 .cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
 .cosmetic-tile .cosmetic-preview { height: 54px; padding: 6px; }
-.cosmetic-tile .frame-swatch { width: 96px; height: 40px; padding: 6px; border-radius: 7px; }
+.cosmetic-tile .frame-swatch { width: 96px; height: 40px; padding: 6px; border-radius: 8px; }
 .cosmetic-tile .frame-swatch-line { height: 4px; margin-bottom: 5px; }
 .cosmetic-tile .bg-swatch { width: 112px; height: 42px; border-radius: 6px; }
 .cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
@@ -419,7 +415,7 @@
 .char-picked { font-size: 12px; color: var(--text); }
 .char-swatches { flex-direction: row; flex-wrap: wrap; }
 .char-swatch {
-    width: 22px; height: 22px; margin: 0 4px 4px 0; border-radius: 5px;
+    width: 22px; height: 22px; margin: 0 4px 4px 0; border-radius: 6px;
     border-width: 2px; border-color: var(--border-dark);
 }
 .char-swatch:hover { border-color: var(--border-light); }
@@ -472,17 +468,6 @@
     position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
     background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
 }
-.window-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.window-layer {
-    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-    background-color: var(--scrim); align-items: center; justify-content: center;
-}
-.window { width: 620px; max-width: 94%; max-height: 92%; padding: 20px 22px; border-color: var(--gold-dark); }
-.window-head { align-items: center; margin-bottom: 12px; }
-.window-head .header-col { flex-grow: 1; margin-left: 12px; }
-.window-close { align-self: flex-start; }
-/* Body scrolls (Carousel sized to its content) once the window hits max-height. */
-.window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 
 /* Food and gear windows (top bar) */
 .loadout-window { width: 560px; }
@@ -492,7 +477,7 @@
 .gear-set-scroll .chip { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
 .gear-set-chip.worn { border-color: var(--gold-dark); }
 .gear-set-chip.worn .chip-label { -unity-font-style: bold; }
-.gear-set-chip.selected { border-color: var(--gold); }
+.gear-set-chip.selected { border-color: var(--gold); } /* over .worn */
 .gear-preset-row { margin: 0 0 4px 0; }
 .gear-preset-chip { padding: 4px 12px; }
 .gear-set-line { margin: 0 0 6px 0; }
@@ -553,24 +538,12 @@
 .daily-bar { height: 10px; }
 .daily-meta { justify-content: space-between; margin-top: 4px; }
 .daily-claim { min-width: 72px; }
-/* Not claimable yet: a plain button with dim text, not a faded gold one (dark text on dim gold is unreadable). */
-.daily-claim:disabled { opacity: 1; color: var(--text-dim); }
 .daily-bonus { align-items: center; padding: 10px 12px; margin-top: 4px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); }
 .daily-bonus-text { flex-grow: 1; margin-left: 8px; white-space: normal; }
 .daily-reset { margin-top: 10px; -unity-text-align: middle-center; }
 
 /* Stats graphs */
 .graphs-controls { justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-.seg {
-    flex-direction: row; padding: 3px; border-radius: 8px;
-    background-color: var(--well); border-width: 1px; border-color: var(--border);
-}
-.seg-btn {
-    margin: 0 1px; padding: 5px 11px; border-width: 0; border-radius: 6px; background-color: transparent;
-    color: var(--text-dim); font-size: 13px; -unity-font-style: bold;
-}
-.seg-btn:hover { background-color: var(--panel-2); color: var(--text); }
-.seg-btn.selected { background-color: var(--gold-dark); color: var(--on-gold-dark); }
 .graphs-ranges .seg-btn { padding: 4px 9px; font-size: 12px; }
 .graphs-kpis { margin-bottom: 10px; }
 .graphs-kpi {
@@ -607,7 +580,7 @@
 .chart-band-label { position: absolute; top: 8px; width: 80px; margin-left: -40px; font-size: 10px; color: var(--steel-light); opacity: 0.8; -unity-text-align: upper-center; }
 .chart-end { position: absolute; left: 100%; margin-left: 6px; font-size: 11px; -unity-font-style: bold; }
 .chart-tip {
-    position: absolute; top: 10px; min-width: 150px; padding: 6px 9px; border-radius: 7px;
+    position: absolute; top: 10px; min-width: 150px; padding: 6px 9px; border-radius: 8px;
     background-color: var(--tooltip-bg); border-width: 1px; border-color: var(--border-light);
 }
 .chart-tip-time { margin-bottom: 3px; }
@@ -622,7 +595,7 @@
     width: 14px; height: 9px; margin-right: 5px; border-radius: 2px;
     background-color: var(--chart-band); border-width: 1px; border-color: var(--steel);
 }
-.graphs-row { align-items: center; padding: 5px 8px; border-radius: 7px; border-width: 1px; border-color: transparent; }
+.graphs-row { align-items: center; padding: 5px 8px; border-radius: 8px; border-width: 1px; border-color: transparent; }
 .graphs-row:hover { background-color: var(--panel-2); border-color: var(--border); }
 .graphs-row.off { opacity: 0.4; }
 .graphs-row-icon { width: 28px; height: 28px; margin-right: 10px; }
@@ -630,7 +603,7 @@
 .graphs-row-head { align-items: center; }
 .graphs-row-name { -unity-font-style: bold; margin-right: 6px; }
 .graphs-bar { height: 5px; margin-top: 4px; border-radius: 3px; background-color: var(--panel-3); overflow: hidden; }
-.graphs-bar-fill { height: 100%; border-radius: 3px; }
+.graphs-bar-fill { height: 100%; border-radius: 4px; }
 .graphs-row-total { width: 64px; -unity-text-align: middle-right; }
 .graphs-row-rate { width: 56px; -unity-text-align: middle-right; }
 .graphs-legend { flex-direction: row; flex-wrap: wrap; }

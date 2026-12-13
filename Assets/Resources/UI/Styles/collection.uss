@@ -55,7 +55,7 @@
     border-width: 1px; border-color: var(--border); background-color: var(--well);
 }
 .stats-well-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); }
-.stats-well-value { font-size: 19px; -unity-font-style: bold; color: var(--text); }
+.stats-well-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
 
 .stats-tiles { flex-direction: row; margin-top: 12px; }
 .stats-tile { flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; padding: 12px 14px; margin-right: 12px; }

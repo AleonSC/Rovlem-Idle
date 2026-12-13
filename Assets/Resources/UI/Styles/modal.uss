@@ -149,8 +149,10 @@
 
 /* Popup (UiKit Popup.Open) */
 .popup { width: 380px; padding: 20px 22px; }
-.popup-title { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 10px; }
-.popup-close { flex-shrink: 0; align-self: center; margin: 14px 0 0 0; padding: 6px 28px; }
+/* Head: the same as a Window's (.window-head in cosmetics.uss), without the badge. */
+.popup-head { flex-shrink: 0; }
+.popup-title { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 8px; }
+.popup .modal-scroll { margin: 0; }
 
 /* Skill tree popup (SkillTree.cs): three columns of talents, linked top to bottom */
 .skilltree-popup { width: 560px; }
@@ -209,3 +211,16 @@
 .mastery-step.reached .mastery-step-line { color: var(--text); }
 .mastery-step.next .mastery-step-level { color: var(--gold-bright); }
 .mastery-step.next .mastery-step-line { color: var(--text-faint); }
+
+/* Window (Kit/Window.cs); Popup reuses .window-head and .window-close. */
+.window-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.window-layer {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--scrim); align-items: center; justify-content: center;
+}
+.window { width: 620px; max-width: 94%; max-height: 92%; padding: 20px 22px; border-color: var(--gold-dark); }
+.window-head { align-items: center; margin-bottom: 12px; }
+.window-head .header-col { flex-grow: 1; margin-left: 12px; }
+.window-close { align-self: flex-start; }
+/* Body scrolls (Carousel sized to its content) once the window hits max-height. */
+.window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }

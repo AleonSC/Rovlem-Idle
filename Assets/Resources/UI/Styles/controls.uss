@@ -16,13 +16,23 @@
 .btn:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
 .btn:active { scale: 0.96 0.96; }
 .btn-small { padding: 4px 11px; font-size: 12px; }
-/* Ui.CloseBtn: the pixel "x" at 2x, dim until hovered. */
-.btn-close { align-items: center; justify-content: center; min-width: 30px; min-height: 26px; }
-.btn-close-icon { width: 14px; height: 14px; -unity-background-image-tint-color: var(--text-dim); }
-.btn-close:hover .btn-close-icon { -unity-background-image-tint-color: var(--text); }
+/* Ui.IconBtn / Ui.CloseBtn: one pixel icon from Art/Ui, dim until hovered. Every small icon button is this size
+   (34x26); the large ones (.header-icon-btn) are 44x44. */
+.btn-icon { align-items: center; justify-content: center; width: 34px; height: 26px; min-width: 34px; padding: 0; }
+.btn-icon-img { width: 12px; height: 8px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--text-dim); }
+.btn-icon:hover .btn-icon-img, .btn-icon-text:hover .btn-icon-img { -unity-background-image-tint-color: var(--text); }
+.btn-close .btn-icon-img { width: 14px; height: 14px; }
+/* Ui.IconTextBtn: icon then label ("< Back"). */
+.btn-icon-text { flex-direction: row; align-items: center; }
+.btn-icon-text .btn-icon-img { width: 8px; height: 12px; margin-right: 6px; }
+.btn-icon-label { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); }
+.btn-icon-text:hover .btn-icon-label { color: var(--text); }
 .btn-primary, .btn-swatch.primary { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
 .btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); }
 .btn-secondary { background-color: var(--panel-3); border-color: var(--gold-dark); color: var(--gold-bright); }
+/* A main action that can't be done yet (Buy, Claim, Equip best) swaps btn-primary for btn-secondary and is disabled:
+   a plain button with dim text, never a faded gold one (dark text on dim gold is unreadable). */
+.btn-secondary:disabled { opacity: 1; color: var(--text-dim); border-color: var(--border-light); }
 .btn-ghost { background-color: rgba(0, 0, 0, 0); border-color: var(--border-light); color: var(--text-dim); }
 .btn-ghost:hover { color: var(--text); background-color: var(--panel-3); }
 .btn-danger { background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-bright); }
@@ -57,7 +67,7 @@
 .bar-snap > .bar-fill, .bar-snap > .bar-trail { transition-duration: 0s; transition-delay: 0s; }
 
 /* ActionTimer: default stat line of a timed action card (time left, xp right, fill = action progress). */
-.action-timer { height: 20px; margin-top: 6px; border-radius: 5px; border-color: var(--border); }
+.action-timer { height: 20px; margin-top: 6px; border-radius: 6px; border-color: var(--border); }
 .action-timer > .bar-fill { opacity: 0.5; border-radius: 4px; }
 .action-timer-row {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
@@ -98,3 +108,35 @@
     font-size: 15px;
 }
 .unity-base-text-field:focus .unity-base-text-field__input { border-color: var(--gold); }
+
+/* ---------------- Pick one of N ----------------
+   Three shapes, one selected look (gold-dark fill, gold edge, --on-gold-dark text):
+   .tab for views/pages (Wiki, Dev, Shop, Farm fields, Appearance; the Bank's tabs copy it in bank.uss), .seg for a
+   compact toggle inside a control (Statistics), and .chip (pill) for filters and picks with an icon. */
+.tabs { flex-direction: row; margin-left: auto; }
+.tab { margin-left: 6px; padding: 6px 16px; border-radius: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); color: var(--text-dim); }
+.tab:hover { color: var(--text); }
+.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
+
+.seg {
+    flex-direction: row; padding: 3px; border-radius: 8px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border);
+}
+.seg-btn {
+    margin: 0 1px; padding: 5px 11px; border-width: 0; border-radius: 6px; background-color: transparent;
+    color: var(--text-dim); font-size: 13px; -unity-font-style: bold;
+}
+.seg-btn:hover { background-color: var(--panel-2); color: var(--text); }
+.seg-btn.selected { background-color: var(--gold-dark); color: var(--on-gold-dark); }
+
+.chip-row { flex-direction: row; flex-wrap: wrap; margin: 0 0 10px 0; }
+.chip {
+    flex-direction: row; align-items: center; padding: 4px 12px 4px 4px; margin: 0 6px 6px 0;
+    border-radius: 16px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.chip:hover { border-color: var(--gold-dark); }
+/* Selected: the one "picked" look shared by tabs, segmented toggles and chips (gold-dark fill, gold edge). */
+.chip.selected, .spell-chip.picked { border-color: var(--gold); background-color: var(--gold-dark); }
+.chip.selected .chip-label, .spell-chip.picked .spell-chip-name, .spell-chip.picked .spell-chip-casts { color: var(--on-gold-dark); }
+.spell-chip.picked .spell-chip-casts.short { color: var(--danger-text); -unity-font-style: bold; }
+.chip-label { margin-left: 4px; color: var(--text); }

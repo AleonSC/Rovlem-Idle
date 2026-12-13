@@ -194,8 +194,8 @@ namespace Lemrov.Unity.UI
                 limit.Add(Ui.Btn("+", () => game.StepQueuedAmount(i, +1), "btn-ghost", "btn-small"));
             }
             row.Add(limit);
-            row.Add(Ui.Btn("▲", () => { game.MoveQueued(i, -1); }, "btn-ghost", "btn-small"));
-            row.Add(Ui.Btn("▼", () => { game.MoveQueued(i, +1); }, "btn-ghost", "btn-small"));
+            row.Add(Ui.IconBtn("chevron_up", () => { game.MoveQueued(i, -1); }, "Move up"));
+            row.Add(Ui.IconBtn("chevron_down", () => { game.MoveQueued(i, +1); }, "Move down"));
             row.Add(Ui.CloseBtn(() => { game.RemoveQueued(i); }, "Remove from queue"));
             return row;
         }
