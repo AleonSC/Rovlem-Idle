@@ -147,7 +147,6 @@ namespace Rovlem.Unity.UI
             if (!any) it.Add(Ui.Text("Nothing obtained yet.", "stats-empty"));
             MarkEnds();
 
-            body.Add(Ui.Text("Lifetime totals for this profile. Items spawned with dev tools don't count.", "stats-foot"));
             Update();
         }
 
