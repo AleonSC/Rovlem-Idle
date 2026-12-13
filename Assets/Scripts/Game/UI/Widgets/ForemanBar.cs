@@ -76,10 +76,15 @@ namespace Lemrov.Unity.UI
             bool hired = game.HasForeman(skill.Id);
             var node = game.ForemanNode(skill.Id);
             bool working = game.ForemanWorking(skill.Id);
-            string text = game.ForemanStatus(skill.Id);
-            var sig = new Stamp().Add(hired).Add((long)text.GetHashCode()).Add(game.State.Level(skill.Id)).Add(game.State.Upgrades.Count);
+            // The status line follows these (hired, the node, whether it's open: stats, whether you train the skill):
+            // stamp them first and build the text only when they move.
+            var sa = game.CurrentAction as SkillAction;
+            bool training = sa != null && sa.Skill == skill;
+            var sig = new Stamp().Add(hired).Add(node).Add(working).Add(training).Add(game.StatVersion)
+                .Add(game.State.Level(skill.Id)).Add(game.State.Upgrades.Count);
             if (node != null && working) sig = sig.Add(game.ForemanSeconds(node));
             if (!sig.Changed(ref stamp)) return;
+            string text = game.ForemanStatus(skill.Id);
 
             Ui.Show(Root, hired);
             if (!hired) return;
