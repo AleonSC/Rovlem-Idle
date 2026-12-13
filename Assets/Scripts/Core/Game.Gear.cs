@@ -118,12 +118,13 @@ namespace Lemrov
         /// </summary>
         public string AmmoProblem()
         {
-            if (CombatStyle.Of(Content, State) == SkillIds.Magic && Spells.Picked(Content, State) == null)
+            string style = CombatStyle.Of(Content, State);
+            if (style == SkillIds.Magic && Spells.Picked(Content, State) == null)
             {
                 var best = Spells.BestCastable(Content, State);
                 if (best != null) { State.SpellId = best.Id; InvalidateStats(); }
             }
-            return Ammo.Problem(Content, State);
+            return Ammo.Problem(Content, State, style);
         }
 
         // ---------------- Equipment ----------------
