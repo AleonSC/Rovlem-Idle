@@ -48,7 +48,7 @@ namespace Lemrov.Unity.UI
         readonly Button aboutBtn, masteryBtn;
         readonly VisualElement masteryIcon;
         int masteryIconRank = -1;
-        long headStamp;
+        long xpStamp, statsStamp;
         /// <summary>The header's skill badge: its edge is the skill's colour, or the tier's while <see cref="Settings.LevelTiers"/> is on.</summary>
         readonly VisualElement badge;
         readonly UnityEngine.Color skillColor;
@@ -324,8 +324,9 @@ namespace Lemrov.Unity.UI
         {
             var btn = Ui.Btn("", () =>
             {
-                foreach (var g in groups) g.SetOpen(!folded);
-                foreach (var c in cards) c.SetFolded(folded);
+                foreach (var g in groups) g.SetOpen(!folded, false);
+                foreach (var c in cards) c.SetFolded(folded, false);
+                Settings.SaveFolds(); // once, not per card
             }, "btn-ghost", "fold-all-btn");
             // Two chevrons stacked: "all" rather than one card's fold.
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
@@ -436,15 +437,20 @@ namespace Lemrov.Unity.UI
             }
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
             RefreshTier(lvl);
-            // Upgrades and levels change the speed shown on every card, so they redo the cards' text too.
-            bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Add(game.Rank(skill.Id)).Changed(ref headStamp);
-            if (headChanged)
+            if (new Stamp().Add(Math.Floor(ss.Xp)).Add(lvl).Changed(ref xpStamp))
             {
                 Ui.SetText(levelText, "Lv " + lvl);
                 bool max = lvl >= XpTable.MaxLevel;
                 Ui.SetText(xpText, max ? Format.Whole(ss.Xp) : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)));
                 Ui.SetText(xpToText, max ? "max level" : Format.Whole(XpTable.XpForLevel(lvl + 1) - ss.Xp) + " to");
                 Ui.SetText(xpNextText, max ? "" : "Lv " + (lvl + 1));
+            }
+            // Levels, upgrades, ranks, overtime and anything else behind StatVersion change the speed and locks shown on
+            // the cards: only then are their texts redone (not on every XP gain).
+            bool statsChanged = new Stamp().Add((long)game.StatVersion).Add(lvl).Add(st.Upgrades.Count).Add(UpgradeLevels())
+                .Add(game.Rank(skill.Id)).Add(st.OvertimeLeft(skill.Id) > 0).Changed(ref statsStamp);
+            if (statsChanged)
+            {
                 string boost = ShopPanel.BoostSummary(game.Boosts(skill.Id));
                 Ui.SetText(boostText, boost);
                 Ui.Show(boostText, boost.Length > 0);
@@ -453,6 +459,8 @@ namespace Lemrov.Unity.UI
             if (teaBox != null) teaBox.Refresh();
             // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
             var doing = game.CurrentAction as SkillAction;
+            // Where the skill's foreman gathers while you're elsewhere (read once for every card).
+            var foremanAt = game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
             bool ownField = !skill.HasPlots || doing == null || doing.Node.SkillId != skill.Id || doing.Node.Plot;
             if (farmField != null) farmField.Refresh();
             if (pickScene != null)
@@ -470,8 +478,8 @@ namespace Lemrov.Unity.UI
             }
             if (questSection != null) Ui.Show(questSection, anyQuest);
             // Guarded one by one: a card that throws must not freeze the other cards and the scene's animations.
-            foreach (var c in cards) { try { c.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
-            foreach (var g in groups) { try { g.Refresh(ss, headChanged); } catch (Exception e) { UiRoot.Report(e); } }
+            foreach (var c in cards) { try { c.Refresh(ss, statsChanged, doing, foremanAt); } catch (Exception e) { UiRoot.Report(e); } }
+            foreach (var g in groups) { try { g.Refresh(statsChanged, doing); } catch (Exception e) { UiRoot.Report(e); } }
             if (ownField) { try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             // Cartography: only the picked tile's node shows under the map (none for sea or town).
             var map = scene as MapScene;
@@ -645,8 +653,9 @@ namespace Lemrov.Unity.UI
                 head.Add(count);
                 head.Add(GroupFoldButtons(folded =>
                 {
-                    if (!folded) SetOpen(true);
-                    foreach (var c in cards) c.SetFolded(folded);
+                    if (!folded) SetOpen(true, false);
+                    foreach (var c in cards) c.SetFolded(folded, false);
+                    Settings.SaveFolds(); // once, not per card
                 }));
                 Root.Add(head);
                 grid = FillGrid(Ui.Div("card-grid", "node-group-grid"));
@@ -657,16 +666,17 @@ namespace Lemrov.Unity.UI
 
             public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
 
-            public void SetOpen(bool open)
+            /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
+            public void SetOpen(bool open, bool save)
             {
                 Root.EnableInClassList("open", open);
-                Settings.SetOpen(foldKey, open);
+                if (save) Settings.SetOpen(foldKey, open);
+                else Settings.SetOpenUnsaved(foldKey, open);
             }
 
-            public void Refresh(SkillState ss, bool statsChanged)
+            public void Refresh(bool statsChanged, SkillAction sa)
             {
                 // Lit while the current action is one of its cards, so a folded group still shows where the work is.
-                var sa = game.CurrentAction as SkillAction;
                 bool active = false;
                 foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
                 Root.EnableInClassList("active", active);
@@ -674,7 +684,7 @@ namespace Lemrov.Unity.UI
                 int unlocked = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
                 {
-                    if (game.NodeLockReason(c.Node) == null) unlocked++;
+                    if (!game.NodeLocked(c.Node)) unlocked++;
                     lowest = Math.Min(lowest, c.Node.LevelRequired);
                 }
                 Root.EnableInClassList("locked", unlocked == 0);
@@ -708,8 +718,7 @@ namespace Lemrov.Unity.UI
             readonly Label lockText;
             readonly VisualElement sprite;
             readonly Button plantBtn; // crops only: shown while a plot is empty and you could plant this
-            readonly Label plotHint; // crops only: where the seed drops, while you have none
-            readonly string seedSources; // crops only: "Chicken, Farmer, Bird Nest"
+            readonly Label plotHint; // crops only: where the seed drops ("No Potato Seed · drops from Chicken, Farmer"), while you have none
             readonly QuestDef quest;
             long masteryStamp, haveStamp, statusStamp;
             readonly string foldKey;
@@ -762,9 +771,8 @@ namespace Lemrov.Unity.UI
                     HoverCard.Hint(plantBtn, "Plant a " + panel.game.Content.ItemName(node.Seed) + " in your first empty plot");
                     Ui.Show(plantBtn, false);
                     corner.Add(plantBtn);
-                    plotHint = Ui.Text("", "plot-hint");
+                    plotHint = Ui.Text("No " + panel.game.Content.ItemName(node.Seed) + " · drops from " + FarmField.SeedSources(panel.game.Content, node), "plot-hint");
                     Ui.Show(plotHint, false);
-                    seedSources = FarmField.SeedSources(panel.game.Content, node);
                 }
                 timer = new ActionTimer("action-timer-inline");
                 timer.SetColor(color);
@@ -885,10 +893,12 @@ namespace Lemrov.Unity.UI
                 ApplyFolded(!Settings.IsOpen(foldKey, true));
             }
 
-            public void SetFolded(bool folded)
+            /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
+            public void SetFolded(bool folded, bool save = true)
             {
                 ApplyFolded(folded);
-                Settings.SetOpen(foldKey, !folded);
+                if (save) Settings.SetOpen(foldKey, !folded);
+                else Settings.SetOpenUnsaved(foldKey, !folded);
             }
 
             void ApplyFolded(bool folded)
@@ -910,8 +920,10 @@ namespace Lemrov.Unity.UI
                 Ui.FloatUp(Root, Ui.Text("Caught! −" + damage, "caught-pop"), "caught-pop-rise", 1.1f);
             }
 
-            /// <param name="statsChanged">Level, XP or upgrades changed: rebuild the speed/odds line.</param>
-            public void Refresh(SkillState ss, bool statsChanged)
+            /// <param name="statsChanged">Level, upgrades or other stats changed: rebuild the lock and speed/odds line.</param>
+            /// <param name="sa">The current skill action, if any.</param>
+            /// <param name="foremanAt">Where the skill's foreman is gathering now, or null.</param>
+            public void Refresh(SkillState ss, bool statsChanged, SkillAction sa, NodeDef foremanAt)
             {
                 var game = panel.game;
                 // Level or rank only change with statsChanged: work the lock out then, not every frame.
@@ -936,7 +948,6 @@ namespace Lemrov.Unity.UI
                     RefreshPlot(ss, statsChanged, locked);
                     return;
                 }
-                var sa = game.CurrentAction as SkillAction;
                 bool active = sa != null && sa.Node == Node;
                 bool canAfford = game.HasInputs(Node);
 
@@ -949,7 +960,7 @@ namespace Lemrov.Unity.UI
                 Root.EnableInClassList("stunned", stunned);
                 // Text only when the shown tenth of a second changes, not every frame.
                 // The skill's foreman gathers here while you're elsewhere.
-                bool foreman = !active && game.ForemanWorking(Node.SkillId) && game.ForemanNode(Node.SkillId) == Node;
+                bool foreman = !active && foremanAt == Node;
                 Root.EnableInClassList("foreman", foreman);
                 long tenths = stunned ? (long)Math.Ceiling(sa.StunLeft * 10) : active ? -1 : foreman ? -3 : -2;
                 // Quest nodes count up to their step's goal: "QUEST 120/450".
@@ -1023,7 +1034,6 @@ namespace Lemrov.Unity.UI
                 Ui.Show(lockText, locked);
                 Ui.Show(plantBtn, !locked && seeds && game.FirstEmptyPlot(Node) >= 0);
                 Ui.Show(plotHint, !locked && !seeds);
-                if (!locked && !seeds) Ui.SetText(plotHint, "No " + game.Content.ItemName(Node.Seed) + " · drops from " + seedSources);
                 timer.Set(0);
                 if (new Stamp().Add(growing).Changed(ref statusStamp))
                     Ui.SetText(status, growing == 0 ? "" : growing == 1 ? "GROWING" : "GROWING ×" + growing);
