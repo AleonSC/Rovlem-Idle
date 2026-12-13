@@ -83,9 +83,6 @@ namespace Lemrov.Unity.UI
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
         const string ShopKey = "#shop";
-        const string ExchangeKey = "#exchange";
-        /// <summary>Exchange is hidden from the nav while it is reworked; its Core rules still run.</summary>
-        static readonly bool ShowExchange = false;
         const string PetsKey = "#pets";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
