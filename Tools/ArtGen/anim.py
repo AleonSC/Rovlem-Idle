@@ -194,12 +194,53 @@ def star_pulse(f, pulse):
             r, g, b, a = px[x, y]
             if a and r > 200 and g > 140 and b < 230:  # the metal (gold and its white-hot core)
                 px[x, y] = mine_walls.mix(dim, (r, g, b, a), .3 + .7 * pulse)
-    cx, cy = PIVOT[0] - BASE32[0] + 16, PIVOT[1] - BASE32[1] + 17
+    cx, cy = PIVOT[0], ROCK_FLOOR - ROCK_BASE32[1] + 17
     halo = Image.new("RGBA", f.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(halo)
     for k, r in enumerate((9, 6, 3)):
         d.ellipse([cx - r, cy - r * 0.8, cx + r, cy + r * 0.8], fill=(255, 210, 120, int((24 + k * 22) * (0.2 + 0.8 * pulse))))
     return Image.alpha_composite(f, halo)
+
+
+# Rocks sit on the floor line the worker stands on (their feet reach the frame's bottom rows): the 32x32 rock's base
+# (row 31, its outline is row 30) lands on ROCK_FLOOR, over a soft contact shadow with a few pebbles, so it doesn't hover.
+ROCK_FLOOR = 47
+ROCK_BASE32 = (16, 31)
+
+
+def rock_ground(f, s=1.0, grey=(138, 133, 128)):
+    """Contact shadow and loose pebbles at the rock's foot, `s` its current scale (shrinks as it's mined out)."""
+    if s <= 0.05:
+        return
+    sh = Image.new("RGBA", f.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(sh)
+    cx, half = PIVOT[0], 17 * s
+    d.ellipse([cx - half, ROCK_FLOOR - 2, cx + half, ROCK_FLOOR + 1], fill=(12, 9, 7, 110))
+    d.ellipse([cx - half + 3, ROCK_FLOOR - 1, cx + half - 3, ROCK_FLOOR + 1], fill=(12, 9, 7, 90))
+    f.alpha_composite(sh)
+    if s > 0.6:
+        d = ImageDraw.Draw(f)
+        for x, y, w in ((cx - 17, ROCK_FLOOR - 1, 2), (cx + 15, ROCK_FLOOR - 1, 3), (cx + 19, ROCK_FLOOR, 1)):
+            d.rectangle([x - 1, y - 1, x + w, y + 1], fill=OUTLINE)
+            d.rectangle([x, y, x + w - 1, y], fill=grey)
+
+
+def place_rock(layer, s=1.0, dx=0, grey=(138, 133, 128)):
+    """A rock frame: ground shadow first, then the rock (scaled from its base) standing on ROCK_FLOOR."""
+    f = frame()
+    rock_ground(f, s, grey)
+    if s != 1.0:
+        w = max(1, round(32 * s))
+        layer = layer.resize((w, w), Image.NEAREST)
+        ox, oy = round(ROCK_BASE32[0] * s), round(ROCK_BASE32[1] * s)
+    else:
+        ox, oy = ROCK_BASE32
+    f.alpha_composite(layer, (PIVOT[0] - ox + dx, ROCK_FLOOR - oy))
+    return f
+
+
+# Where the pick's point lands on the rock's face at impact (player_draw "mine", frame 5), in the rock's frame.
+ROCK_STRIKE = (PIVOT[0] + 1, ROCK_FLOOR - 27)
 
 
 def rock_clips(rock_id):
@@ -209,37 +250,46 @@ def rock_clips(rock_id):
     clips = {}
     idle = []
     for i in range(4):
-        f = place(layer)
+        f = place_rock(layer, grey=grey)
         if i == 2:  # glint
             d = ImageDraw.Draw(f)
-            gx, gy = PIVOT[0] + 3, PIVOT[1] - 14
+            gx, gy = PIVOT[0] + 3, ROCK_FLOOR - 12
             for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
                 d.point((gx + dx, gy + dy), fill=(255, 250, 220, 255 if dx == dy == 0 else 170))
         idle.append(f)
     if rock_id == "rock_fallen_star":  # the star breathes: its metal dims and brightens, with a halo (mine_walls' pulse)
-        idle = [star_pulse(place(layer), 0.5 - 0.5 * math.cos(i / 8 * 2 * math.pi)) for i in range(8)]
+        idle = [star_pulse(place_rock(layer, grey=grey), 0.5 - 0.5 * math.cos(i / 8 * 2 * math.pi)) for i in range(8)]
     clips["idle"] = idle
     hit = []
-    for i, shake in enumerate((-1, 1, 0, 0)):
-        f = place(layer, dx=shake)
-        burst(f, PIVOT[0] - 6, PIVOT[1] - 12, i + 1, [shade(ore, 1.1), grey], n=6, seed=3)
+    sx, sy = ROCK_STRIKE
+    for i, shake in enumerate((1, -1, 0, 0)):  # knocked away from the blow, then settles
+        f = place_rock(layer, dx=shake, grey=grey)
+        d = ImageDraw.Draw(f)
+        if i < 2:  # a spark star where the point bites
+            r = 3 - i
+            for k in range(-r, r + 1):
+                d.point((sx + k, sy), fill=(255, 240, 180, 255))
+                d.point((sx, sy + k), fill=(255, 240, 180, 255))
+            d.point((sx, sy), fill=(255, 255, 255, 255))
+        burst(f, sx, sy, i + 1, [shade(ore, 1.1), grey], n=6, seed=3)
         hit.append(f)
     clips["hit"] = hit
     dep = []
     for i, sc in enumerate((1.0, 0.92, 0.75, 0.55, 0.35, 0.2)):
-        f = place(scale_from_base(layer, sc), dx=(i % 2) * 2 - 1 if i < 3 else 0)
-        dots(f, [(PIVOT[0] - 10 + i * 3, PIVOT[1] - 4 - i, 3), (PIVOT[0] + 4 + i * 2, PIVOT[1] - 6 - i, 2),
-                 (PIVOT[0] - 4, PIVOT[1] - 8 - i * 2, 2)], (170, 160, 140, 220 - i * 25))
+        f = place_rock(layer, sc, dx=(i % 2) * 2 - 1 if i < 3 else 0, grey=grey)
+        dots(f, [(PIVOT[0] - 10 + i * 3, ROCK_FLOOR - 4 - i, 3), (PIVOT[0] + 4 + i * 2, ROCK_FLOOR - 6 - i, 2),
+                 (PIVOT[0] - 4, ROCK_FLOOR - 8 - i * 2, 2)], (170, 160, 140, 220 - i * 25))
         dep.append(f)
     clips["deplete"] = dep
     rubble = frame()
+    rock_ground(rubble, 0.55, grey)
     d = ImageDraw.Draw(rubble)
-    for x, y, w in ((PIVOT[0] - 9, PIVOT[1] - 3, 5), (PIVOT[0] - 3, PIVOT[1] - 4, 6), (PIVOT[0] + 4, PIVOT[1] - 2, 4)):
+    for x, y, w in ((PIVOT[0] - 9, ROCK_FLOOR - 3, 5), (PIVOT[0] - 3, ROCK_FLOOR - 4, 6), (PIVOT[0] + 4, ROCK_FLOOR - 2, 4)):
         d.rectangle([x - 1, y - 1, x + w, y + 3], fill=OUTLINE)
         d.rectangle([x, y, x + w - 1, y + 2], fill=grey)
         d.point((x + 1, y), fill=shade(grey, 1.3))
     clips["empty"] = [rubble]
-    clips["respawn"] = [place(scale_from_base(layer, sc)) for sc in (0.3, 0.55, 0.8, 1.0)]
+    clips["respawn"] = [place_rock(layer, sc, grey=grey) for sc in (0.3, 0.55, 0.8, 1.0)]
     return clips
 
 
@@ -984,7 +1034,7 @@ def render48(fn):
 PLAYER_CHOP = (-25, 20, 70, 115, 45, -12, -30)
 VERB_POSES = {
     "chop": PLAYER_CHOP,
-    "mine": (-20, 25, 75, 118, 50, -18, -32),
+    "mine": (44, 70, 96, 118, 78, 38, 47),     # the point lands on the rock's crown (ROCK_STRIKE), never through it
     "smith": (-20, 15, 55, 95, 40, -15, -25),
     "fish": (40, 44, 48, 52, 58, 80, 66),     # tension builds, then a yank up on the catch
     "cook": (2, 6, 10, 6, 2, 28, 12),         # gentle shuffling, then a flip

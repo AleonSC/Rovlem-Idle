@@ -156,7 +156,7 @@ namespace UnityEngine.UIElements
     public struct StyleLength { public static implicit operator StyleLength(Length l) { return new StyleLength(); } public static implicit operator StyleLength(float f) { return new StyleLength(); } public static implicit operator StyleLength(StyleKeyword k) { return new StyleLength(); } public StyleLength(StyleKeyword k) { } }
     public struct StyleColor { public static implicit operator StyleColor(Color c) { return new StyleColor(); } public static implicit operator StyleColor(StyleKeyword k) { return new StyleColor(); } }
     public struct StyleFloat { public static implicit operator StyleFloat(float f) { return new StyleFloat(); } }
-    public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } }
+    public struct StyleEnum<T> { public static implicit operator StyleEnum<T>(T v) { return new StyleEnum<T>(); } public static implicit operator StyleEnum<T>(StyleKeyword k) { return new StyleEnum<T>(); } }
     public class IResolvedStyle
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
@@ -219,7 +219,7 @@ namespace UnityEngine.UIElements
     public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
     [System.Flags] public enum UsageHints { None = 0, DynamicTransform = 1, GroupTransform = 2 }
     public class FocusOutEvent : EventBase<FocusOutEvent> { }
-    public interface IVisualElementScheduledItem { }
+    public interface IVisualElementScheduledItem { IVisualElementScheduledItem Every(long intervalMs); }
     public interface IVisualElementScheduler { IVisualElementScheduledItem Execute(System.Action a); }
     public class VisualElement
     {

@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
         readonly SkillDef skill;
         readonly Toasts toasts;
         readonly Label levelText;
-        readonly Label xpText;
+        readonly Label xpText, xpToText, xpNextText;
         readonly Label etaText;
         long etaStamp;
         readonly Bar xpBar;
@@ -74,24 +74,37 @@ namespace Lemrov.Unity.UI
             skillColor = color;
             badge = Art.Badge(Art.Skill(skill.Id), skill.Name, color);
             AddCorners(badge);
+            badge.Insert(0, Glow("tier-glow-ring"));
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
-            levelText = Ui.Text("", "level-pill");
-            row.Add(levelText);
             tierTag = Ui.Div("skill-tier", "hidden");
+            tierTag.Add(Ui.Div("tier-line"));
             tierTag.Add(Ui.Div("tier-gem"));
             tierText = Ui.Text("", "skill-tier-text");
             tierTag.Add(tierText);
             tierTag.Add(Ui.Div("tier-gem"));
+            tierTag.Add(Ui.Div("tier-line"));
             row.Add(tierTag);
             col.Add(row);
             xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
-            xpText = Ui.Text("", "dim", "small");
-            col.Add(xpText);
+            // The xp line: level pill, then "412 / 1,358 XP · 946 to Lv 13" (numbers in gold).
+            var xpRow = Ui.Div("row", "skill-xp-row");
+            levelText = Ui.Text("", "level-pill");
+            xpRow.Add(levelText);
+            xpRow.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "XP", "skill-xp-icon"));
+            xpText = Ui.Text("", "skill-xp-nums");
+            xpRow.Add(xpText);
+            xpRow.Add(Ui.Text("XP", "skill-xp-word"));
+            xpRow.Add(Ui.Text("·", "skill-xp-sep"));
+            xpToText = Ui.Text("", "skill-xp-to");
+            xpRow.Add(xpToText);
+            xpNextText = Ui.Text("", "skill-xp-next");
+            xpRow.Add(xpNextText);
+            col.Add(xpRow);
             etaText = Ui.Text("", "dim", "small", "hidden");
             HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
             col.Add(etaText);
@@ -163,7 +176,26 @@ namespace Lemrov.Unity.UI
                 if (sceneShown) Root.Add(work.Root);
                 scene = work;
             }
-            if (sceneShown) AddCorners(scene.Root);
+            if (sceneShown)
+            {
+                scene.Root.Add(Glow("tier-glow-inner"));
+                AddCorners(scene.Root);
+                var halo = Glow("tier-glow-ring");
+                halo.AddToClassList("tier-scene-halo");
+                Root.Insert(Root.IndexOf(scene.Root), halo);
+                var sceneRoot = scene.Root;
+                sceneRoot.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    var r = sceneRoot.layout;
+                    halo.style.left = r.x - 24; halo.style.top = r.y - 24;
+                    halo.style.width = r.width + 48; halo.style.height = r.height + 48;
+                    // Inline, not "hidden": ".tier-gold .tier-glow" would win over that class.
+                    if (sceneRoot.resolvedStyle.display == DisplayStyle.None || r.height <= 0) halo.style.display = DisplayStyle.None;
+                    else halo.style.display = StyleKeyword.Null;
+                });
+            }
+            // Master: the glows breathe (opacity eases between two levels; skills.uss).
+            Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
             // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
             foreman = new ForemanBar(game, skill, toasts);
             if (foreman.Available) Root.Add(foreman.Root);
@@ -190,7 +222,7 @@ namespace Lemrov.Unity.UI
                 qhead.Add(Ui.Text("Quest", "node-group-title"));
                 qhead.Add(Ui.Text("open Quests for the story", "node-group-info"));
                 questSection.Add(qhead);
-                var qgrid = Ui.Div("card-grid", "node-group-grid");
+                var qgrid = FillGrid(Ui.Div("card-grid", "node-group-grid"));
                 questSection.Add(qgrid);
                 foreach (var n in skill.QuestNodes)
                 {
@@ -211,7 +243,7 @@ namespace Lemrov.Unity.UI
                 cards.Add(card);
                 if (n.Group == null)
                 {
-                    if (grid == null) { grid = Ui.Div("card-grid"); scroll.Add(grid); }
+                    if (grid == null) { grid = FillGrid(Ui.Div("card-grid")); scroll.Add(grid); }
                     grid.Add(card.Root);
                     continue;
                 }
@@ -244,7 +276,8 @@ namespace Lemrov.Unity.UI
                 nodeArea.AddToClassList("themed");
             }
             nodeArea.Add(scroll);
-            if (groups.Count > 0 || cards.Count > 0) nodeArea.Add(FoldAllStrip());
+            // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
+            if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
             Root.Add(nodeArea);
 
             onCompleted = info =>
@@ -254,6 +287,31 @@ namespace Lemrov.Unity.UI
                 if (info.KnockedOut) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
+        }
+
+        /// <summary>Landscape: the grid's cards share its width (as many columns as fit at the cards' USS width), so
+        /// rows reach the right edge. Portrait leaves them to USS (one full-width column).</summary>
+        static VisualElement FillGrid(VisualElement grid)
+        {
+            grid.RegisterCallback<GeometryChangedEvent>(e => FitCards(grid));
+            return grid;
+        }
+
+        const float CardWidth = 230, CardGap = 14; // .node-card: width and margin-right
+
+        static void FitCards(VisualElement grid)
+        {
+            float w = grid.resolvedStyle.width;
+            if (float.IsNaN(w) || w <= 0) return;
+            bool portrait = false;
+            for (var p = grid.parent; p != null; p = p.parent) if (p.ClassListContains("portrait")) { portrait = true; break; }
+            int cols = Math.Max(1, (int)((w + 0.5f) / (CardWidth + CardGap)));
+            float cw = (float)Math.Floor(w / cols - CardGap);
+            foreach (var c in grid.Children())
+            {
+                if (portrait) c.style.width = StyleKeyword.Null;
+                else c.style.width = cw;
+            }
         }
 
         /// <summary>Two buttons right of the node list: unfold every group and card, or fold them all (saved like a
@@ -280,6 +338,25 @@ namespace Lemrov.Unity.UI
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
             HoverCard.Hint(btn, hint);
             return btn;
+        }
+
+        /// <summary>A group's own "unfold all" / "fold all" pair, at the right of its header: unfolding opens the
+        /// group too. Clicks stop here so they don't also fold the group.</summary>
+        static VisualElement GroupFoldButtons(Action<bool> fold)
+        {
+            var pair = Ui.Div("row", "group-fold-btns");
+            foreach (var folded in new[] { false, true })
+            {
+                bool f = folded;
+                string chevron = f ? "chevron_up" : "chevron_down", hint = f ? "Fold every card here" : "Unfold every card here";
+                var btn = Ui.Btn("", () => fold(f), "btn-ghost", "group-fold-btn");
+                btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+                btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
+                btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
+                HoverCard.Hint(btn, hint);
+                pair.Add(btn);
+            }
+            return pair;
         }
 
         /// <summary>The header's "About Woodcutting" box with SkillDef.About (and the panel's hint line). A tab on its
@@ -359,9 +436,10 @@ namespace Lemrov.Unity.UI
             if (headChanged)
             {
                 Ui.SetText(levelText, "Lv " + lvl);
-                Ui.SetText(xpText, lvl >= XpTable.MaxLevel
-                    ? Format.Whole(ss.Xp) + " xp · max level"
-                    : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)) + " xp");
+                bool max = lvl >= XpTable.MaxLevel;
+                Ui.SetText(xpText, max ? Format.Whole(ss.Xp) : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)));
+                Ui.SetText(xpToText, max ? "max level" : Format.Whole(XpTable.XpForLevel(lvl + 1) - ss.Xp) + " to");
+                Ui.SetText(xpNextText, max ? "" : "Lv " + (lvl + 1));
                 string boost = ShopPanel.BoostSummary(game.Boosts(skill.Id));
                 Ui.SetText(boostText, boost);
                 Ui.Show(boostText, boost.Length > 0);
@@ -405,6 +483,14 @@ namespace Lemrov.Unity.UI
                 int rank = game.Rank(skill.Id);
                 if (rank != masteryIconRank) { masteryIconRank = rank; Art.Set(masteryIcon, ranks.Icon(skill.Ranks[rank])); }
             }
+        }
+
+        /// <summary>A glow for the Master tier (hidden otherwise): "tier-glow-ring" around a box, "tier-glow-inner" inside its edges.</summary>
+        static VisualElement Glow(string kind)
+        {
+            var g = Ui.Div("tier-glow", kind);
+            g.pickingMode = PickingMode.Ignore;
+            return g;
         }
 
         /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain).</summary>
@@ -485,7 +571,8 @@ namespace Lemrov.Unity.UI
             public readonly string Name;
             public readonly VisualElement Root;
             readonly VisualElement grid;
-            readonly Label info;
+            readonly Label countNums, countWord;
+            readonly VisualElement countFill;
             readonly List<NodeCard> cards = new List<NodeCard>();
             readonly Game game;
             readonly string foldKey;
@@ -505,10 +592,24 @@ namespace Lemrov.Unity.UI
                     head.Add(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"));
                 }
                 head.Add(Ui.Text(Name, "node-group-title"));
-                info = Ui.Text("", "node-group-info");
-                head.Add(info);
+                // "▬▬ 1 / 8 UNLOCKED": a small bar, the count in gold and the word in spaced capitals.
+                var count = Ui.Div("row", "node-group-count");
+                var bar = Ui.Div("node-group-count-bar");
+                countFill = Ui.Div("node-group-count-fill");
+                bar.Add(countFill);
+                count.Add(bar);
+                countNums = Ui.Text("", "node-group-count-nums");
+                count.Add(countNums);
+                countWord = Ui.Text("", "node-group-count-word");
+                count.Add(countWord);
+                head.Add(count);
+                head.Add(GroupFoldButtons(folded =>
+                {
+                    if (!folded) SetOpen(true);
+                    foreach (var c in cards) c.SetFolded(folded);
+                }));
                 Root.Add(head);
-                grid = Ui.Div("card-grid", "node-group-grid");
+                grid = FillGrid(Ui.Div("card-grid", "node-group-grid"));
                 Root.Add(grid);
                 foldKey = "fold." + first.SkillId + "/" + Name;
                 Ui.Fold(Root, head, foldKey);
@@ -540,9 +641,11 @@ namespace Lemrov.Unity.UI
                 // A rank's group (Sailing: "Skipper") waits for the rank as well as the level.
                 var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
                 bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
-                Ui.SetText(info, unlocked == 0 ? (rankLocked ? "needs " + rank.Name + " rank · " : "") + "from level " + lowest
-                    : unlocked == cards.Count ? cards.Count + (cards[0].Node.Inputs.Count > 0 ? " recipes" : " nodes")
-                    : unlocked + " / " + cards.Count + " unlocked");
+                Ui.Show(countNums, unlocked > 0);
+                Ui.SetText(countNums, unlocked + " / " + cards.Count);
+                Ui.SetText(countWord, unlocked == 0 ? ((rankLocked ? "needs " + rank.Name + " rank · " : "") + "from level " + lowest).ToUpperInvariant()
+                    : "UNLOCKED");
+                countFill.style.width = Length.Percent(cards.Count == 0 ? 0 : 100f * unlocked / cards.Count);
             }
         }
 

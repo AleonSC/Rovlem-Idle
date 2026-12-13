@@ -39,7 +39,7 @@ namespace Lemrov.Unity.UI
             bool maxed, selected;
 
             /// <summary>Paints the skill colour on the tile and chip. A maxed skill drops it for the gold of
-            /// ".maxed" in USS, and the selected row takes a wash of it.</summary>
+            /// ".maxed" in USS, and the selected row takes a fade of it.</summary>
             public void Paint()
             {
                 if (!SkillColor.HasValue) return;
@@ -63,12 +63,13 @@ namespace Lemrov.Unity.UI
                 Border(Tile, Theme.With(c, 0.55f));
                 if (selected)
                 {
-                    Root.style.backgroundColor = Theme.With(c, 0.2f);
+                    // The fade ramp (USS: .nav-skill.selected) tinted with the skill's colour, over the panel.
+                    Root.style.unityBackgroundImageTintColor = Theme.With(c, 0.4f);
                     Root.style.borderLeftColor = c;
                 }
                 else
                 {
-                    Root.style.backgroundColor = StyleKeyword.Null;
+                    Root.style.unityBackgroundImageTintColor = StyleKeyword.Null;
                     Root.style.borderLeftColor = StyleKeyword.Null;
                 }
             }
@@ -312,6 +313,7 @@ namespace Lemrov.Unity.UI
                 item.Xp = new Bar("bar-thin").Ease();
                 col.Add(item.Xp);
                 item.Level.AddToClassList("nav-chip");
+                item.Root.AddToClassList("nav-skill");
                 item.SkillColor = Theme.Skill(skillId);
                 item.Paint();
             }
