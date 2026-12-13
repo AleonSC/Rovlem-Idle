@@ -22,20 +22,107 @@
 .pet-card.found { border-color: var(--gold-dark); }
 .pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
 .pet-card .node-body > Label { margin-top: 4px; }
-/* Statistics: simple label / value rows, like the hover cards (dim label, plain value, no rules between). */
-.stat-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 3px 2px; }
-.stat-name { color: var(--text-dim); font-size: 13px; flex-direction: row; align-items: center; }
-.stat-value { color: var(--text); font-size: 13px; -unity-text-align: middle-right; }
-.stat-table-row { flex-direction: row; align-items: center; padding: 4px 2px; border-bottom-width: 1px; border-color: var(--panel-hover); }
-.stat-table-head { border-color: var(--border-light); }
-.stat-table-head .stat-cell { color: var(--gold); font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; }
-.stat-cell { font-size: 13px; }
-.stat-cell-name { width: 170px; flex-direction: row; align-items: center; }
-.stat-cell-num { width: 80px; -unity-text-align: middle-right; }
-/* Portrait: name without the icon, slimmer card padding, so the columns fit in 480 px. */
-.portrait .log-section { padding: 8px; }
-.portrait .stat-cell-num { width: 64px; font-size: 12px; }
-.portrait .stat-cell-name { width: auto; flex-grow: 1; flex-shrink: 1; font-size: 12px; }
-.portrait .stat-cell-name > .inline-icon { display: none; }
-.portrait .stat-table-head .stat-cell { font-size: 11px; letter-spacing: 0; }
+/* Statistics ("Hall of records", StatisticsPanel.cs): banner, record tiles, skill cards, then Settings-style cards. */
+.stats-body { padding-right: 14px; }
+.stats-banner {
+    flex-direction: row; align-items: center; padding: 22px 26px;
+    border-width: 2px; border-color: var(--gold-dark); border-top-color: var(--gold); border-radius: 12px;
+    background-color: var(--panel-active);
+}
+.stats-crest {
+    width: 104px; height: 112px; flex-shrink: 0; padding: 5px;
+    border-width: 3px; border-color: var(--gold); background-color: var(--panel-3);
+    border-top-left-radius: 14px; border-top-right-radius: 14px; border-bottom-left-radius: 52px; border-bottom-right-radius: 52px;
+}
+.stats-crest-inner {
+    flex-grow: 1; align-items: center; justify-content: center; padding-bottom: 8px;
+    border-width: 1px; border-color: var(--gold-dark);
+    border-top-left-radius: 9px; border-top-right-radius: 9px; border-bottom-left-radius: 44px; border-bottom-right-radius: 44px;
+}
+.stats-crest-cap { font-size: 9px; letter-spacing: 2px; -unity-font-style: bold; color: var(--text-dim); }
+.stats-crest-level { font-size: 36px; -unity-font-style: bold; color: var(--gold-bright); margin: -2px 0 -2px 0; }
+.stats-banner-mid { flex-grow: 1; flex-shrink: 1; margin: 0 26px; }
+.stats-kicker { font-size: 11px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); }
+.stats-name { font-size: 28px; -unity-font-style: bold; color: var(--text); margin: 2px 0 2px 0; }
+.stats-banner-sub { font-size: 13px; color: var(--text-dim); white-space: normal; }
+.stats-completion { flex-direction: row; align-items: center; margin-top: 14px; }
+.stats-completion-bar { flex-grow: 1; height: 12px; border-radius: 6px; border-color: var(--border); }
+.stats-completion-bar > .bar-fill { border-radius: 6px; background-color: var(--gold-bright); }
+.stats-completion-text { margin-left: 12px; font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+.stats-wells { width: 200px; flex-shrink: 0; }
+.stats-well {
+    padding: 8px 14px; margin: 4px 0 4px 0; border-radius: 8px;
+    border-width: 1px; border-color: var(--border); background-color: var(--well);
+}
+.stats-well-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); }
+.stats-well-value { font-size: 19px; -unity-font-style: bold; color: var(--text); }
+
+.stats-tiles { flex-direction: row; margin-top: 12px; }
+.stats-tile { flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; padding: 12px 14px; margin-right: 12px; }
+.stats-tile.last { margin-right: 0; }
+.stats-tile-icon { width: 40px; height: 40px; margin-right: 12px; }
+.stats-tile-col { flex-shrink: 1; }
+.stats-tile-label { font-size: 12px; color: var(--text-dim); }
+.stats-tile-line { flex-direction: row; align-items: flex-end; }
+.stats-tile-value { font-size: 20px; -unity-font-style: bold; color: var(--text); }
+.stats-tile-of { font-size: 13px; color: var(--text-dim); margin: 0 0 3px 4px; }
+
+/* Section titles as in Settings: small gold capitals over the card. */
+.stats-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 20px 0 6px 12px; }
+.stats-split { padding: 14px 16px; }
+.stats-split-bar { flex-direction: row; height: 14px; border-radius: 7px; overflow: hidden; background-color: var(--well); }
+.stats-split-seg { height: 100%; margin-right: 2px; }
+.stats-legend { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
+.stats-legend-key { flex-direction: row; align-items: center; margin-right: 18px; }
+.stats-legend-swatch { width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.stats-legend-text { font-size: 12px; color: var(--text-dim); }
+
+.stats-skills { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
+.stats-skill { width: 24%; margin: 0 1% 10px 0; padding: 12px 14px; }
+.stats-skill:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
+.stats-skill.stats-untrained { opacity: 0.55; }
+.stats-skill-head { flex-direction: row; align-items: center; }
+.stats-skill-icon {
+    width: 38px; height: 38px; border-radius: 8px; flex-shrink: 0;
+    border-width: 1px; border-bottom-width: 3px; border-color: var(--border); background-color: var(--well);
+    align-items: center; justify-content: center;
+}
+.stats-skill-name { flex-grow: 1; flex-shrink: 1; margin-left: 10px; font-size: 14px; -unity-font-style: bold; color: var(--text); }
+.stats-skill-level {
+    min-width: 30px; padding: 1px 8px; border-radius: 10px; -unity-text-align: middle-center;
+    border-width: 1px; border-color: var(--border-light); background-color: var(--well);
+    font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.stats-skill-bar { height: 6px; border-width: 0; margin: 12px 0 8px 0; }
+.stats-skill-foot { flex-direction: row; justify-content: space-between; }
+.stats-skill-meta { font-size: 12px; color: var(--text-dim); }
+.stats-skill-time { color: var(--text); -unity-font-style: bold; }
+
+.stats-pair { flex-direction: row; align-items: flex-start; }
+.stats-col { flex-grow: 1; flex-basis: 0; margin-right: 14px; }
+.stats-col.last { margin-right: 0; }
+.stats-card { padding: 0; overflow: hidden; }
+.stats-row { flex-direction: row; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 16px; border-top-width: 1px; border-color: var(--panel-3); }
+.stats-row.first { border-top-width: 0; }
+.stats-row:hover { background-color: var(--panel-3); }
+.stats-row-name { flex-direction: row; align-items: center; flex-shrink: 1; }
+.stats-row-label { font-size: 14px; color: var(--text); }
+.stats-row-value { font-size: 14px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-right; }
+.stats-row-value.stats-zero { color: var(--text-dim); -unity-font-style: normal; }
+.stats-empty { font-size: 13px; color: var(--text-dim); padding: 12px 16px; }
+.stats-foot { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin: 16px 0 4px 0; }
+/* Portrait: the banner stacks, tiles and skill cards go two per row, paired cards stack. */
+.portrait .stats-body { padding-right: 0; }
+.portrait .stats-banner { flex-wrap: wrap; padding: 14px; }
+.portrait .stats-crest { width: 84px; height: 92px; }
+.portrait .stats-crest-level { font-size: 28px; }
+.portrait .stats-banner-mid { margin: 0 0 0 14px; flex-basis: 50%; }
+.portrait .stats-name { font-size: 22px; }
+.portrait .stats-wells { width: 100%; flex-direction: row; margin-top: 10px; }
+.portrait .stats-well { flex-grow: 1; flex-basis: 0; margin: 0 4px 0 4px; }
+.portrait .stats-tiles { flex-wrap: wrap; }
+.portrait .stats-tile, .portrait .stats-tile.last { width: 48%; flex-grow: 0; flex-basis: auto; margin: 0 1% 8px 1%; }
+.portrait .stats-skill { width: 49%; margin-right: 2%; }
+.portrait .stats-pair { flex-direction: column; align-items: stretch; }
+.portrait .stats-col { margin-right: 0; }
 .portrait .pet-card, .portrait .log-section { width: 100%; margin-right: 0; }
