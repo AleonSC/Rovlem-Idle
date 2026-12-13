@@ -41,7 +41,6 @@ namespace Lemrov.Unity.UI
         const int LaneUnits = 48 - 26 + 48;
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
-        static readonly string[] HelperLooks = { "worker2", "worker3", "worker4", "worker5" };
         /// <summary>Verbs whose tool lands on top of the target, so the worker is drawn over it (anim.py ROCK_STRIKE).</summary>
         internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine" };
 
@@ -56,11 +55,13 @@ namespace Lemrov.Unity.UI
             public AnimSprite Worker;
             public AnimSprite Tree;
             public VisualElement Popups;
+            public PopLayer Pops;
             public TreeState State;
             public float StateTime;
             public float SinceImpact = 99f;
             public int Logs;
             public Clip Chop, Idle;
+            public Action ToIdle, ToEmpty; // SetTree's clip-end steps, built once per lane
             /// <summary>The worker clip's frame size, and where the target stands in from the lane's left (units).</summary>
             public int Units = 48, TargetAt = 48 - 26;
         }
@@ -109,19 +110,9 @@ namespace Lemrov.Unity.UI
 
             // Tiled background (enough tiles for wide screens; overflow is clipped).
             skillBg = bg;
-            var tiles = Ui.Div("scene-bg");
-            for (int i = 0; i < 6; i++)
-            {
-                var t = Ui.Div("scene-bg-tile");
-                var g = Ui.Div("scene-bg-glow");
-                t.Add(g);
-                glowTiles.Add(g);
-                bgTiles.Add(t);
-                tiles.Add(t);
-            }
+            bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
             SetBackground(bg);
-            Root.Add(tiles);
-            bgStrip = tiles;
+            Root.Add(bgStrip);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
@@ -185,7 +176,7 @@ namespace Lemrov.Unity.UI
         {
             if (bg == shownBg) return;
             shownBg = bg;
-            foreach (var t in bgTiles) t.style.backgroundImage = new StyleBackground(bg);
+            SceneKit.SetTiles(bgTiles, bg);
         }
 
         void SetGlow(Texture2D glow)
@@ -224,9 +215,21 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Lanes ----------------
 
+        // What the lanes were last built for: the clips are looked up again only when one of these changes.
+        NodeDef lanesNode;
+        int lanesWorkers = -1;
+        bool lanesForeman;
+        string lanesMaterial;
+
         void SyncLanes(SkillBoosts b)
         {
             string mat = b.Tool != null ? b.Tool.Material : null;
+            if (lanes.Count == b.Workers && lanesWorkers == b.Workers && lanesNode == node && lanesForeman == foremanMode
+                && lanesMaterial == mat) return;
+            lanesNode = node;
+            lanesWorkers = b.Workers;
+            lanesForeman = foremanMode;
+            lanesMaterial = mat;
             string v = SceneVerb();
             string ship = ShipClip(b.Workers - 1);
             if (lanes.Count == b.Workers && mat == material && v == laneVerb && ship == shipClip) return;
@@ -237,7 +240,7 @@ namespace Lemrov.Unity.UI
             while (lanes.Count < b.Workers)
             {
                 int i = lanes.Count;
-                var lane = NewLane(i == 0 ? "player" : HelperLooks[(i - 1) % HelperLooks.Length], i == 0 ? MainScale : HelperScale);
+                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? MainScale : HelperScale);
                 lanes.Add(lane);
                 stage.Add(lane.Root);
                 if (node != null) SetTree(lane, TreeState.Idle);
@@ -246,8 +249,8 @@ namespace Lemrov.Unity.UI
             {
                 // On a ship the main lane shows the whole ship and crew; the other lanes are hidden (ApplyVisibility).
                 bool aboard = ship != null && l == lanes[0];
-                l.Chop = aboard ? Clip.Load(ship) : WorkerClip(l.Who, v);
-                l.Idle = aboard ? Clip.Load(ship + "_idle") : WorkerClip(l.Who, v + "_idle");
+                l.Chop = aboard ? Clip.Load(ship) : SceneKit.WorkerClip(l.Who, v, mat);
+                l.Idle = aboard ? Clip.Load(ship + "_idle") : SceneKit.WorkerClip(l.Who, v + "_idle", mat);
                 // A whole-boat clip (Sailing's "steer", "ship") has bigger frames: the worker grows to fill the lane
                 // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
                 l.Units = l.Chop != null ? l.Chop.Size : 48;
@@ -345,6 +348,7 @@ namespace Lemrov.Unity.UI
             if (u != null) HoverCard.Attach(l.Worker, () => new HoverRef(WikiKind.Upgrade, u.Id));
             l.Popups = Ui.Div("scene-popups");
             l.Popups.pickingMode = PickingMode.Ignore;
+            l.Pops = new PopLayer(l.Popups, game);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Popups);
             l.Idle = foremanIdle;
@@ -376,16 +380,11 @@ namespace Lemrov.Unity.UI
             l.Tree.style.marginLeft = (48 - 26) * scale - frame; // anim.py TREE_OFFSET
             l.Popups = Ui.Div("scene-popups");
             l.Popups.pickingMode = PickingMode.Ignore;
+            l.Pops = new PopLayer(l.Popups, game);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
             l.Root.Add(l.Popups);
             return l;
-        }
-
-        Clip WorkerClip(string who, string clip)
-        {
-            string name = who + "_" + clip;
-            return (material != null ? Clip.Load(name + "_" + material) : null) ?? Clip.Load(name) ?? Clip.Load("player_" + clip);
         }
 
         // ---------------- Events ----------------
@@ -521,10 +520,8 @@ namespace Lemrov.Unity.UI
         void Caught(Lane lane, int damage)
         {
             lane.SinceImpact = 0;
-            var p = Ui.Div("scene-popup");
-            p.Add(Ui.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger"));
-            p.style.left = lane.TargetAt * lane.Scale;
-            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.2f);
+            lane.Pops.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger", null,
+                lane.TargetAt * lane.Scale, 1.2f);
             if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
         }
 
@@ -582,29 +579,15 @@ namespace Lemrov.Unity.UI
         /// <summary>The loot rising off the target; a doubled roll adds a gold "x2" badge and a sparkle.</summary>
         void Popup(Lane lane, ItemStack gained, bool doubled)
         {
-            var p = Ui.Div("scene-popup");
-            p.EnableInClassList("scene-popup-doubled", doubled);
-            p.Add(ItemIcon.Plain(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
-            p.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
-            if (doubled)
-            {
-                p.Add(Ui.Text("x2", "scene-popup-x2"));
-                var spark = Ui.Div("scene-popup-spark");
-                p.Insert(0, spark);
-                UiRoot.After(0.02f, () => spark.AddToClassList("scene-popup-spark-go"));
-            }
-            p.style.left = lane.TargetAt * lane.Scale + 20 + (lane.Logs % 3) * 14;
-            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", doubled ? 1.3f : 1.0f);
+            lane.Pops.Loot(gained, lane.TargetAt * lane.Scale + 20 + (lane.Logs % 3) * 14, doubled ? 1.3f : 1.0f, doubled);
         }
 
         /// <summary>A faint "+7 xp" rising beside the loot, so skilling shows its xp like combat shows damage.</summary>
         void XpPopup(Lane lane, double xp)
         {
             if (!Settings.XpPopups) return;
-            var p = Ui.Div("scene-popup", "scene-popup-xp");
-            p.Add(Ui.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text"));
-            p.style.left = lane.TargetAt * lane.Scale - 18 + (lane.Logs % 3) * 10;
-            Ui.FloatUp(lane.Popups, p, "scene-popup-rise", 1.0f);
+            lane.Pops.Text("+" + Format.Whole(xp) + " xp", "scene-popup-xp-text", null, "scene-popup-xp",
+                lane.TargetAt * lane.Scale - 18 + (lane.Logs % 3) * 10, 1.0f);
         }
 
         // ---------------- Tree state machine ----------------
@@ -613,14 +596,15 @@ namespace Lemrov.Unity.UI
         {
             l.State = s;
             l.StateTime = 0;
+            if (l.ToIdle == null) { l.ToIdle = () => SetTree(l, TreeState.Idle); l.ToEmpty = () => SetTree(l, TreeState.Empty); }
             switch (s)
             {
                 case TreeState.Idle: l.Tree.Play(TreeClip("idle"), 4f, true); break;
-                case TreeState.Hit: l.Tree.Play(TreeClip("hit"), 14f, false, () => SetTree(l, TreeState.Idle)); break;
-                case TreeState.Deplete: l.Tree.Play(TreeClip("deplete"), 12f, false, () => SetTree(l, TreeState.Empty)); break;
+                case TreeState.Hit: l.Tree.Play(TreeClip("hit"), 14f, false, l.ToIdle); break;
+                case TreeState.Deplete: l.Tree.Play(TreeClip("deplete"), 12f, false, l.ToEmpty); break;
                 case TreeState.Empty: l.Tree.Play(TreeClip("empty"), 0f, false); break;
-                case TreeState.Respawn: l.Tree.Play(TreeClip("respawn"), 8f, false, () => SetTree(l, TreeState.Idle)); break;
-                case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, () => SetTree(l, TreeState.Idle)); break;
+                case TreeState.Respawn: l.Tree.Play(TreeClip("respawn"), 8f, false, l.ToIdle); break;
+                case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, l.ToIdle); break;
             }
         }
 
@@ -638,12 +622,9 @@ namespace Lemrov.Unity.UI
             particles.Tick(dt);
             var active = ActiveNode();
             var boosts = game.Boosts(skill.Id);
-            SyncLanes(boosts);
-            SyncPet();
-            TickPet(dt);
             // The foreman runs the crew while you're elsewhere (needs a hired worker to swing and the clips).
             var fnode = active == null && game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
-            bool fm = fnode != null && HasArt(fnode) && foremanIdle != null && lanes.Count > 1;
+            bool fm = fnode != null && HasArt(fnode) && foremanIdle != null && boosts.Workers > 1; // a lane per worker (SyncLanes)
             if (fm && fnode != node) foremanMode = false; // a new node: start the crew's turns afresh
             SetForemanMode(fm);
 
@@ -658,7 +639,9 @@ namespace Lemrov.Unity.UI
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
             }
-            SyncLanes(boosts); // the node (its scene verb, a ship) or the foreman may have changed the clips
+            SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
+            SyncPet();
+            TickPet(dt);
 
             int n = lanes.Count;
             bool stunned = Stunned();

@@ -85,10 +85,7 @@ namespace Lemrov.Unity.UI
         {
             if (c == null || c.Count == 0) return;
             if (c != clip) { clip = c; fps = 0; onDone = null; }
-            var s = c.Frames[Math.Max(0, Math.Min(c.Count - 1, frame))];
-            if (s == shown) return;
-            shown = s;
-            style.backgroundImage = new StyleBackground(s);
+            ShowFrame(Math.Max(0, Math.Min(c.Count - 1, frame)));
         }
 
         public void Tick(float dt)
