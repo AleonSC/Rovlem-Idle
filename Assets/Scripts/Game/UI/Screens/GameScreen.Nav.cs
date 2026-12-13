@@ -59,8 +59,9 @@ namespace Lemrov.Unity.UI
                     Border(Level, Theme.With(c, 0.45f));
                     Xp.SetColor(c);
                 }
-                Tile.style.backgroundColor = Theme.With(c, 0.2f);
-                Border(Tile, Theme.With(c, 0.55f));
+                // USS gives skill tiles the white glow_inner (bright edges, clear middle); tint it the skill's colour.
+                Tile.style.unityBackgroundImageTintColor = c;
+                Border(Tile, Theme.With(c, 0.7f));
                 if (selected)
                 {
                     // The fade ramp (USS: .nav-skill.selected) tinted with the skill's colour, over the panel.
@@ -314,6 +315,7 @@ namespace Lemrov.Unity.UI
                 col.Add(item.Xp);
                 item.Level.AddToClassList("nav-chip");
                 item.Root.AddToClassList("nav-skill");
+                item.Tile.AddToClassList("nav-icon-glow");
                 item.SkillColor = Theme.Skill(skillId);
                 item.Paint();
             }

@@ -170,6 +170,21 @@ def ui_assets():
     glow = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
     glow.putalpha(g)
     glow.save(os.path.join(d, "glow_soft.png"))
+    # glow_inner: light pooled inside a rounded box's edges, fading to clear in the middle (the sidebar's skill icon
+    # tiles; white so NavItem.Paint tints it with the skill's colour). Drawn at 2x a 40px tile, stretched.
+    n, r = 80, 16
+    shape = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, n - 1, n - 1), radius=r, fill=255)
+    core = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(core).rounded_rectangle((16, 16, n - 17, n - 17), radius=r, fill=255)
+    core = core.filter(ImageFilter.GaussianBlur(11))
+    a = Image.new("L", (n, n), 0)
+    for y in range(n):
+        for x in range(n):
+            a.putpixel((x, y), int((255 - core.getpixel((x, y))) * 0.87 * shape.getpixel((x, y)) / 255))
+    glow = Image.new("RGBA", (n, n), (255, 255, 255, 0))
+    glow.putalpha(a)
+    glow.save(os.path.join(d, "glow_inner.png"))
     white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold
     up = Image.new("RGBA", (12, 8))
     for k in range(6):  # 2px-thick "^", rows 1..6

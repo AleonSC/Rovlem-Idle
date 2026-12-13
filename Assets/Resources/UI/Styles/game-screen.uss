@@ -155,6 +155,8 @@
     border-bottom-width: 3px;
 }
 .nav-icon-tile > .nav-icon { margin: 0; }
+/* Skill tiles: their colour strong at the inner edges, feathering out to clear behind the icon (tinted in C#). */
+.nav-icon-glow { background-image: resource("Art/Ui/glow_inner"); -unity-background-scale-mode: stretch-to-fill; }
 .nav-item { padding: 5px 8px; }
 .nav-item .bar-thin { height: 5px; margin-top: 5px; background-color: var(--bg-deep); }
 .nav-chip {
