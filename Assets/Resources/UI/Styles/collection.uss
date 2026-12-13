@@ -70,6 +70,8 @@
 /* Section titles as in Settings: small gold capitals over the card. */
 .stats-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 20px 0 6px 12px; }
 .stats-split { padding: 14px 16px; }
+.stats-graphs { padding: 14px 16px; }
+.graphs-subtitle { margin-bottom: 8px; }
 .stats-split-bar { flex-direction: row; height: 14px; border-radius: 7px; overflow: hidden; background-color: var(--well); }
 .stats-split-seg { height: 100%; margin-right: 2px; }
 .stats-legend { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }

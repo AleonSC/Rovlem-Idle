@@ -8,7 +8,7 @@ namespace Rovlem.Unity.UI
 {
     /// <summary>
     /// Lifetime statistics, "Hall of records" layout: a banner (total level crest, profile, completion, played/away),
-    /// four record tiles, the skills (time split bar + one card per skill, most trained first), then Settings-style
+    /// four record tiles, the stats graphs (<see cref="StatsGraphs"/>), the skills (time split bar + one card per skill, most trained first), then Settings-style
     /// cards for economy, gathering, combat, thieving and items. Values refresh twice a second.
     /// </summary>
     public sealed class StatisticsPanel : Panel
@@ -16,6 +16,7 @@ namespace Rovlem.Unity.UI
         const int LegendSkills = 6;
         readonly Game game;
         readonly VisualElement body;
+        readonly StatsGraphs graphs;
         readonly List<KeyValuePair<Label, Func<string>>> rows = new List<KeyValuePair<Label, Func<string>>>();
         readonly List<Action> live = new List<Action>();
         float nextRefresh;
@@ -28,9 +29,10 @@ namespace Rovlem.Unity.UI
             body = Ui.Div("log-body", "stats-body");
             scroll.Add(body);
             Root.Add(scroll);
+            graphs = new StatsGraphs(game);
         }
 
-        public override void OnShow() { builtItems = -1; nextRefresh = 0; }
+        public override void OnShow() { builtItems = -1; nextRefresh = 0; graphs.Invalidate(); }
 
         public override void Refresh()
         {
@@ -39,6 +41,7 @@ namespace Rovlem.Unity.UI
             int items = Completion.Of(game.Content, game.State).Items.Found;
             if (items != builtItems) { builtItems = items; Build(); }
             Update();
+            graphs.Refresh();
         }
 
         void Update()
@@ -65,6 +68,9 @@ namespace Rovlem.Unity.UI
             Tile(tiles, Art.Skill("pets"), "Pets found", () => st.Pets.Count.ToString(), () => "/ " + c.PetList.Count);
             Tile(tiles, Art.Item("wish_orb_1"), "Wish orbs found", () => Format.Whole(s.Get(Stat.WishOrbsFound)), null);
             Tile(tiles, Art.Skill("achievements"), "Achievements", () => st.Achievements.Count.ToString(), () => "/ " + c.AchievementList.Count);
+
+            body.Add(Ui.Text("GRAPHS", "stats-sec"));
+            body.Add(graphs.Root); // kept across rebuilds, so the chosen tab, range and hidden lines stay
 
             Skills();
 

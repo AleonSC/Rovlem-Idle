@@ -11,7 +11,7 @@
    content does, just right of the sidebar. Kept on narrow screens too, so the line-up holds there. */
 .topbar-brand { width: 238px; flex-shrink: 0; }
 .topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
-/* Food, gear and appearance left of the action box, which fills the rest; daily, graphs and settings right of it.
+/* Food, gear and appearance left of the action box, which fills the rest; daily and settings right of it.
    Appearance and Settings open panels, lit (.selected) while shown. */
 .topbar .top-icons { margin-right: 0; }
 .top-icons-right { margin-left: 6px; }

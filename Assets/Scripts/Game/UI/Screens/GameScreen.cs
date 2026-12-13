@@ -11,7 +11,7 @@ namespace Rovlem.Unity.UI
     /// the "welcome back" modal.
     ///
     /// Portrait (phones) keeps one row on top: the action, totems (icons only) and a ☰ button whose menu holds
-    /// the wiki search, the Food/Gear/Daily/Graphs icons and the profile buttons (the same elements, moved by
+    /// the wiki search, the Food/Gear/Daily icons and the profile buttons (the same elements, moved by
     /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
     /// Bank and Shop go straight to their panel.
     /// </summary>
@@ -60,7 +60,6 @@ namespace Rovlem.Unity.UI
         readonly Label dailyBadge;
         readonly VisualElement dailyButton;
         DailyWindow dailyWindow;
-        GraphsWindow graphsWindow;
         FoodWindow foodWindow;
         GearWindow gearWindow;
         readonly DevPanel dev;
@@ -113,7 +112,7 @@ namespace Rovlem.Unity.UI
             top.Add(Ui.Div("topbar-spacer"));
 
             // Food and gear pickers and Appearance left of the action box (which fills the rest); daily tasks
-            // (badge = ready to claim), stats graphs and Settings right of it. Appearance and Settings open panels,
+            // (badge = ready to claim) and Settings right of it. Appearance and Settings open panels,
             // the others windows. Portrait (SetPortrait): Food and Gear are More tiles; the rest go in the ☰ menu.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
@@ -176,7 +175,6 @@ namespace Rovlem.Unity.UI
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
-            TopIcon(topIconsRight, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
             if (Magnifier.InLandscape) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
@@ -355,7 +353,7 @@ namespace Rovlem.Unity.UI
         /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
         public bool CloseWindow()
         {
-            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
             return false;
         }
@@ -364,7 +362,7 @@ namespace Rovlem.Unity.UI
         void OpenOnly(Window w)
         {
             if (w == null) return;
-            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (other != null && other != w) other.Close();
             w.Toggle();
         }
@@ -410,7 +408,6 @@ namespace Rovlem.Unity.UI
             windowHost.Add(skillsSheet.Root);
             windowHost.Add(moreSheet.Root);
             dailyWindow = null;
-            graphsWindow = null;
             foodWindow = null;
             gearWindow = null;
             game = g;
@@ -449,9 +446,7 @@ namespace Rovlem.Unity.UI
             game.ReaperCame += OnReaperCame;
             game.ActiveClicked += OnActiveClicked;
             dailyWindow = new DailyWindow(game, toasts);
-            graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
-            windowHost.Add(graphsWindow.Root);
             foodWindow = new FoodWindow(game);
             gearWindow = new GearWindow(game, toasts);
             windowHost.Add(foodWindow.Root);
@@ -476,7 +471,7 @@ namespace Rovlem.Unity.UI
             {
                 var menu = menuWindow.Content;
                 appearanceIcon.RemoveFromHierarchy();
-                topIconsRight.Insert(2, appearanceIcon); // Daily, Graphs, Appearance, Settings
+                topIconsRight.Insert(1, appearanceIcon); // Daily, Appearance, Settings
                 menuIcons.Add(topIconsRight);
                 menu.Add(menuIcons);
                 menu.Add(profileBox);
@@ -639,7 +634,6 @@ namespace Rovlem.Unity.UI
                 Ui.Show(menuBadge, claim > 0);
             }
             if (dailyWindow != null) dailyWindow.Refresh();
-            if (graphsWindow != null) graphsWindow.Refresh();
             if (foodWindow != null) foodWindow.Refresh();
             if (gearWindow != null) gearWindow.Refresh();
             string q = topSearch.value ?? "";
