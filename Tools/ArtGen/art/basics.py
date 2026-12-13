@@ -373,7 +373,7 @@ def player():
             c.poly([(0.50, 0.48), (0.66, 0.48), (0.70, 0.82), (0.50, 0.82)], shade(cloth, 0.75))
             c.rect(0.32, 0.64, 0.68, 0.69, hexc("#5a3b1f"))  # belt
         if wardrobe.front_head(c, skin, steel, cloth):
-            _player_kit(c)
+            wardrobe.front_weapon(c, _player_kit)
             return
         c.circle(0.50, 0.33, 0.15, skin)
         c.poly([(0.33, 0.32), (0.36, 0.16), (0.50, 0.10), (0.64, 0.16), (0.67, 0.32)], steel)  # helmet
@@ -381,7 +381,7 @@ def player():
         c.rect(0.48, 0.28, 0.52, 0.42, steel)  # nose guard
         c.circle(0.43, 0.36, 0.02, (20, 14, 10, 255))
         c.circle(0.57, 0.36, 0.02, (20, 14, 10, 255))
-        _player_kit(c)
+        wardrobe.front_weapon(c, _player_kit)
     return draw
 
 

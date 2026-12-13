@@ -33,6 +33,16 @@ namespace Lemrov
     }
 
     /// <summary>
+    /// The weapon the character shows (Appearance → Weapon). Look only: it changes the portrait and the Appearance
+    /// preview (Tools/ArtGen art/wardrobe.py WEAPONS); combat still shows the real gear. "none" is empty-handed.
+    /// </summary>
+    public sealed class LookWeapon
+    {
+        public readonly string Id, Name;
+        public LookWeapon(string id, string name) { Id = id; Name = name; }
+    }
+
+    /// <summary>
     /// The character customizer's choices. Free and purely visual. The first option of each part is the
     /// default and matches the colours the art is drawn in (Tools/ArtGen anim.py LOOKS["player"]); the UI
     /// recolours the player's sprites from those (Game/UI/Fx/PlayerLook.cs). Ids are saved, so never rename one.
@@ -99,6 +109,25 @@ namespace Lemrov
             new Outfit("wizard", "Wizard", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
         };
 
+        /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>
+        public static readonly LookWeapon[] Weapons =
+        {
+            new LookWeapon("sword", "Sword & shield"),
+            new LookWeapon("axe", "Axe"),
+            new LookWeapon("spear", "Spear"),
+            new LookWeapon("staff", "Staff"),
+            new LookWeapon("bow", "Bow"),
+            new LookWeapon("none", "None"),
+        };
+
+        /// <summary>The look weapon with this id, or null.</summary>
+        public static LookWeapon FindWeapon(string id)
+        {
+            if (id == null) return null;
+            foreach (var w in Weapons) if (w.Id == id) return w;
+            return null;
+        }
+
         /// <summary>The outfit with this id, or null.</summary>
         public static Outfit FindOutfit(string id)
         {
@@ -140,10 +169,10 @@ namespace Lemrov
         }
     }
 
-    /// <summary>Saved per profile: part -> option id, and the outfit. A missing (or unknown) one means its default.</summary>
+    /// <summary>Saved per profile: part -> option id, the outfit and the weapon. A missing (or unknown) one means its default.</summary>
     public sealed class CharacterLook
     {
         public readonly Dictionary<LookPart, string> Picked = new Dictionary<LookPart, string>();
-        public string Outfit;
+        public string Outfit, Weapon;
     }
 }

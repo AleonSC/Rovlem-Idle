@@ -39,7 +39,10 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
         readonly Dictionary<LookPart, VisualElement> partRows = new Dictionary<LookPart, VisualElement>();
         readonly List<KeyValuePair<Outfit, VisualElement>> outfitTiles = new List<KeyValuePair<Outfit, VisualElement>>();
-        Label outfitName;
+        readonly List<KeyValuePair<LookWeapon, VisualElement>> weaponChips = new List<KeyValuePair<LookWeapon, VisualElement>>();
+        Label outfitName, weaponName;
+        VisualElement charCard;
+        LookWeapon previewWeapon;
         static readonly System.Random dice = new System.Random();
 
         // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
@@ -62,6 +65,9 @@ namespace Lemrov.Unity.UI
 
             body = Ui.Div("appear-body");
             side = new Carousel("appear-side");
+            // Landscape: the character card is at least as tall as the column, so it lines up with the cosmetics card
+            // (the carousel's list is absolute and can't stretch). It still scrolls when taller.
+            side.RegisterCallback<GeometryChangedEvent>(e => MatchHeights());
             sidePreview = new AnimSprite(96, "char-side");
             side.Add(CharacterCard());
             body.Add(side);
@@ -109,8 +115,7 @@ namespace Lemrov.Unity.UI
         {
             builtFor = 0;
             nextCheck = 0;
-            var idle = Clip.Load("player_fight_melee_idle");
-            if (idle != null) sidePreview.Play(idle, 2f, true);
+            PlayPreview();
         }
 
         /// <summary>Landscape: the customizer is a column left of the cosmetics. Portrait: it is the first tab.</summary>
@@ -120,9 +125,17 @@ namespace Lemrov.Unity.UI
             side.RemoveFromHierarchy();
             if (portrait) main.Insert(main.IndexOf(tabRow) + 1, side);
             else body.Insert(0, side);
+            MatchHeights();
             Ui.Show(charTab, portrait);
             if (!portrait && tab == CharacterTab) tab = 0;
             SetTab(tab);
+        }
+
+        void MatchHeights()
+        {
+            if (charCard == null) return;
+            float h = portrait ? 0 : side.layout.height;
+            charCard.style.minHeight = h > 0 && !float.IsNaN(h) ? new StyleLength(h) : new StyleLength(StyleKeyword.Null);
         }
 
         void SetTab(int t)
@@ -147,7 +160,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Front and side previews (recoloured live by PlayerLook), a swatch row per part, Random and Reset.</summary>
         VisualElement CharacterCard()
         {
-            var card = Ui.Div("card", "char-card");
+            var card = charCard = Ui.Div("card", "char-card");
             var stage = Ui.Div("char-stage");
             stage.Add(Art.Sprite(Art.Character("player"), 96, "Player", "char-front"));
             stage.Add(sidePreview);
@@ -182,6 +195,7 @@ namespace Lemrov.Unity.UI
                 parts.Add(row);
             }
             parts.Add(OutfitRow());
+            parts.Add(WeaponRow());
             var buttons = Ui.Div("row", "char-buttons");
             buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
             buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-small"));
@@ -214,8 +228,39 @@ namespace Lemrov.Unity.UI
             return row;
         }
 
+        /// <summary>A chip per look weapon (None = empty-handed). Look only: combat still shows the real gear.</summary>
+        VisualElement WeaponRow()
+        {
+            var row = Ui.Div("char-row");
+            var label = Ui.Div("char-label");
+            label.Add(Ui.Text("WEAPON", "char-part"));
+            weaponName = Ui.Text("", "char-picked");
+            label.Add(weaponName);
+            row.Add(label);
+            var chips = Ui.Div("char-weapons");
+            foreach (var w in CharacterLooks.Weapons)
+            {
+                var opt = w;
+                var chip = Ui.Btn(w.Name, () => { if (!side.Dragged) game.SetWeapon(opt.Id); }, "btn-small", "char-weapon");
+                chips.Add(chip);
+                weaponChips.Add(new KeyValuePair<LookWeapon, VisualElement>(w, chip));
+            }
+            row.Add(chips);
+            HoverCard.Hint(chips, "Only changes how your character looks here. Combat shows the gear you wear.");
+            return row;
+        }
+
+        /// <summary>The side preview holds the look weapon (Anim/player_look_&lt;weapon&gt;).</summary>
+        void PlayPreview()
+        {
+            previewWeapon = game.WeaponOf();
+            var idle = Clip.Load("player_look_" + previewWeapon.Id);
+            if (idle != null) sidePreview.Play(idle, 2f, true);
+        }
+
         void Randomize()
         {
+            game.SetWeapon(CharacterLooks.Weapons[dice.Next(CharacterLooks.Weapons.Length)].Id);
             game.SetOutfit(CharacterLooks.Outfits[dice.Next(CharacterLooks.Outfits.Length)].Id);
             foreach (var part in CharacterLooks.Parts)
             {
@@ -237,6 +282,10 @@ namespace Lemrov.Unity.UI
             Ui.SetText(outfitName, outfit.Name);
             foreach (var t in outfitTiles) t.Value.EnableInClassList("picked", t.Key == outfit);
             foreach (var kv in partRows) Ui.Show(kv.Value, outfit.Uses(kv.Key)); // a hood hides the helm
+            var weapon = game.WeaponOf();
+            Ui.SetText(weaponName, weapon.Name);
+            foreach (var c in weaponChips) c.Value.EnableInClassList("picked", c.Key == weapon);
+            if (weapon != previewWeapon) PlayPreview();
         }
 
         // ---------------- Colours ----------------

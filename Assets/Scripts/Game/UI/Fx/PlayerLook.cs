@@ -10,6 +10,7 @@ namespace Lemrov.Unity.UI
     /// out a copy of each such texture (<see cref="Dress"/>); a change repaints the copies in place, so clips and sprites
     /// already showing update at once. An outfit's art is the same sprite redrawn (Tools/ArtGen art/wardrobe.py) at
     /// Art/Outfits/&lt;outfit&gt;/&lt;Folder&gt;/&lt;id&gt;, same size and frames; missing or mismatched, the default is shown.
+    /// The portrait also holds the <see cref="LookWeapon"/> (Characters/player_&lt;weapon&gt; in the outfit's folder).
     /// Colours: the art is drawn in the default colours (Tools/ArtGen anim.py LOOKS["player"]) and their shades
     /// (ArtGen core.shade, f 0.50-1.00): each of those exact colours maps to the same shade of the picked colour.
     /// Needs the textures readable (PixelArtImporter); an unreadable one is shown as drawn.
@@ -26,6 +27,8 @@ namespace Lemrov.Unity.UI
         static readonly List<Made> made = new List<Made>();
         static readonly LookOption[] current = new LookOption[CharacterLooks.Parts.Length];
         static Outfit wearing;
+        static LookWeapon holding;
+        const string Portrait = "Characters/player";
         /// <summary>"&lt;outfit&gt;/&lt;Folder&gt;/&lt;id&gt;" -> that outfit's art as drawn (null when there is none).</summary>
         static readonly Dictionary<string, Texture2D> outfitArt = new Dictionary<string, Texture2D>();
         static readonly Dictionary<Outfit, Texture2D> previews = new Dictionary<Outfit, Texture2D>();
@@ -37,7 +40,7 @@ namespace Lemrov.Unity.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            made.Clear(); map.Clear(); outfitArt.Clear(); previews.Clear(); wearing = null;
+            made.Clear(); map.Clear(); outfitArt.Clear(); previews.Clear(); wearing = null; holding = null;
             Array.Clear(current, 0, current.Length);
         }
 
@@ -56,7 +59,7 @@ namespace Lemrov.Unity.UI
             Texture2D tex;
             if (previews.TryGetValue(outfit, out tex)) return tex;
             var src = Resources.Load<Texture2D>("Art/Characters/player");
-            return previews[outfit] = src == null ? null : Make(src, "Characters/player", outfit);
+            return previews[outfit] = src == null ? null : Make(src, Portrait, outfit);
         }
 
         static Texture2D Make(Texture2D src, string path, Outfit pinned)
@@ -85,11 +88,14 @@ namespace Lemrov.Unity.UI
                 recolour = true;
             }
             var outfit = game != null ? game.OutfitOf() : CharacterLooks.Outfits[0];
-            bool redress = outfit != wearing;
+            var weapon = game != null ? game.WeaponOf() : CharacterLooks.Weapons[0];
+            bool redress = outfit != wearing, rearm = weapon != holding;
             wearing = outfit;
-            if (!recolour && !redress) return;
+            holding = weapon;
+            if (!recolour && !redress && !rearm) return;
             if (recolour) BuildMap();
-            foreach (var m in made) if (recolour || m.Pinned == null) Paint(m);
+            foreach (var m in made)
+                if (recolour || (redress && m.Pinned == null) || (rearm && m.Path == Portrait)) Paint(m);
         }
 
         /// <summary>A look's colour as a UI colour (swatches).</summary>
@@ -102,9 +108,11 @@ namespace Lemrov.Unity.UI
         /// <summary>The art to paint a copy from: its outfit's, else the default as drawn.</summary>
         static Texture2D Source(Made m)
         {
-            var o = m.Pinned ?? wearing;
-            if (o == null || o == CharacterLooks.Outfits[0]) return m.Drawn;
-            string key = o.Id + "/" + m.Path;
+            var o = m.Pinned ?? wearing ?? CharacterLooks.Outfits[0];
+            // The portrait also shows the look weapon: Outfits/<outfit>/Characters/player_<weapon> (the sword has no suffix).
+            bool armed = m.Path == Portrait && holding != null && holding != CharacterLooks.Weapons[0];
+            if (o == CharacterLooks.Outfits[0] && !armed) return m.Drawn;
+            string key = o.Id + "/" + m.Path + (armed ? "_" + holding.Id : "");
             Texture2D tex;
             if (!outfitArt.TryGetValue(key, out tex))
             {

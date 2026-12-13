@@ -348,7 +348,22 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Back to the default outfit and colours.</summary>
-        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; }
+        /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
+        public LookWeapon WeaponOf()
+        {
+            return CharacterLooks.FindWeapon(State.Look.Weapon) ?? CharacterLooks.Weapons[0];
+        }
+
+        /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown.</summary>
+        public bool SetWeapon(string id)
+        {
+            var w = CharacterLooks.FindWeapon(id);
+            if (w == null) return false;
+            State.Look.Weapon = w == CharacterLooks.Weapons[0] ? null : w.Id;
+            return true;
+        }
+
+        /// <summary>Back to the default outfit, weapon and colours.</summary>
+        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; State.Look.Weapon = null; }
     }
 }

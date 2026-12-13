@@ -168,6 +168,7 @@ namespace Lemrov.Save
             foreach (var kv in s.Look.Picked) look[kv.Key.ToString()] = kv.Value;
             if (look.Count > 0) d["look"] = look;
             if (s.Look.Outfit != null) d["outfit"] = s.Look.Outfit; // additive: none = the default outfit
+            if (s.Look.Weapon != null) d["lookWeapon"] = s.Look.Weapon; // additive: none = the default weapon
 
             d["combat"] = new Dictionary<string, object>
             {
@@ -393,6 +394,7 @@ namespace Lemrov.Save
                         s.Look.Picked[part] = (string)kv.Value;
                 }
             s.Look.Outfit = Json.GetString(d, "outfit"); // an unknown id reads as the default (Game.OutfitOf)
+            s.Look.Weapon = Json.GetString(d, "lookWeapon"); // likewise (Game.WeaponOf)
 
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);
