@@ -241,7 +241,7 @@ namespace UnityEngine.UIElements
         public Rect contentRect;
         public virtual VisualElement contentContainer { get { return this; } }
         public Hierarchy hierarchy;
-        public struct Hierarchy { public void Add(VisualElement child) { } }
+        public struct Hierarchy { public void Add(VisualElement child) { } public void Insert(int index, VisualElement child) { } }
         public void BringToFront() { }
         public void PlaceBehind(VisualElement sibling) { }
         public void PlaceInFront(VisualElement sibling) { }

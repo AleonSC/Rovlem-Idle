@@ -156,6 +156,17 @@ namespace Lemrov.Unity.UI
             }
 
             var scroll = nodeScroll = new Carousel("panel-scroll");
+            // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind its
+            // scrolling node list, and its cards go see-through (".themed" in skills.uss).
+            var backdropTex = Art.Load("Backdrops", skill.Id);
+            if (backdropTex != null)
+            {
+                var backdrop = Ui.Div("node-backdrop");
+                backdrop.pickingMode = PickingMode.Ignore;
+                backdrop.style.backgroundImage = new StyleBackground(backdropTex);
+                scroll.hierarchy.Insert(0, backdrop);
+                scroll.AddToClassList("themed");
+            }
             // Farming: the field of plots above the crops (choose a seed per plot, harvest, unlock more).
             if (skill.HasPlots)
             {
