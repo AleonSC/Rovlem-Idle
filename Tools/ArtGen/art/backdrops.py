@@ -6,7 +6,13 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 from .core import ART, OUT, font, hexc
 
-W, H = 240, 150
+W, H = 288, 150  # about 2:1: fills a desktop node list; a tall one shows it at the bottom
+FEATHER = 18  # px of each edge that fade out, so the scene melts into the panel
+
+
+def _x(x):
+    """Props were placed on a 240-wide canvas: spread them over the real width."""
+    return x * W // 240
 
 
 def _mix(a, b, t):
@@ -28,8 +34,16 @@ def _finish(img):
         for x in range(W):
             dx, dy = (x - W / 2) / (W / 2), (y - H / 2) / (H / 2)
             t = max(0.0, min(1.0, ((dx * dx + dy * dy) ** 0.5 - 0.55) / 0.85))
-            px[x, y] = (10, 8, 6, int(130 * t))
+            px[x, y] = (10, 8, 6, int(80 * t))
     img.alpha_composite(shade)
+    px = img.load()
+    for y in range(H):
+        for x in range(W):
+            e = min(x, y, W - 1 - x, H - 1 - y) / FEATHER
+            if e < 1:
+                e = e * e * (3 - 2 * e)  # smoothstep
+                c = px[x, y]
+                px[x, y] = (c[0], c[1], c[2], int(c[3] * e))
     return img
 
 
@@ -57,7 +71,7 @@ def woodcutting(rng):
     d = ImageDraw.Draw(img)
     shafts = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shafts)
-    for x in (40, 110, 175):
+    for x in (_x(40), _x(110), _x(175)):
         sd.polygon([(x, 0), (x + 14, 0), (x + 44, H), (x + 22, H)], fill=(240, 220, 150, 22))
     for col, h, base, n in (("#2b3a2a", 60, 105, 9), ("#223021", 80, 118, 7), ("#172216", 105, 134, 6)):
         for i in range(n):
@@ -73,12 +87,15 @@ def woodcutting(rng):
     for x in range(0, W, 3):
         if rng.random() < 0.5:
             d.line([x, 134, x + rng.choice((-1, 0, 1)), 131 - rng.randint(0, 2)], fill=hexc("#2c4226"))
-    d.rectangle([28, 124, 44, 136], fill=hexc("#4a3420"))
-    d.ellipse([27, 120, 45, 127], fill=hexc("#9a7448"))
-    d.ellipse([31, 122, 41, 125], outline=hexc("#6e5030"))
-    d.line([38, 112, 44, 124], fill=hexc("#6e5030"), width=2)
-    d.polygon([(34, 110), (40, 108), (39, 115)], fill=hexc("#9aa3a8"))
+    sx = _x(36) - 36  # the stump and axe move together
+    d.rectangle([sx + 28, 124, sx + 44, 136], fill=hexc("#4a3420"))
+    d.ellipse([sx + 27, 120, sx + 45, 127], fill=hexc("#9a7448"))
+    d.ellipse([sx + 31, 122, sx + 41, 125], outline=hexc("#6e5030"))
+    d.line([sx + 38, 112, sx + 44, 124], fill=hexc("#6e5030"), width=2)
+    d.polygon([(sx + 34, 110), (sx + 40, 108), (sx + 39, 115)], fill=hexc("#9aa3a8"))
+    lo = _x(196) - 196  # the log pile
     for lx, ly in ((178, 132), (192, 132), (206, 132), (185, 125), (199, 125), (192, 118)):
+        lx += lo
         d.ellipse([lx, ly, lx + 12, ly + 8], fill=hexc("#5a3e24"))
         d.ellipse([lx + 3, ly + 2, lx + 9, ly + 6], fill=hexc("#b08856"))
     for _ in range(25):
@@ -106,19 +123,19 @@ def mining(rng):
                 d.rectangle([x, y, x + rng.randint(1, 2), y + 1], fill=hexc(col))
                 if rng.random() < 0.25:
                     d.point((x, y), fill=hexc(glint))
-    for x in (52, 186):
+    for x in (_x(52), _x(186)):
         d.rectangle([x, 22, x + 6, 140], fill=hexc("#3e2a18"))
         d.line([x + 1, 22, x + 1, 140], fill=hexc("#5a3e24"))
-    d.rectangle([46, 18, 198, 24], fill=hexc("#3e2a18"))
-    d.line([46, 19, 198, 19], fill=hexc("#5a3e24"))
+    d.rectangle([_x(52) - 6, 18, _x(186) + 12, 24], fill=hexc("#3e2a18"))
+    d.line([_x(52) - 6, 19, _x(186) + 12, 19], fill=hexc("#5a3e24"))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    for cx, cy in ((63, 34), (181, 34)):
+    for cx, cy in ((_x(52) + 11, 34), (_x(186) - 5, 34)):
         for r, a in ((40, 10), (28, 14), (16, 22), (8, 30)):
             gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 180, 80, a))
     img.alpha_composite(glow)
     d = ImageDraw.Draw(img)
-    for cx, cy in ((63, 34), (181, 34)):
+    for cx, cy in ((_x(52) + 11, 34), (_x(186) - 5, 34)):
         d.line([cx, 24, cx, 29], fill=hexc("#2a2a2a"))
         d.rectangle([cx - 2, 29, cx + 2, 36], fill=hexc("#4a3a28"))
         d.rectangle([cx - 1, 31, cx + 1, 34], fill=hexc("#ffd27a"))
@@ -127,7 +144,7 @@ def mining(rng):
         d.rectangle([x, 139, x + 4, H], fill=hexc("#3a2a1c"))
     for y in (141, 147):
         d.line([0, y, W, y], fill=hexc("#8a8078"))
-    d.polygon([(200, 138), (204, 131), (209, 133), (214, 138)], fill=hexc("#2f2721"))
+    d.polygon([(_x(207) - 7, 138), (_x(207) - 3, 131), (_x(207) + 2, 133), (_x(207) + 7, 138)], fill=hexc("#2f2721"))
     d.polygon([(16, 138), (19, 134), (24, 135), (26, 138)], fill=hexc("#2a231e"))
     return img
 
