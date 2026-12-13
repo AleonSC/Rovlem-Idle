@@ -30,7 +30,7 @@ namespace Lemrov.Unity.UI
         {
             var skill = game.Content.Skill(skillId);
             if (skill == null) return false;
-            foreach (var n in skill.Nodes) if (n.LevelRequired == level && game.NodeLockReason(n) == null) return true;
+            foreach (var n in skill.Nodes) if (n.LevelRequired == level && !game.NodeLocked(n)) return true;
             return false;
         }
 
