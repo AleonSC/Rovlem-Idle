@@ -486,7 +486,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action time, XP and XP/h, mastery, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
   upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
-- Character customizer (top of Appearance, `AppearancePanel.CharacterCard`): a free colour per `LookPart` (Skin,
+- Appearance layout (`AppearancePanel.cs`, compact): landscape has the character customizer as a column on the left
+  and the cosmetics on the right: a tab per `CosmeticSlot` (with owned/total), a grid of small tiles (preview, name,
+  Equipped / Owned / price; click to pick) and one detail bar with the picked tile's description and Buy / Equip.
+  Portrait (`SetPortrait`) moves the customizer into the card as a first "Character" tab.
+- Character customizer (`AppearancePanel.CharacterCard`): a free colour per `LookPart` (Skin,
   Tunic, Helm, Trousers) from `CharacterLooks` (`Core/Cosmetics/CharacterLook.cs`; option 0 = the colours the art is drawn
   in). `Game.SetLook` / `LookOf` / `ResetLook`; saved as `"look"` (part → option id, additive). `PlayerLook` (`Fx/`)
   recolours every player sprite (`Anim/player_*`, `Characters/player`) at runtime: `Art.Load` hands out a copy, and each

@@ -6,18 +6,31 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// The character customizer (a colour per <see cref="LookPart"/>, free; <see cref="PlayerLook"/> recolours the
-    /// sprites), then cosmetics: one section per slot, a card per cosmetic with a live preview and Buy / Equip.
-    /// Rules are in Game (SetLook, BuyCosmetic, EquipCosmetic); the look is in Rovlem.uss ("Cosmetics").
+    /// Appearance, compact: the character customizer (a colour per <see cref="LookPart"/>, free; <see cref="PlayerLook"/>
+    /// recolours the sprites) in a side column, and the interface cosmetics on the right: a tab per slot, a grid of
+    /// small tiles (live preview, name, Equipped / Owned / price) and one detail bar with Buy / Equip for the picked tile.
+    /// Portrait has no room for the column: the customizer becomes the first tab.
+    /// Rules are in Game (SetLook, BuyCosmetic, EquipCosmetic); the look is in Styles/cosmetics.uss ("Appearance").
     /// </summary>
     public sealed class AppearancePanel : Panel
     {
+        /// <summary>The tab index of the customizer (portrait only); slot tabs are 0..n-1.</summary>
+        const int CharacterTab = -1;
+
         readonly Game game;
         readonly Toasts toasts;
-        readonly VisualElement list;
-        readonly Carousel scroll;
+        readonly VisualElement body, main, tabRow, grid, detail;
+        readonly Carousel side, gridScroll;
+        readonly Button charTab, action;
+        readonly Label detailName, detailDesc, detailTag;
+        readonly List<CosmeticSlot> slots = new List<CosmeticSlot>();
+        readonly List<Button> slotTabs = new List<Button>();
+        readonly Dictionary<CosmeticSlot, string> picked = new Dictionary<CosmeticSlot, string>();
+        bool portrait;
+        int tab;
         long builtFor;
         float nextCheck;
+
         // Character customizer: one row per part, its swatches and the picked colour's name.
         readonly AnimSprite sidePreview;
         readonly Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>> swatches = new Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>>();
@@ -29,14 +42,55 @@ namespace Rovlem.Unity.UI
             this.game = game;
             this.toasts = toasts;
             Root.Add(Ui.Header(Art.Badge(Art.Skill("appearance"), "Appearance", "tone-gold"), "Appearance",
-                "Change how the game looks. Purely cosmetic."));
-            scroll = new Carousel("panel-scroll");
+                "Your character and the game's look. Purely cosmetic."));
+
+            foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
+            {
+                if (game.Content.CosmeticsFor(slot).Count == 0) continue;
+                if (slot == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
+                slots.Add(slot);
+            }
+
+            body = Ui.Div("appear-body");
+            side = new Carousel("appear-side");
             sidePreview = new AnimSprite(96, "char-side");
-            scroll.Add(Ui.Text("CHARACTER", "section-title"));
-            scroll.Add(CharacterCard());
-            list = Ui.Div();
-            scroll.Add(list);
-            Root.Add(scroll);
+            side.Add(CharacterCard());
+            body.Add(side);
+
+            main = Ui.Div("card", "appear-main");
+            tabRow = Ui.Div("appear-tabs");
+            charTab = Ui.Btn("Character", () => SetTab(CharacterTab), "appear-tab");
+            tabRow.Add(charTab);
+            for (int i = 0; i < slots.Count; i++)
+            {
+                int index = i;
+                var b = Ui.Btn(SlotTitle(slots[i]), () => SetTab(index), "appear-tab");
+                slotTabs.Add(b);
+                tabRow.Add(b);
+            }
+            main.Add(tabRow);
+
+            gridScroll = new Carousel("appear-grid-scroll");
+            grid = Ui.Div("appear-grid");
+            gridScroll.Add(grid);
+            main.Add(gridScroll);
+
+            detail = Ui.Div("appear-detail");
+            var text = Ui.Div("appear-detail-text");
+            detailName = Ui.Text("", "appear-detail-name");
+            detailDesc = Ui.Text("", "dim", "small", "appear-detail-desc");
+            text.Add(detailName);
+            text.Add(detailDesc);
+            detail.Add(text);
+            detailTag = Ui.Text("Equipped", "cosmetic-tag");
+            detail.Add(detailTag);
+            action = Ui.Btn("Equip", Act, "btn-small");
+            detail.Add(action);
+            main.Add(detail);
+
+            body.Add(main);
+            Root.Add(body);
+            SetPortrait(false);
         }
 
         public override void OnShow()
@@ -46,6 +100,35 @@ namespace Rovlem.Unity.UI
             var idle = Clip.Load("player_fight_melee_idle");
             if (idle != null) sidePreview.Play(idle, 2f, true);
         }
+
+        /// <summary>Landscape: the customizer is a column left of the cosmetics. Portrait: it is the first tab.</summary>
+        public override void SetPortrait(bool portrait)
+        {
+            this.portrait = portrait;
+            side.RemoveFromHierarchy();
+            if (portrait) main.Insert(main.IndexOf(tabRow) + 1, side);
+            else body.Insert(0, side);
+            Ui.Show(charTab, portrait);
+            if (!portrait && tab == CharacterTab) tab = 0;
+            SetTab(tab);
+        }
+
+        void SetTab(int t)
+        {
+            if (t == CharacterTab && !portrait) t = 0;
+            if (t >= slots.Count) t = 0;
+            tab = t;
+            bool character = tab == CharacterTab;
+            charTab.EnableInClassList("on", character);
+            for (int i = 0; i < slotTabs.Count; i++) slotTabs[i].EnableInClassList("on", i == tab);
+            Ui.Show(side, !portrait || character);
+            Ui.Show(gridScroll, !character);
+            Ui.Show(detail, !character);
+            builtFor = 0;
+            nextCheck = 0;
+        }
+
+        // ---------------- Character ----------------
 
         /// <summary>Front and side previews (recoloured live by PlayerLook), a swatch row per part, Random and Reset.</summary>
         VisualElement CharacterCard()
@@ -74,7 +157,7 @@ namespace Rovlem.Unity.UI
                     chip.style.backgroundColor = PlayerLook.ColorOf(o); // the option's colour is data, not look
                     var p = part;
                     var opt = o;
-                    chip.RegisterCallback<ClickEvent>(e => { if (!scroll.Dragged) game.SetLook(p, opt.Id); });
+                    chip.RegisterCallback<ClickEvent>(e => { if (!side.Dragged) game.SetLook(p, opt.Id); });
                     HoverCard.Hint(chip, o.Name);
                     chips.Add(chip);
                     list.Add(new KeyValuePair<LookOption, VisualElement>(o, chip));
@@ -105,93 +188,130 @@ namespace Rovlem.Unity.UI
             sidePreview.Tick(Time.unscaledDeltaTime);
             foreach (var kv in swatches)
             {
-                var picked = game.LookOf(kv.Key);
-                Ui.SetText(pickedNames[kv.Key], picked.Name);
-                foreach (var chip in kv.Value) chip.Value.EnableInClassList("picked", chip.Key == picked);
+                var look = game.LookOf(kv.Key);
+                Ui.SetText(pickedNames[kv.Key], look.Name);
+                foreach (var chip in kv.Value) chip.Value.EnableInClassList("picked", chip.Key == look);
             }
         }
+
+        // ---------------- Cosmetics ----------------
 
         public override void Refresh()
         {
             RefreshCharacter();
-            // Twice a second (or right after a click), rebuild only when what a card shows changes:
-            // owned, equipped or affordable.
+            // Twice a second (or right after a click): tab counts and the detail bar, and the tiles only when what
+            // one shows changes (owned, equipped, affordable, picked).
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
-            var stamp = new Stamp();
-            foreach (var c in game.Content.CosmeticList)
+            for (int i = 0; i < slots.Count; i++) Ui.SetText(slotTabs[i], SlotTitle(slots[i]) + "  " + OwnedCount(slots[i]));
+            if (tab == CharacterTab || slots.Count == 0) return;
+            var slot = slots[tab];
+            var sel = Picked(slot);
+            var stamp = new Stamp().Add(tab).Add(sel);
+            foreach (var c in game.Content.CosmeticsFor(slot))
                 stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmetic(c.Id) == null ? 2L : 3L)
                     .Add(game.EquippedCosmetic(c.Slot) == c);
-            if (!stamp.Changed(ref builtFor)) return;
-            Build();
+            if (stamp.Changed(ref builtFor)) BuildGrid(slot, sel);
+            RefreshDetail(sel);
         }
 
-        void Build()
+        string OwnedCount(CosmeticSlot slot)
         {
-            list.Clear();
-            foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
+            var items = game.Content.CosmeticsFor(slot);
+            int owned = 0;
+            foreach (var c in items) if (game.OwnsCosmetic(c.Id)) owned++;
+            return owned + "/" + items.Count;
+        }
+
+        /// <summary>The tile picked in a slot's tab: the last one clicked, else what is equipped.</summary>
+        CosmeticDef Picked(CosmeticSlot slot)
+        {
+            string id;
+            var c = picked.TryGetValue(slot, out id) ? game.Content.Cosmetic(id) : null;
+            return c != null && c.Slot == slot ? c : game.EquippedCosmetic(slot);
+        }
+
+        void BuildGrid(CosmeticSlot slot, CosmeticDef sel)
+        {
+            grid.Clear();
+            foreach (var c in game.Content.CosmeticsFor(slot)) grid.Add(Tile(c, c == sel));
+        }
+
+        VisualElement Tile(CosmeticDef c, bool isPicked)
+        {
+            bool owned = game.OwnsCosmetic(c.Id);
+            bool equipped = game.EquippedCosmetic(c.Slot) == c;
+            var tile = HoverCard.Attach(Ui.Div("cosmetic-tile"), HoverExtra.Cosmetic, c.Id);
+            if (c.Slot == CosmeticSlot.Cursor && !c.IsDefault)
             {
-                var items = game.Content.CosmeticsFor(slot);
-                if (items.Count == 0) continue;
-                if (slot == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
-                list.Add(Ui.Text(SlotTitle(slot), "section-title"));
-                var grid = Ui.Div("card-grid");
-                foreach (var c in items) grid.Add(Card(c));
-                list.Add(grid);
+                tile.AddToClassList("cursor-try"); // hover the tile to try the cursor (CursorSkin)
+                tile.userData = c.Id;
             }
+            tile.EnableInClassList("equipped", equipped);
+            tile.EnableInClassList("picked", isPicked);
+            tile.Add(Preview(c));
+            var info = Ui.Div("tile-info");
+            info.Add(Ui.Text(c.Name, "tile-name"));
+            if (equipped) info.Add(Ui.Text("Equipped", "tile-state", "state-equipped"));
+            else if (owned) info.Add(Ui.Text("Owned", "tile-state", "state-owned"));
+            else if (c.Cost > 0) info.Add(Ui.Text(Format.Compact(c.Cost) + "g", "tile-state", "state-price"));
+            else info.Add(Ui.Text("Unlocked elsewhere", "tile-state"));
+            tile.Add(info);
+            tile.RegisterCallback<ClickEvent>(e =>
+            {
+                if (gridScroll.Dragged) return;
+                picked[c.Slot] = c.Id;
+                nextCheck = 0;
+            });
+            return tile;
+        }
+
+        void RefreshDetail(CosmeticDef c)
+        {
+            bool owned = game.OwnsCosmetic(c.Id);
+            bool equipped = game.EquippedCosmetic(c.Slot) == c;
+            string why = owned ? null : game.CanBuyCosmetic(c.Id);
+            Ui.SetText(detailName, c.Name);
+            Ui.SetText(detailDesc, !owned && c.Cost > 0 && why != null ? c.Description + " " + why + "." : c.Description);
+            Ui.Show(detailTag, equipped);
+            bool canAct = !equipped && (owned || c.Cost > 0);
+            Ui.Show(action, canAct);
+            if (!canAct) return;
+            Ui.SetText(action, owned ? "Equip" : "Buy " + Format.Compact(c.Cost) + "g");
+            action.EnableInClassList("btn-primary", !owned);
+            action.SetEnabled(owned || why == null);
+        }
+
+        void Act()
+        {
+            if (tab == CharacterTab || slots.Count == 0) return;
+            var c = Picked(slots[tab]);
+            nextCheck = 0;
+            if (game.OwnsCosmetic(c.Id)) { game.EquipCosmetic(c.Id); return; }
+            string why;
+            if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            game.EquipCosmetic(c.Id);
+            toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
         }
 
         static string SlotTitle(CosmeticSlot slot)
         {
             switch (slot)
             {
-                case CosmeticSlot.Theme: return "THEMES";
-                case CosmeticSlot.Frame: return "FRAMES";
-                case CosmeticSlot.Background: return "BACKGROUNDS";
-                case CosmeticSlot.Button: return "BUTTONS";
-                case CosmeticSlot.Cursor: return "CURSORS";
-                default: return slot.ToString().ToUpperInvariant();
+                case CosmeticSlot.Theme: return "Themes";
+                case CosmeticSlot.Frame: return "Frames";
+                case CosmeticSlot.Background: return "Backgrounds";
+                case CosmeticSlot.Button: return "Buttons";
+                case CosmeticSlot.Cursor: return "Cursors";
+                default: return slot.ToString();
             }
-        }
-
-        VisualElement Card(CosmeticDef c)
-        {
-            bool owned = game.OwnsCosmetic(c.Id);
-            bool equipped = game.EquippedCosmetic(c.Slot) == c;
-            var card = HoverCard.Attach(Ui.Div("card", "cosmetic-card"), HoverExtra.Cosmetic, c.Id);
-            if (c.Slot == CosmeticSlot.Cursor && !c.IsDefault)
-            {
-                card.AddToClassList("cursor-try"); // hover the card to try the cursor (CursorSkin)
-                card.userData = c.Id;
-            }
-            card.EnableInClassList("equipped", equipped);
-            card.Add(Preview(c));
-
-            var body = Ui.Div("node-body");
-            body.Add(Ui.Text(c.Name, "node-title"));
-            body.Add(Ui.Text(c.Description, "dim", "small"));
-            if (equipped) body.Add(Ui.Text("Equipped", "cosmetic-tag"));
-            else if (owned) body.Add(Ui.Btn("Equip", () => { game.EquipCosmetic(c.Id); nextCheck = 0; }, "btn-small"));
-            else if (c.Cost > 0)
-            {
-                var why = game.CanBuyCosmetic(c.Id);
-                var buy = Ui.Btn("Buy " + Format.Compact(c.Cost) + "g", () => Buy(c), "btn-small", "btn-primary");
-                buy.SetEnabled(why == null);
-                var wrap = Ui.Div("buy-wrap"); // holds the hint: a disabled button gets no pointer events
-                wrap.Add(buy);
-                HoverCard.Hint(wrap, why);
-                body.Add(wrap);
-            }
-            else body.Add(Ui.Text("Unlocked elsewhere", "dim", "small"));
-            card.Add(body);
-            return card;
         }
 
         /// <summary>Theme: swatches inside an element carrying the theme class, so they read its variables.
         /// Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
         /// Button: a main and a plain button styled by ".btn-swatch.&lt;id&gt;" (not .btn, so the equipped look
-        /// doesn't reach them). Cursor: its sprite; hovering the card shows it (CursorSkin). Moving cosmetics are
-        /// pinned with <see cref="CosmeticFx.Pin"/>.</summary>
+        /// doesn't reach them). Cursor: its sprite; hovering the tile shows it (CursorSkin). Moving cosmetics are
+        /// pinned with <see cref="CosmeticFx.Pin"/>. Sizes are in USS (".cosmetic-tile ...").</summary>
         static VisualElement Preview(CosmeticDef c)
         {
             if (c.Slot == CosmeticSlot.Theme)
@@ -212,7 +332,7 @@ namespace Rovlem.Unity.UI
             if (c.Slot == CosmeticSlot.Cursor)
             {
                 frame.AddToClassList("cosmetic-cursor");
-                if (!c.IsDefault) frame.Add(Art.Sprite(Art.Load("Cursors", c.Id), 64, c.Name, "cursor-swatch"));
+                if (!c.IsDefault) frame.Add(Art.Sprite(Art.Load("Cursors", c.Id), 0, c.Name, "cursor-swatch"));
                 else frame.Add(Ui.Text("System", "dim"));
                 return frame;
             }
@@ -234,15 +354,6 @@ namespace Rovlem.Unity.UI
             CosmeticFx.Pin(mini, c.Id);
             frame.Add(mini);
             return frame;
-        }
-
-        void Buy(CosmeticDef c)
-        {
-            string why;
-            nextCheck = 0;
-            if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
-            game.EquipCosmetic(c.Id);
-            toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
         }
     }
 }
