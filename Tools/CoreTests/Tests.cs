@@ -21,6 +21,7 @@ static partial class Tests
         Run("XpTable", XpCurve);
         Run("Level tiers: apprentice, journeyman (40), master (80)", LevelTiers);
         Run("Bank", BankBasics);
+        Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
@@ -85,6 +86,7 @@ static partial class Tests
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
+        Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);
         Run("Pets: rate and combat drops", PetRates);
         Run("Wish orbs: rare on any action, one of each", WishOrbs);
@@ -209,6 +211,7 @@ static partial class Tests
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
         Run("Shop: every combat style has Training", StyleTraining);
         Run("Shop: loaded upgrades are capped to the shop", UpgradesNormalizedOnLoad);
+        Run("Shop: cached action times follow every change (StatVersion)", ActionSecondsCacheFollowsChanges);
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);

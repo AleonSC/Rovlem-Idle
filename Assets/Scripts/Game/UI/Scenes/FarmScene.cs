@@ -23,7 +23,6 @@ namespace Lemrov.Unity.UI
         // Must match Tools/ArtGen/anim.py: 48px frames, the target TREE_OFFSET (22) px in from the worker's frame.
         const int Scale = 2, Frame48 = 48 * Scale, TargetAt = (48 - 26) * Scale;
         const float WalkPxPerSecond = 420f;
-        static readonly string[] HelperLooks = { "worker2", "worker3", "worker4", "worker5" };
 
         sealed class Plot
         {
@@ -35,6 +34,31 @@ namespace Lemrov.Unity.UI
             public float X;
             public AnimSprite Hand; // the farmhand working this plot, if any
             public Clip HandIdle, HandChop;
+            // The crop's clips, looked up when the crop changes (not every frame); ClipsFor: the crop they're for.
+            public NodeDef ClipsFor;
+            public bool HasClips;
+            public Clip Untilled, Grow, Idle;
+            // Whether a click would plant (Game.SuggestedCrop), asked again only when PlantStamp moves.
+            public bool CanPlant;
+            public long PlantStamp;
+            public Action HitDone, HandDone; // built once per plot, not per harvest
+        }
+
+        /// <summary>A harvest waiting for the walk over: what the scene needs of the event, copied when it fired.</summary>
+        struct Harvest
+        {
+            public int Plot;
+            public string NodeId;
+            public bool HasLoot;
+            public ItemStack Loot;
+
+            public Harvest(ActionCompletedInfo info)
+            {
+                Plot = info.Plot;
+                NodeId = info.NodeId;
+                HasLoot = info.Gained.Count > 0;
+                Loot = HasLoot ? info.Gained[0] : default(ItemStack);
+            }
         }
 
         readonly Game game;
@@ -43,12 +67,15 @@ namespace Lemrov.Unity.UI
         readonly Label caption;
         readonly List<Plot> plots = new List<Plot>();
         readonly AnimSprite player;
-        readonly Queue<ActionCompletedInfo> walks = new Queue<ActionCompletedInfo>();
+        readonly Queue<Harvest> walks = new Queue<Harvest>();
+        readonly List<VisualElement> tiles = new List<VisualElement>();
+        readonly PopLayer pops;
         Clip playerIdle, playerChop;
         string material = "?";
         float playerX, targetX;
-        bool swinging;
-        ActionCompletedInfo walkingTo;
+        bool swinging, walking;
+        Harvest walkingTo;
+        Action swingDone;
         long plotsStamp, captionStamp;
         int pinnedTier = -1; // the tier you last harvested in (-1: the best tier with an open plot)
         int popups0;
@@ -64,14 +91,8 @@ namespace Lemrov.Unity.UI
             Available = skill.HasPlots && bg != null && skill.Verb != null && Clip.Load("player_" + skill.Verb) != null;
             if (!Available) return;
 
-            var tiles = Ui.Div("scene-bg");
-            for (int i = 0; i < 6; i++)
-            {
-                var t = Ui.Div("scene-bg-tile");
-                t.style.backgroundImage = new StyleBackground(bg);
-                tiles.Add(t);
-            }
-            Root.Add(tiles);
+            Root.Add(SceneKit.BgStrip(tiles));
+            SceneKit.SetTiles(tiles, bg);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlacePlots());
@@ -79,6 +100,7 @@ namespace Lemrov.Unity.UI
             player = new AnimSprite(Frame48, "scene-player", "farm-player");
             popups = Ui.Div("scene-popups");
             popups.pickingMode = PickingMode.Ignore;
+            pops = new PopLayer(popups, game);
             caption = Ui.Text("", "scene-caption");
             Root.Add(caption);
 
@@ -103,8 +125,8 @@ namespace Lemrov.Unity.UI
             var stamp = new Stamp().Add(game.PlotsOpen).Add(tier).Add(b.Hired).Add(mat ?? "");
             if (!stamp.Changed(ref plotsStamp)) return;
             material = mat;
-            playerIdle = WorkerClip("player", skill.Verb + "_idle");
-            playerChop = WorkerClip("player", skill.Verb);
+            playerIdle = SceneKit.WorkerClip("player", skill.Verb + "_idle", material);
+            playerChop = SceneKit.WorkerClip("player", skill.Verb, material);
             stage.Clear();
             plots.Clear();
             int first = tier * GameRules.FarmPlotsPerTier;
@@ -112,6 +134,7 @@ namespace Lemrov.Unity.UI
             {
                 if (!game.PlotUnlocked(i)) continue;
                 var p = new Plot { Index = i };
+                p.HitDone = () => p.Hitting = false;
                 p.Root = Ui.Div("scene-lane", "farm-plot");
                 p.Sprite = new AnimSprite(Frame48, "scene-tree");
                 p.Root.Add(p.Sprite);
@@ -136,11 +159,12 @@ namespace Lemrov.Unity.UI
                 int hand = game.FarmhandAt(i);
                 if (hand >= 0)
                 {
-                    string who = HelperLooks[hand % HelperLooks.Length];
-                    p.HandIdle = WorkerClip(who, skill.Verb + "_idle");
-                    p.HandChop = WorkerClip(who, skill.Verb);
+                    string who = SceneKit.HelperLooks[hand % SceneKit.HelperLooks.Length];
+                    p.HandIdle = SceneKit.WorkerClip(who, skill.Verb + "_idle", material);
+                    p.HandChop = SceneKit.WorkerClip(who, skill.Verb, material);
                     p.Hand = new AnimSprite(Frame48, "scene-player", "farm-hand");
                     p.Hand.Play(p.HandIdle, 2f, true);
+                    p.HandDone = () => p.Hand.Play(p.HandIdle, 2f, true);
                     p.Root.Insert(0, p.Hand);
                     p.Sprite.style.marginLeft = TargetAt - Frame48; // the plot stands where the hoe lands
                 }
@@ -162,12 +186,6 @@ namespace Lemrov.Unity.UI
             return best;
         }
 
-        Clip WorkerClip(string who, string clip)
-        {
-            string name = who + "_" + clip;
-            return (material != null ? Clip.Load(name + "_" + material) : null) ?? Clip.Load(name) ?? Clip.Load("player_" + clip);
-        }
-
         /// <summary>Plots spread evenly across the strip (overlapping evenly when they don't fit).</summary>
         void PlacePlots()
         {
@@ -186,7 +204,7 @@ namespace Lemrov.Unity.UI
                 p.X = x;
                 x += Frame48 + gap;
             }
-            if (walkingTo == null && !swinging)
+            if (!walking && !swinging)
             {
                 // Rest left of the first plot you work yourself (or at the left edge).
                 playerX = targetX = Mathf.Max(-TargetAt * 0.5f, FirstOwnPlotX() - TargetAt - Frame48 * 0.5f);
@@ -215,6 +233,17 @@ namespace Lemrov.Unity.UI
             return crop != null ? Clip.Load(crop.Id + "_" + clip) : null;
         }
 
+        /// <summary>Look up the plot's untilled / grow / idle clips when its crop changes.</summary>
+        void SyncClips(Plot p, NodeDef crop)
+        {
+            if (p.HasClips && p.ClipsFor == crop) return;
+            p.HasClips = true;
+            p.ClipsFor = crop;
+            p.Untilled = CropClip(crop, "untilled", p.Index);
+            p.Grow = CropClip(crop, "grow", p.Index);
+            p.Idle = CropClip(crop, "idle", p.Index);
+        }
+
         // ---------------- Events ----------------
 
         void OnCompleted(ActionCompletedInfo info)
@@ -229,28 +258,23 @@ namespace Lemrov.Unity.UI
             if (p == null) return;
             if (info.Farmhand && p.Hand != null)
             {
-                p.Hand.Play(p.HandChop, 14f, false, () => p.Hand.Play(p.HandIdle, 2f, true));
-                PlotHit(p, info);
+                p.Hand.Play(p.HandChop, 14f, false, p.HandDone);
+                PlotHit(p, new Harvest(info));
                 return;
             }
-            walks.Enqueue(info); // walk over, then swing (Tick)
+            walks.Enqueue(new Harvest(info)); // walk over, then swing (Tick)
         }
 
-        void PlotHit(Plot p, ActionCompletedInfo info)
+        void PlotHit(Plot p, Harvest h)
         {
-            var hit = CropClip(game.Content.Node(info.SkillId, info.NodeId), "hit", p.Index);
+            var hit = CropClip(game.Content.Node(skill.Id, h.NodeId), "hit", p.Index);
             if (hit != null)
             {
                 p.Hitting = true;
-                p.Sprite.Play(hit, 10f, false, () => p.Hitting = false);
+                p.Sprite.Play(hit, 10f, false, p.HitDone);
             }
-            if (info.Gained.Count == 0) return;
-            var gained = info.Gained[0];
-            var pop = Ui.Div("scene-popup");
-            pop.Add(ItemIcon.Plain(game.Content.Item(gained.ItemId), gained.ItemId, "icon-small"));
-            pop.Add(Ui.Text("+" + Format.Compact(gained.Count), "scene-popup-text"));
-            pop.style.left = p.X + 20 + (popups0++ % 3) * 14;
-            Ui.FloatUp(popups, pop, "scene-popup-rise", 1.0f);
+            if (!h.HasLoot) return;
+            pops.Loot(h.Loot, p.X + 20 + (popups0++ % 3) * 14, 1.0f);
         }
 
         // ---------------- Per frame ----------------
@@ -268,27 +292,31 @@ namespace Lemrov.Unity.UI
                 if (p.Hitting) { p.Sprite.Tick(dt); continue; }
                 int i = p.Index;
                 var crop = game.PlotCrop(i);
+                SyncClips(p, crop);
                 bool bare = game.PlotEmpty(i); // nothing growing
-                bool canPlant = bare && p.Hand == null && game.SuggestedCrop(i) != null;
+                // Seeds (bank), level, rank and quests (stats) decide what a click would plant.
+                if (new Stamp().Add(bare).Add(crop).Add(game.State.Bank.Version).Add(game.StatVersion).Changed(ref p.PlantStamp))
+                    p.CanPlant = bare && p.Hand == null && game.SuggestedCrop(i) != null;
+                bool canPlant = p.CanPlant;
                 Ui.Show(p.Badge, canPlant);
                 if (bare)
                 {
                     empty++;
                     if (canPlant) plantable++;
-                    p.Sprite.Show(CropClip(crop, "untilled", i), 0);
+                    p.Sprite.Show(p.Untilled, 0);
                     continue;
                 }
                 if (game.PlotRipe(i))
                 {
                     if (p.Hand == null) ripe++;
-                    var idle = CropClip(crop, "idle", i);
+                    var idle = p.Idle;
                     if (p.Sprite.Current != idle) p.Sprite.Play(idle, 3f, true);
                     p.Sprite.Tick(dt);
                     continue;
                 }
                 if (p.Hand == null) soonest = Math.Min(soonest, game.PlotSecondsLeft(i));
                 double g = game.PlotProgress01(i);
-                p.Sprite.Show(CropClip(crop, "grow", i), g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
+                p.Sprite.Show(p.Grow, g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
             }
             TickPlayer(dt);
             long left = soonest == double.MaxValue ? -1 : (long)Math.Ceiling(soonest);
@@ -309,12 +337,13 @@ namespace Lemrov.Unity.UI
         {
             player.Tick(dt);
             if (swinging) return;
-            if (walkingTo == null)
+            if (!walking)
             {
                 if (walks.Count == 0) return;
                 walkingTo = walks.Dequeue();
                 var p0 = PlotOf(walkingTo.Plot);
-                if (p0 == null) { walkingTo = null; return; }
+                if (p0 == null) return;
+                walking = true;
                 targetX = p0.X - TargetAt;
                 player.Play(playerIdle, 6f, true); // a quick bob while walking
             }
@@ -322,16 +351,18 @@ namespace Lemrov.Unity.UI
             playerX = Math.Abs(targetX - playerX) <= step ? targetX : playerX + Math.Sign(targetX - playerX) * step;
             player.style.left = playerX;
             if (playerX != targetX) return;
-            var info = walkingTo;
-            var p = PlotOf(info.Plot);
+            var h = walkingTo;
+            var p = PlotOf(h.Plot);
             swinging = true;
-            player.Play(playerChop, 18f, false, () =>
-            {
-                swinging = false;
-                walkingTo = null;
-                player.Play(playerIdle, 2f, true);
-            });
-            if (p != null) PlotHit(p, info);
+            if (swingDone == null)
+                swingDone = () =>
+                {
+                    swinging = false;
+                    walking = false;
+                    player.Play(playerIdle, 2f, true);
+                };
+            player.Play(playerChop, 18f, false, swingDone);
+            if (p != null) PlotHit(p, h);
         }
     }
 }

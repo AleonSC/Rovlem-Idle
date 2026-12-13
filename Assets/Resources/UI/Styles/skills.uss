@@ -58,6 +58,8 @@
     transition-property: scale, opacity; transition-duration: 0.5s; transition-timing-function: ease-out;
 }
 .scene-popup-spark-go { scale: 4 4; opacity: 0; }
+/* A pooled pop-up being reused (PopLayer): no transitions until it rises, so its reset never animates. */
+.scene-popup.pop-snap, .scene-popup.pop-snap > .scene-popup-spark { transition-duration: 0s; }
 /* "+7 xp" beside the loot (WorkScene.XpPopup): smaller and paler so the loot leads. */
 .scene-popup-xp { top: 58px; }
 .scene-popup-xp-text { font-size: 13px; -unity-font-style: bold; color: var(--text); opacity: 0.8; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
@@ -585,7 +587,7 @@
 }
 
 /* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
-.scene-particle { position: absolute; width: 8px; height: 8px; }
+.scene-particle { position: absolute; left: 0; top: 0; width: 8px; height: 8px; }
 .pt-wood { background-color: var(--pt-wood); }
 .pt-wood-dark { background-color: var(--pt-wood-dark); }
 .pt-wood-pale { background-color: var(--pt-wood-pale); }

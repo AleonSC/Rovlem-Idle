@@ -30,14 +30,10 @@ namespace Lemrov.Unity.UI
         void MarkListedSeen()
         {
             foreach (var r in liveRows) game.MarkSellSeen(r.Item.Id);
-            newFrame = -1;
+            newCheck.Reset();
         }
 
-        void MarkSellSort()
-        {
-            foreach (var c in sellSortRow.Children())
-                if (c is Button) c.EnableInClassList("selected", (SellSort)c.userData == sellSort);
-        }
+        void MarkSellSort() { Ui.MarkSelected(sellSortRow, sellSort); }
 
         /// <summary>Sellable stacks in the chosen order; ties keep first-found order so rows don't jump.</summary>
         void SortedSellStacks()
@@ -51,9 +47,7 @@ namespace Lemrov.Unity.UI
                 sellStacks.Add(stack);
             }
             if (sellSort == SellSort.Found) return;
-            var index = new Dictionary<string, int>();
-            for (int i = 0; i < sellStacks.Count; i++) index[sellStacks[i].ItemId] = i;
-            sellStacks.Sort((a, b) =>
+            Ui.StableSort(sellStacks, (a, b) =>
             {
                 var ia = c.Item(a.ItemId);
                 var ib = c.Item(b.ItemId);
@@ -66,7 +60,7 @@ namespace Lemrov.Unity.UI
                     case SellSort.Count: x = b.Count.CompareTo(a.Count); break;
                     case SellSort.Category: x = ((int)ia.Category).CompareTo((int)ib.Category); break;
                 }
-                return x != 0 ? x : index[a.ItemId].CompareTo(index[b.ItemId]);
+                return x;
             });
         }
 
@@ -77,12 +71,10 @@ namespace Lemrov.Unity.UI
             SortedSellStacks();
             sellRows.Begin();
             liveRows.Clear();
-            sellOrder.Clear();
             foreach (var stack in sellStacks)
             {
                 var item = game.Content.Item(stack.ItemId);
                 var row = sellRows.Get(item.Id);
-                sellOrder.Add(row.Root);
                 Ui.SetText(row.Count, "×" + Format.Compact(stack.Count));
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
                 bool locked = game.State.LockedItems.Contains(item.Id);
@@ -98,10 +90,6 @@ namespace Lemrov.Unity.UI
                 else row.LastText = null; // PollAmounts re-reads it against the new count
             }
             sellRows.End();
-            // Reorder only if needed (moving elements resets hover).
-            bool inOrder = sellList.childCount == sellOrder.Count;
-            for (int i = 0; inOrder && i < sellOrder.Count; i++) inOrder = sellList[i] == sellOrder[i];
-            if (!inOrder) foreach (var e in sellOrder) e.BringToFront();
             Ui.SetText(sellSummary, sellRows.Count == 0
                 ? "Nothing to sell yet. Gather something first." : "");
             UpdateSellAll();
@@ -120,7 +108,7 @@ namespace Lemrov.Unity.UI
                 if (!r.Root.ClassListContains("new")) return;
                 game.MarkSellSeen(item.Id);
                 r.Root.EnableInClassList("new", false);
-                newFrame = -1;
+                newCheck.Reset();
             });
             var col = Ui.Div("header-col");
             col.Add(WikiLinks.Item(game.Content, item.Id, "card-title"));

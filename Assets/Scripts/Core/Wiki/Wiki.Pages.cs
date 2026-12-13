@@ -375,7 +375,7 @@ namespace Lemrov
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
-                    bool ok = Ranks.NodeLock(c, st, n) == null;
+                    bool ok = Ranks.NodeOpen(c, st, n);
                     var rank = Ranks.Needed(c, n);
                     ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
                 }

@@ -100,6 +100,7 @@ namespace Lemrov.Unity.UI
         readonly Label markText, waitedText;
         readonly List<KeyValuePair<long, Button>> buyButtons = new List<KeyValuePair<long, Button>>();
         bool dirty = true;
+        long waitStamp, markStamp;
 
         public ReaperCard(Game game, Toasts toasts)
         {
@@ -143,9 +144,14 @@ namespace Lemrov.Unity.UI
             Ui.Show(Root, waits || marked || holds);
             Ui.Show(awaits, waits);
             Root.EnableInClassList("reaper-waiting", waits);
-            if (waits) Ui.SetText(waitedText, ReaperUi.WaitedText(st) ?? "");
+            // Both lines show whole seconds at most: rebuild them only when that second ticks over.
+            if (waits)
+            {
+                long waited = st.Reaper.ArrivedUtc == default(DateTime) ? -1 : (long)Math.Floor((DateTime.UtcNow - st.Reaper.ArrivedUtc).TotalSeconds);
+                if (new Stamp().Add(waited).Changed(ref waitStamp)) Ui.SetText(waitedText, ReaperUi.WaitedText(st) ?? "");
+            }
             Ui.Show(markText, marked);
-            if (marked)
+            if (marked && new Stamp().Add(Math.Ceiling(st.Reaper.MarkSeconds)).Changed(ref markStamp))
                 Ui.SetText(markText, "Reaper's Mark: −" + Format.Percent(GameRules.ReaperMarkXpCut) + " combat xp · "
                     + Format.Duration(Math.Ceiling(st.Reaper.MarkSeconds)) + " of fighting left");
             Ui.Show(keep, holds);

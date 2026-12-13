@@ -53,7 +53,7 @@ namespace Lemrov
             }
             foreach (var t in new[] { 50, 100, 250, 500, 1000 })
                 Add(c, "total_" + t, "Total level " + t, "Reach a total level of " + t, "Skills", null, "statistics",
-                    t, st => st.TotalLevel(c), t * 100L);
+                    t, st => TotalLevel(c, st), t * 100L);
             Add(c, "mastery_50", "Getting good", "Reach mastery 50 on any node", "Skills", null, "statistics", 50, st => BestMastery(c, st), 5000);
             Add(c, "mastery_99", "Perfectionist", "Reach mastery 99 on any node", "Skills", null, "statistics", 99, st => BestMastery(c, st), 100000);
 
@@ -100,7 +100,42 @@ namespace Lemrov
             });
         }
 
+        // ---- One check pass (Game.CheckAchievements): what several achievements read is worked out once ----
+        static GameState passState;
+        static double passTotalLevel, passBestMastery, passTotalKills;
+
+        /// <summary>From here until <see cref="EndPass"/>, shared values for <paramref name="s"/> are read once.
+        /// The pass must not change levels, mastery or kills.</summary>
+        internal static void BeginPass(GameState s)
+        {
+            passState = s;
+            passTotalLevel = passBestMastery = passTotalKills = -1;
+        }
+
+        internal static void EndPass() { passState = null; }
+
+        static double TotalLevel(GameContent c, GameState st)
+        {
+            if (st != passState) return st.TotalLevel(c);
+            if (passTotalLevel < 0) passTotalLevel = st.TotalLevel(c);
+            return passTotalLevel;
+        }
+
         static double BestMastery(GameContent c, GameState st)
+        {
+            if (st != passState) return ComputeBestMastery(c, st);
+            if (passBestMastery < 0) passBestMastery = ComputeBestMastery(c, st);
+            return passBestMastery;
+        }
+
+        static double TotalKills(GameContent c, GameState st)
+        {
+            if (st != passState) return ComputeTotalKills(c, st);
+            if (passTotalKills < 0) passTotalKills = ComputeTotalKills(c, st);
+            return passTotalKills;
+        }
+
+        static double ComputeBestMastery(GameContent c, GameState st)
         {
             int best = 0;
             foreach (var s in c.SkillList)
@@ -108,7 +143,7 @@ namespace Lemrov
             return best;
         }
 
-        static double TotalKills(GameContent c, GameState st)
+        static double ComputeTotalKills(GameContent c, GameState st)
         {
             double k = 0;
             foreach (var m in c.MonsterList) k += st.Stats.Get(Stat.Kills(m.Id));

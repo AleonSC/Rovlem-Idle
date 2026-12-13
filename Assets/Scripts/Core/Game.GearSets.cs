@@ -74,6 +74,7 @@ namespace Lemrov
                 }
             }
             SyncWornLoadout();
+            InvalidateStats();
             bool changed = before.Count != State.Equipment.Count - PocketsWorn();
             foreach (var kv in before) if (Gear.Worn(State, kv.Key) != kv.Value) changed = true;
             if (changed && EquipmentChanged != null) EquipmentChanged();
@@ -110,6 +111,7 @@ namespace Lemrov
             if (preset < 0 || preset >= GearSets.PresetCount) return new List<string>();
             if (key == State.GearSetWorn) return WearGearSet(key, preset);
             GearSet(key).Active = preset;
+            InvalidateStats(); // Farming's plots use their set's active loadout (Outfits.InUse)
             if (EquipmentChanged != null) EquipmentChanged();
             return new List<string>();
         }
@@ -158,6 +160,7 @@ namespace Lemrov
                     p[sl] = itemId;
                 }
             }
+            InvalidateStats(); // Farming's plots use their set's active loadout (Outfits.InUse)
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
         }
@@ -202,22 +205,45 @@ namespace Lemrov
         /// <summary>
         /// Run <paramref name="body"/> as if a set's active loadout were worn (pockets as they are), then put back what
         /// you really wear: for showing a set you aren't wearing (combat odds while chopping, "Equip best" glows). The
-        /// body must only read. Runs it plainly when the set is the worn one.
+        /// body must only read. Runs it plainly when the set is the worn one. <see cref="StatVersion"/> doesn't move
+        /// (caches keyed on it are bypassed inside the body).
         /// </summary>
         public void PreviewGearSet(string key, Action body)
         {
-            if (key == null || key == State.GearSetWorn) { body(); return; }
-            var saved = new Dictionary<EquipSlot, string>(State.Equipment);
+            PreviewGearSet(key, RunAction, body);
+        }
+
+        static readonly Action<Action> RunAction = a => a();
+
+        /// <summary><see cref="PreviewGearSet(string, Action)"/> passing <paramref name="arg"/> to the body, so a cached
+        /// delegate (no closure) can run it every frame without allocating.</summary>
+        public void PreviewGearSet<T>(string key, Action<T> body, T arg)
+        {
+            if (key == null || key == State.GearSetWorn) { body(arg); return; }
+            // One scratch copy reused while previews don't nest (the usual case: once a frame).
+            var saved = previewing == 0 ? previewSaved : new Dictionary<EquipSlot, string>();
+            saved.Clear();
+            foreach (var kv in State.Equipment) saved[kv.Key] = kv.Value;
             var set = GearSet(key);
-            foreach (var slot in Gear.Slots) if (GearSets.InSet(slot)) State.Equipment.Remove(slot);
-            foreach (var kv in set.Presets[set.Active]) State.Equipment[kv.Key] = kv.Value;
-            try { body(); }
+            previewing++;
+            try
+            {
+                foreach (var slot in Gear.Slots) if (GearSets.InSet(slot)) State.Equipment.Remove(slot);
+                foreach (var kv in set.Presets[set.Active]) State.Equipment[kv.Key] = kv.Value;
+                body(arg);
+            }
             finally
             {
                 State.Equipment.Clear();
                 foreach (var kv in saved) State.Equipment[kv.Key] = kv.Value;
+                saved.Clear();
+                previewing--;
             }
         }
+
+        /// <summary>Inside <see cref="PreviewGearSet(string, Action)"/>: gear isn't what you wear, so nothing may be cached.</summary>
+        int previewing;
+        readonly Dictionary<EquipSlot, string> previewSaved = new Dictionary<EquipSlot, string>();
 
         /// <summary><see cref="EquipBest()"/> for a set's active loadout: on one you don't wear it puts in the best item
         /// it holds or the bank has, per slot (pockets aside). Returns how many slots changed.</summary>

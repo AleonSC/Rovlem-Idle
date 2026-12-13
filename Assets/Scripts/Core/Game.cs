@@ -122,6 +122,18 @@ namespace Lemrov
             NormalizeGearSets();
         }
 
+        /// <summary>
+        /// Moves on whenever something that changes action times, XP or combat stats may have changed: gear, gear sets,
+        /// upgrades, overtime, levels, mastery levels, ranks, quests, pets, talents, stances, spells, foremen, the map.
+        /// Not bumped by ticks that change none of them, so the UI can use it as a cheap stamp ("re-read stats when it
+        /// moves"). Core caches (<see cref="ActionSeconds(NodeDef)"/>) key on it. Code that edits <see cref="State"/>
+        /// directly (tests, dev tools) calls <see cref="InvalidateStats"/>.
+        /// </summary>
+        public int StatVersion { get; private set; }
+
+        /// <summary>Drop every cache keyed on <see cref="StatVersion"/> (after changing State directly).</summary>
+        public void InvalidateStats() { StatVersion++; }
+
         public GameAction CurrentAction { get { return current; } }
         public bool IsIdle { get { return current == null; } }
 
@@ -190,6 +202,7 @@ namespace Lemrov
         {
             if (dt <= 0) return;
             if (!IsSimulating) State.PlayTimeSeconds += dt;
+            foremanJobsValid = false; // foremen's jobs are worked out again once per tick (State may have been edited)
 
             // When a queue step ends part-way through dt, the rest goes to the next step, so one
             // big tick (offline chunks) gives the same result as many small ones.
@@ -245,18 +258,27 @@ namespace Lemrov
         /// <summary>Unlock (and pay for) every achievement whose target is met. Checked once a second of game time.</summary>
         public void CheckAchievements()
         {
-            foreach (var a in Content.AchievementList)
+            var list = Content.AchievementList;
+            // Values many achievements share (total level, best mastery, kills) are read once per pass; the
+            // completion log is memoized (Completion.Of). Paying rewards changes none of them.
+            Achievements.BeginPass(State);
+            try
             {
-                if (State.Achievements.ContainsKey(a.Id) || a.Value(State) < a.Target) continue;
-                State.Achievements[a.Id] = Now();
-                if (a.RewardCoins > 0)
+                for (int i = 0; i < list.Count; i++)
                 {
-                    State.Bank.Add(ItemIds.Coins, a.RewardCoins);
-                    RaiseItemGained(ItemIds.Coins, a.RewardCoins);
-                    State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
+                    var a = list[i];
+                    if (State.Achievements.ContainsKey(a.Id) || a.Value(State) < a.Target) continue;
+                    State.Achievements[a.Id] = Now();
+                    if (a.RewardCoins > 0)
+                    {
+                        State.Bank.Add(ItemIds.Coins, a.RewardCoins);
+                        RaiseItemGained(ItemIds.Coins, a.RewardCoins);
+                        State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
+                    }
+                    if (AchievementUnlocked != null) AchievementUnlocked(a);
                 }
-                if (AchievementUnlocked != null) AchievementUnlocked(a);
             }
+            finally { Achievements.EndPass(); }
         }
 
         // ---------------- Daily tasks ----------------
@@ -303,12 +325,13 @@ namespace Lemrov
                 var skill = Content.Skill(a.SkillId);
                 current = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
             }
-            else if (a.Kind == ActionSave.KindCombat && Content.Monster(a.MonsterId) != null
-                && (!Content.IsQuestBoss(Content.Monster(a.MonsterId)) || Quests.BossQuest(Content, State, Content.Monster(a.MonsterId)) != null))
+            else
             {
-                current = new CombatAction(this, Content.Monster(a.MonsterId), a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer);
+                var m = a.Kind == ActionSave.KindCombat ? Content.Monster(a.MonsterId) : null;
+                if (m != null && (!Content.IsQuestBoss(m) || Quests.BossQuest(Content, State, m) != null))
+                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer);
+                else State.CurrentAction = null; // content changed or materials gone: go idle
             }
-            else State.CurrentAction = null; // content changed or materials gone: go idle
         }
 
         // ---------------- Rewards (used by actions) ----------------
@@ -327,24 +350,10 @@ namespace Lemrov
         {
             if (amount <= 0) return;
             amount *= PetXpMultiplier(skillId);
-            double outfit = Outfits.Bonus(Content, State, skillId);
-            if (outfit > 0)
-            {
-                State.Stats.Add(Stat.OutfitXp, amount * outfit); // the extra XP the outfit gave
-                amount *= 1 + outfit;
-            }
-            double jewel = Jewellery.Bonus(Content, State, skillId, JewelKind.Xp);
-            if (jewel > 0)
-            {
-                State.Stats.Add(Stat.JewelleryXp, amount * jewel); // the extra XP the pendant gave
-                amount *= 1 + jewel;
-            }
-            double totem = Totems.Bonus(Content, State, skillId);
-            if (totem > 0)
-            {
-                State.Stats.Add(Stat.TotemXp, amount * totem); // the extra XP the totem gave
-                amount *= 1 + totem;
-            }
+            // Each bonus counts the extra XP it gave (outfit, pendant, totem), in that order.
+            amount = XpBonus(amount, Outfits.Bonus(Content, State, skillId), Stat.OutfitXp);
+            amount = XpBonus(amount, Jewellery.Bonus(Content, State, skillId, JewelKind.Xp), Stat.JewelleryXp);
+            amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
             double mark = Reaper.XpMultiplier(Content, State, skillId);
             if (mark < 1)
             {
@@ -357,7 +366,17 @@ namespace Lemrov
             State.Stats.Add(Stat.SkillXp(skillId), amount);
             XpRates.Add(skillId, amount);
             int after = s.Level;
-            if (after > before && LevelUp != null) LevelUp(skillId, after);
+            if (after <= before) return;
+            InvalidateStats();
+            if (LevelUp != null) LevelUp(skillId, after);
+        }
+
+        /// <summary>XP after one bonus: counts the extra under <paramref name="stat"/>.</summary>
+        double XpBonus(double amount, double bonus, string stat)
+        {
+            if (bonus <= 0) return amount;
+            State.Stats.Add(stat, amount * bonus);
+            return amount * (1 + bonus);
         }
 
         public void AddMasteryXp(string skillId, string nodeId, double amount)
@@ -367,7 +386,9 @@ namespace Lemrov
             int before = s.MasteryLevel(nodeId);
             s.MasteryXp[nodeId] = s.GetMasteryXp(nodeId) + amount;
             int after = s.MasteryLevel(nodeId);
-            if (after > before && MasteryLevelUp != null) MasteryLevelUp(skillId, nodeId, after);
+            if (after <= before) return;
+            InvalidateStats();
+            if (MasteryLevelUp != null) MasteryLevelUp(skillId, nodeId, after);
         }
 
         /// <summary>Roll a drop list into the bank. multiplier doubles counts on a mastery proc.</summary>
@@ -378,16 +399,60 @@ namespace Lemrov
 
         void RollDrops(IList<Drop> drops, int multiplier, List<ItemStack> gained, IRng rng)
         {
-            for (int i = 0; i < drops.Count; i++)
-            {
-                var d = drops[i];
-                if (d.Chance < 1 && rng.NextDouble() >= d.Chance) continue;
-                long n = (long)rng.Range(d.Min, d.Max) * multiplier;
-                if (n <= 0) continue;
-                string id = d.OneOf != null ? d.OneOf[rng.Range(0, d.OneOf.Length - 1)] : d.ItemId;
-                GainItem(id, n);
-                if (gained != null) gained.Add(new ItemStack(id, n));
-            }
+            for (int i = 0; i < drops.Count; i++) RollDrop(drops[i], multiplier, gained, rng);
+        }
+
+        /// <summary>Roll one drop into the bank (as one entry of <see cref="RollDrops(IList{Drop}, int, List{ItemStack})"/>, same rolls).</summary>
+        void RollDrop(Drop d, int multiplier, List<ItemStack> gained, IRng rng)
+        {
+            if (d.Chance < 1 && rng.NextDouble() >= d.Chance) return;
+            long n = (long)rng.Range(d.Min, d.Max) * multiplier;
+            if (n <= 0) return;
+            string id = d.OneOf != null ? d.OneOf[rng.Range(0, d.OneOf.Length - 1)] : d.ItemId;
+            GainItem(id, n);
+            if (gained != null) gained.Add(new ItemStack(id, n));
+        }
+
+        /// <summary>A sure drop of <paramref name="count"/> (a proc's bird nest, junk, coins): what rolling a one-drop
+        /// list of it did, without building the list.</summary>
+        internal void GainDrop(string itemId, int count, List<ItemStack> gained, IRng rng)
+        {
+            RollDrop(new Drop(itemId, count, count), 1, gained, rng);
+        }
+
+        /// <summary>
+        /// Foraging: a pick may turn up junk instead of the plant (the chance fades out with mastery: no roll once gone).
+        /// True if it did; the junk is then in the bank and <paramref name="gained"/>.
+        /// </summary>
+        internal bool RollJunk(NodeDef node, int mastery, bool noJunk, List<ItemStack> gained, IRng rng)
+        {
+            var forage = node.Forage;
+            if (forage == null || forage.Clean(mastery) >= 1 || noJunk) return false;
+            if (rng.NextDouble() >= forage.Junk(mastery)) return false;
+            GainDrop(forage.JunkItemId, 1, gained, rng);
+            return true;
+        }
+
+        /// <summary>Count one completed action of a node: actions, the node's actions, a double, junk.</summary>
+        internal void CountAction(NodeDef node, bool doubled, bool junk)
+        {
+            var stats = State.Stats;
+            stats.Add(Stat.SkillActions(node.SkillId), 1);
+            stats.Add(Stat.NodeActions(node.Id), 1);
+            if (doubled) stats.Add(Stat.SkillDoubles(node.SkillId), 1);
+            if (junk) stats.Add(Stat.SkillJunk(node.SkillId), 1);
+        }
+
+        /// <summary>
+        /// The rare finds after one action or attack of <paramref name="seconds"/>: the skill's pet, then
+        /// <paramref name="alsoSkillId"/>'s pet if given (the Questing pet on quest work, Hitpoints' in a fight), then a
+        /// wish orb.
+        /// </summary>
+        internal void RollFinds(string skillId, string alsoSkillId, double seconds)
+        {
+            RollPet(skillId, seconds);
+            if (alsoSkillId != null) RollPet(alsoSkillId, seconds);
+            RollWishOrb(seconds);
         }
 
         // ---------------- Dev tools ----------------
@@ -419,6 +484,7 @@ namespace Lemrov
         /// <summary>Dev tool: every skill at Master rank (no workplace or fee).</summary>
         public void DevMasterAll()
         {
+            InvalidateStats();
             foreach (var sk in Content.SkillList)
                 if (sk.HasRanks && Ranks.Of(State, sk.Id) < sk.Ranks.Count - 1)
                 {
@@ -459,6 +525,7 @@ namespace Lemrov
         {
             var skill = Content.Skill(skillId);
             if (skill == null) return;
+            InvalidateStats();
             level = Math.Max(1, Math.Min(XpTable.MaxLevel, level));
             State.Skill(skillId).Xp = level <= 1 ? 0 : XpTable.XpForLevel(level);
             if (skill.HasRanks)
@@ -509,6 +576,7 @@ namespace Lemrov
                 FoundOffline = IsSimulating,
             };
             State.Stats.Add(Stat.PetsFound, 1);
+            InvalidateStats();
             if (PetFound != null) PetFound(pet);
             return pet;
         }
@@ -519,11 +587,16 @@ namespace Lemrov
         /// </summary>
         public ItemDef RollWishOrb(double actionSeconds)
         {
-            var missing = new List<ItemDef>();
-            foreach (var o in Content.WishOrbList) if (State.Bank.Count(o.Id) == 0) missing.Add(o);
-            if (missing.Count == 0) return null;
+            var orbs = Content.WishOrbList;
+            int missing = 0;
+            for (int i = 0; i < orbs.Count; i++) if (State.Bank.Count(orbs[i].Id) == 0) missing++;
+            if (missing == 0) return null;
             if (Rng.NextDouble() >= WishOrbChance(actionSeconds)) return null;
-            var orb = missing[Rng.Range(0, missing.Count - 1)];
+            // The k-th orb you don't hold, in list order (no list built: this runs every action).
+            int k = Rng.Range(0, missing - 1);
+            ItemDef orb = null;
+            for (int i = 0; i < orbs.Count; i++)
+                if (State.Bank.Count(orbs[i].Id) == 0 && k-- == 0) { orb = orbs[i]; break; }
             GainItem(orb.Id, 1);
             State.Stats.Add(Stat.WishOrbsFound, 1);
             if (WishOrbFound != null) WishOrbFound(orb);
@@ -549,7 +622,8 @@ namespace Lemrov
         {
             if (MonsterKilled != null) MonsterKilled(monsterId);
             QuestBossKilled(monsterId);
-            foreach (var a in Areas.Refresh(Content, State)) if (AreaOpened != null) AreaOpened(a);
+            var opened = Areas.RefreshOpened(Content, State);
+            if (opened != null) foreach (var a in opened) if (AreaOpened != null) AreaOpened(a);
             var q = State.QueueActive;
             CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
         }

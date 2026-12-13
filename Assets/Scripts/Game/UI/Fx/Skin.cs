@@ -15,7 +15,11 @@ namespace Lemrov.Unity.UI
         static readonly CosmeticSlot[] slots = (CosmeticSlot[])Enum.GetValues(typeof(CosmeticSlot));
         readonly VisualElement root;
         readonly Dictionary<CosmeticSlot, string> applied = new Dictionary<CosmeticSlot, string>();
-        readonly Dictionary<ThemePart, string> appliedColors = new Dictionary<ThemePart, string>();
+        // Per part (index in ThemeColors.Parts): the class on the root and the pick it was built from, so the
+        // class string is only built when the pick changes, not every frame.
+        readonly string[] appliedColors = new string[ThemeColors.Parts.Length];
+        readonly bool[] hasPick = new bool[ThemeColors.Parts.Length];
+        readonly ThemePick[] lastPick = new ThemePick[ThemeColors.Parts.Length];
 
         public Skin(VisualElement root) { this.root = root; }
 
@@ -32,16 +36,20 @@ namespace Lemrov.Unity.UI
                 if (id != null) root.AddToClassList(id);
                 applied[slot] = id;
             }
-            foreach (var part in ThemeColors.Parts)
+            for (int i = 0; i < ThemeColors.Parts.Length; i++)
             {
-                ThemePick pick;
-                string cls = game != null && game.ThemeColor(part, out pick) ? ThemeColors.ClassFor(part, pick) : null;
-                string old;
-                appliedColors.TryGetValue(part, out old);
+                var part = ThemeColors.Parts[i];
+                ThemePick pick = default(ThemePick);
+                bool has = game != null && game.ThemeColor(part, out pick);
+                if (has == hasPick[i] && (!has || pick.Equals(lastPick[i]))) continue;
+                hasPick[i] = has;
+                lastPick[i] = pick;
+                string cls = has ? ThemeColors.ClassFor(part, pick) : null;
+                string old = appliedColors[i];
                 if (old == cls) continue;
                 if (old != null) root.RemoveFromClassList(old);
                 if (cls != null) root.AddToClassList(cls);
-                appliedColors[part] = cls;
+                appliedColors[i] = cls;
             }
         }
     }

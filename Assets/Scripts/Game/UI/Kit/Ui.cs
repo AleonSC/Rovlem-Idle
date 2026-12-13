@@ -91,6 +91,61 @@ namespace Lemrov.Unity.UI
             if (b.text != text) b.text = text;
         }
 
+        /// <summary>A small count pip in the corner of a tab or chip ("3 new"): click-through, hidden until
+        /// <see cref="SetPip"/> gives it a count. <paramref name="cls"/> places and styles it.</summary>
+        public static Label Pip(VisualElement parent, string cls)
+        {
+            var l = Text("", cls);
+            l.pickingMode = PickingMode.Ignore;
+            Show(l, false);
+            parent.Add(l);
+            return l;
+        }
+
+        /// <summary>Shows a <see cref="Pip"/> as "n" + <paramref name="suffix"/>, hidden while n is 0.</summary>
+        public static void SetPip(Label pip, int n, string suffix = "")
+        {
+            Show(pip, n > 0);
+            if (n > 0) SetText(pip, n + suffix);
+        }
+
+        /// <summary>Marks "selected" on the children of a chip row whose userData equals <paramref name="value"/> and
+        /// clears it on the other chips (children without userData, such as a row's label, are left alone).</summary>
+        public static void MarkSelected(VisualElement row, object value)
+        {
+            foreach (var c in row.Children())
+                if (c.userData != null) c.EnableInClassList("selected", Equals(c.userData, value));
+        }
+
+        /// <summary>List.Sort isn't stable: this keeps the list's current order for ties, so rows don't jump around.</summary>
+        public static void StableSort<T>(List<T> list, Comparison<T> cmp)
+        {
+            int n = list.Count;
+            if (n < 2) return;
+            var a = list.ToArray();
+            var b = new T[n];
+            // Bottom-up merge sort: runs of 1, 2, 4... merged left run first on ties.
+            for (int width = 1; width < n; width *= 2)
+            {
+                for (int lo = 0; lo < n; lo += 2 * width)
+                {
+                    int mid = Math.Min(lo + width, n), hi = Math.Min(lo + 2 * width, n), i = lo, j = mid, k = lo;
+                    while (i < mid && j < hi) b[k++] = cmp(a[j], a[i]) < 0 ? a[j++] : a[i++];
+                    while (i < mid) b[k++] = a[i++];
+                    while (j < hi) b[k++] = a[j++];
+                }
+                var t = a; a = b; b = t;
+            }
+            for (int i = 0; i < n; i++) list[i] = a[i];
+        }
+
+        /// <summary>A Needs line's bank count, "(12)", marked <c>short</c> (red) while under <paramref name="need"/>.</summary>
+        public static void SetHave(Label have, long n, long need)
+        {
+            SetText(have, "(" + Lemrov.Util.Format.Compact(n) + ")");
+            have.EnableInClassList("short", n < need);
+        }
+
         /// <summary>"LV 5" tag for the top-left of a card's art: the default way to show a level requirement.
         /// Put it inside a positioned art box; a <c>.locked</c> card turns it red.</summary>
         public static Label LevelBadge(int level) { return Text("LV " + level, "level-badge"); }

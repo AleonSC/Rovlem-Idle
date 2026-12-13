@@ -84,7 +84,8 @@ namespace Lemrov.Unity.UI
             public VisualElement Root;
             public Label Sub;
         }
-        long levelsStamp, gearStamp;
+        long levelsStamp, gearStamp, combatSetStamp;
+        readonly Action<long> refreshCombatSet;
         int gearVersion = 1;
 
         /// <param name="openGear">Opens the Gear window at a slot (clicking a slot on the Equipment card).</param>
@@ -92,6 +93,7 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            refreshCombatSet = RefreshCombatSet;
             game.EquipmentChanged += OnGearChanged;
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
@@ -403,36 +405,37 @@ namespace Lemrov.Unity.UI
 
         void RefreshGear(long levels)
         {
-            if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(game.State)).Add(Spells.Casting(game.Content, game.State)).Add(Arrows.Firing(game.Content, game.State))
-                .Add((long)(CombatFormulas.AttackSeconds(game.Content, game.State) * 1000)).Add(Stances.Counter(game.Content, game.State))
-                .Add(Stances.MonsterSlow(game.Content, game.State)).Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active).Changed(ref gearStamp)) return;
             var c = game.Content;
             var st = game.State;
+            var lo = CombatLoadout.Of(c, st); // gear read once for every formula below
+            if (!AddPockets(new Stamp()).Add((long)gearVersion).Add(levels).Add(PlayerHealth.Max(st)).Add(lo.Spell).Add(lo.Arrow)
+                .Add((long)(CombatFormulas.AttackSeconds(c, st, lo) * 1000)).Add(lo.Stance)
+                .Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active).Changed(ref gearStamp)) return;
             bool better = gearDoll.Fill(game, null, "Click to change");
             equipBestBtn.EnableInClassList("btn-primary", better);
             equipBestBtn.EnableInClassList("btn-secondary", !better);
-            var t = Gear.Totals(c, st);
-            double swing = CombatFormulas.AttackSeconds(c, st);
+            var t = lo.Gear;
+            double swing = CombatFormulas.AttackSeconds(c, st, lo);
             bool worn = game.WornGearSet == GearSets.Combat;
-            Ui.SetText(gearTotals, GearSets.PresetName(game.GearSet(GearSets.Combat).Active) + (worn ? "" : " (put on when you fight)") + "  ·  Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
+            Ui.SetText(gearTotals, GearSets.PresetName(game.GearSet(GearSets.Combat).Active) + (worn ? "" : " (put on when you fight)") + "  ·  Max hit " + CombatFormulas.PlayerMaxHit(c, st, lo) + "  ·  every " + Format.Seconds(swing) + "  ·  accuracy +" + t.Accuracy + "  ·  defence +" + t.Defence);
             foreach (var kv in monsterTimers)
             {
                 // Time / xp per kill; a kill you can't make shows no time (the threat tag says Deadly).
-                double kill = CombatFormulas.SecondsPerKill(c, st, kv.Key);
+                double kill = CombatFormulas.SecondsPerKill(c, st, kv.Key, lo);
                 kv.Value.SetStats(double.IsInfinity(kill) ? 0 : Math.Round(kill, 1), CombatFormulas.XpPerKill(kv.Key), "per kill");
             }
             foreach (var o in oddsViews)
             {
                 var m = o.Monster;
-                double hit = CombatFormulas.PlayerHitChance(c, st, m), taken = CombatFormulas.MonsterHitChance(c, st, m);
+                double hit = CombatFormulas.PlayerHitChance(c, st, m, lo), taken = CombatFormulas.MonsterHitChance(c, st, m, lo);
                 Ui.SetText(o.YouHit, "Hit " + Format.Percent(hit));
                 o.YouBar.Set(hit);
-                Ui.SetText(o.YouSub, "every " + Format.Seconds(CombatFormulas.AttackSecondsVs(c, st, m)));
+                Ui.SetText(o.YouSub, "every " + Format.Seconds(CombatFormulas.AttackSecondsVs(c, st, m, lo)));
                 Ui.SetText(o.ItHit, "Hit " + Format.Percent(taken));
                 o.ItBar.Set(taken);
-                Ui.SetText(o.ItSub, "max " + CombatFormulas.MonsterMaxHit(c, st, m) + "  ·  every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(c, st, m)));
-                o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m));
-                var threat = CombatFormulas.ThreatOf(c, st, m);
+                Ui.SetText(o.ItSub, "max " + CombatFormulas.MonsterMaxHit(m, lo) + "  ·  every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo)));
+                o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m, lo));
+                var threat = CombatFormulas.ThreatOf(c, st, m, lo);
                 Ui.SetText(o.Threat, threat.ToString());
                 for (int i = 0; i < ThreatClasses.Length; i++) o.Threat.EnableInClassList(ThreatClasses[i], i == (int)threat);
                 var match = CombatFormulas.MatchupOf(st, m);
@@ -545,6 +548,18 @@ namespace Lemrov.Unity.UI
             if (!game.StartCombat(m.Id, out reason)) toasts.Show(reason, "toast-danger");
         }
 
+        /// <summary>What the combat set's parts (gear, odds, style, spells, arrows, stances) read, cheap to check every
+        /// frame: stats, levels, gear and talents, the set worn and picked, pockets, and the ammo the bank holds.</summary>
+        Stamp CombatSetInputs(long styleLevels, int hpl)
+        {
+            var st = game.State;
+            var s = AddPockets(new Stamp()).Add((long)game.StatVersion).Add((long)gearVersion).Add(styleLevels).Add((long)hpl)
+                .Add(game.WornGearSet).Add(game.GearSet(GearSets.Combat).Active);
+            foreach (var kv in spellCasts) foreach (var g in kv.Key.Glyphs) s = s.Add(st.Bank.Count(g.ItemId));
+            foreach (var kv in arrowCounts) s = s.Add(st.Bank.Count(kv.Key.Id));
+            return s;
+        }
+
         void RefreshCombatSet(long styleLevels)
         {
             var st = game.State;
@@ -588,8 +603,10 @@ namespace Lemrov.Unity.UI
                 parts.Add("Hitpoints " + hpl);
                 Ui.SetText(levels, string.Join("  ·  ", parts.ToArray()));
             }
-            // Everything below shows the combat set, even while another skill's gear is worn.
-            game.PreviewGearSet(GearSets.Combat, () => RefreshCombatSet(styleLevels));
+            // Everything below shows the combat set, even while another skill's gear is worn. Putting it on for a look is
+            // not free, so only when something it shows may have changed.
+            if (CombatSetInputs(styleLevels, hpl).Changed(ref combatSetStamp))
+                game.PreviewGearSet(GearSets.Combat, refreshCombatSet, styleLevels);
 
             var ca = game.CurrentAction as CombatAction;
             foodBox.Refresh();

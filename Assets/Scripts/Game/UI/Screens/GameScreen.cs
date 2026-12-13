@@ -83,9 +83,6 @@ namespace Lemrov.Unity.UI
         const string BankKey = "#bank";
         const string CombatKey = "#combat";
         const string ShopKey = "#shop";
-        const string ExchangeKey = "#exchange";
-        /// <summary>Exchange is hidden from the nav while it is reworked; its Core rules still run.</summary>
-        static readonly bool ShowExchange = false;
         const string PetsKey = "#pets";
         const string CompletionKey = "#completion";
         const string StatsKey = "#statistics";
@@ -422,6 +419,7 @@ namespace Lemrov.Unity.UI
             foodWindow = null;
             gearWindow = null;
             game = g;
+            shopNews = new ShopNews(g);
             freshUnlocks.Clear();
             shownCoins = -1;
             shownSaveError = null;
@@ -580,17 +578,9 @@ namespace Lemrov.Unity.UI
             Ui.SetText(coinText, portrait ? Format.Compact(show) : Format.Whole(show));
         }
 
-        int affordable, affordableFrame = -1;
-
-        /// <summary>Upgrades the player can buy right now (sidebar hint), counted twice a second.</summary>
-        int AffordableCount()
-        {
-            if (affordableFrame >= 0 && Time.frameCount - affordableFrame < 30) return affordable;
-            affordableFrame = Time.frameCount;
-            affordable = 0;
-            foreach (var u in game.Content.UpgradeList) if (game.IsNewInShop(u.Id)) affordable++;
-            return affordable;
-        }
+        /// <summary>Upgrades flagged NEW in the shop (the sidebar's "N new"), counted twice a second and shared with the shop.</summary>
+        ShopNews shopNews;
+        Throttle completionCheck;
 
         void ClickAction()
         {
@@ -706,7 +696,7 @@ namespace Lemrov.Unity.UI
                 else if (n.Key == BankKey) { int d = st.Bank.DistinctItems; if (n.Changed(d)) n.SetLevel(d.ToString()); }
                 else if (n.Key == ShopKey)
                 {
-                    int a = AffordableCount();
+                    int a = shopNews.Total;
                     if (n.Changed(a))
                     {
                         n.SetLevel(a > 0 ? a + " new" : "");
@@ -722,7 +712,7 @@ namespace Lemrov.Unity.UI
                     if (n.Changed(waiting)) n.SetLevel(waiting < 0 ? "running" : waiting > 0 ? waiting + " waiting" : "");
                 }
                 else if (n.Key == PetsKey) { int p = st.Pets.Count; if (n.Changed(p)) n.SetLevel(p + "/" + game.Content.PetList.Count); }
-                else if (n.Key == CompletionKey && Time.frameCount % 30 == 0)
+                else if (n.Key == CompletionKey && completionCheck.Due(0.5f))
                 {
                     var f = Completion.Of(game.Content, st).Overall.Fraction;
                     if (n.Changed((long)(f * 100))) n.SetLevel(Format.PercentDone(f));

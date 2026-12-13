@@ -144,7 +144,7 @@ namespace Lemrov.Unity.UI
             if (addTabBtn.enabledSelf && Inside(addTabBtn, x, y)) return addTabBtn;
             if (!Inside(scroll, x, y)) return null;
             if (sheetCover > 0 && Inside(detail, x, y)) return null; // tiles under the portrait item sheet
-            foreach (var t in order) if (t != dragSource && Inside(t, x, y)) return t;
+            foreach (var t in ShownTiles) if (t != dragSource && Inside(t, x, y)) return t;
             return null;
         }
 

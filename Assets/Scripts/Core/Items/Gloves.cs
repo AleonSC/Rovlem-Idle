@@ -84,11 +84,21 @@ namespace Lemrov
         public static string CookedOf(GameContent c, string rawId)
         {
             var cooking = c.Skill("cooking");
-            if (cooking == null) return null;
-            foreach (var n in cooking.Nodes)
-                if (n.Inputs.Count == 1 && n.Inputs[0].ItemId == rawId && n.Inputs[0].Count == 1 && n.Outputs.Count > 0 && n.Outputs[0].Chance >= 1)
-                    return n.Outputs[0].ItemId;
-            return null;
+            if (cooking == null || rawId == null) return null;
+            // raw -> cooked for every one-to-one recipe, worked out once (again if Cooking gains a node); the first
+            // recipe for a raw item wins, as a scan in node order would find it.
+            if (c.CookedByRawFor != cooking.Nodes.Count)
+            {
+                var map = new Dictionary<string, string>();
+                foreach (var n in cooking.Nodes)
+                    if (n.Inputs.Count == 1 && n.Inputs[0].Count == 1 && n.Outputs.Count > 0 && n.Outputs[0].Chance >= 1
+                        && n.Inputs[0].ItemId != null && !map.ContainsKey(n.Inputs[0].ItemId))
+                        map[n.Inputs[0].ItemId] = n.Outputs[0].ItemId;
+                c.CookedByRaw = map;
+                c.CookedByRawFor = cooking.Nodes.Count;
+            }
+            string cooked;
+            return c.CookedByRaw.TryGetValue(rawId, out cooked) ? cooked : null;
         }
 
         /// <summary>A node's outputs with every raw fish swapped for its cooked fish (Cooked perk).</summary>

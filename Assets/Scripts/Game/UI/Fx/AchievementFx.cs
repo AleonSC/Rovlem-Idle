@@ -59,7 +59,7 @@ namespace Lemrov.Unity.UI
             plaque.Add(stampBox);
             Root.Add(plaque);
 
-            flyer = Ui.Div("ach-flyer");
+            flyer = Motion.Dynamic(Ui.Div("ach-flyer"));
             Root.Add(flyer);
             SetAll(e => e.pickingMode = PickingMode.Ignore, Root);
             Hide();
@@ -132,8 +132,8 @@ namespace Lemrov.Unity.UI
             float t = Time.unscaledTime - start;
 
             // Slide up, out again while the icon flies.
-            float y = 160f * (1f - EaseOut(Clamp01(t / SlideIn)));
-            float leave = Clamp01((t - FlyAt) / 0.4f);
+            float y = 160f * (1f - Motion.EaseOut(Mathf.Clamp01(t / SlideIn)));
+            float leave = Mathf.Clamp01((t - FlyAt) / 0.4f);
             y += 160f * leave * leave;
             float shake = 0;
             float st = t - (StampAt + StampLength);
@@ -141,27 +141,22 @@ namespace Lemrov.Unity.UI
             plaque.style.translate = new Translate(shake, y);
             plaque.style.opacity = 1f - leave;
 
-            float sh = Clamp01((t - ShineAt) / ShineLength);
+            float sh = Mathf.Clamp01((t - ShineAt) / ShineLength);
             shine.style.translate = new Translate(-90f + sh * (plaque.layout.width + 180f), 0);
 
-            float sk = Clamp01((t - StampAt) / StampLength);
+            float sk = Mathf.Clamp01((t - StampAt) / StampLength);
             stamp.style.opacity = sk;
             stamp.style.scale = new Scale(Vector2.one * (2.4f - 1.4f * sk));
 
-            reward.style.opacity = Clamp01((t - RewardAt) / 0.25f);
+            reward.style.opacity = Mathf.Clamp01((t - RewardAt) / 0.25f);
 
             if (t >= FlyAt && !flying) StartFly();
             if (flying)
             {
-                float k = Clamp01((t - FlyAt) / FlyLength);
-                float e = EaseInOut(k);
-                // Quadratic curve, bowed upwards.
-                var mid = new Vector2((flyFrom.x + flyTo.x) * 0.5f, Mathf.Min(flyFrom.y, flyTo.y) - 120f);
-                float u = 1 - e;
-                float x = u * u * flyFrom.x + 2 * u * e * mid.x + e * e * flyTo.x;
-                float yy = u * u * flyFrom.y + 2 * u * e * mid.y + e * e * flyTo.y;
-                flyer.style.left = x;
-                flyer.style.top = yy;
+                float k = Mathf.Clamp01((t - FlyAt) / FlyLength);
+                float e = Motion.EaseInOut(k);
+                var at = Motion.Arc(flyFrom, flyTo, 120f, e); // bowed upwards
+                Motion.Move(flyer, at.x, at.y);
                 flyer.style.scale = new Scale(Vector2.one * (1f - 0.6f * e));
                 if (k >= 1f && !flashed)
                 {
@@ -190,13 +185,8 @@ namespace Lemrov.Unity.UI
             }
             else flyTo = new Vector2(flyFrom.x, -80f); // no sidebar item to land in: fly off the top
             icon.style.opacity = 0;
-            flyer.style.left = flyFrom.x;
-            flyer.style.top = flyFrom.y;
+            Motion.Move(flyer, flyFrom.x, flyFrom.y);
             Ui.Show(flyer, true);
         }
-
-        static float Clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-        static float EaseOut(float k) { return 1 - (1 - k) * (1 - k) * (1 - k); }
-        static float EaseInOut(float k) { return k * k * (3 - 2 * k); }
     }
 }

@@ -31,10 +31,13 @@ namespace Lemrov
         }
 
         /// <summary>The spell your next attack casts: picked, the Magic style is on, and the bank holds its glyphs. Else null.</summary>
-        public static SpellDef Casting(GameContent c, GameState s)
+        public static SpellDef Casting(GameContent c, GameState s) { return Casting(c, s, CombatStyle.Of(c, s)); }
+
+        /// <summary>As <see cref="Casting(GameContent, GameState)"/>, with the style in use already known.</summary>
+        internal static SpellDef Casting(GameContent c, GameState s, string style)
         {
             var sp = Picked(c, s);
-            if (sp == null || CombatStyle.Of(c, s) != SkillIds.Magic || !s.Bank.HasAll(sp.Glyphs)) return null;
+            if (sp == null || style != SkillIds.Magic || !s.Bank.HasAll(sp.Glyphs)) return null;
             return sp;
         }
 

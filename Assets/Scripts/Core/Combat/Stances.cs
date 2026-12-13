@@ -29,7 +29,8 @@ namespace Lemrov
     /// </summary>
     public static class Stances
     {
-        public static readonly IList<StanceDef> All = new List<StanceDef>
+        /// <summary>Every stance, in display order. Don't change it.</summary>
+        public static readonly StanceDef[] All =
         {
             new StanceDef { Id = "fast", Style = SkillIds.Melee, Name = "Faster", Speed = 0.8, Damage = 0.8,
                 Description = "Attack 20% faster for 20% less damage" },
@@ -43,11 +44,11 @@ namespace Lemrov
                 Description = "Shoot 25% slower for 25% more damage" },
             new StanceDef { Id = "sniper", Style = SkillIds.Ranged, Name = "Sniper shot", Speed = 1.15, MonsterSlow = 1.3,
                 Description = "Enemies attack 30% slower; you shoot 15% slower" },
-        }.AsReadOnly();
+        };
 
         public static StanceDef Get(string id)
         {
-            foreach (var s in All) if (s.Id == id) return s;
+            for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
             return null;
         }
 
@@ -55,7 +56,7 @@ namespace Lemrov
         public static List<StanceDef> For(string style)
         {
             var list = new List<StanceDef>();
-            foreach (var s in All) if (s.Style == style) list.Add(s);
+            for (int i = 0; i < All.Length; i++) if (All[i].Style == style) list.Add(All[i]);
             return list;
         }
 
@@ -71,10 +72,17 @@ namespace Lemrov
         /// <summary>The stance in use: the one picked for the style you fight with, or null.</summary>
         public static StanceDef Active(GameContent c, GameState s) { return Picked(s, CombatStyle.Of(c, s)); }
 
-        public static double Speed(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.Speed : 1; }
-        public static double Damage(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.Damage : 1; }
-        public static double Evasion(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.Evasion : 0; }
-        public static double MonsterSlow(GameContent c, GameState s) { var a = Active(c, s); return a != null ? a.MonsterSlow : 1; }
-        public static bool Counter(GameContent c, GameState s) { var a = Active(c, s); return a != null && a.Counter; }
+        // The stance's effects, or what plain attacks get with none (null).
+        internal static double SpeedOf(StanceDef a) { return a != null ? a.Speed : 1; }
+        internal static double DamageOf(StanceDef a) { return a != null ? a.Damage : 1; }
+        internal static double EvasionOf(StanceDef a) { return a != null ? a.Evasion : 0; }
+        internal static double MonsterSlowOf(StanceDef a) { return a != null ? a.MonsterSlow : 1; }
+        internal static bool CounterOf(StanceDef a) { return a != null && a.Counter; }
+
+        public static double Speed(GameContent c, GameState s) { return SpeedOf(Active(c, s)); }
+        public static double Damage(GameContent c, GameState s) { return DamageOf(Active(c, s)); }
+        public static double Evasion(GameContent c, GameState s) { return EvasionOf(Active(c, s)); }
+        public static double MonsterSlow(GameContent c, GameState s) { return MonsterSlowOf(Active(c, s)); }
+        public static bool Counter(GameContent c, GameState s) { return CounterOf(Active(c, s)); }
     }
 }

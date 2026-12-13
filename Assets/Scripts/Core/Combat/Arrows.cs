@@ -46,14 +46,16 @@ namespace Lemrov
     public static class Ammo
     {
         /// <summary>Null if your style can attack now, else why not ("Out of arrows: ...").</summary>
-        public static string Problem(GameContent c, GameState s)
+        public static string Problem(GameContent c, GameState s) { return Problem(c, s, CombatStyle.Of(c, s)); }
+
+        /// <summary>As <see cref="Problem(GameContent, GameState)"/>, with the style in use already known.</summary>
+        internal static string Problem(GameContent c, GameState s, string style)
         {
-            string style = CombatStyle.Of(c, s);
             if (style == SkillIds.Ranged)
-                return Arrows.Firing(c, s) == null ? "Out of arrows: fletch some in Fletching" : null;
+                return Arrows.Best(c, s) == null ? "Out of arrows: fletch some in Fletching" : null;
             if (style == SkillIds.Magic)
             {
-                if (Spells.Casting(c, s) != null) return null;
+                if (Spells.Casting(c, s, style) != null) return null;
                 var sp = Spells.Picked(c, s);
                 return sp == null ? "Magic needs a spell and its glyphs: make glyphs in Inscription, then pick a spell in Combat"
                     : "Out of glyphs for " + sp.Name + " (" + Spells.Cost(c, sp) + " per cast)";

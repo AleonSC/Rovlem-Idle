@@ -68,13 +68,17 @@ namespace Lemrov
             {
                 reason = null;
                 State.Foremen.Remove(skillId);
+                InvalidateStats();
                 return true;
             }
             reason = CanAssignForeman(skillId, nodeId);
             if (reason != null) return false;
             ForemanState f;
             if (!State.Foremen.TryGetValue(skillId, out f) || f.NodeId != nodeId)
+            {
                 State.Foremen[skillId] = new ForemanState { NodeId = nodeId };
+                InvalidateStats();
+            }
             return true;
         }
 
@@ -83,7 +87,7 @@ namespace Lemrov
         {
             if (!HasForeman(skillId)) return null;
             var node = ForemanNode(skillId);
-            return ForemanCanWork(node) && Ranks.NodeLock(Content, State, node) == null ? node : null;
+            return ForemanCanWork(node) && Ranks.NodeOpen(Content, State, node) ? node : null;
         }
 
         /// <summary>The skill being trained right now, or null (idle, combat).</summary>
@@ -120,7 +124,8 @@ namespace Lemrov
         {
             if (!ForemanWorking(skillId)) return 0;
             double trip = ForemanSeconds(ForemanNode(skillId));
-            return trip <= 0 ? 0 : Math.Min(1, State.Foremen[skillId].Timer / trip);
+            ForemanState f;
+            return trip <= 0 || !State.Foremen.TryGetValue(skillId, out f) ? 0 : Math.Min(1, f.Timer / trip);
         }
 
         /// <summary>"Gathering at Oak Tree", "Resting while you train Woodcutting", ... for the shop and wiki.</summary>
@@ -143,23 +148,57 @@ namespace Lemrov
         void TickForemen(double dt, string busySkill)
         {
             if (dt <= 0 || State.Foremen.Count == 0) return;
-            foreach (var skill in Content.SkillList)
+            var jobs = ForemanJobs();
+            for (int i = 0; i < jobs.Count; i++)
             {
-                if (skill.Id == busySkill || !State.Foremen.ContainsKey(skill.Id)) continue;
-                var node = ForemanJob(skill.Id);
-                if (node == null) continue;
-                var f = State.Foremen[skill.Id];
+                var job = jobs[i];
+                if (job.SkillId == busySkill) continue;
                 double rest = dt;
-                double overtime = State.OvertimeLeft(skill.Id);
-                if (overtime > 0 && Boosts(skill.Id).Hired > 0)
+                double overtime = State.OvertimeLeft(job.SkillId);
+                if (overtime > 0 && job.Hired > 0)
                 {
                     double first = Math.Min(rest, overtime / GameRules.ForemanRate);
-                    RunForeman(node, f, first);
-                    SpendOvertime(skill.Id, first * GameRules.ForemanRate);
+                    RunForeman(job.Node, job.State, first);
+                    SpendOvertime(job.SkillId, first * GameRules.ForemanRate);
                     rest -= first;
                 }
-                if (rest > 0) RunForeman(node, f, rest);
+                if (rest > 0) RunForeman(job.Node, job.State, rest);
             }
+        }
+
+        /// <summary>A foreman with work: their skill, node, saved timer and the skill's hired workers (overtime needs one).</summary>
+        struct ForemanJobInfo
+        {
+            public string SkillId;
+            public NodeDef Node;
+            public ForemanState State;
+            public int Hired;
+        }
+
+        /// <summary>Every foreman with a job, in skill order (the order they work in). Built once per Tick and again
+        /// whenever <see cref="StatVersion"/> moves (a level, rank, upgrade or assignment can change a job), instead of
+        /// asking each foreman for their job at every step of a tick.</summary>
+        readonly List<ForemanJobInfo> foremanJobs = new List<ForemanJobInfo>();
+        int foremanJobsVersion;
+        bool foremanJobsValid;
+
+        List<ForemanJobInfo> ForemanJobs()
+        {
+            if (foremanJobsValid && foremanJobsVersion == StatVersion) return foremanJobs;
+            foremanJobs.Clear();
+            var skills = Content.SkillList;
+            for (int i = 0; i < skills.Count; i++)
+            {
+                var id = skills[i].Id;
+                ForemanState f;
+                if (!State.Foremen.TryGetValue(id, out f)) continue;
+                var node = ForemanJob(id);
+                if (node == null) continue;
+                foremanJobs.Add(new ForemanJobInfo { SkillId = id, Node = node, State = f, Hired = Boosts(id).Hired });
+            }
+            foremanJobsVersion = StatVersion;
+            foremanJobsValid = true;
+            return foremanJobs;
         }
 
         /// <summary>A trip this close to done counts as done, so a tick cut exactly at the trip (with rounding) lands it.</summary>
@@ -173,16 +212,16 @@ namespace Lemrov
         {
             double best = double.MaxValue;
             if (State.Foremen.Count == 0) return best;
-            foreach (var kv in State.Foremen)
+            var jobs = ForemanJobs();
+            for (int i = 0; i < jobs.Count; i++)
             {
-                if (kv.Key == busySkill) continue;
-                var node = ForemanJob(kv.Key);
-                if (node == null) continue;
-                double trip = ForemanSeconds(node);
+                var job = jobs[i];
+                if (job.SkillId == busySkill) continue;
+                double trip = ForemanSeconds(job.Node);
                 if (trip <= 0) continue;
-                best = Math.Min(best, Math.Max(TripSlack, trip - kv.Value.Timer));
-                double overtime = State.OvertimeLeft(kv.Key);
-                if (overtime > 0 && Boosts(kv.Key).Hired > 0) best = Math.Min(best, Math.Max(TripSlack, overtime / GameRules.ForemanRate));
+                best = Math.Min(best, Math.Max(TripSlack, trip - job.State.Timer));
+                double overtime = State.OvertimeLeft(job.SkillId);
+                if (overtime > 0 && job.Hired > 0) best = Math.Min(best, Math.Max(TripSlack, overtime / GameRules.ForemanRate));
             }
             return best;
         }
@@ -204,10 +243,8 @@ namespace Lemrov
         {
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id };
             int mastery = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            var forage = node.Forage;
-            if (forage != null && forage.Clean(mastery) < 1) info.Junk = ForemanRng.NextDouble() < forage.Junk(mastery);
-            if (info.Junk) RollDrops(new[] { new Drop(forage.JunkItemId) }, 1, info.Gained, ForemanRng);
-            else
+            info.Junk = RollJunk(node, mastery, false, info.Gained, ForemanRng);
+            if (!info.Junk)
             {
                 info.Doubled = ForemanRng.NextDouble() < DoubleChance(node);
                 RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained, ForemanRng);
