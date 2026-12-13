@@ -48,7 +48,7 @@ namespace Lemrov.Unity.UI
                 var chip = Ui.Div("chip");
                 chip.Add(Ui.Text(c, "chip-label"));
                 chip.userData = c;
-                chip.RegisterCallback<ClickEvent>(e => { category = cat; builtStamp = 0; nextBuild = 0; MarkChips(); });
+                Ui.OnClick(chip, e => { category = cat; builtStamp = 0; nextBuild = 0; MarkChips(); });
                 chips.Add(chip);
             }
             Root.Add(chips);

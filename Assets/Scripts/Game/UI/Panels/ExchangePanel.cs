@@ -101,7 +101,7 @@ namespace Lemrov.Unity.UI
             actions.Add(buyRow);
             r.Root.Add(actions);
 
-            r.Root.RegisterCallback<ClickEvent>(e => Select(itemId));
+            Ui.OnClick(r.Root, e => Select(itemId));
             rows.Add(r);
             return r.Root;
         }

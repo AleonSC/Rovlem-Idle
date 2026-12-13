@@ -70,7 +70,7 @@ namespace Lemrov.Unity.UI
             var mute = Ui.Div("set-mute");
             mute.Add(Ui.Text("Mute", "set-mute-label"));
             mute.Add(Pill(() => Settings.Muted));
-            mute.RegisterCallback<ClickEvent>(e => { Settings.Muted = !Settings.Muted; refreshAll(); });
+            Ui.OnClick(mute, e => { Settings.Muted = !Settings.Muted; refreshAll(); });
             soundHead.Add(mute);
             scroll.Add(soundHead);
             var sound = Ui.Div("card", "set-card");
@@ -181,7 +181,7 @@ namespace Lemrov.Unity.UI
             row.Add(Pill(get));
             item.Add(row);
             item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
-            row.RegisterCallback<ClickEvent>(e => { set(!get()); OpenHint(item); refreshAll(); }); // the whole row toggles (easy to tap)
+            Ui.OnClick(row, e => { set(!get()); OpenHint(item); refreshAll(); }); // the whole row toggles (easy to tap)
             card.Add(item);
             return item;
         }
@@ -228,7 +228,7 @@ namespace Lemrov.Unity.UI
         {
             Label m;
             var row = LinkRow(label, meta, out m);
-            row.RegisterCallback<ClickEvent>(e => onClick());
+            Ui.OnClick(row, e => onClick());
             card.Add(row);
             return row;
         }
@@ -251,7 +251,7 @@ namespace Lemrov.Unity.UI
             var item = Ui.Div("set-item", "set-fold");
             var row = LinkRow(label, meta, out metaLabel);
             var body = Ui.Div("set-body");
-            row.RegisterCallback<ClickEvent>(e => item.ToggleInClassList("open"));
+            Ui.OnClick(row, e => item.ToggleInClassList("open"));
             item.Add(row);
             item.Add(body);
             card.Add(item);
@@ -278,7 +278,7 @@ namespace Lemrov.Unity.UI
                 int n = i + 1;
                 var seg = Ui.Div("volume-seg");
                 seg.AddToClassList("volume-seg-" + i);
-                seg.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(seg, e =>
                 {
                     int lit = (int)Math.Round(get() * Segments);
                     set(n == 1 && lit == 1 ? 0f : n / (float)Segments);

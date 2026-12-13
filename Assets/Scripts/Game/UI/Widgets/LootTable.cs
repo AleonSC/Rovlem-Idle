@@ -38,7 +38,7 @@ namespace Lemrov.Unity.UI
             box.Add(list);
 
             box.EnableInClassList("open", open.Contains(key));
-            head.RegisterCallback<ClickEvent>(e =>
+            Ui.OnClick(head, e =>
             {
                 e.StopPropagation(); // a click on the header shouldn't start/stop the card's action
                 bool isOpen = !open.Remove(key);

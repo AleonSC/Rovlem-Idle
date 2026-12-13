@@ -121,7 +121,7 @@ namespace Lemrov.Unity.UI
                 row.Add(col);
                 row.Add(Ui.Text(e.Kind.ToString().ToUpperInvariant(), "wiki-kind"));
                 row.userData = e;
-                row.RegisterCallback<ClickEvent>(ev => Show(entry, true));
+                Ui.OnClick(row, ev => Show(entry, true));
                 results.Add(row);
             }
             // Typing a name shows its page straight away.
@@ -217,7 +217,7 @@ namespace Lemrov.Unity.UI
                     {
                         row.AddToClassList("wiki-link");
                         row.Add(Icon(l.Link, Art.Px1));
-                        row.RegisterCallback<ClickEvent>(ev => Show(line.Link, true));
+                        Ui.OnClick(row, ev => Show(line.Link, true));
                     }
                     else row.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
                     row.Add(Ui.Text(l.Label, "wiki-label"));
@@ -264,7 +264,7 @@ namespace Lemrov.Unity.UI
                 var link = ch.Link;
                 chip.AddToClassList("wiki-chip-link");
                 chip.Add(Ui.Text("›", "wiki-chevron"));
-                chip.RegisterCallback<ClickEvent>(ev => Show(link, true));
+                Ui.OnClick(chip, ev => Show(link, true));
             }
             return chip;
         }

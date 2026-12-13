@@ -18,7 +18,7 @@ namespace Lemrov.Unity.UI
         {
             e.AddToClassList("wiki-name");
             if (card) HoverCard.Attach(e, kind, id);
-            e.RegisterCallback<ClickEvent>(ev =>
+            Ui.OnClick(e, ev =>
             {
                 ev.StopPropagation();
                 if (alsoDo != null) alsoDo();

@@ -80,11 +80,11 @@ namespace Lemrov.Unity.UI
             root.RegisterCallback<PointerOverEvent>(e =>
             {
                 if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) return; // a tap already clicks
-                var over = Clickable(e.target as VisualElement);
+                var over = Hoverable(e.target as VisualElement);
                 if (over == hovered) return; // moving between a button's children
                 hovered = over;
                 if (over != null && over.enabledInHierarchy && AudioManager.Instance != null)
-                    AudioManager.Instance.Play("hover", 0.5f, 0.04f);
+                    AudioManager.Instance.Play("hover", 0.35f, 0.04f);
             }, TrickleDown.TrickleDown);
 
             transitions = new Transitions(Runner);
@@ -99,6 +99,14 @@ namespace Lemrov.Unity.UI
         VisualElement hovered;
 
         /// <summary>The clickable element (button, chip, switch, settings row) at or above <paramref name="ve"/>, or null.</summary>
+        /// <summary>Like <see cref="Clickable"/>, but also anything wired with <see cref="Ui.OnClick"/> (nav tabs, cards, chips...).</summary>
+        static VisualElement Hoverable(VisualElement ve)
+        {
+            for (; ve != null; ve = ve.parent)
+                if (ve.ClassListContains("clickable") || Clickable(ve) == ve) return ve;
+            return null;
+        }
+
         static VisualElement Clickable(VisualElement ve)
         {
             for (; ve != null; ve = ve.parent)

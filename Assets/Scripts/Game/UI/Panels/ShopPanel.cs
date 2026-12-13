@@ -132,7 +132,7 @@ namespace Lemrov.Unity.UI
                 chip.Add(Ui.Text(game.Content.Skill(sid).Name, "chip-label"));
                 chip.userData = sid;
                 chipNew[sid] = NewCount(chip);
-                chip.RegisterCallback<ClickEvent>(e => SelectSkill(sid));
+                Ui.OnClick(chip, e => SelectSkill(sid));
                 skillChips.Add(chip);
             }
             // One sideways-scrolling row in both layouts, so the chips never wrap and push the strips down.

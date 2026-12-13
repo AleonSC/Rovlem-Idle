@@ -84,8 +84,8 @@ namespace Lemrov.Unity.UI
             chevronEndIcon = Ui.Div("chevron-icon");
             chevronStart.Add(chevronStartIcon);
             chevronEnd.Add(chevronEndIcon);
-            chevronStart.RegisterCallback<ClickEvent>(e => { ScrollBy(-Step); e.StopPropagation(); });
-            chevronEnd.RegisterCallback<ClickEvent>(e => { ScrollBy(Step); e.StopPropagation(); });
+            Ui.OnClick(chevronStart, e => { ScrollBy(-Step); e.StopPropagation(); });
+            Ui.OnClick(chevronEnd, e => { ScrollBy(Step); e.StopPropagation(); });
             hierarchy.Add(chevronStart);
             hierarchy.Add(chevronEnd);
 

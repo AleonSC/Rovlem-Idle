@@ -102,7 +102,7 @@ namespace Lemrov.Unity.UI
                 var chip = Ui.Div("chip", "gear-set-chip");
                 chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(game.Content, k), "chip-icon"));
                 chip.Add(Ui.Text(GearSets.Name(game.Content, k), "chip-label"));
-                chip.RegisterCallback<ClickEvent>(e => { if (!setScroll.Dragged) { viewKey = k == game.WornGearSet ? null : k; Rebuild(); } });
+                Ui.OnClick(chip, e => { if (!setScroll.Dragged) { viewKey = k == game.WornGearSet ? null : k; Rebuild(); } });
                 setChips[k] = chip;
                 setRow.Add(chip);
             }

@@ -123,7 +123,7 @@ namespace Lemrov.Unity.UI
             top.Add(topIconsLeft);
 
             actionBox = Ui.Div("action-box");
-            actionBox.RegisterCallback<ClickEvent>(e => ClickAction());
+            Ui.OnClick(actionBox, e => ClickAction());
             actionIcon = Art.Slot(Art.Px1, "action-icon");
             HoverCard.Attach(actionIcon, () =>
             {
@@ -163,7 +163,7 @@ namespace Lemrov.Unity.UI
                 var text = Ui.Text("", "totem-text");
                 chip.Add(text);
                 var slot = Totems.PocketSlots[pocket];
-                chip.RegisterCallback<ClickEvent>(e => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(slot); });
+                Ui.OnClick(chip, e => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Pick(slot); });
                 totemChips[pocket] = chip;
                 totemTexts[pocket] = text;
                 totemIcons[pocket] = icon;
@@ -195,7 +195,7 @@ namespace Lemrov.Unity.UI
             panelIcons[StatsKey].AddToClassList("stats-btn");
             var searchButton = Ui.Div("top-icon", "search-btn");
             searchButton.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search the wiki", "top-icon-sprite"));
-            searchButton.RegisterCallback<ClickEvent>(e =>
+            Ui.OnClick(searchButton, e =>
             {
                 if (game == null) return;
                 menuWindow.Close();
@@ -212,7 +212,7 @@ namespace Lemrov.Unity.UI
             menuBadge.pickingMode = PickingMode.Ignore;
             Ui.Show(menuBadge, false);
             menuButton.Add(menuBadge);
-            menuButton.RegisterCallback<ClickEvent>(e => OpenOnly(menuWindow));
+            Ui.OnClick(menuButton, e => OpenOnly(menuWindow));
             top.Add(menuButton);
 
             // Wiki search (landscape; portrait hides it for the search button): typing here opens the wiki with the same query.
@@ -321,7 +321,7 @@ namespace Lemrov.Unity.UI
             Art.Set(caret, Art.Load("Ui", "chevron_down"));
             head.Add(caret);
             HoverCard.Hint(head, "Profile menu");
-            head.RegisterCallback<ClickEvent>(e => box.EnableInClassList("open", !box.ClassListContains("open")));
+            Ui.OnClick(head, e => box.EnableInClassList("open", !box.ClassListContains("open")));
             box.Add(head);
 
             var menu = Ui.Div("profile-menu");
@@ -356,7 +356,7 @@ namespace Lemrov.Unity.UI
             b.Add(Art.Sprite(icon, Art.Px1, title, "top-icon-sprite"));
             b.Add(Ui.Text(title, "top-icon-label")); // only in the portrait menu, where there's no hover
             HoverCard.Hint(b, title);
-            b.RegisterCallback<ClickEvent>(e => onClick());
+            Ui.OnClick(b, e => onClick());
             row.Add(b);
             return b;
         }

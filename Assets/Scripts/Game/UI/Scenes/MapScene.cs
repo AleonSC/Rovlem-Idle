@@ -75,7 +75,7 @@ namespace Lemrov.Unity.UI
                 el.style.width = Length.Percent(100f / WorldMap.Cols);
                 el.style.height = Length.Percent(100f / WorldMap.Rows);
                 int tile = t;
-                el.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); Pick(tile, true); });
+                Ui.OnClick(el, e => { e.StopPropagation(); Pick(tile, true); });
                 HoverCard.Hint(el, "");
                 if (WorldMap.Chartable(t))
                 {

@@ -76,7 +76,7 @@ namespace Lemrov.Unity.UI
                 var status = Ui.Text("", "dim", "small");
                 rc.Add(status);
                 row.Add(rc);
-                row.RegisterCallback<ClickEvent>(e => { picked = quest; detailStamp = 0; listStamp = 0; });
+                Ui.OnClick(row, e => { picked = quest; detailStamp = 0; listStamp = 0; });
                 rows[q] = row;
                 rowStatus[q] = status;
                 list.Add(row);

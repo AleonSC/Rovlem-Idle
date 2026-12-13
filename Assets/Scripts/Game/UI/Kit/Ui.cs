@@ -52,6 +52,14 @@ namespace Lemrov.Unity.UI
             return l;
         }
 
+        /// <summary>Make a non-button element clickable: registers the click and marks it <c>clickable</c>, so the
+        /// pointer gets the hover tick like a button does. Use this instead of a bare ClickEvent callback.</summary>
+        public static void OnClick(VisualElement e, EventCallback<ClickEvent> onClick)
+        {
+            e.AddToClassList("clickable");
+            e.RegisterCallback(onClick);
+        }
+
         public static Button Btn(string text, Action onClick, params string[] classes)
         {
             var b = new Button(onClick) { text = text };
@@ -171,7 +179,7 @@ namespace Lemrov.Unity.UI
         public static void Fold(VisualElement box, VisualElement head, string key, bool defaultOpen = false)
         {
             box.EnableInClassList("open", Settings.IsOpen(key, defaultOpen));
-            head.RegisterCallback<ClickEvent>(e =>
+            Ui.OnClick(head, e =>
             {
                 bool open = !box.ClassListContains("open");
                 box.EnableInClassList("open", open);

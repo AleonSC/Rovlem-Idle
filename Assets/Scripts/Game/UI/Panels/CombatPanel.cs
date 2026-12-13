@@ -140,7 +140,7 @@ namespace Lemrov.Unity.UI
                 chip.Add(label);
                 var pts = Ui.Text("", "style-points");
                 chip.Add(pts);
-                chip.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(chip, e =>
                 {
                     var why = game.UseStyle(skillId);
                     if (why != null) toasts.Show(why, "toast-danger");
@@ -184,7 +184,7 @@ namespace Lemrov.Unity.UI
                     chip.Add(tags);
                     if (def.Counter) chip.Add(Ui.Text("Counter-attacks only", "stance-desc"));
                     HoverCard.Hint(chip, def.Name + "\n" + def.Description + "\nClick again to go back to plain attacks");
-                    chip.RegisterCallback<ClickEvent>(e =>
+                    Ui.OnClick(chip, e =>
                     {
                         bool on = Stances.Picked(game.State, stance.Style) == stance;
                         var why = game.SetStance(stance.Style, on ? null : stance.Id);
@@ -213,7 +213,7 @@ namespace Lemrov.Unity.UI
                 var casts = Ui.Text("", "spell-chip-casts");
                 spellCol.Add(casts);
                 chip.Add(spellCol);
-                chip.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(chip, e =>
                 {
                     var why = game.SetSpell(spell.Id);
                     if (why != null) toasts.Show(why, "toast-danger");
@@ -283,7 +283,7 @@ namespace Lemrov.Unity.UI
                 stop.Sub = Ui.Text("", "route-sub");
                 stop.Root.Add(stop.Sub);
                 var area = a;
-                stop.Root.RegisterCallback<ClickEvent>(e => { selectedArea = area; areaStamp = 0; });
+                Ui.OnClick(stop.Root, e => { selectedArea = area; areaStamp = 0; });
                 HoverCard.Hint(stop.Root, a.Flavour);
                 route.Add(stop.Root);
                 stops.Add(stop);
@@ -337,7 +337,7 @@ namespace Lemrov.Unity.UI
                     headSprite.style.width = px;
                     headSprite.style.height = px;
                 };
-                fold.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(fold, e =>
                 {
                     e.StopPropagation();
                     bool folded = !card.ClassListContains("folded");
