@@ -665,8 +665,8 @@
 .quest-icon { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
 .quest-summary { color: var(--text); white-space: normal; margin-bottom: 10px; -unity-font-style: italic; }
 .quest-req { align-items: center; margin-bottom: 3px; }
-.quest-req-tick { width: 20px; color: var(--danger-light); -unity-font-style: bold; }
-.quest-req.met .quest-req-tick { color: var(--good); }
+.quest-req-tick { width: 16px; height: 16px; margin-right: 4px; -unity-background-image-tint-color: var(--danger-light); }
+.quest-req.met .quest-req-tick { -unity-background-image-tint-color: white; }
 .quest-req-name { margin-right: 6px; color: var(--text); }
 .quest-rewards { margin-bottom: 10px; }
 .quest-reward { color: var(--gold-bright); margin-bottom: 2px; white-space: normal; }

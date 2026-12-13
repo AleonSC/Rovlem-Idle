@@ -139,6 +139,13 @@ namespace Lemrov.Unity.UI
             for (int i = 0; i < n; i++) list[i] = a[i];
         }
 
+        /// <summary>A Needs line's bank count, "(12)", marked <c>short</c> (red) while under <paramref name="need"/>.</summary>
+        public static void SetHave(Label have, long n, long need)
+        {
+            SetText(have, "(" + Lemrov.Util.Format.Compact(n) + ")");
+            have.EnableInClassList("short", n < need);
+        }
+
         /// <summary>"LV 5" tag for the top-left of a card's art: the default way to show a level requirement.
         /// Put it inside a positioned art box; a <c>.locked</c> card turns it red.</summary>
         public static Label LevelBadge(int level) { return Text("LV " + level, "level-badge"); }

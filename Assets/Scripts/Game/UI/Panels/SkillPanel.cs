@@ -990,11 +990,7 @@ namespace Lemrov.Unity.UI
                     if (have.Changed(ref haveStamp))
                     {
                         for (int i = 0; i < haveLabels.Count; i++)
-                        {
-                            long n = game.State.Bank.Count(haveItems[i]);
-                            Ui.SetText(haveLabels[i], "(" + Format.Compact(n) + ")");
-                            haveLabels[i].EnableInClassList("short", n < haveNeed[i]);
-                        }
+                            Ui.SetHave(haveLabels[i], game.State.Bank.Count(haveItems[i]), haveNeed[i]);
                         for (int i = 0; i < materialChips.Count; i++)
                             materialChips[i].EnableInClassList("picked", Node.Materials[i] == picked);
                     }
