@@ -60,8 +60,8 @@
 .portrait .sidebar { display: none; }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
-/* Farming's plots fill the column, one per row, with a taller bed and bigger seed chips to tap. */
-.portrait .plot-card { width: 250px; margin-right: 10px; }
+/* Farming: plots stack full width (FarmField.SetPortrait), with a taller bed and bigger seed chips to tap. */
+.portrait .farm-plots-stack .plot-card { width: auto; margin-right: 0; }
 .portrait .farm-plots { height: 340px; margin-right: 0; }
 .portrait .farm-tabs { margin-right: 0; }
 .portrait .btn.farm-tab { padding: 4px 2px; }
