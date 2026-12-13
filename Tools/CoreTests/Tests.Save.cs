@@ -132,6 +132,34 @@ static partial class Tests
         Check(pm3.List().Count == 1 && pm3.List()[0].ActivitySkillId == "woodcutting", "old index upgraded");
     }
 
+    static void ProfileLooks()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        Check(pm.List()[0].Look.Signature() == new CharacterLook().Signature(), "new profile: default look");
+        s.Look.Outfit = "wizard";
+        s.Look.Weapon = "none";
+        s.Look.Picked[LookPart.Tunic] = "navy";
+        pm.Save(s);
+        var sig = s.Look.Signature();
+        Check(pm.List()[0].Look.Signature() == sig, "the summary carries the look");
+        s.Look.Outfit = "robe";
+        Check(pm.List()[0].Look.OutfitWorn().Id == "wizard", "the summary has its own copy");
+        s.Look.Outfit = "wizard";
+
+        var pm2 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm2.List()[0].Look.Signature() == sig, "persisted in index");
+
+        // An index from before looks were stored is filled in from the profile file.
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"look\"", "\"old_look\"");
+        var pm3 = new ProfileManager(store, content, new FakeClock(T0));
+        Check(pm3.List().Count == 1 && pm3.List()[0].Look.Signature() == sig, "old index upgraded");
+
+        var bad = CharacterLook.FromJson(new Dictionary<string, object> { { "parts", "x" }, { "outfit", 5L } });
+        Check(bad.OutfitWorn() == CharacterLooks.Outfits[0] && bad.Picked.Count == 0, "malformed look reads as the default");
+    }
+
     static void ProfileTopSkills()
     {
         var store = new MemorySaveStorage();

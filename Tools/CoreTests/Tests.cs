@@ -44,6 +44,7 @@ static partial class Tests
         Run("Profiles: slot limit", ProfileLimit);
         Run("Profiles: top skills in the summary", ProfileTopSkills);
         Run("Profiles: activity ids in the summary", ProfileActivityIds);
+        Run("Profiles: each adventurer's look in the summary", ProfileLooks);
         Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
@@ -96,6 +97,7 @@ static partial class Tests
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
         Run("Shop: five tools stack to +50%, five workers", ShopToolsAndWorkersMax);
+        Run("Shop: workers add items, not XP", WorkersGiveNoXp);
         Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
         Run("Wiki: search", WikiSearch);
         Run("Wiki: pages", WikiPages);
@@ -109,6 +111,7 @@ static partial class Tests
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Thieving: success chance", TheftChance);
+        Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving: hit range leans low with mastery", TheftHitRange);

@@ -62,6 +62,26 @@ namespace Lemrov
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
+        /// <summary>
+        /// Share of a completed action's XP and mastery that is yours: hired workers (and their overtime) only add items,
+        /// so each action gives 1 / <see cref="SkillBoosts.WorkerPower"/> of the node's XP. XP per hour stays what you
+        /// would earn alone, while items per hour grow with the crew. 1 for quest nodes and farm plots (no workers).
+        /// </summary>
+        public double XpShare(NodeDef node)
+        {
+            if (node.QuestId != null || node.Plot) return 1;
+            return 1 / Boosts(node.SkillId).WorkerPower;
+        }
+
+        /// <summary>XP one completed action of this node gives now (before pet, outfit, jewellery and totem bonuses).</summary>
+        public double XpPerAction(NodeDef node) { return node.Xp * XpShare(node); }
+
+        /// <summary>Your stealth on a Thieving mark (<see cref="Lemrov.Stealth"/>): level + mastery of it + stealth items.</summary>
+        public int StealthOn(NodeDef node) { return Lemrov.Stealth.Of(Content, State, node); }
+
+        /// <summary>Thieving success chance on a mark now, before the Slippery gloves (<see cref="TheftDef.Chance"/>).</summary>
+        public double TheftChance(NodeDef node) { return node.Theft == null ? 1 : TheftDef.Chance(node, StealthOn(node)); }
+
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
         public double KeepChance(NodeDef node)
         {
@@ -75,7 +95,8 @@ namespace Lemrov
         {
             if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no mastery)
             int m = State.Skill(node.SkillId).MasteryLevel(node.Id);
-            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double));
+            return Math.Min(1, Mastery.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
+                + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0));
         }
 
         /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive). <see cref="CanBuyNow"/>
@@ -408,12 +429,7 @@ namespace Lemrov
         // ---------------- Character look ----------------
 
         /// <summary>The colour a part of the character wears (its default when unset or unknown).</summary>
-        public LookOption LookOf(LookPart part)
-        {
-            string id;
-            State.Look.Picked.TryGetValue(part, out id);
-            return CharacterLooks.Find(part, id) ?? CharacterLooks.Default(part);
-        }
+        public LookOption LookOf(LookPart part) { return State.Look.Of(part); }
 
         /// <summary>Pick a colour for a part. Free; false if the id is unknown.</summary>
         public bool SetLook(LookPart part, string optionId)
@@ -426,10 +442,7 @@ namespace Lemrov
         }
 
         /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
-        public Outfit OutfitOf()
-        {
-            return CharacterLooks.FindOutfit(State.Look.Outfit) ?? CharacterLooks.Outfits[0];
-        }
+        public Outfit OutfitOf() { return State.Look.OutfitWorn(); }
 
         /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
         public bool SetOutfit(string id)
@@ -441,10 +454,7 @@ namespace Lemrov
         }
 
         /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
-        public LookWeapon WeaponOf()
-        {
-            return CharacterLooks.FindWeapon(State.Look.Weapon) ?? CharacterLooks.Weapons[0];
-        }
+        public LookWeapon WeaponOf() { return State.Look.WeaponShown(); }
 
         /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown.</summary>
         public bool SetWeapon(string id)

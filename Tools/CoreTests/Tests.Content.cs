@@ -229,6 +229,9 @@ static partial class Tests
         foreach (var sk in content.SkillList)
             if ((sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing || CombatStyle.IsStyle(sk.Id))
                 && !File.Exists(art + "Backdrops/" + sk.Id + ".png")) missing.Add("Backdrops/" + sk.Id);
+        if (Directory.Exists(art + "Backdrops"))  // each backdrop has its blurred copy (behind the node cards)
+            foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
+                if (!File.Exists(art + "BackdropBlur/" + Path.GetFileName(f))) missing.Add("BackdropBlur/" + Path.GetFileNameWithoutExtension(f));
         if (Directory.Exists(art + "Backdrops"))
             foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
                 Check(content.Skill(Path.GetFileNameWithoutExtension(f)) != null, "backdrop for unknown skill " + Path.GetFileName(f));

@@ -60,6 +60,11 @@ namespace Lemrov.Unity.UI
         /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
         VisualElement backdrop;
         int backdropShown = -1;
+        /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
+        /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).</summary>
+        sealed class Blur { public VisualElement El, Host; public float L = float.NaN, T, W, H; }
+        readonly List<Blur> blurs = new List<Blur>();
+        VisualElement questHead;
         static readonly string[] TierClasses = { null, "tier-iron", "tier-bronze", "tier-gold" };
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -127,7 +132,7 @@ namespace Lemrov.Unity.UI
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
-                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
+                ? "Stealth (level + mastery of the mark + stealth items found on marks) vs the mark's perception: reach it and you never get caught. Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
                 ? "Each rank has its own plots. Farmhand: do chores on other people's farms for a wage (now and then you keep a seed) and grow vegetables in beds of your own. Farmer: herb planters, for Cooking's teas. Farm Owner: fruit trees, which fruit again after every harvest, and farmhands from the Shop, each working a plot from the far end in. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing, bird nests and chores. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again."
                 : skill.Kind == SkillKind.Processing
@@ -211,7 +216,7 @@ namespace Lemrov.Unity.UI
             if (skill.QuestNodes.Count > 0)
             {
                 questSection = Ui.Div("node-group", "open", "quest-nodes");
-                var qhead = Ui.Div("row", "node-group-head");
+                var qhead = questHead = Ui.Div("row", "node-group-head");
                 qhead.Add(Art.Sprite(Art.Skill(SkillIds.Questing), 0, "Quest", "icon-small"));
                 qhead.Add(Ui.Text("Quest", "node-group-title"));
                 qhead.Add(Ui.Text("open Quests for the story", "node-group-info"));
@@ -268,6 +273,14 @@ namespace Lemrov.Unity.UI
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 nodeArea.Add(backdrop);
+                var blurTex = Art.Load("BackdropBlur", skill.Id);
+                if (blurTex != null)
+                {
+                    blurTex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
+                    foreach (var c in cards) AddBlur(c.Root, blurTex);
+                    foreach (var g in groups) AddBlur(g.Head, blurTex);
+                    if (questHead != null) AddBlur(questHead, blurTex);
+                }
             }
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
@@ -414,6 +427,37 @@ namespace Lemrov.Unity.UI
 
         void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
 
+        void AddBlur(VisualElement host, UnityEngine.Texture2D tex)
+        {
+            var el = Ui.Div("node-blur");
+            el.pickingMode = PickingMode.Ignore;
+            el.style.backgroundImage = new StyleBackground(tex);
+            host.Insert(0, el);
+            blurs.Add(new Blur { El = el, Host = host });
+        }
+
+        /// <summary>Puts each blur exactly over the backdrop's rectangle, in its host's own coordinates (so scrolling and a
+        /// hovered card's scale are followed); the host clips it to itself. Styles are only written when they change.</summary>
+        void PlaceBlurs()
+        {
+            if (backdropShown != 1 || blurs.Count == 0) return;
+            var bb = backdrop.worldBound;
+            if (float.IsNaN(bb.width) || bb.width <= 0) return;
+            var min = new UnityEngine.Vector2(bb.xMin, bb.yMin);
+            var max = new UnityEngine.Vector2(bb.xMax, bb.yMax);
+            foreach (var b in blurs)
+            {
+                if (b.Host.resolvedStyle.display == DisplayStyle.None) continue;
+                UnityEngine.Vector2 a = b.Host.WorldToLocal(min), z = b.Host.WorldToLocal(max);
+                float l = a.x - b.Host.resolvedStyle.borderLeftWidth, t = a.y - b.Host.resolvedStyle.borderTopWidth;
+                float w = z.x - a.x, h = z.y - a.y;
+                if (float.IsNaN(l) || float.IsNaN(t)) continue;
+                if (Math.Abs(l - b.L) < 0.25f && Math.Abs(t - b.T) < 0.25f && Math.Abs(w - b.W) < 0.25f && Math.Abs(h - b.H) < 0.25f) continue;
+                b.L = l; b.T = t; b.W = w; b.H = h;
+                b.El.style.left = l; b.El.style.top = t; b.El.style.width = w; b.El.style.height = h;
+            }
+        }
+
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
         void RefreshBackdrop()
         {
@@ -427,6 +471,7 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             RefreshBackdrop();
+            PlaceBlurs();
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;
@@ -624,12 +669,14 @@ namespace Lemrov.Unity.UI
             readonly List<NodeCard> cards = new List<NodeCard>();
             readonly Game game;
             readonly string foldKey;
+            /// <summary>The folding header (the panel puts a blurred backdrop behind it).</summary>
+            public readonly VisualElement Head;
             public NodeGroup(SkillPanel panel, NodeDef first)
             {
                 Name = first.Group;
                 game = panel.game;
                 Root = Ui.Div("node-group");
-                var head = Ui.Div("row", "node-group-head");
+                var head = Head = Ui.Div("row", "node-group-head");
                 head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
                 // The icon is what the group's first node makes: for a metal, its bar. A rank's group (Sailing) shows
                 // its workplace: the skiff, the ship.
@@ -1004,9 +1051,13 @@ namespace Lemrov.Unity.UI
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
                 {
-                    timer.SetStats(game.ActionSeconds(Node), Node.Xp);
+                    timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
                     if (Node.Theft != null)
-                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
+                    {
+                        Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
+                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + mastery " + m + " + items " + Stealth.FromItems(game.Content, game.State)
+                            + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
+                    }
                     if (Node.Forage != null)
                     {
                         var loot = ForageDef.Loot(Node, m);

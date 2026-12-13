@@ -69,7 +69,7 @@ namespace Lemrov
 
             var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", Name = "Skeleton", Hitpoints = 220, MaxHit = 450, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
-            skeleton.Drops.Add(new Drop("coins", 20, 60, 0.6));
+            skeleton.Drops.Add(new Drop("coins", 35, 105, 0.6));
             skeleton.Drops.Add(new Drop("coal", 2, 5, 0.3));
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
@@ -80,7 +80,7 @@ namespace Lemrov
 
             var troll = c.AddMonster(new MonsterDef { Id = "troll", Name = "Troll", Hitpoints = 400, MaxHit = 820, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
-            troll.Drops.Add(new Drop("coins", 40, 120, 0.8));
+            troll.Drops.Add(new Drop("coins", 45, 135, 0.8));
             troll.Drops.Add(new Drop("log_willow", 3, 8, 0.3));
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
@@ -93,7 +93,7 @@ namespace Lemrov
             var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(new Drop("feather", 10, 20, 0.6));
-            wyvern.Drops.Add(new Drop("coins", 80, 200, 0.9));
+            wyvern.Drops.Add(new Drop("coins", 120, 300, 0.9));
             wyvern.Drops.Add(new Drop("bar_steel", 2, 4, 0.15));
             wyvern.Drops.Add(new Drop("ore_duskite", 2, 4, 0.12));
             wyvern.Drops.Add(new Drop("sapphire", 1, 1, 0.06));
@@ -107,7 +107,7 @@ namespace Lemrov
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
-            golem.Drops.Add(new Drop("coins", 100, 260, 0.8));
+            golem.Drops.Add(new Drop("coins", 350, 850, 0.8));
             golem.Drops.Add(new Drop("coal", 4, 10, 0.5));
             golem.Drops.Add(new Drop("ore_duskite", 2, 5, 0.3));
             golem.Drops.Add(new Drop("ore_starsteel", 1, 2, 0.06));
@@ -118,7 +118,7 @@ namespace Lemrov
             golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
             var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 1800, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
-            wraith.Drops.Add(new Drop("coins", 140, 340, 0.85));
+            wraith.Drops.Add(new Drop("coins", 500, 1170, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(new Drop("raw_glimmerfin", 2, 5, 0.25));
             wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
@@ -130,7 +130,7 @@ namespace Lemrov
 
             var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 2200, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
-            giant.Drops.Add(new Drop("coins", 200, 480, 0.85));
+            giant.Drops.Add(new Drop("coins", 700, 1660, 0.85));
             giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
             giant.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.04));
             giant.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.05));
@@ -142,7 +142,7 @@ namespace Lemrov
             var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 2800, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
-            drake.Drops.Add(new Drop("coins", 300, 750, 0.9));
+            drake.Drops.Add(new Drop("coins", 1200, 2870, 0.9));
             drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));

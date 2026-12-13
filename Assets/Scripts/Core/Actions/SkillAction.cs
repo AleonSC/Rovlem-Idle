@@ -43,13 +43,13 @@ namespace Lemrov
         /// <summary>Thieving: current success chance, or 1 for normal nodes.</summary>
         public double SuccessChance
         {
-            get { return Node.Theft == null ? 1 : TheftChance(MasteryLevel); }
+            get { return Node.Theft == null ? 1 : TheftChance(); }
         }
 
-        /// <summary>Thieving success chance with the Slippery gloves' cut to the chance of getting caught.</summary>
-        double TheftChance(int mastery)
+        /// <summary>Thieving success chance (stealth vs perception) with the Slippery gloves' cut to the chance of getting caught.</summary>
+        double TheftChance()
         {
-            double c = TheftDef.Chance(Node, Game.State.Level(Skill.Id), mastery);
+            double c = Game.TheftChance(Node);
             return 1 - (1 - c) * (1 - Gloves.Value(Game.Content, Game.State, Skill.Id, GlovePerk.Slippery));
         }
 
@@ -146,9 +146,10 @@ namespace Lemrov
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
 
             int mastery = MasteryLevel;
-            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp, FromClick = fromClick };
+            double share = Game.XpShare(Node); // workers add items, not XP
+            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp * share, FromClick = fromClick };
 
-            if (Node.Theft != null && Game.Rng.NextDouble() >= TheftChance(mastery))
+            if (Node.Theft != null && Game.Rng.NextDouble() >= TheftChance())
             {
                 Caught(info);
                 return;
@@ -164,15 +165,17 @@ namespace Lemrov
                 IList<Drop> outputs = Node.Outputs;
                 double cooked = PerkValue(gloves, GlovePerk.Cooked);
                 if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
+                // Thieving: stealth above the mark's perception makes its stealth item likelier.
+                if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
                 Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
                 GlovePerks(gloves, info);
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
 
             Game.CountAction(Node, info.Doubled, info.Junk);
-            Game.AddXp(Skill.Id, Node.Xp);
-            Game.SpendTotem(TotemKind.Skilling);
-            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * (1 + PerkValue(gloves, GlovePerk.Mastery)));
+            Game.AddXp(Skill.Id, info.Xp);
+            Game.SpendTotem(TotemKind.Skilling, share);
+            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Mastery)));
             RollFinds(); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 
@@ -232,7 +235,7 @@ namespace Lemrov
             var st = Game.State;
             PlayerStature.Ensure(st);
             info.Failed = true;
-            info.Xp = Node.Xp * GameRules.TheftFailXp;
+            info.Xp = Game.XpPerAction(Node) * GameRules.TheftFailXp;
             Game.AddXp(Skill.Id, info.Xp);
             info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).MasteryLevel(Node.Id));
             PlayerStature.Hurt(st, info.Damage);

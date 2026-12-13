@@ -105,7 +105,7 @@ namespace Lemrov
         {
             var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, Group = TheftDef.Group(kind) });
             n.Outputs.AddRange(loot);
-            n.Theft = new TheftDef { Kind = kind, MinHit = minHit, MaxHit = maxHit, StunSeconds = stun };
+            n.Theft = new TheftDef { Kind = kind, MinHit = minHit, MaxHit = maxHit, StunSeconds = stun, Perception = Stealth.PerceptionFor(level) };
             return n;
         }
 

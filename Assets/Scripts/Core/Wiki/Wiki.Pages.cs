@@ -36,6 +36,7 @@ namespace Lemrov
                 : it.Outfit != null ? it.Name + " is a skilling outfit from the " + c.Skill(it.Outfit.SkillId).Name + " shop: one item that fills your head, body and legs slots."
                 : it.Glove != null ? it.Name + " are skill gloves from the " + c.Skill(it.Glove.SkillId).Name + " shop, sold once you reach level " + Gloves.Level + " " + c.Skill(it.Glove.SkillId).Name + "."
                 : it.Jewel != null ? it.Name + " is skilling jewellery made in Crafting: wear it in the " + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot of any gear set."
+                : it.Stealth > 0 ? it.Name + " is a stealth item: while it's in your bank it adds " + it.Stealth + " stealth on every Thieving mark. A rare find, one at most."
                 : it.Equip != null ? it.Name + " is gear you can wear in combat (" + Gear.SlotName(it.Equip.Slot).ToLowerInvariant() + " slot)."
                 : it.Name + " is " + Article(it.Category.ToString().ToLowerInvariant()) + " item" + (it.Heal > 0 ? " you can eat in combat." : it.Stature > 0 ? ": a tea you drink while thieving to restore Stature." : ".");
 
@@ -186,6 +187,8 @@ namespace Lemrov
             else if (it.Glove != null) uses.Add("Skill gloves", Gloves.Describe(it.Glove) + "  ·  wear them in your " + c.Skill(it.Glove.SkillId).Name + " gear set (Gear window or bank)", Find(WikiKind.Skill, it.Glove.SkillId));
             else if (it.Jewel != null) uses.Add("Skilling jewellery", Jewellery.Describe(c, it.Jewel) + "  ·  wear it in the gear set of a skill it helps (Gear window or bank)");
             else if (it.Equip != null) uses.Add("Combat gear", Gear.Describe(it.Equip) + "  ·  Bank or Combat → Equipment");
+            if (it.Stealth > 0) uses.Add("Stealth", "+" + it.Stealth + " stealth on every Thieving mark while it's in your bank (Sell all keeps it)",
+                Find(WikiKind.Skill, "thieving"), st.Bank.Count(it.Id) > 0 ? ToneGood : 0);
             if (it.Stature > 0) uses.Add("Thieving tea", "restores " + it.Stature + " Stature" + (st.TeaItemId == it.Id ? "  ·  your current tea" : "  ·  drunk below " + (int)(GameRules.TeaThreshold * 100) + "% Stature"),
                 Find(WikiKind.Skill, "thieving"), st.TeaItemId == it.Id ? ToneGood : 0);
             if (it.Heal > 0) uses.Add("Combat food", "heals " + it.Heal + " HP" + (st.FoodItemId == it.Id ? "  ·  your current food" : ""), null, st.FoodItemId == it.Id ? ToneGood : 0);
@@ -271,7 +274,7 @@ namespace Lemrov
             how.Add("Action time", "−5% at mastery 25, 50 and 75; −20% at 99");
             how.Add("Keep materials", "recipes and chests: from mastery 50, up to " + Format.Percent(Mastery.PreserveChance(99)) + " at 99");
             how.Add("Foraging", "the junk chance shrinks to nothing at mastery " + GameRules.ForageCleanMastery);
-            how.Add("Thieving", "+" + Format.Percent(GameRules.TheftChancePerMastery) + " success per level");
+            how.Add("Thieving", "+1 stealth on that mark per level");
             how.Add("Mastery tree", "the medal next to a node's mastery shows every step");
             var ms = p.NewSection("Milestones");
             foreach (int m in Mastery.Milestones)
@@ -424,7 +427,12 @@ namespace Lemrov
                 p.Summary = "A " + TheftDef.Noun(n.Theft.Kind) + " for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(GameRules.KnockoutStunSeconds) + "; tea restores it."
                     + (n.Inputs.Count > 0 ? " Each attempt uses up a " + g.Content.ItemName(n.Inputs[0].ItemId) + ", caught or not." : "");
                 var t = p.NewSection("Thieving");
-                AddCurrent(t, "Current success chance", Format.Percent(TheftDef.Chance(n, ss.Level, m)), Format.Percent(TheftDef.Chance(n, n.LevelRequired, 1)));
+                AddCurrent(t, "Current success chance", Format.Percent(g.TheftChance(n)), Format.Percent(TheftDef.Chance(n, n.LevelRequired + 1)));
+                int stealth = g.StealthOn(n), items = Stealth.FromItems(g.Content, st);
+                t.Add("Perception", Format.Whole(n.Theft.Perception) + " (fixed): success = (100 + stealth) / (100 + perception), 100% once your stealth reaches it");
+                t.Add("Your stealth", Format.Whole(stealth) + " = level " + ss.Level + " + mastery " + m + " + items " + items);
+                var own = Stealth.ItemOf(g.Content, n);
+                if (own != null) t.Add("Stealth item", own.Name + " (+" + own.Stealth + " stealth, rare; likelier with more stealth)", Find(WikiKind.Item, own.Id));
                 t.Add("When caught", n.Theft.MinHit + "–" + n.Theft.MaxHit + " Stature (about " + Format.Whole(n.Theft.AverageHit(m)) + " for you; lower with mastery) and stunned for " + Format.Seconds(n.Theft.StunSeconds));
                 t.Add("Times caught", Format.Whole(st.Stats.Get(Stat.SkillFails(s.Id))) + " (all " + s.Name + ")");
             }

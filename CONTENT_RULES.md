@@ -192,6 +192,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
 - [ ] Pickpocket targets: coins always, at least two chance drops, and at least one Rare or rarer
       (checked by the `Thieving: loot rarity` test).
+- [ ] Thieving marks get a `TheftDef.Perception` (`ContentDb.Job` sets `Stealth.PerceptionFor(level)`; a quest node
+      sets its own). `Validate()` checks level 99 + mastery 99 + every stealth item reaches it, so every mark can hit 100%.
+- [ ] A new pickpocket mark gets its own stealth item: a row in `ContentDb.StealthItems` (Unique Misc, `Stealth` > 0,
+      rising up the chain), a description, and a draw function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
+      `Validate()` checks it's dropped by a mark.
 - [ ] Art:
   - Gathering nodes need `Nodes/<id>`. Recipes reuse their output item's sprite.
   - Scene clips `Anim/<id>_idle` and `_hit`.

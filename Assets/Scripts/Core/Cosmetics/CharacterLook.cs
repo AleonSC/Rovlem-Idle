@@ -107,6 +107,10 @@ namespace Lemrov
             new Outfit("hooded", "Hooded", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("robe", "Robe", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("wizard", "Wizard", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("knight", "Knight", LookPart.Skin, LookPart.Tunic, LookPart.Helm),
+            new Outfit("pirate", "Pirate", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("ranger", "Ranger", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
         };
 
         /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>
@@ -174,5 +178,66 @@ namespace Lemrov
     {
         public readonly Dictionary<LookPart, string> Picked = new Dictionary<LookPart, string>();
         public string Outfit, Weapon;
+
+        /// <summary>The colour a part wears (its default when unset or unknown).</summary>
+        public LookOption Of(LookPart part)
+        {
+            string id;
+            Picked.TryGetValue(part, out id);
+            return CharacterLooks.Find(part, id) ?? CharacterLooks.Default(part);
+        }
+
+        /// <summary>The outfit worn (the default when unset or unknown).</summary>
+        public Outfit OutfitWorn() { return CharacterLooks.FindOutfit(Outfit) ?? CharacterLooks.Outfits[0]; }
+
+        /// <summary>The weapon shown (the default when unset or unknown).</summary>
+        public LookWeapon WeaponShown() { return CharacterLooks.FindWeapon(Weapon) ?? CharacterLooks.Weapons[0]; }
+
+        public CharacterLook Clone()
+        {
+            var c = new CharacterLook { Outfit = Outfit, Weapon = Weapon };
+            foreach (var kv in Picked) c.Picked[kv.Key] = kv.Value;
+            return c;
+        }
+
+        /// <summary>A short key that changes whenever the look does (e.g. to know when to repaint a portrait).</summary>
+        public string Signature()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append(OutfitWorn().Id).Append('|').Append(WeaponShown().Id);
+            foreach (var part in CharacterLooks.Parts) sb.Append('|').Append(Of(part).Id);
+            return sb.ToString();
+        }
+
+        /// <summary>As stored in the save and the profile index: {"parts": {part: id}, "outfit", "weapon"}, defaults left out.</summary>
+        public Dictionary<string, object> ToJson()
+        {
+            var d = new Dictionary<string, object>();
+            var parts = new Dictionary<string, object>();
+            foreach (var kv in Picked) parts[kv.Key.ToString()] = kv.Value;
+            if (parts.Count > 0) d["parts"] = parts;
+            if (Outfit != null) d["outfit"] = Outfit;
+            if (Weapon != null) d["weapon"] = Weapon;
+            return d;
+        }
+
+        /// <summary>Reads <see cref="ToJson"/>; anything missing or malformed is the default.</summary>
+        public static CharacterLook FromJson(Dictionary<string, object> d)
+        {
+            var look = new CharacterLook();
+            if (d == null) return look;
+            object o;
+            var parts = d.TryGetValue("parts", out o) ? o as Dictionary<string, object> : null;
+            if (parts != null)
+                foreach (var kv in parts)
+                {
+                    LookPart part;
+                    if (kv.Value is string && System.Enum.TryParse(kv.Key, out part) && System.Enum.IsDefined(typeof(LookPart), part))
+                        look.Picked[part] = (string)kv.Value;
+                }
+            look.Outfit = d.TryGetValue("outfit", out o) ? o as string : null;
+            look.Weapon = d.TryGetValue("weapon", out o) ? o as string : null;
+            return look;
+        }
     }
 }

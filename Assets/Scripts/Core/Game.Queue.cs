@@ -58,13 +58,13 @@ namespace Lemrov
             double perAttempt = ActionSeconds(n), win = 1;
             if (n.Theft != null)
             {
-                win = TheftDef.Chance(n, State.Level(n.SkillId), State.Skill(n.SkillId).MasteryLevel(n.Id));
+                win = TheftChance(n);
                 perAttempt += (1 - win) * n.Theft.StunSeconds;
             }
             if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;
             double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
             if (need <= 0) return 0;
-            double xp = n.Xp * win * PetXpMultiplier(e.SkillId) * (1 + Outfits.Bonus(Content, State, e.SkillId)) * (1 + Jewellery.Bonus(Content, State, e.SkillId, JewelKind.Xp));
+            double xp = XpPerAction(n) * (win + (1 - win) * GameRules.TheftFailXp) * PetXpMultiplier(e.SkillId) * (1 + Outfits.Bonus(Content, State, e.SkillId)) * (1 + Jewellery.Bonus(Content, State, e.SkillId, JewelKind.Xp));
             return xp > 0 ? need / xp * perAttempt : -1;
         }
 

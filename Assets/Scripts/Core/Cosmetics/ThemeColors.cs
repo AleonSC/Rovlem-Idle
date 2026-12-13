@@ -139,9 +139,8 @@ namespace Lemrov
             new Var("--border-light", .294, 1), new Var("--btn-hover", .198, 1), new Var("--silhouette", .027, 1, .92),
             new Var("--scrim", .016, 1, .75), new Var("--scrim-panel", .063, 1, .7), new Var("--tooltip-bg", .08, 1, .97),
             new Var("--scene-sky", .18, 1), new Var("--hero-wall-tint", .21, .6),
-            // See-through cards over a skill backdrop (".themed" in skills.uss).
-            new Var("--panel-glass", .128, 1, .55), new Var("--panel-glass-hover", .148, 1, .7), new Var("--panel-glass-active", .151, 1.3, .72),
-            new Var("--well-glass", .084, 1, .35), new Var("--well-glass-strong", .084, 1, .8),
+            // A node card's art area over its blurred backdrop (".themed" in skills.uss).
+            new Var("--well-glass", .084, 1, .35),
         };
         static readonly Var[] borders =
         {

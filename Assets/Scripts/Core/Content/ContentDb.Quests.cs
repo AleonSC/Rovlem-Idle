@@ -92,7 +92,7 @@ namespace Lemrov
                 "I got through the drowned lighthouse by keeping to the dark between the Lightkeepers' lamps. The lamplighter waits at the top.",
                 Say("maren", "The lighthouse is half under the water now. Things walk its stairs with lamps for heads. Don't let them see you."));
             sneak.Node = QuestNode(c, q, "thieving", "quest_slip_past", "Slip past the Lightkeepers", 50, 5.0, 40);
-            sneak.Node.Theft = new TheftDef { MinHit = 30, MaxHit = 150, StunSeconds = 5 };
+            sneak.Node.Theft = new TheftDef { MinHit = 30, MaxHit = 150, StunSeconds = 5, Perception = Stealth.PerceptionFor(50) };
             sneak.Count = 240;
 
             var boss = c.AddQuestBoss(new MonsterDef { Id = "drowned_lamplighter", Name = "The Drowned Lamplighter", Hitpoints = 2400, MaxHit = 1500, AttackLevel = 68, DefenceLevel = 64, AttackSeconds = 2.8 }, "hollow_marsh");
