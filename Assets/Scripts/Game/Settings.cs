@@ -13,7 +13,7 @@ namespace Lemrov.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
@@ -36,6 +36,8 @@ namespace Lemrov.Unity
         public static bool SceneParticles { get { return sceneParticles; } set { sceneParticles = value; Set("sceneParticles", value); } }
         /// <summary>Skill pages dress up by level (LevelTier: iron, bronze at 40, gold at 80; on by default). Off: always plain.</summary>
         public static bool LevelTiers { get { return levelTiers; } set { levelTiers = value; Set("levelTiers", value); } }
+        /// <summary>A themed scene behind each skill's node list, with see-through cards (on by default). Off: a plain panel.</summary>
+        public static bool SkillBackdrops { get { return skillBackdrops; } set { skillBackdrops = value; Set("skillBackdrops", value); } }
         /// <summary>Portrait only (landscape uses the Gains tray). Corner for item pop-ups (default 4): 0 bottom left, 1 bottom right, 2 top left, 3 top right.</summary>
         public static int GainPopupCorner { get { return gainPopupCorner; } set { gainPopupCorner = Mathf.Clamp(value, 0, GainPopupCorners.Length - 1); PlayerPrefs.SetInt(Key("gainPopupPos"), gainPopupCorner); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
         public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
@@ -97,7 +99,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -111,6 +113,7 @@ namespace Lemrov.Unity
             rareMoments = Get("rareMoments", true);
             sceneParticles = Get("sceneParticles", true);
             levelTiers = Get("levelTiers", true);
+            skillBackdrops = Get("skillBackdrops", true);
             lootPopups = Get("lootPopups", true);
             seeThroughPopups = Get("seeThroughPopups", false);
             PlayerPrefs.DeleteKey(Key("gainPopupCorner")); // old key
