@@ -258,18 +258,27 @@ namespace Lemrov
         /// <summary>Unlock (and pay for) every achievement whose target is met. Checked once a second of game time.</summary>
         public void CheckAchievements()
         {
-            foreach (var a in Content.AchievementList)
+            var list = Content.AchievementList;
+            // Values many achievements share (total level, best mastery, kills) are read once per pass; the
+            // completion log is memoized (Completion.Of). Paying rewards changes none of them.
+            Achievements.BeginPass(State);
+            try
             {
-                if (State.Achievements.ContainsKey(a.Id) || a.Value(State) < a.Target) continue;
-                State.Achievements[a.Id] = Now();
-                if (a.RewardCoins > 0)
+                for (int i = 0; i < list.Count; i++)
                 {
-                    State.Bank.Add(ItemIds.Coins, a.RewardCoins);
-                    RaiseItemGained(ItemIds.Coins, a.RewardCoins);
-                    State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
+                    var a = list[i];
+                    if (State.Achievements.ContainsKey(a.Id) || a.Value(State) < a.Target) continue;
+                    State.Achievements[a.Id] = Now();
+                    if (a.RewardCoins > 0)
+                    {
+                        State.Bank.Add(ItemIds.Coins, a.RewardCoins);
+                        RaiseItemGained(ItemIds.Coins, a.RewardCoins);
+                        State.Stats.Add(Stat.CoinsFromAchievements, a.RewardCoins);
+                    }
+                    if (AchievementUnlocked != null) AchievementUnlocked(a);
                 }
-                if (AchievementUnlocked != null) AchievementUnlocked(a);
             }
+            finally { Achievements.EndPass(); }
         }
 
         // ---------------- Daily tasks ----------------
@@ -613,7 +622,8 @@ namespace Lemrov
         {
             if (MonsterKilled != null) MonsterKilled(monsterId);
             QuestBossKilled(monsterId);
-            foreach (var a in Areas.Refresh(Content, State)) if (AreaOpened != null) AreaOpened(a);
+            var opened = Areas.RefreshOpened(Content, State);
+            if (opened != null) foreach (var a in opened) if (AreaOpened != null) AreaOpened(a);
             var q = State.QueueActive;
             CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
         }

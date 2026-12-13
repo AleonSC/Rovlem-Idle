@@ -35,10 +35,26 @@ namespace Lemrov
         public static bool HasKilled(GameState s, string monsterId) { return s.Stats.Get(Stat.Kills(monsterId)) > 0; }
         public static bool HasPet(GameState s, string petId) { return s.Pets.ContainsKey(petId); }
 
+        /// <summary>
+        /// The log now. Achievements and several panels ask for it every second or frame, so the answer is kept on the
+        /// state and worked out again only once something it reads has changed: a statistic becoming positive (an item
+        /// obtained, a kill; <see cref="Statistics.KeysVersion"/>), a pet found, or a quest answer picked. The instance
+        /// returned is shared until then: read it, don't change it.
+        /// </summary>
         public static Completion Of(GameContent c, GameState s)
         {
+            var memo = s.CompletionMemo;
+            if (memo != null && memo.Fresh(c, s)) return memo.Result;
+            if (memo == null) s.CompletionMemo = memo = new Memo();
+            memo.Result = Compute(c, s);
+            memo.Stamp(c, s);
+            return memo.Result;
+        }
+
+        static Completion Compute(GameContent c, GameState s)
+        {
             var r = new Completion();
-            // Achievements read this every second: only items a quest answer gives need the slower Missed check.
+            // Only items a quest answer gives need the slower Missed check.
             var choiceItems = ChoiceRewardItems(c);
             foreach (var it in c.ItemList)
             {
@@ -49,6 +65,44 @@ namespace Lemrov
             foreach (var p in c.PetList) { r.Pets.Total++; if (HasPet(s, p.Id)) r.Pets.Found++; }
             foreach (var m in c.MonsterList) { r.Monsters.Total++; if (HasKilled(s, m.Id)) r.Monsters.Found++; }
             return r;
+        }
+
+        /// <summary><see cref="Of"/>'s last answer for one state, and what it was worked out from.</summary>
+        internal sealed class Memo
+        {
+            public Completion Result;
+            GameContent content;
+            int items, pets, monsters, statKeys, petsFound;
+            string[] choices = new string[0];
+
+            public bool Fresh(GameContent c, GameState s)
+            {
+                if (c != content || c.ItemList.Count != items || c.PetList.Count != pets || c.MonsterList.Count != monsters
+                    || s.Stats.KeysVersion != statKeys || s.Pets.Count != petsFound) return false;
+                var givers = ChoiceGivers(c);
+                if (givers.Count != choices.Length) return false;
+                for (int i = 0; i < givers.Count; i++) if (ChoiceOf(s, givers[i]) != choices[i]) return false;
+                return true;
+            }
+
+            public void Stamp(GameContent c, GameState s)
+            {
+                content = c;
+                items = c.ItemList.Count;
+                pets = c.PetList.Count;
+                monsters = c.MonsterList.Count;
+                statKeys = s.Stats.KeysVersion;
+                petsFound = s.Pets.Count;
+                var givers = ChoiceGivers(c);
+                if (choices.Length != givers.Count) choices = new string[givers.Count];
+                for (int i = 0; i < givers.Count; i++) choices[i] = ChoiceOf(s, givers[i]);
+            }
+
+            static string ChoiceOf(GameState s, QuestDef q)
+            {
+                var p = Quests.Progress(s, q.Id);
+                return p != null ? p.Choice : null;
+            }
         }
 
         /// <summary>
@@ -73,15 +127,36 @@ namespace Lemrov
             return !HasOtherSource(c, itemId); // the slow check last: only once every answer that gives it was passed up
         }
 
-        /// <summary>Items some quest answer gives.</summary>
+        /// <summary>Items some quest answer gives. Worked out once per content and shared: don't change it.</summary>
         public static HashSet<string> ChoiceRewardItems(GameContent c)
         {
+            BuildChoiceItems(c);
+            return c.ChoiceItems;
+        }
+
+        /// <summary>Quests with an answer that gives an item (their answers decide <see cref="Missed"/>).</summary>
+        static List<QuestDef> ChoiceGivers(GameContent c)
+        {
+            BuildChoiceItems(c);
+            return c.ChoiceGiverQuests;
+        }
+
+        static void BuildChoiceItems(GameContent c)
+        {
+            if (c.ChoiceItemsFor == c.QuestList.Count) return;
             var set = new HashSet<string>();
+            var givers = new List<QuestDef>();
             foreach (var q in c.QuestList)
+            {
+                bool gives = false;
                 foreach (var st in q.Steps)
                     foreach (var ch in st.Choices)
-                        foreach (var i in ch.Reward.Items) set.Add(i.ItemId);
-            return set;
+                        foreach (var i in ch.Reward.Items) { set.Add(i.ItemId); gives = true; }
+                if (gives) givers.Add(q);
+            }
+            c.ChoiceItems = set;
+            c.ChoiceGiverQuests = givers;
+            c.ChoiceItemsFor = c.QuestList.Count;
         }
 
         /// <summary>Any source but a quest answer: a node, a drop, a searched item, a quest's own reward or boss.</summary>

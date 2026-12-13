@@ -21,6 +21,7 @@ static partial class Tests
         Run("XpTable", XpCurve);
         Run("Level tiers: apprentice, journeyman (40), master (80)", LevelTiers);
         Run("Bank", BankBasics);
+        Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
@@ -83,6 +84,7 @@ static partial class Tests
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
+        Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);
         Run("Pets: rate and combat drops", PetRates);
         Run("Wish orbs: rare on any action, one of each", WishOrbs);

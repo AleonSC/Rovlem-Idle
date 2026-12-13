@@ -663,3 +663,56 @@ static partial class Tests
         Check(g.KeepChance(content.Node("smithing", "smelt_iron")) > 0, "ordinary recipes still get Thrift");
     }
 }
+
+static partial class Tests
+{
+    /// <summary>Completion.Of is memoized on the state: it must follow every change it reads at once.</summary>
+    static void CompletionMemoFollowsChanges()
+    {
+        var g = NewGame();
+        var s = g.State;
+        var c0 = Completion.Of(content, s);
+        Check(ReferenceEquals(c0, Completion.Of(content, s)), "asked again with nothing new: the same answer, not worked out again");
+
+        int keys = s.Stats.KeysVersion;
+        s.Stats.Add(Stat.CombatSeconds, 5);
+        s.Stats.Add(Stat.CombatSeconds, 5);
+        Check(s.Stats.KeysVersion == keys + 1, "a counter turning positive moves KeysVersion once, adding more doesn't");
+        Check(ReferenceEquals(c0, Completion.Of(content, s)) || Completion.Of(content, s).Items.Found == c0.Items.Found, "unrelated stats change nothing");
+
+        g.GainItem("log_normal", 3);
+        var c1 = Completion.Of(content, s);
+        Check(c1.Items.Found == c0.Items.Found + 1, "an item obtained shows at once");
+        g.GainItem("log_normal", 3);
+        Check(ReferenceEquals(c1, Completion.Of(content, s)), "more of an item already found: nothing to work out");
+
+        s.Stats.Add(Stat.Kills("chicken"), 1);
+        var c2 = Completion.Of(content, s);
+        Check(c2.Monsters.Found == c1.Monsters.Found + 1, "a kill shows at once");
+
+        s.Pets[content.PetList[0].Id] = new PetRecord();
+        var c3 = Completion.Of(content, s);
+        Check(c3.Pets.Found == c2.Pets.Found + 1, "a pet shows at once");
+
+        QuestDef quest = null;
+        QuestChoice giver = null, other = null;
+        foreach (var q in content.QuestList)
+            foreach (var st in q.Steps)
+                foreach (var ch in st.Choices)
+                    if (quest == null && ch.Reward.Items.Count > 0)
+                    {
+                        quest = q; giver = ch;
+                        foreach (var o in st.Choices) if (o != ch && o.Reward.Items.Count == 0) other = o;
+                    }
+        Check(quest != null && other != null, "a quest answer gives an item and another doesn't");
+        s.Quests[quest.Id] = new QuestProgress { Choice = other.Id };
+        var c4 = Completion.Of(content, s);
+        Check(c4.Items.Total == c3.Items.Total - giver.Reward.Items.Count, "picking the other answer leaves its items out at once");
+        s.Quests[quest.Id].Choice = giver.Id; // changed in place
+        Check(Completion.Of(content, s).Items.Total == c3.Items.Total, "and an answer changed in place puts them back");
+
+        // A fresh state has its own memo.
+        var h = NewGame();
+        Check(Completion.Of(content, h.State).Items.Found == 0, "another profile's log is its own");
+    }
+}

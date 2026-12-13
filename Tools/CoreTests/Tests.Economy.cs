@@ -1103,3 +1103,29 @@ static partial class Tests
         Check(q1 < q0 && q1 == g.ActionSeconds(qnode), "its speed reward shows at once: " + q0 + " -> " + q1);
     }
 }
+
+static partial class Tests
+{
+    /// <summary>The bank keeps first-seen order while stacks empty and come back (holes, then compaction).</summary>
+    static void BankOrderWithHoles()
+    {
+        var b = new Bank();
+        var expect = new List<string>();
+        for (int i = 0; i < 100; i++) { b.Add("item" + i, 2); expect.Add("item" + i); }
+        int v = b.Version;
+        for (int i = 0; i < 100; i += 3) { b.Take("item" + i, 2); expect.Remove("item" + i); } // emptied: out of the order
+        for (int i = 0; i < 100; i += 9) { b.Add("item" + i, 1); if (!expect.Contains("item" + i)) expect.Add("item" + i); } // back at the end
+        b.Take("item1", 1); // not emptied: stays put
+        for (int i = 0; i < 100; i += 2) if (b.Count("item" + i) > 0 && i % 5 == 0) { b.Take("item" + i, b.Count("item" + i)); expect.Remove("item" + i); }
+        var got = new List<string>();
+        foreach (var st in b.Items) got.Add(st.ItemId);
+        Check(string.Join(",", got.ToArray()) == string.Join(",", expect.ToArray()), "first-seen order kept: " + string.Join(",", got.ToArray()));
+        Check(got.Count == b.DistinctItems, "every stack listed once");
+        Check(b.Version > v, "Version moves with every change");
+        b.Clear();
+        b.Add("x", 1);
+        got.Clear();
+        foreach (var st in b.Items) got.Add(st.ItemId);
+        Check(got.Count == 1 && got[0] == "x", "cleared, then one item");
+    }
+}

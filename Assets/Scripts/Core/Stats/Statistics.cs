@@ -19,10 +19,23 @@ namespace Lemrov
         public void Add(string key, double amount)
         {
             if (amount == 0) return;
-            counters[key] = Get(key) + amount;
+            double was = Get(key), now = was + amount;
+            counters[key] = now;
+            if ((was > 0) != (now > 0)) KeysVersion++;
         }
 
-        public void Set(string key, double value) { counters[key] = value; }
+        public void Set(string key, double value)
+        {
+            if ((Get(key) > 0) != (value > 0)) KeysVersion++;
+            counters[key] = value;
+        }
+
+        /// <summary>
+        /// Moves on whenever a counter becomes positive or stops being: what "has it ever happened" reads (an item
+        /// obtained, a monster killed) depend on. Ticks that only add to counters already above 0 leave it alone, so
+        /// it is a cheap stamp for the completion log (<see cref="Completion.Of"/>).
+        /// </summary>
+        public int KeysVersion { get; private set; }
 
         /// <summary>The total of every counter whose key starts with <paramref name="prefix"/> ("item.sold." = items sold).</summary>
         public double SumPrefix(string prefix)
