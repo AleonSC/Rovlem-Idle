@@ -42,8 +42,9 @@ namespace Lemrov.Unity.UI
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         static readonly string[] HelperLooks = { "worker2", "worker3", "worker4", "worker5" };
-        /// <summary>Verbs whose tool lands on top of the target, so the worker is drawn over it (anim.py ROCK_STRIKE).</summary>
-        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine" };
+        /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk), so the
+        /// worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP).</summary>
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop" };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 
@@ -255,8 +256,8 @@ namespace Lemrov.Unity.UI
                 int px = l.Units * l.Scale;
                 l.Worker.style.width = px;
                 l.Worker.style.height = px;
-                // Mining swings the pick onto the rock's crown, so the worker is drawn over its rock (target first,
-                // then the worker pulled back over it); other verbs keep the target in front (an axe in the trunk).
+                // Mining and woodcutting land the tool on the front of the target, so the worker is drawn over it (target first,
+                // then the worker pulled back over it); other verbs keep the target in front.
                 int at = l.TargetAt * l.Scale;
                 bool front = !aboard && WorkerInFront.Contains(v);
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
