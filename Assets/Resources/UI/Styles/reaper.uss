@@ -43,5 +43,5 @@
 .bank-equip-sets .chip { flex-shrink: 0; margin-bottom: 0; white-space: nowrap; flex-direction: row; align-items: center; }
 .bank-equip-set.worn { border-color: var(--gold-dark); }
 .bank-equip-set.worn .chip-label { -unity-font-style: bold; }
-.bank-equip-set.selected { border-color: var(--gold); }
+.bank-equip-set.selected { border-color: var(--gold); } /* over .worn */
 .bank-equip-btn { margin: 8px 0 0 0; }

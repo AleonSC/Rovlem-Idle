@@ -61,7 +61,7 @@ namespace Lemrov.Unity.UI
             var next = Ui.Div("row", "rank-next");
             needText = Ui.Text("", "small", "rank-need");
             next.Add(needText);
-            claim = Ui.Btn("Claim", Claim, "btn-primary", "btn-small", "rank-claim");
+            claim = Ui.Btn("Claim", Claim, "btn-small", "rank-claim");
             next.Add(claim);
             body.Add(next);
         }
@@ -105,6 +105,8 @@ namespace Lemrov.Unity.UI
             Root.EnableInClassList("ready", why == null);
             claim.SetEnabled(why == null);
             claim.EnableInClassList("ready", why == null);
+            claim.EnableInClassList("btn-primary", why == null);
+            claim.EnableInClassList("btn-secondary", why != null);
             HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": costs " + Cost(nextRank));
         }
 

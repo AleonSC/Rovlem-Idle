@@ -141,7 +141,7 @@
 /* Achievement plaque: a smaller icon and name so two-line names fit the 100 px plaque. */
 .portrait .ach-icon { width: 56px; height: 56px; margin-right: 12px; }
 .portrait .ach-icon-sprite { width: 40px; height: 40px; }
-.portrait .ach-name { font-size: 17px; }
+.portrait .ach-name { font-size: 16px; }
 /* Touch targets (~34 px) for chips and small controls. */
 .portrait .seg-btn, .portrait .legend-chip, .portrait .graphs-row, .portrait .gear-preset-chip { min-height: 34px; }
 .portrait .slot-cancel { padding: 10px 12px; }
@@ -217,10 +217,6 @@
 .portrait .totem-chip { margin-right: 4px; }
 .totem-chip.waiting { opacity: 0.55; }
 
-.tabs { flex-direction: row; margin-left: auto; }
-.tab { margin-left: 6px; padding: 6px 16px; border-radius: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); color: var(--text-dim); }
-.tab:hover { color: var(--text); }
-.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .shop-view { flex-grow: 1; }
 /* The shop's tabs: big, full width, so Sell is hard to miss. */
 .shop-tabs { flex-direction: row; margin: 0 0 12px 0; }
@@ -243,14 +239,6 @@
 .portrait .shop-tab-label { font-size: 16px; }
 .app.portrait .btn.shop-tab { padding: 8px 10px; }
 
-.chip-row { flex-direction: row; flex-wrap: wrap; margin: 0 0 10px 0; }
-.chip {
-    flex-direction: row; align-items: center; padding: 4px 12px 4px 4px; margin: 0 6px 6px 0;
-    border-radius: 16px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
-}
-.chip:hover { border-color: var(--gold-dark); }
-.chip.selected { border-color: var(--gold); background-color: var(--panel-3); }
-.chip-label { margin-left: 4px; color: var(--text); }
 
 .boost-summary { flex-direction: row; align-items: center; margin-bottom: 12px; }
 .boost-summary .header-col { margin-left: 12px; }
@@ -284,7 +272,7 @@
 .shop-section-body { display: none; padding: 12px 16px; }
 .shop-section.open > .shop-section-body { display: flex; }
 .portrait .shop-section-head { padding: 10px 12px; }
-.portrait .shop-section-title { font-size: 19px; }
+.portrait .shop-section-title { font-size: 18px; }
 .portrait .shop-section-icon { width: 32px; height: 32px; margin-right: 10px; }
 .portrait .shop-section-body { padding: 10px 12px; }
 /* Room under the last card when scrolled to the bottom, as the bank and card grids. */
@@ -317,7 +305,7 @@
 .foreman-node.selected { border-color: var(--gold); background-color: var(--panel-3); }
 .foreman-node.locked { opacity: 0.45; }
 .foreman-node-icon { width: 32px; height: 32px; }
-.foreman-node .level-badge { left: auto; top: auto; right: -2px; bottom: -2px; padding: 0 3px; font-size: 8px; letter-spacing: 0; }
+.foreman-node .level-badge { left: auto; top: auto; right: -2px; bottom: -2px; padding: 0 3px; font-size: 9px; letter-spacing: 0; }
 .foreman-home { flex-shrink: 0; margin-left: 6px; }
 /* Ranks: a skill's career on its page (RankBar, Ranks.cs): three steps, what the next needs, Claim. */
 .rank-steps { align-items: center; flex-wrap: wrap; }
@@ -382,7 +370,7 @@
 }
 .shop-tab > .shop-new-count { right: 8px; top: 6px; height: 20px; border-radius: 10px; font-size: 12px; }
 .sell-new {
-    display: none; position: absolute; left: 2px; top: 2px; padding: 1px 4px; border-radius: 5px;
+    display: none; position: absolute; left: 2px; top: 2px; padding: 1px 4px; border-radius: 6px;
     background-color: var(--danger); color: var(--text); font-size: 9px; -unity-font-style: bold; letter-spacing: 1px;
 }
 .sell-row-item.new > .sell-new { display: flex; }
@@ -503,12 +491,15 @@
 .wiki-chip-text { font-size: 13px; color: var(--text); }
 .wiki-chip-link .wiki-chip-text { color: var(--gold-bright); }
 .wiki-chip-link:hover { background-color: var(--panel-2); }
-.wiki-chip .wiki-chevron { font-size: 16px; }
+.wiki-chip .wiki-chevron { margin-left: 4px; }
 .wiki-label { width: 40%; color: var(--text-dim); white-space: normal; }
 .wiki-value { flex-grow: 1; flex-shrink: 1; color: var(--text); white-space: normal; }
 .wiki-link .wiki-label { color: var(--gold-bright); }
 .wiki-link:hover { background-color: var(--panel-2); }
-.wiki-chevron { color: var(--gold); font-size: 18px; margin-left: 6px; width: 10px; flex-shrink: 0; }
+.wiki-chevron {
+    width: 8px; height: 12px; margin-left: 6px; flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold);
+}
 .portrait .wiki-split { flex-direction: column; }
 .portrait .wiki-results-col { width: auto; height: 220px; margin: 0 0 8px 0; }
 /* Nothing open yet: the list takes the whole height and the empty page card hides. */

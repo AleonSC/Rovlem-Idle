@@ -104,7 +104,7 @@ namespace Lemrov.Unity.UI
             Ui.MarkEnds(stats);
             Root.Add(header);
 
-            // Plain Buttons, not Ui.Btn: the skins' .btn looks would fight the underline tab style.
+            // Plain Buttons, not Ui.Btn: the skins' .btn looks would fight the tab style (bank.uss).
             tabRow = Ui.Div("bank-tabs");
             allBtn = new Button(() => { if (!suppressClick) OpenTab(-1); });
             allBtn.AddToClassList("bank-tab");

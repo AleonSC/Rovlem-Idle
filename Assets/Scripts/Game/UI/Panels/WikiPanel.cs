@@ -60,7 +60,7 @@ namespace Lemrov.Unity.UI
             split.Add(left);
 
             var right = Ui.Div("card", "wiki-page-card");
-            back = Ui.Btn("‹ Back", GoBack, "btn-ghost", "btn-small", "wiki-back");
+            back = Ui.IconTextBtn("chevron_left", "Back", GoBack, "btn-ghost", "btn-small", "wiki-back");
             right.Add(back);
             right.Add(Ui.CloseBtn(ClosePage, "Close page", "wiki-close"));
             pageScroll = new Carousel("panel-scroll");
@@ -239,8 +239,7 @@ namespace Lemrov.Unity.UI
                     SetValue(v, l);
                     pageValues.Add(v);
                     row.Add(v);
-                    var chev = Ui.Text(l.Link != null ? "›" : "", "wiki-chevron");
-                    row.Add(chev);
+                    row.Add(l.Link != null ? Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "wiki-chevron") : Ui.Div("wiki-chevron"));
                     page.Add(row);
                     if (l.Base != null)
                     {
@@ -249,7 +248,7 @@ namespace Lemrov.Unity.UI
                         b.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
                         b.Add(Ui.Text("Base", "wiki-label"));
                         b.Add(Ui.Text(l.Base, "wiki-value"));
-                        b.Add(Ui.Text("", "wiki-chevron"));
+                        b.Add(Ui.Div("wiki-chevron"));
                         page.Add(b);
                     }
                 }
@@ -277,7 +276,7 @@ namespace Lemrov.Unity.UI
             {
                 var link = ch.Link;
                 chip.AddToClassList("wiki-chip-link");
-                chip.Add(Ui.Text("›", "wiki-chevron"));
+                chip.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "wiki-chevron"));
                 Ui.OnClick(chip, ev => Show(link, true));
             }
             return chip;

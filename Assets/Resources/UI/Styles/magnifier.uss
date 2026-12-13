@@ -29,7 +29,7 @@
 }
 .magnifier-zoom { min-width: 44px; -unity-text-align: middle-center; font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); }
 .magnifier-close { width: 36px; height: 34px; margin: 0 0 0 6px; background-color: var(--danger-bg); border-color: var(--danger); }
-.magnifier-close .btn-close-icon { -unity-background-image-tint-color: var(--danger-text); }
+.magnifier-close .btn-icon-img { -unity-background-image-tint-color: var(--danger-text); }
 .magnifier-view {
     overflow: hidden; background-color: var(--bg);
     border-width: 2px; border-color: var(--gold);
