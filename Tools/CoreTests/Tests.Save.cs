@@ -530,3 +530,147 @@ static partial class Tests
         Check(pm.Load(s.ProfileId).Skill("mining").Xp == 0, "still saved (as 0), so the save never fails");
     }
 }
+
+static partial class Tests
+{
+    static int SnapCount(ProfileManager pm, string id, string tag)
+    {
+        int n = 0;
+        foreach (var s in pm.Snapshots(id)) if (s.Tag == tag) n++;
+        return n;
+    }
+
+    static void SnapshotsKeptAndPruned()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var s = pm.Create("A");
+        Check(SnapCount(pm, s.ProfileId, ProfileManager.SnapAuto) == 1, "first save makes a snapshot");
+        clock.Advance(TimeSpan.FromMinutes(30));
+        pm.Save(s);
+        Check(SnapCount(pm, s.ProfileId, ProfileManager.SnapAuto) == 1, "at most one an hour");
+        // Save every 30 minutes for 20 days.
+        for (int i = 0; i < 20 * 48; i++) { clock.Advance(TimeSpan.FromMinutes(30)); s.Bank.Add("coins", 1); pm.Save(s); }
+        var snaps = pm.Snapshots(s.ProfileId);
+        Check(snaps.Count == ProfileManager.RecentSnapshots + ProfileManager.DailySnapshots, "recent + daily kept, the rest pruned: " + snaps.Count);
+        Check(clock.UtcNow - snaps[0].TimeUtc < TimeSpan.FromHours(1), "newest is recent");
+        Check(clock.UtcNow - snaps[snaps.Count - 1].TimeUtc > TimeSpan.FromDays(6), "oldest reaches back about a week");
+        Check(!store.Files.ContainsKey("snap_" + s.ProfileId) && pm.List().Count == 1, "snapshots aren't profiles");
+        Check(new ProfileManager(store, content, clock).List().Count == 1, "a rebuilt index ignores snapshots");
+
+        pm.Delete(s.ProfileId);
+        Check(store.Files.Count == 1 && store.Files.ContainsKey("profiles"), "deleting a profile removes its snapshots");
+
+        // Ids that are prefixes of each other keep separate snapshots.
+        var a = GameState.CreateNew("a", "A", T0);
+        var b = GameState.CreateNew("a_1", "B", T0);
+        pm.Save(a); pm.Save(b);
+        Check(pm.Snapshots("a").Count == 1 && pm.Snapshots("a_1").Count == 1, "snapshot ids don't mix");
+    }
+
+    static void SnapshotRescuesAndRestores()
+    {
+        var store = new MemorySaveStorage();
+        var clock = new FakeClock(T0);
+        var pm = new ProfileManager(store, content, clock);
+        var s = pm.Create("A");
+        s.Bank.Add("coins", 100);
+        clock.Advance(TimeSpan.FromHours(2));
+        pm.Save(s); // snapshot with 100 coins
+        s.Bank.Add("coins", 5);
+        pm.Save(s);
+        // Main and backup both ruined: the snapshot still opens the profile.
+        store.Files["profile_" + s.ProfileId] = "{ broken";
+        store.Backups["profile_" + s.ProfileId] = "also broken";
+        var loaded = pm.Load(s.ProfileId);
+        Check(loaded.Bank.Count("coins") == 100 && pm.LoadWarning != null && pm.LoadWarning.Contains("automatic backup"), "loaded from a snapshot");
+        Check(new ProfileManager(store, content, clock).List().Count == 1, "still listed when only snapshots read");
+        pm.Save(loaded);
+
+        // A logic bug wiped the bank: restore an older snapshot, then undo the restore.
+        clock.Advance(TimeSpan.FromHours(2));
+        loaded.Bank.Add("coins", 1);
+        pm.Save(loaded); // 101 coins, new snapshot
+        var good = pm.Snapshots(s.ProfileId)[0];
+        var wiped = pm.Load(s.ProfileId);
+        wiped.Bank.TryRemove("coins", wiped.Bank.Count("coins"));
+        pm.Save(wiped);
+        Check(pm.PeekSnapshot(good).Bank.Count("coins") == 101, "snapshot readable for the list");
+        clock.Advance(TimeSpan.FromHours(5));
+        var restored = pm.Restore(s.ProfileId, good.Key);
+        Check(restored.Bank.Count("coins") == 101 && pm.Load(s.ProfileId).Bank.Count("coins") == 101, "restored");
+        Check(restored.LastSavedUtc == clock.UtcNow, "no offline time for the gap");
+        Check(SnapCount(pm, s.ProfileId, ProfileManager.SnapRestore) == 1, "what was replaced is kept");
+        var undo = pm.Snapshots(s.ProfileId).Find(x => x.Tag == ProfileManager.SnapRestore);
+        Check(pm.Restore(s.ProfileId, undo.Key).Bank.Count("coins") == 0, "a restore can be undone");
+    }
+
+    static void SnapshotBeforeUpdate()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var old = File.ReadAllText("Tools/CoreTests/Saves/v4.json");
+        var id = SaveSerializer.FromJson(old).ProfileId;
+        store.Files["profile_" + id] = old;
+        pm = new ProfileManager(store, content, new FakeClock(T0));
+        var cur = pm.Load(id);
+        var snaps = pm.Snapshots(id);
+        Check(snaps.Count == 1 && snaps[0].Tag == ProfileManager.SnapUpdate && store.Files[snaps[0].Key] == old, "old-version save kept untouched before migrating");
+        pm.Save(cur);
+        pm.Load(id);
+        Check(SnapCount(pm, id, ProfileManager.SnapUpdate) == 1, "current-version saves aren't copied on load");
+    }
+
+    static void SaveConflictRefused()
+    {
+        var store = new MemorySaveStorage();
+        var pm = new ProfileManager(store, content, new FakeClock(T0));
+        var s = pm.Create("A");
+        var windowA = pm.Load(s.ProfileId);
+        var windowB = pm.Load(s.ProfileId);
+        windowB.Bank.Add("coins", 50);
+        pm.Save(windowB);
+        windowA.Bank.Add("coins", 1);
+        bool threw = false;
+        try { pm.Save(windowA); } catch (SaveConflictException) { threw = true; }
+        Check(threw, "the stale window can't overwrite");
+        Check(pm.Load(s.ProfileId).Bank.Count("coins") == 50, "newer progress kept");
+        pm.Save(windowB);
+        pm.Save(windowB);
+        Check(windowB.SaveSerial >= 3, "serial counts saves");
+        // Saves from before the serial existed (0) still save.
+        var legacy = pm.Load(s.ProfileId);
+        store.Files["profile_" + s.ProfileId] = store.Files["profile_" + s.ProfileId].Replace("\"saveSerial\"", "\"old\"");
+        legacy.SaveSerial = 0;
+        pm.Save(legacy);
+        Check(SaveSerializer.PeekSerial(store.Files["profile_" + s.ProfileId]) == 1, "legacy save gets a serial");
+        Check(SaveSerializer.PeekSerial(SaveSerializer.ToJson(legacy, null, false)) == legacy.SaveSerial, "peek works on compact json");
+    }
+
+    static void ImportRawSaveFile()
+    {
+        var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0));
+        var s = GameState.CreateNew("raw", "Raw", T0);
+        s.Bank.Add("coins", 9);
+        var imp = pm.Import("\n " + SaveSerializer.ToJson(s) + "\n");
+        Check(imp.Bank.Count("coins") == 9 && imp.ProfileId != "raw", "a raw save file imports as a new profile");
+        bool threw = false;
+        try { pm.Import("{ nope"); } catch (InvalidOperationException) { threw = true; }
+        Check(threw, "broken json is refused with a message");
+    }
+
+    static void BackupReminder()
+    {
+        var s = GameState.CreateNew("x", "X", T0);
+        Check(!Backups.ShouldRemind(s, T0), "new profile: no nag");
+        s.PlayTimeSeconds = Backups.RemindAfterPlaySeconds;
+        Check(Backups.ShouldRemind(s, T0), "never exported");
+        s.LastExportUtc = T0;
+        Check(!Backups.ShouldRemind(s, T0.AddDays(1)), "exported recently");
+        Check(Backups.ShouldRemind(s, T0 + Backups.RemindEvery), "exported long ago");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
+        Check(back.LastExportUtc == T0, "export time saved");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("y", "Y", T0))).LastExportUtc == DateTime.MinValue, "never exported round trips");
+    }
+}
