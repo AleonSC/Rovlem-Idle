@@ -60,7 +60,7 @@
 .portrait .sidebar { display: none; }
 .portrait .content { padding: 12px 10px 0 10px; }
 .portrait .node-card, .portrait .monster-card { width: 100%; margin-right: 0; }
-.portrait .themed > .carousel-track { padding: 10px 10px 0 10px; }
+.portrait .themed > .panel-scroll > .carousel-track { padding: 10px 10px 0 10px; }
 /* Farming: plots stack full width (FarmField.SetPortrait), with a taller bed and bigger seed chips to tap. */
 .portrait .farm-plots-stack .plot-card { width: auto; margin-right: 0; }
 .portrait .farm-plots { height: 340px; margin-right: 0; }
