@@ -243,8 +243,9 @@
 .tier-gold .tier-corner-tr { right: 2px; top: 2px; border-right-width: 3px; border-top-width: 3px; }
 .tier-gold .tier-corner-bl { left: 2px; bottom: 2px; border-left-width: 3px; border-bottom-width: 3px; }
 .tier-gold .tier-corner-br { right: 2px; bottom: 2px; border-right-width: 3px; border-bottom-width: 3px; }
-/* Master glows (art: glow_ring, a halo drawn 24px out from its box; glow_inner, light along the inside edges),
-   tinted gold. SkillPanel toggles tier-glow-dim every 1.6s so they breathe. */
+/* Master glows, tinted gold: glow_ring, a halo drawn 24px out around the badge; glow_soft, a light BEHIND the scene,
+   the xp bar and the title and tag (SkillPanel.Halo keeps each on its target's box). Softest behind the scene.
+   SkillPanel toggles tier-glow-dim every 1.6s so they breathe. */
 .tier-glow {
     display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     -unity-background-image-tint-color: var(--tier-gold-glow);
@@ -255,14 +256,16 @@
     background-image: resource("Art/Ui/glow_ring");
     -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
-/* The scene's halo sits behind it in the panel (SkillPanel keeps it on the scene's box, 24px out). */
-.tier-scene-halo { right: auto; bottom: auto; }
-.tier-glow-inner {
-    background-image: resource("Art/Ui/glow_inner");
-    -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24;
+.tier-halo {
+    right: auto; bottom: auto;
+    background-image: resource("Art/Ui/glow_soft");
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
+.tier-halo-scene { -unity-background-image-tint-color: var(--tier-gold-halo-soft); }
+.tier-halo-text { -unity-background-image-tint-color: var(--tier-gold-halo-text); }
+.tier-halo-bar { -unity-background-image-tint-color: var(--tier-gold-halo-bar); }
 .tier-gold .tier-glow { display: flex; }
-.tier-gold.tier-glow-dim .tier-glow { opacity: 0.45; }
+.tier-gold.tier-glow-dim .tier-glow { opacity: 0.55; }
 .header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 32px; height: 32px; }
