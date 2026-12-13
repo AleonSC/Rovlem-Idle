@@ -475,8 +475,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
   is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
-  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
-  skills table, combat, items).
+  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
+  a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
+  achievements), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
+  Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows
   everything about the entry. For items: category, sell price, owned, total obtained, where to get it (node, level,
   quantity, chance, time; monster drops), what uses it (recipes, food, selling). For nodes: level, base and your

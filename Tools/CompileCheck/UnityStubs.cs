@@ -156,7 +156,7 @@ namespace UnityEngine.UIElements
     {
         public StyleLength width, height, left, top, right, bottom, marginLeft, marginBottom, paddingBottom, letterSpacing;
         public StyleColor backgroundColor, color, borderBottomColor, borderLeftColor, unityBackgroundImageTintColor;
-        public StyleFloat opacity;
+        public StyleFloat opacity, flexGrow;
         public StyleTranslate translate;
         public StyleScale scale;
         public StyleRotate rotate;
