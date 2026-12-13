@@ -53,7 +53,6 @@ namespace Rovlem.Unity
             var savesDir = Path.Combine(Application.persistentDataPath, "saves");
             Profiles = new ProfileManager(new FileSaveStorage(savesDir), Content, clock);
             Debug.Log("[Save] Profiles in " + savesDir);
-            WebSaveSync.Init(() => { if (Game != null) Save(); }); // browser: save when the page is hidden or closed
         }
 
         void OnDestroy()
@@ -65,7 +64,6 @@ namespace Rovlem.Unity
 
         public void CreateProfile(string name)
         {
-            RefuseIfOtherTab();
             var state = Profiles.Create(name);
             Settings.MarkNewProfile(state.ProfileId);
             LoadProfile(state.ProfileId);
@@ -73,7 +71,6 @@ namespace Rovlem.Unity
 
         public void LoadProfile(string profileId)
         {
-            RefuseIfOtherTab();
             UnloadProfile();
             if (Game != null) throw new InvalidOperationException("The open profile couldn't be saved: " + SaveError);
             var state = Profiles.Load(profileId);
@@ -112,26 +109,13 @@ namespace Rovlem.Unity
 
         public void DeleteProfile(string profileId)
         {
-            RefuseIfOtherTab();
             if (Game != null && Game.State.ProfileId == profileId) { Game = null; PendingOfflineReport = null; GameUnloaded?.Invoke(); }
             Profiles.Delete(profileId);
             Settings.ForgetProfile(profileId);
-            WebSaveSync.Flush();
-        }
-
-        static void RefuseIfOtherTab()
-        {
-            if (WebSaveSync.OtherTabOpen) throw new InvalidOperationException(WebSaveSync.OtherTabMessage);
         }
 
         /// <summary>Adds a save code (or raw save file) as a new profile; see <see cref="ProfileManager.Import"/>.</summary>
-        public Rovlem.GameState ImportCode(string code)
-        {
-            RefuseIfOtherTab();
-            var state = Profiles.Import(code);
-            WebSaveSync.Flush();
-            return state;
-        }
+        public Rovlem.GameState ImportCode(string code) { return Profiles.Import(code); }
 
         /// <summary>The open profile as a save code, after saving it; records the export for the backup reminder.</summary>
         public string ExportCode()
@@ -158,18 +142,13 @@ namespace Rovlem.Unity
         public void RestoreSnapshot(string snapKey)
         {
             if (Game == null) return;
-            RefuseIfOtherTab();
             var id = Game.State.ProfileId;
             Save();
             Game = null;
             PendingOfflineReport = null;
             GameUnloaded?.Invoke();
             try { Profiles.Restore(id, snapKey); }
-            finally
-            {
-                WebSaveSync.Flush();
-                LoadProfile(id);
-            }
+            finally { LoadProfile(id); }
         }
 
         /// <summary>Why the last save failed (disk full, file locked), or null when it worked.</summary>
@@ -184,12 +163,10 @@ namespace Rovlem.Unity
         {
             if (Game == null) return true;
             autosaveTimer = 0;
-            if (WebSaveSync.OtherTabOpen) { SaveError = WebSaveSync.OtherTabMessage; return false; }
             Game.SyncState();
             try
             {
                 Profiles.Save(Game.State, tickedFromUtc.AddSeconds(tickedSince));
-                WebSaveSync.Flush();
                 // A NaN or infinity was saved as 0: a rules bug. Say so once, loudly, rather than lose it quietly.
                 if (Profiles.LastSaveNonFinite.Count > 0 && !reportedNonFinite)
                 {

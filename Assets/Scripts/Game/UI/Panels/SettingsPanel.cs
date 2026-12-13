@@ -80,9 +80,7 @@ namespace Rovlem.Unity.UI
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
 
             var data = Section(scroll, "Data");
-            if (WebSaveSync.IsWeb)
-                data.Add(Ui.Text("Your save lives only in this browser. Download a copy now and then: clearing site data or changing browser or device loses it.", "set-hint-text", "set-data-note"));
-            Link(data, "Download save file", WebSaveSync.IsWeb ? "" : "to a folder", Download);
+            Link(data, "Save to a file", "backups folder", Download);
             Link(data, "Copy save code", "", Export);
 
             var restore = Fold(data, "Restore a backup", "", out restoreMeta);
@@ -97,7 +95,6 @@ namespace Rovlem.Unity.UI
             importField.AddToClassList("settings-import");
             importRow.Add(importField);
             importRow.Add(Ui.Btn("Paste", Paste, "btn-ghost", "btn-small"));
-            if (WebSaveSync.IsWeb) importRow.Add(Ui.Btn("Load file", LoadFile, "btn-ghost", "btn-small"));
             importRow.Add(Ui.Btn("Import", Import, "btn-secondary", "btn-small"));
             import.Add(importRow);
             importMsg = Ui.Text("", "small", "settings-msg");
@@ -300,7 +297,7 @@ namespace Rovlem.Unity.UI
         {
             var code = runner.ExportCode();
             if (code == null) return;
-            WebSaveSync.CopyText(code);
+            SaveFiles.CopyText(code);
             toasts.Show("Save code copied. Paste it somewhere safe (a note, an email to yourself).", "toast-info");
         }
 
@@ -310,30 +307,13 @@ namespace Rovlem.Unity.UI
             if (code == null) return;
             try
             {
-                var path = WebSaveSync.DownloadText(runner.ExportFileName(), code);
-                toasts.Show(path == null ? "Save file downloaded. Keep it somewhere safe." : "Save file written to " + path, "toast-info", null, null, path == null ? 4f : 10f);
+                var path = SaveFiles.Write(runner.ExportFileName(), code);
+                toasts.Show("Save file written to " + path + ". Copy it somewhere safe.", "toast-info", null, null, 10f);
             }
             catch (Exception e) { toasts.Show("Couldn't write the save file: " + e.Message, "toast-danger"); }
         }
 
-        void Paste()
-        {
-            WebSaveSync.ReadClipboard(text =>
-            {
-                if (string.IsNullOrEmpty(text) && WebSaveSync.IsWeb)
-                {
-                    Ui.SetText(importMsg, "The browser didn't share the clipboard. Use Load file, or paste into the box.");
-                    importMsg.EnableInClassList("danger-text", true);
-                    return;
-                }
-                SetPasted(text);
-            });
-        }
-
-        void LoadFile()
-        {
-            WebSaveSync.PickTextFile(text => { SetPasted(text); Import(); });
-        }
+        void Paste() { SetPasted(SaveFiles.ReadClipboard()); }
 
         void SetPasted(string text)
         {

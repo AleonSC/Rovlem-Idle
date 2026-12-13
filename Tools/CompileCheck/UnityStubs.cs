@@ -342,9 +342,3 @@ namespace UnityEditor.SceneManagement
         public static bool SaveScene(UnityEngine.SceneManagement.Scene s, string path) { return true; }
     }
 }
-
-namespace AOT
-{
-    /// <summary>For WebGL callbacks from JavaScript (only compiled with -define:UNITY_WEBGL).</summary>
-    public sealed class MonoPInvokeCallbackAttribute : System.Attribute { public MonoPInvokeCallbackAttribute(System.Type t) { } }
-}
