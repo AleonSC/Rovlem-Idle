@@ -34,7 +34,9 @@ namespace Rovlem
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
             Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 14, "ore_iron");
+            Node(mining, "rock_silver", "Silver Rock", 20, 4.5, 17, "ore_silver");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
+            Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
@@ -228,7 +230,9 @@ namespace Rovlem
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
             Recipe(smithing, "smelt_iron", "Iron Bar", 10, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_silver", "Silver Bar", 20, 2.0, 15, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
+            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
@@ -532,6 +536,8 @@ namespace Rovlem
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
                 Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack(a.Gem, a.Gems)).Group = "Jewellery";
             }
+            // A gold ring from gold bars, so rings no longer wait on a lucky drop (monsters still drop them).
+            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 5)).Group = "Jewellery";
             // Rings: a gold ring set with 2 gems, one per gem (GemDef.Ring*).
             foreach (var g in Gems)
             {
@@ -539,6 +545,19 @@ namespace Rovlem
                     EquipSlot.Ring, g.RingAcc, g.RingStr, g.RingDef, null, g.RingWear);
                 Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 5.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 2)).Group = "Jewellery";
             }
+            // Skilling jewellery (Jewellery): per gem a silver and a gold band (1 bar, speed) and pendant (2 bars, XP).
+            foreach (var jg in JewelGems)
+                foreach (var metal in new[] { new { M = "silver", N = "Silver", Lvl = jg.Silver, V = SilverJewelBonus }, new { M = "gold", N = "Gold", Lvl = jg.Gold, V = GoldJewelBonus } })
+                    foreach (var kind in new[] { JewelKind.Speed, JewelKind.Xp })
+                    {
+                        bool band = kind == JewelKind.Speed;
+                        int bars = band ? 1 : 2;
+                        string bar = "bar_" + metal.M, gemName = c.Item(jg.Gem).Name;
+                        var it = Wear(Item(c, metal.M + "_" + jg.Gem + (band ? "_band" : "_pendant"), metal.N + " " + gemName + (band ? " Band" : " Pendant"), ItemCategory.Equipment,
+                            (int)Math.Round((bars * c.Item(bar).SellValue + c.Item(jg.Gem).SellValue) * 1.15)), Jewellery.SlotOf(kind), 0, 0, 0, null, 1);
+                        it.Jewel = new JewelDef { Skills = jg.Skills, Kind = kind, Value = metal.V };
+                        Recipe(crafting, "craft_" + it.Id, it.Name, metal.Lvl, 4.0, 20 + 2.0 * metal.Lvl * (band ? 1 : 1.4), it.Id, new ItemStack(bar, bars), new ItemStack(jg.Gem, 1)).Group = "Skilling Jewellery";
+                    }
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 

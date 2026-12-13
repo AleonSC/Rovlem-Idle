@@ -113,6 +113,7 @@ namespace Rovlem.Unity.UI
             Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));
             Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));
             Row(cb, "XP from outfits", () => Format.Whole(s.Get(Stat.OutfitXp)));
+            Row(cb, "XP from jewellery", () => Format.Whole(s.Get(Stat.JewelleryXp)));
 
             // ---- Thieving: Stature ----
             var tb = Card("Thieving");

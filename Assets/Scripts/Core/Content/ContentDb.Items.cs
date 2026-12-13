@@ -41,11 +41,15 @@ namespace Rovlem
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
             Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 8);
+            Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
             Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
+            Item(c, "bar_silver", "Silver Bar", ItemCategory.Bar, 22);
+            Item(c, "bar_gold", "Gold Bar", ItemCategory.Bar, 90);
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
@@ -134,6 +138,20 @@ namespace Rovlem
                 RingLvl = 72, RingXp = 260, RingWear = 60, RingAcc = 4, RingStr = 7, RingDef = 8 },
             new GemDef { Id = "diamond", N = "Diamond", Value = 700, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.75, Xp = 56, Chance = 0.06,
                 RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
+
+        /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
+        /// and a gold band (speed) and pendant (XP) per gem; Silver/Gold are the Crafting levels.</summary>
+        public static readonly JewelGem[] JewelGems = {
+            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching" } },
+            new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
+            new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming" } },
+            new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing" } },
+            new JewelGem { Gem = "diamond", Silver = 80, Gold = 90, Skills = new[] { "crafting", "inscription", "thieving" } } };
+
+        public sealed class JewelGem { public string Gem; public int Silver, Gold; public string[] Skills; }
+
+        /// <summary>The two jewellery metals: bonus per piece. Silver is the weaker, earlier one.</summary>
+        public const double SilverJewelBonus = 0.05, GoldJewelBonus = 0.10;
 
         /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
         /// leather (Ranged) and robes (Magic), so no style is ahead. Only the defence differs: plate most, robes least.</summary>

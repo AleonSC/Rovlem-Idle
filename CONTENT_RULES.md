@@ -64,6 +64,11 @@ pass. Finish the content instead.
       the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
       `GlovePerk`, its rule where the skill's actions run (`SkillAction`, `Game.ActionSeconds`/`KeepChance`/`DoubleChance`),
       its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `art/outfits.py`.
+- [ ] Skilling jewellery (`ItemDef.Jewel`: skills, `JewelKind`, `Value`) comes from `ContentDb.JewelGems`: each gem helps a
+      group of skills and gets a silver and a gold band (ring slot, speed) and pendant (amulet slot, XP), crafted from that
+      metal's bar and the gem. Gear with no combat bonus, worn in any gear set (`Validate` checks). A new gathering or
+      processing skill must join exactly one gem's group (`SkillingJewellery` test). Sprites come from `JEWEL_GEMS` and
+      `JEWEL_METALS` in `Tools/ArtGen/art/crafting.py`.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).

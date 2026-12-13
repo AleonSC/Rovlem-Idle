@@ -333,6 +333,12 @@ namespace Rovlem
                 State.Stats.Add(Stat.OutfitXp, amount * outfit); // the extra XP the outfit gave
                 amount *= 1 + outfit;
             }
+            double jewel = Jewellery.Bonus(Content, State, skillId, JewelKind.Xp);
+            if (jewel > 0)
+            {
+                State.Stats.Add(Stat.JewelleryXp, amount * jewel); // the extra XP the pendant gave
+                amount *= 1 + jewel;
+            }
             double totem = Totems.Bonus(Content, State, skillId);
             if (totem > 0)
             {

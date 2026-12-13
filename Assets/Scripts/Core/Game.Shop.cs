@@ -11,7 +11,7 @@ namespace Rovlem
 
         public SkillBoosts Boosts(string skillId) { return SkillBoosts.Of(Content, State, skillId); }
 
-        /// <summary>Seconds per action for a node after mastery, shop boosts and quest rewards. Quest nodes always take their base time.</summary>
+        /// <summary>Seconds per action for a node after mastery, shop boosts, gloves, jewellery and quest rewards. Quest nodes always take their base time.</summary>
         public double ActionSeconds(NodeDef node) { return ActionSeconds(node, true); }
 
         /// <summary>As <see cref="ActionSeconds(NodeDef)"/>; withOvertime false leaves out overtime (it runs out, so
@@ -24,7 +24,8 @@ namespace Rovlem
             if (!withOvertime) b.Overtime = false;
             if (node.Plot) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
-            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
+            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>

@@ -340,6 +340,67 @@ static partial class Tests
         return g;
     }
 
+    static void SkillingJewellery()
+    {
+        string why;
+        // Every trade is helped by exactly one gem; each gem has a silver and gold band and pendant, gold the stronger.
+        var helped = new Dictionary<string, int>();
+        foreach (var jg in ContentDb.JewelGems)
+        {
+            foreach (var sk in jg.Skills) helped[sk] = (helped.ContainsKey(sk) ? helped[sk] : 0) + 1;
+            Check(jg.Silver < jg.Gold, jg.Gem + ": silver before gold");
+            foreach (var m in new[] { "silver", "gold" })
+                foreach (var k in new[] { "band", "pendant" })
+                {
+                    var it = content.Item(m + "_" + jg.Gem + "_" + k);
+                    Check(it != null && it.Jewel != null, m + " " + jg.Gem + " " + k + " exists");
+                    if (it == null || it.Jewel == null) continue;
+                    Check(it.Equip.Slot == (k == "band" ? EquipSlot.Ring : EquipSlot.Amulet) && Gear.Score(it.Equip) == 0, it.Id + ": slot, no combat stats");
+                    Check(it.Jewel.Kind == (k == "band" ? JewelKind.Speed : JewelKind.Xp), it.Id + ": bands speed, pendants XP");
+                    Check(it.Jewel.Value == (m == "gold" ? ContentDb.GoldJewelBonus : ContentDb.SilverJewelBonus), it.Id + ": metal sets the bonus");
+                    var node = content.Node("crafting", "craft_" + it.Id);
+                    Check(node != null && node.LevelRequired == (m == "gold" ? jg.Gold : jg.Silver) && node.Inputs[0].ItemId == "bar_" + m && node.Inputs[1].ItemId == jg.Gem, it.Id + ": crafted from its metal and gem");
+                }
+        }
+        foreach (var sk in content.SkillList)
+            if (sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing)
+                Check(helped.ContainsKey(sk.Id) && helped[sk.Id] == 1, "one gem helps " + sk.Id);
+        Check(Jewellery.Describe(content, content.Item("silver_amethyst_band").Jewel) == "+5% speed in Woodcutting and Fletching", "described");
+
+        // Worn in a skill's set: the band speeds it up, the pendant adds XP, other skills untouched.
+        var g = NewGame();
+        var tree = content.Node("woodcutting", "tree_normal");
+        double baseSecs = g.ActionSeconds(tree);
+        Check(g.StartSkill("woodcutting", tree.Id, out why), "chop: " + why);
+        g.State.Bank.Add("gold_amethyst_band", 1);
+        g.State.Bank.Add("silver_amethyst_pendant", 1);
+        g.State.Bank.Add("silver_ruby_band", 1);
+        Check(g.Equip("gold_amethyst_band", out why) && Gear.Worn(g.State, EquipSlot.Ring) == "gold_amethyst_band", "band in the ring slot: " + why);
+        Check(g.Equip("silver_amethyst_pendant", out why) && Gear.Worn(g.State, EquipSlot.Amulet) == "silver_amethyst_pendant", "pendant in the amulet slot: " + why);
+        Check(Math.Abs(g.ActionSeconds(tree) - baseSecs / 1.10) < 1e-9, "gold band: +10% speed");
+        double xp = g.State.Skill("woodcutting").Xp;
+        g.AddXp("woodcutting", 100);
+        Check(Math.Abs(g.State.Skill("woodcutting").Xp - xp - 100 * 1.05 * g.PetXpMultiplier("woodcutting")) < 1e-6, "silver pendant: +5% XP");
+        Check(g.State.Stats.Get(Stat.JewelleryXp) > 0, "jewellery XP counted");
+        double mining = g.State.Skill("mining").Xp;
+        g.AddXp("mining", 100);
+        Check(Math.Abs(g.State.Skill("mining").Xp - mining - 100 * g.PetXpMultiplier("mining")) < 1e-6, "no bonus for another gem's skills");
+        Check(g.BestFor(EquipSlot.Ring) == null && g.BestFor(EquipSlot.Amulet) == null, "equip best leaves skilling jewellery on");
+        Check(g.CanSetLoadoutItem("mining", "silver_ruby_band", EquipSlot.Ring) == null, "goes in any skill's set");
+        Check(g.CanSetLoadoutItem(GearSets.Combat, "silver_ruby_band", EquipSlot.Ring) == null, "even the combat set (it just does nothing there)");
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
+        Check(Gear.Worn(back.State, EquipSlot.Ring) == "gold_amethyst_band", "saved");
+        g.StartCombat("chicken", out why);
+        Check(Gear.Worn(g.State, EquipSlot.Ring) != "gold_amethyst_band", "the combat set doesn't wear the woodcutting set's band");
+
+        // Silver and gold: mined, smelted; gold also makes the gold ring combat rings are set in.
+        Check(content.Node("mining", "rock_silver").LevelRequired < content.Node("mining", "rock_gold").LevelRequired, "silver rock before gold");
+        Check(content.Node("smithing", "smelt_silver").Outputs[0].ItemId == "bar_silver" && content.Node("smithing", "smelt_gold").Outputs[0].ItemId == "bar_gold", "smelted");
+        var ring = content.Node("crafting", "craft_gold_ring");
+        Check(ring != null && ring.Inputs[0].ItemId == "bar_gold" && ring.Inputs[0].Count * content.Item("bar_gold").SellValue <= content.Item("gold_ring").SellValue * 1.0,
+            "gold ring crafted from gold bars");
+    }
+
     static void SkillGlovesRules()
     {
         string why;
