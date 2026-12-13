@@ -12,11 +12,12 @@ static partial class Tests
 
     static string current;
 
-    static bool updateShipped;
+    static bool updateShipped, updateTheme;
 
     static int Main(string[] args)
     {
         updateShipped = Array.IndexOf(args, "--update-shipped") >= 0;
+        updateTheme = Array.IndexOf(args, "--update-theme") >= 0;
         Run("XpTable", XpCurve);
         Run("Bank", BankBasics);
         Run("Json round trip", JsonRoundTrip);
@@ -135,6 +136,9 @@ static partial class Tests
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
+        Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
+        Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
+        Run("Colour scheme: generated USS is current", ThemeColorsUss);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);

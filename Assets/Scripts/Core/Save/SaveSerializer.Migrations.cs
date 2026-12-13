@@ -226,7 +226,52 @@ namespace Lemrov.Save
                 // v15 -> v16: Farming's field grows to three tiers of plots, each plot unlocked on its own; a farmhand's
                 // picking jobs become chores.
                 [15] = FarmTiers,
+                // v16 -> v17: the paid themes are gone; players colour the interface themselves for free.
+                [16] = FreeThemes,
             };
+
+        /// <summary>v16 -> v17: the paid themes (theme_ember, theme_frost, theme_grove) leave the game. Each one owned is
+        /// refunded (its 50,000 coins go back into the bank), and the one worn becomes its preset's colours.</summary>
+        static void FreeThemes(Dictionary<string, object> d)
+        {
+            const long Price = 50000;
+            var old = new Dictionary<string, string> { { "theme_ember", "ember" }, { "theme_frost", "frost" }, { "theme_grove", "grove" } };
+            var cos = Json.GetObject(d, "cosmetics");
+            if (cos == null) return;
+            long refund = 0;
+            var owned = Json.GetArray(cos, "owned");
+            if (owned != null)
+            {
+                var kept = new List<object>();
+                foreach (var o in owned)
+                {
+                    if (o is string && old.ContainsKey((string)o)) refund += Price;
+                    else kept.Add(o);
+                }
+                cos["owned"] = kept;
+            }
+            var equipped = Json.GetObject(cos, "equipped");
+            var worn = equipped != null ? Json.GetString(equipped, "Theme") : null;
+            if (worn != null && old.ContainsKey(worn))
+            {
+                equipped.Remove("Theme");
+                var preset = ThemeColors.Preset(old[worn]);
+                var colors = new Dictionary<string, object>();
+                foreach (var part in ThemeColors.Parts) colors[part.ToString()] = ThemeColors.Encode(preset.Of(part));
+                d["themeColors"] = colors;
+            }
+            if (refund == 0) return;
+            var bank = Json.GetArray(d, "bank");
+            if (bank == null) d["bank"] = bank = new List<object>();
+            foreach (var o in bank)
+            {
+                var e = o as Dictionary<string, object>;
+                if (e == null || Json.GetString(e, "id") != ItemIds.Coins) continue;
+                e["n"] = Json.GetLong(e, "n") + refund;
+                return;
+            }
+            bank.Add(new Dictionary<string, object> { { "id", ItemIds.Coins }, { "n", refund } });
+        }
 
         /// <summary>v15 -> v16: the field's count of open plots becomes an "open" flag on each plot (the old five are the
         /// vegetable beds, in the same order), and the farmhand's picking jobs become chores: an action, queue step,

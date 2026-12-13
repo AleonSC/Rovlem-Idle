@@ -240,9 +240,6 @@ cosmetic frame_prism
 cosmetic frame_pulse_ring
 cosmetic frame_scanline
 cosmetic frame_twin_comets
-cosmetic theme_ember
-cosmetic theme_frost
-cosmetic theme_grove
 cosmetic theme_stone
 item adept_hat
 item adept_robe_bottom

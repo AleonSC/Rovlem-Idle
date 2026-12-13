@@ -9,6 +9,8 @@ namespace Lemrov.Unity.UI
     /// Appearance, compact: the character customizer (a colour per <see cref="LookPart"/>, free; <see cref="PlayerLook"/>
     /// recolours the sprites) in a side column, and the interface cosmetics on the right: a tab per slot, a grid of
     /// small tiles (live preview, name, Equipped / Owned / price) and one detail bar with Buy / Equip for the picked tile.
+    /// The Theme slot's tab is "Colours" instead: a free colour wheel per <see cref="ThemePart"/>, presets and Default
+    /// (<see cref="Game.SetThemeColor"/>; <see cref="Skin"/> puts the picks on the app, so the whole UI previews live).
     /// Portrait has no room for the column: the customizer becomes the first tab.
     /// Rules are in Game (SetLook, BuyCosmetic, EquipCosmetic); the look is in Styles/cosmetics.uss ("Appearance").
     /// </summary>
@@ -19,7 +21,7 @@ namespace Lemrov.Unity.UI
 
         readonly Game game;
         readonly Toasts toasts;
-        readonly VisualElement body, main, tabRow, grid, detail;
+        readonly VisualElement body, main, tabRow, grid, detail, colors;
         readonly Carousel side, gridScroll;
         readonly Button charTab, action;
         readonly Label detailName, detailDesc, detailTag;
@@ -36,6 +38,10 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>> swatches = new Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>>();
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
         static readonly System.Random dice = new System.Random();
+
+        // Colour scheme: a wheel and a "Default / Custom" label per part.
+        readonly Dictionary<ThemePart, ColorWheel> wheels = new Dictionary<ThemePart, ColorWheel>();
+        readonly Dictionary<ThemePart, Label> wheelStates = new Dictionary<ThemePart, Label>();
 
         public AppearancePanel(Game game, Toasts toasts) : base("panel", "appearance-panel")
         {
@@ -88,6 +94,9 @@ namespace Lemrov.Unity.UI
             detail.Add(action);
             main.Add(detail);
 
+            colors = ColorsCard();
+            main.Add(colors);
+
             body.Add(main);
             Root.Add(body);
             SetPortrait(false);
@@ -121,9 +130,11 @@ namespace Lemrov.Unity.UI
             bool character = tab == CharacterTab;
             charTab.EnableInClassList("on", character);
             for (int i = 0; i < slotTabs.Count; i++) slotTabs[i].EnableInClassList("on", i == tab);
+            bool colorTab = !character && slots.Count > 0 && slots[tab] == CosmeticSlot.Theme;
             Ui.Show(side, !portrait || character);
-            Ui.Show(gridScroll, !character);
-            Ui.Show(detail, !character);
+            Ui.Show(gridScroll, !character && !colorTab);
+            Ui.Show(detail, !character && !colorTab);
+            Ui.Show(colors, colorTab);
             builtFor = 0;
             nextCheck = 0;
         }
@@ -194,17 +205,66 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        // ---------------- Colours ----------------
+
+        /// <summary>A wheel per part (press or drag to pick), then the presets and Default.</summary>
+        VisualElement ColorsCard()
+        {
+            var card = Ui.Div("appear-colors");
+            card.Add(Ui.Text("Pick your own colours. Free, and the whole interface changes as you go.", "dim", "small", "appear-colors-hint"));
+            var row = Ui.Div("appear-wheels");
+            foreach (var part in ThemeColors.Parts)
+            {
+                var box = Ui.Div("wheel-box");
+                var label = Ui.Div("char-label");
+                label.Add(Ui.Text(ThemeColors.PartName(part).ToUpperInvariant(), "char-part"));
+                var state = Ui.Text("", "char-picked");
+                label.Add(state);
+                wheelStates[part] = state;
+                box.Add(label);
+                var wheel = new ColorWheel();
+                var p = part;
+                wheel.Picked = pick => game.SetThemeColor(p, pick);
+                wheels[part] = wheel;
+                box.Add(wheel);
+                row.Add(box);
+            }
+            card.Add(row);
+            var presets = Ui.Div("row", "appear-presets");
+            presets.Add(Ui.Btn("Default", () => game.ResetThemeColors(), "btn-small"));
+            foreach (var preset in ThemeColors.Presets)
+            {
+                var pr = preset;
+                presets.Add(Ui.Btn(preset.Name, () => game.ApplyThemePreset(pr), "btn-small"));
+            }
+            card.Add(presets);
+            return card;
+        }
+
+        void RefreshColors()
+        {
+            foreach (var part in ThemeColors.Parts)
+            {
+                ThemePick pick;
+                bool has = game.ThemeColor(part, out pick);
+                wheels[part].Show(has, pick);
+                Ui.SetText(wheelStates[part], !has ? "Default" : pick.Ring == 0 ? "Grey" : "Custom");
+            }
+        }
+
         // ---------------- Cosmetics ----------------
 
         public override void Refresh()
         {
             RefreshCharacter();
+            if (tab != CharacterTab && slots.Count > 0 && slots[tab] == CosmeticSlot.Theme) RefreshColors();
             // Twice a second (or right after a click): tab counts and the detail bar, and the tiles only when what
             // one shows changes (owned, equipped, affordable, picked).
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
-            for (int i = 0; i < slots.Count; i++) Ui.SetText(slotTabs[i], SlotTitle(slots[i]) + "  " + OwnedCount(slots[i]));
-            if (tab == CharacterTab || slots.Count == 0) return;
+            for (int i = 0; i < slots.Count; i++)
+                Ui.SetText(slotTabs[i], slots[i] == CosmeticSlot.Theme ? SlotTitle(slots[i]) : SlotTitle(slots[i]) + "  " + OwnedCount(slots[i]));
+            if (tab == CharacterTab || slots.Count == 0 || slots[tab] == CosmeticSlot.Theme) return;
             var slot = slots[tab];
             var sel = Picked(slot);
             var stamp = new Stamp().Add(tab).Add(sel);
@@ -284,7 +344,7 @@ namespace Lemrov.Unity.UI
 
         void Act()
         {
-            if (tab == CharacterTab || slots.Count == 0) return;
+            if (tab == CharacterTab || slots.Count == 0 || slots[tab] == CosmeticSlot.Theme) return;
             var c = Picked(slots[tab]);
             nextCheck = 0;
             if (game.OwnsCosmetic(c.Id)) { game.EquipCosmetic(c.Id); return; }
@@ -298,7 +358,7 @@ namespace Lemrov.Unity.UI
         {
             switch (slot)
             {
-                case CosmeticSlot.Theme: return "Themes";
+                case CosmeticSlot.Theme: return "Colours";
                 case CosmeticSlot.Frame: return "Frames";
                 case CosmeticSlot.Background: return "Backgrounds";
                 case CosmeticSlot.Button: return "Buttons";
@@ -307,20 +367,12 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Theme: swatches inside an element carrying the theme class, so they read its variables.
-        /// Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
+        /// <summary>Frame: a mini card styled by ".frame-swatch.&lt;id&gt;". Background: a tile styled by ".bg-swatch.&lt;id&gt;".
         /// Button: a main and a plain button styled by ".btn-swatch.&lt;id&gt;" (not .btn, so the equipped look
         /// doesn't reach them). Cursor: its sprite; hovering the tile shows it (CursorSkin). Moving cosmetics are
         /// pinned with <see cref="CosmeticFx.Pin"/>. Sizes are in USS (".cosmetic-tile ...").</summary>
         static VisualElement Preview(CosmeticDef c)
         {
-            if (c.Slot == CosmeticSlot.Theme)
-            {
-                var p = Ui.Div("cosmetic-preview", c.Id);
-                foreach (var s in new[] { "swatch-panel", "swatch-text", "swatch-gold", "swatch-good" })
-                    p.Add(Ui.Div("theme-swatch", s));
-                return p;
-            }
             var frame = Ui.Div("cosmetic-preview");
             if (c.Slot == CosmeticSlot.Background)
             {

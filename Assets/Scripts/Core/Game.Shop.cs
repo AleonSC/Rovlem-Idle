@@ -291,6 +291,28 @@ namespace Lemrov
             return true;
         }
 
+        // ---------------- Colour scheme ----------------
+
+        /// <summary>The wheel pick for a part of the colour scheme; false while it keeps the default theme's colours.</summary>
+        public bool ThemeColor(ThemePart part, out ThemePick pick) { return State.Cosmetics.Colors.TryGetValue(part, out pick); }
+
+        /// <summary>Colour a part of the interface. Free; false if the pick is off the wheel.</summary>
+        public bool SetThemeColor(ThemePart part, ThemePick pick)
+        {
+            if (!ThemeColors.Valid(pick) || !Enum.IsDefined(typeof(ThemePart), part)) return false;
+            State.Cosmetics.Colors[part] = pick;
+            return true;
+        }
+
+        /// <summary>Set every part from a preset (the old paid themes, now free).</summary>
+        public void ApplyThemePreset(ThemePreset preset)
+        {
+            foreach (var part in ThemeColors.Parts) SetThemeColor(part, preset.Of(part));
+        }
+
+        /// <summary>Back to the default theme's colours.</summary>
+        public void ResetThemeColors() { State.Cosmetics.Colors.Clear(); }
+
         // ---------------- Character look ----------------
 
         /// <summary>The colour a part of the character wears (its default when unset or unknown).</summary>

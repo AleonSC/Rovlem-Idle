@@ -270,11 +270,13 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
 
 ## Cosmetic
-- [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `theme_<name>` / `frame_<name>` /
+- [ ] Not a theme: colours are the player's own (free wheels, `ThemeColors`); only `theme_stone` (the default) exists.
+      A new palette variable that should follow the player's colours goes in a part's list in `ThemeColors`, then
+      `Tools/CoreTests/run.sh --update-theme`. A new preset goes in `ThemeColors.Presets`.
+- [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `frame_<name>` /
       `bg_<name>` / `button_<name>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
       only by `Game.UnlockCosmetic`.
 - [ ] Its rules in USS, `Assets/Resources/UI/Styles/cosmetics.uss` unless noted (the id is the USS class on `.app`), including its Appearance preview:
-  - Theme: a `.theme_<name> { --var: … }` block in "Cosmetics".
   - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card` (`Styles/base.uss`).
   - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
     tile in `BACKGROUNDS` in `Tools/ArtGen/art/backgrounds.py`.
