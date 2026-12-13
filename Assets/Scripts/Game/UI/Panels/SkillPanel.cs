@@ -73,9 +73,9 @@ namespace Lemrov.Unity.UI
             header.Add(main);
             skillColor = color;
             badge = Art.Badge(Art.Skill(skill.Id), skill.Name, color);
-            AddCorners(badge);
             badge.Insert(0, Glow("tier-glow-ring"));
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
+            AddCorners(badge);
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             var title = Ui.Text(skill.Name, "h1");
@@ -489,32 +489,44 @@ namespace Lemrov.Unity.UI
         /// it's a soft light. A box can't glow outside itself here (the scene clips its children).</summary>
         static void Halo(VisualElement target, string kind, int pad)
         {
-            var parent = target.parent;
             var halo = Glow("tier-halo");
             halo.AddToClassList(kind);
-            parent.Insert(parent.IndexOf(target), halo);
-            target.RegisterCallback<GeometryChangedEvent>(e =>
-            {
-                var r = target.layout;
-                // The art is 9-sliced at 32 a side, so the halo is at least 64px each way.
-                float px = Math.Max(pad, (64 - r.width) / 2), py = Math.Max(pad, (64 - r.height) / 2);
-                halo.style.left = r.x - px; halo.style.top = r.y - py;
-                halo.style.width = r.width + 2 * px; halo.style.height = r.height + 2 * py;
-                // Inline, not "hidden": ".tier-gold .tier-glow" would win over that class.
-                if (target.resolvedStyle.display == DisplayStyle.None || r.height <= 0) halo.style.display = DisplayStyle.None;
-                else halo.style.display = StyleKeyword.Null;
-            });
+            Follow(target, halo, true, pad, 64);
         }
 
-        /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain).</summary>
-        static void AddCorners(VisualElement e)
+        /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain), on an
+        /// overlay over <paramref name="target"/>'s outer edge: the brackets sit on its border's corners (the target
+        /// itself places children inside its border, and the scene clips them).</summary>
+        static void AddCorners(VisualElement target)
         {
+            var overlay = Ui.Div("tier-corners");
+            overlay.pickingMode = PickingMode.Ignore;
             foreach (var c in new[] { "tl", "tr", "bl", "br" })
             {
                 var k = Ui.Div("tier-corner", "tier-corner-" + c);
                 k.pickingMode = PickingMode.Ignore;
-                e.Add(k);
+                overlay.Add(k);
             }
+            Follow(target, overlay, false, 0, 0);
+        }
+
+        /// <summary>Puts <paramref name="el"/> (absolute) beside <paramref name="target"/> in its parent, behind or in
+        /// front of it, and keeps it on the target's box grown by <paramref name="pad"/> (at least
+        /// <paramref name="minSize"/> each way); hidden while the target is.</summary>
+        static void Follow(VisualElement target, VisualElement el, bool behind, int pad, float minSize)
+        {
+            var parent = target.parent;
+            parent.Insert(parent.IndexOf(target) + (behind ? 0 : 1), el);
+            target.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                var r = target.layout;
+                float px = Math.Max(pad, (minSize - r.width) / 2), py = Math.Max(pad, (minSize - r.height) / 2);
+                el.style.left = r.x - px; el.style.top = r.y - py;
+                el.style.width = r.width + 2 * px; el.style.height = r.height + 2 * py;
+                // Inline, not "hidden": the tier rules (".tier-gold .tier-glow") would win over that class.
+                if (target.resolvedStyle.display == DisplayStyle.None || r.height <= 0) el.style.display = DisplayStyle.None;
+                else el.style.display = StyleKeyword.Null;
+            });
         }
 
         /// <summary>Dresses the page for the level's tier (classes on the panel; the look is in skills.uss), or plain.</summary>
