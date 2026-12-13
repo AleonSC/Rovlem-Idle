@@ -497,7 +497,8 @@ namespace Lemrov
             o.Add("Combat level", m.CombatLevel + " (yours: " + CombatStyle.Level(st) + ")", null,
                 match == Matchup.Within ? ToneGood : match == Matchup.Beyond ? ToneBad : 0);
             o.Add("Hitpoints", m.Hitpoints.ToString());
-            o.Add("Max hit", m.MaxHit.ToString());
+            o.Add("Max hit", m.MaxHit + "  ·  " + CombatFormulas.MonsterMaxHit(c, st, m) + " on you (your armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
+                CombatFormulas.IsDangerous(c, st, m) ? ToneBad : 0);
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());

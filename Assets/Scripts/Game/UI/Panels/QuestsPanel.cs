@@ -371,7 +371,7 @@ namespace Lemrov.Unity.UI
             card.Add(art);
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(m.Name, "card-title"));
-            col.Add(Ui.Text(Format.Whole(m.Hitpoints) + " HP  ·  hits up to " + Format.Whole(m.MaxHit) + "  ·  fought once", "dim", "small"));
+            col.Add(Ui.Text(Format.Whole(m.Hitpoints) + " HP  ·  hits up to " + Format.Whole(CombatFormulas.MonsterMaxHit(c, game.State, m)) + "  ·  fought once", "dim", "small"));
             var odds = Ui.Text("", "small");
             col.Add(odds);
             var warn = Ui.Text("Dangerous: bring good food and gear.", "danger-text", "small");

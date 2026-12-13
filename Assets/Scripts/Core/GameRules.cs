@@ -52,6 +52,10 @@ namespace Lemrov
         public const double ReaperMarkXpCut = 0.5;
         /// <summary>...for this many seconds of fighting (only combat time runs it down).</summary>
         public const double ReaperMarkSeconds = 600;
+        /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this).
+        /// A full late set (~150 defence) halves it; no gear takes it all. Food is eaten instantly at
+        /// <see cref="AutoEatThreshold"/>, so only one big hit can kill: armour keeps the late monsters' hits under it.</summary>
+        public const double ArmourSoak = 150;
         /// <summary>Auto-eat food when HP falls below this share of max HP.</summary>
         public const double AutoEatThreshold = 0.4;
         /// <summary>Share of max HP regenerated per second while fighting.</summary>

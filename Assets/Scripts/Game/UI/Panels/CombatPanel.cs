@@ -433,7 +433,7 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(o.YouSub, "every " + Format.Seconds(CombatFormulas.AttackSecondsVs(c, st, m, lo)));
                 Ui.SetText(o.ItHit, "Hit " + Format.Percent(taken));
                 o.ItBar.Set(taken);
-                Ui.SetText(o.ItSub, "max " + m.MaxHit + "  ·  every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo)));
+                Ui.SetText(o.ItSub, "max " + CombatFormulas.MonsterMaxHit(m, lo) + "  ·  every " + Format.Seconds(CombatFormulas.MonsterAttackSeconds(m, lo)));
                 o.ItHit.EnableInClassList("danger-text", CombatFormulas.IsDangerous(c, st, m, lo));
                 var threat = CombatFormulas.ThreatOf(c, st, m, lo);
                 Ui.SetText(o.Threat, threat.ToString());

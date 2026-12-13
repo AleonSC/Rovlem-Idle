@@ -70,7 +70,7 @@ namespace Lemrov
                 tip.Subtitle = "Monster";
                 tip.Chips.Add(new WikiChip(WikiIcons.Kills, Format.Compact(st.Stats.Get(Stat.Kills(mon.Id)))));
                 top.Stats.Add(new WikiStat(Format.Whole(mon.Hitpoints), "hitpoints"));
-                top.Stats.Add(new WikiStat(Format.Whole(mon.MaxHit), "max hit", ToneBad));
+                top.Stats.Add(new WikiStat(Format.Whole(CombatFormulas.MonsterMaxHit(c, st, mon)), "max hit on you", ToneBad));
                 top.Stats.Add(new WikiStat(Format.Seconds(mon.AttackSeconds), "per attack"));
                 string lockedWhy = Areas.Locked(c, st, mon);
                 if (lockedWhy != null) tip.Notice = new WikiLine(lockedWhy, "", null, ToneBad);
