@@ -333,7 +333,22 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Back to the default colours.</summary>
-        public void ResetLook() { State.Look.Picked.Clear(); }
+        /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
+        public Outfit OutfitOf()
+        {
+            return CharacterLooks.FindOutfit(State.Look.Outfit) ?? CharacterLooks.Outfits[0];
+        }
+
+        /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
+        public bool SetOutfit(string id)
+        {
+            var o = CharacterLooks.FindOutfit(id);
+            if (o == null) return false;
+            State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
+            return true;
+        }
+
+        /// <summary>Back to the default outfit and colours.</summary>
+        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; }
     }
 }

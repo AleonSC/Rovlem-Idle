@@ -465,6 +465,37 @@ static partial class Tests
 
         g.ResetLook();
         Check(g.LookOf(LookPart.Tunic) == CharacterLooks.Default(LookPart.Tunic) && g.State.Look.Picked.Count == 0, "reset");
+
+        // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
+        var outfitIds = new HashSet<string>();
+        foreach (var o in CharacterLooks.Outfits)
+            Check(outfitIds.Add(o.Id) && o.Uses(LookPart.Skin) && o.Uses(LookPart.Tunic), "outfit " + o.Id + ": unique, shows skin and tunic");
+        Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
+        Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
+        g.SetLook(LookPart.Skin, "umber");
+        Check(g.SetOutfit("robe") && g.OutfitOf().Id == "robe" && g.LookOf(LookPart.Skin).Id == "umber", "wear a robe, colours kept");
+        Check(!g.OutfitOf().Uses(LookPart.Helm), "a hood hides the helm");
+        Check(!g.SetOutfit("nope") && g.OutfitOf().Id == "robe", "unknown outfit refused");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look.Outfit == "robe", "outfit round trip");
+        var od = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        od["outfit"] = "gone";
+        Check(new Game(content, SaveSerializer.FromJson(Json.Write(od)), new SystemRng(1)).OutfitOf() == CharacterLooks.Outfits[0], "unknown saved outfit falls back");
+        Check(g.SetOutfit("adventurer") && g.State.Look.Outfit == null, "the default outfit isn't stored");
+        g.SetOutfit("wizard");
+        g.ResetLook();
+        Check(g.OutfitOf() == CharacterLooks.Outfits[0], "reset takes the outfit off too");
+
+        // Every outfit but the default has its own copy of every player sprite (ArtGen art/wardrobe.py, same ids).
+        const string art = "Assets/Resources/Art/";
+        var playerArt = new List<string> { "Characters/player.png" };
+        foreach (var f in Directory.GetFiles(art + "Anim", "player_*.png")) playerArt.Add("Anim/" + Path.GetFileName(f));
+        for (int i = 1; i < CharacterLooks.Outfits.Length; i++)
+        {
+            int missing = 0;
+            foreach (var f in playerArt) if (!File.Exists(art + "Outfits/" + CharacterLooks.Outfits[i].Id + "/" + f)) missing++;
+            Check(missing == 0, "outfit " + CharacterLooks.Outfits[i].Id + " has all " + playerArt.Count + " player sprites (" + missing + " missing)");
+        }
+        Check(Directory.GetDirectories(art + "Outfits").Length == CharacterLooks.Outfits.Length - 1, "no outfit art without an outfit");
     }
 
     static void BankCustomTabs()

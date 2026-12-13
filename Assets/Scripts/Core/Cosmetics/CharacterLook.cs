@@ -19,6 +19,20 @@ namespace Lemrov
     }
 
     /// <summary>
+    /// An outfit shape the character wears (Appearance → Outfit): its own art, drawn by Tools/ArtGen art/wardrobe.py
+    /// into Art/Outfits/&lt;id&gt;/ (the default is the art in Art/Anim and Art/Characters). The part colours still apply
+    /// to it; <see cref="Uses"/> says which parts it shows (a hood hides the helm).
+    /// </summary>
+    public sealed class Outfit
+    {
+        public readonly string Id, Name;
+        readonly LookPart[] parts;
+        public Outfit(string id, string name, params LookPart[] parts) { Id = id; Name = name; this.parts = parts; }
+
+        public bool Uses(LookPart part) { return System.Array.IndexOf(parts, part) >= 0; }
+    }
+
+    /// <summary>
     /// The character customizer's choices. Free and purely visual. The first option of each part is the
     /// default and matches the colours the art is drawn in (Tools/ArtGen anim.py LOOKS["player"]); the UI
     /// recolours the player's sprites from those (Game/UI/Fx/PlayerLook.cs). Ids are saved, so never rename one.
@@ -76,6 +90,23 @@ namespace Lemrov
             new LookOption("cream", "Cream", "#b0a488"),
         };
 
+        /// <summary>Outfit shapes; the first is the default. Same ids and order as ArtGen art/wardrobe.py IDS. Saved: never rename.</summary>
+        public static readonly Outfit[] Outfits =
+        {
+            new Outfit("adventurer", "Adventurer", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("hooded", "Hooded", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            new Outfit("robe", "Robe", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            new Outfit("wizard", "Wizard", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+        };
+
+        /// <summary>The outfit with this id, or null.</summary>
+        public static Outfit FindOutfit(string id)
+        {
+            if (id == null) return null;
+            foreach (var o in Outfits) if (o.Id == id) return o;
+            return null;
+        }
+
         public static IList<LookOption> Options(LookPart part)
         {
             switch (part)
@@ -109,9 +140,10 @@ namespace Lemrov
         }
     }
 
-    /// <summary>Saved per profile: part -> option id. A missing (or unknown) part means its default.</summary>
+    /// <summary>Saved per profile: part -> option id, and the outfit. A missing (or unknown) one means its default.</summary>
     public sealed class CharacterLook
     {
         public readonly Dictionary<LookPart, string> Picked = new Dictionary<LookPart, string>();
+        public string Outfit;
     }
 }

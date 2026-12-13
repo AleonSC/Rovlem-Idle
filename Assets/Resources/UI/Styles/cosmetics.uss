@@ -424,6 +424,15 @@
 }
 .char-swatch:hover { border-color: var(--border-light); }
 .char-swatch.picked { border-color: var(--gold-bright); }
+/* Outfits: a tile per shape, the portrait wearing it. */
+/* Four 64 px tiles fill the 300 px column (1 px borders, spread edge to edge). */
+.char-outfits { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.char-outfit {
+    margin-bottom: 6px; border-radius: 6px; background-color: var(--bg);
+    border-width: 1px; border-color: var(--border-dark);
+}
+.char-outfit:hover { border-color: var(--border-light); }
+.char-outfit.picked { border-color: var(--gold-bright); }
 .char-buttons { margin-top: 4px; }
 .char-buttons .btn { margin: 0 8px 0 0; }
 .portrait .appear-main .char-card { border-width: 0; background-color: rgba(0, 0, 0, 0); }
