@@ -305,17 +305,19 @@ namespace Lemrov.Unity.UI
             if (holdBar != null) holdBar.Set(0);
         }
 
-        /// <summary>Another adventurer: portrait, name, level. Click to select.</summary>
+        /// <summary>Another adventurer: framed portrait, the name on a small plank, a level tag. Click to select.</summary>
         VisualElement Slot(ProfileSummary p)
         {
             var id = p.Id;
-            var slot = Ui.Div("slot");
+            var slot = Ui.Div("slot", "slot-row");
             Ui.OnClick(slot, e => { selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
             slot.Add(Portrait(p));
             var info = Ui.Div("slot-info");
-            info.Add(Ui.Text(p.Name, "slot-name"));
+            var plank = Ui.Div("row-plank");
+            plank.Add(Ui.Text(p.Name, "slot-name"));
+            info.Add(plank);
             slot.Add(info);
-            slot.Add(Ui.Text("Lv " + p.TotalLevel, "slot-level"));
+            slot.Add(Ui.Text("LV " + p.TotalLevel, "slot-level"));
             return slot;
         }
 
