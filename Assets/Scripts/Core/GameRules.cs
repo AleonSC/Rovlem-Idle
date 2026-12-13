@@ -1,4 +1,4 @@
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Global tuning numbers in one place. Move to a ScriptableObject once balancing starts.</summary>
     public static class GameRules

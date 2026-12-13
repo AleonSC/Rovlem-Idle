@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Trading on the Exchange (Exchange.cs): fluctuating prices for the basic resources.</summary>
     public sealed partial class Game

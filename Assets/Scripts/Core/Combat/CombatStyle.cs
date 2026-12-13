@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// The three ways to fight. Your weapon picks the style: a sword is Melee, a bow Ranged, a staff Magic

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>How risky a fight is at your current stats (<see cref="CombatFormulas.ThreatOf"/>).</summary>
     public enum Threat { Trivial, Easy, Fair, Hard, Deadly }

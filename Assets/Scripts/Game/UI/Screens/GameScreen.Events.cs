@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 using UnityEngine;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     // ---------------- Events -> toasts ----------------
     public sealed partial class GameScreen : Panel

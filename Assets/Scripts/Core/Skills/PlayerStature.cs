@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Stature: the player's composure while thieving, a second bar beside HP. Getting caught knocks it down; at 0

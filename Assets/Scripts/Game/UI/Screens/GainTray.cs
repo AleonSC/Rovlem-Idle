@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Landscape home of the item pop-ups (<see cref="GainFeed"/> docks into <see cref="Body"/>): a "Gains" strip at the

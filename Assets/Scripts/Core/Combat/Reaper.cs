@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// The Reaper's claim on the player (saved as <c>"reaper"</c>). Dying in combat brings him:

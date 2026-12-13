@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Cosmetics: one section per slot, a card per cosmetic with a live preview and Buy / Equip.
-    /// Rules are in Game (BuyCosmetic, EquipCosmetic); the look is in Rovlem.uss ("Cosmetics").
+    /// Rules are in Game (BuyCosmetic, EquipCosmetic); the look is in Lemrov.uss ("Cosmetics").
     /// </summary>
     public sealed class AppearancePanel : Panel
     {

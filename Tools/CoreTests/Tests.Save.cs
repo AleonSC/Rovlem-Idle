@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Rovlem;
-using Rovlem.Save;
-using Rovlem.Util;
+using Lemrov;
+using Lemrov.Save;
+using Lemrov.Util;
 
 static partial class Tests
 {
@@ -193,6 +193,9 @@ static partial class Tests
         string tmp = pm.Import(legacy).ProfileId;
         Check(pm.Load(tmp).Bank.Count("coins") == 1234, "legacy code imports");
         pm.Delete(tmp);
+        tmp = pm.Import(ProfileManager.OldNamePrefix + code.Substring(ProfileManager.ExportPrefix.Length)).ProfileId;
+        Check(pm.Load(tmp).Bank.Count("coins") == 1234, "old-name (ROVLEM2) code imports");
+        pm.Delete(tmp);
         tmp = pm.Import(code.Substring(0, 20) + "\n " + code.Substring(20)).ProfileId;
         Check(pm.Load(tmp).Bank.Count("coins") == 1234, "wrapped code imports");
         pm.Delete(tmp);
@@ -261,7 +264,7 @@ static partial class Tests
 
     static void FileStorage()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "rovlem_test_" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(Path.GetTempPath(), "lemrov_test_" + Guid.NewGuid().ToString("N"));
         try
         {
             var fs = new FileSaveStorage(dir);

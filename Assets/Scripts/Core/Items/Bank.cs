@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Shared storage every skill, monster and shop deposits into and withdraws from.

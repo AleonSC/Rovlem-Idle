@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// One short line of flavour per item, gathering node and monster, shown in italics on hover cards (max 90 chars).

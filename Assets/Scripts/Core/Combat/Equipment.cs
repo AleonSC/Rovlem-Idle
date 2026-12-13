@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Where a piece of gear is worn. One item per slot. Pocket items go in either pocket: content always uses
     /// <see cref="Pocket"/>, <see cref="Pocket2"/> is only the second place to wear one (<see cref="Gear.Fits"/>).</summary>

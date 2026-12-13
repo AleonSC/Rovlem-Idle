@@ -1,10 +1,10 @@
 using System;
 using System.IO;
-using Rovlem.Save;
-using Rovlem.Util;
+using Lemrov.Save;
+using Lemrov.Util;
 using UnityEngine;
 
-namespace Rovlem.Unity
+namespace Lemrov.Unity
 {
     /// <summary>
     /// The one persistent object that owns the loaded profile: ticks the game every frame,
@@ -115,7 +115,7 @@ namespace Rovlem.Unity
         }
 
         /// <summary>Adds a save code (or raw save file) as a new profile; see <see cref="ProfileManager.Import"/>.</summary>
-        public Rovlem.GameState ImportCode(string code) { return Profiles.Import(code); }
+        public Lemrov.GameState ImportCode(string code) { return Profiles.Import(code); }
 
         /// <summary>The open profile as a save code, after saving it; records the export for the backup reminder.</summary>
         public string ExportCode()
@@ -257,7 +257,7 @@ namespace Rovlem.Unity
         static void Boot()
         {
             if (GameRunner.Instance != null) return;
-            var go = new GameObject("Rovlem");
+            var go = new GameObject("Lemrov");
             go.AddComponent<GameRunner>();
             go.AddComponent<AudioManager>();
             go.AddComponent<UI.UiRoot>();

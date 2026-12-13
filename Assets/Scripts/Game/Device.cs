@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Rovlem.Unity
+namespace Lemrov.Unity
 {
     /// <summary>What kind of device the game runs on, and the phone orientation lock.</summary>
     public static class Device

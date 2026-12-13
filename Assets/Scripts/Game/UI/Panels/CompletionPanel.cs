@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>Items obtained, pets found and monsters killed: overall and per-section %, tile grids, detail card.</summary>
     public sealed class CompletionPanel : Panel

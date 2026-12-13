@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>Small builders so screens read like layout, plus change-only setters (no per-frame churn).</summary>
     public static class Ui
@@ -142,13 +142,13 @@ namespace Rovlem.Unity.UI
         public static string FoodText(Game game)
         {
             var food = game.Content.Item(game.State.FoodItemId);
-            return food == null ? null : food.Name + " ×" + Rovlem.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + food.Heal + ")";
+            return food == null ? null : food.Name + " ×" + Lemrov.Util.Format.Compact(game.State.Bank.Count(food.Id)) + " (heals " + food.Heal + ")";
         }
 
         /// <summary>"94 / 100": current HP (rounded up, see <see cref="PlayerHealth.Shown"/>) over the maximum.</summary>
         public static string HpText(GameState s)
         {
-            return Rovlem.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Rovlem.Util.Format.Whole(PlayerHealth.Max(s));
+            return Lemrov.Util.Format.Whole(PlayerHealth.Shown(s)) + " / " + Lemrov.Util.Format.Whole(PlayerHealth.Max(s));
         }
 
         /// <summary>A box that folds sideways: a tab on its left edge (caret and a vertical <paramref name="label"/>)

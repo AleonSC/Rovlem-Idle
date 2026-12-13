@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// One step of a skill's career (SkillDef.Ranks), three in every gathering and processing skill:

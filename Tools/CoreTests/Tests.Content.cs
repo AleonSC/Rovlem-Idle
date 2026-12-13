@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Rovlem;
-using Rovlem.Save;
-using Rovlem.Util;
+using Lemrov;
+using Lemrov.Save;
+using Lemrov.Util;
 
 static partial class Tests
 {
@@ -241,8 +241,8 @@ static partial class Tests
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
 
-    /// <summary>Rovlem.uss with each @import replaced by the file it names, in order (what Unity applies).</summary>
-    static string ReadUss(string path = "Assets/Resources/UI/Rovlem.uss")
+    /// <summary>Lemrov.uss with each @import replaced by the file it names, in order (what Unity applies).</summary>
+    static string ReadUss(string path = "Assets/Resources/UI/Lemrov.uss")
     {
         var sb = new System.Text.StringBuilder();
         foreach (var line in File.ReadAllLines(path))

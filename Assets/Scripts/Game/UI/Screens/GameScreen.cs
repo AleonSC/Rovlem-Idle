@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 using UnityEngine;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// In-game shell: top bar (current action, click-to-speed-up, save/profiles), sidebar
@@ -460,7 +460,7 @@ namespace Rovlem.Unity.UI
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
             // Saves live on one device: nudge now and then to keep a copy somewhere else.
-            else if (Rovlem.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
+            else if (Lemrov.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 

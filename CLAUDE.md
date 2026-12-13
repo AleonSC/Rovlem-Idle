@@ -3,7 +3,7 @@
 Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fit, how to add things).
 
 ## Rules
-- Game rules go in `Assets/Scripts/Core/` (plain C#, namespace `Rovlem`, **no UnityEngine**). The Unity layer
+- Game rules go in `Assets/Scripts/Core/` (plain C#, namespace `Lemrov`, **no UnityEngine**). The Unity layer
   (`Assets/Scripts/Game/`) only displays state and forwards input.
 - Time only moves through `Game.Tick(dt)`, so offline progress uses the same code path. Never put game rules in `Update`.
 - Visual code must ignore `Game` events while `Game.IsSimulating` is true (offline catch-up).
@@ -15,7 +15,7 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
 - If Mono is missing: `apt-get update && apt-get install -y mono-mcs mono-runtime`.
 - If Game code uses a Unity API the stubs lack, add it to `Tools/CompileCheck/UnityStubs.cs`.
 - UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (imported in order by
-  `Rovlem.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
+  `Lemrov.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
   not C#. Portrait rules go under `.portrait`.
   Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
   Close/cancel buttons use `Ui.CloseBtn`: the default font has no ✕ (or other symbol glyphs), so draw icons as art.

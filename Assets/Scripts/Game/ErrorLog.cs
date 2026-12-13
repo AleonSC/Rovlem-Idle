@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace Rovlem.Unity
+namespace Lemrov.Unity
 {
     /// <summary>
     /// Collects errors, exceptions and failed asserts from Unity's log so players (who have no console) can copy

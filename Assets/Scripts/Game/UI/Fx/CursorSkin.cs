@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The Cursor cosmetic. Sets the hardware cursor from <c>Art/Cursors/&lt;id&gt;</c> (ArtGen <c>cursors()</c>),

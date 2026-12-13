@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>What a talent changes. Each has one icon (Art/Talents/&lt;effect, lower case&gt;).</summary>
     public enum TalentEffect

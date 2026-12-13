@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     public enum WikiKind { Item, Skill, Node, Monster, Pet, Upgrade, Quest, Topic }
 

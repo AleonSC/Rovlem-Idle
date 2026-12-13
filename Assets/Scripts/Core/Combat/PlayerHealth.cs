@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>The player's HP outside one fight. Combat only: thieving uses <see cref="PlayerStature"/>.</summary>
     public static class PlayerHealth
