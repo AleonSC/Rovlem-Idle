@@ -21,6 +21,8 @@ namespace Lemrov.Unity.UI
         }
 
         Offer overtime, outfit, gloves;
+        /// <summary>What each offer card shows was last built from (whole seconds left, coins, owned, worn, level).</summary>
+        long overtimeStamp, outfitStamp, glovesStamp;
 
         /// <summary>Adds an offer card and its explanation to a section's body.</summary>
         Offer MakeOffer(Section sec, VisualElement art, string name, string effect, string note, Action onBuy)
@@ -76,6 +78,7 @@ namespace Lemrov.Unity.UI
         {
             overtime = null;
             overtimeSection = null;
+            overtimeStamp = 0;
             UpgradeDef firstWorker = null;
             foreach (var u in game.Content.UpgradesForSkill(skillId))
                 if (u.Kind == UpgradeKind.Worker) { firstWorker = u; break; }
@@ -98,6 +101,8 @@ namespace Lemrov.Unity.UI
         {
             if (overtime == null) return;
             double left = game.State.OvertimeLeft(skillId);
+            overtimeBar.Set(left / GameRules.OvertimeMaxSeconds);
+            if (!new Stamp().Add((long)Math.Ceiling(left)).Add(game.State.Coins).Add((long)game.StatVersion).Changed(ref overtimeStamp)) return;
             var b = game.Boosts(skillId);
             overtimeSection.Root.EnableInClassList("active", b.Overtime);
             overtime.Root.EnableInClassList("active", b.Overtime);
@@ -105,11 +110,10 @@ namespace Lemrov.Unity.UI
             Ui.SetText(overtime.State, b.Hired == 0 ? "Hire a worker to offer overtime"
                 : left <= 0 ? "Not booked"
                 : Format.Duration(left) + " left  ·  " + b.Hired + (b.Hired == 1 ? " worker" : " workers"));
-            overtimeBar.Set(left / GameRules.OvertimeMaxSeconds);
             long cost = game.OvertimeCost(skillId);
-            string why = game.CanBuyOvertime(skillId);
-            SetOffer(overtime, cost <= 0 ? "+1h" : "+1h  " + Format.Compact(cost) + "g", null, why);
-            overtime.Root.EnableInClassList("can-buy", why == null);
+            bool can = game.CanBuyOvertimeNow(skillId);
+            SetOffer(overtime, cost <= 0 ? "+1h" : "+1h  " + Format.Compact(cost) + "g", null, can ? null : game.CanBuyOvertime(skillId));
+            overtime.Root.EnableInClassList("can-buy", can);
         }
 
         // Skilling outfit: one item that fills head, body and legs and adds XP in this skill (Outfits.cs). Bought into
@@ -119,6 +123,7 @@ namespace Lemrov.Unity.UI
         {
             outfit = null;
             outfitSection = null;
+            outfitStamp = 0;
             outfitItem = Outfits.For(game.Content, skillId);
             if (outfitItem == null) return;
             var it = outfitItem;
@@ -139,14 +144,15 @@ namespace Lemrov.Unity.UI
             var it = outfitItem;
             bool worn = Gear.Worn(game.State, EquipSlot.Body) == it.Id;
             long owned = game.OutfitsOwned(it.Id);
+            if (!new Stamp().Add(worn).Add(owned).Add(game.State.Coins).Add((long)game.StatVersion).Changed(ref outfitStamp)) return;
             outfitSection.Root.EnableInClassList("active", worn);
             outfit.Root.EnableInClassList("owned", owned > 0);
             Ui.SetText(outfitSection.Progress, worn ? "Wearing" : owned > 0 ? "Owned" : Format.Compact(it.Outfit.Cost) + "g");
             Ui.SetText(outfit.State, worn ? "" : owned > 0 ? "In your bank: equip it from the bank or the Gear window" : "");
             Ui.Show(outfit.State, !worn && owned > 0);
-            string why = game.CanBuyOutfit(it.Id);
-            SetOffer(outfit, "Buy  " + Format.Compact(it.Outfit.Cost) + "g", worn ? "✓ Wearing" : owned > 0 ? "✓ Owned" : null, why);
-            outfit.Root.EnableInClassList("can-buy", why == null && owned == 0);
+            bool can = game.CanBuyOutfitNow(it.Id);
+            SetOffer(outfit, "Buy  " + Format.Compact(it.Outfit.Cost) + "g", worn ? "Wearing" : owned > 0 ? "Owned" : null, can ? null : game.CanBuyOutfit(it.Id));
+            outfit.Root.EnableInClassList("can-buy", can && owned == 0);
         }
 
         // Skill gloves: sold at level 99 in the skill, a pair for the gloves slot of this skill's gear set with a perk of its own.
@@ -155,6 +161,7 @@ namespace Lemrov.Unity.UI
         {
             gloves = null;
             glovesSection = null;
+            glovesStamp = 0;
             glovesItem = Gloves.For(game.Content, skillId);
             if (glovesItem == null) return;
             var it = glovesItem;
@@ -180,17 +187,18 @@ namespace Lemrov.Unity.UI
             bool worn = Gear.Worn(game.State, EquipSlot.Gloves) == it.Id;
             long owned = game.GlovesOwned(it.Id);
             bool locked = game.State.Level(skillId) < Gloves.Level;
+            if (!new Stamp().Add(worn).Add(owned).Add(locked).Add(game.State.Coins).Add((long)game.StatVersion).Changed(ref glovesStamp)) return;
             glovesSection.Root.EnableInClassList("active", worn);
             gloves.Root.EnableInClassList("owned", owned > 0);
             Ui.SetText(glovesSection.Progress, worn ? "Wearing" : owned > 0 ? "Owned" : locked ? "Lv " + Gloves.Level : Format.Compact(it.Glove.Cost) + "g");
             Ui.SetText(gloves.State, owned > 0 && !worn ? "In your bank: equip them from the bank or the Gear window" : "");
             Ui.Show(gloves.State, owned > 0 && !worn);
-            string why = game.CanBuyGloves(it.Id);
-            string status = worn ? "✓ Wearing" : owned > 0 ? "✓ Owned"
+            bool can = game.CanBuyGlovesNow(it.Id);
+            string status = worn ? "Wearing" : owned > 0 ? "Owned"
                 : locked ? "Unlocks at level " + Gloves.Level + " " + game.Content.Skill(skillId).Name : null;
-            SetOffer(gloves, "Buy  " + Format.Compact(it.Glove.Cost) + "g", status, why);
+            SetOffer(gloves, "Buy  " + Format.Compact(it.Glove.Cost) + "g", status, can ? null : game.CanBuyGloves(it.Id));
             gloves.Status.EnableInClassList("locked-status", locked && owned == 0);
-            gloves.Root.EnableInClassList("can-buy", why == null && owned == 0);
+            gloves.Root.EnableInClassList("can-buy", can && owned == 0);
         }
 
         void BuyOvertime()
