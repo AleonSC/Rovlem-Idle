@@ -924,6 +924,7 @@ node npc_noble
 node npc_treasurer
 node onion_patch
 node pear_tree
+node pick_vegetables
 node plant_seeds
 node plum_tree
 node potato_patch

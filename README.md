@@ -241,7 +241,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm
   chores" group (Pulling Weeds 1: weeds; Tilling Soil 5, Gathering Water 12, Planting Seeds 20, Mending Fences 30: a coin
-  wage; each with a ~5% seed) and **vegetable beds** (tier 0). **Farmer** (40, claims the Wheelbarrow): **herb planters**
+  wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). **Farmer** (40, claims the Wheelbarrow): **herb planters**
   (tier 1). **Farm Owner** (60, guild fee): **fruit trees** (tier 2) and hired farmhands (`Game.PlotRankLock`). The first
   bed is open; the rest unlock in order within their tier for a Farming level and coins (`Game.UnlockPlot`;
   `GameRules.FarmPlotLevels`/`FarmPlotCosts`; the first plot of the herb and tree tiers is free). The skill's plot nodes
@@ -257,8 +257,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   uprooted (`Game.Uproot`). Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
   eaten raw), Emberpepper (65), Starwheat (85): they feed Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
   (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
-  (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (a section per tier, a card per plot
-  with a seed picker for its tier, Harvest, Uproot, Unlock) above the chore and crop cards (mastery, seeds, "+ Plant"
+  (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot
+  cards, each with a seed picker for its tier, Harvest, Uproot, Unlock) above the chore and crop cards (vegetables have no
+  card: they are planted from the beds) (mastery, seeds, "+ Plant"
   into the first empty plot of its tier). The skill's workers are **farmhands**: the first works the last open plot,
   the next the one before; they replant its crop when a seed turns up and harvest it as soon as it ripens. No foreman,
   overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when planted) count from Farming's gear set

@@ -807,6 +807,9 @@ namespace Rovlem
             Chore(farming, "gather_water", "Gathering Water", 12, 3.5, 14, Coins(2, 4), new Drop("cabbage_seed", 1, 1, 0.05));
             Chore(farming, "plant_seeds", "Planting Seeds", 20, 4.0, 20, Coins(2, 5), new Drop("wheat_seed", 1, 1, 0.06));
             Chore(farming, "mend_fences", "Mending Fences", 30, 4.5, 27, Coins(3, 7), new Drop("pumpkin_seed", 1, 1, 0.05));
+            // The last chore: picking a neighbour's vegetables, one of them at random each go.
+            Chore(farming, "pick_vegetables", "Picking Vegetables", 35, 5.0, 33,
+                Drop.Random("Random vegetable", 1, 1, 1.0, "potato", "onion", "cabbage", "wheat", "pumpkin"));
             // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
             Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 160, "potato", "potato_seed", 4, 6);
             Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 280, "onion", "onion_seed", 4, 6);

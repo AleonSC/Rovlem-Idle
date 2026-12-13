@@ -392,6 +392,7 @@ namespace Rovlem
             { "gather_water", "Bucket to well, well to bucket, bucket to the thirsty rows." },
             { "plant_seeds", "Another farmer's seed drill, another farmer's field. A pocketful goes astray." },
             { "mend_fences", "Loose rails and a goat with ideas. Hammer, nail, glare at the goat." },
+            { "pick_vegetables", "A neighbour's beds at harvest time. Whatever comes up, into the basket." },
             { "flax_patch", "A small patch of blue-flowered flax, waiting to become string." },
             { "berry_bush", "Brambly and generous, if you don't mind a few scratches." },
             { "cotton_bush", "Fluffy white bolls that look like a cloud got caught in a hedge." },

@@ -811,6 +811,27 @@ def chore_mend_fences():
     return draw
 
 
+def chore_pick_vegetables():
+    """A wicker basket heaped with mixed vegetables."""
+    wicker = hexc("#b8884a")
+
+    def draw(c):
+        c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
+        for x, y, r, col in ((0.30, 0.46, 0.12, "#e07a26"), (0.52, 0.40, 0.13, "#8cc05a"), (0.70, 0.48, 0.10, "#c8743a"),
+                             (0.42, 0.52, 0.10, "#c49a5a")):
+            c.circle(x, y, r, shade(hexc(col), 0.75))
+            c.circle(x - 0.02, y - 0.02, r * 0.85, hexc(col))
+        c.line([(0.60, 0.44), (0.66, 0.14)], hexc("#e0b24a"), 0.03)  # a wheat ear
+        c.ellipse(0.62, 0.10, 0.70, 0.22, hexc("#e0b24a"))
+        c.poly([(0.10, 0.54), (0.90, 0.54), (0.80, 0.88), (0.20, 0.88)], wicker)
+        for y in (0.62, 0.70, 0.78):
+            c.line([(0.14, y), (0.86, y)], shade(wicker, 0.7), 0.02)
+        for x in (0.30, 0.50, 0.70):
+            c.line([(x, 0.56), (x, 0.86)], shade(wicker, 0.8), 0.015)
+        c.rect(0.08, 0.52, 0.92, 0.57, shade(wicker, 1.2))
+    return draw
+
+
 # Chores (ContentDb.Farming): node id -> (draw fn, colours that fly off on each go).
 CHORES = {
     "pull_weeds": (chore_pull_weeds, ("#7ab04a", "#9ac85a", "#5a3c26")),
@@ -818,4 +839,5 @@ CHORES = {
     "gather_water": (chore_gather_water, ("#5a9ad0", "#8fd0f0", "#eef6ff")),
     "plant_seeds": (chore_plant_seeds, ("#e6d4a0", "#6b4426", "#5a3c26")),
     "mend_fences": (chore_mend_fences, ("#a8784a", "#d8b078", "#6a6e76")),
+    "pick_vegetables": (chore_pick_vegetables, ("#e07a26", "#8cc05a", "#c49a5a")),
 }

@@ -281,11 +281,18 @@
 
 /* Farming's field (FarmField.cs): Harvest all / Plant all over one card per plot. */
 .farm-field { margin-bottom: 6px; }
-.farm-field-bar { align-items: center; margin: 2px 0 8px 0; }
 .farm-field-bar > .btn { margin-left: 10px; }
-.farm-tier { margin-bottom: 4px; }
-.farm-tier-head { align-items: center; justify-content: space-between; margin: 4px 0 8px 0; }
-.farm-tier.locked .node-group-title { color: var(--text-dim); }
+.farm-field-body { flex-direction: column; }
+/* Tabs over the plots: one per tier of the field (vegetable beds, herb planters, fruit trees). */
+.farm-tabs { margin: 0 14px 8px 0; }
+.btn.farm-tab { flex-grow: 1; flex-basis: 0; flex-direction: column; align-items: center; margin: 0 6px 0 0; padding: 5px 6px; }
+.farm-tab-title { font-size: 13px; -unity-font-style: bold; }
+.farm-tab-info { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+.btn.farm-tab.locked { opacity: 0.55; }
+.btn.farm-tab.ripe .farm-tab-info { color: var(--good); -unity-font-style: bold; }
+/* One row of the picked tier's plots, scrolling sideways (a Carousel: its track is absolute, so the row has a height). */
+.farm-plots { height: 300px; flex-grow: 0; flex-shrink: 0; margin-right: 14px; }
+.farm-plots .plot-card { flex-shrink: 0; margin-bottom: 0; align-self: flex-start; }
 .btn.plot-uproot { align-self: center; margin-top: 2px; }
 .plot-card { width: 230px; margin: 0 14px 14px 0; padding: 8px 10px 10px 10px; }
 .plot-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }

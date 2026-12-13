@@ -186,6 +186,8 @@ namespace Rovlem.Unity.UI
             VisualElement grid = null;
             foreach (var n in skill.Nodes)
             {
+                // Farming's vegetables are planted from the field's beds (FarmField), not listed as cards.
+                if (n.Plot && n.PlotTier == 0) continue;
                 var card = new NodeCard(this, n);
                 cards.Add(card);
                 if (n.Group == null)
