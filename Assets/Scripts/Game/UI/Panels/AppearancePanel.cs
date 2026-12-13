@@ -219,7 +219,7 @@ namespace Lemrov.Unity.UI
                 var tile = Ui.Div("char-outfit");
                 tile.Add(Art.Sprite(PlayerLook.Preview(o), Art.Px2, o.Name, "char-outfit-art"));
                 var opt = o;
-                tile.RegisterCallback<ClickEvent>(e => { if (!side.Dragged) game.SetOutfit(opt.Id); });
+                Ui.OnClick(tile, e => { if (!side.Dragged) game.SetOutfit(opt.Id); });
                 HoverCard.Hint(tile, o.Name);
                 tiles.Add(tile);
                 outfitTiles.Add(new KeyValuePair<Outfit, VisualElement>(o, tile));

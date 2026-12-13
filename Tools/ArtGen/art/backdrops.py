@@ -3,13 +3,15 @@ backdrop_gathering.py, backdrop_workshops.py and backdrop_combat.py; shared piec
 
 import os
 import random
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from .core import ART, OUT, font, hexc
 from .backdrop_kit import H, W, finish
 from . import backdrop_combat as combat
 from . import backdrop_gathering as gathering
 from . import backdrop_workshops as workshops
+
+BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
 # skill id -> draw(rng). A skill without one shows its node list on the plain panel.
 BACKDROPS = {
@@ -33,13 +35,17 @@ BACKDROPS = {
 
 
 def backdrops():
-    """Art/Backdrops/<skill id>, plus out/backdrops_sheet.png (each at 2x)."""
+    """Art/Backdrops/<skill id>, its blurred copy Art/BackdropBlur/<skill id> (what node cards show of the scene behind
+    them: SkillPanel lines it up with the scene), plus out/backdrops_sheet.png (each at 2x)."""
     d = os.path.join(ART, "Backdrops")
+    db = os.path.join(ART, "BackdropBlur")
     os.makedirs(d, exist_ok=True)
+    os.makedirs(db, exist_ok=True)
     imgs = []
     for sid, fn in BACKDROPS.items():
         img = finish(fn(random.Random(sid)))
         img.save(os.path.join(d, sid + ".png"))
+        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
     pad, cols = 18, 4
     rows = (len(imgs) + cols - 1) // cols

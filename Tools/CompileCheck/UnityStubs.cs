@@ -160,7 +160,7 @@ namespace UnityEngine.UIElements
     public class IResolvedStyle
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
-        public float borderTopLeftRadius, borderLeftWidth, width;
+        public float borderTopLeftRadius, borderLeftWidth, borderTopWidth, width;
         public DisplayStyle display;
         public Position position;
     }
@@ -264,6 +264,7 @@ namespace UnityEngine.UIElements
         public void RegisterCallback<T>(EventCallback<T> cb) where T : EventBase<T>, new() { }
         public void RegisterCallback<T>(EventCallback<T> cb, TrickleDown t) where T : EventBase<T>, new() { }
         public Rect worldBound;
+        public Vector2 WorldToLocal(Vector2 p) { return p; }
     }
     public class TextElement : VisualElement { public string text; }
     public struct UQueryState<T> where T : VisualElement { public void ForEach(Action<T> f) { } }

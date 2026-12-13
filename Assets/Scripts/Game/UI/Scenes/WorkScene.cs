@@ -42,8 +42,9 @@ namespace Lemrov.Unity.UI
         const int FellEvery = 5;
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         static readonly string[] HelperLooks = { "worker2", "worker3", "worker4", "worker5" };
-        /// <summary>Verbs whose tool lands on top of the target, so the worker is drawn over it (anim.py ROCK_STRIKE).</summary>
-        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine" };
+        /// <summary>Verbs whose tool lands on the target from the front (a pick on the rock, an axe in the trunk, a hammer on the bar), so the
+        /// worker is drawn over it (anim.py ROCK_STRIKE, PLAYER_CHOP, VERB_POSES["smith"]).</summary>
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine", "chop", "smith" };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 
@@ -255,8 +256,8 @@ namespace Lemrov.Unity.UI
                 int px = l.Units * l.Scale;
                 l.Worker.style.width = px;
                 l.Worker.style.height = px;
-                // Mining swings the pick onto the rock's crown, so the worker is drawn over its rock (target first,
-                // then the worker pulled back over it); other verbs keep the target in front (an axe in the trunk).
+                // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
+                // then the worker pulled back over it); other verbs keep the target in front.
                 int at = l.TargetAt * l.Scale;
                 bool front = !aboard && WorkerInFront.Contains(v);
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
@@ -536,8 +537,10 @@ namespace Lemrov.Unity.UI
             if (info.Xp > 0) XpPopup(lane, info.Xp);
             // What flies off the target where the tool lands (the target's frame: TargetAt units in, 48 units square).
             float s = lane.Scale, frameLeft = lane.TargetAt * s;
-            // A pick lands on the rock's crown (anim.py ROCK_STRIKE), other tools lower down.
-            float hitX = laneVerb == "mine" ? 19 : 20, hitY = laneVerb == "mine" ? 20 : 34;
+            // A pick lands on the rock's crown (anim.py ROCK_STRIKE), a hammer on the bar (anvil_clips), others lower down.
+            float hitX = 20, hitY = 34;
+            if (laneVerb == "mine") { hitX = 19; hitY = 20; }
+            else if (laneVerb == "smith") { hitX = 13; hitY = 27; }
             particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;

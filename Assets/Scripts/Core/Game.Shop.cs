@@ -337,12 +337,7 @@ namespace Lemrov
         // ---------------- Character look ----------------
 
         /// <summary>The colour a part of the character wears (its default when unset or unknown).</summary>
-        public LookOption LookOf(LookPart part)
-        {
-            string id;
-            State.Look.Picked.TryGetValue(part, out id);
-            return CharacterLooks.Find(part, id) ?? CharacterLooks.Default(part);
-        }
+        public LookOption LookOf(LookPart part) { return State.Look.Of(part); }
 
         /// <summary>Pick a colour for a part. Free; false if the id is unknown.</summary>
         public bool SetLook(LookPart part, string optionId)
@@ -355,10 +350,7 @@ namespace Lemrov
         }
 
         /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
-        public Outfit OutfitOf()
-        {
-            return CharacterLooks.FindOutfit(State.Look.Outfit) ?? CharacterLooks.Outfits[0];
-        }
+        public Outfit OutfitOf() { return State.Look.OutfitWorn(); }
 
         /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
         public bool SetOutfit(string id)
@@ -370,10 +362,7 @@ namespace Lemrov
         }
 
         /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
-        public LookWeapon WeaponOf()
-        {
-            return CharacterLooks.FindWeapon(State.Look.Weapon) ?? CharacterLooks.Weapons[0];
-        }
+        public LookWeapon WeaponOf() { return State.Look.WeaponShown(); }
 
         /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown.</summary>
         public bool SetWeapon(string id)
