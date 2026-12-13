@@ -380,7 +380,7 @@
 /* ---------------- Appearance (AppearancePanel.cs) ----------------
    Landscape: the character column (.appear-side) left of the cosmetics card (.appear-main: tabs, tile grid, detail
    bar). Portrait: the column moves into the card as the Character tab. */
-.appear-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.appear-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 16px; }
 .appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 14px; }
 .appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 12px; }
 .appear-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; flex-shrink: 0; }
@@ -440,7 +440,7 @@
 .cosmetic-tile .bg-swatch { width: 112px; height: 42px; border-radius: 6px; }
 .cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
 .cosmetic-tile .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
-.portrait .appear-body { flex-direction: column; }
+.portrait .appear-body { flex-direction: column; margin-bottom: 0; }
 .portrait .appear-side { width: auto; margin-right: 0; flex-grow: 1; }
 .portrait .appear-main { padding: 10px; }
 .portrait .appear-tab { padding: 6px 11px; font-size: 12px; }
