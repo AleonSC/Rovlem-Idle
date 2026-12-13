@@ -283,6 +283,10 @@
 .farm-field { margin-bottom: 6px; }
 .farm-field-bar { align-items: center; margin: 2px 0 8px 0; }
 .farm-field-bar > .btn { margin-left: 10px; }
+.farm-tier { margin-bottom: 4px; }
+.farm-tier-head { align-items: center; justify-content: space-between; margin: 4px 0 8px 0; }
+.farm-tier.locked .node-group-title { color: var(--text-dim); }
+.btn.plot-uproot { align-self: center; margin-top: 2px; }
 .plot-card { width: 230px; margin: 0 14px 14px 0; padding: 8px 10px 10px 10px; }
 .plot-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
 .plot-card.empty { border-color: var(--gold-dark); }

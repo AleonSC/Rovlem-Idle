@@ -3,12 +3,16 @@ namespace Rovlem
     /// <summary>Global tuning numbers in one place. Move to a ScriptableObject once balancing starts.</summary>
     public static class GameRules
     {
-        /// <summary>Farming's plots (Game.Farm.cs). Each is unlocked in order at a Farming level for coins; the first is free.</summary>
-        public const int FarmPlotCount = 5;
-        public static readonly int[] FarmPlotLevels = { 40, 40, 50, 60, 70 };
-        public static readonly long[] FarmPlotCosts = { 0, 2000, 10000, 40000, 120000 };
-        /// <summary>Farming rank each plot needs (Ranks index): a Farmer works the first three, a Farm Owner all five.</summary>
-        public static readonly int[] FarmPlotRanks = { 1, 1, 1, 2, 2 };
+        /// <summary>
+        /// Farming's field (Game.Farm.cs): three tiers of five plots, one tier per rank: vegetable beds (Farmhand), herb
+        /// planters (Farmer), fruit trees (Farm Owner). A crop grows only in its tier's plots (NodeDef.PlotTier). Plots
+        /// open in order within their tier, at a Farming level, for coins; the first bed is open from the start.
+        /// </summary>
+        public const int FarmTiers = 3, FarmPlotsPerTier = 5, FarmPlotCount = FarmTiers * FarmPlotsPerTier;
+        public static readonly int[] FarmPlotLevels = { 1, 5, 12, 20, 25, 40, 43, 47, 52, 58, 60, 65, 72, 80, 90 };
+        public static readonly long[] FarmPlotCosts = { 0, 300, 1500, 5000, 12000, 0, 10000, 25000, 50000, 90000, 0, 100000, 200000, 350000, 600000 };
+        /// <summary>The tier (and Farming rank) of a plot.</summary>
+        public static int FarmPlotTier(int plot) { return plot / FarmPlotsPerTier; }
 
         /// <summary>Most offline time that counts on load (hours).</summary>
         public const double OfflineCapHours = 24;

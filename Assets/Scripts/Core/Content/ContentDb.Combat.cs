@@ -88,6 +88,7 @@ namespace Rovlem
             troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
             troll.Drops.Add(new Drop("pumpkin_seed", 1, 2, 0.08));
             troll.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.03));
+            troll.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
 
             var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", Name = "Wyvern", Hitpoints = 650, MaxHit = 1200, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
@@ -101,6 +102,8 @@ namespace Rovlem
             wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
             wyvern.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.03));
+            wyvern.Drops.Add(new Drop("sage_seed", 1, 2, 0.06));
+            wyvern.Drops.Add(new Drop("apple_sapling", 1, 1, 0.015));
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
             var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
@@ -111,6 +114,8 @@ namespace Rovlem
             golem.Drops.Add(new Drop("sapphire", 1, 2, 0.05));
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
             golem.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
+            golem.Drops.Add(new Drop("thyme_seed", 1, 2, 0.06));
+            golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
             var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 1800, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 140, 340, 0.85));
@@ -120,12 +125,16 @@ namespace Rovlem
             wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
             wraith.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
             wraith.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.02));
+            wraith.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
+            wraith.Drops.Add(new Drop("plum_sapling", 1, 1, 0.01));
 
             var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 2200, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 200, 480, 0.85));
             giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
             giant.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.04));
+            giant.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.05));
+            giant.Drops.Add(new Drop("cherry_sapling", 1, 1, 0.008));
             giant.Drops.Add(new Drop("raw_moonray", 2, 4, 0.2));
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
@@ -139,6 +148,8 @@ namespace Rovlem
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
             drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
+            drake.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
+            drake.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.006));
 
             // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
             Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");

@@ -4,17 +4,20 @@ using System.Collections.Generic;
 namespace Rovlem
 {
     /// <summary>
-    /// Farming: a career in three ranks. A Farmhand picks crops in other people's fields (plain gathering nodes). A
-    /// Farmer works a field of <see cref="GameRules.FarmPlotCount"/> plots (<see cref="GameState.FarmPlots"/>); a
-    /// Farm Owner opens the last of them (<see cref="GameRules.FarmPlotRanks"/>) and hires farmhands. The first plot
-    /// is open; the rest are unlocked in order at a Farming level for coins (<see cref="UnlockPlot"/>). The skill's
-    /// plot nodes are crops (<see cref="NodeDef.Plot"/>): you choose which one to plant in an empty plot
-    /// (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from the bank and needs the crop's
-    /// Farming level. Seeds are loot (monsters, pickpockets, bird nests). A planted plot grows on its own, whatever
-    /// you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>: mastery, tools and know-how make
-    /// it faster; hired workers don't), then waits ripe until harvested (<see cref="Harvest"/>, instant: the crop, XP
-    /// and mastery of one action) and is left empty; the plot remembers its crop for <see cref="PlantAll"/>.
-    /// Hired farmhands (the skill's workers) each work a plot from the far end of the open field inwards: they plant
+    /// Farming: a career in three ranks, each with its own tier of plots (<see cref="GameRules.FarmPlotTier"/>): a
+    /// Farmhand does chores (plain gathering nodes) and works vegetable beds, a Farmer adds herb planters, a Farm Owner
+    /// fruit trees and hires farmhands. The field is <see cref="GameRules.FarmPlotCount"/> plots
+    /// (<see cref="GameState.FarmPlots"/>), five per tier; the first bed is open and the rest are unlocked in order
+    /// within their tier at a Farming level for coins (<see cref="UnlockPlot"/>). The skill's plot nodes are crops
+    /// (<see cref="NodeDef.Plot"/>), each growing only in plots of its tier (<see cref="NodeDef.PlotTier"/>): you choose
+    /// which one to plant in an empty plot (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from
+    /// the bank and needs the crop's Farming level (and rank). Seeds are loot (monsters, pickpockets, bird nests, chores).
+    /// A planted plot grows on its own, whatever you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>:
+    /// mastery, tools and know-how make it faster; hired workers don't), then waits ripe until harvested
+    /// (<see cref="Harvest"/>, instant: the crop, XP and mastery of one action) and is left empty; the plot remembers its
+    /// crop for <see cref="PlantAll"/>. A fruit tree (<see cref="NodeDef.Perennial"/>) grows again after each harvest
+    /// with no new sapling, until uprooted (<see cref="Uproot"/>).
+    /// Hired farmhands (the skill's workers) each work an open plot from the far end of the field inwards: they plant
     /// it with its last crop when a seed turns up, harvest it the moment it ripens and replant it. All of it runs in
     /// <see cref="Tick"/>, so offline time grows and harvests too.
     /// </summary>
@@ -42,23 +45,34 @@ namespace Rovlem
 
         static bool InField(int plot) { return plot >= 0 && plot < GameRules.FarmPlotCount; }
 
-        public bool PlotUnlocked(int plot) { return InField(plot) && plot < State.FarmPlotsOpen; }
+        public bool PlotUnlocked(int plot) { return InField(plot) && State.FarmPlots[plot].Open; }
 
-        /// <summary>Null if your Farming rank works this plot (GameRules.FarmPlotRanks), else which rank it needs.</summary>
+        /// <summary>Open plots in the whole field.</summary>
+        public int PlotsOpen
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < PlotCount; i++) if (PlotUnlocked(i)) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Null if your Farming rank works this plot (its tier), else which rank it needs.</summary>
         public string PlotRankLock(int plot)
         {
             var skill = FarmSkill;
             if (!InField(plot) || skill == null || !skill.HasRanks) return null;
-            int need = Math.Min(GameRules.FarmPlotRanks[plot], skill.Ranks.Count - 1);
+            int need = Math.Min(GameRules.FarmPlotTier(plot), skill.Ranks.Count - 1);
             return Ranks.Of(State, skill.Id) >= need ? null : "Requires " + skill.Ranks[need].Name + " rank";
         }
 
-        /// <summary>Null if you can unlock the plot now (the next one, your level, the coins), else why not.</summary>
+        /// <summary>Null if you can unlock the plot now (the one before it in its tier open, your rank and level, the coins), else why not.</summary>
         public string CanUnlockPlot(int plot)
         {
             if (!InField(plot)) return "No such plot";
             if (PlotUnlocked(plot)) return "Already unlocked";
-            if (plot != State.FarmPlotsOpen) return "Unlock the plots before it first";
+            if (plot % GameRules.FarmPlotsPerTier != 0 && !PlotUnlocked(plot - 1)) return "Unlock the plot before it first";
             var rank = PlotRankLock(plot);
             if (rank != null) return rank;
             var skill = FarmSkill;
@@ -69,14 +83,14 @@ namespace Rovlem
             return null;
         }
 
-        /// <summary>Pay for the next plot and open it.</summary>
+        /// <summary>Pay for a plot and open it.</summary>
         public bool UnlockPlot(int plot, out string reason)
         {
             reason = CanUnlockPlot(plot);
             if (reason != null) return false;
             long cost = GameRules.FarmPlotCosts[plot];
             if (cost > 0) State.Bank.TryRemove(ItemIds.Coins, cost);
-            State.FarmPlotsOpen = plot + 1;
+            State.FarmPlots[plot].Open = true;
             return true;
         }
 
@@ -134,10 +148,11 @@ namespace Rovlem
             return n;
         }
 
-        /// <summary>The first open plot with nothing growing, or -1.</summary>
-        public int FirstEmptyPlot()
+        /// <summary>The first open plot with nothing growing (of the crop's tier, given one), or -1.</summary>
+        public int FirstEmptyPlot(NodeDef crop = null)
         {
-            for (int i = 0; i < PlotCount; i++) if (PlotEmpty(i)) return i;
+            for (int i = 0; i < PlotCount; i++)
+                if (PlotEmpty(i) && (crop == null || GameRules.FarmPlotTier(i) == crop.PlotTier)) return i;
             return -1;
         }
 
@@ -148,7 +163,8 @@ namespace Rovlem
         public int FarmhandAt(int plot)
         {
             if (!PlotUnlocked(plot) || FarmSkill == null) return -1;
-            int fromEnd = State.FarmPlotsOpen - 1 - plot;
+            int fromEnd = 0;
+            for (int i = plot + 1; i < PlotCount; i++) if (PlotUnlocked(i)) fromEnd++;
             return fromEnd < Boosts(FarmSkill.Id).Hired ? fromEnd : -1;
         }
 
@@ -161,9 +177,10 @@ namespace Rovlem
             if (rankLock != null) return rankLock;
             var crop = FarmSkill != null && cropId != null ? FarmSkill.Node(cropId) : null;
             if (crop == null || !crop.Plot) return "That isn't a crop";
+            if (crop.PlotTier != GameRules.FarmPlotTier(plot)) return crop.Name + " grows in " + TierPlotName(crop.PlotTier);
             var locked = Ranks.NodeLock(Content, State, crop);
             if (locked != null) return locked;
-            if (!State.Bank.Has(crop.Seed)) return "No " + Content.ItemName(crop.Seed) + ": seeds drop from monsters, pickpockets and bird nests";
+            if (!State.Bank.Has(crop.Seed)) return "No " + Content.ItemName(crop.Seed) + ": seeds drop from monsters, pickpockets, bird nests and chores";
             return null;
         }
 
@@ -178,6 +195,30 @@ namespace Rovlem
             p.CropId = crop.Id;
             p.Planted = true;
             p.Grown = ActionSeconds(crop) * Gloves.Value(Content, State, crop.SkillId, GlovePerk.Regrow);
+            return true;
+        }
+
+        /// <summary>"a herb planter": what a plot of the tier is, for messages.</summary>
+        public static string TierPlotName(int tier)
+        {
+            return tier == 0 ? "a vegetable bed" : tier == 1 ? "a herb planter" : "an orchard plot";
+        }
+
+        /// <summary>Null if you can dig up what grows in the plot (a tree you'd replace), else why not.</summary>
+        public string CanUproot(int plot)
+        {
+            if (!PlotPlanted(plot)) return "Nothing is growing there";
+            if (FarmhandAt(plot) >= 0) return "A farmhand works that plot";
+            return null;
+        }
+
+        /// <summary>Dig up what grows in the plot (its seed is lost); the plot is left empty.</summary>
+        public bool Uproot(int plot, out string reason)
+        {
+            reason = CanUproot(plot);
+            if (reason != null) return false;
+            State.FarmPlots[plot].Planted = false;
+            State.FarmPlots[plot].Grown = 0;
             return true;
         }
 
@@ -222,8 +263,10 @@ namespace Rovlem
         {
             reason = CanHarvest(plot);
             if (reason != null) return false;
+            var crop = PlotCrop(plot);
             double head = HarvestPlot(plot, false);
-            if (FarmhandAt(plot) < 0 || !Replant(plot, head)) State.FarmPlots[plot].Planted = false;
+            if (crop.Perennial) State.FarmPlots[plot].Grown = head; // a tree fruits again
+            else if (FarmhandAt(plot) < 0 || !Replant(plot, head)) State.FarmPlots[plot].Planted = false;
             return true;
         }
 
@@ -236,13 +279,18 @@ namespace Rovlem
             return n;
         }
 
-        /// <summary>A farmhand replants the plot with its last crop, starting <paramref name="grown"/> seconds in.
-        /// False (and the plot left empty) without a seed or the crop's level.</summary>
+        /// <summary>A farmhand replants the plot with its last crop, starting <paramref name="grown"/> seconds in (a tree
+        /// just harvested needs no new sapling). False (and the plot left empty) without a seed or the crop's level.</summary>
         bool Replant(int plot, double grown)
         {
             var p = State.FarmPlots[plot];
             var crop = PlotCrop(plot);
-            if (CropOpen(crop) && State.Bank.TryRemove(crop.Seed, 1))
+            if (crop != null && crop.Perennial && p.Planted)
+            {
+                p.Grown = grown;
+                return true;
+            }
+            if (CropOpen(crop) && crop.PlotTier == GameRules.FarmPlotTier(plot) && State.Bank.TryRemove(crop.Seed, 1))
             {
                 p.Planted = true;
                 p.Grown = grown;

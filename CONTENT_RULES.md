@@ -160,17 +160,20 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source
       for the wiki and completion log.
-- [ ] Farming crops: use `Plot(...)` (sets `NodeDef.Plot` and `NodeDef.Seed`). The player plants a crop in one of the
-      field's plots (`Game.Plant(plot, crop)`: its level, one seed from the bank); it grows on its own over
-      `ActionSeconds` (the grow time) in `Game.Tick`, waits ripe, and is harvested with `Game.Harvest(plot)` (never
-      `StartSkill`). Its seed is a new item (`<crop>_seed`, sprite: a row in `SEEDS` in `art/farming.py`) that is
-      **loot**: give monsters or pickpocket targets the drop (`Validate()` checks it has a source), and add it to the
-      v14 save migration's seed map only if it existed before v14 (it didn't need to). A crop is a plain gathering node
-      (no theft, forage or scene verb; `Validate()` checks) at the Farmer rank (`Plot` sets it); its level is the
-      planting level, so it may sit below the rank's. A Farmhand's picking job is a plain node from `Pick(...)` (the
-      crop plus a 5% seed), with art from `anim.py` `FARM_PICKS` (the crop's bed) and a `subjects.py` node icon. The skill's workers are its
-      farmhands (they work the last plots); no foreman, overtime or dailies. Art: the ripe bed as `Nodes/<id>`, and
-      `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py` `FARM_CROPS`).
+- [ ] Farming crops: use `Plot(...)` with a tier (sets `NodeDef.Plot`, `Seed`, `PlotTier`, `Rank` = tier and the tier's
+      Group). Each rank has its tier of plots (`GameRules.FarmPlotTier`: 0 vegetable beds, Farmhand; 1 herb planters,
+      Farmer; 2 fruit trees, Farm Owner), and a crop grows only in its tier (`Validate()` checks the tier and that its
+      Rank is at least the tier). The player plants a crop in one of its tier's plots (`Game.Plant(plot, crop)`: its
+      level and rank, one seed from the bank); it grows on its own over `ActionSeconds` (the grow time) in `Game.Tick`,
+      waits ripe, and is harvested with `Game.Harvest(plot)` (never `StartSkill`). A tree sets `Perennial`: it regrows
+      after each harvest. Its seed is a new item (`<crop>_seed`, or `<fruit>_sapling` for a tree) that is **loot**: give
+      monsters or pickpocket targets the drop (`Validate()` checks it has a source). Its level is the planting level, so
+      it may sit below the rank's. A Farmhand's chore is a plain node from `Chore(...)` (its drops: a wage and a small
+      seed chance), with art from `CHORES` in `art/farming.py` (node icon and the colours its clips throw). The skill's
+      workers are its farmhands (they work the last plots); no foreman, overtime or dailies. Art: the ripe plot as
+      `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py`
+      `plot_clips`, `FARM_CROPS`): a vegetable's head in `FARM_PLOTS` and seed in `SEEDS`, a herb in `HERBS`, a tree in
+      `FRUIT_TREES` and its fruit in `FRUITS`.
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
       `WorldMap`, in the `cartography` skill only. A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks

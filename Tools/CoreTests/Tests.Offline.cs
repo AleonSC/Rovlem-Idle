@@ -15,7 +15,7 @@ static partial class Tests
             g.State.Skill("farming").Xp = XpTable.XpForLevel(99);
             g.State.Ranks["farming"] = 2;
             g.State.Upgrades["farming_worker2"] = 1;
-            g.State.FarmPlotsOpen = GameRules.FarmPlotCount;
+            for (int i = 0; i < GameRules.FarmPlotsPerTier; i++) g.State.FarmPlots[i].Open = true; // the vegetable beds
             foreach (var n in content.Skill("farming").Nodes) g.DevGive(n.Seed, 1000);
             string why;
             g.Plant(0, "potato_patch", out why);

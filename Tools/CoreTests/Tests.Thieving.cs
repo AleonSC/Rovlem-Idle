@@ -172,7 +172,7 @@ static partial class Tests
             prevStature = it.Stature;
             prevLevel = brew.LevelRequired;
         }
-        Check(teas == 6, "six teas: " + teas);
+        Check(teas == 11, "eleven teas (six from foraged plants, five from farmed herbs): " + teas);
 
         // A tea can't be both; Validate says so.
         var c = ContentDb.CreateDefault();

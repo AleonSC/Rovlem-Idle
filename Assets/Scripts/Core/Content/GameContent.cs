@@ -407,6 +407,10 @@ namespace Rovlem
                     if (n.Plot) need(Item(n.Seed) != null && Completion.Sources(this, n.Seed).Count > 0,
                         n.Id + ": a plot needs a Seed item that something drops (a monster, a pickpocket target, a bird nest)");
                     else need(n.Seed == null, n.Id + ": only plots have a Seed");
+                    // Each rank has its tier of plots (GameRules.FarmPlotTier): a crop grows in one tier and needs its rank.
+                    if (n.Plot) need(n.PlotTier >= 0 && n.PlotTier < GameRules.FarmTiers && n.Rank >= n.PlotTier,
+                        n.Id + ": a plot's PlotTier is 0.." + (GameRules.FarmTiers - 1) + " and it needs at least that rank");
+                    else need(n.PlotTier == 0 && !n.Perennial, n.Id + ": only plots have a PlotTier or are Perennial");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)
                     {
@@ -816,7 +820,7 @@ namespace Rovlem
                 need(r.WorkplaceId != null || r.Fee > 0, s.Id + " rank " + r.Name + ": needs a WorkplaceId item or a Fee to claim");
                 if (i == Ranks.Practitioner) need(r.WorkplaceId != null && Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + r.Name + ": a practitioner claims a workplace and opens nodes");
                 foreach (var n in Ranks.NodesAt(s, i))
-                    need(n.LevelRequired >= r.Level || n.Plot, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
+                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
                 if (r.WorkplaceId == null) continue;
                 var item = Item(r.WorkplaceId);
                 need(item != null, s.Id + " rank " + r.Name + ": unknown workplace " + r.WorkplaceId);

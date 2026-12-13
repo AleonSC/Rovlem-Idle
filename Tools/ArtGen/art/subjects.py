@@ -17,7 +17,7 @@ from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_bo
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .outfits import OUTFITS, outfit, skill_gloves
-from .farming import FARM_PLOTS, SEEDS, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
 
 SUBJECTS = {
@@ -281,6 +281,11 @@ SUBJECTS = {
     "sunfruit_tea": ("Items", tea("#f0a030", garnish="#3f7a3a")),
     "glowcap_brew": ("Items", tea("#4fc8d0", vessel="mug", body="#3a5aa8", glow="#7fe3e0")),
     "starbloom_tonic": ("Items", tea("#c8c0ff", vessel="vial", body="#d8e8f0", glow="#fff0c4")),
+    "mint_tea": ("Items", tea("#8ad07a", garnish="#5fc06a")),
+    "sage_tea": ("Items", tea("#a8b07a", vessel="mug", body="#b8805a", garnish="#8aa88a")),
+    "thyme_tea": ("Items", tea("#c0a050", garnish="#6a9a4a")),
+    "lavender_tea": ("Items", tea("#b89ae0", body="#f0ecf8", garnish="#9a6ad8")),
+    "moonleaf_tonic": ("Items", tea("#c8e0ff", vessel="vial", body="#e0ecf8", glow="#eef6ff")),
     "sunfruit_bush": ("Nodes", bush("#f0a030", leaf="#3f7a3a")),
     "cliffside_nests": ("Nodes", cliff_nests()),
     "glowcap_hollow": ("Nodes", mushroom_ring(cap="#3a5aa8", moss="#2f4a3a", glow="#7fe3e0")),
@@ -360,9 +365,16 @@ SUBJECTS = {
     "starbread": ("Items", starbread()),
     "wheelbarrow": ("Items", wheelbarrow()),
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
-    # a farmhand's picking jobs: the ripe bed of the plot they pick from
-    **{n: ("Nodes", plot_crop(FARM_PLOTS[p], 3)) for n, p in {"pick_potatoes": "potato_patch", "pick_onions": "onion_patch",
-       "pick_cabbages": "cabbage_patch", "reap_wheat": "wheat_field", "pick_pumpkins": "pumpkin_patch"}.items()},
+    # a farmhand's chores
+    **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
+    # herb planters: the herbs, their seeds (a pouch with the herb on it), the planter ripe
+    **{h: ("Items", herb_item(h)) for h in HERBS},
+    **{h + "_seed": ("Items", seed_pouch(herb_item(h), HERBS[h][3])) for h in HERBS},
+    **{h + "_planter": ("Nodes", planter_crop(herb_head(h), 3)) for h in HERBS},
+    # fruit trees: the fruit, the sapling, the tree in fruit
+    **{f: ("Items", fruit(col, shape)) for f, (col, shape) in FRUITS.items()},
+    **{FRUIT_TREES[t][0] + "_sapling": ("Items", sapling(FRUIT_TREES[t][1])) for t in FRUIT_TREES},
+    **{t: ("Nodes", tree_crop(tree_head(leaf, col, shape), 3)) for t, (_, leaf, col, shape) in FRUIT_TREES.items()},
     "farming": ("Skills", icon_watering_can()),
     "pet_farming": ("Pets", pet_rabbit()),
     **{"farming_tool_%s" % m: ("Upgrades", tool_hoe(METALS[m])) for m in METALS},

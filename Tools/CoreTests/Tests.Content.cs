@@ -443,9 +443,11 @@ static partial class Tests
                 if (n.Plot) // plots grow on their own and are harvested (Game.Farm.cs)
                 {
                     ng.DevGive(n.Seed, 1);
-                    Check(ng.Plant(0, n.Id, out why), "plant " + n.Id + ": " + why);
+                    int plot = n.PlotTier * GameRules.FarmPlotsPerTier; // the first plot of the crop's tier
+                    ng.State.FarmPlots[plot].Open = true;
+                    Check(ng.Plant(plot, n.Id, out why), "plant " + n.Id + ": " + why);
                     ng.Tick(n.ActionSeconds + 1);
-                    Check(ng.Harvest(0, out why), "harvest " + n.Id + ": " + why);
+                    Check(ng.Harvest(plot, out why), "harvest " + n.Id + ": " + why);
                     Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");
                     continue;
                 }

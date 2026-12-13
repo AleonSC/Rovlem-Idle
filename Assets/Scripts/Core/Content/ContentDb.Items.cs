@@ -21,7 +21,8 @@ namespace Rovlem
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
                 new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02),
-                new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05) };
+                new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05),
+                new Drop("mint_seed", 1, 2, 0.06), new Drop("sage_seed", 1, 1, 0.03), new Drop("apple_sapling", 1, 1, 0.005) };
             // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
             // Basic Bark, which Crafting turns into Inscription Bark. Either writes the basic glyphs (Inscription Bark
             // makes more per action). Silverbark, from its own tree, binds glyphs into combination glyphs.
@@ -220,10 +221,15 @@ namespace Rovlem
         {
             Tea("nettle_tea", "Nettle Tea", "weeds", 2, 1, 2.0, 8, 3, 30),
             Tea("berry_tea", "Berry Tea", "wild_berries", 1, 10, 2.2, 14, 8, 60),
+            Tea("mint_tea", "Mint Tea", "mint", 1, 20, 2.5, 22, 16, 100),
             Tea("mushroom_brew", "Mushroom Brew", "mushroom", 1, 30, 2.8, 30, 20, 140),
+            Tea("sage_tea", "Sage Tea", "sage", 1, 40, 3.0, 38, 28, 190),
             Tea("sunfruit_tea", "Sunfruit Tea", "sunfruit", 1, 50, 3.2, 45, 38, 250),
+            Tea("thyme_tea", "Thyme Tea", "thyme", 1, 60, 3.5, 55, 50, 320),
             Tea("glowcap_brew", "Glowcap Brew", "glowcap", 1, 70, 3.8, 65, 65, 400),
+            Tea("lavender_tea", "Lavender Tea", "lavender", 1, 78, 4.0, 75, 90, 500),
             Tea("starbloom_tonic", "Starbloom Tonic", "starbloom", 1, 85, 4.2, 85, 135, 600),
+            Tea("moonleaf_tonic", "Moonleaf Tonic", "moonleaf", 1, 92, 4.4, 92, 160, 800),
         };
     }
 }

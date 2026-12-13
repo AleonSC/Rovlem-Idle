@@ -9,7 +9,8 @@ namespace Rovlem.Unity.UI
     /// <summary>
     /// The scene at the top of a plot skill's panel (Farming, <see cref="SkillDef.HasPlots"/>), shown in place of
     /// <see cref="WorkScene"/>: every open plot of the field (Game.PlotUnlocked) stands in a row over the tiled
-    /// background, showing its crop's "&lt;crop&gt;_grow" frames (bare, sprouts, leafy) and swaying ripe ("_idle") once
+    /// background (one tier of the field at a time: the one you last harvested in, else your best tier with an open
+    /// plot), showing its crop's "&lt;crop&gt;_grow" frames (bare, sprouts, leafy) and swaying ripe ("_idle") once
     /// it's ready; an empty plot is "_untilled", with a green "+" when a click would plant it (Game.SuggestedCrop).
     ///
     /// Harvests are instant in Core (Game.Farm.cs); the walk is only shown. When you harvest a plot (click it here or
@@ -49,6 +50,7 @@ namespace Rovlem.Unity.UI
         bool swinging;
         ActionCompletedInfo walkingTo;
         long plotsStamp, captionStamp;
+        int pinnedTier = -1; // the tier you last harvested in (-1: the best tier with an open plot)
         int popups0;
 
         /// <summary>True when the skill has plots and their art (the panel shows nothing otherwise).</summary>
@@ -95,18 +97,20 @@ namespace Rovlem.Unity.UI
         /// <summary>Rebuilds the row when a plot opens or a farmhand is hired (or the tool tier changes).</summary>
         void SyncPlots()
         {
-            int open = game.State.FarmPlotsOpen;
+            int tier = ShownTier();
             var b = game.Boosts(skill.Id);
             string mat = b.Tool != null ? b.Tool.Material : null;
-            var stamp = new Stamp().Add(open).Add(b.Hired).Add(mat ?? "");
+            var stamp = new Stamp().Add(game.PlotsOpen).Add(tier).Add(b.Hired).Add(mat ?? "");
             if (!stamp.Changed(ref plotsStamp)) return;
             material = mat;
             playerIdle = WorkerClip("player", skill.Verb + "_idle");
             playerChop = WorkerClip("player", skill.Verb);
             stage.Clear();
             plots.Clear();
-            for (int i = 0; i < open; i++)
+            int first = tier * GameRules.FarmPlotsPerTier;
+            for (int i = first; i < first + GameRules.FarmPlotsPerTier && i < game.PlotCount; i++)
             {
+                if (!game.PlotUnlocked(i)) continue;
                 var p = new Plot { Index = i };
                 p.Root = Ui.Div("scene-lane", "farm-plot");
                 p.Sprite = new AnimSprite(Frame48, "scene-tree");
@@ -147,6 +151,15 @@ namespace Rovlem.Unity.UI
             stage.Add(popups);
             if (player.Current == null) player.Play(playerIdle, 2f, true);
             PlacePlots();
+        }
+
+        /// <summary>The tier of the field on show: the one you last harvested in, else the best with an open plot.</summary>
+        int ShownTier()
+        {
+            if (pinnedTier >= 0 && game.PlotUnlocked(pinnedTier * GameRules.FarmPlotsPerTier)) return pinnedTier;
+            int best = 0;
+            for (int i = 0; i < game.PlotCount; i++) if (game.PlotUnlocked(i)) best = GameRules.FarmPlotTier(i);
+            return best;
         }
 
         Clip WorkerClip(string who, string clip)
@@ -193,10 +206,13 @@ namespace Rovlem.Unity.UI
             return null;
         }
 
-        /// <summary>The crop's clip ("potato_patch_grow"); empty plots show any crop's untilled bed.</summary>
-        Clip CropClip(NodeDef crop, string clip)
+        /// <summary>The crop's clip ("potato_patch_grow"); an empty plot shows its tier's untilled look (any crop of it).</summary>
+        Clip CropClip(NodeDef crop, string clip, int plot)
         {
-            return Clip.Load((crop ?? skill.Nodes[0]).Id + "_" + clip);
+            if (crop == null)
+                foreach (var n in skill.Nodes)
+                    if (n.Plot && n.PlotTier == GameRules.FarmPlotTier(plot)) { crop = n; break; }
+            return crop != null ? Clip.Load(crop.Id + "_" + clip) : null;
         }
 
         // ---------------- Events ----------------
@@ -204,6 +220,11 @@ namespace Rovlem.Unity.UI
         void OnCompleted(ActionCompletedInfo info)
         {
             if (game.IsSimulating || info.SkillId != skill.Id || Root.panel == null) return;
+            if (!info.Farmhand && GameRules.FarmPlotTier(info.Plot) != ShownTier())
+            {
+                pinnedTier = GameRules.FarmPlotTier(info.Plot); // show the tier you're harvesting in
+                SyncPlots();
+            }
             var p = PlotOf(info.Plot);
             if (p == null) return;
             if (info.Farmhand && p.Hand != null)
@@ -217,7 +238,7 @@ namespace Rovlem.Unity.UI
 
         void PlotHit(Plot p, ActionCompletedInfo info)
         {
-            var hit = CropClip(game.Content.Node(info.SkillId, info.NodeId), "hit");
+            var hit = CropClip(game.Content.Node(info.SkillId, info.NodeId), "hit", p.Index);
             if (hit != null)
             {
                 p.Hitting = true;
@@ -254,20 +275,20 @@ namespace Rovlem.Unity.UI
                 {
                     empty++;
                     if (canPlant) plantable++;
-                    p.Sprite.Show(CropClip(crop, "untilled"), 0);
+                    p.Sprite.Show(CropClip(crop, "untilled", i), 0);
                     continue;
                 }
                 if (game.PlotRipe(i))
                 {
                     if (p.Hand == null) ripe++;
-                    var idle = CropClip(crop, "idle");
+                    var idle = CropClip(crop, "idle", i);
                     if (p.Sprite.Current != idle) p.Sprite.Play(idle, 3f, true);
                     p.Sprite.Tick(dt);
                     continue;
                 }
                 if (p.Hand == null) soonest = Math.Min(soonest, game.PlotSecondsLeft(i));
                 double g = game.PlotProgress01(i);
-                p.Sprite.Show(CropClip(crop, "grow"), g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
+                p.Sprite.Show(CropClip(crop, "grow", i), g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
             }
             TickPlayer(dt);
             long left = soonest == double.MaxValue ? -1 : (long)Math.Ceiling(soonest);
@@ -277,7 +298,7 @@ namespace Rovlem.Unity.UI
                     : ripe > 0 ? ripe + " ripe  ·  click to harvest"
                     : plantable > 0 ? plantable + " empty  ·  click a plot to plant it"
                     : left >= 0 ? "Next harvest in " + Format.Duration(left)
-                    : empty == plots.Count ? "No seeds: monsters, pickpockets and bird nests drop them"
+                    : empty == plots.Count ? "No seeds: monsters, pickpockets, bird nests and chores drop them"
                     : empty > 0 && left < 0 ? "Your farmhands are harvesting  ·  " + empty + " plot" + (empty == 1 ? "" : "s") + " need seeds"
                     : "Your farmhands are harvesting");
             }

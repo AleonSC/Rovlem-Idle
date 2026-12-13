@@ -150,8 +150,6 @@ namespace Rovlem
         public readonly HashSet<string> Areas = new HashSet<string>();
         /// <summary>Farming's plots (Game.Farm.cs), <see cref="GameRules.FarmPlotCount"/> of them in field order.</summary>
         public readonly FarmPlot[] FarmPlots = FarmPlot.NewField();
-        /// <summary>How many plots are unlocked (the first ones in field order). The first is free.</summary>
-        public int FarmPlotsOpen = 1;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
 
@@ -218,11 +216,14 @@ namespace Rovlem
         public string CropId;
         public bool Planted;
         public double Grown;
+        /// <summary>Unlocked (Game.UnlockPlot). The first plot always is.</summary>
+        public bool Open;
 
         public static FarmPlot[] NewField()
         {
             var a = new FarmPlot[GameRules.FarmPlotCount];
             for (int i = 0; i < a.Length; i++) a[i] = new FarmPlot();
+            a[0].Open = true;
             return a;
         }
     }
