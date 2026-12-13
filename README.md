@@ -359,10 +359,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
   (tools, know-how, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
-    worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
+    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
+    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and mastery XP, so XP per hour is what you'd earn alone
+    (totem charges are spent at the same share). Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
-  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
-    75 steel bars), duskite (level 50, 120K + 150 bars) and starsteel (level 70, 750K + 300 bars), bought in order,
+  - **Tools**: bronze (level 10, 250 + 10 bronze bars), iron (level 20, 2.5K + 30 iron bars), steel (level 40, 15K +
+    75 steel bars), duskite (level 60, 120K + 150 bars) and starsteel (level 80, 750K + 300 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
@@ -388,7 +390,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
     and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
   - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
-    Pets still roll per action, so faster skills find pets sooner.
+    Only workers' share is items-only (see Workers). Pets and wish orbs roll on real time spent, so speed doesn't change how often they come.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
   Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
   detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs

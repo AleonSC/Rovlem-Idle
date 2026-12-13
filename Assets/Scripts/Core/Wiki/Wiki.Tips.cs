@@ -140,8 +140,8 @@ namespace Lemrov
             tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? TheftDef.Noun(n.Theft.Kind) : n.Plot ? "plot" : n.Inputs.Count > 0 ? "recipe" : "gathering");
             tip.Chips.Add(new WikiChip(WikiIcons.Mastery, st.Skill(n.SkillId).MasteryLevel(n.Id).ToString()));
             top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : "per action", ToneGood));
-            top.Stats.Add(new WikiStat("+" + Format.Whole(n.Xp), "xp", ToneGood));
-            top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction), "mastery xp", ToneGood));
+            top.Stats.Add(new WikiStat("+" + Format.Whole(game.XpPerAction(n)), "xp", ToneGood)); // your share: workers add items, not XP
+            top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction * game.XpShare(n)), "mastery xp", ToneGood));
             var rank = Ranks.Needed(c, n);
             tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
                 Ranks.NodeLock(c, st, n) == null ? ToneGood : ToneBad);

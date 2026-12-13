@@ -28,6 +28,20 @@ namespace Lemrov
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
+        /// <summary>
+        /// Share of a completed action's XP and mastery that is yours: hired workers (and their overtime) only add items,
+        /// so each action gives 1 / <see cref="SkillBoosts.WorkerPower"/> of the node's XP. XP per hour stays what you
+        /// would earn alone, while items per hour grow with the crew. 1 for quest nodes and farm plots (no workers).
+        /// </summary>
+        public double XpShare(NodeDef node)
+        {
+            if (node.QuestId != null || node.Plot) return 1;
+            return 1 / Boosts(node.SkillId).WorkerPower;
+        }
+
+        /// <summary>XP one completed action of this node gives now (before pet, outfit, jewellery and totem bonuses).</summary>
+        public double XpPerAction(NodeDef node) { return node.Xp * XpShare(node); }
+
         /// <summary>Chance a recipe keeps its inputs: mastery plus the shop's Thrift (0 for gathering).</summary>
         public double KeepChance(NodeDef node)
         {

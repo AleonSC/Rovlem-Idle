@@ -997,7 +997,7 @@ namespace Lemrov.Unity.UI
                 int m = ss.MasteryLevel(Node.Id);
                 if (new Stamp().Add(m).Changed(ref masteryStamp) | statsChanged)
                 {
-                    timer.SetStats(game.ActionSeconds(Node), Node.Xp);
+                    timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
                     if (Node.Theft != null)
                         Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
                     if (Node.Forage != null)
