@@ -73,10 +73,23 @@ namespace Lemrov
         {
             get
             {
-                for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Plot) return true;
-                return false;
+                // Asked many times per action (gloves, jewellery, outfits): worked out once, again only after a
+                // node is added or a node's Plot flag changes (NodeDef.Plot tells its skill).
+                if (plotsKnownFor != Nodes.Count)
+                {
+                    hasPlots = false;
+                    for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Plot) hasPlots = true;
+                    plotsKnownFor = Nodes.Count;
+                }
+                return hasPlots;
             }
         }
+
+        bool hasPlots;
+        int plotsKnownFor = -1;
+
+        /// <summary>A node's <see cref="NodeDef.Plot"/> changed: work <see cref="HasPlots"/> out again.</summary>
+        internal void PlotsChanged() { plotsKnownFor = -1; }
 
         public RankDef AddRank(RankDef rank)
         {
@@ -88,6 +101,7 @@ namespace Lemrov
         public NodeDef AddNode(NodeDef node)
         {
             node.SkillId = Id;
+            node.Owner = this;
             Nodes.Add(node);
             return node;
         }
@@ -106,12 +120,25 @@ namespace Lemrov
             return node;
         }
 
+        /// <summary>A node or quest node by id, or null.</summary>
         public NodeDef Node(string nodeId)
         {
-            for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Id == nodeId) return Nodes[i];
-            for (int i = 0; i < QuestNodes.Count; i++) if (QuestNodes[i].Id == nodeId) return QuestNodes[i];
-            return null;
+            if (nodeId == null) return null;
+            // A dictionary built from the lists (rebuilt if a node was added since): the first node with an id wins,
+            // normal nodes before quest nodes, as a scan would find them.
+            if (byIdFor != Nodes.Count + QuestNodes.Count)
+            {
+                byId.Clear();
+                foreach (var n in Nodes) if (n.Id != null && !byId.ContainsKey(n.Id)) byId[n.Id] = n;
+                foreach (var n in QuestNodes) if (n.Id != null && !byId.ContainsKey(n.Id)) byId[n.Id] = n;
+                byIdFor = Nodes.Count + QuestNodes.Count;
+            }
+            NodeDef node;
+            return byId.TryGetValue(nodeId, out node) ? node : null;
         }
+
+        readonly Dictionary<string, NodeDef> byId = new Dictionary<string, NodeDef>();
+        int byIdFor = -1;
     }
 
     /// <summary>
@@ -153,7 +180,14 @@ namespace Lemrov
         /// whatever you're doing, and waits ripe until harvested (Game.Harvest; hired farmhands harvest theirs). Can't
         /// be started as an action or queued. Rules in Game.Farm.cs.
         /// </summary>
-        public bool Plot;
+        public bool Plot
+        {
+            get { return plot; }
+            set { plot = value; if (Owner != null) Owner.PlotsChanged(); }
+        }
+        bool plot;
+        /// <summary>The skill this node was added to (<see cref="SkillDef.AddNode"/>), told when <see cref="Plot"/> changes.</summary>
+        internal SkillDef Owner;
         /// <summary>Farming plot: the seed item planting it uses up (one per crop; seeds are loot). Null for other nodes.</summary>
         public string Seed;
         /// <summary>Farming plot: the tier of plots it grows in (GameRules.FarmPlotTier: 0 beds, 1 herb planters, 2 fruit trees).</summary>

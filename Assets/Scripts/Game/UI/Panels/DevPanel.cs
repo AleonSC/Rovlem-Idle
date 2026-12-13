@@ -27,12 +27,18 @@ namespace Lemrov.Unity.UI
         readonly Label debugText;
         readonly Button removeToggle, infiniteToggle, itemsTab, skillsTab;
         readonly VisualElement itemsView, skillsView, skillList;
-        readonly List<KeyValuePair<string, Label>> levelLabels = new List<KeyValuePair<string, Label>>();
+        /// <summary>Each skill's "Lv 12 · Master" label, rebuilt when its level or rank changes.</summary>
+        sealed class LevelRow { public string SkillId; public Label Label; public long Stamp; }
+        readonly List<LevelRow> levelRows = new List<LevelRow>();
+        /// <summary>The item tiles' count labels, updated in place when the bank changes.</summary>
+        readonly List<KeyValuePair<string, Label>> tileCounts = new List<KeyValuePair<string, Label>>();
+        Throttle debugCheck;
         bool showSkills;
         long amount = 100;
         bool removing;
         string lastSearch = "", lastTyped;
-        int bankVersion, builtVersion = -1;
+        /// <summary>The tiles need building again (search, amount or tab changed); the bank only moves their counts.</summary>
+        bool tilesDirty = true, countsDirty;
 
         public bool Visible { get; private set; }
 
@@ -132,7 +138,7 @@ namespace Lemrov.Unity.UI
         {
             if (game != null) game.State.Bank.Changed -= OnBank;
             game = g;
-            builtVersion = -1;
+            tilesDirty = true;
             if (game != null) game.State.Bank.Changed += OnBank;
             if (game == null) SetVisible(false);
             BuildSkills();
@@ -146,7 +152,7 @@ namespace Lemrov.Unity.UI
             skillsTab.EnableInClassList("selected", skills);
             Ui.Show(itemsView, !skills);
             Ui.Show(skillsView, skills);
-            builtVersion = -1;
+            tilesDirty = true;
         }
 
         void ToggleInfinite()
@@ -167,7 +173,7 @@ namespace Lemrov.Unity.UI
         void BuildSkills()
         {
             skillList.Clear();
-            levelLabels.Clear();
+            levelRows.Clear();
             if (game == null) return;
             foreach (var sk in game.Content.SkillList)
             {
@@ -177,7 +183,7 @@ namespace Lemrov.Unity.UI
                 row.Add(Ui.Text(sk.Name, "dev-skill-name"));
                 var lvl = Ui.Text("", "dev-skill-level");
                 row.Add(lvl);
-                levelLabels.Add(new KeyValuePair<string, Label>(id, lvl));
+                levelRows.Add(new LevelRow { SkillId = id, Label = lvl });
                 row.Add(Ui.Btn("Max", () => SetLevel(id, XpTable.MaxLevel), "btn-ghost", "btn-small"));
                 row.Add(Ui.Btn("Reset", () => SetLevel(id, 1), "btn-ghost", "btn-small"));
                 skillList.Add(row);
@@ -211,7 +217,7 @@ namespace Lemrov.Unity.UI
             else toasts.Show("Skipped " + Format.Duration(seconds) + " (nothing happened)", "toast-dev", null, null, 1.5f);
         }
 
-        void OnBank(string id, long delta) { bankVersion++; }
+        void OnBank(string id, long delta) { countsDirty = true; }
 
         public void Toggle() { SetVisible(!Visible); }
 
@@ -219,7 +225,7 @@ namespace Lemrov.Unity.UI
         {
             Visible = on && game != null;
             Ui.Show(Root, Visible);
-            builtVersion = -1;
+            tilesDirty = true;
         }
 
         void MarkAmounts()
@@ -233,7 +239,7 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(b, (removing ? "−" : "+") + Format.Compact(n));
             }
             removeToggle.EnableInClassList("selected", removing);
-            builtVersion = -1;
+            tilesDirty = true;
         }
 
         public override void Refresh()
@@ -241,19 +247,27 @@ namespace Lemrov.Unity.UI
             if (!Visible || game == null) return;
             if (showSkills)
             {
-                foreach (var kv in levelLabels) Ui.SetText(kv.Value, "Lv " + game.State.Level(kv.Key) + RankSuffix(kv.Key));
+                foreach (var r in levelRows)
+                    if (new Stamp().Add((long)game.State.Level(r.SkillId)).Add((long)Ranks.Of(game.State, r.SkillId)).Changed(ref r.Stamp))
+                        Ui.SetText(r.Label, "Lv " + game.State.Level(r.SkillId) + RankSuffix(r.SkillId));
                 return;
             }
             string typed = search.value ?? "";
-            if (typed != lastTyped) { lastTyped = typed; lastSearch = typed.Trim().ToLowerInvariant(); builtVersion = -1; }
-            if (builtVersion != bankVersion) Build(lastSearch);
-            if (Time.frameCount % 10 == 0) Ui.SetText(debugText, debugLine());
+            if (typed != lastTyped) { lastTyped = typed; lastSearch = typed.Trim().ToLowerInvariant(); tilesDirty = true; }
+            if (tilesDirty) Build(lastSearch);
+            else if (countsDirty)
+            {
+                countsDirty = false;
+                foreach (var kv in tileCounts) Ui.SetText(kv.Value, Format.Compact(game.State.Bank.Count(kv.Key)));
+            }
+            if (debugCheck.Due(0.2f)) Ui.SetText(debugText, debugLine());
         }
 
         void Build(string q)
         {
-            builtVersion = bankVersion;
+            tilesDirty = countsDirty = false;
             grid.Clear();
+            tileCounts.Clear();
             foreach (var it in game.Content.ItemList)
             {
                 if (q.Length > 0 && !it.Name.ToLowerInvariant().Contains(q) && !it.Id.Contains(q)) continue;
@@ -261,7 +275,9 @@ namespace Lemrov.Unity.UI
                 var tile = Ui.Div("item-tile", "dev-tile");
                 HoverCard.Hint(tile, it.Name + (removing ? ": click to remove " : ": click to add ") + Format.Whole(amount));
                 tile.Add(ItemIcon.Make(it, it.Id, "icon-large"));
-                tile.Add(Ui.Text(Format.Compact(game.State.Bank.Count(it.Id)), "item-count"));
+                var count = Ui.Text(Format.Compact(game.State.Bank.Count(it.Id)), "item-count");
+                tile.Add(count);
+                tileCounts.Add(new KeyValuePair<string, Label>(it.Id, count));
                 tile.Add(Ui.Text(it.Name, "dev-tile-name"));
                 Ui.OnClick(tile, e => Give(item.Id, removing ? -amount : amount));
                 grid.Add(tile);

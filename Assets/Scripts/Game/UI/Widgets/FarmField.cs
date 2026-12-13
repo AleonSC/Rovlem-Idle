@@ -26,6 +26,7 @@ namespace Lemrov.Unity.UI
         bool portrait;
         readonly Button harvestAll, plantAll;
         readonly Label summary;
+        long summaryStamp;
         int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
 
         public FarmField(Game game, SkillDef skill, Toasts toasts)
@@ -115,6 +116,7 @@ namespace Lemrov.Unity.UI
             public readonly int Tier;
             readonly FarmField field;
             readonly Label info;
+            long stamp;
 
             public TierTab(FarmField field, int tier)
             {
@@ -135,10 +137,11 @@ namespace Lemrov.Unity.UI
                     if (game.PlotUnlocked(i)) open++;
                     if (game.PlotRipe(i) && game.FarmhandAt(i) < 0) ripe++;
                 }
-                var rankLock = game.PlotRankLock(first);
-                Root.EnableInClassList("locked", rankLock != null);
+                bool rankLock = game.PlotRankBlocked(first);
+                if (!new Stamp().Add(rankLock).Add(ripe).Add(open).Changed(ref stamp)) return;
+                Root.EnableInClassList("locked", rankLock);
                 Root.EnableInClassList("ripe", ripe > 0);
-                Ui.SetText(info, rankLock != null ? field.skill.Ranks[Tier].Name + " rank"
+                Ui.SetText(info, rankLock ? field.skill.Ranks[Tier].Name + " rank"
                     : ripe > 0 ? ripe + " ripe" : open + " / " + GameRules.FarmPlotsPerTier + " open");
             }
         }
@@ -154,13 +157,15 @@ namespace Lemrov.Unity.UI
             {
                 if (game.PlotRipe(i) && game.FarmhandAt(i) < 0) { ripe = true; ripeCount++; }
                 var last = game.PlotCrop(i);
-                if (game.PlotEmpty(i) && last != null && game.CanPlant(i, last.Id) == null) replant = true;
+                if (!replant && game.PlotEmpty(i) && last != null && game.CanPlantNow(i, last.Id)) replant = true;
             }
             harvestAll.SetEnabled(ripe);
             harvestAll.EnableInClassList("btn-primary", ripe);
             plantAll.SetEnabled(replant);
             // Folded, the head still says what's waiting.
-            Ui.SetText(summary, ripeCount > 0 ? ripeCount + " ripe" : game.PlotsOpen + " plots");
+            int plotsOpen = game.PlotsOpen;
+            if (new Stamp().Add(ripeCount).Add(plotsOpen).Changed(ref summaryStamp))
+                Ui.SetText(summary, ripeCount > 0 ? ripeCount + " ripe" : plotsOpen + " plots");
             if (shown < 0)
             {
                 int best = 0;

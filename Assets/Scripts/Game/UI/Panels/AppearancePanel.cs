@@ -31,7 +31,7 @@ namespace Lemrov.Unity.UI
         bool portrait;
         int tab;
         long builtFor;
-        float nextCheck;
+        Throttle check;
 
         // Character customizer: one row per part, its swatches and the picked colour's name.
         readonly AnimSprite sidePreview;
@@ -114,7 +114,7 @@ namespace Lemrov.Unity.UI
         public override void OnShow()
         {
             builtFor = 0;
-            nextCheck = 0;
+            check.Reset();
             PlayPreview();
         }
 
@@ -152,7 +152,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(detail, !character && !colorTab);
             Ui.Show(colors, colorTab);
             builtFor = 0;
-            nextCheck = 0;
+            check.Reset();
         }
 
         // ---------------- Character ----------------
@@ -345,8 +345,7 @@ namespace Lemrov.Unity.UI
             if (tab != CharacterTab && slots.Count > 0 && slots[tab] == CosmeticSlot.Theme) RefreshColors();
             // Twice a second (or right after a click): tab counts and the detail bar, and the tiles only when what
             // one shows changes (owned, equipped, affordable, picked).
-            if (Time.unscaledTime < nextCheck) return;
-            nextCheck = Time.unscaledTime + 0.5f;
+            if (!check.Due(0.5f)) return;
             for (int i = 0; i < slots.Count; i++)
                 Ui.SetText(slotTabs[i], slots[i] == CosmeticSlot.Theme ? SlotTitle(slots[i]) : SlotTitle(slots[i]) + "  " + OwnedCount(slots[i]));
             if (tab == CharacterTab || slots.Count == 0 || slots[tab] == CosmeticSlot.Theme) return;
@@ -354,7 +353,7 @@ namespace Lemrov.Unity.UI
             var sel = Picked(slot);
             var stamp = new Stamp().Add(tab).Add(sel);
             foreach (var c in game.Content.CosmeticsFor(slot))
-                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmetic(c.Id) == null ? 2L : 3L)
+                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmeticNow(c.Id) ? 2L : 3L)
                     .Add(game.EquippedCosmetic(c.Slot) == c);
             if (stamp.Changed(ref builtFor)) BuildGrid(slot, sel);
             RefreshDetail(sel);
@@ -406,7 +405,7 @@ namespace Lemrov.Unity.UI
             {
                 if (gridScroll.Dragged) return;
                 picked[c.Slot] = c.Id;
-                nextCheck = 0;
+                check.Reset();
             });
             return tile;
         }
@@ -432,7 +431,7 @@ namespace Lemrov.Unity.UI
         {
             if (tab == CharacterTab || slots.Count == 0 || slots[tab] == CosmeticSlot.Theme) return;
             var c = Picked(slots[tab]);
-            nextCheck = 0;
+            check.Reset();
             if (game.OwnsCosmetic(c.Id)) { game.EquipCosmetic(c.Id); return; }
             string why;
             if (!game.BuyCosmetic(c.Id, out why)) { toasts.Show(why, "toast-danger"); return; }

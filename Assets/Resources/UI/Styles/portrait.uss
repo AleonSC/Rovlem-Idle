@@ -16,16 +16,30 @@
 .portrait .slot-portrait { width: 36px; height: 36px; margin-right: 10px; }
 .portrait .slot-sprite { width: 32px; height: 32px; }
 .portrait .slot-name { font-size: 14px; }
+.portrait .slot.slot-row { min-height: 44px; padding: 4px 10px 4px 6px; }
+.portrait .slot-row .slot-portrait { width: 36px; height: 36px; }
+.portrait .row-plank { min-width: 110px; height: 26px; padding: 0 10px; }
+.portrait .slot-row .slot-name { font-size: 13px; letter-spacing: 1px; }
+.portrait .slot-row .slot-level { font-size: 11px; padding: 1px 8px; }
 .portrait .slot-empty { min-height: 40px; }
-.portrait .slot-empty-plus { font-size: 20px; }
-.portrait .slot.slot-hero { padding: 10px 12px 12px 12px; }
-.portrait .slot-hero-head { margin-bottom: 10px; }
-.portrait .slot-hero .slot-portrait { width: 48px; height: 48px; margin-right: 12px; }
-.portrait .slot-hero .slot-sprite { width: 40px; height: 40px; }
-.portrait .slot-hero-name { font-size: 20px; }
-.portrait .slot-hero-level { font-size: 13px; }
-.portrait .btn.hero-continue { align-self: stretch; height: 38px; font-size: 15px; letter-spacing: 4px; }
-.portrait .hero-delete { width: 46px; margin-left: 8px; }
+.portrait .empty-line { width: 40px; }
+.portrait .empty-diamond { width: 16px; height: 16px; margin: 0 10px; }
+.portrait .slot-empty-plus { font-size: 12px; }
+.portrait .empty-label { font-size: 11px; letter-spacing: 2px; margin-right: 10px; }
+/* Hero card: a smaller portrait, plank (3x slices) and ribbon (tails at 3x). */
+.portrait .slot.slot-hero { margin-top: 22px; padding: 0 12px 12px 12px; }
+.portrait .hero-portrait { width: 84px; height: 84px; margin-top: -22px; }
+.portrait .hero-portrait-sprite { width: 64px; height: 64px; }
+.portrait .hero-level { font-size: 11px; padding: 1px 8px; }
+.portrait .hero-level-row { top: -12px; }
+.portrait .hero-plank { min-width: 220px; height: 39px; margin: 10px 0 12px 0; padding: 0 16px; -unity-slice-scale: 3px; }
+.portrait .slot-hero-name { font-size: 18px; letter-spacing: 2px; }
+.portrait .hero-ribbon { width: 300px; height: 44px; }
+.portrait .ribbon-tail { top: 8px; width: 30px; height: 36px; }
+.portrait .ribbon-tail.left { left: -6px; }
+.portrait .ribbon-tail.right { right: -6px; }
+.portrait .btn.hero-continue { left: 12px; right: 12px; height: 38px; font-size: 15px; letter-spacing: 4px; }
+.portrait .hero-delete { width: 26px; height: 26px; top: 8px; right: 8px; }
 .portrait .hero-delete-icon { width: 14px; height: 18px; }
 .portrait .bar.hold-delete { height: 38px; }
 .portrait .hold-delete-label { font-size: 14px; letter-spacing: 3px; }
@@ -47,6 +61,7 @@
 .portrait.short-screen .menu-scrim { top: 18%; height: 19%; }
 .portrait.short-screen .slot-hero-name { font-size: 18px; }
 .portrait.short-screen .btn.hero-continue { height: 34px; font-size: 14px; }
+.portrait.short-screen .hero-ribbon { height: 40px; }
 .portrait.short-screen .bar.hold-delete { height: 34px; }
 /* Portrait game screen (GameScreen.SetPortrait): one-row top bar (action, totem icons, search, ☰), bottom tabs
    instead of the sidebar. The right-hand top icons, Appearance and the profile box move into the ☰ menu
@@ -579,6 +594,8 @@
 .achievement-row .header-col { margin-left: 12px; flex-grow: 1; flex-shrink: 1; }
 .achievement-row .bar-thin { margin-top: 6px; }
 .achievement-right { align-items: flex-end; margin-left: 12px; min-width: 90px; }
+.achievement-when { align-items: center; }
+.achievement-check { width: 12px; height: 12px; margin-right: 4px; }
 
 /* Settings (SettingsPanel): a compact list of grouped cards, one line per setting. */
 .set-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 14px 0 6px 12px; }
@@ -660,7 +677,7 @@
 /* Hover card (HoverCard.cs) */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
-    position: absolute; width: 300px; padding: 10px 12px;
+    position: absolute; left: 0; top: 0; width: 300px; padding: 10px 12px; /* HoverCard.Place moves it (translate) */
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
 /* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text. */
@@ -719,12 +736,12 @@
 }
 /* Long press to open the wiki (HoverCard): a small bar that fills above the pointer. */
 .wiki-hold {
-    position: absolute; width: 96px; padding: 4px 6px;
+    position: absolute; left: 0; top: 0; width: 96px; padding: 4px 6px;
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
 .wiki-hold-label { font-size: 11px; color: var(--gold-bright); -unity-text-align: middle-center; margin-bottom: 3px; }
 .wiki-hold-track { height: 4px; background-color: rgba(0, 0, 0, 0.5); }
-.wiki-hold-fill { height: 100%; width: 0; background-color: var(--gold); }
+.wiki-hold-fill { height: 100%; width: 100%; scale: 0 1; transform-origin: left; background-color: var(--gold); } /* HoverCard.TickHold sets scale-x */
 .tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
 /* Stats graphs: metric and range on their own rows, smaller tiles. */

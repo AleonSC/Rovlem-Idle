@@ -15,9 +15,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement body;
         readonly VisualElement detail, detailBody;
         float sheetCover = -1;
-        int builtFound = -1;
+        long builtStamp;
         string selected;
-        float nextCheck;
+        Throttle check;
 
         public CompletionPanel(Game game) : base("panel", "completion-panel")
         {
@@ -58,20 +58,24 @@ namespace Lemrov.Unity.UI
             else body.style.paddingBottom = new StyleLength(StyleKeyword.Null);
         }
 
-        public override void OnShow() { builtFound = -1; nextCheck = 0; }
+        // The tiles are kept between openings (rebuilt when what's logged changes); the picked entry's card is redone,
+        // since its counts may have moved.
+        public override void OnShow()
+        {
+            check.Reset();
+            if (builtStamp != 0) BuildDetail();
+        }
 
         public override void Refresh()
         {
             PadForSheet();
             // Counting walks every item, pet and monster: twice a second is plenty.
-            if (UnityEngine.Time.unscaledTime < nextCheck) return;
-            nextCheck = UnityEngine.Time.unscaledTime + 0.5f;
+            if (!check.Due(0.5f)) return;
             var c = Completion.Of(game.Content, game.State);
             var all = c.Overall;
             Ui.SetText(sub, Format.PercentDone(all.Fraction) + " complete  ·  " + all.Found + " / " + all.Total);
             bar.Set(all.Fraction);
-            if (all.Found == builtFound) return;
-            builtFound = all.Found;
+            if (!new Stamp().Add(all.Found).Add(all.Total).Changed(ref builtStamp)) return;
             Build(c);
         }
 

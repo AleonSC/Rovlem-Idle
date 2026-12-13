@@ -16,7 +16,7 @@ namespace Lemrov.Unity.UI
     /// runs out leaves a placeholder (a ghost tile) if its placeholder is on (per item, in its card). Selling happens in the Shop, not
     /// here. Items not looked at yet show NEW (and "N new" on their tabs) until pointed at, opened, or the bank is left. Tiles are kept and updated
     /// in place when the bank changes. The detail card is the item's simple card (as on hover) with the item's
-    /// buttons under it. It rebuilds for a new selection; only the card part rebuilds when the item's count
+    /// buttons under it. It rebuilds for a new selection; when the item's count changes only the count on its icon
     /// changes, so the buttons stay put while you click them. Portrait: the detail is a sheet over the grid (closed
     /// by its ✕ or by tapping the item again), and the tabs and sort chips scroll sideways (<see cref="SetPortrait"/>).
     /// </summary>
@@ -54,11 +54,19 @@ namespace Lemrov.Unity.UI
         float sheetCover = -1;
         readonly KeyedRows<Tile> tiles;
         readonly Label emptyText;
-        readonly List<VisualElement> order = new List<VisualElement>();
+        /// <summary>The tiles on show, in grid order.</summary>
+        List<VisualElement> ShownTiles { get { return tiles.Order; } }
         readonly Action<string, long> onBank;
         bool dirty = true, detailDirty = true;
+        /// <summary>Items whose count changed but that neither appeared nor ran out, while the sort doesn't go by
+        /// count: only their tiles' counts and the totals need updating, not a full <see cref="Sync"/>.</summary>
+        readonly HashSet<string> countsChanged = new HashSet<string>();
+        /// <summary>Item names in lower case, for the search.</summary>
+        readonly Dictionary<string, string> lowerNames = new Dictionary<string, string>();
         long detailCount = -1;
         VisualElement detailCard;
+        /// <summary>The count on the detail card's icon, updated in place as the bank changes.</summary>
+        Label detailCountLabel;
         string lastTyped = "", query = "";
         string selectedId;
         enum SortBy { Slots, Name, Value, Count, Category }
@@ -83,7 +91,7 @@ namespace Lemrov.Unity.UI
             this.openWiki = openWiki;
             this.game = game;
             this.toasts = toasts;
-            onBank = (id, delta) => dirty = true;
+            onBank = OnBankChanged;
             game.State.Bank.Changed += onBank;
 
             VisualElement col;
@@ -103,7 +111,7 @@ namespace Lemrov.Unity.UI
             allBtn.Add(Ui.Text("All", "bank-tab-name"));
             allCount = Ui.Text("0", "bank-tab-count");
             allBtn.Add(allCount);
-            allNew = NewPip(allBtn);
+            allNew = Ui.Pip(allBtn, "bank-tab-new");
             tabRow.Add(allBtn);
             customRow = Ui.Div("bank-custom-tabs");
             tabRow.Add(customRow);
@@ -280,7 +288,7 @@ namespace Lemrov.Unity.UI
                 var n = Ui.Text("0", "bank-tab-count");
                 b.Add(n);
                 customCounts.Add(n);
-                customNew.Add(NewPip(b));
+                customNew.Add(Ui.Pip(b, "bank-tab-new"));
                 customRow.Add(b);
             }
             MarkTabs();
@@ -346,17 +354,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Leaving the bank: every item on show has been seen.</summary>
         public override void OnHide()
         {
-            foreach (var t in order) game.MarkBankSeen((string)t.userData);
+            foreach (var t in ShownTiles) game.MarkBankSeen((string)t.userData);
             dirty = true;
-        }
-
-        static Label NewPip(VisualElement parent)
-        {
-            var l = Ui.Text("", "bank-tab-new");
-            l.pickingMode = PickingMode.Ignore;
-            Ui.Show(l, false);
-            parent.Add(l);
-            return l;
         }
 
         /// <summary>Pointing at or opening a new tile counts as seeing it.</summary>
@@ -369,10 +368,15 @@ namespace Lemrov.Unity.UI
         }
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
-        void MarkSort()
+        void MarkSort() { Ui.MarkSelected(sortRow, sort); }
+
+        void OnBankChanged(string id, long delta)
         {
-            foreach (var c in sortRow.Children())
-                if (c is Button) c.EnableInClassList("selected", (SortBy)c.userData == sort);
+            if (dirty) return; // a full Sync is coming anyway
+            long now = game.State.Bank.Count(id);
+            // A tile appears or turns into a placeholder, or the order goes by counts: everything may move.
+            if (now <= 0 || now - delta <= 0 || sort == SortBy.Count || sort == SortBy.Value) { dirty = true; return; }
+            countsChanged.Add(id);
         }
 
         public override void Refresh()
@@ -387,8 +391,10 @@ namespace Lemrov.Unity.UI
             if (dirty && !dragging)
             {
                 dirty = false;
+                countsChanged.Clear();
                 Sync(q);
             }
+            else if (countsChanged.Count > 0 && !dragging) UpdateCounts();
             if (detailDirty) { detailDirty = false; BuildDetail(); }
             UpdatePortraitScroll();
         }
@@ -414,7 +420,7 @@ namespace Lemrov.Unity.UI
             if (revealSelected > 0 && !dragging)
             {
                 revealSelected--;
-                foreach (var t in order)
+                foreach (var t in ShownTiles)
                     if ((string)t.userData == selectedId) { scroll.ScrollIntoView(t, cover); break; }
             }
             if (revealTab > 0 && portrait && !dragging)
@@ -435,19 +441,17 @@ namespace Lemrov.Unity.UI
             switch (sort)
             {
                 case SortBy.Name: slots.Sort((a, b) => string.Compare(c.ItemName(a), c.ItemName(b), StringComparison.CurrentCulture)); break;
-                case SortBy.Value: StableSort(slots, (a, b) => Worth(b).CompareTo(Worth(a))); break;
-                case SortBy.Count: StableSort(slots, (a, b) => bank.Count(b).CompareTo(bank.Count(a))); break;
-                case SortBy.Category: StableSort(slots, (a, b) => CategoryOrder(a).CompareTo(CategoryOrder(b))); break;
+                case SortBy.Value: Ui.StableSort(slots, (a, b) => Worth(b).CompareTo(Worth(a))); break;
+                case SortBy.Count: Ui.StableSort(slots, (a, b) => bank.Count(b).CompareTo(bank.Count(a))); break;
+                case SortBy.Category: Ui.StableSort(slots, (a, b) => CategoryOrder(a).CompareTo(CategoryOrder(b))); break;
             }
 
-            order.Clear();
             tiles.Begin();
             foreach (var id in slots)
             {
                 var item = c.Item(id);
                 long count = bank.Count(id);
-                string name = item != null ? item.Name : id;
-                if (q.Length > 0 && !name.ToLowerInvariant().Contains(q)) continue;
+                if (q.Length > 0 && !LowerName(item, id).Contains(q)) continue;
                 var tile = tiles.Get(id);
                 bool ghost = count <= 0;
                 Ui.SetText(tile.Count, ghost ? "" : Format.Compact(count));
@@ -467,13 +471,8 @@ namespace Lemrov.Unity.UI
                 Ui.Show(tile.Bookmark, !ghost && game.HasBankPlaceholder(id)); // a ghost tile already says it
                 tile.Root.EnableInClassList("selected", id == selectedId);
                 tile.Root.EnableInClassList("new", game.IsNewInBank(id));
-                order.Add(tile.Root);
             }
             tiles.End();
-            // Reorder only if needed (moving elements resets hover).
-            bool inOrder = grid.childCount == order.Count;
-            for (int i = 0; inOrder && i < order.Count; i++) inOrder = grid[i] == order[i];
-            if (!inOrder) foreach (var e in order) e.BringToFront();
 
             long value = game.BankValue();
             int distinct = 0, locked = 0, fresh = 0;
@@ -490,21 +489,39 @@ namespace Lemrov.Unity.UI
                 int nNew = 0;
                 foreach (var id in tabs[i].Items) { if (bank.Count(id) > 0) n++; if (game.IsNewInBank(id)) nNew++; }
                 Ui.SetText(customCounts[i], Format.Whole(n));
-                if (i < customNew.Count) { Ui.SetText(customNew[i], nNew + " new"); Ui.Show(customNew[i], nNew > 0); }
+                if (i < customNew.Count) Ui.SetPip(customNew[i], nNew, " new");
             }
             Ui.SetText(allCount, Format.Whole(distinct));
-            Ui.SetText(allNew, fresh + " new");
-            Ui.Show(allNew, fresh > 0);
+            Ui.SetPip(allNew, fresh, " new");
 
-            Ui.Show(emptyText, order.Count == 0);
+            Ui.Show(emptyText, tiles.Count == 0);
             Ui.SetText(emptyText, distinct == 0 && custom < 0 ? "Your bank is empty. Everything you gather ends up here."
                 : q.Length > 0 ? "Nothing in " + TabName() + " matches \"" + q + "\"."
                 : "Nothing in " + TabName() + " yet. Drag items onto this tab to file them here.");
             Ui.SetText(statItems, Format.Whole(distinct));
             Ui.SetText(statValue, Format.Compact(value) + "g");
             Ui.SetText(statLocked, Format.Whole(locked));
-            if (selectedId != null && !slots.Contains(selectedId) && !bank.Has(selectedId)) { selectedId = null; detailDirty = true; }
+            if (selectedId != null && !bank.Has(selectedId) && !slots.Contains(selectedId)) { selectedId = null; detailDirty = true; }
             UpdateDetailCounts();
+        }
+
+        /// <summary>Only counts changed (see <see cref="countsChanged"/>): those tiles, the total value and the detail.</summary>
+        void UpdateCounts()
+        {
+            var bank = game.State.Bank;
+            Tile tile;
+            foreach (var id in countsChanged)
+                if (tiles.TryGet(id, out tile)) Ui.SetText(tile.Count, Format.Compact(bank.Count(id)));
+            countsChanged.Clear();
+            Ui.SetText(statValue, Format.Compact(game.BankValue()) + "g");
+            UpdateDetailCounts();
+        }
+
+        string LowerName(ItemDef item, string id)
+        {
+            string lower;
+            if (!lowerNames.TryGetValue(id, out lower)) lowerNames[id] = lower = (item != null ? item.Name : id).ToLowerInvariant();
+            return lower;
         }
 
         Tile MakeTile(ItemDef item, string id)
@@ -549,14 +566,6 @@ namespace Lemrov.Unity.UI
         {
             selectedId = null;
             dirty = detailDirty = true;
-        }
-
-        /// <summary>List.Sort isn't stable; keep first-seen order for ties so tiles don't jump around.</summary>
-        static void StableSort(List<string> list, Comparison<string> cmp)
-        {
-            var index = new Dictionary<string, int>();
-            for (int i = 0; i < list.Count; i++) index[list[i]] = i;
-            list.Sort((a, b) => { int x = cmp(a, b); return x != 0 ? x : index[a].CompareTo(index[b]); });
         }
 
         int CategoryOrder(string id)

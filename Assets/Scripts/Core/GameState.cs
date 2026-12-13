@@ -60,6 +60,8 @@ namespace Lemrov
         public readonly Dictionary<string, SkillState> Skills = new Dictionary<string, SkillState>();
         /// <summary>Lifetime counters (statistics log; also drives the completion log).</summary>
         public readonly Statistics Stats = new Statistics();
+        /// <summary>Completion.Of's last answer for this state (not saved).</summary>
+        internal Completion.Memo CompletionMemo;
         /// <summary>Pets found, by pet id.</summary>
         public readonly Dictionary<string, PetRecord> Pets = new Dictionary<string, PetRecord>();
         /// <summary>Shop upgrades owned: id -> level (1 for one-off upgrades).</summary>

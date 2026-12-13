@@ -375,7 +375,7 @@ namespace Lemrov
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
-                    bool ok = Ranks.NodeLock(c, st, n) == null;
+                    bool ok = Ranks.NodeOpen(c, st, n);
                     var rank = Ranks.Needed(c, n);
                     ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
                 }
@@ -497,7 +497,8 @@ namespace Lemrov
             o.Add("Combat level", m.CombatLevel + " (yours: " + CombatStyle.Level(st) + ")", null,
                 match == Matchup.Within ? ToneGood : match == Matchup.Beyond ? ToneBad : 0);
             o.Add("Hitpoints", m.Hitpoints.ToString());
-            o.Add("Max hit", m.MaxHit.ToString());
+            o.Add("Max hit", m.MaxHit + "  ·  " + CombatFormulas.MonsterMaxHit(c, st, m) + " on you (your armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st)) + ")", null,
+                CombatFormulas.IsDangerous(c, st, m) ? ToneBad : 0);
             o.Add("Attacks every", Format.Seconds(m.AttackSeconds));
             o.Add("Attack level", m.AttackLevel.ToString());
             o.Add("Defence level", m.DefenceLevel.ToString());

@@ -120,7 +120,7 @@ namespace Lemrov.Unity.UI
         {
             P p = null;
             foreach (var q in live) if (!q.Alive) { p = q; break; }
-            if (p == null && live.Count < Max) { p = new P { El = Ui.Div("scene-particle") }; p.El.pickingMode = PickingMode.Ignore; live.Add(p); }
+            if (p == null && live.Count < Max) { p = new P { El = Motion.Dynamic(Ui.Div("scene-particle")) }; p.El.pickingMode = PickingMode.Ignore; live.Add(p); }
             if (p == null) { p = live[0]; live.RemoveAt(0); live.Add(p); } // full: reuse the oldest
             if (p.El.parent != layer) layer.Add(p.El);
             p.X = x; p.Y = y; p.Vx = vx; p.Vy = vy; p.G = g; p.Age = 0; p.Life = life; p.Ground = ground;
@@ -169,8 +169,7 @@ namespace Lemrov.Unity.UI
         void Place(P p)
         {
             float k = p.Age / p.Life;
-            p.El.style.left = p.X;
-            p.El.style.top = p.Y;
+            Motion.Move(p.El, p.X, p.Y);
             p.El.style.opacity = k < 0.6f ? 1f : (1f - k) / 0.4f;
             if (p.Grow > 0) p.El.style.scale = new Scale(Vector2.one * (1f + k * p.Grow * 0.25f));
             else if (p.Spin) p.El.style.rotate = new Rotate(Angle.Degrees(Mathf.Floor(p.Age / 0.06f) * 90f));

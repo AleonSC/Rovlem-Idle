@@ -47,6 +47,13 @@ namespace Lemrov
             "WWWWWWWWWWWWWWIWWWWW",
         };
 
+        /// <summary>Each tile's neighbours (up, down, left, right) on the map, worked out once.</summary>
+        static readonly int[][] neighbours = BuildNeighbours();
+
+        /// <summary>Every tile of each terrain, in map order, worked out once (read-only afterwards, so no lock).</summary>
+        static readonly Dictionary<char, List<int>> byTerrain = BuildTerrains();
+        static readonly List<int> noTiles = new List<int>();
+
         /// <summary>Steps from town over land (4-neighbours), or <see cref="Unreachable"/> (sea, or an island).</summary>
         public static readonly int[] Distance = Walk();
         public const int Unreachable = 999;
@@ -60,30 +67,43 @@ namespace Lemrov
         /// <summary>Land a survey node can chart (not town, not sea).</summary>
         public static bool Chartable(int tile) { char t = At(tile); return t != Town && t != Sea && t != Isles; }
 
-        /// <summary>The tiles next to <paramref name="tile"/> (up, down, left, right) that are on the map.</summary>
-        public static IEnumerable<int> Neighbours(int tile)
+        /// <summary>The tiles next to <paramref name="tile"/> (up, down, left, right) that are on the map. Shared: don't change it.</summary>
+        public static int[] Neighbours(int tile) { return neighbours[tile]; }
+
+        static int[][] BuildNeighbours()
         {
-            int c = Col(tile), r = Row(tile);
-            if (r > 0) yield return tile - Cols;
-            if (r < Rows - 1) yield return tile + Cols;
-            if (c > 0) yield return tile - 1;
-            if (c < Cols - 1) yield return tile + 1;
+            var all = new int[Tiles][];
+            var list = new List<int>(4);
+            for (int tile = 0; tile < Tiles; tile++)
+            {
+                int c = Col(tile), r = Row(tile);
+                list.Clear();
+                if (r > 0) list.Add(tile - Cols);
+                if (r < Rows - 1) list.Add(tile + Cols);
+                if (c > 0) list.Add(tile - 1);
+                if (c < Cols - 1) list.Add(tile + 1);
+                all[tile] = list.ToArray();
+            }
+            return all;
         }
 
-        static readonly Dictionary<char, List<int>> byTerrain = new Dictionary<char, List<int>>();
-
-        /// <summary>Every tile of one terrain, in map order. Shared and cached (the map scene asks every frame): don't change it.</summary>
+        /// <summary>Every tile of one terrain, in map order (empty for none). Shared (the map scene asks every frame): don't change it.</summary>
         public static List<int> TilesOf(char terrain)
         {
             List<int> list;
-            lock (byTerrain)
+            return byTerrain.TryGetValue(terrain, out list) ? list : noTiles;
+        }
+
+        static Dictionary<char, List<int>> BuildTerrains()
+        {
+            var d = new Dictionary<char, List<int>>();
+            for (int i = 0; i < Tiles; i++)
             {
-                if (byTerrain.TryGetValue(terrain, out list)) return list;
-                list = new List<int>();
-                for (int i = 0; i < Tiles; i++) if (At(i) == terrain) list.Add(i);
-                byTerrain[terrain] = list;
-                return list;
+                List<int> list;
+                if (!d.TryGetValue(At(i), out list)) d[At(i)] = list = new List<int>();
+                list.Add(i);
             }
+            return d;
         }
 
         static int[] Walk()
@@ -98,8 +118,12 @@ namespace Lemrov
             while (open.Count > 0)
             {
                 int t = open.Dequeue();
-                foreach (int n in Neighbours(t))
+                var next = neighbours[t];
+                for (int k = 0; k < next.Length; k++)
+                {
+                    int n = next[k];
                     if (d[n] == Unreachable && At(n) != Sea && At(n) != Isles) { d[n] = d[t] + 1; open.Enqueue(n); }
+                }
             }
             return d;
         }
@@ -153,24 +177,40 @@ namespace Lemrov
             var node = NodeFor(c, WorldMap.At(tile));
             if (node == null || !CanReach(s, node.Survey)) return false;
             if (WorldMap.Distance[tile] == WorldMap.Unreachable) return node.Survey.NeedsSkill != null; // by sea
-            foreach (int n in WorldMap.Neighbours(tile)) if (Charted(s, n)) return true;
+            var next = WorldMap.Neighbours(tile);
+            for (int i = 0; i < next.Length; i++) if (Charted(s, next[i])) return true;
             return false;
         }
 
         /// <summary>Why a survey node can't run (on top of level and rank), or null. Normal nodes: always null.</summary>
         public static string Lock(GameContent c, GameState s, NodeDef node)
         {
+            string why;
+            CheckLock(c, s, node, true, out why);
+            return why;
+        }
+
+        /// <summary>The rules behind <see cref="Lock"/>: true when open. explain false leaves reason null (nothing is built).</summary>
+        internal static bool CheckLock(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
+        {
+            reason = null;
             var sv = node.Survey;
-            if (sv == null) return null;
+            if (sv == null) return true;
             if (!CanReach(s, sv))
             {
-                var sk = c.Skill(sv.NeedsSkill);
-                string rank = sk != null && sv.NeedsRank < sk.Ranks.Count ? sk.Ranks[sv.NeedsRank].Name : "rank " + sv.NeedsRank;
-                return "Needs " + sv.NeedsWhat + ": requires " + (sk != null ? sk.Name : sv.NeedsSkill) + "'s " + rank + " rank";
+                if (explain)
+                {
+                    var sk = c.Skill(sv.NeedsSkill);
+                    string rank = sk != null && sv.NeedsRank < sk.Ranks.Count ? sk.Ranks[sv.NeedsRank].Name : "rank " + sv.NeedsRank;
+                    reason = "Needs " + sv.NeedsWhat + ": requires " + (sk != null ? sk.Name : sv.NeedsSkill) + "'s " + rank + " rank";
+                }
+                return false;
             }
-            foreach (int t in WorldMap.TilesOf(sv.Terrain))
-                if (Charted(s, t) || InReach(c, s, t)) return null;
-            return "None in reach yet: chart the land next to it first";
+            var tiles = WorldMap.TilesOf(sv.Terrain);
+            for (int i = 0; i < tiles.Count; i++)
+                if (Charted(s, tiles[i]) || InReach(c, s, tiles[i])) return true;
+            if (explain) reason = "None in reach yet: chart the land next to it first";
+            return false;
         }
 
         /// <summary>The tile the node surveys next: the player's pick if still in reach (or an open point of interest),

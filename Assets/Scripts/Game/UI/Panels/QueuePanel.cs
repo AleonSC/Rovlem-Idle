@@ -24,7 +24,7 @@ namespace Lemrov.Unity.UI
         long planStamp;
         bool dirty = true;
         long statusStamp;
-        float nextRowCheck;
+        Throttle rowCheck;
         readonly System.Action onQueueChanged;
         /// <summary>Each waiting step's problem and early-stop warning, refreshed in place as levels and speed change.</summary>
         readonly List<RowNotes> rowNotes = new List<RowNotes>();
@@ -75,11 +75,7 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             if (dirty) { dirty = false; Build(); }
-            if (Time.unscaledTime >= nextRowCheck)
-            {
-                nextRowCheck = Time.unscaledTime + 0.5f;
-                foreach (var n in rowNotes) FillNotes(n);
-            }
+            if (rowCheck.Due(0.5f)) foreach (var n in rowNotes) FillNotes(n);
             double planned = game.QueueSecondsPlanned, max = QueueEntry.MaxTotalMinutes * 60.0;
             if (new Stamp().Add(Math.Floor(planned / 60)).Changed(ref planStamp))
             {

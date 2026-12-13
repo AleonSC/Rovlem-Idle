@@ -28,7 +28,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the Statistics panel's charts), `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Throttle` (time-based "every N seconds"), `Motion` (arc/easing for flyers), `Clickables` (what counts as clickable for hover/cursor/click sound), `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the Statistics panel's charts), `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`, sharing `SceneKit` (background strip, helper looks, `PopLayer` pooled pop-ups and splats). `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Lemrov.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -92,7 +92,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake); 25 kills each after the yard. The last four need duskite/starsteel gear and good food.
+    Drake); 25 kills each after the yard. The last four hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
     keep what they reached. Combat shows a route map: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
@@ -107,6 +107,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     drops are any style. Hovers and the wiki say which style a piece is for.
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
+  - **Armour soaks damage**: gear defence D cuts every monster hit by D / (D + 150) (`CombatFormulas.DamageReduction`,
+    `GameRules.ArmourSoak`; a full late set ~50%). `CombatFormulas.MonsterMaxHit` is a monster's max hit on you, shown
+    on cards, hover cards and the wiki. Food is eaten instantly below 40% HP, so only one big hit can kill: the last
+    four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
+    (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
+    and `IsDangerous` warn when one hit could finish you from there).
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
@@ -149,7 +155,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Woodcutting bird nests, Mining sapphires, Fishing catches already cooked, Foraging no junk, Thieving caught half as
     often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double mastery XP, Fletching clicks
     push twice as far, Inscription coins worth 25% of what it makes. Rules in `SkillAction` and `Game.Shop.cs`.
-- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
+- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`; its panel was removed while the Exchange is reworked): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
   SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so
   offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
@@ -158,7 +164,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Prices read `Game.MarketNow()`: the clock, but never before `GameState.MarketUtc` (the latest time the market has
   shown, saved as `"marketUtc"`), so setting the clock back can't return to an old price.
   Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
-  don't count as obtained. Saved as `"exchange"` (pressure only; additive). The panel shows a 24h price chart.
+  don't count as obtained. Saved as `"exchange"` (pressure only; additive).
   **Stock**: at most `Exchange.StockCap` (500) of each item is on sale; what you buy refills over
   `RestockSeconds` (4h) in `Tick` (saved as `"exchangeTaken"`, additive). In each 3h window an item has a 12% chance
   of a **shortage** (none to buy, selling still works), a pure function of item and time like prices.
@@ -435,7 +441,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
   controls; tiles show totals, rates and the change against the range before (`History.Previous`); hover the chart
-  (`LineChart`, also the Exchange's) for values at a time. XP lists skills below (share, total, rate; click to hide).
+  (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
   code" puts the profile on the clipboard as `LEMROV2:` + base64 gzipped JSON (old `ROVLEM2:`/`ROVLEM1:` codes still import); "Import" adds a pasted code as a new profile
@@ -461,6 +467,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - UI Toolkit, built in code (no UXML). Each screen is a `Panel`: built once, `Refresh()` every frame updates text, bars and state classes only.
   Panels that subscribe to `Game` events unsubscribe in `Unbind()` (called when the profile closes).
 - Per-frame text: build a string only when the values behind it change (`Stamp`, `Kit/Stamp.cs`), then `Ui.SetText`.
+  Cheap stamp inputs: `Game.StatVersion` (gear, upgrades, levels, mastery, quests, ...: also guards the cached
+  `ActionSeconds`; call `InvalidateStats()` after editing `State` by hand), `Bank.Version`, `Statistics.KeysVersion`.
+  For checks run every frame use the bool queries (`CanBuyNow`, `CanPlantNow`, `NodeLocked`, ...), not the ones that
+  return a reason string. Move animated elements with `style.translate`, not `left`/`top`.
   Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
 - Action cards (default style): time and xp sit in an `ActionTimer` (`Kit/Bar.cs`), a bar that fills with the
   action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
@@ -619,7 +629,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
-  scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`).
+  scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
+  ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart): strips and `<skill id>.txt` (where they
+  play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
+  in `FX`.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;

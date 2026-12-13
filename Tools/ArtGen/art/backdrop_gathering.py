@@ -5,6 +5,9 @@ from PIL import Image, ImageDraw
 from .core import hexc
 from .backdrop_kit import H, W, bricks, glow, hills, lantern, pine, planks, round_tree, vgrad, window, wn, wx
 
+# skill id -> the moving bits on its scene (backdrop_fx.py), filled in as each scene is drawn.
+FX = {}
+
 def _log_end(d, cx, cy, r, rng):
     """A cut log seen end-on: dark outline, bark rim (lit top-left), pale wood with growth rings, pith and a crack."""
     for dy in range(-r, r + 1):
@@ -178,6 +181,7 @@ def mining(rng):
         x, y, r = rng.randint(-6, W), rng.randint(-6, H), rng.randint(3, 9)
         c = rng.choice(["#241e1a", "#2a231e", "#1f1a17", "#2f2721"])
         d.polygon([(x, y), (x + r, y - rng.randint(0, 3)), (x + r + 2, y + r), (x + 1, y + r + 1)], fill=hexc(c))
+    glints = []  # (x, y, colour) of the bright ore specks: where the twinkles can show
     for col, glint in (("#b8693a", "#f0a46a"), ("#8f9aa0", "#dfe6ea"), ("#8a5a44", "#c98a6a"), ("#3a3a3a", "#6a6a6a")):
         for _ in range(wn(2)):
             x, y = rng.randint(10, W - 30), rng.randint(10, 110)
@@ -187,6 +191,8 @@ def mining(rng):
                 d.rectangle([x, y, x + rng.randint(1, 2), y + 1], fill=hexc(col))
                 if rng.random() < 0.25:
                     d.point((x, y), fill=hexc(glint))
+                    if col != "#3a3a3a":  # coal doesn't sparkle
+                        glints.append((x, y, glint))
     for x in (wx(52), wx(186)):
         d.rectangle([x, 22, x + 6, 140], fill=hexc("#3e2a18"))
         d.line([x + 1, 22, x + 1, 140], fill=hexc("#5a3e24"))
@@ -210,6 +216,7 @@ def mining(rng):
         d.line([0, y, W, y], fill=hexc("#8a8078"))
     d.polygon([(wx(207) - 7, 138), (wx(207) - 3, 131), (wx(207) + 2, 133), (wx(207) + 7, 138)], fill=hexc("#2f2721"))
     d.polygon([(16, 138), (19, 134), (24, 135), (26, 138)], fill=hexc("#2a231e"))
+    FX["mining"] = {"twinkles": glints, "cart_bottom": 143, "lamps": [(wx(52) + 11, 34), (wx(186) - 5, 34)]}
     return img
 
 

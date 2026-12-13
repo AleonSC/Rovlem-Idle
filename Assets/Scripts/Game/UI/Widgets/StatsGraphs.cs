@@ -115,6 +115,33 @@ namespace Lemrov.Unity.UI
         /// <summary>Redraw on the next <see cref="Refresh"/> (e.g. when the panel is shown).</summary>
         public void Invalidate() { nextDraw = 0; }
 
+        // The card's elements are built only when its layout changes (tab, range, which skills are listed and in what
+        // order, hidden skills, which change badges show); otherwise every 2 s the live values are written into them.
+        long layoutStamp;
+        bool rebuild;
+        int kpiAt;
+        readonly List<KpiBox> kpiBoxes = new List<KpiBox>();
+        readonly List<SkillRowView> skillRows = new List<SkillRowView>();
+        readonly List<VisualElement> swatches = new List<VisualElement>();
+        readonly List<KeyValuePair<double, SkillDef>> gainedBy = new List<KeyValuePair<double, SkillDef>>();
+        readonly List<KeyValuePair<double, string>> ticks = new List<KeyValuePair<double, string>>();
+        static readonly Comparison<KeyValuePair<double, SkillDef>> MostFirst = (a, b) => b.Key.CompareTo(a.Key);
+        static readonly Func<double, string> CompactText = v => Format.Compact(v);
+        static readonly Func<double, string> WholeText = v => Math.Round(v).ToString();
+        static readonly Func<HistorySample, double> EarnedOf = s => s.Earned;
+        static readonly Func<HistorySample, double> LevelOf = s => s.TotalLevel;
+
+        sealed class KpiBox
+        {
+            public Label Value, Label, Change;
+        }
+
+        sealed class SkillRowView
+        {
+            public Label Share, Total, Rate;
+            public VisualElement Fill;
+        }
+
         public void Refresh()
         {
             if (Time.unscaledTime < nextDraw) return;
@@ -129,28 +156,12 @@ namespace Lemrov.Unity.UI
             chart.XSpan = Math.Max(60, Math.Min(Ranges[range], tEnd - t0));
             chart.Lines.Clear();
             chart.Bands.Clear();
-            kpis.Clear();
-            rows.Clear();
-            legend.Clear();
             bool none = w.Count < 2;
-            Ui.Show(empty, none);
 
-            foreach (var sp in h.Offline)
-                if (sp.End > t0 && sp.Start < tEnd)
-                    chart.Bands.Add(new Vector2((float)(Math.Max(sp.Start, t0) - t0), (float)(Math.Min(sp.End, tEnd) - t0)));
-            double away = h.OfflineSeconds(t0, tEnd);
-            Ui.Show(offKey, away >= 60);
-            Ui.SetText(offText, "Offline " + Format.Duration(away));
-            var ticks = new List<KeyValuePair<double, string>>();
-            for (double a = TickStep[range]; a <= Ranges[range] + 1; a += TickStep[range]) ticks.Add(new KeyValuePair<double, string>(a, "-" + Ago(a)));
-            chart.SetTicks(ticks);
-            string span = none ? "" : " · last " + Format.Duration(tEnd - t0);
-
+            gainedBy.Clear();
+            double total = 0;
             if (tab == Tab.Xp)
             {
-                chart.Stacked = true;
-                double total = 0;
-                var gainedBy = new List<KeyValuePair<double, SkillDef>>();
                 foreach (var sk in game.Content.SkillList)
                 {
                     int i = h.SkillIndex(sk.Id);
@@ -159,16 +170,57 @@ namespace Lemrov.Unity.UI
                     total += gained;
                     if (gained > 0) gainedBy.Add(new KeyValuePair<double, SkillDef>(gained, sk));
                 }
-                gainedBy.Sort((a, b) => b.Key.CompareTo(a.Key));
-                Kpi(Format.Compact(total), "XP gained", prev == null ? null : Change(total, Sum(prev[prev.Count - 1]) - Sum(prev[0])));
-                Kpi(Format.Compact(History.PerHour(w, Sum)), "XP per hour", null);
+                gainedBy.Sort(MostFirst);
+            }
+            // The layout: what's listed and which change badges exist (their values come later).
+            var layout = new Stamp().Add((long)tab).Add(range);
+            if (tab == Tab.Xp)
+            {
+                layout = layout.Add(prev != null && Sum(prev[prev.Count - 1]) - Sum(prev[0]) > 0).Add(gainedBy.Count);
+                foreach (var kv in gainedBy) layout = layout.Add(kv.Value).Add(hidden.Contains(kv.Value.Id));
+            }
+            else if (tab == Tab.Coins) layout = layout.Add(prev != null && prev[prev.Count - 1].Earned - prev[0].Earned > 0);
+            else layout = layout.Add(prev != null && prev[prev.Count - 1].TotalLevel - prev[0].TotalLevel > 0);
+            rebuild = layout.Changed(ref layoutStamp);
+            if (rebuild)
+            {
+                kpis.Clear();
+                rows.Clear();
+                legend.Clear();
+                kpiBoxes.Clear();
+                skillRows.Clear();
+                swatches.Clear();
+            }
+            kpiAt = 0;
+            Ui.Show(empty, none);
+
+            foreach (var sp in h.Offline)
+                if (sp.End > t0 && sp.Start < tEnd)
+                    chart.Bands.Add(new Vector2((float)(Math.Max(sp.Start, t0) - t0), (float)(Math.Min(sp.End, tEnd) - t0)));
+            double away = h.OfflineSeconds(t0, tEnd);
+            Ui.Show(offKey, away >= 60);
+            Ui.SetText(offText, "Offline " + Format.Duration(away));
+            if (rebuild || ticks.Count == 0)
+            {
+                ticks.Clear();
+                for (double a = TickStep[range]; a <= Ranges[range] + 1; a += TickStep[range]) ticks.Add(new KeyValuePair<double, string>(a, "-" + Ago(a)));
+            }
+            chart.SetTicks(ticks);
+            string span = none ? "" : " · last " + Format.Duration(tEnd - t0);
+
+            if (tab == Tab.Xp)
+            {
+                chart.Stacked = true;
+                Kpi(Format.Compact(total), "XP gained", prev == null ? 0 : total, prev == null ? 0 : Sum(prev[prev.Count - 1]) - Sum(prev[0]));
+                Kpi(Format.Compact(History.PerHour(w, Sum)), "XP per hour");
                 if (gainedBy.Count > 0)
-                    Kpi(gainedBy[0].Value.Name, "Top skill · " + Format.PercentDone(gainedBy[0].Key / total), null, "graphs-kpi-name");
-                else Kpi("-", "Top skill", null, "graphs-kpi-name");
+                    Kpi(gainedBy[0].Value.Name, "Top skill · " + Format.PercentDone(gainedBy[0].Key / total), 0, 0, "graphs-kpi-name");
+                else Kpi("-", "Top skill", 0, 0, "graphs-kpi-name");
 
                 double most = gainedBy.Count > 0 ? gainedBy[0].Key : 1;
-                foreach (var kv in gainedBy)
+                for (int r = 0; r < gainedBy.Count; r++)
                 {
+                    var kv = gainedBy[r];
                     var sk = kv.Value;
                     int i = h.SkillIndex(sk.Id);
                     bool off = hidden.Contains(sk.Id);
@@ -180,18 +232,23 @@ namespace Lemrov.Unity.UI
                         double from = w[0].Xp[i];
                         tipRows.Add(new TipRow { Name = sk.Name, Series = line, Value = s => "+" + Format.Compact(s.Xp[i] - from) });
                     }
-                    rows.Add(SkillRow(sk, kv.Key, kv.Key / total, kv.Key / most, History.PerHour(w, s => s.Xp[i]), off));
+                    double perHour = History.PerHour(w, s => s.Xp[i]);
+                    if (rebuild) rows.Add(SkillRow(sk, off));
+                    FillSkillRow(skillRows[r], kv.Key, kv.Key / total, kv.Key / most, perHour);
                 }
-                Ui.MarkEnds(rows);
-                if (gainedBy.Count == 0) rows.Add(Ui.Text("No XP in this range yet.", "dim", "small"));
+                if (rebuild)
+                {
+                    Ui.MarkEnds(rows);
+                    if (gainedBy.Count == 0) rows.Add(Ui.Text("No XP in this range yet.", "dim", "small"));
+                }
                 Ui.SetText(caption, "XP gained" + span);
-                chart.Redraw(v => Format.Compact(v), null);
+                chart.Redraw(CompactText, null);
             }
             else if (tab == Tab.Coins)
             {
                 chart.Stacked = false;
-                var bank = new LineChart.Series { Swatch = Legend("tone-gold", "Coins in the bank") };
-                var earned = new LineChart.Series { Swatch = Legend("tone-good", "Coins earned in this range (selling, thieving, drops, rewards)") };
+                var bank = new LineChart.Series { Swatch = Legend(0, "tone-gold", "Coins in the bank") };
+                var earned = new LineChart.Series { Swatch = Legend(1, "tone-good", "Coins earned in this range (selling, thieving, drops, rewards)") };
                 foreach (var s in w)
                 {
                     bank.Points.Add(new Vector2((float)(s.T - t0), s.Coins));
@@ -205,28 +262,28 @@ namespace Lemrov.Unity.UI
                 long from = w[0].Earned;
                 tipRows.Add(new TipRow { Name = "In the bank", Series = bank, Value = s => Format.Compact(s.Coins) });
                 tipRows.Add(new TipRow { Name = "Earned", Series = earned, Value = s => "+" + Format.Compact(s.Earned - from) });
-                Kpi(Format.Compact(got), "Coins earned", prev == null ? null : Change(got, prev[prev.Count - 1].Earned - prev[0].Earned));
-                Kpi(Format.Compact(History.PerHour(w, s => s.Earned)), "Coins per hour", null);
-                Kpi(Format.Compact(w[w.Count - 1].Coins), "In the bank", null);
+                Kpi(Format.Compact(got), "Coins earned", prev == null ? 0 : got, prev == null ? 0 : prev[prev.Count - 1].Earned - prev[0].Earned);
+                Kpi(Format.Compact(History.PerHour(w, EarnedOf)), "Coins per hour");
+                Kpi(Format.Compact(w[w.Count - 1].Coins), "In the bank");
                 Ui.SetText(caption, "Coins" + span);
-                chart.Redraw(v => Format.Compact(v), null);
+                chart.Redraw(CompactText, null);
             }
             else
             {
                 chart.Stacked = false;
-                var lvl = new LineChart.Series { Swatch = Legend("tone-gold", "Total level (all skills)") };
+                var lvl = new LineChart.Series { Swatch = Legend(0, "tone-gold", "Total level (all skills)") };
                 foreach (var s in w) lvl.Points.Add(new Vector2((float)(s.T - t0), s.TotalLevel));
                 lvl.EndLabel = w[w.Count - 1].TotalLevel.ToString();
                 chart.Lines.Add(lvl);
                 tipRows.Add(new TipRow { Name = "Total level", Series = lvl, Value = s => s.TotalLevel.ToString() });
                 int gained = w[w.Count - 1].TotalLevel - w[0].TotalLevel;
-                Kpi(w[w.Count - 1].TotalLevel.ToString(), "Total level", null);
-                Kpi("+" + gained, "Levels gained", prev == null ? null : Change(gained, prev[prev.Count - 1].TotalLevel - prev[0].TotalLevel));
-                Kpi(Format.Compact(History.PerHour(w, s => s.TotalLevel) * 24), "Levels per day", null);
+                Kpi(w[w.Count - 1].TotalLevel.ToString(), "Total level");
+                Kpi("+" + gained, "Levels gained", prev == null ? 0 : gained, prev == null ? 0 : prev[prev.Count - 1].TotalLevel - prev[0].TotalLevel);
+                Kpi(Format.Compact(History.PerHour(w, LevelOf) * 24), "Levels per day");
                 Ui.SetText(caption, "Total level" + span);
-                chart.Redraw(v => Math.Round(v).ToString(), null);
+                chart.Redraw(WholeText, null);
             }
-            Ui.MarkEnds(kpis);
+            if (rebuild) Ui.MarkEnds(kpis);
         }
 
         static double Sum(HistorySample s) { double t = 0; foreach (var x in s.Xp) t += x; return t; }
@@ -239,57 +296,78 @@ namespace Lemrov.Unity.UI
             return Math.Round(s / 60) + "m";
         }
 
-        /// <summary>Change against the range before, or null when there was nothing to compare with.</summary>
-        static Label Change(double now, double before)
+        /// <summary>A tile: big value, label, and the change against the range before when <paramref name="before"/>
+        /// is above 0 (else no badge). Built on a rebuild, its texts updated otherwise.</summary>
+        void Kpi(string value, string label, double now = 0, double before = 0, string valueClass = null)
         {
-            if (before <= 0) return null;
-            double f = now / before - 1;
-            var l = Ui.Text((f >= 0 ? "+" : "-") + Format.PercentDone(Math.Abs(f)), "graphs-change");
-            l.EnableInClassList("up", f >= 0);
-            l.EnableInClassList("down", f < 0);
-            return l;
-        }
-
-        void Kpi(string value, string label, Label change, string valueClass = null)
-        {
-            var b = Ui.Div("graphs-kpi");
-            var v = Ui.Text(value, "graphs-kpi-value");
-            if (valueClass != null) v.AddToClassList(valueClass);
-            b.Add(v);
-            var sub = Ui.Div("row", "graphs-kpi-sub");
-            sub.Add(Ui.Text(label, "dim", "small"));
-            if (change != null)
+            KpiBox k;
+            if (rebuild)
             {
-                sub.Add(change);
-                HoverCard.Hint(change, "Compared with the " + RangeLong[range] + " before");
+                k = new KpiBox();
+                var b = Ui.Div("graphs-kpi");
+                k.Value = Ui.Text("", "graphs-kpi-value");
+                if (valueClass != null) k.Value.AddToClassList(valueClass);
+                b.Add(k.Value);
+                var sub = Ui.Div("row", "graphs-kpi-sub");
+                k.Label = Ui.Text("", "dim", "small");
+                sub.Add(k.Label);
+                if (before > 0)
+                {
+                    k.Change = Ui.Text("", "graphs-change");
+                    sub.Add(k.Change);
+                    HoverCard.Hint(k.Change, "Compared with the " + RangeLong[range] + " before");
+                }
+                b.Add(sub);
+                kpis.Add(b);
+                kpiBoxes.Add(k);
             }
-            b.Add(sub);
-            kpis.Add(b);
+            else k = kpiBoxes[kpiAt];
+            kpiAt++;
+            Ui.SetText(k.Value, value);
+            Ui.SetText(k.Label, label); // can move with the values ("Top skill · 42%")
+            if (k.Change == null || before <= 0) return;
+            double f = now / before - 1;
+            Ui.SetText(k.Change, (f >= 0 ? "+" : "-") + Format.PercentDone(Math.Abs(f)));
+            k.Change.EnableInClassList("up", f >= 0);
+            k.Change.EnableInClassList("down", f < 0);
         }
 
-        VisualElement SkillRow(SkillDef sk, double gained, double share, double ofMost, double perHour, bool off)
+        /// <summary>A skill's row under the XP chart (icon, name, share, bar, total, rate); click to hide it.</summary>
+        VisualElement SkillRow(SkillDef sk, bool off)
         {
+            var v = new SkillRowView();
             var r = Ui.Div("row", "graphs-row");
             r.EnableInClassList("off", off);
             r.Add(Art.Sprite(Art.Skill(sk.Id), 0, sk.Name, "graphs-row-icon"));
             var mid = Ui.Div("graphs-row-mid");
             var name = Ui.Div("row", "graphs-row-head");
             name.Add(Ui.Text(sk.Name, "graphs-row-name"));
-            name.Add(Ui.Text(Format.PercentDone(share), "dim", "small"));
+            v.Share = Ui.Text("", "dim", "small");
+            name.Add(v.Share);
             mid.Add(name);
             var bar = Ui.Div("graphs-bar");
-            var fill = Ui.Div("graphs-bar-fill");
-            fill.style.width = Length.Percent((float)Math.Max(2, ofMost * 100));
-            fill.style.backgroundColor = Theme.Skill(sk.Id);
-            bar.Add(fill);
+            v.Fill = Ui.Div("graphs-bar-fill");
+            v.Fill.style.backgroundColor = Theme.Skill(sk.Id);
+            bar.Add(v.Fill);
             mid.Add(bar);
             r.Add(mid);
-            r.Add(Ui.Text("+" + Format.Compact(gained), "graphs-row-total"));
-            r.Add(Ui.Text(Format.Compact(perHour) + "/h", "dim", "small", "graphs-row-rate"));
+            v.Total = Ui.Text("", "graphs-row-total");
+            r.Add(v.Total);
+            v.Rate = Ui.Text("", "dim", "small", "graphs-row-rate");
+            r.Add(v.Rate);
             HoverCard.Hint(r, off ? "Click to show " + sk.Name + " on the chart" : "Click to hide " + sk.Name + " from the chart");
             var id = sk.Id;
             Ui.OnClick(r, e => { if (!hidden.Remove(id)) hidden.Add(id); nextDraw = 0; });
+            skillRows.Add(v);
             return r;
+        }
+
+        static void FillSkillRow(SkillRowView v, double gained, double share, double ofMost, double perHour)
+        {
+            Ui.SetText(v.Share, Format.PercentDone(share));
+            v.Fill.style.width = Length.Percent((float)Math.Max(2, ofMost * 100));
+            Ui.SetText(v.Total, "+" + Format.Compact(gained));
+            Ui.SetText(v.Rate, Format.Compact(perHour) + "/h");
         }
 
         /// <summary>Pointer over the chart: the nearest sample's values in the hover card; returns its x.</summary>
@@ -324,14 +402,17 @@ namespace Lemrov.Unity.UI
             return win[best].T - t0;
         }
 
-        /// <summary>Legend row with a swatch coloured by a USS tone class; returns the swatch for the line's colour.</summary>
-        VisualElement Legend(string tone, string text)
+        /// <summary>Legend row <paramref name="i"/> with a swatch coloured by a USS tone class (built on a rebuild);
+        /// returns the swatch for the line's colour.</summary>
+        VisualElement Legend(int i, string tone, string text)
         {
+            if (!rebuild && i < swatches.Count) return swatches[i];
             var chip = Ui.Div("row", "legend-chip", "legend-static");
             var sw = Ui.Div("legend-swatch", tone);
             chip.Add(sw);
             chip.Add(Ui.Text(text, "legend-name"));
             legend.Add(chip);
+            swatches.Add(sw);
             return sw;
         }
     }

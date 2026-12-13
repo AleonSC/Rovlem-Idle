@@ -162,7 +162,6 @@ namespace Lemrov.Unity.UI
             var town = NavGroup(list, "Town", "nav.town");
             AddNav(town, BankKey, null, "Bank");
             AddNav(town, ShopKey, null, "Shop");
-            if (ShowExchange) AddNav(town, ExchangeKey, null, "Exchange");
             var activity = NavGroup(list, "Activity", "nav.activity");
             AddNav(activity, QueueKey, null, "Queue");
             AddNav(activity, CombatKey, null, "Combat");
@@ -200,7 +199,6 @@ namespace Lemrov.Unity.UI
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
-            if (ShowExchange) AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
@@ -334,8 +332,7 @@ namespace Lemrov.Unity.UI
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id));
                 else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(GearSets.Combat, sl); });
-                else if (key == ShopKey) { var shop = new ShopPanel(game, toasts); shop.CoinSlot.Add(coinBox); p = shop; }
-                else if (key == ExchangeKey) p = new ExchangePanel(game, toasts);
+                else if (key == ShopKey) { var shop = new ShopPanel(game, toasts, shopNews); shop.CoinSlot.Add(coinBox); p = shop; }
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == CompletionKey) p = new CompletionPanel(game);
                 else if (key == StatsKey) p = new StatisticsPanel(game);

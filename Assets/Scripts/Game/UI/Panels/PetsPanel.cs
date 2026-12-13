@@ -14,9 +14,11 @@ namespace Lemrov.Unity.UI
         readonly Bar bar;
         readonly VisualElement grid;
         int builtFor = -1;
-        float nextTick;
+        Throttle tick;
         /// <summary>Missing pets' "Trained" values, updated in place once a second.</summary>
         readonly List<KeyValuePair<Label, string>> trainedLines = new List<KeyValuePair<Label, string>>();
+        /// <summary>Found pets' "Found" values ("3h ago"), updated in place once a second.</summary>
+        readonly List<KeyValuePair<Label, DateTime>> foundLines = new List<KeyValuePair<Label, DateTime>>();
 
         public PetsPanel(Game game) : base("panel", "pets-panel")
         {
@@ -30,7 +32,8 @@ namespace Lemrov.Unity.UI
             Root.Add(scroll);
         }
 
-        public override void OnShow() { builtFor = -1; }
+        // The cards are kept between openings (rebuilt when a pet is found); their times update in place.
+        public override void OnShow() { tick.Reset(); }
 
         public override void Refresh()
         {
@@ -42,19 +45,21 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(sub, found + " / " + game.Content.PetList.Count + " found");
                 bar.Set(game.Content.PetList.Count == 0 ? 0 : (double)found / game.Content.PetList.Count);
                 Build();
-                nextTick = 0;
+                tick.Reset();
             }
-            // Training time on missing pets ticks up: update those lines once a second.
-            if (UnityEngine.Time.unscaledTime < nextTick) return;
-            nextTick = UnityEngine.Time.unscaledTime + 1f;
+            // Training time on missing pets ticks up, and found ones get older: update those lines once a second.
+            if (!tick.Due(1f)) return;
             foreach (var kv in trainedLines)
                 Ui.SetText(kv.Key, Format.Duration(st.Stats.Get(Stat.SkillSeconds(kv.Value))));
+            var now = DateTime.UtcNow;
+            foreach (var kv in foundLines) Ui.SetText(kv.Key, Format.Ago(kv.Value, now));
         }
 
         void Build()
         {
             grid.Clear();
             trainedLines.Clear();
+            foundLines.Clear();
             var st = game.State;
             var now = DateTime.UtcNow;
             foreach (var pet in game.Content.PetList)
@@ -79,7 +84,12 @@ namespace Lemrov.Unity.UI
                 body.Add(Ui.Text(skill.Name, "dim", "small"));
                 var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% XP");
                 if (has) bonus.AddToClassList("good-text");
-                if (has) Line(body, "Found", Format.Ago(rec.FoundUtc, now)).AddToClassList("good-text");
+                if (has)
+                {
+                    var found = Line(body, "Found", Format.Ago(rec.FoundUtc, now));
+                    found.AddToClassList("good-text");
+                    foundLines.Add(new KeyValuePair<Label, DateTime>(found, rec.FoundUtc));
+                }
                 else
                 {
                     Line(body, "Found", "Not yet").AddToClassList("danger-text");

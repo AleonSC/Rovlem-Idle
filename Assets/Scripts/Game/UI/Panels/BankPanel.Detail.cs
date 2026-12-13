@@ -10,22 +10,23 @@ namespace Lemrov.Unity.UI
     public sealed partial class BankPanel
     {
         /// <summary>
-        /// The selected item's count changed: rebuild the card part (its "In your bank" row). When it ran out or
-        /// came back, rebuild the buttons too ("Remove placeholder" appears, and running out of your food
-        /// un-equips it).
+        /// The selected item's count changed: update the count on the card's icon. When it ran out or came back,
+        /// rebuild the detail ("Remove placeholder" appears, and running out of your food un-equips it).
         /// </summary>
         void UpdateDetailCounts()
         {
             if (selectedId == null || detailCard == null) return;
             long now = game.State.Bank.Count(selectedId);
             if (now == detailCount) return;
-            if ((now > 0) != (detailCount > 0)) detailDirty = true;
-            else FillDetailCard();
+            if ((now > 0) != (detailCount > 0)) { detailDirty = true; return; }
+            detailCount = now;
+            if (detailCountLabel != null) Ui.SetText(detailCountLabel, Format.Compact(now));
         }
 
         void FillDetailCard()
         {
             detailCard.Clear();
+            detailCountLabel = null;
             detailCount = game.State.Bank.Count(selectedId);
             var item = game.Content.Item(selectedId);
             var tip = HoverCard.Tip(WikiKind.Item, selectedId);
@@ -34,7 +35,8 @@ namespace Lemrov.Unity.UI
             tip.Chips.RemoveAll(ch => ch.Icon == WikiIcons.Bank);
             var icon = Ui.Div("item-detail-icon");
             icon.Add(ItemIcon.Make(item, selectedId, "icon-large"));
-            icon.Add(Ui.Text(Format.Compact(detailCount), "item-detail-count"));
+            detailCountLabel = Ui.Text(Format.Compact(detailCount), "item-detail-count");
+            icon.Add(detailCountLabel);
             HoverCard.Fill(detailCard, tip, icon);
         }
 

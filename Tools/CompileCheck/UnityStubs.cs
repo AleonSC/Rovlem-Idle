@@ -23,6 +23,7 @@ namespace UnityEngine
     public class Component : Object { public GameObject gameObject; public Transform transform; }
     public class Transform : Component { public void SetParent(Transform t) { } }
     public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject { return null; } }
+    public class TextAsset : Object { public string text; }
     public static class Resources { public static T Load<T>(string path) where T : Object { return null; } }
     public struct Color
     {
@@ -31,6 +32,7 @@ namespace UnityEngine
         public static Color Lerp(Color x, Color y, float t) { return x; }
         public static Color black;
     }
+    public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(); return false; } }
     public struct Vector2Int { public Vector2Int(int x, int y) { } }
     public enum FilterMode { Point, Bilinear, Trilinear }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
@@ -160,7 +162,7 @@ namespace UnityEngine.UIElements
     public class IResolvedStyle
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
-        public float borderTopLeftRadius, borderLeftWidth, borderTopWidth, width;
+        public float borderTopLeftRadius, borderLeftWidth, borderTopWidth, width, height;
         public DisplayStyle display;
         public Position position;
     }

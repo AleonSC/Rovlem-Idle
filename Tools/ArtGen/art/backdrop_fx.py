@@ -1,0 +1,108 @@
+"""Ambient animations on a skill backdrop (BackdropFx.cs): strips in Art/BackdropFx/<clip>.png (square frames side by
+side, like Art/Anim) and Art/BackdropFx/<skill id>.txt, which says where they play on that scene.
+
+Spec lines (coordinates are backdrop pixels, 432x150):
+  twinkle <x> <y> <#tint>   an ore speck that sparkles now and then (the white "twinkle" strip, tinted)
+  cart <bottom y>           an ore cart ("minecart" strip) that rolls along the rails now and then
+  lamp <x> <y>              a light that warms the cart as it passes
+"""
+
+import os
+import random
+from PIL import Image, ImageDraw, ImageEnhance
+
+from .core import ART, hexc
+from .backdrop_kit import W
+
+FXDIR = os.path.join(ART, "BackdropFx")
+TWINKLES = 8  # sparkle sites per scene, at least MIN_GAP px apart
+MIN_GAP = 28
+
+
+def _enhance(img):
+    """The same brightening as backdrop_kit.finish, so the moving parts match the scene."""
+    return ImageEnhance.Color(ImageEnhance.Brightness(img).enhance(1.5)).enhance(1.25)
+
+
+def _tint(c):
+    one = Image.new("RGBA", (1, 1), hexc(c))
+    return "#%02x%02x%02x" % _enhance(one).getpixel((0, 0))[:3]
+
+
+def twinkle_strip():
+    """A white 4-point star, 5x5: a point that grows arms, holds, then shrinks and fades (14 frames)."""
+    arms = [0, 0, 1, 1, 2, 2, 2, 2, 1, 1, 1, 0, 0, 0]
+    alphas = [140, 200, 230, 255, 255, 255, 255, 240, 200, 170, 140, 110, 80, 50]
+    frames = []
+    for arm, a in zip(arms, alphas):
+        f = Image.new("RGBA", (5, 5), (0, 0, 0, 0))
+        d = ImageDraw.Draw(f)
+        d.point((2, 2), fill=(255, 255, 255, a))
+        for k in range(1, arm + 1):
+            ka = int(a * (0.75 if k == 1 else 0.4))
+            for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k)):
+                d.point((2 + dx, 2 + dy), fill=(255, 255, 255, ka))
+        frames.append(f)
+    return frames
+
+
+def cart_frame(spokes):
+    """A loaded iron ore cart, 26x26 with its wheels on the bottom row; spokes 0/1 turn the wheels."""
+    f = Image.new("RGBA", (26, 26), (0, 0, 0, 0))
+    d = ImageDraw.Draw(f)
+    x, top, bot = 1, 12, 23
+    for ox, oy, c in ((3, 0, "#7a6a5a"), (7, -2, "#6e5e50"), (11, -3, "#7a6a5a"), (15, -2, "#6e5e50"), (19, 0, "#7a6a5a")):
+        d.rectangle([x + ox, top + oy - 1, x + ox + 3, top + 1], fill=hexc(c))  # ore heap
+    d.point((x + 8, top - 2), fill=hexc("#f0a46a"))
+    d.point((x + 16, top - 2), fill=hexc("#dfe6ea"))
+    d.polygon([(x, top + 1), (x + 23, top + 1), (x + 21, bot - 2), (x + 2, bot - 2)], fill=hexc("#4a4e56"))
+    d.rectangle([x, top + 1, x + 23, top + 2], fill=hexc("#8a9098"))  # rim
+    for ox in (6, 17):
+        d.line([x + ox, top + 3, x + ox, bot - 3], fill=hexc("#3a3d44"))  # bands
+    for cx in (x + 5, x + 18):
+        d.ellipse([cx - 3, bot - 4, cx + 3, bot + 2], fill=hexc("#22242a"))
+        if spokes:
+            d.line([cx - 2, bot - 1, cx + 2, bot - 1], fill=hexc("#6a7078"))
+        else:
+            d.line([cx, bot - 3, cx, bot + 1], fill=hexc("#6a7078"))
+        d.point((cx, bot - 1), fill=hexc("#8a9098"))
+    return _enhance(f)
+
+
+def _strip(frames):
+    n = frames[0].height
+    s = Image.new("RGBA", (n * len(frames), n), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        s.alpha_composite(f, (i * n, 0))
+    return s
+
+
+def _sites(sid, glints):
+    """Up to TWINKLES specks spread over the middle of the scene (the edges fade out)."""
+    rng = random.Random(sid + "_fx")
+    pool = [g for g in glints if 30 <= g[0] <= W - 30 and 8 <= g[1] <= 115]
+    rng.shuffle(pool)
+    out = []
+    for g in pool:
+        if all(abs(g[0] - o[0]) + abs(g[1] - o[1]) >= MIN_GAP for o in out):
+            out.append(g)
+        if len(out) == TWINKLES:
+            break
+    return sorted(out)
+
+
+def build(fx):
+    """fx: skill id -> what backdrop_gathering.FX (etc.) recorded while drawing. Writes the strips and specs."""
+    os.makedirs(FXDIR, exist_ok=True)
+    for old in os.listdir(FXDIR):  # all generated: clear renamed ones
+        os.remove(os.path.join(FXDIR, old))
+    _strip(twinkle_strip()).save(os.path.join(FXDIR, "twinkle.png"))
+    _strip([cart_frame(0), cart_frame(1)]).save(os.path.join(FXDIR, "minecart.png"))
+    for sid, f in sorted(fx.items()):
+        lines = ["# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/%s." % sid]
+        lines += ["twinkle %d %d %s" % (x, y, _tint(c)) for x, y, c in _sites(sid, f.get("twinkles", []))]
+        if "cart_bottom" in f:
+            lines.append("cart %d" % f["cart_bottom"])
+        lines += ["lamp %d %d" % l for l in f.get("lamps", [])]
+        with open(os.path.join(FXDIR, sid + ".txt"), "w") as out:
+            out.write("\n".join(lines) + "\n")

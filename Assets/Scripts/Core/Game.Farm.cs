@@ -61,11 +61,18 @@ namespace Lemrov
         /// <summary>Null if your Farming rank works this plot (its tier), else which rank it needs.</summary>
         public string PlotRankLock(int plot)
         {
-            var skill = FarmSkill;
-            if (!InField(plot) || skill == null || !skill.HasRanks) return null;
-            int need = Math.Min(GameRules.FarmPlotTier(plot), skill.Ranks.Count - 1);
-            return Ranks.Of(State, skill.Id) >= need ? null : "Requires " + skill.Ranks[need].Name + " rank";
+            return PlotRankBlocked(plot) ? "Requires " + FarmSkill.Ranks[PlotRankNeeded(plot)].Name + " rank" : null;
         }
+
+        /// <summary>True if your Farming rank is too low for this plot (<see cref="PlotRankLock"/> isn't null).</summary>
+        public bool PlotRankBlocked(int plot)
+        {
+            var skill = FarmSkill;
+            if (!InField(plot) || skill == null || !skill.HasRanks) return false;
+            return Ranks.Of(State, skill.Id) < PlotRankNeeded(plot);
+        }
+
+        int PlotRankNeeded(int plot) { return Math.Min(GameRules.FarmPlotTier(plot), FarmSkill.Ranks.Count - 1); }
 
         /// <summary>Null if you can unlock the plot now (the one before it in its tier open, your rank and level, the coins), else why not.</summary>
         public string CanUnlockPlot(int plot)
@@ -97,7 +104,7 @@ namespace Lemrov
         /// <summary>A crop you may plant: a plot node with its level (and rank) reached.</summary>
         public bool CropOpen(NodeDef crop)
         {
-            return crop != null && crop.Plot && crop.QuestId == null && Ranks.NodeLock(Content, State, crop) == null;
+            return crop != null && crop.Plot && crop.QuestId == null && Ranks.NodeOpen(Content, State, crop);
         }
 
         /// <summary>The crop growing in (or last planted in) the plot, or null.</summary>
@@ -169,19 +176,25 @@ namespace Lemrov
         }
 
         /// <summary>Null if you can plant this crop in the plot now (open and empty, the crop's level, a seed), else why not.</summary>
-        public string CanPlant(int plot, string cropId)
+        public string CanPlant(int plot, string cropId) { string why; CheckPlant(plot, cropId, true, out why); return why; }
+
+        /// <summary>True if you can plant this crop in the plot now (<see cref="CanPlant"/> is null), without building a reason.</summary>
+        public bool CanPlantNow(int plot, string cropId) { string why; return CheckPlant(plot, cropId, false, out why); }
+
+        /// <summary>The rules behind CanPlant and CanPlantNow. explain false leaves reason null (nothing is built).</summary>
+        bool CheckPlant(int plot, string cropId, bool explain, out string reason)
         {
-            if (!PlotUnlocked(plot)) return "That plot is locked";
-            if (PlotPlanted(plot)) return "Something is already growing there";
-            var rankLock = PlotRankLock(plot);
-            if (rankLock != null) return rankLock;
+            reason = null;
+            if (!PlotUnlocked(plot)) { if (explain) reason = "That plot is locked"; return false; }
+            if (PlotPlanted(plot)) { if (explain) reason = "Something is already growing there"; return false; }
+            if (PlotRankBlocked(plot)) { if (explain) reason = PlotRankLock(plot); return false; }
             var crop = FarmSkill != null && cropId != null ? FarmSkill.Node(cropId) : null;
-            if (crop == null || !crop.Plot) return "That isn't a crop";
-            if (crop.PlotTier != GameRules.FarmPlotTier(plot)) return crop.Name + " grows in " + TierPlotName(crop.PlotTier);
-            var locked = Ranks.NodeLock(Content, State, crop);
-            if (locked != null) return locked;
-            if (!State.Bank.Has(crop.Seed)) return "No " + Content.ItemName(crop.Seed) + ": seeds drop from monsters, pickpockets, bird nests and chores";
-            return null;
+            if (crop == null || !crop.Plot) { if (explain) reason = "That isn't a crop"; return false; }
+            if (crop.PlotTier != GameRules.FarmPlotTier(plot)) { if (explain) reason = crop.Name + " grows in " + TierPlotName(crop.PlotTier); return false; }
+            if (explain) { reason = Ranks.NodeLock(Content, State, crop); if (reason != null) return false; }
+            else if (!Ranks.NodeOpen(Content, State, crop)) return false;
+            if (!State.Bank.Has(crop.Seed)) { if (explain) reason = "No " + Content.ItemName(crop.Seed) + ": seeds drop from monsters, pickpockets, bird nests and chores"; return false; }
+            return true;
         }
 
         /// <summary>Plant a crop in an empty plot: one seed from the bank (the Farmer's Gloves give it a head start).</summary>
@@ -230,11 +243,11 @@ namespace Lemrov
         {
             if (!PlotEmpty(plot)) return null;
             var last = PlotCrop(plot);
-            if (last != null && CanPlant(plot, last.Id) == null) return last;
+            if (last != null && CanPlantNow(plot, last.Id)) return last;
             NodeDef best = null;
             if (FarmSkill != null)
                 foreach (var n in FarmSkill.Nodes)
-                    if (CanPlant(plot, n.Id) == null && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+                    if (CanPlantNow(plot, n.Id) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
             return best;
         }
 
@@ -310,16 +323,12 @@ namespace Lemrov
             double grow = ActionSeconds(node);
             info.Doubled = Rng.NextDouble() < DoubleChance(node);
             RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained);
-            var stats = State.Stats;
-            stats.Add(Stat.SkillActions(node.SkillId), 1);
-            stats.Add(Stat.NodeActions(node.Id), 1);
-            if (info.Doubled) stats.Add(Stat.SkillDoubles(node.SkillId), 1);
+            CountAction(node, info.Doubled, false);
             AddXp(node.SkillId, node.Xp);
             SpendTotem(TotemKind.Skilling);
             AddMasteryXp(node.SkillId, node.Id, node.MasteryXpPerAction);
             // The plot grew for a whole grow time: that's the "action" pets and wish orbs are rolled for.
-            RollPet(node.SkillId, grow);
-            RollWishOrb(grow);
+            RollFinds(node.SkillId, null, grow);
             if (ActionCompleted != null) ActionCompleted(info);
             return grow * Gloves.Value(Content, State, node.SkillId, GlovePerk.Regrow);
         }
@@ -333,14 +342,18 @@ namespace Lemrov
             var skill = FarmSkill;
             if (skill == null) return;
             bool growing = false;
+            // Farmhands work the last open plots (FarmhandAt), worked out once for the whole field.
+            int hired = Boosts(skill.Id).Hired, open = PlotsOpen, seen = 0;
             for (int i = 0; i < PlotCount; i++)
             {
                 if (!PlotUnlocked(i)) continue;
+                seen++;
                 var p = State.FarmPlots[i];
-                bool hand = FarmhandAt(i) >= 0;
-                if (!PlotPlanted(i) && (!hand || p.CropId == null || !Replant(i, 0))) continue;
+                bool hand = open - seen < hired; // open plots after this one
+                var crop = p.CropId != null ? skill.Node(p.CropId) : null;
+                bool planted = p.Planted && crop != null;
+                if (!planted && (!hand || p.CropId == null || !Replant(i, 0))) continue;
                 growing = true;
-                var crop = PlotCrop(i);
                 double grow = ActionSeconds(crop), t = p.Grown + dt;
                 if (!hand)
                 {
