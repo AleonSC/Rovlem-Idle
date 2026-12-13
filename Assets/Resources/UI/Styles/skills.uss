@@ -372,7 +372,7 @@
     position: absolute; left: 0; right: 0; top: 0; bottom: 14px;
     background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
-    opacity: 0.35;
+    opacity: 0.2; /* the scene through an 80% "filter" of the background colour */
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
@@ -382,7 +382,7 @@
     position: absolute; display: none;
     background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
-    opacity: 0.35; /* as .node-backdrop's */
+    opacity: 0.2; /* as .node-backdrop's */
 }
 .themed .node-blur { display: flex; }
 .themed .node-group-head { overflow: hidden; }
