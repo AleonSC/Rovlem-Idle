@@ -619,7 +619,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `backdrop_combat.py`; one per gathering, processing and combat-style skill) are the
-  scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`).
+  scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
+  ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart): strips and `<skill id>.txt` (where they
+  play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
+  in `FX`.
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;

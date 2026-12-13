@@ -60,6 +60,8 @@ namespace Lemrov.Unity.UI
         /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
         VisualElement backdrop;
         int backdropShown = -1;
+        /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
+        BackdropFx backdropFx;
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
         /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).</summary>
         sealed class Blur { public VisualElement El, Host; public float L = float.NaN, T, W, H; }
@@ -272,6 +274,7 @@ namespace Lemrov.Unity.UI
                 backdrop = Ui.Div("node-backdrop");
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
+                backdropFx = BackdropFx.For(backdrop, skill.Id);
                 nodeArea.Add(backdrop);
                 var blurTex = Art.Load("BackdropBlur", skill.Id);
                 if (blurTex != null)
@@ -471,6 +474,10 @@ namespace Lemrov.Unity.UI
         {
             RefreshBackdrop();
             PlaceBlurs();
+            if (backdropFx != null && backdropShown == 1)
+            {
+                try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
+            }
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;

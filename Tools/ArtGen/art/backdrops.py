@@ -10,6 +10,7 @@ from .backdrop_kit import H, W, finish
 from . import backdrop_combat as combat
 from . import backdrop_gathering as gathering
 from . import backdrop_workshops as workshops
+from . import backdrop_fx
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
@@ -36,7 +37,8 @@ BACKDROPS = {
 
 def backdrops():
     """Art/Backdrops/<skill id>, its blurred copy Art/BackdropBlur/<skill id> (what node cards show of the scene behind
-    them: SkillPanel lines it up with the scene), plus out/backdrops_sheet.png (each at 2x)."""
+    them: SkillPanel lines it up with the scene), the scenes' ambient animations (Art/BackdropFx, backdrop_fx.py), plus
+    out/backdrops_sheet.png (each at 2x)."""
     d = os.path.join(ART, "Backdrops")
     db = os.path.join(ART, "BackdropBlur")
     os.makedirs(d, exist_ok=True)
@@ -47,6 +49,7 @@ def backdrops():
         img.save(os.path.join(d, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, sid + ".png"))
         imgs.append((sid, img))
+    backdrop_fx.build(gathering.FX)  # the twinkles and cart on the mine (Art/BackdropFx)
     pad, cols = 18, 4
     rows = (len(imgs) + cols - 1) // cols
     sheet = Image.new("RGBA", (pad + cols * (W * 2 + pad), 60 + rows * (H * 2 + 30)), hexc("#12100e"))

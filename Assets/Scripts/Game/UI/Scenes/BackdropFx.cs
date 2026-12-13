@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// Ambient animations on a skill backdrop (SkillPanel's ".node-backdrop"): ore specks that twinkle now and then and
+    /// an ore cart that rolls along the rails. Where they play comes from Art/BackdropFx/&lt;skill id&gt;.txt, made with
+    /// the strips by Tools/ArtGen (art/backdrop_fx.py). Display only: it reads no game state and runs on UI time.
+    /// </summary>
+    public sealed class BackdropFx
+    {
+        const int SceneW = 432, SceneH = 150; // Tools/ArtGen backdrop_kit W, H
+        const int TwinklePx = 5, CartPx = 26; // frame sizes of the twinkle and minecart strips
+        const float TwinkleFps = 12f, TwinkleWaitMin = 3f, TwinkleWaitMax = 12f;
+        const float CartPxPerSec = 14f, CartWaitMin = 25f, CartWaitMax = 60f, CartFirstMin = 4f, CartFirstMax = 15f;
+        const float LampReach = 60f; // scene px: how far a lamp's light warms the cart
+        static readonly Color CartDark = new Color(0.70f, 0.68f, 0.66f, 1f), CartLit = new Color(1f, 0.93f, 0.80f, 1f);
+
+        sealed class Twinkle { public AnimSprite El; public int X, Y; public float Wait; public bool On; }
+
+        readonly VisualElement host;
+        readonly List<Twinkle> twinkles = new List<Twinkle>();
+        readonly List<int> lamps = new List<int>();
+        readonly Clip twinkleClip, cartClip;
+        readonly AnimSprite cart;
+        readonly System.Random rand = new System.Random();
+        int cartBottom, cartShown = int.MinValue, cartFrame = -1;
+        float cartX, cartWait;
+        bool cartOn;
+        float scale = -1, offX, offY;
+        float cartWarmShown = -1;
+
+        /// <summary>Null when the skill's scene has no animations (or its strips are missing).</summary>
+        public static BackdropFx For(VisualElement backdrop, string skillId)
+        {
+            var spec = Resources.Load<TextAsset>("Art/BackdropFx/" + skillId);
+            if (spec == null) return null;
+            var fx = new BackdropFx(backdrop, spec.text);
+            return fx.twinkles.Count > 0 || fx.cart != null ? fx : null;
+        }
+
+        BackdropFx(VisualElement backdrop, string spec)
+        {
+            host = backdrop;
+            twinkleClip = Clip.Load("BackdropFx", "twinkle");
+            cartClip = Clip.Load("BackdropFx", "minecart");
+            foreach (var raw in spec.Split('\n'))
+            {
+                var p = raw.Trim().Split(' ');
+                if (p.Length < 2 || p[0].StartsWith("#")) continue;
+                if (p[0] == "twinkle" && p.Length >= 4 && twinkleClip != null)
+                {
+                    var t = new Twinkle { X = int.Parse(p[1]), Y = int.Parse(p[2]), Wait = Rand(0f, TwinkleWaitMax) };
+                    t.El = new AnimSprite(TwinklePx, "backdrop-fx");
+                    Color tint;
+                    if (ColorUtility.TryParseHtmlString(p[3], out tint)) t.El.style.unityBackgroundImageTintColor = tint;
+                    Ui.Show(t.El, false);
+                    host.Add(t.El);
+                    twinkles.Add(t);
+                }
+                else if (p[0] == "cart" && cartClip != null && cart == null)
+                {
+                    cartBottom = int.Parse(p[1]);
+                    cart = new AnimSprite(CartPx, "backdrop-fx");
+                    Ui.Show(cart, false);
+                    host.Add(cart);
+                    cartWait = Rand(CartFirstMin, CartFirstMax);
+                }
+                else if (p[0] == "lamp") lamps.Add(int.Parse(p[1]));
+            }
+        }
+
+        float Rand(float a, float b) { return a + (float)rand.NextDouble() * (b - a); }
+
+        /// <summary>Called by SkillPanel.Refresh while the backdrop shows.</summary>
+        public void Tick(float dt)
+        {
+            dt = Math.Min(dt, 0.25f); // back from another panel: carry on, don't jump
+            if (!Layout()) return;
+            foreach (var t in twinkles)
+            {
+                if (t.On) { t.El.Tick(dt); continue; }
+                t.Wait -= dt;
+                if (t.Wait > 0) continue;
+                t.On = true;
+                Ui.Show(t.El, true);
+                var tw = t;
+                t.El.Play(twinkleClip, TwinkleFps, false, () =>
+                {
+                    tw.On = false;
+                    tw.Wait = Rand(TwinkleWaitMin, TwinkleWaitMax);
+                    Ui.Show(tw.El, false);
+                });
+            }
+            if (cart != null) TickCart(dt);
+        }
+
+        void TickCart(float dt)
+        {
+            if (!cartOn)
+            {
+                cartWait -= dt;
+                if (cartWait > 0) return;
+                cartOn = true;
+                cartX = -CartPx;
+                cartShown = int.MinValue;
+                Ui.Show(cart, true);
+            }
+            cartX += CartPxPerSec * dt;
+            int x = Mathf.FloorToInt(cartX);
+            if (x > SceneW)
+            {
+                cartOn = false;
+                cartWait = Rand(CartWaitMin, CartWaitMax);
+                Ui.Show(cart, false);
+                return;
+            }
+            if (x == cartShown) return;
+            cartShown = x;
+            cart.style.left = offX + x * scale;
+            int frame = ((x + 300) / 3) % 2; // the wheels turn every 3 px
+            if (frame != cartFrame) { cartFrame = frame; cart.Show(cartClip, frame); }
+            // Lantern light warms the cart as it passes under (the scene's lamps are baked into the backdrop).
+            float warm = 0f, mid = x + CartPx / 2f;
+            foreach (var lx in lamps) warm = Math.Max(warm, 1f - Math.Abs(mid - lx) / LampReach);
+            warm = Mathf.Round(warm * 16f) / 16f;
+            if (warm != cartWarmShown)
+            {
+                cartWarmShown = warm;
+                cart.style.unityBackgroundImageTintColor = Color.Lerp(CartDark, CartLit, warm);
+            }
+        }
+
+        /// <summary>Sizes and places the sprites over the scene as the backdrop draws it (USS: background-size cover,
+        /// centred, bottom-aligned). False until the backdrop has a size.</summary>
+        bool Layout()
+        {
+            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return false;
+            float s = Math.Max(w / SceneW, h / SceneH), ox = (w - SceneW * s) / 2f, oy = h - SceneH * s;
+            if (s == scale && ox == offX && oy == offY) return true;
+            scale = s; offX = ox; offY = oy;
+            foreach (var t in twinkles)
+            {
+                t.El.style.width = TwinklePx * s;
+                t.El.style.height = TwinklePx * s;
+                t.El.style.left = ox + (t.X - TwinklePx / 2) * s;
+                t.El.style.top = oy + (t.Y - TwinklePx / 2) * s;
+            }
+            if (cart != null)
+            {
+                cart.style.width = CartPx * s;
+                cart.style.height = CartPx * s;
+                cart.style.top = oy + (cartBottom - CartPx + 1) * s;
+                cartShown = int.MinValue; // re-place it at the new scale
+            }
+            return true;
+        }
+    }
+}

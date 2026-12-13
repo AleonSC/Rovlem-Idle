@@ -373,7 +373,10 @@
     background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
     opacity: 0.35;
+    overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
+/* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
+.backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 0 0 14px; }
 .node-blur {
     position: absolute; display: none;

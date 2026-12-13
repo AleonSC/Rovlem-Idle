@@ -26,13 +26,17 @@ namespace Lemrov.Unity.UI
         static void ResetCache() { cache.Clear(); }
 
         /// <summary>Null if the strip doesn't exist (callers hide the animation then).</summary>
-        public static Clip Load(string name)
+        public static Clip Load(string name) { return Load("Anim", name); }
+
+        /// <summary>A strip from another Art folder (e.g. BackdropFx).</summary>
+        public static Clip Load(string folder, string name)
         {
             Clip clip;
+            string key = folder == "Anim" ? name : folder + "/" + name;
             // Frames made by Sprite.Create die when play mode stops; without a domain reload this cache
             // outlives them and the element would show nothing. Rebuild if so.
-            if (cache.TryGetValue(name, out clip) && (clip == null || clip.Frames[0] != null)) return clip;
-            var tex = Art.Load("Anim", name);
+            if (cache.TryGetValue(key, out clip) && (clip == null || clip.Frames[0] != null)) return clip;
+            var tex = Art.Load(folder, name);
             if (tex != null)
             {
                 int size = tex.height, n = Math.Max(1, tex.width / size);
@@ -41,7 +45,7 @@ namespace Lemrov.Unity.UI
                     frames[i] = Sprite.Create(tex, new Rect(i * size, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
                 clip = new Clip(name, frames, size);
             }
-            cache[name] = clip;
+            cache[key] = clip;
             return clip;
         }
     }
