@@ -318,6 +318,7 @@ static partial class Tests
         Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
         g.DevGive(ItemIds.Coins, 1000000);
         g.DevGive("bar_bronze", 10);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
     }
@@ -334,6 +335,7 @@ static partial class Tests
         g.Tick(node.ActionSeconds * 3.5);
         Check(g.State.Stats.Get(Stat.NodeActions(node.Id)) >= 3 && g.CurrentAction != null, "keeps going without materials");
         foreach (var i in node.Inputs) Check(g.State.Bank.Count(i.ItemId) == 0, "nothing goes negative");
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         Check(g.Buy("woodcutting_tool_bronze", out why) && g.State.Coins == 0, "upgrades are free: " + why);
         g.StopAction(null);
         g.DevGive("bar_steel", 5);

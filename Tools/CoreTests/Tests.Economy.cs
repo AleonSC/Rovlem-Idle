@@ -174,6 +174,8 @@ static partial class Tests
     {
         var g = NewGame();
         string why;
+        Check(!g.Buy("woodcutting_tool_bronze", out why) && why.Contains("level 10"), "bronze needs level 10: " + why);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 10 more Bronze Bars", "tools need bars too: " + why);
@@ -185,7 +187,7 @@ static partial class Tests
         Check(g.State.Coins == 1000000 - 250 && g.State.Bank.Count("bar_bronze") == 2, "coins and bars spent");
         Check(content.IsMaterial("bar_bronze") && content.IsMaterial("ore_tin") && content.IsMaterial("log_normal") && content.IsMaterial("feather") && !content.IsMaterial("bronze_sword"), "materials: bars, ores, logs and feathers (Crafting); not gear");
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Owned", "one-off");
-        Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 10"), "level gate: " + why);
+        Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("level 20"), "level gate: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(70);
         Check(g.Buy("woodcutting_tool_iron", out why) && g.Buy("woodcutting_worker2", out why) && g.Buy("woodcutting_worker3", out why), "buy chain: " + why);
 
