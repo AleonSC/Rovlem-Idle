@@ -275,14 +275,15 @@
 .node-card.foreman .node-status { color: var(--text-dim); }
 /* Skill backdrop (SkillPanel, Art/Backdrops/<skill id>): a scene fixed behind the scrolling node list; the cards
    over it go see-through. */
-/* The whole scene shows (never cropped), sat on the bottom with a gap; its edges are feathered in the art. */
+/* Behind the whole node area (node list and fold buttons), as wide as the work scene: the scene fills its height,
+   ends a little above the bottom, and the wide art crops at the sides. Its edges are feathered in the art. */
 .node-backdrop {
     position: absolute; left: 0; right: 0; top: 0; bottom: 14px;
-    background-size: contain; background-repeat: no-repeat;
+    background-size: cover; background-repeat: no-repeat;
     background-position-x: center; background-position-y: bottom;
-    opacity: 0.55;
+    opacity: 0.35;
 }
-.themed > .carousel-track { padding: 14px 0 0 14px; }
+.themed > .panel-scroll > .carousel-track { padding: 14px 0 0 14px; }
 .themed .node-card { background-color: var(--panel-glass); }
 .themed .node-card:hover { background-color: var(--panel-glass-hover); }
 .themed .node-card.active, .themed .node-card.just-unlocked { background-color: var(--panel-glass-active); }
