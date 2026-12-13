@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -7,7 +8,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// In-game wiki: type anything, results update as you type (left), the chosen page shows on the
     /// right with every fact from <see cref="Wiki"/>. Linked rows open that page; Back walks the history.
-    /// Twice a second the page's values (owned, kills, mastery) update in place; it is rebuilt only when its layout changes.
+    /// The page's values (owned, kills, mastery) update in place, looked at again when what they come from moves (the
+    /// bank, stats, levels; checked twice a second, and every few seconds regardless); it is rebuilt only when its layout changes.
     /// </summary>
     public sealed class WikiPanel : Panel
     {
@@ -24,8 +26,8 @@ namespace Lemrov.Unity.UI
         readonly List<WikiEntry> history = new List<WikiEntry>();
         string lastQuery;
         WikiEntry current;
-        float nextPageRefresh;
-        long pageStamp;
+        Throttle pageCheck, pageForce;
+        long pageStamp, inputsStamp;
         /// <summary>The value label of every line on the page, in order, so live numbers update in place.</summary>
         readonly List<Label> pageValues = new List<Label>();
 
@@ -98,7 +100,20 @@ namespace Lemrov.Unity.UI
                 lastQuery = q;
                 BuildResults(q);
             }
-            if (current != null && Time.unscaledTime >= nextPageRefresh) BuildPage();
+            // Building the page model to diff it isn't cheap: only when something it reads may have moved (and every
+            // few seconds for anything else, such as a kill count).
+            if (current != null && pageCheck.Due(0.5f) && (PageInputs().Changed(ref inputsStamp) | pageForce.Due(5f))) BuildPage();
+        }
+
+        /// <summary>What wiki pages mostly read: the bank, stats behind StatVersion (levels, mastery, gear, upgrades),
+        /// which stats exist, achievements, pets, and the page's skill XP.</summary>
+        Stamp PageInputs()
+        {
+            var st = game.State;
+            var s = new Stamp().Add(current).Add((long)st.Bank.Version).Add((long)game.StatVersion).Add((long)st.Stats.KeysVersion)
+                .Add((long)st.Achievements.Count).Add((long)st.Pets.Count);
+            if (current.SkillId != null) s = s.Add(Math.Floor(st.Skill(current.SkillId).Xp));
+            return s;
         }
 
         void BuildResults(string q)
@@ -158,7 +173,6 @@ namespace Lemrov.Unity.UI
 
         void BuildPage()
         {
-            nextPageRefresh = Time.unscaledTime + 0.5f;
             Ui.Show(back, history.Count > 0);
             split.EnableInClassList("wiki-empty", current == null);
             if (current == null)
