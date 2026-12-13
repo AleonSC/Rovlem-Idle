@@ -287,22 +287,22 @@ static partial class Tests
             Check(def != null && def.IsDefault && g.OwnsCosmetic(def.Id), slot + ": default equipped and owned");
         }
         string why;
-        Check(!g.EquipCosmetic("theme_ember"), "can't equip what you don't own");
-        Check(!g.BuyCosmetic("theme_ember", out why) && why.StartsWith("Need"), "too poor: " + why);
-        Check(g.CanBuyCosmetic("theme_stone") == "Owned", "default is owned");
+        Check(!g.EquipCosmetic("frame_iron"), "can't equip what you don't own");
+        Check(!g.BuyCosmetic("frame_iron", out why) && why.StartsWith("Need"), "too poor: " + why);
+        Check(g.CanBuyCosmetic("frame_plain") == "Owned", "default is owned");
 
-        g.State.Bank.Add(ItemIds.Coins, 60000);
-        Check(g.BuyCosmetic("theme_ember", out why), "buy: " + why);
+        g.State.Bank.Add(ItemIds.Coins, 110000);
+        Check(g.BuyCosmetic("frame_iron", out why), "buy: " + why);
         Check(g.State.Coins == 10000, "cost taken: " + g.State.Coins);
-        Check(g.State.Stats.Get(Stat.CoinsSpent) == 50000 && g.State.Stats.Get(Stat.CosmeticBought("theme_ember")) == 1, "counted in stats");
-        Check(g.CanBuyCosmetic("theme_ember") == "Owned", "no double buy");
-        Check(g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_stone", "buying doesn't equip");
+        Check(g.State.Stats.Get(Stat.CoinsSpent) == 100000 && g.State.Stats.Get(Stat.CosmeticBought("frame_iron")) == 1, "counted in stats");
+        Check(g.CanBuyCosmetic("frame_iron") == "Owned", "no double buy");
+        Check(g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_plain", "buying doesn't equip");
 
         int changes = 0;
         g.CosmeticsChanged += c => changes++;
-        Check(g.EquipCosmetic("theme_ember") && g.EquippedCosmetic(CosmeticSlot.Theme).Id == "theme_ember", "equip");
-        Check(g.EquippedCosmetic(CosmeticSlot.Frame).IsDefault, "other slot untouched");
-        Check(g.EquipCosmetic("theme_stone") && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Theme), "default clears the slot");
+        Check(g.EquipCosmetic("frame_iron") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_iron", "equip");
+        Check(g.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "other slot untouched");
+        Check(g.EquipCosmetic("frame_plain") && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Frame), "default clears the slot");
         Check(g.UnlockCosmetic("frame_gilded") && !g.UnlockCosmetic("frame_gilded"), "grant once");
         Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
         Check(changes == 4, "change events: " + changes);
@@ -322,10 +322,10 @@ static partial class Tests
     static void CosmeticsSave()
     {
         var g = NewGame();
-        g.UnlockCosmetic("theme_frost");
-        g.EquipCosmetic("theme_frost");
+        g.UnlockCosmetic("frame_iron");
+        g.EquipCosmetic("frame_iron");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
-        Check(s.Cosmetics.Owned.Contains("theme_frost") && s.Cosmetics.Equipped[CosmeticSlot.Theme] == "theme_frost", "round trip");
+        Check(s.Cosmetics.Owned.Contains("frame_iron") && s.Cosmetics.Equipped[CosmeticSlot.Frame] == "frame_iron", "round trip");
 
         var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
         d.Remove("cosmetics");
@@ -340,6 +340,90 @@ static partial class Tests
         bad.State.Cosmetics.Equipped[CosmeticSlot.Theme] = "frame_gilded";
         bad.UnlockCosmetic("frame_gilded");
         Check(bad.EquippedCosmetic(CosmeticSlot.Theme).IsDefault, "wrong-slot equip falls back");
+    }
+
+    static void ThemeColorRules()
+    {
+        var g = NewGame();
+        ThemePick pick;
+        foreach (var part in ThemeColors.Parts) Check(!g.ThemeColor(part, out pick), part + ": default colours at first");
+        Check(g.SetThemeColor(ThemePart.Accent, new ThemePick(5, 3)) && g.ThemeColor(ThemePart.Accent, out pick) && pick.Hue == 5 && pick.Ring == 3, "pick a colour, free");
+        Check(g.State.Coins == 0, "costs nothing");
+        Check(!g.SetThemeColor(ThemePart.Text, new ThemePick(ThemeColors.Hues, 1)) && !g.SetThemeColor(ThemePart.Text, new ThemePick(0, ThemeColors.Rings + 1))
+              && !g.ThemeColor(ThemePart.Text, out pick), "off the wheel is refused");
+        Check(new ThemePick(7, 0).Hue == 0, "the grey centre has no hue");
+        Check(g.SetThemeColor(ThemePart.Background, new ThemePick(0, 0)), "grey centre");
+
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Cosmetics.Colors.Count == 2 && back.Cosmetics.Colors[ThemePart.Accent].Equals(new ThemePick(5, 3))
+              && back.Cosmetics.Colors[ThemePart.Background].Equals(new ThemePick(0, 0)), "saved");
+
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d["themeColors"] = new Dictionary<string, object> { { "Accent", "h99r1" }, { "Text", "nope" }, { "Glow", "h01r1" }, { "Background", 4L } };
+        Check(SaveSerializer.FromJson(Json.Write(d)).Cosmetics.Colors.Count == 0, "bad picks are dropped");
+
+        var frost = ThemeColors.Preset("frost");
+        g.ApplyThemePreset(frost);
+        foreach (var part in ThemeColors.Parts) Check(g.ThemeColor(part, out pick) && pick.Equals(frost.Of(part)), "preset sets " + part);
+        g.ResetThemeColors();
+        Check(!g.ThemeColor(ThemePart.Accent, out pick) && !SaveSerializer.ToJson(g.State).Contains("themeColors"), "reset to the default");
+
+        // Every cell has its own class and keeps contrast: text on panels, dark text on the accent.
+        var seen = new HashSet<string>();
+        foreach (var part in ThemeColors.Parts)
+            for (int ring = 0; ring <= ThemeColors.Rings; ring++)
+                for (int hue = 0; hue < ThemeColors.Hues; hue++)
+                    seen.Add(ThemeColors.ClassFor(part, new ThemePick(hue, ring)));
+        Check(seen.Count == ThemeColors.Parts.Length * (ThemeColors.Hues * ThemeColors.Rings + 1), "one class per cell: " + seen.Count);
+        for (int hue = 0; hue < ThemeColors.Hues; hue++)
+        {
+            var p = new ThemePick(hue, ThemeColors.Rings);
+            float r, gg, b, r2, g2, b2;
+            ThemeColors.MainColor(ThemePart.Text, p, out r, out gg, out b);
+            ThemeColors.MainColor(ThemePart.Background, p, out r2, out g2, out b2);
+            Check(Contrast(r, gg, b, r2, g2, b2) >= 7, "text on panels, hue " + hue);
+            ThemeColors.MainColor(ThemePart.Accent, p, out r, out gg, out b);
+            Check(Contrast(r, gg, b, r2, g2, b2) >= 4.5, "accent on panels, hue " + hue);
+        }
+    }
+
+    static double Contrast(float r1, float g1, float b1, float r2, float g2, float b2)
+    {
+        Func<float, double> lin = c => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        double l1 = 0.2126 * lin(r1) + 0.7152 * lin(g1) + 0.0722 * lin(b1), l2 = 0.2126 * lin(r2) + 0.7152 * lin(g2) + 0.0722 * lin(b2);
+        return (Math.Max(l1, l2) + 0.05) / (Math.Min(l1, l2) + 0.05);
+    }
+
+    static void FreeThemesMigration()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 7);
+        var e = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        e["version"] = 16L;
+        e["cosmetics"] = new Dictionary<string, object> {
+            { "owned", new List<object> { "theme_ember", "theme_frost", "frame_iron" } },
+            { "equipped", new Dictionary<string, object> { { "Theme", "theme_frost" }, { "Frame", "frame_iron" } } } };
+        var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.State.Coins == 100007, "each paid theme refunded: " + v.State.Coins);
+        Check(!v.State.Cosmetics.Owned.Contains("theme_ember") && v.State.Cosmetics.Owned.Contains("frame_iron"), "old themes leave, the rest stay");
+        Check(v.EquippedCosmetic(CosmeticSlot.Theme).IsDefault && v.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_iron", "equips");
+        ThemePick pick;
+        Check(v.ThemeColor(ThemePart.Accent, out pick) && pick.Equals(ThemeColors.Preset("frost").Accent), "the worn theme becomes its colours");
+
+        e = Json.ParseObject(SaveSerializer.ToJson(NewGame().State));
+        e["version"] = 16L;
+        e["cosmetics"] = new Dictionary<string, object> { { "owned", new List<object> { "theme_grove" } }, { "equipped", new Dictionary<string, object>() } };
+        v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.State.Coins == 50000 && !v.ThemeColor(ThemePart.Accent, out pick), "owned but not worn: refund only");
+    }
+
+    static void ThemeColorsUss()
+    {
+        string want = ThemeColors.Uss();
+        if (updateTheme) File.WriteAllText(ThemeColors.UssFile, want);
+        Check(File.Exists(ThemeColors.UssFile) && File.ReadAllText(ThemeColors.UssFile) == want,
+            ThemeColors.UssFile + " is out of date: run Tools/CoreTests/run.sh --update-theme and commit it");
+        Check(File.ReadAllText("Assets/Resources/UI/Lemrov.uss").Contains("Styles/theme-colors.uss"), "imported by Lemrov.uss");
     }
 
     static void CharacterLookRules()
