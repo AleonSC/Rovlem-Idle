@@ -364,8 +364,8 @@
 .node-card.unlock-bounce { scale: 1.06 1.06; }
 .node-card.foreman { border-color: var(--gold-dark); }
 .node-card.foreman .node-status { color: var(--text-dim); }
-/* Skill backdrop (SkillPanel, Art/Backdrops/<skill id>): a scene fixed behind the scrolling node list; the cards
-   over it go see-through. */
+/* Skill backdrop (SkillPanel, Art/Backdrops/<skill id>): a scene fixed behind the scrolling node list. Cards and
+   group headers show it blurred (".node-blur", lined up with the scene by SkillPanel.PlaceBlurs), like frosted glass. */
 /* Behind the whole node area (node list and fold buttons), as wide as the work scene: the scene fills its height,
    ends a little above the bottom, and the wide art crops at the sides. Its edges are feathered in the art. */
 .node-backdrop {
@@ -375,12 +375,15 @@
     opacity: 0.35;
 }
 .themed > .panel-scroll > .carousel-track { padding: 14px 0 0 14px; }
-.themed .node-card { background-color: var(--panel-glass); }
-.themed .node-card:hover { background-color: var(--panel-glass-hover); }
-.themed .node-card.active, .themed .node-card.just-unlocked { background-color: var(--panel-glass-active); }
+.node-blur {
+    position: absolute; display: none;
+    background-size: cover; background-repeat: no-repeat;
+    background-position-x: center; background-position-y: bottom;
+    opacity: 0.35; /* as .node-backdrop's */
+}
+.themed .node-blur { display: flex; }
+.themed .node-group-head { overflow: hidden; }
 .themed .node-art { background-color: var(--well-glass); }
-.themed .node-group-head { background-color: var(--well-glass-strong); }
-.themed .node-group-head:hover { background-color: var(--panel-glass-hover); }
 /* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */
 .node-card.ripe { border-color: var(--good); }
 .node-card.ripe .node-status { color: var(--good); }
