@@ -31,6 +31,55 @@ namespace Lemrov.Unity.UI
             public void SetLevel(string text) { Ui.SetText(Level, text); }
             public void SetXp(double p) { if (Xp != null) Xp.Set(p); }
             public void SetClass(string cls, bool on) { Root.EnableInClassList(cls, on); }
+
+            /// <summary>Skills only: the content colour tinting the icon tile, level chip and XP bar.</summary>
+            public Color? SkillColor;
+            /// <summary>Skills only: the tile behind the icon.</summary>
+            public VisualElement Tile;
+            bool maxed, selected;
+
+            /// <summary>Paints the skill colour on the tile and chip. A maxed skill drops it for the gold of
+            /// ".maxed" in USS, and the selected row takes a wash of it.</summary>
+            public void Paint()
+            {
+                if (!SkillColor.HasValue) return;
+                var c = SkillColor.Value;
+                Root.EnableInClassList("maxed", maxed);
+                if (maxed)
+                {
+                    Level.style.color = StyleKeyword.Null;
+                    Level.style.backgroundColor = StyleKeyword.Null;
+                    Border(Level, StyleKeyword.Null);
+                    Xp.ClearColor();
+                }
+                else
+                {
+                    Level.style.color = c;
+                    Level.style.backgroundColor = Theme.With(c, 0.14f);
+                    Border(Level, Theme.With(c, 0.45f));
+                    Xp.SetColor(c);
+                }
+                Tile.style.backgroundColor = Theme.With(c, 0.2f);
+                Border(Tile, Theme.With(c, 0.55f));
+                if (selected)
+                {
+                    Root.style.backgroundColor = Theme.With(c, 0.2f);
+                    Root.style.borderLeftColor = c;
+                }
+                else
+                {
+                    Root.style.backgroundColor = StyleKeyword.Null;
+                    Root.style.borderLeftColor = StyleKeyword.Null;
+                }
+            }
+
+            public void SetMaxed(bool on) { if (on == maxed) return; maxed = on; Paint(); }
+            public void SetSelected(bool on) { SetClass("selected", on); if (on == selected) return; selected = on; Paint(); }
+
+            static void Border(VisualElement e, StyleColor c)
+            {
+                e.style.borderTopColor = c; e.style.borderBottomColor = c; e.style.borderLeftColor = c; e.style.borderRightColor = c;
+            }
         }
 
         /// <summary>A bottom tab (portrait): icon over label. Returns the icon element (the More tab has none: its dots go in it).</summary>
@@ -234,7 +283,8 @@ namespace Lemrov.Unity.UI
             var group = Ui.Div("nav-group");
             var head = Ui.Div("nav-group-head");
             head.Add(Ui.Text("▸", "nav-group-caret"));
-            head.Add(Ui.Text(title, "nav-section"));
+            head.Add(Ui.Text(title.ToUpperInvariant(), "nav-section"));
+            head.Add(Ui.Div("nav-group-rule"));
             HoverCard.Hint(head, "Show or hide " + title);
             var body = Ui.Div("nav-group-body");
             group.Add(head);
@@ -254,13 +304,18 @@ namespace Lemrov.Unity.UI
             row.Add(Ui.Text(label, "nav-label"));
             row.Add(item.Level);
             col.Add(row);
+            // The icon sits on a tile: tinted with the skill's colour (Paint), plain for the rest.
+            item.Tile = Ui.Div("nav-icon-tile");
+            item.Tile.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
             if (skillId != null)
             {
                 item.Xp = new Bar("bar-thin").Ease();
-                item.Xp.SetColor(Theme.Skill(skillId));
                 col.Add(item.Xp);
+                item.Level.AddToClassList("nav-chip");
+                item.SkillColor = Theme.Skill(skillId);
+                item.Paint();
             }
-            item.Root.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
+            item.Root.Add(item.Tile);
             item.Root.Add(col);
             if (skillId != null) item.Root.Add(NewDot());
             if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
@@ -296,7 +351,7 @@ namespace Lemrov.Unity.UI
             shown = p;
             content.Add(p.Root);
             p.OnShow();
-            foreach (var n in navItems) n.SetClass("selected", n.Key == key);
+            foreach (var n in navItems) n.SetSelected(n.Key == key);
             foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));

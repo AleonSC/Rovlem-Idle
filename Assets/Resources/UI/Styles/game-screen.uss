@@ -53,13 +53,13 @@
 .sidebar.collapsed .nav-group { margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-color: var(--border); }
 .sidebar.collapsed .nav-item { padding: 4px; justify-content: center; }
 .sidebar.collapsed .nav-icon { margin-right: 0; }
-.sidebar.collapsed .nav-new-dot { left: 28px; top: 2px; }
+.sidebar.collapsed .nav-new-dot { left: 34px; top: 1px; }
 .sidebar-head {
     flex-direction: row; align-items: flex-start; padding: 8px;
     border-bottom-width: 1px; border-color: var(--border);
 }
 .sidebar-toggle {
-    width: 30px; height: 42px; margin: 0 0 0 6px; padding: 0; align-items: center; justify-content: center;
+    width: 30px; height: 50px; margin: 0 0 0 6px; padding: 0; align-items: center; justify-content: center;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
 }
 .sidebar-toggle:hover { border-color: var(--gold-dark); }
@@ -69,11 +69,14 @@
 /* Profile (GameScreen.BuildProfileBox): name and total level; click to fold open Save and Profiles. */
 .profile-box { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .profile-head {
-    flex-direction: row; align-items: center; height: 42px; padding: 0 10px;
+    flex-direction: row; align-items: center; height: 50px; padding: 0 10px;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
 }
 .profile-head:hover { border-color: var(--gold-dark); }
 .profile-box.open > .profile-head { border-color: var(--gold-dark); }
+/* Total level against the most it can be (every skill at 99). */
+.total-level-bar { height: 4px; margin-top: 3px; background-color: var(--bg-deep); }
+.total-level-bar > .bar-fill { background-color: var(--gold); }
 .profile-caret { width: 12px; height: 8px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
 .profile-box.open .profile-caret { rotate: 180deg; }
 .profile-menu {
@@ -122,6 +125,9 @@
 .nav-group-head { flex-direction: row; align-items: center; margin: 16px 0 6px 10px; }
 .nav-group-head .nav-section { margin: 0; }
 .nav-group-head:hover .nav-section, .nav-group-head:hover .nav-group-caret { color: var(--gold-bright); }
+/* A thin rule running from the title to the edge. */
+.nav-group-rule { flex-grow: 1; height: 1px; margin: 0 4px 0 8px; background-color: var(--border); }
+.nav-group-head:hover .nav-group-rule { background-color: var(--gold-dark); }
 .nav-group-caret { font-size: 10px; color: var(--gold); margin-right: 6px; }
 .nav-group.open .nav-group-caret { rotate: 90deg; }
 .nav-group-body { display: none; }
@@ -142,6 +148,32 @@
 .nav-col > .row { justify-content: space-between; }
 .nav-label { font-size: 14px; }
 .nav-level { font-size: 12px; color: var(--text-dim); -unity-font-style: bold; }
+/* Every icon sits on a tile; a skill's tile, level chip and XP bar take its colour (NavItem.Paint). */
+.nav-icon-tile {
+    width: 40px; height: 40px; margin-right: 10px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--well); border-width: 1px; border-color: var(--border); border-radius: 9px;
+    border-bottom-width: 3px;
+}
+.nav-icon-tile > .nav-icon { margin: 0; }
+.nav-item { padding: 5px 8px; }
+.nav-item .bar-thin { height: 5px; margin-top: 5px; background-color: var(--bg-deep); }
+.nav-chip {
+    font-size: 11px; padding: 0 6px; min-width: 22px; -unity-text-align: middle-center;
+    border-width: 1px; border-radius: 5px;
+}
+/* Maxed: a gold chip and a full gold bar. */
+.nav-item.maxed .nav-chip { color: var(--on-gold); background-color: var(--gold-bright); border-color: var(--gold); }
+.nav-item.maxed .bar-fill { background-color: var(--gold); }
+.nav-item.maxed .nav-icon-tile { border-bottom-color: var(--gold); }
+/* Never trained: faded until it is. */
+.nav-item.untrained { opacity: 0.6; }
+.nav-item.untrained:hover, .nav-item.untrained.selected { opacity: 1; }
+/* Shop: upgrades you can afford show as a red pill. */
+.nav-item.has-new .nav-level {
+    font-size: 10px; padding: 1px 7px; color: var(--danger-text); background-color: var(--danger); border-radius: 9px;
+}
+.sidebar.collapsed .nav-icon-tile { margin-right: 0; }
+.sidebar.collapsed .nav-item { padding: 3px; }
 
 /* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
 
@@ -183,7 +215,7 @@
 
 /* A gold dot on a skill's nav entry (and the portrait Skills tab) until the player opens that skill. */
 .nav-new-dot {
-    display: none; position: absolute; left: 30px; top: 6px; width: 9px; height: 9px;
+    display: none; position: absolute; left: 40px; top: 2px; width: 9px; height: 9px;
     border-radius: 5px; background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep);
 }
 .fresh > .nav-new-dot { display: flex; }

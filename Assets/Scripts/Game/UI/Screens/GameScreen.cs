@@ -28,6 +28,7 @@ namespace Lemrov.Unity.UI
         readonly Button stopButton;
         Label profileName;
         Label totalLevel;
+        Bar totalBar;
         readonly VisualElement coinBox;
         readonly Label coinText;
         long shownCoins = -1;
@@ -313,6 +314,8 @@ namespace Lemrov.Unity.UI
             totalLevel = Ui.Text("", "dim", "small");
             col.Add(profileName);
             col.Add(totalLevel);
+            totalBar = new Bar("bar-thin", "total-level-bar").Ease();
+            col.Add(totalBar);
             head.Add(col);
             var caret = Ui.Div("profile-caret");
             Art.Set(caret, Art.Load("Ui", "chevron_down"));
@@ -621,7 +624,12 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             Ui.SetText(profileName, st.ProfileName);
             int total = st.TotalLevel(game.Content);
-            if (new Stamp().Add(total).Changed(ref totalStamp)) Ui.SetText(totalLevel, "Total level " + total);
+            if (new Stamp().Add(total).Changed(ref totalStamp))
+            {
+                Ui.SetText(totalLevel, "Total level " + total);
+                int max = game.Content.SkillList.Count * XpTable.MaxLevel;
+                totalBar.Set(max > 0 ? (double)total / max : 0);
+            }
             // Offline catch-up runs between frames: its coins aren't a live gain, so no "+N" pop for them.
             if (runner.CatchUps != seenCatchUps) { seenCatchUps = runner.CatchUps; shownCoins = -1; }
             RefreshCoins(st.Coins);
@@ -685,8 +693,13 @@ namespace Lemrov.Unity.UI
                 {
                     var ss = st.Skill(n.SkillId);
                     int lvl = ss.Level;
-                    if (n.Changed(lvl)) n.SetLevel(lvl.ToString());
+                    if (n.Changed(lvl))
+                    {
+                        n.SetLevel(lvl.ToString());
+                        n.SetMaxed(lvl >= XpTable.MaxLevel);
+                    }
                     n.SetXp(XpTable.ProgressToNext(ss.Xp));
+                    n.SetClass("untrained", ss.Xp <= 0);
                     active = skillAction != null && (skillAction.Skill.Id == n.SkillId
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
                 }
@@ -697,6 +710,7 @@ namespace Lemrov.Unity.UI
                     if (n.Changed(a))
                     {
                         n.SetLevel(a > 0 ? a + " new" : "");
+                        n.SetClass("has-new", a > 0);
                         Ui.SetText(shopBadge, a > 0 ? a.ToString() : "");
                         Ui.Show(shopBadge, a > 0);
                     }
