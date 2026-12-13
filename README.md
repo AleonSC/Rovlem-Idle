@@ -506,6 +506,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   it in `wardrobe.py`, rebuild (a core test checks every player sprite has a copy).
+- Look weapon (same card): Sword & shield (default), Axe, Spear, Staff, Bow or None (`CharacterLooks.Weapons`,
+  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive). Look only: the portrait
+  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `wardrobe.front_weapon`) and the Appearance preview clip
+  (`Anim/player_look_<weapon>`); combat still shows the real gear. The character card is kept at least as tall as the
+  column (`AppearancePanel.MatchHeights`) so it lines up with the cosmetics card.
 - Colour scheme (Appearance → Colours tab, `Core/Cosmetics/ThemeColors.cs`): free. A colour wheel (`ColorWheel.cs`) per
   `ThemePart` (Background, Borders (unset = follows Background), Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
   UI Toolkit can't set USS variables at runtime, so the wheel is a grid (24 hues × 4 rings + grey) and each cell is a

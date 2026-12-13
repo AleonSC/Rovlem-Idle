@@ -11,6 +11,12 @@ from .core import hexc, shade
 IDS = ("adventurer", "hooded", "robe", "wizard")
 CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
 
+# The weapon the character shows (Appearance -> Weapon; Core CharacterLooks.Weapons, same ids and order). Look only:
+# it changes the portrait (Art/Outfits/<outfit>/Characters/player_<weapon>, the default sword in the usual place) and
+# the Appearance preview clip (Anim/player_look_<weapon>); combat still shows the real gear.
+WEAPONS = ("sword", "axe", "spear", "staff", "bow", "none")
+WEAPON = ["sword"]  # the weapon being drawn now
+
 CLOTH, HAT, TROUSERS = hexc("#7a2f2a"), hexc("#a9b0ba"), hexc("#4a3423")
 
 
@@ -135,3 +141,32 @@ def front_head(c, skin, hat, cloth):
     c.ellipse(0.30, 0.21, 0.70, 0.26, hat)
     c.rect(0.39, 0.19, 0.61, 0.22, shade(hat, 0.55))
     return True
+
+
+# ---- the portrait's weapon (front view, held at the right side; the sword comes with a shield on the left)
+
+WOOD, STEEL, ORB = hexc("#7a5130"), hexc("#c9ced6"), hexc("#7fb6e8")
+
+
+def front_weapon(c, sword):
+    """sword(c) draws the default sword and shield."""
+    w = WEAPON[0]
+    if w == "sword":
+        sword(c)
+    elif w == "axe":
+        c.line([(0.78, 0.90), (0.84, 0.26)], WOOD, 0.06)
+        c.poly([(0.84, 0.26), (0.97, 0.22), (0.99, 0.40), (0.83, 0.38)], STEEL)
+        c.line([(0.96, 0.24), (0.98, 0.39)], shade(STEEL, 1.3), 0.025)
+    elif w == "spear":
+        c.line([(0.80, 0.94), (0.80, 0.14)], WOOD, 0.05)
+        c.poly([(0.80, 0.0), (0.86, 0.14), (0.80, 0.18), (0.74, 0.14)], STEEL)
+        c.line([(0.74, 0.19), (0.86, 0.19)], hexc("#c9a13a"), 0.04)
+    elif w == "staff":
+        c.line([(0.80, 0.94), (0.80, 0.18)], WOOD, 0.06)
+        c.circle(0.80, 0.13, 0.08, (100, 137, 179, 150))
+        c.circle(0.80, 0.13, 0.055, ORB)
+        c.circle(0.78, 0.11, 0.02, hexc("#eef6ff"))
+    elif w == "bow":
+        c.line([(0.78, 0.24), (0.87, 0.36), (0.90, 0.56), (0.87, 0.76), (0.78, 0.88)], WOOD, 0.045)
+        c.line([(0.78, 0.24), (0.78, 0.88)], hexc("#e8e0c8"), 0.015)
+    # "none": empty-handed

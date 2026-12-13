@@ -485,6 +485,21 @@ static partial class Tests
         g.ResetLook();
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "reset takes the outfit off too");
 
+        // Look weapons: default sword, "none" is empty-handed, saved, unknown refused / falls back, Reset clears.
+        var weaponIds = new HashSet<string>();
+        foreach (var w in CharacterLooks.Weapons) Check(weaponIds.Add(w.Id), "weapon " + w.Id + " unique");
+        Check(CharacterLooks.Weapons[0].Id == "sword" && g.WeaponOf() == CharacterLooks.Weapons[0], "starts with the sword");
+        Check(g.SetWeapon("none") && g.WeaponOf().Id == "none", "unequip the look weapon");
+        Check(!g.SetWeapon("nope") && g.WeaponOf().Id == "none", "unknown weapon refused");
+        Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look.Weapon == "none", "weapon round trip");
+        var wd = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        wd["lookWeapon"] = "gone";
+        Check(new Game(content, SaveSerializer.FromJson(Json.Write(wd)), new SystemRng(1)).WeaponOf() == CharacterLooks.Weapons[0], "unknown saved weapon falls back");
+        Check(g.SetWeapon("sword") && g.State.Look.Weapon == null, "the default weapon isn't stored");
+        g.SetWeapon("bow");
+        g.ResetLook();
+        Check(g.WeaponOf() == CharacterLooks.Weapons[0], "reset puts the sword back");
+
         // Every outfit but the default has its own copy of every player sprite (ArtGen art/wardrobe.py, same ids).
         const string art = "Assets/Resources/Art/";
         var playerArt = new List<string> { "Characters/player.png" };
@@ -495,7 +510,17 @@ static partial class Tests
             foreach (var f in playerArt) if (!File.Exists(art + "Outfits/" + CharacterLooks.Outfits[i].Id + "/" + f)) missing++;
             Check(missing == 0, "outfit " + CharacterLooks.Outfits[i].Id + " has all " + playerArt.Count + " player sprites (" + missing + " missing)");
         }
-        Check(Directory.GetDirectories(art + "Outfits").Length == CharacterLooks.Outfits.Length - 1, "no outfit art without an outfit");
+        Check(Directory.GetDirectories(art + "Outfits").Length == CharacterLooks.Outfits.Length, "no outfit art without an outfit");
+        // Every outfit has a portrait per look weapon, and the Appearance preview has a clip per weapon.
+        foreach (var o in CharacterLooks.Outfits)
+            foreach (var w in CharacterLooks.Weapons)
+            {
+                bool asDrawn = o == CharacterLooks.Outfits[0] && w == CharacterLooks.Weapons[0];
+                string file = asDrawn ? art + "Characters/player.png"
+                    : art + "Outfits/" + o.Id + "/Characters/player" + (w == CharacterLooks.Weapons[0] ? "" : "_" + w.Id) + ".png";
+                Check(File.Exists(file), o.Id + " portrait with " + w.Id);
+            }
+        foreach (var w in CharacterLooks.Weapons) Check(File.Exists(art + "Anim/player_look_" + w.Id + ".png"), "preview clip for " + w.Id);
     }
 
     static void BankCustomTabs()

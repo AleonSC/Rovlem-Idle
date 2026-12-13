@@ -1585,29 +1585,69 @@ def player_strips():
             for name, frames in fighter_clips(style, metal).items():
                 yield fight_clip_name(name, metal), frames
     yield "player_hurt", player_hurt_clip()
+    for name, frames in look_clips().items():
+        yield name, frames
+
+
+def look_pose(weapon, bob):
+    """The Appearance preview (side view, idle): the player holding the picked look weapon (art/wardrobe.py)."""
+    if weapon == "sword":
+        return fighter_pose("melee", FIGHT_IDLE["melee"], bob)
+    if weapon == "staff":
+        return fighter_pose("magic", FIGHT_IDLE["magic"], bob, glow=0.2)
+    if weapon == "bow":
+        return fighter_pose("ranged", FIGHT_IDLE["ranged"], bob)
+    if weapon == "axe":
+        return player_pose(VERB_IDLE["chop"], bob, "player", None, "chop")
+    body = player_pose(-80, bob, "player", None, "steal")  # arm down at the side
+    if weapon == "none":
+        return body
+    b = bob / F
+
+    def draw(c):  # spear: held upright in the front hand
+        body(c)
+        hx = 0.36 + math.cos(math.radians(-80)) * 0.30
+        c.line([(hx + 0.02, 0.96), (hx + 0.02, 0.10 + b)], hexc(WOOD), 0.035)
+        c.poly([(hx + 0.02, 0.0 + b), (hx + 0.06, 0.10 + b), (hx + 0.02, 0.13 + b), (hx - 0.02, 0.10 + b)], hexc("#c9ced6"))
+        c.circle(hx, 0.60 + b + math.sin(math.radians(80)) * 0.30, 0.03, hexc(LOOKS["player"]["skin"]))
+    return draw
+
+
+def look_clips():
+    """player_look_<weapon> (2 frames, bob): the Appearance preview per look weapon."""
+    return {"player_look_" + w: [render48(look_pose(w, bob)) for bob in (0, 1)] for w in wardrobe.WEAPONS}
 
 
 OUTFITS = os.path.join(artgen.ART, "Outfits")
 
 
 def build_outfits():
-    """Each outfit but the default redraws the player's clips and portrait into Art/Outfits/<id>/ (art/wardrobe.py)."""
+    """Each outfit but the default redraws the player's clips into Art/Outfits/<id>/Anim; every outfit draws its portrait
+    per look weapon into Art/Outfits/<id>/Characters/player[_<weapon>] (art/wardrobe.py)."""
     import shutil
     if os.path.isdir(OUTFITS):
         shutil.rmtree(OUTFITS)
     n = 0
     try:
-        for oid in wardrobe.IDS[1:]:
+        for oid in wardrobe.IDS:
             wardrobe.CURRENT[0] = oid
             anim_dir, char_dir = os.path.join(OUTFITS, oid, "Anim"), os.path.join(OUTFITS, oid, "Characters")
-            os.makedirs(anim_dir)
             os.makedirs(char_dir)
-            for name, frames in player_strips():
-                strip(frames).save(os.path.join(anim_dir, name + ".png"))
-                n += 1
-            render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, "player.png"))
+            if oid != wardrobe.IDS[0]:  # the default outfit's clips are Art/Anim itself
+                os.makedirs(anim_dir)
+                for name, frames in player_strips():
+                    strip(frames).save(os.path.join(anim_dir, name + ".png"))
+                    n += 1
+            for w in wardrobe.WEAPONS:  # the portrait per look weapon (the default outfit's sword is Characters/player)
+                if oid == wardrobe.IDS[0] and w == wardrobe.WEAPONS[0]:
+                    continue
+                wardrobe.WEAPON[0] = w
+                name = "player" if w == wardrobe.WEAPONS[0] else "player_" + w
+                render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, name + ".png"))
+            wardrobe.WEAPON[0] = wardrobe.WEAPONS[0]
     finally:
         wardrobe.CURRENT[0] = wardrobe.IDS[0]
+        wardrobe.WEAPON[0] = wardrobe.WEAPONS[0]
     return n
 
 
@@ -2353,6 +2393,9 @@ def build():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
     n += build_combat()
+    for name, frames in look_clips().items():
+        strip(frames).save(os.path.join(ANIM, name + ".png"))
+        n += 1
     n += build_outfits()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))

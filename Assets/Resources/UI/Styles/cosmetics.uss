@@ -433,6 +433,10 @@
 }
 .char-outfit:hover { border-color: var(--border-light); }
 .char-outfit.picked { border-color: var(--gold-bright); }
+/* Look weapon: a chip per weapon, the worn one in gold. */
+.char-weapons { flex-direction: row; flex-wrap: wrap; }
+.char-weapon { margin: 0 4px 4px 0; }
+.char-weapon.picked { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
 .char-buttons { margin-top: 4px; }
 .char-buttons .btn { margin: 0 8px 0 0; }
 .portrait .appear-main .char-card { border-width: 0; background-color: rgba(0, 0, 0, 0); }
