@@ -164,10 +164,11 @@ def ui_assets():
     glow.save(os.path.join(d, "glow_ring.png"))
     # glow_soft: the same light, not hollow, for a halo drawn BEHIND something (the scene, the xp bar, the title):
     # what's in front covers its middle, and behind text it shows as a soft light.
-    g = Image.new("L", (96, 96), 0)
-    ImageDraw.Draw(g).rectangle((24, 24, 71, 71), fill=255)
-    g = g.filter(ImageFilter.GaussianBlur(10))
-    glow = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
+    # Wide and gentle (sliced at 48: drawn at least 96px each way, 40px out from what it's behind).
+    g = Image.new("L", (128, 128), 0)
+    ImageDraw.Draw(g).rectangle((40, 40, 87, 87), fill=255)
+    g = g.filter(ImageFilter.GaussianBlur(16))
+    glow = Image.new("RGBA", (128, 128), (255, 255, 255, 0))
     glow.putalpha(g)
     glow.save(os.path.join(d, "glow_soft.png"))
     white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold

@@ -262,7 +262,7 @@
 .tier-halo {
     right: auto; bottom: auto;
     background-image: resource("Art/Ui/glow_soft");
-    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
+    -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 48; -unity-slice-bottom: 48;
 }
 .tier-halo-scene { -unity-background-image-tint-color: var(--tier-gold-halo-soft); }
 .tier-halo-text { -unity-background-image-tint-color: var(--tier-gold-halo-text); }
