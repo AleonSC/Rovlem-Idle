@@ -48,6 +48,12 @@ namespace Rovlem
         public DateTime MarketUtc;
         /// <summary>Offline seconds still owed after the clock went back (see <see cref="OfflineProgress.Claim"/>).</summary>
         public double ClockDebtSeconds;
+        /// <summary>Goes up by one every time the profile is written. A save that finds a higher number on disk was
+        /// overtaken by another copy of the game (a second window) and refuses to overwrite it.</summary>
+        public long SaveSerial;
+        /// <summary>When the player last copied or downloaded this profile as a save code (MinValue: never).
+        /// Drives the backup reminder (<see cref="Save.Backups.ShouldRemind"/>).</summary>
+        public DateTime LastExportUtc;
         public double PlayTimeSeconds;
 
         public readonly Bank Bank = new Bank();

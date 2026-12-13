@@ -37,6 +37,8 @@ namespace Rovlem.Save
             d["marketUtc"] = Time(s.MarketUtc);
             d["clockDebt"] = s.ClockDebtSeconds;
             d["playTimeSeconds"] = s.PlayTimeSeconds;
+            d["saveSerial"] = s.SaveSerial;
+            if (s.LastExportUtc != DateTime.MinValue) d["lastExportUtc"] = Time(s.LastExportUtc);
 
             var bank = new List<object>();
             foreach (var it in s.Bank.Items)
@@ -279,6 +281,10 @@ namespace Rovlem.Save
             var market = Json.GetString(d, "marketUtc");
             s.MarketUtc = market != null ? ParseTime(market) : s.ClockHighUtc;
             s.ClockDebtSeconds = Math.Max(0, Json.GetDouble(d, "clockDebt"));
+            // Additive: older saves start at serial 0 and have never been exported.
+            s.SaveSerial = Math.Max(0, Json.GetLong(d, "saveSerial"));
+            var exported = Json.GetString(d, "lastExportUtc");
+            s.LastExportUtc = exported != null ? ParseTime(exported) : DateTime.MinValue;
 
             var bank = Json.GetArray(d, "bank");
             if (bank != null)
@@ -657,6 +663,27 @@ namespace Rovlem.Save
                 Minutes = Json.GetInt(o, "minutes"), Elapsed = Json.GetDouble(o, "elapsed"),
                 Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
             };
+        }
+
+        /// <summary>The save's "version" without reading the rest (0 when unreadable).</summary>
+        public static long PeekVersion(string json) { return PeekLong(json, "version"); }
+
+        /// <summary>The save's "saveSerial" without parsing the whole file (0 when missing or unreadable).</summary>
+        public static long PeekSerial(string json) { return PeekLong(json, "saveSerial"); }
+
+        /// <summary>A top-level whole number found by text search: cheap enough to run before every save. Keys are
+        /// unique words in a save (no item, skill or stat id is "version" or "saveSerial").</summary>
+        static long PeekLong(string json, string key)
+        {
+            if (json == null) return 0;
+            int i = json.IndexOf("\"" + key + "\"", StringComparison.Ordinal);
+            if (i < 0) return 0;
+            i += key.Length + 2;
+            while (i < json.Length && (json[i] == ' ' || json[i] == ':' || json[i] == '\n' || json[i] == '\r' || json[i] == '\t')) i++;
+            long v = 0;
+            int start = i;
+            while (i < json.Length && json[i] >= '0' && json[i] <= '9' && i - start < 18) v = v * 10 + (json[i++] - '0');
+            return v;
         }
 
         static string Time(DateTime t) { return t.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture); }

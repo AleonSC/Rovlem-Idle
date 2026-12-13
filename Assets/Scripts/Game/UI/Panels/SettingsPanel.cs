@@ -22,7 +22,10 @@ namespace Rovlem.Unity.UI
         /// <summary>A code taken by Paste. Long codes don't fit a text box, so the box only shows a preview of it.</summary>
         string pastedCode, pastedPreview;
         Action refreshAll = () => { };
-        readonly Label errorSummary, errorMeta;
+        readonly Label errorSummary, errorMeta, restoreMeta;
+        readonly VisualElement restoreList;
+        /// <summary>The backup whose Restore was pressed once (a second press restores).</summary>
+        string confirmRestore;
         readonly VisualElement errorList;
         int errorVersion = -1;
         const int ErrorRowsShown = 5;
@@ -77,7 +80,13 @@ namespace Rovlem.Unity.UI
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
 
             var data = Section(scroll, "Data");
+            Link(data, "Save to a file", "backups folder", Download);
             Link(data, "Copy save code", "", Export);
+
+            var restore = Fold(data, "Restore a backup", "", out restoreMeta);
+            restore.Add(Ui.Text("Automatic copies of this profile: the last few hours, one a day for a week, and the save before each update or restore. Restoring keeps what you have now as a backup too.", "set-hint-text"));
+            restoreList = Ui.Div("restore-list");
+            restore.Add(restoreList);
 
             var import = Fold(data, "Import a save", "adds a profile");
             import.Add(Ui.Text("Paste a save code. It's added as a new profile: it never overwrites one.", "set-hint-text"));
@@ -108,7 +117,7 @@ namespace Rovlem.Unity.UI
             foreach (var c in cards) if (c.childCount > 0) c[0].AddToClassList("set-first"); // no line above the first row
         }
 
-        public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; Refresh(); }
+        public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; confirmRestore = null; BuildRestoreList(); Refresh(); }
 
         public override void Refresh()
         {
@@ -286,19 +295,74 @@ namespace Rovlem.Unity.UI
 
         void Export()
         {
-            if (runner.Game == null) return;
-            runner.Save();
-            GUIUtility.systemCopyBuffer = ProfileManager.Export(runner.Game.State);
-            toasts.Show("Save code copied to the clipboard", "toast-info");
+            var code = runner.ExportCode();
+            if (code == null) return;
+            SaveFiles.CopyText(code);
+            toasts.Show("Save code copied. Paste it somewhere safe (a note, an email to yourself).", "toast-info");
         }
 
-        void Paste()
+        void Download()
         {
-            pastedCode = (GUIUtility.systemCopyBuffer ?? "").Trim();
+            var code = runner.ExportCode();
+            if (code == null) return;
+            try
+            {
+                var path = SaveFiles.Write(runner.ExportFileName(), code);
+                toasts.Show("Save file written to " + path + ". Copy it somewhere safe.", "toast-info", null, null, 10f);
+            }
+            catch (Exception e) { toasts.Show("Couldn't write the save file: " + e.Message, "toast-danger"); }
+        }
+
+        void Paste() { SetPasted(SaveFiles.ReadClipboard()); }
+
+        void SetPasted(string text)
+        {
+            pastedCode = (text ?? "").Trim();
             pastedPreview = pastedCode.Length <= 40 ? pastedCode
                 : pastedCode.Substring(0, 24) + "… (" + Format.Whole(pastedCode.Length) + " characters)";
             importField.value = pastedPreview;
             Ui.SetText(importMsg, "");
+        }
+
+        void BuildRestoreList()
+        {
+            restoreList.Clear();
+            if (runner.Game == null) return;
+            var now = DateTime.UtcNow;
+            var snaps = runner.Profiles.Snapshots(runner.Game.State.ProfileId);
+            Ui.SetText(restoreMeta, snaps.Count == 0 ? "none yet" : Format.Whole(snaps.Count));
+            if (snaps.Count == 0) { restoreList.Add(Ui.Text("The first one is made a moment after you play.", "small", "dim")); return; }
+            foreach (var snap in snaps)
+            {
+                var st = runner.Profiles.PeekSnapshot(snap);
+                var row = Ui.Div("row", "restore-row");
+                string tag = snap.Tag == ProfileManager.SnapUpdate ? " · before an update" : snap.Tag == ProfileManager.SnapRestore ? " · before a restore" : "";
+                string when = snap.TimeUtc.ToLocalTime().ToString("MMM d, HH:mm") + " (" + Format.Ago(snap.TimeUtc, now) + ")" + tag;
+                string what = st == null ? "Can't be read" : "Total level " + Format.Whole(st.TotalLevel(runner.Content)) + " · " + Format.Duration(st.PlayTimeSeconds) + " played";
+                var text = Ui.Div("restore-text");
+                text.Add(Ui.Text(when, "small"));
+                text.Add(Ui.Text(what, "small", "dim"));
+                row.Add(text);
+                if (st != null)
+                {
+                    var key = snap.Key;
+                    bool confirming = confirmRestore == key;
+                    row.Add(Ui.Btn(confirming ? "Sure?" : "Restore", () => Restore(key), confirming ? "btn-danger" : "btn-secondary", "btn-small"));
+                }
+                restoreList.Add(row);
+            }
+        }
+
+        void Restore(string key)
+        {
+            if (confirmRestore != key) { confirmRestore = key; BuildRestoreList(); return; }
+            confirmRestore = null;
+            try
+            {
+                runner.RestoreSnapshot(key);
+                toasts.Show("Backup restored. What you had before is kept as a backup too.", "toast-info");
+            }
+            catch (InvalidOperationException e) { toasts.Show(e.Message, "toast-danger"); }
         }
 
         void Import()
@@ -307,7 +371,7 @@ namespace Rovlem.Unity.UI
             string code = pastedCode != null && importField.value == pastedPreview ? pastedCode : importField.value;
             try
             {
-                var state = runner.Profiles.Import(code);
+                var state = runner.ImportCode(code);
                 importField.value = "";
                 pastedCode = pastedPreview = null;
                 Ui.SetText(importMsg, "Imported as \"" + state.ProfileName + "\". Opening it...");

@@ -15,17 +15,20 @@ static partial class Tests
         double grow = g.ActionSeconds(potato);
         Check(g.PlotCount == 5 && g.PlotUnlocked(0) && !g.PlotUnlocked(1), "five plots, the first one open");
         Check(g.PlotEmpty(0) && g.PlotCrop(0) == null, "it starts empty");
+        foreach (var n in content.Skill("farming").Nodes)
+            if (n.Plot) Check(n.LevelRequired >= Ranks.PractitionerLevel, n.Name + " needs the Farmer rank, so its level is at least " + Ranks.PractitionerLevel + ": " + n.LevelRequired);
         string why;
         g.State.Ranks["farming"] = Ranks.Apprentice; // NewGame starts every skill at its top rank
         g.DevGive("potato_seed", 2);
         Check(!g.Plant(0, potato.Id, out why) && why == "Requires Farmer rank", "a farmhand has no field: " + why);
         Check(g.CanStartSkill("farming", "pick_potatoes") == null, "a farmhand picks crops instead");
         g.State.Ranks["farming"] = Ranks.Practitioner;
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(Ranks.PractitionerLevel); // the field's crops start at the Farmer rank
         g.State.Bank.TryRemove("potato_seed", 2);
         Check(!g.Plant(0, potato.Id, out why) && why.Contains("Potato Seed"), "no seed, no planting: " + why);
         g.DevGive("potato_seed", 2);
         g.DevGive("onion_seed", 1);
-        Check(!g.Plant(0, onion.Id, out why) && why.Contains("level 8"), "your Farming level decides which seeds you can plant: " + why);
+        Check(!g.Plant(0, onion.Id, out why) && why.Contains("level " + onion.LevelRequired), "your Farming level decides which seeds you can plant: " + why);
         Check(!g.Plant(1, potato.Id, out why), "not in a locked plot");
         Check(g.Plant(0, potato.Id, out why) && g.State.Bank.Count("potato_seed") == 1, "plant: one seed: " + why);
         Check(!g.Plant(0, potato.Id, out why), "can't plant twice: " + why);
@@ -50,9 +53,11 @@ static partial class Tests
 
         // Unlocking: in order, at a level, for coins; the last two need a Farm Owner.
         Check(g.CanUnlockPlot(2) != null, "plots open in order");
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(39);
         Check(g.CanUnlockPlot(1).Contains("level 40"), "the second plot needs Farming 40: " + g.CanUnlockPlot(1));
         g.State.Skill("farming").Xp = XpTable.XpForLevel(40);
-        Check(g.CanUnlockPlot(1).Contains("coins"), "the second plot costs coins: " + g.CanUnlockPlot(1));
+        g.State.Bank.TryRemove("coins", g.State.Bank.Count("coins")); // level rewards paid out on the way
+        Check(g.CanUnlockPlot(1) != null && g.CanUnlockPlot(1).Contains("coins"), "the second plot costs coins: " + g.CanUnlockPlot(1));
         g.DevGive("coins", 1000000);
         Check(g.UnlockPlot(1, out why) && g.PlotUnlocked(1) && g.State.Bank.Count("coins") == 1000000 - GameRules.FarmPlotCosts[1], "unlock the second: " + why);
         Check(g.CanUnlockPlot(2).Contains("level 50"), "the third needs Farming 50: " + g.CanUnlockPlot(2));
@@ -77,6 +82,7 @@ static partial class Tests
     {
         var g = NewGame();
         var potato = content.Node("farming", "potato_patch");
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(Ranks.PractitionerLevel);
         g.DevGive("potato_seed", 10);
         string why;
         g.Plant(0, potato.Id, out why);
@@ -136,6 +142,7 @@ static partial class Tests
         var f = NewGame();
         f.State.Ranks["farming"] = 2;
         f.State.Upgrades["farming_worker2"] = 1;
+        f.State.Skill("farming").Xp = XpTable.XpForLevel(Ranks.MasterLevel);
         Check(f.FarmhandAt(0) == 0, "the farmhand works the only plot");
         f.DevGive("potato_seed", 4);
         string why;

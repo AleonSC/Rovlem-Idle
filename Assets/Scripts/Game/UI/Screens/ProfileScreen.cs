@@ -105,7 +105,7 @@ namespace Rovlem.Unity.UI
             var id = confirmDeleteId;
             held = -1f;
             confirmDeleteId = null;
-            runner.DeleteProfile(id);
+            Try(() => runner.DeleteProfile(id));
             Rebuild();
         }
 

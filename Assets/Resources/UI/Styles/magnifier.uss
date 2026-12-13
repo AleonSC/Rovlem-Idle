@@ -1,0 +1,45 @@
+/* Magnifier (phones; Fx/Magnifier.cs). Its own panel over the game: the game's picture full screen, then the box.
+   Only the bar's buttons and the resize corner take taps; the view passes them to what it shows. */
+.top-magnifier { margin-left: 6px; }
+.portrait .top-magnifier { display: none; } /* portrait: the More sheet's tile */
+
+.magnifier-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.magnifier-screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.magnifier-outline {
+    position: absolute; border-width: 2px; border-radius: 4px; border-color: var(--gold-bright);
+    background-color: var(--hero-glow);
+}
+.magnifier-box { position: absolute; }
+.magnifier-bar {
+    height: 44px; flex-direction: row; align-items: center; padding: 4px;
+    background-color: var(--panel); border-color: var(--gold);
+    border-left-width: 2px; border-right-width: 2px; border-top-width: 2px;
+    border-top-left-radius: 12px; border-top-right-radius: 12px;
+}
+.magnifier-grip {
+    flex-grow: 1; height: 34px; border-radius: 8px; background-color: var(--well);
+    flex-direction: row; align-items: center; justify-content: center;
+}
+.magnifier-dot { width: 6px; height: 6px; margin: 0 4px; border-radius: 3px; background-color: var(--gold-dark); }
+.magnifier-dragging .magnifier-grip { background-color: var(--panel-3); }
+.magnifier-dragging .magnifier-dot { background-color: var(--gold); }
+.magnifier-btn {
+    width: 36px; height: 34px; margin: 0 0 0 6px; padding: 0;
+    font-size: 22px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--text);
+}
+.magnifier-zoom { min-width: 44px; -unity-text-align: middle-center; font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); }
+.magnifier-close { width: 36px; height: 34px; margin: 0 0 0 6px; background-color: var(--danger-bg); border-color: var(--danger); }
+.magnifier-close .btn-close-icon { -unity-background-image-tint-color: var(--danger-text); }
+.magnifier-view {
+    overflow: hidden; background-color: var(--bg);
+    border-width: 2px; border-color: var(--gold);
+    border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
+}
+.magnifier-zoomed { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.magnifier-resize {
+    position: absolute; right: 0; bottom: 0; width: 36px; height: 36px;
+    background-color: var(--gold); border-top-left-radius: 10px; border-bottom-right-radius: 10px;
+    align-items: center; justify-content: center;
+}
+.magnifier-resize-line { position: absolute; width: 3px; height: 20px; border-radius: 1px; background-color: var(--on-gold); rotate: 45deg; }
+.magnifier-resize-line.short { height: 10px; left: 22px; top: 20px; }

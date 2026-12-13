@@ -15,6 +15,7 @@ namespace Rovlem.Unity
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
         static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
         static float gainTrayX, gainTrayY;
+        static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
         static int gainPopupCorner;
 
@@ -45,6 +46,14 @@ namespace Rovlem.Unity
         /// <summary>Where the floating Gains tray sits, 0..1 of the free room across and down (so it stays on screen).</summary>
         public static float GainTrayX { get { return gainTrayX; } set { gainTrayX = Mathf.Clamp01(value); SetF("gainTrayX", gainTrayX); } }
         public static float GainTrayY { get { return gainTrayY; } set { gainTrayY = Mathf.Clamp01(value); SetF("gainTrayY", gainTrayY); } }
+        /// <summary>The magnifier box (phones): where it sits, 0..1 of the free room across and down, and its size as a
+        /// share of the screen (0 = the default size).</summary>
+        public static float MagnifierX { get { return magnifierX; } set { magnifierX = Mathf.Clamp01(value); SetF("magnifierX", magnifierX); } }
+        public static float MagnifierY { get { return magnifierY; } set { magnifierY = Mathf.Clamp01(value); SetF("magnifierY", magnifierY); } }
+        public static float MagnifierW { get { return magnifierW; } set { magnifierW = Mathf.Clamp01(value); SetF("magnifierW", magnifierW); } }
+        public static float MagnifierH { get { return magnifierH; } set { magnifierH = Mathf.Clamp01(value); SetF("magnifierH", magnifierH); } }
+        /// <summary>The magnifier's zoom step, 0..1 from the lowest to the highest.</summary>
+        public static float MagnifierZoom { get { return magnifierZoom; } set { magnifierZoom = Mathf.Clamp01(value); SetF("magnifierZoom", magnifierZoom); } }
         /// <summary>Phones only: keep the game in portrait (on by default).</summary>
         public static bool LockPortrait { get { return lockPortrait; } set { lockPortrait = value; Set("lockPortrait", value); } }
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
@@ -86,7 +95,7 @@ namespace Rovlem.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -107,6 +116,11 @@ namespace Rovlem.Unity
             gainTrayDocked = Get("gainTrayDocked", true);
             gainTrayMin = Get("gainTrayMin", false);
             gainTrayX = GetF("gainTrayX", 0.2f);
+            magnifierX = GetF("magnifierX", 0.5f);
+            magnifierY = GetF("magnifierY", 0.3f);
+            magnifierW = GetF("magnifierW", 0f);
+            magnifierH = GetF("magnifierH", 0f);
+            magnifierZoom = GetF("magnifierZoom", 1f / 3f);
             gainTrayY = GetF("gainTrayY", 1f);
             muted = Get("muted", false);
             lockPortrait = Get("lockPortrait", true);

@@ -112,7 +112,43 @@ namespace Rovlem.Unity
             if (Game != null && Game.State.ProfileId == profileId) { Game = null; PendingOfflineReport = null; GameUnloaded?.Invoke(); }
             Profiles.Delete(profileId);
             Settings.ForgetProfile(profileId);
-            WebSaveSync.Flush();
+        }
+
+        /// <summary>Adds a save code (or raw save file) as a new profile; see <see cref="ProfileManager.Import"/>.</summary>
+        public Rovlem.GameState ImportCode(string code) { return Profiles.Import(code); }
+
+        /// <summary>The open profile as a save code, after saving it; records the export for the backup reminder.</summary>
+        public string ExportCode()
+        {
+            if (Game == null) return null;
+            Game.State.LastExportUtc = clock.UtcNow;
+            Save();
+            return ProfileManager.Export(Game.State);
+        }
+
+        /// <summary>A file name for a downloaded save: "Lemrov-Name-2026-12-13.txt".</summary>
+        public string ExportFileName()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in Game != null ? Game.State.ProfileName : "Player")
+                if (char.IsLetterOrDigit(c) && c < 128) sb.Append(c);
+            return "Lemrov-" + (sb.Length > 0 ? sb.ToString() : "Player") + "-" + clock.UtcNow.ToLocalTime().ToString("yyyy-MM-dd-HHmm") + ".txt";
+        }
+
+        /// <summary>
+        /// Puts an automatic backup of the open profile back and reopens it. The progress being replaced is kept as
+        /// a "before restore" backup, so this can be undone the same way.
+        /// </summary>
+        public void RestoreSnapshot(string snapKey)
+        {
+            if (Game == null) return;
+            var id = Game.State.ProfileId;
+            Save();
+            Game = null;
+            PendingOfflineReport = null;
+            GameUnloaded?.Invoke();
+            try { Profiles.Restore(id, snapKey); }
+            finally { LoadProfile(id); }
         }
 
         /// <summary>Why the last save failed (disk full, file locked), or null when it worked.</summary>
@@ -131,7 +167,6 @@ namespace Rovlem.Unity
             try
             {
                 Profiles.Save(Game.State, tickedFromUtc.AddSeconds(tickedSince));
-                WebSaveSync.Flush();
                 // A NaN or infinity was saved as 0: a rules bug. Say so once, loudly, rather than lose it quietly.
                 if (Profiles.LastSaveNonFinite.Count > 0 && !reportedNonFinite)
                 {

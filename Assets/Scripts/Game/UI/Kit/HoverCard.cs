@@ -78,6 +78,10 @@ namespace Rovlem.Unity.UI
         static int swallowPointer;
         static float swallowSince;
         static float swallowClickAt = -10f;
+        // Fast tapping on phones can lose a finger's release event, which would leave a hold (or the touch card) running
+        // until it opened the wiki. When no finger has been down for a moment, the press is treated as over.
+        const float LostReleaseGrace = 0.1f;
+        static float noTouchSince = -1f;
 
         /// <summary>Create the card on top of everything (called once by UiRoot). <paramref name="root"/> is the
         /// themed ".app" element, so the card follows the equipped colour theme.</summary>
@@ -116,6 +120,8 @@ namespace Rovlem.Unity.UI
                 swallowClickAt = -10f;
                 ev.StopImmediatePropagation();
             }, TrickleDown.TrickleDown);
+            // A new finger cancels a hold by another one (fast multi-finger tapping is tapping, not holding).
+            root.RegisterCallback<PointerDownEvent>(ev => { if (holdTarget != null && ev.pointerId != holdPointer) CancelHold(); }, TrickleDown.TrickleDown);
             // The finger can end anywhere (on the card, which takes no pointer events), so the release is watched on the root.
             root.RegisterCallback<PointerUpEvent>(OnRelease, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerCancelEvent>(ev => { swallowRelease = false; if (touchPress) Hide(); }, TrickleDown.TrickleDown);
@@ -274,6 +280,18 @@ namespace Rovlem.Unity.UI
             if (holdBar != null) Ui.Show(holdBar, false);
         }
 
+        /// <summary>A touch hold or touch card with no finger on the screen lost its release: end it quietly.</summary>
+        static void CheckLostRelease()
+        {
+            bool touchActive = (holdTarget != null && holdTouch) || touchPress;
+            if (!touchActive || Input.touchCount > 0) { noTouchSince = -1f; return; }
+            if (noTouchSince < 0) { noTouchSince = Time.unscaledTime; return; }
+            if (Time.unscaledTime - noTouchSince < LostReleaseGrace) return; // the real release may still be on its way
+            noTouchSince = -1f;
+            CancelHold();
+            if (touchPress) { touchPress = false; Hide(); } // no swallowed click: the next tap must work
+        }
+
         static void TickHold()
         {
             if (holdTarget == null) return;
@@ -320,6 +338,7 @@ namespace Rovlem.Unity.UI
         public static void Tick()
         {
             if (card == null) return;
+            CheckLostRelease();
             TickHold();
             if (target == null) return;
             if ((game == null && hintSource == null) || target.panel == null) { Hide(); return; }

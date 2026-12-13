@@ -45,6 +45,12 @@ static partial class Tests
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
         Run("Profiles: newer save is never replaced by its backup", NewerSaveKept);
+        Run("Profiles: snapshots kept hourly and daily, pruned, removed with the profile", SnapshotsKeptAndPruned);
+        Run("Profiles: snapshots rescue a ruined save and restores can be undone", SnapshotRescuesAndRestores);
+        Run("Profiles: old-version saves are snapshotted before migrating", SnapshotBeforeUpdate);
+        Run("Profiles: a stale second window can't overwrite newer progress", SaveConflictRefused);
+        Run("Profiles: backup reminder", BackupReminder);
+        Run("Profiles: raw save files import", ImportRawSaveFile);
         Run("Daily: removed content still describes", DailyRemovedContent);
         Run("Offline: checks and samples see the last chunk", OfflineLastChunk);
         Run("Offline: simulated clock for dates and the daily reset", OfflineClock);
