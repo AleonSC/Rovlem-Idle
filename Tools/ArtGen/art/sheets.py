@@ -310,8 +310,8 @@ def ui_assets():
             if ch != ".":
                 book.putpixel((x, y), {"P": hexc("#f3e6c4"), "L": hexc("#8a6a2c"), "G": hexc("#b8873a"), "Y": hexc("#f3cd75")}[ch])
     book.save(os.path.join(d, "icon_about.png"))
-    # 24x13 wooden plank with four nails (profile screen: the adventurer's name), 9-sliced (4/4/4/3) at 4x. Grain runs
-    # along the plank, so the stretched middle keeps the look.
+    # 24x13 wooden plank with four nails (profile screen and away report: the adventurer's name), 9-sliced (4/4/4/3)
+    # at 4x (2x on the adventurer rows). Grain runs along the plank, so the stretched middle keeps the look.
     plank = Image.new("RGBA", (24, 13))
     edge, hi, shade = hexc("#24140a"), hexc("#a06a3c"), hexc("#4a2c15")
     grain = [hexc("#7a4d27"), hexc("#6e4421"), hexc("#835430"), hexc("#6a4120")]
@@ -324,7 +324,7 @@ def ui_assets():
             elif y == 11:
                 c = shade
             else:
-                c = grain[(y + (x // 7)) % 4]
+                c = grain[y % 4]  # rows only: the 9-slice stretches the middle sideways, so no seams
             plank.putpixel((x, y), c)
     for x, y in ((2, 2), (21, 2), (2, 9), (21, 9)):
         plank.putpixel((x, y), hexc("#c9b79a"))
