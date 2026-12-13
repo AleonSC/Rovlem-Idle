@@ -25,7 +25,7 @@ import sys
 from PIL import Image, ImageDraw
 
 import artgen
-from art import mine_walls
+from art import mine_walls, wardrobe
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
 F = 48  # frame size
@@ -864,18 +864,25 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
 
     def draw(c):
         c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
-        c.rect(0.22, 0.80, 0.29, 0.94, hexc("#4a3423"))  # legs
-        c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#4a3423"), 0.8))
-        c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)  # tunic
-        c.poly([(0.32, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b), (0.32, 0.82 + b)], shade(cloth, 0.75))
-        c.rect(0.18, 0.70 + b, 0.44, 0.74 + b, hexc("#5a3b1f"))  # belt
-        c.circle(0.31, 0.46 + b, 0.10, skin)  # head
-        if look["helmet"]:
-            c.poly([(0.20, 0.46 + b), (0.22, 0.36 + b), (0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b)], hat)  # helmet
-            c.poly([(0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b), (0.34, 0.44 + b)], shade(hat, 0.75))
+        if who == "player":  # the picked outfit's shape (art/wardrobe.py)
+            wardrobe.side_legs(c, hexc("#4a3423"), b)
+            wardrobe.side_body(c, cloth, b)
+            dressed = wardrobe.side_head(c, skin, hat, cloth, b)
         else:
-            c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
-            c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
+            c.rect(0.22, 0.80, 0.29, 0.94, hexc("#4a3423"))  # legs
+            c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#4a3423"), 0.8))
+            c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)  # tunic
+            c.poly([(0.32, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b), (0.32, 0.82 + b)], shade(cloth, 0.75))
+            c.rect(0.18, 0.70 + b, 0.44, 0.74 + b, hexc("#5a3b1f"))  # belt
+            dressed = False
+        if not dressed:  # else the outfit drew the head and its headgear
+            c.circle(0.31, 0.46 + b, 0.10, skin)  # head
+            if look["helmet"]:
+                c.poly([(0.20, 0.46 + b), (0.22, 0.36 + b), (0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b)], hat)  # helmet
+                c.poly([(0.31, 0.32 + b), (0.40, 0.36 + b), (0.42, 0.44 + b), (0.34, 0.44 + b)], shade(hat, 0.75))
+            else:
+                c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
+                c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
         c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
         # Arm + tool swing around the shoulder.
         sx, sy = 0.36, 0.60 + b
@@ -1042,11 +1049,14 @@ def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0,
         line([(x0 + 1, 28), (x0 + 11, 28)], hexc("#5a3b1f"), 2)  # belt
         circle(x0 + 3, 29, 1.4, steel)  # compass
         hx, hy = x0 + 6 + lean * 0.3, 15
-        circle(hx, hy, 5, skin)
-        if look["helmet"]:
+        if who == "player" and wardrobe.steer_head(circle, poly, line, hx, hy, skin, hat, cloth):
+            pass
+        elif look["helmet"]:
+            circle(hx, hy, 5, skin)
             poly([(hx - 5, hy), (hx - 4, hy - 4), (hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1)], hat)
             poly([(hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1), (hx + 2, hy - 1)], shade(hat, 0.75))
         else:  # cap with a brim
+            circle(hx, hy, 5, skin)
             poly([(hx - 5, hy - 1), (hx - 4, hy - 4), (hx, hy - 6), (hx + 4, hy - 4), (hx + 5, hy - 1)], hat)
             line([(hx - 5, hy - 1), (hx + 7, hy - 1)], shade(hat, 0.75), 1.4)
         circle(hx + 3, hy + 1, 0.7, (20, 14, 10, 255))
@@ -1507,6 +1517,48 @@ def player_hurt_clip():
         f.alpha_composite(f0, (dx, 0))
         out.append(f.rotate(ang, resample=Image.NEAREST, center=(17 + dx, 45)))
     return out
+
+
+def player_strips():
+    """Every clip that shows the player (name -> frames): the work verbs per tool metal, the fights and the hurt."""
+    seen = set()
+    for skill, nodes in SCENE_NODES.items():
+        for verb in [SKILL_VERB[skill]] + sorted(set(NODE_VERBS[x] for x in nodes if x in NODE_VERBS)):
+            for metal in AXE_METALS:
+                for name, frames in player_clips("player", metal, verb).items():
+                    full = worker_clip_name("player", name, metal)
+                    if full not in seen:
+                        seen.add(full)
+                        yield full, frames
+    for style in FIGHT_STYLES:
+        for metal in (SWORD_METALS if style == "melee" else (None,)):
+            for name, frames in fighter_clips(style, metal).items():
+                yield fight_clip_name(name, metal), frames
+    yield "player_hurt", player_hurt_clip()
+
+
+OUTFITS = os.path.join(artgen.ART, "Outfits")
+
+
+def build_outfits():
+    """Each outfit but the default redraws the player's clips and portrait into Art/Outfits/<id>/ (art/wardrobe.py)."""
+    import shutil
+    if os.path.isdir(OUTFITS):
+        shutil.rmtree(OUTFITS)
+    n = 0
+    try:
+        for oid in wardrobe.IDS[1:]:
+            wardrobe.CURRENT[0] = oid
+            anim_dir, char_dir = os.path.join(OUTFITS, oid, "Anim"), os.path.join(OUTFITS, oid, "Characters")
+            os.makedirs(anim_dir)
+            os.makedirs(char_dir)
+            for name, frames in player_strips():
+                strip(frames).save(os.path.join(anim_dir, name + ".png"))
+                n += 1
+            render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, "player.png"))
+    finally:
+        wardrobe.CURRENT[0] = wardrobe.IDS[0]
+    return n
 
 
 def build_combat():
@@ -2251,6 +2303,7 @@ def build():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
     n += build_combat()
+    n += build_outfits()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))
     print("built %d animation strips + %d backgrounds + %d area backdrops" % (n, len(BACKGROUNDS), len(AREA_BACKGROUNDS)))

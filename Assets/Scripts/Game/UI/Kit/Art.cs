@@ -28,7 +28,7 @@ namespace Lemrov.Unity.UI
             if (byId.TryGetValue(id, out tex)) return tex;
             tex = Resources.Load<Texture2D>("Art/" + folder + "/" + id);
             if (tex != null) tex.filterMode = FilterMode.Point; // in case the importer rule didn't run
-            if (tex != null && PlayerLook.IsPlayerArt(folder, id)) tex = PlayerLook.Dress(tex); // the character customizer's colours
+            if (tex != null && PlayerLook.IsPlayerArt(folder, id)) tex = PlayerLook.Dress(tex, folder, id); // the character customizer's outfit and colours
             byId[id] = tex;
             return tex;
         }

@@ -6,8 +6,8 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Appearance, compact: the character customizer (a colour per <see cref="LookPart"/>, free; <see cref="PlayerLook"/>
-    /// recolours the sprites) in a side column, and the interface cosmetics on the right: a tab per slot, a grid of
+    /// Appearance, compact: the character customizer (a colour per <see cref="LookPart"/> and an <see cref="Outfit"/>
+    /// shape, free; <see cref="PlayerLook"/> dresses and recolours the sprites) in a side column, and the interface cosmetics on the right: a tab per slot, a grid of
     /// small tiles (live preview, name, Equipped / Owned / price) and one detail bar with Buy / Equip for the picked tile.
     /// The Theme slot's tab is "Colours" instead: a free colour wheel per <see cref="ThemePart"/>, presets and Default
     /// (<see cref="Game.SetThemeColor"/>; <see cref="Skin"/> puts the picks on the app, so the whole UI previews live).
@@ -37,6 +37,7 @@ namespace Lemrov.Unity.UI
         readonly AnimSprite sidePreview;
         readonly Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>> swatches = new Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>>();
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
+        readonly Dictionary<LookPart, VisualElement> partRows = new Dictionary<LookPart, VisualElement>();
         readonly List<KeyValuePair<Outfit, VisualElement>> outfitTiles = new List<KeyValuePair<Outfit, VisualElement>>();
         Label outfitName;
         static readonly System.Random dice = new System.Random();
@@ -156,6 +157,7 @@ namespace Lemrov.Unity.UI
             foreach (var part in CharacterLooks.Parts)
             {
                 var row = Ui.Div("char-row");
+                partRows[part] = row;
                 var label = Ui.Div("char-label");
                 label.Add(Ui.Text(CharacterLooks.PartName(part).ToUpperInvariant(), "char-part"));
                 var name = Ui.Text("", "char-picked");
@@ -188,7 +190,7 @@ namespace Lemrov.Unity.UI
             return card;
         }
 
-        /// <summary>One tile per outfit: its clothing colours as stripes (helm, tunic, trousers) and its name. Click to wear.</summary>
+        /// <summary>One tile per outfit shape: the portrait wearing it in your colours. Click to wear.</summary>
         VisualElement OutfitRow()
         {
             var row = Ui.Div("char-row", "char-outfits-row");
@@ -201,14 +203,9 @@ namespace Lemrov.Unity.UI
             foreach (var o in CharacterLooks.Outfits)
             {
                 var tile = Ui.Div("char-outfit");
-                foreach (var part in new[] { LookPart.Helm, LookPart.Tunic, LookPart.Trousers })
-                {
-                    var stripe = Ui.Div("char-outfit-stripe", "char-outfit-" + part.ToString().ToLowerInvariant());
-                    stripe.style.backgroundColor = PlayerLook.ColorOf(CharacterLooks.Find(part, o.Of(part))); // data, not look
-                    tile.Add(stripe);
-                }
+                tile.Add(Art.Sprite(PlayerLook.Preview(o), Art.Px2, o.Name, "char-outfit-art"));
                 var opt = o;
-                tile.RegisterCallback<ClickEvent>(e => { if (!side.Dragged) game.WearOutfit(opt); });
+                tile.RegisterCallback<ClickEvent>(e => { if (!side.Dragged) game.SetOutfit(opt.Id); });
                 HoverCard.Hint(tile, o.Name);
                 tiles.Add(tile);
                 outfitTiles.Add(new KeyValuePair<Outfit, VisualElement>(o, tile));
@@ -219,6 +216,7 @@ namespace Lemrov.Unity.UI
 
         void Randomize()
         {
+            game.SetOutfit(CharacterLooks.Outfits[dice.Next(CharacterLooks.Outfits.Length)].Id);
             foreach (var part in CharacterLooks.Parts)
             {
                 var options = CharacterLooks.Options(part);
@@ -235,9 +233,10 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(pickedNames[kv.Key], look.Name);
                 foreach (var chip in kv.Value) chip.Value.EnableInClassList("picked", chip.Key == look);
             }
-            var outfit = game.CurrentOutfit();
-            Ui.SetText(outfitName, outfit != null ? outfit.Name : "Custom");
+            var outfit = game.OutfitOf();
+            Ui.SetText(outfitName, outfit.Name);
             foreach (var t in outfitTiles) t.Value.EnableInClassList("picked", t.Key == outfit);
+            foreach (var kv in partRows) Ui.Show(kv.Value, outfit.Uses(kv.Key)); // a hood hides the helm
         }
 
         // ---------------- Colours ----------------

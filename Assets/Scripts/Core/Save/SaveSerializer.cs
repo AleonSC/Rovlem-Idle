@@ -167,6 +167,7 @@ namespace Lemrov.Save
             var look = new Dictionary<string, object>();
             foreach (var kv in s.Look.Picked) look[kv.Key.ToString()] = kv.Value;
             if (look.Count > 0) d["look"] = look;
+            if (s.Look.Outfit != null) d["outfit"] = s.Look.Outfit; // additive: none = the default outfit
 
             d["combat"] = new Dictionary<string, object>
             {
@@ -391,6 +392,7 @@ namespace Lemrov.Save
                     if (kv.Value is string && Enum.TryParse(kv.Key, out part) && Enum.IsDefined(typeof(LookPart), part))
                         s.Look.Picked[part] = (string)kv.Value;
                 }
+            s.Look.Outfit = Json.GetString(d, "outfit"); // an unknown id reads as the default (Game.OutfitOf)
 
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);

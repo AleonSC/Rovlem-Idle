@@ -18,24 +18,18 @@ namespace Lemrov
         public LookOption(string id, string name, string hex) { Id = id; Name = name; Hex = hex; }
     }
 
-    /// <summary>A named set of clothing colours picked in one click (Appearance → Outfits). Skin is never part of one.</summary>
+    /// <summary>
+    /// An outfit shape the character wears (Appearance → Outfit): its own art, drawn by Tools/ArtGen art/wardrobe.py
+    /// into Art/Outfits/&lt;id&gt;/ (the default is the art in Art/Anim and Art/Characters). The part colours still apply
+    /// to it; <see cref="Uses"/> says which parts it shows (a hood hides the helm).
+    /// </summary>
     public sealed class Outfit
     {
-        public readonly string Id, Name, Tunic, Helm, Trousers;
-        public Outfit(string id, string name, string tunic, string helm, string trousers)
-        { Id = id; Name = name; Tunic = tunic; Helm = helm; Trousers = trousers; }
+        public readonly string Id, Name;
+        readonly LookPart[] parts;
+        public Outfit(string id, string name, params LookPart[] parts) { Id = id; Name = name; this.parts = parts; }
 
-        /// <summary>The option id this outfit wears on a part, or null for parts it leaves alone (Skin).</summary>
-        public string Of(LookPart part)
-        {
-            switch (part)
-            {
-                case LookPart.Tunic: return Tunic;
-                case LookPart.Helm: return Helm;
-                case LookPart.Trousers: return Trousers;
-                default: return null;
-            }
-        }
+        public bool Uses(LookPart part) { return System.Array.IndexOf(parts, part) >= 0; }
     }
 
     /// <summary>
@@ -96,18 +90,22 @@ namespace Lemrov
             new LookOption("cream", "Cream", "#b0a488"),
         };
 
-        /// <summary>Clothing presets. The first is the default look. Option ids must exist (a core test checks).</summary>
+        /// <summary>Outfit shapes; the first is the default. Same ids and order as ArtGen art/wardrobe.py IDS. Saved: never rename.</summary>
         public static readonly Outfit[] Outfits =
         {
-            new Outfit("adventurer", "Adventurer", "crimson", "steel", "leather"),
-            new Outfit("woodsman", "Woodsman", "forest", "bronze", "moss"),
-            new Outfit("sailor", "Sailor", "navy", "iron", "cream"),
-            new Outfit("royal", "Royal", "plum", "gold", "black"),
-            new Outfit("ranger", "Ranger", "teal", "copper", "tan"),
-            new Outfit("shadow", "Shadow", "charcoal", "blackened", "black"),
-            new Outfit("frost", "Frost", "sky", "starsteel", "grey"),
-            new Outfit("pilgrim", "Pilgrim", "ivory", "duskite", "wine"),
+            new Outfit("adventurer", "Adventurer", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
+            new Outfit("hooded", "Hooded", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            new Outfit("robe", "Robe", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
+            new Outfit("wizard", "Wizard", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
         };
+
+        /// <summary>The outfit with this id, or null.</summary>
+        public static Outfit FindOutfit(string id)
+        {
+            if (id == null) return null;
+            foreach (var o in Outfits) if (o.Id == id) return o;
+            return null;
+        }
 
         public static IList<LookOption> Options(LookPart part)
         {
@@ -142,9 +140,10 @@ namespace Lemrov
         }
     }
 
-    /// <summary>Saved per profile: part -> option id. A missing (or unknown) part means its default.</summary>
+    /// <summary>Saved per profile: part -> option id, and the outfit. A missing (or unknown) one means its default.</summary>
     public sealed class CharacterLook
     {
         public readonly Dictionary<LookPart, string> Picked = new Dictionary<LookPart, string>();
+        public string Outfit;
     }
 }

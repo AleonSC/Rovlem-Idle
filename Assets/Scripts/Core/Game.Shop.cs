@@ -333,33 +333,22 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Wear an outfit's clothing colours (skin is kept). Free.</summary>
-        public void WearOutfit(Outfit outfit)
+        /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
+        public Outfit OutfitOf()
         {
-            foreach (var part in CharacterLooks.Parts)
-            {
-                var id = outfit.Of(part);
-                if (id != null) SetLook(part, id);
-            }
+            return CharacterLooks.FindOutfit(State.Look.Outfit) ?? CharacterLooks.Outfits[0];
         }
 
-        /// <summary>The outfit the character's clothing matches exactly, or null (mixed colours).</summary>
-        public Outfit CurrentOutfit()
+        /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
+        public bool SetOutfit(string id)
         {
-            foreach (var o in CharacterLooks.Outfits)
-            {
-                bool all = true;
-                foreach (var part in CharacterLooks.Parts)
-                {
-                    var id = o.Of(part);
-                    if (id != null && LookOf(part).Id != id) { all = false; break; }
-                }
-                if (all) return o;
-            }
-            return null;
+            var o = CharacterLooks.FindOutfit(id);
+            if (o == null) return false;
+            State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
+            return true;
         }
 
-        /// <summary>Back to the default colours.</summary>
-        public void ResetLook() { State.Look.Picked.Clear(); }
+        /// <summary>Back to the default outfit and colours.</summary>
+        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; }
     }
 }

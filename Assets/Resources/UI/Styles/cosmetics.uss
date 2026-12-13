@@ -424,21 +424,19 @@
 }
 .char-swatch:hover { border-color: var(--border-light); }
 .char-swatch.picked { border-color: var(--gold-bright); }
-/* Outfits: a tile per preset, stripes of its helm / tunic / trousers colours. */
-.char-outfits { flex-direction: row; flex-wrap: wrap; }
+/* Outfits: a tile per shape, the portrait wearing it. */
+/* Four 64 px tiles fill the 300 px column (1 px borders, spread edge to edge). */
+.char-outfits { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .char-outfit {
-    width: 22px; height: 30px; margin: 0 4px 4px 0; border-radius: 5px; overflow: hidden;
-    border-width: 2px; border-color: var(--border-dark);
+    margin-bottom: 6px; border-radius: 6px; background-color: var(--bg);
+    border-width: 1px; border-color: var(--border-dark);
 }
 .char-outfit:hover { border-color: var(--border-light); }
 .char-outfit.picked { border-color: var(--gold-bright); }
-.char-outfit-stripe { flex-grow: 1; }
-.char-outfit-tunic { flex-grow: 1.4; }
 .char-buttons { margin-top: 4px; }
 .char-buttons .btn { margin: 0 8px 0 0; }
 .portrait .appear-main .char-card { border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .portrait .char-swatch { width: 30px; height: 30px; margin: 0 6px 6px 0; }
-.portrait .char-outfit { width: 30px; height: 40px; margin: 0 6px 6px 0; }
 
 /* Colour scheme (AppearancePanel.ColorsCard): a wheel per part (ColorWheel.cs draws the cells; `color` is its marker). */
 .appear-colors { flex-grow: 1; flex-shrink: 1; min-height: 0; }
