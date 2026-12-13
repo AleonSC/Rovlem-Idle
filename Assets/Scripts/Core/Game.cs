@@ -229,7 +229,7 @@ namespace Lemrov
 
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).
-            State.History.Tick(dt, State, Content);
+            State.History.Tick(dt, State, Content, IsSimulating);
             XpRates.Tick(dt);
             sinceAchievementCheck += dt;
             if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); }

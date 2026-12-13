@@ -133,9 +133,12 @@ namespace Lemrov.Save
                 foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
                 samples.Add(row);
             }
+            var offline = new List<object>();
+            foreach (var sp in h.Offline) offline.Add(new List<object> { Math.Round(sp.Start, 1), Math.Round(sp.End, 1) });
             d["history"] = new Dictionary<string, object>
             {
                 { "clock", Math.Round(h.Clock, 1) }, { "skills", new List<object>(h.SkillIds) }, { "samples", samples },
+                { "offline", offline },
             };
 
             d["daily"] = new Dictionary<string, object>
@@ -456,6 +459,13 @@ namespace Lemrov.Save
                         var xp = new double[s.History.SkillIds.Count];
                         for (int i = 0; i < xp.Length && 4 + i < r.Count; i++) xp[i] = Num(r[4 + i]);
                         s.History.Samples.Add(new HistorySample { T = Num(r[0]), Coins = (long)Num(r[1]), Earned = (long)Num(r[2]), TotalLevel = (int)Num(r[3]), Xp = xp });
+                    }
+                var spans = Json.GetArray(hist, "offline"); // absent in older saves: no offline marks
+                if (spans != null)
+                    foreach (var o in spans)
+                    {
+                        var r = o as List<object>;
+                        if (r != null && r.Count >= 2) s.History.Offline.Add(new HistorySpan(Num(r[0]), Num(r[1])));
                     }
             }
 

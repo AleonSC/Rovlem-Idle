@@ -56,6 +56,8 @@
     --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
     --chart-grid: rgba(255, 255, 255, 0.08);
+    --chart-band: rgba(100, 137, 179, 0.14); /* offline time on the stats graphs */
+    --chart-cross: rgba(243, 205, 117, 0.55); /* hover crosshair */
     --scene-sky: #232b38;
     --arrow-shaft: #c9a36b; --arrow-head: #e6e6e6; /* CombatScene ranged shot */
 }

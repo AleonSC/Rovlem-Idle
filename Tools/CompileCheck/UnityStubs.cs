@@ -185,7 +185,7 @@ namespace UnityEngine.UIElements
     public class ClickEvent : EventBase<ClickEvent> { }
     public class WheelEvent : EventBase<WheelEvent> { public Vector3 delta; }
     public class PointerDownEvent : EventBase<PointerDownEvent> { public int pointerId; public Vector3 position; public string pointerType; public int button; }
-    public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position; public int pressedButtons; }
+    public class PointerMoveEvent : EventBase<PointerMoveEvent> { public int pointerId; public Vector3 position, localPosition; public int pressedButtons; }
     public class PointerCaptureOutEvent : EventBase<PointerCaptureOutEvent> { }
     public class PointerCancelEvent : EventBase<PointerCancelEvent> { public int pointerId; }
     public enum LineJoin { Miter, Bevel, Round }

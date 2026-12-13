@@ -124,7 +124,7 @@
 .portrait .ach-icon-sprite { width: 40px; height: 40px; }
 .portrait .ach-name { font-size: 17px; }
 /* Touch targets (~34 px) for chips and small controls. */
-.portrait .graphs-ranges .chip, .portrait .legend-chip, .portrait .gear-preset-chip { min-height: 34px; }
+.portrait .seg-btn, .portrait .legend-chip, .portrait .graphs-row, .portrait .gear-preset-chip { min-height: 34px; }
 .portrait .slot-cancel { padding: 10px 12px; }
 .portrait .switch { width: 54px; height: 32px; border-radius: 16px; padding: 4px; }
 .portrait .switch-knob { width: 22px; height: 22px; border-radius: 11px; }
@@ -737,3 +737,10 @@
 .wiki-hold-fill { height: 100%; width: 0; background-color: var(--gold); }
 .tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
+/* Stats graphs: metric and range on their own rows, smaller tiles. */
+.portrait .graphs-controls { flex-direction: column; align-items: stretch; }
+.portrait .graphs-tabs { margin-bottom: 6px; }
+.portrait .seg-btn { flex-grow: 1; }
+.portrait .graphs-kpi { padding: 6px 8px; margin-right: 6px; }
+.portrait .graphs-kpi-value { font-size: 16px; }
+.portrait .graphs-kpi-name { font-size: 13px; }
