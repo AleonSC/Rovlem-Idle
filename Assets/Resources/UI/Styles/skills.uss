@@ -197,6 +197,15 @@
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .skill-header > .side-fold { display: none; }
 .skill-header-icons { flex-direction: row; flex-shrink: 0; align-self: flex-start; margin-left: 8px; }
+/* The xp line under the bar: level pill, xp icon, "412 / 1,358" in gold, "XP", then "946 to Lv 13". */
+.skill-xp-row { align-items: center; margin-top: 2px; }
+.skill-xp-row > .level-pill { margin-left: 0; margin-right: 10px; }
+.skill-xp-icon { width: 14px; height: 14px; margin-right: 6px; }
+.skill-xp-nums { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 5px; }
+.skill-xp-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--text-dim); }
+.skill-xp-sep { font-size: 12px; color: var(--gold-dark); margin: 0 7px; }
+.skill-xp-to { font-size: 12px; color: var(--text-dim); margin-right: 4px; }
+.skill-xp-next { font-size: 12px; -unity-font-style: bold; color: var(--gold); }
 
 /* Level tiers (SkillPanel.RefreshTier; Settings "Level tiers", off = plain): the panel gets tier-iron (Apprentice),
    tier-bronze (Journeyman, level 40) or tier-gold (Master, level 80). Corners sit on the badge and the scene. */
@@ -232,6 +241,24 @@
 .tier-gold .tier-corner-tr { right: 2px; top: 2px; border-right-width: 3px; border-top-width: 3px; }
 .tier-gold .tier-corner-bl { left: 2px; bottom: 2px; border-left-width: 3px; border-bottom-width: 3px; }
 .tier-gold .tier-corner-br { right: 2px; bottom: 2px; border-right-width: 3px; border-bottom-width: 3px; }
+/* Master glows (art: glow_ring, a halo drawn 24px out from its box; glow_inner, light along the inside edges),
+   tinted gold. SkillPanel toggles tier-glow-dim every 1.6s so they breathe. */
+.tier-glow {
+    display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-image-tint-color: var(--tier-gold-glow);
+    transition-property: opacity; transition-duration: 1.6s; transition-timing-function: ease-in-out;
+}
+.tier-glow-ring {
+    left: -24px; top: -24px; right: -24px; bottom: -24px;
+    background-image: resource("Art/Ui/glow_ring");
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
+}
+.tier-glow-inner {
+    background-image: resource("Art/Ui/glow_inner");
+    -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24;
+}
+.tier-gold .tier-glow { display: flex; }
+.tier-gold.tier-glow-dim .tier-glow { opacity: 0.45; }
 .header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 32px; height: 32px; }
@@ -284,6 +311,22 @@
 .node-group-caret { margin-right: 8px; }
 .node-group-title { font-size: 14px; color: var(--gold); letter-spacing: 1px; -unity-font-style: bold; }
 .node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+/* The group's count (NodeGroup): a small progress bar, "1 / 8" in gold and "UNLOCKED" in spaced capitals, in a dark
+   pill; then the group's own unfold / fold buttons (SkillPanel.GroupFoldButtons). */
+.node-group-count {
+    margin-left: auto; align-items: center; padding: 3px 10px 3px 8px;
+    background-color: var(--bg); border-width: 1px; border-color: var(--border); border-radius: 10px;
+}
+.node-group-count-bar {
+    width: 48px; height: 6px; margin-right: 8px; overflow: hidden;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-dark); border-radius: 3px;
+}
+.node-group-count-fill { height: 100%; width: 0; background-color: var(--gold); }
+.node-group-count-nums { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 6px; }
+.node-group-count-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--text-dim); }
+.group-fold-btns { margin-left: 8px; flex-shrink: 0; }
+.group-fold-btn { width: 26px; height: 26px; padding: 0; margin: 0 0 0 4px; align-items: center; justify-content: center; }
+.group-fold-icon { width: 12px; height: 8px; }
 .node-group-grid { display: none; padding-bottom: 4px; }
 .node-group.open .node-group-grid { display: flex; }
 .node-group.open .node-group-caret { rotate: 90deg; }
