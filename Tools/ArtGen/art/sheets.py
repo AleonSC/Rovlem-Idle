@@ -310,6 +310,36 @@ def ui_assets():
             if ch != ".":
                 book.putpixel((x, y), {"P": hexc("#f3e6c4"), "L": hexc("#8a6a2c"), "G": hexc("#b8873a"), "Y": hexc("#f3cd75")}[ch])
     book.save(os.path.join(d, "icon_about.png"))
+    # 24x13 wooden plank with four nails (profile screen: the adventurer's name), 9-sliced (4/4/4/3) at 4x. Grain runs
+    # along the plank, so the stretched middle keeps the look.
+    plank = Image.new("RGBA", (24, 13))
+    edge, hi, shade = hexc("#24140a"), hexc("#a06a3c"), hexc("#4a2c15")
+    grain = [hexc("#7a4d27"), hexc("#6e4421"), hexc("#835430"), hexc("#6a4120")]
+    for y in range(13):
+        for x in range(24):
+            if x in (0, 23) or y in (0, 12):
+                c = edge
+            elif y == 1:
+                c = hi
+            elif y == 11:
+                c = shade
+            else:
+                c = grain[(y + (x // 7)) % 4]
+            plank.putpixel((x, y), c)
+    for x, y in ((2, 2), (21, 2), (2, 9), (21, 9)):
+        plank.putpixel((x, y), hexc("#c9b79a"))
+        plank.putpixel((x + 1, y + 1), hexc("#1a0f06"))
+    plank.save(os.path.join(d, "plank_wood.png"))
+    # 10x12 ribbon tail (profile screen: behind the ends of Continue), shown at 4x; the right one is mirrored in USS.
+    # A notch on the outer edge; the grey fold sits under the button's end. White and grey: USS tints it gold.
+    tail = Image.new("RGBA", (10, 12))
+    for y in range(12):
+        notch = int(round(3 * (1 - abs(y - 5.5) / 6)))
+        for x in range(notch, 10):
+            tail.putpixel((x, y), (255, 255, 255, 255))
+    for x, y in ((6, 10), (7, 10), (8, 10), (9, 10), (8, 11), (9, 11)):
+        tail.putpixel((x, y), hexc("#7a7a7a"))
+    tail.save(os.path.join(d, "ribbon_tail.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

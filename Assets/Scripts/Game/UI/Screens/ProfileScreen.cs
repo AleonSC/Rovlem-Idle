@@ -8,8 +8,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
-    /// slot is a card (name, level, Continue, a trash button that turns it into a hold-to-delete bar); the others are rows (click to select); free
-    /// places are faded "+" slots (click to open a name field). Right: the adventurer, large.
+    /// slot is a card (portrait, level tag, name plank, Continue ribbon, a trash diamond that turns it into a hold-to-delete bar); the others
+    /// are rows (click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: always the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
     /// swinging at the node, as in <see cref="WorkScene"/>). Without scene art (idle, combat) it falls back to the
     /// keep-wall cosmetic and the standing sprite.
@@ -237,8 +237,9 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// The selected adventurer: name, level, Continue and a trash button. The trash button turns the card red with
-        /// a bar to hold for <see cref="HoldToDelete"/> seconds (fills while held, empties if let go early) and Keep.
+        /// The selected adventurer: a large portrait with a level tag, the name on a wooden plank, Continue as a gold
+        /// ribbon and a diamond trash button. The trash button turns the card red with a bar to hold for
+        /// <see cref="HoldToDelete"/> seconds (fills while held, empties if let go early) and Keep.
         /// </summary>
         VisualElement HeroSlot(ProfileSummary p, string lastId)
         {
@@ -246,30 +247,40 @@ namespace Lemrov.Unity.UI
             bool confirming = confirmDeleteId == id;
             var slot = Ui.Div("slot", "slot-hero", "selected");
             slot.EnableInClassList("confirming", confirming);
-            var head = Ui.Div("slot-hero-head");
-            head.Add(Portrait(p));
-            var info = Ui.Div("slot-info");
-            info.Add(Ui.Text(p.Name, "slot-hero-name"));
-            info.Add(Ui.Text(confirming ? "Hold to delete forever" : "Level " + p.TotalLevel, "slot-hero-level"));
-            head.Add(info);
-            slot.Add(head);
+            var frame = Ui.Div("slot-hero-frame");
+            frame.pickingMode = PickingMode.Ignore;
+            slot.Add(frame);
+
+            var portrait = Ui.Div("hero-portrait");
+            portrait.Add(Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name, "hero-portrait-sprite")); // in that profile's look
+            var levelRow = Ui.Div("hero-level-row");
+            levelRow.pickingMode = PickingMode.Ignore;
+            levelRow.Add(Ui.Text("LV " + p.TotalLevel, "hero-level"));
+            portrait.Add(levelRow);
+            slot.Add(portrait);
+            var plank = Ui.Div("hero-plank");
+            plank.Add(Ui.Text(p.Name, "slot-hero-name"));
+            slot.Add(plank);
 
             if (confirming)
             {
-                head.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small", "hold-keep"));
+                slot.Add(Ui.Text("Hold to delete forever", "hero-warning"));
                 slot.Add(HoldBar());
+                slot.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small", "hold-keep"));
                 return slot;
             }
-            var actions = Ui.Div("hero-actions");
+            var ribbon = Ui.Div("hero-ribbon");
+            ribbon.Add(Ui.Div("ribbon-tail", "left"));
+            ribbon.Add(Ui.Div("ribbon-tail", "right"));
             var name = p.Name;
-            actions.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
+            ribbon.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
                 () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
+            slot.Add(ribbon);
             var del = Ui.Div("hero-delete");
             del.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Delete", "hero-delete-icon"));
             HoverCard.Hint(del, "Delete " + p.Name);
             Ui.OnClick(del, e => { e.StopPropagation(); confirmDeleteId = id; creating = false; Rebuild(); });
-            actions.Add(del);
-            slot.Add(actions);
+            slot.Add(del);
             return slot;
         }
 
@@ -308,12 +319,16 @@ namespace Lemrov.Unity.UI
             return slot;
         }
 
-        /// <summary>A free save place: a faded "+" that opens the name field.</summary>
+        /// <summary>A free save place: "+" in a diamond and "NEW ADVENTURER"; opens the name field.</summary>
         VisualElement EmptySlot()
         {
             var slot = Ui.Div("slot", "slot-empty");
-            slot.Add(Ui.Text("+", "slot-empty-plus"));
-            HoverCard.Hint(slot, "New adventurer");
+            slot.Add(Ui.Div("empty-line"));
+            var diamond = Ui.Div("empty-diamond");
+            diamond.Add(Ui.Text("+", "slot-empty-plus"));
+            slot.Add(diamond);
+            slot.Add(Ui.Text("NEW ADVENTURER", "empty-label"));
+            slot.Add(Ui.Div("empty-line", "right"));
             Ui.OnClick(slot, e => { creating = true; confirmDeleteId = null; Rebuild(); });
             return slot;
         }
