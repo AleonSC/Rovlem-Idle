@@ -312,9 +312,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Archmage's Tower, Royal Treasury; Knight, Archmage, Royal Treasurer; Barracks Armoury, Noble Estate; Knight's
   Footlocker, Royal Strongbox; hires pickpockets). Lockpicks (`ContentDb.Lockpicks`) are smithed five from a bar, one tier
   per metal (bronze keeps the old id `lockpicks`, which was the Thief workplace before the Crowbar). Tuned so that at 100% success each mark earns about twice the best gathering
-  node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
-  50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
-  e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
+  node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success is
+  **Stealth vs Perception** (`Core/Skills/Stealth.cs`): `min(1, (100 + stealth) / (100 + perception))`. A mark's
+  perception is fixed (`TheftDef.Perception` = 100 + 1.2 × its level, `Stealth.PerceptionFor`); your stealth on it is
+  your Thieving level + your mastery of that mark + your **stealth items**. A new mark is about 50-60%; mastering it
+  takes you to **100%** (then it never fails, so it can idle safely). Level 99 + mastery 99 beats every mark but the
+  top few, which also need stealth items. Stealth above perception adds up to +20% double loot
+  (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth items** (`ContentDb.StealthItems`,
+  `GameContent.StealthItemList`, `ItemDef.Stealth`): each pickpocket mark rarely drops its own unique one, Burlap Hood
+  (Farmer, +1) to Shadow Key (Royal Treasurer, +8), 40 in all; each counts on every mark while it's in the bank
+  (Sell all keeps them). More stealth makes them likelier (`Stealth.ItemFactor`). Nothing is saved: stealth is worked
+  out from levels, mastery and the bank. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
   lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and
@@ -359,10 +367,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**
   (tools, know-how, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman, overtime) and **Gear** (outfit, gloves):
   - **Workers**: 2nd (level 60, the Master rank, 10K), 3rd (level 70, 100K), 4th (level 80, 400K) and 5th (level 90, 1.5M). Each extra
-    worker adds 1x progress, so 5 workers is 5x speed. Each one appears in the work scene with their own target
+    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
+    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and mastery XP, so XP per hour is what you'd earn alone
+    (totem charges are spent at the same share). Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`).
-  - **Tools**: bronze (level 1, 250 + 10 bronze bars), iron (level 10, 2.5K + 30 iron bars), steel (level 30, 15K +
-    75 steel bars), duskite (level 50, 120K + 150 bars) and starsteel (level 70, 750K + 300 bars), bought in order,
+  - **Tools**: bronze (level 10, 250 + 10 bronze bars), iron (level 20, 2.5K + 30 iron bars), steel (level 40, 15K +
+    75 steel bars), duskite (level 60, 120K + 150 bars) and starsteel (level 80, 750K + 300 bars), bought in order,
     +10% speed each. Every tier you own stacks: all five is +50%. A new tier is a row in `ContentDb.Upgrades` plus its colour in `METALS`
     (`art/shop.py`) and `AXE_METALS` (anim.py). Cards show the bars you have / need (`UpgradeDef.Materials`). The scene's axes show the best tier.
   - **Know-how**: repeatable, +5% speed per level, up to 20 levels, ×1.6 cost per level (starting at 500).
@@ -388,7 +398,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     clipboard (`Anim/foreman_idle`, pointing on each trip with `foreman_point`, drawn by `foreman_clips` in anim.py)
     and the hired workers swing at the foreman's pace (`Game.ForemanProgress01`). Clicking the scene takes over.
   - Speed = workers (overtime counted) × (1 + know-how) × (1 + tools). This divides the action time, so it also applies offline.
-    Pets still roll per action, so faster skills find pets sooner.
+    Only workers' share is items-only (see Workers). Pets and wish orbs roll on real time spent, so speed doesn't change how often they come.
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
   Count, Category) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
   detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs

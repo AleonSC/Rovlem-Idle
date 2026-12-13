@@ -461,3 +461,172 @@ def _ledger(c):
     c.rect(0.72, 0.62, 0.88, 0.78, hexc("#efe3cc"))
     c.line([(0.74, 0.66), (0.86, 0.66)], hexc("#7a6a5a"), 0.012)
     c.line([(0.74, 0.70), (0.86, 0.70)], hexc("#7a6a5a"), 0.012)
+
+
+# ---- Stealth items: one unique find per pickpocket mark (Stealth.cs), shadowy tones with a hint of the mark ----
+
+def burlap_hood():
+    """Farmer: a sack with two eye holes."""
+    sack = hexc("#b08a5a")
+
+    def draw(c):
+        c.ellipse(0.16, 0.84, 0.84, 0.94, (0, 0, 0, 60))
+        c.poly([(0.22, 0.88), (0.18, 0.40), (0.30, 0.16), (0.50, 0.10), (0.70, 0.16), (0.82, 0.40), (0.78, 0.88)], sack)
+        c.poly([(0.50, 0.10), (0.70, 0.16), (0.82, 0.40), (0.78, 0.88), (0.58, 0.88)], shade(sack, 0.8))
+        c.ellipse(0.30, 0.40, 0.44, 0.52, hexc("#1f1a16"))
+        c.ellipse(0.56, 0.40, 0.70, 0.52, hexc("#1f1a16"))
+        c.line([(0.20, 0.72), (0.80, 0.72)], hexc("#7a5a32"), 0.04)  # drawstring
+        for x in (0.30, 0.46, 0.62):
+            c.line([(x, 0.22), (x + 0.04, 0.32)], shade(sack, 0.65), 0.015)  # weave
+    return draw
+
+
+def eelskin_gloves():
+    """Fisherman: slick blue-green gloves with a sheen."""
+    skin = hexc("#3a6a6a")
+
+    def draw(c):
+        c.ellipse(0.10, 0.84, 0.90, 0.94, (0, 0, 0, 60))
+        c.poly([(0.14, 0.86), (0.12, 0.46), (0.20, 0.24), (0.26, 0.44), (0.30, 0.20), (0.36, 0.44), (0.42, 0.26), (0.46, 0.52), (0.44, 0.86)], skin)
+        c.poly([(0.52, 0.88), (0.54, 0.50), (0.60, 0.28), (0.66, 0.46), (0.70, 0.22), (0.76, 0.46), (0.82, 0.30), (0.88, 0.50), (0.84, 0.88)], shade(skin, 0.8))
+        c.line([(0.20, 0.56), (0.30, 0.74)], hexc("#a8e0d8"), 0.025)  # sheen
+        c.line([(0.62, 0.58), (0.70, 0.74)], hexc("#8ac8c0"), 0.02)
+        c.rect(0.14, 0.78, 0.44, 0.86, shade(skin, 0.6))
+        c.rect(0.52, 0.80, 0.84, 0.88, shade(skin, 0.5))
+    return draw
+
+
+def shuttered_lantern():
+    """Guard: an iron lantern with its shutter half drawn."""
+    iron, glow = hexc("#4a4e56"), hexc("#ffd060")
+
+    def draw(c):
+        c.ellipse(0.20, 0.86, 0.80, 0.96, (0, 0, 0, 60))
+        c.line([(0.38, 0.14), (0.50, 0.04), (0.62, 0.14)], iron, 0.03)  # handle
+        c.poly([(0.30, 0.20), (0.70, 0.20), (0.62, 0.12), (0.38, 0.12)], shade(iron, 1.2))
+        c.rect(0.28, 0.20, 0.72, 0.84, iron)
+        c.rect(0.34, 0.28, 0.66, 0.76, glow)
+        c.circle(0.50, 0.54, 0.08, shade(glow, 1.5))
+        c.rect(0.34, 0.28, 0.66, 0.50, shade(iron, 0.7))  # the shutter
+        c.line([(0.34, 0.50), (0.66, 0.50)], shade(iron, 1.4), 0.02)
+        c.rect(0.24, 0.80, 0.76, 0.88, shade(iron, 0.8))
+    return draw
+
+
+def decoy_purse():
+    """Merchant: a fat coin purse full of pebbles."""
+    leather = hexc("#7a4a2a")
+
+    def draw(c):
+        c.ellipse(0.14, 0.84, 0.86, 0.94, (0, 0, 0, 60))
+        c.ellipse(0.16, 0.36, 0.84, 0.90, leather)
+        c.ellipse(0.48, 0.40, 0.84, 0.88, shade(leather, 0.8))
+        c.poly([(0.36, 0.40), (0.30, 0.18), (0.50, 0.28), (0.70, 0.18), (0.64, 0.40)], shade(leather, 1.2))
+        c.line([(0.34, 0.38), (0.66, 0.38)], hexc("#e2b23f"), 0.03)  # drawstring
+        for x, y in ((0.36, 0.62), (0.52, 0.70), (0.44, 0.78)):
+            c.circle(x, y, 0.05, hexc("#8a8a8a"))  # pebbles bulging through
+            c.circle(x - 0.015, y - 0.015, 0.02, hexc("#b8b8b8"))
+    return draw
+
+
+def felt_slippers():
+    """Courier: a pair of soft grey slippers, side on."""
+    felt = hexc("#6a6a78")
+
+    def shoe(c, dx, dy, col):
+        c.poly([(0.06 + dx, 0.62 + dy), (0.12 + dx, 0.46 + dy), (0.30 + dx, 0.44 + dy), (0.44 + dx, 0.54 + dy),
+                (0.58 + dx, 0.58 + dy), (0.62 + dx, 0.66 + dy), (0.56 + dx, 0.72 + dy), (0.08 + dx, 0.72 + dy)], col)
+        c.rect(0.06 + dx, 0.68 + dy, 0.60 + dx, 0.74 + dy, hexc("#3a3030"))  # thin felt sole
+        c.ellipse(0.12 + dx, 0.44 + dy, 0.30 + dx, 0.52 + dy, shade(col, 0.5))  # opening
+        c.circle(0.52 + dx, 0.56 + dy, 0.045, hexc("#a8413a"))  # pompom
+
+    def draw(c):
+        c.ellipse(0.06, 0.84, 0.94, 0.96, (0, 0, 0, 60))
+        shoe(c, 0.30, -0.16, shade(felt, 0.8))
+        shoe(c, 0.02, 0.12, felt)
+    return draw
+
+
+def masquerade_mask():
+    """Noble: a purple masquerade mask with a gold trim and a feather."""
+    purple, gold = hexc("#5a2a6a"), hexc("#e2b23f")
+
+    def draw(c):
+        c.line([(0.78, 0.36), (0.92, 0.06)], hexc("#d04060"), 0.06)  # feather
+        c.line([(0.78, 0.36), (0.92, 0.06)], hexc("#f0a0b0"), 0.015)
+        c.poly([(0.06, 0.40), (0.50, 0.48), (0.94, 0.40), (0.86, 0.66), (0.62, 0.72), (0.50, 0.62), (0.38, 0.72), (0.14, 0.66)], gold)
+        c.poly([(0.10, 0.42), (0.50, 0.50), (0.90, 0.42), (0.83, 0.63), (0.62, 0.68), (0.50, 0.59), (0.38, 0.68), (0.17, 0.63)], purple)
+        c.ellipse(0.20, 0.50, 0.40, 0.62, (0, 0, 0, 0))
+        c.ellipse(0.20, 0.50, 0.40, 0.62, hexc("#1a1020"))
+        c.ellipse(0.60, 0.50, 0.80, 0.62, hexc("#1a1020"))
+        c.line([(0.50, 0.66), (0.50, 0.92)], hexc("#3a2a1a"), 0.03)  # handle stick
+    return draw
+
+
+def forged_seal():
+    """Banker: a brass seal stamp and a blob of red wax."""
+    brass, wax = hexc("#c8a040"), hexc("#b02a2a")
+
+    def draw(c):
+        c.ellipse(0.10, 0.82, 0.90, 0.94, (0, 0, 0, 60))
+        c.ellipse(0.46, 0.64, 0.92, 0.90, wax)
+        c.ellipse(0.56, 0.70, 0.82, 0.84, shade(wax, 0.7))
+        c.circle(0.69, 0.77, 0.04, shade(wax, 1.3))
+        c.circle(0.30, 0.16, 0.10, hexc("#5a3b1f"))  # wooden knob
+        c.rect(0.26, 0.20, 0.34, 0.60, hexc("#7a5130"))
+        c.rect(0.14, 0.60, 0.46, 0.76, brass)
+        c.rect(0.14, 0.72, 0.46, 0.78, shade(brass, 0.7))
+    return draw
+
+
+def midnight_cloak():
+    """Knight: a deep blue-black hooded cloak with a silver clasp."""
+    cloth = hexc("#1e2440")
+
+    def draw(c):
+        c.ellipse(0.12, 0.86, 0.88, 0.96, (0, 0, 0, 70))
+        c.poly([(0.50, 0.06), (0.70, 0.14), (0.76, 0.34), (0.88, 0.90), (0.12, 0.90), (0.24, 0.34), (0.30, 0.14)], cloth)
+        c.poly([(0.50, 0.06), (0.70, 0.14), (0.76, 0.34), (0.88, 0.90), (0.56, 0.90), (0.52, 0.36)], shade(cloth, 0.7))
+        c.ellipse(0.36, 0.18, 0.64, 0.40, hexc("#080a14"))  # inside the hood
+        for x in (0.34, 0.50, 0.66):
+            c.line([(x, 0.50), (x - 0.04, 0.88)], shade(cloth, 1.35), 0.015)  # folds
+        c.circle(0.50, 0.44, 0.045, hexc("#c9ced6"))
+    return draw
+
+
+def hushstone():
+    """Archmage: a smooth grey stone with a faint violet rune."""
+    stone, rune = hexc("#7a7884"), hexc("#a888e8")
+
+    def draw(c):
+        c.ellipse(0.12, 0.80, 0.88, 0.94, (0, 0, 0, 60))
+        c.ellipse(0.14, 0.30, 0.86, 0.88, stone)
+        c.ellipse(0.40, 0.34, 0.86, 0.86, shade(stone, 0.8))
+        c.ellipse(0.24, 0.36, 0.46, 0.50, shade(stone, 1.3))
+        c.circle(0.50, 0.60, 0.16, (168, 136, 232, 70))
+        c.line([(0.38, 0.50), (0.50, 0.72), (0.62, 0.50)], rune, 0.05)
+        c.line([(0.50, 0.44), (0.50, 0.76)], shade(rune, 1.3), 0.04)
+    return draw
+
+
+def shadow_key():
+    """Royal Treasurer: a black key with a gold ring and a dark gem."""
+    black, gold = hexc("#2a2430"), hexc("#e2b23f")
+
+    def draw(c):
+        c.ellipse(0.10, 0.82, 0.90, 0.94, (0, 0, 0, 60))
+        c.circle(0.28, 0.32, 0.18, gold)
+        c.circle(0.28, 0.32, 0.12, black)
+        c.circle(0.28, 0.32, 0.06, hexc("#6a3aa8"))  # the gem
+        c.line([(0.40, 0.44), (0.82, 0.86)], black, 0.07)
+        c.line([(0.40, 0.44), (0.82, 0.86)], shade(black, 1.6), 0.015)
+        c.line([(0.70, 0.74), (0.62, 0.84)], black, 0.06)  # bit
+        c.line([(0.80, 0.84), (0.72, 0.94)], black, 0.06)
+    return draw
+
+
+STEALTH_ITEMS = {
+    "burlap_hood": burlap_hood, "eelskin_gloves": eelskin_gloves, "shuttered_lantern": shuttered_lantern,
+    "decoy_purse": decoy_purse, "felt_slippers": felt_slippers, "masquerade_mask": masquerade_mask,
+    "forged_seal": forged_seal, "midnight_cloak": midnight_cloak, "hushstone": hushstone, "shadow_key": shadow_key,
+}

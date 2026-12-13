@@ -248,6 +248,31 @@ static partial class Tests
         Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
     }
 
+    /// <summary>Hired workers add items only: XP and mastery per hour stay what you'd get alone, items grow with the crew.</summary>
+    static void WorkersGiveNoXp()
+    {
+        Func<int, Game> run = workers =>
+        {
+            var g = NewGame();
+            g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(90);
+            for (int n = 2; n <= workers; n++) g.State.Upgrades["woodcutting_worker" + n] = 1;
+            string why;
+            Check(g.StartSkill("woodcutting", "tree_normal", out why), "start: " + why);
+            g.Tick(3600);
+            return g;
+        };
+        var solo = run(1);
+        var crew = run(5);
+        var node = content.Skill("woodcutting").Node("tree_normal");
+        Check(Math.Abs(crew.XpShare(node) - 0.2) < 1e-9 && Math.Abs(crew.XpPerAction(node) - node.Xp / 5) < 1e-9, "5 workers: a fifth of the XP per action");
+        double soloXp = solo.State.Skill("woodcutting").Xp - XpTable.XpForLevel(90), crewXp = crew.State.Skill("woodcutting").Xp - XpTable.XpForLevel(90);
+        Check(Math.Abs(crewXp - soloXp) <= node.Xp, "same XP per hour with or without workers: " + soloXp + " vs " + crewXp);
+        double soloM = solo.State.Skill("woodcutting").GetMasteryXp(node.Id), crewM = crew.State.Skill("woodcutting").GetMasteryXp(node.Id);
+        Check(Math.Abs(crewM - soloM) <= node.MasteryXpPerAction * 2, "same mastery XP per hour: " + soloM + " vs " + crewM);
+        long soloLogs = solo.State.Bank.Count("log_normal"), crewLogs = crew.State.Bank.Count("log_normal");
+        Check(crewLogs > soloLogs * 4.5, "five times the logs: " + soloLogs + " vs " + crewLogs);
+    }
+
     static void ShopProcessingUpgrades()
     {
         var g = NewGame();

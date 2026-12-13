@@ -54,6 +54,8 @@ namespace Lemrov
         public readonly List<ItemDef> ArrowList = new List<ItemDef>();
         /// <summary>The seven wish orbs (1 to 7 stars): a very rare find on any action, one of each at most (<see cref="Game.RollWishOrb"/>).</summary>
         public readonly List<ItemDef> WishOrbList = new List<ItemDef>();
+        /// <summary>Thieving's stealth items (<see cref="ItemDef.Stealth"/>), one per pickpocket mark, in level order.</summary>
+        public readonly List<ItemDef> StealthItemList = new List<ItemDef>();
 
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
@@ -105,6 +107,7 @@ namespace Lemrov
                 foreach (var sp in SpellList) foreach (var g in sp.Glyphs) materials.Add(g.ItemId);
                 foreach (var a in ArrowList) materials.Add(a.Id);
                 foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
+                foreach (var o in StealthItemList) materials.Add(o.Id); // they give stealth while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
             }
             return itemId != null && materials.Contains(itemId);
@@ -675,7 +678,11 @@ namespace Lemrov
                 need(o.Unique && o.Category == ItemCategory.Misc && o.Equip == null && o.Heal == 0 && o.Contents == null && Item(o.Id) == o,
                     o.Id + ": a wish orb is a Unique Misc item (not food, gear or searchable)");
             foreach (var it in ItemList)
-                need(!it.Unique || WishOrbList.Contains(it), it.Id + ": only wish orbs are Unique (Game.GainItem caps them at one)");
+            {
+                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it), it.Id + ": only wish orbs and stealth items are Unique (Game.GainItem caps them at one)");
+                need(it.Stealth == 0 || StealthItemList.Contains(it), it.Id + ": an item with Stealth goes in StealthItemList");
+            }
+            ValidateStealth(need);
             need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Ranged needs a level 1 arrow");
             need(SpellList.Count > 0 && SpellList[0].Level == 1, "Magic needs a level 1 spell");
 
@@ -872,6 +879,29 @@ namespace Lemrov
             if (c == null || c.Length != 7 || c[0] != '#') return false;
             for (int i = 1; i < 7; i++) if (Uri.IsHexDigit(c[i]) == false) return false;
             return true;
+        }
+
+        /// <summary>Thieving (Stealth.cs): stealth items are unique Misc finds dropped by a mark; every mark has a
+        /// perception, and at Thieving 99 with mastery 99 and every stealth item it never fails.</summary>
+        void ValidateStealth(Action<bool, string> need)
+        {
+            int all = Stealth.MaxFromItems(this);
+            foreach (var it in StealthItemList)
+            {
+                need(it.Stealth > 0 && it.Unique && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Stature == 0 && it.Contents == null && Item(it.Id) == it,
+                    it.Id + ": a stealth item is a Unique Misc item with Stealth > 0 (not food, gear or searchable)");
+                bool dropped = false;
+                foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Theft != null) foreach (var d in n.Outputs) if (d.ItemId == it.Id) dropped = true;
+                need(dropped, it.Id + ": a stealth item must be dropped by a Thieving mark");
+            }
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Theft == null) continue;
+                    need(n.Theft.Perception > 0, n.Id + ": a Thieving mark needs a Perception (Stealth.PerceptionFor)");
+                    need(XpTable.MaxLevel + XpTable.MaxLevel + all >= n.Theft.Perception,
+                        n.Id + ": perception " + n.Theft.Perception + " is out of reach (level 99 + mastery 99 + every stealth item = " + (2 * XpTable.MaxLevel + all) + ")");
+                }
         }
     }
 }

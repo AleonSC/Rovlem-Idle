@@ -62,13 +62,71 @@ static partial class Tests
     static void TheftChance()
     {
         var farmer = content.Node("thieving", "npc_farmer");
-        Check(Math.Abs(TheftDef.Chance(farmer, 1, 1) - (0.50 + 0.005)) < 1e-9, "50% + mastery at the NPC's level");
-        Check(Math.Abs(TheftDef.Chance(farmer, 21, 1) - (0.50 + 0.20 + 0.005)) < 1e-9, "+1% per level above");
-        Check(TheftDef.Chance(farmer, 99, 99) == 1.0, "capped at 100%");
         var noble = content.Node("thieving", "npc_noble");
-        Check(TheftDef.Chance(noble, 99, 99) == 1.0 && TheftDef.Chance(noble, 75, 50) == 1.0, "every NPC reaches 100% (idle-safe)");
-        Check(TheftDef.Chance(noble, 50, 1) < 0.6, "a new NPC is risky");
-        Check(noble.Theft != null && noble.LevelRequired == 50, "noble is a mark");
+        Check(farmer.Theft.Perception == Stealth.PerceptionFor(1) && noble.Theft.Perception == Stealth.PerceptionFor(50), "perception from the mark's level");
+        Check(Math.Abs(TheftDef.Chance(farmer, 2) - 102.0 / (100 + farmer.Theft.Perception)) < 1e-9, "(100 + stealth) / (100 + perception)");
+        Check(TheftDef.Chance(farmer, farmer.Theft.Perception) == 1.0 && TheftDef.Chance(farmer, 500) == 1.0, "100% once stealth reaches perception");
+        Check(TheftDef.Chance(noble, 51) < 0.6 && TheftDef.Chance(noble, 51) > 0.45, "a new mark is risky: " + TheftDef.Chance(noble, 51));
+        Check(TheftDef.Chance(noble, 75 + 50) < 1 && TheftDef.Chance(noble, 99 + 99) == 1.0, "mastering a mark takes it to 100%");
+
+        // Stealth on a mark: level + mastery of that mark + stealth items in the bank.
+        var g = NewGame();
+        g.State.Skill("thieving").Xp = XpTable.XpForLevel(30);
+        g.State.Skill("thieving").MasteryXp["npc_farmer"] = XpTable.XpForLevel(20);
+        Check(g.StealthOn(farmer) == 50 && g.StealthOn(noble) == 31, "level + this mark's mastery: " + g.StealthOn(farmer) + ", " + g.StealthOn(noble));
+        g.State.Bank.Add("burlap_hood", 1);
+        g.State.Bank.Add("eelskin_gloves", 1);
+        Check(g.StealthOn(farmer) == 53 && g.StealthOn(noble) == 34, "stealth items count on every mark");
+        Check(Math.Abs(g.TheftChance(farmer) - TheftDef.Chance(farmer, 53)) < 1e-9, "Game.TheftChance uses your stealth");
+
+        // Every mark is beatable: level 99 + mastery 99 + every stealth item; the top marks need some items.
+        int all = Stealth.MaxFromItems(content);
+        var heist = content.Node("thieving", "heist_royal_treasury");
+        foreach (var n in content.Skill("thieving").Nodes)
+            Check(TheftDef.Chance(n, 99 + 99 + all) == 1.0, n.Id + " reaches 100%");
+        Check(TheftDef.Chance(heist, 99 + 99) < 1, "the top marks need stealth items for 100%");
+    }
+
+    /// <summary>Stealth items: one per pickpocket mark, unique, dropped more often with more stealth; stealth over
+    /// perception doubles loot; Sell all keeps them.</summary>
+    static void StealthItems()
+    {
+        Check(content.StealthItemList.Count == 10, "a stealth item per pickpocket mark");
+        int prev = 0;
+        foreach (var it in content.StealthItemList)
+        {
+            Check(it.Unique && it.Stealth >= prev, it.Id + ": unique, stealth rising up the chain");
+            prev = it.Stealth;
+        }
+        var farmer = content.Node("thieving", "npc_farmer");
+        var hood = Stealth.ItemOf(content, farmer);
+        Check(hood != null && hood.Id == "burlap_hood", "the farmer drops the Burlap Hood");
+
+        var g = NewGame();
+        Check(Math.Abs(Stealth.ItemFactor(farmer, g.StealthOn(farmer)) - 1) < 1e-9, "no boost below perception");
+        Check(Stealth.DoubleBonus(farmer, 50) == 0 && Math.Abs(Stealth.DoubleBonus(farmer, farmer.Theft.Perception + 10) - 10 * GameRules.StealthDoublePerPoint) < 1e-9
+            && Stealth.DoubleBonus(farmer, 10000) == GameRules.StealthDoubleMax, "double chance from stealth over perception, capped");
+        var boosted = Stealth.BoostItems(content, farmer.Outputs, 2);
+        double before = 0, after = 0;
+        for (int i = 0; i < farmer.Outputs.Count; i++)
+        {
+            if (farmer.Outputs[i].ItemId == "burlap_hood") { before = farmer.Outputs[i].Chance; after = boosted[i].Chance; }
+            else Check(boosted[i].Chance == farmer.Outputs[i].Chance, "other loot unchanged");
+        }
+        Check(Math.Abs(after - 2 * before) < 1e-12, "stealth item chance multiplied");
+
+        // A farmer run with a mastered mark: finds the hood once, never a second.
+        g.State.Skill("thieving").Xp = XpTable.XpForLevel(99);
+        g.State.Skill("thieving").MasteryXp["npc_farmer"] = XpTable.XpForLevel(99);
+        string why;
+        Check(g.StartSkill("thieving", "npc_farmer", out why), "start: " + why);
+        Check(g.TheftChance(farmer) == 1.0, "mastered farmer never fails");
+        g.Tick(20 * 3600);
+        Check(g.State.Bank.Count("burlap_hood") == 1, "found the hood, one at most: " + g.State.Bank.Count("burlap_hood"));
+        Check(g.State.Stats.Get(Stat.SkillFails("thieving")) == 0, "no fails at 100%");
+        Check(g.DoubleChance(farmer) > Mastery.DoubleChance(99), "stealth over perception adds double chance");
+        g.SellAllUnlocked();
+        Check(g.State.Bank.Count("burlap_hood") == 1, "Sell all keeps stealth items");
     }
 
     static void TheftHitRange()

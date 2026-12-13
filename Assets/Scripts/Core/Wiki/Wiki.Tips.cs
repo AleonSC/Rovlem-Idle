@@ -140,8 +140,8 @@ namespace Lemrov
             tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? TheftDef.Noun(n.Theft.Kind) : n.Plot ? "plot" : n.Inputs.Count > 0 ? "recipe" : "gathering");
             tip.Chips.Add(new WikiChip(WikiIcons.Mastery, st.Skill(n.SkillId).MasteryLevel(n.Id).ToString()));
             top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : "per action", ToneGood));
-            top.Stats.Add(new WikiStat("+" + Format.Whole(n.Xp), "xp", ToneGood));
-            top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction), "mastery xp", ToneGood));
+            top.Stats.Add(new WikiStat("+" + Format.Whole(game.XpPerAction(n)), "xp", ToneGood)); // your share: workers add items, not XP
+            top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction * game.XpShare(n)), "mastery xp", ToneGood));
             var rank = Ranks.Needed(c, n);
             tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
                 Ranks.NodeLock(c, st, n) == null ? ToneGood : ToneBad);
@@ -155,7 +155,8 @@ namespace Lemrov
             int m = ss.MasteryLevel(n.Id);
             if (n.Theft != null)
             {
-                keep.Stats.Add(new WikiStat(Format.Percent(TheftDef.Chance(n, ss.Level, m)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(Format.Percent(game.TheftChance(n)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(game.StealthOn(n).ToString(), "stealth (perception " + n.Theft.Perception + ")"));
                 keep.Stats.Add(new WikiStat(n.Theft.MinHit + "–" + n.Theft.MaxHit, "Stature if caught", ToneBad));
                 keep.Stats.Add(new WikiStat(Format.Compact(st.Stats.Get(Stat.SkillFails(n.SkillId))), "times caught"));
             }
@@ -266,6 +267,7 @@ namespace Lemrov
             }
             if (it.Heal > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Heal), "HP healed when eaten", ToneGood));
             if (it.Stature > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Stature), "Stature when drunk", ToneGood));
+            if (it.Stealth > 0) top.Stats.Add(new WikiStat("+" + it.Stealth, "stealth while held", ToneGood));
             if (st.LockedItems.Contains(it.Id)) top.Add("Locked", "won't be sold", null, ToneGood);
             if (st.FoodItemId == it.Id) top.Add("Combat food", "equipped", null, ToneGood);
             if (st.TeaItemId == it.Id) top.Add("Thieving tea", "equipped", null, ToneGood);

@@ -337,6 +337,7 @@ item bronze_platebody
 item bronze_platelegs
 item bronze_shield
 item bronze_sword
+item burlap_hood
 item cabbage
 item cabbage_seed
 item cherry
@@ -348,6 +349,7 @@ item cotton
 item crowbar
 item crude_bow
 item crude_staff
+item decoy_purse
 item diamond
 item diamond_ring
 item drakefang
@@ -360,16 +362,19 @@ item duskite_platebody
 item duskite_platelegs
 item duskite_shield
 item duskite_sword
+item eelskin_gloves
 item ember_stew
 item emberpepper
 item emberpepper_seed
 item emerald
 item emerald_ring
 item feather
+item felt_slippers
 item fish_stew
 item flax
 item fletchers_bench
 item foragers_basket
+item forged_seal
 item frostplate
 item glazed_moonray
 item glimmerfin
@@ -421,6 +426,7 @@ item hide_hard
 item hide_leather
 item hide_troll
 item hide_wyvern
+item hushstone
 item iron_amulet
 item iron_helmet
 item iron_platebody
@@ -449,6 +455,8 @@ item log_willow
 item log_yew
 item logging_camp
 item mackerel
+item masquerade_mask
+item midnight_cloak
 item mine_cart
 item mint
 item mint_seed
@@ -517,8 +525,10 @@ item salmon
 item sapphire
 item sapphire_ring
 item scribes_desk
+item shadow_key
 item ship
 item shrimp
+item shuttered_lantern
 item silver_amethyst_band
 item silver_amethyst_pendant
 item silver_diamond_band

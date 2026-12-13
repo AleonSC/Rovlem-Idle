@@ -75,12 +75,14 @@ namespace Lemrov
             }
         }
 
-        /// <summary>50% at the NPC's level, +1% per level above it, +0.5% per mastery level, up to 100% (then it never fails).</summary>
-        public static double Chance(NodeDef node, int level, int mastery)
+        /// <summary>How hard the mark is to steal from (<see cref="Stealth"/>): fixed, set from its level by
+        /// <see cref="Stealth.PerceptionFor"/>. Your stealth reaching it means you never get caught.</summary>
+        public int Perception;
+
+        /// <summary>Success chance with this much stealth: min(1, (100 + stealth) / (100 + perception)).</summary>
+        public static double Chance(NodeDef node, int stealth)
         {
-            double c = GameRules.TheftBaseChance + GameRules.TheftChancePerLevel * Math.Max(0, level - node.LevelRequired)
-                       + GameRules.TheftChancePerMastery * mastery;
-            return Math.Min(GameRules.TheftMaxChance, c);
+            return Math.Min(1, (GameRules.StealthBase + stealth) / (GameRules.StealthBase + node.Theft.Perception));
         }
 
         /// <summary>
