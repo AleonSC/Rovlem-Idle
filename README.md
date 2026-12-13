@@ -499,7 +499,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe,
+- Outfits (same card, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Knight, Pirate, Ranger, Bandit,
   Wizard; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
   ArtGen `art/wardrobe.py` draws each shape; `anim.build_outfits` redraws every player clip and the portrait per
   outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
