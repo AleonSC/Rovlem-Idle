@@ -71,15 +71,20 @@ namespace Lemrov.Unity.UI
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
             keys.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.F1) ToggleDev(); }, TrickleDown.TrickleDown);
-            // Every button clicks (one listener for the whole UI).
+            // Every button clicks, and a mouse moving onto one ticks softly (one listener each for the whole UI).
             root.RegisterCallback<ClickEvent>(e =>
             {
-                for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
-                    if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("set-row") || ve.ClassListContains("set-mute") || ve.ClassListContains("volume-seg"))
-                    {
-                        if (AudioManager.Instance != null) AudioManager.Instance.Play("click", 0.5f, 0.05f);
-                        return;
-                    }
+                if (Clickable(e.target as VisualElement) != null && AudioManager.Instance != null)
+                    AudioManager.Instance.Play("click", 0.5f, 0.05f);
+            }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerOverEvent>(e =>
+            {
+                if (e.pointerType != PointerType.mouse) return; // a tap already clicks
+                var over = Clickable(e.target as VisualElement);
+                if (over == hovered) return; // moving between a button's children
+                hovered = over;
+                if (over != null && over.enabledInHierarchy && AudioManager.Instance != null)
+                    AudioManager.Instance.Play("hover", 0.25f, 0.04f);
             }, TrickleDown.TrickleDown);
 
             transitions = new Transitions(Runner);
@@ -89,6 +94,17 @@ namespace Lemrov.Unity.UI
             Runner.GameLoaded += g => ShowGame();
             Runner.GameUnloaded += ShowProfiles;
             if (Runner.Game != null) ShowGame(); else { ShowProfiles(); transitions.PlaySplash(); }
+        }
+
+        VisualElement hovered;
+
+        /// <summary>The clickable element (button, chip, switch, settings row) at or above <paramref name="ve"/>, or null.</summary>
+        static VisualElement Clickable(VisualElement ve)
+        {
+            for (; ve != null; ve = ve.parent)
+                if (ve is Button || ve.ClassListContains("chip") || ve.ClassListContains("switch") || ve.ClassListContains("set-row") || ve.ClassListContains("set-mute") || ve.ClassListContains("volume-seg"))
+                    return ve;
+            return null;
         }
 
         void ShowProfiles()

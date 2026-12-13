@@ -197,6 +197,8 @@ namespace UnityEngine.UIElements
     public class MeshGenerationContext { public Painter2D painter2D; }
     public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
+    public class PointerOverEvent : EventBase<PointerOverEvent> { public int pointerId; public Vector3 position; public string pointerType; }
+    public static class PointerType { public static readonly string mouse = "mouse", touch = "touch", pen = "pen"; }
     public class PointerUpEvent : EventBase<PointerUpEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public static class PointerCaptureHelper
     {
