@@ -89,10 +89,10 @@ namespace Lemrov.Unity.UI
         {
             layer = Ui.Div("tooltip-layer");
             layer.pickingMode = PickingMode.Ignore;
-            card = Ui.Div("card", "item-tooltip");
+            card = Motion.Dynamic(Ui.Div("card", "item-tooltip"));
             card.pickingMode = PickingMode.Ignore;
             layer.Add(card);
-            holdBar = Ui.Div("wiki-hold");
+            holdBar = Motion.Dynamic(Ui.Div("wiki-hold"));
             holdBar.Add(Ui.Text("Hold for wiki", "wiki-hold-label"));
             var track = Ui.Div("wiki-hold-track");
             holdFill = Ui.Div("wiki-hold-fill");
@@ -301,10 +301,11 @@ namespace Lemrov.Unity.UI
             if (t < holdBarAt) return;
             Ui.Show(holdBar, true);
             layer.BringToFront();
-            holdFill.style.width = Length.Percent(Mathf.Clamp01((t - holdBarAt) / (holdLength - holdBarAt)) * 100f);
+            // Scale-x (USS: full width, origin left), not width: no relayout while the bar fills.
+            holdFill.style.scale = new Scale(new Vector2(Mathf.Clamp01((t - holdBarAt) / (holdLength - holdBarAt)), 1f));
             float bw = float.IsNaN(holdBar.layout.width) || holdBar.layout.width <= 0 ? 96f : holdBar.layout.width;
-            holdBar.style.left = Mathf.Max(8f, holdPos.x - bw * 0.5f);
-            holdBar.style.top = Mathf.Max(8f, holdPos.y - (holdTouch ? 52f : 40f)); // above the finger or cursor
+            Motion.Move(holdBar, Mathf.Max(8f, holdPos.x - bw * 0.5f),
+                Mathf.Max(8f, holdPos.y - (holdTouch ? 52f : 40f))); // above the finger or cursor
         }
 
         static void FireHold()
@@ -598,8 +599,7 @@ namespace Lemrov.Unity.UI
             }
             if (w > 0 && x + cw > w - 8) x = w - 8 - cw;
             if (h > 0 && y + ch > h - 8) y = h - 8 - ch;
-            card.style.left = Mathf.Max(8f, x);
-            card.style.top = Mathf.Max(8f, y);
+            Motion.Move(card, Mathf.Max(8f, x), Mathf.Max(8f, y));
         }
     }
 }

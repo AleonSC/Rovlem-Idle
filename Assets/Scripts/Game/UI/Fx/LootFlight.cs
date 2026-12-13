@@ -56,7 +56,7 @@ namespace Lemrov.Unity.UI
                 f.To = new Vector2(to.x - origin.x + 26f, Mathf.Clamp(to.center.y - origin.y, 0f, origin.height));
             }
             else { f.Target = null; f.To = new Vector2(f.From.x, -60f); }
-            f.El = Ui.Div("loot-flyer");
+            f.El = Motion.Dynamic(Ui.Div("loot-flyer"));
             f.El.Add(Art.Sprite(icon, 0, "", "loot-flyer-sprite"));
             Ui.NoPicking(f.El);
             Root.Add(f.El);
@@ -91,14 +91,9 @@ namespace Lemrov.Unity.UI
         /// <summary>A pop at the start (it bursts out bigger), then a quadratic arc bowed upwards that shrinks into the target.</summary>
         static void Place(Flight f, float k)
         {
-            float e = k * k * (3 - 2 * k);
-            var mid = new Vector2((f.From.x + f.To.x) * 0.5f, Mathf.Min(f.From.y, f.To.y) - Arc);
-            float u = 1 - e;
-            float x = u * u * f.From.x + 2 * u * e * mid.x + e * e * f.To.x;
-            float y = u * u * f.From.y + 2 * u * e * mid.y + e * e * f.To.y;
+            var at = Motion.Arc(f.From, f.To, Arc, Motion.EaseInOut(k));
             float pop = k < 0.15f ? 1f + 0.6f * Mathf.Sin(k / 0.15f * Mathf.PI * 0.5f) : 1.6f - 1.1f * Mathf.Clamp01((k - 0.15f) / 0.85f);
-            f.El.style.left = x;
-            f.El.style.top = y;
+            Motion.Move(f.El, at.x, at.y);
             f.El.style.scale = new Scale(Vector2.one * pop);
             f.El.style.opacity = k > 0.9f ? (1f - k) * 10f : 1f;
         }

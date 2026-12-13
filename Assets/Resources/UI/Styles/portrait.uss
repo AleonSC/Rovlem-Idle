@@ -669,7 +669,7 @@
 /* Hover card (HoverCard.cs) */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
-    position: absolute; width: 300px; padding: 10px 12px;
+    position: absolute; left: 0; top: 0; width: 300px; padding: 10px 12px; /* HoverCard.Place moves it (translate) */
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
 /* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text. */
@@ -728,12 +728,12 @@
 }
 /* Long press to open the wiki (HoverCard): a small bar that fills above the pointer. */
 .wiki-hold {
-    position: absolute; width: 96px; padding: 4px 6px;
+    position: absolute; left: 0; top: 0; width: 96px; padding: 4px 6px;
     background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
 }
 .wiki-hold-label { font-size: 11px; color: var(--gold-bright); -unity-text-align: middle-center; margin-bottom: 3px; }
 .wiki-hold-track { height: 4px; background-color: rgba(0, 0, 0, 0.5); }
-.wiki-hold-fill { height: 100%; width: 0; background-color: var(--gold); }
+.wiki-hold-fill { height: 100%; width: 100%; scale: 0 1; transform-origin: left; background-color: var(--gold); } /* HoverCard.TickHold sets scale-x */
 .tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
 /* Stats graphs: metric and range on their own rows, smaller tiles. */

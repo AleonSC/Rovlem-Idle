@@ -579,7 +579,7 @@
 }
 
 /* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
-.scene-particle { position: absolute; width: 8px; height: 8px; }
+.scene-particle { position: absolute; left: 0; top: 0; width: 8px; height: 8px; }
 .pt-wood { background-color: var(--pt-wood); }
 .pt-wood-dark { background-color: var(--pt-wood-dark); }
 .pt-wood-pale { background-color: var(--pt-wood-pale); }
