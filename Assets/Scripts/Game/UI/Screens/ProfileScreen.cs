@@ -13,6 +13,7 @@ namespace Lemrov.Unity.UI
     /// Backdrop: always the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
     /// swinging at the node, as in <see cref="WorkScene"/>). Without scene art (idle, combat) it falls back to the
     /// keep-wall cosmetic and the standing sprite.
+    /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
     /// </summary>
     public sealed class ProfileScreen : Panel
@@ -210,6 +211,11 @@ namespace Lemrov.Unity.UI
             if (selectedId == null || !profiles.Exists(p => p.Id == selectedId))
                 selectedId = profiles.Exists(p => p.Id == pm.LastProfileId) ? pm.LastProfileId : profiles.Count > 0 ? profiles[0].Id : null;
 
+            // The large adventurer (and its scene) wears the selected profile's outfit, weapon and colours.
+            var selected = profiles.Find(p => p.Id == selectedId);
+            PlayerLook.Menu = selected != null ? selected.Look : null;
+            PlayerLook.Apply((Game)null);
+
             Root.EnableInClassList("no-profiles", profiles.Count == 0);
             ApplyBackground();
 
@@ -226,7 +232,7 @@ namespace Lemrov.Unity.UI
         static VisualElement Portrait(ProfileSummary p)
         {
             var portrait = Ui.Div("slot-portrait");
-            portrait.Add(Art.Sprite(Art.Character("player"), 0, p.Name, "slot-sprite"));
+            portrait.Add(Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name, "slot-sprite")); // in that profile's look
             return portrait;
         }
 

@@ -511,6 +511,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `wardrobe.front_weapon`) and the Appearance preview clip
   (`Anim/player_look_<weapon>`); combat still shows the real gear. The character card is kept at least as tall as the
   column (`AppearancePanel.MatchHeights`) so it lines up with the cosmetics card.
+- Title screen looks: `ProfileSummary.Look` (copied on save, stored in the profile index as `"look"`; an older index
+  reads it from the profile once) draws each slot's portrait in its own profile's look (`PlayerLook.Portrait(id, look)`,
+  a copy per profile that `Apply` leaves alone). The large adventurer and its scene follow the selected profile
+  (`PlayerLook.Menu`, used by `Apply` while no game is open).
 - Colour scheme (Appearance → Colours tab, `Core/Cosmetics/ThemeColors.cs`): free. A colour wheel (`ColorWheel.cs`) per
   `ThemePart` (Background, Borders (unset = follows Background), Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
   UI Toolkit can't set USS variables at runtime, so the wheel is a grid (24 hues × 4 rings + grey) and each cell is a
