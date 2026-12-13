@@ -353,7 +353,7 @@ namespace Lemrov.Unity.UI
             var sel = Picked(slot);
             var stamp = new Stamp().Add(tab).Add(sel);
             foreach (var c in game.Content.CosmeticsFor(slot))
-                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmetic(c.Id) == null ? 2L : 3L)
+                stamp = stamp.Add(game.OwnsCosmetic(c.Id) ? 1L : game.CanBuyCosmeticNow(c.Id) ? 2L : 3L)
                     .Add(game.EquippedCosmetic(c.Slot) == c);
             if (stamp.Changed(ref builtFor)) BuildGrid(slot, sel);
             RefreshDetail(sel);

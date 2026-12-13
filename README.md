@@ -149,7 +149,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Woodcutting bird nests, Mining sapphires, Fishing catches already cooked, Foraging no junk, Thieving caught half as
     often, Sailing 15% faster, Smithing +15% keep, Cooking +15% double, Crafting double mastery XP, Fletching clicks
     push twice as far, Inscription coins worth 25% of what it makes. Rules in `SkillAction` and `Game.Shop.cs`.
-- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`, `ExchangePanel`): a simulated market for the main
+- **Exchange** (`Core/Exchange/Exchange.cs`, `Game.Exchange.cs`; its panel was removed while the Exchange is reworked): a simulated market for the main
   output of every level 1 gathering node (logs, copper, tin, shrimp, flax; picked up automatically). Sell price =
   SellValue × a market multiplier (0.6–1.6, smooth noise over 2h and 12h, a pure function of item and time, so
   offline and reloads agree) × your trade pressure (selling pushes it down, buying up; halves every 2h in `Tick`).
@@ -158,7 +158,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Prices read `Game.MarketNow()`: the clock, but never before `GameState.MarketUtc` (the latest time the market has
   shown, saved as `"marketUtc"`), so setting the clock back can't return to an old price.
   Buying costs 15% more and never less than the bank's sell price, so buy-then-sell-to-bank can't pay. Bought items
-  don't count as obtained. Saved as `"exchange"` (pressure only; additive). The panel shows a 24h price chart.
+  don't count as obtained. Saved as `"exchange"` (pressure only; additive).
   **Stock**: at most `Exchange.StockCap` (500) of each item is on sale; what you buy refills over
   `RestockSeconds` (4h) in `Tick` (saved as `"exchangeTaken"`, additive). In each 3h window an item has a 12% chance
   of a **shortage** (none to buy, selling still works), a pure function of item and time like prices.
@@ -425,7 +425,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
   controls; tiles show totals, rates and the change against the range before (`History.Previous`); hover the chart
-  (`LineChart`, also the Exchange's) for values at a time. XP lists skills below (share, total, rate; click to hide).
+  (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
   code" puts the profile on the clipboard as `LEMROV2:` + base64 gzipped JSON (old `ROVLEM2:`/`ROVLEM1:` codes still import); "Import" adds a pasted code as a new profile

@@ -296,6 +296,9 @@ static partial class Tests
         Check(g.State.Coins == 10000, "cost taken: " + g.State.Coins);
         Check(g.State.Stats.Get(Stat.CoinsSpent) == 100000 && g.State.Stats.Get(Stat.CosmeticBought("frame_iron")) == 1, "counted in stats");
         Check(g.CanBuyCosmetic("frame_iron") == "Owned", "no double buy");
+        foreach (CosmeticSlot cs in System.Enum.GetValues(typeof(CosmeticSlot)))
+            foreach (var cd in g.Content.CosmeticsFor(cs))
+                Check(g.CanBuyCosmeticNow(cd.Id) == (g.CanBuyCosmetic(cd.Id) == null), cd.Id + ": bool and reason checks agree");
         Check(g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_plain", "buying doesn't equip");
 
         int changes = 0;

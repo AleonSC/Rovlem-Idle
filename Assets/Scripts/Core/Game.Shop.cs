@@ -332,6 +332,13 @@ namespace Lemrov
             return Content.DefaultCosmetic(slot);
         }
 
+        /// <summary>CanBuyCosmetic without building the reason text.</summary>
+        public bool CanBuyCosmeticNow(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            return c != null && !OwnsCosmetic(c.Id) && c.Cost > 0 && State.Bank.Has(ItemIds.Coins, c.Cost);
+        }
+
         /// <summary>Null if it can be bought now, else why not.</summary>
         public string CanBuyCosmetic(string cosmeticId)
         {
