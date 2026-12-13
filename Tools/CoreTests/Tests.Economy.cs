@@ -465,6 +465,23 @@ static partial class Tests
 
         g.ResetLook();
         Check(g.LookOf(LookPart.Tunic) == CharacterLooks.Default(LookPart.Tunic) && g.State.Look.Picked.Count == 0, "reset");
+
+        // Outfits: real option ids, unique ids, the first is the default look, wearing one keeps the skin.
+        var outfitIds = new HashSet<string>();
+        foreach (var o in CharacterLooks.Outfits)
+        {
+            Check(outfitIds.Add(o.Id), "outfit " + o.Id + " unique");
+            Check(o.Of(LookPart.Skin) == null, "outfit " + o.Id + " leaves skin alone");
+            foreach (var part in CharacterLooks.Parts)
+                if (o.Of(part) != null) Check(CharacterLooks.Find(part, o.Of(part)) != null, "outfit " + o.Id + " " + part + " exists");
+        }
+        Check(g.CurrentOutfit() == CharacterLooks.Outfits[0], "the default look is the first outfit");
+        g.SetLook(LookPart.Skin, "umber");
+        var royal = CharacterLooks.Outfits[3];
+        g.WearOutfit(royal);
+        Check(g.CurrentOutfit() == royal && g.LookOf(LookPart.Helm).Id == royal.Helm && g.LookOf(LookPart.Skin).Id == "umber", "wear an outfit, skin kept");
+        g.SetLook(LookPart.Tunic, "rose");
+        Check(g.CurrentOutfit() == null, "mixed colours match no outfit");
     }
 
     static void BankCustomTabs()

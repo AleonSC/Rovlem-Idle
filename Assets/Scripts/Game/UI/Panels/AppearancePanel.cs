@@ -37,6 +37,8 @@ namespace Lemrov.Unity.UI
         readonly AnimSprite sidePreview;
         readonly Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>> swatches = new Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>>();
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
+        readonly List<KeyValuePair<Outfit, VisualElement>> outfitTiles = new List<KeyValuePair<Outfit, VisualElement>>();
+        Label outfitName;
         static readonly System.Random dice = new System.Random();
 
         // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
@@ -177,12 +179,42 @@ namespace Lemrov.Unity.UI
                 row.Add(chips);
                 parts.Add(row);
             }
+            parts.Add(OutfitRow());
             var buttons = Ui.Div("row", "char-buttons");
             buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
             buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-small"));
             parts.Add(buttons);
             card.Add(parts);
             return card;
+        }
+
+        /// <summary>One tile per outfit: its clothing colours as stripes (helm, tunic, trousers) and its name. Click to wear.</summary>
+        VisualElement OutfitRow()
+        {
+            var row = Ui.Div("char-row", "char-outfits-row");
+            var label = Ui.Div("char-label");
+            label.Add(Ui.Text("OUTFIT", "char-part"));
+            outfitName = Ui.Text("", "char-picked");
+            label.Add(outfitName);
+            row.Add(label);
+            var tiles = Ui.Div("char-outfits");
+            foreach (var o in CharacterLooks.Outfits)
+            {
+                var tile = Ui.Div("char-outfit");
+                foreach (var part in new[] { LookPart.Helm, LookPart.Tunic, LookPart.Trousers })
+                {
+                    var stripe = Ui.Div("char-outfit-stripe", "char-outfit-" + part.ToString().ToLowerInvariant());
+                    stripe.style.backgroundColor = PlayerLook.ColorOf(CharacterLooks.Find(part, o.Of(part))); // data, not look
+                    tile.Add(stripe);
+                }
+                var opt = o;
+                tile.RegisterCallback<ClickEvent>(e => { if (!side.Dragged) game.WearOutfit(opt); });
+                HoverCard.Hint(tile, o.Name);
+                tiles.Add(tile);
+                outfitTiles.Add(new KeyValuePair<Outfit, VisualElement>(o, tile));
+            }
+            row.Add(tiles);
+            return row;
         }
 
         void Randomize()
@@ -203,6 +235,9 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(pickedNames[kv.Key], look.Name);
                 foreach (var chip in kv.Value) chip.Value.EnableInClassList("picked", chip.Key == look);
             }
+            var outfit = game.CurrentOutfit();
+            Ui.SetText(outfitName, outfit != null ? outfit.Name : "Custom");
+            foreach (var t in outfitTiles) t.Value.EnableInClassList("picked", t.Key == outfit);
         }
 
         // ---------------- Colours ----------------

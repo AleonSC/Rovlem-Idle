@@ -18,6 +18,26 @@ namespace Lemrov
         public LookOption(string id, string name, string hex) { Id = id; Name = name; Hex = hex; }
     }
 
+    /// <summary>A named set of clothing colours picked in one click (Appearance → Outfits). Skin is never part of one.</summary>
+    public sealed class Outfit
+    {
+        public readonly string Id, Name, Tunic, Helm, Trousers;
+        public Outfit(string id, string name, string tunic, string helm, string trousers)
+        { Id = id; Name = name; Tunic = tunic; Helm = helm; Trousers = trousers; }
+
+        /// <summary>The option id this outfit wears on a part, or null for parts it leaves alone (Skin).</summary>
+        public string Of(LookPart part)
+        {
+            switch (part)
+            {
+                case LookPart.Tunic: return Tunic;
+                case LookPart.Helm: return Helm;
+                case LookPart.Trousers: return Trousers;
+                default: return null;
+            }
+        }
+    }
+
     /// <summary>
     /// The character customizer's choices. Free and purely visual. The first option of each part is the
     /// default and matches the colours the art is drawn in (Tools/ArtGen anim.py LOOKS["player"]); the UI
@@ -74,6 +94,19 @@ namespace Lemrov
             new LookOption("wine", "Wine", "#5a2a32"),
             new LookOption("tan", "Tan", "#8a6a48"),
             new LookOption("cream", "Cream", "#b0a488"),
+        };
+
+        /// <summary>Clothing presets. The first is the default look. Option ids must exist (a core test checks).</summary>
+        public static readonly Outfit[] Outfits =
+        {
+            new Outfit("adventurer", "Adventurer", "crimson", "steel", "leather"),
+            new Outfit("woodsman", "Woodsman", "forest", "bronze", "moss"),
+            new Outfit("sailor", "Sailor", "navy", "iron", "cream"),
+            new Outfit("royal", "Royal", "plum", "gold", "black"),
+            new Outfit("ranger", "Ranger", "teal", "copper", "tan"),
+            new Outfit("shadow", "Shadow", "charcoal", "blackened", "black"),
+            new Outfit("frost", "Frost", "sky", "starsteel", "grey"),
+            new Outfit("pilgrim", "Pilgrim", "ivory", "duskite", "wine"),
         };
 
         public static IList<LookOption> Options(LookPart part)
