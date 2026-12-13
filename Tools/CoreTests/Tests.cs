@@ -34,6 +34,7 @@ static partial class Tests
         Run("Active click speeds up an action", ActiveClick);
         Run("Combat kills, loots and trains", CombatIdle);
         Run("Combat death stops the fight", CombatDeath);
+        Run("Combat: armour soaks the late monsters' hits", ArmourSoaksLateHits);
         Run("Combat level: every style and Hitpoints count", CombatLevelFormula);
         Run("Gear: style armour needs its own style", StyleArmourNeedsOwnStyle);
         Run("Combat level: a monster at your level is never Deadly", MonsterLevelMatchesPlayer);
