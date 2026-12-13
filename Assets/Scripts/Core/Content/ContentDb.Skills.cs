@@ -764,14 +764,14 @@ namespace Rovlem
             Pick(farming, "pick_cabbages", "Pick Cabbages", 15, 4.0, 19, "cabbage", "cabbage_seed");
             Pick(farming, "reap_wheat", "Reap Wheat", 25, 4.5, 26, "wheat", "wheat_seed");
             Pick(farming, "pick_pumpkins", "Pick Pumpkins", 33, 5.0, 33, "pumpkin", "pumpkin_seed");
-            // Farmer (rank 1): crops for your own field (Game.Farm.cs). Their level is the planting level.
-            Plot(farming, "potato_patch", "Potato Patch", 1, 600, 160, "potato", "potato_seed", 4, 6);
-            Plot(farming, "onion_patch", "Onion Patch", 8, 900, 280, "onion", "onion_seed", 4, 6);
-            Plot(farming, "cabbage_patch", "Cabbage Patch", 15, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
-            Plot(farming, "wheat_field", "Wheat Field", 25, 2400, 1100, "wheat", "wheat_seed", 6, 9);
-            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 35, 3600, 2000, "pumpkin", "pumpkin_seed", 2, 4);
-            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 50, 5400, 4000, "moonmelon", "moonmelon_seed", 2, 3);
-            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 65, 7200, 6000, "emberpepper", "emberpepper_seed", 3, 5);
+            // Farmer (rank 1, level 40+): crops for your own field (Game.Farm.cs). Their level is the planting level.
+            Plot(farming, "potato_patch", "Potato Patch", 40, 600, 160, "potato", "potato_seed", 4, 6);
+            Plot(farming, "onion_patch", "Onion Patch", 43, 900, 280, "onion", "onion_seed", 4, 6);
+            Plot(farming, "cabbage_patch", "Cabbage Patch", 46, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
+            Plot(farming, "wheat_field", "Wheat Field", 50, 2400, 1100, "wheat", "wheat_seed", 6, 9);
+            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 55, 3600, 2000, "pumpkin", "pumpkin_seed", 2, 4);
+            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 62, 5400, 4000, "moonmelon", "moonmelon_seed", 2, 3);
+            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 72, 7200, 6000, "emberpepper", "emberpepper_seed", 3, 5);
             Plot(farming, "starwheat_field", "Starwheat Field", 85, 10800, 10000, "starwheat", "starwheat_seed", 3, 5);
         }
 
