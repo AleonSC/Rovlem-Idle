@@ -68,7 +68,7 @@ namespace Lemrov.Unity.UI
                     if (cell != null)
                     {
                         var pick = cell.Value;
-                        box.RegisterCallback<ClickEvent>(e => click(pick));
+                        Ui.OnClick(box, e => click(pick));
                         cells[pick] = box;
                     }
                     row.Add(box);

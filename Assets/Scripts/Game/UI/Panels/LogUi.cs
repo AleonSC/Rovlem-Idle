@@ -30,7 +30,7 @@ namespace Lemrov.Unity.UI
             sprite.EnableInClassList("locked-sprite", !found);
             t.Add(sprite);
             if (!found) t.Add(Ui.Text("?", "log-unknown"));
-            t.RegisterCallback<ClickEvent>(e => onClick());
+            Ui.OnClick(t, e => onClick());
             return t;
         }
     }

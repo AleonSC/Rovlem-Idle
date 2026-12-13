@@ -61,7 +61,7 @@ namespace Lemrov.Unity.UI
                 chip.Add(Art.Sprite(Art.Node(n), Art.Px1, n.Name, "foreman-node-icon"));
                 chip.Add(Ui.LevelBadge(n.LevelRequired));
                 var id = n.Id;
-                chip.RegisterCallback<ClickEvent>(e => Assign(id));
+                Ui.OnClick(chip, e => Assign(id));
                 chips.Add(chip);
                 picks.Add(chip);
             }

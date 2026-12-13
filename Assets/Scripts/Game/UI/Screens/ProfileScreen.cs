@@ -246,7 +246,7 @@ namespace Lemrov.Unity.UI
             var del = Ui.Div("hero-delete");
             del.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Delete", "hero-delete-icon"));
             HoverCard.Hint(del, "Delete " + p.Name);
-            del.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); confirmDeleteId = id; creating = false; Rebuild(); });
+            Ui.OnClick(del, e => { e.StopPropagation(); confirmDeleteId = id; creating = false; Rebuild(); });
             actions.Add(del);
             slot.Add(actions);
             return slot;
@@ -278,7 +278,7 @@ namespace Lemrov.Unity.UI
         {
             var id = p.Id;
             var slot = Ui.Div("slot");
-            slot.RegisterCallback<ClickEvent>(e => { selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
+            Ui.OnClick(slot, e => { selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
             slot.Add(Portrait(p));
             var info = Ui.Div("slot-info");
             info.Add(Ui.Text(p.Name, "slot-name"));
@@ -293,7 +293,7 @@ namespace Lemrov.Unity.UI
             var slot = Ui.Div("slot", "slot-empty");
             slot.Add(Ui.Text("+", "slot-empty-plus"));
             HoverCard.Hint(slot, "New adventurer");
-            slot.RegisterCallback<ClickEvent>(e => { creating = true; confirmDeleteId = null; Rebuild(); });
+            Ui.OnClick(slot, e => { creating = true; confirmDeleteId = null; Rebuild(); });
             return slot;
         }
 

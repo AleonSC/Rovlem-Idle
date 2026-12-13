@@ -125,7 +125,7 @@ namespace Lemrov.Unity.UI
                     var c = game.PlotCrop(index) ?? game.SuggestedCrop(index);
                     return c != null ? new HoverRef(WikiKind.Node, c.Id) : new HoverRef(WikiKind.Skill, skill.Id);
                 });
-                p.Root.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(p.Root, e =>
                 {
                     e.StopPropagation(); // not the field's Harvest all
                     string why = "nothing to plant";

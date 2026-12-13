@@ -168,7 +168,7 @@ namespace Lemrov.Unity.UI
                     chip.style.backgroundColor = PlayerLook.ColorOf(o); // the option's colour is data, not look
                     var p = part;
                     var opt = o;
-                    chip.RegisterCallback<ClickEvent>(e => { if (!side.Dragged) game.SetLook(p, opt.Id); });
+                    Ui.OnClick(chip, e => { if (!side.Dragged) game.SetLook(p, opt.Id); });
                     HoverCard.Hint(chip, o.Name);
                     chips.Add(chip);
                     list.Add(new KeyValuePair<LookOption, VisualElement>(o, chip));
@@ -319,7 +319,7 @@ namespace Lemrov.Unity.UI
             else if (c.Cost > 0) info.Add(Ui.Text(Format.Compact(c.Cost) + "g", "tile-state", "state-price"));
             else info.Add(Ui.Text("Unlocked elsewhere", "tile-state"));
             tile.Add(info);
-            tile.RegisterCallback<ClickEvent>(e =>
+            Ui.OnClick(tile, e =>
             {
                 if (gridScroll.Dragged) return;
                 picked[c.Slot] = c.Id;

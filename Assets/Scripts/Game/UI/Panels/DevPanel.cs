@@ -263,7 +263,7 @@ namespace Lemrov.Unity.UI
                 tile.Add(ItemIcon.Make(it, it.Id, "icon-large"));
                 tile.Add(Ui.Text(Format.Compact(game.State.Bank.Count(it.Id)), "item-count"));
                 tile.Add(Ui.Text(it.Name, "dev-tile-name"));
-                tile.RegisterCallback<ClickEvent>(e => Give(item.Id, removing ? -amount : amount));
+                Ui.OnClick(tile, e => Give(item.Id, removing ? -amount : amount));
                 grid.Add(tile);
             }
         }

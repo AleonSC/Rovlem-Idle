@@ -87,7 +87,7 @@ namespace Lemrov.Unity.UI
                 if (!open) tile.Add(Ui.Text("Needs " + need.Name + " " + t.RequiresRank, "talent-need"));
                 HoverCard.Hint(tile, t.Name + ": " + t.Describe(1) + " per rank, up to " + t.Describe(t.MaxRank)
                     + (why != null ? "\n" + why : "\nClick to spend a point"));
-                tile.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(tile, e =>
                 {
                     string reason;
                     Fill(body, game, skill, game.LearnTalent(talent.Id, out reason) ? null : reason);

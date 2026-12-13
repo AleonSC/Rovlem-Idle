@@ -74,7 +74,7 @@ namespace Lemrov.Unity.UI
                     chip.EnableInClassList("selected", k == equipKey);
                     chip.EnableInClassList("worn", k == game.WornGearSet);
                     HoverCard.Hint(chip, GearSets.Name(c, k) + " gear" + (k == game.WornGearSet ? " (wearing now)" : ""));
-                    chip.RegisterCallback<ClickEvent>(e =>
+                    Ui.OnClick(chip, e =>
                     {
                         if (setScroll.Dragged) return;
                         equipKey = k;
@@ -154,7 +154,7 @@ namespace Lemrov.Unity.UI
                     : worn != null && worn.Id != item.Id ? "Click to pocket " + item.Name + " here (" + worn.Name + " goes back to the bank)"
                     : "Click to pocket " + item.Name + " here";
                 HoverCard.Hint(box, what + "\n" + act);
-                box.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(box, e =>
                 {
                     if (Totems.PocketOf(st, item.Id) == sl)
                     {

@@ -41,7 +41,7 @@ namespace Lemrov.Unity.UI
             slot.Add(slotArt);
             slotCount = Ui.Text("", "food-slot-count");
             slot.Add(slotCount);
-            slot.RegisterCallback<ClickEvent>(e => Toggle());
+            Ui.OnClick(slot, e => Toggle());
             HoverCard.Hint(slot, tea ? "Choose the tea you drink while thieving" : "Choose the food you eat in combat");
             main.Add(slot);
             var info = Ui.Div("food-info");
@@ -205,7 +205,7 @@ namespace Lemrov.Unity.UI
                 t.Add(Ui.Text("+" + Format.Compact(Restores(item)), "food-tile-heal"));
                 HoverCard.Hint(t, item.Name + (tea ? ": restores " + Format.Whole(item.Stature) + " Stature, " : ": heals " + Format.Whole(item.Heal) + ", ") + Format.Whole(count) + " in bank");
             }
-            t.RegisterCallback<ClickEvent>(e => Pick(id));
+            Ui.OnClick(t, e => Pick(id));
             return t;
         }
     }

@@ -664,7 +664,7 @@ namespace Lemrov.Unity.UI
                 Node = node;
                 var color = Theme.Skill(node.SkillId);
                 Root = Ui.Div("card", "node-card");
-                Root.RegisterCallback<ClickEvent>(e => panel.OnCardClicked(this));
+                Ui.OnClick(Root, e => panel.OnCardClicked(this));
 
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
@@ -682,7 +682,7 @@ namespace Lemrov.Unity.UI
                 var title = Ui.Text(node.Name, "node-title");
                 titleRow.Add(quest == null ? HoverCard.Attach(title, WikiKind.Node, node.Id) : title);
                 var qBtn = Ui.Btn("+ Queue", null, "btn-ghost", "btn-small", "queue-add");
-                qBtn.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(qBtn, e =>
                 {
                     e.StopPropagation();
                     panel.toasts.Enqueue(panel.game, QueueEntry.DefaultFor(node));
@@ -692,7 +692,7 @@ namespace Lemrov.Unity.UI
                 {
                     // Crop: "+ Plant" puts its seed in the first empty plot (shown while one is empty and you could).
                     plantBtn = Ui.Btn("+ Plant", null, "btn-small", "queue-add", "crop-plant");
-                    plantBtn.RegisterCallback<ClickEvent>(e =>
+                    Ui.OnClick(plantBtn, e =>
                     {
                         e.StopPropagation();
                         string why;
@@ -758,7 +758,7 @@ namespace Lemrov.Unity.UI
                             var have = Ui.Text("", "node-need-have");
                             haveLabels.Add(have); haveItems.Add(o.ItemId); haveNeed.Add(node.Inputs[0].Count);
                             chip.Add(have);
-                            chip.RegisterCallback<ClickEvent>(e =>
+                            Ui.OnClick(chip, e =>
                             {
                                 e.StopPropagation();
                                 panel.game.SetMaterial(node.SkillId, node.Id, o.ItemId);
@@ -796,7 +796,7 @@ namespace Lemrov.Unity.UI
                 var treeBtn = Art.Sprite(Art.Load("Ui", "icon_mastery"), 0, "M", "mastery-tree-btn");
                 HoverCard.Hint(treeBtn, "Mastery bonuses");
                 // The whole bar opens the mastery tree, not just the icon.
-                masteryBar.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(masteryBar, e =>
                 {
                     e.StopPropagation();
                     MasteryTree.Open(treeBtn, panel.game, node);
@@ -814,7 +814,7 @@ namespace Lemrov.Unity.UI
                 var fold = Ui.Div("node-fold");
                 fold.Add(Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "^", "node-fold-icon"));
                 HoverCard.Hint(fold, "Fold or unfold this card");
-                fold.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(fold, e =>
                 {
                     e.StopPropagation(); // folding shouldn't start/stop the card's action
                     SetFolded(!Root.ClassListContains("folded"));

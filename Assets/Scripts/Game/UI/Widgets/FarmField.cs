@@ -209,7 +209,7 @@ namespace Lemrov.Unity.UI
                 this.index = index;
                 var game = field.game;
                 Root = Ui.Div("card", "plot-card");
-                Root.RegisterCallback<ClickEvent>(e => Click());
+                Ui.OnClick(Root, e => Click());
 
                 // The head folds the card down to one line (name, crop, Harvest when ripe); saved per plot.
                 var head = Ui.Div("row", "plot-head");
@@ -220,7 +220,7 @@ namespace Lemrov.Unity.UI
                 Root.Add(head);
                 string foldKey = "fold." + field.skill.Id + "/plot" + index;
                 Root.EnableInClassList("folded", !Settings.IsOpen(foldKey, true));
-                head.RegisterCallback<ClickEvent>(e =>
+                Ui.OnClick(head, e =>
                 {
                     e.StopPropagation(); // folding isn't a plant/harvest click
                     bool fold = !Root.ClassListContains("folded");
@@ -239,11 +239,11 @@ namespace Lemrov.Unity.UI
                 bar.SetColor(Theme.Skill(field.skill.Id));
                 Root.Add(bar);
                 harvest = Ui.Btn("Harvest", null, "plot-action");
-                harvest.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
+                Ui.OnClick(harvest, e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
                 Root.Add(harvest);
                 // A tree stays after a harvest: dig it up to plant a better one.
                 uproot = Ui.Btn("Uproot", null, "btn-small", "plot-uproot");
-                uproot.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); string why; field.game.Uproot(index, out why); field.Show(why); });
+                Ui.OnClick(uproot, e => { e.StopPropagation(); string why; field.game.Uproot(index, out why); field.Show(why); });
                 HoverCard.Hint(uproot, "Dig up this tree (its sapling is lost) to plant another");
                 Root.Add(uproot);
 
@@ -262,7 +262,7 @@ namespace Lemrov.Unity.UI
                     chip.Level = Ui.Text("Lv " + crop.LevelRequired, "plot-seed-level");
                     chip.Root.Add(chip.Level);
                     HoverCard.Attach(chip.Root, WikiKind.Node, crop.Id);
-                    chip.Root.RegisterCallback<ClickEvent>(e =>
+                    Ui.OnClick(chip.Root, e =>
                     {
                         e.StopPropagation();
                         string why;
@@ -280,7 +280,7 @@ namespace Lemrov.Unity.UI
                 lockInfo = Ui.Text("", "plot-lock-info");
                 locked.Add(lockInfo);
                 unlock = Ui.Btn("Unlock", null, "btn-small", "plot-unlock");
-                unlock.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); string why; field.game.UnlockPlot(index, out why); field.Show(why); });
+                Ui.OnClick(unlock, e => { e.StopPropagation(); string why; field.game.UnlockPlot(index, out why); field.Show(why); });
                 locked.Add(unlock);
                 Root.Add(locked);
             }

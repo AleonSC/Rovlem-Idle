@@ -515,7 +515,7 @@ namespace Lemrov.Unity.UI
             tile.Count = Ui.Text("", "item-count");
             tile.Root.Add(tile.Count);
             tile.Lock = Art.Slot(0, "item-lock", "lock-icon");
-            tile.Lock.RegisterCallback<ClickEvent>(e =>
+            Ui.OnClick(tile.Lock, e =>
             {
                 e.StopPropagation();
                 if (suppressClick || editing != -2) return;
@@ -531,7 +531,7 @@ namespace Lemrov.Unity.UI
             tile.Root.Add(isNew);
             var root = tile.Root;
             tile.Root.RegisterCallback<PointerEnterEvent>(e => SeeTile(root, id));
-            tile.Root.RegisterCallback<ClickEvent>(e => { SeeTile(root, id); TileClicked(id); });
+            Ui.OnClick(tile.Root, e => { SeeTile(root, id); TileClicked(id); });
             return tile;
         }
 

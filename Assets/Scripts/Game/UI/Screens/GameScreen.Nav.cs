@@ -91,7 +91,7 @@ namespace Lemrov.Unity.UI
             t.Add(art);
             t.Add(Ui.Text(label, "tab-label"));
             t.Add(NewDot()); // only the Skills tab is ever ".fresh"
-            t.RegisterCallback<ClickEvent>(e =>
+            Ui.OnClick(t, e =>
             {
                 if (game == null) return;
                 // The ☰ menu and More dropdowns leave the tab bar uncovered: another tab closes them.
@@ -227,7 +227,7 @@ namespace Lemrov.Unity.UI
             tile.Add(Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon"));
             tile.Add(Ui.Text(label, "nav-label"));
             tile.Add(Ui.Text("", "nav-level"));
-            tile.RegisterCallback<ClickEvent>(e => onClick());
+            Ui.OnClick(tile, e => onClick());
             grid.Add(tile);
             return tile;
         }
@@ -254,7 +254,7 @@ namespace Lemrov.Unity.UI
                 item.Root.Add(item.Xp);
             }
             if (skillId != null) item.Root.Add(NewDot());
-            item.Root.RegisterCallback<ClickEvent>(e => { sheet.Close(); Select(key); });
+            Ui.OnClick(item.Root, e => { sheet.Close(); Select(key); });
             grid.Add(item.Root);
         }
 
@@ -321,7 +321,7 @@ namespace Lemrov.Unity.UI
             item.Root.Add(col);
             if (skillId != null) item.Root.Add(NewDot());
             if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
-            item.Root.RegisterCallback<ClickEvent>(e => Select(key)); // the carousel swallows the click that ends a drag
+            Ui.OnClick(item.Root, e => Select(key)); // the carousel swallows the click that ends a drag
             list.Add(item.Root);
         }
 

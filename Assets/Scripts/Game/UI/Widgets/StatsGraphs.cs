@@ -288,7 +288,7 @@ namespace Lemrov.Unity.UI
             r.Add(Ui.Text(Format.Compact(perHour) + "/h", "dim", "small", "graphs-row-rate"));
             HoverCard.Hint(r, off ? "Click to show " + sk.Name + " on the chart" : "Click to hide " + sk.Name + " from the chart");
             var id = sk.Id;
-            r.RegisterCallback<ClickEvent>(e => { if (!hidden.Remove(id)) hidden.Add(id); nextDraw = 0; });
+            Ui.OnClick(r, e => { if (!hidden.Remove(id)) hidden.Add(id); nextDraw = 0; });
             return r;
         }
 
