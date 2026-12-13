@@ -90,6 +90,7 @@ namespace UnityEngine
         public static float Ceil(float v) { return (float)Math.Ceiling(v); }
         public const float PI = (float)Math.PI, Deg2Rad = (float)(Math.PI / 180);
     }
+    public static class Input { public static int touchCount; }
     public static class Time { public static float unscaledDeltaTime, deltaTime, unscaledTime; public static int frameCount; }
     public static class Screen { public static int width, height; public static Rect safeArea; public static float dpi; public static ScreenOrientation orientation; public static bool autorotateToPortrait, autorotateToPortraitUpsideDown, autorotateToLandscapeLeft, autorotateToLandscapeRight; }
     public enum ScreenOrientation { Portrait, PortraitUpsideDown, LandscapeLeft, LandscapeRight, AutoRotation }
