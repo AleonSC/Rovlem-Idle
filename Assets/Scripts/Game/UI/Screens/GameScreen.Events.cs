@@ -132,15 +132,15 @@ namespace Rovlem.Unity.UI
         VisualElement AchievementsNavItem()
         {
             NavItem item;
-            if (portrait) return tabs[MoreTab]; // the sidebar is hidden: fly to the More tab
+            if (portrait) return menuButton; // the sidebar is hidden: fly to the ☰ menu, which has Achievements
             return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
         }
 
-        /// <summary>Where a rare find lands (<see cref="LootFlight"/>): the Bank or Pets entry; portrait, the Bank or More tab.</summary>
+        /// <summary>Where a rare find lands (<see cref="LootFlight"/>): the Bank or Pets entry; portrait, the Bank tab or the ☰ menu.</summary>
         VisualElement LootNavItem(bool pet)
         {
             NavItem item;
-            if (portrait) return tabs[pet ? MoreTab : BankKey];
+            if (portrait) return pet ? menuButton : tabs[BankKey];
             return navByKey.TryGetValue(pet ? PetsKey : BankKey, out item) && item.Root.panel != null ? item.Root : null;
         }
 

@@ -146,12 +146,8 @@ namespace Rovlem.Unity.UI
             moreSheet.Content.Add(moreGrid);
             if (ShowExchange) AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
-            AddTile(moreGrid, moreSheet, PetsKey, null, "Pets");
-            AddTile(moreGrid, moreSheet, CompletionKey, null, "Completion");
-            AddTile(moreGrid, moreSheet, AchievementsKey, null, "Achievements");
             AddTile(moreGrid, moreSheet, StatsKey, null, "Statistics");
-            AddTile(moreGrid, moreSheet, WikiKey, null, "Wiki");
-            // Appearance and Settings are in the ☰ menu instead.
+            // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; the wiki is the top search button.
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
