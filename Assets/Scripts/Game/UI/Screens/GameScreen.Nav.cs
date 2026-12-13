@@ -154,6 +154,8 @@ namespace Rovlem.Unity.UI
             // Appearance and Settings are in the ☰ menu instead.
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
+            // Phones only: a box that enlarges part of the screen (Fx/Magnifier).
+            magnifierTile = Magnifier.Available ? ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); }) : null;
             UpdateNavHints();
         }
 
@@ -169,12 +171,19 @@ namespace Rovlem.Unity.UI
         /// <summary>A More tile that opens a window (Food, Gear) instead of a panel.</summary>
         void WindowTile(VisualElement grid, string iconId, string label, System.Func<Window> window)
         {
+            ActionTile(grid, iconId, label, () => OpenOnly(window()));
+        }
+
+        /// <summary>A More tile that runs an action instead of opening a panel.</summary>
+        static VisualElement ActionTile(VisualElement grid, string iconId, string label, System.Action onClick)
+        {
             var tile = Ui.Div("nav-tile");
             tile.Add(Art.Sprite(Art.Skill(iconId), Art.Px1, label, "nav-icon"));
             tile.Add(Ui.Text(label, "nav-label"));
             tile.Add(Ui.Text("", "nav-level"));
-            tile.RegisterCallback<ClickEvent>(e => OpenOnly(window()));
+            tile.RegisterCallback<ClickEvent>(e => onClick());
             grid.Add(tile);
+            return tile;
         }
 
         static string KindTitle(SkillKind kind)
