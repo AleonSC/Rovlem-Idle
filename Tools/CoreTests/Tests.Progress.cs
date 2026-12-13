@@ -97,7 +97,7 @@ static partial class Tests
         var monTip = wiki.Tip(WikiKind.Monster, "goblin", g);
         string mon = TipText(monTip);
         Check(monTip.Subtitle == "Monster" && monTip.Summary != null && monTip.Summary == content.Monster("goblin").Description, "monster card subtitle/summary");
-        Check(HasChip(monTip, WikiIcons.Kills, "0") && FindStat(monTip, "hitpoints").Value == "70" && FindStat(monTip, "max hit").Value == "50" && HasStat(monTip, "per attack"), "monster stats");
+        Check(HasChip(monTip, WikiIcons.Kills, "0") && FindStat(monTip, "hitpoints").Value == "70" && FindStat(monTip, "max hit on you").Value == "50" && HasStat(monTip, "per attack"), "monster stats");
         Check(!mon.Contains("Time per kill") && !mon.Contains("Attack level") && !mon.Contains("Your kills") && mon.Contains("Drops|"), "simple monster tip: " + mon);
         foreach (var sec in monTip.Sections)
             if (sec.Title == "Drops") foreach (var l in sec.Lines) Check(l.Value == "", "bare drop name: " + l.Label + " " + l.Value);

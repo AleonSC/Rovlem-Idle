@@ -56,6 +56,19 @@ namespace Lemrov
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 
+        /// <summary>Share of each monster hit your armour soaks: gear defence / (defence + <see cref="GameRules.ArmourSoak"/>).</summary>
+        public static double DamageReduction(GameContent c, GameState s)
+        {
+            double d = Math.Max(0, Gear.Totals(c, s).Defence);
+            return d / (d + GameRules.ArmourSoak);
+        }
+
+        /// <summary>The most one of its hits does to you after your armour (<see cref="DamageReduction"/>), at least 1.</summary>
+        public static int MonsterMaxHit(GameContent c, GameState s, MonsterDef m)
+        {
+            return Math.Max(1, (int)Math.Floor(m.MaxHit * (1 - DamageReduction(c, s)) + 1e-9));
+        }
+
         /// <summary>Chance each of its swings hits you (its Attack vs your combat level and gear defence).</summary>
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m)
         {
@@ -90,10 +103,12 @@ namespace Lemrov
             return (1 - crit) * (1 + PlayerMaxHit(c, s)) / 2.0 + crit * CritHit(c, s);
         }
 
-        /// <summary>A fight to warn about: it hits more often than not, and two max hits would knock you out.</summary>
+        /// <summary>A fight to warn about: one of its hits (after armour) can knock you out from where you eat
+        /// (<see cref="GameRules.AutoEatThreshold"/>), or it hits more often than not and two max hits would.</summary>
         public static bool IsDangerous(GameContent c, GameState s, MonsterDef m)
         {
-            return MonsterHitChance(c, s, m) > 0.5 && m.MaxHit * 2 >= PlayerHealth.Max(s);
+            double max = PlayerHealth.Max(s), hit = MonsterMaxHit(c, s, m);
+            return hit >= max * GameRules.AutoEatThreshold || (MonsterHitChance(c, s, m) > 0.5 && hit * 2 >= max);
         }
 
         /// <summary>How many levels above yours a monster's combat level can be and still count as a <see cref="Matchup.Stretch"/>.</summary>
@@ -139,7 +154,7 @@ namespace Lemrov
             double kill = SecondsPerKill(c, s, m);
             if (double.IsInfinity(kill)) return double.PositiveInfinity;
             double alive = Math.Max(0, kill - GameRules.MonsterRespawnSeconds);
-            return alive / MonsterAttackSeconds(c, s, m) * MonsterHitChance(c, s, m) * (1 + m.MaxHit) / 2.0;
+            return alive / MonsterAttackSeconds(c, s, m) * MonsterHitChance(c, s, m) * (1 + MonsterMaxHit(c, s, m)) / 2.0;
         }
 
         /// <summary>Average HP food must make up per kill: <see cref="DamageTakenPerKill"/> minus what you regenerate
@@ -373,7 +388,7 @@ namespace Lemrov
             var hit = new CombatHitInfo { ByPlayer = false, MonsterId = Monster.Id, Hit = Game.Rng.NextDouble() < chance };
             if (hit.Hit)
             {
-                hit.Damage = Game.Rng.Range(1, Monster.MaxHit);
+                hit.Damage = Game.Rng.Range(1, CombatFormulas.MonsterMaxHit(Game.Content, st, Monster));
                 PlayerHealth.Hurt(st, hit.Damage);
                 st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }

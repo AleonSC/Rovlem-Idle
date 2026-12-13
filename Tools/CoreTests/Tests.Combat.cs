@@ -81,6 +81,9 @@ static partial class Tests
 
     static void MonsterLevelMatchesPlayer()
     {
+        // The last four areas need armour: without it they're Deadly at your level; a full set of their tier isn't.
+        var gated = new HashSet<string>();
+        for (int i = content.AreaList.Count - 4; i < content.AreaList.Count; i++) foreach (var id in content.AreaList[i].MonsterIds) gated.Add(id);
         foreach (var m in content.MonsterList)
         {
             Check(m.CombatLevel >= 1 && m.CombatLevel <= XpTable.MaxLevel, m.Id + " combat level in range: " + m.CombatLevel);
@@ -89,11 +92,54 @@ static partial class Tests
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, m.CombatLevel);
             Check(CombatStyle.Level(g.State) == m.CombatLevel, m.Id + ": player built at its level");
             Check(CombatFormulas.MatchupOf(g.State, m) == Matchup.Within, m.Id + " is within reach at its level");
-            Check(CombatFormulas.ThreatOf(content, g.State, m) != Threat.Deadly, m.Id + " (Lv " + m.CombatLevel + ") isn't Deadly at combat " + m.CombatLevel);
+            if (!gated.Contains(m.Id))
+            {
+                Check(CombatFormulas.ThreatOf(content, g.State, m) != Threat.Deadly, m.Id + " (Lv " + m.CombatLevel + ") isn't Deadly at combat " + m.CombatLevel);
+                continue;
+            }
+            Check(CombatFormulas.ThreatOf(content, g.State, m) == Threat.Deadly, m.Id + ": Deadly without armour");
+            // Every style's armour of the late tiers, plus a shield: Equip best picks what the levels allow.
+            foreach (var id in new[] { "starsteel_sword", "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) g.State.Bank.Add(id, 1);
+            g.EquipBest();
+            Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": a starsteel set keeps its hits under the eat line (" + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.State) + ")");
         }
         var weak = NewGame();
         var top = content.MonsterList[content.MonsterList.Count - 1];
         Check(CombatFormulas.MatchupOf(weak.State, top) == Matchup.Beyond, "a fresh profile sees the last monster as beyond reach");
+    }
+
+    /// <summary>Armour soaks defence / (defence + ArmourSoak) of every hit. At the Elder Drake, plenty of food and no
+    /// armour still dies (one hit can finish you from where you eat); a full starsteel set doesn't.</summary>
+    static void ArmourSoaksLateHits()
+    {
+        var bare = NewGame();
+        Check(CombatFormulas.DamageReduction(content, bare.State) == 0, "no armour soaks nothing");
+        var drake = content.Monster("elder_drake");
+        Check(CombatFormulas.MonsterMaxHit(content, bare.State, drake) == drake.MaxHit, "full hits without armour");
+        Func<bool, Game> fight = armour =>
+        {
+            var g = new Game(content, GameState.CreateNew("p", "T", T0), new SystemRng(5));
+            foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 90);
+            g.DevOpenAllAreas();
+            g.State.Bank.Add("starsteel_sword", 1);
+            if (armour) foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) g.State.Bank.Add(id, 1);
+            g.EquipBest();
+            g.State.Bank.Add("moonray", 100000);
+            g.SetFood("moonray");
+            for (int i = 0; i < 6 && g.State.Stats.Get(Stat.Deaths) == 0; i++)
+            {
+                string why;
+                g.StartCombat("elder_drake", out why);
+                g.Tick(600);
+            }
+            return g;
+        };
+        var naked = fight(false);
+        Check(naked.State.Stats.Get(Stat.Deaths) > 0, "no armour: the Elder Drake kills you, food or not");
+        var armoured = fight(true);
+        double soak = CombatFormulas.DamageReduction(content, armoured.State);
+        Check(soak > 0.45 && soak < 0.6, "a starsteel set soaks about half: " + soak);
+        Check(armoured.State.Stats.Get(Stat.Deaths) == 0 && armoured.State.Stats.Get(Stat.Kills("elder_drake")) > 0, "starsteel: an hour of drakes, no deaths");
     }
 
     static void CombatDeath()
