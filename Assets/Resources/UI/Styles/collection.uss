@@ -70,9 +70,16 @@
 /* Section titles as in Settings: small gold capitals over the card. */
 .stats-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 20px 0 6px 12px; }
 /* Foldable section titles (StatisticsPanel.Fold): click the title to show or hide its content; saved per profile. */
-.stats-fold-head { flex-direction: row; align-items: center; align-self: flex-start; margin: 20px 0 6px 12px; }
-.stats-fold-head .stats-sec { margin: 0; }
-.stats-fold-caret { width: 10px; height: 7px; margin-right: 6px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); rotate: -90deg; }
+/* Each title is a full-width bar, so folded sections line up as a tidy list instead of loose text. */
+.stats-fold-head {
+    flex-direction: row; align-items: center; margin-top: 12px; padding: 10px 14px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 10px;
+}
+.stats-fold-head:hover { background-color: var(--panel-hover); border-color: var(--gold-dark); }
+.stats-fold.open > .stats-fold-head { margin-bottom: 6px; }
+.stats-fold-head .stats-sec { margin: 0; flex-grow: 1; }
+.stats-fold-count { font-size: 12px; color: var(--text-dim); -unity-font-style: bold; }
+.stats-fold-caret { width: 10px; height: 7px; margin-right: 8px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); rotate: -90deg; }
 .stats-fold.open .stats-fold-caret { rotate: 0deg; }
 .stats-fold-head:hover .stats-sec { color: var(--gold-bright); }
 .stats-fold-head:hover .stats-fold-caret { -unity-background-image-tint-color: var(--gold-bright); }
@@ -88,7 +95,7 @@
 .stats-legend-swatch { width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
 .stats-legend-text { font-size: 12px; color: var(--text-dim); }
 
-.stats-skills { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
+.stats-skills { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
 .stats-skill { width: 24%; margin: 0 1% 10px 0; padding: 12px 14px; }
 .stats-skill:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); }
 .stats-skill.stats-untrained { opacity: 0.55; }

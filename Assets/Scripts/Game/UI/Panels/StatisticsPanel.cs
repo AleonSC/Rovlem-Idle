@@ -18,6 +18,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement body;
         readonly StatsGraphs graphs;
         readonly List<KeyValuePair<Label, Func<string>>> rows = new List<KeyValuePair<Label, Func<string>>>();
+        readonly List<KeyValuePair<Label, VisualElement>> folds = new List<KeyValuePair<Label, VisualElement>>(); // count label, body
         readonly List<Action> live = new List<Action>();
         float nextRefresh;
         int builtItems = -1;
@@ -55,6 +56,7 @@ namespace Lemrov.Unity.UI
             body.Clear();
             rows.Clear();
             live.Clear();
+            folds.Clear();
             var st = game.State;
             var s = st.Stats;
             var c = game.Content;
@@ -337,7 +339,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>A gold section title that folds what follows it (open until toggled; saved per profile).
         /// Returns the body to add the section's content to.</summary>
-        static VisualElement Fold(VisualElement parent, string title, string key)
+        VisualElement Fold(VisualElement parent, string title, string key)
         {
             var box = Ui.Div("stats-fold");
             var head = Ui.Div("stats-fold-head");
@@ -345,11 +347,14 @@ namespace Lemrov.Unity.UI
             Art.Set(caret, Art.Load("Ui", "chevron_down"));
             head.Add(caret);
             head.Add(Ui.Text(title.ToUpperInvariant(), "stats-sec"));
+            var count = Ui.Text("", "stats-fold-count"); // filled by MarkEnds: how much the section holds, seen while folded
+            head.Add(count);
             HoverCard.Hint(head, "Show or hide " + title);
             var foldBody = Ui.Div("stats-fold-body");
             box.Add(head);
             box.Add(foldBody);
             parent.Add(box);
+            folds.Add(new KeyValuePair<Label, VisualElement>(count, foldBody));
             Ui.Fold(box, head, "fold.stats/" + key, true);
             return foldBody;
         }
@@ -360,6 +365,13 @@ namespace Lemrov.Unity.UI
             body.Query(className: "stats-card").ForEach(Ui.MarkEnds);
             body.Query(className: "stats-pair").ForEach(Ui.MarkEnds);
             body.Query(className: "stats-tiles").ForEach(Ui.MarkEnds);
+            foreach (var f in folds)
+            {
+                int n = 0;
+                f.Value.Query(className: "stats-row").ForEach(_ => n++);
+                f.Value.Query(className: "stats-skill").ForEach(_ => n++);
+                Ui.SetText(f.Key, n > 0 ? n.ToString() : "");
+            }
         }
 
         void Row(VisualElement card, string label, Func<string> value, Texture2D icon = null)
