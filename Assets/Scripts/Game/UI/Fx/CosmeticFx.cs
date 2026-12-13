@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>What a cosmetic's <see cref="FxPaint"/> draws. Static USS does the rest of its look.</summary>
     public enum FxKind
@@ -22,7 +22,7 @@ namespace Rovlem.Unity.UI
     /// The moving parts of cosmetics. USS can't animate or draw glows, so an equipped cosmetic with an
     /// <see cref="FxKind"/> gets an <see cref="FxPaint"/> (Painter2D) on every element it styles: frames on each
     /// <c>.card</c>, buttons on each <c>.btn</c>, backgrounds on <c>.content</c>. Colours come from USS
-    /// (<c>.fx-&lt;id&gt;</c> in Rovlem.uss), shapes and motion from here. Appearance previews pin one cosmetic
+    /// (<c>.fx-&lt;id&gt;</c> in Lemrov.uss), shapes and motion from here. Appearance previews pin one cosmetic
     /// with <see cref="Pin"/>. Purely visual: reads the equipped ids, never Game rules.
     /// </summary>
     public sealed class CosmeticFx

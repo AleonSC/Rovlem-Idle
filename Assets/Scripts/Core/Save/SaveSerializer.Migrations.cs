@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Save
+namespace Lemrov.Save
 {
     // Migrations: upgrade older saves step by step to CurrentVersion.
     public static partial class SaveSerializer

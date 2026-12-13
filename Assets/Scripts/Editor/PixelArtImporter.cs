@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Rovlem.EditorTools
+namespace Lemrov.EditorTools
 {
     /// <summary>
     /// Imports everything under Assets/Resources/Art as crisp pixel art: point filter, no compression,

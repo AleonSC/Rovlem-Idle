@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A centred pop-up window over the game (daily tasks, loadouts): dimmed backdrop, a card with an icon,

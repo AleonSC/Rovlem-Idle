@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem.Util
+namespace Lemrov.Util
 {
     /// <summary>Wall-clock source. Swap for a fake in tests to simulate time away.</summary>
     public interface IClock

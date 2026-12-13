@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The Questing page: the quest list on the left, the picked quest on the right. A quest shows its requirements

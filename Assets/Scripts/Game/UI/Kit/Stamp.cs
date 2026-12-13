@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Cheap change check for per-frame refreshes: feed it the values a text depends on and rebuild the
@@ -23,7 +23,7 @@ namespace Rovlem.Unity.UI
         /// since (so text stamped with "12.3K" is rebuilt as "12,345").</summary>
         public bool Changed(ref long last)
         {
-            long now = unchecked(h * 31 + Rovlem.Util.Format.Version);
+            long now = unchecked(h * 31 + Lemrov.Util.Format.Version);
             if (now == last) return false;
             last = now;
             return true;

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Item ids the code relies on directly.</summary>
     public static class ItemIds

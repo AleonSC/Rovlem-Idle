@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Achievement unlocked: a framed plaque slides up from the bottom with a shine, an "UNLOCKED" stamp slams down
     /// (the plaque shakes) and the reward fades in; then the achievement's icon flies from the plaque into the
     /// sidebar's Achievements item, which flashes. Several unlocks play one after another.
-    /// Motion is set per frame from <see cref="Tick"/>; the look is in Rovlem.uss ("Achievement unlocked").
+    /// Motion is set per frame from <see cref="Tick"/>; the look is in Lemrov.uss ("Achievement unlocked").
     /// Never blocks input (picking ignored).
     /// </summary>
     public sealed class AchievementFx

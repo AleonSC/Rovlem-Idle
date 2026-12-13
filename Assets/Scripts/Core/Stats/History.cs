@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>One point of the stats graphs.</summary>
     public sealed class HistorySample

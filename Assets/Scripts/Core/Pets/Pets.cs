@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// A rare companion found while training its skill. Owning it gives a small XP bonus in that

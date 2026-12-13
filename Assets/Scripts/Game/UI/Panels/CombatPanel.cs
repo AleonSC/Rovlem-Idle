@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Idle combat: combat levels, the combat style picker (and its skill tree button), the style's abilities (stances,

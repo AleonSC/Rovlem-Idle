@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>The action queue: steps, their limits, and moving on to the next one.</summary>
     public sealed partial class Game

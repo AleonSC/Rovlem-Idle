@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Animated scene at the top of a skill panel: the player works the active node in front of a
@@ -407,7 +407,7 @@ namespace Rovlem.Unity.UI
         }
 
         // Level-up burst around the player: the scene flashes gold, a ring and sparks burst out, "LEVEL n" floats up.
-        // Motion is USS transitions (".level-*" in Rovlem.uss) started a frame after each piece is added.
+        // Motion is USS transitions (".level-*" in Lemrov.uss) started a frame after each piece is added.
         static readonly Vector2[] SparkDirs =
         {
             new Vector2(0, -1), new Vector2(0.7f, -0.7f), new Vector2(1, 0), new Vector2(0.7f, 0.7f), new Vector2(0, 1),

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Combat food, worn equipment, skill trees and XP totems.</summary>
     public sealed partial class Game

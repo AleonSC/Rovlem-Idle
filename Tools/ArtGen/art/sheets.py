@@ -18,7 +18,7 @@ def sample_sheet():
     h = 70 + len(STYLES) * (px + 24 + pad + 22) + pad
     sheet = Image.new("RGBA", (w, h), hexc("#12100e"))
     d = ImageDraw.Draw(sheet)
-    d.text((pad, 18), "Rovlem Idle: art style test (same shapes, two renderers)", font=font(22, True), fill=hexc("#d9ad55"))
+    d.text((pad, 18), "Lemrov Idle: art style test (same shapes, two renderers)", font=font(22, True), fill=hexc("#d9ad55"))
     y = 70
     for name, style in STYLES.items():
         d.text((pad, y + px / 2), "A  Pixel 32x32" if name == "pixel" else "B  Painted 128", font=font(17, True), fill=hexc("#efe3cc"))
@@ -284,7 +284,7 @@ def contact_sheet(sprites, px=96, cols=8):
     h = 60 + rows * cell_h + len(groups) * 34 + pad
     sheet = Image.new("RGBA", (w, h), hexc("#12100e"))
     d = ImageDraw.Draw(sheet)
-    d.text((pad, 16), "Rovlem Idle art (pixel 32x32, shown at 3x)", font=font(22, True), fill=hexc("#d9ad55"))
+    d.text((pad, 16), "Lemrov Idle art (pixel 32x32, shown at 3x)", font=font(22, True), fill=hexc("#d9ad55"))
     y = 60
     for folder, items in groups:
         d.text((pad, y), folder.upper(), font=font(14, True), fill=hexc("#d9ad55"))

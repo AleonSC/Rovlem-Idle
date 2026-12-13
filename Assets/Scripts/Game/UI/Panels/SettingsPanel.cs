@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Save;
-using Rovlem.Util;
+using Lemrov.Save;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Settings as a compact list: one line per setting in grouped cards (General, Pop-ups, Effects, Sound, Data).

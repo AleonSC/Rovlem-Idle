@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>The shapes and motion of each <see cref="FxKind"/>, drawn in a box in the host's local space.</summary>
     static class FxDraw

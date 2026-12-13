@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Rovlem.Unity
+namespace Lemrov.Unity
 {
     /// <summary>
-    /// Optional: drag your own tracks into music slots. Create with Assets → Create → Rovlem → Music Library and
+    /// Optional: drag your own tracks into music slots. Create with Assets → Create → Lemrov → Music Library and
     /// save it as <c>Assets/Resources/Audio/MusicLibrary.asset</c>. An empty slot falls back to the file named after
     /// the slot in <c>Resources/Audio/Music</c> (menu, gameplay, combat, skill_&lt;id&gt;), then to the gameplay
     /// track. Slot choice: <see cref="MusicTracks"/>.
     /// </summary>
-    [CreateAssetMenu(fileName = "MusicLibrary", menuName = "Rovlem/Music Library")]
+    [CreateAssetMenu(fileName = "MusicLibrary", menuName = "Lemrov/Music Library")]
     public sealed class MusicLibrary : ScriptableObject
     {
         [Serializable]

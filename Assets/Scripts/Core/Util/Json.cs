@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace Rovlem.Util
+namespace Lemrov.Util
 {
     /// <summary>
     /// Minimal JSON reader/writer with no Unity or package dependency, so saves can be

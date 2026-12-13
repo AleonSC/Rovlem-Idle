@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Shop upgrades (and the speed, keep and double chances they give) and cosmetics.</summary>
     public sealed partial class Game

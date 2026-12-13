@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// A part of the interface a cosmetic replaces. One cosmetic is equipped per slot.
-    /// To add a slot: add it here, give it one default cosmetic in ContentDb, and style its classes in Rovlem.uss.
+    /// To add a slot: add it here, give it one default cosmetic in ContentDb, and style its classes in Lemrov.uss.
     /// </summary>
     public enum CosmeticSlot
     {
@@ -22,7 +22,7 @@ namespace Rovlem
 
     /// <summary>
     /// A purely visual unlock. Its id is also the USS class the UI puts on the app root while it is
-    /// equipped, so its look lives in Rovlem.uss (".theme_ember { --gold: ... }").
+    /// equipped, so its look lives in Lemrov.uss (".theme_ember { --gold: ... }").
     /// </summary>
     public sealed class CosmeticDef
     {

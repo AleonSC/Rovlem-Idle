@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     // Quests, their NPCs, steps and quest-only nodes.
     public static partial class ContentDb

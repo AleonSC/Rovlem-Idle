@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>A milestone: unlocks once Value(state) reaches Target, and pays RewardCoins once.</summary>
     public sealed class AchievementDef

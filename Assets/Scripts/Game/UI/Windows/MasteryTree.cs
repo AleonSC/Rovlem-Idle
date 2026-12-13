@@ -1,7 +1,7 @@
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Popup from the medal icon on a node card: the node's mastery tree (Core <see cref="Mastery.Tree"/>) as a

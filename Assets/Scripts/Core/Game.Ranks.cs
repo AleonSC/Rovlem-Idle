@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Skill careers (Ranks.cs): claim the next rank with its workplace once you reach its level.</summary>
     public sealed partial class Game

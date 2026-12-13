@@ -1,7 +1,7 @@
 {
-    "name": "Rovlem.Game",
-    "rootNamespace": "Rovlem.Unity",
-    "references": ["Rovlem.Core"],
+    "name": "Lemrov.Core",
+    "rootNamespace": "Lemrov",
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
@@ -10,5 +10,5 @@
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],
-    "noEngineReferences": false
+    "noEngineReferences": true
 }

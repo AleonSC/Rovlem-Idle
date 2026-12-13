@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// A place to fight, further from town the later it is: the Training Yard's dummies, then the Town Outskirts, and on

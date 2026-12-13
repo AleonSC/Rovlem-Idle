@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>"While you were away" summary shown after loading a profile.</summary>
     public sealed class OfflineReport

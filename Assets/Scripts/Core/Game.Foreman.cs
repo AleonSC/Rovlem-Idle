@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Foremen: bought once per gathering skill (the "_foreman" upgrade), they keep that skill's crew gathering on one

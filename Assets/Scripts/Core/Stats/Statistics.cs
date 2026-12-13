@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Lifetime counters for one profile, stored as named numbers so a new stat needs no save change.

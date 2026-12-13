@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Puts the equipped cosmetics on the app root as USS classes (the cosmetic id is the class), so
-    /// Rovlem.uss does all the restyling. Change-only: classes are swapped only when an equip changes.
+    /// Lemrov.uss does all the restyling. Change-only: classes are swapped only when an equip changes.
     /// With no profile loaded (profile screen) every slot shows its default look.
     /// </summary>
     public sealed class Skin

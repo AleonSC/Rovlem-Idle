@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rovlem Idle art generator: item, node and monster sprites drawn from shapes.
+"""Lemrov Idle art generator: item, node and monster sprites drawn from shapes.
 
 This file is the command line; the drawing lives in art/ (core.py: canvas, styles, render; one module per
 kind of subject; subjects.py: every sprite id and its draw function; sheets.py: build).

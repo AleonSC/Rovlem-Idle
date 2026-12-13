@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     // Pets, shop upgrades, careers, outfits and interface cosmetics.
     public static partial class ContentDb
@@ -50,7 +50,7 @@ namespace Rovlem
             SkillingOutfits(c);
             SkillGloves(c);
 
-            // Interface cosmetics. The id is the USS class (Rovlem.uss, "Cosmetics" section).
+            // Interface cosmetics. The id is the USS class (Lemrov.uss, "Cosmetics" section).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
             Cosmetic(c, "theme_ember", "Emberforge", CosmeticSlot.Theme, 50000, "Soot-black iron and glowing coals.");
             Cosmetic(c, "theme_frost", "Frostvale", CosmeticSlot.Theme, 50000, "Slate blue and pale ice.");

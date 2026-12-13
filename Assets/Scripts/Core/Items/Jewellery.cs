@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>What a piece of skilling jewellery boosts: a band (ring slot) speeds its skills up, a pendant (amulet
     /// slot) adds XP.</summary>

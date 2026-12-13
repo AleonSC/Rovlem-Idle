@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// A Magic spell: what the Magic style (a staff worn) attacks with. Each attack casts the picked spell, using its

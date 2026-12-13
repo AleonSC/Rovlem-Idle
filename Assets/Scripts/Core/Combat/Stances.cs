@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>A way to fight within a style (Melee and Ranged; Magic picks a spell instead).</summary>
     public sealed class StanceDef
