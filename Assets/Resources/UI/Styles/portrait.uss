@@ -745,3 +745,7 @@
 .portrait .graphs-kpi { padding: 6px 8px; margin-right: 6px; }
 .portrait .graphs-kpi-value { font-size: 16px; }
 .portrait .graphs-kpi-name { font-size: 13px; }
+
+/* Skill page xp line and group counts (skills.uss) wrap or shrink on a narrow screen. */
+.portrait .skill-xp-row { flex-wrap: wrap; }
+.portrait .node-group-count-bar { display: none; }

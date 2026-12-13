@@ -153,6 +153,21 @@ def ui_assets():
     shadow = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
     shadow.putalpha(sh)
     shadow.save(os.path.join(d, "shadow_round.png"))
+    # Glows for the Master level tier (skills.uss), white so USS tints them gold. glow_ring: a soft halo around a box
+    # (hollow, 9-sliced at 32, drawn 24px out from the box). glow_inner: light along a box's inside edges (sliced at 24).
+    g = Image.new("L", (96, 96), 0)
+    ImageDraw.Draw(g).rectangle((24, 24, 71, 71), fill=255)
+    g = g.filter(ImageFilter.GaussianBlur(8))
+    ImageDraw.Draw(g).rectangle((24, 24, 71, 71), fill=0)
+    glow = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
+    glow.putalpha(g)
+    glow.save(os.path.join(d, "glow_ring.png"))
+    g = Image.new("L", (64, 64), 255)
+    ImageDraw.Draw(g).rectangle((12, 12, 51, 51), fill=0)
+    g = g.filter(ImageFilter.GaussianBlur(6))
+    glow = Image.new("RGBA", (64, 64), (255, 255, 255, 0))
+    glow.putalpha(g)
+    glow.save(os.path.join(d, "glow_inner.png"))
     white = (255, 255, 255, 255)  # chevrons: USS tints them with the theme's gold
     up = Image.new("RGBA", (12, 8))
     for k in range(6):  # 2px-thick "^", rows 1..6
