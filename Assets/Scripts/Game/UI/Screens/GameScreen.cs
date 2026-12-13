@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 using UnityEngine;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// In-game shell: top bar (current action, click-to-speed-up, save/profiles), sidebar
@@ -11,7 +11,7 @@ namespace Rovlem.Unity.UI
     /// the "welcome back" modal.
     ///
     /// Portrait (phones) keeps one row on top: the action, totems (icons only) and a ☰ button whose menu holds
-    /// the wiki search, the Food/Gear/Daily/Graphs icons and the profile buttons (the same elements, moved by
+    /// the wiki search, the Food/Gear/Daily icons and the profile buttons (the same elements, moved by
     /// <see cref="SetPortrait"/>). The sidebar becomes five bottom tabs: Skills and More open a sheet of tiles, Combat,
     /// Bank and Shop go straight to their panel.
     /// </summary>
@@ -60,14 +60,13 @@ namespace Rovlem.Unity.UI
         readonly Label dailyBadge;
         readonly VisualElement dailyButton;
         DailyWindow dailyWindow;
-        GraphsWindow graphsWindow;
         FoodWindow foodWindow;
         GearWindow gearWindow;
         readonly DevPanel dev;
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
-        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox, appearanceIcon;
-        /// <summary>Phones only: the magnifier's top-bar icon (landscape) and More tile (portrait).</summary>
+        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox, appearanceIcon;
+        /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
         readonly VisualElement sidebarHead, sidebarExpand;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
@@ -113,7 +112,7 @@ namespace Rovlem.Unity.UI
             top.Add(Ui.Div("topbar-spacer"));
 
             // Food and gear pickers and Appearance left of the action box (which fills the rest); daily tasks
-            // (badge = ready to claim), stats graphs and Settings right of it. Appearance and Settings open panels,
+            // (badge = ready to claim) and Settings right of it. Appearance and Settings open panels,
             // the others windows. Portrait (SetPortrait): Food and Gear are More tiles; the rest go in the ☰ menu.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
             TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
@@ -176,15 +175,19 @@ namespace Rovlem.Unity.UI
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
-            TopIcon(topIconsRight, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
-            if (Magnifier.Available) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
+            if (Magnifier.InLandscape) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
             if (magnifierButton != null) magnifierButton.AddToClassList("top-magnifier");
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
             menuIcons = Ui.Div("row", "menu-icons"); // portrait: the right-hand icons and Appearance, in the ☰ menu
+            // Portrait only: the collection panels, in the ☰ menu (landscape has them in the sidebar).
+            menuCollection = Ui.Div("row", "top-icons", "menu-collection");
+            PanelIcon(menuCollection, AchievementsKey, "Achievements");
+            PanelIcon(menuCollection, PetsKey, "Pets");
+            PanelIcon(menuCollection, CompletionKey, "Completion");
 
             // Portrait only (USS): the wiki search, a button that opens the wiki's own search box.
             var searchButton = Ui.Div("top-icon", "search-btn");
@@ -200,7 +203,7 @@ namespace Rovlem.Unity.UI
             top.Add(searchButton);
 
             // Portrait only (USS): opens the dropdown that holds the icons and profile buttons below.
-            var menuButton = Ui.Div("top-icon", "menu-btn");
+            menuButton = Ui.Div("top-icon", "menu-btn");
             for (int i = 0; i < 3; i++) menuButton.Add(Ui.Div("menu-btn-line"));
             menuBadge = Ui.Text("", "top-icon-badge");
             menuBadge.pickingMode = PickingMode.Ignore;
@@ -355,7 +358,7 @@ namespace Rovlem.Unity.UI
         /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
         public bool CloseWindow()
         {
-            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var w in new Window[] { foodWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
             return false;
         }
@@ -364,7 +367,7 @@ namespace Rovlem.Unity.UI
         void OpenOnly(Window w)
         {
             if (w == null) return;
-            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, graphsWindow, menuWindow, skillsSheet, moreSheet })
+            foreach (var other in new Window[] { foodWindow, gearWindow, dailyWindow, menuWindow, skillsSheet, moreSheet })
                 if (other != null && other != w) other.Close();
             w.Toggle();
         }
@@ -410,7 +413,6 @@ namespace Rovlem.Unity.UI
             windowHost.Add(skillsSheet.Root);
             windowHost.Add(moreSheet.Root);
             dailyWindow = null;
-            graphsWindow = null;
             foodWindow = null;
             gearWindow = null;
             game = g;
@@ -449,9 +451,7 @@ namespace Rovlem.Unity.UI
             game.ReaperCame += OnReaperCame;
             game.ActiveClicked += OnActiveClicked;
             dailyWindow = new DailyWindow(game, toasts);
-            graphsWindow = new GraphsWindow(game);
             windowHost.Add(dailyWindow.Root);
-            windowHost.Add(graphsWindow.Root);
             foodWindow = new FoodWindow(game);
             gearWindow = new GearWindow(game, toasts);
             windowHost.Add(foodWindow.Root);
@@ -460,7 +460,7 @@ namespace Rovlem.Unity.UI
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
             // Saves live on one device: nudge now and then to keep a copy somewhere else.
-            else if (Rovlem.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
+            else if (Lemrov.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
                 toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
         }
 
@@ -476,8 +476,9 @@ namespace Rovlem.Unity.UI
             {
                 var menu = menuWindow.Content;
                 appearanceIcon.RemoveFromHierarchy();
-                topIconsRight.Insert(2, appearanceIcon); // Daily, Graphs, Appearance, Settings
+                topIconsRight.Insert(1, appearanceIcon); // Daily, Appearance, Settings
                 menuIcons.Add(topIconsRight);
+                menuIcons.Add(menuCollection);
                 menu.Add(menuIcons);
                 menu.Add(profileBox);
             }
@@ -639,7 +640,6 @@ namespace Rovlem.Unity.UI
                 Ui.Show(menuBadge, claim > 0);
             }
             if (dailyWindow != null) dailyWindow.Refresh();
-            if (graphsWindow != null) graphsWindow.Refresh();
             if (foodWindow != null) foodWindow.Refresh();
             if (gearWindow != null) gearWindow.Refresh();
             string q = topSearch.value ?? "";

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Line chart drawn with UI Toolkit's vector API: a few grid lines, one polyline per series, and axis
@@ -105,12 +105,13 @@ namespace Rovlem.Unity.UI
     }
 
     /// <summary>
-    /// Stats graphs window (top-bar chart icon): XP gained per skill, coins (bank and earned) and total level over
-    /// the last hour, 6 hours, day or week, with per-hour rates. Data: <see cref="History"/> (a point every 10 min,
-    /// offline time included) plus a live point. Click a skill in the legend to hide or show its line.
+    /// Stats graphs (a card in the Statistics panel): XP gained per skill, coins (bank and earned) and total level
+    /// over the last hour, 6 hours, day or week, with per-hour rates. Data: <see cref="History"/> (a point every
+    /// 10 min, offline time included) plus a live point. Click a skill in the legend to hide or show its line.
     /// </summary>
-    public sealed class GraphsWindow : Window
+    public sealed class StatsGraphs
     {
+        public readonly VisualElement Root;
         enum Tab { Xp, Coins, Level }
         static readonly double[] Ranges = { 3600, 6 * 3600, 24 * 3600, 7 * 24 * 3600 };
         static readonly string[] RangeNames = { "1 hour", "6 hours", "24 hours", "7 days" };
@@ -118,15 +119,18 @@ namespace Rovlem.Unity.UI
         readonly Game game;
         readonly VisualElement tabs, rangeRow, headline, legend;
         readonly LineChart chart;
-        readonly Label empty;
+        readonly Label empty, subtitle;
         readonly HashSet<string> hidden = new HashSet<string>();
         Tab tab;
         int range = 1;
         float nextDraw;
 
-        public GraphsWindow(Game game) : base("graphs", "Stats graphs", "graphs-window")
+        public StatsGraphs(Game game)
         {
             this.game = game;
+            Root = Ui.Div("card", "stats-graphs");
+            var Body = Root;
+            subtitle = Ui.Text("", "dim", "small", "graphs-subtitle");
             var top = Ui.Div("row", "graphs-controls");
             tabs = Ui.Div("row", "graphs-tabs");
             foreach (Tab t in Enum.GetValues(typeof(Tab)))
@@ -147,6 +151,7 @@ namespace Rovlem.Unity.UI
             }
             top.Add(rangeRow);
             Body.Add(top);
+            Body.Add(subtitle);
 
             headline = Ui.Div("row", "graphs-headline");
             Body.Add(headline);
@@ -169,11 +174,12 @@ namespace Rovlem.Unity.UI
             nextDraw = 0;
         }
 
-        public override void OnShow() { nextDraw = 0; Refresh(); }
+        /// <summary>Redraw on the next <see cref="Refresh"/> (e.g. when the panel is shown).</summary>
+        public void Invalidate() { nextDraw = 0; }
 
-        public override void Refresh()
+        public void Refresh()
         {
-            if (!IsOpen || Time.unscaledTime < nextDraw) return;
+            if (Time.unscaledTime < nextDraw) return;
             nextDraw = Time.unscaledTime + 2f;
             var h = game.State.History;
             var w = h.Window(game.State, game.Content, Ranges[range]);
@@ -183,7 +189,7 @@ namespace Rovlem.Unity.UI
             headline.Clear();
             legend.Clear();
             Ui.Show(empty, w.Count < 2);
-            Ui.SetText(Subtitle, w.Count < 2 ? "No history yet" : "Last " + Format.Duration(w[w.Count - 1].T - t0) + " of play (offline included)");
+            Ui.SetText(subtitle, w.Count < 2 ? "No history yet" : "Last " + Format.Duration(w[w.Count - 1].T - t0) + " of play (offline included)");
 
             if (tab == Tab.Xp)
             {

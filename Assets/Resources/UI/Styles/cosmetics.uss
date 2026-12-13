@@ -498,7 +498,6 @@
     background-color: var(--scrim); align-items: center; justify-content: center;
 }
 .window { width: 620px; max-width: 94%; max-height: 92%; padding: 20px 22px; border-color: var(--gold-dark); }
-.graphs-window { width: 820px; }
 .window-head { align-items: center; margin-bottom: 12px; }
 .window-head .header-col { flex-grow: 1; margin-left: 12px; }
 .window-close { align-self: flex-start; }

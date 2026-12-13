@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>A part of the player's character the customizer recolours (Appearance → Character).</summary>
     public enum LookPart

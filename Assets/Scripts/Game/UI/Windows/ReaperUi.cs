@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The Reaper (Core: <c>Reaper.cs</c>, <c>Game.Reaper.cs</c>): his popup, where you give him one piece of the gear you

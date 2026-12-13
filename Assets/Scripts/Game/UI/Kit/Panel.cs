@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>A screen region that is rebuilt rarely and refreshed every frame.</summary>
     public abstract class Panel

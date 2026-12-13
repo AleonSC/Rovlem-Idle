@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Save
+namespace Lemrov.Save
 {
     /// <summary>The save is fine but was written by a newer build: never treat it as corrupt.</summary>
     public sealed class SaveTooNewException : FormatException

@@ -1,4 +1,4 @@
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Something the player is doing over time: a skill node or a fight.</summary>
     public abstract class GameAction

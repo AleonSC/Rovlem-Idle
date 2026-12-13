@@ -1,6 +1,6 @@
 using System;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>What kind of job a Thieving node is: its panel header (<see cref="TheftDef.Group"/>) and wording.</summary>
     public enum TheftKind

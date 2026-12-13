@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A centred pop-up window over the game (daily tasks, stats graphs): dimmed backdrop, a card with an icon,
+    /// A centred pop-up window over the game (daily tasks, loadouts): dimmed backdrop, a card with an icon,
     /// title, subtitle and close button, and a <see cref="Body"/> to fill. Clicking the backdrop closes it.
     /// <see cref="Refresh"/> runs every frame while it's open.
     /// </summary>
@@ -34,7 +34,7 @@ namespace Rovlem.Unity.UI
             head.Add(Ui.CloseBtn(Close, "Close", "window-close"));
             card.Add(head);
 
-            // The body scrolls once the card reaches its max-height (e.g. the graphs legend on a short portrait screen).
+            // The body scrolls once the card reaches its max-height (e.g. a long list on a short portrait screen).
             var scroll = new Carousel("window-scroll") { FitContent = true };
             Body = scroll.Content;
             Body.AddToClassList("window-body");

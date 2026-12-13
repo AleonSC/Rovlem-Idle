@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>What a quest step asks for.</summary>
     public enum QuestStepKind

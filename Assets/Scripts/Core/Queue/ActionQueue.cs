@@ -1,7 +1,7 @@
 using System;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// An optional early stop for a queue step. Every step also has a time (<see cref="QueueEntry.Minutes"/>),

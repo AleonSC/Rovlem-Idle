@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
@@ -15,7 +15,7 @@ namespace Rovlem.Unity.UI
     /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
     /// </list>
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
-    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Rovlem.uss ("Transitions"). Click fast-forwards the splash.
+    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Lemrov.uss ("Transitions"). Click fast-forwards the splash.
     /// </summary>
     public sealed class Transitions
     {

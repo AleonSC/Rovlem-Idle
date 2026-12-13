@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Rovlem;
-using Rovlem.Save;
-using Rovlem.Util;
+using Lemrov;
+using Lemrov.Save;
+using Lemrov.Util;
 
 // Plain console tests for Assets/Scripts/Core (no Unity). Run: Tools/CoreTests/run.sh
 static partial class Tests

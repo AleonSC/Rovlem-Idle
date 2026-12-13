@@ -1,8 +1,8 @@
 using System;
 using UnityEngine;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity
+namespace Lemrov.Unity
 {
     /// <summary>
     /// Device settings (not per profile), kept in PlayerPrefs. Change them through the setters so
@@ -139,6 +139,7 @@ namespace Rovlem.Unity
             if (Changed != null) Changed();
         }
 
+        // Storage key from the game's old name (Rovlem); kept so existing device settings survive the rename.
         static string Key(string k) { return "rovlem." + k; }
         static bool Get(string k, bool def) { return PlayerPrefs.GetInt(Key(k), def ? 1 : 0) == 1; }
         static float GetF(string k, float def) { return Mathf.Clamp01(PlayerPrefs.GetFloat(Key(k), def)); }

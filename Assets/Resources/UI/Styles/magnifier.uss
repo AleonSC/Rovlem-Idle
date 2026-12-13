@@ -1,4 +1,4 @@
-/* Magnifier (phones; Fx/Magnifier.cs). Its own panel over the game: the game's picture full screen, then the box.
+/* Magnifier (phones, and desktop in portrait; Fx/Magnifier.cs). Its own panel over the game: the game's picture full screen, then the box.
    Only the bar's buttons and the resize corner take taps; the view passes them to what it shows. */
 .top-magnifier { margin-left: 6px; }
 .portrait .top-magnifier { display: none; } /* portrait: the More sheet's tile */

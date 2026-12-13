@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>How a visit from the Reaper went (<see cref="Game.ReaperCame"/>).</summary>
     public enum ReaperVisit

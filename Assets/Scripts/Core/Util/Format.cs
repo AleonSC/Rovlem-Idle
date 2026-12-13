@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace Rovlem.Util
+namespace Lemrov.Util
 {
     /// <summary>Player-facing number and time text, shared by every screen.</summary>
     public static class Format

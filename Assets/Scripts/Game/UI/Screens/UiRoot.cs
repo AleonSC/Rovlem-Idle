@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Builds the UI Toolkit document at runtime (no scene or asset setup needed), switches between
     /// the profile screen and the game screen, and flips the layout to portrait on tall screens.
-    /// Styles: Resources/UI/Rovlem.uss (imports Styles/*.uss). Theme: Resources/UI/RovlemTheme.tss.
+    /// Styles: Resources/UI/Lemrov.uss (imports Styles/*.uss). Theme: Resources/UI/LemrovTheme.tss.
     /// </summary>
     public sealed class UiRoot : MonoBehaviour
     {
@@ -41,7 +41,7 @@ namespace Rovlem.Unity.UI
         void Start()
         {
             panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
-            panelSettings.themeStyleSheet = Resources.Load<ThemeStyleSheet>("UI/RovlemTheme");
+            panelSettings.themeStyleSheet = Resources.Load<ThemeStyleSheet>("UI/LemrovTheme");
             panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
 
@@ -56,9 +56,9 @@ namespace Rovlem.Unity.UI
             var root = doc.rootVisualElement;
             docRoot = root;
             root.AddToClassList("ui-root"); // shows behind the safe-area insets (camera cutout, rounded corners)
-            var sheet = Resources.Load<StyleSheet>("UI/Rovlem");
+            var sheet = Resources.Load<StyleSheet>("UI/Lemrov");
             if (sheet != null) root.styleSheets.Add(sheet);
-            else Debug.LogError("[UI] Resources/UI/Rovlem.uss not found");
+            else Debug.LogError("[UI] Resources/UI/Lemrov.uss not found");
 
             app = Ui.Div("app");
             root.Add(app);

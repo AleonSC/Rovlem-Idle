@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Farming: a career in three ranks, each with its own tier of plots (<see cref="GameRules.FarmPlotTier"/>): a

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 using UnityEngine;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     // Navigation: sidebar, portrait tabs, sheets and the ☰ menu.
     public sealed partial class GameScreen : Panel
@@ -146,16 +146,12 @@ namespace Rovlem.Unity.UI
             moreSheet.Content.Add(moreGrid);
             if (ShowExchange) AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
-            AddTile(moreGrid, moreSheet, PetsKey, null, "Pets");
-            AddTile(moreGrid, moreSheet, CompletionKey, null, "Completion");
-            AddTile(moreGrid, moreSheet, AchievementsKey, null, "Achievements");
             AddTile(moreGrid, moreSheet, StatsKey, null, "Statistics");
-            AddTile(moreGrid, moreSheet, WikiKey, null, "Wiki");
-            // Appearance and Settings are in the ☰ menu instead.
+            // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; the wiki is the top search button.
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
-            // Phones only: a box that enlarges part of the screen (Fx/Magnifier).
-            magnifierTile = Magnifier.Available ? ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); }) : null;
+            // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
+            magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
         }
 

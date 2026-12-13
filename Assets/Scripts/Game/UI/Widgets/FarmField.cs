@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Farming's field at the top of its skill panel (Game.Farm.cs): Harvest all / Plant all, then a section per tier
@@ -20,7 +20,10 @@ namespace Rovlem.Unity.UI
         readonly Toasts toasts;
         readonly List<PlotCard> cards = new List<PlotCard>();
         readonly List<TierTab> tabs = new List<TierTab>();
-        readonly VisualElement[] rows = new VisualElement[GameRules.FarmTiers];
+        readonly VisualElement[] rows = new VisualElement[GameRules.FarmTiers]; // per tier: holds its carousel and stack
+        readonly Carousel[] strips = new Carousel[GameRules.FarmTiers]; // landscape: plots in a sideways row
+        readonly VisualElement[] stacks = new VisualElement[GameRules.FarmTiers]; // portrait: plots full width, one per row
+        bool portrait;
         readonly Button harvestAll, plantAll;
         readonly Label summary;
         int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
@@ -57,21 +60,45 @@ namespace Rovlem.Unity.UI
                 tabRow.Add(t.Root);
             }
             body.Add(tabRow);
-            // One row of the picked tier's plots, scrolling sideways when it doesn't fit.
+            // The picked tier's plots: a sideways row in landscape, stacked full width in portrait (SetPortrait).
             for (int tier = 0; tier < GameRules.FarmTiers; tier++)
             {
-                var row = new Carousel("farm-plots");
-                row.SetHorizontal(true);
+                var holder = Ui.Div("farm-tier");
+                var strip = new Carousel("farm-plots");
+                strip.SetHorizontal(true);
+                var stack = Ui.Div("farm-plots-stack");
                 for (int i = tier * GameRules.FarmPlotsPerTier; i < (tier + 1) * GameRules.FarmPlotsPerTier && i < game.PlotCount; i++)
                 {
                     var c = new PlotCard(this, i);
                     cards.Add(c);
-                    row.Add(c.Root);
+                    strip.Add(c.Root);
                 }
-                rows[tier] = row;
-                body.Add(row);
+                holder.Add(strip);
+                holder.Add(stack);
+                Ui.Show(stack, false);
+                strips[tier] = strip;
+                stacks[tier] = stack;
+                rows[tier] = holder;
+                body.Add(holder);
             }
             Root.Add(body);
+        }
+
+        /// <summary>Portrait stacks each tier's plots down the column; landscape puts them back in a sideways row.</summary>
+        public void SetPortrait(bool p)
+        {
+            if (p == portrait) return;
+            portrait = p;
+            foreach (var c in cards)
+            {
+                int tier = GameRules.FarmPlotTier(c.Index);
+                if (p) stacks[tier].Add(c.Root); else strips[tier].Add(c.Root);
+            }
+            for (int t = 0; t < rows.Length; t++)
+            {
+                Ui.Show(stacks[t], p);
+                Ui.Show(strips[t], !p);
+            }
         }
 
         void Select(int tier)
@@ -184,11 +211,22 @@ namespace Rovlem.Unity.UI
                 Root = Ui.Div("card", "plot-card");
                 Root.RegisterCallback<ClickEvent>(e => Click());
 
+                // The head folds the card down to one line (name, crop, Harvest when ripe); saved per plot.
                 var head = Ui.Div("row", "plot-head");
+                head.Add(Ui.Text("▸", "loot-caret", "plot-caret"));
                 head.Add(Ui.Text("Plot " + (index + 1), "plot-title"));
                 cropName = Ui.Text("", "plot-crop");
                 head.Add(cropName);
                 Root.Add(head);
+                string foldKey = "fold." + field.skill.Id + "/plot" + index;
+                Root.EnableInClassList("folded", !Settings.IsOpen(foldKey, true));
+                head.RegisterCallback<ClickEvent>(e =>
+                {
+                    e.StopPropagation(); // folding isn't a plant/harvest click
+                    bool fold = !Root.ClassListContains("folded");
+                    Root.EnableInClassList("folded", fold);
+                    Settings.SetOpen(foldKey, !fold);
+                });
 
                 var art = Ui.Div("plot-art");
                 sprite = new AnimSprite(Art.Px3, "plot-sprite");

@@ -2,11 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Phones only: a box the player drags anywhere that shows the screen enlarged, for easier reading and tapping.
-    /// Opened from the More sheet (portrait) or a top-bar icon (landscape).
+    /// A box the player drags anywhere that shows the screen enlarged, for easier reading and tapping. Phones: in
+    /// both orientations, opened from the More sheet (portrait) or a top-bar icon (landscape). Desktop: in the portrait
+    /// layout only (a tall window), from the More sheet; widening the window puts it away.
     ///
     /// How: while it is on, the game's panel draws into <see cref="rt"/> instead of the screen. A second panel on top
     /// (its own UIDocument) draws that texture full screen, plus the box showing part of it zoomed. Taps inside the
@@ -18,8 +19,10 @@ namespace Rovlem.Unity.UI
     {
         /// <summary>The one built by <see cref="UiRoot"/> (null before).</summary>
         public static Magnifier Current { get; private set; }
-        /// <summary>Only phones and tablets get the tool.</summary>
-        public static bool Available { get { return Application.isMobilePlatform; } }
+        /// <summary>Phones and tablets: always. Desktop: only while the window is tall (the portrait layout).</summary>
+        public static bool Available { get { return Application.isMobilePlatform || Screen.height > Screen.width; } }
+        /// <summary>Phones and tablets: the top-bar icon that opens it in landscape.</summary>
+        public static bool InLandscape { get { return Application.isMobilePlatform; } }
         public static bool IsOn { get { return Current != null && Current.on; } }
         public static void Toggle() { if (Current != null) Current.SetOn(!Current.on); }
 
@@ -86,6 +89,7 @@ namespace Rovlem.Unity.UI
         public void Tick()
         {
             if (!on) return;
+            if (!Available) { SetOn(false); return; } // a desktop window went wide
             overlay.referenceResolution = main.referenceResolution;
             overlay.match = main.match;
             SyncTexture();

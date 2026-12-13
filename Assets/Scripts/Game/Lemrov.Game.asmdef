@@ -1,8 +1,8 @@
 {
-    "name": "Rovlem.Editor",
-    "rootNamespace": "Rovlem.EditorTools",
-    "references": [],
-    "includePlatforms": ["Editor"],
+    "name": "Lemrov.Game",
+    "rootNamespace": "Lemrov.Unity",
+    "references": ["Lemrov.Core"],
+    "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

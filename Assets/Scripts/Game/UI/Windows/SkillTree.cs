@@ -1,6 +1,6 @@
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Popup from Combat → Skill trees: one combat style's talents (Core <see cref="Talents"/>) in three columns, top

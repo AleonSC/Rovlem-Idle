@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// One skill's saved gear (<see cref="GearSets"/>): <see cref="GearSets.PresetCount"/> loadouts and the one in use.

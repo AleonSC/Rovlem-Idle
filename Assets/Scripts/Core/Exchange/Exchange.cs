@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// The Exchange: a simulated market for the basic resources (the outputs of every level 1 gathering node).

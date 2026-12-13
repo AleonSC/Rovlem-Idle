@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Cartography point of interest: a site on one map tile. Charting the tile finds it; then the survey node of the

@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A cosmetic's moving drawing, painted from its host's own generateVisualContent: after the host's background
@@ -105,7 +105,7 @@ namespace Rovlem.Unity.UI
                 Clips(host));
         }
 
-        /// <summary>Cards with <c>overflow: hidden</c> in Rovlem.uss (to round their art's corners): anything drawn
+        /// <summary>Cards with <c>overflow: hidden</c> in Lemrov.uss (to round their art's corners): anything drawn
         /// outside them is cut off, so their glows go inward instead. Keep in step with the USS.</summary>
         static readonly string[] clippingCards = { "node-card", "monster-card", "pet-card", "char-card" };
 

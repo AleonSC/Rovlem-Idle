@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Save
+namespace Lemrov.Save
 {
     /// <summary>What the profile picker shows without loading the whole save.</summary>
     public sealed class ProfileSummary
@@ -219,7 +219,9 @@ namespace Rovlem.Save
         // ---------------- Export / import ----------------
 
         /// <summary>Prefix of an export code, so pasting anything else fails with a clear message.</summary>
-        public const string ExportPrefix = "ROVLEM2:";
+        public const string ExportPrefix = "LEMROV2:";
+        /// <summary>Same format as ExportPrefix, from before the game was renamed from Rovlem. Still imported.</summary>
+        public const string OldNamePrefix = "ROVLEM2:";
         /// <summary>Older codes: base64 JSON without compression. Still imported.</summary>
         public const string LegacyPrefix = "ROVLEM1:";
 
@@ -243,7 +245,8 @@ namespace Rovlem.Save
             code = sb.ToString();
             if (code.StartsWith(LegacyPrefix, StringComparison.Ordinal))
                 return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(LegacyPrefix.Length)));
-            var data = Convert.FromBase64String(code.Substring(ExportPrefix.Length));
+            int prefix = code.StartsWith(OldNamePrefix, StringComparison.Ordinal) ? OldNamePrefix.Length : ExportPrefix.Length;
+            var data = Convert.FromBase64String(code.Substring(prefix));
             using (var gz = new System.IO.Compression.GZipStream(new System.IO.MemoryStream(data), System.IO.Compression.CompressionMode.Decompress))
             using (var reader = new System.IO.StreamReader(gz, System.Text.Encoding.UTF8))
                 return reader.ReadToEnd();
@@ -260,7 +263,7 @@ namespace Rovlem.Save
             code = (code ?? "").Trim();
             // A raw save file (profile_*.json or an automatic backup copied off a computer) imports as well.
             bool rawJson = code.StartsWith("{", StringComparison.Ordinal);
-            if (!rawJson && !code.StartsWith(ExportPrefix, StringComparison.Ordinal) && !code.StartsWith(LegacyPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
+            if (!rawJson && !code.StartsWith(ExportPrefix, StringComparison.Ordinal) && !code.StartsWith(OldNamePrefix, StringComparison.Ordinal) && !code.StartsWith(LegacyPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
             GameState state;
             try
             {

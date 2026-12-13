@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>What a pair of skill gloves does while worn (<see cref="GloveDef.Perk"/>). One per skill, each different.</summary>
     public enum GlovePerk
