@@ -144,7 +144,7 @@ namespace Lemrov
             top.Stats.Add(new WikiStat("+" + Format.Whole(n.MasteryXpPerAction), "mastery xp", ToneGood));
             var rank = Ranks.Needed(c, n);
             tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
-                Ranks.NodeLock(c, st, n) == null ? ToneGood : ToneBad);
+                Ranks.NodeOpen(c, st, n) ? ToneGood : ToneBad);
         }
 
         /// <summary>A pickpocket's or a forage node's odds as stat boxes.</summary>

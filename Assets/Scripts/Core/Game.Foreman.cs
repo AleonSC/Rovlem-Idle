@@ -87,7 +87,7 @@ namespace Lemrov
         {
             if (!HasForeman(skillId)) return null;
             var node = ForemanNode(skillId);
-            return ForemanCanWork(node) && Ranks.NodeLock(Content, State, node) == null ? node : null;
+            return ForemanCanWork(node) && Ranks.NodeOpen(Content, State, node) ? node : null;
         }
 
         /// <summary>The skill being trained right now, or null (idle, combat).</summary>

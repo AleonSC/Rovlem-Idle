@@ -480,13 +480,11 @@ namespace Lemrov
                 st.Stats.Add(Stat.DamageTaken, hit.Damage);
             }
             Game.RaiseHit(hit);
-            AutoEat();
+            PlayerHealth.AutoEat(Game);
             if (st.PlayerHp <= 0) { Die(); return; }
             // Cautious: strike back after every attack, hit or miss.
             if (Game.CurrentAction == this && TickCountering) PlayerAttack(false, true);
         }
-
-        void AutoEat() { PlayerHealth.AutoEat(Game); }
 
         /// <summary>HP hit 0 (or the dev tool's instant death): the Reaper comes, HP refills, the fight stops.</summary>
         internal void Die()

@@ -104,7 +104,7 @@ namespace Lemrov
         /// <summary>A crop you may plant: a plot node with its level (and rank) reached.</summary>
         public bool CropOpen(NodeDef crop)
         {
-            return crop != null && crop.Plot && crop.QuestId == null && Ranks.NodeLock(Content, State, crop) == null;
+            return crop != null && crop.Plot && crop.QuestId == null && Ranks.NodeOpen(Content, State, crop);
         }
 
         /// <summary>The crop growing in (or last planted in) the plot, or null.</summary>
