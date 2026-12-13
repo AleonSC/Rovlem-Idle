@@ -402,6 +402,31 @@
 .cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
 .portrait .cosmetic-card { width: 100%; margin-right: 0; }
 
+/* Character customizer (AppearancePanel.CharacterCard): previews left, a swatch row per part right. */
+.char-card { flex-direction: row; padding: 0; overflow: hidden; margin-bottom: 6px; }
+.char-stage {
+    flex-direction: row; align-items: flex-end; justify-content: center; padding: 14px 18px;
+    background-color: var(--bg); border-right-width: 1px; border-color: var(--border);
+}
+.char-side { margin-left: 4px; }
+.char-parts { flex-grow: 1; flex-shrink: 1; padding: 12px 16px; }
+.char-row { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.char-label { width: 96px; flex-shrink: 0; }
+.char-part { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); -unity-font-style: bold; }
+.char-picked { font-size: 13px; color: var(--text); }
+.char-swatches { flex-direction: row; flex-wrap: wrap; flex-shrink: 1; }
+.char-swatch {
+    width: 24px; height: 24px; margin: 2px 6px 2px 0; border-radius: 5px;
+    border-width: 2px; border-color: var(--border-dark);
+}
+.char-swatch:hover { border-color: var(--border-light); }
+.char-swatch.picked { border-color: var(--gold-bright); scale: 1.12 1.12; }
+.char-buttons { margin-top: 4px; }
+.char-buttons .btn { margin: 0 8px 0 0; }
+.portrait .char-card { flex-direction: column; }
+.portrait .char-stage { border-right-width: 0; border-bottom-width: 1px; }
+.portrait .char-label { width: 78px; }
+
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }
 

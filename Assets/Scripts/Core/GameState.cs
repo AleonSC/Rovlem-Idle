@@ -66,6 +66,8 @@ namespace Rovlem
         public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
         /// <summary>Interface cosmetics unlocked and equipped.</summary>
         public readonly CosmeticState Cosmetics = new CosmeticState();
+        /// <summary>The character customizer's colours (Appearance → Character).</summary>
+        public readonly CharacterLook Look = new CharacterLook();
 
         public int UpgradeLevel(string upgradeId)
         {

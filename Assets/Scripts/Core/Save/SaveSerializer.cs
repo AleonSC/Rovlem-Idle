@@ -156,6 +156,10 @@ namespace Rovlem.Save
             var equipped = new Dictionary<string, object>();
             foreach (var kv in s.Cosmetics.Equipped) equipped[kv.Key.ToString()] = kv.Value;
             d["cosmetics"] = new Dictionary<string, object> { { "owned", owned }, { "equipped", equipped } };
+            // Additive too: no "look" = the default colours.
+            var look = new Dictionary<string, object>();
+            foreach (var kv in s.Look.Picked) look[kv.Key.ToString()] = kv.Value;
+            if (look.Count > 0) d["look"] = look;
 
             d["combat"] = new Dictionary<string, object>
             {
@@ -361,6 +365,15 @@ namespace Rovlem.Save
                         if (kv.Value is string && Enum.TryParse(kv.Key, out slot)) s.Cosmetics.Equipped[slot] = (string)kv.Value;
                     }
             }
+
+            var lookObj = Json.GetObject(d, "look");
+            if (lookObj != null)
+                foreach (var kv in lookObj)
+                {
+                    LookPart part;
+                    if (kv.Value is string && Enum.TryParse(kv.Key, out part) && Enum.IsDefined(typeof(LookPart), part))
+                        s.Look.Picked[part] = (string)kv.Value;
+                }
 
             var locked = Json.GetArray(d, "locked");
             if (locked != null) foreach (var o in locked) if (o is string) s.LockedItems.Add((string)o);

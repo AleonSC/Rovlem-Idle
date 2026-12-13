@@ -486,6 +486,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action time, XP and XP/h, mastery, double/keep chances, needs and gives, gold/h. Skills, monsters, pets and
   upgrades have their own pages. Linked rows open that page; Back goes back. Item names across the game (bank, shop, node cards,
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
+- Character customizer (top of Appearance, `AppearancePanel.CharacterCard`): a free colour per `LookPart` (Skin,
+  Tunic, Helm, Trousers) from `CharacterLooks` (`Core/Cosmetics/CharacterLook.cs`; option 0 = the colours the art is drawn
+  in). `Game.SetLook` / `LookOf` / `ResetLook`; saved as `"look"` (part → option id, additive). `PlayerLook` (`Fx/`)
+  recolours every player sprite (`Anim/player_*`, `Characters/player`) at runtime: `Art.Load` hands out a copy, and each
+  exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
+  the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
+  append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
 - Cosmetics (sidebar → Appearance, `AppearancePanel.cs`): per profile, purely visual. Each `CosmeticSlot` has one
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a

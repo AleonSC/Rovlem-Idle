@@ -134,6 +134,7 @@ static partial class Tests
         Run("Content: shipped ids are never renamed or removed", ShippedIds);
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
+        Run("Character look: pick, reset, save, bad data", CharacterLookRules);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);

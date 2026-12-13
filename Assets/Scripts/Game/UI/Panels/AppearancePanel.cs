@@ -6,16 +6,23 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Cosmetics: one section per slot, a card per cosmetic with a live preview and Buy / Equip.
-    /// Rules are in Game (BuyCosmetic, EquipCosmetic); the look is in Rovlem.uss ("Cosmetics").
+    /// The character customizer (a colour per <see cref="LookPart"/>, free; <see cref="PlayerLook"/> recolours the
+    /// sprites), then cosmetics: one section per slot, a card per cosmetic with a live preview and Buy / Equip.
+    /// Rules are in Game (SetLook, BuyCosmetic, EquipCosmetic); the look is in Rovlem.uss ("Cosmetics").
     /// </summary>
     public sealed class AppearancePanel : Panel
     {
         readonly Game game;
         readonly Toasts toasts;
         readonly VisualElement list;
+        readonly Carousel scroll;
         long builtFor;
         float nextCheck;
+        // Character customizer: one row per part, its swatches and the picked colour's name.
+        readonly AnimSprite sidePreview;
+        readonly Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>> swatches = new Dictionary<LookPart, List<KeyValuePair<LookOption, VisualElement>>>();
+        readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
+        static readonly System.Random dice = new System.Random();
 
         public AppearancePanel(Game game, Toasts toasts) : base("panel", "appearance-panel")
         {
@@ -23,16 +30,90 @@ namespace Rovlem.Unity.UI
             this.toasts = toasts;
             Root.Add(Ui.Header(Art.Badge(Art.Skill("appearance"), "Appearance", "tone-gold"), "Appearance",
                 "Change how the game looks. Purely cosmetic."));
-            var scroll = new Carousel("panel-scroll");
+            scroll = new Carousel("panel-scroll");
+            sidePreview = new AnimSprite(96, "char-side");
+            scroll.Add(Ui.Text("CHARACTER", "section-title"));
+            scroll.Add(CharacterCard());
             list = Ui.Div();
             scroll.Add(list);
             Root.Add(scroll);
         }
 
-        public override void OnShow() { builtFor = 0; nextCheck = 0; }
+        public override void OnShow()
+        {
+            builtFor = 0;
+            nextCheck = 0;
+            var idle = Clip.Load("player_fight_melee_idle");
+            if (idle != null) sidePreview.Play(idle, 2f, true);
+        }
+
+        /// <summary>Front and side previews (recoloured live by PlayerLook), a swatch row per part, Random and Reset.</summary>
+        VisualElement CharacterCard()
+        {
+            var card = Ui.Div("card", "char-card");
+            var stage = Ui.Div("char-stage");
+            stage.Add(Art.Sprite(Art.Character("player"), 96, "Player", "char-front"));
+            stage.Add(sidePreview);
+            card.Add(stage);
+
+            var parts = Ui.Div("char-parts");
+            foreach (var part in CharacterLooks.Parts)
+            {
+                var row = Ui.Div("char-row");
+                var label = Ui.Div("char-label");
+                label.Add(Ui.Text(CharacterLooks.PartName(part).ToUpperInvariant(), "char-part"));
+                var name = Ui.Text("", "char-picked");
+                label.Add(name);
+                pickedNames[part] = name;
+                row.Add(label);
+                var chips = Ui.Div("char-swatches");
+                var list = new List<KeyValuePair<LookOption, VisualElement>>();
+                foreach (var o in CharacterLooks.Options(part))
+                {
+                    var chip = Ui.Div("char-swatch");
+                    chip.style.backgroundColor = PlayerLook.ColorOf(o); // the option's colour is data, not look
+                    var p = part;
+                    var opt = o;
+                    chip.RegisterCallback<ClickEvent>(e => { if (!scroll.Dragged) game.SetLook(p, opt.Id); });
+                    HoverCard.Hint(chip, o.Name);
+                    chips.Add(chip);
+                    list.Add(new KeyValuePair<LookOption, VisualElement>(o, chip));
+                }
+                swatches[part] = list;
+                row.Add(chips);
+                parts.Add(row);
+            }
+            var buttons = Ui.Div("row", "char-buttons");
+            buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
+            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-small"));
+            parts.Add(buttons);
+            card.Add(parts);
+            return card;
+        }
+
+        void Randomize()
+        {
+            foreach (var part in CharacterLooks.Parts)
+            {
+                var options = CharacterLooks.Options(part);
+                game.SetLook(part, options[dice.Next(options.Count)].Id);
+            }
+        }
+
+        void RefreshCharacter()
+        {
+            sidePreview.Tick(Time.unscaledDeltaTime);
+            foreach (var kv in swatches)
+            {
+                var picked = game.LookOf(kv.Key);
+                Ui.SetText(pickedNames[kv.Key], picked.Name);
+                foreach (var chip in kv.Value) chip.Value.EnableInClassList("picked", chip.Key == picked);
+            }
+        }
 
         public override void Refresh()
         {
+            RefreshCharacter();
             // Twice a second (or right after a click), rebuild only when what a card shows changes:
             // owned, equipped or affordable.
             if (Time.unscaledTime < nextCheck) return;

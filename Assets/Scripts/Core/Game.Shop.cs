@@ -290,5 +290,28 @@ namespace Rovlem
             if (CosmeticsChanged != null) CosmeticsChanged(c);
             return true;
         }
+
+        // ---------------- Character look ----------------
+
+        /// <summary>The colour a part of the character wears (its default when unset or unknown).</summary>
+        public LookOption LookOf(LookPart part)
+        {
+            string id;
+            State.Look.Picked.TryGetValue(part, out id);
+            return CharacterLooks.Find(part, id) ?? CharacterLooks.Default(part);
+        }
+
+        /// <summary>Pick a colour for a part. Free; false if the id is unknown.</summary>
+        public bool SetLook(LookPart part, string optionId)
+        {
+            var o = CharacterLooks.Find(part, optionId);
+            if (o == null) return false;
+            if (o == CharacterLooks.Default(part)) State.Look.Picked.Remove(part);
+            else State.Look.Picked[part] = o.Id;
+            return true;
+        }
+
+        /// <summary>Back to the default colours.</summary>
+        public void ResetLook() { State.Look.Picked.Clear(); }
     }
 }

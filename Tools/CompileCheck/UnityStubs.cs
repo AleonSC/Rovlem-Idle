@@ -38,7 +38,16 @@ namespace UnityEngine
     {
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
     }
-    public class Texture2D : Texture { }
+    public enum TextureFormat { RGBA32, ARGB32 }
+    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public class Texture2D : Texture
+    {
+        public Texture2D(int w, int h, TextureFormat f, bool mip) { }
+        public bool isReadable { get { return true; } }
+        public Color32[] GetPixels32() { return null; }
+        public void SetPixels32(Color32[] px) { }
+        public void Apply(bool mips) { }
+    }
     public enum RenderTextureFormat { ARGB32, Default }
     public class RenderTexture : Texture { public RenderTexture(int w, int h, int depth, RenderTextureFormat f) { } public bool Create() { return true; } public void Release() { } }
     public class Behaviour : Component { public bool enabled; }
@@ -290,7 +299,7 @@ namespace UnityEditor
         public TextureImporterType textureType;
         public UnityEngine.FilterMode filterMode;
         public TextureImporterCompression textureCompression;
-        public bool mipmapEnabled, alphaIsTransparency;
+        public bool mipmapEnabled, alphaIsTransparency, isReadable;
         public UnityEngine.TextureWrapMode wrapMode;
         public TextureImporterNPOTScale npotScale;
     }
