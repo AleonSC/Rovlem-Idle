@@ -322,7 +322,7 @@ namespace Lemrov
             bool processing = node.Inputs.Count > 0, theft = node.Theft != null;
             var steps = new List<MasteryStep>();
             var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
-            if (theft) first.Add("+" + Format.Percent(GameRules.TheftChancePerMastery) + " success per level");
+            if (theft) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
                 first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until mastery " + GameRules.ForageCleanMastery);
             steps.Add(new MasteryStep(1, first));

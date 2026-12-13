@@ -437,7 +437,7 @@ static partial class Tests
                 Check(tree.Count == 5 && tree[0].Level == 1 && tree[4].Level == 99, "tree steps for " + n.Id);
                 bool keeps = tree[2].Lines.Exists(l => l.StartsWith("Keep materials"));
                 Check(keeps == (n.Inputs.Count > 0), "keep-materials step only on recipes: " + n.Id);
-                Check(tree[0].Lines.Exists(l => l.Contains("success per level")) == (n.Theft != null), "theft line only on theft: " + n.Id);
+                Check(tree[0].Lines.Exists(l => l.Contains("stealth on this mark per level")) == (n.Theft != null), "theft line only on theft: " + n.Id);
             }
     }
 

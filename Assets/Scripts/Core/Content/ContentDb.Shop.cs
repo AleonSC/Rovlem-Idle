@@ -156,7 +156,7 @@ namespace Lemrov
                 {
                     Id = id, Name = "Hire a " + w.Name.ToLowerInvariant() + " " + worker, SkillId = skillId, Kind = UpgradeKind.Worker,
                     LevelRequired = w.Lvl, BaseCost = w.Cost, Value = 1, Requires = prev,
-                    Description = w.Name + " " + worker + " works alongside you: " + w.N + "x " + skill.Name + " progress",
+                    Description = w.Name + " " + worker + " works alongside you: " + w.N + "x " + skill.Name + " items. Workers give no XP",
                 });
                 prev = id;
             }

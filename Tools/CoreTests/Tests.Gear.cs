@@ -471,7 +471,7 @@ static partial class Tests
         Check(fr.State.Stats.Get(Stat.SkillJunk("foraging")) == 0 && fr.State.Bank.Count("flax") > 0, "NoJunk: no junk");
         var th = GlovedGame("thieving", "npc_farmer", new SystemRng(1));
         var farmer = content.Node("thieving", "npc_farmer");
-        double plain = TheftDef.Chance(farmer, 99, 1);
+        double plain = TheftDef.Chance(farmer, 99 + 1); // stealth: level 99, mastery 1, no items
         Check(Math.Abs(((SkillAction)th.CurrentAction).SuccessChance - (1 - (1 - plain) * 0.5)) < 1e-9, "Slippery: caught half as often");
         var sail = content.Skill("sailing").Nodes[0];
         var plainSail = NewGame(); plainSail.State.Skill("sailing").Xp = XpTable.XpForLevel(99);

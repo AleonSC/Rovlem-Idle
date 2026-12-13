@@ -49,7 +49,7 @@ static class Balance
                 double xp = n.Xp;
                 if (n.Theft != null)
                 {
-                    double ch = TheftDef.Chance(n, n.LevelRequired, 0);
+                    double ch = TheftDef.Chance(n, n.LevelRequired + 1); // stealth: the level, mastery 1, no items
                     gp *= ch; xp *= ch;
                 }
                 if (n.Forage != null) // a new plant: some picks are junk
