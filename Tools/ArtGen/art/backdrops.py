@@ -69,44 +69,166 @@ def _round_tree(d, x, base, h, col, rng):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
 
 
+def _log_end(d, cx, cy, r, rng):
+    """A cut log seen end-on: dark outline, bark rim (lit top-left), pale wood with growth rings, pith and a crack."""
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            dist = (dx * dx + dy * dy) ** 0.5
+            if dist > r + 0.4:
+                continue
+            lit = dx + dy < -r * 0.5
+            if dist > r - 0.6:
+                c = "#24170c"
+            elif dist > r - 1.9:
+                c = "#7a5430" if lit else "#4e321b"
+            elif dist < 0.8:
+                c = "#7a5430"
+            elif abs(dist - r * 0.42) < 0.45 or abs(dist - r * 0.72) < 0.45:
+                c = "#a8783f"
+            elif lit:
+                c = "#dcb274"
+            elif dx + dy > r * 0.55:
+                c = "#a87c48"
+            else:
+                c = "#c69a5c"
+            d.point((cx + dx, cy + dy), fill=hexc(c))
+    ang = rng.choice(((1, 0), (0, 1), (1, 1), (-1, 1)))
+    for k in range(1, r - 1):
+        d.point((cx + ang[0] * k, cy + ang[1] * k), fill=hexc("#6e4a28"))
+
+
+def _side_log(d, x0, x1, cy, r, rng):
+    """A log lying on its side: bark with grain lines, lit on top, its cut end on the right."""
+    for y in range(cy - r, cy + r + 1):
+        t = (y - (cy - r)) / (2 * r)
+        c = "#24170c" if y in (cy - r, cy + r) else "#7a5430" if t < 0.3 else "#5a3a20" if t < 0.7 else "#3e2814"
+        d.line([x0, y, x1, y], fill=hexc(c))
+    for _ in range((x1 - x0) // 3):
+        x, y = rng.randint(x0 + 1, x1 - 4), rng.randint(cy - r + 2, cy + r - 2)
+        d.line([x, y, x + rng.randint(2, 4), y], fill=hexc("#33200f"))
+    d.line([x0, cy - r + 1, x0, cy + r - 1], fill=hexc("#24170c"))
+    _log_end(d, x1, cy, r, rng)
+
+
+def _shaded_pine(d, x, base, h, col, lit):
+    """A pine with a lit left edge: drawn once in the lit colour a pixel left, then in its own colour."""
+    _pine(d, x - 1, base, h, hexc(lit))
+    _pine(d, x, base, h, hexc(col))
+
+
+def _trunk(d, x, w, bottom, rng):
+    """A near tree whose trunk runs out of the top: bark streaks, a lit left edge, roots at its foot."""
+    for i in range(w):
+        c = "#3c2e20" if i == 0 else "#2e2318" if i < w - 2 else "#1f1810"
+        d.line([x + i, 0, x + i, bottom], fill=hexc(c))
+    for _ in range(14):
+        bx, by = x + rng.randint(1, w - 2), rng.randint(0, bottom - 6)
+        d.line([bx, by, bx, by + rng.randint(3, 7)], fill=hexc("#1a140d"))
+    d.polygon([(x - 5, bottom + 1), (x + 1, bottom - 7), (x + 2, bottom + 1)], fill=hexc("#2a2016"))
+    d.polygon([(x + w - 2, bottom + 1), (x + w - 1, bottom - 6), (x + w + 5, bottom + 1)], fill=hexc("#1f1810"))
+
+
+def _fern(d, x, y, rng):
+    for dx in (-4, -2, 0, 2, 4):
+        d.line([x, y, x + dx, y - 5 + abs(dx) // 2], fill=hexc(rng.choice(["#3b5a2c", "#2f4a24"])))
+
+
+def _mushroom(d, x, y):
+    d.line([x, y, x, y - 1], fill=hexc("#d8c8a8"))
+    d.line([x - 1, y - 2, x + 1, y - 2], fill=hexc("#b83a2a"))
+    d.point((x, y - 3), fill=hexc("#b83a2a"))
+    d.point((x - 1, y - 2), fill=hexc("#f0e0d0"))
+
+
 def woodcutting(rng):
-    """A forest: three layers of trees, light shafts, a stump with an axe and a log pile."""
+    """A forest: two layers of pines with lit edges, near trunks, a stump with an axe in it and a stacked log pile
+    between posts, ferns, mushrooms, wood chips and light shafts."""
     img = Image.new("RGBA", (W, H))
-    _vgrad(img, "#1d2a1c", "#141a12")
+    _vgrad(img, "#22311f", "#141a12")
     d = ImageDraw.Draw(img)
+    for _ in range(_n(6)):  # light through gaps in the canopy
+        x, y = rng.randint(0, W), rng.randint(-6, 14)
+        d.ellipse([x - 14, y - 6, x + 14, y + 6], fill=hexc("#2b3d27"))
     shafts = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shafts)
     for x in (_x(30), _x(75), _x(120), _x(165), _x(210)):
         sd.polygon([(x, 0), (x + 14, 0), (x + 44, H), (x + 22, H)], fill=(240, 220, 150, 22))
-    for col, h, base, n in (("#2b3a2a", 60, 105, 9), ("#223021", 80, 118, 7), ("#172216", 105, 134, 6)):
+    for col, lit, h, base, n in (("#2b3a2a", "#3a4d34", 60, 104, 9), ("#223021", "#2f432b", 80, 118, 7)):
         n = _n(n)
         for i in range(n):
             x = int((i + rng.random() * 0.6) * W / (n - 1)) - 10
             hh, b = h + rng.randint(-12, 12), base + rng.randint(-3, 3)
-            if rng.random() < 0.6:
-                _pine(d, x, b, hh, hexc(col))
+            if rng.random() < 0.7:
+                _shaded_pine(d, x, b, hh, col, lit)
             else:
                 _round_tree(d, x, b, hh, hexc(col), rng)
         d.rectangle([0, base, W, H], fill=hexc(col))
+    sx, lc = _x(36), _x(196)  # stump centre, log pile centre
+    for x in (_x(14), _x(100), _x(150), _x(230)):  # near trunks, clear of the stump and the pile
+        _trunk(d, x, rng.randint(7, 10), 131, rng)
+    d.rectangle([0, 131, W, H], fill=hexc("#1c2415"))
+    d.line([0, 131, W, 131], fill=hexc("#2a3a21"))
+    for _ in range(_n(40)):  # soil specks and pebbles
+        x, y = rng.randint(0, W), rng.randint(134, H - 1)
+        d.point((x, y), fill=hexc(rng.choice(["#2a2418", "#33302a", "#151a10"])))
     img.alpha_composite(shafts)
     d = ImageDraw.Draw(img)
-    for x in range(0, W, 3):
-        if rng.random() < 0.5:
-            d.line([x, 134, x + rng.choice((-1, 0, 1)), 131 - rng.randint(0, 2)], fill=hexc("#2c4226"))
-    sx = _x(36) - 36  # the stump and axe move together
-    d.rectangle([sx + 28, 124, sx + 44, 136], fill=hexc("#4a3420"))
-    d.ellipse([sx + 27, 120, sx + 45, 127], fill=hexc("#9a7448"))
-    d.ellipse([sx + 31, 122, sx + 41, 125], outline=hexc("#6e5030"))
-    d.line([sx + 38, 112, sx + 44, 124], fill=hexc("#6e5030"), width=2)
-    d.polygon([(sx + 34, 110), (sx + 40, 108), (sx + 39, 115)], fill=hexc("#9aa3a8"))
-    lo = _x(196) - 196  # the log pile
-    for lx, ly in ((178, 132), (192, 132), (206, 132), (185, 125), (199, 125), (192, 118)):
-        lx += lo
-        d.ellipse([lx, ly, lx + 12, ly + 8], fill=hexc("#5a3e24"))
-        d.ellipse([lx + 3, ly + 2, lx + 9, ly + 6], fill=hexc("#b08856"))
-    for _ in range(_n(25)):
-        d.point((rng.randint(0, W), rng.randint(136, H - 2)), fill=hexc("#8a6a40"))
-    for _ in range(_n(18)):
+    for _ in range(_n(10)):
+        x = rng.randint(0, W)
+        if abs(x - sx) > 16 and abs(x - lc) > 34:
+            _fern(d, x, 132, rng)
+    for x in range(0, W, 2):  # grass tufts, two greens, a few flowers
+        if rng.random() < 0.55:
+            h = rng.randint(1, 4)
+            d.line([x, 132, x + rng.choice((-1, 0, 1)), 132 - h], fill=hexc(rng.choice(["#2c4226", "#3a5a2e", "#24361f"])))
+        if rng.random() < 0.03:
+            d.point((x, 129), fill=hexc(rng.choice(["#d8c05a", "#e8e0d0", "#b8a0d8"])))
+    for _ in range(_n(5)):
+        x = rng.randint(4, W - 4)
+        if abs(x - sx) > 14 and abs(x - lc) > 30:
+            _mushroom(d, x, 133)
+
+    # The stump: flared roots, shaded bark, rings on top, an axe bitten into it and chips around it.
+    top, bot = 120, 136
+    d.polygon([(sx - 14, bot), (sx - 9, bot - 6), (sx - 7, bot)], fill=hexc("#3e2a16"))
+    d.polygon([(sx + 7, bot), (sx + 9, bot - 6), (sx + 14, bot)], fill=hexc("#2e1e10"))
+    for i in range(-9, 10):
+        c = "#6e4c2c" if i < -5 else "#56391f" if i < 3 else "#3e2816"
+        d.line([sx + i, top + 3, sx + i, bot], fill=hexc(c))
+        if i % 3 == 0:
+            d.line([sx + i, top + 5 + (i % 2), sx + i, bot - 2], fill=hexc("#2e1e10"))
+    d.line([sx - 10, top + 3, sx - 10, bot], fill=hexc("#24170c"))
+    d.line([sx + 10, top + 3, sx + 10, bot], fill=hexc("#24170c"))
+    d.ellipse([sx - 10, top - 1, sx + 10, top + 7], fill=hexc("#24170c"))
+    d.ellipse([sx - 9, top, sx + 9, top + 6], fill=hexc("#c69a5c"))
+    d.ellipse([sx - 6, top + 1, sx + 6, top + 5], outline=hexc("#a8783f"))
+    d.ellipse([sx - 3, top + 2, sx + 3, top + 4], outline=hexc("#a8783f"))
+    d.point((sx, top + 3), fill=hexc("#7a5430"))
+    d.line([sx - 7, top + 1, sx - 3, top], fill=hexc("#dcb274"))
+    d.line([sx + 1, top + 2, sx + 10, top - 12], fill=hexc("#24170c"), width=3)  # handle, outlined
+    d.line([sx + 1, top + 2, sx + 10, top - 12], fill=hexc("#8a6038"), width=1)
+    d.line([sx + 2, top + 1, sx + 10, top - 11], fill=hexc("#a87a48"))
+    d.polygon([(sx - 4, top + 2), (sx - 3, top - 4), (sx + 4, top - 2), (sx + 3, top + 3)], fill=hexc("#24170c"))
+    d.polygon([(sx - 3, top + 2), (sx - 2, top - 3), (sx + 3, top - 1), (sx + 2, top + 2)], fill=hexc("#8f9aa0"))
+    d.line([sx - 3, top + 1, sx - 2, top - 3], fill=hexc("#dfe6ea"))
+    for _ in range(9):
+        x, y = sx + rng.randint(-18, 18), rng.randint(134, 140)
+        if abs(x - sx) > 10:
+            d.line([x, y, x + 1, y], fill=hexc(rng.choice(["#c69a5c", "#dcb274", "#a8783f"])))
+
+    # The log pile: posts at each end, logs stacked 4-3-2, a long log lying in front on the left.
+    r, step, rise, gy = 5, 10, 9, 139  # logs as wide as their spacing: each row sits in the dips of the one below
+    for px in (lc - 22, lc + 22):
+        d.rectangle([px, gy - 32, px + 1, gy], fill=hexc("#3a2614"))
+        d.point((px, gy - 32), fill=hexc("#6e4c2c"))
+        d.point((px + 1, gy - 32), fill=hexc("#6e4c2c"))
+    for row, count in enumerate((4, 3, 2)):
+        x0 = lc - (count - 1) * step // 2 - (1 if count % 2 == 0 else 0)
+        for k in range(count):
+            _log_end(d, x0 + k * step, gy - r - row * rise, r, rng)
+    _side_log(d, lc - 64, lc - 34, gy - 4, 4, rng)
+
+    for _ in range(_n(18)):  # drifting leaves and motes
         d.point((rng.randint(0, W), rng.randint(0, 110)), fill=hexc(rng.choice(["#6f8c3c", "#c9a24a", "#4f6e2e"])))
     return img
 
