@@ -64,26 +64,10 @@ namespace Lemrov.Unity.UI
             return f;
         }
 
-        /// <summary>Clickable things that aren't Buttons (cards, tiles, tabs...): the hover sprite shows over these too.</summary>
-        static readonly string[] clickable =
-        {
-            "chip", "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
-            "legend-chip", "loot-head", "switch", "set-row", "set-mute", "volume-seg", "mastery-tree-btn", "wiki-name", "wiki-result", "wiki-link",
-            "work-scene", "carousel-chevron", "stats-fold-head",
-        };
-
-        static bool IsClickable(VisualElement ve)
-        {
-            if (!ve.enabledInHierarchy) return false; // a disabled button (e.g. an unaffordable Buy) isn't clickable
-            if (ve is Button) return true;
-            foreach (var c in clickable) if (ve.ClassListContains(c)) return true;
-            return false;
-        }
-
         readonly CursorFx overlay;
         string equippedId, tryId, shownId;
         Texture2D shown;
-        bool overButton, focused = true, hasPointer;
+        bool overButton, focused = true, hasPointer, pointerMoved;
         Vector2 pointer;
 
         /// <param name="root">Panel root: the overlay goes here, above everything (tooltips included).</param>
@@ -96,9 +80,10 @@ namespace Lemrov.Unity.UI
             {
                 pointer = overlay.Pointer = new Vector2(e.position.x, e.position.y);
                 hasPointer = true;
+                pointerMoved = true;
             }, TrickleDown.TrickleDown);
             // Off the window: nothing is hovered (else a tried cursor or the hover sprite sticks until the next move).
-            root.RegisterCallback<PointerLeaveEvent>(e => hasPointer = false);
+            root.RegisterCallback<PointerLeaveEvent>(e => { hasPointer = false; pointerMoved = true; });
             root.RegisterCallback<PointerDownEvent>(e => overlay.Click(new Vector2(e.position.x, e.position.y)), TrickleDown.TrickleDown);
         }
 
@@ -107,14 +92,16 @@ namespace Lemrov.Unity.UI
         /// <summary>Every frame from UiRoot. <paramref name="game"/> null = the default (system pointer).</summary>
         public void Tick(Game game)
         {
-            // No hover on touch screens, and the per-frame pick walks the whole tree: skip it on phones.
-            if (!Application.isMobilePlatform) UpdateHover();
+            var def = game != null ? game.EquippedCosmetic(CosmeticSlot.Cursor) : null;
+            equippedId = def != null ? def.Id : null;
+            // No hover on touch screens, and the pick walks the whole tree: skip it on phones. With no cursor worn or
+            // tried, only a "cursor-try" preview matters, and the pointer has to move onto one: pick on moves only.
+            if (!Application.isMobilePlatform && (equippedId != null || tryId != null || pointerMoved)) UpdateHover();
+            pointerMoved = false;
             // Some platforms put the system pointer back while the window is unfocused: set ours again on return.
             bool nowFocused = Application.isFocused;
             if (nowFocused && !focused) shown = null;
             focused = nowFocused;
-            var def = game != null ? game.EquippedCosmetic(CosmeticSlot.Cursor) : null;
-            equippedId = def != null ? def.Id : null;
             string id = Device.TouchOnly ? null : tryId ?? equippedId; // no pointer (or its effects) on touch screens
             Look look;
             if (id == null || !looks.TryGetValue(id, out look)) { Show(null, null, Vector2.zero, Effect.None); overlay.Tick(); return; }
@@ -139,11 +126,11 @@ namespace Lemrov.Unity.UI
             overButton = false;
             tryId = null;
             var picked = hasPointer && overlay.panel != null ? overlay.panel.Pick(pointer) : null;
+            for (var ve = picked; ve != null && tryId == null; ve = ve.parent)
+                if (ve.ClassListContains("cursor-try")) tryId = ve.userData as string;
+            if (equippedId == null && tryId == null) return; // the hover sprite only matters for a worn or tried cursor
             for (var ve = picked; ve != null; ve = ve.parent)
-            {
-                if (!overButton && IsClickable(ve)) overButton = true;
-                if (tryId == null && ve.ClassListContains("cursor-try")) tryId = ve.userData as string;
-            }
+                if (Clickables.ShowsHoverCursor(ve)) { overButton = true; break; }
         }
 
         void Show(string id, Texture2D tex, Vector2 hotspot, Effect fx)

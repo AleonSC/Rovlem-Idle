@@ -211,7 +211,7 @@
     border-width: 3px; border-color: var(--danger); border-radius: 8px;
 }
 .ach-flyer {
-    position: absolute; width: 68px; height: 68px; align-items: center; justify-content: center;
+    position: absolute; left: 0; top: 0; width: 68px; height: 68px; align-items: center; justify-content: center;
     background-color: var(--bg-deep); border-radius: 34px; border-width: 3px; border-color: var(--gold);
 }
 .portrait .ach-plaque { width: auto; left: 12px; right: 12px; margin-left: 0; bottom: 96px; height: 100px; padding: 0 14px; }
@@ -233,7 +233,7 @@
 
 .loot-flight { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .loot-flyer {
-    position: absolute; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px;
+    position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px;
     align-items: center; justify-content: center;
     background-color: var(--bg-deep); border-radius: 22px; border-width: 2px; border-color: var(--gold-bright);
 }

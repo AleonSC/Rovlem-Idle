@@ -1,0 +1,11 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/mining.
+twinkle 34 95 #ffffff
+twinkle 52 12 #fff78b
+twinkle 74 70 #ffcc90
+twinkle 92 23 #ffffff
+twinkle 99 81 #ffcc90
+twinkle 280 13 #ffffff
+twinkle 367 19 #fff78b
+cart 143
+lamp 104 34
+lamp 329 34

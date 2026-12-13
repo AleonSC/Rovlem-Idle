@@ -81,9 +81,18 @@ namespace Lemrov.Unity
         }
         public static void SetOpen(string key, bool open)
         {
-            PlayerPrefs.SetInt(Key(foldProfile == null ? key : foldProfile + "/" + key), open ? 1 : 0);
+            SetOpenUnsaved(key, open);
             PlayerPrefs.Save();
         }
+
+        /// <summary><see cref="SetOpen"/> without writing to disk: for folding many at once, then <see cref="SaveFolds"/>.</summary>
+        public static void SetOpenUnsaved(string key, bool open)
+        {
+            PlayerPrefs.SetInt(Key(foldProfile == null ? key : foldProfile + "/" + key), open ? 1 : 0);
+        }
+
+        /// <summary>Writes fold states set with <see cref="SetOpenUnsaved"/>.</summary>
+        public static void SaveFolds() { PlayerPrefs.Save(); }
 
         static string foldProfile;
         static bool foldLegacy;

@@ -49,22 +49,44 @@ namespace Lemrov
         /// </summary>
         public static List<AreaDef> Refresh(GameContent c, GameState s)
         {
-            var opened = new List<AreaDef>();
+            return RefreshOpened(c, s) ?? new List<AreaDef>();
+        }
+
+        /// <summary><see cref="Refresh"/> without a list when nothing opens (null then): it runs after every kill.</summary>
+        internal static List<AreaDef> RefreshOpened(GameContent c, GameState s)
+        {
             var list = c.AreaList;
+            if (AllOpen(c, s)) return null; // late game: nothing left to open
+            List<AreaDef> opened = null;
             // Furthest area with any kill: it and everything before it are open.
             int reached = 0;
             for (int i = 0; i < list.Count; i++)
-                foreach (var id in list[i].MonsterIds)
-                    if (s.Stats.Get(Stat.Kills(id)) > 0) reached = i;
+            {
+                var ids = list[i].MonsterIds;
+                for (int j = 0; j < ids.Count; j++) if (s.Stats.Get(Stat.Kills(ids[j])) > 0) reached = i;
+            }
             for (int i = 0; i < list.Count; i++)
             {
                 var a = list[i];
                 if (s.Areas.Contains(a.Id)) continue;
                 bool prevOpen = i == 0 || s.Areas.Contains(list[i - 1].Id);
                 bool met = a.UnlockMonsterId == null || s.Stats.Get(Stat.Kills(a.UnlockMonsterId)) >= a.UnlockKills;
-                if (i <= reached || (prevOpen && met)) { s.Areas.Add(a.Id); opened.Add(a); }
+                if (i <= reached || (prevOpen && met))
+                {
+                    s.Areas.Add(a.Id);
+                    if (opened == null) opened = new List<AreaDef>();
+                    opened.Add(a);
+                }
             }
             return opened;
+        }
+
+        static bool AllOpen(GameContent c, GameState s)
+        {
+            var list = c.AreaList;
+            if (s.Areas.Count < list.Count) return false;
+            for (int i = 0; i < list.Count; i++) if (!s.Areas.Contains(list[i].Id)) return false;
+            return true;
         }
     }
 }

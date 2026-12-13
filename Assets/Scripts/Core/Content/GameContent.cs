@@ -57,6 +57,15 @@ namespace Lemrov
         /// <summary>Thieving's stealth items (<see cref="ItemDef.Stealth"/>), one per pickpocket mark, in level order.</summary>
         public readonly List<ItemDef> StealthItemList = new List<ItemDef>();
 
+        // ---- Lookups derived from the content, built on first use (rebuilt if the list they read grows) ----
+        /// <summary>Gloves.CookedOf: raw item -> cooked item, for Cooking's node count <see cref="CookedByRawFor"/>.</summary>
+        internal Dictionary<string, string> CookedByRaw;
+        internal int CookedByRawFor = -1;
+        /// <summary>Completion.ChoiceRewardItems for the quest count <see cref="ChoiceItemsFor"/>, and the quests with an answer that gives an item.</summary>
+        internal HashSet<string> ChoiceItems;
+        internal List<QuestDef> ChoiceGiverQuests;
+        internal int ChoiceItemsFor = -1;
+
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
 

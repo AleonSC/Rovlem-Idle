@@ -255,7 +255,7 @@ namespace Lemrov.Unity.UI
             if (Cartography.Charted(st, t)) return TileState.Charted;
             if (!Cartography.InReach(game.Content, st, t)) return TileState.Fog;
             var n = NodeAt(t);
-            return n != null && game.NodeLockReason(n) == null ? TileState.Reach : TileState.ReachLocked;
+            return n != null && !game.NodeLocked(n) ? TileState.Reach : TileState.ReachLocked;
         }
 
         /// <summary>The point of interest on this tile, if the player has found it (its tile is charted).</summary>
@@ -405,6 +405,9 @@ namespace Lemrov.Unity.UI
             canvas.style.top = Mathf.Round(y);
         }
 
+        int openNodes, openVersion;
+        bool openKnown;
+
         public override void Refresh()
         {
             if (!Available) return;
@@ -420,9 +423,15 @@ namespace Lemrov.Unity.UI
             foreach (var kv in st.MapSurveys) surveyed += kv.Value * (kv.Key + 1);
             foreach (var kv in st.PoiProgress) surveyed += kv.Value * 7;
             surveyed += st.PoisExplored.Count * 1000;
-            int levelStamp = 0;
-            foreach (var n in skill.Nodes) levelStamp = levelStamp * 3 + (game.NodeLockReason(n) == null ? 1 : 0);
-            if (new Stamp().Add(st.MapCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)levelStamp).Changed(ref mapStamp))
+            // Which nodes are open moves only with levels, ranks and quests (Game.StatVersion).
+            if (game.StatVersion != openVersion || !openKnown)
+            {
+                openKnown = true;
+                openVersion = game.StatVersion;
+                openNodes = 0;
+                foreach (var n in skill.Nodes) openNodes = openNodes * 3 + (game.NodeLocked(n) ? 0 : 1);
+            }
+            if (new Stamp().Add(st.MapCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes).Changed(ref mapStamp))
                 RedrawTiles(target);
             int focus = Focus();
             if (target != Cartography.NoTile || picked == Cartography.NoTile) panTile = focus;
@@ -530,7 +539,7 @@ namespace Lemrov.Unity.UI
             string poiLock = Cartography.PoiLock(game.Content, st, poi);
             int done = poi != null ? Cartography.PoiProgress(st, poi) : WorldMap.Chartable(t) ? Cartography.Surveys(st, t) : 0;
             if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.PoisExplored.Count)
-                .Add(st.Level(skill.Id)).Changed(ref infoStamp)) return;
+                .Add(st.Level(skill.Id)).Add(game.StatVersion).Changed(ref infoStamp)) return;
             var n = WorldMap.Chartable(t) ? NodeAt(t) : null;
             string status = WorldMap.At(t) == WorldMap.Town ? "TOWN" : n == null ? "NO LAND TO CHART"
                 : poi != null ? (explored ? "EXPLORED" : t == target ? "EXPLORING" : "POINT OF INTEREST")
@@ -567,13 +576,13 @@ namespace Lemrov.Unity.UI
             string act;
             if (poi != null && !explored)
             {
-                canAct = poiLock == null && game.NodeLockReason(n) == null;
+                canAct = poiLock == null && !game.NodeLocked(n);
                 act = t == target ? "Explore faster" : "Explore";
             }
             else
             {
                 bool patrolling = s == TileState.Charted && active == n && target == Cartography.NoTile;
-                canAct = n != null && game.NodeLockReason(n) == null && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
+                canAct = n != null && !game.NodeLocked(n) && (s == TileState.Reach || s == TileState.Charted) && !patrolling;
                 act = s == TileState.Charted ? (patrolling ? "Patrolling" : "Patrol " + (n != null ? n.Name : ""))
                     : t == target ? "Survey faster" : "Survey here";
             }

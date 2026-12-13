@@ -9,7 +9,9 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Lifetime statistics, "Hall of records" layout: a banner (total level crest, profile, completion, played/away),
     /// four record tiles, the stats graphs (<see cref="StatsGraphs"/>), the skills (time split bar + one card per skill, most trained first), then Settings-style
-    /// cards for economy, gathering, combat, thieving and items. Values refresh twice a second.
+    /// cards for economy, gathering, combat, thieving and items. Values are read twice a second; a text is rebuilt only
+    /// when its number changed. The body is built once; the items list is rebuilt when an item is obtained for the first
+    /// time, and the skills (sorted by time spent) each time the panel opens.
     /// </summary>
     public sealed class StatisticsPanel : Panel
     {
@@ -17,11 +19,29 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly VisualElement body;
         readonly StatsGraphs graphs;
-        readonly List<KeyValuePair<Label, Func<string>>> rows = new List<KeyValuePair<Label, Func<string>>>();
+        /// <summary>A live value: its number read each refresh, its text rebuilt only when the number moved.</summary>
+        sealed class LiveText
+        {
+            public Label Label;
+            public Func<double> Value;
+            public Func<double, string> Text;
+            /// <summary>Dim the value while it reads as nothing ("0", "-").</summary>
+            public bool MarkZero;
+            public long Stamp;
+        }
+
+        readonly List<LiveText> rows = new List<LiveText>();
+        /// <summary>The items list's rows (rebuilt with it).</summary>
+        readonly List<LiveText> itemRows = new List<LiveText>();
         readonly List<KeyValuePair<Label, VisualElement>> folds = new List<KeyValuePair<Label, VisualElement>>(); // count label, body
         readonly List<Action> live = new List<Action>();
-        float nextRefresh;
+        /// <summary>The skills' live parts (rebuilt with the skills section).</summary>
+        readonly List<Action> skillLive = new List<Action>();
+        VisualElement skillsBody, itemsCard;
+        Throttle refreshCheck;
+        bool built, skillsDirty = true;
         int builtItems = -1;
+        static readonly Func<double, string> Whole = Format.Whole;
 
         public StatisticsPanel(Game game) : base("panel", "stats-panel")
         {
@@ -33,30 +53,40 @@ namespace Lemrov.Unity.UI
             graphs = new StatsGraphs(game);
         }
 
-        public override void OnShow() { builtItems = -1; nextRefresh = 0; graphs.Invalidate(); }
+        // The skills are re-sorted by time spent on each opening; the rest keeps (it updates in place).
+        public override void OnShow() { skillsDirty = true; refreshCheck.Reset(); graphs.Invalidate(); }
 
         public override void Refresh()
         {
-            if (UnityEngine.Time.unscaledTime < nextRefresh) return;
-            nextRefresh = UnityEngine.Time.unscaledTime + 0.5f;
+            if (!refreshCheck.Due(0.5f)) return;
+            if (!built) Build();
+            bool marks = false;
+            if (skillsDirty) { skillsDirty = false; Skills(); marks = true; }
             int items = Completion.Of(game.Content, game.State).Items.Found;
-            if (items != builtItems) { builtItems = items; Build(); }
-            Update();
+            if (items != builtItems) { builtItems = items; Items(); marks = true; }
+            if (marks) MarkEnds();
+            Update(rows);
+            Update(itemRows);
+            foreach (var a in live) a();
+            foreach (var a in skillLive) a();
             graphs.Refresh();
         }
 
-        void Update()
+        static void Update(List<LiveText> list)
         {
-            foreach (var r in rows) Ui.SetText(r.Key, r.Value());
-            foreach (var a in live) a();
+            foreach (var r in list)
+            {
+                double v = r.Value();
+                if (!new Stamp().Add(v).Changed(ref r.Stamp)) continue;
+                string t = r.Text(v);
+                Ui.SetText(r.Label, t);
+                if (r.MarkZero) r.Label.EnableInClassList("stats-zero", t == "0" || t == "0h" || t == "0s" || t == "-");
+            }
         }
 
         void Build()
         {
-            body.Clear();
-            rows.Clear();
-            live.Clear();
-            folds.Clear();
+            built = true;
             var st = game.State;
             var s = st.Stats;
             var c = game.Content;
@@ -66,51 +96,51 @@ namespace Lemrov.Unity.UI
             // ---- Record tiles ----
             var tiles = Ui.Div("stats-tiles");
             body.Add(tiles);
-            Tile(tiles, Art.Load("Ui", "icon_hit"), "Clicks", () => Format.Whole(Sum("skill.clicks.") + s.Get(Stat.CombatClicks)), null);
-            Tile(tiles, Art.Skill("pets"), "Pets found", () => st.Pets.Count.ToString(), () => "/ " + c.PetList.Count);
-            Tile(tiles, Art.Item("wish_orb_1"), "Wish orbs found", () => Format.Whole(s.Get(Stat.WishOrbsFound)), null);
-            Tile(tiles, Art.Skill("achievements"), "Achievements", () => st.Achievements.Count.ToString(), () => "/ " + c.AchievementList.Count);
+            Tile(tiles, Art.Load("Ui", "icon_hit"), "Clicks", () => Sum("skill.clicks.") + s.Get(Stat.CombatClicks), null);
+            Tile(tiles, Art.Skill("pets"), "Pets found", () => st.Pets.Count, "/ " + c.PetList.Count);
+            Tile(tiles, Art.Item("wish_orb_1"), "Wish orbs found", () => s.Get(Stat.WishOrbsFound), null);
+            Tile(tiles, Art.Skill("achievements"), "Achievements", () => st.Achievements.Count, "/ " + c.AchievementList.Count);
 
-            Fold(body, "Graphs", "graphs").Add(graphs.Root); // kept across rebuilds, so the chosen tab, range and hidden lines stay
+            Fold(body, "Graphs", "graphs").Add(graphs.Root);
 
-            Skills();
+            skillsBody = Fold(body, "Skills  ·  Time spent", "skills");
 
             // ---- Settings-style cards, two per row ----
             var pair = Pair();
             var eco = Section(pair, "Economy");
-            Row(eco, "Coins from selling", () => Format.Whole(s.Get(Stat.CoinsFromSales)));
-            Row(eco, "Coins paid for overtime", () => Format.Whole(s.Get(Stat.OvertimeCoins)));
-            Row(eco, "Overtime booked", () => Format.Whole(s.Get(Stat.OvertimeShifts)) + "h");
-            Row(eco, "Foreman trips", () => Format.Whole(s.Get(Stat.ForemanTripsTotal)));
+            Row(eco, "Coins from selling", () => s.Get(Stat.CoinsFromSales));
+            Row(eco, "Coins paid for overtime", () => s.Get(Stat.OvertimeCoins));
+            Row(eco, "Overtime booked", () => s.Get(Stat.OvertimeShifts), v => Format.Whole(v) + "h");
+            Row(eco, "Foreman trips", () => s.Get(Stat.ForemanTripsTotal));
             var gat = Section(pair, "Gathering");
-            Row(gat, "Items obtained", () => Format.Whole(Sum("item.gained.")));
-            Row(gat, "Foraging junk", () => Format.Whole(Sum("skill.junk.")));
-            Row(gat, "Total XP", () => Format.Whole(TotalXp()));
-            Row(gat, "Profile created", () => st.CreatedUtc.ToLocalTime().ToString("d MMM yyyy"));
+            Row(gat, "Items obtained", () => Sum("item.gained."));
+            Row(gat, "Foraging junk", () => Sum("skill.junk."));
+            Row(gat, "Total XP", TotalXp);
+            Row(gat, "Profile created", () => 0, v => st.CreatedUtc.ToLocalTime().ToString("d MMM yyyy"));
 
             pair = Pair();
             var cb = Section(pair, "Combat");
-            Row(cb, "Time fighting", () => Format.Duration(s.Get(Stat.CombatSeconds)));
-            Row(cb, "Monsters killed", () => Format.Whole(Sum("combat.kills.")));
+            Row(cb, "Time fighting", () => Math.Floor(s.Get(Stat.CombatSeconds)), Format.Duration);
+            Row(cb, "Monsters killed", () => Sum("combat.kills."));
             Row(cb, "Hit rate", () =>
             {
                 double h = s.Get(Stat.Hits), total = h + s.Get(Stat.Misses);
-                return total == 0 ? "-" : Format.PercentDone(h / total);
-            });
-            Row(cb, "Damage dealt", () => Format.Whole(s.Get(Stat.DamageDealt)));
-            Row(cb, "Damage taken", () => Format.Whole(s.Get(Stat.DamageTaken)));
-            Row(cb, "Critical hits", () => Format.Whole(s.Get(Stat.Crits)));
-            Row(cb, "Counter-attacks", () => Format.Whole(s.Get(Stat.Counters)));
-            Row(cb, "Spells cast", () => Format.Whole(s.Get(Stat.SpellsCast)));
-            Row(cb, "Arrows fired", () => Format.Whole(s.Get(Stat.ArrowsFired)));
-            Row(cb, "HP healed by lifesteal", () => Format.Whole(s.Get(Stat.HpLeeched)));
-            Row(cb, "Double loot kills", () => Format.Whole(s.Get(Stat.DoubleLoot)));
-            Row(cb, "Skill points spent", () => Format.Whole(s.Get(Stat.TalentRanks)));
-            Row(cb, "Food eaten", () => Format.Whole(s.Get(Stat.FoodEaten)));
-            Row(cb, "Deaths", () => Format.Whole(s.Get(Stat.Deaths)));
-            Row(cb, "Totems used", () => Format.Whole(s.Get(Stat.TotemsUsed)));
-            Row(cb, "XP from outfits", () => Format.Whole(s.Get(Stat.OutfitXp)));
-            Row(cb, "XP from jewellery", () => Format.Whole(s.Get(Stat.JewelleryXp)));
+                return total == 0 ? -1 : h / total;
+            }, v => v < 0 ? "-" : Format.PercentDone(v));
+            Row(cb, "Damage dealt", () => s.Get(Stat.DamageDealt));
+            Row(cb, "Damage taken", () => s.Get(Stat.DamageTaken));
+            Row(cb, "Critical hits", () => s.Get(Stat.Crits));
+            Row(cb, "Counter-attacks", () => s.Get(Stat.Counters));
+            Row(cb, "Spells cast", () => s.Get(Stat.SpellsCast));
+            Row(cb, "Arrows fired", () => s.Get(Stat.ArrowsFired));
+            Row(cb, "HP healed by lifesteal", () => s.Get(Stat.HpLeeched));
+            Row(cb, "Double loot kills", () => s.Get(Stat.DoubleLoot));
+            Row(cb, "Skill points spent", () => s.Get(Stat.TalentRanks));
+            Row(cb, "Food eaten", () => s.Get(Stat.FoodEaten));
+            Row(cb, "Deaths", () => s.Get(Stat.Deaths));
+            Row(cb, "Totems used", () => s.Get(Stat.TotemsUsed));
+            Row(cb, "XP from outfits", () => s.Get(Stat.OutfitXp));
+            Row(cb, "XP from jewellery", () => s.Get(Stat.JewelleryXp));
 
             var right = Ui.Div("stats-col");
             pair.Add(right);
@@ -118,17 +148,26 @@ namespace Lemrov.Unity.UI
             foreach (var m in c.MonsterList)
             {
                 var id = m.Id;
-                Row(kills, m.Name, () => Format.Whole(s.Get(Stat.Kills(id))), Art.Monster(id));
+                Row(kills, m.Name, () => s.Get(Stat.Kills(id)), null, Art.Monster(id));
             }
             var tb = Section(right, "Thieving");
-            Row(tb, "Times caught", () => Format.Whole(s.Get(Stat.SkillFails("thieving"))));
-            Row(tb, "Stature lost", () => Format.Whole(s.Get(Stat.TheftDamage)));
-            Row(tb, "Knocked out", () => Format.Whole(s.Get(Stat.KnockedOut)));
-            Row(tb, "Tea drunk", () => Format.Whole(s.Get(Stat.TeaDrunk)));
-            Row(tb, "Stature restored by tea", () => Format.Whole(s.Get(Stat.StatureRestored)));
+            Row(tb, "Times caught", () => s.Get(Stat.SkillFails("thieving")));
+            Row(tb, "Stature lost", () => s.Get(Stat.TheftDamage));
+            Row(tb, "Knocked out", () => s.Get(Stat.KnockedOut));
+            Row(tb, "Tea drunk", () => s.Get(Stat.TeaDrunk));
+            Row(tb, "Stature restored by tea", () => s.Get(Stat.StatureRestored));
 
-            // ---- Items ----
-            var it = Section(body, "Items obtained");
+            itemsCard = Section(body, "Items obtained");
+        }
+
+        /// <summary>One row per item obtained so far (rebuilt when there's a new one).</summary>
+        void Items()
+        {
+            var st = game.State;
+            var s = st.Stats;
+            var c = game.Content;
+            itemsCard.Clear();
+            itemRows.Clear();
             bool any = false;
             foreach (var item in c.ItemList)
             {
@@ -142,13 +181,10 @@ namespace Lemrov.Unity.UI
                 row.Add(name);
                 var v = Ui.Text("", "stats-row-value");
                 row.Add(v);
-                rows.Add(new KeyValuePair<Label, Func<string>>(v, () => Format.Whole(s.Get(Stat.ItemGained(id)))));
-                it.Add(row);
+                itemRows.Add(new LiveText { Label = v, Value = () => s.Get(Stat.ItemGained(id)), Text = Whole });
+                itemsCard.Add(row);
             }
-            if (!any) it.Add(Ui.Text("Nothing obtained yet.", "stats-empty"));
-            MarkEnds();
-
-            Update();
+            if (!any) itemsCard.Add(Ui.Text("Nothing obtained yet.", "stats-empty"));
         }
 
         /// <summary>The crest (total level), profile name, summary line, completion bar, and played / away wells.</summary>
@@ -167,13 +203,21 @@ namespace Lemrov.Unity.UI
             inner.Add(Ui.Text("LEVEL", "stats-crest-cap"));
             crest.Add(inner);
             banner.Add(crest);
-            rows.Add(new KeyValuePair<Label, Func<string>>(lvl, () => st.TotalLevel(c).ToString()));
+            rows.Add(new LiveText { Label = lvl, Value = () => st.TotalLevel(c), Text = Whole });
 
             var mid = Ui.Div("stats-banner-mid");
             mid.Add(Ui.Text("STATISTICS", "stats-kicker"));
             mid.Add(Ui.Text(st.ProfileName, "stats-name"));
-            Live(mid, "stats-banner-sub", () => "Adventuring since " + st.CreatedUtc.ToLocalTime().ToString("d MMM yyyy")
-                + "  ·  " + Format.Whole(TotalXp()) + " total xp  ·  " + Format.Whole(Sum("item.gained.")) + " items obtained");
+            var subLine = Ui.Text("", "stats-banner-sub");
+            mid.Add(subLine);
+            long subStamp = 0;
+            live.Add(() =>
+            {
+                double xp = TotalXp(), items = Sum("item.gained.");
+                if (!new Stamp().Add(Math.Floor(xp)).Add(items).Changed(ref subStamp)) return;
+                Ui.SetText(subLine, "Adventuring since " + st.CreatedUtc.ToLocalTime().ToString("d MMM yyyy")
+                    + "  ·  " + Format.Whole(xp) + " total xp  ·  " + Format.Whole(items) + " items obtained");
+            });
             var comp = Ui.Div("stats-completion");
             var bar = new Bar("stats-completion-bar", "tone-gold").Ease();
             comp.Add(bar);
@@ -181,36 +225,36 @@ namespace Lemrov.Unity.UI
             comp.Add(pct);
             mid.Add(comp);
             banner.Add(mid);
-            live.Add(() =>
+            rows.Add(new LiveText
             {
-                double f = Completion.Of(c, st).Overall.Fraction;
-                bar.Set(Math.Max(f, 0.01));
-                Ui.SetText(pct, Format.PercentDone(f) + " complete");
+                Label = pct, Value = () => Completion.Of(c, st).Overall.Fraction,
+                Text = f => { bar.Set(Math.Max(f, 0.01)); return Format.PercentDone(f) + " complete"; },
             });
 
             var wells = Ui.Div("stats-wells");
-            Well(wells, "PLAYED", () => Format.Duration(st.PlayTimeSeconds));
-            Well(wells, "AWAY (OFFLINE)", () => Format.Duration(st.Stats.Get(Stat.OfflineSeconds)));
+            Well(wells, "PLAYED", () => Math.Floor(st.PlayTimeSeconds));
+            Well(wells, "AWAY (OFFLINE)", () => Math.Floor(st.Stats.Get(Stat.OfflineSeconds)));
             banner.Add(wells);
         }
 
-        void Well(VisualElement parent, string label, Func<string> value)
+        /// <summary>A played / away well: a duration in whole seconds.</summary>
+        void Well(VisualElement parent, string label, Func<double> seconds)
         {
             var w = Ui.Div("stats-well");
             w.Add(Ui.Text(label, "stats-well-label"));
-            Live(w, "stats-well-value", value);
+            Live(w, "stats-well-value", seconds, Format.Duration);
             parent.Add(w);
         }
 
-        void Tile(VisualElement parent, Texture2D icon, string label, Func<string> value, Func<string> of)
+        void Tile(VisualElement parent, Texture2D icon, string label, Func<double> value, string of)
         {
             var t = Ui.Div("card", "stats-tile");
             t.Add(Art.Sprite(icon, Art.Px1, label, "stats-tile-icon"));
             var col = Ui.Div("stats-tile-col");
             col.Add(Ui.Text(label, "stats-tile-label"));
             var line = Ui.Div("stats-tile-line");
-            Live(line, "stats-tile-value", value);
-            if (of != null) Live(line, "stats-tile-of", of);
+            Live(line, "stats-tile-value", value, Whole);
+            if (of != null) line.Add(Ui.Text(of, "stats-tile-of"));
             col.Add(line);
             t.Add(col);
             parent.Add(t);
@@ -219,6 +263,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Time split bar and legend, then one card per skill, most time spent first.</summary>
         void Skills()
         {
+            skillsBody.Clear();
+            skillLive.Clear();
             var st = game.State;
             var s = st.Stats;
             var list = new List<SkillDef>(game.Content.SkillList);
@@ -232,7 +278,7 @@ namespace Lemrov.Unity.UI
                 return t != 0 ? t : order[a.Id].CompareTo(order[b.Id]);
             });
 
-            var skills = Fold(body, "Skills  ·  Time spent", "skills");
+            var skills = skillsBody;
             double total = Sum("skill.seconds.");
             var split = Ui.Div("card", "stats-split");
             skills.Add(split);
@@ -290,25 +336,27 @@ namespace Lemrov.Unity.UI
                 foot.Add(time);
                 card.Add(foot);
                 grid.Add(card);
-                live.Add(() =>
+                long stamp = 0;
+                skillLive.Add(() =>
                 {
                     var ss = st.Skill(id);
-                    double n = s.Get(Stat.SkillActions(id));
-                    Ui.SetText(lvl, ss.Level.ToString());
+                    double n = s.Get(Stat.SkillActions(id)), secs = Math.Floor(s.Get(Stat.SkillSeconds(id)));
                     bar.Set(XpTable.ProgressToNext(ss.Xp));
+                    if (!new Stamp().Add((long)ss.Level).Add(n).Add(secs).Add(ss.Xp <= 0).Changed(ref stamp)) return;
+                    Ui.SetText(lvl, ss.Level.ToString());
                     Ui.SetText(actions, Format.Compact(n) + (n == 1 ? " action" : " actions"));
-                    Ui.SetText(time, Format.Duration(s.Get(Stat.SkillSeconds(id))));
+                    Ui.SetText(time, Format.Duration(secs));
                     card.EnableInClassList("stats-untrained", ss.Xp <= 0 && n <= 0);
                 });
                 HoverCard.Attach(card, WikiKind.Skill, id);
             }
         }
 
-        void Live(VisualElement parent, string cls, Func<string> value)
+        void Live(VisualElement parent, string cls, Func<double> value, Func<double, string> text)
         {
             var l = Ui.Text("", cls);
             parent.Add(l);
-            rows.Add(new KeyValuePair<Label, Func<string>>(l, value));
+            rows.Add(new LiveText { Label = l, Value = value, Text = text });
         }
 
         double TotalXp()
@@ -374,7 +422,8 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        void Row(VisualElement card, string label, Func<string> value, Texture2D icon = null)
+        /// <summary>A "label  value" row; <paramref name="text"/> formats the value (default: a whole number).</summary>
+        void Row(VisualElement card, string label, Func<double> value, Func<double, string> text = null, Texture2D icon = null)
         {
             var row = Ui.Div("stats-row");
             var name = Ui.Div("stats-row-name");
@@ -383,12 +432,7 @@ namespace Lemrov.Unity.UI
             row.Add(name);
             var v = Ui.Text("", "stats-row-value");
             row.Add(v);
-            rows.Add(new KeyValuePair<Label, Func<string>>(v, () =>
-            {
-                string t = value();
-                v.EnableInClassList("stats-zero", t == "0" || t == "0h" || t == "0s" || t == "-");
-                return t;
-            }));
+            rows.Add(new LiveText { Label = v, Value = value, Text = text ?? Whole, MarkZero = true });
             card.Add(row);
         }
     }

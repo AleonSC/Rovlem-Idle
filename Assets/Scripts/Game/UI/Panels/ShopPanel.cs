@@ -30,7 +30,9 @@ namespace Lemrov.Unity.UI
         /// <summary>"New" = can be bought now (the same count as the sidebar's "N new"): on the Upgrades tab, each skill chip and each tile.</summary>
         readonly Label upgradesNew, sellNew;
         readonly Dictionary<string, Label> chipNew = new Dictionary<string, Label>();
-        int newFrame = -1;
+        readonly ShopNews news;
+        /// <summary>Recounts the NEW pips and re-marks the tiles a few times a second; reset to do it next frame.</summary>
+        Throttle newCheck;
         readonly Button sellAllBtn;
         float confirmUntil = -1;
         readonly KeyedRows<SellRow> sellRows;
@@ -39,10 +41,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement sellSortRow;
         readonly Carousel sellSortScroll;
         readonly List<ItemStack> sellStacks = new List<ItemStack>();
-        readonly List<VisualElement> sellOrder = new List<VisualElement>();
         readonly List<string> shopSkills = new List<string>();
         string skillId;
-        long upgradeStamp, coinsStamp;
+        long upgradeStamp, coinsStamp, worthStamp;
         bool sellDirty = true;
         bool selling;
         readonly List<BuyButton> buyButtons = new List<BuyButton>();
@@ -94,10 +95,11 @@ namespace Lemrov.Unity.UI
         /// <summary>The rows on show, so the amount fields can be read each frame.</summary>
         readonly List<SellRow> liveRows = new List<SellRow>();
 
-        public ShopPanel(Game game, Toasts toasts) : base("panel", "shop-panel")
+        public ShopPanel(Game game, Toasts toasts, ShopNews news) : base("panel", "shop-panel")
         {
             this.game = game;
             this.toasts = toasts;
+            this.news = news;
             onBank = (id, delta) => sellDirty = true;
             game.State.Bank.Changed += onBank;
             foreach (var s in game.Content.SkillList)
@@ -110,9 +112,9 @@ namespace Lemrov.Unity.UI
             var tabs = Ui.Div("shop-tabs");
             Label unused;
             upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(false), out unused);
-            upgradesNew = NewCount(upgradesTab);
+            upgradesNew = Ui.Pip(upgradesTab, "shop-new-count");
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
-            sellNew = NewCount(sellTab);
+            sellNew = Ui.Pip(sellTab, "shop-new-count");
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
             Ui.MarkEnds(tabs);
@@ -131,7 +133,7 @@ namespace Lemrov.Unity.UI
                 chip.Add(Art.Sprite(Art.Skill(sid), Art.Px1, game.Content.Skill(sid).Name, "chip-icon"));
                 chip.Add(Ui.Text(game.Content.Skill(sid).Name, "chip-label"));
                 chip.userData = sid;
-                chipNew[sid] = NewCount(chip);
+                chipNew[sid] = Ui.Pip(chip, "shop-new-count");
                 Ui.OnClick(chip, e => SelectSkill(sid));
                 skillChips.Add(chip);
             }
@@ -205,47 +207,31 @@ namespace Lemrov.Unity.UI
             return b;
         }
 
-        /// <summary>A small count pip in the corner of a tab or chip, hidden while 0.</summary>
-        static Label NewCount(VisualElement parent)
-        {
-            var l = Ui.Text("", "shop-new-count");
-            l.pickingMode = PickingMode.Ignore;
-            Ui.Show(l, false);
-            parent.Add(l);
-            return l;
-        }
-
-        /// <summary>Counts what can be bought now, per skill, and marks the shown tiles. A few times a second, not every frame.</summary>
+        /// <summary>The NEW counts (per skill from <see cref="ShopNews"/>, and items not seen on the Sell tab) and
+        /// the shown tiles' marks. A few times a second, not every frame.</summary>
         void RefreshNew()
         {
-            if (newFrame >= 0 && Time.frameCount - newFrame < 15) return;
-            newFrame = Time.frameCount;
-            int total = 0;
-            foreach (var sid in shopSkills)
-            {
-                int n = 0;
-                foreach (var u in game.Content.UpgradesForSkill(sid)) if (game.IsNewInShop(u.Id)) n++;
-                total += n;
-                var l = chipNew[sid];
-                Ui.SetText(l, n.ToString());
-                Ui.Show(l, n > 0);
-            }
-            Ui.SetText(upgradesNew, total + " new");
-            Ui.Show(upgradesNew, total > 0);
-            int items = game.NewToSellCount();
-            Ui.SetText(sellNew, items + " new");
-            Ui.Show(sellNew, items > 0);
-            foreach (var t in tiles)
-            {
-                t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
-                t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
-            }
+            if (!newCheck.Due(0.25f)) return;
+            foreach (var sid in shopSkills) Ui.SetPip(chipNew[sid], news.For(sid));
+            Ui.SetPip(upgradesNew, news.Total, " new");
+            Ui.SetPip(sellNew, game.NewToSellCount(), " new");
+            MarkTiles();
             foreach (var sec in sections)
             {
                 int n = 0;
-                foreach (var t in sec.Tiles) if (game.IsNewInShop(t.Upgrade.Id)) n++;
-                Ui.SetText(sec.New, n + " new");
-                Ui.Show(sec.New, n > 0);
+                foreach (var t in sec.Tiles) if (t.Root.ClassListContains("new")) n++;
+                Ui.SetPip(sec.New, n, " new");
+            }
+        }
+
+        /// <summary>Tiles that can be bought now glow; the NEW ones get the tag.</summary>
+        void MarkTiles()
+        {
+            foreach (var t in tiles)
+            {
+                bool can = game.CanBuyNow(t.Upgrade.Id);
+                t.Root.EnableInClassList("can-buy", can);
+                t.Root.EnableInClassList("new", can && game.IsNewInShop(t.Upgrade.Id));
             }
         }
 
@@ -298,7 +284,8 @@ namespace Lemrov.Unity.UI
         public override void Refresh()
         {
             if (confirmUntil > 0 && Time.unscaledTime > confirmUntil) { confirmUntil = -1; sellDirty = true; }
-            if (sellDirty) Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
+            if (new Stamp().Add((long)game.State.Bank.Version).Changed(ref worthStamp))
+                Ui.SetText(sellTabValue, "Bank worth " + Format.Compact(game.BankValue()) + "g");
             if (selling) { RefreshSell(); PollAmounts(); }
             else RefreshUpgrades();
             RefreshNew();
@@ -307,7 +294,7 @@ namespace Lemrov.Unity.UI
         // ---------------- Upgrades ----------------
         // One strip of cards per group: each card shows its upgrade's art, effect, materials and its own Buy button.
 
-        float nextCoinRefresh;
+        Throttle coinCheck;
 
         void RefreshUpgrades()
         {
@@ -321,9 +308,8 @@ namespace Lemrov.Unity.UI
             bool rebuilt = sig.Changed(ref upgradeStamp);
             if (rebuilt) BuildUpgrades();
             // Coins tick up almost every frame: the labels and Buy states below refresh 5x a second, not 60.
-            float now = UnityEngine.Time.unscaledTime;
-            if (!rebuilt && now < nextCoinRefresh) return;
-            nextCoinRefresh = now + 0.2f;
+            bool due = coinCheck.Due(0.2f);
+            if (!rebuilt && !due) return;
             RefreshOvertime();
             RefreshOutfit();
             RefreshGloves();
@@ -338,25 +324,20 @@ namespace Lemrov.Unity.UI
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
-            foreach (var t in tiles)
-            {
-                t.Root.EnableInClassList("can-buy", game.CanBuy(t.Upgrade.Id) == null);
-                t.Root.EnableInClassList("new", game.IsNewInShop(t.Upgrade.Id));
-            }
+            MarkTiles();
             foreach (var b in buyButtons)
             {
-                string why = game.CanBuy(b.Upgrade.Id);
-                bool can = why == null;
+                bool can = game.CanBuyNow(b.Upgrade.Id);
                 b.Button.SetEnabled(can);
                 b.Button.EnableInClassList("btn-primary", can);
                 b.Button.EnableInClassList("btn-secondary", !can);
-                HoverCard.Hint(b.Wrap, why); // on the wrapper: a disabled button gets no pointer events
+                HoverCard.Hint(b.Wrap, can ? null : game.CanBuy(b.Upgrade.Id)); // on the wrapper: a disabled button gets no pointer events
             }
         }
 
         void BuildUpgrades()
         {
-            newFrame = -1; // fresh tiles: mark them this frame
+            newCheck.Reset(); // fresh tiles: mark them this frame
             upgradeBody.Clear();
             tiles.Clear();
             buyButtons.Clear();
@@ -516,7 +497,7 @@ namespace Lemrov.Unity.UI
                 }
                 root.Add(mats);
             }
-            if (maxed) root.Add(Ui.Text(u.MaxLevel == 1 ? "✓ Owned" : "✓ Maxed", "shop-tile-status"));
+            if (maxed) root.Add(Ui.Text(u.MaxLevel == 1 ? "Owned" : "Maxed", "shop-tile-status"));
             else if (locked) root.Add(Ui.Text(lockedWhy, "shop-tile-lock"));
             else
             {
@@ -537,6 +518,7 @@ namespace Lemrov.Unity.UI
         {
             string why;
             if (!game.Buy(u.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            news.Recount();
             var msg = u.Kind == UpgradeKind.Worker ? u.Name.Replace("Hire a", "Hired a") + "!"
                 : u.Name + " bought";
             if (u.Kind == UpgradeKind.Foreman) msg = u.Name + " hired! Pick a node under the " + game.Content.Skill(u.SkillId).Name + " scene";

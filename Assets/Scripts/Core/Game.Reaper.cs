@@ -20,7 +20,7 @@ namespace Lemrov
         /// <summary>He took an item, gave one back, or a Mark started or ran out (UI refresh).</summary>
         public event Action ReaperChanged;
 
-        void RaiseReaperChanged() { if (ReaperChanged != null) ReaperChanged(); }
+        void RaiseReaperChanged() { InvalidateStats(); if (ReaperChanged != null) ReaperChanged(); }
 
         /// <summary>Death in combat: with gear on he waits for a piece of it, with none he leaves his Mark.</summary>
         internal void ReaperVisits()

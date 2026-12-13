@@ -27,6 +27,7 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<QuestDef, Label> rowStatus = new Dictionary<QuestDef, Label>();
         QuestDef picked;
         long detailStamp, listStamp, headStamp;
+        int doneCount;
         // Live parts of the detail, filled in by the builders.
         readonly List<Action> live = new List<Action>();
 
@@ -115,17 +116,19 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var ss = st.Skill(SkillIds.Questing);
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
-            if (new Stamp().Add(Math.Floor(ss.Xp)).Add(Quests.DoneCount(c, st)).Changed(ref headStamp))
+            if (picked == null) picked = DefaultPick();
+            // A quest's status (and so the done count) moves only with a level, a quest step (both move StatVersion)
+            // or an area opening: the list is looked at again only then.
+            bool listChanged = new Stamp().Add(picked).Add((long)game.StatVersion).Add((long)st.Areas.Count).Changed(ref listStamp);
+            if (listChanged) doneCount = Quests.DoneCount(c, st);
+            if (new Stamp().Add(Math.Floor(ss.Xp)).Add(doneCount).Changed(ref headStamp))
             {
                 Ui.SetText(levelText, "Lv " + ss.Level);
-                Ui.SetText(summary, Quests.DoneCount(c, st) + " / " + c.QuestList.Count + " quests done  ·  " + Format.Whole(ss.Xp) + " Questing xp");
+                Ui.SetText(summary, doneCount + " / " + c.QuestList.Count + " quests done  ·  " + Format.Whole(ss.Xp) + " Questing xp");
             }
-            if (picked == null) picked = DefaultPick();
             if (picked == null) return;
 
-            var stamp = new Stamp().Add(picked.Id);
-            foreach (var q in c.QuestList) stamp = stamp.Add((long)Quests.Status(c, st, q));
-            if (stamp.Changed(ref listStamp))
+            if (listChanged)
                 foreach (var q in c.QuestList)
                 {
                     var s = Quests.Status(c, st, q);
@@ -205,17 +208,21 @@ namespace Lemrov.Unity.UI
         VisualElement RequirementLine(Requirement r)
         {
             var row = Ui.Div("row", "quest-req");
-            var tick = Ui.Text("", "quest-req-tick");
+            var tick = Art.Slot(0, "quest-req-tick"); // a tick or a cross (art: the font has no such glyphs)
             row.Add(tick);
             row.Add(Ui.Text(r.Describe(game.Content), "quest-req-name"));
             var have = Ui.Text("", "dim", "small");
             row.Add(have);
+            long stamp = 0;
             live.Add(() =>
             {
-                bool met = r.Met(game.Content, game.State);
-                Ui.SetText(tick, met ? "✔" : "✘");
+                var st = game.State;
+                bool met = r.Met(game.Content, st);
+                long level = r.Kind == RequirementKind.Skill ? st.Level(r.Id) : r.Kind == RequirementKind.CombatLevel ? CombatStyle.Level(st) : 0;
+                if (!new Stamp().Add(met).Add(level).Changed(ref stamp)) return;
+                Art.Set(tick, Art.Load("Ui", met ? "icon_success" : "icon_close"));
                 row.EnableInClassList("met", met);
-                string h = r.Have(game.State);
+                string h = r.Have(st);
                 Ui.SetText(have, met || h == null ? "" : "(you: " + h + ")");
             });
             return row;
@@ -313,16 +320,19 @@ namespace Lemrov.Unity.UI
             buttons.Add(go);
             buttons.Add(Ui.Btn("Open " + skill.Name, () => openSkill(skill.Id), "btn-ghost", "quest-action"));
             box.Add(buttons);
+            long stamp = 0;
             live.Add(() =>
             {
                 long done = Quests.StepDone(game.State, q);
-                bar.Set((double)done / step.Goal);
                 var sa = game.CurrentAction as SkillAction;
                 bool working = sa != null && sa.Node == node;
                 timer.Set(working ? sa.Progress01 : 0);
+                bool tooLow = game.State.Level(node.SkillId) < node.LevelRequired;
+                if (!new Stamp().Add(done).Add(working).Add(tooLow).Changed(ref stamp)) return;
+                bar.Set((double)done / step.Goal);
                 Ui.SetText(count, Format.Whole(done) + " / " + Format.Whole(step.Goal) + (working ? "  ·  working" : ""));
                 Ui.SetText(go, working ? "Working…" : "Start");
-                go.EnableInClassList("locked", working || game.State.Level(node.SkillId) < node.LevelRequired);
+                go.EnableInClassList("locked", working || tooLow);
             });
         }
 
@@ -342,11 +352,11 @@ namespace Lemrov.Unity.UI
             var have = Ui.Text("", "node-need-have");
             line.Add(have);
             if (suffix != null) line.Add(Ui.Text(suffix, "dim", "small"));
+            long stamp = 0;
             live.Add(() =>
             {
                 long n = game.State.Bank.Count(i.ItemId);
-                Ui.SetText(have, "(" + Format.Compact(n) + ")");
-                have.EnableInClassList("short", n < i.Count);
+                if (new Stamp().Add(n).Changed(ref stamp)) Ui.SetHave(have, n, i.Count);
             });
             return line;
         }
@@ -361,7 +371,7 @@ namespace Lemrov.Unity.UI
             card.Add(art);
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(m.Name, "card-title"));
-            col.Add(Ui.Text(Format.Whole(m.Hitpoints) + " HP  ·  hits up to " + Format.Whole(m.MaxHit) + "  ·  fought once", "dim", "small"));
+            col.Add(Ui.Text(Format.Whole(m.Hitpoints) + " HP  ·  hits up to " + Format.Whole(CombatFormulas.MonsterMaxHit(c, game.State, m)) + "  ·  fought once", "dim", "small"));
             var odds = Ui.Text("", "small");
             col.Add(odds);
             var warn = Ui.Text("Dangerous: bring good food and gear.", "danger-text", "small");
@@ -379,14 +389,14 @@ namespace Lemrov.Unity.UI
             long oddsStamp = 0;
             live.Add(() =>
             {
+                // Levels, gear, stances and talents all move StatVersion.
+                if (!new Stamp().Add((long)game.StatVersion).Changed(ref oddsStamp)) return;
                 var st = game.State;
-                var gear = Gear.Totals(c, st);
-                if (!new Stamp().Add(CombatStyle.Level(st)).Add(CombatStyle.Of(c, st)).Add(gear.Accuracy).Add(gear.Strength).Add(gear.Defence)
-                    .Add(PlayerHealth.Max(st)).Changed(ref oddsStamp)) return;
-                double perKill = CombatFormulas.SecondsPerKill(c, st, m) - GameRules.MonsterRespawnSeconds;
-                Ui.SetText(odds, "You hit " + Format.Percent(CombatFormulas.PlayerHitChance(c, st, m)) + "  ·  it hits " + Format.Percent(CombatFormulas.MonsterHitChance(c, st, m))
+                var lo = CombatLoadout.Of(c, st);
+                double perKill = CombatFormulas.SecondsPerKill(c, st, m, lo) - GameRules.MonsterRespawnSeconds;
+                Ui.SetText(odds, "You hit " + Format.Percent(CombatFormulas.PlayerHitChance(c, st, m, lo)) + "  ·  it hits " + Format.Percent(CombatFormulas.MonsterHitChance(c, st, m, lo))
                     + (double.IsInfinity(perKill) ? "" : "  ·  ~" + Format.Duration(perKill) + " to beat"));
-                Ui.Show(warn, CombatFormulas.IsDangerous(c, st, m));
+                Ui.Show(warn, CombatFormulas.IsDangerous(c, st, m, lo));
             });
         }
     }

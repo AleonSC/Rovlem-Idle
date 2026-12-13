@@ -6,7 +6,6 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>Rounded progress bar: a track with a fill whose width follows Set(0..1).</summary>
     /// <summary>
     /// A dialog over the whole screen. Built when opened (a snapshot, no per-frame refresh); closes on the
     /// Close button or a click on the dim background. Goes inside the themed ".app" root so skins apply.

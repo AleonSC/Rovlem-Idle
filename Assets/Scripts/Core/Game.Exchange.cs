@@ -122,18 +122,32 @@ namespace Lemrov
         void TickExchange(double dt)
         {
             State.MarketUtc = MarketNow();
-            foreach (var id in new List<string>(State.ExchangeTaken.Keys))
+            if (State.ExchangeTaken.Count > 0)
             {
-                double left = State.ExchangeTaken[id] - Exchange.RestockPerSecond * dt;
-                if (left <= 0) State.ExchangeTaken.Remove(id);
-                else State.ExchangeTaken[id] = left;
+                exchangeKeys.Clear();
+                exchangeKeys.AddRange(State.ExchangeTaken.Keys);
+                foreach (var id in exchangeKeys)
+                {
+                    double left = State.ExchangeTaken[id] - Exchange.RestockPerSecond * dt;
+                    if (left <= 0) State.ExchangeTaken.Remove(id);
+                    else State.ExchangeTaken[id] = left;
+                }
             }
-            foreach (var id in new List<string>(State.ExchangePressure.Keys))
+            if (State.ExchangePressure.Count > 0)
             {
-                double p = Exchange.Decay(State.ExchangePressure[id], dt);
-                if (Math.Abs(p) < 0.5) State.ExchangePressure.Remove(id);
-                else State.ExchangePressure[id] = p;
+                exchangeKeys.Clear();
+                exchangeKeys.AddRange(State.ExchangePressure.Keys);
+                foreach (var id in exchangeKeys)
+                {
+                    double p = Exchange.Decay(State.ExchangePressure[id], dt);
+                    if (Math.Abs(p) < 0.5) State.ExchangePressure.Remove(id);
+                    else State.ExchangePressure[id] = p;
+                }
             }
+            exchangeKeys.Clear();
         }
+
+        /// <summary>Scratch list of keys for TickExchange (a dictionary can't change while it's walked).</summary>
+        readonly List<string> exchangeKeys = new List<string>();
     }
 }

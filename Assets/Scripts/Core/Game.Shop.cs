@@ -19,7 +19,41 @@ namespace Lemrov
         public double ActionSeconds(NodeDef node, bool withOvertime)
         {
             if (node.QuestId != null) return node.ActionSeconds;
-            double m = Mastery.ActionTimeMultiplier(State.Skill(node.SkillId).MasteryLevel(node.Id));
+            // Cached per node: this runs several times per action, per foreman, per plot and per frame. The entry holds
+            // while StatVersion, the node's mastery level and whether the skill has overtime left are unchanged.
+            int mastery = State.Skill(node.SkillId).MasteryLevel(node.Id);
+            if (previewing > 0) return ComputeActionSeconds(node, withOvertime, mastery); // gear swapped in for a moment
+            bool overtime = State.OvertimeLeft(node.SkillId) > 0;
+            SpeedCache e;
+            if (!speedCache.TryGetValue(node, out e)) speedCache[node] = e = new SpeedCache();
+            if (e.Version != StatVersion || e.Mastery != mastery || e.Overtime != overtime)
+            {
+                e.Version = StatVersion;
+                e.Mastery = mastery;
+                e.Overtime = overtime;
+                e.With = e.Without = double.NaN;
+            }
+            if (withOvertime)
+            {
+                if (double.IsNaN(e.With)) e.With = ComputeActionSeconds(node, true, mastery);
+                return e.With;
+            }
+            if (double.IsNaN(e.Without)) e.Without = ComputeActionSeconds(node, false, mastery);
+            return e.Without;
+        }
+
+        sealed class SpeedCache
+        {
+            public int Version, Mastery;
+            public bool Overtime;
+            public double With, Without;
+        }
+
+        readonly Dictionary<NodeDef, SpeedCache> speedCache = new Dictionary<NodeDef, SpeedCache>();
+
+        double ComputeActionSeconds(NodeDef node, bool withOvertime, int mastery)
+        {
+            double m = Mastery.ActionTimeMultiplier(mastery);
             var b = Boosts(node.SkillId);
             if (!withOvertime) b.Overtime = false;
             if (node.Plot) { b.Workers = 1; b.Overtime = false; } // farmhands harvest plots (Game.Farm.cs): they don't make crops grow
@@ -65,23 +99,33 @@ namespace Lemrov
                 + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0));
         }
 
-        /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive).</summary>
-        public string CanBuy(string upgradeId)
+        /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive). <see cref="CanBuyNow"/>
+        /// answers the same without building the text.</summary>
+        public string CanBuy(string upgradeId) { string why; CheckBuy(upgradeId, true, out why); return why; }
+
+        /// <summary>True if the upgrade can be bought now (<see cref="CanBuy"/> is null), without building a reason.</summary>
+        public bool CanBuyNow(string upgradeId) { string why; return CheckBuy(upgradeId, false, out why); }
+
+        /// <summary>The rules behind CanBuy and CanBuyNow. explain false leaves reason null (nothing is built).</summary>
+        bool CheckBuy(string upgradeId, bool explain, out string reason)
         {
+            reason = null;
             var u = Content.Upgrade(upgradeId);
-            if (u == null) return "Unknown upgrade";
+            if (u == null) { if (explain) reason = "Unknown upgrade"; return false; }
             int lvl = State.UpgradeLevel(u.Id);
-            if (lvl >= u.MaxLevel) return u.MaxLevel == 1 ? "Owned" : "Maxed";
-            var locked = UpgradeLockReason(upgradeId);
-            if (locked != null) return locked;
+            if (lvl >= u.MaxLevel) { if (explain) reason = u.MaxLevel == 1 ? "Owned" : "Maxed"; return false; }
+            if (!CheckUpgradeLock(u, explain, out reason)) return false;
             long cost = u.CostAt(lvl);
-            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
-            foreach (var m in u.Materials)
+            if (!State.Bank.Has(ItemIds.Coins, cost)) { if (explain) reason = "Need " + Util.Format.Compact(cost - State.Coins) + " more coins"; return false; }
+            for (int i = 0; i < u.Materials.Count; i++)
             {
+                var m = u.Materials[i];
+                if (State.Bank.Has(m.ItemId, m.Count)) continue;
                 long have = State.Bank.Count(m.ItemId);
-                if (!State.Bank.Has(m.ItemId, m.Count)) return "Need " + Util.Format.Whole(m.Count - have) + " more " + Util.Format.Plural(Content.ItemName(m.ItemId), m.Count - have);
+                if (explain) reason = "Need " + Util.Format.Whole(m.Count - have) + " more " + Util.Format.Plural(Content.ItemName(m.ItemId), m.Count - have);
+                return false;
             }
-            return null;
+            return true;
         }
 
         /// <summary>Whether the shop flags this upgrade as NEW: it can be bought now and isn't know-how (open from the start,
@@ -92,7 +136,7 @@ namespace Lemrov
             var u = Content.Upgrade(upgradeId);
             if (u == null || u.Kind == UpgradeKind.Efficiency) return false;
             if (u.Repeatable && State.UpgradeLevel(u.Id) > 0) return false;
-            return CanBuy(upgradeId) == null;
+            return CanBuyNow(upgradeId);
         }
 
         /// <summary>
@@ -116,9 +160,26 @@ namespace Lemrov
         {
             var u = Content.Upgrade(upgradeId);
             if (u == null) return "Unknown upgrade";
-            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) return "Requires " + Content.Upgrade(u.Requires).Name;
-            if (State.Level(u.SkillId) < u.LevelRequired) return "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired;
-            return Ranks.HireLock(Content, State, u);
+            string why;
+            CheckUpgradeLock(u, true, out why);
+            return why;
+        }
+
+        /// <summary>True if the upgrade is locked (<see cref="UpgradeLockReason"/> isn't null), without building a reason.</summary>
+        public bool UpgradeLocked(string upgradeId)
+        {
+            var u = Content.Upgrade(upgradeId);
+            string why;
+            return u == null || !CheckUpgradeLock(u, false, out why);
+        }
+
+        bool CheckUpgradeLock(UpgradeDef u, bool explain, out string reason)
+        {
+            reason = null;
+            if (u.Requires != null && State.UpgradeLevel(u.Requires) <= 0) { if (explain) reason = "Requires " + Content.Upgrade(u.Requires).Name; return false; }
+            if (State.Level(u.SkillId) < u.LevelRequired) { if (explain) reason = "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired; return false; }
+            if (!Ranks.HireOpen(Content, State, u)) { if (explain) reason = Ranks.HireLock(Content, State, u); return false; }
+            return true;
         }
 
         public bool Buy(string upgradeId, out string reason)
@@ -130,6 +191,7 @@ namespace Lemrov
             State.Bank.TryRemove(ItemIds.Coins, cost);
             foreach (var m in u.Materials) State.Bank.TryRemove(m.ItemId, m.Count);
             State.Upgrades[u.Id] = State.UpgradeLevel(u.Id) + 1;
+            InvalidateStats();
             State.Stats.Add(Stat.CoinsSpent, cost);
             State.Stats.Add(Stat.Bought(u.Id), 1);
             if (UpgradeBought != null) UpgradeBought(u);
@@ -139,13 +201,19 @@ namespace Lemrov
         // ---------------- Skilling outfits ----------------
 
         /// <summary>Null if this outfit can be bought now, else why not.</summary>
-        public string CanBuyOutfit(string itemId)
+        public string CanBuyOutfit(string itemId) { string why; CheckBuyOutfit(itemId, true, out why); return why; }
+
+        /// <summary>True if this outfit can be bought now (<see cref="CanBuyOutfit"/> is null), without building a reason.</summary>
+        public bool CanBuyOutfitNow(string itemId) { string why; return CheckBuyOutfit(itemId, false, out why); }
+
+        bool CheckBuyOutfit(string itemId, bool explain, out string reason)
         {
+            reason = null;
             var it = Content.Item(itemId);
-            if (it == null || it.Outfit == null) return "Not for sale";
-            if (OutfitsOwned(itemId) > 0) return "You already have one";
-            if (!State.Bank.Has(ItemIds.Coins, it.Outfit.Cost)) return "Need " + Util.Format.Compact(it.Outfit.Cost - State.Coins) + " more coins";
-            return null;
+            if (it == null || it.Outfit == null) { if (explain) reason = "Not for sale"; return false; }
+            if (OutfitsOwned(itemId) > 0) { if (explain) reason = "You already have one"; return false; }
+            if (!State.Bank.Has(ItemIds.Coins, it.Outfit.Cost)) { if (explain) reason = "Need " + Util.Format.Compact(it.Outfit.Cost - State.Coins) + " more coins"; return false; }
+            return true;
         }
 
         /// <summary>Buy a skilling outfit (<see cref="Outfits"/>) into the bank; it counts as obtained. Nothing is put
@@ -164,14 +232,20 @@ namespace Lemrov
         // ---------------- Skill gloves ----------------
 
         /// <summary>Null if these gloves can be bought now, else why not (level 99 in their skill, coins).</summary>
-        public string CanBuyGloves(string itemId)
+        public string CanBuyGloves(string itemId) { string why; CheckBuyGloves(itemId, true, out why); return why; }
+
+        /// <summary>True if these gloves can be bought now (<see cref="CanBuyGloves"/> is null), without building a reason.</summary>
+        public bool CanBuyGlovesNow(string itemId) { string why; return CheckBuyGloves(itemId, false, out why); }
+
+        bool CheckBuyGloves(string itemId, bool explain, out string reason)
         {
+            reason = null;
             var it = Content.Item(itemId);
-            if (it == null || it.Glove == null) return "Not for sale";
-            if (GlovesOwned(itemId) > 0) return "You already have a pair";
-            if (State.Level(it.Glove.SkillId) < Gloves.Level) return "Reach level " + Gloves.Level + " " + Content.Skill(it.Glove.SkillId).Name;
-            if (!State.Bank.Has(ItemIds.Coins, it.Glove.Cost)) return "Need " + Util.Format.Compact(it.Glove.Cost - State.Coins) + " more coins";
-            return null;
+            if (it == null || it.Glove == null) { if (explain) reason = "Not for sale"; return false; }
+            if (GlovesOwned(itemId) > 0) { if (explain) reason = "You already have a pair"; return false; }
+            if (State.Level(it.Glove.SkillId) < Gloves.Level) { if (explain) reason = "Reach level " + Gloves.Level + " " + Content.Skill(it.Glove.SkillId).Name; return false; }
+            if (!State.Bank.Has(ItemIds.Coins, it.Glove.Cost)) { if (explain) reason = "Need " + Util.Format.Compact(it.Glove.Cost - State.Coins) + " more coins"; return false; }
+            return true;
         }
 
         /// <summary>Buy skill gloves (<see cref="Gloves"/>) into the bank (not put on or saved in a loadout).</summary>
@@ -212,16 +286,25 @@ namespace Lemrov
         }
 
         /// <summary>Null if a shift can be bought now, else why not.</summary>
-        public string CanBuyOvertime(string skillId)
+        public string CanBuyOvertime(string skillId) { string why; CheckBuyOvertime(skillId, true, out why); return why; }
+
+        /// <summary>True if a shift can be bought now (<see cref="CanBuyOvertime"/> is null), without building a reason.</summary>
+        public bool CanBuyOvertimeNow(string skillId) { string why; return CheckBuyOvertime(skillId, false, out why); }
+
+        bool CheckBuyOvertime(string skillId, bool explain, out string reason)
         {
+            reason = null;
             var sk = Content.Skill(skillId);
-            if (sk != null && sk.HasPlots) return "Crops grow at their own pace: no overtime";
-            if (Boosts(skillId).Hired == 0) return "Hire a worker first";
+            if (sk != null && sk.HasPlots) { if (explain) reason = "Crops grow at their own pace: no overtime"; return false; }
+            if (Boosts(skillId).Hired == 0) { if (explain) reason = "Hire a worker first"; return false; }
             if (State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds > GameRules.OvertimeMaxSeconds + 1e-6)
-                return "Up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h can be booked";
+            {
+                if (explain) reason = "Up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h can be booked";
+                return false;
+            }
             long cost = OvertimeCost(skillId);
-            if (!State.Bank.Has(ItemIds.Coins, cost)) return "Need " + Util.Format.Compact(cost - State.Coins) + " more coins";
-            return null;
+            if (!State.Bank.Has(ItemIds.Coins, cost)) { if (explain) reason = "Need " + Util.Format.Compact(cost - State.Coins) + " more coins"; return false; }
+            return true;
         }
 
         public bool BuyOvertime(string skillId, out string reason)
@@ -231,6 +314,7 @@ namespace Lemrov
             long cost = OvertimeCost(skillId);
             State.Bank.TryRemove(ItemIds.Coins, cost);
             State.Overtime[skillId] = State.OvertimeLeft(skillId) + GameRules.OvertimeShiftSeconds;
+            InvalidateStats();
             State.Stats.Add(Stat.CoinsSpent, cost);
             State.Stats.Add(Stat.OvertimeCoins, cost);
             State.Stats.Add(Stat.OvertimeShifts, 1);
@@ -245,6 +329,7 @@ namespace Lemrov
             left -= seconds;
             if (left > 1e-9) { State.Overtime[skillId] = left; return; }
             State.Overtime.Remove(skillId);
+            InvalidateStats();
             if (OvertimeEnded != null) OvertimeEnded(skillId);
         }
 
@@ -266,6 +351,13 @@ namespace Lemrov
                 if (c != null && c.Slot == slot && OwnsCosmetic(c.Id)) return c;
             }
             return Content.DefaultCosmetic(slot);
+        }
+
+        /// <summary>CanBuyCosmetic without building the reason text.</summary>
+        public bool CanBuyCosmeticNow(string cosmeticId)
+        {
+            var c = Content.Cosmetic(cosmeticId);
+            return c != null && !OwnsCosmetic(c.Id) && c.Cost > 0 && State.Bank.Has(ItemIds.Coins, c.Cost);
         }
 
         /// <summary>Null if it can be bought now, else why not.</summary>

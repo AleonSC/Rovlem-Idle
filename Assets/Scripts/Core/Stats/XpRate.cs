@@ -16,32 +16,45 @@ namespace Lemrov
 
         struct Gain { public double T, Xp; }
 
+        /// <summary>One skill's gains in time order. Gains older than the window are dropped from the front by moving
+        /// <see cref="Head"/>, not by shifting the list; the list is compacted once half of it is dropped.</summary>
+        sealed class Series
+        {
+            public readonly List<Gain> Items = new List<Gain>();
+            public int Head;
+            public int Count { get { return Items.Count - Head; } }
+            public Gain this[int i] { get { return Items[Head + i]; } }
+        }
+
         double clock;
-        readonly Dictionary<string, List<Gain>> gains = new Dictionary<string, List<Gain>>();
+        readonly Dictionary<string, Series> gains = new Dictionary<string, Series>();
 
         public void Tick(double dt) { if (dt > 0) clock += dt; }
 
         public void Add(string skillId, double xp)
         {
             if (xp <= 0) return;
-            List<Gain> list;
-            if (!gains.TryGetValue(skillId, out list)) gains[skillId] = list = new List<Gain>();
-            list.Add(new Gain { T = clock, Xp = xp });
+            Series list;
+            if (!gains.TryGetValue(skillId, out list)) gains[skillId] = list = new Series();
+            list.Items.Add(new Gain { T = clock, Xp = xp });
             Prune(list);
         }
 
-        void Prune(List<Gain> list)
+        void Prune(Series list)
         {
-            int old = 0;
-            while (old < list.Count && list[old].T < clock - Window) old++;
-            if (old > 0) list.RemoveRange(0, old);
+            while (list.Head < list.Items.Count && list.Items[list.Head].T < clock - Window) list.Head++;
+            if (list.Head > 32 && list.Head * 2 > list.Items.Count)
+            {
+                list.Items.RemoveRange(0, list.Head);
+                list.Head = 0;
+            }
         }
 
         /// <summary>XP per hour lately; 0 with too little data. The first gain only marks the start: the XP after it
         /// was earned in the time since, so a steady action reads exactly its rate.</summary>
         public double PerHour(string skillId)
         {
-            List<Gain> list;
+            Series list;
             if (!gains.TryGetValue(skillId, out list)) return 0;
             Prune(list);
             if (list.Count < 2) return 0;
