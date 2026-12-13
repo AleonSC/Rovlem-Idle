@@ -362,6 +362,16 @@ static partial class Tests
         d["themeColors"] = new Dictionary<string, object> { { "Accent", "h99r1" }, { "Text", "nope" }, { "Glow", "h01r1" }, { "Background", 4L } };
         Check(SaveSerializer.FromJson(Json.Write(d)).Cosmetics.Colors.Count == 0, "bad picks are dropped");
 
+        // Borders: its classes come after Background's, so they win; unset, Background's borders apply.
+        var uss = ThemeColors.Uss();
+        Check(uss.IndexOf("." + ThemeColors.ClassFor(ThemePart.Borders, new ThemePick(0, 0))) > uss.LastIndexOf(".tc-background-"), "Borders after Background");
+        foreach (var kv in ThemeColors.Variables(ThemePart.Borders, new ThemePick(3, 2)))
+        {
+            bool inBg = false;
+            foreach (var b in ThemeColors.Variables(ThemePart.Background, new ThemePick(3, 2))) inBg |= b.Key == kv.Key;
+            Check(inBg, kv.Key + " is set by Background too, so unset Borders follow it");
+        }
+
         var frost = ThemeColors.Preset("frost");
         g.ApplyThemePreset(frost);
         foreach (var part in ThemeColors.Parts) Check(g.ThemeColor(part, out pick) && pick.Equals(frost.Of(part)), "preset sets " + part);

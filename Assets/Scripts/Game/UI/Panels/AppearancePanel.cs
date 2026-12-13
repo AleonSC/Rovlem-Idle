@@ -39,7 +39,7 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<LookPart, Label> pickedNames = new Dictionary<LookPart, Label>();
         static readonly System.Random dice = new System.Random();
 
-        // Colour scheme: a wheel and a "Default / Custom" label per part.
+        // Colour scheme: a wheel and a "Default / Custom" label per part (unset Borders says "Background": it follows it).
         readonly Dictionary<ThemePart, ColorWheel> wheels = new Dictionary<ThemePart, ColorWheel>();
         readonly Dictionary<ThemePart, Label> wheelStates = new Dictionary<ThemePart, Label>();
 
@@ -248,7 +248,9 @@ namespace Lemrov.Unity.UI
                 ThemePick pick;
                 bool has = game.ThemeColor(part, out pick);
                 wheels[part].Show(has, pick);
-                Ui.SetText(wheelStates[part], !has ? "Default" : pick.Ring == 0 ? "Grey" : "Custom");
+                ThemePick bg;
+                string unset = part == ThemePart.Borders && game.ThemeColor(ThemePart.Background, out bg) ? "Background" : "Default";
+                Ui.SetText(wheelStates[part], !has ? unset : pick.Ring == 0 ? "Grey" : "Custom");
             }
         }
 

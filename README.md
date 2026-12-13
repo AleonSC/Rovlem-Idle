@@ -500,7 +500,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
 - Colour scheme (Appearance → Colours tab, `Core/Cosmetics/ThemeColors.cs`): free. A colour wheel (`ColorWheel.cs`) per
-  `ThemePart` (Background, Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
+  `ThemePart` (Background, Borders (unset = follows Background), Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
   UI Toolkit can't set USS variables at runtime, so the wheel is a grid (24 hues × 4 rings + grey) and each cell is a
   generated class in `Styles/theme-colors.uss` (`Tools/CoreTests/run.sh --update-theme`; a test checks it's current)
   that `Skin` puts on `.app`. Each variable keeps the default theme's luminance whatever the hue (contrast is tested).

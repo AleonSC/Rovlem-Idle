@@ -14,6 +14,8 @@ namespace Lemrov
         Text,
         /// <summary>The accent ("gold"): highlights, main buttons, selected tabs, titles.</summary>
         Accent,
+        /// <summary>Card and button edges, button hover and the selected row. Unset, they follow <see cref="Background"/>.</summary>
+        Borders,
     }
 
     /// <summary>
@@ -31,12 +33,18 @@ namespace Lemrov
     public sealed class ThemePreset
     {
         public readonly string Id, Name;
-        public readonly ThemePick Background, Text, Accent;
-        public ThemePreset(string id, string name, ThemePick bg, ThemePick text, ThemePick accent)
-        { Id = id; Name = name; Background = bg; Text = text; Accent = accent; }
+        public readonly ThemePick Background, Text, Accent, Borders;
+        public ThemePreset(string id, string name, ThemePick bg, ThemePick borders, ThemePick text, ThemePick accent)
+        { Id = id; Name = name; Background = bg; Borders = borders; Text = text; Accent = accent; }
         public ThemePick Of(ThemePart part)
         {
-            return part == ThemePart.Background ? Background : part == ThemePart.Text ? Text : Accent;
+            switch (part)
+            {
+                case ThemePart.Background: return Background;
+                case ThemePart.Borders: return Borders;
+                case ThemePart.Text: return Text;
+                default: return Accent;
+            }
         }
     }
 
@@ -46,20 +54,23 @@ namespace Lemrov
     /// is a generated USS class (Styles/theme-colors.uss, written by <c>Tools/CoreTests/run.sh --update-theme</c>; a core
     /// test checks it is current). Unpicked parts keep the default theme's colours (palette.uss). Each variable keeps
     /// the default theme's brightness: its lightness is solved so the luminance matches, whatever the hue.
+    /// Background also sets the border variables, and Borders' classes come after it in the file, so an unset Borders
+    /// follows the background.
     /// </summary>
     public static class ThemeColors
     {
         public const int Hues = 24, Rings = 4;
         public const string UssFile = "Assets/Resources/UI/Styles/theme-colors.uss";
 
-        public static readonly ThemePart[] Parts = { ThemePart.Background, ThemePart.Text, ThemePart.Accent };
+        /// <summary>In wheel and USS order (Borders after Background, so it overrides the borders Background sets).</summary>
+        public static readonly ThemePart[] Parts = { ThemePart.Background, ThemePart.Borders, ThemePart.Text, ThemePart.Accent };
 
         public static readonly ThemePreset[] Presets =
         {
-            new ThemePreset("ember", "Emberforge", new ThemePick(1, 2), new ThemePick(2, 2), new ThemePick(1, 4)),
-            new ThemePreset("frost", "Frostvale", new ThemePick(14, 2), new ThemePick(14, 1), new ThemePick(13, 3)),
-            new ThemePreset("grove", "Elder Grove", new ThemePick(6, 2), new ThemePick(4, 2), new ThemePick(5, 3)),
-            new ThemePreset("dusk", "Duskveil", new ThemePick(18, 2), new ThemePick(18, 1), new ThemePick(20, 3)),
+            new ThemePreset("ember", "Emberforge", new ThemePick(1, 2), new ThemePick(1, 3), new ThemePick(2, 2), new ThemePick(1, 4)),
+            new ThemePreset("frost", "Frostvale", new ThemePick(14, 2), new ThemePick(14, 2), new ThemePick(14, 1), new ThemePick(13, 3)),
+            new ThemePreset("grove", "Elder Grove", new ThemePick(6, 2), new ThemePick(6, 2), new ThemePick(4, 2), new ThemePick(5, 3)),
+            new ThemePreset("dusk", "Duskveil", new ThemePick(18, 2), new ThemePick(19, 3), new ThemePick(18, 1), new ThemePick(20, 3)),
         };
 
         public static ThemePreset Preset(string id)
@@ -74,6 +85,7 @@ namespace Lemrov
             {
                 case ThemePart.Background: return "Background";
                 case ThemePart.Text: return "Text";
+                case ThemePart.Borders: return "Borders";
                 default: return "Accent";
             }
         }
@@ -131,6 +143,11 @@ namespace Lemrov
             new Var("--panel-glass", .128, 1, .55), new Var("--panel-glass-hover", .148, 1, .7), new Var("--panel-glass-active", .151, 1.3, .72),
             new Var("--well-glass", .084, 1, .35), new Var("--well-glass-strong", .084, 1, .8),
         };
+        static readonly Var[] borders =
+        {
+            new Var("--border", .206, 1), new Var("--border-dark", .14, 1), new Var("--border-light", .294, 1),
+            new Var("--btn-hover", .198, 1), new Var("--panel-active", .151, 1),
+        };
         static readonly Var[] text =
         {
             new Var("--text", .87, 1), new Var("--text-dim", .58, .5),
@@ -145,9 +162,27 @@ namespace Lemrov
         };
 
         /// <summary>The most saturation a part reaches on the outer ring.</summary>
-        static double MaxSat(ThemePart part) { return part == ThemePart.Background ? .45 : part == ThemePart.Text ? .7 : .9; }
+        static double MaxSat(ThemePart part)
+        {
+            switch (part)
+            {
+                case ThemePart.Background: return .45;
+                case ThemePart.Borders: return .6;
+                case ThemePart.Text: return .7;
+                default: return .9;
+            }
+        }
 
-        static Var[] VarsOf(ThemePart part) { return part == ThemePart.Background ? background : part == ThemePart.Text ? text : accent; }
+        static Var[] VarsOf(ThemePart part)
+        {
+            switch (part)
+            {
+                case ThemePart.Background: return background;
+                case ThemePart.Borders: return borders;
+                case ThemePart.Text: return text;
+                default: return accent;
+            }
+        }
 
         /// <summary>Every variable a pick sets, as USS values ("#rrggbb" or "rgba(r, g, b, a)").</summary>
         public static List<KeyValuePair<string, string>> Variables(ThemePart part, ThemePick p)
@@ -162,10 +197,10 @@ namespace Lemrov
             return list;
         }
 
-        /// <summary>A part's main colour for a pick (--panel-2, --text, --gold), 0..1 each: the editor's preview chips.</summary>
+        /// <summary>A part's main colour for a pick (--panel-2, --border-light, --text, --gold), 0..1 each.</summary>
         public static void MainColor(ThemePart part, ThemePick p, out float r, out float g, out float b)
         {
-            var v = VarsOf(part)[part == ThemePart.Background ? 3 : 0];
+            var v = VarsOf(part)[part == ThemePart.Background ? 3 : part == ThemePart.Borders ? 2 : 0];
             double R, G, B;
             Solve(HueDegrees(p), Math.Min(1, MaxSat(part) * RingFraction(p) * v.Sat), v.L, out R, out G, out B);
             r = (float)R; g = (float)G; b = (float)B;
