@@ -106,7 +106,9 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("apple_sapling", 1, 1, 0.015));
 
             // Late monsters (combat 60-90): need duskite/starsteel gear and good food. Each has one rare piece of gear.
-            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 1470, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            // The last four areas hit for about 60% of your HP at their level: without armour one hit can finish you from
+            // where you eat (GameRules.AutoEatThreshold); a full set of their tier soaks about half (GameRules.ArmourSoak).
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", Name = "Stone Golem", Hitpoints = 900, MaxHit = 3600, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 350, 850, 0.8));
             golem.Drops.Add(new Drop("coal", 4, 10, 0.5));
             golem.Drops.Add(new Drop("ore_duskite", 2, 5, 0.3));
@@ -117,7 +119,7 @@ namespace Lemrov
             golem.Drops.Add(new Drop("thyme_seed", 1, 2, 0.06));
             golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
-            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 1800, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", Name = "Wraith", Hitpoints = 1100, MaxHit = 4200, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 500, 1170, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(new Drop("raw_glimmerfin", 2, 5, 0.25));
@@ -128,7 +130,7 @@ namespace Lemrov
             wraith.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wraith.Drops.Add(new Drop("plum_sapling", 1, 1, 0.01));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 2200, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", Name = "Frost Giant", Hitpoints = 1500, MaxHit = 4800, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 700, 1660, 0.85));
             giant.Drops.Add(new Drop("ore_starsteel", 2, 4, 0.25));
@@ -139,7 +141,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
 
-            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 2800, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 5400, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 1200, 2870, 0.9));

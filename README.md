@@ -92,7 +92,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake); 25 kills each after the yard. The last four need duskite/starsteel gear and good food.
+    Drake); 25 kills each after the yard. The last four hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
     keep what they reached. Combat shows a route map: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
@@ -107,6 +107,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     drops are any style. Hovers and the wiki say which style a piece is for.
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
+  - **Armour soaks damage**: gear defence D cuts every monster hit by D / (D + 150) (`CombatFormulas.DamageReduction`,
+    `GameRules.ArmourSoak`; a full late set ~50%). `CombatFormulas.MonsterMaxHit` is a monster's max hit on you, shown
+    on cards, hover cards and the wiki. Food is eaten instantly below 40% HP, so only one big hit can kill: the last
+    four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
+    (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
+    and `IsDangerous` warn when one hit could finish you from there).
   - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
     (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
