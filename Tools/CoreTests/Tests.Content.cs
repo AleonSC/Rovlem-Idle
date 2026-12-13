@@ -17,6 +17,14 @@ static partial class Tests
         Check(Math.Abs(XpTable.XpForLevel(99) - 13034431) < 1, "level 99 = 13,034,431 xp");
     }
 
+    static void LevelTiers()
+    {
+        Check(LevelTier.For(1) == LevelTier.Apprentice && LevelTier.For(39) == LevelTier.Apprentice, "1-39 apprentice");
+        Check(LevelTier.For(40) == LevelTier.Journeyman && LevelTier.For(79) == LevelTier.Journeyman, "40-79 journeyman");
+        Check(LevelTier.For(80) == LevelTier.Master && LevelTier.For(XpTable.MaxLevel) == LevelTier.Master, "80+ master");
+        Check(LevelTier.Names[LevelTier.Master] == "Master", "names by tier");
+    }
+
     static void ContentValidates()
     {
         var errors = content.Validate();

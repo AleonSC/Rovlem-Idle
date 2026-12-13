@@ -64,6 +64,11 @@
 
 /* Content colours (not per theme, but a theme may override them too). */
 :root {
+    /* Level tiers on skill pages (skills.uss, "Level tiers"): iron, bronze from level 40, gold from 80. */
+    --tier-iron: #6b6b75; --tier-iron-text: #8f8572;
+    --tier-bronze: #c8873a; --tier-bronze-light: #e0a85a; --tier-bronze-deep: #8a5a2e;
+    --tier-bronze-dark: #5a3f14; --tier-bronze-wash: #2a1d12; --tier-bronze-text: #fff0c4;
+    --tier-gold-glow: rgba(243, 205, 117, 0.5);
     /* Cartography's map (MapScene): fog over uncharted land, a lighter veil and a gold edge on what's in reach. */
     --map-fog: rgba(40, 38, 36, 0.6);
     --map-reach-fog: rgba(52, 48, 44, 0.32);
