@@ -66,7 +66,7 @@ namespace Rovlem.Unity.UI
         readonly DevPanel dev;
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
-        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox, appearanceIcon;
+        readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, menuCollection, menuButton, rightSpacer, profileBox, appearanceIcon;
         /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
         readonly VisualElement sidebarHead, sidebarExpand;
@@ -185,6 +185,11 @@ namespace Rovlem.Unity.UI
             rightSpacer = Ui.Div("topbar-spacer");
             top.Add(rightSpacer);
             menuIcons = Ui.Div("row", "menu-icons"); // portrait: the right-hand icons and Appearance, in the ☰ menu
+            // Portrait only: the collection panels, in the ☰ menu (landscape has them in the sidebar).
+            menuCollection = Ui.Div("row", "top-icons", "menu-collection");
+            PanelIcon(menuCollection, AchievementsKey, "Achievements");
+            PanelIcon(menuCollection, PetsKey, "Pets");
+            PanelIcon(menuCollection, CompletionKey, "Completion");
 
             // Portrait only (USS): the wiki search, a button that opens the wiki's own search box.
             var searchButton = Ui.Div("top-icon", "search-btn");
@@ -200,7 +205,7 @@ namespace Rovlem.Unity.UI
             top.Add(searchButton);
 
             // Portrait only (USS): opens the dropdown that holds the icons and profile buttons below.
-            var menuButton = Ui.Div("top-icon", "menu-btn");
+            menuButton = Ui.Div("top-icon", "menu-btn");
             for (int i = 0; i < 3; i++) menuButton.Add(Ui.Div("menu-btn-line"));
             menuBadge = Ui.Text("", "top-icon-badge");
             menuBadge.pickingMode = PickingMode.Ignore;
@@ -478,6 +483,7 @@ namespace Rovlem.Unity.UI
                 appearanceIcon.RemoveFromHierarchy();
                 topIconsRight.Insert(2, appearanceIcon); // Daily, Graphs, Appearance, Settings
                 menuIcons.Add(topIconsRight);
+                menuIcons.Add(menuCollection);
                 menu.Add(menuIcons);
                 menu.Add(profileBox);
             }

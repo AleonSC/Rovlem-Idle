@@ -53,6 +53,8 @@
 .menu-window .top-icons { margin: 0; justify-content: space-between; }
 .menu-window .top-icon { width: 23.5%; height: 80px; margin: 0; padding: 0 2px; background-color: var(--panel-2); border-radius: 10px; }
 .menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text); white-space: normal; -unity-text-align: middle-center; }
+.menu-window .menu-collection { justify-content: flex-start; margin-top: 8px; }
+.menu-window .menu-collection .top-icon { margin-right: 2%; }
 .menu-window .top-icon-badge { right: 4px; top: 4px; } /* inside the card: the scroll view clips past its edge */
 .menu-window .profile-box { flex-grow: 0; flex-direction: row; align-items: center; padding-top: 10px; border-top-width: 1px; border-color: var(--border); }
 .menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; height: auto; background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; }
