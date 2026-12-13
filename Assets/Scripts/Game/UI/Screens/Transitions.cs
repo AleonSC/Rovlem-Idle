@@ -34,6 +34,7 @@ namespace Lemrov.Unity.UI
         const float DoorSeconds = 0.5f;
         const float ShakeSeconds = 0.22f, ShakePixels = 6f;
         readonly VisualElement doorLeft, doorRight, seal, info, barFill;
+        readonly Label sealLevel;
         readonly AwayReport report;
         Doors doors = Doors.Idle;
         float phaseStart;
@@ -78,9 +79,8 @@ namespace Lemrov.Unity.UI
             Root.Add(doorLeft);
             Root.Add(doorRight);
 
-            seal = Ui.Div("door-seal");
-            seal.Add(Ui.Div("door-seal-shadow"));
-            seal.Add(Art.Sprite(Art.Character("player"), 0, "Player", "door-seal-sprite"));
+            // The seal: the adventurer in a banner portrait frame, their total level on its top edge.
+            seal = Banner.Portrait(Art.Sprite(Art.Character("player"), 0, "Player"), "", out sealLevel, "door-seal");
             Root.Add(seal);
 
             // The welcome panel (shared with the in-game modal), with a loading bar under its header.
@@ -228,6 +228,9 @@ namespace Lemrov.Unity.UI
             }
             reportPlayed = false;
             report.Root.EnableInClassList("away-has-report", hasReport);
+            var game = runner.Game;
+            Ui.SetText(sealLevel, game != null ? "LV " + game.State.TotalLevel(game.Content) : "");
+            Ui.Show(sealLevel, game != null);
             seal.style.opacity = 1;
             seal.style.scale = new Scale(Vector2.zero);
             info.style.opacity = 0;

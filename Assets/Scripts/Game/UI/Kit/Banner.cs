@@ -1,0 +1,123 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// The house style's parts (look in Styles/banner.uss; README "UI style" says when to use which): a gold-edged
+    /// square card with an inner line, gold tags, a framed portrait with a tag on top, wooden name planks, gold
+    /// ribbons for the main action, kickers, ◆ rules and section titles. Screens add sizes and placement only.
+    /// </summary>
+    public static class Banner
+    {
+        /// <summary>Makes <paramref name="card"/> a banner card: square, gold edge, and an inner line 4 px in (added first,
+        /// click-through). Returns the card.</summary>
+        public static VisualElement Card(VisualElement card)
+        {
+            card.AddToClassList("banner-card");
+            var frame = Ui.Div("banner-card-frame");
+            frame.pickingMode = PickingMode.Ignore;
+            card.Insert(0, frame);
+            return card;
+        }
+
+        public static VisualElement Card(params string[] classes) { return Card(Ui.Div(classes)); }
+
+        /// <summary>"LV 217" style tag.</summary>
+        public static Label Tag(string text, params string[] classes)
+        {
+            var l = Ui.Text(text, classes);
+            l.AddToClassList("gold-tag");
+            return l;
+        }
+
+        /// <summary>Tag with a small icon before the text (time away). <paramref name="text"/> is its label.</summary>
+        public static VisualElement IconTag(Texture2D icon, string hint, out Label text, params string[] classes)
+        {
+            var tag = Ui.Div(classes);
+            tag.AddToClassList("gold-tag");
+            tag.Add(Art.Sprite(icon, 0, hint, "gold-tag-icon"));
+            text = Ui.Text("", "gold-tag-text");
+            tag.Add(text);
+            return tag;
+        }
+
+        /// <summary>Square gold portrait frame holding <paramref name="sprite"/>, with a tag (<paramref name="tag"/>)
+        /// centred on its top edge.</summary>
+        public static VisualElement Portrait(VisualElement sprite, string tagText, out Label tag, params string[] classes)
+        {
+            var frame = Ui.Div(classes);
+            frame.AddToClassList("framed-portrait");
+            sprite.AddToClassList("framed-portrait-sprite");
+            frame.Add(sprite);
+            var row = Ui.Div("framed-portrait-tag-row");
+            row.pickingMode = PickingMode.Ignore;
+            tag = Tag(tagText);
+            row.Add(tag);
+            frame.Add(row);
+            return frame;
+        }
+
+        public static VisualElement Portrait(VisualElement sprite, string tagText, params string[] classes) { Label _; return Portrait(sprite, tagText, out _, classes); }
+
+        /// <summary>Wooden plank with <paramref name="text"/> (a name); <paramref name="small"/> for list rows.</summary>
+        public static VisualElement Plank(string text, bool small, out Label label, params string[] classes)
+        {
+            var plank = Ui.Div(classes);
+            plank.AddToClassList("wood-plank");
+            plank.EnableInClassList("small", small);
+            label = Ui.Text(text, "wood-plank-text");
+            plank.Add(label);
+            return plank;
+        }
+
+        public static VisualElement Plank(string text, bool small, params string[] classes) { Label _; return Plank(text, small, out _, classes); }
+
+        /// <summary>The main action as a gold ribbon: <paramref name="button"/> on two tails. Size the returned
+        /// element (class "ribbon" plus <paramref name="classes"/>).</summary>
+        public static VisualElement Ribbon(Button button, params string[] classes)
+        {
+            var ribbon = Ui.Div(classes);
+            ribbon.AddToClassList("ribbon");
+            ribbon.Add(Ui.Div("ribbon-tail", "left"));
+            ribbon.Add(Ui.Div("ribbon-tail", "right"));
+            ribbon.Add(button);
+            return ribbon;
+        }
+
+        /// <summary>"── WELCOME BACK ──": small gold caps between fading lines. <paramref name="text"/> is its label.</summary>
+        public static VisualElement Kicker(string caps, out Label text, params string[] classes)
+        {
+            var k = Ui.Div(classes);
+            k.AddToClassList("kicker");
+            k.Add(Ui.Div("kicker-line"));
+            text = Ui.Text(caps, "kicker-text");
+            k.Add(text);
+            k.Add(Ui.Div("kicker-line", "right"));
+            return k;
+        }
+
+        /// <summary>Gold line with a diamond in the middle: between a card's header and body.</summary>
+        public static VisualElement Rule(params string[] classes)
+        {
+            var r = Ui.Div(classes);
+            r.AddToClassList("banner-rule");
+            r.Add(Ui.Div("banner-rule-line"));
+            r.Add(Ui.Div("banner-rule-diamond"));
+            r.Add(Ui.Div("banner-rule-line"));
+            return r;
+        }
+
+        /// <summary>Section title: GOLD CAPS, an optional dim note, then a line fading to the right.</summary>
+        public static VisualElement Section(string text, string note, params string[] classes)
+        {
+            var s = Ui.Div(classes);
+            s.AddToClassList("banner-section");
+            s.Add(Ui.Text(text.ToUpperInvariant(), "banner-section-title"));
+            if (note != null) s.Add(Ui.Text(note, "banner-section-note"));
+            s.Add(Ui.Div("banner-section-line"));
+            return s;
+        }
+    }
+}

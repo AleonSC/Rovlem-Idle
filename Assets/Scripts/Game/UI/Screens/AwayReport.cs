@@ -7,8 +7,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The "Welcome back" panel, shared by the in-game modal (<see cref="OfflineModal"/>) and the keep doors
-    /// (<see cref="Transitions"/>): a header (title, subtitle, time-away pill), a scrolling body of report sections and
-    /// a Collect footer. Sections, in order: alerts (Reaper), totals, highlights (level-ups, pets, achievements), then
+    /// (<see cref="Transitions"/>): a banner card (<see cref="Banner"/>) with a header (kicker, name plank, subtitle,
+    /// time-away tag, ◆ rule), a scrolling body of report sections and a Collect ribbon. Sections, in order: alerts (Reaper), totals, highlights (level-ups, pets, achievements), then
     /// two columns: your action and foremen on the left, loot and extras on the right. Empty ones are left out.
     /// Each section is a direct child of <see cref="Body"/> with class "away-sec".
     ///
@@ -25,8 +25,8 @@ namespace Lemrov.Unity.UI
         public readonly VisualElement Body;
         public readonly Button Collect;
         readonly GameRunner runner;
-        readonly Label title, subtitle, pillText;
-        readonly VisualElement pill, footer;
+        readonly Label kicker, nameText, subtitle, pillText;
+        readonly VisualElement plank, pill, footer;
         readonly Carousel scroll;
         /// <summary>Hover cards and wiki links on items (off on the doors: they sit above the hover layer).</summary>
         readonly bool live;
@@ -65,19 +65,19 @@ namespace Lemrov.Unity.UI
             Root.AddToClassList("away-frame");
             // UI Toolkit has no box-shadow: a 9-sliced soft shadow sprite sits behind the card, outside its clip.
             Root.Add(Ui.Div("away-shadow"));
-            Panel = Ui.Div("card", "away");
+            Panel = Banner.Card("card", "away");
             Root.Add(Panel);
 
+            // Banner header: "── WELCOME BACK ──", the name on a plank, a subtitle, the time-away tag, a ◆ rule.
             Header = Ui.Div("away-header");
-            title = Ui.Text("", "away-title");
+            Header.Add(Banner.Kicker("WELCOME BACK", out kicker, "away-kicker"));
+            plank = Banner.Plank("", false, out nameText, "away-plank");
+            Header.Add(plank);
             subtitle = Ui.Text("", "away-subtitle");
-            pill = Ui.Div("away-pill");
-            pill.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Time", "away-pill-icon"));
-            pillText = Ui.Text("", "away-pill-text");
-            pill.Add(pillText);
-            Header.Add(title);
             Header.Add(subtitle);
+            pill = Banner.IconTag(Art.Load("Ui", "icon_time"), "Time", out pillText, "away-pill");
             Header.Add(pill);
+            Header.Add(Banner.Rule("away-rule"));
             Panel.Add(Header);
 
             // A long report scrolls (Carousel sized to its content) once the panel hits its max-height; Collect stays.
@@ -90,8 +90,8 @@ namespace Lemrov.Unity.UI
             Panel.RegisterCallback<PointerDownEvent>(e => { if (!done) Finish(); });
 
             footer = Ui.Div("away-footer");
-            Collect = Ui.Btn("Collect", collect, "btn-primary", "away-collect");
-            footer.Add(Collect);
+            Collect = Ui.Btn("COLLECT", collect, "btn-primary", "away-collect");
+            footer.Add(Banner.Ribbon(Collect, "away-ribbon"));
             Panel.Add(footer);
         }
 
@@ -186,7 +186,9 @@ namespace Lemrov.Unity.UI
         /// <summary>Fill the panel. <paramref name="name"/> null: "Welcome back". No report: just the greeting.</summary>
         public void Build(string name, bool isNew, OfflineReport r)
         {
-            Ui.SetText(title, (isNew ? "Welcome, " : "Welcome back") + (name != null ? (isNew ? "" : ", ") + name : ""));
+            Ui.SetText(kicker, isNew ? "WELCOME" : "WELCOME BACK");
+            Ui.Show(plank, name != null);
+            Ui.SetText(nameText, name ?? "");
             Ui.SetText(subtitle, Subtitle(isNew, r));
             Ui.Show(pill, r != null);
             if (r != null)
@@ -376,7 +378,7 @@ namespace Lemrov.Unity.UI
                 var line = Ui.Div("away-row");
                 if (xp.Count > 1) line.Add(Art.Sprite(Art.Skill(kv.Key), 0, skill != null ? skill.Name : kv.Key, "away-icon-small"));
                 if (xp.Count > 1) line.Add(Ui.Text(skill != null ? skill.Name : kv.Key, "away-xp-skill"));
-                line.Add(Ui.Text(up ? "Lv " + lv[0] + " → " + lv[1] : "Lv " + level, "away-lv", up ? "up" : "same"));
+                line.Add(Ui.Text(up ? "LV " + lv[0] + " → " + lv[1] : "LV " + level, "away-lv", up ? "up" : "same"));
                 var amount = Ui.Text("+" + Format.Compact(kv.Value) + " xp", "away-xp-amount");
                 line.Add(amount);
                 line.Add(Ui.Div("away-grow"));
@@ -530,14 +532,7 @@ namespace Lemrov.Unity.UI
             return chip;
         }
 
-        static VisualElement Section(string text, string note)
-        {
-            var s = Ui.Div("away-section");
-            s.Add(Ui.Text(text.ToUpperInvariant(), "away-section-title"));
-            if (note != null) s.Add(Ui.Text(note, "away-section-note"));
-            s.Add(Ui.Div("away-section-rule"));
-            return s;
-        }
+        static VisualElement Section(string text, string note) { return Banner.Section(text, note); }
 
         /// <summary>Exact under 100k ("4,210"), compact above ("1.2M").</summary>
         static string Count(long n) { return n < 100000 ? Format.Whole(n) : Format.Compact(n); }

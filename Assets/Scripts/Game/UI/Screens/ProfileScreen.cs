@@ -245,22 +245,11 @@ namespace Lemrov.Unity.UI
         {
             var id = p.Id;
             bool confirming = confirmDeleteId == id;
-            var slot = Ui.Div("slot", "slot-hero", "selected");
+            var slot = Banner.Card("slot", "slot-hero", "selected");
             slot.EnableInClassList("confirming", confirming);
-            var frame = Ui.Div("slot-hero-frame");
-            frame.pickingMode = PickingMode.Ignore;
-            slot.Add(frame);
-
-            var portrait = Ui.Div("hero-portrait");
-            portrait.Add(Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name, "hero-portrait-sprite")); // in that profile's look
-            var levelRow = Ui.Div("hero-level-row");
-            levelRow.pickingMode = PickingMode.Ignore;
-            levelRow.Add(Ui.Text("LV " + p.TotalLevel, "hero-level"));
-            portrait.Add(levelRow);
-            slot.Add(portrait);
-            var plank = Ui.Div("hero-plank");
-            plank.Add(Ui.Text(p.Name, "slot-hero-name"));
-            slot.Add(plank);
+            // In that profile's look.
+            slot.Add(Banner.Portrait(Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name), "LV " + p.TotalLevel, "hero-portrait"));
+            slot.Add(Banner.Plank(p.Name, false, "hero-plank"));
 
             if (confirming)
             {
@@ -269,13 +258,9 @@ namespace Lemrov.Unity.UI
                 slot.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small", "hold-keep"));
                 return slot;
             }
-            var ribbon = Ui.Div("hero-ribbon");
-            ribbon.Add(Ui.Div("ribbon-tail", "left"));
-            ribbon.Add(Ui.Div("ribbon-tail", "right"));
             var name = p.Name;
-            ribbon.Add(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
-                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"));
-            slot.Add(ribbon);
+            slot.Add(Banner.Ribbon(Ui.Btn(id == lastId ? "CONTINUE" : "PLAY",
+                () => transitions.EnterGame(name, false, () => Try(() => runner.LoadProfile(id))), "btn-primary", "hero-continue"), "hero-ribbon"));
             var del = Ui.Div("hero-delete");
             del.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Delete", "hero-delete-icon"));
             HoverCard.Hint(del, "Delete " + p.Name);
@@ -313,11 +298,9 @@ namespace Lemrov.Unity.UI
             Ui.OnClick(slot, e => { selectedId = id; confirmDeleteId = null; creating = false; Rebuild(); });
             slot.Add(Portrait(p));
             var info = Ui.Div("slot-info");
-            var plank = Ui.Div("row-plank");
-            plank.Add(Ui.Text(p.Name, "slot-name"));
-            info.Add(plank);
+            info.Add(Banner.Plank(p.Name, true));
             slot.Add(info);
-            slot.Add(Ui.Text("LV " + p.TotalLevel, "slot-level"));
+            slot.Add(Banner.Tag("LV " + p.TotalLevel));
             return slot;
         }
 

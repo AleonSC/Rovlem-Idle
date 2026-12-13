@@ -1,0 +1,79 @@
+/* ---------------- Banner kit: the house style (Kit/Banner.cs builds these) ----------------
+   Square corners, thin gold edges with an inner line, gold tags, wooden planks for names, gold ribbons for the main
+   action, ◆ rules between parts. Screens add only sizes and placement in their own files. README "UI style" says when
+   to use which part. */
+
+/* Card: square, gold edge, an inner line 4 px in (Banner.Card adds the line as .banner-card-frame). */
+.banner-card { border-width: 1px; border-radius: 0; border-color: var(--gold); background-color: var(--panel); }
+.banner-card-frame {
+    position: absolute; left: 4px; top: 4px; right: 4px; bottom: 4px;
+    border-width: 1px; border-color: var(--border-light);
+}
+
+/* Gold tag: "LV 217", "8m 46s away". Square, gold edge, bold small caps. */
+.gold-tag {
+    flex-direction: row; align-items: center; padding: 2px 12px; flex-shrink: 0;
+    font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold-bright); white-space: nowrap;
+    background-color: var(--panel); border-width: 1px; border-color: var(--gold);
+}
+.gold-tag-icon { width: 14px; height: 14px; margin-right: 6px; }
+.gold-tag-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); padding: 0; margin: 0; }
+
+/* Framed portrait: square, 2 px gold, a gold tag centred on its top edge. */
+.framed-portrait {
+    width: 124px; height: 124px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
+}
+.framed-portrait-sprite { width: 96px; height: 96px; }
+.framed-portrait-tag-row { position: absolute; left: -60px; right: -60px; top: -14px; flex-direction: row; justify-content: center; }
+
+/* Wooden plank (Art/Ui/plank_wood, 9-sliced at 4x; .small at 2x): a name. Grows with long names. */
+.wood-plank {
+    min-width: 300px; max-width: 100%; height: 52px; padding: 0 24px; flex-shrink: 0;
+    align-items: center; justify-content: center;
+    background-image: resource("Art/Ui/plank_wood");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 4px;
+}
+.wood-plank-text {
+    font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+}
+.wood-plank.small { min-width: 140px; height: 26px; padding: 0 12px; flex-shrink: 1; -unity-slice-scale: 2px; }
+.wood-plank.small .wood-plank-text { font-size: 15px; letter-spacing: 1.5px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8); }
+
+/* Ribbon: the main action (Continue, Collect). The button sits on two tails (Art/Ui/ribbon_tail, tinted, the right
+   one mirrored) that poke out behind its ends. Size the .ribbon; the button fills it less 8 px at the bottom. */
+.ribbon { width: 260px; max-width: 100%; height: 52px; flex-shrink: 0; }
+.ribbon-tail {
+    position: absolute; top: 8px; width: 40px; height: 48px; background-image: resource("Art/Ui/ribbon_tail");
+    -unity-background-image-tint-color: var(--gold-dark);
+}
+.ribbon-tail.left { left: -8px; }
+.ribbon-tail.right { right: -8px; scale: -1 1; }
+.ribbon > .btn {
+    position: absolute; left: 16px; right: 16px; top: 0; bottom: 8px; margin: 0; border-radius: 0;
+    font-size: 18px; letter-spacing: 4px;
+}
+
+/* Kicker: a small gold heading between two fading lines ("── WELCOME BACK ──"). */
+.kicker { flex-direction: row; align-items: center; justify-content: center; }
+.kicker-line {
+    width: 50px; height: 1px; background-image: resource("Art/Ui/fade_right"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--gold-dark);
+}
+.kicker-line.right { background-image: resource("Art/Ui/fade_left"); }
+.kicker-text { margin: 0 10px; padding: 0; font-size: 12px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold); }
+
+/* Rule: a gold line with a diamond in the middle, between a card's parts. */
+.banner-rule { flex-direction: row; align-items: center; flex-shrink: 0; }
+.banner-rule-line { flex-grow: 1; height: 2px; background-color: var(--gold-dark); }
+.banner-rule-diamond { width: 8px; height: 8px; margin: 0 8px; rotate: 45deg; background-color: var(--gold); }
+
+/* Section title: gold caps, an optional dim note, a line fading out to the right. */
+.banner-section { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.banner-section-title { font-size: 11px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); padding: 0; margin: 0; }
+.banner-section-note { font-size: 11px; color: var(--text-dim); margin-left: 8px; }
+.banner-section-line {
+    flex-grow: 1; height: 1px; margin-left: 8px; background-image: resource("Art/Ui/fade_left");
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--border-light);
+}

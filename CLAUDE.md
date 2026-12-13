@@ -14,6 +14,10 @@ Unity 6 (`6000.6.7f1`) idle game. Read `README.md` first (layout, how systems fi
   in the matching `Tools/CoreTests/Tests.<Area>.cs` and register them in `Main` (`Tests.cs`).
 - If Mono is missing: `apt-get update && apt-get install -y mono-mcs mono-runtime`.
 - If Game code uses a Unity API the stubs lack, add it to `Tools/CompileCheck/UnityStubs.cs`.
+- UI look: the "banner" house style (README "UI style"; reference: the profile screen and the Welcome back report).
+  Build cards, portraits, names, tags, the main action, kickers, rules and section titles with `Kit/Banner.cs`
+  (square corners, gold edges, wooden planks, gold ribbons, ◆ diamonds), not one-off styles. When you touch a screen
+  that still has the old rounded look, move it to the kit. Mock a new look up and show the owner screenshots first.
 - UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (imported in order by
   `Lemrov.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
   not C#. Portrait rules go under `.portrait`.
