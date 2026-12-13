@@ -78,7 +78,8 @@ namespace Lemrov.Unity.UI
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
-            row.Add(Ui.Text(skill.Name, "h1"));
+            var title = Ui.Text(skill.Name, "h1");
+            row.Add(title);
             tierTag = Ui.Div("skill-tier", "hidden");
             tierTag.Add(Ui.Div("tier-line"));
             tierTag.Add(Ui.Div("tier-gem"));
@@ -91,6 +92,9 @@ namespace Lemrov.Unity.UI
             xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
+            Halo(title, "tier-halo-text", 16);
+            Halo(tierTag, "tier-halo-text", 16);
+            Halo(xpBar, "tier-halo-bar", 16);
             // The xp line: level pill, then "412 / 1,358 XP · 946 to Lv 13" (numbers in gold).
             var xpRow = Ui.Div("row", "skill-xp-row");
             levelText = Ui.Text("", "level-pill");
@@ -178,21 +182,8 @@ namespace Lemrov.Unity.UI
             }
             if (sceneShown)
             {
-                scene.Root.Add(Glow("tier-glow-inner"));
                 AddCorners(scene.Root);
-                var halo = Glow("tier-glow-ring");
-                halo.AddToClassList("tier-scene-halo");
-                Root.Insert(Root.IndexOf(scene.Root), halo);
-                var sceneRoot = scene.Root;
-                sceneRoot.RegisterCallback<GeometryChangedEvent>(e =>
-                {
-                    var r = sceneRoot.layout;
-                    halo.style.left = r.x - 24; halo.style.top = r.y - 24;
-                    halo.style.width = r.width + 48; halo.style.height = r.height + 48;
-                    // Inline, not "hidden": ".tier-gold .tier-glow" would win over that class.
-                    if (sceneRoot.resolvedStyle.display == DisplayStyle.None || r.height <= 0) halo.style.display = DisplayStyle.None;
-                    else halo.style.display = StyleKeyword.Null;
-                });
+                Halo(scene.Root, "tier-halo-scene", 28);
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -485,12 +476,34 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>A glow for the Master tier (hidden otherwise): "tier-glow-ring" around a box, "tier-glow-inner" inside its edges.</summary>
+        /// <summary>A glow for the Master tier (hidden otherwise): "tier-glow-ring" around a box, "tier-halo" behind one.</summary>
         static VisualElement Glow(string kind)
         {
             var g = Ui.Div("tier-glow", kind);
             g.pickingMode = PickingMode.Ignore;
             return g;
+        }
+
+        /// <summary>A Master glow BEHIND <paramref name="target"/> (a sibling just before it, kept on its box
+        /// <paramref name="pad"/> px out), so it shines from behind: the scene and bar cover its middle, and behind text
+        /// it's a soft light. A box can't glow outside itself here (the scene clips its children).</summary>
+        static void Halo(VisualElement target, string kind, int pad)
+        {
+            var parent = target.parent;
+            var halo = Glow("tier-halo");
+            halo.AddToClassList(kind);
+            parent.Insert(parent.IndexOf(target), halo);
+            target.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                var r = target.layout;
+                // The art is 9-sliced at 32 a side, so the halo is at least 64px each way.
+                float px = Math.Max(pad, (64 - r.width) / 2), py = Math.Max(pad, (64 - r.height) / 2);
+                halo.style.left = r.x - px; halo.style.top = r.y - py;
+                halo.style.width = r.width + 2 * px; halo.style.height = r.height + 2 * py;
+                // Inline, not "hidden": ".tier-gold .tier-glow" would win over that class.
+                if (target.resolvedStyle.display == DisplayStyle.None || r.height <= 0) halo.style.display = DisplayStyle.None;
+                else halo.style.display = StyleKeyword.Null;
+            });
         }
 
         /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain).</summary>

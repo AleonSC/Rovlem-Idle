@@ -72,6 +72,7 @@
     --tier-bronze: #c8873a; --tier-bronze-light: #e0a85a; --tier-bronze-deep: #8a5a2e;
     --tier-bronze-dark: #5a3f14; --tier-bronze-wash: #2a1d12; --tier-bronze-text: #fff0c4;
     --tier-gold-glow: rgba(243, 205, 117, 0.85);
+    --tier-gold-halo-soft: rgba(243, 205, 117, 0.3); --tier-gold-halo-text: rgba(243, 205, 117, 0.35); --tier-gold-halo-bar: rgba(243, 205, 117, 0.6);
     /* Cartography's map (MapScene): fog over uncharted land, a lighter veil and a gold edge on what's in reach. */
     --map-fog: rgba(40, 38, 36, 0.6);
     --map-reach-fog: rgba(52, 48, 44, 0.32);
