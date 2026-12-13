@@ -34,7 +34,10 @@
     background-image: resource("Art/Ui/plank_wood");
     -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 4px;
 }
+/* The label fills the plank (text centred): Unity measures letter-spaced text a little short, so a label sized to its
+   text ellipsised even short names ("G..."). Only names longer than the plank are cut. */
 .wood-plank-text {
+    align-self: stretch; -unity-text-align: middle-center; margin: 0; padding: 0;
     font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
