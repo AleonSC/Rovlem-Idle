@@ -19,6 +19,7 @@ static partial class Tests
         updateShipped = Array.IndexOf(args, "--update-shipped") >= 0;
         updateTheme = Array.IndexOf(args, "--update-theme") >= 0;
         Run("XpTable", XpCurve);
+        Run("Level tiers: apprentice, journeyman (40), master (80)", LevelTiers);
         Run("Bank", BankBasics);
         Run("Json round trip", JsonRoundTrip);
         Run("Content validates", ContentValidates);

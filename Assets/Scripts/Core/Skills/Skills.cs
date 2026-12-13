@@ -254,6 +254,22 @@ namespace Lemrov
         }
     }
 
+    /// <summary>
+    /// A skill's look by level (the skill page's header and scene): Apprentice below <see cref="Journeyman"/>, then
+    /// Journeyman (bronze), then Master (gold) from <see cref="Master"/>.
+    /// </summary>
+    public static class LevelTier
+    {
+        public const int Apprentice = 1, Journeyman = 2, Master = 3;
+        public const int JourneymanLevel = 40, MasterLevel = 80;
+        public static readonly string[] Names = { "", "Apprentice", "Journeyman", "Master" };
+
+        public static int For(int level)
+        {
+            return level >= MasterLevel ? Master : level >= JourneymanLevel ? Journeyman : Apprentice;
+        }
+    }
+
     /// <summary>What a node's mastery level is worth. All bonuses read from here.</summary>
     public static class Mastery
     {

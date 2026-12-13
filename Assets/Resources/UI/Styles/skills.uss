@@ -197,6 +197,41 @@
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .skill-header > .side-fold { display: none; }
 .skill-header-icons { flex-direction: row; flex-shrink: 0; align-self: flex-start; margin-left: 8px; }
+
+/* Level tiers (SkillPanel.RefreshTier; Settings "Level tiers", off = plain): the panel gets tier-iron (Apprentice),
+   tier-bronze (Journeyman, level 40) or tier-gold (Master, level 80). Corners sit on the badge and the scene. */
+.skill-tier { flex-direction: row; align-items: center; margin-left: 10px; padding: 1px 0; }
+.skill-tier-text { font-size: 11px; -unity-font-style: bold; letter-spacing: 2px; }
+.tier-gem { display: none; width: 6px; height: 6px; rotate: 45deg; margin: 0 7px; background-color: var(--gold-bright); }
+.tier-corner { display: none; position: absolute; width: 5px; height: 5px; }
+.tier-corner-tl { left: 3px; top: 3px; }
+.tier-corner-tr { right: 3px; top: 3px; }
+.tier-corner-bl { left: 3px; bottom: 3px; }
+.tier-corner-br { right: 3px; bottom: 3px; }
+
+.tier-iron .skill-tier-text { color: var(--tier-iron-text); }
+.tier-iron .skill-header .badge { border-bottom-color: var(--tier-iron); }
+
+.tier-bronze .skill-header .badge { border-width: 2px; border-color: var(--tier-bronze); background-color: var(--panel-2); }
+.tier-bronze .skill-header .level-pill { background-color: var(--tier-bronze-dark); border-color: var(--tier-bronze); color: var(--tier-bronze-text); }
+.tier-bronze .skill-tier { padding: 1px 8px; border-width: 1px; border-radius: 3px; border-color: var(--tier-bronze-deep); background-color: var(--tier-bronze-wash); }
+.tier-bronze .skill-tier-text { color: var(--tier-bronze-light); }
+.tier-bronze .skill-header .bar-xp { height: 12px; border-radius: 2px; border-color: var(--tier-bronze-dark); }
+.tier-bronze > .work-scene { border-width: 2px; border-color: var(--tier-bronze-deep); }
+.tier-bronze .tier-corner { display: flex; background-color: var(--tier-bronze); }
+
+.tier-gold .skill-header .badge { border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
+.tier-gold .skill-header .h1 { color: var(--gold-bright); text-shadow: 0 0 6px var(--tier-gold-glow); }
+.tier-gold .skill-header .level-pill { background-color: var(--gold-bright); border-color: var(--gold-pale); color: var(--on-gold); }
+.tier-gold .skill-tier-text { color: var(--gold-bright); letter-spacing: 3px; }
+.tier-gold .tier-gem { display: flex; }
+.tier-gold .skill-header .bar-xp { height: 12px; border-radius: 6px; border-color: var(--gold); }
+.tier-gold > .work-scene { border-width: 2px; border-color: var(--gold); }
+.tier-gold .tier-corner { display: flex; width: 12px; height: 12px; border-color: var(--gold-pale); }
+.tier-gold .tier-corner-tl { left: 2px; top: 2px; border-left-width: 3px; border-top-width: 3px; }
+.tier-gold .tier-corner-tr { right: 2px; top: 2px; border-right-width: 3px; border-top-width: 3px; }
+.tier-gold .tier-corner-bl { left: 2px; bottom: 2px; border-left-width: 3px; border-bottom-width: 3px; }
+.tier-gold .tier-corner-br { right: 2px; bottom: 2px; border-right-width: 3px; border-bottom-width: 3px; }
 .header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 32px; height: 32px; }
