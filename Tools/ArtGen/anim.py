@@ -1031,7 +1031,7 @@ def render48(fn):
 
 # Wind-up over the action, swing and impact on completion (UI maps progress -> frame, see WorkScene.cs).
 # Every verb has 7 frames with the same meaning: ready, raise, raise, high, swing, impact, recover.
-PLAYER_CHOP = (-25, 20, 70, 115, 45, -12, -30)
+PLAYER_CHOP = (-15, 20, 70, 115, 45, -12, -20)  # drawn over the trunk: the blade rests and follows through on it, above the ground
 VERB_POSES = {
     "chop": PLAYER_CHOP,
     "mine": (44, 70, 96, 118, 78, 38, 47),     # the point lands on the rock's crown (ROCK_STRIKE), never through it

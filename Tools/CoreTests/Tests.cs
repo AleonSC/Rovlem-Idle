@@ -43,6 +43,7 @@ static partial class Tests
         Run("Profiles: slot limit", ProfileLimit);
         Run("Profiles: top skills in the summary", ProfileTopSkills);
         Run("Profiles: activity ids in the summary", ProfileActivityIds);
+        Run("Profiles: each adventurer's look in the summary", ProfileLooks);
         Run("Profiles: export and import", ProfileExportImport);
         Run("Profiles: corrupt save falls back to backup", CorruptFallback);
         Run("Profiles: missing index is rebuilt", IndexRebuild);
