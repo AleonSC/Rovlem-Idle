@@ -119,6 +119,7 @@ namespace Lemrov.Unity.UI
             app.Add(panel.Root);
             transitions.Root.BringToFront(); // transitions stay over every screen
             panel.OnShow();
+            fx.Rescan(); // the new screen's cards and buttons get their cosmetic layers
         }
 
         int devToggledFrame = -1;

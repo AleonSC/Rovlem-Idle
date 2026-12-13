@@ -22,6 +22,8 @@ namespace Lemrov.Unity.UI
         public CosmeticSlot? Slot { get; private set; }
         public FxKind Kind { get; private set; }
         public bool Animated { get { return Kind != FxKind.None && Kind != FxKind.Glitch; } }
+        /// <summary>Its place in <see cref="CosmeticFx.Live"/> (-1: not on screen), so joining and leaving cost no search.</summary>
+        internal int LiveIndex = -1;
 
         public static FxPaint Of(VisualElement host, CosmeticSlot? slot)
         {
@@ -37,9 +39,9 @@ namespace Lemrov.Unity.UI
             Slot = slot;
             on.GetOrCreateValue(host).Add(this);
             host.generateVisualContent += Draw;
-            host.RegisterCallback<AttachToPanelEvent>(e => { if (!CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this); });
-            host.RegisterCallback<DetachFromPanelEvent>(e => CosmeticFx.Live.Remove(this));
-            if (host.panel != null && !CosmeticFx.Live.Contains(this)) CosmeticFx.Live.Add(this);
+            host.RegisterCallback<AttachToPanelEvent>(e => CosmeticFx.AddLive(this));
+            host.RegisterCallback<DetachFromPanelEvent>(e => CosmeticFx.RemoveLive(this));
+            if (host.panel != null) CosmeticFx.AddLive(this);
         }
 
         public void SetCosmetic(string id)
