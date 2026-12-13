@@ -44,7 +44,7 @@ namespace Lemrov.Unity.UI
         // The scene's swing loop: wind up and land, the node shakes, a short pause, again.
         Clip swing, stand, nodeIdle, nodeHit;
         float pause = -1f;
-        // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront: mining).
+        // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront: mining, woodcutting).
         bool workerInFront;
         int scale;
 
