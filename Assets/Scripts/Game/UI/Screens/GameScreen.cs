@@ -67,7 +67,7 @@ namespace Rovlem.Unity.UI
 
         // Portrait: the ☰ menu, the bottom tabs and their sheets.
         readonly VisualElement topbar, searchBox, topIconsLeft, topIconsRight, menuIcons, rightSpacer, profileBox, appearanceIcon;
-        /// <summary>Phones only: the magnifier's top-bar icon (landscape) and More tile (portrait).</summary>
+        /// <summary>The magnifier's top-bar icon (phones in landscape) and More tile (portrait, phone or desktop).</summary>
         VisualElement magnifierButton, magnifierTile;
         readonly VisualElement sidebarHead, sidebarExpand;
         readonly Dictionary<string, VisualElement> panelIcons = new Dictionary<string, VisualElement>();
@@ -179,7 +179,7 @@ namespace Rovlem.Unity.UI
             TopIcon(topIconsRight, Art.Skill("graphs"), "Stats graphs", () => OpenOnly(graphsWindow));
             PanelIcon(topIconsRight, SettingsKey, "Settings");
             // Phones in landscape (USS hides it in portrait, where the More sheet has it).
-            if (Magnifier.Available) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
+            if (Magnifier.InLandscape) magnifierButton = TopIcon(top, Art.Skill("magnifier"), "Magnifier", Magnifier.Toggle);
             if (magnifierButton != null) magnifierButton.AddToClassList("top-magnifier");
             top.Add(topIconsRight);
             rightSpacer = Ui.Div("topbar-spacer");

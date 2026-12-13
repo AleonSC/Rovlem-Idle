@@ -154,8 +154,8 @@ namespace Rovlem.Unity.UI
             // Appearance and Settings are in the ☰ menu instead.
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
-            // Phones only: a box that enlarges part of the screen (Fx/Magnifier).
-            magnifierTile = Magnifier.Available ? ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); }) : null;
+            // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
+            magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
         }
 
