@@ -228,7 +228,7 @@
 .tier-bronze .skill-header .level-pill { background-color: var(--tier-bronze-dark); border-color: var(--tier-bronze); color: var(--tier-bronze-text); }
 .tier-bronze .skill-tier { padding: 1px 8px; border-width: 1px; border-radius: 3px; border-color: var(--tier-bronze-deep); background-color: var(--tier-bronze-wash); }
 .tier-bronze .skill-tier-text { color: var(--tier-bronze-light); }
-.tier-bronze .skill-header .bar-xp { height: 12px; border-radius: 2px; border-color: var(--tier-bronze-dark); }
+.tier-bronze .skill-header .bar-xp { border-radius: 2px; border-color: var(--tier-bronze-dark); }
 .tier-bronze > .work-scene { border-radius: 6px; border-width: 2px; border-color: var(--tier-bronze-deep); }
 .tier-bronze .tier-corner { display: flex; background-color: var(--tier-bronze); }
 
@@ -237,8 +237,7 @@
 .tier-gold .skill-header .level-pill { background-color: var(--gold-bright); border-color: var(--gold-pale); color: var(--on-gold); }
 .tier-gold .skill-tier-text { color: var(--gold-bright); letter-spacing: 3px; }
 .tier-gold .tier-gem, .tier-gold .tier-line { display: flex; }
-.tier-gold .skill-header .bar-xp { height: 9px; border-radius: 5px; border-color: var(--gold); }
-.tier-gold .skill-header { padding-bottom: 10px; border-bottom-width: 1px; border-color: var(--gold-dark); }
+.tier-gold .skill-header .bar-xp { border-radius: 5px; border-color: var(--gold); }
 .tier-gold > .work-scene { border-width: 2px; border-color: var(--gold); border-radius: 4px; }
 .tier-gold .tier-corner { display: flex; width: 12px; height: 12px; border-color: var(--gold-pale); }
 /* Brackets on the gold border's corners, as round as the border (4px). */
