@@ -84,7 +84,7 @@ namespace Lemrov.Unity.UI
                 if (over == hovered) return; // moving between a button's children
                 hovered = over;
                 if (over != null && over.enabledInHierarchy && AudioManager.Instance != null)
-                    AudioManager.Instance.Play("hover", 0.25f, 0.04f);
+                    AudioManager.Instance.Play("hover", 0.5f, 0.04f);
             }, TrickleDown.TrickleDown);
 
             transitions = new Transitions(Runner);
