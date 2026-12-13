@@ -6,8 +6,13 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 from .core import ART, OUT, font, hexc
 
-W, H = 288, 150  # about 2:1: fills a desktop node list; a tall one shows it at the bottom
+W, H = 432, 150  # wide: fills the node area's height and crops at the sides, so pixels stay square
 FEATHER = 18  # px of each edge that fade out, so the scene melts into the panel
+
+
+def _n(n):
+    """Counts were picked for a 240-wide canvas: keep the same density."""
+    return n * W // 240
 
 
 def _x(x):
@@ -71,9 +76,10 @@ def woodcutting(rng):
     d = ImageDraw.Draw(img)
     shafts = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shafts)
-    for x in (_x(40), _x(110), _x(175)):
+    for x in (_x(30), _x(75), _x(120), _x(165), _x(210)):
         sd.polygon([(x, 0), (x + 14, 0), (x + 44, H), (x + 22, H)], fill=(240, 220, 150, 22))
     for col, h, base, n in (("#2b3a2a", 60, 105, 9), ("#223021", 80, 118, 7), ("#172216", 105, 134, 6)):
+        n = _n(n)
         for i in range(n):
             x = int((i + rng.random() * 0.6) * W / (n - 1)) - 10
             hh, b = h + rng.randint(-12, 12), base + rng.randint(-3, 3)
@@ -98,9 +104,9 @@ def woodcutting(rng):
         lx += lo
         d.ellipse([lx, ly, lx + 12, ly + 8], fill=hexc("#5a3e24"))
         d.ellipse([lx + 3, ly + 2, lx + 9, ly + 6], fill=hexc("#b08856"))
-    for _ in range(25):
+    for _ in range(_n(25)):
         d.point((rng.randint(0, W), rng.randint(136, H - 2)), fill=hexc("#8a6a40"))
-    for _ in range(18):
+    for _ in range(_n(18)):
         d.point((rng.randint(0, W), rng.randint(0, 110)), fill=hexc(rng.choice(["#6f8c3c", "#c9a24a", "#4f6e2e"])))
     return img
 
@@ -110,12 +116,12 @@ def mining(rng):
     img = Image.new("RGBA", (W, H))
     _vgrad(img, "#1a1614", "#110e0c")
     d = ImageDraw.Draw(img)
-    for _ in range(260):
+    for _ in range(_n(260)):
         x, y, r = rng.randint(-6, W), rng.randint(-6, H), rng.randint(3, 9)
         c = rng.choice(["#241e1a", "#2a231e", "#1f1a17", "#2f2721"])
         d.polygon([(x, y), (x + r, y - rng.randint(0, 3)), (x + r + 2, y + r), (x + 1, y + r + 1)], fill=hexc(c))
     for col, glint in (("#b8693a", "#f0a46a"), ("#8f9aa0", "#dfe6ea"), ("#8a5a44", "#c98a6a"), ("#3a3a3a", "#6a6a6a")):
-        for _ in range(2):
+        for _ in range(_n(2)):
             x, y = rng.randint(10, W - 30), rng.randint(10, 110)
             for _ in range(rng.randint(6, 11)):
                 x += rng.randint(1, 4)

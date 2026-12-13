@@ -49,6 +49,15 @@ namespace Lemrov.Unity.UI
         readonly VisualElement masteryIcon;
         int masteryIconRank = -1;
         long headStamp;
+        /// <summary>The header's skill badge: its edge is the skill's colour, or the tier's while <see cref="Settings.LevelTiers"/> is on.</summary>
+        readonly VisualElement badge;
+        readonly UnityEngine.Color skillColor;
+        /// <summary>"APPRENTICE" / "JOURNEYMAN" / "MASTER" after the level (master: between two gems).</summary>
+        readonly VisualElement tierTag;
+        readonly Label tierText;
+        /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
+        int shownTier = -1;
+        static readonly string[] TierClasses = { null, "tier-iron", "tier-bronze", "tier-gold" };
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
         public SkillPanel(Game game, SkillDef skill, Toasts toasts) : base("panel", "skill-panel")
@@ -62,12 +71,21 @@ namespace Lemrov.Unity.UI
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
-            main.Add(HoverCard.Attach(Art.Badge(Art.Skill(skill.Id), skill.Name, color), WikiKind.Skill, skill.Id));
+            skillColor = color;
+            badge = Art.Badge(Art.Skill(skill.Id), skill.Name, color);
+            AddCorners(badge);
+            main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
             var col = Ui.Div("header-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
             levelText = Ui.Text("", "level-pill");
             row.Add(levelText);
+            tierTag = Ui.Div("skill-tier", "hidden");
+            tierTag.Add(Ui.Div("tier-gem"));
+            tierText = Ui.Text("", "skill-tier-text");
+            tierTag.Add(tierText);
+            tierTag.Add(Ui.Div("tier-gem"));
+            row.Add(tierTag);
             col.Add(row);
             xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
@@ -145,6 +163,7 @@ namespace Lemrov.Unity.UI
                 if (sceneShown) Root.Add(work.Root);
                 scene = work;
             }
+            if (sceneShown) AddCorners(scene.Root);
             // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
             foreman = new ForemanBar(game, skill, toasts);
             if (foreman.Available) Root.Add(foreman.Root);
@@ -156,17 +175,6 @@ namespace Lemrov.Unity.UI
             }
 
             var scroll = nodeScroll = new Carousel("panel-scroll");
-            // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind its
-            // scrolling node list, and its cards go see-through (".themed" in skills.uss).
-            var backdropTex = Art.Load("Backdrops", skill.Id);
-            if (backdropTex != null)
-            {
-                var backdrop = Ui.Div("node-backdrop");
-                backdrop.pickingMode = PickingMode.Ignore;
-                backdrop.style.backgroundImage = new StyleBackground(backdropTex);
-                scroll.hierarchy.Insert(0, backdrop);
-                scroll.AddToClassList("themed");
-            }
             // Farming: the field of plots above the crops (choose a seed per plot, harvest, unlock more).
             if (skill.HasPlots)
             {
@@ -224,6 +232,17 @@ namespace Lemrov.Unity.UI
                 game.TalentsChanged += RedrawTree; // points spent or reset elsewhere (the Combat style popup)
             }
             nodeArea = Ui.Div("row", "node-area");
+            // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
+            // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
+            var backdropTex = Art.Load("Backdrops", skill.Id);
+            if (backdropTex != null)
+            {
+                var backdrop = Ui.Div("node-backdrop");
+                backdrop.pickingMode = PickingMode.Ignore;
+                backdrop.style.backgroundImage = new StyleBackground(backdropTex);
+                nodeArea.Add(backdrop);
+                nodeArea.AddToClassList("themed");
+            }
             nodeArea.Add(scroll);
             if (groups.Count > 0 || cards.Count > 0) nodeArea.Add(FoldAllStrip());
             Root.Add(nodeArea);
@@ -334,6 +353,7 @@ namespace Lemrov.Unity.UI
                 treeLevel = lvl;
             }
             xpBar.Set(XpTable.ProgressToNext(ss.Xp));
+            RefreshTier(lvl);
             // Upgrades and levels change the speed shown on every card, so they redo the cards' text too.
             bool headChanged = new Stamp().Add(Math.Floor(ss.Xp)).Add(st.Upgrades.Count).Add(UpgradeLevels()).Add(game.Rank(skill.Id)).Changed(ref headStamp);
             if (headChanged)
@@ -385,6 +405,31 @@ namespace Lemrov.Unity.UI
                 int rank = game.Rank(skill.Id);
                 if (rank != masteryIconRank) { masteryIconRank = rank; Art.Set(masteryIcon, ranks.Icon(skill.Ranks[rank])); }
             }
+        }
+
+        /// <summary>Corner pieces for the level-tier look (rivets in bronze, brackets in gold; hidden when plain).</summary>
+        static void AddCorners(VisualElement e)
+        {
+            foreach (var c in new[] { "tl", "tr", "bl", "br" })
+            {
+                var k = Ui.Div("tier-corner", "tier-corner-" + c);
+                k.pickingMode = PickingMode.Ignore;
+                e.Add(k);
+            }
+        }
+
+        /// <summary>Dresses the page for the level's tier (classes on the panel; the look is in skills.uss), or plain.</summary>
+        void RefreshTier(int lvl)
+        {
+            int tier = Settings.LevelTiers ? LevelTier.For(lvl) : 0;
+            if (tier == shownTier) return;
+            shownTier = tier;
+            for (int i = 1; i < TierClasses.Length; i++) Root.EnableInClassList(TierClasses[i], i == tier);
+            Ui.Show(tierTag, tier > 0);
+            if (tier > 0) Ui.SetText(tierText, LevelTier.Names[tier].ToUpperInvariant());
+            // The skill's colour is set inline on the badge's edge: clear it so the tier's USS edge shows.
+            if (tier > 0) badge.style.borderBottomColor = StyleKeyword.Null;
+            else badge.style.borderBottomColor = skillColor;
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>
