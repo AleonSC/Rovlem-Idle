@@ -211,6 +211,7 @@
    tier-bronze (Journeyman, level 40) or tier-gold (Master, level 80). Corners sit on the badge and the scene. */
 .skill-tier { flex-direction: row; align-items: center; margin-left: 10px; padding: 1px 0; }
 .skill-tier-text { font-size: 11px; -unity-font-style: bold; letter-spacing: 2px; }
+.tier-line { display: none; width: 22px; height: 1px; background-color: var(--gold); }
 .tier-gem { display: none; width: 6px; height: 6px; rotate: 45deg; margin: 0 7px; background-color: var(--gold-bright); }
 .tier-corner { display: none; position: absolute; width: 5px; height: 5px; }
 .tier-corner-tl { left: 3px; top: 3px; }
@@ -233,9 +234,10 @@
 .tier-gold .skill-header .h1 { color: var(--gold-bright); text-shadow: 0 0 6px var(--tier-gold-glow); }
 .tier-gold .skill-header .level-pill { background-color: var(--gold-bright); border-color: var(--gold-pale); color: var(--on-gold); }
 .tier-gold .skill-tier-text { color: var(--gold-bright); letter-spacing: 3px; }
-.tier-gold .tier-gem { display: flex; }
-.tier-gold .skill-header .bar-xp { height: 12px; border-radius: 6px; border-color: var(--gold); }
-.tier-gold > .work-scene { border-width: 2px; border-color: var(--gold); }
+.tier-gold .tier-gem, .tier-gold .tier-line { display: flex; }
+.tier-gold .skill-header .bar-xp { height: 9px; border-radius: 5px; border-color: var(--gold); }
+.tier-gold .skill-header { padding-bottom: 10px; border-bottom-width: 1px; border-color: var(--gold-dark); }
+.tier-gold > .work-scene { border-width: 2px; border-color: var(--gold); border-radius: 4px; }
 .tier-gold .tier-corner { display: flex; width: 12px; height: 12px; border-color: var(--gold-pale); }
 .tier-gold .tier-corner-tl { left: 2px; top: 2px; border-left-width: 3px; border-top-width: 3px; }
 .tier-gold .tier-corner-tr { right: 2px; top: 2px; border-right-width: 3px; border-top-width: 3px; }
@@ -253,6 +255,8 @@
     background-image: resource("Art/Ui/glow_ring");
     -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
+/* The scene's halo sits behind it in the panel (SkillPanel keeps it on the scene's box, 24px out). */
+.tier-scene-halo { right: auto; bottom: auto; }
 .tier-glow-inner {
     background-image: resource("Art/Ui/glow_inner");
     -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24;

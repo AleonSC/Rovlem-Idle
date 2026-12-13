@@ -80,10 +80,12 @@ namespace Lemrov.Unity.UI
             var row = Ui.Div("row");
             row.Add(Ui.Text(skill.Name, "h1"));
             tierTag = Ui.Div("skill-tier", "hidden");
+            tierTag.Add(Ui.Div("tier-line"));
             tierTag.Add(Ui.Div("tier-gem"));
             tierText = Ui.Text("", "skill-tier-text");
             tierTag.Add(tierText);
             tierTag.Add(Ui.Div("tier-gem"));
+            tierTag.Add(Ui.Div("tier-line"));
             row.Add(tierTag);
             col.Add(row);
             xpBar = new Bar("bar-xp").Ease();
@@ -92,7 +94,6 @@ namespace Lemrov.Unity.UI
             // The xp line: level pill, then "412 / 1,358 XP · 946 to Lv 13" (numbers in gold).
             var xpRow = Ui.Div("row", "skill-xp-row");
             levelText = Ui.Text("", "level-pill");
-            levelText.Add(Glow("tier-glow-ring"));
             xpRow.Add(levelText);
             xpRow.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "XP", "skill-xp-icon"));
             xpText = Ui.Text("", "skill-xp-nums");
@@ -175,7 +176,24 @@ namespace Lemrov.Unity.UI
                 if (sceneShown) Root.Add(work.Root);
                 scene = work;
             }
-            if (sceneShown) { scene.Root.Add(Glow("tier-glow-inner")); AddCorners(scene.Root); }
+            if (sceneShown)
+            {
+                scene.Root.Add(Glow("tier-glow-inner"));
+                AddCorners(scene.Root);
+                var halo = Glow("tier-glow-ring");
+                halo.AddToClassList("tier-scene-halo");
+                Root.Insert(Root.IndexOf(scene.Root), halo);
+                var sceneRoot = scene.Root;
+                sceneRoot.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    var r = sceneRoot.layout;
+                    halo.style.left = r.x - 24; halo.style.top = r.y - 24;
+                    halo.style.width = r.width + 48; halo.style.height = r.height + 48;
+                    // Inline, not "hidden": ".tier-gold .tier-glow" would win over that class.
+                    if (sceneRoot.resolvedStyle.display == DisplayStyle.None || r.height <= 0) halo.style.display = DisplayStyle.None;
+                    else halo.style.display = StyleKeyword.Null;
+                });
+            }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
             // Gathering skills: where the foreman works while you're elsewhere (shown once hired in the Shop).
