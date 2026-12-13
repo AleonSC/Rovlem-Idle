@@ -19,6 +19,8 @@ namespace Lemrov.Save
         public string ActivitySkillId, ActivityNodeId;
         /// <summary>Highest-levelled skills above their starting level, best first (at most <see cref="ProfileManager.TopSkillCount"/>).</summary>
         public List<SkillLevel> TopSkills = new List<SkillLevel>();
+        /// <summary>The character's outfit, weapon and colours (the title screen draws each adventurer in them).</summary>
+        public CharacterLook Look = new CharacterLook();
     }
 
     /// <summary>One automatic backup of a profile (see <see cref="ProfileManager.Snapshots"/>).</summary>
@@ -469,6 +471,7 @@ namespace Lemrov.Save
                 ActivitySkillId = skillId,
                 ActivityNodeId = nodeId,
                 TopSkills = TopSkills(s, content),
+                Look = s.Look.Clone(),
             };
         }
 
@@ -514,7 +517,9 @@ namespace Lemrov.Save
                     var skills = Json.GetArray(e, "skills");
                     // Indexes from before top skills were stored: read them from the profile once.
                     // Indexes from before activity ids were stored: same, when there is an activity to place.
-                    if (skills == null || (Json.GetString(e, "activity") != null && !e.ContainsKey("askill"))) { AddFromFile(ProfilePrefix + id); continue; }
+                    // Indexes from before looks were stored: same.
+                    if (skills == null || (Json.GetString(e, "activity") != null && !e.ContainsKey("askill")) || !e.ContainsKey("look"))
+                    { AddFromFile(ProfilePrefix + id); continue; }
                     var sum = new ProfileSummary
                     {
                         Id = id,
@@ -526,6 +531,7 @@ namespace Lemrov.Save
                         Activity = Json.GetString(e, "activity"),
                         ActivitySkillId = Json.GetString(e, "askill"),
                         ActivityNodeId = Json.GetString(e, "anode"),
+                        Look = CharacterLook.FromJson(Json.GetObject(e, "look")),
                     };
                     foreach (var so in skills)
                     {
@@ -579,6 +585,7 @@ namespace Lemrov.Save
                     { "id", s.Id }, { "name", s.Name }, { "created", s.CreatedUtc.Ticks }, { "saved", s.LastSavedUtc.Ticks },
                     { "play", s.PlayTimeSeconds }, { "total", (long)s.TotalLevel }, { "activity", s.Activity },
                     { "askill", s.ActivitySkillId }, { "anode", s.ActivityNodeId }, { "skills", skills },
+                    { "look", s.Look.ToJson() },
                 });
             }
             storage.Write(IndexKey, Json.Write(new Dictionary<string, object> { { "last", LastProfileId }, { "profiles", arr } }));
