@@ -242,7 +242,9 @@ namespace Lemrov.Unity.UI
         VisualElement FoldAllStrip()
         {
             var strip = Ui.Div("fold-all-strip");
-            strip.Add(FoldAllButton(false, "chevron_down", "Unfold all"));
+            var first = FoldAllButton(false, "chevron_down", "Unfold all");
+            first.AddToClassList("fold-all-btn-first"); // USS has no :first-child
+            strip.Add(first);
             strip.Add(FoldAllButton(true, "chevron_up", "Fold all"));
             return strip;
         }

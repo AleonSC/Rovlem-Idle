@@ -79,7 +79,7 @@ namespace Lemrov.Unity.UI
             }, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerOverEvent>(e =>
             {
-                if (e.pointerType != PointerType.mouse) return; // a tap already clicks
+                if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) return; // a tap already clicks
                 var over = Clickable(e.target as VisualElement);
                 if (over == hovered) return; // moving between a button's children
                 hovered = over;

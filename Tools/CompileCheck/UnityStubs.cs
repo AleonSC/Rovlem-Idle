@@ -4,6 +4,8 @@
 using System;
 namespace UnityEngine
 {
+    // Real Unity also has this (an enum); it clashes with UIElements.PointerType when both namespaces are imported.
+    public enum PointerType { Mouse, Touch, Pen }
     public class Object
     {
         public string name;
