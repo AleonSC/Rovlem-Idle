@@ -512,6 +512,14 @@ def close_sfx():
     return _whoosh(np.random.default_rng(65), False)
 
 
+def hover():
+    """Barely-there airy tick when the mouse moves onto something clickable (played quietly)."""
+    r = np.random.default_rng(11)  # own rng: leaves the shared one (and every sound above) untouched
+    sec = 0.05
+    x = r.uniform(-1, 1, int(SR * sec))
+    return lowpass(highpass(x, 1500), 3000) * env(len(x), 0.003, 0.006)
+
+
 def reaper():
     """The reaper arrives: a low, slow bell with a dark undertone."""
     sec = 1.6
@@ -530,6 +538,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "mastery": mastery, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
+    "hover": hover,
 }
 
 
