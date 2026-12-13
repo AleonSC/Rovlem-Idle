@@ -91,7 +91,7 @@ namespace Lemrov.Unity.UI
             var sellRow = Ui.Div("row");
             sellRow.Add(Ui.Btn("Sell 1", () => Sell(itemId, 1), "btn-small"));
             sellRow.Add(Ui.Btn("Sell 100", () => Sell(itemId, 100), "btn-small"));
-            sellRow.Add(Ui.Btn("Sell all", () => Sell(itemId, long.MaxValue), "btn-small"));
+            sellRow.Add(Ui.Btn("Sell all", () => Sell(itemId, long.MaxValue), "btn-danger", "btn-small"));
             var buyRow = Ui.Div("row");
             r.BuyButtons.Add(Ui.Btn("Buy 1", () => Buy(itemId, 1), "btn-small"));
             r.BuyButtons.Add(Ui.Btn("Buy 100", () => Buy(itemId, 100), "btn-small"));

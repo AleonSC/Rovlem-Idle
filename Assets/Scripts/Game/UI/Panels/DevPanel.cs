@@ -178,7 +178,7 @@ namespace Lemrov.Unity.UI
                 var lvl = Ui.Text("", "dev-skill-level");
                 row.Add(lvl);
                 levelLabels.Add(new KeyValuePair<string, Label>(id, lvl));
-                row.Add(Ui.Btn("Max", () => SetLevel(id, XpTable.MaxLevel), "btn-secondary", "btn-small"));
+                row.Add(Ui.Btn("Max", () => SetLevel(id, XpTable.MaxLevel), "btn-ghost", "btn-small"));
                 row.Add(Ui.Btn("Reset", () => SetLevel(id, 1), "btn-ghost", "btn-small"));
                 skillList.Add(row);
             }

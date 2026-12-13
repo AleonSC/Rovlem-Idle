@@ -74,12 +74,12 @@ namespace Lemrov.Unity.UI
 
             main = Ui.Div("card", "appear-main");
             tabRow = Ui.Div("appear-tabs");
-            charTab = Ui.Btn("Character", () => SetTab(CharacterTab), "appear-tab");
+            charTab = Ui.Btn("Character", () => SetTab(CharacterTab), "tab", "appear-tab");
             tabRow.Add(charTab);
             for (int i = 0; i < slots.Count; i++)
             {
                 int index = i;
-                var b = Ui.Btn(SlotTitle(slots[i]), () => SetTab(index), "appear-tab");
+                var b = Ui.Btn(SlotTitle(slots[i]), () => SetTab(index), "tab", "appear-tab");
                 slotTabs.Add(b);
                 tabRow.Add(b);
             }
@@ -144,8 +144,8 @@ namespace Lemrov.Unity.UI
             if (t >= slots.Count) t = 0;
             tab = t;
             bool character = tab == CharacterTab;
-            charTab.EnableInClassList("on", character);
-            for (int i = 0; i < slotTabs.Count; i++) slotTabs[i].EnableInClassList("on", i == tab);
+            charTab.EnableInClassList("selected", character);
+            for (int i = 0; i < slotTabs.Count; i++) slotTabs[i].EnableInClassList("selected", i == tab);
             bool colorTab = !character && slots.Count > 0 && slots[tab] == CosmeticSlot.Theme;
             Ui.Show(side, !portrait || character);
             Ui.Show(gridScroll, !character && !colorTab);
@@ -198,7 +198,7 @@ namespace Lemrov.Unity.UI
             parts.Add(WeaponRow());
             var buttons = Ui.Div("row", "char-buttons");
             buttons.Add(Ui.Btn("Random", Randomize, "btn-small"));
-            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-small"));
+            buttons.Add(Ui.Btn("Reset", () => game.ResetLook(), "btn-ghost", "btn-small"));
             parts.Add(buttons);
             card.Add(parts);
             return card;
@@ -423,7 +423,8 @@ namespace Lemrov.Unity.UI
             Ui.Show(action, canAct);
             if (!canAct) return;
             Ui.SetText(action, owned ? "Equip" : "Buy " + Format.Compact(c.Cost) + "g");
-            action.EnableInClassList("btn-primary", !owned);
+            action.EnableInClassList("btn-primary", owned || why == null);
+            action.EnableInClassList("btn-secondary", !owned && why != null);
             action.SetEnabled(owned || why == null);
         }
 

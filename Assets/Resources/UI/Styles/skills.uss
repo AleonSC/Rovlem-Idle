@@ -182,7 +182,7 @@
 .portrait .skill-panel > .map-scene.expanded { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 0; }
 .portrait .map-scene.expanded .map-view { align-self: center; }
 .portrait .map-scene.expanded .map-buttons { left: auto; right: 8px; top: 8px; bottom: auto; }
-.portrait .map-info-title { font-size: 17px; margin-bottom: 2px; }
+.portrait .map-info-title { font-size: 16px; margin-bottom: 2px; }
 .portrait .map-info-text { font-size: 12px; margin-bottom: 4px; }
 .portrait .map-info-node { margin: 2px 0 6px 0; }
 .portrait .map-info-art, .portrait .map-info-sprite { width: 44px; height: 44px; }
@@ -226,7 +226,7 @@
 
 .tier-bronze .skill-header .badge { border-radius: 6px; border-width: 2px; border-color: var(--tier-bronze); background-color: var(--panel-2); }
 .tier-bronze .skill-header .level-pill { background-color: var(--tier-bronze-dark); border-color: var(--tier-bronze); color: var(--tier-bronze-text); }
-.tier-bronze .skill-tier { padding: 1px 8px; border-width: 1px; border-radius: 3px; border-color: var(--tier-bronze-deep); background-color: var(--tier-bronze-wash); }
+.tier-bronze .skill-tier { padding: 1px 8px; border-width: 1px; border-radius: 4px; border-color: var(--tier-bronze-deep); background-color: var(--tier-bronze-wash); }
 .tier-bronze .skill-tier-text { color: var(--tier-bronze-light); }
 .tier-bronze .skill-header .bar-xp { border-radius: 2px; border-color: var(--tier-bronze-dark); }
 .tier-bronze > .work-scene { border-radius: 6px; border-width: 2px; border-color: var(--tier-bronze-deep); }
@@ -237,7 +237,7 @@
 .tier-gold .skill-header .level-pill { background-color: var(--gold-bright); border-color: var(--gold-pale); color: var(--on-gold); }
 .tier-gold .skill-tier-text { color: var(--gold-bright); letter-spacing: 3px; }
 .tier-gold .tier-gem, .tier-gold .tier-line { display: flex; }
-.tier-gold .skill-header .bar-xp { border-radius: 5px; border-color: var(--gold); }
+.tier-gold .skill-header .bar-xp { border-radius: 6px; border-color: var(--gold); }
 .tier-gold > .work-scene { border-width: 2px; border-color: var(--gold); border-radius: 4px; }
 .tier-gold .tier-corner { display: flex; width: 12px; height: 12px; border-color: var(--gold-pale); }
 /* Brackets on the gold border's corners, as round as the border (4px). */
@@ -338,7 +338,7 @@
 .node-group-count-nums { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 6px; }
 .node-group-count-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--text-dim); }
 .group-fold-btns { margin-left: 8px; flex-shrink: 0; }
-.group-fold-btn { width: 26px; height: 26px; padding: 0; margin: 0 0 0 4px; align-items: center; justify-content: center; }
+.group-fold-btn { width: 34px; height: 26px; min-width: 34px; padding: 0; margin: 0 0 0 4px; align-items: center; justify-content: center; }
 .group-fold-icon { width: 12px; height: 8px; }
 .node-group-grid { display: none; padding-bottom: 4px; }
 .node-group.open .node-group-grid { display: flex; }
@@ -433,11 +433,6 @@
 .plot-art { height: 96px; margin: 4px 0; align-items: center; justify-content: center; background-color: var(--well); border-radius: 4px; }
 .plot-sprite { width: 96px; height: 96px; }
 .plot-bar { height: 6px; margin-bottom: 6px; }
-.btn.plot-action, .plot-action {
-    padding: 5px 12px; font-size: 14px; -unity-font-style: bold; border-radius: 5px; border-width: 1px;
-    background-color: var(--good); border-color: var(--good-wash); color: var(--on-tone);
-}
-.btn.plot-action:hover, .plot-action:hover { background-color: var(--good-bright); }
 .plot-picker-title { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
 .plot-seeds { flex-wrap: wrap; }
 .plot-seed {
@@ -483,7 +478,7 @@
 /* Needs box (inputs), collapsible like Loot and open by default; between the time / xp box and the Loot header. */
 .node-needs {
     margin-top: 6px; background-color: var(--bg-deep);
-    border-width: 1px; border-color: var(--border); border-radius: 5px;
+    border-width: 1px; border-color: var(--border); border-radius: 6px;
 }
 .node-needs-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
 .node-needs.open .node-needs-list { display: flex; }
@@ -498,7 +493,6 @@
 .spell-row { margin-top: 6px; }
 .spell-pick { flex-wrap: wrap; }
 .spell-chip { align-items: center; }
-.spell-chip.picked { border-color: var(--gold); }
 .spell-chip.locked { opacity: 0.45; }
 .spell-chip > .icon-small { margin-right: 4px; flex-shrink: 0; }
 .spell-chip-name { font-size: 11px; -unity-font-style: bold; color: var(--text); }
@@ -516,7 +510,7 @@
 .material-chip-yield { font-size: 11px; -unity-font-style: bold; color: var(--gold); }
 .material-chip .node-need-have { margin-left: 2px; }
 /* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
-.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 3px; }
+.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px; }
 .loot-head { align-items: center; justify-content: center; padding: 4px 6px; }
 .loot-head:hover { background-color: var(--panel-hover); }
 .loot-title { font-size: 12px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
@@ -528,7 +522,7 @@
 .loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
 .loot-name { font-size: 12px; flex-shrink: 1; }
 .loot-info { font-size: 11px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
-.mastery-bar { height: 22px; margin-top: 8px; border-radius: 5px; }
+.mastery-bar { height: 22px; margin-top: 8px; border-radius: 6px; }
 .mastery-bar > .bar-fill { opacity: 0.45; }
 .mastery-bar:hover { border-color: var(--steel-light); }
 .mastery-bar:hover .mastery-tree-btn { opacity: 1; scale: 1.15 1.15; }
@@ -540,7 +534,7 @@
 /* Thieving: success / max hit box, styled like the ActionTimer box above it. */
 .theft-stats {
     height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 5px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 6px;
 }
 .theft-stat { flex-direction: row; align-items: center; }
 .theft-sep { font-size: 11px; color: var(--text-faint); margin: 0 5px; }
@@ -567,7 +561,7 @@
 }
 .node-card.folded .node-corner { left: 1px; top: 1px; }
 .node-card.folded .node-corner > .level-badge, .portrait .node-card.folded .node-corner > .level-badge {
-    width: auto; height: auto; padding: 0 3px; font-size: 8px; letter-spacing: 0;
+    width: auto; height: auto; padding: 0 3px; font-size: 9px; letter-spacing: 0;
 }
 .node-card.folded .node-body { flex-grow: 1; flex-shrink: 1; padding: 6px 8px 6px 0; }
 .node-card.folded .node-title { font-size: 13px; margin-bottom: 3px; }

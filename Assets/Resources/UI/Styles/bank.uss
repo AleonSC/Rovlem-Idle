@@ -11,21 +11,22 @@
 .item-detail > .bank-stats .bank-stat-value { font-size: 16px; }
 .bank-stat-value { font-size: 18px; -unity-font-style: bold; color: var(--text); }
 .bank-stat-value.bank-stat-gold { color: var(--gold-bright); }
-.bank-tabs { flex-direction: row; flex-wrap: wrap; border-bottom-width: 1px; border-color: var(--border); margin-bottom: 10px; }
+.bank-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; }
+/* The .tab look (portrait.uss), with a count pill: the same selected state as every tab. */
 .bank-tab {
-    flex-direction: row; align-items: center; margin: 0; padding: 8px 14px; min-height: 44px;
-    border-radius: 0; border-width: 0 0 3px 0; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0);
+    flex-direction: row; align-items: center; margin: 4px 6px 4px 0; padding: 6px 14px; min-height: 36px;
+    border-radius: 6px; border-width: 1px; border-color: var(--border); background-color: var(--panel-2);
 }
 .bank-tab:hover { background-color: var(--panel-hover); }
 .bank-tab-name { color: var(--text-dim); font-size: 14px; }
 .bank-tab:hover .bank-tab-name { color: var(--text); }
-.bank-tab.selected { border-color: var(--gold); }
-.bank-tab.selected .bank-tab-name { color: var(--gold-bright); -unity-font-style: bold; }
-.bank-tab-count { margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; background-color: var(--panel-2); color: var(--text-dim); }
-.bank-tab.selected .bank-tab-count { background-color: var(--gold-dark); color: var(--on-gold-dark); }
+.bank-tab.selected { background-color: var(--gold-dark); border-color: var(--gold); }
+.bank-tab.selected .bank-tab-name { color: var(--on-gold-dark); -unity-font-style: bold; }
+.bank-tab-count { margin-left: 6px; padding: 0 7px; border-radius: 10px; font-size: 12px; background-color: var(--bg-deep); color: var(--text-dim); }
+.bank-tab.selected .bank-tab-count { color: var(--gold-bright); }
 .bank-custom-tabs { flex-direction: row; flex-wrap: wrap; }
 .bank-tab-custom > .icon-small { margin-right: 6px; }
-.bank-tab-add { padding: 8px 16px; font-size: 18px; -unity-font-style: bold; color: var(--gold); }
+.bank-tab-add { padding: 2px 14px; font-size: 18px; -unity-font-style: bold; color: var(--gold); }
 .bank-tab-add:disabled { opacity: 0.4; }
 .bank-tab-edit { align-self: center; margin: 0 0 0 auto; }
 .bank-tab-editor { margin: 0 8px 10px 0; padding: 10px 12px; }
@@ -80,12 +81,12 @@
 .item-tile.selected { border-color: var(--gold); background-color: var(--panel-3); }
 /* New in the bank (not looked at yet): a NEW tag on the tile, "N new" on its tabs. */
 .item-new {
-    display: none; position: absolute; right: 2px; top: 2px; padding: 1px 4px; border-radius: 5px;
+    display: none; position: absolute; right: 2px; top: 2px; padding: 1px 4px; border-radius: 6px;
     background-color: var(--danger); color: var(--text); font-size: 9px; -unity-font-style: bold; letter-spacing: 1px;
 }
 .item-tile.new > .item-new { display: flex; }
 .item-tile.new { border-color: var(--gold-dark); }
-.bank-tab-new { margin-left: 4px; padding: 0 6px; border-radius: 9px; font-size: 11px; -unity-font-style: bold; background-color: var(--danger); color: var(--text); }
+.bank-tab-new { margin-left: 4px; padding: 0 6px; border-radius: 10px; font-size: 11px; -unity-font-style: bold; background-color: var(--danger); color: var(--text); }
 .item-count {
     position: absolute; right: 6px; bottom: 3px;
     font-size: 12px; -unity-font-style: bold; color: var(--text);

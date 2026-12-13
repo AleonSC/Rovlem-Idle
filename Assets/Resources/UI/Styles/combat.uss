@@ -36,9 +36,9 @@
     font-size: 16px; -unity-font-style: bold; color: var(--text); text-shadow: 0 2px 2px rgba(0, 0, 0, 1);
     transition-property: scale, color, font-size; transition-duration: 0.12s;
 }
-.combat-streak.streak-2 { font-size: 19px; color: var(--gold-bright); }
+.combat-streak.streak-2 { font-size: 18px; color: var(--gold-bright); }
 .combat-streak.streak-3 { font-size: 22px; color: var(--flame-tip); }
-.combat-streak.streak-4 { font-size: 25px; color: var(--flame); }
+.combat-streak.streak-4 { font-size: 26px; color: var(--flame); }
 .combat-streak.streak-5 { font-size: 28px; color: var(--danger-bright); -unity-text-outline-width: 1px; -unity-text-outline-color: var(--gold-bright); }
 .combat-streak.streak-pop { scale: 1.35 1.35; }
 .splats { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -105,7 +105,7 @@
 .stance-chip.picked .stance-name { color: var(--gold-bright); }
 .stance-tags { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .stance-tag {
-    margin: 2px; padding: 1px 5px; font-size: 10px; -unity-font-style: bold; border-radius: 3px;
+    margin: 2px; padding: 1px 5px; font-size: 10px; -unity-font-style: bold; border-radius: 4px;
     background-color: var(--well); border-width: 1px; border-color: var(--border);
 }
 .stance-tag.up { color: var(--good); }
@@ -131,7 +131,7 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
 }
 .food-info { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 14px; }
-.food-name { font-size: 17px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.food-name { font-size: 16px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .food-heal { margin-top: 4px; font-size: 13px; color: var(--text-dim); white-space: normal; }
 .food-heal.good { color: var(--good); -unity-font-style: bold; }
 .food-line { align-items: center; flex-wrap: wrap; }

@@ -143,6 +143,7 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(r.Claim, t.Claimed ? "Done" : "Claim");
                 r.Claim.SetEnabled(done && !t.Claimed);
                 r.Claim.EnableInClassList("btn-primary", done && !t.Claimed);
+                r.Claim.EnableInClassList("btn-secondary", !(done && !t.Claimed));
                 string missing = Dailies.MissingMaterials(game, t);
                 Ui.SetText(r.Missing, missing == null ? "" : "Out of " + missing + ": gather more to keep going");
                 Ui.Show(r.Missing, missing != null);
@@ -154,6 +155,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(bonusText, d.BonusClaimed ? "Bonus claimed. See you tomorrow!" : "Finish all " + d.Tasks.Count + " for a bonus of " + Format.Compact(Dailies.BonusFor(game)) + " coins");
             bonusBtn.SetEnabled(can);
             bonusBtn.EnableInClassList("btn-primary", can);
+            bonusBtn.EnableInClassList("btn-secondary", !can);
             Ui.Show(bonusBtn, !d.BonusClaimed);
             Ui.SetText(Subtitle, Dailies.Claimable(st) > 0 ? Dailies.Claimable(st) + " ready to claim" : "Three new tasks every day");
         }
