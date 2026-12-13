@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Loads sprites from Resources/Art/&lt;Folder&gt;/&lt;id&gt;.png (made by Tools/ArtGen/artgen.py) and builds

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Rovlem.Unity
+namespace Lemrov.Unity
 {
     /// <summary>
     /// Plays the generated sounds (Resources/Audio, made by Tools/SoundGen/soundgen.py) for game events and

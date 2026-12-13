@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Repeats one node (chop a tree, smelt a bar) until stopped or out of materials.</summary>
     public sealed class SkillAction : GameAction

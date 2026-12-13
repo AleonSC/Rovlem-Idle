@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Gear sets per skill with loadouts (<see cref="GearSets"/>).</summary>
     public sealed partial class Game

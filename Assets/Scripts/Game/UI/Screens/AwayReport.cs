@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The "Welcome back" panel, shared by the in-game modal (<see cref="OfflineModal"/>) and the keep doors
@@ -16,7 +16,7 @@ namespace Rovlem.Unity.UI
     /// highlight, an xp row, a foreman, a loot tile) that slides in after the one before, with a tick, while its
     /// number rolls up from 0 and its xp bar fills. Its section fades in with its first beat. Level-ups, pets and rare
     /// loot get their own sound (rare tiles also glow). The whole reveal is squeezed into <see cref="MaxSeconds"/>, and a
-    /// tap on the card skips to the end (<see cref="Finish"/>). The look is in Rovlem.uss ("Away report").
+    /// tap on the card skips to the end (<see cref="Finish"/>). The look is in Lemrov.uss ("Away report").
     /// </summary>
     public sealed class AwayReport
     {

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, three groups: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman, overtime) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Makes a node a foraging plant: each pick may turn up junk (<see cref="JunkItemId"/>) instead of the plant. A pick

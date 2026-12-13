@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural sound effects and ambient music for Rovlem Idle (no samples, no downloads).
+"""Procedural sound effects and ambient music for Lemrov Idle (no samples, no downloads).
 
     python3 Tools/SoundGen/soundgen.py            # writes Assets/Resources/Audio/{Sfx,Music}/*.wav
     python3 Tools/SoundGen/soundgen.py --list     # names only

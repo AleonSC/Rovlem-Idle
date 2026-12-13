@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>A skilling outfit's rules: the skill it helps, its XP bonus and its shop price.</summary>
     public sealed class OutfitDef

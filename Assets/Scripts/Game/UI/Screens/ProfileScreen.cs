@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Save;
-using Rovlem.Util;
+using Lemrov.Save;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
@@ -13,7 +13,7 @@ namespace Rovlem.Unity.UI
     /// Backdrop: always the scene of what the selected adventurer was doing ("bg_&lt;skillId&gt;" with the player
     /// swinging at the node, as in <see cref="WorkScene"/>). Without scene art (idle, combat) it falls back to the
     /// keep-wall cosmetic and the standing sprite.
-    /// Look: "Profile screen" in Rovlem.uss; portrait puts the adventurer above the column.
+    /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {

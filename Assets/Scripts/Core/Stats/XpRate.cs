@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>
     /// Recent XP per hour for each skill, measured from what <see cref="Game.AddXp"/> actually gave over the last

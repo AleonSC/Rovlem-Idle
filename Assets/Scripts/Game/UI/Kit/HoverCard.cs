@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>Things with hover cards that aren't wiki entries.</summary>
     public enum HoverExtra { None, Achievement, Cosmetic }
@@ -37,7 +37,7 @@ namespace Rovlem.Unity.UI
         const float Delay = 0.25f;
         const float Offset = 18f;
         const float LongPress = 0.45f;
-        /// <summary>Until the card has been laid out (its width is in Rovlem.uss, .item-tooltip).</summary>
+        /// <summary>Until the card has been laid out (its width is in Lemrov.uss, .item-tooltip).</summary>
         const float FallbackWidth = 300f;
         /// <summary>Hold this long to open the wiki: mouse, and touch (after the touch card shows).</summary>
         const float WikiHoldMouse = 0.6f, WikiHoldTouch = 1.25f;
@@ -460,7 +460,7 @@ namespace Rovlem.Unity.UI
                 var p = Ui.Div("tooltip-progress");
                 var row = Ui.Div("tooltip-progress-row");
                 row.Add(Ui.Text(tip.Progress.Label, "tooltip-label"));
-                row.Add(Ui.Text(Rovlem.Util.Format.Compact(tip.Progress.Current) + " / " + Rovlem.Util.Format.Compact(tip.Progress.Target), "tooltip-value"));
+                row.Add(Ui.Text(Lemrov.Util.Format.Compact(tip.Progress.Current) + " / " + Lemrov.Util.Format.Compact(tip.Progress.Target), "tooltip-value"));
                 p.Add(row);
                 var bar = Ui.Div("tooltip-bar");
                 var fill = Ui.Div("tooltip-bar-fill");

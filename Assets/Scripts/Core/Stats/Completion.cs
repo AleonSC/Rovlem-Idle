@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Rovlem
+namespace Lemrov
 {
     /// <summary>Found/total for one completion-log section.</summary>
     public struct CompletionPart

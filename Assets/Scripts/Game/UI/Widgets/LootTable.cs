@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// A drop list behind a clickable, centered "Loot ▸" header, used by skill and monster cards. Each row: icon, then

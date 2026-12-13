@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Under a skill's work scene: once the skill's foreman is hired (Shop), pick the node they work while you're

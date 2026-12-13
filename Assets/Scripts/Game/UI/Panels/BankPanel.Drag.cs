@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Rovlem.Util;
+using Lemrov.Util;
 
-namespace Rovlem.Unity.UI
+namespace Lemrov.Unity.UI
 {
     /// <summary>Bank drag and drop: items onto slots, tabs and "+", and tabs along the tab row. All handled on Root.</summary>
     public sealed partial class BankPanel
