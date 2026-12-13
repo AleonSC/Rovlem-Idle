@@ -189,7 +189,9 @@ namespace Lemrov.Unity.UI
             PanelIcon(menuCollection, PetsKey, "Pets");
             PanelIcon(menuCollection, CompletionKey, "Completion");
 
-            // Portrait only (USS): the wiki search, a button that opens the wiki's own search box.
+            // Portrait only (USS): Statistics, then the wiki search (a button that opens the wiki's own search box).
+            PanelIcon(top, StatsKey, "Statistics");
+            panelIcons[StatsKey].AddToClassList("stats-btn");
             var searchButton = Ui.Div("top-icon", "search-btn");
             searchButton.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search the wiki", "top-icon-sprite"));
             searchButton.RegisterCallback<ClickEvent>(e =>
@@ -333,13 +335,14 @@ namespace Lemrov.Unity.UI
             return box;
         }
 
-        /// <summary>A top-bar icon that opens a panel (Appearance, Settings) instead of a window; lit while shown.</summary>
+        /// <summary>A top-bar icon that opens a panel (Appearance, Settings, Statistics) instead of a window; lit while shown.</summary>
         void PanelIcon(VisualElement row, string key, string title)
         {
             panelIcons[key] = TopIcon(row, Art.Skill(key.Substring(1)), title, () =>
             {
                 if (game == null) return;
                 menuWindow.Close();
+                moreSheet.Close();
                 Select(key);
             });
         }
