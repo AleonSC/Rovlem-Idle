@@ -57,6 +57,9 @@ namespace Lemrov.Unity.UI
         readonly Label tierText;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
         int shownTier = -1;
+        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
+        VisualElement backdrop;
+        int backdropShown = -1;
         static readonly string[] TierClasses = { null, "tier-iron", "tier-bronze", "tier-gold" };
         readonly System.Action<ActionCompletedInfo> onCompleted;
 
@@ -257,14 +260,14 @@ namespace Lemrov.Unity.UI
             nodeArea = Ui.Div("row", "node-area");
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
+            // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
             var backdropTex = Art.Load("Backdrops", skill.Id);
             if (backdropTex != null)
             {
-                var backdrop = Ui.Div("node-backdrop");
+                backdrop = Ui.Div("node-backdrop");
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 nodeArea.Add(backdrop);
-                nodeArea.AddToClassList("themed");
             }
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
@@ -410,8 +413,19 @@ namespace Lemrov.Unity.UI
 
         void RedrawTree() { if (tree != null) SkillTree.Redraw(tree, game, skill); }
 
+        /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
+        void RefreshBackdrop()
+        {
+            int on = backdrop != null && Settings.SkillBackdrops ? 1 : 0;
+            if (on == backdropShown) return;
+            backdropShown = on;
+            if (backdrop != null) Ui.Show(backdrop, on == 1);
+            nodeArea.EnableInClassList("themed", on == 1);
+        }
+
         public override void Refresh()
         {
+            RefreshBackdrop();
             var st = game.State;
             var ss = st.Skill(skill.Id);
             int lvl = ss.Level;

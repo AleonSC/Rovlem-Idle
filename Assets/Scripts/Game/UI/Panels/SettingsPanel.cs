@@ -64,6 +64,8 @@ namespace Lemrov.Unity.UI
             Switch(effects, "Rare-find moments", "Pets and wish orbs get a full-screen fanfare. Off: a toast.", () => Settings.RareMoments, v => Settings.RareMoments = v);
             Switch(effects, "Scene particles", "Wood chips, sparks, droplets and dust in skill scenes.", () => Settings.SceneParticles, v => Settings.SceneParticles = v);
             Switch(effects, "Level tiers", "Skill pages turn bronze at level 40 and gold at 80. Off: always plain.", () => Settings.LevelTiers, v => Settings.LevelTiers = v);
+            Switch(effects, "Skill backdrops", "A themed scene behind each skill's list (a forest, a forge...). Off: a plain background.",
+                () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
 
             var soundHead = Ui.Div("set-sec-row");
             soundHead.Add(Ui.Text("SOUND", "set-sec"));
