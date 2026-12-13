@@ -105,7 +105,7 @@ namespace Rovlem.Unity.UI
             var id = confirmDeleteId;
             held = -1f;
             confirmDeleteId = null;
-            runner.DeleteProfile(id);
+            Try(() => runner.DeleteProfile(id));
             Rebuild();
         }
 
@@ -181,6 +181,8 @@ namespace Rovlem.Unity.UI
         public override void Refresh()
         {
             float dt = UnityEngine.Time.unscaledDeltaTime;
+            // Browser: another tab owns the saves, so this one can't open or change a profile. Say so up front.
+            if (WebSaveSync.OtherTabOpen) Ui.SetText(error, WebSaveSync.OtherTabMessage);
             TickHold(dt);
             if (swing == null) return;
             worker.Tick(dt);

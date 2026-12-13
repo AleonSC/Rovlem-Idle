@@ -629,6 +629,10 @@
 .settings-import { flex-grow: 1; margin-right: 6px; }
 .settings-msg { margin-top: 6px; color: var(--good); }
 .error-log-list { margin-top: 4px; }
+.set-data-note { padding: 10px 14px; }
+.restore-list { margin-top: 6px; }
+.restore-row { align-items: center; padding: 6px 0; border-top-width: 1px; border-color: var(--panel-3); }
+.restore-text { flex-grow: 1; flex-shrink: 1; margin-right: 8px; }
 .error-log-row {
     margin-top: 6px; padding: 6px 8px; border-radius: 4px;
     background-color: var(--panel-3); border-left-width: 3px; border-color: var(--danger-light);

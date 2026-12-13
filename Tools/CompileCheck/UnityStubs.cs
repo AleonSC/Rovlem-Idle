@@ -44,7 +44,7 @@ namespace UnityEngine
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }
     public class MonoBehaviour : Behaviour { }
     public static class QualitySettings { public static int vSyncCount; }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform;
+    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); } }
     public enum LogType { Error, Assert, Warning, Log, Exception }
@@ -341,4 +341,10 @@ namespace UnityEditor.SceneManagement
         public static UnityEngine.SceneManagement.Scene NewScene(NewSceneSetup s, NewSceneMode m) { return default(UnityEngine.SceneManagement.Scene); }
         public static bool SaveScene(UnityEngine.SceneManagement.Scene s, string path) { return true; }
     }
+}
+
+namespace AOT
+{
+    /// <summary>For WebGL callbacks from JavaScript (only compiled with -define:UNITY_WEBGL).</summary>
+    public sealed class MonoPInvokeCallbackAttribute : System.Attribute { public MonoPInvokeCallbackAttribute(System.Type t) { } }
 }

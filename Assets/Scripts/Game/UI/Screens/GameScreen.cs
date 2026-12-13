@@ -454,6 +454,9 @@ namespace Rovlem.Unity.UI
             Select(DefaultSelection());
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
+            // Saves live on one device (one browser): nudge now and then to keep a copy somewhere else.
+            else if (Rovlem.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
+                toasts.Show("Keep a copy of your progress: Settings, Data, Download save file.", "toast-info", null, null, 8f);
         }
 
         /// <summary>Portrait moves the right-hand top icons, Appearance and the profile box into the ☰ menu (Food and

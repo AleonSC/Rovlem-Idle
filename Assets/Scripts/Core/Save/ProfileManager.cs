@@ -21,6 +21,36 @@ namespace Rovlem.Save
         public List<SkillLevel> TopSkills = new List<SkillLevel>();
     }
 
+    /// <summary>One automatic backup of a profile (see <see cref="ProfileManager.Snapshots"/>).</summary>
+    public sealed class SnapshotInfo
+    {
+        public string Key;
+        public string ProfileId;
+        public DateTime TimeUtc;
+        /// <summary><see cref="ProfileManager.SnapAuto"/>, <see cref="ProfileManager.SnapUpdate"/> or <see cref="ProfileManager.SnapRestore"/>.</summary>
+        public string Tag;
+    }
+
+    /// <summary>The profile on disk was saved by another copy of the game after this one loaded it.</summary>
+    public sealed class SaveConflictException : InvalidOperationException
+    {
+        public SaveConflictException() : base("this profile is open in another window or tab, which saved newer progress. Close this one") { }
+    }
+
+    /// <summary>When to nudge the player to keep a copy of their save off the device.</summary>
+    public static class Backups
+    {
+        /// <summary>Play time before the first reminder: nothing worth backing up before that.</summary>
+        public const double RemindAfterPlaySeconds = 2 * 3600;
+        public static readonly TimeSpan RemindEvery = TimeSpan.FromDays(3);
+
+        public static bool ShouldRemind(GameState s, DateTime nowUtc)
+        {
+            if (s.PlayTimeSeconds < RemindAfterPlaySeconds) return false;
+            return s.LastExportUtc == DateTime.MinValue || nowUtc - s.LastExportUtc >= RemindEvery;
+        }
+    }
+
     public struct SkillLevel
     {
         public string SkillId;
@@ -106,16 +136,27 @@ namespace Rovlem.Save
             try { if (mainText != null) state = SaveSerializer.FromJson(mainText); }
             catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
             catch (Exception) { state = null; }
+            // A save from an older version is about to be migrated and rewritten: keep it as it was, so a bad
+            // migration can always be undone by restoring the copy (or by an older build reading it).
+            if (state != null && SaveSerializer.PeekVersion(mainText) < SaveSerializer.CurrentVersion)
+                TrySnapshot(id, mainText, SnapUpdate);
             if (state == null)
             {
-                try { state = TryParse(storage.ReadBackup(key)); }
+                string backupText = null;
+                try { backupText = storage.ReadBackup(key); } catch (Exception) { }
+                try { state = TryParse(backupText); }
                 catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
-                if (state == null) throw new InvalidOperationException("Profile " + id + " could not be read");
-                if (mainText != null || mainFailed)
-                {
-                    if (mainText != null) storage.Quarantine(key);
+                if (state != null && (mainText != null || mainFailed))
                     LoadWarning = "Your latest save was damaged, so the previous save was loaded. A little progress may be lost.";
+                if (state == null)
+                {
+                    // Main and backup both gone or damaged: the newest automatic backup that still reads.
+                    var snap = NewestReadableSnapshot(id);
+                    if (snap == null) throw new InvalidOperationException("Profile " + id + " could not be read");
+                    state = snap.Value.Value;
+                    LoadWarning = "Your save was damaged, so the automatic backup from " + Format.Ago(snap.Value.Key.TimeUtc, clock.UtcNow) + " was loaded.";
                 }
+                if (mainText != null) storage.Quarantine(key);
             }
             // The file name is the profile's id: a copy of another profile's file (a backup, a cloud-sync duplicate)
             // becomes a profile of its own instead of shadowing the original.
@@ -134,7 +175,16 @@ namespace Rovlem.Save
             state.LastSavedUtc = simulatedTo.HasValue && simulatedTo.Value < now ? simulatedTo.Value : now;
             LastSaveNonFinite.Clear();
             if (state.LastSavedUtc > state.ClockHighUtc) state.ClockHighUtc = state.LastSavedUtc;
-            storage.Write(ProfilePrefix + state.ProfileId, SaveSerializer.ToJson(state, LastSaveNonFinite));
+            string key = ProfilePrefix + state.ProfileId;
+            // Another copy of the game (a second window) saved this profile after we loaded it: writing now would
+            // throw its progress away. Refuse; the player closes one copy.
+            long onDisk = 0;
+            try { onDisk = SaveSerializer.PeekSerial(storage.Read(key)); } catch (Exception) { }
+            if (onDisk > state.SaveSerial) throw new SaveConflictException();
+            state.SaveSerial = onDisk + 1;
+            var json = SaveSerializer.ToJson(state, LastSaveNonFinite);
+            storage.Write(key, json);
+            MaybeAutoSnapshot(state.ProfileId, json, now);
             Upsert(Summarize(state));
             LastProfileId = state.ProfileId;
             WriteIndex();
@@ -149,6 +199,7 @@ namespace Rovlem.Save
             state.ProfileName = CleanName(newName);
             // Keep LastSavedUtc so renaming doesn't eat offline time.
             var lastSaved = state.LastSavedUtc;
+            state.SaveSerial++;
             storage.Write(ProfilePrefix + id, SaveSerializer.ToJson(state));
             var sum = Summarize(state);
             sum.LastSavedUtc = lastSaved;
@@ -159,6 +210,7 @@ namespace Rovlem.Save
         public void Delete(string id)
         {
             storage.Delete(ProfilePrefix + id);
+            foreach (var snap in Snapshots(id)) storage.Delete(snap.Key);
             summaries.RemoveAll(s => s.Id == id);
             if (LastProfileId == id) LastProfileId = null;
             WriteIndex();
@@ -206,11 +258,13 @@ namespace Rovlem.Save
         {
             if (!CanCreate) throw new InvalidOperationException("All " + MaxProfiles + " profile slots are in use. Delete one first.");
             code = (code ?? "").Trim();
-            if (!code.StartsWith(ExportPrefix, StringComparison.Ordinal) && !code.StartsWith(LegacyPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
+            // A raw save file (profile_*.json or an automatic backup copied off a computer) imports as well.
+            bool rawJson = code.StartsWith("{", StringComparison.Ordinal);
+            if (!rawJson && !code.StartsWith(ExportPrefix, StringComparison.Ordinal) && !code.StartsWith(LegacyPrefix, StringComparison.Ordinal)) throw new InvalidOperationException("That isn't a Lemrov save code.");
             GameState state;
             try
             {
-                state = SaveSerializer.FromJson(DecodeExport(code));
+                state = SaveSerializer.FromJson(rawJson ? code : DecodeExport(code));
             }
             catch (SaveTooNewException) { throw new InvalidOperationException("This save code is from a newer version of Lemrov. Update the game to import it."); }
             catch (Exception) { state = null; }
@@ -226,6 +280,137 @@ namespace Rovlem.Save
             Upsert(sum);
             WriteIndex();
             return state;
+        }
+
+        // ---------------- Automatic backups (snapshots) ----------------
+
+        // The single .bak is rewritten every autosave, so a rules bug or bad migration reaches it within a minute.
+        // Snapshots are older copies kept on purpose: the newest few (at most one an hour), one per day for a week,
+        // and the save as it was before each game update and each restore. Keys: snap_<profile id>_<ticks>_<tag>.
+        const string SnapPrefix = "snap_";
+        public const string SnapAuto = "auto", SnapUpdate = "update", SnapRestore = "restore";
+        public const int RecentSnapshots = 5, DailySnapshots = 7, TaggedSnapshots = 3;
+        public static readonly TimeSpan SnapshotEvery = TimeSpan.FromHours(1);
+
+        /// <summary>A profile's automatic backups, newest first.</summary>
+        public List<SnapshotInfo> Snapshots(string id)
+        {
+            var list = new List<SnapshotInfo>();
+            string prefix = SnapPrefix + id + "_";
+            List<string> keys;
+            try { keys = new List<string>(storage.Keys()); } catch (Exception) { return list; }
+            foreach (var key in keys)
+            {
+                if (!key.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                var parts = key.Substring(prefix.Length).Split('_');
+                long ticks;
+                // Exactly <ticks>_<tag>: "snap_a_1_..." belongs to profile "a_1", not "a".
+                if (parts.Length != 2 || !long.TryParse(parts[0], out ticks) || ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks) continue;
+                list.Add(new SnapshotInfo { Key = key, ProfileId = id, TimeUtc = new DateTime(ticks, DateTimeKind.Utc), Tag = parts[1] });
+            }
+            list.Sort((a, b) => b.TimeUtc.CompareTo(a.TimeUtc));
+            return list;
+        }
+
+        /// <summary>Reads a snapshot for showing it (level, play time). Null when it can't be read.</summary>
+        public GameState PeekSnapshot(SnapshotInfo snap)
+        {
+            try { return TryParse(storage.Read(snap.Key)); } catch (Exception) { return null; }
+        }
+
+        /// <summary>
+        /// Puts a snapshot back as the profile's save. What was there is kept first as a "restore" snapshot, so a
+        /// restore can be undone. The restored save earns no offline time for the gap (its time starts now).
+        /// The profile must not be open (the caller closes it without saving).
+        /// </summary>
+        public GameState Restore(string id, string snapKey)
+        {
+            GameState state;
+            try { state = TryParse(storage.Read(snapKey)); }
+            catch (SaveTooNewException) { throw new InvalidOperationException(TooNewMessage); }
+            if (state == null) throw new InvalidOperationException("That backup can't be read.");
+            string key = ProfilePrefix + id, current = null;
+            try { current = storage.Read(key) ?? storage.ReadBackup(key); } catch (Exception) { }
+            var now = clock.UtcNow;
+            if (current != null) WriteSnapshot(id, current, SnapRestore, now);
+            state.ProfileId = id;
+            state.LastSavedUtc = now;
+            if (now > state.ClockHighUtc) state.ClockHighUtc = now;
+            state.SaveSerial = Math.Max(state.SaveSerial, SaveSerializer.PeekSerial(current)) + 1;
+            storage.Write(key, SaveSerializer.ToJson(state));
+            Upsert(Summarize(state));
+            WriteIndex();
+            return state;
+        }
+
+        void MaybeAutoSnapshot(string id, string json, DateTime now)
+        {
+            try
+            {
+                foreach (var s in Snapshots(id))
+                {
+                    if (s.Tag != SnapAuto) continue;
+                    var age = now - s.TimeUtc;
+                    // A snapshot "from the future" (the clock went back) doesn't block new ones.
+                    if (age >= TimeSpan.Zero && age < SnapshotEvery) return;
+                    break;
+                }
+                WriteSnapshot(id, json, SnapAuto, now);
+            }
+            catch (Exception) { } // a backup that can't be written never fails the save itself
+        }
+
+        void TrySnapshot(string id, string json, string tag)
+        {
+            try { WriteSnapshot(id, json, tag, clock.UtcNow); } catch (Exception) { }
+        }
+
+        void WriteSnapshot(string id, string json, string tag, DateTime now)
+        {
+            long ticks = now.Ticks;
+            var existing = Snapshots(id);
+            // Keys must be unique: two in the same tick (tests, a fast clock) move along by one.
+            while (existing.Exists(x => x.TimeUtc.Ticks == ticks)) ticks++;
+            storage.Write(SnapPrefix + id + "_" + ticks + "_" + tag, json);
+            Prune(id);
+        }
+
+        /// <summary>Keeps the newest <see cref="RecentSnapshots"/> automatic ones, then the newest of each day for
+        /// <see cref="DailySnapshots"/> more days, and the newest <see cref="TaggedSnapshots"/> of each other tag.</summary>
+        void Prune(string id)
+        {
+            int recent = 0, daily = 0;
+            var days = new HashSet<DateTime>();
+            var tagged = new Dictionary<string, int>();
+            foreach (var s in Snapshots(id))
+            {
+                bool keep;
+                if (s.Tag == SnapAuto)
+                {
+                    if (recent < RecentSnapshots) { recent++; days.Add(s.TimeUtc.Date); keep = true; }
+                    else if (daily < DailySnapshots && days.Add(s.TimeUtc.Date)) { daily++; keep = true; }
+                    else keep = false;
+                }
+                else
+                {
+                    int n;
+                    tagged.TryGetValue(s.Tag, out n);
+                    tagged[s.Tag] = n + 1;
+                    keep = n < TaggedSnapshots;
+                }
+                if (!keep) storage.Delete(s.Key);
+            }
+        }
+
+        KeyValuePair<SnapshotInfo, GameState>? NewestReadableSnapshot(string id)
+        {
+            foreach (var s in Snapshots(id))
+            {
+                GameState st = null;
+                try { st = TryParse(storage.Read(s.Key)); } catch (Exception) { }
+                if (st != null) return new KeyValuePair<SnapshotInfo, GameState>(s, st);
+            }
+            return null;
         }
 
         // ---------------- Internals ----------------
@@ -367,7 +552,11 @@ namespace Rovlem.Save
         void AddFromFile(string key)
         {
             GameState state;
-            try { state = TryParse(storage.Read(key)) ?? TryParse(storage.ReadBackup(key)); }
+            try
+            {
+                state = TryParse(storage.Read(key)) ?? TryParse(storage.ReadBackup(key));
+                if (state == null) { var snap = NewestReadableSnapshot(key.Substring(ProfilePrefix.Length)); if (snap != null) state = snap.Value.Value; }
+            }
             catch (SaveTooNewException) { state = null; } // listed again once the index or game is updated
             catch (Exception) { state = null; } // unreadable file: skip it rather than fail the whole list
             if (state == null) return;
