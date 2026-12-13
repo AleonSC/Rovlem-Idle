@@ -464,8 +464,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Appearance (left) and Daily/Settings (right), with the wiki search at the end (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
   collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
-  and cards go full width. The top bar is one row (action, totem icons, ☰); the ☰ menu holds the wiki search,
-  Food/Gear/Daily and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
+  and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
+  holds a 3x2 grid (Daily, Appearance, Settings / Achievements, Pets, Completion) and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the rank and foreman bars to one line and put the hint in
   the About box, and their rank bar, foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`). The

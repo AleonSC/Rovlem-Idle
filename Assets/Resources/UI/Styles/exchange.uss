@@ -27,8 +27,8 @@
 .menu-btn-line { width: 20px; height: 3px; margin: 2px 0; border-radius: 2px; background-color: var(--gold); }
 .top-icon-label { display: none; }
 
-.search-btn { display: none; }
-.portrait .search-btn { display: flex; }
+.search-btn, .stats-btn { display: none; }
+.portrait .search-btn, .portrait .stats-btn { display: flex; }
 .portrait .top-icons-left, .portrait .top-search { display: none; } /* Food, Gear: More tiles; search: .search-btn */
 
 /* Dropdowns (GameScreen.Dropdown): the ☰ menu hangs from the top bar, More rises from its tab. Neither covers
@@ -48,13 +48,13 @@
 .drop-down .dropdown-pointer { top: -7px; right: 13px; border-left-width: 1px; border-top-width: 1px; } /* under ☰ */
 .drop-up .dropdown-pointer { bottom: -7px; right: 10%; margin-right: -7px; border-right-width: 1px; border-bottom-width: 1px; } /* over More */
 
-/* ☰ menu: Daily, Graphs, Appearance, Settings in a row, then the profile with Save and Profiles. */
-.menu-window .menu-icons { flex-direction: column; margin: 0 0 10px 0; }
-.menu-window .top-icons { margin: 0; justify-content: space-between; }
-.menu-window .top-icon { width: 23.5%; height: 80px; margin: 0; padding: 0 2px; background-color: var(--panel-2); border-radius: 10px; }
-.menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text); white-space: normal; -unity-text-align: middle-center; }
-.menu-window .menu-collection { justify-content: flex-start; margin-top: 8px; }
-.menu-window .menu-collection .top-icon { margin-right: 2%; }
+/* ☰ menu: a 3-column grid (Daily, Appearance, Settings / Achievements, Pets, Completion), then the profile with
+   Save and Profiles. Tiles have a fixed size: the rows shrink to fit, so percentages would squeeze them. */
+.menu-window .menu-icons { flex-direction: column; align-items: center; margin: 0 0 10px 0; }
+.menu-window .top-icons { margin: 0; justify-content: center; }
+.menu-window .top-icon { width: 96px; height: 76px; margin: 0 4px 8px 4px; padding: 0 2px; background-color: var(--panel-2); border-radius: 10px; }
+.menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text); white-space: nowrap; -unity-text-align: middle-center; }
+.menu-window .menu-collection { justify-content: center; }
 .menu-window .top-icon-badge { right: 4px; top: 4px; } /* inside the card: the scroll view clips past its edge */
 .menu-window .profile-box { flex-grow: 0; flex-direction: row; align-items: center; padding-top: 10px; border-top-width: 1px; border-color: var(--border); }
 .menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; height: auto; background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; }
@@ -62,9 +62,12 @@
 .menu-window .profile-menu { display: flex; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .menu-window .profile-menu-btns .btn { margin: 0 0 0 6px; }
 
-/* More: a 3-column grid of tiles (BuildSidebar). */
-.more-sheet .nav-grid { justify-content: space-between; }
-.more-sheet .nav-tile { width: 32.5%; min-height: 84px; justify-content: center; margin-bottom: 6px; background-color: var(--panel-2); border-color: var(--border); border-radius: 10px; }
+/* More: tiles the size of the ☰ menu's, centred and wrapping (BuildSidebar). */
+.more-sheet .nav-grid { justify-content: center; }
+.more-sheet .nav-tile { width: 96px; min-height: 76px; padding: 0 2px; justify-content: center; margin: 0 4px 8px 4px; background-color: var(--panel-2); border-color: var(--border); border-radius: 10px; }
+.more-sheet .nav-tile .nav-icon { margin: 0; }
+.more-sheet .nav-tile .nav-label { font-size: 12px; margin-top: 4px; white-space: nowrap; }
+.more-sheet .nav-tile .nav-level { font-size: 10px; min-height: 0; }
 .more-sheet .nav-tile:hover { border-color: var(--gold); }
 .more-sheet .nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
 

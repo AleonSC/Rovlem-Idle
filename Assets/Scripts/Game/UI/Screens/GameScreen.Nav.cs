@@ -144,12 +144,12 @@ namespace Lemrov.Unity.UI
             }
             var moreGrid = Ui.Div("nav-grid");
             moreSheet.Content.Add(moreGrid);
-            if (ShowExchange) AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
+            // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
+            // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
-            AddTile(moreGrid, moreSheet, StatsKey, null, "Statistics");
-            // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; the wiki is the top search button.
             WindowTile(moreGrid, "food", "Food", () => foodWindow);
             WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
+            if (ShowExchange) AddTile(moreGrid, moreSheet, ExchangeKey, null, "Exchange");
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
@@ -307,6 +307,7 @@ namespace Lemrov.Unity.UI
         string TabOf(string key)
         {
             if (key == CombatKey || key == BankKey || key == ShopKey) return key;
+            if (key == StatsKey) return null; // its own top-bar button (portrait), lit instead of a tab
             return game != null && game.Content.Skill(key) != null ? SkillsTab : MoreTab;
         }
     }
