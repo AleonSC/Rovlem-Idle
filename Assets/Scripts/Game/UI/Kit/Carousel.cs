@@ -15,6 +15,8 @@ namespace Lemrov.Unity.UI
     public sealed class Carousel : VisualElement
     {
         const float DragThreshold = 6f, WheelPixels = 50f, Ease = 14f;
+        /// <summary>Fling friction (1/s): speed decays by e^-Friction·t, so a fling travels velocity / Friction.</summary>
+        const float Friction = 4f, MaxFling = 6000f;
 
         /// <summary>Every carousel on screen; <see cref="TickAll"/> moves them.</summary>
         static readonly List<Carousel> live = new List<Carousel>();
@@ -28,7 +30,7 @@ namespace Lemrov.Unity.UI
         float lastLength, lastView, max;
         int wheels, drags;
         float offset, target, placed = float.NaN;
-        bool pressing, caught;
+        bool pressing, caught, flinging;
         int pointerId = -1;
         float pressPos, pressCross, pressOffset, lastPos, lastTime, velocity;
 
@@ -116,9 +118,13 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Jump back to the start (e.g. when a new page opens).</summary>
-        public void ScrollToStart() { offset = target = 0; Place(); }
+        public void ScrollToStart() { offset = target = 0; flinging = false; Place(); }
 
-        public void ScrollBy(float pixels) { target = Mathf.Clamp(target + pixels, 0, max); }
+        public void ScrollBy(float pixels)
+        {
+            if (flinging) { flinging = false; target = offset; } // a wheel or chevron during a fling starts from where it is
+            target = Mathf.Clamp(target + pixels, 0, max);
+        }
 
         /// <summary>
         /// Scroll just enough that <paramref name="child"/> (anything inside the list) is in view, ignoring the last
@@ -134,6 +140,7 @@ namespace Lemrov.Unity.UI
             float size = horizontal ? c.width : c.height;
             float view = (horizontal ? layout.width : layout.height) - endInset;
             if (float.IsNaN(view) || view <= 0) return;
+            if (flinging) { flinging = false; target = offset; }
             if (pos < target) target = pos;
             else if (pos + size > target + view) target = pos + size - view;
             target = Mathf.Max(0, target); // Tick clamps the far end once it knows the list's length
@@ -156,7 +163,7 @@ namespace Lemrov.Unity.UI
             caught = false;
             if (!scrollable || IsControl(e.target as VisualElement)) return;
             // A press on a moving list stops it, and doesn't click what slid under the finger.
-            if (Mathf.Abs(target - offset) > 1) { target = offset; caught = true; }
+            if (flinging || Mathf.Abs(target - offset) > 1) { target = offset; flinging = false; caught = true; }
             pressing = true;
             pointerId = e.pointerId;
             pressPos = lastPos = Axis(e.position);
@@ -181,10 +188,14 @@ namespace Lemrov.Unity.UI
                 drags++;
                 this.CapturePointer(pointerId);
             }
-            float now = Time.unscaledTime, dt = Mathf.Max(0.001f, now - lastTime);
-            velocity = Mathf.Lerp(velocity, -(pos - lastPos) / dt, 0.5f);
-            lastPos = pos;
-            lastTime = now;
+            // Smooth the speed over ~50ms of real time, not per event: several moves can land in one frame.
+            float now = Time.unscaledTime, dt = now - lastTime;
+            if (dt > 0.0005f)
+            {
+                velocity = Mathf.Lerp(velocity, -(pos - lastPos) / dt, 1 - Mathf.Exp(-dt / 0.05f));
+                lastPos = pos;
+                lastTime = now;
+            }
             offset = target = Mathf.Clamp(pressOffset - (pos - pressPos), 0, max);
             Place();
         }
@@ -195,7 +206,8 @@ namespace Lemrov.Unity.UI
             pressing = false;
             if (this.HasPointerCapture(pointerId)) this.ReleasePointer(pointerId);
             if (Time.unscaledTime - lastTime > 0.08f) velocity = 0; // the finger stopped before lifting: no fling
-            if (Dragged) target = Mathf.Clamp(offset + velocity * 0.25f, 0, max); // fling
+            // Fling: carry on at the finger's speed and slow down with friction, so there's no jump at release.
+            if (Dragged && Mathf.Abs(velocity) > 50f) { velocity = Mathf.Clamp(velocity, -MaxFling, MaxFling); flinging = true; }
         }
 
         /// <summary>Drop the current press without scrolling: something inside took the drag (bank tiles).</summary>
@@ -255,7 +267,14 @@ namespace Lemrov.Unity.UI
             scrollable = max > 1;
             if (!scrollable) max = 0;
             target = Mathf.Clamp(target, 0, max);
-            if (!(pressing && Dragged))
+            if (flinging)
+            {
+                offset += velocity * dt;
+                velocity *= Mathf.Exp(-Friction * dt);
+                if (offset <= 0 || offset >= max || Mathf.Abs(velocity) < 20f) flinging = false;
+                offset = target = Mathf.Clamp(offset, 0, max);
+            }
+            else if (!(pressing && Dragged))
             {
                 offset += (target - offset) * (1 - Mathf.Exp(-Ease * dt));
                 if (Mathf.Abs(target - offset) < 0.25f) offset = target;
@@ -274,7 +293,9 @@ namespace Lemrov.Unity.UI
         void Place()
         {
             // Translate, not top/left: moving by layout would relayout the whole list every frame it scrolls.
-            float px = -Mathf.Round(offset);
+            // Sub-pixel while moving (whole-pixel steps stutter as the ease slows); whole pixels at rest, so art stays crisp.
+            bool moving = flinging || (pressing && Dragged) || offset != target;
+            float px = moving ? -offset : -Mathf.Round(offset);
             if (px != placed)
             {
                 placed = px;
