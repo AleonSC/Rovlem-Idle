@@ -57,14 +57,18 @@ def icon_pickaxe():
 
 def icon_fish():
     body = hexc("#4f97bd")
+    # Drawn at 0.9 scale around the canvas centre so the tail's outline stays inside the 32px sprite.
+
+    def P(x, y):
+        return (0.5 + (x - 0.51) * 0.9, 0.5 + (y - 0.45) * 0.9)
 
     def draw(c):
-        c.poly([(0.70, 0.50), (0.94, 0.30), (0.90, 0.50), (0.94, 0.72)], shade(body, 0.8))
-        c.ellipse(0.08, 0.30, 0.78, 0.72, body)
-        c.ellipse(0.12, 0.50, 0.74, 0.72, shade(body, 0.75))
-        c.poly([(0.36, 0.32), (0.50, 0.18), (0.58, 0.34)], shade(body, 0.8))
-        c.circle(0.24, 0.44, 0.04, (20, 14, 10, 255))
-        c.circle(0.40, 0.42, 0.05, shade(body, 1.4))
+        c.poly([P(0.70, 0.50), P(0.94, 0.30), P(0.90, 0.50), P(0.94, 0.72)], shade(body, 0.8))
+        c.ellipse(*P(0.08, 0.30), *P(0.78, 0.72), body)
+        c.ellipse(*P(0.12, 0.50), *P(0.74, 0.72), shade(body, 0.75))
+        c.poly([P(0.36, 0.32), P(0.50, 0.18), P(0.58, 0.34)], shade(body, 0.8))
+        c.circle(*P(0.24, 0.44), 0.036, (20, 14, 10, 255))
+        c.circle(*P(0.40, 0.42), 0.045, shade(body, 1.4))
     return draw
 
 
