@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .core import ART, OUT, STYLES, font, hexc, render, tile
 from .subjects import SAMPLE, SUBJECTS
+from .backdrops import backdrops
 from .backgrounds import backgrounds
 from .cursors import cursors
 from .buttons import buttons
@@ -48,6 +49,7 @@ def build(style_name):
     ui_assets()
     title_art()
     backgrounds()
+    backdrops()
     cursors()
     buttons()
     import anim  # work-scene animation strips use these sprites

@@ -216,6 +216,10 @@ static partial class Tests
         // Background cosmetics are pixel tiles (ArtGen BACKGROUNDS), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Background))
             if (!c.IsDefault && !File.Exists(art + "Backgrounds/" + c.Id + ".png")) missing.Add("Backgrounds/" + c.Id);
+        // Skill backdrops (ArtGen backdrops(), SkillPanel) are optional, but each must name a real skill.
+        if (Directory.Exists(art + "Backdrops"))
+            foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
+                Check(content.Skill(Path.GetFileNameWithoutExtension(f)) != null, "backdrop for unknown skill " + Path.GetFileName(f));
         // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Button))
             if (!c.IsDefault)

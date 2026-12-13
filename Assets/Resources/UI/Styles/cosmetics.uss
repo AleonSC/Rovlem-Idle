@@ -7,6 +7,8 @@
     --on-gold-dark: #f4e0cf;
     --bg: #110d0c; --bg-deep: #0a0707; --panel: #1b1412; --panel-2: #261a16; --panel-3: #33221c;
     --panel-hover: #2e1f1a; --panel-active: #36221a; --well: #160f0d;
+    --panel-glass: rgba(38, 26, 22, 0.55); --panel-glass-hover: rgba(46, 31, 26, 0.7); --panel-glass-active: rgba(54, 34, 26, 0.72);
+    --well-glass: rgba(22, 15, 13, 0.35); --well-glass-strong: rgba(22, 15, 13, 0.8);
     --border: #4a2c22; --border-dark: #2e1c16; --border-light: #6e3f2c; --btn-hover: #432a20;
     --text: #f4e0cf; --text-dim: #b08a74;
     --text-faint: rgba(244, 224, 207, 0.6); --text-ghost: rgba(244, 224, 207, 0.3);
@@ -19,6 +21,8 @@
     --on-gold-dark: #e6f6ff;
     --bg: #0d1116; --bg-deep: #080b0f; --panel: #151b23; --panel-2: #1c2430; --panel-3: #26303e;
     --panel-hover: #222c39; --panel-active: #243244; --well: #111720;
+    --panel-glass: rgba(28, 36, 48, 0.55); --panel-glass-hover: rgba(34, 44, 57, 0.7); --panel-glass-active: rgba(36, 50, 68, 0.72);
+    --well-glass: rgba(17, 23, 32, 0.35); --well-glass-strong: rgba(17, 23, 32, 0.8);
     --border: #2f3c4d; --border-dark: #1f2833; --border-light: #48596e; --btn-hover: #2d3a4b;
     --text: #e4edf5; --text-dim: #8fa1b4;
     --text-faint: rgba(228, 237, 245, 0.6); --text-ghost: rgba(228, 237, 245, 0.3);
@@ -32,6 +36,8 @@
     --on-gold-dark: #eef7c8;
     --bg: #0f120d; --bg-deep: #090b08; --panel: #171c14; --panel-2: #1f261b; --panel-3: #2a3324;
     --panel-hover: #252e20; --panel-active: #283421; --well: #131810;
+    --panel-glass: rgba(31, 38, 27, 0.55); --panel-glass-hover: rgba(37, 46, 32, 0.7); --panel-glass-active: rgba(40, 52, 33, 0.72);
+    --well-glass: rgba(19, 24, 16, 0.35); --well-glass-strong: rgba(19, 24, 16, 0.8);
     --border: #36432c; --border-dark: #232c1d; --border-light: #536643; --btn-hover: #33402a;
     --text: #e9ecd6; --text-dim: #9aa585;
     --text-faint: rgba(233, 236, 214, 0.6); --text-ghost: rgba(233, 236, 214, 0.3);

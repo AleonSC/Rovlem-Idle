@@ -12,6 +12,9 @@
     --panel-hover: #2c251f;
     --panel-active: #2f271e;
     --well: #191511;
+    /* See-through cards over a skill backdrop (.themed in skills.uss) */
+    --panel-glass: rgba(38, 32, 27, 0.55); --panel-glass-hover: rgba(44, 37, 31, 0.7); --panel-glass-active: rgba(47, 39, 30, 0.72);
+    --well-glass: rgba(25, 21, 17, 0.35); --well-glass-strong: rgba(25, 21, 17, 0.8);
     --border: #3e342b;
     --border-dark: #2a231d;
     --border-light: #5a4b3c;
