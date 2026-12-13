@@ -433,12 +433,12 @@
 .appear-colors { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .appear-colors-hint { white-space: normal; margin-bottom: 10px; }
 .appear-wheels { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
-.wheel-box { width: 160px; margin: 0 8px 12px 0; }
-.color-wheel { width: 160px; height: 160px; color: var(--text); }
+.wheel-box { width: 140px; margin: 0 8px 12px 0; }
+.color-wheel { width: 140px; height: 140px; color: var(--text); }
 .appear-presets { flex-wrap: wrap; margin-top: 4px; }
 .appear-presets .btn { margin: 0 8px 8px 0; }
-.portrait .wheel-box { width: 100px; margin: 0 4px 10px 0; }
-.portrait .color-wheel { width: 100px; height: 100px; }
+.portrait .wheel-box { width: 78px; margin: 0 4px 10px 0; }
+.portrait .color-wheel { width: 78px; height: 78px; }
 
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }
