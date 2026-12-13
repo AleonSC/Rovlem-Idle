@@ -41,14 +41,15 @@ def backdrops():
         img = finish(fn(random.Random(sid)))
         img.save(os.path.join(d, sid + ".png"))
         imgs.append((sid, img))
-    pad = 18
-    sheet = Image.new("RGBA", (pad + len(imgs) * (W * 2 + pad), 60 + H * 2 + 30), hexc("#12100e"))
+    pad, cols = 18, 4
+    rows = (len(imgs) + cols - 1) // cols
+    sheet = Image.new("RGBA", (pad + cols * (W * 2 + pad), 60 + rows * (H * 2 + 30)), hexc("#12100e"))
     dr = ImageDraw.Draw(sheet)
     dr.text((pad, 16), "Skill backdrops (at 2x)", font=font(22, True), fill=hexc("#d9ad55"))
     for i, (sid, img) in enumerate(imgs):
-        x = pad + i * (W * 2 + pad)
-        sheet.alpha_composite(img.resize((W * 2, H * 2), Image.NEAREST), (x, 60))
-        dr.text((x, 60 + H * 2 + 6), sid, font=font(13), fill=hexc("#a8977e"))
+        x, y = pad + (i % cols) * (W * 2 + pad), 60 + (i // cols) * (H * 2 + 30)
+        sheet.alpha_composite(img.resize((W * 2, H * 2), Image.NEAREST), (x, y))
+        dr.text((x, y + H * 2 + 6), sid, font=font(13), fill=hexc("#a8977e"))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "backdrops_sheet.png")
     sheet.save(path)
