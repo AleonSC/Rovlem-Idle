@@ -312,9 +312,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Archmage's Tower, Royal Treasury; Knight, Archmage, Royal Treasurer; Barracks Armoury, Noble Estate; Knight's
   Footlocker, Royal Strongbox; hires pickpockets). Lockpicks (`ContentDb.Lockpicks`) are smithed five from a bar, one tier
   per metal (bronze keeps the old id `lockpicks`, which was the Thief workplace before the Crowbar). Tuned so that at 100% success each mark earns about twice the best gathering
-  node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success chance is
-  50% at the NPC's level, +1% per level above it, +0.5% per mastery level of that NPC, up to **100%** (`TheftDef`),
-  e.g. the Noble at level 75 with mastery 50 never fails, so it can idle safely. Success gives
+  node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success is
+  **Stealth vs Perception** (`Core/Skills/Stealth.cs`): `min(1, (100 + stealth) / (100 + perception))`. A mark's
+  perception is fixed (`TheftDef.Perception` = 100 + 1.2 × its level, `Stealth.PerceptionFor`); your stealth on it is
+  your Thieving level + your mastery of that mark + your **stealth items**. A new mark is about 50-60%; mastering it
+  takes you to **100%** (then it never fails, so it can idle safely). Level 99 + mastery 99 beats every mark but the
+  top few, which also need stealth items. Stealth above perception adds up to +20% double loot
+  (`Stealth.DoubleBonus`, in `Game.DoubleChance`). **Stealth items** (`ContentDb.StealthItems`,
+  `GameContent.StealthItemList`, `ItemDef.Stealth`): each pickpocket mark rarely drops its own unique one, Burlap Hood
+  (Farmer, +1) to Shadow Key (Royal Treasurer, +8), 40 in all; each counts on every mark while it's in the bank
+  (Sell all keeps them). More stealth makes them likelier (`Stealth.ItemFactor`). Nothing is saved: stealth is worked
+  out from levels, mastery and the bank. Shown on node cards (hover the odds), hover cards and the wiki. Success gives
   XP, coins and rolls on the NPC's loot table. Each NPC card in the skill panel lists its loot with amount and chance;
   the wiki shows the same plus rarity (Common/Uncommon/Rare/Very rare, from `Rarity.Of`) and gold per hour. When caught you get no loot and 25% XP (`GameRules.TheftFailXp`),
   lose min..max-hit **Stature** (e.g. Farmer 2–10) and are stunned 3–6 s. The hit leans high on a new NPC and

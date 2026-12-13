@@ -155,7 +155,8 @@ namespace Lemrov
             int m = ss.MasteryLevel(n.Id);
             if (n.Theft != null)
             {
-                keep.Stats.Add(new WikiStat(Format.Percent(TheftDef.Chance(n, ss.Level, m)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(Format.Percent(game.TheftChance(n)), "success", ToneGood));
+                keep.Stats.Add(new WikiStat(game.StealthOn(n).ToString(), "stealth (perception " + n.Theft.Perception + ")"));
                 keep.Stats.Add(new WikiStat(n.Theft.MinHit + "–" + n.Theft.MaxHit, "Stature if caught", ToneBad));
                 keep.Stats.Add(new WikiStat(Format.Compact(st.Stats.Get(Stat.SkillFails(n.SkillId))), "times caught"));
             }
@@ -266,6 +267,7 @@ namespace Lemrov
             }
             if (it.Heal > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Heal), "HP healed when eaten", ToneGood));
             if (it.Stature > 0) top.Stats.Add(new WikiStat("+" + Format.Whole(it.Stature), "Stature when drunk", ToneGood));
+            if (it.Stealth > 0) top.Stats.Add(new WikiStat("+" + it.Stealth, "stealth while held", ToneGood));
             if (st.LockedItems.Contains(it.Id)) top.Add("Locked", "won't be sold", null, ToneGood);
             if (st.FoodItemId == it.Id) top.Add("Combat food", "equipped", null, ToneGood);
             if (st.TeaItemId == it.Id) top.Add("Thieving tea", "equipped", null, ToneGood);

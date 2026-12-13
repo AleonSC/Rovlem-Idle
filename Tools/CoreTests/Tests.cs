@@ -108,6 +108,7 @@ static partial class Tests
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Thieving: success chance", TheftChance);
+        Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);
         Run("Thieving: loot, stun, damage, knock-out", TheftPlay);
         Run("Thieving: hit range leans low with mastery", TheftHitRange);

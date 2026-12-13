@@ -123,7 +123,7 @@ namespace Lemrov
         public bool SellsWithAll(string itemId)
         {
             var item = Content.Item(itemId);
-            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0
+            return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && item.Stealth == 0 // stealth items work from the bank
                 && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId;
         }
 

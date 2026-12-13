@@ -58,7 +58,7 @@ namespace Lemrov
             double perAttempt = ActionSeconds(n), win = 1;
             if (n.Theft != null)
             {
-                win = TheftDef.Chance(n, State.Level(n.SkillId), State.Skill(n.SkillId).MasteryLevel(n.Id));
+                win = TheftChance(n);
                 perAttempt += (1 - win) * n.Theft.StunSeconds;
             }
             if (e.Limit == QueueLimit.Actions) return Math.Max(0, e.Amount - e.Done) * perAttempt;

@@ -127,7 +127,7 @@ namespace Lemrov.Unity.UI
                 ? "Trains while you fight with a " + skill.Name + " weapon (Combat). Spend its skill points here: 1 every " + GameRules.LevelsPerSkillPoint + " levels."
                 : skill.Kind == SkillKind.Combat ? "Trains while you fight (Combat)."
                 : hasTheft
-                ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
+                ? "Stealth (level + mastery of the mark + stealth items found on marks) vs the mark's perception: reach it and you never get caught. Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
                 ? "Each rank has its own plots. Farmhand: do chores on other people's farms for a wage (now and then you keep a seed) and grow vegetables in beds of your own. Farmer: herb planters, for Cooking's teas. Farm Owner: fruit trees, which fruit again after every harvest, and farmhands from the Shop, each working a plot from the far end in. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing, bird nests and chores. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again."
                 : skill.Kind == SkillKind.Processing
@@ -999,7 +999,11 @@ namespace Lemrov.Unity.UI
                 {
                     timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
                     if (Node.Theft != null)
-                        Ui.SetText(odds, Math.Round(TheftDef.Chance(Node, ss.Level, m) * 100) + "% success");
+                    {
+                        Ui.SetText(odds, Math.Round(game.TheftChance(Node) * 100) + "% success");
+                        HoverCard.Hint(odds, "Stealth " + game.StealthOn(Node) + " (level " + ss.Level + " + mastery " + m + " + items " + Stealth.FromItems(game.Content, game.State)
+                            + ") vs perception " + Node.Theft.Perception + ". Success is 100% once your stealth reaches it.");
+                    }
                     if (Node.Forage != null)
                     {
                         var loot = ForageDef.Loot(Node, m);
