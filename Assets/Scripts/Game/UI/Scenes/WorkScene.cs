@@ -69,9 +69,8 @@ namespace Lemrov.Unity.UI
 
         readonly Game game;
         readonly SkillDef skill;
-        readonly string verb, phrase;
+        readonly string verb;
         readonly VisualElement stage;
-        readonly Label caption;
         readonly List<Lane> lanes = new List<Lane>();
         readonly SceneParticles particles = new SceneParticles();
 
@@ -89,7 +88,6 @@ namespace Lemrov.Unity.UI
         string shipClip;
         bool Ship { get { return shipClip != null; } }
         int hits, sessionLogs;
-        long captionStamp;
         readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
         // Foreman: their own lane (no target) shown instead of yours while they run the crew.
         readonly Clip foremanIdle, foremanPoint;
@@ -105,7 +103,6 @@ namespace Lemrov.Unity.UI
             this.skill = skill;
             var bg = Art.Load("Anim", "bg_" + skill.Id);
             verb = skill.Verb;
-            phrase = skill.Phrase;
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
@@ -118,8 +115,6 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
-            caption = Ui.Text("", "scene-caption");
-            Root.Add(caption);
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -532,6 +527,8 @@ namespace Lemrov.Unity.UI
             lane.Logs++;
             if (info.Gained.Count > 0) Popup(lane, info.Gained[0], info.Doubled);
             if (info.Xp > 0) XpPopup(lane, info.Xp);
+            lane.Pops.Text("Session streak: " + sessionLogs, "scene-popup-streak-text", null, "scene-popup-streak",
+                lane.TargetAt * lane.Scale - 10, 1.0f);
             // What flies off the target where the tool lands (the target's frame: TargetAt units in, 48 units square).
             float s = lane.Scale, frameLeft = lane.TargetAt * s;
             // A pick lands on the rock's crown (anim.py ROCK_STRIKE), a hammer on the bar (anvil_clips), others lower down.
@@ -642,6 +639,7 @@ namespace Lemrov.Unity.UI
                 hits = sessionLogs = 0;
                 foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); }
             }
+            if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
             SyncPet();
             TickPet(dt);
@@ -653,7 +651,6 @@ namespace Lemrov.Unity.UI
             if (fm)
             {
                 TickForemanScene(dt);
-                CaptionForeman();
                 return;
             }
             double total = hits + (active != null ? game.CurrentAction.Progress01 : 0);
@@ -676,13 +673,6 @@ namespace Lemrov.Unity.UI
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / turns));
             }
 
-            if (new Stamp().Add(active == null).Add(stunned).Add(stunned && KnockedOut()).Add(node).Add(sessionLogs).Add(n).Changed(ref captionStamp))
-            {
-                if (active == null) Ui.SetText(caption, "Click to " + (node.Theft != null ? TheftDef.Phrase(node.Theft.Kind) : phrase) + node.Name);
-                else if (stunned) Ui.SetText(caption, node.Name + (KnockedOut() ? "  ·  knocked out!" : "  ·  stunned!"));
-                else Ui.SetText(caption, node.Name + "  ·  " + sessionLogs + " this session" +
-                    (n > 1 ? "  ·  " + n + " workers" : "") + "  ·  click to work faster");
-            }
         }
 
         /// <summary>Scrolls the backdrop while a boat node is worked (whole art pixels); other nodes stand still.</summary>
@@ -722,14 +712,6 @@ namespace Lemrov.Unity.UI
                 double until = ((j - hits) % m + m) % m + (1 - (total - hits));
                 l.Worker.Show(l.Chop, Frame(l, 1 - until / m));
             }
-        }
-
-        void CaptionForeman()
-        {
-            int m = lanes.Count - 1;
-            if (!new Stamp().Add(-1L).Add(node).Add(sessionLogs).Add(m).Changed(ref captionStamp)) return;
-            Ui.SetText(caption, skill.ForemanTitle + " at " + node.Name + "  ·  " + sessionLogs + (sessionLogs == 1 ? " trip" : " trips")
-                + "  ·  " + m + (m == 1 ? " worker" : " workers") + "  ·  click to take over");
         }
 
         bool Stunned()

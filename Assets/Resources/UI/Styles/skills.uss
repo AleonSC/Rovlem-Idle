@@ -63,6 +63,9 @@
 /* "+7 xp" beside the loot (WorkScene.XpPopup): smaller and paler so the loot leads. */
 .scene-popup-xp { top: 58px; }
 .scene-popup-xp-text { font-size: 13px; -unity-font-style: bold; color: var(--text); opacity: 0.8; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+/* "Session streak: n" above the loot on every harvest (WorkScene.Land). */
+.scene-popup-streak { top: 12px; }
+.scene-popup-streak-text { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
 .scene-caption {
     position: absolute; right: 12px; top: 8px;
     padding: 3px 10px; border-radius: 8px;
