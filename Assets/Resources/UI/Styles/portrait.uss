@@ -156,7 +156,6 @@
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .side-fold-tab { width: 36px; }
 .portrait .node-fold { width: 36px; height: 36px; }
-.portrait .node-art > .queue-add { right: 48px; }
 .portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
 .portrait .mastery-bar { height: 30px; }
@@ -576,7 +575,6 @@
 /* Title centred, with the time / xp box centred under it. */
 .node-title-row { flex-direction: column; align-items: center; }
 .node-title-row > .node-title { white-space: normal; -unity-text-align: middle-center; margin-bottom: 4px; }
-.node-art > .queue-add { position: absolute; top: 6px; right: 38px; }
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
 .queue-add:hover { opacity: 1; }
 
