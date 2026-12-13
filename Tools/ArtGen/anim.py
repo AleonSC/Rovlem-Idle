@@ -179,7 +179,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 
 # Rocks: (ore colour for chips and glints)
-ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_coal": "#3a3634",
+ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
          "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_geode": "#4f7fd8",
          "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
@@ -578,29 +578,49 @@ FARM_CROPS = {"potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patc
               "pumpkin_patch": "#e07a26", "moonmelon_patch": "#6a8ad0", "emberpepper_patch": "#d83a26",
               "starwheat_field": "#f6e08a"}
 
-# A farmhand's picking jobs (Farming rank 0): the same crop beds as the plots, ripe, picked again and again.
-FARM_PICKS = {"pick_potatoes": "potato_patch", "pick_onions": "onion_patch", "pick_cabbages": "cabbage_patch",
-              "reap_wheat": "wheat_field", "pick_pumpkins": "pumpkin_patch"}
+FARM_CROPS.update({h + "_planter": artgen.HERBS[h][1] or artgen.HERBS[h][0] for h in artgen.HERBS})
+FARM_CROPS.update({t: col for t, (_, _, col, _) in artgen.FRUIT_TREES.items()})
 
 
-def pick_clips(node_id):
-    """Farming's picking jobs (WorkScene.cs): the ripe bed swaying (idle) and its crop pulled up (hit)."""
-    clips = plot_clips(FARM_PICKS[node_id])
-    return {"idle": clips["idle"], "hit": clips["hit"]}
+def chore_clips(node_id):
+    """A farmhand's chores (WorkScene.cs): the job sways a little (idle); each go kicks up its bits (hit)."""
+    cols = [hexc(c) for c in artgen.CHORES[node_id][1]]
+    layer = node_layer(node_id)
+    clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
+    hit = []
+    for i, shake in enumerate((-1, 1, -1, 0)):
+        f = place(sway(layer, shake))
+        burst(f, PIVOT[0] - 4, PIVOT[1] - 10, i + 1, cols, n=8, speed=2.4, grav=0.5, size=1, seed=17)
+        hit.append(f)
+    clips["hit"] = hit
+    return clips
 
 
 def plot_clips(plot_id):
-    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe bed swaying), hit
-    (the crop pulled up: bits fly off and the bed is bare again) and untilled (1 frame: nothing planted)."""
-    head = artgen.FARM_PLOTS[plot_id]
-    stages = [render(artgen.plot_crop(head, k), STYLES["pixel"]) for k in range(4)]
+    """Farming (FarmScene.cs): grow (4 frames: bare soil, sprouts, leafy, ripe), idle (the ripe crop swaying), hit
+    (the crop picked: bits fly off; a bed or planter is bare again, a tree stays) and untilled (1 frame: nothing
+    planted). Vegetable beds, herb planters and fruit trees each have their own look."""
+    tree = plot_id in artgen.FRUIT_TREES
+    if tree:
+        _, leaf, col, shape = artgen.FRUIT_TREES[plot_id]
+        head = artgen.tree_head(leaf, col, shape)
+        stages = [render(artgen.tree_crop(head, k), STYLES["pixel"]) for k in range(4)]
+        untilled = artgen.orchard_untilled()
+    elif plot_id.endswith("_planter"):
+        head = artgen.herb_head(plot_id[:-len("_planter")])
+        stages = [render(artgen.planter_crop(head, k), STYLES["pixel"]) for k in range(4)]
+        untilled = artgen.planter_untilled()
+    else:
+        head = artgen.FARM_PLOTS[plot_id]
+        stages = [render(artgen.plot_crop(head, k), STYLES["pixel"]) for k in range(4)]
+        untilled = artgen.plot_untilled()
     crop = hexc(FARM_CROPS[plot_id])
     clips = {"grow": [place(l) for l in stages],
              "idle": [place(sway(stages[3], dx)) for dx in (0, 1, 0, -1)],
-             "untilled": [place(render(artgen.plot_untilled(), STYLES["pixel"]))]}
+             "untilled": [place(render(untilled, STYLES["pixel"]))]}
     hit = []
     for i in range(4):
-        f = place(stages[3] if i == 0 else stages[0])
+        f = place(stages[3] if i == 0 else stages[2 if tree else 0])
         burst(f, PIVOT[0] - 4, PIVOT[1] - 10, i + 1, [crop, shade(crop, 1.3), hexc("#5f9a43"), hexc("#5a3c26")],
               n=9, speed=2.4, grav=0.5, size=1, seed=13)
         hit.append(f)
@@ -761,7 +781,7 @@ def target_clips(skill, node_id):
     if skill == "foraging":
         return plant_clips(node_id)
     if skill == "farming":
-        return pick_clips(node_id) if node_id in FARM_PICKS else plot_clips(node_id)
+        return chore_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
     if skill == "cartography":
         return survey_clips(node_id)
     if skill == "sailing":
@@ -780,7 +800,8 @@ SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone, t) for w in TOTEM_LOGS for bone in (False, True) for t in artgen.TOTEM_TIERS]
-               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_%s_ring" % g for g in artgen.GEMS]
+               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
+               + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
                + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
@@ -795,7 +816,7 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_steel", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
@@ -803,7 +824,7 @@ SCENE_NODES = {
     "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
-    "farming": list(FARM_PICKS) + list(FARM_CROPS),
+    "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS),
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
@@ -815,7 +836,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
               "spot_perch": "raw_perch", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
-RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel",
+RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
 RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS})
 

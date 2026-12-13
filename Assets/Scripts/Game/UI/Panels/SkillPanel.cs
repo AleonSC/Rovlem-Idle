@@ -27,8 +27,8 @@ namespace Rovlem.Unity.UI
         /// else <see cref="WorkScene"/>.</summary>
         readonly Panel scene;
         readonly bool sceneShown;
-        /// <summary>Farming below the Farmer rank: a farmhand picks in someone else's field (a WorkScene) in place of
-        /// the FarmScene, which shows once you have plots of your own. Null for other skills.</summary>
+        /// <summary>Farming: while you do a chore (a plain Farming node) its WorkScene shows in place of the FarmScene,
+        /// which shows your own plots the rest of the time. Null for other skills.</summary>
         readonly WorkScene pickScene;
         readonly ForemanBar foreman;
         readonly RankBar ranks;
@@ -91,7 +91,7 @@ namespace Rovlem.Unity.UI
                 : hasTheft
                 ? "Higher level and mastery = better odds (max " + Format.Percent(GameRules.TheftMaxChance) + "). Getting caught gives " + Format.Percent(GameRules.TheftFailXp) + " XP but stuns you and costs Stature; your tea restores it. At 0 Stature you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s, then carry on."
                 : skill.HasPlots
-                ? "Farmhand: pick crops in other people's fields (now and then you keep a seed). Farmer: a field of your own. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing and bird nests. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again. Farm Owner: open the last plots and hire farmhands from the Shop; each works a plot from the far end in, replanting its crop for you."
+                ? "Each rank has its own plots. Farmhand: do chores on other people's farms for a wage (now and then you keep a seed) and grow vegetables in beds of your own. Farmer: herb planters, for Cooking's teas. Farm Owner: fruit trees, which fruit again after every harvest, and farmhands from the Shop, each working a plot from the far end in. Choose a seed for each empty plot: your Farming level decides which crops you can grow, and seeds are loot from monsters, pickpocketing, bird nests and chores. Plots grow on their own, offline too, while you train anything else. Harvest a ripe plot, then plant it again."
                 : skill.Kind == SkillKind.Processing
                 ? "Uses materials from your bank. Click the active recipe to work faster."
                 : "Click the active node to work faster.";
@@ -186,6 +186,8 @@ namespace Rovlem.Unity.UI
             VisualElement grid = null;
             foreach (var n in skill.Nodes)
             {
+                // Farming's vegetables are planted from the field's beds (FarmField), not listed as cards.
+                if (n.Plot && n.PlotTier == 0) continue;
                 var card = new NodeCard(this, n);
                 cards.Add(card);
                 if (n.Group == null)
@@ -332,13 +334,10 @@ namespace Rovlem.Unity.UI
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
-            // Farming: a farmhand picks in someone else's field; a Farmer has a field of their own.
-            bool ownField = !skill.HasPlots || game.Rank(skill.Id) >= Ranks.Practitioner;
-            if (farmField != null)
-            {
-                Ui.Show(farmField.Root, ownField);
-                if (ownField) farmField.Refresh();
-            }
+            // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
+            var doing = game.CurrentAction as SkillAction;
+            bool ownField = !skill.HasPlots || doing == null || doing.Node.SkillId != skill.Id || doing.Node.Plot;
+            if (farmField != null) farmField.Refresh();
             if (pickScene != null)
             {
                 Ui.Show(pickScene.Root, !ownField);
@@ -396,8 +395,8 @@ namespace Rovlem.Unity.UI
         /// <summary>A crop card's click or Plant: its seed in the first empty plot of the field.</summary>
         bool PlantInFirstEmpty(NodeDef crop, out string reason)
         {
-            int plot = game.FirstEmptyPlot();
-            if (plot < 0) { reason = "No empty plot: harvest one, or unlock another"; return false; }
+            int plot = game.FirstEmptyPlot(crop);
+            if (plot < 0) { reason = "No empty plot for it: " + crop.Name + " grows in " + Game.TierPlotName(crop.PlotTier); return false; }
             return game.Plant(plot, crop.Id, out reason);
         }
 
@@ -817,7 +816,7 @@ namespace Rovlem.Unity.UI
                 Root.EnableInClassList("short", !locked && !seeds);
                 Root.EnableInClassList("active", growing > 0);
                 Ui.Show(lockText, locked);
-                Ui.Show(plantBtn, !locked && seeds && game.FirstEmptyPlot() >= 0);
+                Ui.Show(plantBtn, !locked && seeds && game.FirstEmptyPlot(Node) >= 0);
                 Ui.Show(plotHint, !locked && !seeds);
                 if (!locked && !seeds) Ui.SetText(plotHint, "No " + game.Content.ItemName(Node.Seed) + " · drops from " + seedSources);
                 timer.Set(0);

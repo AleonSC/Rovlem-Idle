@@ -156,6 +156,10 @@ namespace Rovlem
         public bool Plot;
         /// <summary>Farming plot: the seed item planting it uses up (one per crop; seeds are loot). Null for other nodes.</summary>
         public string Seed;
+        /// <summary>Farming plot: the tier of plots it grows in (GameRules.FarmPlotTier: 0 beds, 1 herb planters, 2 fruit trees).</summary>
+        public int PlotTier;
+        /// <summary>Farming plot: planted once, it grows again after every harvest (a fruit tree) until uprooted.</summary>
+        public bool Perennial;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
         /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is

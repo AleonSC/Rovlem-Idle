@@ -34,7 +34,9 @@ namespace Rovlem
             Node(mining, "rock_copper", "Copper Rock", 1, 3.0, 7, "ore_copper");
             Node(mining, "rock_tin", "Tin Rock", 1, 3.0, 7, "ore_tin");
             Node(mining, "rock_iron", "Iron Rock", 10, 4.0, 14, "ore_iron");
+            Node(mining, "rock_silver", "Silver Rock", 20, 4.5, 17, "ore_silver");
             Node(mining, "rock_coal", "Coal Rock", 30, 5.0, 20, "coal");
+            Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
@@ -228,7 +230,9 @@ namespace Rovlem
             smithing.About = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             Recipe(smithing, "smelt_bronze", "Bronze Bar", 1, 2.0, 6, "bar_bronze", new ItemStack("ore_copper", 1), new ItemStack("ore_tin", 1)).Group = "Bronze";
             Recipe(smithing, "smelt_iron", "Iron Bar", 10, 2.0, 12, "bar_iron", new ItemStack("ore_iron", 1)).Group = "Iron";
+            Recipe(smithing, "smelt_silver", "Silver Bar", 20, 2.0, 15, "bar_silver", new ItemStack("ore_silver", 1)).Group = "Silver";
             Recipe(smithing, "smelt_steel", "Steel Bar", 30, 2.5, 18, "bar_steel", new ItemStack("ore_iron", 1), new ItemStack("coal", 2)).Group = "Steel";
+            Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
@@ -532,6 +536,8 @@ namespace Rovlem
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
                 Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 2), new ItemStack(a.Gem, a.Gems)).Group = "Jewellery";
             }
+            // A gold ring from gold bars, so rings no longer wait on a lucky drop (monsters still drop them).
+            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 5)).Group = "Jewellery";
             // Rings: a gold ring set with 2 gems, one per gem (GemDef.Ring*).
             foreach (var g in Gems)
             {
@@ -539,6 +545,19 @@ namespace Rovlem
                     EquipSlot.Ring, g.RingAcc, g.RingStr, g.RingDef, null, g.RingWear);
                 Recipe(crafting, "craft_" + ring.Id, ring.Name, g.RingLvl, 5.0, g.RingXp, ring.Id, new ItemStack("gold_ring", 1), new ItemStack(g.Id, 2)).Group = "Jewellery";
             }
+            // Skilling jewellery (Jewellery): per gem a silver and a gold band (1 bar, speed) and pendant (2 bars, XP).
+            foreach (var jg in JewelGems)
+                foreach (var metal in new[] { new { M = "silver", N = "Silver", Lvl = jg.Silver, V = SilverJewelBonus }, new { M = "gold", N = "Gold", Lvl = jg.Gold, V = GoldJewelBonus } })
+                    foreach (var kind in new[] { JewelKind.Speed, JewelKind.Xp })
+                    {
+                        bool band = kind == JewelKind.Speed;
+                        int bars = band ? 1 : 2;
+                        string bar = "bar_" + metal.M, gemName = c.Item(jg.Gem).Name;
+                        var it = Wear(Item(c, metal.M + "_" + jg.Gem + (band ? "_band" : "_pendant"), metal.N + " " + gemName + (band ? " Band" : " Pendant"), ItemCategory.Equipment,
+                            (int)Math.Round((bars * c.Item(bar).SellValue + c.Item(jg.Gem).SellValue) * 1.15)), Jewellery.SlotOf(kind), 0, 0, 0, null, 1);
+                        it.Jewel = new JewelDef { Skills = jg.Skills, Kind = kind, Value = metal.V };
+                        Recipe(crafting, "craft_" + it.Id, it.Name, metal.Lvl, 4.0, 20 + 2.0 * metal.Lvl * (band ? 1 : 1.4), it.Id, new ItemStack(bar, bars), new ItemStack(jg.Gem, 1)).Group = "Skilling Jewellery";
+                    }
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
@@ -732,9 +751,11 @@ namespace Rovlem
         /// rank's nodes share its name as their Group. The master rank takes the Ship instead of a guild fee.
         /// </summary>
         /// <summary>
-        /// Farming (Game.Farm.cs): one plot per crop, opened by level. Each grows over its time (ActionSeconds) on its
-        /// own and waits ripe for a harvest, which gives a whole grow time's worth of XP at once. Crops feed Cooking
-        /// (FarmDishes); the Moonmelon is eaten raw.
+        /// Farming (Game.Farm.cs): a field in three tiers of plots, one per rank (GameRules.FarmPlotTier): a Farmhand
+        /// works vegetable beds (and does chores, plain nodes, for a wage and now and then a seed), a Farmer adds herb
+        /// planters, a Farm Owner fruit trees. Each crop grows in its own tier's plots (NodeDef.PlotTier) over its time
+        /// (ActionSeconds) on its own and waits ripe for a harvest, which gives a whole grow time's worth of XP at once.
+        /// Vegetables feed Cooking (FarmDishes), herbs its teas (Teas), and fruit is eaten raw; a tree keeps fruiting.
         /// </summary>
         static void Farming(GameContent c)
         {
@@ -746,10 +767,22 @@ namespace Rovlem
             Item(c, "moonmelon", "Moonmelon", ItemCategory.Food, 40).Heal = 1800;
             Item(c, "emberpepper", "Emberpepper", ItemCategory.Resource, 30);
             Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
+            // Herbs (Herb planters): Cooking brews them into teas (Teas).
+            Item(c, "mint", "Mint", ItemCategory.Resource, 12);
+            Item(c, "sage", "Sage", ItemCategory.Resource, 20);
+            Item(c, "thyme", "Thyme", ItemCategory.Resource, 30);
+            Item(c, "lavender", "Lavender", ItemCategory.Resource, 45);
+            Item(c, "moonleaf", "Moonleaf", ItemCategory.Resource, 70);
+            // Fruit (Fruit trees): eaten raw.
+            Item(c, "apple", "Apple", ItemCategory.Food, 30).Heal = 1500;
+            Item(c, "pear", "Pear", ItemCategory.Food, 40).Heal = 1900;
+            Item(c, "plum", "Plum", ItemCategory.Food, 55).Heal = 2300;
+            Item(c, "cherry", "Cherry", ItemCategory.Food, 70).Heal = 2700;
+            Item(c, "starfruit", "Starfruit", ItemCategory.Food, 120).Heal = 3200;
 
             var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
-            farming.About = "Three steps: as a farmhand you pick crops in other people's fields. As a farmer you work your own field: plant seeds from your loot (monsters, pickpocketing, bird nests) in plots that grow on their own while you train anything else, offline too. As a farm owner you open the last plots and hire farmhands to harvest for you. Cooking turns the crops into food.";
-            // Seeds are loot (monsters, pickpockets, bird nests): planting a plot uses one up.
+            farming.About = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw.";
+            // Seeds are loot (monsters, pickpockets, bird nests, chores): planting a plot uses one up. A sapling plants a tree.
             Item(c, "potato_seed", "Potato Seed", ItemCategory.Resource, 1);
             Item(c, "onion_seed", "Onion Seed", ItemCategory.Resource, 1);
             Item(c, "cabbage_seed", "Cabbage Seed", ItemCategory.Resource, 2);
@@ -758,41 +791,71 @@ namespace Rovlem
             Item(c, "moonmelon_seed", "Moonmelon Seed", ItemCategory.Resource, 8);
             Item(c, "emberpepper_seed", "Emberpepper Seed", ItemCategory.Resource, 10);
             Item(c, "starwheat_seed", "Starwheat Seed", ItemCategory.Resource, 15);
-            // Farmhand (rank 0): pick crops in someone else's field, now and then pocketing a seed.
-            Pick(farming, "pick_potatoes", "Pick Potatoes", 1, 3.0, 8, "potato", "potato_seed");
-            Pick(farming, "pick_onions", "Pick Onions", 8, 3.5, 13, "onion", "onion_seed");
-            Pick(farming, "pick_cabbages", "Pick Cabbages", 15, 4.0, 19, "cabbage", "cabbage_seed");
-            Pick(farming, "reap_wheat", "Reap Wheat", 25, 4.5, 26, "wheat", "wheat_seed");
-            Pick(farming, "pick_pumpkins", "Pick Pumpkins", 33, 5.0, 33, "pumpkin", "pumpkin_seed");
-            // Farmer (rank 1, level 40+): crops for your own field (Game.Farm.cs). Their level is the planting level.
-            Plot(farming, "potato_patch", "Potato Patch", 40, 600, 160, "potato", "potato_seed", 4, 6);
-            Plot(farming, "onion_patch", "Onion Patch", 43, 900, 280, "onion", "onion_seed", 4, 6);
-            Plot(farming, "cabbage_patch", "Cabbage Patch", 46, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
-            Plot(farming, "wheat_field", "Wheat Field", 50, 2400, 1100, "wheat", "wheat_seed", 6, 9);
-            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 55, 3600, 2000, "pumpkin", "pumpkin_seed", 2, 4);
-            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 62, 5400, 4000, "moonmelon", "moonmelon_seed", 2, 3);
-            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 72, 7200, 6000, "emberpepper", "emberpepper_seed", 3, 5);
-            Plot(farming, "starwheat_field", "Starwheat Field", 85, 10800, 10000, "starwheat", "starwheat_seed", 3, 5);
+            Item(c, "mint_seed", "Mint Seed", ItemCategory.Resource, 6);
+            Item(c, "sage_seed", "Sage Seed", ItemCategory.Resource, 8);
+            Item(c, "thyme_seed", "Thyme Seed", ItemCategory.Resource, 10);
+            Item(c, "lavender_seed", "Lavender Seed", ItemCategory.Resource, 14);
+            Item(c, "moonleaf_seed", "Moonleaf Seed", ItemCategory.Resource, 20);
+            Item(c, "apple_sapling", "Apple Sapling", ItemCategory.Resource, 150);
+            Item(c, "pear_sapling", "Pear Sapling", ItemCategory.Resource, 250);
+            Item(c, "plum_sapling", "Plum Sapling", ItemCategory.Resource, 400);
+            Item(c, "cherry_sapling", "Cherry Sapling", ItemCategory.Resource, 600);
+            Item(c, "starfruit_sapling", "Starfruit Sapling", ItemCategory.Resource, 1000);
+            // Farmhand (rank 0): chores on someone else's farm for a wage, now and then pocketing a seed.
+            Chore(farming, "pull_weeds", "Pulling Weeds", 1, 2.5, 6, new Drop("weeds", 1, 2), new Drop("potato_seed", 1, 1, 0.05));
+            Chore(farming, "till_soil", "Tilling Soil", 5, 3.0, 9, Coins(1, 3), new Drop("onion_seed", 1, 1, 0.05));
+            Chore(farming, "gather_water", "Gathering Water", 12, 3.5, 14, Coins(2, 4), new Drop("cabbage_seed", 1, 1, 0.05));
+            Chore(farming, "plant_seeds", "Planting Seeds", 20, 4.0, 20, Coins(2, 5), new Drop("wheat_seed", 1, 1, 0.06));
+            Chore(farming, "mend_fences", "Mending Fences", 30, 4.5, 27, Coins(3, 7), new Drop("pumpkin_seed", 1, 1, 0.05));
+            // The last chore: picking a neighbour's vegetables, one of them at random each go.
+            Chore(farming, "pick_vegetables", "Picking Vegetables", 35, 5.0, 33,
+                Drop.Random("Random vegetable", 1, 1, 1.0, "potato", "onion", "cabbage", "wheat", "pumpkin"));
+            // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
+            Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 160, "potato", "potato_seed", 4, 6);
+            Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 280, "onion", "onion_seed", 4, 6);
+            Plot(farming, "cabbage_patch", "Cabbage Patch", 0, 15, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
+            Plot(farming, "wheat_field", "Wheat Field", 0, 25, 2400, 1100, "wheat", "wheat_seed", 6, 9);
+            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 0, 33, 3600, 2000, "pumpkin", "pumpkin_seed", 2, 4);
+            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 0, 50, 5400, 4000, "moonmelon", "moonmelon_seed", 2, 3);
+            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 0, 65, 7200, 6000, "emberpepper", "emberpepper_seed", 3, 5);
+            Plot(farming, "starwheat_field", "Starwheat Field", 0, 85, 10800, 10000, "starwheat", "starwheat_seed", 3, 5);
+            // Herb planters (tier 1, Farmer).
+            Plot(farming, "mint_planter", "Mint Planter", 1, 40, 1800, 1400, "mint", "mint_seed", 3, 5);
+            Plot(farming, "sage_planter", "Sage Planter", 1, 44, 2400, 2100, "sage", "sage_seed", 3, 5);
+            Plot(farming, "thyme_planter", "Thyme Planter", 1, 48, 3000, 2900, "thyme", "thyme_seed", 3, 5);
+            Plot(farming, "lavender_planter", "Lavender Planter", 1, 52, 3900, 4000, "lavender", "lavender_seed", 3, 5);
+            Plot(farming, "moonleaf_planter", "Moonleaf Planter", 1, 56, 4800, 5400, "moonleaf", "moonleaf_seed", 2, 4);
+            // Fruit trees (tier 2, Farm Owner): planted once from a sapling, they fruit again after every harvest.
+            Plot(farming, "apple_tree", "Apple Tree", 2, 60, 7200, 6500, "apple", "apple_sapling", 4, 7).Perennial = true;
+            Plot(farming, "pear_tree", "Pear Tree", 2, 66, 9000, 8800, "pear", "pear_sapling", 4, 7).Perennial = true;
+            Plot(farming, "plum_tree", "Plum Tree", 2, 72, 10800, 11500, "plum", "plum_sapling", 4, 7).Perennial = true;
+            Plot(farming, "cherry_tree", "Cherry Tree", 2, 80, 12600, 14500, "cherry", "cherry_sapling", 5, 8).Perennial = true;
+            Plot(farming, "starfruit_tree", "Starfruit Tree", 2, 90, 16200, 20000, "starfruit", "starfruit_sapling", 3, 6).Perennial = true;
         }
 
-        /// <summary>A farming plot (NodeDef.Plot): planted with one seed, grows over growSeconds, then gives min..max of its crop per harvest.</summary>
-        static NodeDef Plot(SkillDef s, string id, string name, int level, double growSeconds, double xp, string crop, string seed, int min, int max)
+        /// <summary>Farming's plot tiers (GameRules.FarmPlotTier): the crops' group, by tier.</summary>
+        public static readonly string[] FarmTierGroups = { "Vegetables", "Herbs", "Fruit trees" };
+
+        /// <summary>A farming plot (NodeDef.Plot): planted with one seed in a plot of its tier, grows over growSeconds,
+        /// then gives min..max of its crop per harvest. Its tier is also the rank it needs.</summary>
+        static NodeDef Plot(SkillDef s, string id, string name, int tier, int level, double growSeconds, double xp, string crop, string seed, int min, int max)
         {
             var n = Node(s, id, name, level, growSeconds, xp, crop);
             n.Outputs[0] = new Drop(crop, min, max);
             n.Plot = true;
             n.Seed = seed;
-            n.Rank = Ranks.Practitioner; // your own field: Farmer and up (the farmhand picks instead)
-            n.Group = "Your field";
+            n.PlotTier = tier;
+            n.Rank = tier; // vegetables from Farmhand (40+ get Farmer in Careers), herbs Farmer, trees Farm Owner
+            n.Group = FarmTierGroups[tier];
             return n;
         }
 
-        /// <summary>A farmhand's job (Farming rank 0): pick a crop in someone else's field, with a small chance of its seed.</summary>
-        static NodeDef Pick(SkillDef s, string id, string name, int level, double seconds, double xp, string crop, string seed)
+        /// <summary>A farmhand's chore (Farming rank 0): work on someone else's farm, for the drops given.</summary>
+        static NodeDef Chore(SkillDef s, string id, string name, int level, double seconds, double xp, params Drop[] drops)
         {
-            var n = Node(s, id, name, level, seconds, xp, crop);
-            n.Outputs.Add(new Drop(seed, 1, 1, 0.05));
-            n.Group = "Farmhand work";
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
+            n.Outputs.AddRange(drops);
+            n.Group = "Farm chores";
             return n;
         }
 

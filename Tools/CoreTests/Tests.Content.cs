@@ -318,6 +318,7 @@ static partial class Tests
         Check(g.DevGive("nope", 5) == 0, "unknown item ignored");
         g.DevGive(ItemIds.Coins, 1000000);
         g.DevGive("bar_bronze", 10);
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         string why;
         Check(g.Buy("woodcutting_tool_bronze", out why), "spawned coins spend: " + why);
     }
@@ -334,6 +335,7 @@ static partial class Tests
         g.Tick(node.ActionSeconds * 3.5);
         Check(g.State.Stats.Get(Stat.NodeActions(node.Id)) >= 3 && g.CurrentAction != null, "keeps going without materials");
         foreach (var i in node.Inputs) Check(g.State.Bank.Count(i.ItemId) == 0, "nothing goes negative");
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(10);
         Check(g.Buy("woodcutting_tool_bronze", out why) && g.State.Coins == 0, "upgrades are free: " + why);
         g.StopAction(null);
         g.DevGive("bar_steel", 5);
@@ -443,9 +445,11 @@ static partial class Tests
                 if (n.Plot) // plots grow on their own and are harvested (Game.Farm.cs)
                 {
                     ng.DevGive(n.Seed, 1);
-                    Check(ng.Plant(0, n.Id, out why), "plant " + n.Id + ": " + why);
+                    int plot = n.PlotTier * GameRules.FarmPlotsPerTier; // the first plot of the crop's tier
+                    ng.State.FarmPlots[plot].Open = true;
+                    Check(ng.Plant(plot, n.Id, out why), "plant " + n.Id + ": " + why);
                     ng.Tick(n.ActionSeconds + 1);
-                    Check(ng.Harvest(0, out why), "harvest " + n.Id + ": " + why);
+                    Check(ng.Harvest(plot, out why), "harvest " + n.Id + ": " + why);
                     Check(ng.State.Stats.Get(Stat.NodeActions(n.Id)) > 0, n.Id + " completes actions");
                     continue;
                 }

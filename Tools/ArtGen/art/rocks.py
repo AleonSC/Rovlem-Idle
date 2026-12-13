@@ -1,5 +1,5 @@
 """Rock nodes drawn as their ore really sits in stone (matching the mine walls in mine_walls.py): copper veins gone
-brown and green, tin in crystal clumps, iron seams with rust running down, coal in flat beds, gems as rough
+brown and green, tin in crystal clumps, iron seams with rust running down, silver wires, gold in red-stained quartz, coal in flat beds, gems as rough
 clumps, a geode's crystal-lined hollow, a fallen star's impact node with cracks of metal, and veins for the
 fantasy metals. Drawn at pixel level on the 32-grid (scaled up for bigger styles) over a rough boulder."""
 import math
@@ -14,7 +14,7 @@ def mix(a, b, t):
 
 
 # Each rock's stone colour.
-BASE = {"rock_copper": "#6d6762", "rock_tin": "#6d6762", "rock_iron": "#6d6762", "rock_coal": "#55504b",
+BASE = {"rock_copper": "#6d6762", "rock_tin": "#6d6762", "rock_iron": "#6d6762", "rock_silver": "#6d6762", "rock_gold": "#6d6762", "rock_coal": "#55504b",
         "rock_deep_coal": "#5a554f", "rock_duskite": "#4f4a55", "rock_starsteel": "#3f4650", "rock_starsteel_vein": "#3f4650",
         "rock_geode": "#6a6470", "rock_fallen_star": "#2a2530"}
 
@@ -104,6 +104,31 @@ def node_iron(c):
         for d in range(px.rnd.randint(3, 7)):
             px.tint(x, 15 + d + x % 3, rust, .5 - d * .06)
 
+def node_silver(c):
+    px = rough_base(BASE["rock_silver"])(c)
+    bright, tarnish = hexc("#e4e8ee"), hexc("#2e3036")
+    for x, y, a in ((5, 16, -.1), (9, 24, -.3), (13, 11, .35)):
+        for i, (vx, vy) in enumerate(px.walk(x, y, a, 18, w=2, turn=.5)):
+            px.set(vx, vy, bright if i % 3 == 0 else tarnish)
+            if i % 4 == 2:                                 # fine wire branches
+                for k, (bx, by) in enumerate(px.walk(vx, vy, a + px.rnd.choice((-1.2, 1.2)), 3, turn=.3)):
+                    px.set(bx, by, bright if k == 2 else tarnish)
+
+
+def node_gold(c):
+    px = rough_base(BASE["rock_gold"])(c)
+    quartz, au, red = hexc("#d8d2c6"), hexc("#f0c848"), hexc("#8a3020")
+    for x, y, a in ((5, 14, .2), (7, 22, -.2)):
+        pts = px.walk(x, y, a, 22, w=2, turn=.3)
+        for vx, vy in pts:
+            for d in (1, 2, 3):
+                px.tint(vx, vy + d + 1, red, .5 - d * .12)
+            px.tint(vx, vy - 1, red, .3)
+        for i, (vx, vy) in enumerate(pts):
+            px.set(vx, vy, au if i % 5 == 1 else quartz)
+            if i % 9 == 4: px.set(vx, vy, shade(au, 1.4))
+
+
 def node_coal(rock):
     def draw(c):
         px = rough_base(BASE[rock])(c)
@@ -174,7 +199,8 @@ def node_star(c):
             d = math.hypot(x - cx, (y - cy) * 1.15)
             if d < 3.3: px.set(x, y, core if d < 1.3 else shade(star, 1.15) if d < 2.3 else star)
 
-ROCK_DRAW = {"rock_copper": node_copper, "rock_tin": node_tin, "rock_iron": node_iron,
+ROCK_DRAW = {"rock_copper": node_copper, "rock_tin": node_tin, "rock_iron": node_iron, "rock_silver": node_silver,
+             "rock_gold": node_gold,
              "rock_coal": node_coal("rock_coal"), "rock_deep_coal": node_coal("rock_deep_coal"),
              "rock_duskite": node_fantasy("rock_duskite", "#8a68c0"), "rock_starsteel": node_fantasy("rock_starsteel", "#7fe3e0"),
              "rock_starsteel_vein": node_fantasy("rock_starsteel_vein", "#7fe3e0"), "rock_geode": node_geode,

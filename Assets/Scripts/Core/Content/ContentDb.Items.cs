@@ -21,7 +21,8 @@ namespace Rovlem
             // Worth less than searching it.
             Item(c, "bird_nest", "Bird Nest", ItemCategory.Misc, 30).Contents = new List<Drop> {
                 new Drop("feather", 5, 10), new Drop("sapphire", 1, 1, 0.10), new Drop("gold_ring", 1, 1, 0.02),
-                new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05) };
+                new Drop("potato_seed", 1, 3, 0.25), new Drop("onion_seed", 1, 2, 0.15), new Drop("wheat_seed", 1, 2, 0.10), new Drop("pumpkin_seed", 1, 1, 0.05),
+                new Drop("mint_seed", 1, 2, 0.06), new Drop("sage_seed", 1, 1, 0.03), new Drop("apple_sapling", 1, 1, 0.005) };
             // Bark: what Inscription writes glyphs on. Birch Bark has its own tree; every other log tree sometimes drops
             // Basic Bark, which Crafting turns into Inscription Bark. Either writes the basic glyphs (Inscription Bark
             // makes more per action). Silverbark, from its own tree, binds glyphs into combination glyphs.
@@ -41,11 +42,15 @@ namespace Rovlem
             Item(c, "ore_tin", "Tin Ore", ItemCategory.Resource, 2);
             Item(c, "ore_iron", "Iron Ore", ItemCategory.Resource, 6);
             Item(c, "coal", "Coal", ItemCategory.Resource, 8);
+            Item(c, "ore_silver", "Silver Ore", ItemCategory.Resource, 8);
+            Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
             Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
+            Item(c, "bar_silver", "Silver Bar", ItemCategory.Bar, 22);
+            Item(c, "bar_gold", "Gold Bar", ItemCategory.Bar, 90);
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
@@ -135,6 +140,20 @@ namespace Rovlem
             new GemDef { Id = "diamond", N = "Diamond", Value = 700, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.75, Xp = 56, Chance = 0.06,
                 RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
 
+        /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
+        /// and a gold band (speed) and pendant (XP) per gem; Silver/Gold are the Crafting levels.</summary>
+        public static readonly JewelGem[] JewelGems = {
+            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching" } },
+            new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
+            new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming" } },
+            new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing" } },
+            new JewelGem { Gem = "diamond", Silver = 80, Gold = 90, Skills = new[] { "crafting", "inscription", "thieving" } } };
+
+        public sealed class JewelGem { public string Gem; public int Silver, Gold; public string[] Skills; }
+
+        /// <summary>The two jewellery metals: bonus per piece. Silver is the weaker, earlier one.</summary>
+        public const double SilverJewelBonus = 0.05, GoldJewelBonus = 0.10;
+
         /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
         /// leather (Ranged) and robes (Magic), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
         static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
@@ -220,10 +239,15 @@ namespace Rovlem
         {
             Tea("nettle_tea", "Nettle Tea", "weeds", 2, 1, 2.0, 8, 3, 30),
             Tea("berry_tea", "Berry Tea", "wild_berries", 1, 10, 2.2, 14, 8, 60),
+            Tea("mint_tea", "Mint Tea", "mint", 1, 20, 2.5, 22, 16, 100),
             Tea("mushroom_brew", "Mushroom Brew", "mushroom", 1, 30, 2.8, 30, 20, 140),
+            Tea("sage_tea", "Sage Tea", "sage", 1, 40, 3.0, 38, 28, 190),
             Tea("sunfruit_tea", "Sunfruit Tea", "sunfruit", 1, 50, 3.2, 45, 38, 250),
+            Tea("thyme_tea", "Thyme Tea", "thyme", 1, 60, 3.5, 55, 50, 320),
             Tea("glowcap_brew", "Glowcap Brew", "glowcap", 1, 70, 3.8, 65, 65, 400),
+            Tea("lavender_tea", "Lavender Tea", "lavender", 1, 78, 4.0, 75, 90, 500),
             Tea("starbloom_tonic", "Starbloom Tonic", "starbloom", 1, 85, 4.2, 85, 135, 600),
+            Tea("moonleaf_tonic", "Moonleaf Tonic", "moonleaf", 1, 92, 4.4, 92, 160, 800),
         };
     }
 }

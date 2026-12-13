@@ -223,7 +223,37 @@ namespace Rovlem.Save
                 // v13 -> v14: Farming's plots stop being one per crop and become a field of plots you plant crops in.
                 [13] = FarmField,
                 [14] = FarmerRank,
+                // v15 -> v16: Farming's field grows to three tiers of plots, each plot unlocked on its own; a farmhand's
+                // picking jobs become chores.
+                [15] = FarmTiers,
             };
+
+        /// <summary>v15 -> v16: the field's count of open plots becomes an "open" flag on each plot (the old five are the
+        /// vegetable beds, in the same order), and the farmhand's picking jobs become chores: an action, queue step,
+        /// foreman or daily task on one moves to its chore, and so do its mastery and node statistics.</summary>
+        static void FarmTiers(Dictionary<string, object> d)
+        {
+            var farm = Json.GetObject(d, "farm");
+            if (farm != null)
+            {
+                int open = Math.Max(1, Json.GetInt(farm, "open", 1));
+                var plots = Json.GetArray(farm, "plots");
+                if (plots == null) farm["plots"] = plots = new List<object>();
+                while (plots.Count < open) plots.Add(new Dictionary<string, object> { { "planted", false }, { "grown", 0.0 } });
+                for (int i = 0; i < plots.Count; i++)
+                {
+                    var e = plots[i] as Dictionary<string, object>;
+                    if (e != null) e["open"] = i < open;
+                }
+                farm.Remove("open");
+            }
+            var chores = new Dictionary<string, string>
+            {
+                { "pick_potatoes", "pull_weeds" }, { "pick_onions", "till_soil" }, { "pick_cabbages", "gather_water" },
+                { "reap_wheat", "plant_seeds" }, { "pick_pumpkins", "mend_fences" },
+            };
+            RenameNodes(d, "farming", id => { string to; return id != null && chores.TryGetValue(id, out to) ? to : null; });
+        }
 
         /// <summary>v14 -> v15: Farming's field needs the Farmer rank now (a Farmhand picks crops instead). A save that
         /// already worked its field (something planted, or a plot bought) keeps it: Farming starts at Farmer.</summary>
@@ -261,7 +291,7 @@ namespace Rovlem.Save
             if (old != null)
                 foreach (var kv in old)
                 {
-                    if (plots.Count < GameRules.FarmPlotCount)
+                    if (plots.Count < 5) // the field had five plots then
                     {
                         plots.Add(new Dictionary<string, object> { { "crop", kv.Key }, { "planted", true }, { "grown", Json.GetDouble(old, kv.Key) } });
                         continue;
@@ -282,7 +312,13 @@ namespace Rovlem.Save
         static void BlankStaves(Dictionary<string, object> d)
         {
             const string from = "craft_staff_";
-            Func<string, string> moved = id => id != null && id.StartsWith(from, StringComparison.Ordinal) ? "craft_blank_staff_" + id.Substring(from.Length) : null;
+            RenameNodes(d, "crafting", id => id != null && id.StartsWith(from, StringComparison.Ordinal) ? "craft_blank_staff_" + id.Substring(from.Length) : null);
+        }
+
+        /// <summary>Moves nodes of one skill to new ids (moved: the new id, or null to keep it): the action, queue steps,
+        /// foremen, daily tasks, mastery, material picks and node statistics.</summary>
+        static void RenameNodes(Dictionary<string, object> d, string skillId, Func<string, string> moved)
+        {
             Action<Dictionary<string, object>, string> move = (e, key) =>
             {
                 var to = e != null ? moved(Json.GetString(e, key)) : null;
@@ -297,8 +333,8 @@ namespace Rovlem.Save
             var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
             if (tasks != null) foreach (var o in tasks) move(o as Dictionary<string, object>, "target");
             var skills = Json.GetObject(d, "skills");
-            var crafting = skills != null ? Json.GetObject(skills, "crafting") : null;
-            var mastery = crafting != null ? Json.GetObject(crafting, "mastery") : null;
+            var skill = skills != null ? Json.GetObject(skills, skillId) : null;
+            var mastery = skill != null ? Json.GetObject(skill, "mastery") : null;
             if (mastery != null)
                 foreach (var node in new List<string>(mastery.Keys))
                 {

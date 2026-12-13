@@ -159,6 +159,22 @@ def icon_wiki():
     return draw
 
 
+def icon_magnifier():
+    """Magnifier tool (phones): a big gold-rimmed lens with a plus, on a wooden handle."""
+    glass, rim = hexc("#9fd0e8"), hexc("#d9ad55")
+
+    def draw(c):
+        c.line([(0.62, 0.62), (0.90, 0.90)], shade(hexc("#7a5130"), 0.7), 0.16)  # handle
+        c.line([(0.62, 0.62), (0.88, 0.88)], hexc("#7a5130"), 0.10)
+        c.circle(0.42, 0.42, 0.34, shade(rim, 0.7))
+        c.circle(0.42, 0.42, 0.30, rim)
+        c.circle(0.42, 0.42, 0.23, glass)
+        c.circle(0.34, 0.33, 0.06, shade(glass, 1.5))  # glint
+        c.line([(0.30, 0.44), (0.54, 0.44)], hexc("#34507a"), 0.07)  # plus
+        c.line([(0.42, 0.32), (0.42, 0.56)], hexc("#34507a"), 0.07)
+    return draw
+
+
 def icon_palette():
     """Painter's palette with paint blobs and a brush (Appearance menu)."""
     wood = hexc("#b0824e")

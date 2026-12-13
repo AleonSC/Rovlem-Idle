@@ -121,11 +121,11 @@ namespace Rovlem
             var skill = c.Skill(skillId);
             string prev = null;
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Lvl = 1, Cost = 250L, Bars = 10 },
-                new { M = "iron", N = "Iron", Lvl = 10, Cost = 2500L, Bars = 30 },
-                new { M = "steel", N = "Steel", Lvl = 30, Cost = 15000L, Bars = 75 },
-                new { M = "duskite", N = "Duskite", Lvl = 50, Cost = 120000L, Bars = 150 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 70, Cost = 750000L, Bars = 300 } })
+                new { M = "bronze", N = "Bronze", Lvl = 10, Cost = 250L, Bars = 10 },
+                new { M = "iron", N = "Iron", Lvl = 20, Cost = 2500L, Bars = 30 },
+                new { M = "steel", N = "Steel", Lvl = 40, Cost = 15000L, Bars = 75 },
+                new { M = "duskite", N = "Duskite", Lvl = 60, Cost = 120000L, Bars = 150 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Cost = 750000L, Bars = 300 } })
             {
                 var id = skillId + "_tool_" + t.M;
                 var tu = c.AddUpgrade(new UpgradeDef
@@ -282,9 +282,9 @@ namespace Rovlem
                 "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
             Career(c, c.Skill("fletching"), "fletchers_bench", "String simple bows and fletch plain arrows at the bowyer's.",
                 "Work at your own bench: the finer bows, steel heads and better.", "Hire fletchers to fill your quivers.");
-            Career(c, c.Skill("farming"), "wheelbarrow", "Pick crops as a farmhand in other people's fields.",
-                "Work a field of your own, with a barrow to haul the harvest: choose the seeds, plant and harvest your plots.",
-                "Run your own farm: open the last plots and hire farmhands to harvest them for you.",
+            Career(c, c.Skill("farming"), "wheelbarrow", "Do chores on other people's farms and grow vegetables in beds of your own.",
+                "Farm in earnest, with a barrow to haul the harvest: herb planters for the teas.",
+                "Run your own farm: plant fruit trees, and hire farmhands to harvest the plots for you.",
                 null, new[] { "Farmhand", "Farmer", "Farm Owner" });
         }
 

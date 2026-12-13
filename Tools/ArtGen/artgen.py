@@ -21,8 +21,8 @@ import sys
 
 from art.core import ART, Canvas, OUT, OUTLINE, STYLES, Style, hexc, render, shade  # noqa: F401 (used by anim.py)
 from art.cartography import TERRAINS as SURVEYS  # noqa: F401 (used by anim.py)
-from art.crafting import GEMS, TOTEM_TIERS, totem_id  # noqa: F401 (used by anim.py)
-from art.farming import FARM_PLOTS, plot_crop, plot_untilled  # noqa: F401 (used by anim.py)
+from art.crafting import GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, totem_id  # noqa: F401 (used by anim.py)
+from art.farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, orchard_untilled, planter_crop, planter_untilled, plot_crop, plot_untilled, tree_crop, tree_head  # noqa: F401 (used by anim.py)
 from art.foraging import TEAS  # noqa: F401 (used by anim.py)
 from art.inscription import GLYPHS  # noqa: F401 (used by anim.py)
 from art.ranged_magic import ARROWS  # noqa: F401 (used by anim.py)

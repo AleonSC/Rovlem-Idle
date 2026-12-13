@@ -24,6 +24,7 @@ namespace Rovlem.Unity.UI
         VisualElement app;
         ProfileScreen profileScreen;
         GameScreen gameScreen;
+        Magnifier magnifier;
         Skin skin;
         CosmeticFx fx;
         CursorSkin cursor;
@@ -65,6 +66,7 @@ namespace Rovlem.Unity.UI
             fx = new CosmeticFx(app);
             HoverCard.Install(app); // inside .app so the colour theme reaches it
             cursor = new CursorSkin(root, app);
+            magnifier = new Magnifier(panelSettings, transform, sheet);
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
@@ -140,6 +142,7 @@ namespace Rovlem.Unity.UI
             try { if (current != null) current.Refresh(); } catch (Exception e) { Report(e); }
             try { transitions.Tick(); } catch (Exception e) { Report(e); }
             try { HoverCard.Tick(); } catch (Exception e) { Report(e); }
+            try { magnifier.Tick(); } catch (Exception e) { Report(e); } // after the orientation switch, which it follows
         }
 
         /// <summary>

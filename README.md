@@ -28,7 +28,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
 | `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Rovlem.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs) and `LootFlight` (rare finds fly to the Bank or Pets entry). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Rovlem.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `KeyedRows`, `Stamp`, `Theme` colours, `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen`, `Transitions` (launch splash, keep doors + offline report on entering a profile), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel`, `WikiPanel`, `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` food and gear pickers, `DailyWindow`, `GraphsWindow`) and popups (`MasteryTree`, `SkillTree`, `ReaperUi`). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `FoodBox`, `LootTable`, `RankBar`, `ForemanBar`). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`. `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (phones: a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet, or a top-bar icon in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs) and `AudioManager` sit next to `GameRunner`. |
 | `Assets/Resources/UI/` | `Rovlem.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `RovlemTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
@@ -237,29 +237,35 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
   (`Game/UI/Scenes`): a click picks a tile (and aims its node there), a second click surveys it; under the map only the
   picked tile's node card shows (`SkillPanel`); an Auto explore button toggles the setting. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
-- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks. **Farmhand** (1-39):
-  pick crops in other people's fields, plain timed nodes (Pick Potatoes 1, Pick Onions 8, Pick Cabbages 15, Reap Wheat
-  25, Pick Pumpkins 33; 5% chance of the crop's seed). **Farmer** (40, claims the Wheelbarrow): a **field of 5 plots**
-  (`State.FarmPlots`, `GameRules.FarmPlotCount`, saved as "farm"); a Farmer works the first three, a **Farm Owner**
-  (60, guild fee) all five and hires farmhands (`GameRules.FarmPlotRanks`, `Game.PlotRankLock`). Plot 1 is open; the
-  rest unlock in order for a Farming level and coins (`Game.UnlockPlot`; `GameRules.FarmPlotLevels` 40/40/50/60/70,
-  `FarmPlotCosts` 0/2K/10K/40K/120K). The skill's plot nodes (Rank 1, the "Your field" group) are **crops** (`NodeDef.Plot`): you choose which seed to plant in an empty plot (`Game.Plant(plot, crop)`), which
-  needs the crop's Farming level and uses one of its seed (`NodeDef.Seed`, e.g. Potato Seed). **Seeds are loot**:
-  monster drops (Chicken potato … Frost Giant starwheat), pickpocket targets (Farmer potato/onion/cabbage … Archmage,
-  Royal Treasurer starwheat) and bird nests (low-tier seeds). A planted plot grows on its own, whatever you're doing
-  and offline, over the crop's grow time (`ActionSeconds`: mastery, tools and know-how shorten it, workers don't). A
-  ripe plot waits until you harvest it (`Game.Harvest(plot)`, instant: the crop, XP and mastery of one action, and the
-  pet/wish-orb rolls for the whole grow time), then is left empty; it remembers its crop for **Plant all**
-  (`Game.PlantAll`) and a quick click (`Game.SuggestedCrop`: its last crop, else the best one you can plant). Crops:
-  Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (35), Moonmelon (50, eaten raw), Emberpepper (65),
-  Starwheat (85). They feed Cooking (`FarmDishes`: Baked Potato, Vegetable Soup, Pumpkin Pie, Ember Stew, Starbread,
-  each between the fish on the heal ladder). UI: `FarmField` (a card per plot with a seed picker, Harvest, Unlock)
-  above the crop cards (mastery, seeds, "+ Plant" into the first empty plot). The skill's workers are **farmhands**:
-  the first works the last open plot, the next the one before; they replant its crop when a seed turns up and harvest
-  it as soon as it ripens. No foreman, overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when
-  planted) count from Farming's gear set even while you wear another. Pet: Clover the Rabbit; tools: hoes; career
-  workplace: the Wheelbarrow. Saves before v14 (one plot per crop) fill the field with what was growing; a v14 save
-  that had worked its field starts at Farmer (v15).
+- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
+  of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
+  `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm
+  chores" group (Pulling Weeds 1: weeds; Tilling Soil 5, Gathering Water 12, Planting Seeds 20, Mending Fences 30: a coin
+  wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). **Farmer** (40, claims the Wheelbarrow): **herb planters**
+  (tier 1). **Farm Owner** (60, guild fee): **fruit trees** (tier 2) and hired farmhands (`Game.PlotRankLock`). The first
+  bed is open; the rest unlock in order within their tier for a Farming level and coins (`Game.UnlockPlot`;
+  `GameRules.FarmPlotLevels`/`FarmPlotCosts`; the first plot of the herb and tree tiers is free). The skill's plot nodes
+  are **crops** (`NodeDef.Plot`), each growing only in its tier's plots (`NodeDef.PlotTier`; its Rank is at least the
+  tier; groups Vegetables / Herbs / Fruit trees, `ContentDb.FarmTierGroups`): you choose which seed to plant in an empty
+  plot (`Game.Plant(plot, crop)`), which needs the crop's Farming level (and rank) and uses one of its seed
+  (`NodeDef.Seed`). **Seeds are loot**: monster drops, pickpocket targets, bird nests and chores; tree **saplings** are
+  rare drops from Wyvern up. A planted plot grows on its own, whatever you're doing and offline, over the crop's grow
+  time (`ActionSeconds`: mastery, tools and know-how shorten it, workers don't). A ripe plot waits until you harvest it
+  (`Game.Harvest(plot)`, instant: the crop, XP and mastery of one action, and the pet/wish-orb rolls for the whole grow
+  time), then is left empty; it remembers its crop for **Plant all** (`Game.PlantAll`) and a quick click
+  (`Game.SuggestedCrop`). A **tree** (`NodeDef.Perennial`) grows again after each harvest with no new sapling, until
+  uprooted (`Game.Uproot`). Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
+  eaten raw), Emberpepper (65), Starwheat (85): they feed Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
+  (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
+  (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot
+  cards, each with a seed picker for its tier, Harvest, Uproot, Unlock) above the chore and crop cards (vegetables have no
+  card: they are planted from the beds) (mastery, seeds, "+ Plant"
+  into the first empty plot of its tier). The skill's workers are **farmhands**: the first works the last open plot,
+  the next the one before; they replant its crop when a seed turns up and harvest it as soon as it ripens. No foreman,
+  overtime or dailies. Outfit and Farmer's Gloves (a plot starts 25% grown when planted) count from Farming's gear set
+  even while you wear another. Pet: Clover the Rabbit; tools: hoes; career workplace: the Wheelbarrow. Saves before v14
+  (one plot per crop) fill the field with what was growing; a v14 save that had worked its field starts at Farmer
+  (v15); v15 saves keep their open beds, and the old picking jobs (Pick Potatoes …) move to the chores (v16).
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at mastery 1 goes from 30% (Flax Patch)
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's mastery to 0 at mastery 50
@@ -470,8 +476,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   cards open on a long press and the click that follows is dropped (`HoverCard`), so reading a hint never acts. Phones are locked to portrait unless Settings → Display → "Lock to portrait"
   is off (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
-  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics (general,
-  skills table, combat, items).
+  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
+  a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
+  achievements), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
+  Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows
   everything about the entry. For items: category, sell price, owned, total obtained, where to get it (node, level,
   quantity, chance, time; monster drops), what uses it (recipes, food, selling). For nodes: level, base and your
@@ -513,7 +521,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Smithing: hammer on an anvil by the furnace, sparks fly. Cooking: pan over a campfire, flare and steam.
     Thieving: a hand reaches for the purse on a town street; when caught the NPC shouts "!" and the thief is stunned.
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
-    Farming: a Farmhand gets the work scene (picking a ripe bed); from Farmer on, `FarmScene.cs` takes its place: every open plot in a row on farmland, growing through its
+    Farming: while you do a chore, the work scene; otherwise `FarmScene.cs` takes its place: the open plots of one tier (the one you last harvested in, else your best) in a row on farmland, growing through its
     `_grow` frames and swaying ripe; an empty plot is its `_untilled` clip (dry, weedy soil) with a green "+" badge
     when a click would plant it; a harvest walks you over to swing the hoe, and farmhands stand at their own plots.
     Sailing: a Deckhand hauls the rigging aboard someone else's ship; a Skipper sits at the tiller of their own skiff on

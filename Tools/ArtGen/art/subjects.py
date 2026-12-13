@@ -4,11 +4,11 @@ from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, f
 from .rocks import ROCK_DRAW
 from .icons import icon_anvil, icon_axe, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
-from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
+from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wyvern
 from .late_monsters import drakefang, elder_drake, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
-from .crafting import AMULET_GEM, GEMS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
+from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_regen, talent_speed, talent_xp, tool_whittler
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds
@@ -18,7 +18,7 @@ from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_bo
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .outfits import OUTFITS, outfit, skill_gloves
-from .farming import FARM_PLOTS, SEEDS, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
 
 SUBJECTS = {
@@ -45,6 +45,10 @@ SUBJECTS = {
     "bar_bronze": ("Items", bar("#c98a3d")),
     "bar_iron": ("Items", bar("#9aa0a8")),
     "bar_steel": ("Items", bar("#7f97b4")),
+    "ore_silver": ("Items", ore("#6d6762", "#d4dae2")),
+    "ore_gold": ("Items", ore("#6d6762", "#f0c848")),
+    "bar_silver": ("Items", bar("#c4ccd6")),
+    "bar_gold": ("Items", bar("#d9a830")),
     "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
     "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
     "bar_duskite": ("Items", bar("#6e52a0")),
@@ -94,6 +98,7 @@ SUBJECTS = {
     "graphs": ("Skills", icon_graphs()),
     "food": ("Skills", icon_food()),
     "gear": ("Skills", icon_armour()),
+    "magnifier": ("Skills", icon_magnifier()),
     "bread": ("Items", bread()),
     **{g: ("Items", gem(col)) for g, col in GEMS.items()},
     "gold_ring": ("Items", ring()),
@@ -226,6 +231,8 @@ SUBJECTS = {
     **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
     **{"%s_amulet" % m: ("Items", amulet(METALS[m], GEMS[AMULET_GEM[m]])) for m in METALS},
     **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
+    **{"%s_%s_band" % (m, g): ("Items", gem_ring(GEMS[g], col)) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
+    **{"%s_%s_pendant" % (m, g): ("Items", amulet(col, GEMS[g])) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
@@ -271,6 +278,11 @@ SUBJECTS = {
     "sunfruit_tea": ("Items", tea("#f0a030", garnish="#3f7a3a")),
     "glowcap_brew": ("Items", tea("#4fc8d0", vessel="mug", body="#3a5aa8", glow="#7fe3e0")),
     "starbloom_tonic": ("Items", tea("#c8c0ff", vessel="vial", body="#d8e8f0", glow="#fff0c4")),
+    "mint_tea": ("Items", tea("#8ad07a", garnish="#5fc06a")),
+    "sage_tea": ("Items", tea("#a8b07a", vessel="mug", body="#b8805a", garnish="#8aa88a")),
+    "thyme_tea": ("Items", tea("#c0a050", garnish="#6a9a4a")),
+    "lavender_tea": ("Items", tea("#b89ae0", body="#f0ecf8", garnish="#9a6ad8")),
+    "moonleaf_tonic": ("Items", tea("#c8e0ff", vessel="vial", body="#e0ecf8", glow="#eef6ff")),
     "sunfruit_bush": ("Nodes", bush("#f0a030", leaf="#3f7a3a")),
     "cliffside_nests": ("Nodes", cliff_nests()),
     "glowcap_hollow": ("Nodes", mushroom_ring(cap="#3a5aa8", moss="#2f4a3a", glow="#7fe3e0")),
@@ -350,9 +362,16 @@ SUBJECTS = {
     "starbread": ("Items", starbread()),
     "wheelbarrow": ("Items", wheelbarrow()),
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
-    # a farmhand's picking jobs: the ripe bed of the plot they pick from
-    **{n: ("Nodes", plot_crop(FARM_PLOTS[p], 3)) for n, p in {"pick_potatoes": "potato_patch", "pick_onions": "onion_patch",
-       "pick_cabbages": "cabbage_patch", "reap_wheat": "wheat_field", "pick_pumpkins": "pumpkin_patch"}.items()},
+    # a farmhand's chores
+    **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
+    # herb planters: the herbs, their seeds (a pouch with the herb on it), the planter ripe
+    **{h: ("Items", herb_item(h)) for h in HERBS},
+    **{h + "_seed": ("Items", seed_pouch(herb_item(h), HERBS[h][3])) for h in HERBS},
+    **{h + "_planter": ("Nodes", planter_crop(herb_head(h), 3)) for h in HERBS},
+    # fruit trees: the fruit, the sapling, the tree in fruit
+    **{f: ("Items", fruit(col, shape)) for f, (col, shape) in FRUITS.items()},
+    **{FRUIT_TREES[t][0] + "_sapling": ("Items", sapling(FRUIT_TREES[t][1])) for t in FRUIT_TREES},
+    **{t: ("Nodes", tree_crop(tree_head(leaf, col, shape), 3)) for t, (_, leaf, col, shape) in FRUIT_TREES.items()},
     "farming": ("Skills", icon_watering_can()),
     "pet_farming": ("Pets", pet_rabbit()),
     **{"farming_tool_%s" % m: ("Upgrades", tool_hoe(METALS[m])) for m in METALS},

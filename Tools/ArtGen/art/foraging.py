@@ -159,7 +159,8 @@ def tea(liquid, vessel="cup", body="#e8e0d0", garnish=None, glow=None):
 
 
 # Tea items (ContentDb.Teas): brewed by Cooking as brew_<id>.
-TEAS = ["nettle_tea", "berry_tea", "mushroom_brew", "sunfruit_tea", "glowcap_brew", "starbloom_tonic"]
+TEAS = ["nettle_tea", "berry_tea", "mint_tea", "mushroom_brew", "sage_tea", "sunfruit_tea", "thyme_tea", "glowcap_brew",
+        "lavender_tea", "starbloom_tonic", "moonleaf_tonic"]
 
 
 def cliff_nests():

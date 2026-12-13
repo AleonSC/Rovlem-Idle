@@ -19,7 +19,7 @@ namespace Rovlem.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 15;
+        public const int CurrentVersion = 16;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -211,11 +211,11 @@ namespace Rovlem.Save
             var plots = new List<object>();
             foreach (var p in s.FarmPlots)
             {
-                var e = new Dictionary<string, object> { { "planted", p.Planted }, { "grown", Math.Max(0, p.Grown) } };
+                var e = new Dictionary<string, object> { { "open", p.Open }, { "planted", p.Planted }, { "grown", Math.Max(0, p.Grown) } };
                 if (p.CropId != null) e["crop"] = p.CropId;
                 plots.Add(e);
             }
-            d["farm"] = new Dictionary<string, object> { { "open", (long)s.FarmPlotsOpen }, { "plots", plots } };
+            d["farm"] = new Dictionary<string, object> { { "plots", plots } };
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
             foreach (var kv in s.Foremen)
@@ -582,7 +582,6 @@ namespace Rovlem.Save
             var farm = Json.GetObject(d, "farm");
             if (farm != null)
             {
-                s.FarmPlotsOpen = Math.Max(1, Math.Min(GameRules.FarmPlotCount, Json.GetInt(farm, "open", 1)));
                 var fp = Json.GetArray(farm, "plots");
                 for (int i = 0; fp != null && i < fp.Count && i < s.FarmPlots.Length; i++)
                 {
@@ -593,6 +592,7 @@ namespace Rovlem.Save
                     p.CropId = Json.GetString(e, "crop");
                     p.Planted = p.CropId != null && Json.GetBool(e, "planted");
                     p.Grown = grown >= 0 && !double.IsNaN(grown) && !double.IsInfinity(grown) ? grown : 0;
+                    p.Open = i == 0 || Json.GetBool(e, "open");
                 }
             }
             var ex = Json.GetObject(d, "exchange");

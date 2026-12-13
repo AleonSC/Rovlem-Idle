@@ -82,8 +82,14 @@ GEMS = {"amethyst": "#9a5fd0", "sapphire": "#3f6fd0", "emerald": "#3fae6a", "rub
 AMULET_GEM = {"bronze": "amethyst", "iron": "amethyst", "steel": "sapphire", "duskite": "emerald", "starsteel": "ruby"}
 
 
-def gem_ring(color="#3f6fd0"):
-    gold, g = hexc("#e2b23f"), hexc(color)
+# Jewellery metals (ContentDb: bar_silver, bar_gold): the band or chain colour of skilling jewellery.
+JEWEL_METALS = {"silver": "#d4dae2", "gold": "#e2b23f"}
+# Skilling jewellery (ContentDb.JewelGems): <metal>_<gem>_band (ring) and _pendant (amulet).
+JEWEL_GEMS = ["amethyst", "sapphire", "emerald", "ruby", "diamond"]
+
+
+def gem_ring(color="#3f6fd0", metal="#e2b23f"):
+    gold, g = hexc(metal), hexc(color)
 
     def draw(c):
         c.ellipse(0.16, 0.36, 0.84, 0.92, shade(gold, 0.65))

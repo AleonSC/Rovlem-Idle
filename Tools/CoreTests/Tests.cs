@@ -140,6 +140,7 @@ static partial class Tests
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
         Run("Skill gloves: level 99 shop, gloves slot of their set, a perk each", SkillGlovesRules);
+        Run("Skilling jewellery: every trade covered, speed and XP, any gear set", SkillingJewellery);
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
@@ -209,7 +210,7 @@ static partial class Tests
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
-        Run("Farming: five plots; choose a crop your level allows, plant its seed, harvest by hand; unlock plots", FarmPlotsGrow);
+        Run("Farming: a tier of plots per rank; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
         Run("Farming: old saves fill the field, farmhands replant, seeds are loot", FarmSeeds);

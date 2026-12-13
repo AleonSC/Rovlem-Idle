@@ -6,10 +6,11 @@ using Rovlem.Util;
 namespace Rovlem.Unity.UI
 {
     /// <summary>
-    /// Farming's field at the top of its skill panel (Game.Farm.cs): Harvest all / Plant all, then one card per plot.
-    /// An empty plot lists every crop's seed to choose from (count in the bank; a level badge on the ones your
-    /// Farming level doesn't allow yet); a click plants it. A growing plot shows its crop, a bar and the time left,
-    /// and Harvest once ripe. A locked plot shows the level and coins it needs and Unlock.
+    /// Farming's field at the top of its skill panel (Game.Farm.cs): Harvest all / Plant all, then a section per tier
+    /// of plots (vegetable beds, herb planters, fruit trees: one per rank) with one card per plot. An empty plot lists
+    /// the seeds of its tier's crops to choose from (count in the bank; a level badge on the ones your Farming level
+    /// doesn't allow yet); a click plants it. A growing plot shows its crop, a bar and the time left, and Harvest once
+    /// ripe; a tree can be uprooted. A locked plot shows the rank, level and coins it needs and Unlock.
     /// </summary>
     public sealed class FarmField
     {
@@ -18,44 +19,128 @@ namespace Rovlem.Unity.UI
         readonly SkillDef skill;
         readonly Toasts toasts;
         readonly List<PlotCard> cards = new List<PlotCard>();
+        readonly List<TierTab> tabs = new List<TierTab>();
+        readonly VisualElement[] rows = new VisualElement[GameRules.FarmTiers];
         readonly Button harvestAll, plantAll;
+        readonly Label summary;
+        int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
 
         public FarmField(Game game, SkillDef skill, Toasts toasts)
         {
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
-            Root = Ui.Div("farm-field");
-            var bar = Ui.Div("row", "farm-field-bar");
-            bar.Add(Ui.Text("Your field", "node-group-title"));
+            // Folds like a node group (saved): the head stays, the tabs and plots hide.
+            Root = Ui.Div("node-group", "farm-field");
+            var head = Ui.Div("row", "node-group-head", "farm-field-bar");
+            head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
+            head.Add(Ui.Text("Your field", "node-group-title"));
+            summary = Ui.Text("", "node-group-info", "farm-field-summary");
+            head.Add(summary);
             harvestAll = Ui.Btn("Harvest all", () => game.HarvestAll(), "btn-small");
             plantAll = Ui.Btn("Plant all", () => game.PlantAll(), "btn-small");
             HoverCard.Hint(plantAll, "Replant each empty plot with the crop it last grew (one seed each)");
-            bar.Add(harvestAll);
-            bar.Add(plantAll);
-            Root.Add(bar);
-            var grid = Ui.Div("card-grid", "farm-plots");
-            for (int i = 0; i < game.PlotCount; i++)
+            foreach (var b in new[] { harvestAll, plantAll })
             {
-                var c = new PlotCard(this, i);
-                cards.Add(c);
-                grid.Add(c.Root);
+                b.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // not the fold
+                head.Add(b);
             }
-            Root.Add(grid);
+            Root.Add(head);
+            Ui.Fold(Root, head, "fold." + skill.Id + "/field", true);
+
+            var body = Ui.Div("node-group-grid", "farm-field-body");
+            var tabRow = Ui.Div("row", "farm-tabs");
+            for (int tier = 0; tier < GameRules.FarmTiers; tier++)
+            {
+                var t = new TierTab(this, tier);
+                tabs.Add(t);
+                tabRow.Add(t.Root);
+            }
+            body.Add(tabRow);
+            // One row of the picked tier's plots, scrolling sideways when it doesn't fit.
+            for (int tier = 0; tier < GameRules.FarmTiers; tier++)
+            {
+                var row = new Carousel("farm-plots");
+                row.SetHorizontal(true);
+                for (int i = tier * GameRules.FarmPlotsPerTier; i < (tier + 1) * GameRules.FarmPlotsPerTier && i < game.PlotCount; i++)
+                {
+                    var c = new PlotCard(this, i);
+                    cards.Add(c);
+                    row.Add(c.Root);
+                }
+                rows[tier] = row;
+                body.Add(row);
+            }
+            Root.Add(body);
         }
+
+        void Select(int tier)
+        {
+            shown = tier;
+            for (int t = 0; t < rows.Length; t++) Ui.Show(rows[t], t == tier);
+            foreach (var t in tabs) t.Root.EnableInClassList("selected", t.Tier == tier);
+        }
+
+        /// <summary>A tab over the plots: the tier's name and how it's doing (ripe, open, or the rank it needs).</summary>
+        sealed class TierTab
+        {
+            public readonly Button Root;
+            public readonly int Tier;
+            readonly FarmField field;
+            readonly Label info;
+
+            public TierTab(FarmField field, int tier)
+            {
+                this.field = field;
+                Tier = tier;
+                Root = Ui.Btn("", () => field.Select(tier), "tab", "farm-tab");
+                Root.Add(Ui.Text(TierNames[tier], "farm-tab-title"));
+                info = Ui.Text("", "farm-tab-info");
+                Root.Add(info);
+            }
+
+            public void Refresh()
+            {
+                var game = field.game;
+                int first = Tier * GameRules.FarmPlotsPerTier, open = 0, ripe = 0;
+                for (int i = first; i < first + GameRules.FarmPlotsPerTier; i++)
+                {
+                    if (game.PlotUnlocked(i)) open++;
+                    if (game.PlotRipe(i) && game.FarmhandAt(i) < 0) ripe++;
+                }
+                var rankLock = game.PlotRankLock(first);
+                Root.EnableInClassList("locked", rankLock != null);
+                Root.EnableInClassList("ripe", ripe > 0);
+                Ui.SetText(info, rankLock != null ? field.skill.Ranks[Tier].Name + " rank"
+                    : ripe > 0 ? ripe + " ripe" : open + " / " + GameRules.FarmPlotsPerTier + " open");
+            }
+        }
+
+        /// <summary>Tab titles, by tier (GameRules.FarmPlotTier).</summary>
+        static readonly string[] TierNames = { "Vegetable beds", "Herb planters", "Fruit trees" };
 
         public void Refresh()
         {
             bool ripe = false, replant = false;
+            int ripeCount = 0;
             for (int i = 0; i < game.PlotCount; i++)
             {
-                if (game.PlotRipe(i)) ripe = true;
+                if (game.PlotRipe(i) && game.FarmhandAt(i) < 0) { ripe = true; ripeCount++; }
                 var last = game.PlotCrop(i);
                 if (game.PlotEmpty(i) && last != null && game.CanPlant(i, last.Id) == null) replant = true;
             }
             harvestAll.SetEnabled(ripe);
             plantAll.SetEnabled(replant);
-            foreach (var c in cards) c.Refresh();
+            // Folded, the head still says what's waiting.
+            Ui.SetText(summary, ripeCount > 0 ? ripeCount + " ripe" : game.PlotsOpen + " plots");
+            if (shown < 0)
+            {
+                int best = 0;
+                for (int i = 0; i < game.PlotCount; i++) if (game.PlotUnlocked(i)) best = GameRules.FarmPlotTier(i);
+                Select(best);
+            }
+            foreach (var t in tabs) t.Refresh();
+            foreach (var c in cards) if (GameRules.FarmPlotTier(c.Index) == shown) c.Refresh();
         }
 
         /// <summary>"Chicken, Farmer, Bird Nest": the first few things that drop a crop's seed.</summary>
@@ -75,10 +160,11 @@ namespace Rovlem.Unity.UI
             public readonly VisualElement Root;
             readonly FarmField field;
             readonly int index;
+            public int Index { get { return index; } }
             readonly Label cropName, status, lockInfo;
             readonly AnimSprite sprite;
             readonly Bar bar;
-            readonly Button harvest, unlock;
+            readonly Button harvest, unlock, uproot;
             readonly VisualElement picker, locked;
             readonly List<SeedChip> chips = new List<SeedChip>();
             long stamp;
@@ -117,6 +203,11 @@ namespace Rovlem.Unity.UI
                 harvest = Ui.Btn("Harvest", null, "plot-action");
                 harvest.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
                 Root.Add(harvest);
+                // A tree stays after a harvest: dig it up to plant a better one.
+                uproot = Ui.Btn("Uproot", null, "btn-small", "plot-uproot");
+                uproot.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); string why; field.game.Uproot(index, out why); field.Show(why); });
+                HoverCard.Hint(uproot, "Dig up this tree (its sapling is lost) to plant another");
+                Root.Add(uproot);
 
                 // Empty: a chip per crop: [seed icon] (count), a level badge while your level is too low.
                 picker = Ui.Div("plot-picker");
@@ -124,6 +215,7 @@ namespace Rovlem.Unity.UI
                 var chipRow = Ui.Div("row", "plot-seeds");
                 foreach (var n in field.skill.Nodes)
                 {
+                    if (!n.Plot || n.PlotTier != GameRules.FarmPlotTier(index)) continue; // this tier's crops only
                     var crop = n;
                     var chip = new SeedChip { Crop = crop, Root = Ui.Div("plot-seed") };
                     chip.Root.Add(ItemIcon.Make(game.Content.Item(crop.Seed), crop.Seed, "icon-small"));
@@ -165,14 +257,15 @@ namespace Rovlem.Unity.UI
                 {
                     var crop = game.SuggestedCrop(index);
                     if (crop != null) game.Plant(index, crop.Id, out why);
-                    else why = "No seed you can plant yet: monsters, pickpockets and bird nests drop them";
+                    else why = "No seed you can plant here yet: monsters, pickpockets, bird nests and chores drop them";
                 }
                 field.Show(why);
             }
 
+            /// <summary>The crop's clip ("potato_patch_grow"); an empty plot shows its tier's first crop's untilled look.</summary>
             Clip CropClip(NodeDef crop, string clip)
             {
-                return Clip.Load((crop ?? field.skill.Nodes[0]).Id + "_" + clip);
+                return Clip.Load((crop ?? (chips.Count > 0 ? chips[0].Crop : field.skill.Nodes[0])).Id + "_" + clip);
             }
 
             public void Refresh()
@@ -185,7 +278,7 @@ namespace Rovlem.Unity.UI
                 bar.Set(game.PlotProgress01(index));
                 long secs = planted && !ripe ? (long)Math.Ceiling(game.PlotSecondsLeft(index)) : -1;
                 var s = new Stamp().Add(open ? 1 : 0).Add(planted ? 1 : 0).Add(ripe ? 1 : 0).Add(hand ? 1 : 0).Add(crop != null ? crop.Id : "")
-                    .Add(secs).Add(level).Add(game.State.FarmPlotsOpen).Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.FarmPlotCosts[index] ? 1 : 0);
+                    .Add(secs).Add(level).Add(game.PlotsOpen).Add(game.Rank(field.skill.Id)).Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.FarmPlotCosts[index] ? 1 : 0);
                 if (open && !planted) foreach (var c in chips) s = s.Add(game.State.Bank.Count(c.Crop.Seed));
                 if (!s.Changed(ref stamp)) return;
 
@@ -196,6 +289,7 @@ namespace Rovlem.Unity.UI
                 Root.EnableInClassList("foreman", hand);
                 Ui.Show(bar, planted);
                 Ui.Show(harvest, ripe && !hand);
+                Ui.Show(uproot, planted && !hand && crop.Perennial);
                 Ui.Show(picker, empty);
                 Ui.Show(locked, !open);
                 Ui.SetText(cropName, planted ? crop.Name : !open ? "Locked" : hand ? "Farmhand's" : "Empty");
@@ -223,9 +317,10 @@ namespace Rovlem.Unity.UI
                 {
                     int need = GameRules.FarmPlotLevels[index];
                     long cost = GameRules.FarmPlotCosts[index];
-                    bool next = index == game.State.FarmPlotsOpen;
-                    Ui.SetText(lockInfo, (next ? "" : "Unlock the plot before first\n") + "Needs " + field.skill.Name + " level " + need
-                        + "\nCosts " + Format.Whole(cost) + " coins");
+                    bool next = index % GameRules.FarmPlotsPerTier == 0 || game.PlotUnlocked(index - 1);
+                    var rankLock = game.PlotRankLock(index);
+                    Ui.SetText(lockInfo, (rankLock != null ? rankLock + "\n" : next ? "" : "Unlock the plot before first\n") + "Needs " + field.skill.Name + " level " + need
+                        + "\n" + (cost > 0 ? "Costs " + Format.Whole(cost) + " coins" : "Free"));
                     unlock.SetEnabled(game.CanUnlockPlot(index) == null);
                     lockInfo.EnableInClassList("short", game.CanUnlockPlot(index) != null);
                 }

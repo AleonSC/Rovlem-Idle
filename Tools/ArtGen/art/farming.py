@@ -473,3 +473,371 @@ def wish_orb(stars, glass="#d22a1a", pip="#ffc21a", glint="#fff4b0"):
             c.rect(px, py, px + u, py + u, glint)
         c.ellipse(0.28, 0.24, 0.40, 0.32, hexc("#fff6d8"))
     return draw
+
+
+# ---------------- Herb planters (Farming tier 1) ----------------
+
+def planter_box(c, soil="#3e2c1c"):
+    """A raised timber planter: taller than a vegetable bed, with dark rich soil."""
+    wood, s = hexc("#8a6a44"), hexc(soil)
+    c.ellipse(0.04, 0.76, 0.96, 0.98, (0, 0, 0, 70))
+    c.rect(0.08, 0.66, 0.92, 0.92, shade(wood, 0.8))
+    for y in (0.72, 0.80, 0.88):  # planks
+        c.line([(0.08, y), (0.92, y)], shade(wood, 0.6), 0.015)
+    c.rect(0.08, 0.66, 0.16, 0.92, shade(wood, 1.15))  # corner posts
+    c.rect(0.84, 0.66, 0.92, 0.92, shade(wood, 0.65))
+    c.rect(0.06, 0.62, 0.94, 0.67, shade(wood, 1.3))  # top rail
+    c.rect(0.10, 0.60, 0.90, 0.64, s)
+
+
+def planter_untilled():
+    """An empty herb planter: dry pale soil, a weed or two."""
+    def draw(c):
+        planter_box(c, "#7a5e40")
+        for x in (0.22, 0.76):
+            c.line([(x, 0.62), (x - 0.04, 0.50)], hexc("#9ac85a"), 0.035)
+            c.line([(x, 0.62), (x + 0.04, 0.48)], hexc("#b0d870"), 0.035)
+    return draw
+
+
+def head_herb(leaf, flower=None, tall=False):
+    """A herb plant for the planter (drawn three times): leafy sprigs, and flowers on top for some."""
+    lf = hexc(leaf)
+
+    def head(c, x):
+        top = 0.28 if tall else 0.38
+        for dx in (-0.06, 0.0, 0.06):
+            c.line([(x, 0.62), (x + dx, top + abs(dx))], shade(lf, 0.7), 0.025)
+        for y, s in ((0.54, -1), (0.46, 1), (0.38 if tall else 0.42, -1)):
+            c.ellipse(x - 0.07 + s * 0.03, y - 0.04, x + 0.07 + s * 0.03, y + 0.04, lf)
+            c.ellipse(x - 0.04 + s * 0.03, y - 0.03, x + 0.02 + s * 0.03, y + 0.01, shade(lf, 1.3))
+        if flower:
+            fl = hexc(flower)
+            for dx in (-0.06, 0.0, 0.06):
+                y = top + abs(dx)
+                c.ellipse(x + dx - 0.025, y - 0.07, x + dx + 0.025, y + 0.01, fl)
+                c.circle(x + dx, y - 0.06, 0.015, shade(fl, 1.35))
+    return head
+
+
+def planter_crop(head, stage):
+    """A herb planter (ContentDb.Farming): stage 0 bare soil, 1 sprouts, 2 leafy, 3 ripe herbs."""
+    leaf = hexc("#6ab04a")
+
+    def draw(c):
+        planter_box(c)
+        for x in (0.26, 0.50, 0.74):
+            if stage == 1:
+                c.line([(x, 0.62), (x, 0.54)], shade(leaf, 0.8), 0.025)
+                c.ellipse(x - 0.06, 0.52, x, 0.56, leaf)
+                c.ellipse(x, 0.50, x + 0.06, 0.54, shade(leaf, 1.2))
+            elif stage == 2:
+                c.line([(x, 0.62), (x, 0.44)], shade(leaf, 0.7), 0.025)
+                for y, s in ((0.54, -1), (0.46, 1)):
+                    c.ellipse(x - 0.06 + s * 0.03, y - 0.035, x + 0.06 + s * 0.03, y + 0.035, leaf)
+            elif stage == 3:
+                head(c, x)
+    return draw
+
+
+def herb_bunch(leaf, flower=None, tie="#c8a060"):
+    """A herb item: a bunch of sprigs tied with twine."""
+    lf, tie = hexc(leaf), hexc(tie)
+
+    def draw(c):
+        c.ellipse(0.20, 0.84, 0.80, 0.96, (0, 0, 0, 60))
+        for i, (x0, x1) in enumerate(((0.46, 0.22), (0.48, 0.40), (0.52, 0.62), (0.54, 0.80))):
+            c.line([(0.50, 0.90), (x0, 0.60), (x1, 0.20)], shade(lf, 0.65), 0.03)
+            for k in range(3):
+                t = 0.25 + k * 0.25
+                x, y = x0 + (x1 - x0) * t, 0.60 - 0.40 * t
+                c.ellipse(x - 0.07, y - 0.045, x + 0.07, y + 0.045, lf if (i + k) % 2 else shade(lf, 1.2))
+            if flower:
+                c.ellipse(x1 - 0.04, 0.10, x1 + 0.04, 0.24, hexc(flower))
+                c.circle(x1, 0.12, 0.02, shade(hexc(flower), 1.4))
+        c.rect(0.42, 0.66, 0.58, 0.72, tie)
+        c.line([(0.50, 0.72), (0.40, 0.82)], tie, 0.02)
+    return draw
+
+
+# Herbs (ContentDb.Farming): item -> (leaf colour, flower colour or None, tall stems, seed colour, glow).
+HERBS = {
+    "mint": ("#5fc06a", None, False, "#3a2c20", None),
+    "sage": ("#8aa88a", "#9a7ad8", False, "#2c2420", None),
+    "thyme": ("#6a9a4a", "#e8b8e0", True, "#5a4030", None),
+    "lavender": ("#7a9a7a", "#9a6ad8", True, "#2a2030", None),
+    "moonleaf": ("#b8d0e8", "#eef6ff", True, "#c8e0ff", "#fff6c8"),
+}
+
+
+def herb_item(herb):
+    leaf, flower, _, _, glow = HERBS[herb]
+    base = herb_bunch(leaf, flower)
+
+    def draw(c):
+        base(c)
+        if glow:
+            for x, y in ((0.18, 0.30), (0.84, 0.40)):
+                c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc(glow))
+    return draw
+
+
+def herb_head(herb):
+    leaf, flower, tall, _, _ = HERBS[herb]
+    return head_herb(leaf, flower, tall)
+
+
+# ---------------- Fruit trees (Farming tier 2) ----------------
+
+def orchard_ground(c, hole=False):
+    """A round of turned earth in the grass where a tree stands (or will)."""
+    c.ellipse(0.04, 0.74, 0.96, 0.98, (0, 0, 0, 60))
+    c.ellipse(0.06, 0.72, 0.94, 0.94, hexc("#4f7a34"))
+    c.ellipse(0.12, 0.74, 0.88, 0.90, hexc("#6a9a44"))
+    c.ellipse(0.28, 0.76, 0.72, 0.88, hexc("#5a3c26"))
+    if hole:
+        c.ellipse(0.38, 0.79, 0.62, 0.86, hexc("#2e1e12"))
+
+
+def orchard_untilled():
+    def draw(c):
+        orchard_ground(c, hole=True)
+        c.line([(0.66, 0.82), (0.70, 0.44)], hexc("#a87a4a"), 0.035)  # a stake waiting
+    return draw
+
+
+def tree_head(leaf, fruit, fruit_shape="round"):
+    """The fruit tree's ripe stage: trunk, round canopy and fruit (drawn once, centred)."""
+    lf, fr = hexc(leaf), hexc(fruit)
+
+    def head(c, stage):
+        bark = hexc("#7a5434")
+        orchard_ground(c)
+        if stage == 0:  # a sapling just planted, tied to its stake
+            c.line([(0.62, 0.84), (0.64, 0.48)], hexc("#a87a4a"), 0.03)
+            c.line([(0.50, 0.84), (0.50, 0.58)], bark, 0.03)
+            c.ellipse(0.42, 0.52, 0.58, 0.62, lf)
+            return
+        if stage == 1:  # a young tree
+            c.line([(0.50, 0.84), (0.50, 0.46)], bark, 0.05)
+            c.circle(0.50, 0.42, 0.16, shade(lf, 0.75))
+            c.circle(0.48, 0.40, 0.13, lf)
+            return
+        c.line([(0.50, 0.86), (0.50, 0.44)], bark, 0.08)
+        c.line([(0.50, 0.58), (0.36, 0.44)], bark, 0.04)
+        c.line([(0.50, 0.56), (0.64, 0.42)], bark, 0.04)
+        c.circle(0.50, 0.32, 0.30, shade(lf, 0.7))
+        c.circle(0.47, 0.30, 0.27, lf)
+        c.circle(0.40, 0.24, 0.12, shade(lf, 1.25))
+        if stage < 3:
+            return
+        for x, y in ((0.32, 0.34), (0.56, 0.20), (0.66, 0.38), (0.44, 0.44), (0.40, 0.16)):
+            if fruit_shape == "star":
+                r = 0.05
+                c.poly([(x, y - r * 1.4), (x + r * 0.45, y - r * 0.3), (x + r * 1.4, y - r * 0.2), (x + r * 0.6, y + r * 0.5),
+                        (x + r * 0.9, y + r * 1.4), (x, y + r * 0.8), (x - r * 0.9, y + r * 1.4), (x - r * 0.6, y + r * 0.5),
+                        (x - r * 1.4, y - r * 0.2), (x - r * 0.45, y - r * 0.3)], fr)
+            elif fruit_shape == "pair":
+                c.circle(x - 0.025, y + 0.02, 0.03, fr)
+                c.circle(x + 0.03, y + 0.03, 0.03, shade(fr, 0.85))
+            else:
+                c.circle(x, y, 0.045, shade(fr, 0.75))
+                c.circle(x - 0.01, y - 0.01, 0.035, fr)
+                c.circle(x - 0.02, y - 0.02, 0.012, shade(fr, 1.5))
+    return head
+
+
+def tree_crop(head, stage):
+    """A fruit tree (ContentDb.Farming): stage 0 sapling, 1 young tree, 2 grown, 3 in fruit."""
+    def draw(c):
+        head(c, stage)
+    return draw
+
+
+def fruit(col, shape="round", leaf="#5f9a43"):
+    """A fruit item: apple/plum round, pear, cherry pair, starfruit."""
+    f, lf = hexc(col), hexc(leaf)
+
+    def draw(c):
+        c.ellipse(0.16, 0.82, 0.84, 0.94, (0, 0, 0, 60))
+        if shape == "pear":
+            c.circle(0.50, 0.64, 0.26, shade(f, 0.7))
+            c.circle(0.49, 0.62, 0.24, f)
+            c.ellipse(0.36, 0.22, 0.62, 0.56, f)
+            c.ellipse(0.30, 0.52, 0.44, 0.66, shade(f, 1.3))
+            c.line([(0.50, 0.24), (0.54, 0.10)], hexc("#6b4426"), 0.03)
+            c.poly([(0.54, 0.14), (0.74, 0.08), (0.62, 0.22)], lf)
+        elif shape == "pair":
+            c.line([(0.34, 0.60), (0.50, 0.14), (0.68, 0.62)], hexc("#5a7a2a"), 0.025)
+            c.poly([(0.50, 0.16), (0.70, 0.06), (0.60, 0.22)], lf)
+            for x, y in ((0.32, 0.68), (0.68, 0.70)):
+                c.circle(x, y, 0.17, shade(f, 0.7))
+                c.circle(x - 0.01, y - 0.01, 0.15, f)
+                c.circle(x - 0.06, y - 0.06, 0.04, shade(f, 1.6))
+        elif shape == "star":
+            pts = []
+            import math
+            for k in range(10):
+                a = -math.pi / 2 + k * math.pi / 5
+                r = 0.40 if k % 2 == 0 else 0.18
+                pts.append((0.50 + r * math.cos(a), 0.54 + r * math.sin(a)))
+            c.poly([(x, y + 0.03) for x, y in pts], shade(f, 0.65))
+            c.poly(pts, f)
+            c.circle(0.50, 0.54, 0.08, shade(f, 1.3))
+            for x, y in ((0.16, 0.14), (0.86, 0.20)):
+                c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc("#fff6c8"))
+        else:
+            c.circle(0.50, 0.58, 0.32, shade(f, 0.68))
+            c.circle(0.48, 0.56, 0.30, f)
+            c.ellipse(0.28, 0.36, 0.44, 0.50, shade(f, 1.45))
+            c.line([(0.50, 0.28), (0.52, 0.12)], hexc("#6b4426"), 0.035)
+            c.poly([(0.52, 0.16), (0.74, 0.10), (0.62, 0.24)], lf)
+    return draw
+
+
+# Fruit trees (ContentDb.Farming): node id -> (fruit item, leaf colour, fruit colour, fruit shape).
+FRUIT_TREES = {
+    "apple_tree": ("apple", "#4f8a3a", "#d8402e", "round"),
+    "pear_tree": ("pear", "#5f9a43", "#c8c84a", "round"),
+    "plum_tree": ("plum", "#4a7a3a", "#7a3a8a", "round"),
+    "cherry_tree": ("cherry", "#5a8a3a", "#c82838", "pair"),
+    "starfruit_tree": ("starfruit", "#6aa84a", "#f6d84a", "star"),
+}
+FRUITS = {"apple": ("#d8402e", "round"), "pear": ("#c8c84a", "pear"), "plum": ("#7a3a8a", "round"),
+          "cherry": ("#c82838", "pair"), "starfruit": ("#f6d84a", "star")}
+
+
+def sapling(leaf):
+    """A sapling item: a young tree with its roots in a tied sack of soil."""
+    lf, sack = hexc(leaf), hexc("#b89a6a")
+
+    def draw(c):
+        c.ellipse(0.16, 0.84, 0.84, 0.96, (0, 0, 0, 60))
+        c.line([(0.50, 0.66), (0.50, 0.20)], hexc("#7a5434"), 0.04)
+        c.line([(0.50, 0.40), (0.34, 0.28)], hexc("#7a5434"), 0.025)
+        for x, y in ((0.50, 0.16), (0.32, 0.24), (0.64, 0.28), (0.42, 0.36)):
+            c.ellipse(x - 0.08, y - 0.05, x + 0.08, y + 0.05, lf)
+        c.ellipse(0.22, 0.58, 0.78, 0.92, shade(sack, 0.75))
+        c.ellipse(0.24, 0.56, 0.76, 0.88, sack)
+        c.rect(0.34, 0.60, 0.66, 0.65, hexc("#7a5130"))
+    return draw
+
+
+# ---------------- A farmhand's chores (Farming rank 0) ----------------
+
+def chore_pull_weeds():
+    """A bed choked with weeds, one pulled up with its roots."""
+    def draw(c):
+        soil_bed(c)
+        g = hexc("#7ab04a")
+        for x in (0.22, 0.46, 0.70):
+            c.line([(x, 0.70), (x - 0.06, 0.54)], g, 0.04)
+            c.line([(x, 0.70), (x + 0.01, 0.50)], shade(g, 1.2), 0.04)
+            c.line([(x, 0.70), (x + 0.07, 0.56)], g, 0.04)
+        c.line([(0.80, 0.40), (0.84, 0.22)], g, 0.04)  # the pulled weed, roots dangling
+        c.line([(0.84, 0.22), (0.92, 0.28)], shade(g, 1.2), 0.04)
+        c.line([(0.80, 0.40), (0.76, 0.50), (0.82, 0.54)], hexc("#c8a878"), 0.02)
+    return draw
+
+
+def chore_till_soil():
+    """Half a bed broken up, a hoe stuck in it."""
+    def draw(c):
+        c.ellipse(0.04, 0.70, 0.96, 0.98, (0, 0, 0, 70))
+        s = hexc("#8a6a48")
+        c.poly([(0.08, 0.70), (0.92, 0.70), (0.96, 0.90), (0.04, 0.90)], shade(s, 0.7))
+        c.poly([(0.10, 0.64), (0.90, 0.64), (0.94, 0.84), (0.06, 0.84)], s)
+        t = hexc("#5a3c26")
+        c.poly([(0.10, 0.64), (0.52, 0.64), (0.52, 0.84), (0.06, 0.84)], t)
+        for y in (0.70, 0.77):
+            c.line([(0.12, y), (0.50, y)], shade(t, 0.75), 0.025)
+        c.line([(0.56, 0.74), (0.80, 0.18)], hexc("#7a5130"), 0.05)
+        c.poly([(0.50, 0.70), (0.64, 0.72), (0.60, 0.80), (0.50, 0.78)], hexc("#9aa0a8"))
+    return draw
+
+
+def chore_gather_water():
+    """A stone well with a full bucket on its rim."""
+    stone, water = hexc("#8a8680"), hexc("#5a9ad0")
+
+    def draw(c):
+        c.ellipse(0.06, 0.80, 0.94, 0.96, (0, 0, 0, 70))
+        c.rect(0.14, 0.54, 0.86, 0.90, shade(stone, 0.8))
+        for y in (0.62, 0.72, 0.82):
+            c.line([(0.14, y), (0.86, y)], shade(stone, 0.6), 0.015)
+        c.ellipse(0.12, 0.48, 0.88, 0.60, stone)
+        c.ellipse(0.20, 0.50, 0.80, 0.58, hexc("#1c2a38"))
+        c.line([(0.18, 0.52), (0.18, 0.12)], hexc("#7a5130"), 0.04)
+        c.line([(0.82, 0.52), (0.82, 0.12)], hexc("#7a5130"), 0.04)
+        c.poly([(0.10, 0.14), (0.50, 0.02), (0.90, 0.14), (0.86, 0.18), (0.14, 0.18)], hexc("#8a4a32"))
+        c.line([(0.50, 0.18), (0.50, 0.34)], hexc("#c8b088"), 0.015)
+        c.rect(0.58, 0.34, 0.80, 0.50, hexc("#8a6237"))  # bucket on the rim
+        c.rect(0.60, 0.34, 0.78, 0.38, water)
+        c.line([(0.58, 0.34), (0.69, 0.26), (0.80, 0.34)], hexc("#5a5e66"), 0.015)
+    return draw
+
+
+def chore_plant_seeds():
+    """A fresh furrowed bed with seeds in a row and the seed sack beside it."""
+    def draw(c):
+        soil_bed(c)
+        for x in (0.20, 0.36, 0.52):
+            c.ellipse(x - 0.03, 0.70, x + 0.03, 0.74, hexc("#e6d4a0"))
+        sack = hexc("#c8b088")
+        c.ellipse(0.58, 0.36, 0.92, 0.80, shade(sack, 0.75))
+        c.ellipse(0.60, 0.34, 0.90, 0.76, sack)
+        c.poly([(0.64, 0.36), (0.75, 0.24), (0.86, 0.36)], shade(sack, 0.9))
+        c.line([(0.66, 0.38), (0.84, 0.38)], hexc("#7a5130"), 0.03)
+        for x, y in ((0.70, 0.52), (0.78, 0.60)):
+            c.circle(x, y, 0.025, hexc("#6b4426"))
+    return draw
+
+
+def chore_mend_fences():
+    """A fence section with a loose rail and a hammer."""
+    wood = hexc("#a8784a")
+
+    def draw(c):
+        c.ellipse(0.04, 0.82, 0.96, 0.96, (0, 0, 0, 60))
+        c.rect(0.02, 0.84, 0.98, 0.92, hexc("#5f8a3a"))
+        for x in (0.14, 0.50, 0.86):
+            c.rect(x - 0.05, 0.30, x + 0.05, 0.90, shade(wood, 0.85))
+            c.poly([(x - 0.05, 0.30), (x, 0.24), (x + 0.05, 0.30)], shade(wood, 0.85))
+        c.rect(0.10, 0.40, 0.54, 0.48, wood)
+        c.rect(0.10, 0.62, 0.90, 0.70, wood)
+        c.poly([(0.52, 0.40), (0.92, 0.50), (0.90, 0.58), (0.50, 0.48)], shade(wood, 1.15))  # the loose rail
+        c.line([(0.34, 0.80), (0.62, 0.74)], hexc("#7a5130"), 0.04)
+        c.rect(0.58, 0.68, 0.68, 0.80, hexc("#6a6e76"))
+    return draw
+
+
+def chore_pick_vegetables():
+    """A wicker basket heaped with mixed vegetables."""
+    wicker = hexc("#b8884a")
+
+    def draw(c):
+        c.ellipse(0.06, 0.82, 0.94, 0.96, (0, 0, 0, 70))
+        for x, y, r, col in ((0.30, 0.46, 0.12, "#e07a26"), (0.52, 0.40, 0.13, "#8cc05a"), (0.70, 0.48, 0.10, "#c8743a"),
+                             (0.42, 0.52, 0.10, "#c49a5a")):
+            c.circle(x, y, r, shade(hexc(col), 0.75))
+            c.circle(x - 0.02, y - 0.02, r * 0.85, hexc(col))
+        c.line([(0.60, 0.44), (0.66, 0.14)], hexc("#e0b24a"), 0.03)  # a wheat ear
+        c.ellipse(0.62, 0.10, 0.70, 0.22, hexc("#e0b24a"))
+        c.poly([(0.10, 0.54), (0.90, 0.54), (0.80, 0.88), (0.20, 0.88)], wicker)
+        for y in (0.62, 0.70, 0.78):
+            c.line([(0.14, y), (0.86, y)], shade(wicker, 0.7), 0.02)
+        for x in (0.30, 0.50, 0.70):
+            c.line([(x, 0.56), (x, 0.86)], shade(wicker, 0.8), 0.015)
+        c.rect(0.08, 0.52, 0.92, 0.57, shade(wicker, 1.2))
+    return draw
+
+
+# Chores (ContentDb.Farming): node id -> (draw fn, colours that fly off on each go).
+CHORES = {
+    "pull_weeds": (chore_pull_weeds, ("#7ab04a", "#9ac85a", "#5a3c26")),
+    "till_soil": (chore_till_soil, ("#5a3c26", "#8a6a48", "#3a2616")),
+    "gather_water": (chore_gather_water, ("#5a9ad0", "#8fd0f0", "#eef6ff")),
+    "plant_seeds": (chore_plant_seeds, ("#e6d4a0", "#6b4426", "#5a3c26")),
+    "mend_fences": (chore_mend_fences, ("#a8784a", "#d8b078", "#6a6e76")),
+    "pick_vegetables": (chore_pick_vegetables, ("#e07a26", "#8cc05a", "#c49a5a")),
+}

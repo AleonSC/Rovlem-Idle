@@ -3,6 +3,8 @@ stone (anim.py writes them as bg_<rockId>, WorkScene shows a node's own backdrop
   copper  - veins, mostly weathered brown and green (verdigris), green staining around them
   tin     - clumps of small blocky crystals (cassiterite)
   iron    - thin seams, the rock below stained rust-orange
+  silver  - fine branching wires, tarnished dark with bright fresh breaks
+  gold    - flecks and nuggets in white quartz veins, the rock around stained red
   coal    - flat horizontal beds with shale partings
   gems    - rough mottled clumps with a few crystal points (cut gems only look like gems after cutting)
   fantasy - (duskite, starsteel) branching veins
@@ -254,6 +256,42 @@ def coal(wl):
     for x in range(0, wl.w, 9):                          # cleat cracks across the beds
         wl.set(x + 2, beds[1][0] + 1, hexc("#3a3532"))
 
+def silver(wl):
+    """Native silver grows in fine branching wires and sheets, tarnished dark; only fresh breaks shine."""
+    m = set()
+    for sx, sy, a in VEINS:
+        wl.vein(m, sx, sy, a, wl.rnd.randint(30, 40), wl.rnd.uniform(.6, .9), branch=.16)
+    bright, tarnish = hexc("#d4dae2"), hexc("#4a4c54")
+    wl.paint(m, lambda x, y: bright if (x * 5 + y * 3) % 9 < 2 else shade(tarnish, 1.25 if (x + y) % 4 == 0 else 1), hexc("#1a1a1e"))
+    for _ in range(10):                                  # bright fresh breaks
+        x, y = wl.rnd.choice(sorted(m))
+        wl.set(x, y, shade(bright, 1.3))
+
+
+def gold(wl):
+    """Gold sits in white quartz veins as flecks and small nuggets; the iron that comes with it stains the rock
+    around the quartz rusty red."""
+    m = set()
+    for sx, sy, a in VEINS[1:]:
+        wl.vein(m, sx, sy, a, wl.rnd.randint(30, 42), wl.rnd.uniform(1.2, 1.7))
+    red = hexc("#8a3020")
+    for (x, y) in m:                                     # red staining around and below the quartz
+        for dx, dy in ((0, 1), (0, 2), (0, 3), (1, 1), (-1, 1), (0, -1), (1, -1)):
+            if (x + dx, y + dy) not in m and wl.rnd.random() < .6:
+                wl.tint(x + dx, y + dy, red, .45 if dy > 0 else .3)
+    quartz, au = hexc("#d8d2c6"), hexc("#f0c848")
+    wl.paint(m, lambda x, y: quartz, hexc("#3a2a22"))
+    for (x, y) in sorted(m):                             # gold flecks and the odd nugget in the quartz
+        r = wl.rnd.random()
+        if r < .12:
+            wl.set(x, y, au)
+        elif r < .14:
+            for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                if (x + dx, y + dy) in m:
+                    wl.set(x + dx, y + dy, au)
+            wl.set(x, y, shade(au, 1.4))
+
+
 def gem_clumps(ore):
     def f(wl):
         """Rough gem: lumpy masses in the rock, mottled and dull, with only a few crystal faces catching light."""
@@ -334,7 +372,8 @@ from artgen import render, STYLES
 from art.core import Canvas
 
 
-WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_coal": coal, "rock_deep_coal": coal}
+WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_silver": silver, "rock_coal": coal,
+         "rock_gold": gold, "rock_deep_coal": coal}
 # Ore colour of the rocks whose wall is drawn from it (gems, the geode, the fantasy metals).
 ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_geode": "#4f7fd8",
        **{"rock_" + g: c for g, c in GEMS.items()}}
@@ -375,5 +414,5 @@ def rock_wall_glow(rock_id):
 
 
 PULSE_LOW = 0.1  # the backdrop's (dim) glow; WorkScene fades bgglow_ in over it
-ROCK_WALLS = ["rock_copper", "rock_tin", "rock_iron", "rock_coal", "rock_deep_coal", "rock_duskite", "rock_starsteel",
+ROCK_WALLS = ["rock_copper", "rock_tin", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel",
               "rock_starsteel_vein", "rock_geode", "rock_fallen_star"] + ["rock_" + g for g in GEMS]
