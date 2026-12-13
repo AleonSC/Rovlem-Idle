@@ -144,7 +144,9 @@ namespace Lemrov.Unity.UI
             view.Add(corner);
             box.Add(bar);
             box.Add(view);
-            foreach (var e in new[] { screen, outline, view, zoomed }) e.pickingMode = PickingMode.Ignore;
+            // Only the bar and the resize corner take taps. The box itself must not: it spans the view, and a tap
+            // the top panel picks never reaches the game panel, whose mapping sends it to what the view shows.
+            foreach (var e in new[] { screen, outline, box, view, zoomed }) e.pickingMode = PickingMode.Ignore;
             corner.pickingMode = PickingMode.Position;
             layer.Add(screen);
             layer.Add(outline);
