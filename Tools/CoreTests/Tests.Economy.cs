@@ -1007,3 +1007,99 @@ static partial class Tests
         Check(g.State.UpgradeLevel("woodcutting_knowhow") == 4, "valid levels kept");
     }
 }
+
+static partial class Tests
+{
+    /// <summary>ActionSeconds is cached per node behind Game.StatVersion: every change that moves it must show at once.</summary>
+    static void ActionSecondsCacheFollowsChanges()
+    {
+        var g = NewGame();
+        var s = g.State;
+        foreach (var sk in content.SkillList) s.Skill(sk.Id).Xp = XpTable.XpForLevel(99);
+        g.InvalidateStats(); // levels set straight into State
+        s.Bank.Add(ItemIds.Coins, 1000000000);
+        string why;
+
+        ItemDef gloves = null;
+        foreach (var it in content.ItemList) if (it.Glove != null && it.Glove.Perk == GlovePerk.Swift) gloves = it;
+        Check(gloves != null, "some gloves make actions faster");
+        string skill = gloves.Glove.SkillId;
+        var node = content.Skill(skill).Nodes[0];
+        // The cached value must always equal a fresh one (InvalidateStats drops the cache).
+        Func<double> fresh = () => { g.InvalidateStats(); return g.ActionSeconds(node); };
+        Func<string, double> same = what =>
+        {
+            double cached = g.ActionSeconds(node), f = fresh();
+            Check(cached == f, what + ": cached " + cached + " = fresh " + f);
+            return cached;
+        };
+
+        double t0 = same("start");
+        int v = g.StatVersion;
+        Check(g.ActionSeconds(node) == t0 && g.StatVersion == v, "reading doesn't move the version");
+
+        // A shop upgrade.
+        UpgradeDef tool = null;
+        foreach (var u in content.UpgradesForSkill(skill)) if (u.Kind == UpgradeKind.Tool && tool == null) tool = u;
+        foreach (var m in tool.Materials) s.Bank.Add(m.ItemId, m.Count);
+        g.ActionSeconds(node);
+        v = g.StatVersion;
+        Check(g.Buy(tool.Id, out why), "buy a tool: " + why);
+        double t1 = same("after a tool");
+        Check(t1 < t0 && g.StatVersion != v, "a tool speeds it up at once and moves the version");
+
+        // A mastery level.
+        g.ActionSeconds(node);
+        g.AddMasteryXp(skill, node.Id, XpTable.XpForLevel(25));
+        double t2 = same("after mastery 25");
+        Check(t2 < t1, "mastery 25 speeds it up at once");
+
+        // Overtime: starts with a shift, ends when used up (or is taken away).
+        foreach (var u in content.UpgradesForSkill(skill)) if (u.Kind == UpgradeKind.Worker) g.Buy(u.Id, out why);
+        double t3 = same("after workers");
+        Check(g.BuyOvertime(skill, out why), "overtime: " + why);
+        double t4 = same("on overtime");
+        Check(t4 < t3, "overtime speeds it up at once");
+        g.SpendOvertime(skill, GameRules.OvertimeMaxSeconds);
+        Check(same("overtime over") == t3, "and back when it runs out");
+        g.BuyOvertime(skill, out why);
+        g.ActionSeconds(node);
+        s.Overtime.Remove(skill); // even straight from State: the cache checks the clock
+        Check(g.ActionSeconds(node) == t3, "overtime gone from State: back at once");
+
+        // Gloves in the skill's gear set, and swapping sets.
+        g.WearGearSet(skill, g.GearSet(skill).Active);
+        double t5 = same("wearing the skill's set");
+        s.Bank.Add(gloves.Id, 1);
+        Check(g.Equip(gloves.Id, out why), "gloves on: " + why);
+        double t6 = same("gloves on");
+        Check(t6 < t5, "gloves speed it up at once");
+        g.WearGearSet(GearSets.Combat, 0);
+        double t7 = same("combat set on");
+        Check(t7 == t5, "another set: the gloves are off");
+        v = g.StatVersion;
+        double inside = 0;
+        g.PreviewGearSet(skill, () => inside = g.ActionSeconds(node));
+        Check(inside == t6 && g.StatVersion == v && g.ActionSeconds(node) == t7, "a preview shows the set's speed and leaves the cache alone");
+        g.PreviewGearSet<NodeDef>(skill, n => inside = g.ActionSeconds(n), node);
+        Check(inside == t6, "the closure-free preview too");
+        g.WearGearSet(skill, g.GearSet(skill).Active);
+        Check(same("skill set back") == t6, "back on: gloves count again");
+        Check(g.Unequip(EquipSlot.Gloves) && same("gloves off") == t5, "gloves off: slower at once");
+
+        // A quest that speeds a skill up.
+        QuestDef quest = null;
+        string speedSkill = null;
+        foreach (var q in content.QuestList)
+            foreach (var st in q.Steps) // DevQuestStep takes a choice step's first answer
+                if (quest == null && st.Choices.Count > 0 && st.Choices[0].Reward.Speed > 0) { quest = q; speedSkill = st.Choices[0].Reward.SpeedSkillId; }
+        Check(quest != null, "a quest answer speeds a skill up");
+        var qnode = content.Skill(speedSkill).Nodes[0];
+        double q0 = g.ActionSeconds(qnode);
+        for (int i = 0; i < 50 && !Quests.IsDone(s, quest.Id); i++) g.DevQuestStep(quest.Id);
+        Check(Quests.IsDone(s, quest.Id), "quest done");
+        double q1 = g.ActionSeconds(qnode);
+        g.InvalidateStats();
+        Check(q1 < q0 && q1 == g.ActionSeconds(qnode), "its speed reward shows at once: " + q0 + " -> " + q1);
+    }
+}

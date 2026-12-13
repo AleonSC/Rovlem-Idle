@@ -160,17 +160,32 @@ namespace Lemrov
         /// <summary>Why a survey node can't run (on top of level and rank), or null. Normal nodes: always null.</summary>
         public static string Lock(GameContent c, GameState s, NodeDef node)
         {
+            string why;
+            CheckLock(c, s, node, true, out why);
+            return why;
+        }
+
+        /// <summary>The rules behind <see cref="Lock"/>: true when open. explain false leaves reason null (nothing is built).</summary>
+        internal static bool CheckLock(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
+        {
+            reason = null;
             var sv = node.Survey;
-            if (sv == null) return null;
+            if (sv == null) return true;
             if (!CanReach(s, sv))
             {
-                var sk = c.Skill(sv.NeedsSkill);
-                string rank = sk != null && sv.NeedsRank < sk.Ranks.Count ? sk.Ranks[sv.NeedsRank].Name : "rank " + sv.NeedsRank;
-                return "Needs " + sv.NeedsWhat + ": requires " + (sk != null ? sk.Name : sv.NeedsSkill) + "'s " + rank + " rank";
+                if (explain)
+                {
+                    var sk = c.Skill(sv.NeedsSkill);
+                    string rank = sk != null && sv.NeedsRank < sk.Ranks.Count ? sk.Ranks[sv.NeedsRank].Name : "rank " + sv.NeedsRank;
+                    reason = "Needs " + sv.NeedsWhat + ": requires " + (sk != null ? sk.Name : sv.NeedsSkill) + "'s " + rank + " rank";
+                }
+                return false;
             }
-            foreach (int t in WorldMap.TilesOf(sv.Terrain))
-                if (Charted(s, t) || InReach(c, s, t)) return null;
-            return "None in reach yet: chart the land next to it first";
+            var tiles = WorldMap.TilesOf(sv.Terrain);
+            for (int i = 0; i < tiles.Count; i++)
+                if (Charted(s, tiles[i]) || InReach(c, s, tiles[i])) return true;
+            if (explain) reason = "None in reach yet: chart the land next to it first";
+            return false;
         }
 
         /// <summary>The tile the node surveys next: the player's pick if still in reach (or an open point of interest),

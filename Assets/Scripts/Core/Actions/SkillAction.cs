@@ -53,8 +53,10 @@ namespace Lemrov
             return 1 - (1 - c) * (1 - Gloves.Value(Game.Content, Game.State, Skill.Id, GlovePerk.Slippery));
         }
 
-        bool Perk(GlovePerk perk) { return Node.QuestId == null && Gloves.Has(Game.Content, Game.State, Skill.Id, perk); }
-        double PerkValue(GlovePerk perk) { return Node.QuestId == null ? Gloves.Value(Game.Content, Game.State, Skill.Id, perk) : 0; }
+        /// <summary>The worn skill gloves' perk for this node (quest nodes get none), or null.</summary>
+        GloveDef WornGloves() { return Node.QuestId == null ? Gloves.Worn(Game.Content, Game.State, Skill.Id) : null; }
+
+        static double PerkValue(GloveDef gloves, GlovePerk perk) { return gloves != null && gloves.Perk == perk ? gloves.Value : 0; }
 
         public override double Tick(double dt)
         {
@@ -107,7 +109,7 @@ namespace Lemrov
         public override void ActiveClick()
         {
             if (elapsed < 0) return; // stunned: clicks don't help
-            double push = Duration * GameRules.ActiveClickFraction * (1 + PerkValue(GlovePerk.Nimble));
+            double push = Duration * GameRules.ActiveClickFraction * (1 + PerkValue(WornGloves(), GlovePerk.Nimble));
             elapsed += push;
             clicked += push;
             Advance(true);
@@ -115,9 +117,11 @@ namespace Lemrov
 
         void Advance(bool fromClick)
         {
-            while (Game.CurrentAction == this && elapsed >= Duration)
+            while (Game.CurrentAction == this)
             {
-                elapsed -= Duration;
+                double d = Duration;
+                if (elapsed < d) break;
+                elapsed -= d;
                 Complete(fromClick);
             }
         }
@@ -152,34 +156,24 @@ namespace Lemrov
 
             UseInputs(info);
 
-            // Foraging: a pick may turn up junk instead of the plant; the chance fades out with mastery (no roll once gone).
-            var forage = Node.Forage;
-            if (forage != null && forage.Clean(mastery) < 1 && !Perk(GlovePerk.NoJunk)) info.Junk = Game.Rng.NextDouble() < forage.Junk(mastery);
-            if (info.Junk) Game.RollDrops(new[] { new Drop(forage.JunkItemId) }, 1, info.Gained);
-            else
+            var gloves = WornGloves();
+            info.Junk = Game.RollJunk(Node, mastery, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
+            if (!info.Junk)
             {
                 info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
                 IList<Drop> outputs = Node.Outputs;
-                double cooked = PerkValue(GlovePerk.Cooked);
+                double cooked = PerkValue(gloves, GlovePerk.Cooked);
                 if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
                 Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
-                GlovePerks(info);
+                GlovePerks(gloves, info);
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
 
-            var stats = Game.State.Stats;
-            stats.Add(Stat.SkillActions(Skill.Id), 1);
-            stats.Add(Stat.NodeActions(Node.Id), 1);
-            if (info.Doubled) stats.Add(Stat.SkillDoubles(Skill.Id), 1);
-            if (info.Junk) stats.Add(Stat.SkillJunk(Skill.Id), 1);
-
+            Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, Node.Xp);
             Game.SpendTotem(TotemKind.Skilling);
-            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * (1 + PerkValue(GlovePerk.Mastery)));
-            double petSeconds = PetSeconds();
-            Game.RollPet(Skill.Id, petSeconds);
-            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds); // quest work can turn up the Questing pet
-            Game.RollWishOrb(petSeconds);
+            if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * (1 + PerkValue(gloves, GlovePerk.Mastery)));
+            RollFinds(); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -187,12 +181,15 @@ namespace Lemrov
                 Game.StopAction(info.Charted ? "Tile charted" : "Explored"); // Cartography: auto explore off
         }
 
+        /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>
+        void RollFinds() { Game.RollFinds(Skill.Id, Node.QuestId != null ? SkillIds.Questing : null, PetSeconds()); }
+
         /// <summary>The skill gloves' extra finds: a bird nest, a sapphire, or Inscription's coins.</summary>
-        void GlovePerks(ActionCompletedInfo info)
+        void GlovePerks(GloveDef gloves, ActionCompletedInfo info)
         {
-            double nest = PerkValue(GlovePerk.Nest), gem = PerkValue(GlovePerk.Gem), stipend = PerkValue(GlovePerk.Stipend);
-            if (nest > 0 && Game.Rng.NextDouble() < nest) Game.RollDrops(new[] { new Drop("bird_nest") }, 1, info.Gained);
-            if (gem > 0 && Game.Rng.NextDouble() < gem) Game.RollDrops(new[] { new Drop("sapphire") }, 1, info.Gained);
+            double nest = PerkValue(gloves, GlovePerk.Nest), gem = PerkValue(gloves, GlovePerk.Gem), stipend = PerkValue(gloves, GlovePerk.Stipend);
+            if (nest > 0 && Game.Rng.NextDouble() < nest) Game.GainDrop("bird_nest", 1, info.Gained, Game.Rng);
+            if (gem > 0 && Game.Rng.NextDouble() < gem) Game.GainDrop("sapphire", 1, info.Gained, Game.Rng);
             if (stipend > 0)
             {
                 double worth = 0;
@@ -202,15 +199,10 @@ namespace Lemrov
                     if (it != null && g.ItemId != ItemIds.Coins) worth += (double)it.SellValue * g.Count;
                 }
                 long coins = (long)System.Math.Round(worth * stipend);
-                if (coins > 0) Game.RollDrops(new[] { new Drop(ItemIds.Coins, (int)coins, (int)coins) }, 1, info.Gained);
+                if (coins > 0) Game.GainDrop(ItemIds.Coins, (int)coins, info.Gained, Game.Rng);
             }
         }
 
-        /// <summary>
-        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), lose Stature, get stunned. At 0
-        /// Stature you're knocked out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills
-        /// and the action carries on.
-        /// </summary>
         /// <summary>Dev tool: get caught now with no Stature left, so it's a knockout. False if this isn't thieving.</summary>
         internal bool DevKnockOut()
         {
@@ -226,10 +218,15 @@ namespace Lemrov
         {
             if (Node.Inputs.Count == 0) return;
             info.Preserved = Game.Rng.NextDouble() < Game.KeepChance(Node);
-            if (!info.Preserved) Game.State.Bank.TryRemoveAll(Game.Inputs(Node));
+            if (!info.Preserved) Game.TakeInputs(Node);
             if (info.Preserved) Game.State.Stats.Add(Stat.SkillPreserved(Skill.Id), 1);
         }
 
+        /// <summary>
+        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), lose Stature, get stunned. At 0
+        /// Stature you're knocked out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then Stature refills
+        /// and the action carries on.
+        /// </summary>
         void Caught(ActionCompletedInfo info)
         {
             var st = Game.State;
@@ -253,10 +250,7 @@ namespace Lemrov
                 PlayerStature.Refill(st);
                 st.Stats.Add(Stat.KnockedOut, 1);
             }
-            double petSeconds = PetSeconds(); // every attempt counts towards the pet
-            Game.RollPet(Skill.Id, petSeconds);
-            if (Node.QuestId != null) Game.RollPet(SkillIds.Questing, petSeconds);
-            Game.RollWishOrb(petSeconds);
+            RollFinds(); // every attempt counts towards the pet
             UseInputs(info); // the lockpick snaps even when you're caught
             Game.RaiseCompleted(info);
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");

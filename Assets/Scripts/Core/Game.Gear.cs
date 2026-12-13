@@ -69,6 +69,7 @@ namespace Lemrov
                 if (State.Level(SkillIds.Magic) < sp.Level) return sp.Name + " needs Magic level " + sp.Level;
             }
             State.SpellId = spellId;
+            InvalidateStats();
             return null;
         }
 
@@ -76,10 +77,11 @@ namespace Lemrov
         public string SetStance(string style, string stanceId)
         {
             if (!CombatStyle.IsStyle(style)) return "Unknown style";
-            if (stanceId == null) { State.Stances.Remove(style); return null; }
+            if (stanceId == null) { State.Stances.Remove(style); InvalidateStats(); return null; }
             var def = Stances.Get(stanceId);
             if (def == null || def.Style != style) return "Unknown stance";
             State.Stances[style] = stanceId;
+            InvalidateStats();
             return null;
         }
 
@@ -119,7 +121,7 @@ namespace Lemrov
             if (CombatStyle.Of(Content, State) == SkillIds.Magic && Spells.Picked(Content, State) == null)
             {
                 var best = Spells.BestCastable(Content, State);
-                if (best != null) State.SpellId = best.Id;
+                if (best != null) { State.SpellId = best.Id; InvalidateStats(); }
             }
             return Ammo.Problem(Content, State);
         }
@@ -200,6 +202,7 @@ namespace Lemrov
                 foreach (var sl in slots) State.Equipment[sl] = itemId;
                 SyncWornLoadout();
             }
+            InvalidateStats();
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
         }
@@ -243,6 +246,7 @@ namespace Lemrov
             if (other != null) State.Equipment[from] = other;
             if (theirs != null) State.TotemStacks[from] = theirs;
             mine.Count += State.Bank.Take(itemId, State.Bank.Count(itemId));
+            InvalidateStats();
             if (TotemsChanged != null) TotemsChanged();
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
@@ -256,6 +260,7 @@ namespace Lemrov
             bool totem = State.TotemStacks.ContainsKey(slot);
             TakeOff(slot);
             SyncWornLoadout();
+            InvalidateStats();
             if (totem && TotemsChanged != null) TotemsChanged();
             if (EquipmentChanged != null) EquipmentChanged();
             return true;
@@ -337,6 +342,7 @@ namespace Lemrov
             reason = CanLearnTalent(talentId);
             if (reason != null) return false;
             State.Talents[talentId] = Talents.Rank(State, talentId) + 1;
+            InvalidateStats();
             State.Stats.Add(Stat.TalentRanks, 1);
             if (TalentsChanged != null) TalentsChanged();
             return true;
@@ -353,6 +359,7 @@ namespace Lemrov
                 refunded += Talents.Rank(State, t.Id);
                 State.Talents.Remove(t.Id);
             }
+            if (refunded > 0) InvalidateStats();
             if (refunded > 0 && TalentsChanged != null) TalentsChanged();
             return refunded;
         }
@@ -378,6 +385,7 @@ namespace Lemrov
             {
                 State.Equipment.Remove(slot.Value);
                 State.TotemStacks.Remove(slot.Value);
+                InvalidateStats();
                 if (EquipmentChanged != null) EquipmentChanged();
             }
             if (TotemsChanged != null) TotemsChanged();

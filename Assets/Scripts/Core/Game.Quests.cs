@@ -35,6 +35,7 @@ namespace Lemrov
             var q = Content.Quest(questId);
             var p = new QuestProgress();
             State.Quests[questId] = p;
+            InvalidateStats();
             State.Stats.Add(Stat.QuestsStarted, 1);
             BeginStep(q, p);
             if (QuestStarted != null) QuestStarted(q);
@@ -121,6 +122,7 @@ namespace Lemrov
         void FinishStep(QuestDef q, QuestProgress p)
         {
             var step = q.Steps[p.Step];
+            InvalidateStats(); // quest steps open nodes and bosses; finished quests speed skills up
             AddXp(SkillIds.Questing, step.Xp);
             State.Stats.Add(Stat.QuestSteps, 1);
             p.Step++;
@@ -184,7 +186,7 @@ namespace Lemrov
             var q = Content.Quest(questId);
             if (q == null || Quests.IsDone(State, questId)) return;
             var p = Quests.Progress(State, questId);
-            if (p == null) { p = new QuestProgress(); State.Quests[questId] = p; BeginStep(q, p); return; }
+            if (p == null) { p = new QuestProgress(); State.Quests[questId] = p; BeginStep(q, p); InvalidateStats(); return; }
             var step = Quests.Current(State, q);
             if (step.Kind == QuestStepKind.Choice && step.Choices.Count > 0) p.Choice = step.Choices[0].Id;
             var sa = current as SkillAction;
@@ -194,6 +196,6 @@ namespace Lemrov
         }
 
         /// <summary>Dev tool: forget a quest (back to not started). Rewards already paid stay.</summary>
-        public void DevResetQuest(string questId) { State.Quests.Remove(questId); }
+        public void DevResetQuest(string questId) { State.Quests.Remove(questId); InvalidateStats(); }
     }
 }

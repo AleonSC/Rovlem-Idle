@@ -37,9 +37,10 @@ namespace Lemrov
             State.MapCharted.Add(tile);
             State.SurveyTargets.Remove(node.Id); // the next survey picks the nearest again
             State.Stats.Add(Stat.TilesCharted, 1);
+            InvalidateStats(); // what's in reach (and so which survey nodes are open) moved
             info.Charted = true;
             Drop find;
-            if (Cartography.Find(tile, out find)) RollDrops(new[] { find }, 1, info.Gained);
+            if (Cartography.Find(tile, out find)) RollDrop(find, 1, info.Gained, Rng);
         }
 
         /// <summary>A survey on a point of interest (Target only gives a charted tile for an open one): explored on the
@@ -54,6 +55,7 @@ namespace Lemrov
             State.PoisExplored.Add(poi.Id);
             State.SurveyTargets.Remove(node.Id);
             State.Stats.Add(Stat.PoisExplored, 1);
+            InvalidateStats();
             info.PoiExplored = true;
             RollDrops(poi.Reward, 1, info.Gained);
             AddXp(Cartography.SkillId, poi.Xp);
@@ -68,6 +70,7 @@ namespace Lemrov
             for (int i = 0; i < WorldMap.Tiles; i++) if (WorldMap.Chartable(i)) State.MapCharted.Add(i);
             State.MapSurveys.Clear();
             State.SurveyTargets.Clear();
+            InvalidateStats();
         }
     }
 }

@@ -96,25 +96,52 @@ namespace Lemrov
         /// <summary>Null if the node's level and rank are reached, else why not.</summary>
         public static string NodeLock(GameContent c, GameState s, NodeDef node)
         {
+            string why;
+            CheckNode(c, s, node, true, out why);
+            return why;
+        }
+
+        /// <summary>True if the node's level and rank are reached (<see cref="NodeLock"/> is null), without building a reason.</summary>
+        public static bool NodeOpen(GameContent c, GameState s, NodeDef node)
+        {
+            string why;
+            return CheckNode(c, s, node, false, out why);
+        }
+
+        /// <summary>The rules behind NodeLock and NodeOpen. explain false leaves reason null (nothing is built).</summary>
+        static bool CheckNode(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
+        {
+            reason = null;
             var sk = c.Skill(node.SkillId);
-            if (sk == null) return "Unknown skill";
+            if (sk == null) { if (explain) reason = "Unknown skill"; return false; }
             if (!Quests.NodeOpen(s, node))
             {
-                var q = c.Quest(node.RequiresQuest);
-                return "Finish the quest " + (q != null ? q.Name : node.RequiresQuest) + " first";
+                if (explain)
+                {
+                    var q = c.Quest(node.RequiresQuest);
+                    reason = "Finish the quest " + (q != null ? q.Name : node.RequiresQuest) + " first";
+                }
+                return false;
             }
-            if (s.Level(sk.Id) < node.LevelRequired) return "Requires " + sk.Name + " level " + node.LevelRequired;
+            if (s.Level(sk.Id) < node.LevelRequired) { if (explain) reason = "Requires " + sk.Name + " level " + node.LevelRequired; return false; }
             var need = Needed(c, node);
-            if (need != null && Of(s, sk.Id) < need.Index) return "Requires " + need.Name + " rank";
-            return Cartography.Lock(c, s, node);
+            if (need != null && Of(s, sk.Id) < need.Index) { if (explain) reason = "Requires " + need.Name + " rank"; return false; }
+            return Cartography.CheckLock(c, s, node, explain, out reason);
         }
 
         /// <summary>Workers and foremen of a ranked skill wait for its last rank. Null when not locked by rank.</summary>
         public static string HireLock(GameContent c, GameState s, UpgradeDef u)
         {
-            if (u.Kind != UpgradeKind.Worker && u.Kind != UpgradeKind.Foreman) return null;
+            if (HireOpen(c, s, u)) return null;
+            return "Requires " + Top(c.Skill(u.SkillId)).Name + " rank: only a master hires workers";
+        }
+
+        /// <summary>True when <see cref="HireLock"/> is null (not locked by rank), without building a reason.</summary>
+        public static bool HireOpen(GameContent c, GameState s, UpgradeDef u)
+        {
+            if (u.Kind != UpgradeKind.Worker && u.Kind != UpgradeKind.Foreman) return true;
             var master = Top(c.Skill(u.SkillId));
-            return master == null || Of(s, u.SkillId) >= master.Index ? null : "Requires " + master.Name + " rank: only a master hires workers";
+            return master == null || Of(s, u.SkillId) >= master.Index;
         }
 
         /// <summary>Nodes that open at a rank (for the skill page and wiki).</summary>

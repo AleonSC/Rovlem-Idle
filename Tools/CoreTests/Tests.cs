@@ -205,6 +205,7 @@ static partial class Tests
         Run("Shop: know-how is never flagged NEW", KnowhowNotNew);
         Run("Shop: every combat style has Training", StyleTraining);
         Run("Shop: loaded upgrades are capped to the shop", UpgradesNormalizedOnLoad);
+        Run("Shop: cached action times follow every change (StatVersion)", ActionSecondsCacheFollowsChanges);
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);

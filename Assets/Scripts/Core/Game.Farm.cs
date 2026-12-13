@@ -310,16 +310,12 @@ namespace Lemrov
             double grow = ActionSeconds(node);
             info.Doubled = Rng.NextDouble() < DoubleChance(node);
             RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained);
-            var stats = State.Stats;
-            stats.Add(Stat.SkillActions(node.SkillId), 1);
-            stats.Add(Stat.NodeActions(node.Id), 1);
-            if (info.Doubled) stats.Add(Stat.SkillDoubles(node.SkillId), 1);
+            CountAction(node, info.Doubled, false);
             AddXp(node.SkillId, node.Xp);
             SpendTotem(TotemKind.Skilling);
             AddMasteryXp(node.SkillId, node.Id, node.MasteryXpPerAction);
             // The plot grew for a whole grow time: that's the "action" pets and wish orbs are rolled for.
-            RollPet(node.SkillId, grow);
-            RollWishOrb(grow);
+            RollFinds(node.SkillId, null, grow);
             if (ActionCompleted != null) ActionCompleted(info);
             return grow * Gloves.Value(Content, State, node.SkillId, GlovePerk.Regrow);
         }

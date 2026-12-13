@@ -26,6 +26,7 @@ namespace Lemrov
                 {
                     if (m == node.Materials[0]) State.NodeMaterials.Remove(nodeId); // the default needs no save entry
                     else State.NodeMaterials[nodeId] = itemId;
+                    InvalidateStats();
                     return true;
                 }
             return false;
@@ -53,6 +54,17 @@ namespace Lemrov
             var list = new List<ItemStack>(node.Inputs.Count);
             for (int i = 0; i < node.Inputs.Count; i++) list.Add(Input(node, i));
             return list;
+        }
+
+        /// <summary>Use up one action's inputs (<see cref="Input"/>), or nothing if any is short.</summary>
+        internal void TakeInputs(NodeDef node)
+        {
+            if (!HasInputs(node)) return;
+            for (int i = 0; i < node.Inputs.Count; i++)
+            {
+                var s = Input(node, i);
+                State.Bank.TryRemove(s.ItemId, s.Count);
+            }
         }
 
         public bool HasInputs(NodeDef node)

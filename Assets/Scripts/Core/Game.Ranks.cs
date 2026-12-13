@@ -13,6 +13,9 @@ namespace Lemrov
         /// <summary>Null if a node's level and rank are reached, else why not.</summary>
         public string NodeLockReason(NodeDef node) { return Ranks.NodeLock(Content, State, node); }
 
+        /// <summary>True if the node's level or rank isn't reached (<see cref="NodeLockReason"/> isn't null), without building a reason.</summary>
+        public bool NodeLocked(NodeDef node) { return !Ranks.NodeOpen(Content, State, node); }
+
         /// <summary>Null if the skill's next rank can be claimed now, else why not.</summary>
         public string CanClaimRank(string skillId)
         {
@@ -39,6 +42,7 @@ namespace Lemrov
                 State.Stats.Add(Stat.CoinsSpent, next.Fee);
             }
             State.Ranks[skillId] = next.Index;
+            InvalidateStats();
             if (RankClaimed != null) RankClaimed(skillId, next);
             return true;
         }
