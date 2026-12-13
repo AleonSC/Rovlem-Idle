@@ -171,6 +171,13 @@ def ui_assets():
     glow = Image.new("RGBA", (128, 128), (255, 255, 255, 0))
     glow.putalpha(g)
     glow.save(os.path.join(d, "glow_soft.png"))
+    # glow_tight: a short glow (about 10px) for behind the scene and the xp bar (sliced at 24, drawn 16px out).
+    g = Image.new("L", (64, 64), 0)
+    ImageDraw.Draw(g).rectangle((16, 16, 47, 47), fill=255)
+    g = g.filter(ImageFilter.GaussianBlur(5))
+    glow = Image.new("RGBA", (64, 64), (255, 255, 255, 0))
+    glow.putalpha(g)
+    glow.save(os.path.join(d, "glow_tight.png"))
     # glow_inner: light pooled inside a rounded box's edges, fading to clear in the middle (the sidebar's skill icon
     # tiles; white so NavItem.Paint tints it with the skill's colour). Drawn at 2x a 40px tile, stretched.
     n, r = 80, 16
