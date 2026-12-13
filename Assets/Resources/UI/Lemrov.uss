@@ -1,6 +1,7 @@
 @import url("Styles/palette.uss");
 @import url("Styles/base.uss");
 @import url("Styles/controls.uss");
+@import url("Styles/banner.uss");
 @import url("Styles/profile.uss");
 @import url("Styles/transitions.uss");
 @import url("Styles/game-screen.uss");

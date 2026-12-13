@@ -31,22 +31,19 @@
     background-image: resource("Art/Ui/shadow_soft");
     -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
-.card.away { flex-shrink: 1; min-height: 0; padding: 0; overflow: hidden; background-color: var(--panel); border-color: var(--gold-dark); }
-.away-header { flex-shrink: 0; align-items: center; padding: 20px 24px 16px 24px; background-color: var(--panel-2); border-bottom-width: 1px; border-color: var(--border); }
-.away-doors .away-header { padding-top: 64px; }
-.away-title { font-size: 26px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
-.away-subtitle { font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; margin-top: 4px; white-space: normal; }
-.away-pill {
-    flex-direction: row; align-items: center; margin-top: 10px; padding: 3px 12px 3px 6px;
-    border-width: 1px; border-color: var(--gold-dark); border-radius: 12px; background-color: var(--panel-3);
-}
-.away-pill-icon { width: 16px; height: 16px; margin-right: 6px; }
-.away-pill-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+/* Banner card (Banner kit): kicker, name plank, subtitle, time tag and a ◆ rule; Collect is a ribbon. */
+.card.away { flex-shrink: 1; min-height: 0; padding: 0; overflow: hidden; border-radius: 0; background-color: var(--panel); border-color: var(--gold); }
+.away-header { flex-shrink: 0; align-items: center; padding: 22px 24px 0 24px; }
+.away-doors .away-header { padding-top: 72px; }
+.away-plank { margin-top: 8px; }
+.away-subtitle { font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; margin-top: 10px; white-space: normal; }
+.away-pill { margin-top: 10px; background-color: var(--panel-2); border-color: var(--gold-dark); }
+.away-rule { align-self: stretch; margin: 16px -6px 0 -6px; }
 .away-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 .away-empty .away-scroll { display: none; }
 .away-body { padding: 16px 24px 2px 24px; }
-.away-footer { flex-shrink: 0; align-items: center; padding: 12px 24px; border-top-width: 1px; border-color: var(--border); background-color: var(--well); }
-.btn.away-collect { width: 220px; height: 44px; margin: 0; font-size: 16px; letter-spacing: 3px; }
+.away-footer { flex-shrink: 0; align-items: center; margin: 0 5px 5px 5px; padding: 14px 24px 16px 24px; border-top-width: 1px; border-color: var(--border); }
+.away-ribbon { width: 260px; }
 
 .away-sec { margin-bottom: 14px; }
 /* The reveal (AwayReport.Play): while ".away-play", sections fade in with their first beat and each beat (a stat,
@@ -66,24 +63,24 @@
 .away-row { flex-direction: row; align-items: center; }
 .away-well {
     width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 6px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
 }
 .away-icon { width: 32px; height: 32px; }
 .away-icon-small { width: 20px; height: 20px; flex-shrink: 0; }
 .away-name { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .away-dim { font-size: 12px; color: var(--text-dim); white-space: normal; }
 
-.away-alert { flex-direction: row; align-items: center; padding: 10px 12px; border-width: 1px; border-radius: 8px; border-color: var(--border); background-color: var(--panel-2); }
+.away-alert { flex-direction: row; align-items: center; padding: 10px 12px; border-width: 1px; border-radius: 0; border-color: var(--border); background-color: var(--panel-2); }
 .away-reaper .away-icon { width: 48px; height: 48px; }
 .away-reaper-line { font-size: 15px; -unity-font-style: italic; color: var(--reaper); white-space: normal; }
 
 .away-totals { flex-direction: row; margin: 0 -5px 14px -5px; }
 .away-stat {
-    flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 10px 12px;
-    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 8px;
+    flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 10px 12px; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-top-width: 2px; border-color: var(--border); border-top-color: var(--gold-dark); border-radius: 0;
 }
 .away-stat-value { font-size: 22px; -unity-font-style: bold; color: var(--text); }
-.away-stat-label { font-size: 10px; letter-spacing: 1px; color: var(--text-dim); margin-top: 2px; }
+.away-stat-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-top: 2px; }
 .away-stat.tone-gold .away-stat-value { color: var(--gold-bright); }
 .away-stat.tone-good .away-stat-value { color: var(--good); }
 .away-stat.tone-danger .away-stat-value { color: var(--danger-light); }
@@ -92,7 +89,7 @@
 .away-highlights { flex-direction: row; flex-wrap: wrap; margin: 0 -5px 6px -5px; }
 .away-highlight {
     flex-grow: 1; flex-basis: 30%; min-width: 200px; flex-direction: row; align-items: center; margin: 0 5px 8px 5px; padding: 8px 10px;
-    border-width: 1px; border-radius: 8px;
+    border-width: 1px; border-radius: 0;
 }
 .away-highlight .away-grow { margin-right: 0; }
 .away-highlight-kind { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; }
@@ -107,29 +104,26 @@
 .away-cols { flex-direction: row; margin: 0 -10px 14px -10px; }
 .away-col { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 10px; }
 .away-block { margin-bottom: 14px; }
-.away-section { flex-direction: row; align-items: center; margin-bottom: 8px; }
-.away-section-title { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); }
-.away-section-note { font-size: 11px; color: var(--text-dim); margin-left: 8px; }
-.away-section-rule { flex-grow: 1; height: 1px; margin-left: 8px; background-color: var(--border-dark); }
-.away-card { padding: 10px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px; }
+.away-card { padding: 10px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0; }
 .away-stopped { font-size: 12px; color: var(--danger-light); white-space: normal; margin-top: 2px; }
 .away-status { flex-direction: row; align-items: center; flex-shrink: 0; }
-.away-status-dot { width: 8px; height: 8px; border-radius: 4px; background-color: var(--good); }
+.away-status-dot { width: 7px; height: 7px; rotate: 45deg; background-color: var(--good); }
 .away-status-text { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-left: 6px; }
 .away-xp { margin-top: 10px; }
 .away-xp-skill { font-size: 13px; -unity-font-style: bold; color: var(--text); margin: 0 8px 0 6px; }
-.away-lv { font-size: 12px; -unity-font-style: bold; padding: 1px 7px; border-width: 1px; border-radius: 4px; border-color: var(--border); color: var(--text-dim); }
-.away-lv.up { border-color: var(--gold-dark); color: var(--gold-bright); background-color: var(--panel-3); }
+/* Level tags in the gold-tag look: dim when unchanged, bright gold on a level-up. */
+.away-lv { font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; padding: 1px 8px; border-width: 1px; border-radius: 0; border-color: var(--border-light); color: var(--text-dim); background-color: var(--panel); }
+.away-lv.up { border-color: var(--gold); color: var(--gold-bright); }
 .away-xp-amount { font-size: 12px; color: var(--good); margin-left: 8px; }
 .away-xp .away-grow { margin: 0; }
-.away-bar { height: 6px; margin-top: 6px; border-radius: 3px; overflow: hidden; background-color: var(--bg-deep); }
+.away-bar { height: 8px; margin-top: 6px; border-radius: 0; overflow: hidden; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); }
 .away-bar-fill { height: 100%; }
 .away-foreman { margin: 4px 0; }
 .away-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
 .away-chips.under { justify-content: flex-start; margin: 4px 0 0 -6px; }
 .away-chip {
     flex-direction: row; align-items: center; margin: 2px 0 2px 6px; padding: 2px 10px 2px 4px;
-    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 12px;
+    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 0;
 }
 .away-chip .item-icon { width: 20px; height: 20px; }
 .away-chip-count { font-size: 13px; -unity-font-style: bold; color: var(--good); margin-left: 4px; }
@@ -138,7 +132,7 @@
 .away-loot-row { flex-direction: row; margin: 0 -8px 8px 0; }
 .away-tile {
     flex-grow: 1; flex-basis: 0; min-width: 0; flex-direction: row; align-items: center; padding: 6px 8px; margin-right: 8px;
-    background-color: var(--well); border-width: 1px; border-color: var(--border-dark); border-radius: 6px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
 }
 .away-tile-gap { visibility: hidden; }
 .away-tile .away-grow { margin: 0 0 0 8px; }

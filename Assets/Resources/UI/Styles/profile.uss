@@ -50,13 +50,11 @@
 }
 .slot-sprite { width: 40px; height: 40px; }
 .slot-info { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.slot-name { font-size: 16px; -unity-font-style: bold; color: var(--text); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .slot-new { background-color: var(--scrim-panel); border-color: var(--border); }
 .slot-new:hover { border-color: var(--border); }
 .slot-cancel { margin-left: 6px; }
 .slot-plus { font-size: 26px; color: var(--text-dim); -unity-text-align: middle-center; border-color: var(--border-light); }
 .slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 0; }
-.slot-level { font-size: 14px; color: var(--text-dim); margin-left: 10px; flex-shrink: 0; }
 /* Another adventurer (click to select), in the hero card's style: framed portrait, the name on a small wooden plank,
    a level tag on the right. */
 .slot.slot-row { min-height: 57px; padding: 6px 14px 6px 8px; background-color: var(--scrim-light); }
@@ -65,64 +63,21 @@
 .slot-row .slot-sprite { width: 32px; height: 32px; }
 .slot-row:hover .slot-portrait { border-color: var(--gold); }
 .slot-row .slot-info { flex-direction: row; }
-.row-plank {
-    min-width: 140px; max-width: 100%; height: 26px; padding: 0 12px; flex-shrink: 1; align-items: center; justify-content: center;
-    background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 2px;
-}
-.slot-row .slot-name {
-    font-size: 15px; letter-spacing: 1.5px; color: var(--gold-bright); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
-}
-.slot-row .slot-level {
-    padding: 2px 10px; font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold);
-    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
-}
-.slot-row:hover .slot-level { border-color: var(--gold); color: var(--gold-bright); }
-/* The selected adventurer's slot grows into the card (ribbon-banner look): a large portrait that juts above the card
-   with the level tag on its top edge, the name on a wooden plank, Continue as a gold ribbon, and a diamond trash
-   button in the top-right corner that turns the card into the hold-to-delete confirm. */
+.slot-row .gold-tag { margin-left: 10px; border-color: var(--gold-dark); color: var(--gold); }
+.slot-row:hover .gold-tag { border-color: var(--gold); color: var(--gold-bright); }
+/* The selected adventurer's slot grows into a banner card (Banner kit): a framed portrait jutting above the card with
+   the level tag on its top edge, the name on a plank, Continue as a ribbon, and a diamond trash button in the
+   top-right corner that turns the card into the hold-to-delete confirm. */
 .slot.slot-hero {
     flex-direction: column; align-items: center; margin-top: 31px; padding: 0 22px 22px 22px;
-    border-width: 1px; border-radius: 0; border-color: var(--gold); background-color: var(--panel);
+    border-width: 1px; border-color: var(--gold); background-color: var(--panel);
 }
 .slot.slot-hero:hover { border-color: var(--gold-bright); }
-.slot-hero-frame {
-    position: absolute; left: 4px; top: 4px; right: 4px; bottom: 4px; border-width: 1px; border-color: var(--border-light);
-}
-.hero-portrait {
-    width: 124px; height: 124px; margin-top: -31px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
-}
-.hero-portrait-sprite { width: 96px; height: 96px; }
-.hero-level-row { position: absolute; left: -40px; right: -40px; top: -14px; flex-direction: row; justify-content: center; }
-.hero-level {
-    padding: 2px 12px; font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold-bright);
-    background-color: var(--panel); border-width: 1px; border-color: var(--gold); white-space: nowrap;
-}
-/* Wooden plank (Art/Ui/plank_wood, 9-sliced at 4x): grows with long names. */
-.hero-plank {
-    min-width: 320px; max-width: 100%; height: 52px; margin: 14px 0 18px 0; padding: 0 24px; flex-shrink: 0;
-    align-items: center; justify-content: center;
-    background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 4px;
-}
-.slot-hero-name {
-    font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
-    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
-}
+.hero-portrait { margin-top: -31px; }
+.hero-plank { min-width: 320px; margin: 14px 0 18px 0; }
 .hero-warning { font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: -8px 0 12px 0; }
-/* Continue: a gold ribbon. Two tails (Art/Ui/ribbon_tail, the right one mirrored) poke out behind its ends. */
-.hero-ribbon { width: 440px; max-width: 100%; height: 58px; flex-shrink: 0; }
-.ribbon-tail {
-    position: absolute; top: 8px; width: 40px; height: 48px; background-image: resource("Art/Ui/ribbon_tail");
-    -unity-background-image-tint-color: var(--gold-dark);
-}
-.ribbon-tail.left { left: -8px; }
-.ribbon-tail.right { right: -8px; scale: -1 1; }
-.btn.hero-continue {
-    position: absolute; left: 16px; right: 16px; top: 0; height: 50px; margin: 0;
-    font-size: 20px; letter-spacing: 4px; border-radius: 0;
-}
+.hero-ribbon { width: 440px; height: 58px; }
+.btn.hero-continue { font-size: 20px; }
 /* Trash: a small red diamond in the card's top-right corner. */
 .hero-delete {
     position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; rotate: 45deg;
@@ -132,8 +87,8 @@
 .hero-delete:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
 .hero-delete-icon { width: 14px; height: 18px; rotate: -45deg; -unity-background-image-tint-color: var(--danger-bright); }
 .slot.slot-hero.confirming, .slot.slot-hero.confirming:hover { border-color: var(--danger); background-color: var(--danger-wash); }
-.slot.slot-hero.confirming .hero-portrait, .slot.slot-hero.confirming .hero-level { border-color: var(--danger); }
-.slot.slot-hero.confirming .hero-level { color: var(--danger-bright); }
+.slot.slot-hero.confirming .framed-portrait, .slot.slot-hero.confirming .gold-tag { border-color: var(--danger); }
+.slot.slot-hero.confirming .gold-tag { color: var(--danger-bright); }
 .hold-keep { position: absolute; top: 10px; right: 10px; }
 /* Hold-to-delete: a red Bar the height of Continue; the fill grows while held, the label sits on top. */
 .bar.hold-delete {
