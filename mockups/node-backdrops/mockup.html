@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><style>
+:root{--bg:#12100e;--panel:#1c1815;--panel2:#26201b;--well:#191511;--border:#3e342b;--gold:#d9ad55;--goldd:#8a6a2c;--text:#efe3cc;--dim:#a8977e}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;margin:0;padding:20px;width:780px}
+h2{font-size:13px;letter-spacing:2px;color:var(--gold);margin:6px 0 2px}
+p.note{color:var(--dim);font-size:12px;margin:0 0 8px}
+.area{position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--panel);padding:14px 0 0 14px;margin-bottom:22px}
+.area::before{content:"";position:absolute;inset:0;background-size:cover;background-position:center bottom;image-rendering:pixelated;opacity:var(--o);filter:brightness(1.5) saturate(1.25)}
+.area::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(10,8,6,.5) 100%)}
+.forest::before{background-image:url(forest.png)} .tunnel::before{background-image:url(tunnel.png)}
+.area>*{position:relative;z-index:1}
+.head{display:flex;align-items:center;gap:8px;margin:0 14px 10px 0;padding:7px 10px;background:rgba(25,21,17,.8);border:1px solid var(--border);border-radius:6px}
+.head img{width:24px;image-rendering:pixelated}.head b{color:var(--gold);font-size:14px;letter-spacing:1px}.head span{margin-left:auto;color:var(--dim);font-size:12px}
+.grid{display:flex;flex-wrap:wrap}
+.card{width:230px;margin:0 14px 14px 0;border:1px solid var(--border);border-radius:10px;background:rgba(38,32,27,var(--c));overflow:hidden;backdrop-filter:blur(2px)}
+.card.active{border-color:var(--gold);background:rgba(47,39,30,calc(var(--c) + .05))}
+.card.locked{opacity:.5}
+.art{height:110px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:3px solid var(--sc);background:rgba(0,0,0,.18)}
+.art img{width:96px;image-rendering:pixelated}
+.lv{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;color:var(--gold);background:rgba(28,20,8,.85);border:1px solid var(--goldd);border-radius:8px;padding:1px 6px}
+.body{padding:10px 12px 12px}.t{font-weight:600;font-size:14px;margin-bottom:8px;text-align:center}
+.timer{height:20px;border-radius:6px;background:rgba(13,11,9,.8);border:1px solid var(--border);position:relative;font-size:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.timer i{position:absolute;left:0;top:0;bottom:0;background:rgba(138,106,44,.55)}.timer em{position:relative;font-style:normal}
+.cols{display:flex;gap:20px}
+.mini{width:380px}.mini .card{width:166px}.mini .art{height:80px}.mini .art img{width:64px}
+</style></head><body>
+<h2>THEMED NODE BACKDROP</h2>
+<p class="note">Skill-themed pixel scene behind the node grid at ~85% opacity, vignetted; cards ~70% opaque with a slight blur so text stays readable.</p>
+
+<div class="area forest" style="--o:.85;--c:.72;--sc:#6f9a3c">
+ <div class="head"><img src="tree_normal.png"><b>Trees</b><span>2 / 3 unlocked</span></div>
+ <div class="grid">
+  <div class="card active"><div class="art"><img src="tree_normal.png"><div class="lv">Lv 1</div></div><div class="body"><div class="t">Tree</div><div class="timer"><i style="width:62%"></i><em>2.0s · +10 xp</em></div></div></div>
+  <div class="card"><div class="art"><img src="tree_oak.png"><div class="lv">Lv 15</div></div><div class="body"><div class="t">Oak</div><div class="timer"><em>3.0s · +25 xp</em></div></div></div>
+  <div class="card locked"><div class="art"><img src="tree_willow.png"><div class="lv">Lv 30</div></div><div class="body"><div class="t">Willow</div><div class="timer"><em>4.0s · +45 xp</em></div></div></div>
+ </div>
+</div>
+
+<div class="area tunnel" style="--o:.85;--c:.72;--sc:#b8693a">
+ <div class="head"><img src="rock_copper.png"><b>Rocks</b><span>3 nodes</span></div>
+ <div class="grid">
+  <div class="card"><div class="art"><img src="rock_copper.png"><div class="lv">Lv 1</div></div><div class="body"><div class="t">Copper Rock</div><div class="timer"><em>2.2s · +8 xp</em></div></div></div>
+  <div class="card active"><div class="art"><img src="rock_tin.png"><div class="lv">Lv 1</div></div><div class="body"><div class="t">Tin Rock</div><div class="timer"><i style="width:35%"></i><em>2.2s · +8 xp</em></div></div></div>
+  <div class="card"><div class="art"><img src="rock_iron.png"><div class="lv">Lv 15</div></div><div class="body"><div class="t">Iron Rock</div><div class="timer"><em>3.4s · +22 xp</em></div></div></div>
+ </div>
+</div>
+
+<h2>OPACITY OPTIONS</h2>
+<p class="note">Left: subtle (45% backdrop, 92% cards). Right: bold (full backdrop, 55% cards).</p>
+<div class="cols">
+ <div class="area forest mini" style="--o:.45;--c:.92;--sc:#6f9a3c"><div class="grid">
+  <div class="card"><div class="art"><img src="tree_oak.png"><div class="lv">Lv 15</div></div><div class="body"><div class="t">Oak</div><div class="timer"><em>3.0s · +25 xp</em></div></div></div>
+  <div class="card"><div class="art"><img src="tree_willow.png"><div class="lv">Lv 30</div></div><div class="body"><div class="t">Willow</div><div class="timer"><em>4.0s · +45 xp</em></div></div></div></div></div>
+ <div class="area tunnel mini" style="--o:1;--c:.55;--sc:#b8693a"><div class="grid">
+  <div class="card"><div class="art"><img src="rock_copper.png"><div class="lv">Lv 1</div></div><div class="body"><div class="t">Copper Rock</div><div class="timer"><em>2.2s · +8 xp</em></div></div></div>
+  <div class="card"><div class="art"><img src="rock_iron.png"><div class="lv">Lv 15</div></div><div class="body"><div class="t">Iron Rock</div><div class="timer"><em>3.4s · +22 xp</em></div></div></div></div></div>
+</div>
+</body></html>
