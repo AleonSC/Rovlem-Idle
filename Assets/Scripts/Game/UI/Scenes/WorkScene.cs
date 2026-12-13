@@ -43,7 +43,7 @@ namespace Lemrov.Unity.UI
         const float ImpactSeconds = 0.10f, RecoverSeconds = 0.12f, StumpSeconds = 0.5f;
         static readonly string[] HelperLooks = { "worker2", "worker3", "worker4", "worker5" };
         /// <summary>Verbs whose tool lands on top of the target, so the worker is drawn over it (anim.py ROCK_STRIKE).</summary>
-        static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine" };
+        internal static readonly HashSet<string> WorkerInFront = new HashSet<string> { "mine" };
 
         enum TreeState { Idle, Hit, Deplete, Empty, Respawn, Alert }
 

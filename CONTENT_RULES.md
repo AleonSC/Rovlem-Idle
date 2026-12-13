@@ -97,6 +97,9 @@ pass. Finish the content instead.
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
       `Upgrades/<upgradeId>`.
 - [ ] Skill icon: `Skills/<id>`.
+- [ ] Skill backdrop: a scene in `BACKDROPS` (`Tools/ArtGen/art/backdrops.py`; draw it in `backdrop_gathering.py` or
+      `backdrop_workshops.py`) that makes `Backdrops/<id>`, shown behind the skill's node list. Keep it dark (it is
+      brightened) and its props in the middle and bottom (the sides crop on narrow screens).
 - [ ] Work scene (`anim.py`):
   - `BACKGROUNDS[skill]` gives `Anim/bg_<skill>`.
   - `SCENE_NODES[skill]` lists its nodes.
