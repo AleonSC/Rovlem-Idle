@@ -8,6 +8,7 @@ namespace Lemrov.Unity.UI
     /// A colour wheel for one <see cref="ThemePart"/>: <see cref="ThemeColors.Hues"/> slices round, a grey centre and
     /// <see cref="ThemeColors.Rings"/> rings out (more saturated). Press or drag to pick; <see cref="Picked"/> fires per
     /// new cell. Cell colours are data (ThemeColors.WheelColor); the marker takes the element's USS `color`.
+    /// The marker is its own child element, moved with translate, so a new pick never repaints the wheel's cells.
     /// </summary>
     public sealed class ColorWheel : VisualElement
     {
@@ -16,12 +17,20 @@ namespace Lemrov.Unity.UI
         bool hasPick;
         ThemePick pick;
         int pointer = -1;
+        readonly VisualElement marker;
+        float markerRadius = -1;
 
         public ColorWheel(params string[] classes)
         {
             AddToClassList("color-wheel");
             foreach (var c in classes) AddToClassList(c);
             generateVisualContent += Draw;
+            marker = Ui.Div("color-wheel-marker"); // inherits `color` (the ink)
+            marker.pickingMode = PickingMode.Ignore;
+            marker.usageHints = UsageHints.DynamicTransform;
+            marker.generateVisualContent += DrawMarker;
+            Add(marker);
+            RegisterCallback<GeometryChangedEvent>(e => PlaceMarker());
             RegisterCallback<PointerDownEvent>(e =>
             {
                 pointer = e.pointerId;
@@ -45,8 +54,32 @@ namespace Lemrov.Unity.UI
             if (has == hasPick && (!has || p.Equals(pick))) return;
             hasPick = has;
             pick = p;
-            MarkDirtyRepaint();
+            PlaceMarker();
         }
+
+        /// <summary>Marker: sized to the rings (a box round its circle, with room for the stroke) and moved to the
+        /// picked cell's middle; hidden with no pick.</summary>
+        void PlaceMarker()
+        {
+            float rad = Radius;
+            bool show = hasPick && rad >= 4;
+            Ui.Show(marker, show);
+            if (!show) return;
+            float rw = RingWidth, mr = Mathf.Max(3f, rw * 0.42f);
+            float box = 2f * (mr + MarkerPad);
+            if (mr != markerRadius)
+            {
+                markerRadius = mr;
+                marker.style.width = box;
+                marker.style.height = box;
+                marker.MarkDirtyRepaint();
+            }
+            Vector2 m = pick.Ring == 0 ? Centre : At((pick.Ring + 0.5f) * rw, pick.Hue * (360f / ThemeColors.Hues));
+            marker.style.translate = new Translate(m.x - box / 2f, m.y - box / 2f);
+        }
+
+        /// <summary>Room round the marker's circle for its 4px under-stroke.</summary>
+        const float MarkerPad = 3f;
 
         float Radius { get { return Mathf.Min(contentRect.width, contentRect.height) / 2f; } }
         Vector2 Centre { get { return new Vector2(contentRect.width / 2f, contentRect.height / 2f); } }
@@ -113,12 +146,16 @@ namespace Lemrov.Unity.UI
                     p.ClosePath();
                     p.Fill();
                 }
+        }
 
-            if (!hasPick) return;
-            // Marker: a ring round the picked cell's middle, in the element's text colour with a dark edge under it.
-            Vector2 m = pick.Ring == 0 ? Centre : At((pick.Ring + 0.5f) * rw, pick.Hue * step);
-            float mr = Mathf.Max(3f, rw * 0.42f);
-            var ink = resolvedStyle.color;
+        /// <summary>The marker: a ring round the picked cell's middle, in the text colour with a dark edge under it.</summary>
+        void DrawMarker(MeshGenerationContext ctx)
+        {
+            if (markerRadius <= 0) return;
+            var p = ctx.painter2D;
+            float mr = markerRadius;
+            var m = new Vector2(mr + MarkerPad, mr + MarkerPad);
+            var ink = marker.resolvedStyle.color;
             for (int pass = 0; pass < 2; pass++)
             {
                 p.lineWidth = pass == 0 ? 4f : 2f;

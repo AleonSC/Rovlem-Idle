@@ -448,6 +448,7 @@
 .appear-wheels { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
 .wheel-box { width: 140px; margin: 0 8px 12px 0; }
 .color-wheel { width: 140px; height: 140px; color: var(--text); }
+.color-wheel-marker { position: absolute; left: 0; top: 0; } /* ColorWheel sizes and moves it (translate) */
 .appear-presets { flex-wrap: wrap; margin-top: 4px; }
 .appear-presets .btn { margin: 0 8px 8px 0; }
 .portrait .wheel-box { width: 78px; margin: 0 4px 10px 0; }
