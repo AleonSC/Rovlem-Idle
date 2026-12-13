@@ -233,7 +233,7 @@
 .tier-bronze .tier-corner { display: flex; background-color: var(--tier-bronze); }
 
 .tier-gold .skill-header .badge { border-radius: 4px; border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
-.tier-gold .skill-header .h1 { color: var(--gold-bright); text-shadow: 0 0 6px var(--tier-gold-glow); }
+.tier-gold .skill-header .h1 { color: var(--gold-bright); text-shadow: 0 0 8px var(--tier-gold-text-glow); }
 .tier-gold .skill-header .level-pill { background-color: var(--gold-bright); border-color: var(--gold-pale); color: var(--on-gold); }
 .tier-gold .skill-tier-text { color: var(--gold-bright); letter-spacing: 3px; }
 .tier-gold .tier-gem, .tier-gold .tier-line { display: flex; }
@@ -258,16 +258,20 @@
     background-image: resource("Art/Ui/glow_ring");
     -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
-.tier-halo {
-    right: auto; bottom: auto;
+.tier-halo { right: auto; bottom: auto; }
+.tier-halo-wide {
     background-image: resource("Art/Ui/glow_soft");
     -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 48; -unity-slice-bottom: 48;
 }
-.tier-halo-scene { -unity-background-image-tint-color: var(--tier-gold-halo-soft); }
-.tier-halo-text { -unity-background-image-tint-color: var(--tier-gold-halo-text); }
+.tier-halo-tight {
+    background-image: resource("Art/Ui/glow_tight");
+    -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24;
+}
+.tier-halo-scene { -unity-background-image-tint-color: var(--tier-gold-halo-scene); }
+.tier-halo-badge { -unity-background-image-tint-color: var(--tier-gold-halo-badge); }
 .tier-halo-bar { -unity-background-image-tint-color: var(--tier-gold-halo-bar); }
 .tier-gold .tier-glow { display: flex; }
-.tier-gold.tier-glow-dim .tier-glow { opacity: 0.55; }
+.tier-gold.tier-glow-dim .tier-glow { opacity: 0.75; }
 .header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 32px; height: 32px; }
