@@ -17,6 +17,13 @@ namespace Lemrov
         public double[] Xp;
     }
 
+    /// <summary>A stretch of game time (<see cref="History.Clock"/>) that was simulated offline.</summary>
+    public struct HistorySpan
+    {
+        public double Start, End;
+        public HistorySpan(double start, double end) { Start = start; End = end; }
+    }
+
     /// <summary>
     /// Samples for the stats graphs: one every <see cref="Interval"/> seconds of game time (offline time too),
     /// the last <see cref="MaxSamples"/> kept (7 days). Saved as "history". <see cref="Now"/> builds a live sample
@@ -31,6 +38,8 @@ namespace Lemrov
         public double Clock;
         public readonly List<string> SkillIds = new List<string>();
         public readonly List<HistorySample> Samples = new List<HistorySample>();
+        /// <summary>Offline stretches of <see cref="Clock"/>, oldest first, merged when they touch; older than 7 days dropped.</summary>
+        public readonly List<HistorySpan> Offline = new List<HistorySpan>();
 
         public static long CoinsEarned(GameState s)
         {
@@ -48,10 +57,19 @@ namespace Lemrov
             return new HistorySample { T = Clock, Coins = s.Bank.Count(ItemIds.Coins), Earned = CoinsEarned(s), TotalLevel = s.TotalLevel(c), Xp = xp };
         }
 
-        /// <summary>Advance the clock; store a sample when one is due. Called by Game.Tick.</summary>
-        public void Tick(double dt, GameState s, GameContent c)
+        /// <summary>Advance the clock; store a sample when one is due. Called by Game.Tick
+        /// (<paramref name="offline"/>: the time is offline catch-up, marked for the graphs).</summary>
+        public void Tick(double dt, GameState s, GameContent c, bool offline = false)
         {
+            if (offline && dt > 0)
+            {
+                int n = Offline.Count;
+                if (n > 0 && Clock - Offline[n - 1].End < 1e-6) Offline[n - 1] = new HistorySpan(Offline[n - 1].Start, Clock + dt);
+                else Offline.Add(new HistorySpan(Clock, Clock + dt));
+            }
             Clock += dt;
+            double keep = Clock - MaxSamples * Interval;
+            while (Offline.Count > 0 && Offline[0].End < keep) Offline.RemoveAt(0);
             if (Samples.Count > 0 && Clock - Samples[Samples.Count - 1].T < Interval) return;
             Samples.Add(Now(s, c));
             if (Samples.Count > MaxSamples) Samples.RemoveRange(0, Samples.Count - MaxSamples);
@@ -79,6 +97,27 @@ namespace Lemrov
             foreach (var smp in Samples) if (smp.T >= live.T - seconds && smp.T < live.T) list.Add(smp);
             list.Add(live);
             return list;
+        }
+
+        /// <summary>
+        /// Stored samples of the range just before the last <paramref name="seconds"/> (for "vs previous period"),
+        /// or null when history does not reach back that far.
+        /// </summary>
+        public List<HistorySample> Previous(double seconds)
+        {
+            double end = Clock - seconds, start = end - seconds;
+            if (Samples.Count == 0 || Samples[0].T > start + Interval) return null;
+            var list = new List<HistorySample>();
+            foreach (var smp in Samples) if (smp.T >= start && smp.T <= end) list.Add(smp);
+            return list.Count < 2 ? null : list;
+        }
+
+        /// <summary>Seconds of offline time between <paramref name="from"/> and <paramref name="to"/> (clock times).</summary>
+        public double OfflineSeconds(double from, double to)
+        {
+            double t = 0;
+            foreach (var sp in Offline) t += Math.Max(0, Math.Min(to, sp.End) - Math.Max(from, sp.Start));
+            return t;
         }
 
         /// <summary>Average per hour of a value over a window (first to last sample); 0 with under a minute of data.</summary>

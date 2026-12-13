@@ -252,8 +252,15 @@ static partial class Tests
         // Offline time counts and the cap keeps a week.
         OfflineProgress.Apply(g, 3 * 3600);
         Check(h.Samples.Count == 6 + 18 && Math.Abs(h.Clock - 4 * 3600) < 1, "offline time sampled too: " + h.Samples.Count);
+        Check(h.Offline.Count == 1 && Math.Abs(h.Offline[0].Start - 3600) < 1 && Math.Abs(h.Offline[0].End - 4 * 3600) < 1,
+            "offline chunks merged into one span: " + h.Offline.Count);
+        Check(Math.Abs(h.OfflineSeconds(0, h.Clock) - 3 * 3600) < 1 && h.OfflineSeconds(0, 3600) == 0, "offline seconds in a range");
+        Check(h.Previous(3600) != null && h.Previous(3 * 3600) == null, "previous period only when history reaches back");
+        var savedSpans = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).History.Offline;
+        Check(savedSpans.Count == 1 && Math.Abs(savedSpans[0].End - h.Offline[0].End) < 1, "offline spans saved");
         for (int i = 0; i < 8 * 24 * 6 + 5; i++) g.Tick(600);
         Check(h.Samples.Count == History.MaxSamples, "keeps 7 days");
+        Check(h.Offline.Count == 0, "old offline spans dropped");
         // Saved and loaded.
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).History;
         Check(back.Samples.Count == h.Samples.Count && Math.Abs(back.Clock - h.Clock) < 1 && back.SkillIds.Count == h.SkillIds.Count, "history saved");

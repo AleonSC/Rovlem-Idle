@@ -1,6 +1,7 @@
 /* ---------------- Exchange ---------------- */
 .exchange-chart-title { align-items: center; margin: 4px 0 6px 0; }
 .exchange-chart { height: 200px; margin-bottom: 10px; }
+.graphs-frame.exchange-chart { padding-right: 10px; }
 .exchange-list { padding-bottom: 20px; }
 .exchange-row { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 10px; }
 .exchange-row.selected { border-color: var(--gold); }
