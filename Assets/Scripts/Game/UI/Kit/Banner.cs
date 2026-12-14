@@ -24,6 +24,27 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Card(params string[] classes) { return Card(Ui.Div(classes)); }
 
+        /// <summary>A quieter banner card: the same, with a --gold-dark edge (".banner-card.muted"). Secondary boxes
+        /// and strips (the Gains tray, the foreman bar, node-group headers).</summary>
+        public static VisualElement DimCard(VisualElement card)
+        {
+            Card(card);
+            card.AddToClassList("muted");
+            return card;
+        }
+
+        public static VisualElement DimCard(params string[] classes) { return DimCard(Ui.Div(classes)); }
+
+        /// <summary>An inline gold ◆ (the font has no ◆ glyph): either side of a tag's text ("◆ JOURNEYMAN ◆"), before
+        /// a status ("◆ WORKING").</summary>
+        public static VisualElement Gem(params string[] classes)
+        {
+            var g = Ui.Div(classes);
+            g.AddToClassList("banner-gem");
+            g.pickingMode = PickingMode.Ignore;
+            return g;
+        }
+
         /// <summary>"LV 217" style tag.</summary>
         public static Label Tag(string text, params string[] classes)
         {
@@ -139,6 +160,39 @@ namespace Lemrov.Unity.UI
             d.AddToClassList("banner-diamond");
             d.pickingMode = PickingMode.Ignore;
             return d;
+        }
+
+        /// <summary>A square segmented control (<c>.seg</c> in the kit's look): add <c>seg-btn</c> buttons and mark the
+        /// picked one <c>selected</c>.</summary>
+        public static VisualElement Seg(params string[] classes)
+        {
+            var s = Ui.Div(classes);
+            s.AddToClassList("seg");
+            s.AddToClassList("banner-seg");
+            return s;
+        }
+
+        /// <summary>A framed icon: <paramref name="sprite"/> in a square, 2 px gold frame on the deep background (a window's
+        /// or panel's head icon, a plaque's icon). Size it in the screen's USS.</summary>
+        public static VisualElement Frame(VisualElement sprite, params string[] classes)
+        {
+            var f = Ui.Div(classes);
+            f.AddToClassList("banner-frame");
+            if (sprite == null) return f; // filled later (the bank's tab editor)
+            sprite.AddToClassList("banner-frame-sprite");
+            f.Add(sprite);
+            return f;
+        }
+
+        /// <summary>A well: <paramref name="sprite"/> in a square box with a thin gold-dark edge on the deep background
+        /// (a row's or card's icon). Size it in the screen's USS.</summary>
+        public static VisualElement Well(VisualElement sprite, params string[] classes)
+        {
+            var w = Ui.Div(classes);
+            w.AddToClassList("banner-well");
+            sprite.AddToClassList("banner-well-sprite");
+            w.Add(sprite);
+            return w;
         }
     }
 }

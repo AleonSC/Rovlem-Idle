@@ -4,8 +4,8 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A centred pop-up window over the game (daily tasks, loadouts): dimmed backdrop, a card with an icon,
-    /// title, subtitle and close button, and a <see cref="Body"/> to fill. Clicking the backdrop closes it.
+    /// A centred pop-up window over the game (daily tasks, loadouts): dimmed backdrop, a banner card (Banner kit) with
+    /// a framed icon, h1 title, dim subtitle and the pixel close box top-right, a ◆ rule, and a <see cref="Body"/> to fill. Clicking the backdrop closes it.
     /// <see cref="Refresh"/> runs every frame while it's open.
     /// </summary>
     public abstract class Window : Panel
@@ -20,12 +20,12 @@ namespace Lemrov.Unity.UI
 
         protected Window(Texture2D icon, string title, string extraClass) : base("window-layer")
         {
-            var card = Card = Ui.Div("card", "window", extraClass);
+            var card = Card = Banner.Card("card", "window", extraClass);
             card.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             Root.RegisterCallback<ClickEvent>(e => Close());
 
             var head = Ui.Div("row", "window-head");
-            head.Add(Art.Badge(icon, title, "tone-gold"));
+            head.Add(Banner.Frame(Art.Sprite(icon, 0, title), "window-icon"));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(title, "h1"));
             Subtitle = Ui.Text("", "dim", "small");
@@ -33,6 +33,7 @@ namespace Lemrov.Unity.UI
             head.Add(col);
             head.Add(Ui.CloseBtn(Close, "Close", "window-close"));
             card.Add(head);
+            card.Add(Banner.Rule("window-rule"));
 
             // The body scrolls once the card reaches its max-height (e.g. a long list on a short portrait screen).
             var scroll = new Carousel("window-scroll") { FitContent = true };

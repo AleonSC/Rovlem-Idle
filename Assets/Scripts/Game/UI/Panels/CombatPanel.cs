@@ -20,9 +20,18 @@ namespace Lemrov.Unity.UI
         readonly CombatScene scene;
         readonly FoodBox foodBox;
         readonly ReaperCard reaper;
-        readonly List<KeyValuePair<MonsterDef, Button>> fightButtons = new List<KeyValuePair<MonsterDef, Button>>();
+        readonly List<FightView> fightViews = new List<FightView>();
         readonly List<KeyValuePair<MonsterDef, ActionTimer>> monsterTimers = new List<KeyValuePair<MonsterDef, ActionTimer>>();
         readonly List<MonsterOdds> oddsViews = new List<MonsterOdds>();
+
+        /// <summary>A monster card's fight controls: the card (gold and glowing while you fight it, dim otherwise), the Fight
+        /// ribbon (grey "Locked" while its area is shut) and the plain Retreat button shown while fighting.</summary>
+        sealed class FightView
+        {
+            public MonsterDef Monster;
+            public VisualElement Card, Ribbon;
+            public Button Fight, Retreat;
+        }
 
         /// <summary>A monster card's live parts: threat tag, and your odds beside its odds.</summary>
         sealed class MonsterOdds
@@ -36,7 +45,7 @@ namespace Lemrov.Unity.UI
         /// <summary>By <see cref="Matchup"/>: the monster's level against your combat level.</summary>
         static readonly string[] MatchupClasses = { "matchup-within", "matchup-stretch", "matchup-beyond" };
 
-        /// <summary>One side of a monster card's versus row: "YOU" / "IT", hit chance, a bar of it, and a small line under.</summary>
+        /// <summary>One versus row of a monster card: "YOU" / "IT", hit chance, a bar of it, and a dim line at the end.</summary>
         static VisualElement VersusSide(string who, string tone, out Label hit, out Bar bar, out Label sub)
         {
             var side = Ui.Div("versus-side", "versus-" + who.ToLowerInvariant());
@@ -59,7 +68,6 @@ namespace Lemrov.Unity.UI
         readonly Button equipBestBtn;
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
-        readonly List<KeyValuePair<string, Label>> stylePoints = new List<KeyValuePair<string, Label>>();
         long styleStamp, areaStamp;
         // Magic style: a chip per spell (glyph icon, name, casts left); shown only while a staff is worn.
         readonly VisualElement spellRow;
@@ -98,16 +106,21 @@ namespace Lemrov.Unity.UI
             game.TalentsChanged += OnGearChanged;
             game.State.Bank.Changed += OnBankChanged;
 
+            // ---- Header: the combat icon in a square gold frame, the title and a dim line of levels ----
             VisualElement col;
-            Root.Add(Ui.Header(Art.Badge(Art.Skill("combat"), "Combat", "tone-danger"), "Combat", out col));
-            levels = Ui.Text("", "dim", "small");
+            var headFrame = Ui.Div("framed-portrait", "combat-head-frame");
+            headFrame.Add(Art.Sprite(Art.Skill("combat"), 40, "Combat", "combat-head-icon"));
+            Root.Add(Ui.Header(headFrame, "Combat", out col));
+            levels = Ui.Text("", "dim", "combat-levels");
             col.Add(levels);
 
             var scroll = new Carousel("panel-scroll");
 
-            // ---- Fight scene (above the scrolling list, like a skill's work scene) ----
+            // ---- Fight scene in a banner frame (above the scrolling list, like a skill's work scene) ----
             scene = new CombatScene(game);
-            Root.Add(scene.Root);
+            var sceneFrame = Banner.Card("combat-scene-frame");
+            sceneFrame.Add(scene.Root);
+            Root.Add(sceneFrame);
             Root.Add(scroll);
 
             // ---- Two rows of two: food | combat style, then equipment | abilities (all stacked in portrait).
@@ -125,8 +138,8 @@ namespace Lemrov.Unity.UI
             topRow.Add(foodBox.Root);
 
             // ---- Combat style: one chip per style (click to fight with it), and the style's skill tree button ----
-            var styles = Ui.Div("card", "style-card", "combat-cell");
-            styles.Add(Ui.FancyHeader("Combat style"));
+            var styles = Banner.Card("style-card", "combat-cell", "dim");
+            styles.Add(Banner.Section("Combat style", null));
             styles.Add(Ui.MinimizeButton(styles, "min.combat.style"));
             styles.AddToClassList("min-corner");
             var chips = Ui.Div("style-tiles", "min-body");
@@ -136,12 +149,12 @@ namespace Lemrov.Unity.UI
                 if (sk == null) continue;
                 string skillId = id;
                 var chip = Ui.Div("style-tile");
-                chip.Add(Art.Sprite(Art.Skill(id), Art.Px2, sk.Name, "style-tile-icon"));
-                chip.Add(Ui.Text(sk.Name, "style-tile-name"));
-                var label = Ui.Text("", "style-tile-level");
-                chip.Add(label);
-                var pts = Ui.Text("", "style-points");
-                chip.Add(pts);
+                chip.Add(Art.Sprite(Art.Skill(id), 28, sk.Name, "style-tile-icon"));
+                var tileCol = Ui.Div("style-tile-col");
+                tileCol.Add(Ui.Text(sk.Name, "style-tile-name"));
+                var label = Ui.Text("", "style-tile-level"); // "Level 30 · 2 pts" (free skill points)
+                tileCol.Add(label);
+                chip.Add(tileCol);
                 Ui.OnClick(chip, e =>
                 {
                     var why = game.UseStyle(skillId);
@@ -151,13 +164,12 @@ namespace Lemrov.Unity.UI
                 chips.Add(chip);
                 styleChips.Add(new KeyValuePair<string, VisualElement>(id, chip));
                 styleLabels.Add(new KeyValuePair<string, Label>(id, label));
-                stylePoints.Add(new KeyValuePair<string, Label>(id, pts));
             }
+            Ui.MarkEnds(chips);
             styles.Add(chips);
-            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "btn-secondary", "tree-btn", "min-body");
-            treeBtn.Add(Art.Sprite(Art.Load("Ui", "icon_mastery"), Art.Px1, "Skill tree", "tree-btn-icon"));
-            treeBtn.Add(Ui.Text("Skill tree", "tree-btn-label"));
-            treePoints = Ui.Text("", "style-points");
+            treeBtn = Ui.Btn("Skill tree", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "tree-btn", "min-body");
+            treePoints = Ui.Text("", "tree-badge"); // free skill points of the style you fight with
+            treePoints.pickingMode = PickingMode.Ignore;
             treeBtn.Add(treePoints);
             HoverCard.Hint(treeBtn, "Open the skill tree of the style you fight with. One skill point every "
                 + GameRules.LevelsPerSkillPoint + " levels of a style.");
@@ -165,8 +177,10 @@ namespace Lemrov.Unity.UI
             topRow.Add(styles);
 
             // ---- Abilities: Melee and Ranged stances, Ranged arrows, Magic spells (only the current style's show) ----
-            var abilities = Ui.Div("card", "abilities-card", "combat-cell");
-            abilities.Add(Ui.FancyHeader("", out abilityTitle));
+            var abilities = Banner.Card("abilities-card", "combat-cell", "dim");
+            var abilityHead = Banner.Section("Attack style", null);
+            abilityTitle = (Label)abilityHead[0]; // the section's title label: it names the style's abilities
+            abilities.Add(abilityHead);
             abilities.Add(Ui.MinimizeButton(abilities, "min.combat.abilities"));
             abilities.AddToClassList("min-corner");
             // Everything under the title, in one box the minimize button hides (the rows inside are shown per style).
@@ -247,8 +261,8 @@ namespace Lemrov.Unity.UI
             abilityBody.Add(arrowRow);
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
-            var gear = Ui.Div("card", "gear-card", "combat-cell");
-            gear.Add(Ui.FancyHeader("Equipment"));
+            var gear = Banner.Card("gear-card", "combat-cell", "dim");
+            gear.Add(Banner.Section("Equipment", null));
             gear.Add(Ui.MinimizeButton(gear, "min.combat.gear"));
             gear.AddToClassList("min-corner");
             var gearHead = Ui.Div("row", "gear-head", "min-body");
@@ -270,16 +284,20 @@ namespace Lemrov.Unity.UI
             Ui.MarkEnds(bottomRow);
 
             // ---- Route map: areas from town outward ----
-            scroll.Add(Ui.Text("Route from town", "section-title"));
+            // Each stop is a square well (its first monster, or a lock while shut); the picked one has a gold glow edge.
+            scroll.Add(Banner.Section("Route from town", null, "route-title"));
             var route = Ui.Div("route");
             for (int i = 0; i < game.Content.AreaList.Count; i++)
             {
                 var a = game.Content.AreaList[i];
                 if (i > 0) route.Add(Ui.Div("route-link"));
                 var stop = new AreaStop { Area = a, Root = Ui.Div("route-stop") };
-                var icon = Ui.Div("route-icon");
-                icon.Add(Art.Sprite(a.MonsterIds.Count > 0 ? Art.Monster(a.MonsterIds[0]) : null, Art.Px1, a.Name, "route-sprite"));
-                icon.Add(Ui.Div("route-lock"));
+                var icon = Ui.Div("banner-well", "route-well");
+                var glow = Ui.Div("route-glow");
+                glow.pickingMode = PickingMode.Ignore;
+                icon.Add(glow);
+                icon.Add(Art.Sprite(a.MonsterIds.Count > 0 ? Art.Monster(a.MonsterIds[0]) : null, 40, a.Name, "route-sprite"));
+                icon.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "route-lock"));
                 stop.Root.Add(icon);
                 stop.Root.Add(Ui.Text(a.Name, "route-name"));
                 stop.Sub = Ui.Text("", "route-sub");
@@ -293,11 +311,14 @@ namespace Lemrov.Unity.UI
             scroll.Add(route);
 
             // ---- Monsters of the selected area ----
+            // One line: the area's name, then dim "· in town — flavour"; the lock reason under it.
             var areaHead = Ui.Div("area-head");
-            areaTitle = Ui.Text("", "node-title");
-            areaHead.Add(areaTitle);
-            areaFlavour = Ui.Text("", "dim", "small");
-            areaHead.Add(areaFlavour);
+            var areaLine = Ui.Div("area-line");
+            areaTitle = Ui.Text("", "area-title");
+            areaLine.Add(areaTitle);
+            areaFlavour = Ui.Text("", "dim", "area-flavour");
+            areaLine.Add(areaFlavour);
+            areaHead.Add(areaLine);
             areaLock = Ui.Text("", "small", "area-lock");
             areaHead.Add(areaLock);
             scroll.Add(areaHead);
@@ -305,27 +326,33 @@ namespace Lemrov.Unity.UI
             foreach (var m in game.Content.MonsterList)
             {
                 var monster = m;
-                var card = Ui.Div("card", "monster-card");
+                // Banner card: gold with a glow while you fight it, dim otherwise (Refresh). The glow ring sits behind it.
+                var card = Banner.Card("monster-card", "dim");
+                var glow = Ui.Div("monster-glow");
+                glow.pickingMode = PickingMode.Ignore;
+                card.Insert(0, glow);
                 monsterCards.Add(new KeyValuePair<MonsterDef, VisualElement>(m, card));
-                // Versus layout: a header strip (sprite, name, threat tag, stats, "+ Queue"), your odds beside its odds,
-                // the kill timer (time / xp per kill, fills as the kill progresses), then the Loot dropdown and Fight.
+                // Versus layout: a header (sprite well, name with threat and LV tags, dim stats, "+ Queue", fold), your
+                // odds over its odds, the kill timer (time / xp per kill, fills as the kill progresses), then Loot and Fight.
                 var odds = new MonsterOdds { Monster = m };
-                var art = Ui.Div("node-art", "monster-card-art", "monster-head");
-                var headSprite = Art.Sprite(Art.Monster(m.Id), Art.Px2, m.Name, "node-sprite", "monster-head-sprite");
-                art.Add(HoverCard.Attach(headSprite, WikiKind.Monster, m.Id));
+                var head = Ui.Div("monster-head");
+                var well = Ui.Div("banner-well", "monster-well");
+                var headSprite = Art.Sprite(Art.Monster(m.Id), 48, m.Name, "monster-head-sprite");
+                well.Add(HoverCard.Attach(headSprite, WikiKind.Monster, m.Id));
+                head.Add(well);
                 var headCol = Ui.Div("monster-head-col");
-                headCol.Add(HoverCard.Attach(Ui.Text(m.Name, "node-title", "monster-name"), WikiKind.Monster, m.Id));
-                var meta = Ui.Div("row", "monster-meta");
-                odds.Threat = Ui.Text("", "monster-threat");
-                meta.Add(odds.Threat);
-                odds.Level = Ui.Text("Lv " + m.CombatLevel, "monster-level");
+                var nameRow = Ui.Div("monster-name-row");
+                nameRow.Add(HoverCard.Attach(Ui.Text(m.Name, "monster-name"), WikiKind.Monster, m.Id));
+                odds.Threat = Banner.Tag("", "monster-threat");
+                nameRow.Add(odds.Threat);
+                odds.Level = Banner.Tag("LV " + m.CombatLevel, "monster-level");
                 HoverCard.Hint(odds.Level, "Combat level " + m.CombatLevel + ". At or below yours you can take it on; up to "
                     + CombatFormulas.StretchLevels + " above needs good gear and food.");
-                meta.Add(odds.Level);
-                meta.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
-                headCol.Add(meta);
-                art.Add(headCol);
-                art.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
+                nameRow.Add(odds.Level);
+                headCol.Add(nameRow);
+                headCol.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
+                head.Add(headCol);
+                head.Add(Ui.Btn("+ Queue", () => toasts.Enqueue(game, QueueEntry.DefaultFor(monster)), "btn-ghost", "btn-small", "queue-add"));
                 // Fold button, as on skill node cards: folded, the card is its header, kill timer and Fight; saved per monster.
                 var fold = Ui.Div("node-fold");
                 fold.Add(Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "^", "node-fold-icon"));
@@ -335,7 +362,7 @@ namespace Lemrov.Unity.UI
                 {
                     card.EnableInClassList("folded", folded);
                     // The sprite's size is inline (Art.Sprite), so USS can't shrink it.
-                    int px = folded ? Art.Px1 : Art.Px2;
+                    int px = folded ? Art.Px1 : 48;
                     headSprite.style.width = px;
                     headSprite.style.height = px;
                 };
@@ -346,26 +373,31 @@ namespace Lemrov.Unity.UI
                     applyFold(folded);
                     Settings.SetOpen(foldKey, !folded);
                 });
-                art.Add(fold);
+                head.Add(fold);
                 applyFold(!Settings.IsOpen(foldKey, true));
-                card.Add(art);
+                card.Add(head);
 
-                var versus = Ui.Div("row", "monster-versus");
-                versus.Add(VersusSide("You", "tone-gold", out odds.YouHit, out odds.YouBar, out odds.YouSub));
+                var versus = Ui.Div("monster-versus");
+                versus.Add(VersusSide("You", "tone-good", out odds.YouHit, out odds.YouBar, out odds.YouSub));
                 versus.Add(VersusSide("It", "tone-danger", out odds.ItHit, out odds.ItBar, out odds.ItSub));
                 card.Add(versus);
 
-                var timer = new ActionTimer("tone-danger", "action-timer-inline", "monster-kill-timer");
+                var timer = new ActionTimer("tone-gold", "monster-kill-timer");
                 card.Add(timer);
                 monsterTimers.Add(new KeyValuePair<MonsterDef, ActionTimer>(m, timer));
                 oddsViews.Add(odds);
 
-                var info = Ui.Div("node-body", "monster-foot");
+                // Foot: the Loot box left, Fight (a small ribbon) or Retreat (plain, while fighting) right.
+                var info = Ui.Div("monster-foot");
                 if (m.Drops.Count > 0) info.Add(LootTable.Make(game.Content, "monster:" + m.Id, m.Drops));
-                var fight = Ui.Btn("Fight", () => StartFight(monster), "btn-primary", "btn-small", "monster-fight");
-                info.Add(fight);
+                var view = new FightView { Monster = m, Card = card };
+                view.Fight = Ui.Btn("FIGHT", () => StartFight(monster), "btn-primary");
+                view.Ribbon = Banner.Ribbon(view.Fight, "monster-ribbon");
+                info.Add(view.Ribbon);
+                view.Retreat = Ui.Btn("Retreat", () => StartFight(monster), "btn-small", "monster-retreat");
+                info.Add(view.Retreat);
                 card.Add(info);
-                fightButtons.Add(new KeyValuePair<MonsterDef, Button>(m, fight));
+                fightViews.Add(view);
                 list.Add(card);
             }
             scroll.Add(list);
@@ -571,17 +603,15 @@ namespace Lemrov.Unity.UI
             if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
             {
                 foreach (var kv in styleChips) kv.Value.EnableInClassList("selected", kv.Key == style);
-                foreach (var kv in styleLabels) Ui.SetText(kv.Value, "Level " + st.Level(kv.Key));
-                foreach (var kv in stylePoints)
+                foreach (var kv in styleLabels)
                 {
                     int free = Talents.PointsFree(c, st, kv.Key);
-                    Ui.SetText(kv.Value, free > 0 ? free.ToString() : "");
-                    Ui.Show(kv.Value, free > 0);
+                    Ui.SetText(kv.Value, "Level " + st.Level(kv.Key) + (free > 0 ? "  ·  " + free + (free == 1 ? " pt" : " pts") : ""));
                 }
                 int mine = Talents.PointsFree(c, st, style);
                 Ui.SetText(treePoints, mine > 0 ? mine.ToString() : "");
                 Ui.Show(treePoints, mine > 0);
-                Ui.SetText(abilityTitle, style == SkillIds.Magic ? "Spells" : style == SkillIds.Ranged ? "Shot style" : "Attack style");
+                Ui.SetText(abilityTitle, style == SkillIds.Magic ? "SPELLS" : style == SkillIds.Ranged ? "SHOT STYLE" : "ATTACK STYLE");
                 Ui.SetText(abilityHint, style == SkillIds.Magic ? "Pick the spell every attack casts."
                     : "Click the picked style again for plain attacks");
             }
@@ -618,15 +648,21 @@ namespace Lemrov.Unity.UI
             RefreshRoute(ca);
             scene.IdleArea = selectedArea;
             scene.Refresh();
-            foreach (var kv in fightButtons)
+            foreach (var v in fightViews)
             {
-                bool fighting = ca != null && ca.Monster == kv.Key;
-                var area = c.AreaOf(kv.Key.Id); // not Areas.Locked: that builds a message string every frame
+                bool fighting = ca != null && ca.Monster == v.Monster;
+                var area = c.AreaOf(v.Monster.Id); // not Areas.Locked: that builds a message string every frame
                 bool locked = !fighting && area != null && !Areas.IsOpen(st, area);
-                Ui.SetText(kv.Value, fighting ? "Retreat" : locked ? "Locked" : "Fight");
-                kv.Value.EnableInClassList("btn-danger", fighting);
-                kv.Value.EnableInClassList("btn-primary", !fighting && !locked);
-                kv.Value.EnableInClassList("btn-locked", locked);
+                Ui.Show(v.Ribbon, !fighting);
+                Ui.Show(v.Retreat, fighting);
+                v.Card.EnableInClassList("fighting", fighting);
+                v.Card.EnableInClassList("dim", !fighting);
+                // Locked: a grey ribbon that looks disabled but still explains why when clicked (StartFight's toast).
+                Ui.SetText(v.Fight, locked ? "LOCKED" : "FIGHT");
+                v.Fight.EnableInClassList("btn-primary", !locked);
+                v.Fight.EnableInClassList("btn-secondary", locked);
+                v.Fight.EnableInClassList("btn-locked", locked);
+                v.Ribbon.EnableInClassList("off", locked);
             }
         }
 
@@ -661,8 +697,9 @@ namespace Lemrov.Unity.UI
                     : Areas.Progress(st, a) + " / " + a.UnlockKills);
             }
             if (selectedArea == null) return;
-            Ui.SetText(areaTitle, selectedArea.Name + (selectedArea.Leagues == 0 ? "  ·  in town" : "  ·  " + selectedArea.Leagues + " league" + (selectedArea.Leagues == 1 ? "" : "s") + " from town"));
-            Ui.SetText(areaFlavour, selectedArea.Flavour);
+            Ui.SetText(areaTitle, selectedArea.Name);
+            Ui.SetText(areaFlavour, "·  " + (selectedArea.Leagues == 0 ? "in town" : selectedArea.Leagues + " league" + (selectedArea.Leagues == 1 ? "" : "s") + " from town")
+                + " – " + selectedArea.Flavour);
             var gate = c.Monster(selectedArea.UnlockMonsterId);
             bool lockedArea = !Areas.IsOpen(st, selectedArea);
             Ui.SetText(areaLock, lockedArea && gate != null

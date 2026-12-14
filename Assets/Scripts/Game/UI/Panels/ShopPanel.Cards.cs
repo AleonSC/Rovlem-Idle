@@ -12,9 +12,11 @@ namespace Lemrov.Unity.UI
         // Each is one card laid out like an upgrade card (art, name, effect, state, then its own Buy button or status),
         // with the longer explanation beside it.
 
-        /// <summary>A one-off offer card: art, name, effect, a state line, then Buy (or a status in its place).</summary>
+        /// <summary>A one-off offer card in the tiles' kit: well art, name, effect, a state line, then a small Buy
+        /// ribbon (or a status tag in its place).</summary>
         sealed class Offer
         {
+            /// <summary>Wrap: the ribbon around Buy (takes the hint while the button is disabled).</summary>
             public VisualElement Root, Wrap;
             public Label State, Status;
             public Button Buy;
@@ -36,11 +38,10 @@ namespace Lemrov.Unity.UI
             o.State = Ui.Text("", "shop-offer-state");
             o.Root.Add(o.State);
             o.Root.Add(Ui.Div("shop-tile-spacer"));
-            o.Status = Ui.Text("", "shop-tile-status");
+            o.Status = Banner.Tag("", "small", "shop-tile-status");
             o.Root.Add(o.Status);
-            o.Buy = Ui.Btn("", onBuy, "shop-tile-buy");
-            o.Wrap = Ui.Div("buy-wrap", "shop-tile-buy-wrap");
-            o.Wrap.Add(o.Buy);
+            o.Buy = Ui.Btn("", onBuy);
+            o.Wrap = Banner.Ribbon(o.Buy, "small", "shop-tile-buy-wrap");
             o.Root.Add(o.Wrap);
             row.Add(o.Root);
             row.Add(Ui.Text(note, "dim", "small", "shop-offer-note"));
@@ -48,11 +49,11 @@ namespace Lemrov.Unity.UI
             return o;
         }
 
-        /// <summary>Card art: a 64px sprite (wiki hover when id is given) in the card's art box.</summary>
+        /// <summary>Card art: the sprite (wiki hover when id is given) in the card's well, as the upgrade tiles.</summary>
         static VisualElement OfferArt(Texture2D icon, string name, WikiKind kind, string id)
         {
-            var art = Ui.Div("shop-tile-art");
-            var sprite = Art.Sprite(icon, Art.Px2, name, "shop-tile-icon");
+            var art = Ui.Div("shop-well", "shop-tile-art");
+            var sprite = Art.Sprite(icon, 0, name, "shop-tile-icon");
             art.Add(id == null ? sprite : HoverCard.Attach(sprite, kind, id));
             return art;
         }
@@ -68,6 +69,7 @@ namespace Lemrov.Unity.UI
             o.Buy.SetEnabled(can);
             o.Buy.EnableInClassList("btn-primary", can);
             o.Buy.EnableInClassList("btn-secondary", !can);
+            o.Wrap.EnableInClassList("off", !can); // grey tails while it can't be bought
             HoverCard.Hint(o.Wrap, why); // on the wrapper: a disabled button gets no pointer events
         }
 
@@ -86,7 +88,6 @@ namespace Lemrov.Unity.UI
 
             var skill = game.Content.Skill(skillId);
             overtimeSection = MakeSection("Overtime", Art.Upgrade(firstWorker), "Overtime", "Pay your workers to go faster", false);
-            overtimeSection.Root.AddToClassList("overtime-card");
             overtime = MakeOffer(overtimeSection, OfferArt(Art.Upgrade(firstWorker), "Overtime", WikiKind.Upgrade, null),
                 "Overtime", "Workers +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster",
                 "Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
@@ -112,7 +113,7 @@ namespace Lemrov.Unity.UI
                 : Format.Duration(left) + " left  ·  " + b.Hired + (b.Hired == 1 ? " worker" : " workers"));
             long cost = game.OvertimeCost(skillId);
             bool can = game.CanBuyOvertimeNow(skillId);
-            SetOffer(overtime, cost <= 0 ? "+1h" : "+1h  " + Format.Compact(cost) + "g", null, can ? null : game.CanBuyOvertime(skillId));
+            SetOffer(overtime, cost <= 0 ? "+1H" : "+1H · " + Format.Compact(cost) + "g", null, can ? null : game.CanBuyOvertime(skillId));
             overtime.Root.EnableInClassList("can-buy", can);
         }
 
@@ -130,7 +131,6 @@ namespace Lemrov.Unity.UI
             var skill = game.Content.Skill(skillId);
             string effect = "+" + Format.Percent(it.Outfit.XpBonus) + " " + skill.Name + " XP while worn";
             outfitSection = MakeSection("Outfit", Art.Item(it.Id), it.Name, effect, false);
-            outfitSection.Root.AddToClassList("overtime-card");
             HoverCard.Attach(outfitSection.Title, WikiKind.Item, it.Id);
             outfit = MakeOffer(outfitSection, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, effect,
                 "One item that fills your head, body and legs; taking any of them off sends the whole outfit back to the bank. "
@@ -151,7 +151,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(outfit.State, worn ? "" : owned > 0 ? "In your bank: equip it from the bank or the Gear window" : "");
             Ui.Show(outfit.State, !worn && owned > 0);
             bool can = game.CanBuyOutfitNow(it.Id);
-            SetOffer(outfit, "Buy  " + Format.Compact(it.Outfit.Cost) + "g", worn ? "Wearing" : owned > 0 ? "Owned" : null, can ? null : game.CanBuyOutfit(it.Id));
+            SetOffer(outfit, "BUY " + Format.Compact(it.Outfit.Cost) + "g", worn ? "WEARING" : owned > 0 ? "OWNED" : null, can ? null : game.CanBuyOutfit(it.Id));
             outfit.Root.EnableInClassList("can-buy", can && owned == 0);
         }
 
@@ -169,7 +169,6 @@ namespace Lemrov.Unity.UI
             bool locked = game.State.Level(skillId) < Gloves.Level;
             string effect = Gloves.Describe(it.Glove) + " while worn";
             glovesSection = MakeSection("Gloves", Art.Item(it.Id), it.Name, effect, false);
-            glovesSection.Root.AddToClassList("overtime-card");
             glovesSection.Root.AddToClassList("gloves-card");
             glovesSection.Root.EnableInClassList("locked", locked);
             HoverCard.Attach(glovesSection.Title, WikiKind.Item, it.Id);
@@ -194,10 +193,10 @@ namespace Lemrov.Unity.UI
             Ui.SetText(gloves.State, owned > 0 && !worn ? "In your bank: equip them from the bank or the Gear window" : "");
             Ui.Show(gloves.State, owned > 0 && !worn);
             bool can = game.CanBuyGlovesNow(it.Id);
-            string status = worn ? "Wearing" : owned > 0 ? "Owned"
+            string status = worn ? "WEARING" : owned > 0 ? "OWNED"
                 : locked ? "Unlocks at level " + Gloves.Level + " " + game.Content.Skill(skillId).Name : null;
-            SetOffer(gloves, "Buy  " + Format.Compact(it.Glove.Cost) + "g", status, can ? null : game.CanBuyGloves(it.Id));
-            gloves.Status.EnableInClassList("locked-status", locked && owned == 0);
+            SetOffer(gloves, "BUY " + Format.Compact(it.Glove.Cost) + "g", status, can ? null : game.CanBuyGloves(it.Id));
+            gloves.Status.EnableInClassList("locked-status", locked && owned == 0); // the dim lock reason, not a tag
             gloves.Root.EnableInClassList("can-buy", can && owned == 0);
         }
 

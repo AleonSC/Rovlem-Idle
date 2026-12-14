@@ -518,18 +518,22 @@
 
 /* Top-bar icons and pop-up windows (Window.cs, DailyWindow.cs, GraphsWindow.cs) */
 .top-icons { margin-right: 12px; }
+/* Square icon boxes with a --gold-dark edge (banner style). */
 .top-icon {
-    width: 40px; height: 40px; margin-right: 6px; align-items: center; justify-content: center;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    width: 42px; height: 42px; margin-right: 10px; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
     transition-property: scale, border-color; transition-duration: 0.15s;
 }
+.top-icon-sprite { width: 28px; height: 28px; }
 .top-icon:hover { border-color: var(--gold); scale: 1.05 1.05; }
 .top-icon.selected { border-color: var(--gold); background-color: var(--panel-3); }
 .top-icon.has-claim { border-color: var(--gold); background-color: var(--panel-3); }
 .top-icon.pulse { scale: 1.15 1.15; border-color: var(--gold-bright); }
+/* Count badge: a small red square on the box's top-right corner. */
 .top-icon-badge {
-    position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
-    background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
+    position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 4px; margin: 0; border-radius: 0;
+    background-color: var(--danger); border-width: 1px; border-color: var(--bg-deep);
+    color: var(--text); font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center;
 }
 
 /* Food and gear windows (top bar) */
@@ -585,25 +589,48 @@
 .portrait .loadout-link-v { width: 64px; }
 .portrait .loadout-slot .gear-slot-empty { width: 40px; height: 40px; }
 
-/* Daily tasks */
-.daily-streak { align-items: center; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background-color: var(--panel-2); }
-.daily-flames { margin-right: 12px; }
-.daily-flame {
-    width: 12px; height: 18px; margin-right: 3px; border-radius: 6px 6px 3px 3px;
-    background-color: var(--flame); border-bottom-width: 6px; border-color: var(--flame-tip);
+/* Daily tasks (DailyWindow): a banner card. Streak line (◆ per day, gold when done), task cards (dim banner cards:
+   well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box, a
+   dim footer. */
+.daily-window { width: 470px; }
+.daily-streak { flex-direction: row; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.daily-diamonds { flex-direction: row; align-items: center; margin: 0 10px 0 2px; }
+.daily-diamond { width: 9px; height: 9px; margin-right: 5px; rotate: 45deg; background-color: var(--border); }
+.daily-diamond.on { background-color: var(--gold-bright); }
+.daily-streak-text { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 10px; }
+.daily-streak-sub { font-size: 11px; flex-shrink: 1; white-space: normal; }
+.daily-task {
+    flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px;
+    background-color: var(--panel); transition-property: border-color; transition-duration: 0.2s;
 }
-.daily-streak-text { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
-.daily-task { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 10px 12px; transition-property: border-color, background-color; transition-duration: 0.2s; }
-.daily-task.ready { border-color: var(--gold); background-color: var(--panel-3); }
-.daily-task.claimed { opacity: 0.55; }
-.daily-task-col { flex-grow: 1; margin: 0 12px; }
-.daily-task-name { font-size: 15px; -unity-font-style: bold; margin-bottom: 6px; white-space: normal; }
-.daily-bar { height: 10px; }
-.daily-meta { justify-content: space-between; margin-top: 4px; }
-.daily-claim { min-width: 72px; }
-.daily-bonus { align-items: center; padding: 10px 12px; margin-top: 4px; border-radius: 8px; border-width: 1px; border-color: var(--gold-dark); }
-.daily-bonus-text { flex-grow: 1; margin-left: 8px; white-space: normal; }
-.daily-reset { margin-top: 10px; -unity-text-align: middle-center; }
+.daily-task.ready { border-color: var(--gold); }
+.daily-task.claimed { opacity: 0.6; }
+.daily-well { width: 44px; height: 44px; }
+.daily-task-col { flex-grow: 1; flex-shrink: 1; margin: 0 10px; }
+.daily-task-name { font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.bar.daily-bar { height: 8px; margin-top: 5px; border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
+.daily-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
+.daily-meta { flex-direction: row; justify-content: flex-start; margin-top: 3px; }
+.daily-progress { font-size: 11px; color: var(--text); }
+.daily-reward { font-size: 11px; color: var(--gold-bright); }
+.daily-claim { min-width: 92px; margin: 0; border-radius: 0; }
+.daily-claim.done { color: var(--good); }
+.daily-ribbon { width: 112px; height: 36px; }
+.daily-ribbon .ribbon-tail { top: 6px; width: 24px; height: 30px; }
+.daily-ribbon .ribbon-tail.left { left: -4px; }
+.daily-ribbon .ribbon-tail.right { right: -4px; }
+.daily-ribbon > .btn { left: 10px; right: 10px; bottom: 6px; font-size: 13px; letter-spacing: 3px; }
+.daily-bonus {
+    flex-direction: row; align-items: center; padding: 8px 12px; margin-top: 0;
+    border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--panel-2);
+}
+.daily-bonus-icon { width: 22px; height: 22px; }
+.daily-bonus-text { flex-grow: 1; flex-shrink: 1; margin-left: 10px; font-size: 12px; color: var(--text); white-space: normal; }
+.daily-bonus .daily-claim { min-width: 0; }
+.daily-reset { margin-top: 10px; font-size: 11px; -unity-text-align: middle-center; white-space: normal; }
+.portrait .daily-task { padding: 8px 10px; }
+.portrait .daily-well { width: 40px; height: 40px; }
+.portrait .daily-ribbon { width: 96px; }
 
 /* Stats graphs */
 .graphs-controls { justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }

@@ -9,8 +9,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The fight at the top of the Combat panel, drawn like a skill's <see cref="WorkScene"/>: the area's backdrop
     /// ("bg_area_&lt;areaId&gt;") tiled at 3x, you on the left and the monster on the right, both 48px clips at 3x
-    /// (Tools/ArtGen/anim.py <c>build_combat</c>). Nameplates in the corners carry HP and swing bars; damage splats
-    /// float over each fighter.
+    /// (Tools/ArtGen/anim.py <c>build_combat</c>). Nameplates in the corners (small banner cards) carry HP and swing
+    /// bars, the kill streak is a gold tag at the top centre; damage splats float over each fighter.
     ///
     /// Clips: "player_fight_&lt;style&gt;[_&lt;metal&gt;]" (7 frames: ready, raise, raise, high, swing, impact, recover;
     /// melee shows the worn sword's metal) and its "_idle", "player_hurt", and per monster "&lt;id&gt;_idle", "_attack"
@@ -108,15 +108,15 @@ namespace Lemrov.Unity.UI
             stage.Add(popups);
 
             Label youName;
-            Root.Add(Plate("combat-plate-left", out youName, out playerHpText, out playerHp, out playerSwing, "tone-good", "tone-gold"));
+            Root.Add(Plate("combat-plate-left", out youName, out playerHpText, out playerHp, out playerSwing));
             youName.text = "You";
-            Root.Add(Plate("combat-plate-right", out monsterName, out monsterHpText, out monsterHp, out monsterSwing, "tone-danger", "tone-danger"));
+            Root.Add(Plate("combat-plate-right", out monsterName, out monsterHpText, out monsterHp, out monsterSwing));
 
             caption = Ui.Text("", "combat-caption");
             caption.pickingMode = PickingMode.Ignore;
             Root.Add(caption);
 
-            streak = Ui.Text("", "combat-streak");
+            streak = Banner.Tag("", "combat-streak");
             streak.pickingMode = PickingMode.Ignore;
             Ui.Show(streak, false);
             Root.Add(streak);
@@ -134,9 +134,10 @@ namespace Lemrov.Unity.UI
             game.ActiveClicked -= OnActiveClicked;
         }
 
-        static VisualElement Plate(string side, out Label name, out Label hpText, out Bar hp, out Bar swing, string hpTone, string swingTone)
+        /// <summary>A nameplate: a small banner card with the name and HP numbers, a square red HP bar and a thin gold swing bar.</summary>
+        static VisualElement Plate(string side, out Label name, out Label hpText, out Bar hp, out Bar swing)
         {
-            var plate = Ui.Div("combat-plate", side);
+            var plate = Banner.Card("combat-plate", side);
             plate.pickingMode = PickingMode.Ignore;
             var row = Ui.Div("row", "combat-plate-row");
             name = Ui.Text("", "combat-plate-name");
@@ -144,9 +145,9 @@ namespace Lemrov.Unity.UI
             hpText = Ui.Text("", "combat-plate-hp");
             row.Add(hpText);
             plate.Add(row);
-            hp = new Bar("combat-plate-bar", hpTone).Ease(true);
+            hp = new Bar("combat-plate-bar", "tone-danger").Ease(true);
             plate.Add(hp);
-            swing = new Bar("bar-thin", "combat-plate-swing", swingTone);
+            swing = new Bar("bar-thin", "combat-plate-swing", "tone-gold");
             plate.Add(swing);
             return plate;
         }

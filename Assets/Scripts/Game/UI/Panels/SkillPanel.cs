@@ -33,8 +33,11 @@ namespace Lemrov.Unity.UI
         readonly ForemanBar foreman;
         readonly RankBar ranks;
         readonly Label boostText;
-        /// <summary>Where the boost pill sits: the header row (landscape) or the title row, under the name (portrait).</summary>
-        readonly VisualElement headerMain, titleRow, headerIcons;
+        /// <summary>Where the speed tag sits: first among the header's icons (landscape) or the title row, under the name (portrait).</summary>
+        readonly VisualElement titleRow, headerIcons;
+        /// <summary>The banner card framing the work scene (and Farming's chore scene); null for Cartography's map,
+        /// which sizes itself from its parent and wears the gold edge itself.</summary>
+        readonly VisualElement sceneCard;
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
         readonly FoodBox teaBox;
@@ -51,10 +54,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement masteryIcon;
         int masteryIconRank = -1;
         long xpStamp, statsStamp;
-        /// <summary>The header's skill badge: its edge is the skill's colour, or the tier's while <see cref="Settings.LevelTiers"/> is on.</summary>
+        /// <summary>The header's skill badge (a framed portrait edged in the skill's colour, the level tag on top).</summary>
         readonly VisualElement badge;
-        readonly UnityEngine.Color skillColor;
-        /// <summary>"APPRENTICE" / "JOURNEYMAN" / "MASTER" after the level (master: between two gems).</summary>
+        /// <summary>"◆ APPRENTICE ◆" / "◆ JOURNEYMAN ◆" / "◆ MASTER ◆" after the name, while <see cref="Settings.LevelTiers"/> is on.</summary>
         readonly VisualElement tierTag;
         readonly Label tierText;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
@@ -83,23 +85,25 @@ namespace Lemrov.Unity.UI
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
-            skillColor = color;
-            badge = Art.Badge(Art.Skill(skill.Id), skill.Name, color);
+            // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top.
+            badge = Banner.Portrait(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name), "", out levelText, "skill-badge");
+            badge.style.borderTopColor = color;
+            badge.style.borderRightColor = color;
+            badge.style.borderBottomColor = color;
+            badge.style.borderLeftColor = color;
             badge.Insert(0, Glow("tier-glow-ring"));
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
             AddCorners(badge);
             var col = Ui.Div("header-col");
             var row = titleRow = Ui.Div("row", "skill-title-row");
-            headerMain = main;
             var title = Ui.Text(skill.Name, "h1", "skill-title");
             row.Add(title);
-            tierTag = Ui.Div("skill-tier", "hidden");
-            tierTag.Add(Ui.Div("tier-line"));
-            tierTag.Add(Ui.Div("tier-gem"));
+            // "◆ JOURNEYMAN ◆": a soft gold tag (the ◆ are drawn: the font has none).
+            tierTag = Ui.Div("gold-tag", "soft", "skill-tier", "hidden");
+            tierTag.Add(Banner.Gem("tier-gem"));
             tierText = Ui.Text("", "skill-tier-text");
             tierTag.Add(tierText);
-            tierTag.Add(Ui.Div("tier-gem"));
-            tierTag.Add(Ui.Div("tier-line"));
+            tierTag.Add(Banner.Gem("tier-gem"));
             row.Add(tierTag);
             col.Add(row);
             xpBar = new Bar("bar-xp").Ease();
@@ -108,10 +112,8 @@ namespace Lemrov.Unity.UI
             // Master: a faint wide light behind the badge, a short glow around the bar (the title glows by text-shadow).
             Halo(badge, "tier-halo-badge", 40, false);
             Halo(xpBar, "tier-halo-bar", 16, true);
-            // The xp line: level pill, then "412 / 1,358 XP · 946 to Lv 13" (numbers in gold).
+            // The xp line: "412 / 1,358 XP · 946 to LV 13" (numbers in gold), then the dim "Next level in" estimate.
             var xpRow = Ui.Div("row", "skill-xp-row");
-            levelText = Ui.Text("", "level-pill");
-            xpRow.Add(levelText);
             xpRow.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "XP", "skill-xp-icon"));
             xpText = Ui.Text("", "skill-xp-nums");
             xpRow.Add(xpText);
@@ -121,14 +123,13 @@ namespace Lemrov.Unity.UI
             xpRow.Add(xpToText);
             xpNextText = Ui.Text("", "skill-xp-next");
             xpRow.Add(xpNextText);
-            col.Add(xpRow);
-            etaText = Ui.Text("", "dim", "small", "hidden");
+            etaText = Ui.Text("", "skill-xp-eta", "hidden");
             HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
-            col.Add(etaText);
+            xpRow.Add(etaText);
+            col.Add(xpRow);
             main.Add(col);
-            boostText = Ui.Text("", "boost-pill", "hidden");
+            boostText = Banner.Tag("", "skill-speed-tag", "hidden");
             HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
-            if (game.Content.UpgradesForSkill(skill.Id).Count > 0) main.Add(boostText);
             Root.Add(header);
 
             bool style = CombatStyle.IsStyle(skill.Id);
@@ -151,7 +152,9 @@ namespace Lemrov.Unity.UI
             about = AboutBox(skill, hint, out aboutBody);
             header.Add(about);
 
+            // Right of the name: the speed tag, then About and Mastery as square icon boxes.
             var icons = headerIcons = Ui.Div("skill-header-icons");
+            if (game.Content.UpgradesForSkill(skill.Id).Count > 0) icons.Add(boostText);
             Button aBtn = null;
             aBtn = aboutBtn = Ui.Btn("", () => Lend(aBtn, "About " + skill.Name, aboutBody), "btn-ghost", "header-icon-btn");
             aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
@@ -162,8 +165,13 @@ namespace Lemrov.Unity.UI
                 Button mBtn = null;
                 var rankBody = ranks.Body;
                 mBtn = masteryBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " mastery", rankBody), "btn-ghost", "header-icon-btn", "header-mastery-btn");
+                // A claim is ready: the box glows gold and wears a "!" (USS, ".ready").
+                var glow = Ui.Div("header-ready-glow");
+                glow.pickingMode = PickingMode.Ignore;
+                masteryBtn.Add(glow);
                 masteryIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Mastery", "header-icon", "header-rank-icon");
                 masteryBtn.Add(masteryIcon);
+                masteryBtn.Add(Ui.Text("!", "header-ready-mark"));
                 HoverCard.Hint(masteryBtn, skill.Name + " mastery: ranks and the next claim");
                 icons.Add(masteryBtn);
             }
@@ -173,10 +181,12 @@ namespace Lemrov.Unity.UI
             {
                 var farm = new FarmScene(game, skill);
                 sceneShown = farm.Available;
-                if (sceneShown) Root.Add(farm.Root);
+                sceneCard = Banner.Card("scene-card");
+                if (sceneShown) sceneCard.Add(farm.Root);
                 scene = farm;
                 var pick = new WorkScene(game, skill);
-                if (pick.Available) { pickScene = pick; Root.Add(pick.Root); }
+                if (pick.Available) { pickScene = pick; sceneCard.Add(pick.Root); }
+                if (sceneShown || pickScene != null) Root.Add(sceneCard);
             }
             else if (skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt)
             {
@@ -190,13 +200,19 @@ namespace Lemrov.Unity.UI
             {
                 var work = new WorkScene(game, skill);
                 sceneShown = work.Available;
-                if (sceneShown) Root.Add(work.Root);
+                if (sceneShown)
+                {
+                    sceneCard = Banner.Card("scene-card");
+                    sceneCard.Add(work.Root);
+                    Root.Add(sceneCard);
+                }
                 scene = work;
             }
             if (sceneShown)
             {
-                AddCorners(scene.Root);
-                Halo(scene.Root, "tier-halo-scene", 16, true);
+                var box = sceneCard ?? scene.Root;
+                AddCorners(box);
+                Halo(box, "tier-halo-scene", 16, true);
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -221,7 +237,7 @@ namespace Lemrov.Unity.UI
             if (skill.QuestNodes.Count > 0)
             {
                 questSection = Ui.Div("node-group", "open", "quest-nodes");
-                var qhead = questHead = Ui.Div("row", "node-group-head");
+                var qhead = questHead = Banner.DimCard("row", "node-group-head");
                 qhead.Add(Art.Sprite(Art.Skill(SkillIds.Questing), 0, "Quest", "icon-small"));
                 qhead.Add(Ui.Text("Quest", "node-group-title"));
                 qhead.Add(Ui.Text("open Quests for the story", "node-group-info"));
@@ -259,8 +275,8 @@ namespace Lemrov.Unity.UI
             if (style)
             {
                 // Combat styles have no nodes: their page is the skill tree.
-                var treeCard = Ui.Div("card", "skilltree-card");
-                treeCard.Add(Ui.Text("Skill tree", "node-title"));
+                var treeCard = Banner.Card("card", "skilltree-card");
+                treeCard.Add(Banner.Section("Skill tree", null));
                 tree = SkillTree.Build(game, skill);
                 treeCard.Add(tree);
                 scroll.Add(treeCard);
@@ -302,19 +318,20 @@ namespace Lemrov.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>Landscape: the grid's cards share its width (as many columns as fit at the cards' USS width), so
-        /// rows reach the right edge. Portrait leaves them to USS (one full-width column).</summary>
+        /// <summary>Landscape: the grid's cards share its width inside its side padding (as many columns as fit at the
+        /// cards' USS width), so full rows reach both edges and short rows sit centred. Portrait leaves them to USS (one
+        /// full-width column).</summary>
         static VisualElement FillGrid(VisualElement grid)
         {
             grid.RegisterCallback<GeometryChangedEvent>(e => FitCards(grid));
             return grid;
         }
 
-        const float CardWidth = 230, CardGap = 14; // .node-card: width and margin-right
+        const float CardWidth = 212, CardGap = 10; // .node-card: width and its left + right margins
 
         static void FitCards(VisualElement grid)
         {
-            float w = grid.resolvedStyle.width;
+            float w = grid.contentRect.width; // inside the grid's side padding
             if (float.IsNaN(w) || w <= 0) return;
             bool portrait = false;
             for (var p = grid.parent; p != null; p = p.parent) if (p.ClassListContains("portrait")) { portrait = true; break; }
@@ -346,7 +363,7 @@ namespace Lemrov.Unity.UI
                 foreach (var g in groups) g.SetOpen(!folded, false);
                 foreach (var c in cards) c.SetFolded(folded, false);
                 Settings.SaveFolds(); // once, not per card
-            }, "btn-ghost", "fold-all-btn");
+            }, "btn-ghost", "fold-all-btn", "square-fold-btn");
             // Two chevrons stacked: "all" rather than one card's fold.
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
@@ -363,7 +380,7 @@ namespace Lemrov.Unity.UI
             {
                 bool f = folded;
                 string chevron = f ? "chevron_up" : "chevron_down", hint = f ? "Fold every card here" : "Unfold every card here";
-                var btn = Ui.Btn("", () => fold(f), "btn-ghost", "group-fold-btn");
+                var btn = Ui.Btn("", () => fold(f), "btn-ghost", "group-fold-btn", "square-fold-btn");
                 btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
@@ -407,12 +424,13 @@ namespace Lemrov.Unity.UI
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
-            // Portrait: the boost pill wraps under the name instead of squeezing the name column.
+            // Portrait: the speed tag wraps under the name instead of squeezing the name column; landscape puts it
+            // back first among the header's icons.
             if (boostText.parent != null)
             {
                 boostText.RemoveFromHierarchy();
                 if (portrait) titleRow.Add(boostText);
-                else headerMain.Insert(headerMain.IndexOf(headerIcons), boostText);
+                else headerIcons.Insert(0, boostText);
             }
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
@@ -501,11 +519,11 @@ namespace Lemrov.Unity.UI
             RefreshTier(lvl);
             if (new Stamp().Add(Math.Floor(ss.Xp)).Add(lvl).Changed(ref xpStamp))
             {
-                Ui.SetText(levelText, "Lv " + lvl);
+                Ui.SetText(levelText, "LV " + lvl);
                 bool max = lvl >= XpTable.MaxLevel;
                 Ui.SetText(xpText, max ? Format.Whole(ss.Xp) : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)));
                 Ui.SetText(xpToText, max ? "max level" : Format.Whole(XpTable.XpForLevel(lvl + 1) - ss.Xp) + " to");
-                Ui.SetText(xpNextText, max ? "" : "Lv " + (lvl + 1));
+                Ui.SetText(xpNextText, max ? "" : "LV " + (lvl + 1));
             }
             // Levels, upgrades, ranks, overtime and anything else behind StatVersion change the speed and locks shown on
             // the cards: only then are their texts redone (not on every XP gain).
@@ -514,7 +532,7 @@ namespace Lemrov.Unity.UI
             if (statsChanged)
             {
                 string boost = ShopPanel.BoostSummary(game.Boosts(skill.Id));
-                Ui.SetText(boostText, boost);
+                Ui.SetText(boostText, boost.ToUpperInvariant());
                 Ui.Show(boostText, boost.Length > 0);
             }
             RefreshEta(ss);
@@ -529,6 +547,7 @@ namespace Lemrov.Unity.UI
             {
                 Ui.Show(pickScene.Root, !ownField);
                 if (sceneShown) Ui.Show(scene.Root, ownField);
+                Ui.Show(sceneCard, sceneShown || !ownField);
                 if (!ownField) { try { pickScene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             }
             bool anyQuest = false;
@@ -623,9 +642,6 @@ namespace Lemrov.Unity.UI
             for (int i = 1; i < TierClasses.Length; i++) Root.EnableInClassList(TierClasses[i], i == tier);
             Ui.Show(tierTag, tier > 0);
             if (tier > 0) Ui.SetText(tierText, LevelTier.Names[tier].ToUpperInvariant());
-            // The skill's colour is set inline on the badge's edge: clear it so the tier's USS edge shows.
-            if (tier > 0) badge.style.borderBottomColor = StyleKeyword.Null;
-            else badge.style.borderBottomColor = skillColor;
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>
@@ -693,8 +709,9 @@ namespace Lemrov.Unity.UI
                 Name = first.Group;
                 game = panel.game;
                 Root = Ui.Div("node-group");
-                var head = Head = Ui.Div("row", "node-group-head");
-                head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
+                // The header is a dim banner strip: chevron, icon, gold title, the count box, the fold pair.
+                var head = Head = Banner.DimCard("row", "node-group-head");
+                head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
                 // The icon is what the group's first node makes: for a metal, its bar. A rank's group (Sailing) shows
                 // its workplace: the skiff, the ship.
                 var rank = Ranks.Needed(panel.game.Content, first);
@@ -704,7 +721,8 @@ namespace Lemrov.Unity.UI
                     head.Add(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"));
                 }
                 head.Add(Ui.Text(Name, "node-group-title"));
-                // "▬▬ 1 / 8 UNLOCKED": a small bar, the count in gold and the word in spaced capitals.
+                // "▬▬ 1 / 8 UNLOCKED" in a dark square box: a thin gold bar, the count and the word in spaced capitals
+                // (locked: "FROM LEVEL 40").
                 var count = Ui.Div("row", "node-group-count");
                 var bar = Ui.Div("node-group-count-bar");
                 countFill = Ui.Div("node-group-count-fill");
@@ -777,6 +795,7 @@ namespace Lemrov.Unity.UI
             readonly Bar masteryBar;
             readonly ActionTimer timer;
             readonly Label status;
+            readonly VisualElement statusBox;
             readonly Label odds; // thieving only
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with mastery
             readonly Label lockText;
@@ -794,7 +813,8 @@ namespace Lemrov.Unity.UI
                 this.panel = panel;
                 Node = node;
                 var color = Theme.Skill(node.SkillId);
-                Root = Ui.Div("card", "node-card");
+                // A banner card: gold edge while active, dim otherwise (USS).
+                Root = Banner.Card("card", "node-card");
                 Ui.OnClick(Root, e => panel.OnCardClicked(this));
 
                 var art = Ui.Div("node-art");
@@ -807,8 +827,13 @@ namespace Lemrov.Unity.UI
                 var corner = Ui.Div("node-corner");
                 corner.Add(Ui.LevelBadge(node.LevelRequired));
                 art.Add(corner);
-                status = Ui.Text("", "node-status");
-                art.Add(status);
+                // Bottom-right of the art: "◆ WORKING" (hidden while there's nothing to say).
+                statusBox = Ui.Div("row", "node-status", "hidden");
+                statusBox.pickingMode = PickingMode.Ignore;
+                statusBox.Add(Banner.Gem("node-status-gem"));
+                status = Ui.Text("", "node-status-text");
+                statusBox.Add(status);
+                art.Add(statusBox);
                 Root.Add(art);
 
                 var body = Ui.Div("node-body");
@@ -838,8 +863,8 @@ namespace Lemrov.Unity.UI
                     plotHint = Ui.Text("No " + panel.game.Content.ItemName(node.Seed) + " · drops from " + FarmField.SeedSources(panel.game.Content, node), "plot-hint");
                     Ui.Show(plotHint, false);
                 }
+                // Compact "3.0s / +7 xp", filling gold with the action's progress (USS).
                 timer = new ActionTimer("action-timer-inline");
-                timer.SetColor(color);
                 titleRow.Add(timer);
                 body.Add(titleRow);
                 if (plotHint != null) body.Add(plotHint);
@@ -1033,13 +1058,20 @@ namespace Lemrov.Unity.UI
                 {
                     var step = quest != null ? Quests.Current(game.State, quest) : null;
                     string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
-                    Ui.SetText(status, stunned ? (sa.KnockedOut ? "KNOCKED OUT " : "STUNNED ") + (tenths / 10.0).ToString("0.0") + "s"
+                    SetStatus(stunned ? (sa.KnockedOut ? "KNOCKED OUT " : "STUNNED ") + (tenths / 10.0).ToString("0.0") + "s"
                         : q != null ? (active ? "WORKING · " : "") + q
                         : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
                 RefreshMastery(ss, statsChanged);
                 RefreshHave();
+            }
+
+            /// <summary>"◆ WORKING" on the art; hidden when <paramref name="text"/> is empty.</summary>
+            void SetStatus(string text)
+            {
+                Ui.SetText(status, text);
+                Ui.Show(statusBox, text.Length > 0);
             }
 
             /// <summary>Bank counts on the Needs lines (and the picked material chip), when they change.</summary>
@@ -1100,7 +1132,7 @@ namespace Lemrov.Unity.UI
                 Ui.Show(plotHint, !locked && !seeds);
                 timer.Set(0);
                 if (new Stamp().Add(growing).Changed(ref statusStamp))
-                    Ui.SetText(status, growing == 0 ? "" : growing == 1 ? "GROWING" : "GROWING ×" + growing);
+                    SetStatus(growing == 0 ? "" : growing == 1 ? "GROWING" : "GROWING ×" + growing);
                 RefreshMastery(ss, statsChanged);
                 RefreshHave();
             }

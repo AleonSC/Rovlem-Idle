@@ -47,17 +47,17 @@ namespace Lemrov.Unity.UI
         public StatsGraphs(Game game)
         {
             this.game = game;
-            Root = Ui.Div("card", "stats-graphs");
+            Root = Banner.Card("dim", "stats-graphs");
 
             var top = Ui.Div("row", "graphs-controls");
-            tabs = Ui.Div("seg", "graphs-tabs");
+            tabs = Banner.Seg("graphs-tabs");
             foreach (Tab t in Enum.GetValues(typeof(Tab)))
             {
                 var tt = t;
                 tabs.Add(Seg(t == Tab.Xp ? "Experience" : t == Tab.Coins ? "Coins" : "Total level", t, () => { tab = tt; Mark(); }));
             }
             top.Add(tabs);
-            rangeRow = Ui.Div("seg", "graphs-ranges");
+            rangeRow = Banner.Seg("graphs-ranges");
             for (int i = 0; i < Ranges.Length; i++)
             {
                 int ii = i;

@@ -192,6 +192,12 @@
 /* Portrait, expanded: the map takes the panel (the node list hides) and its side panel tightens up. */
 .portrait .skill-panel.map-expanded > .panel-scroll { display: none; }
 .portrait .skill-panel > .map-scene.expanded { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 0; }
+/* Banner look: the work scene sits in a banner card (SkillPanel's .scene-card, 5 px in); Cartography's map, which
+   sizes itself from the panel, wears the gold edge itself. */
+.scene-card { padding: 5px; margin-bottom: 14px; flex-shrink: 0; }
+.scene-card > .work-scene { margin: 0; border-width: 0; border-radius: 0; }
+.skill-panel > .map-scene { margin-bottom: 14px; border-radius: 0; border-color: var(--gold); }
+.portrait .scene-card { padding: 4px; margin-bottom: 10px; }
 .portrait .map-scene.expanded .map-view { align-self: center; }
 .portrait .map-scene.expanded .map-buttons { left: auto; right: 8px; top: 8px; bottom: auto; }
 .portrait .map-info-title { font-size: 16px; margin-bottom: 2px; }
@@ -203,28 +209,38 @@
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
-/* Skill page header: badge, name and XP, then icon buttons for About (book) and Mastery (current rank). Each opens
-   its fold's contents in a popup (SkillPanel.Lend); the folds themselves stay hidden. */
-.skill-header { align-items: stretch; }
+/* Skill page header (banner style): the badge (a framed portrait edged in the skill's colour, "LV 42" on top), the name
+   with the tier's soft tag, a square xp bar, the xp line; right: the speed tag, then About and Mastery as square icon
+   boxes. Each box opens its fold's contents in a popup (SkillPanel.Lend); the folds themselves stay hidden. */
+.skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .skill-header > .side-fold { display: none; }
-.skill-header-icons { flex-direction: row; flex-shrink: 0; align-self: flex-start; margin-left: 8px; }
-/* The xp line under the bar: level pill, xp icon, "412 / 1,358" in gold, "XP", then "946 to Lv 13". */
-.skill-xp-row { align-items: center; margin-top: 2px; }
-.skill-xp-row > .level-pill { margin-left: 0; margin-right: 10px; }
-.skill-xp-icon { width: 14px; height: 14px; margin-right: 6px; }
-.skill-xp-nums { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 5px; }
-.skill-xp-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--text-dim); }
-.skill-xp-sep { font-size: 12px; color: var(--gold-dark); margin: 0 7px; }
-.skill-xp-to { font-size: 12px; color: var(--text-dim); margin-right: 4px; }
-.skill-xp-next { font-size: 12px; -unity-font-style: bold; color: var(--gold); }
+.skill-badge { width: 70px; height: 70px; margin-top: 8px; }
+.skill-badge > .framed-portrait-sprite { width: 56px; height: 56px; }
+.skill-badge > .framed-portrait-tag-row { top: -12px; }
+.skill-header-main > .header-col { margin-left: 16px; max-width: 640px; }
+.skill-title-row { align-items: center; }
+.skill-title { font-size: 28px; }
+.skill-header .bar-xp { height: 10px; margin: 6px 0 5px 0; border-radius: 0; border-color: var(--gold-dark); }
+.skill-header .bar-xp > .bar-fill { border-radius: 0; }
+.skill-header-icons { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: auto; padding-left: 16px; }
+.skill-speed-tag { margin-right: 4px; }
+/* The xp line: xp icon, "412 / 1,358" in gold, "XP · 946 to LV 43", then the dim "Next level in 1h 12m · 12.3K xp/h". */
+.skill-xp-row { align-items: center; flex-wrap: wrap; }
+.skill-xp-icon { width: 14px; height: 14px; margin-right: 5px; }
+.skill-xp-nums { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 4px; }
+.skill-xp-word { font-size: 13px; color: var(--text); }
+.skill-xp-sep { font-size: 13px; color: var(--text); margin: 0 5px; }
+.skill-xp-to { font-size: 13px; color: var(--text); margin-right: 4px; }
+.skill-xp-next { font-size: 13px; color: var(--text); }
+.skill-xp-eta { font-size: 13px; color: var(--text-dim); margin-left: 12px; }
 
 /* Level tiers (SkillPanel.RefreshTier; Settings "Level tiers", off = plain): the panel gets tier-iron (Apprentice),
-   tier-bronze (Journeyman, level 40) or tier-gold (Master, level 80). Corners sit on the badge and the scene. */
-.skill-tier { flex-direction: row; align-items: center; margin-left: 10px; padding: 1px 0; }
-.skill-tier-text { font-size: 11px; -unity-font-style: bold; letter-spacing: 2px; }
-.tier-line { display: none; width: 22px; height: 1px; background-color: var(--gold); }
-.tier-gem { display: none; width: 6px; height: 6px; rotate: 45deg; margin: 0 7px; background-color: var(--gold-bright); }
+   tier-bronze (Journeyman, level 40) or tier-gold (Master, level 80). The tier is a soft gold tag after the name
+   ("◆ JOURNEYMAN ◆"); corners sit on the badge and the scene card. */
+.skill-tier { margin-left: 14px; padding: 2px 10px; }
+.skill-tier-text { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold); padding: 0; margin: 0; }
+.tier-gem { margin: 0 8px; }
 /* SkillPanel.AddCorners: an overlay on the badge's / scene's outer edge, so 0 is the border's outer corner. */
 .tier-corners { position: absolute; }
 .tier-corner { display: none; position: absolute; width: 5px; height: 5px; }
@@ -233,30 +249,24 @@
 .tier-corner-bl { left: 4px; bottom: 4px; }
 .tier-corner-br { right: 4px; bottom: 4px; }
 
+.tier-iron .skill-tier { border-color: var(--border-light); }
 .tier-iron .skill-tier-text { color: var(--tier-iron-text); }
-.tier-iron .skill-header .badge { border-bottom-color: var(--tier-iron); }
+.tier-iron .tier-gem { background-color: var(--tier-iron-text); }
 
-.tier-bronze .skill-header .badge { border-radius: 6px; border-width: 2px; border-color: var(--tier-bronze); background-color: var(--panel-2); }
-.tier-bronze .skill-header .level-pill { background-color: var(--tier-bronze-dark); border-color: var(--tier-bronze); color: var(--tier-bronze-text); }
-.tier-bronze .skill-tier { padding: 1px 8px; border-width: 1px; border-radius: 4px; border-color: var(--tier-bronze-deep); background-color: var(--tier-bronze-wash); }
-.tier-bronze .skill-tier-text { color: var(--tier-bronze-light); }
-.tier-bronze .skill-header .bar-xp { border-radius: 2px; border-color: var(--tier-bronze-dark); }
-.tier-bronze > .work-scene { border-radius: 6px; border-width: 2px; border-color: var(--tier-bronze-deep); }
+.tier-bronze .skill-header .bar-xp { border-color: var(--tier-bronze-dark); }
 .tier-bronze .tier-corner { display: flex; background-color: var(--tier-bronze); }
 
-.tier-gold .skill-header .badge { border-radius: 4px; border-width: 2px; border-color: var(--gold-bright); background-color: var(--panel-3); }
 .tier-gold .skill-header .h1 { color: var(--gold-bright); text-shadow: 0 0 8px var(--tier-gold-text-glow); }
-.tier-gold .skill-header .level-pill { background-color: var(--gold-bright); border-color: var(--gold-pale); color: var(--on-gold); }
+.tier-gold .skill-tier { border-color: var(--gold); }
 .tier-gold .skill-tier-text { color: var(--gold-bright); letter-spacing: 3px; }
-.tier-gold .tier-gem, .tier-gold .tier-line { display: flex; }
-.tier-gold .skill-header .bar-xp { border-radius: 6px; border-color: var(--gold); }
-.tier-gold > .work-scene { border-width: 2px; border-color: var(--gold); border-radius: 4px; }
+.tier-gold .tier-gem { background-color: var(--gold-bright); }
+.tier-gold .skill-header .bar-xp { border-color: var(--gold); }
 .tier-gold .tier-corner { display: flex; width: 12px; height: 12px; border-color: var(--gold-pale); }
-/* Brackets on the gold border's corners, as round as the border (4px). */
-.tier-gold .tier-corner-tl { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; border-top-left-radius: 4px; }
-.tier-gold .tier-corner-tr { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; border-top-right-radius: 4px; }
-.tier-gold .tier-corner-bl { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; border-bottom-left-radius: 4px; }
-.tier-gold .tier-corner-br { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; border-bottom-right-radius: 4px; }
+/* Square brackets on the gold border's corners. */
+.tier-gold .tier-corner-tl { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
+.tier-gold .tier-corner-tr { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
+.tier-gold .tier-corner-bl { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
+.tier-gold .tier-corner-br { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
 /* Master glows, tinted gold: glow_ring, a halo drawn 24px out around the badge; glow_soft, a light BEHIND the scene,
    the xp bar and the title and tag (SkillPanel.Halo keeps each on its target's box). Softest behind the scene.
    SkillPanel toggles tier-glow-dim every 1.6s so they breathe. */
@@ -284,10 +294,28 @@
 .tier-halo-bar { -unity-background-image-tint-color: var(--tier-gold-halo-bar); }
 .tier-gold .tier-glow { display: flex; }
 .tier-gold.tier-glow-dim .tier-glow { opacity: 0.75; }
-.header-icon-btn { width: 44px; height: 44px; padding: 0; margin: 0 0 0 6px; align-items: center; justify-content: center; }
+/* About and Mastery: square icon boxes (42x42, --gold-dark edge on --panel-2). High specificity so button skins
+   (cosmetics.uss) leave them square. Mastery with a claim ready: a gold edge, a soft gold glow and a "!" mark. */
+.app .skill-header .btn.header-icon-btn {
+    width: 42px; height: 42px; min-width: 0; padding: 0; margin: 0 0 0 10px; align-items: center; justify-content: center;
+    border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel-2); background-image: none;
+}
+.app .skill-header .btn.header-icon-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .header-icon { width: 22px; height: 18px; }
-.header-rank-icon { width: 32px; height: 32px; }
-.header-mastery-btn.ready { border-color: var(--gold); background-color: var(--gold-dark); }
+.header-rank-icon { width: 28px; height: 28px; }
+.app .skill-header .btn.header-mastery-btn.ready { border-color: var(--gold); }
+.header-ready-glow {
+    display: none; position: absolute; left: -14px; top: -14px; right: -14px; bottom: -14px;
+    background-image: resource("Art/Ui/glow_tight");
+    -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24;
+    -unity-background-image-tint-color: var(--tier-gold-glow);
+}
+.header-ready-mark {
+    display: none; position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; padding: 0; margin: 0;
+    -unity-text-align: middle-center; font-size: 11px; -unity-font-style: bold; color: var(--on-gold);
+    background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
+}
+.header-mastery-btn.ready > .header-ready-glow, .header-mastery-btn.ready > .header-ready-mark { display: flex; }
 /* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
 .fold-popup .side-fold-body { display: flex; padding: 0; }
 .fold-popup .side-fold-title { display: none; }
@@ -315,67 +343,81 @@
 /* Node list and, on its right, the "unfold all" / "fold all" buttons (SkillPanel.FoldAllStrip). */
 .node-area { flex-grow: 1; flex-shrink: 1; min-height: 0; align-items: stretch; }
 .fold-all-strip { flex-shrink: 0; margin-left: 4px; }
-.fold-all-btn { width: 32px; height: 40px; padding: 0; margin: 0 0 6px 0; align-items: center; justify-content: center; }
-.fold-all-icon { width: 16px; height: 10px; }
+/* Square fold buttons with two chevrons ("all"): the list's strip and each group header's pair. High specificity so
+   button skins (cosmetics.uss) leave them square. */
+.app .skill-panel .btn.square-fold-btn {
+    min-width: 0; padding: 0; align-items: center; justify-content: center;
+    border-width: 1px; border-radius: 0; border-color: var(--border); background-color: var(--panel-2); background-image: none;
+}
+.app .skill-panel .btn.square-fold-btn:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
+.app .skill-panel .btn.fold-all-btn { width: 34px; height: 40px; margin: 0 0 6px 0; }
+.fold-all-icon { width: 12px; height: 8px; margin: 1px 0; -unity-background-image-tint-color: var(--gold); }
 /* Portrait: the buttons become one wide row above the list (column-reverse: the strip is added after it), so the
    cards get the full width back. */
 .portrait .node-area { flex-direction: column-reverse; }
 .portrait .fold-all-strip { flex-direction: row; margin: 0 0 6px 0; }
-.portrait .fold-all-btn { flex-grow: 1; flex-basis: 0; width: auto; height: 28px; margin: 0; }
-.portrait .fold-all-btn-first { margin-right: 6px; }
+.app.portrait .skill-panel .btn.fold-all-btn { flex-grow: 1; flex-basis: 0; width: auto; height: 32px; margin: 0; }
+.app.portrait .skill-panel .btn.fold-all-btn-first { margin-right: 6px; }
 
-/* Folding group of node cards (smithing: one per metal) */
-.node-group { margin-bottom: 10px; }
-.node-group-head {
-    align-items: center; margin: 0 14px 10px 0; padding: 7px 10px;
-    background-color: var(--well);
-    border-width: 1px; border-color: var(--border); border-radius: 6px;
-}
+/* Folding group of node cards (smithing: one per metal). The header is a dim banner strip (Banner.DimCard): chevron,
+   the group's item, the title in gold, a dark square count box, then the two fold buttons. The cards below are centred
+   with ~24 px either side (SkillPanel.FitCards shares the width). */
+.node-group { margin-bottom: 14px; }
+.node-group-head { align-items: center; margin: 0 0 12px 0; padding: 8px 12px; flex-shrink: 0; }
 .node-group-head:hover { background-color: var(--panel-hover); }
-.node-group-head > .icon-small { margin-right: 6px; flex-shrink: 0; }
-.node-group-caret { margin-right: 8px; }
-.node-group-title { font-size: 14px; color: var(--gold); letter-spacing: 1px; -unity-font-style: bold; }
+.node-group-head > .icon-small { margin-right: 10px; flex-shrink: 0; }
+.node-group-caret {
+    width: 8px; height: 12px; margin-right: 12px; -unity-background-image-tint-color: var(--gold);
+    transition-property: rotate; transition-duration: 0.12s;
+}
+.node-group-title { font-size: 15px; color: var(--gold); -unity-font-style: bold; }
 .node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
-/* The group's count (NodeGroup): a small progress bar, "1 / 8" in gold and "UNLOCKED" in spaced capitals, in a dark
-   pill; then the group's own unfold / fold buttons (SkillPanel.GroupFoldButtons). */
+/* "▬▬ 12 / 12 UNLOCKED" or "FROM LEVEL 40": a dark square box with a thin gold bar (NodeGroup). */
 .node-group-count {
-    margin-left: auto; align-items: center; padding: 3px 10px 3px 8px;
-    background-color: var(--bg); border-width: 1px; border-color: var(--border); border-radius: 10px;
+    margin-left: auto; align-items: center; padding: 3px 10px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-light);
 }
-.node-group-count-bar {
-    width: 48px; height: 6px; margin-right: 8px; overflow: hidden;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-dark); border-radius: 3px;
-}
+.node-group-count-bar { width: 46px; height: 4px; margin-right: 8px; background-color: var(--border-dark); }
 .node-group-count-fill { height: 100%; width: 0; background-color: var(--gold); }
-.node-group-count-nums { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin-right: 6px; }
-.node-group-count-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--text-dim); }
-.group-fold-btns { margin-left: 8px; flex-shrink: 0; }
-.group-fold-btn { width: 34px; height: 26px; min-width: 34px; padding: 0; margin: 0 0 0 4px; align-items: center; justify-content: center; }
-.group-fold-icon { width: 12px; height: 8px; }
+.node-group-count-nums { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-right: 8px; }
+.node-group-count-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
+.node-group.locked .node-group-count-bar { display: none; }
+.group-fold-btns { margin-left: 10px; flex-shrink: 0; }
+.app .skill-panel .btn.group-fold-btn { width: 34px; height: 26px; margin: 0 0 0 8px; }
+.group-fold-icon { width: 12px; height: 8px; margin: 1px 0; -unity-background-image-tint-color: var(--gold); }
 .node-group-grid { display: none; padding-bottom: 4px; }
 .node-group.open .node-group-grid { display: flex; }
 .node-group.open .node-group-caret { rotate: 90deg; }
-.node-group.active .node-group-head { border-color: var(--gold); }
+.node-group.active > .node-group-head { border-color: var(--gold); }
 .node-group.locked .node-group-title { color: var(--text-dim); }
+.skill-panel .card-grid { justify-content: center; padding: 0 24px 20px 24px; }
+.skill-panel .node-group-grid { padding-bottom: 4px; }
+.portrait .skill-panel .card-grid { padding: 0 0 12px 0; }
+.portrait .skill-panel .node-group-grid { padding-bottom: 0; }
 
-/* Node cards */
+/* Node cards: banner cards (Banner.Card), dim gold edge, gold while active. Inside: the art well (skill-colour bottom
+   edge; LV badge and "+ Queue" top-left, fold top-right, "◆ WORKING" bottom-right), then the centred name, the compact
+   time / xp timer, Needs, Loot and the Mastery bar. */
 .node-card {
-    width: 230px; margin: 0 14px 14px 0; padding: 0;
-    overflow: hidden;
+    width: 212px; margin: 0 5px 12px 5px; padding: 0;
+    overflow: hidden; border-color: var(--gold-dark); background-color: var(--panel);
     transition-property: scale, translate, border-color, background-color, opacity;
     transition-duration: 0.12s;
 }
 /* Hover lifts the card a little (touch has no hover to lift: see portrait.uss). */
-.node-card:hover { border-color: var(--gold-dark); background-color: var(--panel-hover); scale: 1.02 1.02; translate: 0 -2px; }
+.node-card:hover { border-color: var(--gold); background-color: var(--panel-hover); scale: 1.02 1.02; translate: 0 -2px; }
 .node-card.active { border-color: var(--gold); background-color: var(--panel-active); }
+.node-card.active > .banner-card-frame { border-color: var(--gold-dark); }
 .node-card.pulse { scale: 0.97 0.97; }
 .node-card.locked { opacity: 0.5; }
-.node-card.locked:hover { scale: 1 1; translate: 0 0; }
+.node-card.locked:hover { scale: 1 1; translate: 0 0; border-color: var(--gold-dark); }
 /* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
 .node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
 .node-card.unlock-bounce { scale: 1.06 1.06; }
 .node-card.foreman { border-color: var(--gold-dark); }
 .node-card.foreman .node-status { color: var(--text-dim); }
+.node-card.foreman .node-status-gem { background-color: var(--text-dim); }
+.portrait .skill-panel .node-card { margin: 0 0 12px 0; }
 /* Skill backdrop (SkillPanel, Art/Backdrops/<skill id>): a scene fixed behind the scrolling node list. Cards and
    group headers show it blurred (".node-blur", lined up with the scene by SkillPanel.PlaceBlurs), like frosted glass. */
 /* Behind the whole node area (node list and fold buttons), as wide as the work scene: the scene fills its height,
@@ -398,7 +440,7 @@
 }
 .themed .node-blur { display: flex; }
 .themed .node-group-head { overflow: hidden; }
-.themed .node-art { background-color: var(--well-glass); }
+.themed .node-art, .themed .node-card > .node-art { background-color: var(--well-glass); }
 /* A ripe farming plot waiting for you (SkillPanel.RefreshPlot). */
 .node-card.ripe { border-color: var(--good); }
 .node-card.ripe .node-status { color: var(--good); }
@@ -471,29 +513,45 @@
     border-bottom-width: 3px;
     align-items: center; justify-content: center;
 }
+/* A node card's art: a deep well 5 px in from the card's edge (over its inner line), square. */
+.node-card > .node-art { margin: 5px 5px 0 5px; background-color: var(--bg-deep); }
 .node-sprite {
     transform-origin: center bottom;
     transition-property: rotate, scale; transition-duration: 0.08s; transition-timing-function: ease-out;
 }
 .node-sprite.chop { rotate: -6deg; scale: 1.06 0.95; }
 .node-card.locked .node-sprite { opacity: 0.6; }
-/* Top-left corner of a node card's art (SkillPanel.NodeCard): level badge over "+ Queue" / "+ Plant", one size.
-   High specificity so button skins (cosmetics.uss) and the portrait touch size don't resize the button. */
+/* Top-left corner of a node card's art (SkillPanel.NodeCard): level badge over "+ Queue" / "+ Plant", one size,
+   square. High specificity so button skins (cosmetics.uss) and the portrait touch size don't resize the button. */
 .node-corner { position: absolute; left: 8px; top: 8px; }
 .node-corner > .level-badge, .app .node-corner > .btn.btn-small.queue-add {
     position: relative; left: auto; top: auto; width: 64px; height: 22px; min-width: 0; min-height: 0;
-    margin: 0; padding: 0; font-size: 11px; -unity-text-align: middle-center;
+    margin: 0; padding: 0; font-size: 11px; -unity-text-align: middle-center; border-radius: 0;
 }
-.app .node-corner > .btn.btn-small.queue-add { margin-top: 4px; border-radius: 4px; }
+.node-corner > .level-badge { border-color: var(--gold-dark); color: var(--gold); background-color: var(--panel); letter-spacing: 1.5px; }
+.locked .node-corner > .level-badge { border-color: var(--danger); color: var(--danger-bright); }
+.app .node-corner > .btn.btn-small.queue-add {
+    margin-top: 4px; border-width: 1px; border-color: var(--border-light); background-color: var(--panel-2); background-image: none;
+    color: var(--text); font-size: 10px; letter-spacing: 0.5px; opacity: 1;
+}
+.app .node-corner > .btn.btn-small.queue-add:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
 .portrait .node-corner > .level-badge, .app.portrait .node-corner > .btn.btn-small.queue-add { width: 80px; height: 30px; font-size: 13px; }
 .node-status { position: absolute; bottom: 6px; right: 10px; font-size: 10px; letter-spacing: 1px; color: var(--gold-bright); -unity-font-style: bold; }
+/* "◆ WORKING": the gem and the text (it inherits the colour and size above). */
+.node-status-gem { margin: 0 6px 0 0; background-color: var(--gold-bright); }
+.node-status-text { padding: 0; margin: 0; }
 .node-body { padding: 10px 12px 14px 12px; }
 .node-title { font-size: 16px; -unity-font-style: bold; margin-bottom: 2px; }
 .card-title { font-size: 15px; -unity-font-style: bold; margin-bottom: 2px; }
+/* The compact timer: "3.0s / +7 xp" centred in a square box with a --gold-dark edge, filling gold with progress. */
+.node-card .action-timer { height: 22px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.node-card .action-timer > .bar-fill { border-radius: 0; opacity: 0.3; }
+.node-card .action-timer-sep { color: var(--text-dim); margin: 0 6px; }
+.node-card .action-timer-xp { color: var(--text); }
 /* Needs box (inputs), collapsible like Loot and open by default; between the time / xp box and the Loot header. */
 .node-needs {
     margin-top: 6px; background-color: var(--bg-deep);
-    border-width: 1px; border-color: var(--border); border-radius: 6px;
+    border-width: 1px; border-color: var(--border); border-radius: 0;
 }
 .node-needs-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
 .node-needs.open .node-needs-list { display: flex; }
@@ -517,7 +575,7 @@
 .material-pick { flex-wrap: wrap; justify-content: center; margin-top: 2px; }
 .material-chip {
     align-items: center; padding: 1px 4px; margin: 2px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
 }
 .material-chip:hover { background-color: var(--panel-hover); }
 .material-chip.picked { border-color: var(--gold); background-color: var(--panel-hover); }
@@ -525,10 +583,11 @@
 .material-chip-yield { font-size: 11px; -unity-font-style: bold; color: var(--gold); }
 .material-chip .node-need-have { margin-left: 2px; }
 /* Collapsible loot table (LootTable.cs: skill and monster cards). Rarity colours are shared with anything that shows a drop. */
-.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px; }
+/* Square: a --panel-2 box with a --border edge, "Loot ▸" centred. */
+.loot-table { margin-top: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0; }
 .loot-head { align-items: center; justify-content: center; padding: 4px 6px; }
 .loot-head:hover { background-color: var(--panel-hover); }
-.loot-title { font-size: 12px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
+.loot-title { font-size: 13px; color: var(--text); -unity-font-style: bold; margin-right: 5px; }
 .loot-caret { font-size: 12px; color: var(--gold); transition-property: rotate; transition-duration: 0.12s; }
 .loot-table.open .loot-caret { rotate: 90deg; }
 .loot-list { display: none; padding: 2px 6px 4px 6px; border-top-width: 1px; border-color: var(--border); }
@@ -537,19 +596,20 @@
 .loot-row > .icon-small { margin-right: 6px; flex-shrink: 0; }
 .loot-name { font-size: 12px; flex-shrink: 1; }
 .loot-info { font-size: 11px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
-.mastery-bar { height: 22px; margin-top: 8px; border-radius: 6px; }
-.mastery-bar > .bar-fill { opacity: 0.45; }
+/* Mastery: a square deep bar filling blue (steel), "Mastery 20" and its icon centred on it. */
+.mastery-bar { height: 22px; margin-top: 6px; border-radius: 0; border-color: var(--border); background-color: var(--bg-deep); }
+.mastery-bar > .bar-fill { opacity: 0.6; border-radius: 0; }
 .mastery-bar:hover { border-color: var(--steel-light); }
 .mastery-bar:hover .mastery-tree-btn { opacity: 1; scale: 1.15 1.15; }
 .mastery-row {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     justify-content: center; align-items: center;
 }
-.mastery-bar .mastery-text { font-size: 14px; color: var(--steel-light); margin-right: 5px; }
+.mastery-bar .mastery-text { font-size: 12px; color: var(--text); margin-right: 5px; }
 /* Thieving: success / max hit box, styled like the ActionTimer box above it. */
 .theft-stats {
     height: 20px; margin-top: 6px; align-self: stretch; justify-content: center; align-items: center;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); border-radius: 6px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
 }
 .theft-stat { flex-direction: row; align-items: center; }
 .theft-sep { font-size: 11px; color: var(--text-faint); margin: 0 5px; }
@@ -565,14 +625,16 @@
     align-items: center; justify-content: center;
     background-color: var(--well); border-width: 1px; border-color: var(--border-light); border-radius: 6px;
 }
+/* A node card's fold: square, --panel-2 with a --border edge. */
+.node-card .node-fold { width: 24px; height: 24px; border-radius: 0; border-color: var(--border); background-color: var(--panel-2); }
 .node-fold:hover { background-color: var(--btn-hover); border-color: var(--gold-dark); }
 .node-fold-icon { width: 12px; height: 8px; -unity-background-image-tint-color: var(--gold); }
 .node-card.folded { flex-direction: row; align-items: center; align-self: flex-start; } /* not stretched to its row's tallest card */
 .node-card.folded .node-fold { position: relative; top: 0; right: 0; margin-right: 8px; flex-shrink: 0; }
 .node-card.folded .node-fold-icon { rotate: 180deg; }
-.node-card.folded .node-art {
+.node-card.folded > .node-art {
     width: 48px; height: 48px; margin: 6px; flex-shrink: 0;
-    border-bottom-width: 2px; border-radius: 6px;
+    border-bottom-width: 2px; border-radius: 0;
 }
 .node-card.folded .node-corner { left: 1px; top: 1px; }
 .node-card.folded .node-corner > .level-badge, .portrait .node-card.folded .node-corner > .level-badge {
@@ -613,3 +675,66 @@
 .pt-paper-dark { background-color: var(--pt-paper-dark); }
 .pt-dust { background-color: var(--pt-dust); opacity: 0.8; }
 .pt-dust-dark { background-color: var(--pt-dust-dark); opacity: 0.8; }
+
+/* ---- Skill panel, banner restyle: the foreman strip, the Mastery popup (RankBar), the skill-tree card and the portrait
+   header. The foreman and rank rules out-rank the older ones in exchange.uss / portrait.uss (both load after this). ---- */
+/* Foreman (ForemanBar): a dim banner strip; chevron, the foreman in a small well, "Foreman", the status dim. */
+.skill-panel .foreman-bar { padding: 8px 12px; margin: 0 0 14px 0; }
+.skill-panel .foreman-bar .foreman-caret { width: 8px; height: 12px; margin: 0 14px 0 2px; -unity-background-image-tint-color: var(--gold); }
+.foreman-well {
+    width: 30px; height: 30px; margin-right: 14px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.skill-panel .foreman-bar .foreman-icon { display: flex; width: 26px; height: 26px; }
+.skill-panel .foreman-bar .foreman-title { font-size: 16px; -unity-font-style: bold; color: var(--text); }
+.skill-panel .foreman-bar .foreman-status { font-size: 13px; }
+.skill-panel .foreman-node { border-width: 1px; border-radius: 0; }
+.portrait .skill-panel .foreman-bar { margin-bottom: 10px; }
+.portrait .skill-panel .foreman-bar .foreman-title { font-size: 14px; }
+.portrait .skill-panel .foreman-bar .foreman-status { font-size: 12px; }
+
+/* Mastery popup (RankBar's body, lent to a popup): a RANKS section with the summary as its note, the ranks as square
+   tiles (reached: --gold-dark edge; current: gold, with a ◆ on top), a ◆ rule, what the next needs and the Claim
+   ribbon (tails only while it can be claimed). */
+.fold-popup .rank-head { margin-bottom: 12px; }
+.rank-ready .rank-summary { color: var(--gold-bright); -unity-font-style: bold; }
+.fold-popup .rank-steps { align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.fold-popup .rank-step {
+    flex-direction: row; align-items: center; padding: 6px 12px 6px 6px; margin: 4px 0;
+    border-width: 1px; border-radius: 0; border-color: var(--border); background-color: var(--panel-2); opacity: 0.55;
+}
+.fold-popup .rank-step.reached { opacity: 1; border-color: var(--gold-dark); }
+.fold-popup .rank-step.current { border-color: var(--gold); background-color: var(--panel-3); }
+.fold-popup .rank-icon { width: 32px; height: 32px; }
+.fold-popup .rank-name { font-size: 13px; }
+.fold-popup .rank-level { font-size: 10px; letter-spacing: 1px; }
+.fold-popup .rank-arrow { width: 8px; height: 12px; margin: 0 8px; -unity-background-image-tint-color: var(--gold-dark); }
+.rank-rule { margin: 12px 0 10px 0; }
+.fold-popup .rank-next { align-items: center; margin-top: 0; }
+.rank-ribbon { margin-left: 12px; }
+.rank-ribbon .ribbon-tail { display: none; }
+.rank-ribbon.ready .ribbon-tail { display: flex; }
+
+/* Combat styles' skill tree: a banner card with a section title. */
+.skill-panel .skilltree-card { padding: 16px 18px; margin-bottom: 14px; }
+
+/* Portrait header (phone mockup): a smaller badge and name, the tier tag without its gems; the group counts keep their
+   thin bar but drop "UNLOCKED" (locked groups still say "FROM LEVEL 40"). */
+.portrait .skill-badge { width: 52px; height: 52px; }
+.portrait .skill-badge > .framed-portrait-sprite { width: 42px; height: 42px; }
+.portrait .skill-header-main > .header-col { margin-left: 12px; }
+.portrait .skill-header .bar-xp { margin: 5px 0 3px 0; }
+.portrait .skill-panel .skill-tier { padding: 1px 8px; }
+.portrait .skill-tier .tier-gem { display: none; }
+.portrait .skill-panel .skill-title-row > .skill-speed-tag { margin: 2px 0; }
+.portrait .skill-header-icons { padding-left: 8px; align-self: flex-start; }
+.app.portrait .skill-header .btn.header-icon-btn { width: 36px; height: 36px; margin-left: 6px; }
+.portrait .skill-panel .node-group-head { padding: 6px 8px; }
+.portrait .skill-panel .node-group-count-bar { display: flex; }
+.portrait .skill-panel .node-group-count-word { display: none; }
+.portrait .skill-panel .node-group.locked .node-group-count-word { display: flex; }
+.portrait .skill-panel .node-group.locked .node-group-count-bar { display: none; }
+.portrait .skill-panel .node-group-count-nums { margin-right: 0; }
+.portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
+.portrait .skill-panel .group-fold-btns { margin-left: 6px; }
+.app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }

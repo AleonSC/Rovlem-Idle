@@ -1,6 +1,9 @@
 /* ---------------- The Reaper (ReaperUi.cs): his card in Combat, his popup, report lines ---------------- */
-.reaper-card { flex-shrink: 0; max-width: 1254px; margin-bottom: 14px; border-color: var(--reaper-edge); background-color: var(--reaper-wash); }
+/* His card: a banner card (square, inner line) in his violet instead of gold; brighter while he waits. */
+.reaper-card { flex-shrink: 0; max-width: 1254px; margin-bottom: 14px; padding: 12px 14px; border-color: var(--reaper-edge); background-color: var(--reaper-wash); }
+.reaper-card > .banner-card-frame { border-color: var(--reaper-edge); }
 .reaper-card.reaper-waiting { border-color: var(--reaper-edge-bright); background-color: var(--reaper-wash-deep); }
+.reaper-card.reaper-waiting > .banner-card-frame { border-color: var(--reaper-edge-bright); }
 .reaper-card-head { flex-direction: row; align-items: center; }
 .reaper-card-art { flex-shrink: 0; margin-right: 12px; }
 .reaper-card-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -10,9 +13,14 @@
 .reaper-awaits-text { font-size: 15px; -unity-font-style: italic; color: var(--reaper); margin-right: 12px; }
 .reaper-awaits > .dim { margin-right: 12px; }
 .reaper-keep { margin-top: 10px; }
-.reaper-keep-title { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 4px; }
+.reaper-keep-title { margin-bottom: 6px; }
+.reaper-keep-title > .banner-section-title { color: var(--reaper); }
 .reaper-keep-list { flex-direction: row; flex-wrap: wrap; }
-.reaper-keep-row { flex-direction: row; align-items: center; margin: 0 16px 6px 0; }
+.reaper-keep-row {
+    flex-direction: row; align-items: center; margin: 0 10px 6px 0; padding: 4px 6px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.reaper-card .btn { border-radius: 0; }
 .reaper-keep-name { margin: 0 10px 0 6px; }
 
 .reaper-popup { max-width: 520px; }
@@ -21,7 +29,11 @@
 .reaper-words { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .reaper-quote { font-size: 15px; -unity-font-style: italic; color: var(--reaper); white-space: normal; margin-bottom: 4px; }
 .reaper-choices { margin-top: 8px; }
-.reaper-choice { flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; background-color: var(--well); }
+.reaper-choice {
+    flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 4px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.reaper-choice .btn { border-radius: 0; }
 .reaper-choice-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
 .reaper-choice-name { color: var(--text); }
 
@@ -37,11 +49,4 @@
 .portrait .reaper-keep-row { margin-right: 0; width: 100%; }
 .portrait .reaper-keep-name { flex-grow: 1; }
 
-/* Bank: Equip's set and loadout picker */
-.bank-equip-sets { height: 46px; flex-shrink: 0; margin: 10px 0 0 0; }
-.bank-equip-sets > * > .bank-file-row, .bank-equip-sets .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
-.bank-equip-sets .chip { flex-shrink: 0; margin-bottom: 0; white-space: nowrap; flex-direction: row; align-items: center; }
-.bank-equip-set.worn { border-color: var(--gold-dark); }
-.bank-equip-set.worn .chip-label { -unity-font-style: bold; }
-.bank-equip-set.selected { border-color: var(--gold); } /* over .worn */
-.bank-equip-btn { margin: 8px 0 0 0; }
+/* Bank: Equip's set dropdown and loadout chips are in bank.uss. */

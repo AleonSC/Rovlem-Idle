@@ -482,6 +482,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   converges on one look. The profile screen and the "Welcome back" report are the reference. Parts, all in
   `Kit/Banner.cs` (look in `Styles/banner.uss`; screens add sizes and placement only, never their own copy):
   - `Banner.Card`: square corners, 1 px gold edge, an inner line 4 px in. Main cards, popups, modals.
+    `Banner.DimCard`: the same with a `--gold-dark` edge, for secondary boxes (the sidebar's Gains tray).
+    `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one
+    (framed icon, h1, dim subtitle, square close box top-right, then a `Banner.Rule`).
+  - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
+    in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
   - `Banner.Portrait`: a square gold frame around a sprite with a `Banner.Tag` centred on its top edge (the level).
     A card's hero portrait juts above the card's top edge (negative top margin).
   - `Banner.Plank`: a name on the wooden plank (`Art/Ui/plank_wood`, 9-sliced; `small` for list rows).
@@ -492,8 +497,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
   - Boxes inside a card (stats, rows, tiles, wells): square corners, `--border` edges on `--panel-2`; important ones
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
-    `gold-tag small` (and `off`) for counts on tabs and states on tiles. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
+    `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
+    list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
+    `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆".
+    `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
+    gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
+    greys the tails while it can't be done.
+    `.banner-chip`: a square pick-one-of-N chip on a plain Button (no `.btn`, so skins leave it alone), gold when
+    `selected`. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
+  - `dim` on a `Banner.Card` (a `--gold-dark` edge: a screen's secondary cards) or a tag (gold text, dark edge);
+    `banner-well`: a deep square box with a `--gold-dark` edge holding a sprite (food, a monster, a route stop).
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives
@@ -592,8 +606,13 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   that way. Add children to the carousel as normal. Fades are
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - Active play: click the top-bar action, the active node card or the fight scene to work faster.
-- Shop (`ShopPanel.cs`): an Upgrades tab with skill chips, a speed summary, one collapsible section per group with a big header (Tools, Workers,
-  Know-how, Thrift/Surplus, Overtime, Outfit, Gloves; open state kept per skill, open by default while it has something new) and a detail bar for the selected tile (description, bars, Buy), and a Sell tab with 1/10/All per item. The skill header shows a "×N speed" pill once anything is bought.
+- Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with the coins in a banner card, two big
+  square tabs (the selected one a banner card). Upgrades: square skill chips (red ◆ = something new), a dim speed strip,
+  group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Know-how, Yield, Workers,
+  Foreman, Overtime, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
+  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell: a dim summary
+  strip with the red "Sell all unlocked", sort chips, and a row per item with the −100…+100 counter, Max and its own red
+  Sell. The skill header shows a "×N speed" pill once anything is bought.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane and take turns landing the actions. The tool winds up with the action's progress and lands when the
   action completes; the target reacts and the loot pops up. Click the scene to work faster, or to start.
