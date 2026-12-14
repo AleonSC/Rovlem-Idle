@@ -496,6 +496,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `Banner.DimCard`: the same with a `--gold-dark` edge, for secondary boxes (the sidebar's Gains tray).
     `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one
     (framed icon, h1, dim subtitle, square close box top-right, then a `Banner.Rule`).
+  - `Banner.Head`: a panel's head: its art in a `Banner.Frame`, the h1 (a `Banner.Tag` may follow it), then a square
+    bar and the subtitle (Quests, Achievements, Pets).
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
     in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
   - `Banner.Portrait`: a square gold frame around a sprite with a `Banner.Tag` centred on its top edge (the level).

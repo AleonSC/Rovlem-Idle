@@ -124,9 +124,9 @@ namespace Lemrov.Unity.UI
         {
             var r = Ui.Div(classes);
             r.AddToClassList("banner-rule");
-            r.Add(Ui.Div("banner-rule-line"));
+            r.Add(Ui.Div("banner-rule-line", "left"));
             r.Add(Ui.Div("banner-rule-diamond"));
-            r.Add(Ui.Div("banner-rule-line"));
+            r.Add(Ui.Div("banner-rule-line", "right"));
             return r;
         }
 
@@ -184,6 +184,22 @@ namespace Lemrov.Unity.UI
             return f;
         }
 
+        /// <summary>A panel's head: <paramref name="sprite"/> in a gold frame, then a column with the h1 title.
+        /// <paramref name="titleRow"/> holds the h1 (add a tag after it, "LV 12"); <paramref name="col"/> takes the bar and
+        /// subtitle under it. Returns the header row.</summary>
+        public static VisualElement Head(VisualElement sprite, string title, out VisualElement titleRow, out VisualElement col, params string[] classes)
+        {
+            var head = Ui.Div(classes);
+            head.AddToClassList("panel-header");
+            head.AddToClassList("banner-head");
+            head.Add(Frame(sprite, "banner-head-frame"));
+            col = Ui.Div("header-col");
+            titleRow = Ui.Div("banner-head-title");
+            titleRow.Add(Ui.Text(title, "h1"));
+            col.Add(titleRow);
+            head.Add(col);
+            return head;
+        }
         /// <summary>A well: <paramref name="sprite"/> in a square box with a thin gold-dark edge on the deep background
         /// (a row's or card's icon). Size it in the screen's USS.</summary>
         public static VisualElement Well(VisualElement sprite, params string[] classes)

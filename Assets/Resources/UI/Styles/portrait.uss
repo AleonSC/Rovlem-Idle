@@ -164,7 +164,7 @@
 .portrait .bank-sort-scroll, .portrait .sell-sort-scroll { height: 40px; }
 .portrait .bank-sort .chip, .portrait .bank-file-row .chip { min-height: 34px; padding-top: 7px; padding-bottom: 7px; }
 /* Achievements categories: a tidy 4 + 3 grid instead of one chip dangling on a second row. */
-.portrait .achievements-panel > .chip-row > .chip { flex-grow: 1; flex-basis: 22%; justify-content: center; min-height: 36px; margin: 0 4px 6px 0; }
+.portrait .achievements-panel > .achievement-chips > .banner-chip { flex-grow: 1; flex-basis: 22%; justify-content: center; min-height: 36px; margin: 0 4px 6px 0; }
 /* Completion log tiles: five per row by percentage (fixed 88 px left 2 px spare; a frame cosmetic dropped it to 4). */
 .portrait .log-tile { width: 19%; margin: 0 0.5% 8px 0.5%; }
 /* Exchange: the info column takes the free width instead of wrapping into a 150 px column. */
@@ -408,15 +408,21 @@
 .queue-add:hover { opacity: 1; }
 
 /* ---- Achievements (AchievementsPanel.cs) ---- */
-.achievement-row {
-    flex-direction: row; align-items: center; padding: 8px 12px; margin-bottom: 4px;
-    background-color: var(--panel-2); border-radius: 8px; border-width: 1px; border-color: var(--border);
-    border-left-width: 3px;
-}
-.achievement-row.unlocked { border-left-color: var(--gold); background-color: var(--panel-3); }
+/* Banner rows: a gold card once unlocked, a dim card (dimmed icon) while not; the icon in a well. */
+.achievement-chips { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; flex-shrink: 0; }
+.achievement-chips > .banner-chip { margin-bottom: 6px; }
+.banner-chip-label { margin: 0; padding: 0; }
+.achievement-chip-count { margin-left: 6px; }
+.achievement-section { margin: 10px 0 8px 0; }
+.achievement-row { flex-direction: row; align-items: center; padding: 10px 14px 10px 10px; margin-bottom: 8px; }
+.achievement-well { width: 48px; height: 48px; }
+.achievement-row.unlocked > .achievement-well { border-width: 2px; border-color: var(--gold); }
+.achievement-row.dim .achievement-icon { opacity: 0.55; }
 .achievement-row .header-col { margin-left: 12px; flex-grow: 1; flex-shrink: 1; }
-.achievement-row .bar-thin { margin-top: 6px; }
-.achievement-right { align-items: flex-end; margin-left: 12px; min-width: 90px; }
+.achievement-bar { height: 8px; margin-top: 7px; border-radius: 0; border-color: var(--border); }
+.achievement-bar > .bar-fill { border-radius: 0; }
+.achievement-right { align-items: flex-end; margin-left: 16px; min-width: 110px; }
+.achievement-right > .gold-tag { margin-top: 6px; }
 .achievement-when { align-items: center; }
 .achievement-check { width: 12px; height: 12px; margin-right: 4px; }
 

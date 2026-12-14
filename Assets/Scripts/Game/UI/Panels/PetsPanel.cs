@@ -23,7 +23,12 @@ namespace Lemrov.Unity.UI
         public PetsPanel(Game game) : base("panel", "pets-panel")
         {
             this.game = game;
-            Root.Add(LogUi.Header("pets", "Pets", "tone-pet", out sub, out bar));
+            VisualElement titleRow, col;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("pets"), 0, "Pets"), "Pets", out titleRow, out col));
+            bar = new Bar("bar-xp", "tone-pet");
+            col.Add(bar);
+            sub = Ui.Text("", "dim", "small");
+            col.Add(sub);
             Root.Add(Ui.Text("Each skill has a pet, found very rarely while training it (about one per "
                 + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill.", "hint"));
             var scroll = new Carousel("panel-scroll");
@@ -67,21 +72,20 @@ namespace Lemrov.Unity.UI
                 PetRecord rec;
                 bool has = st.Pets.TryGetValue(pet.Id, out rec);
                 var skill = game.Content.Skill(pet.SkillId);
-                var card = Ui.Div("card", "pet-card");
+                // Banner card: the pet in a gold portrait frame (its skill in the tag on top), its name on a plank, then
+                // label / value rows like the hover cards. Missing pets are a silhouette on a dim card.
+                var card = has ? Banner.Card("pet-card") : Banner.Card("dim", "pet-card");
                 card.EnableInClassList("found", has);
-
-                var art = Ui.Div("pet-art");
                 // Hover card only once found: it shows the pet's name.
                 var sprite = Art.Sprite(Art.Load("Pets", pet.Id), Art.Px3, has ? pet.Name : "???", "pet-sprite");
                 if (has) HoverCard.Attach(sprite, WikiKind.Pet, pet.Id);
                 sprite.EnableInClassList("locked-sprite", !has);
-                art.Add(sprite);
-                card.Add(art);
-
-                // Simple card: name, skill, then label / value rows like the hover cards.
-                var body = Ui.Div("node-body");
-                body.Add(Ui.Text(has ? pet.Name : "???", "node-title"));
-                body.Add(Ui.Text(skill.Name, "dim", "small"));
+                Label skillTag;
+                card.Add(Banner.Portrait(sprite, skill.Name.ToUpperInvariant(), out skillTag, "pet-portrait"));
+                skillTag.AddToClassList("small");
+                skillTag.EnableInClassList("off", !has);
+                card.Add(Banner.Plank(has ? pet.Name : "???", true, "pet-plank"));
+                var body = Ui.Div("pet-lines");
                 var bonus = Line(body, "Bonus", "+" + Math.Round(pet.XpBonus * 100) + "% XP");
                 if (has) bonus.AddToClassList("good-text");
                 if (has)
