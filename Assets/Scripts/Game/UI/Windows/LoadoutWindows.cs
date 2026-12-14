@@ -6,8 +6,9 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Food window (top-bar drumstick): every food in the bank as a row (heals, how many), click Choose to make it the
-    /// food auto-eaten in combat, or "No food". Rules are in <see cref="Game.SetFood"/>.
+    /// Food window (top-bar drumstick): every food in the bank as a dim banner row (well, name, heals and how many), click
+    /// Choose to make it the food auto-eaten in combat, or "No food". The chosen row gets the gold edge.
+    /// Rules are in <see cref="Game.SetFood"/>.
     /// </summary>
     public sealed class FoodWindow : Window
     {
@@ -19,6 +20,7 @@ namespace Lemrov.Unity.UI
         public FoodWindow(Game game) : base(Art.Skill("food"), "Food", "loadout-window")
         {
             this.game = game;
+            Body.Add(Banner.Section("Your food", "auto-eaten in combat", "loadout-section"));
             list = Ui.Div("loadout-list");
             Body.Add(list);
             Body.Add(Ui.Text("Food is auto-eaten in combat when your HP runs low (thieving uses tea instead). Cook fish to get more.", "dim", "small", "loadout-hint"));
@@ -48,13 +50,16 @@ namespace Lemrov.Unity.UI
 
         VisualElement Row(ItemDef item, string name, string detail, bool selected)
         {
-            var row = Ui.Div("card", "loadout-row");
-            row.EnableInClassList("selected", selected);
-            if (item != null) row.Add(ItemIcon.Make(item, item.Id, "icon-large"));
-            else row.Add(Ui.Div("loadout-none"));
+            var row = Banner.DimCard("loadout-row");
+            // The chosen one: the full gold edge (a plain banner card) instead of the dim one.
+            row.EnableInClassList("muted", !selected);
+            row.Add(item != null ? Banner.Well(ItemIcon.Make(item, item.Id, "icon-large"), "loadout-well") : Loadouts.EmptyWell());
             var col = Ui.Div("loadout-col");
-            col.Add(Ui.Text(name, "loadout-name"));
-            col.Add(Ui.Text(detail, "dim", "small"));
+            var head = Ui.Div("row", "loadout-name-row");
+            head.Add(Ui.Text(name, "loadout-name"));
+            if (selected) head.Add(Banner.Tag("EATING", "dim", "loadout-tag"));
+            col.Add(head);
+            col.Add(Ui.Text(detail, "dim", "small", "loadout-line"));
             row.Add(col);
             string id = item != null ? item.Id : null;
             var btn = Ui.Btn(selected ? "Selected" : "Choose", () => { game.SetFood(id); stamp = 0; nextCheck = 0; Refresh(); },
@@ -65,10 +70,24 @@ namespace Lemrov.Unity.UI
         }
     }
 
+    /// <summary>Parts the two loadout windows share.</summary>
+    static class Loadouts
+    {
+        /// <summary>An empty well with a faint mark (no food, an empty slot).</summary>
+        public static VisualElement EmptyWell()
+        {
+            var w = Ui.Div("banner-well", "loadout-well", "empty");
+            w.Add(Ui.Div("loadout-empty-mark"));
+            return w;
+        }
+    }
+
     /// <summary>
-    /// Gear window (top-bar breastplate): a chip per gear set (Combat and each skill, <see cref="GearSets"/>) and its 3
-    /// loadouts, the slots laid out like a body (<see cref="GearDoll"/>), and for the picked slot what the loadout has
-    /// there, with Take off / Remove. Gear goes on from the bank, not here. It opens on the set you wear.
+    /// Gear window (top-bar breastplate): square chips per gear set (Combat and each skill, <see cref="GearSets"/>; a gold ◆
+    /// on the worn one), a segmented control for its 3 loadouts, the slots laid out like a body in a deep well
+    /// (<see cref="GearDoll"/>), four stat boxes beside Equip best, and for the picked slot what the loadout has there
+    /// (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"). Gear goes on
+    /// from the bank, not here. It opens on the set you wear.
     /// Rules are in <see cref="Game.Equip"/>, <see cref="Game.SetLoadoutItem"/> and <see cref="Gear"/>.
     /// </summary>
     public sealed class GearWindow : Window
@@ -76,12 +95,13 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly GearDoll doll;
-        readonly VisualElement list, setRow, presetRow;
+        readonly VisualElement list, setRow;
         readonly Dictionary<string, VisualElement> setChips = new Dictionary<string, VisualElement>();
-        readonly VisualElement[] presetChips = new VisualElement[GearSets.PresetCount];
+        readonly Button[] presetChips = new Button[GearSets.PresetCount];
+        readonly VisualElement setNote;
         readonly Label setLine;
 
-        readonly Label totals;
+        readonly Label maxHit, speed, accuracy, defence;
         readonly Button bestBtn;
         EquipSlot slot = EquipSlot.Weapon;
         // The set shown; null = the one you wear (follows what you're doing).
@@ -93,48 +113,79 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            Card.AddToClassList("gear-window");
+
+            // Sets: square chips with the skill's icon; the worn one has a gold ◆ on its top edge.
             var setScroll = new Carousel("gear-set-scroll");
             setScroll.SetHorizontal(true);
-            setRow = Ui.Div("chip-row");
+            setRow = Ui.Div("gear-set-row");
             foreach (var key in GearSets.Keys(game.Content))
             {
                 var k = key;
-                var chip = Ui.Div("chip", "gear-set-chip");
-                chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(game.Content, k), "chip-icon"));
-                chip.Add(Ui.Text(GearSets.Name(game.Content, k), "chip-label"));
+                var chip = Ui.Div("banner-chip", "gear-set-chip");
+                chip.Add(Banner.Diamond());
+                chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(game.Content, k), "gear-set-icon"));
+                chip.Add(Ui.Text(GearSets.Name(game.Content, k), "gear-set-label"));
                 Ui.OnClick(chip, e => { if (!setScroll.Dragged) { viewKey = k == game.WornGearSet ? null : k; Rebuild(); } });
                 setChips[k] = chip;
                 setRow.Add(chip);
             }
             setScroll.Add(setRow);
             Body.Add(setScroll);
-            presetRow = Ui.Div("chip-row", "gear-preset-row");
+
+            // LOADOUT [Loadout 1|Loadout 2|Loadout 3]      > wearing · saves here
+            var presetRow = Ui.Div("row", "gear-loadout-row");
+            presetRow.Add(Ui.Text("LOADOUT", "gear-label"));
+            var seg = Banner.Seg("gear-presets");
             for (int i = 0; i < GearSets.PresetCount; i++)
             {
                 int index = i;
-                var chip = Ui.Btn(GearSets.PresetName(i), () => PickPreset(index), "chip", "gear-preset-chip");
+                var chip = new Button(() => PickPreset(index)) { text = GearSets.PresetName(i) };
+                chip.AddToClassList("seg-btn");
+                chip.AddToClassList("gear-preset-chip");
                 presetChips[i] = chip;
-                presetRow.Add(chip);
+                seg.Add(chip);
             }
+            presetRow.Add(seg);
+            setNote = Ui.Div("row", "gear-set-note");
+            setNote.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "gear-set-note-icon"));
+            setLine = Ui.Text("", "dim", "gear-set-line");
+            setNote.Add(setLine);
+            presetRow.Add(setNote);
             Body.Add(presetRow);
-            setLine = Ui.Text("", "dim", "small", "loadout-hint", "gear-set-line");
-            Body.Add(setLine);
+
             doll = new GearDoll(pick => { slot = pick; Rebuild(); });
             Body.Add(doll.Root);
-            var head = Ui.Div("row", "loadout-head");
-            totals = Ui.Text("", "dim", "small", "loadout-totals");
-            head.Add(totals);
+
+            // Totals: four stat boxes, then Equip best.
+            var totals = Ui.Div("row", "gear-totals");
+            maxHit = Stat(totals, "MAX HIT", "Your biggest hit with this gear.");
+            speed = Stat(totals, "SPEED", "Time between your attacks.");
+            accuracy = Stat(totals, "ACCURACY", "Accuracy bonus from your gear.");
+            defence = Stat(totals, "DEFENCE", "Defence bonus from your gear.");
             bestBtn = Ui.Btn("Equip best", () =>
             {
                 int n = game.EquipBest(Key);
                 toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
                 Rebuild();
-            }, "btn-secondary", "btn-small");
+            }, "btn-secondary", "gear-best");
             HoverCard.Hint(bestBtn, "Wear the best gear in your bank that your levels allow.");
-            head.Add(bestBtn);
-            Body.Add(head);
+            totals.Add(bestBtn);
+            Body.Add(totals);
+
             list = Ui.Div("loadout-list");
             Body.Add(list);
+        }
+
+        static Label Stat(VisualElement parent, string caps, string hint)
+        {
+            var box = Ui.Div("gear-stat");
+            var value = Ui.Text("", "gear-stat-value");
+            box.Add(value);
+            box.Add(Ui.Text(caps, "gear-stat-label"));
+            HoverCard.Hint(box, hint);
+            parent.Add(box);
+            return value;
         }
 
         /// <summary>The set shown.</summary>
@@ -198,7 +249,7 @@ namespace Lemrov.Unity.UI
             foreach (var kv in setChips)
             {
                 kv.Value.EnableInClassList("selected", kv.Key == key);
-                kv.Value.EnableInClassList("worn", kv.Key == game.WornGearSet);
+                kv.Value.EnableInClassList("equipped", kv.Key == game.WornGearSet);
                 HoverCard.Hint(kv.Value, GearSets.Name(c, kv.Key) + " gear" + (kv.Key == game.WornGearSet ? " (wearing now)" : "")
                     + "\nPut on when you start " + (kv.Key == GearSets.Combat ? "a fight" : GearSets.Name(c, kv.Key)) + ".");
             }
@@ -209,50 +260,94 @@ namespace Lemrov.Unity.UI
                     : (i == preset ? "Put on next time you start " + setName : "Use this loadout for " + setName));
             }
             Ui.SetText(Subtitle, setName + "  ·  " + GearSets.PresetName(preset) + (worn ? "  ·  wearing" : ""));
-            Ui.SetText(setLine, worn
+            Ui.SetText(setLine, worn ? "wearing  ·  saves here" : "saved  ·  not worn");
+            string setText = worn
                 ? "You're wearing your " + setName + " gear. Changes here save to " + GearSets.PresetName(preset).ToLowerInvariant() + "."
-                : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Its items are held here, out of your bank. Pockets are shared.");
+                : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Its items are held here, out of your bank. Pockets are shared.";
+            HoverCard.Hint(setNote, setText);
 
-            // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade glows and combat totals.
+            // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade marks, totals and the
+            // "you have a better one" line.
             bool better = false;
+            ItemDef upgrade = null;
             game.PreviewGearSet(key, () =>
             {
                 var t = Gear.Totals(c, st);
-                Ui.SetText(totals, "Max hit " + CombatFormulas.PlayerMaxHit(c, st) + "  ·  every " + Format.Seconds(CombatFormulas.AttackSeconds(c, st))
-                    + "  ·  acc +" + t.Accuracy + "  ·  def +" + t.Defence);
+                Ui.SetText(maxHit, CombatFormulas.PlayerMaxHit(c, st).ToString());
+                Ui.SetText(speed, Format.Seconds(CombatFormulas.AttackSeconds(c, st)));
+                Ui.SetText(accuracy, "+" + t.Accuracy);
+                Ui.SetText(defence, "+" + t.Defence);
                 better = doll.Fill(game, slot, null);
+                var best = game.BestFor(slot);
+                var now = c.Item(Gear.Worn(st, slot));
+                if (best != null && (now == null || best.Id != now.Id)) upgrade = best;
             });
             var loadout = game.GearSet(key).Presets[preset];
             bestBtn.EnableInClassList("btn-primary", better);
             bestBtn.EnableInClassList("btn-secondary", !better);
 
             list.Clear();
-            if (!worn && GearSets.InSet(slot)) { BuildSaved(loadout); return; }
+            bool inSet = GearSets.InSet(slot);
+            // A set you don't wear: why its items aren't on you (pockets are shared, so they show as worn).
+            if (!worn && inSet) list.Add(Ui.Text(setText, "gear-set-box"));
+            list.Add(Banner.Section(Gear.SlotName(slot) + " slot", "click a slot to see it", "loadout-section"));
+            if (!worn && inSet) { BuildSaved(loadout, upgrade); return; }
             var wornItem = c.Item(Gear.Worn(st, slot));
-            list.Add(wornItem != null ? Row(wornItem) : EmptyHint());
+            list.Add(wornItem != null ? Row(wornItem, upgrade) : EmptyHint(upgrade));
         }
 
         /// <summary>A loadout you don't wear: the item it holds (Remove sends it back to the bank).</summary>
-        void BuildSaved(Dictionary<EquipSlot, string> loadout)
+        void BuildSaved(Dictionary<EquipSlot, string> loadout, ItemDef upgrade)
         {
             string savedId;
             var saved = game.Content.Item(loadout.TryGetValue(slot, out savedId) ? savedId : null);
-            list.Add(saved != null ? SavedRow(saved) : EmptyHint());
+            list.Add(saved != null ? SavedRow(saved, upgrade) : EmptyHint(upgrade));
         }
 
-        VisualElement EmptyHint()
+        /// <summary>An empty slot: an empty well and where gear comes from.</summary>
+        VisualElement EmptyHint(ItemDef upgrade)
         {
-            return Ui.Text("Nothing in your " + Gear.SlotName(slot).ToLowerInvariant() + " slot. Equip gear from the bank.", "dim", "small", "loadout-hint");
-        }
-
-        VisualElement SavedRow(ItemDef item)
-        {
-            var row = Ui.Div("card", "loadout-row", "selected");
-            row.Add(ItemIcon.Make(item, item.Id, "icon-large"));
+            var box = Ui.Div("loadout-row", "loadout-empty");
+            box.Add(Loadouts.EmptyWell());
             var col = Ui.Div("loadout-col");
-            col.Add(Ui.Text(item.Name + "  (in this loadout)", "loadout-name"));
-            col.Add(Ui.Text(Gear.ItemLine(game.Content, item), "dim", "small"));
+            col.Add(Ui.Text("Nothing in your " + Gear.SlotName(slot).ToLowerInvariant() + " slot. Equip gear from the bank.", "dim", "loadout-empty-text"));
+            AddUpgrade(col, upgrade);
+            box.Add(col);
+            return box;
+        }
+
+        /// <summary>A dim banner row: well, name with its tag, the item line, then the action.</summary>
+        static VisualElement ItemRow(ItemDef item, string tag, long count, string line, out VisualElement col)
+        {
+            var row = Banner.DimCard("loadout-row");
+            var well = Banner.Well(ItemIcon.Make(item, item.Id, "icon-large"), "loadout-well");
+            if (count > 1) well.Add(Ui.Text("×" + Format.Compact(count), "loadout-well-count"));
+            row.Add(well);
+            col = Ui.Div("loadout-col");
+            var head = Ui.Div("row", "loadout-name-row");
+            head.Add(Ui.Text(item.Name, "loadout-name"));
+            head.Add(Banner.Tag(tag, "dim", "loadout-tag"));
+            col.Add(head);
+            col.Add(Ui.Text(line, "dim", "small", "loadout-line"));
             row.Add(col);
+            return row;
+        }
+
+        /// <summary>"◆ You have an Iron sword for this slot" (the bank has better; Equip best or the bank puts it on).</summary>
+        static void AddUpgrade(VisualElement col, ItemDef upgrade)
+        {
+            if (upgrade == null) return;
+            var up = Ui.Div("row", "loadout-upgrade");
+            up.Add(Banner.Gem("loadout-upgrade-gem"));
+            up.Add(Ui.Text("You have " + ("aeiouAEIOU".IndexOf(upgrade.Name[0]) >= 0 ? "an " : "a ") + upgrade.Name + " for this slot", "loadout-upgrade-text"));
+            col.Add(up);
+        }
+
+        VisualElement SavedRow(ItemDef item, ItemDef upgrade)
+        {
+            VisualElement col;
+            var row = ItemRow(item, "IN LOADOUT", 0, Gear.ItemLine(game.Content, item), out col);
+            AddUpgrade(col, upgrade);
             string key = Key;
             int preset = Preset;
             row.Add(Ui.Btn("Remove", () =>
@@ -265,15 +360,11 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>What's worn in the slot (a totem pocket shows its stack and charges).</summary>
-        VisualElement Row(ItemDef item)
+        VisualElement Row(ItemDef item, ItemDef upgrade)
         {
             var st = game.State;
             var stack = Totems.Stack(st, slot);
             long have = item.Totem != null ? (stack != null ? stack.Count : 1) : 0;
-            var row = Ui.Div("card", "loadout-row", "selected");
-            row.Add(ItemIcon.Make(item, item.Id, "icon-large"));
-            var col = Ui.Div("loadout-col");
-            col.Add(Ui.Text((item.Totem != null ? Format.Whole(have) + " × " : "") + item.Name + (item.Totem != null ? "  (pocketed)" : "  (worn)"), "loadout-name"));
             string desc;
             if (item.Totem == null) desc = Gear.ItemLine(game.Content, item);
             else
@@ -285,8 +376,9 @@ namespace Lemrov.Unity.UI
                     desc += "  ·  " + Format.Whole(stack.Charges) + " left on the current one" + (active ? "" : "  ·  waiting: pocket 1's totem goes first");
                 }
             }
-            col.Add(Ui.Text(desc, "dim", "small"));
-            row.Add(col);
+            VisualElement col;
+            var row = ItemRow(item, item.Totem != null ? "POCKETED" : "WORN", have, desc, out col);
+            AddUpgrade(col, upgrade);
             row.Add(Ui.Btn("Take off", () => { game.Unequip(slot); Rebuild(); }, "btn-ghost", "btn-small"));
             return row;
         }

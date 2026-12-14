@@ -1,0 +1,129 @@
+/* ---------------- Action queue (QueuePanel.cs) ----------------
+   Banner look: a framed head, a dim "PLANNED" strip whose bar has one segment per step, the running step in a gold
+   card (◆ NOW, framed art, progress bar), an UP NEXT section, square step rows (◆ index, well, steppers, icon
+   buttons), then "◆ Then: idle.". Imported after cosmetics.uss: the row buttons here beat the button cosmetics on
+   purpose (small square steppers, as on the shop's sell rows). The "+ Queue" buttons on cards stay in portrait.uss. */
+
+/* Header */
+.queue-head { margin-bottom: 14px; flex-shrink: 0; }
+.queue-head-frame { width: 52px; height: 52px; }
+.queue-head-frame > .queue-head-icon { width: 40px; height: 40px; }
+.queue-head > .header-col { margin-left: 14px; flex-grow: 1; flex-shrink: 1; }
+.queue-buttons { margin-left: auto; flex-shrink: 0; }
+.queue-buttons > .btn { margin-left: 8px; letter-spacing: 1px; }
+
+/* Planned strip: PLANNED 8h 42m of 24h · 15h 18m free, then the steps' segments (width = minutes / 24 h). */
+.queue-plan { padding: 10px 14px; margin-bottom: 12px; flex-shrink: 0; }
+.queue-plan-line { flex-direction: row; align-items: flex-end; margin-bottom: 6px; }
+.queue-plan-label {
+    margin: 0 8px 2px 0; padding: 0; font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold);
+}
+.queue-plan-time { margin: 0 8px 0 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.queue-plan-free { margin: 0 0 1px 0; padding: 0; font-size: 12px; color: var(--text-dim); }
+.queue-plan-free.danger-text { color: var(--danger-light); }
+.queue-plan-bar {
+    flex-direction: row; height: 10px; overflow: hidden;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.queue-plan-seg { height: 100%; flex-shrink: 0; border-left-width: 1px; border-color: var(--bg-deep); }
+.queue-plan-seg.first { border-left-width: 0; }
+.queue-plan-seg.combat { background-color: var(--danger); }
+
+/* Running step: a gold banner card. */
+.queue-running { padding: 14px 16px; margin-bottom: 14px; flex-shrink: 0; }
+.queue-now-row { flex-direction: row; align-items: center; }
+.queue-now-frame { width: 64px; height: 64px; margin-right: 14px; }
+.queue-now-frame > .queue-now-icon { width: 48px; height: 48px; }
+.queue-now-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.queue-now-kicker { flex-direction: row; align-items: center; }
+.queue-now-gem { width: 7px; height: 7px; margin: 0 8px 0 1px; }
+.queue-now { margin: 0; padding: 0; font-size: 11px; letter-spacing: 3px; -unity-font-style: bold; color: var(--gold-bright); }
+.queue-now-name { margin: 2px 0 0 0; padding: 0; font-size: 20px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.queue-now-status { margin: 2px 0 0 0; padding: 0; font-size: 12px; color: var(--text-dim); }
+.queue-now-stop { margin-left: 12px; font-size: 11px; }
+.bar.queue-now-bar { height: 10px; margin-top: 10px; border-radius: 0; border-color: var(--gold-dark); }
+.queue-now-bar > .bar-fill { border-radius: 0; }
+
+/* Nothing running: centred, the queue's art in a well, a title and a hint (also "Paused"). */
+.queue-running.idle { padding: 26px; }
+.queue-running.idle > .queue-running-body { align-items: center; }
+.queue-idle-well { width: 56px; height: 56px; margin-bottom: 10px; }
+.queue-idle-well > .queue-idle-icon { width: 40px; height: 40px; }
+.queue-idle-title { margin: 0 0 4px 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: var(--text); }
+.queue-idle-hint { -unity-text-align: middle-center; white-space: normal; }
+
+/* "◆ 500 actions takes about 52m: the rest of the time is idle" (gold), under a step's name or the running bar. */
+.queue-warn { flex-direction: row; align-items: center; margin-top: 2px; }
+.queue-running .queue-warn { margin-top: 8px; }
+.queue-warn-gem { margin: 0 6px 0 1px; }
+.queue-warn-text { flex-shrink: 1; margin: 0; padding: 0; font-size: 11px; color: var(--gold); white-space: normal; }
+
+/* Up next */
+.queue-section { margin: 2px 0 8px 0; }
+.queue-list { padding-bottom: 20px; }
+.queue-row {
+    flex-direction: row; align-items: center; padding: 8px 10px; margin-bottom: 6px; flex-shrink: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
+}
+/* Index: the number on a gold ◆. */
+.queue-index { width: 22px; height: 22px; margin-right: 10px; flex-shrink: 0; align-items: center; justify-content: center; }
+.queue-index-gem { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; rotate: 45deg; background-color: var(--gold); }
+.queue-index-num {
+    margin: 0; padding: 0; font-size: 11px; -unity-font-style: bold; color: var(--on-gold); -unity-text-align: middle-center;
+}
+.queue-row-well { width: 40px; height: 40px; margin-right: 10px; }
+.queue-row-well > .queue-row-icon { width: 32px; height: 32px; }
+.queue-row-text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 10px; }
+.queue-row-name { margin: 0; padding: 0; font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.queue-row-problem { margin: 2px 0 0 0; padding: 0; font-size: 11px; -unity-font-style: normal; white-space: normal; }
+
+/* Steppers: [−][time][+][Max], [Stop at ...][−][+], [up][down][x]. All small square buttons. */
+.queue-stepper { flex-direction: row; align-items: center; flex-shrink: 0; }
+.queue-stop, .queue-moves { margin-left: 18px; }
+.app .queue-row .btn.btn-small {
+    height: 24px; min-width: 24px; margin: 0 0 0 3px; padding: 0 8px; border-width: 1px; border-radius: 0;
+    background-image: none; background-color: var(--panel-2); border-color: var(--border-light); color: var(--text);
+    font-size: 10px; letter-spacing: 0.5px;
+}
+.app .queue-row .btn.btn-small:hover { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.app .queue-row .btn.btn-small.btn-icon { width: 24px; padding: 0; }
+.app .queue-row .btn.btn-small.first { margin-left: 0; } /* the first button of a stepper */
+.queue-row .btn-icon .btn-icon-img { -unity-background-image-tint-color: var(--text); }
+.queue-pm .btn-icon-img { width: 10px; height: 10px; }
+.queue-time {
+    width: 62px; height: 24px; margin: 0 0 0 3px; padding: 0; flex-shrink: 0;
+    font-size: 12px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.app .queue-row .btn.btn-small.queue-max { background-color: rgba(0, 0, 0, 0); }
+.app .queue-row .btn.btn-small.queue-max:hover { background-color: var(--panel-3); }
+.app .queue-row .btn.btn-small.queue-stop-btn { min-width: 140px; }
+/* An early stop is set: gold-dark edge, gold text. */
+.app .queue-row .btn.btn-small.queue-stop-btn.set { border-color: var(--gold-dark); color: var(--gold-bright); }
+.app .queue-row .btn.btn-small.queue-stop-btn.set:hover { border-color: var(--gold); }
+.queue-stop-spacer { width: 54px; flex-shrink: 0; } /* where −/+ would be, so the columns line up */
+
+/* Then: idle. */
+.queue-end { flex-direction: row; align-items: center; margin: 6px 0 0 6px; }
+.queue-end-gem { width: 7px; height: 7px; margin: 0 8px 0 0; background-color: var(--gold-dark); }
+
+/* Portrait: buttons under the title; rows wrap (name on top, the steppers on the lines below, finger-sized). */
+.portrait .queue-head { flex-wrap: wrap; }
+.portrait .queue-head-frame { width: 44px; height: 44px; }
+.portrait .queue-head-frame > .queue-head-icon { width: 32px; height: 32px; }
+.portrait .queue-head > .header-col { margin-left: 10px; flex-basis: 0; }
+.portrait .queue-buttons { width: 100%; margin: 8px 0 0 0; justify-content: flex-end; }
+.portrait .queue-now-row { flex-wrap: wrap; }
+.portrait .queue-now-frame { width: 52px; height: 52px; margin-right: 12px; }
+.portrait .queue-now-frame > .queue-now-icon { width: 40px; height: 40px; }
+.portrait .queue-now-name { font-size: 18px; }
+.portrait .queue-now-stop { margin: 8px 0 0 64px; }
+.portrait .queue-row { flex-wrap: wrap; }
+.portrait .queue-row-text { min-width: 60%; margin-right: 0; }
+.portrait .queue-stepper { margin-top: 8px; }
+.portrait .queue-time-stepper { margin-left: 32px; }
+.portrait .queue-stop, .portrait .queue-moves { margin-left: 12px; }
+.app.portrait .queue-row .btn.btn-small { height: 36px; min-width: 36px; padding: 0 10px; }
+.app.portrait .queue-row .btn.btn-small.btn-icon { width: 36px; padding: 0; }
+.portrait .queue-time { height: 36px; }
+.portrait .queue-stop-spacer { width: 78px; }
