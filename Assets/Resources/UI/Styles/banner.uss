@@ -138,3 +138,14 @@
 }
 .banner-chip:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
 .banner-chip.selected { border-color: var(--gold); background-color: var(--panel-3); color: var(--gold-bright); }
+
+/* Panel head (Banner.Head): the panel's art in a gold frame, the h1 (and a tag after it), then a square bar and the
+   subtitle. */
+.banner-head { margin-bottom: 12px; flex-shrink: 0; }
+.banner-head-frame { width: 52px; height: 52px; }
+.banner-head-frame > .banner-frame-sprite { width: 40px; height: 40px; }
+.banner-head > .header-col { margin-left: 14px; flex-grow: 1; flex-shrink: 1; }
+.banner-head-title { flex-direction: row; align-items: center; }
+.banner-head-title > .gold-tag { margin-left: 12px; }
+.banner-head .bar { height: 10px; margin: 6px 0 5px 0; border-radius: 0; border-color: var(--gold-dark); }
+.banner-head .bar > .bar-fill { border-radius: 0; }

@@ -25,6 +25,8 @@ namespace Lemrov.Unity.UI
         readonly VisualElement detail;
         readonly Dictionary<QuestDef, VisualElement> rows = new Dictionary<QuestDef, VisualElement>();
         readonly Dictionary<QuestDef, Label> rowStatus = new Dictionary<QuestDef, Label>();
+        /// <summary>The detail's banner card (the detail holds just this).</summary>
+        VisualElement card;
         QuestDef picked;
         long detailStamp, listStamp, headStamp;
         int doneCount;
@@ -39,15 +41,11 @@ namespace Lemrov.Unity.UI
             this.openCombat = openCombat;
             var color = Theme.Skill(SkillIds.Questing);
 
-            var header = Ui.Div("panel-header");
-            header.Add(HoverCard.Attach(Art.Badge(Art.Skill(SkillIds.Questing), "Questing", color), WikiKind.Skill, SkillIds.Questing));
-            var col = Ui.Div("header-col");
-            var titleRow = Ui.Div("row");
-            titleRow.Add(Ui.Text("Quests", "h1"));
-            levelText = Ui.Text("", "level-pill");
+            VisualElement titleRow, col;
+            var icon = HoverCard.Attach(Art.Sprite(Art.Skill(SkillIds.Questing), 0, "Questing"), WikiKind.Skill, SkillIds.Questing);
+            var header = Banner.Head(icon, "Quests", out titleRow, out col);
+            levelText = Banner.Tag("");
             titleRow.Add(levelText);
-            col.Add(titleRow);
-            header.Add(col);
             xpBar = new Bar("bar-xp").Ease();
             xpBar.SetColor(color);
             col.Add(xpBar);
@@ -59,6 +57,7 @@ namespace Lemrov.Unity.UI
             var body = Ui.Div("quest-body");
             var listScroll = new Carousel("quest-list-scroll");
             list = Ui.Div("quest-list");
+            list.Add(Banner.Section("Quest log", game.Content.QuestList.Count.ToString(), "quest-list-head"));
             listScroll.Add(list);
             body.Add(listScroll);
             var detailScroll = new Carousel("quest-detail-scroll");
@@ -70,12 +69,16 @@ namespace Lemrov.Unity.UI
             foreach (var q in game.Content.QuestList)
             {
                 var quest = q;
-                var row = Ui.Div("quest-row");
-                row.Add(Art.Sprite(Art.Load("Quests", q.Id), Art.Px1, q.Name, "quest-row-icon"));
+                // Banner row: the quest's art in a well, its name and a status tag; the picked one has a gold edge and a ◆.
+                var row = Banner.Card("dim", "quest-row");
+                row.Add(Banner.Diamond());
+                row.Add(Banner.Well(Art.Sprite(Art.Load("Quests", q.Id), Art.Px1, q.Name, "quest-row-icon"), "quest-row-well"));
                 var rc = Ui.Div("header-col");
-                rc.Add(Ui.Text(q.Name, "card-title"));
-                var status = Ui.Text("", "dim", "small");
-                rc.Add(status);
+                rc.Add(Ui.Text(q.Name, "h2", "quest-row-name"));
+                var statusRow = Ui.Div("row");
+                var status = Banner.Tag("", "small", "quest-row-status");
+                statusRow.Add(status);
+                rc.Add(statusRow);
                 row.Add(rc);
                 Ui.OnClick(row, e => { picked = quest; detailStamp = 0; listStamp = 0; });
                 rows[q] = row;
@@ -103,10 +106,10 @@ namespace Lemrov.Unity.UI
         {
             switch (s)
             {
-                case QuestStatus.Done: return "Done";
-                case QuestStatus.InProgress: return "In progress";
-                case QuestStatus.Ready: return "Ready to start";
-                default: return "Locked";
+                case QuestStatus.Done: return "DONE";
+                case QuestStatus.InProgress: return "IN PROGRESS";
+                case QuestStatus.Ready: return "READY";
+                default: return "LOCKED";
             }
         }
 
@@ -123,7 +126,7 @@ namespace Lemrov.Unity.UI
             if (listChanged) doneCount = Quests.DoneCount(c, st);
             if (new Stamp().Add(Math.Floor(ss.Xp)).Add(doneCount).Changed(ref headStamp))
             {
-                Ui.SetText(levelText, "Lv " + ss.Level);
+                Ui.SetText(levelText, "LV " + ss.Level);
                 Ui.SetText(summary, doneCount + " / " + c.QuestList.Count + " quests done  ·  " + Format.Whole(ss.Xp) + " Questing xp");
             }
             if (picked == null) return;
@@ -134,6 +137,9 @@ namespace Lemrov.Unity.UI
                     var s = Quests.Status(c, st, q);
                     Ui.SetText(rowStatus[q], StatusText(s));
                     rows[q].EnableInClassList("selected", q == picked);
+                    rows[q].EnableInClassList("picked", q == picked);
+                    rowStatus[q].EnableInClassList("off", s == QuestStatus.Locked);
+                    rowStatus[q].EnableInClassList("soft", s == QuestStatus.Done);
                     rows[q].EnableInClassList("done", s == QuestStatus.Done);
                     rows[q].EnableInClassList("locked", s == QuestStatus.Locked);
                 }
@@ -154,55 +160,69 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var q = picked;
             var status = Quests.Status(c, st, q);
-
-            var head = Ui.Div("row", "quest-head");
-            head.Add(HoverCard.Attach(Art.Sprite(Art.Load("Quests", q.Id), Art.Px2, q.Name, "quest-icon"), WikiKind.Quest, q.Id));
-            var hc = Ui.Div("header-col");
-            hc.Add(Ui.Text(q.Name, "h2"));
+            // Banner card: QUEST kicker, the name on a plank, giver ◆ area, a rule, then the story so far.
+            card = Banner.Card("quest-card");
+            detail.Add(card);
+            Label kickerText;
+            card.Add(Banner.Kicker("QUEST", out kickerText, "quest-kicker"));
+            var plankRow = Ui.Div("quest-plank-row");
+            plankRow.Add(HoverCard.Attach(Banner.Plank(q.Name.ToUpperInvariant(), false, "quest-plank"), WikiKind.Quest, q.Id));
+            card.Add(plankRow);
             var giver = c.Npc(q.Giver);
             var area = c.Area(q.AreaId);
-            hc.Add(Ui.Text((giver != null ? giver.Name + (giver.Title != null ? ", " + giver.Title : "") : q.Giver)
-                + "  ·  " + (area != null ? area.Name : q.AreaId), "dim", "small"));
-            head.Add(hc);
-            detail.Add(head);
-            detail.Add(Ui.Text(q.Summary, "quest-summary"));
+            var meta = Ui.Div("quest-meta");
+            meta.Add(Ui.Text(giver != null ? giver.Name + (giver.Title != null ? ", " + giver.Title : "") : q.Giver, "dim", "small"));
+            meta.Add(Banner.Gem());
+            meta.Add(Ui.Text(area != null ? area.Name : q.AreaId, "dim", "small"));
+            card.Add(meta);
+            card.Add(Banner.Rule("quest-rule"));
+            card.Add(Ui.Text(q.Summary, "quest-summary"));
 
             if (status == QuestStatus.Locked || status == QuestStatus.Ready)
             {
-                detail.Add(Ui.Text("REQUIREMENTS", "section-title"));
-                foreach (var r in q.Requires) detail.Add(RequirementLine(r));
-                detail.Add(Ui.Text("REWARDS", "section-title"));
-                detail.Add(RewardList(q));
-                var start = Ui.Btn("Start quest", () =>
+                card.Add(Banner.Section("Requirements", null, "quest-section"));
+                foreach (var r in q.Requires) card.Add(RequirementLine(r));
+                card.Add(Banner.Section("Rewards", null, "quest-section"));
+                card.Add(RewardList(q));
+                var start = Ui.Btn("START QUEST", () =>
                 {
                     string why = game.StartQuest(q.Id);
                     if (why != null) toasts.Show(why, "toast-danger");
-                }, "btn-primary", "quest-start");
-                live.Add(() => start.EnableInClassList("locked", Quests.Status(c, st, q) != QuestStatus.Ready));
-                detail.Add(start);
+                }, "btn-primary");
+                var startRibbon = Banner.Ribbon(start, "small", "quest-ribbon", "quest-start");
+                live.Add(() =>
+                {
+                    bool ready = Quests.Status(c, st, q) == QuestStatus.Ready;
+                    start.EnableInClassList("btn-primary", ready);
+                    start.EnableInClassList("btn-secondary", !ready);
+                    start.SetEnabled(ready);
+                    startRibbon.EnableInClassList("off", !ready);
+                });
+                card.Add(startRibbon);
                 return;
             }
 
             var journal = Quests.Journal(st, q);
             if (journal.Count > 0)
             {
-                detail.Add(Ui.Text("JOURNAL", "section-title"));
+                card.Add(Banner.Section("Journal", null, "quest-section"));
                 var box = Ui.Div("quest-journal");
                 foreach (var line in journal) box.Add(Ui.Text(line, "quest-journal-line"));
-                detail.Add(box);
+                card.Add(box);
             }
             var keys = Quests.KeyItems(st, q);
-            if (keys.Count > 0) detail.Add(Ui.Text("Carrying: " + string.Join(", ", keys.ToArray()), "dim", "small", "quest-keys"));
+            if (keys.Count > 0) card.Add(Ui.Text("Carrying: " + string.Join(", ", keys.ToArray()), "dim", "small", "quest-keys"));
 
             if (status == QuestStatus.Done)
             {
                 var p = Quests.Progress(st, q.Id);
-                detail.Add(Ui.Text("QUEST COMPLETE", "section-title"));
-                detail.Add(Ui.Text("Finished " + p.DoneUtc.ToLocalTime().ToString("d MMM yyyy"), "good-text"));
-                detail.Add(RewardList(q));
+                card.Add(Banner.Section("Quest complete", "finished " + p.DoneUtc.ToLocalTime().ToString("d MMM yyyy"), "quest-section"));
+                card.Add(RewardList(q));
                 return;
             }
-            detail.Add(StepBox(q, Quests.Current(st, q)));
+            var prog = Quests.Progress(st, q.Id);
+            card.Add(Banner.Section("Now", "step " + (prog.Step + 1) + " of " + q.Steps.Count, "quest-section"));
+            card.Add(StepBox(q, Quests.Current(st, q)));
         }
 
         VisualElement RequirementLine(Requirement r)
@@ -245,14 +265,13 @@ namespace Lemrov.Unity.UI
 
         VisualElement StepBox(QuestDef q, QuestStep step)
         {
-            var box = Ui.Div("card", "quest-step");
-            box.Add(Ui.Text("NOW", "quest-step-kicker"));
-            box.Add(Ui.Text(step.Objective, "card-title"));
+            var box = Banner.Card("dim", "quest-step");
+            box.Add(Ui.Text(step.Objective, "h2", "quest-objective"));
             foreach (var l in Quests.Lines(game.State, q, step)) box.Add(Line(l));
             switch (step.Kind)
             {
                 case QuestStepKind.Talk:
-                    box.Add(Ui.Btn(step.Button ?? "Continue", () => Answer(game.QuestTalk(q.Id)), "btn-primary", "quest-action"));
+                    box.Add(MainAction(step.Button ?? "Continue", () => Answer(game.QuestTalk(q.Id))));
                     break;
                 case QuestStepKind.Node: NodeStep(box, q, step); break;
                 case QuestStepKind.Bring: BringStep(box, q, step); break;
@@ -271,6 +290,14 @@ namespace Lemrov.Unity.UI
             return box;
         }
 
+        /// <summary>The step's one main action as a gold ribbon (Banner.Ribbon).</summary>
+        static VisualElement MainAction(string text, Action onClick, out Button button)
+        {
+            button = Ui.Btn(text.ToUpperInvariant(), onClick, "btn-primary", "quest-action");
+            return Banner.Ribbon(button, "small", "quest-ribbon");
+        }
+        static VisualElement MainAction(string text, Action onClick) { Button _; return MainAction(text, onClick, out _); }
+
         void Answer(string why) { if (why != null) toasts.Show(why, "toast-danger"); }
 
         /// <summary>"[portrait] Maren Vell: text". The player speaks with their own sprite.</summary>
@@ -281,9 +308,9 @@ namespace Lemrov.Unity.UI
             var row = Ui.Div("row", "quest-line");
             row.EnableInClassList("you", you);
             var tex = you ? Art.Load("Characters", "player") : Art.Load("Quests", "npc_" + l.Speaker);
-            row.Add(Art.Sprite(tex, Art.Px1, you ? "You" : npc != null ? npc.Name : l.Speaker, "quest-portrait"));
+            row.Add(Banner.Well(Art.Sprite(tex, Art.Px1, you ? "You" : npc != null ? npc.Name : l.Speaker, "quest-portrait"), "quest-portrait-well"));
             var col = Ui.Div("header-col");
-            col.Add(Ui.Text(you ? "You" : npc != null ? npc.Name : l.Speaker, "quest-speaker"));
+            col.Add(Ui.Text((you ? "You" : npc != null ? npc.Name : l.Speaker).ToUpperInvariant(), "quest-speaker"));
             col.Add(Ui.Text(l.Text, "quest-text"));
             row.Add(col);
             return row;
@@ -299,16 +326,17 @@ namespace Lemrov.Unity.UI
             art.Add(Ui.LevelBadge(node.LevelRequired));
             card.Add(art);
             var col = Ui.Div("header-col");
-            var titleRow = Ui.Div("row");
-            titleRow.Add(Ui.Text(node.Name, "card-title"));
-            var timer = new ActionTimer("action-timer-inline");
+            var titleRow = Ui.Div("row", "quest-task-title");
+            titleRow.Add(Ui.Text(node.Name, "h2", "quest-task-name"));
+            titleRow.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "small", "soft"));
+            col.Add(titleRow);
+            var timer = new ActionTimer("action-timer-inline", "quest-timer");
             timer.SetColor(Theme.Skill(node.SkillId));
             timer.SetStats(node.ActionSeconds, node.Xp);
-            titleRow.Add(timer);
-            col.Add(titleRow);
-            col.Add(Ui.Text(skill.Name + (node.Theft != null ? "  ·  you can get caught: bring tea" : ""), "dim", "small"));
+            col.Add(timer);
+            if (node.Theft != null) col.Add(Ui.Text("You can get caught: bring tea.", "dim", "small"));
             foreach (var i in node.Inputs) col.Add(HaveLine(i, "each action"));
-            var bar = new Bar("bar-thin");
+            var bar = new Bar("quest-task-bar");
             bar.SetColor(Theme.Skill(node.SkillId));
             col.Add(bar);
             var count = Ui.Text("", "small");
@@ -316,9 +344,10 @@ namespace Lemrov.Unity.UI
             card.Add(col);
             box.Add(card);
             var buttons = Ui.Div("row", "quest-buttons");
-            var go = Ui.Btn("Start", () => Answer(game.StartQuestNode(q.Id)), "btn-primary", "quest-action");
-            buttons.Add(go);
-            buttons.Add(Ui.Btn("Open " + skill.Name, () => openSkill(skill.Id), "btn-ghost", "quest-action"));
+            Button go;
+            var goRibbon = MainAction("START", () => Answer(game.StartQuestNode(q.Id)), out go);
+            buttons.Add(goRibbon);
+            buttons.Add(Ui.Btn("Open " + skill.Name, () => openSkill(skill.Id), "btn-ghost", "btn-small", "quest-action"));
             box.Add(buttons);
             long stamp = 0;
             live.Add(() =>
@@ -331,15 +360,19 @@ namespace Lemrov.Unity.UI
                 if (!new Stamp().Add(done).Add(working).Add(tooLow).Changed(ref stamp)) return;
                 bar.Set((double)done / step.Goal);
                 Ui.SetText(count, Format.Whole(done) + " / " + Format.Whole(step.Goal) + (working ? "  ·  working" : ""));
-                Ui.SetText(go, working ? "Working…" : "Start");
-                go.EnableInClassList("locked", working || tooLow);
+                Ui.SetText(go, working ? "WORKING…" : "START");
+                // Can't start (already working, or too low a level): btn-secondary on grey tails. It stays clickable, so
+                // a too-low level still says why.
+                go.EnableInClassList("btn-primary", !working && !tooLow);
+                go.EnableInClassList("btn-secondary", working || tooLow);
+                goRibbon.EnableInClassList("off", working || tooLow);
             });
         }
 
         void BringStep(VisualElement box, QuestDef q, QuestStep step)
         {
             foreach (var i in step.Items) box.Add(HaveLine(i, null));
-            box.Add(Ui.Btn("Hand in", () => Answer(game.QuestHandIn(q.Id)), "btn-primary", "quest-action"));
+            box.Add(MainAction(step.Button ?? "Hand in", () => Answer(game.QuestHandIn(q.Id))));
         }
 
         VisualElement HaveLine(ItemStack i, string suffix)
@@ -370,7 +403,7 @@ namespace Lemrov.Unity.UI
             art.Add(Art.Sprite(Art.Monster(m.Id), Art.Px2, m.Name, "quest-task-sprite"));
             card.Add(art);
             var col = Ui.Div("header-col");
-            col.Add(Ui.Text(m.Name, "card-title"));
+            col.Add(Ui.Text(m.Name, "h2"));
             col.Add(Ui.Text(Format.Whole(m.Hitpoints) + " HP  ·  hits up to " + Format.Whole(CombatFormulas.MonsterMaxHit(c, game.State, m)) + "  ·  fought once", "dim", "small"));
             var odds = Ui.Text("", "small");
             col.Add(odds);
@@ -379,12 +412,12 @@ namespace Lemrov.Unity.UI
             card.Add(col);
             box.Add(card);
             var buttons = Ui.Div("row", "quest-buttons");
-            buttons.Add(Ui.Btn("Fight", () =>
+            buttons.Add(MainAction("Fight", () =>
             {
                 string why = game.StartQuestBoss(q.Id);
                 if (why != null) toasts.Show(why, "toast-danger");
                 else openCombat();
-            }, "btn-primary", "quest-action"));
+            }));
             box.Add(buttons);
             long oddsStamp = 0;
             live.Add(() =>
