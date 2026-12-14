@@ -61,6 +61,9 @@ namespace Lemrov.Unity.UI
             public float StateTime;
             public float SinceImpact = 99f;
             public int Logs;
+            /// <summary>"Session streak: n" beside the target (ShowStreak); seconds before it fades if no harvest renews it.</summary>
+            public Label Streak;
+            public float StreakLeft;
             public Clip Chop, Idle;
             public Action ToIdle, ToEmpty; // SetTree's clip-end steps, built once per lane
             /// <summary>The worker clip's frame size, and where the target stands in from the lane's left (units).</summary>
@@ -377,6 +380,9 @@ namespace Lemrov.Unity.UI
             l.Popups = Ui.Div("scene-popups");
             l.Popups.pickingMode = PickingMode.Ignore;
             l.Pops = new PopLayer(l.Popups, game);
+            l.Streak = Ui.Text("", "scene-streak");
+            l.Streak.pickingMode = PickingMode.Ignore;
+            l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
             l.Root.Add(l.Popups);
@@ -527,8 +533,7 @@ namespace Lemrov.Unity.UI
             lane.Logs++;
             if (info.Gained.Count > 0) Popup(lane, info.Gained[0], info.Doubled);
             if (info.Xp > 0) XpPopup(lane, info.Xp);
-            lane.Pops.Text("Session streak: " + sessionLogs, "scene-popup-streak-text", null, "scene-popup-streak",
-                lane.TargetAt * lane.Scale - 10, 1.0f);
+            ShowStreak(lane);
             // What flies off the target where the tool lands (the target's frame: TargetAt units in, 48 units square).
             float s = lane.Scale, frameLeft = lane.TargetAt * s;
             // A pick lands on the rock's crown (anim.py ROCK_STRIKE), a hammer on the bar (anvil_clips), others lower down.
@@ -549,6 +554,32 @@ namespace Lemrov.Unity.UI
                 var layer = lane.Popups;
                 float x = (lane.TargetAt + 24) * lane.Scale, ground = 46 * lane.Scale;
                 UiRoot.After(0.45f, () => { if (layer.panel != null) particles.Dust(layer, x, ground); });
+            }
+        }
+
+        /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
+        const float StreakHold = 0.6f;
+
+        /// <summary>"Session streak: n" slides out of the target's right side and hovers there, half way up.</summary>
+        void ShowStreak(Lane lane)
+        {
+            var e = lane.Streak;
+            Ui.SetText(e, "Session streak: " + sessionLogs);
+            e.style.left = (lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
+            e.style.top = 24 * lane.Scale;                     // half way up the frame (USS shifts it up by half its height)
+            if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
+            lane.StreakLeft = StreakHold;
+            e.AddToClassList("scene-streak-out");
+        }
+
+        /// <summary>Fades each lane's streak once its hold runs out, or at once when the session streak ends.</summary>
+        void TickStreaks(float dt)
+        {
+            foreach (var l in lanes)
+            {
+                if (l.StreakLeft <= 0) continue;
+                l.StreakLeft = sessionLogs == 0 ? 0 : l.StreakLeft - dt;
+                if (l.StreakLeft <= 0) l.Streak.RemoveFromClassList("scene-streak-out");
             }
         }
 
@@ -643,6 +674,7 @@ namespace Lemrov.Unity.UI
             SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
             SyncPet();
             TickPet(dt);
+            TickStreaks(dt);
 
             int n = lanes.Count;
             bool stunned = Stunned();
