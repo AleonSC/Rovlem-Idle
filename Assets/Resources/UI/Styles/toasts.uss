@@ -44,17 +44,15 @@
 .gain-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gain-owned { font-size: 12px; color: var(--text-dim); margin-left: 4px; flex-shrink: 0; }
 /* Gains tray (GainTray.cs): landscape home of the item pop-ups, under the sidebar menu (which shrinks to fit).
-   Minimized: one row, the menu grows back. Unlocked (.gain-tray-floating): a box dragged anywhere by its title. */
-.gain-tray {
-    flex-shrink: 0; padding: 4px 8px 6px 8px;
-    border-top-width: 1px; border-color: var(--border-light); background-color: var(--bg-deep);
-}
-.gain-tray-head { flex-direction: row; align-items: center; height: 26px; }
+   Minimized: one row, the menu grows back. Unlocked (.gain-tray-floating): a box dragged anywhere by its title.
+   A muted banner card (Banner.DimCard: --gold-dark edge, inner line) with a gold caps title. */
+.gain-tray { flex-shrink: 0; margin: 6px 12px 10px 10px; padding: 6px 10px 8px 10px; }
+.gain-tray-head { flex-direction: row; align-items: center; height: 22px; }
 .gain-tray-grip { flex-grow: 1; height: 100%; justify-content: center; }
-.gain-tray-title { font-size: 10px; -unity-font-style: bold; color: var(--text-dim); letter-spacing: 1px; }
+.gain-tray-title { font-size: 10px; -unity-font-style: bold; color: var(--gold); letter-spacing: 1.5px; padding: 0; }
 .gain-tray-btn {
-    width: 34px; height: 26px; margin: 0 0 0 4px; padding: 0; align-items: center; justify-content: center;
-    background-color: rgba(0, 0, 0, 0); border-width: 1px; border-radius: 8px; border-color: rgba(0, 0, 0, 0);
+    width: 22px; height: 20px; margin: 0 0 0 2px; padding: 0; align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0); border-width: 1px; border-radius: 0; border-color: rgba(0, 0, 0, 0);
 }
 .gain-tray-btn:hover { background-color: var(--panel-2); border-color: var(--gold-dark); }
 .gain-tray-chevron { width: 12px; height: 8px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
@@ -63,12 +61,8 @@
 .gain-tray-body { height: 122px; overflow: hidden; justify-content: flex-end; }
 .gain-tray-min .gain-tray-body { height: 42px; }
 .gain-tray-empty { position: absolute; left: 0; right: 0; bottom: 12px; font-size: 11px; color: var(--text-dim); opacity: 0.6; -unity-text-align: middle-center; }
-.gain-tray-floating {
-    position: absolute; width: 230px;
-    border-width: 1px; border-radius: 8px; border-color: var(--border-light); background-color: var(--panel);
-}
-.gain-tray-floating .gain-tray-title { color: var(--gold); }
-.gain-tray-drag { border-color: var(--gold); opacity: 0.9; }
+.gain-tray-floating { position: absolute; width: 230px; margin: 0; }
+.gain-tray.gain-tray-drag { border-color: var(--gold); opacity: 0.9; }
 .portrait .gain-tray { display: none; }
 /* Level-up toast (Toasts.ShowLevelUp): icon pops with a glint, the number flips old -> new, the bar fills. */
 .toast-levelup { padding: 10px 14px; border-color: var(--gold-dark); background-color: var(--panel-2); }

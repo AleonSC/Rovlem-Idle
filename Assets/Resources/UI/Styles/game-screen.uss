@@ -1,87 +1,104 @@
-/* ---------------- Game screen: top bar ---------------- */
+/* ---------------- Game screen: top bar ----------------
+   The chrome every screen shares, in the banner style: square boxes, gold edges with an inner line. */
 
 .game-screen { flex-direction: column; }
 .topbar {
     flex-direction: row; align-items: center;
     height: 64px; padding: 0 16px;
     background-color: var(--panel);
-    border-bottom-width: 1px; border-color: var(--border);
+    border-bottom-width: 1px; border-color: var(--gold);
 }
+/* The thin line inside a gold chrome edge (GameScreen.InnerRule): top bar (bottom), sidebar (right), tab bar (top). */
+.chrome-rule { position: absolute; background-color: var(--border-light); }
+.chrome-rule.rule-bottom { left: 0; right: 0; bottom: 4px; height: 1px; }
+.chrome-rule.rule-right { top: 0; bottom: 0; right: 4px; width: 1px; }
+.chrome-rule.rule-top { left: 0; right: 0; top: 5px; height: 1px; }
 /* Sidebar width (230) + content padding (24) - top bar padding (16): the first top icon (Food) starts where the
    content does, just right of the sidebar. Kept on narrow screens too, so the line-up holds there. */
 .topbar-brand { width: 238px; flex-shrink: 0; }
 .topbar-wordmark { width: 182px; height: 32px; background-image: resource("Art/Ui/title_wordmark"); }
 /* Food, gear and appearance left of the action box, which fills the rest; daily and settings right of it.
-   Appearance and Settings open panels, lit (.selected) while shown. */
+   Appearance and Settings open panels, lit (.selected) while shown. The boxes themselves: .top-icon (cosmetics.uss). */
 .topbar .top-icons { margin-right: 0; }
-.top-icons-right { margin-left: 6px; }
+/* The current action: a banner card (Banner.Card) with the node in a well, name + italic hint over a thin bar, Stop. */
 .action-box {
     flex-grow: 1; flex-shrink: 1; min-width: 0; flex-direction: row; align-items: center;
-    height: 46px; padding: 0 14px; margin: 0 10px 0 4px;
-    background-color: var(--panel-2);
-    border-width: 1px; border-color: var(--border); border-radius: 10px;
+    height: 46px; padding: 0 12px 0 6px; margin: 0 10px 0 0;
     transition-property: scale, border-color; transition-duration: 0.1s;
 }
-.action-box:hover { border-color: var(--gold-dark); }
-.action-box.pulse { scale: 0.985 0.985; border-color: var(--gold); }
-.action-box.idle .dot { background-color: var(--text-dim); }
+.action-box:hover { border-color: var(--gold-bright); }
+.action-box.pulse { scale: 0.985 0.985; border-color: var(--gold-bright); }
+.action-well {
+    width: 34px; height: 34px; margin-right: 10px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.action-icon { width: 32px; height: 32px; }
 .action-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.action-text { -unity-font-style: bold; flex-shrink: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.action-hint { margin-left: 10px; font-size: 11px; color: var(--text-dim); -unity-font-style: italic; }
+.action-col > .row { align-items: flex-end; }
+.action-text { font-size: 14px; -unity-font-style: bold; flex-shrink: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0; }
+.action-hint { margin-left: 8px; padding: 0 0 1px 0; font-size: 11px; color: var(--text-dim); -unity-font-style: italic; white-space: nowrap; }
+.action-box .bar-action { height: 6px; margin-top: 4px; border-radius: 0; border-color: var(--border); }
+.action-box .bar-action > .bar-fill { border-radius: 0; }
+/* Stop: a small square button. */
+.action-box .action-stop {
+    height: 22px; margin: 0 0 0 10px; padding: 0 8px; flex-shrink: 0; border-radius: 0;
+    font-size: 10px; letter-spacing: 0.5px; color: var(--text);
+    background-color: var(--panel-2); border-color: var(--border-light);
+}
+.action-box .action-stop:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
 .who { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 6px; }
-.who-name { -unity-font-style: bold; color: var(--gold-bright); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.who-name { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0; }
+.who-level { font-size: 10px; padding: 0; }
 /* Narrow landscape (4:3, 16:10): UiRoot sets .narrow when the canvas is under 1500 px wide. */
 .narrow .action-hint { display: none; }
 
 /* ---------------- Game screen: sidebar ---------------- */
 
 .body { flex-grow: 1; flex-direction: row; overflow: hidden; }
+/* A gold right edge with the inner line (.chrome-rule.rule-right) 4 px in. */
 .sidebar {
     width: 230px;
     background-color: var(--panel);
-    border-right-width: 1px; border-color: var(--border);
+    border-right-width: 1px; border-color: var(--gold);
 }
 /* Collapsed (the chevron by the profile; saved): a thin rail of the expand button and every nav entry's icon.
    Section heads hide and folded sections open, so each entry stays one click away; names show on hover. */
 .sidebar.collapsed { width: 56px; }
 .sidebar.collapsed > .sidebar-head, .sidebar.collapsed > .gain-tray { display: none; }
 .sidebar-expand { display: none; }
-.sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin: 10px 0 6px 0; flex-shrink: 0; }
-.sidebar.collapsed .nav-carousel > .carousel-track { padding: 0 4px; }
+.sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin: 10px 4px 6px 0; flex-shrink: 0; }
+.sidebar.collapsed .nav-carousel > .carousel-track { padding: 0 2px 0 4px; }
 .sidebar.collapsed .nav-group-head, .sidebar.collapsed .nav-col { display: none; }
 .sidebar.collapsed .nav-group-body { display: flex; }
 .sidebar.collapsed .nav-group { margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-color: var(--border); }
-.sidebar.collapsed .nav-item { padding: 4px; justify-content: center; }
-.sidebar.collapsed .nav-icon { margin-right: 0; }
-.sidebar.collapsed .nav-new-dot { left: 34px; top: 1px; }
-.sidebar-head {
-    flex-direction: row; align-items: flex-start; padding: 8px;
-    border-bottom-width: 1px; border-color: var(--border);
-}
+.sidebar.collapsed .nav-item { height: 34px; padding: 0; justify-content: center; }
+.sidebar.collapsed .nav-item > .nav-new-dot { position: absolute; left: 32px; top: 3px; margin-left: 0; }
+/* Profile box, then the tall narrow collapse chevron beside it (as tall as the box). */
+.sidebar-head { flex-direction: row; align-items: stretch; padding: 10px 12px 4px 10px; }
 .sidebar-toggle {
-    width: 30px; height: 50px; margin: 0 0 0 6px; padding: 0; align-items: center; justify-content: center;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    width: 22px; margin: 0 0 0 6px; padding: 0; align-items: center; justify-content: center; border-radius: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
-.sidebar-toggle:hover { border-color: var(--gold-dark); }
-.sidebar-expand { height: 30px; margin-left: 0; }
+.sidebar-toggle:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
+.sidebar-collapse { height: auto; align-self: stretch; }
+.sidebar-expand { width: 30px; height: 30px; margin-left: 0; }
 .sidebar-toggle-icon { width: 8px; height: 12px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
 
-/* Profile (GameScreen.BuildProfileBox): name and total level; click to fold open Save and Profiles. */
+/* Profile (GameScreen.BuildProfileBox): a banner card with the framed portrait, gold name, dim total level, a thin gold
+   bar and a caret; click to fold open Save and Profiles. */
 .profile-box { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.profile-head {
-    flex-direction: row; align-items: center; height: 50px; padding: 0 10px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
-}
-.profile-head:hover { border-color: var(--gold-dark); }
-.profile-box.open > .profile-head { border-color: var(--gold-dark); }
+.profile-head { flex-direction: row; align-items: center; padding: 8px; }
+.profile-head:hover, .profile-box.open > .profile-head { border-color: var(--gold-bright); }
+.profile-portrait { width: 40px; height: 40px; margin-right: 8px; border-width: 1px; }
+.profile-portrait-sprite { width: 36px; height: 36px; }
 /* Total level against the most it can be (every skill at 99). */
-.total-level-bar { height: 4px; margin-top: 3px; background-color: var(--bg-deep); }
-.total-level-bar > .bar-fill { background-color: var(--gold); }
-.profile-caret { width: 12px; height: 8px; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
+.total-level-bar { height: 5px; margin-top: 3px; border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
+.total-level-bar > .bar-fill { background-color: var(--gold); border-radius: 0; }
+.profile-caret { width: 12px; height: 8px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
 .profile-box.open .profile-caret { rotate: 180deg; }
 .profile-menu {
     display: none; margin-top: 4px; padding: 6px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
 .profile-box.open > .profile-menu { display: flex; }
 .profile-menu-btns { justify-content: space-between; }
@@ -118,70 +135,63 @@
 .carousel.horizontal .chevron-icon { width: 16px; height: 24px; }
 
 /* Sidebar list */
-.nav-carousel > .carousel-track { padding: 0 8px; }
+/* Clear of the inner rule at the sidebar's right edge (the list's fades would cover it). */
+.nav-carousel { margin-right: 6px; }
+.nav-carousel > .carousel-track { padding: 0 6px 0 10px; }
 .nav-carousel > .carousel-fade { -unity-background-image-tint-color: var(--panel); height: 56px; }
-.nav-section { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 16px 0 6px 10px; }
-/* Foldable sections: click the head (Ui.Fold toggles "open", saved per section). */
-.nav-group-head { flex-direction: row; align-items: center; margin: 16px 0 6px 10px; }
-.nav-group-head .nav-section { margin: 0; }
-.nav-group-head:hover .nav-section, .nav-group-head:hover .nav-group-caret { color: var(--gold-bright); }
-/* A thin rule running from the title to the edge. */
-.nav-group-rule { flex-grow: 1; height: 1px; margin: 0 4px 0 8px; background-color: var(--border); }
-.nav-group-head:hover .nav-group-rule { background-color: var(--gold-dark); }
-.nav-group-caret { font-size: 10px; color: var(--gold); margin-right: 6px; }
-.nav-group.open .nav-group-caret { rotate: 90deg; }
+/* Foldable sections (NavGroup: a chevron + Banner.Section): click the head (Ui.Fold toggles "open", saved per
+   section). Gold caps, letter-spaced, then a rule fading out. */
+.nav-group-head { margin: 10px 0 3px 0; }
+.nav-group-head .nav-section { font-size: 10px; letter-spacing: 2px; margin: 0; }
+.nav-group-head .banner-section-line { margin-left: 10px; }
+.nav-group-caret {
+    width: 7px; height: 10px; margin: 0 7px 0 1px; flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold);
+}
+.nav-group.open > .nav-group-head > .nav-group-caret { rotate: 90deg; }
+.nav-group-head:hover .nav-section { color: var(--gold-bright); }
+.nav-group-head:hover .nav-group-caret { -unity-background-image-tint-color: var(--gold-bright); }
 .nav-group-body { display: none; }
 .nav-group.open > .nav-group-body { display: flex; }
-.nav-icon { margin-right: 10px; }
-.action-icon { margin-right: 10px; }
+/* Rows: an icon tile, the name and a dim chip (or, for skills, "LV" + a gold number over a thin XP bar). */
 .nav-item {
     flex-direction: row; align-items: center;
-    padding: 8px 10px; margin-bottom: 2px;
-    border-radius: 8px;
-    border-left-width: 3px; border-color: rgba(0, 0, 0, 0);
+    height: 30px; padding: 0 6px; margin-bottom: 1px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0);
     transition-property: background-color; transition-duration: 0.12s;
 }
+.nav-item.nav-skill { height: 34px; }
 .nav-item:hover { background-color: var(--panel-2); }
-.nav-item.selected { background-color: var(--panel-3); border-left-color: var(--gold); }
+/* Selected: a --panel-3 fill and an even --gold-dark edge all round. */
+.nav-item.selected { background-color: var(--panel-3); border-color: var(--gold-dark); }
 .nav-item.active .nav-label { color: var(--gold-bright); }
-.nav-col { flex-grow: 1; }
-.nav-col > .row { justify-content: space-between; }
-.nav-label { font-size: 14px; }
+.nav-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.nav-col > .row { justify-content: space-between; align-items: center; }
+.nav-label { font-size: 13px; padding: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex-shrink: 1; }
 .nav-level { font-size: 12px; color: var(--text-dim); -unity-font-style: bold; }
-/* Every icon sits on a tile; a skill's tile, level chip and XP bar take its colour (NavItem.Paint). */
+.nav-item .nav-level { font-size: 10px; -unity-font-style: normal; padding: 0; flex-shrink: 0; }
+/* Skill level: small dim "LV", then a bold gold number. No box. */
+.nav-lv { flex-direction: row; align-items: flex-end; flex-shrink: 0; margin-left: 4px; }
+.nav-lv-caps { font-size: 9px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); padding: 0 0 2px 0; margin: 0 3px 0 0; }
+.nav-item .nav-lv .nav-lv-num { font-size: 14px; -unity-font-style: bold; color: var(--gold); padding: 0; margin: 0; }
+.nav-item.selected .nav-lv .nav-lv-num, .nav-item.maxed .nav-lv .nav-lv-num { color: var(--gold-bright); }
+/* Icon tile: square, --panel-2; a skill's takes its colour on the edge (NavItem.Paint). */
 .nav-icon-tile {
-    width: 40px; height: 40px; margin-right: 10px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--well); border-width: 1px; border-color: var(--border); border-radius: 10px;
-    border-bottom-width: 3px;
+    width: 24px; height: 24px; margin-right: 8px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
-.nav-icon-tile > .nav-icon { margin: 0; }
-/* Skill tiles: their colour strong at the inner edges, feathering out to clear behind the icon (tinted in C#). */
-.nav-icon-glow { background-image: resource("Art/Ui/glow_inner"); -unity-background-scale-mode: stretch-to-fill; }
-.nav-item { padding: 5px 8px; }
-.nav-item .bar-thin { height: 5px; margin-top: 5px; background-color: var(--bg-deep); }
-.nav-chip {
-    font-size: 11px; padding: 0 6px; min-width: 22px; -unity-text-align: middle-center;
-    border-width: 1px; border-radius: 6px;
-}
-/* Selected skill: its colour fading out to the right (NavItem.Paint tints the white ramp). */
-.nav-item.nav-skill.selected {
-    background-color: var(--panel-2);
-    background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
-}
-.sidebar.collapsed .nav-item.nav-skill.selected { background-image: none; background-color: var(--panel-3); }
-/* Maxed: a gold chip and a full gold bar. */
-.nav-item.maxed .nav-chip { color: var(--on-gold); background-color: var(--gold-bright); border-color: var(--gold); }
+.nav-icon-tile > .nav-icon { width: 20px; height: 20px; margin: 0; }
+.nav-item .bar-thin { height: 3px; margin-top: 3px; border-radius: 0; background-color: var(--bg-deep); }
+.nav-item .bar-thin > .bar-fill { border-radius: 0; }
+/* Maxed: a full gold bar and a gold tile edge. */
 .nav-item.maxed .bar-fill { background-color: var(--gold); }
-.nav-item.maxed .nav-icon-tile { border-bottom-color: var(--gold); }
+.nav-item.maxed .nav-icon-tile { border-color: var(--gold); }
 /* Never trained: faded until it is. */
 .nav-item.untrained { opacity: 0.6; }
 .nav-item.untrained:hover, .nav-item.untrained.selected { opacity: 1; }
-/* Shop: upgrades you can afford show as a red pill. */
-.nav-item.has-new .nav-level {
-    font-size: 10px; padding: 1px 7px; color: var(--danger-text); background-color: var(--danger); border-radius: 10px;
-}
+/* Shop: "3 new" (upgrades you can afford) in gold instead of dim. */
+.nav-item.has-new .nav-level { color: var(--gold); -unity-font-style: bold; }
 .sidebar.collapsed .nav-icon-tile { margin-right: 0; }
-.sidebar.collapsed .nav-item { padding: 3px; }
 
 /* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
 
@@ -217,16 +227,18 @@
 .portrait .ach-plaque { width: auto; left: 12px; right: 12px; margin-left: 0; bottom: 96px; height: 100px; padding: 0 14px; }
 .portrait .ach-stamp-box { width: 96px; }
 .portrait .ach-stamp { width: 92px; font-size: 14px; letter-spacing: 1px; }
-.nav-item.nav-achieved { background-color: var(--panel-active); border-left-color: var(--gold-bright); }
+.nav-item.nav-achieved { background-color: var(--panel-active); border-color: var(--gold-bright); }
 
 /* ---------------- New node unlocked (GameScreen.OnLevelUp, NodeCard.Refresh) ---------------- */
 
-/* A gold dot on a skill's nav entry (and the portrait Skills tab) until the player opens that skill. */
+/* A gold ◆ on a skill's nav entry (and the portrait Skills tab) until the player opens that skill. In a sidebar row
+   it sits at the end of the row; on tiles and tabs, pinned near the icon. */
 .nav-new-dot {
-    display: none; position: absolute; left: 40px; top: 2px; width: 9px; height: 9px;
-    border-radius: 5px; background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep);
+    display: none; position: absolute; left: 40px; top: 2px; width: 7px; height: 7px; rotate: 45deg;
+    background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
 }
 .fresh > .nav-new-dot { display: flex; }
+.nav-item > .nav-new-dot { position: relative; left: auto; top: auto; width: 6px; height: 6px; margin-left: 8px; flex-shrink: 0; border-width: 0; }
 .tab-item > .nav-new-dot { left: 50%; margin-left: 10px; top: 4px; }
 
 /* ---------------- Rare finds fly home (LootFlight.cs sets the motion) ---------------- */
@@ -239,7 +251,8 @@
 }
 .loot-flyer-sprite { width: 32px; height: 32px; }
 /* The entry it lands in flashes. */
-.nav-item.nav-catch, .tab-item.nav-catch { background-color: var(--panel-active); border-left-color: var(--gold-bright); border-top-color: var(--gold-bright); }
+.nav-item.nav-catch { background-color: var(--panel-active); border-color: var(--gold-bright); }
+.tab-item.nav-catch { background-color: var(--panel-active); border-top-color: var(--gold-bright); }
 
 /* ---------------- Rare find (RareFindFx.cs sets the motion) ---------------- */
 

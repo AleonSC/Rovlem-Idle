@@ -90,3 +90,6 @@
     background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep); display: none;
 }
 .picked > .banner-diamond, .equipped > .banner-diamond { display: flex; }
+
+/* Muted card (Banner.DimCard): the same card with a --gold-dark edge, for secondary boxes (the Gains tray). */
+.banner-card.muted { border-color: var(--gold-dark); }

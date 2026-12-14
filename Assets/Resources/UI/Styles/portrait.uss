@@ -71,9 +71,16 @@
    (.menu-window); Food and Gear are More tiles. */
 .portrait .topbar { height: 60px; padding: 0 8px; }
 .portrait .topbar-brand, .portrait .action-hint, .portrait .totem-text { display: none; }
-.portrait .action-box { flex-grow: 1; width: auto; flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px; }
-.portrait .action-icon { margin-right: 8px; }
-.portrait .totem-chip { padding: 0 4px; }
+/* The action card (well, name over a thin bar, Stop), then 38 px boxes: Statistics, search, ☰ (with its badge). */
+.portrait .action-box { flex-grow: 1; width: auto; flex-shrink: 1; min-width: 0; height: 44px; margin: 0 6px 0 0; padding: 0 8px 0 4px; }
+.portrait .action-well { width: 32px; height: 32px; margin-right: 6px; }
+.portrait .action-icon { width: 30px; height: 30px; }
+.portrait .action-text { font-size: 12px; }
+.portrait .action-box .bar-action { height: 5px; margin-top: 3px; }
+.portrait .action-box .action-stop { margin-left: 6px; }
+.portrait .top-icon { width: 38px; height: 38px; margin-right: 6px; }
+.portrait .top-icon-sprite { width: 22px; height: 22px; }
+.portrait .totem-chip { height: 38px; padding: 0 4px; }
 .portrait .body { flex-direction: column-reverse; }
 .portrait .sidebar { display: none; }
 .portrait .content { padding: 12px 10px 0 10px; }
@@ -193,7 +200,7 @@
     transition-property: scale, border-color; transition-duration: 0.15s;
 }
 /* Top bar, right of Appearance; opens the shop. */
-.topbar .coin-box { margin: 0 0 0 6px; flex-shrink: 0; }
+.topbar .coin-box { height: 42px; margin: 0 10px 0 0; flex-shrink: 0; border-radius: 0; } /* square, like the icon boxes */
 .coin-box:hover { border-color: var(--gold); scale: 1.05 1.05; }
 .coin-box.pulse { scale: 1.06 1.06; border-color: var(--gold-bright); }
 .coin-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); min-width: 48px; }
@@ -207,11 +214,12 @@
 .coin-spend { color: var(--danger-light); }
 .coin-pop-rise { translate: 0 -26px; opacity: 0; }
 .portrait .coin-box { margin-right: 6px; }
+.portrait .topbar .coin-box { height: 38px; }
 
 /* Pocketed XP totems (GameScreen): a small chip per filled pocket next to the coins; dim while waiting its turn */
 .totem-chip {
-    flex-direction: row; align-items: center; height: 40px; padding: 0 10px 0 4px; margin-right: 8px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    flex-direction: row; align-items: center; height: 42px; padding: 0 10px 0 4px; margin-right: 10px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
 }
 .totem-chip.tone-good { border-color: var(--good); }
 .totem-chip.tone-danger { border-color: var(--danger); }
@@ -445,12 +453,17 @@
 .farm-player { position: absolute; bottom: 0; }
 
 /* ---- Wiki (WikiPanel.cs) and the top-bar search ---- */
+/* Square and dark with a --border-light edge; the text field inside drops its own box. */
 .top-search {
-    flex-direction: row; align-items: center; width: 260px; height: 40px; margin-right: 8px; padding-left: 6px; /* = the bank's item panel, edges lined up */
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    flex-direction: row; align-items: center; width: 260px; height: 38px; padding: 0 4px 0 12px; /* = the bank's item panel, edges lined up */
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-light); border-radius: 0;
 }
 .top-search:hover { border-color: var(--gold-dark); }
-.top-search-field { flex-grow: 1; margin: 0 4px; }
+.top-search-icon { width: 18px; height: 18px; }
+.top-search-field { flex-grow: 1; margin: 0 0 0 4px; }
+.top-search-field .unity-base-text-field__input, .top-search-field .unity-text-field__input {
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; padding: 0 4px; font-size: 13px;
+}
 
 .wiki-search {
     flex-direction: row; align-items: center; padding: 6px 8px; margin-bottom: 10px;

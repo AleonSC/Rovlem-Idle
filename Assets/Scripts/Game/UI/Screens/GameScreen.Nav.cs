@@ -32,51 +32,25 @@ namespace Lemrov.Unity.UI
             public void SetXp(double p) { if (Xp != null) Xp.Set(p); }
             public void SetClass(string cls, bool on) { Root.EnableInClassList(cls, on); }
 
-            /// <summary>Skills only: the content colour tinting the icon tile, level chip and XP bar.</summary>
+            /// <summary>Skills only: the content colour on the icon tile's edge and the XP bar.</summary>
             public Color? SkillColor;
             /// <summary>Skills only: the tile behind the icon.</summary>
             public VisualElement Tile;
-            bool maxed, selected;
+            bool maxed;
 
-            /// <summary>Paints the skill colour on the tile and chip. A maxed skill drops it for the gold of
-            /// ".maxed" in USS, and the selected row takes a fade of it.</summary>
+            /// <summary>Paints the skill colour on the tile's edge and the XP bar. A maxed skill drops it for the gold
+            /// of ".maxed" in USS. The level number stays gold (USS), selected or not.</summary>
             public void Paint()
             {
                 if (!SkillColor.HasValue) return;
                 var c = SkillColor.Value;
                 Root.EnableInClassList("maxed", maxed);
-                if (maxed)
-                {
-                    Level.style.color = StyleKeyword.Null;
-                    Level.style.backgroundColor = StyleKeyword.Null;
-                    Border(Level, StyleKeyword.Null);
-                    Xp.ClearColor();
-                }
-                else
-                {
-                    Level.style.color = c;
-                    Level.style.backgroundColor = Theme.With(c, 0.14f);
-                    Border(Level, Theme.With(c, 0.45f));
-                    Xp.SetColor(c);
-                }
-                // USS gives skill tiles the white glow_inner (bright edges, clear middle); tint it the skill's colour.
-                Tile.style.unityBackgroundImageTintColor = c;
-                Border(Tile, Theme.With(c, 0.7f));
-                if (selected)
-                {
-                    // The fade ramp (USS: .nav-skill.selected) tinted with the skill's colour, over the panel.
-                    Root.style.unityBackgroundImageTintColor = Theme.With(c, 0.4f);
-                    Root.style.borderLeftColor = c;
-                }
-                else
-                {
-                    Root.style.unityBackgroundImageTintColor = StyleKeyword.Null;
-                    Root.style.borderLeftColor = StyleKeyword.Null;
-                }
+                if (maxed) { Xp.ClearColor(); Border(Tile, StyleKeyword.Null); }
+                else { Xp.SetColor(c); Border(Tile, c); }
             }
 
             public void SetMaxed(bool on) { if (on == maxed) return; maxed = on; Paint(); }
-            public void SetSelected(bool on) { SetClass("selected", on); if (on == selected) return; selected = on; Paint(); }
+            public void SetSelected(bool on) { SetClass("selected", on); }
 
             static void Border(VisualElement e, StyleColor c)
             {
@@ -88,9 +62,9 @@ namespace Lemrov.Unity.UI
         VisualElement Tab(VisualElement bar, string key, Texture2D icon, string label, System.Action onClick)
         {
             var t = Ui.Div("tab-item");
-            var art = icon != null ? Art.Sprite(icon, Art.Px1, label, "tab-icon") : Ui.Div("tab-icon", "more-icon");
+            var art = icon != null ? Art.Sprite(icon, 0, label, "tab-icon") : Ui.Div("tab-icon", "more-icon");
             t.Add(art);
-            t.Add(Ui.Text(label, "tab-label"));
+            t.Add(Ui.Text(label.ToUpperInvariant(), "tab-label")); // letter-spaced caps
             t.Add(NewDot()); // only the Skills tab is ever ".fresh"
             Ui.OnClick(t, e =>
             {
@@ -257,7 +231,7 @@ namespace Lemrov.Unity.UI
             grid.Add(item.Root);
         }
 
-        /// <summary>The gold dot on a skill's nav entry, shown (".fresh") while a level-up's new node is unseen.</summary>
+        /// <summary>The gold ◆ on a skill's nav entry, shown (".fresh") while a level-up's new node is unseen.</summary>
         static VisualElement NewDot()
         {
             var d = Ui.Div("nav-new-dot");
@@ -277,14 +251,16 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A sidebar/sheet section whose title folds it (open until toggled; saved per key, shared by the
-        /// sidebar and the portrait sheet). Returns the body to add entries to.</summary>
+        /// sidebar and the portrait sheet): a chevron, then a banner section title (gold caps, fading rule). Returns
+        /// the body to add entries to.</summary>
         static VisualElement NavGroup(VisualElement parent, string title, string key)
         {
             var group = Ui.Div("nav-group");
-            var head = Ui.Div("nav-group-head");
-            head.Add(Ui.Text("▸", "nav-group-caret"));
-            head.Add(Ui.Text(title.ToUpperInvariant(), "nav-section"));
-            head.Add(Ui.Div("nav-group-rule"));
+            var head = Banner.Section(title, null, "nav-group-head");
+            head[0].AddToClassList("nav-section");
+            var caret = Ui.Div("nav-group-caret"); // turns down while open (USS)
+            Art.Set(caret, Art.Load("Ui", "chevron_right"));
+            head.Insert(0, caret);
             HoverCard.Hint(head, "Show or hide " + title);
             var body = Ui.Div("nav-group-body");
             group.Add(head);
@@ -302,18 +278,25 @@ namespace Lemrov.Unity.UI
             var col = Ui.Div("nav-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(label, "nav-label"));
-            row.Add(item.Level);
+            if (skillId != null)
+            {
+                // A small dim "LV" then the bold gold number, no box.
+                var lv = Ui.Div("nav-lv");
+                lv.Add(Ui.Text("LV", "nav-lv-caps"));
+                lv.Add(item.Level);
+                row.Add(lv);
+            }
+            else row.Add(item.Level); // plain dim chip text ("214", "3 new", "running")
             col.Add(row);
-            // The icon sits on a tile: tinted with the skill's colour (Paint), plain for the rest.
+            // The icon sits on a tile: edged in the skill's colour (Paint), plain for the rest.
             item.Tile = Ui.Div("nav-icon-tile");
-            item.Tile.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), Art.Px1, label, "nav-icon"));
+            item.Tile.Add(Art.Sprite(Art.Skill(skillId ?? key.Substring(1)), 0, label, "nav-icon"));
             if (skillId != null)
             {
                 item.Xp = new Bar("bar-thin").Ease();
                 col.Add(item.Xp);
-                item.Level.AddToClassList("nav-chip");
+                item.Level.AddToClassList("nav-lv-num");
                 item.Root.AddToClassList("nav-skill");
-                item.Tile.AddToClassList("nav-icon-glow");
                 item.SkillColor = Theme.Skill(skillId);
                 item.Paint();
             }
