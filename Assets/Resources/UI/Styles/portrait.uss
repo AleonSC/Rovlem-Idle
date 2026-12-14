@@ -383,6 +383,10 @@
 /* The shop's one column: tabs, chips and sections. */
 .shop-body { flex-grow: 1; }
 .shop-main { flex-shrink: 1; }
+/* The shop header's coin counter (GameScreen; the top bar has another). Not a button: no hover. */
+.shop-coin-slot { flex-shrink: 0; margin-left: 12px; }
+.shop-coin-slot .coin-box { margin-right: 0; }
+.shop-coin-slot .coin-box:hover { border-color: var(--gold-dark); scale: 1 1; }
 /* Portrait: two or three cards a row, no arrows. */
 .portrait .shop-tile { width: 48.4%; margin: 0 1.5% 8px 0; padding: 8px 6px; }
 .portrait .shop-tile-mat { font-size: 12px; }

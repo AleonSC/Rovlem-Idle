@@ -29,8 +29,8 @@ namespace Lemrov.Unity.UI
         Label profileName;
         Label totalLevel;
         Bar totalBar;
-        readonly VisualElement coinBox;
-        readonly Label coinText;
+        readonly VisualElement coinBox, shopCoinBox;
+        readonly Label coinText, shopCoinText;
         long shownCoins = -1;
         int shownFormat = -1;
         int seenCatchUps = -1;
@@ -121,11 +121,10 @@ namespace Lemrov.Unity.UI
 
             // Money counter, right of Appearance (portrait: right of the wordmark); "+N" floats up when coins come
             // in. Clicking it opens the shop.
-            coinBox = Ui.Div("coin-box");
-            coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
-            coinText = Ui.Text("0", "coin-text");
-            coinBox.Add(coinText);
+            coinBox = CoinBox(out coinText);
             HoverCard.Hint(coinBox, "Coins. Click to open the shop.");
+            shopCoinBox = CoinBox(out shopCoinText); // a twin in the shop's header (ShopPanel.CoinSlot)
+            HoverCard.Hint(shopCoinBox, "Coins");
             Ui.OnClick(coinBox, e =>
             {
                 if (game == null) return;
@@ -299,6 +298,15 @@ namespace Lemrov.Unity.UI
             windowHost.Add(moreSheet.Root);
             dev = new DevPanel(toasts, () => carousel.DebugInfo);
             Root.Add(dev.Root);
+        }
+
+        static VisualElement CoinBox(out Label text)
+        {
+            var box = Ui.Div("coin-box");
+            box.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
+            text = Ui.Text("0", "coin-text");
+            box.Add(text);
+            return box;
         }
 
         const string SidebarKey = "sidebar";
@@ -583,8 +591,10 @@ namespace Lemrov.Unity.UI
             if (show == rolledText) return;
             rolledText = show;
             coinBox.EnableInClassList("coin-rolling", show != coins);
+            shopCoinBox.EnableInClassList("coin-rolling", show != coins);
             // Portrait: compact (12.3K) so a big purse never squeezes the action name out of the one-row top bar.
             Ui.SetText(coinText, portrait ? Format.Compact(show) : Format.Whole(show));
+            Ui.SetText(shopCoinText, Format.Whole(show));
         }
 
         /// <summary>Upgrades flagged NEW in the shop (the sidebar's "N new"), counted twice a second and shared with the shop.</summary>

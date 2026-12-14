@@ -44,6 +44,8 @@ namespace Lemrov.Unity.UI
         readonly List<string> shopSkills = new List<string>();
         string skillId;
         long upgradeStamp, coinsStamp, worthStamp;
+        /// <summary>Top right of the header: holds GameScreen's second coin counter (the first is in the top bar).</summary>
+        public readonly VisualElement CoinSlot;
         bool sellDirty = true;
         bool selling;
         readonly List<BuyButton> buyButtons = new List<BuyButton>();
@@ -104,6 +106,8 @@ namespace Lemrov.Unity.UI
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
             var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
+            CoinSlot = Ui.Div("shop-coin-slot"); // GameScreen puts a coin counter here, top right
+            header.Add(CoinSlot);
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
