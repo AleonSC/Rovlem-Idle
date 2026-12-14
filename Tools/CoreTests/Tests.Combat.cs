@@ -81,9 +81,9 @@ static partial class Tests
 
     static void MonsterLevelMatchesPlayer()
     {
-        // The last four areas need armour: without it they're Deadly at your level; a full set of their tier isn't.
+        // The Deep Quarry and every area past it need armour: without it they're Deadly at your level; a full set of their tier isn't.
         var gated = new HashSet<string>();
-        for (int i = content.AreaList.Count - 4; i < content.AreaList.Count; i++) foreach (var id in content.AreaList[i].MonsterIds) gated.Add(id);
+        for (int i = content.AreaList.FindIndex(a => a.Id == "deep_quarry"); i < content.AreaList.Count; i++) foreach (var id in content.AreaList[i].MonsterIds) gated.Add(id);
         foreach (var m in content.MonsterList)
         {
             Check(m.CombatLevel >= 1 && m.CombatLevel <= XpTable.MaxLevel, m.Id + " combat level in range: " + m.CombatLevel);
@@ -98,10 +98,11 @@ static partial class Tests
                 continue;
             }
             Check(CombatFormulas.ThreatOf(content, g.State, m) == Threat.Deadly, m.Id + ": Deadly without armour");
-            // Every style's armour of the late tiers, plus a shield: Equip best picks what the levels allow.
-            foreach (var id in new[] { "starsteel_sword", "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) g.State.Bank.Add(id, 1);
+            // Every style's armour of the late tiers, plus a shield: Equip best picks the best tier the levels allow.
+            foreach (var metal in new[] { "starsteel", "astralite" })
+                foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(metal + "_" + piece, 1);
             g.EquipBest();
-            Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": a starsteel set keeps its hits under the eat line (" + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.State) + ")");
+            Check(!CombatFormulas.IsDangerous(content, g.State, m), m.Id + ": a set of its tier keeps its hits under the eat line (" + CombatFormulas.MonsterMaxHit(content, g.State, m) + " of " + PlayerHealth.Max(g.State) + ")");
         }
         var weak = NewGame();
         var top = content.MonsterList[content.MonsterList.Count - 1];
@@ -717,7 +718,7 @@ static partial class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 8; } // crude + one per wood
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 9; } // crude + one per wood + astral
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");

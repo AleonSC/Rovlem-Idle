@@ -197,3 +197,56 @@ def elder_drake():
         c.circle(0.28, 0.18, 0.012, (20, 14, 10, 255))
         c.poly([(0.04, 0.27), (0.10, 0.31), (0.06, 0.34)], hexc("#ff8a2a"))  # ember breath
     return draw
+
+
+def rift_stalker():
+    """Astral Rift: a lean, long-limbed hunter of void-black hide, its edges flickering violet, with a rift on its back."""
+    hide, edge, glow = hexc("#241a3a"), hexc("#7a4ad8"), hexc("#7ff0e0")
+
+    def draw(c):
+        c.ellipse(0.10, 0.88, 0.90, 0.97, (0, 0, 0, 70))
+        c.line([(0.78, 0.58), (0.94, 0.40), (0.98, 0.20)], shade(hide, 1.2), 0.05)  # whip tail
+        c.circle(0.98, 0.19, 0.03, glow)
+        for x0, x1 in ((0.28, 0.20), (0.40, 0.36), (0.62, 0.66), (0.74, 0.82)):  # four thin legs
+            c.line([(x0, 0.62), (x1, 0.92)], shade(hide, 0.8), 0.05)
+        c.ellipse(0.20, 0.44, 0.84, 0.70, hide)  # body
+        c.ellipse(0.24, 0.44, 0.80, 0.52, edge)  # violet ridge
+        c.poly([(0.40, 0.46), (0.48, 0.34), (0.56, 0.46)], glow)  # the rift on its back
+        c.poly([(0.44, 0.46), (0.48, 0.38), (0.52, 0.46)], hexc("#f4fffc"))
+        c.line([(0.28, 0.52), (0.18, 0.36)], hide, 0.10)  # neck
+        c.ellipse(0.02, 0.22, 0.30, 0.42, hide)  # head
+        c.poly([(0.06, 0.24), (0.10, 0.10), (0.14, 0.24)], edge)  # ears
+        c.poly([(0.18, 0.24), (0.24, 0.10), (0.26, 0.24)], edge)
+        c.circle(0.10, 0.31, 0.03, glow)  # eyes
+        c.circle(0.20, 0.31, 0.03, glow)
+        c.line([(0.06, 0.38), (0.20, 0.38)], hexc("#e6e0f4"), 0.02)  # fangs
+        for x, y in ((0.34, 0.60), (0.56, 0.64), (0.70, 0.56)):  # flickering edges
+            c.circle(x, y, 0.02, edge)
+    return draw
+
+
+def astral_titan():
+    """Astral Rift: a giant of dark starstone, stars glittering in its body, a burning star for a heart."""
+    stone, light, star = hexc("#2a2e52"), hexc("#4a5490"), hexc("#fff0c4")
+
+    def draw(c):
+        c.ellipse(0.10, 0.88, 0.90, 0.97, (0, 0, 0, 70))
+        c.rect(0.30, 0.72, 0.44, 0.93, shade(stone, 0.85))  # legs
+        c.rect(0.56, 0.72, 0.70, 0.93, shade(stone, 0.7))
+        c.poly([(0.16, 0.30), (0.84, 0.30), (0.76, 0.76), (0.24, 0.76)], stone)  # torso
+        c.poly([(0.50, 0.30), (0.84, 0.30), (0.76, 0.76), (0.50, 0.76)], shade(stone, 0.8))
+        c.circle(0.16, 0.34, 0.10, light)  # shoulder boulders
+        c.circle(0.84, 0.34, 0.10, shade(light, 0.8))
+        c.line([(0.14, 0.40), (0.08, 0.74)], stone, 0.11)  # arms and fists
+        c.line([(0.86, 0.40), (0.92, 0.72)], shade(stone, 0.8), 0.11)
+        c.circle(0.08, 0.78, 0.07, light)
+        c.circle(0.92, 0.76, 0.07, shade(light, 0.8))
+        c.circle(0.50, 0.50, 0.09, hexc("#f0a040"))  # star heart
+        c.circle(0.50, 0.50, 0.05, star)
+        for x, y in ((0.30, 0.40), (0.64, 0.62), (0.36, 0.66), (0.70, 0.40), (0.24, 0.56)):  # stars in the stone
+            c.circle(x, y, 0.016, star)
+        c.ellipse(0.38, 0.10, 0.62, 0.32, stone)  # small head
+        c.rect(0.42, 0.18, 0.58, 0.22, hexc("#7ff0e0"))  # glowing visor
+        for x in (0.42, 0.50, 0.58):  # crown of shards
+            c.poly([(x - 0.03, 0.12), (x, 0.02), (x + 0.03, 0.12)], light)
+    return draw

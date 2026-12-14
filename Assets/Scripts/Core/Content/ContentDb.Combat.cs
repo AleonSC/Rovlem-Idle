@@ -139,6 +139,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("cherry_sapling", 1, 1, 0.008));
             giant.Drops.Add(new Drop("raw_moonray", 2, 4, 0.2));
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
+            giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.08));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
 
             var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 5400, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
@@ -146,12 +147,37 @@ namespace Lemrov
             drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 1200, 2870, 0.9));
             drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
+            drake.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.05));
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
             drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
             drake.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
             drake.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.006));
+
+            // Endgame (combat 90+, the Astral Rift): one hit gets through starsteel past the eat line, aurorite or better holds. The only source of astralite ore and rift hides, the 90 tier's
+            // plate, leather and astral weapons. Each has one rare piece of jewellery worn at 90.
+            var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 8000, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
+            stalker.Drops.Add(new Drop("bones", 3, 6));
+            stalker.Drops.Add(new Drop("coins", 1500, 3500, 0.9));
+            stalker.Drops.Add(new Drop("ore_astralite", 1, 2, 0.25));
+            stalker.Drops.Add(new Drop("hide_rift", 1, 2, 0.3));
+            stalker.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.1));
+            stalker.Drops.Add(new Drop("raw_anglerfish", 2, 4, 0.2));
+            stalker.Drops.Add(new Drop("diamond", 1, 1, 0.03));
+            stalker.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
+            stalker.Drops.Add(new Drop("rift_ring", 1, 1, 0.005));
+
+            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", Name = "Astral Titan", Hitpoints = 4600, MaxHit = 8600, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
+            titan.Drops.Add(new Drop("bones", 5, 10));
+            titan.Drops.Add(new Drop("coins", 2200, 5000, 0.9));
+            titan.Drops.Add(new Drop("ore_astralite", 2, 4, 0.35));
+            titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
+            titan.Drops.Add(new Drop("ore_aurorite", 2, 5, 0.2));
+            titan.Drops.Add(new Drop("feather", 20, 40, 0.4));
+            titan.Drops.Add(new Drop("diamond", 1, 2, 0.05));
+            titan.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.008));
+            titan.Drops.Add(new Drop("titan_heart", 1, 1, 0.004));
 
             // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
             Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
@@ -164,6 +190,7 @@ namespace Lemrov
             Area(c, "hollow_marsh", "Hollow Marsh", 30, "stone_golem", 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
             Area(c, "frostreach", "Frostreach", 40, "wraith", 25, "Snowfields where the footprints are too big.", "frost_giant");
             Area(c, "drakes_spire", "Drake's Spire", 55, "frost_giant", 25, "The mountain at the edge of every map.", "elder_drake");
+            Area(c, "astral_rift", "Astral Rift", 75, "elder_drake", 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
         }
 
         /// <summary>

@@ -180,7 +180,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
-         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_geode": "#4f7fd8",
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_geode": "#4f7fd8",
          "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
@@ -842,7 +842,7 @@ def target_clips(skill, node_id):
 
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
-GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
 SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
@@ -850,9 +850,9 @@ SMITH_PICKS = ["lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone, t) for w in TOTEM_LOGS for bone in (False, True) for t in artgen.TOTEM_TIERS]
-               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
+               + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
-               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
+               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS + ["astral"] for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
@@ -866,13 +866,13 @@ SCENE_NODES = {
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
+    "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
     "crafting": CRAFT_NODES,
-    "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS],
-    "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
+    "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS + ["astral"]],
+    "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS + ["astral"]] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "sailing": list(VOYAGES),
@@ -887,7 +887,8 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
               "spot_perch": "raw_perch", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
-                 "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel"}
+                 "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
+                 "smelt_aurorite": "bar_aurorite", "smelt_astralite": "bar_astralite"}
 RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS})
 
 
@@ -1364,7 +1365,9 @@ def worker_clip_name(who, clip, metal):
 #   <monster>_idle (2)  <monster>_attack (7, same meaning)  <monster>_hit (3)  <monster>_death (6)
 # Melee shows the worn sword's metal ("<metal>_sword" items); bows and staves share one look.
 FIGHT_STYLES = ("melee", "ranged", "magic")
-SWORD_METALS = (None, "bronze", "iron", "steel", "duskite", "starsteel")
+SWORD_METALS = (None, "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite")
+# Blade colours: the tool metals plus Aurorite (a gear-only metal, no shop tool).
+SWORD_COLOURS = {**AXE_METALS, "aurorite": "#8ff0b0", "astralite": "#5a5ab8"}
 FIGHT_ARM = {  # arm angle per attack frame (0 = forward, 90 = up)
     "melee": (-20, 30, 80, 120, 40, -20, -32),
     "ranged": (4, 4, 4, 4, 4, 4, 2),
@@ -1382,7 +1385,7 @@ def fighter_pose(style, arm_deg, bob=0, metal=None, pull=0.0, glow=0.0, slash=Fa
     body = player_pose(arm_deg, bob, "player", None, "steal")  # body + bare reaching arm, weapon drawn on top
     look = LOOKS["player"]
     skin, cloth = hexc(look["skin"]), hexc(look["cloth"])
-    steel = hexc(AXE_METALS[metal])
+    steel = hexc(SWORD_COLOURS[metal])
     b = bob / F
 
     def draw(c):
@@ -2099,11 +2102,27 @@ def area_drakes_spire(w=128, h=48):
     return img
 
 
+def area_astral_rift(w=128, h=48):
+    """A night sky torn open above the Spire: stars, a glowing rift, floating rocks over shattered ground."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#0a0a1a", "#121232", "#1a1a44", "#24205a"])
+    for x in range(2, w, 7):  # stars
+        d.point((x, (x * 17) % 30), fill=hexc("#fff0c4" if x % 3 else "#c9c4ff"))
+    d.polygon([(70, 2), (76, 10), (72, 18), (80, 26), (74, 30), (66, 20), (70, 12)], fill=hexc("#7a4ad8"))  # the rift
+    d.line([(71, 4), (74, 11), (70, 18), (76, 26)], fill=hexc("#7ff0e0"))
+    for x, y in ((20, 14), (104, 18), (44, 24)):  # floating rocks
+        d.polygon([(x - 4, y), (x + 4, y), (x + 2, y + 3), (x - 2, y + 3)], fill=hexc("#3a3a5a"))
+        d.point((x, y + 4), fill=hexc("#7ff0e0"))
+    _hills(d, w, h, 34, (2, 1), (3, 6), "#2a2a48")
+    _ground(d, w, h, "#2e2a48", "#7a4ad8", "#14121e", "#5a5ab8", 7)
+    return img
+
+
 AREA_BACKGROUNDS = {
     "training_yard": area_training_yard, "town_outskirts": area_town_outskirts, "forest_road": area_forest_road,
     "old_barrow": area_old_barrow, "troll_hills": area_troll_hills, "wyvern_crags": area_wyvern_crags,
     "deep_quarry": area_deep_quarry, "hollow_marsh": area_hollow_marsh, "frostreach": area_frostreach,
-    "drakes_spire": area_drakes_spire,
+    "drakes_spire": area_drakes_spire, "astral_rift": area_astral_rift,
 }
 
 
@@ -2549,7 +2568,8 @@ def areas_preview(out_name="areas_preview.png", scale=3):
     """Each combat area's backdrop with you and its first monster, as CombatScene.cs lays it out."""
     first = {"training_yard": "straw_dummy", "town_outskirts": "chicken", "forest_road": "bandit", "old_barrow": "skeleton",
              "troll_hills": "troll", "wyvern_crags": "wyvern", "deep_quarry": "stone_golem", "hollow_marsh": "wraith",
-             "frostreach": "frost_giant", "drakes_spire": "elder_drake"}
+             "frostreach": "frost_giant", "drakes_spire": "elder_drake",
+             "astral_rift": "rift_stalker"}
     player = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
     rows = []
     for area, fn in AREA_BACKGROUNDS.items():

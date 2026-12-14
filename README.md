@@ -92,7 +92,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake); 25 kills each after the yard. The last four hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes).
+    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. The last five hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes), and the Astral Rift aurorite or better (starsteel lets a hit through past the eat line).
+    The Rift is the only source of astralite ore and rift hides (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
     keep what they reached. Combat shows a route map: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
@@ -113,16 +114,18 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
     (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
     and `IsDangerous` warn when one hit could finish you from there).
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
-    (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite, starsteel,
+    aurorite and astralite (wear at level 1/10/20/40/60/80/90; aurorite plate matches Drakehide and Void robes, Smithing
+    88-96; astralite matches Rifthide and Astral robes, Smithing 95-99, from the Astral Rift's ore). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
-    Troll Hide, Wyvern Hide and Drakehide (wear 1/20/40/60/80; Crafting 6-88). Hides drop from Goblins and Bandits,
-    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
-    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
-    at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
+    Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/20/40/60/80/90; Crafting 6-96). Hides drop from Goblins and Bandits,
+    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma), Void (Void glyphs) and Astral (Soul glyphs),
+    worn at 1/20/40/60/80/90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. Before
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. The
+    Astral Bow and Staff (worn at 90) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
@@ -206,8 +209,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
   - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
     that only sometimes gives its gem, and a ring.
-  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby;
-    Crafting 20-80) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
+  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
+    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).
@@ -362,7 +365,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     files its spots by water: Coast (shrimp, mackerel, moonray), River (trout, salmon, sturgeon), Lake (perch,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
-    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70). Wyverns also drop duskite ore.
+    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
+    duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 30, steel 75, duskite 150,
     starsteel 300 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
@@ -437,6 +441,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
   bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no mastery and
   ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
+  Quests: The Hen Thief (Town Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
+  and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
+  the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the
+  Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; opens the Rift Vein, Mining 95 astralite).
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
   (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
