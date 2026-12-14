@@ -36,11 +36,13 @@ namespace Lemrov.Unity.UI
             bool active = CombatStyle.Of(c, st) == skill.Id;
 
             var head = Ui.Div("row", "skilltree-head");
-            head.Add(Art.Badge(Art.Skill(skill.Id), skill.Name, Theme.Skill(skill.Id)));
+            head.Add(Banner.Frame(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name), "skilltree-frame"));
             var col = Ui.Div("header-col");
-            var points = Ui.Text(free + (free == 1 ? " point" : " points") + " to spend", "skilltree-points");
-            points.EnableInClassList("none", free == 0);
-            col.Add(points);
+            var pointsRow = Ui.Div("row");
+            var points = Banner.Tag((free == 0 ? "NO" : free.ToString()) + (free == 1 ? " POINT" : " POINTS") + " TO SPEND", "skilltree-points");
+            points.EnableInClassList("off", free == 0);
+            pointsRow.Add(points);
+            col.Add(pointsRow);
             col.Add(Ui.Text("Level " + level + "  ·  " + spent + " spent" + (next > 0 ? "  ·  next point at level " + next : ""), "dim", "small"));
             head.Add(col);
             var reset = Ui.Btn("Reset", () => { game.ResetTalents(skill.Id); Fill(body, game, skill, "Points refunded"); }, "btn-ghost", "btn-small");
@@ -48,8 +50,10 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(reset, "Take every point back. Free.");
             head.Add(reset);
             body.Add(head);
-            var note = Ui.Text(active ? "Active: you are fighting with " + skill.Name + "."
-                : "Only applies while you fight with a " + skill.Name + " weapon.", "small", "skilltree-note");
+            var note = Ui.Div("row", "skilltree-note");
+            note.Add(Banner.Gem("skilltree-note-gem"));
+            note.Add(Ui.Text(active ? "Active: you are fighting with " + skill.Name + "."
+                : "Only applies while you fight with a " + skill.Name + " weapon.", "small", "skilltree-note-text"));
             note.EnableInClassList("active", active);
             body.Add(note);
 
@@ -70,17 +74,24 @@ namespace Lemrov.Unity.UI
                 if (need != null)
                 {
                     var link = Ui.Div("talent-link");
+                    link.Add(Ui.Div("talent-link-line"));
+                    link.Add(Ui.Div("talent-link-gem"));
                     link.EnableInClassList("open", open);
                     column.Add(link);
                 }
+                // Square card: the icon in a well and the rank as a tag; its edge says learned / can learn / maxed (◆).
                 var tile = Ui.Div("talent");
+                tile.Add(Banner.Diamond());
                 tile.EnableInClassList("learned", rank > 0);
                 tile.EnableInClassList("maxed", rank >= t.MaxRank);
+                tile.EnableInClassList("picked", rank >= t.MaxRank); // shows its ◆
                 tile.EnableInClassList("can", why == null);
                 tile.EnableInClassList("locked", !open);
                 var top = Ui.Div("row", "talent-top");
-                top.Add(Art.Sprite(Art.Talent(t.Effect), Art.Px1, t.Name, "talent-icon"));
-                top.Add(Ui.Text(rank + "/" + t.MaxRank, "talent-rank"));
+                top.Add(Banner.Well(Art.Sprite(Art.Talent(t.Effect), Art.Px1, t.Name, "talent-icon"), "talent-well"));
+                var rankTag = Banner.Tag(rank + " / " + t.MaxRank, "small", "talent-rank");
+                rankTag.EnableInClassList("off", rank == 0);
+                top.Add(rankTag);
                 tile.Add(top);
                 tile.Add(Ui.Text(t.Name, "talent-name"));
                 tile.Add(Ui.Text(rank > 0 ? t.Describe(rank) : t.Describe(1) + " per rank", "talent-desc"));

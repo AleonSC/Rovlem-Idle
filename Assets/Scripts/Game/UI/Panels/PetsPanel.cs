@@ -23,12 +23,7 @@ namespace Lemrov.Unity.UI
         public PetsPanel(Game game) : base("panel", "pets-panel")
         {
             this.game = game;
-            VisualElement titleRow, col;
-            Root.Add(Banner.Head(Art.Sprite(Art.Skill("pets"), 0, "Pets"), "Pets", out titleRow, out col));
-            bar = new Bar("bar-xp", "tone-pet");
-            col.Add(bar);
-            sub = Ui.Text("", "dim", "small");
-            col.Add(sub);
+            Root.Add(LogUi.Header("pets", "Pets", "tone-pet", out sub, out bar));
             Root.Add(Ui.Text("Each skill has a pet, found very rarely while training it (about one per "
                 + GameRules.PetAverageHours + "h). A pet gives +" + Math.Round(GameRules.PetXpBonus * 100) + "% XP in its skill.", "hint"));
             var scroll = new Carousel("panel-scroll");

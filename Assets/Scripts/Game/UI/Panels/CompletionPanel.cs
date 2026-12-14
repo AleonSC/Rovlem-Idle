@@ -17,6 +17,8 @@ namespace Lemrov.Unity.UI
         float sheetCover = -1;
         long builtStamp;
         string selected;
+        /// <summary>Tiles by their key ("item:copper_ore"), to mark the picked one.</summary>
+        readonly Dictionary<string, VisualElement> tiles = new Dictionary<string, VisualElement>();
         Throttle check;
 
         public CompletionPanel(Game game) : base("panel", "completion-panel")
@@ -30,7 +32,7 @@ namespace Lemrov.Unity.UI
             split.Add(scroll);
             // Landscape: a column right of the grid. Portrait: the bank's item sheet over the bottom of the grid (USS),
             // with a close button, hidden while nothing is selected; its contents scroll when taller than it.
-            detail = Ui.Div("card", "item-detail");
+            detail = Banner.Card("item-detail", "log-detail");
             var sheetBar = Ui.Div("bank-sheet-bar");
             sheetBar.Add(Ui.Div("bank-sheet-handle"));
             sheetBar.Add(Ui.CloseBtn(() => Select(null), "Close", "bank-sheet-close"));
@@ -82,6 +84,7 @@ namespace Lemrov.Unity.UI
         void Build(Completion c)
         {
             body.Clear();
+            tiles.Clear();
             var st = game.State;
             var content = game.Content;
 
@@ -91,7 +94,7 @@ namespace Lemrov.Unity.UI
             {
                 var id = it.Id;
                 if (choiceItems.Contains(id) && Completion.Missed(content, st, id)) continue; // the other quest answer was picked: not in the log
-                items.Add(LogUi.Tile(Art.Item(id), it.Name, Completion.HasItem(st, id), () => Select("item:" + id)));
+                items.Add(Keep("item:" + id, LogUi.Tile(Art.Item(id), it.Name, Completion.HasItem(st, id), () => Select("item:" + id))));
             }
             var pets = Section("Pets", c.Pets, "Found while training each skill.");
             foreach (var p in content.PetList)
@@ -99,7 +102,7 @@ namespace Lemrov.Unity.UI
                 var id = p.Id;
                 var pt = LogUi.Tile(Art.Load("Pets", id), p.Name, Completion.HasPet(st, id), () => Select("pet:" + id));
                 if (Completion.HasPet(st, id)) HoverCard.Attach(pt, WikiKind.Pet, id); // no spoilers for unfound ones
-                pets.Add(pt);
+                pets.Add(Keep("pet:" + id, pt));
             }
             var monsters = Section("Monsters", c.Monsters, "Defeat each monster once.");
             foreach (var m in content.MonsterList)
@@ -107,19 +110,22 @@ namespace Lemrov.Unity.UI
                 var id = m.Id;
                 var mt = LogUi.Tile(Art.Monster(id), m.Name, Completion.HasKilled(st, id), () => Select("monster:" + id));
                 if (Completion.HasKilled(st, id)) HoverCard.Attach(mt, WikiKind.Monster, id);
-                monsters.Add(mt);
+                monsters.Add(Keep("monster:" + id, mt));
             }
             BuildDetail();
         }
 
         VisualElement Section(string title, CompletionPart part, string hint)
         {
-            var card = Ui.Div("card", "log-section");
+            // Banner card per section: dim until it's complete, then gold with a COMPLETE tag.
+            bool complete = part.Found == part.Total;
+            var card = complete ? Banner.Card("log-section") : Banner.Card("dim", "log-section");
             var row = Ui.Div("row", "log-section-head");
-            row.Add(Ui.Text(title, "h2"));
-            row.Add(Ui.Text(part.Found + " / " + part.Total + "  ·  " + Format.PercentDone(part.Fraction), part.Found == part.Total ? "gold-text" : "dim"));
+            row.Add(Ui.Text(title, "h2", "log-section-name"));
+            if (complete) row.Add(Banner.Tag("COMPLETE", "small", "log-section-done"));
+            row.Add(Banner.Tag(part.Found + " / " + part.Total + "  ·  " + Format.PercentDone(part.Fraction), "small", "soft"));
             card.Add(row);
-            var b = new Bar("bar-thin", part.Found == part.Total ? "tone-gold" : "tone-good");
+            var b = new Bar("log-bar", complete ? "tone-gold" : "tone-good");
             b.Set(part.Fraction);
             card.Add(b);
             card.Add(Ui.Text(hint, "dim", "small", "log-hint"));
@@ -129,9 +135,17 @@ namespace Lemrov.Unity.UI
             return grid;
         }
 
+        VisualElement Keep(string key, VisualElement tile)
+        {
+            tiles[key] = tile;
+            tile.EnableInClassList("picked", key == selected);
+            return tile;
+        }
+
         void Select(string key)
         {
             selected = key;
+            foreach (var kv in tiles) kv.Value.EnableInClassList("picked", kv.Key == key);
             BuildDetail();
         }
 
