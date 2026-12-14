@@ -80,6 +80,11 @@ pass. Finish the content instead.
       `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
+- [ ] A node behind charted land (`NodeDef.RequiresCharted` + `RequiresChartedTiles`) goes in
+      `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
+- [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
+      on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
+
 ## Skill (gathering or processing)
 - [ ] `ContentDb.Skill(c, id, name, kind, color, verb, phrase, sound)`:
   - `color`: `"#rrggbb"`. Used for badges, bars and card edges.

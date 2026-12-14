@@ -419,7 +419,9 @@ namespace Lemrov
                     bool chest = n.Theft != null && n.Theft.Kind == TheftKind.Chest;
                     if (s.Kind == SkillKind.Processing) need(n.Inputs.Count > 0, n.Id + ": processing node has no inputs");
                     else if (chest) need(n.Inputs.Count == 1 && n.Inputs[0].Count == 1, n.Id + ": a chest takes one lockpick per attempt (one input of 1)");
-                    else need(n.Inputs.Count == 0, n.Id + ": only processing nodes and chests take inputs");
+                    // Cartography's Map table draws maps from parchment: the one gathering skill with recipes.
+                    else if (s.Id != Cartography.SkillId || n.Survey != null)
+                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests and Cartography's Map table take inputs");
                     // Thieving nodes sit under their kind's header (Pickpockets, Chests, Break-ins, Heists).
                     if (n.Theft != null) need(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + ": a theft node's Group is its kind's (TheftDef.Group: " + TheftDef.Group(n.Theft.Kind) + ")");
                     if (n.Forage != null)
@@ -498,6 +500,15 @@ namespace Lemrov
             if (Skill(Cartography.SkillId) != null)
                 for (int i = 0; i < WorldMap.Tiles; i++)
                     need(!WorldMap.Chartable(i) || terrains.Contains(WorldMap.At(i)), "WorldMap terrain '" + WorldMap.At(i) + "' has no survey node");
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.RequiresCharted != '\0')
+                        need(Cartography.NodeFor(this, n.RequiresCharted) != null && n.RequiresChartedTiles > 0
+                            && n.RequiresChartedTiles <= WorldMap.TilesOf(n.RequiresCharted).Count,
+                            n.Id + ": RequiresCharted needs a terrain with a survey node and 1..its tile count tiles");
+                    if (n.Supply != null) need(Item(n.Supply) != null && n.Inputs.Count == 0, n.Id + ": Supply must be an item, on a node with no inputs");
+                }
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                     if (n.RequiresQuest != null)

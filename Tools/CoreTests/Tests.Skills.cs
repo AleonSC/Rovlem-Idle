@@ -360,7 +360,7 @@ static partial class Tests
         var want = new Dictionary<string, string> {
             { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_sea_bass", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
             { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_catfish", "River" }, { "spot_sturgeon", "River" }, { "spot_sturgeon_falls", "River" },
-            { "spot_perch", "Lake" }, { "spot_pike", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
+            { "spot_perch", "Lake" }, { "spot_pike", "Lake" }, { "spot_mirror_deeps", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
         };
         var nodes = content.Skill("fishing").Nodes;
         Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");
@@ -373,7 +373,7 @@ static partial class Tests
         var gems = new HashSet<string>();
         foreach (var g in ContentDb.Gems) gems.Add(g.Rock);
         foreach (var n in content.Skill("mining").Nodes)
-            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : "Core Ores"), n.Id + " is under " + n.Group);
+            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : n.RequiresCharted != '\0' ? "Charted Land" : "Core Ores"), n.Id + " is under " + n.Group);
         Check(content.Skill("mining").Nodes[0].Group == "Core Ores", "Core Ores header comes first");
     }
 
@@ -587,7 +587,7 @@ static partial class Tests
         foreach (var n in content.Skill("inscription").Nodes)
         {
             string outId = n.Outputs[0].ItemId;
-            if (n.Group == "Staves") continue; // staves: StyleWeapons
+            if (n.Group == "Staves" || n.Group == "Parchment") continue; // staves: StyleWeapons; parchment: CartographyLinks
             if (basics.Contains(outId))
                 Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch", n.Id + " takes any bark");
             else

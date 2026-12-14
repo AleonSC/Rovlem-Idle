@@ -76,6 +76,11 @@ namespace Lemrov.Unity.UI
         long spellStamp;
         // Ranged style: a chip per arrow (icon, name, how many); the one being fired is gold. Shown only while a bow is worn.
         readonly VisualElement arrowRow;
+        // Scouting reports (Cartography): an on/off switch and how many the bank holds; shown while you have any.
+        readonly VisualElement reportRow;
+        readonly Button reportOn, reportOff;
+        readonly Label reportCount;
+        long reportStamp = -1;
         readonly List<KeyValuePair<ItemDef, VisualElement>> arrowChips = new List<KeyValuePair<ItemDef, VisualElement>>();
         readonly List<KeyValuePair<ItemDef, Label>> arrowCounts = new List<KeyValuePair<ItemDef, Label>>();
         long arrowStamp;
@@ -259,6 +264,19 @@ namespace Lemrov.Unity.UI
             }
             arrowRow.Add(arrowPick);
             abilityBody.Add(arrowRow);
+            reportRow = Ui.Div("spell-row");
+            reportRow.Add(Ui.Text("Scouting reports (Cartography): each kill uses one to roll its loot again", "dim", "small"));
+            var reportLine = Ui.Div("row");
+            var reportSeg = Banner.Seg();
+            reportOn = Ui.Btn("Use", () => game.SetScoutingReports(true), "seg-btn");
+            reportOff = Ui.Btn("Keep", () => game.SetScoutingReports(false), "seg-btn");
+            reportSeg.Add(reportOn);
+            reportSeg.Add(reportOff);
+            reportLine.Add(reportSeg);
+            reportCount = Ui.Text("", "spell-chip-casts");
+            reportLine.Add(reportCount);
+            reportRow.Add(reportLine);
+            abilityBody.Add(reportRow);
 
             // ---- Equipment: the gear window's body layout (click a slot to change it there), totals, and "Equip best" ----
             var gear = Banner.Card("gear-card", "combat-cell", "dim");
@@ -527,6 +545,20 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>The scouting report switch: shown while the bank holds any; the picked side selected.</summary>
+        void RefreshReports()
+        {
+            var st = game.State;
+            long have = st.Bank.Count(ItemIds.ScoutingReport);
+            long stamp = have * 2 + (st.ScoutingReportsOff ? 1 : 0);
+            if (stamp == reportStamp) return;
+            reportStamp = stamp;
+            Ui.Show(reportRow, have > 0);
+            reportOn.EnableInClassList("selected", !st.ScoutingReportsOff);
+            reportOff.EnableInClassList("selected", st.ScoutingReportsOff);
+            Ui.SetText(reportCount, Format.Compact(have) + " left");
+        }
+
         /// <summary>Stance chips: only the fighting style's row shows; the picked stance gold.</summary>
         /// <summary>A talent icon that matches what the stance trades for.</summary>
         static string StanceIcon(StanceDef d)
@@ -599,6 +631,7 @@ namespace Lemrov.Unity.UI
             RefreshGear(styleLevels);
             RefreshSpells();
             RefreshArrows();
+            RefreshReports();
             string style = CombatStyle.Of(c, st);
             if (new Stamp().Add(style).Add(styleLevels).Add((long)gearVersion).Changed(ref styleStamp))
             {

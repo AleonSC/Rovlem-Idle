@@ -246,6 +246,17 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
   (`Game/UI/Scenes`): a click picks a tile (and aims its node there), a second click surveys it; under the map only the
   picked tile's node card shows (`SkillPanel`); an Auto explore button toggles the setting. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  **Links to other skills** (`ContentDb.CartographyLinks`):
+  - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
+    tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
+    Hills), Royal Oak (Woodcutting 25; 12 Kingswood), Marsh Herb Beds (Foraging 30, mint and sage; 10 Hollow Marsh),
+    Mirror Lake Deeps (Fishing 48; 6 Mirror Lake), Old-Growth Yew (Woodcutting 65; 10 Old-Growth Pines), Starfall Seam
+    (Mining 75; 2 Starfall Crater). The card's lock says how many are charted.
+  - **Map table** (Cartography's recipes, the one gathering skill with inputs): Inscription writes Parchment from any
+    bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
+    (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
+    each when you have one, for a second cargo roll (`NodeDef.Supply`). A kill uses a scouting report for a second drop
+    roll unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm

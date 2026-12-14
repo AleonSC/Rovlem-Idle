@@ -174,6 +174,8 @@ namespace Lemrov.Save
             {
                 { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
             };
+            // Additive: saves without it load with reports on, so no version bump.
+            if (s.ScoutingReportsOff) ((Dictionary<string, object>)d["combat"])["reportsOff"] = true;
             // Additive: saves without it load at full Stature with no tea, so no version bump.
             d["thieving"] = new Dictionary<string, object> { { "tea", s.TeaItemId }, { "stature", s.PlayerStature } };
             // Additive: saves without it load with no stances, so no version bump.
@@ -533,6 +535,7 @@ namespace Lemrov.Save
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
                 s.SpellId = Json.GetString(c, "spell");
+                s.ScoutingReportsOff = Json.GetBool(c, "reportsOff");
                 var stances = Json.GetObject(c, "stances");
                 if (stances != null)
                     foreach (var kv in stances)

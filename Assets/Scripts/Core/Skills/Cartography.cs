@@ -194,6 +194,20 @@ namespace Lemrov
         internal static bool CheckLock(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
         {
             reason = null;
+            if (node.RequiresCharted != '\0')
+            {
+                int have = ChartedCount(s, node.RequiresCharted);
+                if (have < node.RequiresChartedTiles)
+                {
+                    if (explain)
+                    {
+                        var land = NodeFor(c, node.RequiresCharted);
+                        reason = "Chart " + node.RequiresChartedTiles + " tiles of " + (land != null ? land.Name : "its land") + " first ("
+                            + have + "/" + node.RequiresChartedTiles + ")";
+                    }
+                    return false;
+                }
+            }
             var sv = node.Survey;
             if (sv == null) return true;
             if (!CanReach(s, sv))

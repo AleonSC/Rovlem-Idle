@@ -111,6 +111,7 @@ static partial class Tests
         Run("Cartography: raft and ship locks", CartographyLocks);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
+        Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
         Run("Thieving: success chance", TheftChance);
         Run("Thieving: stealth items", StealthItems);
         Run("Thieving: loot rarity", TheftLoot);

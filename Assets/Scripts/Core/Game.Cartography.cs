@@ -63,6 +63,8 @@ namespace Lemrov
 
         /// <summary>Cartography: go on to the next tile after charting one (else the survey stops there).</summary>
         public void SetAutoExplore(bool on) { State.MapAutoExplore = on; }
+        /// <summary>Kills use scouting reports (on, the default) or keep them in the bank.</summary>
+        public void SetScoutingReports(bool on) { State.ScoutingReportsOff = !on; }
 
         /// <summary>Dev tool: chart the whole map.</summary>
         public void DevChartMap()

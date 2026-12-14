@@ -6,6 +6,8 @@ namespace Lemrov
     public static class ItemIds
     {
         public const string Coins = "coins";
+        /// <summary>Cartography's scouting report: a kill uses one for an extra drop roll (CombatAction).</summary>
+        public const string ScoutingReport = "scouting_report";
     }
 
     public enum ItemCategory { Resource, Bar, Food, Equipment, Currency, Misc }

@@ -311,7 +311,7 @@ static partial class Tests
         g.StartCombat("chicken", out why);
         g.Tick(120);
         Check(Completion.HasKilled(g.State, "chicken") && Completion.Of(content, g.State).Monsters.Found == 1, "chicken logged");
-        Check(Completion.Sources(content, "ore_copper").Count == 3, "copper: mining + armoured dummy + goblin");
+        Check(Completion.Sources(content, "ore_copper").Count == 4, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin");
     }
 
     static void PetsDrop()
