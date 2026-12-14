@@ -389,7 +389,10 @@ static partial class Tests
             Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
         }
         Check(bars == 7, "one smelt per metal (five tool metals, silver and gold)");
-        foreach (var n in c.Skill("woodcutting").Nodes) Check(n.Group == null, "woodcutting has no groups");
+        // Every skill files every node under a header; bark trees sit apart from log trees.
+        foreach (var s in c.SkillList) foreach (var n in s.Nodes) Check(!string.IsNullOrEmpty(n.Group), n.Id + " has a header (Group)");
+        Check(c.Skill("woodcutting").Node("tree_birch").Group == "Bark" && c.Skill("woodcutting").Node("tree_oak").Group == "Logs", "woodcutting: Logs and Bark");
+        Check(c.Skill("cooking").Node("brew_nettle_tea").Group == "Teas" && c.Skill("cooking").Node("cook_baked_potato").Group == "Meals", "cooking: Fish, Meals, Teas");
     }
 
     static void SmithingChain()
