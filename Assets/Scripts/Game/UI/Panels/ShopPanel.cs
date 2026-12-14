@@ -11,8 +11,8 @@ namespace Lemrov.Unity.UI
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
-    /// update when the bank changes. What can be bought now is "new": a count on the Upgrades tab and each skill chip, a NEW tag on the tile.
-    /// Sell rows not looked at yet are new too (count on the Sell tab, NEW on the row) until pointed at or the tab is left.
+    /// update when the bank changes. What can be bought now is "new": an "N NEW" tag on the Upgrades tab, a red ◆ on its skill chip, a NEW tag on the tile.
+    /// Sell rows not looked at yet are new too ("N NEW" on the Sell tab, NEW on the row) until pointed at or the tab is left.
     /// </summary>
     public sealed partial class ShopPanel : Panel
     {
@@ -29,11 +29,13 @@ namespace Lemrov.Unity.UI
         readonly Label sellSummary, sellTabValue;
         /// <summary>"New" = can be bought now (the same count as the sidebar's "N new"): on the Upgrades tab, each skill chip and each tile.</summary>
         readonly Label upgradesNew, sellNew;
-        readonly Dictionary<string, Label> chipNew = new Dictionary<string, Label>();
+        /// <summary>A small red ◆ on each skill chip while that skill has something new.</summary>
+        readonly Dictionary<string, VisualElement> chipNew = new Dictionary<string, VisualElement>();
         readonly ShopNews news;
         /// <summary>Recounts the NEW pips and re-marks the tiles a few times a second; reset to do it next frame.</summary>
         Throttle newCheck;
         readonly Button sellAllBtn;
+        readonly Label sellAllLabel;
         float confirmUntil = -1;
         readonly KeyedRows<SellRow> sellRows;
         enum SellSort { Found, Name, Total, Price, Count, Category }
@@ -58,11 +60,12 @@ namespace Lemrov.Unity.UI
         sealed class BuyButton
         {
             public Button Button;
+            /// <summary>The small ribbon around the button: takes the hint (a disabled button gets no pointer events).</summary>
             public VisualElement Wrap;
             public UpgradeDef Upgrade;
         }
 
-        /// <summary>"12 / 25 Iron Bars" on an upgrade card, updated in place as the bank fills.</summary>
+        /// <summary>"12 / 25 Iron Bars" on an upgrade card: the count (green or red) updated in place as the bank fills.</summary>
         sealed class MatLabel
         {
             public Label Label;
@@ -105,16 +108,20 @@ namespace Lemrov.Unity.UI
             foreach (var s in game.Content.SkillList)
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
-            var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
-            CoinSlot = Ui.Div("shop-coin-slot"); // GameScreen puts a coin counter here, top right
+            // Banner header: the shop's icon in a square gold frame, the title and a dim line, the coins in a banner card.
+            var frame = Ui.Div("shop-head-frame");
+            frame.Add(Art.Sprite(Art.Skill("shop"), 0, "Shop", "shop-head-icon"));
+            var header = Ui.Header(frame, "Shop", "Sell your goods, then spend the coins on faster skills.");
+            header.AddToClassList("shop-header");
+            CoinSlot = Banner.Card("shop-coin-slot"); // GameScreen puts a coin counter here, top right
             header.Add(CoinSlot);
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
             upgradesTab = BigTab(Art.Skill("shop"), "Upgrades", null, () => SetTab(false), out unused);
-            upgradesNew = Ui.Pip(upgradesTab, "shop-new-count");
+            upgradesNew = TabTag(upgradesTab);
             sellTab = BigTab(Art.Item(ItemIds.Coins), "Sell items", "", () => SetTab(true), out sellTabValue);
-            sellNew = Ui.Pip(sellTab, "shop-new-count");
+            sellNew = TabTag(sellTab);
             tabs.Add(upgradesTab);
             tabs.Add(sellTab);
             Ui.MarkEnds(tabs);
@@ -129,11 +136,15 @@ namespace Lemrov.Unity.UI
             foreach (var id in shopSkills)
             {
                 var sid = id;
-                var chip = Ui.Div("chip");
-                chip.Add(Art.Sprite(Art.Skill(sid), Art.Px1, game.Content.Skill(sid).Name, "chip-icon"));
+                var chip = Ui.Div("chip", "shop-skill-chip");
+                chip.Add(Art.Sprite(Art.Skill(sid), 0, game.Content.Skill(sid).Name, "shop-chip-icon"));
                 chip.Add(Ui.Text(game.Content.Skill(sid).Name, "chip-label"));
                 chip.userData = sid;
-                chipNew[sid] = Ui.Pip(chip, "shop-new-count");
+                var dot = Ui.Div("shop-chip-new"); // red ◆: something new for this skill
+                dot.pickingMode = PickingMode.Ignore;
+                Ui.Show(dot, false);
+                chip.Add(dot);
+                chipNew[sid] = dot;
                 Ui.OnClick(chip, e => SelectSkill(sid));
                 skillChips.Add(chip);
             }
@@ -150,19 +161,23 @@ namespace Lemrov.Unity.UI
 
             // ---- Sell ----
             sellView = Ui.Div("shop-view");
-            var sellBar = Ui.Div("sell-bar");
-            sellSummary = Ui.Text("", "dim", "small", "sell-summary");
+            var sellBar = Banner.Card("sell-bar", "dim");
+            sellSummary = Ui.Text("", "sell-summary");
             sellBar.Add(sellSummary);
-            sellAllBtn = Ui.Btn("Sell all unlocked", SellAllClicked, "btn-danger", "sell-all");
+            // Red (it sells), with a small red ◆ before the label.
+            sellAllBtn = Ui.Btn("", SellAllClicked, "btn-danger", "sell-all");
+            sellAllBtn.Add(Ui.Div("sell-all-diamond"));
+            sellAllLabel = Ui.Text("Sell all unlocked", "sell-all-label");
+            sellAllBtn.Add(sellAllLabel);
             HoverCard.Hint(sellAllBtn, "Sells every unlocked item. Locked items and your combat food are kept.");
             sellBar.Add(sellAllBtn);
             sellView.Add(sellBar);
             sellSortRow = Ui.Div("chip-row", "bank-sort", "sell-sort");
-            sellSortRow.Add(Ui.Text("Sort", "dim", "small", "bank-sort-label"));
+            sellSortRow.Add(Ui.Text("Sort", "dim", "bank-sort-label", "sell-sort-label"));
             foreach (SellSort ss in Enum.GetValues(typeof(SellSort)))
             {
                 var mode = ss;
-                var chip = Ui.Btn(ss.ToString(), () => { sellSort = mode; MarkSellSort(); sellDirty = true; }, "chip");
+                var chip = Ui.Btn(ss.ToString(), () => { sellSort = mode; MarkSellSort(); sellDirty = true; }, "chip", "sell-sort-chip");
                 chip.userData = mode;
                 sellSortRow.Add(chip);
             }
@@ -194,11 +209,13 @@ namespace Lemrov.Unity.UI
             upgradeStamp = 0;
         }
 
-        /// <summary>A large tab: icon, a bold label and a dim second line (returned so it can change; null = no line).</summary>
+        /// <summary>A large tab, a wide square box: icon, a bold label and a dim second line (returned so it can change;
+        /// null = no line), then a NEW tag at the right (<see cref="TabTag"/>). The selected one is a banner card.</summary>
         static Button BigTab(Texture2D icon, string label, string sub, Action onClick, out Label subLabel)
         {
             var b = Ui.Btn("", onClick, "tab", "shop-tab");
-            b.Add(Art.Sprite(icon, Art.Px1, label, "shop-tab-icon"));
+            Banner.Card(b); // the inner line shows only while selected (USS)
+            b.Add(Art.Sprite(icon, 0, label, "shop-tab-icon"));
             var col = Ui.Div("shop-tab-col");
             col.Add(Ui.Text(label, "shop-tab-label"));
             subLabel = Ui.Text(sub ?? "", "shop-tab-sub");
@@ -207,20 +224,29 @@ namespace Lemrov.Unity.UI
             return b;
         }
 
+        /// <summary>"3 NEW" gold tag at a big tab's right end: hidden while 0 (<see cref="Ui.SetPip"/>).</summary>
+        static Label TabTag(Button tab)
+        {
+            var l = Ui.Pip(tab, "shop-tab-new");
+            l.AddToClassList("gold-tag");
+            l.AddToClassList("small");
+            return l;
+        }
+
         /// <summary>The NEW counts (per skill from <see cref="ShopNews"/>, and items not seen on the Sell tab) and
         /// the shown tiles' marks. A few times a second, not every frame.</summary>
         void RefreshNew()
         {
             if (!newCheck.Due(0.25f)) return;
-            foreach (var sid in shopSkills) Ui.SetPip(chipNew[sid], news.For(sid));
-            Ui.SetPip(upgradesNew, news.Total, " new");
-            Ui.SetPip(sellNew, game.NewToSellCount(), " new");
+            foreach (var sid in shopSkills) Ui.Show(chipNew[sid], news.For(sid) > 0);
+            Ui.SetPip(upgradesNew, news.Total, " NEW");
+            Ui.SetPip(sellNew, game.NewToSellCount(), " NEW");
             MarkTiles();
             foreach (var sec in sections)
             {
                 int n = 0;
                 foreach (var t in sec.Tiles) if (t.Root.ClassListContains("new")) n++;
-                Ui.SetPip(sec.New, n, " new");
+                Ui.SetPip(sec.New, n, " NEW");
             }
         }
 
@@ -320,7 +346,7 @@ namespace Lemrov.Unity.UI
             foreach (var m in matLabels)
             {
                 long own = st.Bank.Count(m.ItemId);
-                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need) + " " + Format.Plural(game.Content.ItemName(m.ItemId), m.Need));
+                Ui.SetText(m.Label, Format.Compact(Math.Min(own, m.Need)) + " / " + Format.Whole(m.Need));
                 m.Label.EnableInClassList("good-text", own >= m.Need);
                 m.Label.EnableInClassList("danger-text", own < m.Need);
             }
@@ -331,6 +357,7 @@ namespace Lemrov.Unity.UI
                 b.Button.SetEnabled(can);
                 b.Button.EnableInClassList("btn-primary", can);
                 b.Button.EnableInClassList("btn-secondary", !can);
+                b.Wrap.EnableInClassList("off", !can); // grey tails while it can't be bought
                 HoverCard.Hint(b.Wrap, can ? null : game.CanBuy(b.Upgrade.Id)); // on the wrapper: a disabled button gets no pointer events
             }
         }
@@ -346,13 +373,21 @@ namespace Lemrov.Unity.UI
             var skill = game.Content.Skill(skillId);
             var b = game.Boosts(skillId);
 
-            var summary = Ui.Div("card", "boost-summary");
-            summary.Add(Art.Badge(Art.Skill(skillId), skill.Name, Theme.Skill(skillId)));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(skill.Name + " speed  ×" + b.SpeedMultiplier.ToString("0.##"), "h2"));
+            // Speed summary: a dim banner strip with the skill's framed badge, "Mining speed ×2.31" (number in gold)
+            // and the breakdown.
+            var summary = Banner.Card("boost-summary", "dim");
+            var badge = Ui.Div("shop-speed-frame");
+            badge.style.borderTopColor = badge.style.borderRightColor = badge.style.borderBottomColor = badge.style.borderLeftColor = Theme.Skill(skillId); // content colour
+            badge.Add(Art.Sprite(Art.Skill(skillId), 0, skill.Name, "shop-speed-icon"));
+            summary.Add(badge);
+            var col = Ui.Div("shop-speed-col");
+            var line = Ui.Div("row", "shop-speed-line");
+            line.Add(Ui.Text(skill.Name + " speed", "shop-speed-title"));
+            line.Add(Ui.Text("×" + b.SpeedMultiplier.ToString("0.##"), "shop-speed-value"));
+            col.Add(line);
             col.Add(Ui.Text(skill.Kind == SkillKind.Combat
                 ? "Training " + b.EfficiencyLevels + " (+" + Format.Percent(b.EfficiencyBonus) + ")  ·  a swing every " + Format.Seconds(CombatFormulas.AttackSeconds(game.Content, game.State, skillId))
-                : BoostBreakdown(b), "dim", "small"));
+                : BoostBreakdown(b), "shop-speed-sub"));
             summary.Add(col);
             upgradeBody.Add(summary);
 
@@ -384,14 +419,12 @@ namespace Lemrov.Unity.UI
             foreach (var g in groups) Ui.Show(g.Key, g.Value.childCount > 0);
         }
 
-        /// <summary>Starts a group: a heading, then the sections built after it until the next group.</summary>
+        /// <summary>Starts a group: a section title (gold caps, dim note, fading rule), then the sections built after it
+        /// until the next group.</summary>
         void Group(string title, string hint)
         {
             var g = Ui.Div("shop-group");
-            var head = Ui.Div("row", "shop-group-head");
-            head.Add(Ui.Text(title, "shop-group-title"));
-            head.Add(Ui.Text(hint, "dim", "small", "shop-group-hint"));
-            g.Add(head);
+            g.Add(Banner.Section(title, hint, "shop-group-head"));
             groupBody = Ui.Div("shop-group-body");
             g.Add(groupBody);
             upgradeBody.Add(g);
@@ -434,22 +467,21 @@ namespace Lemrov.Unity.UI
         Section MakeSection(string key, Texture2D icon, string title, string hint, bool defaultOpen)
         {
             var sec = new Section();
-            sec.Root = Ui.Div("card", "shop-section");
+            // A dim banner card: well icon, title, NEW tag, dim hint, gold progress at the right, chevron.
+            sec.Root = Banner.Card("shop-section", "dim");
             var head = Ui.Div("shop-section-head");
-            head.Add(Art.Sprite(icon, Art.Px1, title, "shop-section-icon"));
-            var col = Ui.Div("shop-section-col");
-            var line = Ui.Div("row", "shop-section-line");
+            var well = Ui.Div("shop-well", "shop-section-well");
+            well.Add(Art.Sprite(icon, 0, title, "shop-section-icon"));
+            head.Add(well);
             sec.Title = Ui.Text(title, "shop-section-title");
-            line.Add(sec.Title);
-            sec.New = Ui.Text("", "shop-section-new");
+            head.Add(sec.Title);
+            sec.New = Banner.Tag("", "small", "shop-section-new");
             Ui.Show(sec.New, false);
-            line.Add(sec.New);
-            col.Add(line);
-            if (!string.IsNullOrEmpty(hint)) col.Add(Ui.Text(hint, "dim", "small", "shop-section-hint"));
-            head.Add(col);
+            head.Add(sec.New);
+            if (!string.IsNullOrEmpty(hint)) head.Add(Ui.Text(hint, "shop-section-hint"));
             sec.Progress = Ui.Text("", "shop-section-progress");
             head.Add(sec.Progress);
-            head.Add(Ui.Text("▸", "loot-caret", "shop-section-caret"));
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, "", "shop-section-caret"));
             sec.Root.Add(head);
             sec.Body = Ui.Div("shop-section-body");
             sec.Root.Add(sec.Body);
@@ -468,46 +500,46 @@ namespace Lemrov.Unity.UI
             string lockedWhy = maxed ? null : game.UpgradeLockReason(u.Id);
             bool locked = lockedWhy != null;
 
+            // A square box: well art (red LV tag while too low), name, dim effect, materials, then a small Buy ribbon
+            // (or an OWNED / MAXED tag, or the dim lock reason). NEW tag on the top-right corner.
             var root = Ui.Div("shop-tile");
             root.EnableInClassList("owned", maxed);
             root.EnableInClassList("locked", locked);
-            var art = Ui.Div("shop-tile-art");
-            var icon = Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "shop-tile-icon");
-            if (locked) icon.AddToClassList("locked-sprite");
+            var art = Ui.Div("shop-well", "shop-tile-art");
+            var icon = Art.Sprite(Art.Upgrade(u), 0, u.Name, "shop-tile-icon");
             art.Add(HoverCard.Attach(icon, WikiKind.Upgrade, u.Id));
             if (!maxed && u.LevelRequired > 1 && st.Level(u.SkillId) < u.LevelRequired) art.Add(Ui.LevelBadge(u.LevelRequired));
             root.Add(art);
             root.Add(HoverCard.Attach(Ui.Text(u.Name, "shop-tile-name"), WikiKind.Upgrade, u.Id));
             if (u.MaxLevel > 1) root.Add(Ui.Text("Level " + lvl + " / " + u.MaxLevel, "shop-tile-level"));
             root.Add(Ui.Text(u.Description, "shop-tile-desc"));
-            var spacer = Ui.Div("shop-tile-spacer");
-            root.Add(spacer);
             if (!maxed && u.Materials.Count > 0)
             {
-                // Bars it's forged from: icon, "12 / 25 Iron Bars" (red while short).
+                // Bars it's forged from: icon, "12 / 25" (green when there's enough, red while short), "Iron Bars".
                 var mats = Ui.Div("upgrade-mats", "shop-tile-mats");
                 foreach (var m in u.Materials)
                 {
-                    var chip = Ui.Div("row", "upgrade-mat");
-                    chip.Add(ItemIcon.Make(game.Content.Item(m.ItemId), m.ItemId, "upgrade-mat-icon"));
-                    var label = Ui.Text("", "small", "shop-tile-mat"); // text and colour set by RefreshUpgrades
+                    var chip = Ui.Div("row", "upgrade-mat", "shop-tile-mat-row");
+                    chip.Add(HoverCard.Attach(Art.Sprite(Art.Item(m.ItemId), 0, game.Content.ItemName(m.ItemId), "shop-mat-icon"), WikiKind.Item, m.ItemId));
+                    var label = Ui.Text("", "shop-tile-mat"); // count and colour set by RefreshUpgrades
                     matLabels.Add(new MatLabel { Label = label, ItemId = m.ItemId, Need = m.Count });
                     chip.Add(label);
+                    chip.Add(Ui.Text(Format.Plural(game.Content.ItemName(m.ItemId), m.Count), "shop-tile-mat-name"));
                     mats.Add(chip);
                 }
                 root.Add(mats);
             }
-            if (maxed) root.Add(Ui.Text(u.MaxLevel == 1 ? "Owned" : "Maxed", "shop-tile-status"));
+            root.Add(Ui.Div("shop-tile-spacer"));
+            if (maxed) root.Add(Banner.Tag(u.MaxLevel == 1 ? "OWNED" : "MAXED", "small", "shop-tile-status"));
             else if (locked) root.Add(Ui.Text(lockedWhy, "shop-tile-lock"));
             else
             {
-                var buy = Ui.Btn("Buy  " + Format.Compact(u.CostAt(lvl)) + "g", () => Buy(u), "shop-tile-buy");
-                var wrap = Ui.Div("buy-wrap", "shop-tile-buy-wrap");
-                wrap.Add(buy);
-                buyButtons.Add(new BuyButton { Button = buy, Wrap = wrap, Upgrade = u });
-                root.Add(wrap);
+                var buy = Ui.Btn("BUY " + Format.Compact(u.CostAt(lvl)) + "g", () => Buy(u));
+                var ribbon = Banner.Ribbon(buy, "small", "shop-tile-buy-wrap");
+                buyButtons.Add(new BuyButton { Button = buy, Wrap = ribbon, Upgrade = u });
+                root.Add(ribbon);
             }
-            var isNew = Ui.Text("NEW", "shop-tile-new"); // shown by USS while the tile is .new
+            var isNew = Banner.Tag("NEW", "small", "shop-tile-new"); // shown by USS while the tile is .new
             isNew.pickingMode = PickingMode.Ignore;
             root.Add(isNew);
             tiles.Add(new Tile { Root = root, Upgrade = u });

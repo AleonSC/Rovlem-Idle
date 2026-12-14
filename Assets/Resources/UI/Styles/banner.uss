@@ -90,3 +90,16 @@
     background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep); display: none;
 }
 .picked > .banner-diamond, .equipped > .banner-diamond { display: flex; }
+
+/* Dim card: the same card with a --gold-dark edge, for secondary strips and foldable section cards
+   (Banner.Card plus "dim"). */
+.banner-card.dim { border-color: var(--gold-dark); }
+
+/* Small ribbon: a tile's or row's own main action (Buy on a shop tile); add "small" to Banner.Ribbon. .off: it can't
+   be done yet (the button is btn-secondary and disabled; the tails go grey). */
+.ribbon.small { width: 150px; height: 34px; }
+.ribbon.small > .ribbon-tail { top: 6px; width: 22px; height: 28px; }
+.ribbon.small > .ribbon-tail.left { left: -5px; }
+.ribbon.small > .ribbon-tail.right { right: -5px; }
+.ribbon.small > .btn { left: 9px; right: 9px; bottom: 6px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
+.ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
