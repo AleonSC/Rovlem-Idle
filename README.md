@@ -497,10 +497,12 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
   - Boxes inside a card (stats, rows, tiles, wells): square corners, `--border` edges on `--panel-2`; important ones
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
-    `Banner.Card("dim", ...)`: the same card with a `--gold-dark` edge, for the many cards of a list, secondary strips
-    and foldable section cards. `Banner.Seg`: a square `.seg` toggle (Statistics graphs).
-    `gold-tag small` (and `off`) for counts on tabs and states on tiles. `Banner.Ribbon(btn, "small")`: a tile's own
-    Buy; `off` greys the tails while it can't be done. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
+    `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
+    list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
+    `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆".
+    `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
+    gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
+    greys the tails while it can't be done. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
   - `dim` on a `Banner.Card` (a `--gold-dark` edge: a screen's secondary cards) or a tag (gold text, dark edge);
     `banner-well`: a deep square box with a `--gold-dark` edge holding a sprite (food, a monster, a route stop).

@@ -25,12 +25,24 @@ namespace Lemrov.Unity.UI
         public static VisualElement Card(params string[] classes) { return Card(Ui.Div(classes)); }
 
         /// <summary>A quieter banner card: the same, with a --gold-dark edge (".banner-card.muted"). Secondary boxes
-        /// beside the main ones (the sidebar's Gains tray).</summary>
+        /// and strips (the Gains tray, the foreman bar, node-group headers).</summary>
         public static VisualElement DimCard(VisualElement card)
         {
             Card(card);
             card.AddToClassList("muted");
             return card;
+        }
+
+        public static VisualElement DimCard(params string[] classes) { return DimCard(Ui.Div(classes)); }
+
+        /// <summary>An inline gold ◆ (the font has no ◆ glyph): either side of a tag's text ("◆ JOURNEYMAN ◆"), before
+        /// a status ("◆ WORKING").</summary>
+        public static VisualElement Gem(params string[] classes)
+        {
+            var g = Ui.Div(classes);
+            g.AddToClassList("banner-gem");
+            g.pickingMode = PickingMode.Ignore;
+            return g;
         }
 
         /// <summary>"LV 217" style tag.</summary>

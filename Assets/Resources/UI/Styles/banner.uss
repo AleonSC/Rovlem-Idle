@@ -125,3 +125,6 @@
 .ribbon.small > .ribbon-tail.right { right: -5px; }
 .ribbon.small > .btn { left: 9px; right: 9px; bottom: 6px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
 .ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
+.gold-tag.soft { border-color: var(--gold-dark); color: var(--gold); }
+/* Gem (Banner.Gem): an inline gold ◆, as the font has none. */
+.banner-gem { width: 6px; height: 6px; margin: 0 6px; flex-shrink: 0; rotate: 45deg; background-color: var(--gold); }
