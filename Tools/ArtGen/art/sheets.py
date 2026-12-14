@@ -301,6 +301,16 @@ def ui_assets():
         cross.putpixel((k, k), (255, 255, 255, 255))
         cross.putpixel((6 - k, k), (255, 255, 255, 255))
     cross.save(os.path.join(d, "icon_close.png"))
+    # 5x5 "−" and "+" (steppers: the action queue's time and early stop), shown at 2x. White: USS tints them.
+    # The default font has no − glyph, and art keeps them the same weight as the other icon buttons.
+    minus = Image.new("RGBA", (5, 5))
+    for k in range(5):
+        minus.putpixel((k, 2), (255, 255, 255, 255))
+    minus.save(os.path.join(d, "icon_minus.png"))
+    plus = minus.copy()
+    for k in range(5):
+        plus.putpixel((2, k), (255, 255, 255, 255))
+    plus.save(os.path.join(d, "icon_plus.png"))
     # 11x9 open book: opens a skill's About popup (portrait skill header), shown at 2x. Gold cover, cream pages, brown lines.
     book = Image.new("RGBA", (11, 9))
     rows = [".PPPP.PPPP.", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP",

@@ -7,8 +7,9 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The gear slots laid out like a body (head, cape/amulet/ammo, weapon/body/shield, pocket/legs/pocket,
-    /// gloves/boots/ring) with connector lines; gold edge when the bank has better. Used by the Gear window and the
-    /// Combat panel's Equipment card.
+    /// gloves/boots/ring) as square wells joined by gold-dark lines: a gold-dark edge when filled, a faint mark when empty,
+    /// a green ◆ top-right when the bank has better, and a gold edge with a halo on the picked one. Used by the Gear
+    /// window and the Combat panel's Equipment card.
     /// </summary>
     public sealed class GearDoll
     {
@@ -97,10 +98,18 @@ namespace Lemrov.Unity.UI
                 tab.EnableInClassList("upgrade", up);
                 tab.EnableInClassList("empty", worn == null);
                 var stack = Totems.Stack(st, sl);
+                // The picked slot's gold halo (Art/Ui/glow_ring, shown by USS while .selected), behind everything.
+                var glow = Ui.Div("loadout-slot-glow");
+                glow.pickingMode = PickingMode.Ignore;
+                tab.Add(glow);
                 if (worn != null) tab.Add(ItemIcon.Plain(worn, worn.Id, "icon-large"));
                 else tab.Add(Ui.Div("gear-slot-empty"));
                 if (stack != null && worn != null) tab.Add(Ui.Text("×" + Format.Compact(stack.Count), "small", "loadout-slot-count"));
                 tab.Add(Ui.Text(Gear.SlotName(sl), "small", "loadout-slot-name"));
+                // "The bank has better": a small green ◆ top-right (shown by USS while .upgrade).
+                var upMark = Ui.Div("loadout-slot-up");
+                upMark.pickingMode = PickingMode.Ignore;
+                tab.Add(upMark);
                 string stats = worn == null ? null : worn.Outfit != null ? "\n" + Outfits.Describe(c, worn.Outfit) : worn.Glove != null ? "\n" + Gloves.Describe(worn.Glove) : worn.Jewel != null ? "\n" + Jewellery.Describe(c, worn.Jewel) : worn.Equip != null ? "\n" + Gear.Describe(c, worn.Equip) : null;
                 HoverCard.Hint(tab, (worn != null ? (stack != null ? Format.Whole(stack.Count) + " × " : "") + worn.Name : Gear.SlotName(sl) + ": empty")
                     + (stats ?? "")

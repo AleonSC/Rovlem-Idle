@@ -68,7 +68,8 @@
 .sidebar-expand { display: none; }
 .sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin: 10px 4px 6px 0; flex-shrink: 0; }
 .sidebar.collapsed .nav-carousel > .carousel-track { padding: 0 2px 0 4px; }
-.sidebar.collapsed .nav-group-head, .sidebar.collapsed .nav-col { display: none; }
+.sidebar.collapsed .nav-group-head, .sidebar.collapsed .nav-col,
+.sidebar.collapsed .nav-lv-rule, .sidebar.collapsed .nav-lv { display: none; }
 .sidebar.collapsed .nav-group-body { display: flex; }
 .sidebar.collapsed .nav-group { margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-color: var(--border); }
 .sidebar.collapsed .nav-item { height: 34px; padding: 0; justify-content: center; }
@@ -170,10 +171,12 @@
 .nav-label { font-size: 13px; padding: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex-shrink: 1; }
 .nav-level { font-size: 12px; color: var(--text-dim); -unity-font-style: bold; }
 .nav-item .nav-level { font-size: 10px; -unity-font-style: normal; padding: 0; flex-shrink: 0; }
-/* Skill level: small dim "LV", then a bold gold number. No box. */
-.nav-lv { flex-direction: row; align-items: flex-end; flex-shrink: 0; margin-left: 4px; }
-.nav-lv-caps { font-size: 9px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); padding: 0 0 2px 0; margin: 0 3px 0 0; }
-.nav-item .nav-lv .nav-lv-num { font-size: 14px; -unity-font-style: bold; color: var(--gold); padding: 0; margin: 0; }
+/* Skill level: past a thin gold rule, a fixed-width column of a small dim "LV" over a bold gold number (no box), so
+   names and bars line up whatever the level. */
+.nav-lv-rule { width: 1px; align-self: stretch; margin: 7px 6px 7px 8px; flex-shrink: 0; background-color: var(--gold-dark); }
+.nav-lv { width: 24px; flex-shrink: 0; align-items: center; justify-content: center; }
+.nav-lv-caps { font-size: 9px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); padding: 0; margin: 0 0 -3px 0; }
+.nav-item .nav-lv .nav-lv-num { font-size: 14px; -unity-font-style: bold; color: var(--gold); padding: 0; margin: 0; -unity-text-align: middle-center; }
 .nav-item.selected .nav-lv .nav-lv-num, .nav-item.maxed .nav-lv .nav-lv-num { color: var(--gold-bright); }
 /* Icon tile: square, --panel-2; a skill's takes its colour on the edge (NavItem.Paint). */
 .nav-icon-tile {
