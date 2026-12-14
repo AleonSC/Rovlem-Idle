@@ -69,6 +69,12 @@ namespace Lemrov
             Item(c, "mackerel", "Mackerel", ItemCategory.Food, 18).Heal = 720;
             Item(c, "raw_salmon", "Raw Salmon", ItemCategory.Resource, 12);
             Item(c, "salmon", "Salmon", ItemCategory.Food, 25).Heal = 1000;
+            Item(c, "raw_pike", "Raw Pike", ItemCategory.Resource, 15);
+            Item(c, "pike", "Pike", ItemCategory.Food, 31).Heal = 1150;
+            Item(c, "raw_sea_bass", "Raw Sea Bass", ItemCategory.Resource, 18);
+            Item(c, "sea_bass", "Sea Bass", ItemCategory.Food, 37).Heal = 1300;
+            Item(c, "raw_catfish", "Raw Catfish", ItemCategory.Resource, 21);
+            Item(c, "catfish", "Catfish", ItemCategory.Food, 43).Heal = 1450;
             Item(c, "raw_glimmerfin", "Raw Glimmerfin", ItemCategory.Resource, 25);
             Item(c, "glimmerfin", "Glimmerfin", ItemCategory.Food, 50).Heal = 1600;
             Item(c, "raw_sturgeon", "Raw Sturgeon", ItemCategory.Resource, 35);

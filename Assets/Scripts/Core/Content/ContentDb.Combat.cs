@@ -179,6 +179,8 @@ namespace Lemrov
             titan.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.008));
             titan.Drops.Add(new Drop("titan_heart", 1, 1, 0.004));
 
+            CombatSupplies(c);
+
             // ---- Areas: further from town as you go. Each opens after kills of the last foe of the one before. ----
             Area(c, "training_yard", "Training Yard", 0, null, 0, "Straw, wood and a dented breastplate. Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
             Area(c, "town_outskirts", "Town Outskirts", 1, "armoured_dummy", 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
@@ -191,6 +193,46 @@ namespace Lemrov
             Area(c, "frostreach", "Frostreach", 40, "wraith", 25, "Snowfields where the footprints are too big.", "frost_giant");
             Area(c, "drakes_spire", "Drake's Spire", 55, "frost_giant", 25, "The mountain at the edge of every map.", "elder_drake");
             Area(c, "astral_rift", "Astral Rift", 75, "elder_drake", 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
+        }
+
+        /// <summary>
+        /// Ranged and Magic supplies from every fight, so the two ammo styles aren't fed only by Fletching and
+        /// Inscription. Each monster drops arrows a Ranger of its level can fire plus a log or feathers to fletch more,
+        /// and glyphs for the spells of its level plus bark, silverbark or cloth to make more glyphs and robes.
+        /// Small stacks: a top-up, not a replacement for the skills.
+        /// </summary>
+        static void CombatSupplies(GameContent c)
+        {
+            var table = new[] {
+                new { M = "chicken", R = new[] { new Drop("arrow_wooden", 3, 8, 0.20) }, G = new[] { new Drop("glyph_air", 2, 6, 0.25) } },
+                new { M = "goblin", R = new[] { new Drop("arrow_bronze", 3, 8, 0.15) },
+                      G = new[] { new Drop("glyph_air", 3, 8, 0.25), new Drop("glyph_water", 2, 5, 0.15) } },
+                new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 2, 4, 0.20) },
+                      G = new[] { new Drop("glyph_earth", 2, 6, 0.20), new Drop("cotton", 2, 5, 0.15) } },
+                new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), new Drop("feather", 5, 15, 0.30) },
+                      G = new[] { new Drop("glyph_fire", 3, 8, 0.20), new Drop("bark_birch", 1, 3, 0.20) } },
+                new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
+                      G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },
+                new { M = "wyvern", R = new[] { new Drop("arrow_duskite", 5, 12, 0.15), new Drop("log_maple", 3, 6, 0.20) },
+                      G = new[] { new Drop("glyph_storm", 2, 6, 0.15), new Drop("cloth", 1, 3, 0.10) } },
+                new { M = "stone_golem", R = new[] { new Drop("arrow_duskite", 6, 14, 0.15) },
+                      G = new[] { new Drop("glyph_magma", 2, 5, 0.12), new Drop("bark_silver", 1, 3, 0.15) } },
+                new { M = "wraith", R = new[] { new Drop("arrow_starsteel", 5, 12, 0.15), new Drop("log_yew", 2, 5, 0.20) },
+                      G = new[] { new Drop("glyph_steam", 3, 6, 0.15), new Drop("cloth", 2, 4, 0.12) } },
+                new { M = "frost_giant", R = new[] { new Drop("arrow_ironwood", 5, 12, 0.15), new Drop("log_ironwood", 2, 5, 0.15), new Drop("feather", 10, 25, 0.40) },
+                      G = new[] { new Drop("glyph_void", 2, 5, 0.12), new Drop("bark_silver", 2, 4, 0.15) } },
+                new { M = "elder_drake", R = new[] { new Drop("arrow_elderwood", 5, 12, 0.15), new Drop("log_elderwood", 2, 4, 0.15) },
+                      G = new[] { new Drop("glyph_soul", 2, 4, 0.10), new Drop("glyph_void", 3, 6, 0.12) } },
+                new { M = "rift_stalker", R = new[] { new Drop("arrow_elderwood", 8, 16, 0.20), new Drop("log_elderwood", 3, 6, 0.20) },
+                      G = new[] { new Drop("glyph_soul", 3, 6, 0.15), new Drop("cloth", 2, 5, 0.12) } },
+                new { M = "astral_titan", R = new[] { new Drop("arrow_elderwood", 10, 20, 0.20) },
+                      G = new[] { new Drop("glyph_soul", 4, 8, 0.18), new Drop("glyph_magma", 4, 8, 0.15), new Drop("bark_silver", 3, 6, 0.20) } } };
+            foreach (var t in table)
+            {
+                var m = c.Monster(t.M);
+                m.Drops.AddRange(t.R);
+                m.Drops.AddRange(t.G);
+            }
         }
 
         /// <summary>

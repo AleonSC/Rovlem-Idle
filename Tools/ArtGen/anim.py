@@ -302,6 +302,9 @@ SPOTS = {
     "spot_trout": ("#3a4a3a", None, None),
     "spot_mackerel": ("#2a4a6a", "school", None),
     "spot_salmon": ("#6a7078", "bubbles", "#e8f4fa"),
+    "spot_pike": ("#3a4a2a", "bubbles", "#d8f0c8"),
+    "spot_sea_bass": ("#4a5866", "foam", "#eaf4fa"),
+    "spot_catfish": ("#3a3026", "big", None),
     "spot_glimmerfin": ("#4fb0c8", "glints", "#fff6c0"),
     "spot_sturgeon": ("#2e3236", "big", None),
     "spot_moonray": ("#2a3050", "glints", "#c8d8ff"),
@@ -863,11 +866,12 @@ CRAFT_SHOW = {}
 SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS),
-    "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_glimmerfin",
+    "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_pike", "spot_sea_bass",
+                "spot_catfish", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
-    "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_glimmerfin",
+    "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_pike", "cook_sea_bass", "cook_catfish", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
     "crafting": CRAFT_NODES,
@@ -884,7 +888,7 @@ SCENE_NODES = {
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
-              "spot_perch": "raw_perch", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
+              "spot_perch": "raw_perch", "spot_pike": "raw_pike", "spot_sea_bass": "raw_sea_bass", "spot_catfish": "raw_catfish", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
