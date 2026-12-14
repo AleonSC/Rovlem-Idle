@@ -7,8 +7,9 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Settings as a compact list: one line per setting in grouped cards (General, Pop-ups, Effects, Sound, Data).
-    /// Tapping a row toggles it and opens its one-line explanation. Data rows (import, error log) open in place.
+    /// Settings in the banner style: a tab per group (General, Pop-ups, Effects, Sound, Data) opens that group's
+    /// banner card, one line per setting. Tapping a row toggles it and opens its one-line explanation. Data rows
+    /// (import, error log) open in place.
     /// Everything except the save lives in <see cref="Settings"/> (PlayerPrefs), so it's shared by every profile.
     /// Export copies a one-line code to the clipboard; import adds it as a new profile and opens it.
     /// </summary>
@@ -32,6 +33,11 @@ namespace Lemrov.Unity.UI
         /// <summary>The row whose explanation is open (one at a time).</summary>
         VisualElement openHint;
         readonly System.Collections.Generic.List<VisualElement> cards = new System.Collections.Generic.List<VisualElement>();
+        readonly System.Collections.Generic.List<VisualElement> pages = new System.Collections.Generic.List<VisualElement>();
+        readonly System.Collections.Generic.List<Button> tabs = new System.Collections.Generic.List<Button>();
+        readonly Carousel scroll, tabScroll;
+        /// <summary>The open tab, kept while the game runs.</summary>
+        static int tab;
 
         public SettingsPanel(GameRunner runner, Toasts toasts) : base("panel", "settings-panel")
         {
@@ -40,7 +46,13 @@ namespace Lemrov.Unity.UI
 
             Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Tap a setting to see what it does."));
 
-            var scroll = new Carousel("panel-scroll");
+            // One line of tabs on a gold rule (sideways scroll if it doesn't fit); a tab opens its group's page.
+            var tabRow = Ui.Div("set-tabs");
+            tabScroll = new Carousel("set-tab-scroll");
+            tabScroll.SetHorizontal(true);
+            tabRow.Add(tabScroll);
+            Root.Add(tabRow);
+            scroll = new Carousel("panel-scroll", "set-scroll");
             Root.Add(scroll);
 
             var general = Section(scroll, "General");
@@ -67,17 +79,8 @@ namespace Lemrov.Unity.UI
             Switch(effects, "Skill backdrops", "A themed scene behind each skill's list (a forest, a forge...). Off: a plain background.",
                 () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
 
-            var soundHead = Ui.Div("set-sec-row");
-            soundHead.Add(Ui.Text("SOUND", "set-sec"));
-            var mute = Ui.Div("set-mute");
-            mute.Add(Ui.Text("Mute", "set-mute-label"));
-            mute.Add(Pill(() => Settings.Muted));
-            Ui.OnClick(mute, e => { Settings.Muted = !Settings.Muted; refreshAll(); });
-            soundHead.Add(mute);
-            scroll.Add(soundHead);
-            var sound = Ui.Div("card", "set-card");
-            scroll.Add(sound);
-            cards.Add(sound);
+            var sound = Section(scroll, "Sound");
+            Switch(sound, "Mute", "Silence everything. The volumes below are kept for when you turn it back on.", () => Settings.Muted, v => Settings.Muted = v);
             Volume(sound, "Master", () => Settings.MasterVolume, v => Settings.MasterVolume = v);
             Volume(sound, "Music", () => Settings.MusicVolume, v => Settings.MusicVolume = v);
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
@@ -114,10 +117,29 @@ namespace Lemrov.Unity.UI
             errorRow.Add(Ui.Btn("Clear", () => { ErrorLog.Clear(); toasts.Show("Error log cleared", "toast-info"); }, "btn-ghost", "btn-small"));
             errors.Add(errorRow);
 
-            Link(data, "Reset settings", "", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); }).AddToClassList("set-danger");
+            var reset = Link(data, "Reset settings", "", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); });
+            reset.AddToClassList("set-danger");
+            reset.Insert(0, Ui.Div("set-danger-diamond")); // destructive: a small red diamond
 
-            scroll.Add(Ui.Text("Shared by every profile on this device.", "set-foot"));
-            foreach (var c in cards) if (c.childCount > 0) c[0].AddToClassList("set-first"); // no line above the first row
+            var foot = Ui.Div("set-foot");
+            foot.Add(Ui.Div("set-foot-diamond"));
+            foot.Add(Ui.Text("Shared by every profile on this device", "set-foot-text"));
+            foot.Add(Ui.Div("set-foot-diamond"));
+            scroll.Add(foot);
+            // No line above a card's first row (child 0 is the banner card's inner frame).
+            foreach (var c in cards) if (c.childCount > 1) c[1].AddToClassList("set-first");
+            SetTab(tab);
+        }
+
+        void SetTab(int t)
+        {
+            tab = t < 0 || t >= pages.Count ? 0 : t;
+            for (int i = 0; i < pages.Count; i++)
+            {
+                Ui.Show(pages[i], i == tab);
+                tabs[i].EnableInClassList("selected", i == tab);
+            }
+            scroll.ScrollToStart();
         }
 
         public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; confirmRestore = null; BuildRestoreList(); Refresh(); }
@@ -152,18 +174,24 @@ namespace Lemrov.Unity.UI
             toasts.Show(ErrorLog.Count == 0 ? "Copied (no errors recorded)" : "Error log copied to the clipboard", "toast-info");
         }
 
-        /// <summary>A gold section title and the card under it.</summary>
+        /// <summary>A tab and its page: a banner card holding the group's rows. Returns the card.</summary>
         VisualElement Section(VisualElement parent, string title)
         {
-            parent.Add(Ui.Text(title.ToUpperInvariant(), "set-sec"));
-            var card = Ui.Div("card", "set-card");
-            parent.Add(card);
+            int index = pages.Count;
+            var b = Ui.Btn(title, () => SetTab(index), "tab", "set-tab");
+            tabScroll.Add(b);
+            tabs.Add(b);
+            var page = Ui.Div("set-page");
+            var card = Banner.Card("set-card");
+            page.Add(card);
+            parent.Add(page);
+            pages.Add(page);
             cards.Add(card);
             return card;
         }
 
-        /// <summary>An On/Off pill that follows <paramref name="get"/>.</summary>
-        VisualElement Pill(Func<bool> get)
+        /// <summary>An On/Off switch (square track, a diamond knob) that follows <paramref name="get"/>.</summary>
+        VisualElement Toggle(Func<bool> get)
         {
             var pill = Ui.Div("switch");
             pill.Add(Ui.Div("switch-knob"));
@@ -180,7 +208,7 @@ namespace Lemrov.Unity.UI
             var item = Ui.Div("set-item");
             var row = Ui.Div("set-row");
             row.Add(Ui.Text(label, "set-label"));
-            row.Add(Pill(get));
+            row.Add(Toggle(get));
             item.Add(row);
             item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
             Ui.OnClick(row, e => { set(!get()); OpenHint(item); refreshAll(); }); // the whole row toggles (easy to tap)
@@ -339,6 +367,7 @@ namespace Lemrov.Unity.UI
             {
                 var st = runner.Profiles.PeekSnapshot(snap);
                 var row = Ui.Div("row", "restore-row");
+                row.EnableInClassList("confirming", confirmRestore == snap.Key);
                 string tag = snap.Tag == ProfileManager.SnapUpdate ? " · before an update" : snap.Tag == ProfileManager.SnapRestore ? " · before a restore" : "";
                 string when = snap.TimeUtc.ToLocalTime().ToString("MMM d, HH:mm") + " (" + Format.Ago(snap.TimeUtc, now) + ")" + tag;
                 string what = st == null ? "Can't be read" : "Total level " + Format.Whole(st.TotalLevel(runner.Content)) + " · " + Format.Duration(st.PlayTimeSeconds) + " played";
