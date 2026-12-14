@@ -81,13 +81,13 @@ const T=(on)=>`<div class="tog${on?' on':''}"><b></b></div>`;
 const sw=(l,on,o={})=>`<div class="item${o.open?' open':''}"><div class="row${o.first?' first':''}${o.open?' hl':''}"><span class="lbl">${l}</span>${T(on)}</div>${o.hint?`<div class="hint">${o.hint}</div>`:''}${o.extra||''}</div>`;
 const link=(l,m,o={})=>`<div class="item${o.open?' open':''}"><div class="row${o.first?' first':''}${o.dz?' dz':''}">${o.dz?'<span class="dia"></span>':''}<span class="lbl">${l}</span><span class="meta${o.bad?' bad':''}">${m||''}</span><span class="chev"></span></div>${o.body||''}</div>`;
 const sec=(t,n,extra)=>`<div class="sec"><span class="t">${t}</span>${n?`<span class="n">${n}</span>`:''}<i></i>${extra||''}</div>`;
-const card=(t,inner,n,extra)=>`<div class="block">${sec(t,n,extra)}<div class="card">${inner}</div></div>`;
+const card=(t,inner)=>`<div class="block"><div class="card">${inner}</div></div>`;
 const vol=(l,n,first)=>`<div class="row${first?' first':''}"><span class="vl">${l}</span><div class="vol">${[...Array(10)].map((_,i)=>`<i class="${i<n?'lit':''}" style="height:${8+2*i}px"></i>`).join('')}</div><span class="pct">${n*10}%</span></div>`;
 const corner=`<div class="sub"><span>Position in portrait: Bottom left</span><div class="phonepick"><i class="on" style="left:4px;bottom:4px"></i><i style="right:4px;bottom:4px"></i><i style="left:4px;top:4px"></i><i style="right:4px;top:4px"></i></div></div>`;
 const general=(phone)=>card('GENERAL',sw('Full numbers',false,{first:1})+(phone?sw('Lock to portrait',true):'')+sw('Confirm "Sell all"',true));
 const popups=card('POP-UPS',sw('Level-up toasts',true,{first:1})+sw('Queue toasts',false)+sw('Item pop-ups',true,{open:1,hint:'Small +N pop-ups for items you gain. In landscape they sit in the Gains tray under the sidebar: unlock it to move it.',extra:corner})+sw('Xp pop-ups',true)+sw('See-through pop-ups',true));
 const effects=card('EFFECTS',sw('Screen shake',true,{first:1})+sw('Rare-find moments',true)+sw('Scene particles',true)+sw('Level tiers',true)+sw('Skill backdrops',true));
-const sound=card('SOUND',vol('Master',8,1)+vol('Music',5)+vol('Effects',7),null,`<span class="mute">Mute ${T(false)}</span>`);
+const sound=card('SOUND',sw('Mute',false,{first:1})+vol('Master',8)+vol('Music',5)+vol('Effects',7));
 const restoreBody=`<div class="body"><p>Automatic copies of this profile: the last few hours, one a day for a week, and the save before each update or restore.</p>
 <div class="rr"><div class="tx"><div>Dec 14, 09:12 (5m ago)</div><div>Total level 262 · 41h 3m played</div></div><button class="btn sec2">Restore</button></div>
 <div class="rr important"><div class="tx"><div>Dec 13, 21:40 (11h ago) · before an update</div><div>Total level 259 · 40h 12m played</div></div><button class="btn danger">Sure?</button></div>
@@ -97,6 +97,6 @@ const foot=`<div class="foot"><b></b>Shared by every profile on this device<b></
 const tabs=(on)=>`<div class="tabs">${['General','Pop-ups','Effects','Sound','Data'].map(t=>`<div class="tab${t==on?' on':''}">${t}</div>`).join('')}</div>`;
 const head=`<div class="head"><div class="badge"><img src="icon.png"></div><div><h1>Settings</h1><p>Tap a setting to see what it does.</p></div></div>`;
 document.getElementById('w').innerHTML=
-`<div class="land"><div class="one">${head}${tabs('General')}${general(0)}${popups}${effects}${sound}${data(1)}${foot}</div></div>`+
-`<div class="phone"><div class="tb">Woodcutting: Oak Tree</div><div class="pb">${head.replace('<p>Tap a setting to see what it does.</p>','')}${tabs("Pop-ups")}${popups}${effects}</div><div class="bt"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div>`;
+`<div class="land"><div class="one">${head}${tabs('Data')}${data(1)}${foot}</div></div>`+
+`<div class="phone"><div class="tb">Woodcutting: Oak Tree</div><div class="pb">${head.replace('<p>Tap a setting to see what it does.</p>','')}${tabs("Pop-ups")}${popups}${foot}</div><div class="bt"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div>`;
 </script></body></html>

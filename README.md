@@ -520,6 +520,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
   achievements), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
   Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
+- Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Data) opens that
+  group's banner card, one line per setting (square switch with a ◆ knob; tap a row for its explanation). One column,
+  capped at 820 px in landscape. Mute is the Sound card's first row; Reset settings has the red ◆.
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type. A page shows
   everything about the entry. For items: category, sell price, owned, total obtained, where to get it (node, level,
   quantity, chance, time; monster drops), what uses it (recipes, food, selling). For nodes: level, base and your

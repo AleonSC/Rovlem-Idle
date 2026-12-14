@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     public static class Clickables
     {
         /// <summary>Controls that aren't Buttons but click like one (click sound).</summary>
-        static readonly string[] Controls = { "chip", "switch", "set-row", "set-mute", "volume-seg" };
+        static readonly string[] Controls = { "chip", "switch", "set-row", "volume-seg" };
 
         /// <summary>Clicked through their own ClickEvent handlers (not Ui.OnClick), so not marked "clickable": the
         /// cursor's hover sprite shows over these too.</summary>
