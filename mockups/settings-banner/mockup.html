@@ -58,7 +58,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px "Segoe UI",system
 .foot{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--dim);font-size:11px;margin:4px 0 10px}
 .foot b{width:6px;height:6px;background:var(--gd);transform:rotate(45deg)}
 /* landscape */
-.land{width:1240px}
+.land{width:860px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 /* phone */
 .phone{width:390px;height:844px;border:2px solid #000;outline:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
@@ -70,6 +70,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px "Segoe UI",system
 .phone .tog{width:54px;height:30px}.phone .tog b{top:8px;left:8px}.phone .tog.on b{left:32px}
 .phone .vol i{width:16px}.phone .vol{gap:4px}
 .phone .block{margin-bottom:16px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--gd);margin:0 0 18px;position:relative;white-space:nowrap}
+.tab{padding:8px 16px 7px;font-size:13px;font-weight:600;color:var(--dim);border:1px solid var(--border);border-bottom:0;background:var(--p2);flex-shrink:0}
+.tab.on{background:var(--gd);color:#fff6e2;border-color:var(--gold)}
+.land .one{width:820px}
+.phone .tabs{margin-bottom:14px}.phone .tab{padding:7px 11px;font-size:13px}
 </style></head><body><div class="wrap" id="w"></div>
 <script>
 const T=(on)=>`<div class="tog${on?' on':''}"><b></b></div>`;
@@ -89,8 +94,9 @@ const restoreBody=`<div class="body"><p>Automatic copies of this profile: the la
 <div class="rr"><div class="tx"><div>Dec 12, 18:02 (2d ago)</div><div>Total level 251 · 37h 50m played</div></div><button class="btn sec2">Restore</button></div></div>`;
 const data=(open)=>card('DATA',link('Save to a file','backups folder',{first:1})+link('Copy save code')+link('Restore a backup','6',{open,body:open?restoreBody:''})+link('Import a save','adds a profile')+link('Error log','none')+link('Reset settings','',{dz:1}));
 const foot=`<div class="foot"><b></b>Shared by every profile on this device<b></b></div>`;
-const head=`<div class="head"><div class="badge"><img src="settings.png"></div><div><h1>Settings</h1><p>Tap a setting to see what it does.</p></div></div>`;
+const tabs=(on)=>`<div class="tabs">${['General','Pop-ups','Effects','Sound','Data'].map(t=>`<div class="tab${t==on?' on':''}">${t}</div>`).join('')}</div>`;
+const head=`<div class="head"><div class="badge"><img src="icon.png"></div><div><h1>Settings</h1><p>Tap a setting to see what it does.</p></div></div>`;
 document.getElementById('w').innerHTML=
-`<div class="land">${head}<div class="cols"><div>${general(0)}${popups}</div><div>${effects}${sound}${data(1)}</div></div>${foot}</div>`+
-`<div class="phone"><div class="tb">Woodcutting: Oak Tree</div><div class="pb">${head.replace('<p>Tap a setting to see what it does.</p>','')}${general(1)}${popups}${effects}</div><div class="bt"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div>`;
+`<div class="land"><div class="one">${head}${tabs('General')}${general(0)}${popups}${effects}${sound}${data(1)}${foot}</div></div>`+
+`<div class="phone"><div class="tb">Woodcutting: Oak Tree</div><div class="pb">${head.replace('<p>Tap a setting to see what it does.</p>','')}${tabs("Pop-ups")}${popups}${effects}</div><div class="bt"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div>`;
 </script></body></html>
