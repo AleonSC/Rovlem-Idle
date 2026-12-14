@@ -23,6 +23,8 @@ namespace Lemrov.Unity.UI
         readonly List<VisualElement> steps = new List<VisualElement>();
         readonly Label needText;
         readonly Button claim;
+        /// <summary>Claim on a small gold ribbon: its tails show only while the claim is ready (".ready").</summary>
+        readonly VisualElement claimRibbon;
         readonly Label summary;
         long stamp;
 
@@ -36,17 +38,17 @@ namespace Lemrov.Unity.UI
             if (!Available) return;
 
             var body = Body = Ui.SideFold(Root, "MASTERY", skill.Name + " mastery", "fold.ranks/" + skill.Id);
-            var head = Ui.Div("row", "rank-head");
-            head.Add(Ui.Text("Mastery", "side-fold-title"));
-            summary = Ui.Text("", "small", "rank-summary");
-            head.Add(summary);
-            body.Add(head);
+            // Banner look: a "RANKS" section title with the summary as its note, the ranks as square tiles (the current
+            // one gold with a ◆ on top), a ◆ rule, then what the next needs and the Claim ribbon.
+            body.Add(Banner.Section("Ranks", out summary, "rank-head"));
+            summary.AddToClassList("rank-summary");
 
             var path = Ui.Div("row", "rank-steps");
             foreach (var r in skill.Ranks)
             {
-                if (r.Index > 0) path.Add(Ui.Text("›", "rank-arrow"));
+                if (r.Index > 0) path.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "rank-arrow"));
                 var step = Ui.Div("rank-step");
+                step.Add(Banner.Diamond());
                 step.Add(Art.Sprite(Icon(r), Art.Px1, r.Name, "rank-icon"));
                 var col = Ui.Div("rank-col");
                 col.Add(Ui.Text(r.Name, "rank-name"));
@@ -57,12 +59,14 @@ namespace Lemrov.Unity.UI
                 path.Add(step);
             }
             body.Add(path);
+            body.Add(Banner.Rule("rank-rule"));
 
             var next = Ui.Div("row", "rank-next");
             needText = Ui.Text("", "small", "rank-need");
             next.Add(needText);
-            claim = Ui.Btn("Claim", Claim, "btn-small", "rank-claim");
-            next.Add(claim);
+            claim = Ui.Btn("CLAIM", Claim, "rank-claim");
+            claimRibbon = Banner.Ribbon(claim, "small", "rank-ribbon");
+            next.Add(claimRibbon);
             body.Add(next);
         }
 
@@ -81,13 +85,15 @@ namespace Lemrov.Unity.UI
             {
                 steps[i].EnableInClassList("reached", i <= rank);
                 steps[i].EnableInClassList("current", i == rank);
+                steps[i].EnableInClassList("picked", i == rank); // the ◆ on its top edge
             }
             if (nextRank == null)
             {
                 SetNeed("You are a " + skill.Ranks[rank].Name + ". " + skill.Ranks[rank].About);
-                Ui.Show(claim, false);
+                Ui.Show(claimRibbon, false);
                 Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  top rank");
                 Root.EnableInClassList("ready", false);
+                Body.EnableInClassList("rank-ready", false);
                 return;
             }
             string why = game.CanClaimRank(skill.Id);
@@ -100,13 +106,15 @@ namespace Lemrov.Unity.UI
             }
             if (nextRank.Fee > 0) need += "  ·  guild fee " + Format.Compact(nextRank.Fee) + "g" + (st.Coins >= nextRank.Fee ? " ✓" : "");
             SetNeed(need + "  ·  " + nextRank.About);
-            Ui.Show(claim, true);
+            Ui.Show(claimRibbon, true);
             Ui.SetText(summary, skill.Ranks[rank].Name + "  ·  " + (why == null ? "claim " + nextRank.Name + " now!" : "next: " + nextRank.Name + " (Lv " + nextRank.Level + ")"));
             Root.EnableInClassList("ready", why == null);
             claim.SetEnabled(why == null);
             claim.EnableInClassList("ready", why == null);
             claim.EnableInClassList("btn-primary", why == null);
             claim.EnableInClassList("btn-secondary", why != null);
+            claimRibbon.EnableInClassList("ready", why == null);
+            Body.EnableInClassList("rank-ready", why == null);
             HoverCard.Hint(claim, why ?? "Become a " + nextRank.Name + ": costs " + Cost(nextRank));
         }
 

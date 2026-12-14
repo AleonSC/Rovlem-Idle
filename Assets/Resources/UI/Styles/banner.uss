@@ -90,3 +90,16 @@
     background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep); display: none;
 }
 .picked > .banner-diamond, .equipped > .banner-diamond { display: flex; }
+
+/* Dim card (Banner.DimCard): strips and inactive cards, the same card with a --gold-dark edge. */
+.banner-card.banner-dim { border-color: var(--gold-dark); }
+/* Soft tag: a --gold-dark edge and gold text (ranks, "◆ JOURNEYMAN ◆"), quieter than a level tag. */
+.gold-tag.soft { border-color: var(--gold-dark); color: var(--gold); }
+/* Gem (Banner.Gem): an inline gold ◆, as the font has none. */
+.banner-gem { width: 6px; height: 6px; margin: 0 6px; flex-shrink: 0; rotate: 45deg; background-color: var(--gold); }
+/* Small ribbon: a card's main action in a row (Claim). */
+.ribbon.small { width: 130px; height: 34px; }
+.ribbon.small > .ribbon-tail { top: 6px; width: 22px; height: 28px; }
+.ribbon.small > .ribbon-tail.left { left: -5px; }
+.ribbon.small > .ribbon-tail.right { right: -5px; }
+.ribbon.small > .btn { left: 9px; right: 9px; bottom: 6px; padding: 0; font-size: 12px; letter-spacing: 2px; }

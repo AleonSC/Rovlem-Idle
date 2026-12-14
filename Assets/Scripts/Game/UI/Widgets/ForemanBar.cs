@@ -28,20 +28,23 @@ namespace Lemrov.Unity.UI
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
-            Root = Ui.Div("card", "foreman-bar", "hidden");
+            // A dim banner strip (gold edge while the foreman works).
+            Root = Banner.DimCard("card", "foreman-bar", "hidden");
             var u = game.ForemanUpgrade(skill.Id);
             Available = u != null;
             if (!Available) return;
 
-            // The head (caret, icon, title and status) is the folded line. The caret comes first, so it stays put
-            // when opening shows the icon after it. Portrait stacks the head, the picks and Send home (USS).
+            // The head (chevron, icon in a well, title and status) is the folded line. Portrait stacks the head, the
+            // picks and Send home (USS).
             var head = Ui.Div("row", "foreman-head");
-            var caret = Ui.Text("▸", "loot-caret", "fold-caret");
+            var caret = Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "fold-caret", "foreman-caret");
             head.Add(caret);
-            head.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), Art.Px2, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
+            var well = Ui.Div("foreman-well");
+            well.Add(HoverCard.Attach(Art.Sprite(Art.Upgrade(u), 0, u.Name, "foreman-icon"), WikiKind.Upgrade, u.Id));
+            head.Add(well);
             var col = Ui.Div("foreman-col");
             var title = Ui.Div("row");
-            title.Add(Ui.Text(skill.ForemanTitle, "card-title"));
+            title.Add(Ui.Text(skill.ForemanTitle, "card-title", "foreman-title"));
             col.Add(title);
             status = Ui.Text("", "small", "foreman-status");
             col.Add(status);

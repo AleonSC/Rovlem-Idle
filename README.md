@@ -492,7 +492,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
   - Boxes inside a card (stats, rows, tiles, wells): square corners, `--border` edges on `--panel-2`; important ones
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
-    `gold-tag small` (and `off`) for counts on tabs and states on tiles. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
+    `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft` (a `--gold-dark` edge, gold
+    text) for quieter facts such as a skill's tier. `Banner.DimCard`: the card with a `--gold-dark` edge, for strips
+    (foreman, node-group headers) and inactive cards. `Banner.Gem`: an inline ◆ (the font has none), as in
+    "◆ JOURNEYMAN ◆" or "◆ WORKING". `Banner.Ribbon(btn, "small")`: a ribbon for a main action in a row (Claim). Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
