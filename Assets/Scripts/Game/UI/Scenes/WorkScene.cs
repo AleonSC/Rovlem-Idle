@@ -564,7 +564,7 @@ namespace Lemrov.Unity.UI
         void ShowStreak(Lane lane)
         {
             var e = lane.Streak;
-            Ui.SetText(e, "Session streak: " + sessionLogs);
+            Ui.SetText(e, "SESSION STREAK: " + sessionLogs);
             e.style.left = (lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
             e.style.top = 24 * lane.Scale;                     // half way up the frame (USS shifts it up by half its height)
             if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
