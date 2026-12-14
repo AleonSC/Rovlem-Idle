@@ -910,5 +910,50 @@ namespace Lemrov
                 new ItemStack("emberpepper", 1), new ItemStack("onion", 1), new ItemStack("potato", 1));
             Recipe(cooking, "cook_starbread", "Starbread", 88, 4.2, 94, "starbread", new ItemStack("starwheat", 2), new ItemStack("wheat", 1));
         }
+
+        /// <summary>The skill panel's headers for the skills that don't set <see cref="NodeDef.Group"/> where their nodes
+        /// are made (every node has one: <c>Validate</c>). A node missing here fails <c>Validate</c>.</summary>
+        static void NodeGroups(GameContent c)
+        {
+            SetGroups(c, "woodcutting",
+                "Logs", "tree_normal tree_oak tree_willow tree_maple tree_yew tree_ironwood tree_elderwood",
+                "Bark", "tree_birch tree_silverbark");
+            SetGroups(c, "foraging",
+                "Fibres", "flax_patch cotton_bush flax_field",
+                "Fruit & Fungi", "berry_bush mushroom_ring sunfruit_bush glowcap_hollow",
+                "Feathers & Nests", "henhouse nesting_hedge cliffside_nests",
+                "Rare Finds", "silverbark_thicket starbloom_glade");
+            SetGroups(c, "cartography",
+                "Home Lands", "survey_grassland survey_farmland survey_kingswood survey_river",
+                "Wild Lands", "survey_copper_hills survey_marsh survey_troll_hills survey_pines survey_lake",
+                "Far Lands", "survey_sunken_coast survey_lake_isle survey_crater survey_whitepeaks survey_tower_isle");
+            SetGroups(c, "cooking",
+                "Fish", "cook_shrimp cook_perch cook_trout cook_mackerel cook_salmon cook_glimmerfin cook_sturgeon cook_moonray cook_anglerfish",
+                "Meals", "cook_baked_potato cook_vegetable_soup cook_pumpkin_pie cook_ember_stew cook_fish_stew cook_starbread cook_glazed_moonray cook_starfeast",
+                "Teas", "brew_nettle_tea brew_berry_tea brew_mint_tea brew_mushroom_brew brew_sage_tea brew_sunfruit_tea brew_thyme_tea brew_glowcap_brew brew_lavender_tea brew_starbloom_tonic brew_moonleaf_tonic");
+            // Cooking's farm dishes are added after its fish and teas: put the list in level order (stable) so each header
+            // lists its dishes by level.
+            var cooking = c.Skill("cooking").Nodes;
+            var byLevel = new List<NodeDef>(cooking);
+            var at = new Dictionary<NodeDef, int>();
+            for (int i = 0; i < byLevel.Count; i++) at[byLevel[i]] = i;
+            byLevel.Sort((a, b) => a.LevelRequired != b.LevelRequired ? a.LevelRequired.CompareTo(b.LevelRequired) : at[a].CompareTo(at[b]));
+            cooking.Clear();
+            cooking.AddRange(byLevel);
+        }
+
+        /// <summary>Pairs of (group, space-separated node ids). The node list keeps its level order; the skill panel makes
+        /// a header where a group first appears and lists its nodes by level.</summary>
+        static void SetGroups(GameContent c, string skillId, params string[] pairs)
+        {
+            var skill = c.Skill(skillId);
+            for (int i = 0; i + 1 < pairs.Length; i += 2)
+                foreach (var id in pairs[i + 1].Split(' '))
+                {
+                    var n = skill.Node(id);
+                    if (n == null) throw new Exception(skillId + ": no node " + id + " to group");
+                    n.Group = pairs[i];
+                }
+        }
     }
 }

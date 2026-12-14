@@ -24,6 +24,7 @@ namespace Lemrov
             ProcessingSkills(c, gearRecipes);
             Combat(c);
             PetsAndShop(c);
+            NodeGroups(c);
 
             // ---- Quests (after areas and skills: bosses live in an area, quest nodes in a skill) ----
             QuestContent(c);

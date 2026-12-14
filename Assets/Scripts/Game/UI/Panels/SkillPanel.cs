@@ -253,9 +253,21 @@ namespace Lemrov.Unity.UI
                 }
                 scroll.Add(questSection);
             }
-            // Nodes with a Group (smithing: the metal) go under a header per group that folds; the rest share one grid.
+            // Every node has a Group (smithing: the metal) and goes under a header per group that folds (a node without one
+            // would share a plain grid).
             VisualElement grid = null;
-            foreach (var n in skill.Nodes)
+            // Headers in the order their first node appears; inside a header, the list's order (stable sort).
+            var shown = new List<NodeDef>(skill.Nodes);
+            var groupRank = new Dictionary<string, int>();
+            foreach (var n in shown) if (n.Group != null && !groupRank.ContainsKey(n.Group)) groupRank[n.Group] = groupRank.Count;
+            var listIndex = new Dictionary<NodeDef, int>();
+            for (int i = 0; i < shown.Count; i++) listIndex[shown[i]] = i;
+            shown.Sort((a, b) =>
+            {
+                int ga = a.Group == null ? -1 : groupRank[a.Group], gb = b.Group == null ? -1 : groupRank[b.Group];
+                return ga != gb ? ga.CompareTo(gb) : listIndex[a].CompareTo(listIndex[b]);
+            });
+            foreach (var n in shown)
             {
                 // Farming's vegetables are planted from the field's beds (FarmField), not listed as cards.
                 if (n.Plot && n.PlotTier == 0) continue;
