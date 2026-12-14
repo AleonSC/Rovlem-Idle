@@ -140,5 +140,19 @@ namespace Lemrov.Unity.UI
             d.pickingMode = PickingMode.Ignore;
             return d;
         }
+
+        /// <summary>Square frame (deep well, 2 px gold edge) around a sprite: a panel header's icon, an item's art. Like
+        /// <see cref="Portrait"/> without the tag. <paramref name="sprite"/> may be null (fill it later).</summary>
+        public static VisualElement Frame(VisualElement sprite, params string[] classes)
+        {
+            var frame = Ui.Div(classes);
+            frame.AddToClassList("banner-frame");
+            if (sprite != null)
+            {
+                sprite.AddToClassList("banner-frame-sprite");
+                frame.Add(sprite);
+            }
+            return frame;
+        }
     }
 }

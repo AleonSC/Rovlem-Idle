@@ -90,3 +90,23 @@
     background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep); display: none;
 }
 .picked > .banner-diamond, .equipped > .banner-diamond { display: flex; }
+
+/* Frame (Banner.Frame): a square deep well with a 2 px gold edge around a sprite (a panel header's icon). Screens size it. */
+.banner-frame {
+    flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
+}
+.banner-frame-sprite { flex-shrink: 0; }
+/* Dim tag: facts beside a name ("sells 40g", "+6 ACCURACY"): gold-dark edge, gold text. */
+.gold-tag.dim { border-color: var(--gold-dark); color: var(--gold); }
+.gold-tag.dim .gold-tag-text { color: var(--gold); }
+/* Square chip: pick-one-of-N in the banner style (a plain Button with .banner-chip, not .btn, so button skins leave it
+   alone). Selected: gold edge, gold text. */
+.banner-chip {
+    flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0;
+    height: 26px; min-width: 26px; margin: 0 6px 0 0; padding: 0 10px; border-radius: 0; border-width: 1px;
+    border-color: var(--border-light); background-color: var(--panel-2); color: var(--text);
+    font-size: 12px; -unity-font-style: bold; letter-spacing: 1px; white-space: nowrap;
+}
+.banner-chip:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
+.banner-chip.selected { border-color: var(--gold); background-color: var(--panel-3); color: var(--gold-bright); }
