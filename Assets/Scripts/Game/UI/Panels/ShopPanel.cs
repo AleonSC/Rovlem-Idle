@@ -49,8 +49,6 @@ namespace Lemrov.Unity.UI
         readonly List<BuyButton> buyButtons = new List<BuyButton>();
         readonly List<MatLabel> matLabels = new List<MatLabel>();
         readonly List<Tile> tiles = new List<Tile>();
-        /// <summary>Top right of the header: holds GameScreen's coin counter.</summary>
-        public readonly VisualElement CoinSlot;
         readonly System.Action<string, long> onBank;
         // The skill's outfit (Outfits.cs) and gloves (Gloves.cs) items; their cards are Offer fields below.
         ItemDef outfitItem, glovesItem;
@@ -106,8 +104,6 @@ namespace Lemrov.Unity.UI
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
             var header = Ui.Header(Art.Badge(Art.Skill("shop"), "Shop", "tone-gold"), "Shop", "Sell your goods, then spend the coins on faster skills.");
-            CoinSlot = Ui.Div("shop-coin-slot"); // GameScreen puts its coin counter here, top right
-            header.Add(CoinSlot);
             Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;

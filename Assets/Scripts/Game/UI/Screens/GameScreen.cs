@@ -119,6 +119,22 @@ namespace Lemrov.Unity.UI
             appearanceIcon = panelIcons[AppearanceKey];
             top.Add(topIconsLeft);
 
+            // Money counter, right of Appearance (portrait: right of the wordmark); "+N" floats up when coins come
+            // in. Clicking it opens the shop.
+            coinBox = Ui.Div("coin-box");
+            coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
+            coinText = Ui.Text("0", "coin-text");
+            coinBox.Add(coinText);
+            HoverCard.Hint(coinBox, "Coins. Click to open the shop.");
+            Ui.OnClick(coinBox, e =>
+            {
+                if (game == null) return;
+                menuWindow.Close();
+                moreSheet.Close();
+                Select(ShopKey);
+            });
+            top.Add(coinBox);
+
             actionBox = Ui.Div("action-box");
             Ui.OnClick(actionBox, e => ClickAction());
             actionIcon = Art.Slot(Art.Px1, "action-icon");
@@ -144,13 +160,6 @@ namespace Lemrov.Unity.UI
             actionBox.Add(actionCol);
             actionBox.Add(stopButton);
             top.Add(actionBox);
-
-            // Money counter: shown in the shop's header (ShopPanel.CoinSlot), not the top bar; "+N" floats up when coins come in.
-            coinBox = Ui.Div("coin-box");
-            coinBox.Add(Art.Sprite(Art.Item(ItemIds.Coins), Art.Px1, "Coins", "coin-icon"));
-            coinText = Ui.Text("0", "coin-text");
-            coinBox.Add(coinText);
-            HoverCard.Hint(coinBox, "Coins");
 
             for (int pocket = 0; pocket < Totems.PocketSlots.Length; pocket++)
             {
@@ -553,7 +562,7 @@ namespace Lemrov.Unity.UI
                 if (shownFormat != Format.Version) { shownFormat = Format.Version; rolledText = -1; } // "Full numbers" flipped: no pop
                 long delta = snap ? 0 : coins - shownCoins;
                 shownCoins = coins;
-                if (snap || coinBox.panel == null) rollCoins = coins; // no roll (or pop) while the shop isn't built
+                if (snap || coinBox.panel == null) rollCoins = coins; // no roll (or pop) while it isn't on screen
                 else
                 {
                     var pop = Ui.Text((delta > 0 ? "+" : "-") + Format.Compact(System.Math.Abs(delta)), "coin-pop", delta > 0 ? "coin-gain" : "coin-spend");

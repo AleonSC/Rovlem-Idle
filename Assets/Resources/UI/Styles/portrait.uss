@@ -192,6 +192,9 @@
     background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 8px;
     transition-property: scale, border-color; transition-duration: 0.15s;
 }
+/* Top bar, right of Appearance; opens the shop. */
+.topbar .coin-box { margin: 0 0 0 6px; flex-shrink: 0; }
+.coin-box:hover { border-color: var(--gold); scale: 1.05 1.05; }
 .coin-box.pulse { scale: 1.06 1.06; border-color: var(--gold-bright); }
 .coin-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); min-width: 48px; }
 .coin-pop {
@@ -380,9 +383,6 @@
 /* The shop's one column: tabs, chips and sections. */
 .shop-body { flex-grow: 1; }
 .shop-main { flex-shrink: 1; }
-/* The coin counter (GameScreen) sits at the header's right. */
-.shop-coin-slot { flex-shrink: 0; margin-left: 12px; }
-.shop-coin-slot .coin-box { margin-right: 0; }
 /* Portrait: two or three cards a row, no arrows. */
 .portrait .shop-tile { width: 48.4%; margin: 0 1.5% 8px 0; padding: 8px 6px; }
 .portrait .shop-tile-mat { font-size: 12px; }
