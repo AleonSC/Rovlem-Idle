@@ -494,6 +494,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
     `gold-tag small` (and `off`) for counts on tabs and states on tiles. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
+  - `dim` on a `Banner.Card` (a `--gold-dark` edge: a screen's secondary cards) or a tag (gold text, dark edge);
+    `banner-well`: a deep square box with a `--gold-dark` edge holding a sprite (food, a monster, a route stop).
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives

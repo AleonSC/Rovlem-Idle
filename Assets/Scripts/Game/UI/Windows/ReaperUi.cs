@@ -106,7 +106,8 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
-            Root = Ui.Div("card", "reaper-card");
+            Root = Banner.Card("reaper-card"); // a banner card in his violet
+
             var head = Ui.Div("reaper-card-head");
             head.Add(Art.Sprite(Art.Character("reaper"), Art.Px2, "The Reaper", "reaper-card-art"));
             var col = Ui.Div("reaper-card-col");
@@ -125,7 +126,7 @@ namespace Lemrov.Unity.UI
             Root.Add(awaits);
 
             keep = Ui.Div("reaper-keep");
-            keep.Add(Ui.Text("His Keep", "reaper-keep-title"));
+            keep.Add(Banner.Section("His Keep", "buy back what he took", "reaper-keep-title"));
             keepList = Ui.Div("reaper-keep-list");
             keep.Add(keepList);
             Root.Add(keep);
