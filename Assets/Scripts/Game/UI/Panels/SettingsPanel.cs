@@ -7,7 +7,9 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Settings as a compact list: one line per setting in grouped cards (General, Pop-ups, Effects, Sound, Data).
+    /// Settings as a compact list: one line per setting in grouped cards (General, Pop-ups, Effects, Sound, Data), in the
+    /// banner style: a framed icon head, fold headers (chevron, gold caps, fading rule) that close their group, dim banner
+    /// cards with rows split by lines, square On/Off switches and 10-segment volume bars.
     /// Tapping a row toggles it and opens its one-line explanation. Data rows (import, error log) open in place.
     /// Everything except the save lives in <see cref="Settings"/> (PlayerPrefs), so it's shared by every profile.
     /// Export copies a one-line code to the clipboard; import adds it as a new profile and opens it.
@@ -38,7 +40,7 @@ namespace Lemrov.Unity.UI
             this.runner = runner;
             this.toasts = toasts;
 
-            Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Tap a setting to see what it does."));
+            Root.Add(Ui.Header(Banner.Frame(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "settings-icon"), "Settings", "Tap a setting to see what it does."));
 
             var scroll = new Carousel("panel-scroll");
             Root.Add(scroll);
@@ -67,17 +69,15 @@ namespace Lemrov.Unity.UI
             Switch(effects, "Skill backdrops", "A themed scene behind each skill's list (a forest, a forge...). Off: a plain background.",
                 () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
 
-            var soundHead = Ui.Div("set-sec-row");
-            soundHead.Add(Ui.Text("SOUND", "set-sec"));
-            var mute = Ui.Div("set-mute");
-            mute.Add(Ui.Text("Mute", "set-mute-label"));
-            mute.Add(Pill(() => Settings.Muted));
-            Ui.OnClick(mute, e => { Settings.Muted = !Settings.Muted; refreshAll(); });
+            VisualElement soundHead;
+            var sound = Section(scroll, "Sound", out soundHead);
+            // Mute on the header's right: "Mute", or "Unmute" (gold edge) while muted. Its click doesn't fold the group.
+            var mute = Ui.Btn("Mute", () => { Settings.Muted = !Settings.Muted; refreshAll(); }, "btn-small", "set-mute");
+            mute.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            Action showMute = () => { Ui.SetText(mute, Settings.Muted ? "Unmute" : "Mute"); mute.EnableInClassList("on", Settings.Muted); };
+            refreshAll += showMute;
+            showMute();
             soundHead.Add(mute);
-            scroll.Add(soundHead);
-            var sound = Ui.Div("card", "set-card");
-            scroll.Add(sound);
-            cards.Add(sound);
             Volume(sound, "Master", () => Settings.MasterVolume, v => Settings.MasterVolume = v);
             Volume(sound, "Music", () => Settings.MusicVolume, v => Settings.MusicVolume = v);
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
@@ -117,7 +117,8 @@ namespace Lemrov.Unity.UI
             Link(data, "Reset settings", "", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); }).AddToClassList("set-danger");
 
             scroll.Add(Ui.Text("Shared by every profile on this device.", "set-foot"));
-            foreach (var c in cards) if (c.childCount > 0) c[0].AddToClassList("set-first"); // no line above the first row
+            // No line above the first row (child 0 is the banner card's inner frame).
+            foreach (var c in cards) if (c.childCount > 1) c[1].AddToClassList("set-first");
         }
 
         public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; confirmRestore = null; BuildRestoreList(); Refresh(); }
@@ -152,17 +153,29 @@ namespace Lemrov.Unity.UI
             toasts.Show(ErrorLog.Count == 0 ? "Copied (no errors recorded)" : "Error log copied to the clipboard", "toast-info");
         }
 
-        /// <summary>A gold section title and the card under it.</summary>
-        VisualElement Section(VisualElement parent, string title)
+        VisualElement Section(VisualElement parent, string title) { VisualElement head; return Section(parent, title, out head); }
+
+        /// <summary>A fold header (chevron, gold caps, fading rule; tap to close or open the group) and the dim banner card
+        /// under it. Returns the card; <paramref name="head"/> takes extra controls on its right (Mute).</summary>
+        VisualElement Section(VisualElement parent, string title, out VisualElement head)
         {
-            parent.Add(Ui.Text(title.ToUpperInvariant(), "set-sec"));
-            var card = Ui.Div("card", "set-card");
+            var h = head = Ui.Div("set-sec-row", "open");
+            h.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, title, "set-sec-chevron"));
+            h.Add(Banner.Section(title, null, "set-sec"));
+            parent.Add(h);
+            var card = Banner.Card("set-card", "dim");
             parent.Add(card);
             cards.Add(card);
+            Ui.OnClick(h, e =>
+            {
+                bool open = !h.ClassListContains("open");
+                h.EnableInClassList("open", open);
+                Ui.Show(card, open);
+            });
             return card;
         }
 
-        /// <summary>An On/Off pill that follows <paramref name="get"/>.</summary>
+        /// <summary>A square On/Off switch (box with a knob, gold when on) that follows <paramref name="get"/>.</summary>
         VisualElement Pill(Func<bool> get)
         {
             var pill = Ui.Div("switch");
@@ -241,7 +254,7 @@ namespace Lemrov.Unity.UI
             row.Add(Ui.Text(label, "set-label"));
             metaLabel = Ui.Text(meta, "set-meta");
             row.Add(metaLabel);
-            row.Add(Ui.Div("set-chevron"));
+            row.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, label, "set-chevron"));
             return row;
         }
 
@@ -260,7 +273,7 @@ namespace Lemrov.Unity.UI
             return body;
         }
 
-        /// <summary>A row of 10 clickable bars (click the first lit bar again to go to 0).</summary>
+        /// <summary>A row of 10 square segments, gold when filled, and the percent (click the first lit one again to go to 0).</summary>
         void Volume(VisualElement card, string label, Func<float> get, Action<float> set)
         {
             var row = Ui.Div("set-row", "set-vol");
@@ -279,7 +292,6 @@ namespace Lemrov.Unity.UI
             {
                 int n = i + 1;
                 var seg = Ui.Div("volume-seg");
-                seg.AddToClassList("volume-seg-" + i);
                 Ui.OnClick(seg, e =>
                 {
                     int lit = (int)Math.Round(get() * Segments);

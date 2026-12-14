@@ -89,7 +89,8 @@ namespace Lemrov.Unity.UI
         {
             layer = Ui.Div("tooltip-layer");
             layer.pickingMode = PickingMode.Ignore;
-            card = Motion.Dynamic(Ui.Div("card", "item-tooltip"));
+            // A dim banner card (Banner kit); Clear() puts its inner frame back after each rebuild.
+            card = Motion.Dynamic(Banner.Card("card", "item-tooltip", "dim"));
             card.pickingMode = PickingMode.Ignore;
             layer.Add(card);
             holdBar = Motion.Dynamic(Ui.Div("wiki-hold"));
@@ -358,7 +359,7 @@ namespace Lemrov.Unity.UI
         {
             if (string.IsNullOrEmpty(text)) return false;
             scrollers.Clear();
-            card.Clear();
+            ClearCard();
             card.EnableInClassList("hint", true);
             card.Add(Ui.Text(text, "tooltip-hint"));
             Ui.NoPicking(card); // never take the hover from the element under it
@@ -372,14 +373,23 @@ namespace Lemrov.Unity.UI
                 : r.Extra == HoverExtra.Cosmetic ? wiki.CosmeticTip(r.Id, game)
                 : wiki.Tip(r.Kind, r.Id, game);
             if (tip == null) return false;
-            card.Clear();
+            ClearCard();
             card.EnableInClassList("hint", false);
             scrollers.Clear();
-            Fill(card, tip, Icon(r), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster, scrollers);
+            Fill(card, tip, Banner.Well(Icon(r), "tooltip-well"), r.Extra == HoverExtra.None && r.Kind == WikiKind.Monster, scrollers);
             if (r.Extra == HoverExtra.None) // achievements and cosmetics have no wiki page
                 card.Add(Ui.Text(touchInput ? "Hold or release on card for Wiki page" : "Long press for Wiki page", "dim", "small", "tooltip-foot"));
             Ui.NoPicking(card); // never take the hover from the element under it
             return true;
+        }
+
+        /// <summary>Empty the card, keeping the banner card's inner frame (hidden on plain hints).</summary>
+        static void ClearCard()
+        {
+            card.Clear();
+            var frame = Ui.Div("banner-card-frame");
+            frame.pickingMode = PickingMode.Ignore;
+            card.Add(frame);
         }
 
         /// <summary>The loaded game's simple card for (kind, id), the same one as on hover, or null.</summary>
@@ -392,9 +402,9 @@ namespace Lemrov.Unity.UI
         const int ListRows = 3;
 
         /// <summary>
-        /// Lay out a card: icon, name with its chips (price, bank count, mastery...) and subtitle, summary, the top
-        /// stat boxes and rows, the notice (requirement / found / owned), a progress bar, then each list section
-        /// titled with its count. Used by the hover card, which passes <paramref name="scroll"/> so long lists
+        /// Lay out a card: icon, name with its tags (price, bank count, mastery...) and the category in gold caps, summary,
+        /// the top stat boxes and rows, the notice (requirement / found / owned), a progress bar, a ◆ rule, then each list
+        /// section titled with its count. Used by the hover card, which passes <paramref name="scroll"/> so long lists
         /// glide through a few-row window, and by panels that show the same card in place (the bank's detail card,
         /// the collection log), where long lists stop at a "+N more" row.
         /// </summary>
@@ -409,7 +419,7 @@ namespace Lemrov.Unity.UI
             nameRow.Add(name);
             foreach (var ch in tip.Chips) nameRow.Add(Chip(ch));
             col.Add(nameRow);
-            col.Add(Ui.Text(tip.Subtitle ?? tip.Entry.Subtitle ?? "", "dim", "small"));
+            col.Add(Ui.Text((tip.Subtitle ?? tip.Entry.Subtitle ?? "").ToUpperInvariant(), "tooltip-kind"));
             head.Add(col);
             into.Add(head);
             if (!string.IsNullOrEmpty(tip.Summary)) into.Add(Ui.Text(tip.Summary, "tooltip-summary"));
@@ -419,7 +429,7 @@ namespace Lemrov.Unity.UI
                 bool topSection = s.Title == "Overview" || s.Title == "Stats";
                 if (!topSection)
                 {
-                    if (!noticeDone) { AddNotice(into, tip); noticeDone = true; }
+                    if (!noticeDone) { AddNotice(into, tip); into.Add(Banner.Rule("tooltip-rule")); noticeDone = true; }
                     var title = s.Title.ToUpperInvariant();
                     if (s.Lines.Count > 0 && s.Stats.Count == 0) title += " (" + s.Lines.Count + ")";
                     into.Add(Ui.Text(title, "tooltip-section"));
@@ -506,13 +516,13 @@ namespace Lemrov.Unity.UI
             return row;
         }
 
+        /// <summary>A fact beside the name (price, bank count...): a dim gold tag with its icon.</summary>
         static VisualElement Chip(WikiChip ch)
         {
-            var chip = Ui.Div("tooltip-chip");
-            chip.Add(Art.Sprite(ChipIcon(ch.Icon), 0, ch.Icon, "tooltip-chip-icon"));
-            var t = Ui.Text(ch.Text, "tooltip-chip-text");
+            Label t;
+            var chip = Banner.IconTag(ChipIcon(ch.Icon), ch.Icon, out t, "dim", "tooltip-chip");
+            t.text = ch.Text;
             Tone(t, ch.Tone);
-            chip.Add(t);
             return chip;
         }
 

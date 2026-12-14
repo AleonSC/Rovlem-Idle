@@ -7,10 +7,11 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Achievement unlocked: a framed plaque slides up from the bottom with a shine, an "UNLOCKED" stamp slams down
+    /// Achievement unlocked: a glowing banner card (Banner kit: framed icon, "ACHIEVEMENT" kicker, name, description,
+    /// a coin reward tag) slides up from the bottom with a shine, a gold double-edged "UNLOCKED" stamp slams down
     /// (the plaque shakes) and the reward fades in; then the achievement's icon flies from the plaque into the
     /// sidebar's Achievements item, which flashes. Several unlocks play one after another.
-    /// Motion is set per frame from <see cref="Tick"/>; the look is in Lemrov.uss ("Achievement unlocked").
+    /// Motion is set per frame from <see cref="Tick"/>; the look is in game-screen.uss ("Achievement unlocked").
     /// Never blocks input (picking ignored).
     /// </summary>
     public sealed class AchievementFx
@@ -21,6 +22,8 @@ namespace Lemrov.Unity.UI
 
         public readonly VisualElement Root;
         readonly VisualElement plaque, shine, icon, stamp, reward, flyer;
+        /// <summary>The banner card inside <see cref="plaque"/> (which moves and holds the glow behind the card).</summary>
+        readonly VisualElement card;
         readonly Label name, desc, rewardText;
         readonly Func<VisualElement> target;
         readonly Queue<AchievementDef> queue = new Queue<AchievementDef>();
@@ -37,26 +40,31 @@ namespace Lemrov.Unity.UI
             Root.pickingMode = PickingMode.Ignore;
 
             plaque = Ui.Div("ach-plaque");
+            plaque.Add(Ui.Div("ach-glow"));
+            card = Banner.Card("ach-card");
+            plaque.Add(card);
             shine = Ui.Div("ach-shine");
-            plaque.Add(shine);
-            icon = Ui.Div("ach-icon");
-            plaque.Add(icon);
+            card.Add(shine);
+            icon = Ui.Div("banner-frame", "ach-icon");
+            card.Add(icon);
             var col = Ui.Div("ach-col");
             col.Add(Ui.Text("ACHIEVEMENT", "ach-label"));
             name = Ui.Text("", "ach-name");
             desc = Ui.Text("", "ach-desc");
             col.Add(name);
             col.Add(desc);
-            reward = Ui.Div("ach-reward");
-            reward.Add(Art.Sprite(Art.Item(ItemIds.Coins), 18, "Coins", "ach-coin"));
-            rewardText = Ui.Text("", "ach-reward-text");
-            reward.Add(rewardText);
-            col.Add(reward);
-            plaque.Add(col);
+            var rewardRow = Ui.Div("ach-reward-row");
+            reward = Banner.IconTag(Art.Item(ItemIds.Coins), "Coins", out rewardText, "dim", "ach-reward");
+            rewardRow.Add(reward);
+            col.Add(rewardRow);
+            card.Add(col);
+            // The stamp: gold, double-edged (a thick outer edge and a thin inner line), tilted.
             var stampBox = Ui.Div("ach-stamp-box");
-            stamp = Ui.Text("UNLOCKED", "ach-stamp");
+            stamp = Ui.Div("ach-stamp");
+            stamp.Add(Ui.Div("ach-stamp-inner"));
+            stamp.Add(Ui.Text("UNLOCKED", "ach-stamp-text"));
             stampBox.Add(stamp);
-            plaque.Add(stampBox);
+            card.Add(stampBox);
             Root.Add(plaque);
 
             flyer = Motion.Dynamic(Ui.Div("ach-flyer"));
@@ -107,7 +115,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(rewardText, "+" + Format.Compact(playing.RewardCoins) + " coins");
             var tex = Art.Skill(playing.IconId);
             icon.Clear();
-            icon.Add(Art.Sprite(tex, 0, playing.Name, "ach-icon-sprite"));
+            icon.Add(Art.Sprite(tex, 0, playing.Name, "banner-frame-sprite", "ach-icon-sprite"));
             flyer.Clear();
             flyer.Add(Art.Sprite(tex, 0, playing.Name, "ach-icon-sprite"));
             SetAll(e => e.pickingMode = PickingMode.Ignore, Root);
@@ -142,7 +150,7 @@ namespace Lemrov.Unity.UI
             plaque.style.opacity = 1f - leave;
 
             float sh = Mathf.Clamp01((t - ShineAt) / ShineLength);
-            shine.style.translate = new Translate(-90f + sh * (plaque.layout.width + 180f), 0);
+            shine.style.translate = new Translate(-90f + sh * (card.layout.width + 180f), 0);
 
             float sk = Mathf.Clamp01((t - StampAt) / StampLength);
             stamp.style.opacity = sk;

@@ -146,17 +146,19 @@
 /* Toasts: a smaller icon so a stack of them doesn't cover half the screen. */
 .portrait .toast-icon { max-width: 40px; max-height: 40px; margin-left: 10px; }
 /* Achievement plaque: a smaller icon and name so two-line names fit the 100 px plaque. */
-.portrait .ach-icon { width: 56px; height: 56px; margin-right: 12px; }
-.portrait .ach-icon-sprite { width: 40px; height: 40px; }
+.portrait .ach-icon { width: 52px; height: 52px; margin-right: 12px; }
+.portrait .ach-icon-sprite { width: 32px; height: 32px; }
 .portrait .ach-name { font-size: 16px; }
 /* Touch targets (~34 px) for chips and small controls. */
 .portrait .seg-btn, .portrait .legend-chip, .portrait .graphs-row, .portrait .gear-preset-chip { min-height: 34px; }
 .portrait .slot-cancel { padding: 10px 12px; }
-.portrait .switch { width: 54px; height: 32px; border-radius: 16px; padding: 4px; }
-.portrait .switch-knob { width: 22px; height: 22px; border-radius: 11px; }
-.portrait .switch.on .switch-knob { translate: 22px 0; }
+.portrait .switch { width: 52px; height: 28px; padding: 4px; }
+.portrait .switch-knob { width: 18px; height: 18px; }
+.portrait .switch.on .switch-knob { translate: 24px 0; }
 .portrait .set-row { min-height: 48px; }
-.portrait .volume-seg { width: 16px; margin-right: 4px; }
+.portrait .set-sec-row { min-height: 34px; }
+.portrait .set-vol { min-height: 44px; }
+.portrait .volume-seg { height: 22px; }
 /* Wiki search: the placeholder stops before Clear instead of running under it. */
 .portrait .wiki-placeholder { right: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Sort and file chips: phone-sized touch targets (the sideways strips grow to hold them). */
@@ -617,41 +619,51 @@
 .achievement-when { align-items: center; }
 .achievement-check { width: 12px; height: 12px; margin-right: 4px; }
 
-/* Settings (SettingsPanel): a compact list of grouped cards, one line per setting. */
-.set-sec { font-size: 11px; color: var(--gold); letter-spacing: 2px; -unity-font-style: bold; margin: 14px 0 6px 12px; }
-.set-sec-row { flex-direction: row; align-items: center; justify-content: space-between; margin-right: 12px; }
-.set-card { padding: 0; overflow: hidden; }
-.set-card > * { border-top-width: 1px; border-color: var(--panel-3); }
+/* Settings (SettingsPanel): a compact list of grouped cards, one line per setting, in the banner style. Fold headers
+   (chevron, Banner.Section's gold caps and fading rule) close their group; cards are dim banner cards (Banner kit)
+   whose rows are split by --border lines, inset inside the card's inner frame. */
+.settings-icon { width: 44px; height: 44px; }
+.set-sec-row { flex-direction: row; align-items: center; margin: 14px 0 6px 0; min-height: 24px; }
+.set-sec-chevron {
+    width: 10px; height: 10px; margin: 0 6px 0 2px; -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--gold); transition-property: rotate; transition-duration: 0.12s;
+}
+.set-sec-row.open .set-sec-chevron { rotate: 90deg; }
+.banner-section.set-sec { flex-grow: 1; margin-bottom: 0; }
+.set-sec-row:hover .banner-section-title { color: var(--gold-bright); }
+.btn.set-mute { margin: 0 0 0 10px; border-radius: 0; }
+.btn.set-mute.on { border-color: var(--gold); color: var(--gold-bright); }
+.set-card { padding: 4px 14px; overflow: hidden; }
+.set-card > .set-item, .set-card > .set-row { border-top-width: 1px; border-color: var(--border); }
 .set-card > .set-first { border-top-width: 0; }
-.set-row { flex-direction: row; align-items: center; min-height: 44px; padding: 0 14px; }
-.set-row:hover { background-color: var(--panel-3); }
+.set-row { flex-direction: row; align-items: center; min-height: 40px; padding: 0; }
+.set-row:hover .set-label { color: var(--gold-bright); }
 .set-label { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: var(--text); white-space: normal; }
 .set-hint-text { font-size: 12px; color: var(--text-dim); white-space: normal; }
-.set-hint { display: none; padding: 0 14px 10px 14px; margin-top: -4px; }
+.set-hint { display: none; padding: 0 0 10px 0; margin-top: -4px; }
 .hint-open .set-hint { display: flex; }
-.set-meta { font-size: 12px; color: var(--text-dim); margin-right: 10px; }
+.set-meta { font-size: 11px; color: var(--text-dim); margin-right: 10px; }
 .set-chevron {
-    width: 8px; height: 8px; margin-right: 4px; rotate: -45deg;
-    border-right-width: 2px; border-bottom-width: 2px; border-color: var(--text-dim);
+    width: 10px; height: 10px; margin-right: 2px; -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--text); transition-property: rotate; transition-duration: 0.12s;
 }
-.set-fold.open .set-chevron { rotate: 45deg; }
+.set-fold.open .set-chevron { rotate: 90deg; }
 .set-danger .set-label { color: var(--danger-light); }
-.set-body { display: none; padding: 0 14px 12px 14px; }
+.set-danger:hover .set-label { color: var(--danger-bright); }
+.set-body { display: none; padding: 0 0 12px 0; }
 .set-fold.open .set-body { display: flex; }
 .set-actions { margin-top: 8px; align-items: center; }
 .set-actions .btn { margin-left: 0; margin-right: 6px; }
-.set-mute { flex-direction: row; align-items: center; margin-top: 8px; }
-.set-mute-label { font-size: 12px; color: var(--text-dim); margin-right: 8px; }
-.set-vol { min-height: 40px; }
-.set-vol-label { flex-grow: 0; width: 72px; }
+.set-vol { min-height: 30px; }
+.set-vol-label { flex-grow: 0; width: 64px; }
 .set-foot { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin: 14px 0 20px 0; }
 /* Item pop-up corner: a little phone with a button in each corner. */
-.set-sub { flex-direction: row; align-items: center; padding: 0 14px 12px 28px; }
+.set-sub { flex-direction: row; align-items: center; padding: 0 0 12px 14px; }
 .set-sub-label { flex-grow: 1; flex-shrink: 1; font-size: 12px; color: var(--text-dim); white-space: normal; }
-.set-phone { width: 52px; height: 74px; border-width: 2px; border-color: var(--border); border-radius: 8px; }
+.set-phone { width: 52px; height: 74px; border-width: 2px; border-color: var(--border); border-radius: 4px; }
 .set-corner {
     position: absolute; width: 16px; height: 12px; margin: 0; padding: 0;
-    border-width: 0; border-radius: 2px; background-color: var(--panel-3);
+    border-width: 0; border-radius: 0; background-color: var(--panel-3);
 }
 .set-corner:hover { background-color: var(--gold-dark); }
 .set-corner.on { background-color: var(--gold-bright); }
@@ -661,88 +673,92 @@
 .settings-msg { margin-top: 6px; color: var(--good); }
 .error-log-list { margin-top: 4px; }
 .restore-list { margin-top: 6px; }
-.restore-row { align-items: center; padding: 6px 0; border-top-width: 1px; border-color: var(--panel-3); }
+.restore-row { align-items: center; padding: 6px 0; border-top-width: 1px; border-color: var(--border); }
 .restore-text { flex-grow: 1; flex-shrink: 1; margin-right: 8px; }
 .error-log-row {
-    margin-top: 6px; padding: 6px 8px; border-radius: 4px;
-    background-color: var(--panel-3); border-left-width: 3px; border-color: var(--danger-light);
+    margin-top: 6px; padding: 6px 8px; border-radius: 0;
+    background-color: var(--panel-2); border-left-width: 3px; border-color: var(--danger-light);
 }
 .error-log-msg { white-space: normal; color: var(--text); }
+/* Square switch: a 40x20 box with a square knob; gold-dark fill, gold edge and a bright knob on the right when on. */
 .switch {
-    width: 44px; height: 24px; border-radius: 12px; padding: 3px;
-    background-color: var(--panel-3); border-width: 1px; border-color: var(--border);
+    width: 40px; height: 20px; flex-shrink: 0; border-radius: 0; padding: 3px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-light);
     transition-property: background-color, border-color; transition-duration: 0.12s;
 }
 .switch-knob {
-    width: 16px; height: 16px; border-radius: 8px; background-color: var(--text-dim);
+    width: 12px; height: 12px; border-radius: 0; background-color: var(--border-light);
     transition-property: translate, background-color; transition-duration: 0.12s;
 }
 .switch.on { background-color: var(--gold-dark); border-color: var(--gold); }
 .switch.on .switch-knob { translate: 20px 0; background-color: var(--gold-bright); }
-.volume { flex-grow: 1; align-items: flex-end; height: 28px; }
+/* Volume: 10 equal square segments, gold when filled (grey while muted), then the percent. */
+.volume { flex-grow: 1; align-items: center; height: 24px; }
 .volume-seg {
-    width: 14px; margin-right: 4px; border-radius: 2px;
-    background-color: var(--panel-3); border-width: 1px; border-color: var(--border);
+    flex-grow: 1; flex-basis: 0; height: 14px; margin-right: 3px; border-radius: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
-/* Staircase: each segment 2px taller than the last. */
-.volume-seg-0 { height: 8px; } .volume-seg-1 { height: 10px; } .volume-seg-2 { height: 12px; } .volume-seg-3 { height: 14px; }
-.volume-seg-4 { height: 16px; } .volume-seg-5 { height: 18px; } .volume-seg-6 { height: 20px; } .volume-seg-7 { height: 22px; }
-.volume-seg-8 { height: 24px; } .volume-seg-9 { height: 26px; }
 .volume-seg:hover { border-color: var(--gold-dark); }
 .volume-seg.lit { background-color: var(--gold); border-color: var(--gold-bright); }
-.volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border); }
-.volume-pct { width: 40px; -unity-text-align: middle-right; }
+.volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border-light); }
+.volume-pct { width: 44px; font-size: 14px; color: var(--text); -unity-text-align: middle-right; }
 .scene-popup-danger { color: var(--danger); }
 
-/* Hover card (HoverCard.cs) */
+/* Hover card (HoverCard.cs): a dim banner card (Banner kit), nearly opaque. Head: the icon in a well, the name and its
+   dim gold tags (price, bank count), the category in gold caps. Dim summary, square stat boxes with a gold-dark top
+   edge, a green or red notice, a ◆ rule, list titles in gold caps with counts, a dim footer.
+   ".card.item-tooltip" beats the frame cosmetics (".frame_x .card"). The same tooltip-* parts fill the bank's detail
+   card and the completion log (HoverCard.Fill). */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
-    position: absolute; left: 0; top: 0; width: 300px; padding: 10px 12px; /* HoverCard.Place moves it (translate) */
-    background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px;
+    position: absolute; left: 0; top: 0; width: 340px; padding: 12px 14px; /* HoverCard.Place moves it (translate) */
 }
-/* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text. */
+.card.item-tooltip { background-color: var(--tooltip-bg); border-color: var(--gold-dark); border-width: 1px; border-radius: 0; }
+/* Plain one-line hints (HoverCard.Hint) use the same card, sized to the text, without the inner frame. */
 .item-tooltip.hint { width: auto; max-width: 300px; padding: 6px 10px; }
-.portrait .item-tooltip { width: 260px; }
-.portrait .item-tooltip.hint { width: auto; max-width: 260px; }
+.item-tooltip.hint > .banner-card-frame { display: none; }
+.portrait .item-tooltip { width: 280px; padding: 10px 12px; }
+.portrait .item-tooltip.hint { width: auto; max-width: 260px; padding: 6px 10px; }
 .tooltip-hint { white-space: normal; font-size: 12px; color: var(--text); }
-.tooltip-head { align-items: center; margin-bottom: 6px; }
-.tooltip-head .header-col { margin-left: 8px; }
-.tooltip-name { font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
-.tooltip-summary { white-space: normal; color: var(--text); font-size: 13px; margin-bottom: 4px; }
-.tooltip-section { font-size: 11px; -unity-font-style: bold; color: var(--gold); margin-top: 8px; margin-bottom: 2px; letter-spacing: 1px; }
+.tooltip-head { align-items: center; margin-bottom: 8px; }
+.tooltip-head .header-col { margin-left: 10px; }
+.tooltip-well { width: 44px; height: 44px; } /* the sprite inside keeps its 32 px (set in code) */
+.tooltip-name { font-size: 15px; -unity-font-style: bold; color: var(--text); }
+.tooltip-kind { font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold); margin-top: 3px; white-space: normal; }
+.tooltip-summary { white-space: normal; color: var(--text-dim); font-size: 12px; margin: 0 0 8px 0; }
+.tooltip-rule { margin: 8px 0 2px 0; }
+.tooltip-section { font-size: 10px; -unity-font-style: bold; color: var(--gold); margin-top: 8px; margin-bottom: 2px; letter-spacing: 2px; }
 .tooltip-line { flex-direction: row; justify-content: space-between; margin-top: 2px; }
 .tooltip-label { color: var(--text-dim); font-size: 13px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
 .tooltip-value { color: var(--text); font-size: 13px; -unity-text-align: upper-right; white-space: normal; flex-shrink: 1; }
-.tooltip-foot { margin-top: 8px; font-size: 11px; -unity-text-align: middle-center; }
-.tooltip-name-row { flex-direction: row; align-items: center; }
-.tooltip-name-row .tooltip-name { flex-grow: 1; flex-shrink: 1; margin-right: 4px; white-space: normal; }
-/* Chips beside the name: sell price, bank count, mastery, kills, cost, reward. */
-.tooltip-chip { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 6px; }
-.tooltip-chip-icon { width: 16px; height: 16px; }
-.tooltip-chip-text { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-left: 2px; }
-.tooltip-summary { -unity-font-style: italic; }
-/* Stat boxes: a number with a short label under it. */
-.tooltip-stats { flex-direction: row; margin: 6px 0 4px 0; }
+.tooltip-foot { margin-top: 10px; font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
+.tooltip-name-row { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.tooltip-name-row .tooltip-name { flex-shrink: 1; margin-right: 2px; white-space: normal; }
+/* Tags beside the name (dim gold tags, Banner.IconTag): sell price, bank count, mastery, kills, cost, reward. */
+.gold-tag.tooltip-chip { margin: 1px 0 1px 6px; padding: 0 7px; }
+.tooltip-chip .gold-tag-icon { width: 12px; height: 12px; margin-right: 5px; }
+.tooltip-chip .gold-tag-text { font-size: 12px; letter-spacing: 1px; }
+.tooltip-chip .gold-tag-text.good-text { color: var(--good); }
+.tooltip-chip .gold-tag-text.danger-text { color: var(--danger-light); }
+/* Stat boxes: square, a number with a short label under it, a gold-dark top edge. */
+.tooltip-stats { flex-direction: row; margin: 2px 0 6px 0; }
 .tooltip-stat {
     flex-grow: 1; flex-basis: 0; align-items: center; margin-right: 6px; padding: 5px 2px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
+    background-color: var(--panel-2); border-width: 1px; border-top-width: 2px; border-color: var(--border);
+    border-top-color: var(--gold-dark); border-radius: 0;
 }
 .tooltip-stat.last { margin-right: 0; }
-.tooltip-stat-value { font-size: 15px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
+.tooltip-stat-value { font-size: 14px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
 .tooltip-stat-label { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
-/* One boxed line: a requirement, found / owned, a rank. Red when not met. */
-.tooltip-notice {
-    flex-direction: row; justify-content: space-between; align-items: center; margin: 2px 0; padding: 4px 8px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 4px;
-}
-.tooltip-notice.bad { background-color: var(--danger-wash); border-color: var(--danger-bg-hover); }
+/* One line: a requirement, found / owned, a rank. Green when met, red when not. */
+.tooltip-notice { flex-direction: row; justify-content: space-between; align-items: center; margin: 2px 0; padding: 2px 0; }
 .tooltip-notice-text { font-size: 12px; color: var(--text); white-space: normal; flex-shrink: 1; }
 .tooltip-notice-value { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); margin-left: 8px; }
 .tooltip-notice.good .tooltip-notice-text { color: var(--good); }
 .tooltip-notice.bad .tooltip-notice-text, .tooltip-notice.bad .tooltip-notice-value { color: var(--danger-text); }
 .tooltip-progress { margin: 6px 0 4px 0; }
 .tooltip-progress-row { flex-direction: row; justify-content: space-between; margin-bottom: 3px; }
-.tooltip-bar { height: 8px; border-radius: 4px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); overflow: hidden; }
+.tooltip-bar { height: 8px; border-radius: 0; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); overflow: hidden; }
 .tooltip-bar-fill { height: 100%; background-color: var(--gold); }
 /* Long lists on the hover card: three rows that glide to the end and back (HoverCard.ScrollList). */
 .tooltip-scroll { height: 57px; overflow: hidden; }
