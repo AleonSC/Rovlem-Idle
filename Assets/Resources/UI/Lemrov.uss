@@ -16,6 +16,7 @@
 @import url("Styles/cosmetics.uss");
 @import url("Styles/theme-colors.uss");
 @import url("Styles/exchange.uss");
+@import url("Styles/queue.uss");
 @import url("Styles/reaper.uss");
 @import url("Styles/magnifier.uss");
 

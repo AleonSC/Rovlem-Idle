@@ -401,32 +401,6 @@
 }
 .caught-pop-rise { translate: 0 -30px; opacity: 0; }
 
-/* ---- Action queue (QueuePanel.cs) ---- */
-.queue-buttons { margin-left: auto; }
-.queue-buttons .btn { margin-left: 6px; }
-.queue-running { margin-bottom: 10px; }
-.queue-running .header-col { margin-left: 12px; }
-.queue-now { font-size: 10px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; }
-.queue-row {
-    flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 4px;
-    background-color: var(--panel-2); border-radius: 8px; border-width: 1px; border-color: var(--border);
-}
-.queue-row .header-col { margin-left: 10px; flex-grow: 1; flex-shrink: 1; }
-.queue-row .btn-small { margin-left: 3px; min-width: 30px; }
-.queue-index { width: 22px; color: var(--gold); -unity-font-style: bold; }
-.queue-limit { margin-right: 10px; }
-.queue-limit-btn { min-width: 130px; }
-.queue-plan { margin-bottom: 10px; }
-.queue-plan-text { color: var(--text-dim); margin-bottom: 3px; }
-.queue-time { width: 58px; -unity-text-align: middle-center; font-size: 12px; -unity-font-style: bold; }
-.queue-end { margin: 6px 0 0 34px; }
-.queue-warn { white-space: normal; -unity-font-style: normal; }
-.portrait .queue-row { flex-wrap: wrap; }
-/* Portrait: Start/Pause/Clear go under the title. */
-.portrait .queue-panel > .panel-header { flex-wrap: wrap; }
-.portrait .queue-panel > .panel-header > .header-col { flex-basis: 0; }
-.portrait .queue-buttons { width: 100%; margin: 8px 0 0 0; justify-content: flex-end; }
-.portrait .queue-row .header-col { min-width: 70%; }
 /* Title centred, with the time / xp box centred under it. */
 .node-title-row { flex-direction: column; align-items: center; }
 .node-title-row > .node-title { white-space: normal; -unity-text-align: middle-center; margin-bottom: 4px; }
