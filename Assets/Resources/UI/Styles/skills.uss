@@ -63,9 +63,16 @@
 /* "+7 xp" beside the loot (WorkScene.XpPopup): smaller and paler so the loot leads. */
 .scene-popup-xp { top: 58px; }
 .scene-popup-xp-text { font-size: 13px; -unity-font-style: bold; color: var(--text); opacity: 0.8; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
-/* "Session streak: n" above the loot on every harvest (WorkScene.Land). */
-.scene-popup-streak { top: 12px; }
-.scene-popup-streak-text { font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+/* "Session streak: n" (WorkScene.ShowStreak): slides out of the target's right side on a harvest, hovers half way up,
+   fades if the next harvest doesn't come quickly. C# sets left/top: the target's right edge, half way up. */
+.scene-streak {
+    position: absolute; translate: -14px -50%; opacity: 0;
+    font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+    white-space: nowrap;
+    transition-property: translate, opacity, scale; transition-duration: 0.18s, 0.18s, 0.1s; transition-timing-function: ease-out;
+}
+.scene-streak.scene-streak-out { translate: 0 -50%; opacity: 1; }
+.scene-streak.scene-streak-pop { scale: 1.12 1.12; }
 .scene-caption {
     position: absolute; right: 12px; top: 8px;
     padding: 3px 10px; border-radius: 8px;
