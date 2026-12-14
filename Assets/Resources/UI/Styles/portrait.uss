@@ -35,8 +35,8 @@
 .portrait .ribbon > .btn { left: 12px; right: 12px; font-size: 15px; }
 .portrait .gold-tag { font-size: 11px; padding: 1px 8px; }
 .portrait .framed-portrait-tag-row { top: -12px; }
-/* Hero card: a smaller portrait. */
-.portrait .slot.slot-hero { margin-top: 22px; padding: 0 12px 12px 12px; }
+/* Hero card: a smaller portrait. margin-top = portrait jut (22) + tag rise (12) + 1, so the tag is not clipped. */
+.portrait .slot.slot-hero { margin-top: 35px; padding: 0 12px 12px 12px; }
 .portrait .hero-portrait { width: 84px; height: 84px; margin-top: -22px; }
 .portrait .hero-portrait .framed-portrait-sprite { width: 64px; height: 64px; }
 .portrait .hero-plank { min-width: 220px; margin: 10px 0 12px 0; }

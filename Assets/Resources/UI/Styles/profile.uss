@@ -69,11 +69,11 @@
    the level tag on its top edge, the name on a plank, Continue as a ribbon, and a diamond trash button in the
    top-right corner that turns the card into the hold-to-delete confirm. */
 .slot.slot-hero {
-    flex-direction: column; align-items: center; margin-top: 31px; padding: 0 22px 22px 22px;
+    flex-direction: column; align-items: center; margin-top: 46px; padding: 0 22px 22px 22px;
     border-width: 1px; border-color: var(--gold); background-color: var(--panel);
 }
 .slot.slot-hero:hover { border-color: var(--gold-bright); }
-.hero-portrait { margin-top: -31px; }
+.hero-portrait { margin-top: -31px; } /* the card's margin-top (46) = this jut + the tag's 14 px rise + 1, so the tag is not clipped */
 .hero-plank { min-width: 320px; margin: 14px 0 18px 0; }
 .hero-warning { font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: -8px 0 12px 0; }
 .hero-ribbon { width: 440px; height: 58px; }
