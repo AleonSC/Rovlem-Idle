@@ -33,7 +33,7 @@ namespace UnityEngine
         public static Color black;
     }
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(); return false; } }
-    public struct Vector2Int { public Vector2Int(int x, int y) { } }
+    public struct Vector2Int { public Vector2Int(int x, int y) { } public static bool operator ==(Vector2Int a, Vector2Int b) { return true; } public static bool operator !=(Vector2Int a, Vector2Int b) { return false; } public override bool Equals(object o) { return false; } public override int GetHashCode() { return 0; } }
     public enum FilterMode { Point, Bilinear, Trilinear }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
     public class Texture : Object { public FilterMode filterMode; public TextureWrapMode wrapMode; public int width, height; }
@@ -179,7 +179,7 @@ namespace UnityEngine.UIElements
     }
     public enum Position { Relative, Absolute }
     public enum StyleKeyword { Undefined, Null, Auto, None, Initial }
-    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } public StyleBackground(Background b) { } }
+    public struct StyleBackground { public StyleBackground(Texture2D t) { } public StyleBackground(Sprite s) { } public StyleBackground(StyleKeyword k) { } public StyleBackground(Background b) { } public static implicit operator StyleBackground(StyleKeyword k) { return new StyleBackground(k); } }
     public struct Background { public static Background FromRenderTexture(RenderTexture t) { return new Background(); } }
     public class StyleSheet : ScriptableObject { }
     public class ThemeStyleSheet : StyleSheet { }
