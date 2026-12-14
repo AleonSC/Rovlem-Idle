@@ -7,7 +7,7 @@ from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beav
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wyvern
-from .late_monsters import drakefang, elder_drake, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
+from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_regen, talent_speed, talent_xp, tool_whittler
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
@@ -55,6 +55,8 @@ SUBJECTS = {
     "bar_duskite": ("Items", bar("#6e52a0")),
     "bar_starsteel": ("Items", bar("#5cc8cc")),
     "bar_aurorite": ("Items", bar("#6fd89a")),
+    "ore_astralite": ("Items", ore("#1e2032", "#c9c4ff")),
+    "bar_astralite": ("Items", bar("#3a3a78")),
     "raw_shrimp": ("Items", shrimp("#d9a39a")),
     "shrimp": ("Items", shrimp("#ee7a45")),
     "feather": ("Items", feather()),
@@ -227,6 +229,11 @@ SUBJECTS = {
     "wraith": ("Monsters", wraith()),
     "frost_giant": ("Monsters", frost_giant()),
     "elder_drake": ("Monsters", elder_drake()),
+    "rift_stalker": ("Monsters", rift_stalker()),
+    "astral_titan": ("Monsters", astral_titan()),
+    # The Astral Rift's rare jewellery (worn at 90)
+    "rift_ring": ("Items", gem_ring("#7ff0e0", "#7a4ad8")),
+    "titan_heart": ("Items", amulet("#4a5490", "#f0a040")),
     # Crafting: skill icon, pet, knife tools, totems, amulets and the ring
     "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
@@ -262,6 +269,11 @@ SUBJECTS = {
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
     **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
     **{"blank_staff_" + w: ("Items", blank_staff(col)) for w, col in TOTEM_WOOD.items()},
+    # The Astral Bow and Staff: elderwood set with astralite (worn at 90)
+    "unstrung_bow_astral": ("Items", bow("#1e2240", strung=False)),
+    "bow_astral": ("Items", bow("#1e2240")),
+    "blank_staff_astral": ("Items", blank_staff("#1e2240")),
+    "staff_astral": ("Items", staff("#1e2240", "#fff0c4")),
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
         ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},

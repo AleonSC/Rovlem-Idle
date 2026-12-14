@@ -157,6 +157,7 @@ static partial class Tests
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
         Run("Aurorite: the gear-only top metal (plate at 80, Smithing to 96)", AuroriteTier);
+        Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);

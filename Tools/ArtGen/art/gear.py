@@ -7,7 +7,7 @@ from .thieving import npc
 
 
 # Smithed gear metals: the tool tiers plus Aurorite, a gear-only top tier (no shop tool).
-GEAR_METALS = {**METALS, "aurorite": "#8ff0b0"}
+GEAR_METALS = {**METALS, "aurorite": "#8ff0b0", "astralite": "#5a5ab8"}
 
 
 def gear_sword(metal):

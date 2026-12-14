@@ -571,7 +571,56 @@ static partial class Tests
 
     static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel" };
     /// <summary>Every smithed gear metal: the tool metals plus Aurorite, a gear-only top tier.</summary>
-    static readonly string[] GearMetals = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite" };
+    static readonly string[] GearMetals = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite" };
+
+    /// <summary>The Astral Rift: the endgame area past Drake's Spire, and the gear worn at 90 in every style.</summary>
+    static void AstralRift()
+    {
+        var c = content;
+        var rift = c.Area("astral_rift");
+        Check(rift != null && c.AreaList[c.AreaList.Count - 1] == rift && rift.UnlockMonsterId == "elder_drake", "the Astral Rift is the last area, opened by Elder Drake kills");
+        Check(rift.MonsterIds.Count == 2 && rift.MonsterIds[0] == "rift_stalker" && rift.MonsterIds[1] == "astral_titan", "rift stalker, then astral titan");
+        Check(c.Monster("astral_titan").CombatLevel > c.Monster("rift_stalker").CombatLevel && c.Monster("rift_stalker").CombatLevel > c.Monster("elder_drake").CombatLevel, "the rift's foes outrank the drake");
+        // Gear worn at 90 for every style: plate, leather and robes of one tier, with the same accuracy and max hit.
+        var tier = new[] { "astralite_platebody", "rifthide_body", "astral_robe_top" };
+        var styles = new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic };
+        for (int i = 0; i < tier.Length; i++)
+        {
+            var e = c.Item(tier[i]).Equip;
+            Check(e.Level == 90 && e.SkillId == styles[i], tier[i] + " is " + styles[i] + " armour worn at 90");
+            Check(e.Accuracy == c.Item(tier[0]).Equip.Accuracy && e.Strength == c.Item(tier[0]).Equip.Strength, tier[i] + ": same accuracy and max hit as the other styles");
+        }
+        // Weapons worn at 90 for every style, each better than everything below it (Drakefang included).
+        foreach (var w in new[] { "astralite_sword", "bow_astral", "staff_astral" })
+        {
+            var e = c.Item(w).Equip;
+            Check(e.Level == 90 && e.Slot == EquipSlot.Weapon, w + " is a weapon worn at 90");
+            foreach (var it in c.ItemList)
+                if (it.Id != w && it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == e.SkillId)
+                    Check(Gear.Score(it.Equip) < Gear.Score(e), w + " beats " + it.Id);
+        }
+        Check(c.Item("rift_ring").Equip.Level == 90 && c.Item("titan_heart").Equip.Level == 90, "rare jewellery worn at 90");
+        Check(Gear.Score(c.Item("rift_ring").Equip) > Gear.Score(c.Item("diamond_ring").Equip) && Gear.Score(c.Item("titan_heart").Equip) > Gear.Score(c.Item("aurorite_amulet").Equip), "the rift's jewellery beats the crafted best");
+        // The rift feeds the tier: only its monsters give astralite ore and rift hides, and the astral weapons take astralite.
+        foreach (var id in new[] { "ore_astralite", "hide_rift" })
+            foreach (var src in Completion.Sources(c, id)) Check(src == "Combat: Rift Stalker" || src == "Combat: Astral Titan", id + " comes only from the rift: " + src);
+        Check(c.Node("crafting", "craft_unstrung_bow_astral").Inputs.Exists(i => i.ItemId == "bar_astralite")
+            && c.Node("crafting", "craft_blank_staff_astral").Inputs.Exists(i => i.ItemId == "bar_astralite"), "astral weapons take astralite");
+        Check(c.Node("smithing", "smith_astralite_platebody").LevelRequired == 99 && c.Node("smithing", "smelt_astralite").LevelRequired == 94, "smithing reaches 99");
+        // Starsteel isn't enough there: one hit can get past the eat line. Aurorite holds, astralite better.
+        foreach (var mid in rift.MonsterIds)
+        {
+            var m = c.Monster(mid);
+            foreach (var metal in new[] { "starsteel", "aurorite", "astralite" })
+            {
+                var g = NewGame();
+                foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, m.CombatLevel);
+                foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(metal + "_" + piece, 1);
+                g.EquipBest();
+                Check(CombatFormulas.IsDangerous(c, g.State, m) == (metal == "starsteel"), mid + " in " + metal + (metal == "starsteel" ? " is dangerous" : " is safe"));
+            }
+        }
+    }
 
     static void AuroriteTier()
     {

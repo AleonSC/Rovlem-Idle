@@ -92,7 +92,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 Armoured Dummy kills open) → Town
     Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
     (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake); 25 kills each after the yard. The last four hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes).
+    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. The last five hit hard enough to kill you through any food without armour: they need duskite/starsteel (or their tier of leather or robes), and the Astral Rift aurorite or better (starsteel lets a hit through past the eat line).
+    The Rift is the only source of astralite ore and rift hides (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
     keep what they reached. Combat shows a route map: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows your odds
@@ -113,16 +114,18 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
     (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
     and `IsDangerous` warn when one hit could finish you from there).
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite, starsteel and
-    aurorite (wear at level 1/10/20/40/60/80; aurorite plate matches Drakehide and Void robes, Smithing 88-96). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite, starsteel,
+    aurorite and astralite (wear at level 1/10/20/40/60/80/90; aurorite plate matches Drakehide and Void robes, Smithing
+    88-96; astralite matches Rifthide and Astral robes, Smithing 95-99, from the Astral Rift's ore). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
-    Troll Hide, Wyvern Hide and Drakehide (wear 1/20/40/60/80; Crafting 6-88). Hides drop from Goblins and Bandits,
-    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
-    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma) and Void (Void glyphs), worn
-    at 1/20/40/60/80, Crafting 12-91. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
+    Troll Hide, Wyvern Hide, Drakehide and Rifthide (wear 1/20/40/60/80/90; Crafting 6-96). Hides drop from Goblins and Bandits,
+    Bandits and Skeletons, Trolls, Wyverns, Elder Drakes, Rift Stalkers. And **robes** (Magic: hat 1 cloth, bottom 2, top 3, + 3
+    glyphs per cloth) in Apprentice (Air), Adept (Fire), Mystic (Storm), Arcane (Magma), Void (Void glyphs) and Astral (Soul glyphs),
+    worn at 1/20/40/60/80/90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. Before
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Ranged / Magic 1/10/20/40/60/75/85. The
+    Astral Bow and Staff (worn at 90) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in

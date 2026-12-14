@@ -155,6 +155,9 @@ static class Balance
             new { M = "wraith", L = 70, Gear = "starsteel+late" },
             new { M = "frost_giant", L = 80, Gear = "starsteel+late" },
             new { M = "elder_drake", L = 90, Gear = "starsteel+late" },
+            new { M = "rift_stalker", L = 93, Gear = "aurorite+late" },
+            new { M = "rift_stalker", L = 93, Gear = "astralite+late" },
+            new { M = "astral_titan", L = 98, Gear = "astralite+late" },
         };
         foreach (var su in setups)
         {
