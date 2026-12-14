@@ -113,8 +113,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     four areas hit for ~60% of your HP at their level, so without armour they kill you whatever food you bring
     (~60 deaths an hour in `Tools/Balance`), and a set of their tier keeps every hit under the eat line (Deadly tag
     and `IsDangerous` warn when one hit could finish you from there).
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite and starsteel
-    (wear at level 1/10/20/40/60). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
+  - Smithing makes a sword, helmet, shield, platelegs and platebody in bronze, iron, steel, duskite, starsteel and
+    aurorite (wear at level 1/10/20/40/60/80; aurorite plate matches Drakehide and Void robes, Smithing 88-96). Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Ranged: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
     Troll Hide, Wyvern Hide and Drakehide (wear 1/20/40/60/80; Crafting 6-88). Hides drop from Goblins and Bandits,
@@ -206,8 +206,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     (Crafting 1, from 1 Flax), both under Bows; Fletching strings them.
   - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
     that only sometimes gives its gem, and a ring.
-  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby;
-    Crafting 20-80) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
+  - **Jewellery**: amulets (2 bars + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
+    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring + 2 gems, Crafting 25-86) for the Ring slot.
   - **Workplaces** (`ContentDb.Workplaces`): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).
@@ -362,7 +362,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     files its spots by water: Coast (shrimp, mackerel, moonray), River (trout, salmon, sturgeon), Lake (perch,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
-    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70). Wyverns also drop duskite ore.
+    duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
+    duskite ore; Frost Giants aurorite ore and Elder Drakes aurorite bars. Aurorite is gear-only: no shop tool tier.
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 10, iron 30, steel 75, duskite 150,
     starsteel 300 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.

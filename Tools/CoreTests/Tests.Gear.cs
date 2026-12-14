@@ -533,7 +533,7 @@ static partial class Tests
         foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
         {
             int prev = 0;
-            foreach (var metal in Metals)
+            foreach (var metal in GearMetals)
             {
                 var it = content.Item(metal + "_" + piece);
                 var n = content.Node("smithing", "smith_" + metal + "_" + piece);
@@ -570,6 +570,54 @@ static partial class Tests
     }
 
     static readonly string[] Metals = { "bronze", "iron", "steel", "duskite", "starsteel" };
+    /// <summary>Every smithed gear metal: the tool metals plus Aurorite, a gear-only top tier.</summary>
+    static readonly string[] GearMetals = { "bronze", "iron", "steel", "duskite", "starsteel", "aurorite" };
+
+    static void AuroriteTier()
+    {
+        var c = content;
+        // Plate reaches the top armour tier of the other styles (Drakehide, Void robes: worn at 80, same bonuses).
+        var body = c.Item("aurorite_platebody");
+        Check(body.Equip.Level == 80 && body.Equip.SkillId == SkillIds.Melee, "aurorite plate is worn at 80, for Melee");
+        var hide = c.Item("drakehide_body");
+        Check(hide != null && hide.Equip.Level == body.Equip.Level && hide.Equip.Accuracy == body.Equip.Accuracy && hide.Equip.Strength == body.Equip.Strength,
+            "aurorite plate matches drakehide's accuracy and max hit");
+        Check(body.Equip.Defence > hide.Equip.Defence, "plate has more defence than leather");
+        Check(c.Item("aurorite_sword").Equip.Level == 80 && Gear.Score(c.Item("aurorite_sword").Equip) > Gear.Score(c.Item("starsteel_sword").Equip), "aurorite sword at 80 beats starsteel");
+        // Smithing has work up to the 90s: smelt at 85, the five pieces at 88-96.
+        Check(c.Node("smithing", "smelt_aurorite").LevelRequired == 85, "aurorite smelts at 85");
+        int top = 0;
+        foreach (var n in c.Skill("smithing").Nodes) top = Math.Max(top, n.LevelRequired);
+        Check(top >= 95, "smithing has a recipe at 95+: " + top);
+        // Sources: a Mining rock, the Frost Giant (ore) and the Elder Drake (bars). The amulet takes diamonds.
+        Check(c.Node("mining", "rock_aurorite") != null && c.Node("mining", "rock_aurorite").Outputs[0].ItemId == "ore_aurorite", "aurorite rock");
+        Check(c.Monster("frost_giant").Drops.Exists(d => d.ItemId == "ore_aurorite"), "frost giants drop aurorite ore");
+        Check(c.Monster("elder_drake").Drops.Exists(d => d.ItemId == "bar_aurorite"), "elder drakes drop aurorite bars");
+        var amulet = c.Node("crafting", "craft_aurorite_amulet");
+        Check(amulet != null && amulet.Inputs.Exists(i => i.ItemId == "diamond") && c.Item("aurorite_amulet").Equip.Level == 80, "aurorite amulet: diamonds, worn at 80");
+        Check(Gear.Score(c.Item("aurorite_amulet").Equip) > Gear.Score(c.Item("starsteel_amulet").Equip), "aurorite amulet beats starsteel");
+        // It isn't a tool tier: no shop tool, so all five tool tiers are still +50%.
+        foreach (var sk in c.SkillList) Check(c.Upgrade(sk.Id + "_tool_aurorite") == null, sk.Id + " has no aurorite tool");
+        // The chain works: mine, smelt, smith, wear.
+        var g = NewGame();
+        g.State.Skill("mining").Xp = XpTable.XpForLevel(82);
+        g.State.Skill("smithing").Xp = XpTable.XpForLevel(96);
+        g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(80);
+        g.State.Ranks["mining"] = Ranks.Practitioner;
+        g.State.Ranks["smithing"] = Ranks.Practitioner;
+        string why;
+        Check(g.StartSkill("mining", "rock_aurorite", out why), "mine aurorite: " + why);
+        g.Tick(90);
+        long ore = g.State.Bank.Count("ore_aurorite");
+        Check(ore >= 5, "aurorite ore mined: " + ore);
+        g.State.Bank.Add("coal", ore * 4);
+        Check(g.StartSkill("smithing", "smelt_aurorite", out why), "smelt aurorite: " + why);
+        g.Tick(4.0 * ore + 1);
+        Check(g.State.Bank.Count("bar_aurorite") >= 5, "aurorite bars smelted: " + g.State.Bank.Count("bar_aurorite"));
+        Check(g.StartSkill("smithing", "smith_aurorite_platebody", out why), "smith an aurorite platebody: " + why);
+        g.Tick(5);
+        Check(g.Equip("aurorite_platebody", out why), "wear it: " + why);
+    }
 
     static void MetalTiers()
     {

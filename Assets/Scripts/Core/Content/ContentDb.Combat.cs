@@ -139,6 +139,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("cherry_sapling", 1, 1, 0.008));
             giant.Drops.Add(new Drop("raw_moonray", 2, 4, 0.2));
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
+            giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.08));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
 
             var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", Name = "Elder Drake", Hitpoints = 2200, MaxHit = 5400, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
@@ -146,6 +147,7 @@ namespace Lemrov
             drake.Drops.Add(new Drop("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 1200, 2870, 0.9));
             drake.Drops.Add(new Drop("bar_starsteel", 2, 4, 0.15));
+            drake.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.05));
             drake.Drops.Add(new Drop("sapphire", 1, 3, 0.1));
             drake.Drops.Add(new Drop("gold_ring", 1, 2, 0.05));
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));

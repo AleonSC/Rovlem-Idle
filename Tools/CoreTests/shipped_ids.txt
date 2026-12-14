@@ -263,7 +263,14 @@ item arrow_ironwood
 item arrow_starsteel
 item arrow_steel
 item arrow_wooden
+item aurorite_amulet
+item aurorite_helmet
+item aurorite_platebody
+item aurorite_platelegs
+item aurorite_shield
+item aurorite_sword
 item baked_potato
+item bar_aurorite
 item bar_bronze
 item bar_duskite
 item bar_gold
@@ -475,6 +482,7 @@ item mystic_robe_top
 item nettle_tea
 item onion
 item onion_seed
+item ore_aurorite
 item ore_copper
 item ore_duskite
 item ore_gold
@@ -715,6 +723,7 @@ node craft_apprentice_robe_top
 node craft_arcane_hat
 node craft_arcane_robe_bottom
 node craft_arcane_robe_top
+node craft_aurorite_amulet
 node craft_bark_inscription
 node craft_bellows
 node craft_blank_staff_elderwood
@@ -944,6 +953,7 @@ node quest_stake_out
 node quest_wade_reeds
 node quest_ward_lantern
 node rock_amethyst
+node rock_aurorite
 node rock_coal
 node rock_copper
 node rock_deep_coal
@@ -968,6 +978,7 @@ node sail_island_hop
 node sail_river_trade
 node sail_trade_route
 node silverbark_thicket
+node smelt_aurorite
 node smelt_bronze
 node smelt_duskite
 node smelt_gold
@@ -975,6 +986,11 @@ node smelt_iron
 node smelt_silver
 node smelt_starsteel
 node smelt_steel
+node smith_aurorite_helmet
+node smith_aurorite_platebody
+node smith_aurorite_platelegs
+node smith_aurorite_shield
+node smith_aurorite_sword
 node smith_bronze_helmet
 node smith_bronze_platebody
 node smith_bronze_platelegs

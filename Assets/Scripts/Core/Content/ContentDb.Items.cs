@@ -46,6 +46,7 @@ namespace Lemrov
             Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
+            Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 55);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
             Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
@@ -53,6 +54,7 @@ namespace Lemrov
             Item(c, "bar_gold", "Gold Bar", ItemCategory.Bar, 90);
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
+            Item(c, "bar_aurorite", "Aurorite Bar", ItemCategory.Bar, 280);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
             Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
@@ -183,7 +185,7 @@ namespace Lemrov
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
-        /// style, at the tier's level (1/10/20/40/60). Helmet, platelegs and platebody are Melee armour (their accuracy
+        /// style, at the tier's level (1/10/20/40/60/80). Helmet, platelegs and platebody are Melee armour (their accuracy
         /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
@@ -194,7 +196,9 @@ namespace Lemrov
                 new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Mult = 1.75 },
                 new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Mult = 2.75 },
                 new { M = "duskite", N = "Duskite", Wear = 40, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.0 },
-                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 } })
+                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 },
+                // The top tier: plate worn at 80, level with Drakehide and Void robes; Smithing 88-96.
+                new { M = "aurorite", N = "Aurorite", Wear = 80, Smith = 88, BarValue = 280, Xp = 48.0, Mult = 7.0 } })
             {
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {

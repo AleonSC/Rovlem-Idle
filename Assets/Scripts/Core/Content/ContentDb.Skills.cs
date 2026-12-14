@@ -39,6 +39,7 @@ namespace Lemrov
             Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
+            Node(mining, "rock_aurorite", "Aurorite Rock", 82, 8.0, 54, "ore_aurorite");
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
             var geode = Node(mining, "rock_geode", "Sapphire Geode", 60, 6.5, 36, "coal");
             geode.Outputs[0] = new Drop("coal", 1, 2);
@@ -267,6 +268,7 @@ namespace Lemrov
             Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 85, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
@@ -560,7 +562,8 @@ namespace Lemrov
                 new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Gems = 2, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
                 new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
                 new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 } };
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
+                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Gems = 2, Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;

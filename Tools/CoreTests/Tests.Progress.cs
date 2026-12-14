@@ -352,7 +352,7 @@ static partial class Tests
         var w = new Wiki(content);
         int expected = content.ItemList.Count + content.SkillList.Count + content.MonsterList.Count + content.PetList.Count + content.UpgradeList.Count + content.QuestList.Count + 4; // 4 topics: Gathering, Processing, Combat, Mastery
         foreach (var s in content.SkillList) expected += s.Nodes.Count;
-        Check(w.Entries.Count == expected && w.Search("", 1000).Count == expected, "every thing has an entry");
+        Check(w.Entries.Count == expected && w.Search("", 5000).Count == expected, "every thing has an entry");
         var e = First(w, "bronze bar");
         Check(e != null && e.Id == "bar_bronze", "exact name first: " + (e != null ? e.Id : "none"));
         e = First(w, "copper");
