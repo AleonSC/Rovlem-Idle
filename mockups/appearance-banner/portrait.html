@@ -1,0 +1,152 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--p3:#312922;--border:#3e342b;--bl:#5a4b3c;--text:#efe3cc;--dim:#a8977e;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--on:#1c1408}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px "Segoe UI",system-ui,sans-serif;display:flex;gap:28px;padding:20px;width:max-content}
+img{image-rendering:pixelated}
+.row{display:flex;align-items:center}
+/* header */
+.head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.head .badge{width:58px;height:58px;border:2px solid var(--gold);background:var(--deep);display:flex;align-items:center;justify-content:center}
+.head .badge img{width:44px}
+.head h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.5px}
+.head p{margin:2px 0 0;color:var(--dim);font-size:12px}
+.body{display:flex;gap:20px;align-items:flex-start}
+/* banner card */
+.card{position:relative;border:1px solid var(--gold);background:var(--panel)}
+.card::before{content:"";position:absolute;inset:4px;border:1px solid var(--bl);pointer-events:none}
+.tag{display:inline-block;padding:2px 12px;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gb);background:var(--panel);border:1px solid var(--gold);white-space:nowrap}
+.kicker{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--gold)}
+.kicker i{width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--gd))}.kicker i:last-child{transform:scaleX(-1)}
+.rule{display:flex;align-items:center;gap:8px;margin:14px 0}
+.rule i{flex:1;height:2px;background:var(--gd)}.rule b{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+.sec{display:flex;align-items:center;margin:0 0 8px}
+.sec .t{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+.sec .n{font-size:11px;color:var(--dim);margin-left:8px}
+.sec i{flex:1;height:1px;margin-left:8px;background:linear-gradient(90deg,var(--bl),transparent)}
+.plank{height:26px;min-width:140px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-style:solid;border-width:8px 8px 6px;border-image:url(plank_wood.png) 4 4 3 4 fill stretch;image-rendering:pixelated}
+.plank span{font-size:15px;font-weight:700;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 #000c;margin:-8px 0 -6px}
+.btn{font:600 12px "Segoe UI",sans-serif;color:var(--text);background:var(--p3);border:1px solid var(--bl);border-radius:4px;padding:4px 12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--dim);border-color:var(--border)}
+.btn.primary{background:var(--gold);color:var(--on);border-color:var(--gb)}
+/* left: character */
+.char{width:300px;padding:30px 18px 18px;margin-top:22px}
+.hero{display:flex;flex-direction:column;align-items:center;margin-top:-52px}
+.frame{position:relative;width:132px;height:132px;border:2px solid var(--gold);background:radial-gradient(circle at 50% 60%,#2a2219,var(--deep) 70%);display:flex;align-items:center;justify-content:center}
+.frame img{width:112px}
+.frame .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%)}
+.hero .plank{margin-top:-8px;position:relative}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.sw{width:22px;height:22px;border:1px solid var(--border);position:relative}
+.sw.on{border:2px solid var(--gb);outline:1px solid var(--deep);outline-offset:-3px}
+.sw.on::after{content:"";position:absolute;width:6px;height:6px;background:var(--gb);transform:rotate(45deg);left:6px;top:-6px;box-shadow:0 0 0 1px var(--deep)}
+.outfits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.of{aspect-ratio:1;border:1px solid var(--border);background:var(--p2);display:flex;align-items:center;justify-content:center;position:relative}
+.of img{width:56px}
+.of.on{border-color:var(--gold);background:#2f271e}
+.of.on::after{content:"";position:absolute;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);top:-4px;left:calc(50% - 4px)}
+.segs{display:flex;border:1px solid var(--border);margin-bottom:16px}
+.seg{flex:1;text-align:center;padding:5px 0;font-size:11px;font-weight:600;color:var(--dim);border-right:1px solid var(--border);background:var(--p2)}
+.seg:last-child{border:0}.seg.on{background:var(--gd);color:#fff6e2}
+.foot{display:flex;justify-content:space-between}
+/* right */
+.main{flex:1;padding:18px 22px 22px;min-height:690px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--gd);margin:0 -4px 18px}
+.tab{padding:8px 16px 7px;font-size:13px;font-weight:600;color:var(--dim);border:1px solid var(--border);border-bottom:0;background:var(--p2);display:flex;align-items:center;gap:8px}
+.tab .c{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--dim);border:1px solid var(--border);padding:0 5px}
+.tab.on{background:var(--gd);color:#fff6e2;border-color:var(--gold)}
+.tab.on .c{color:var(--gb);border-color:var(--gold);background:var(--panel)}
+.hint{color:var(--dim);font-size:12px;margin:-4px 0 16px}
+.wheels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.well{border:1px solid var(--border);background:var(--p2);padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center}
+.well.on{border-color:var(--gd)}
+.well .top{display:flex;width:100%;justify-content:space-between;align-items:center;margin-bottom:12px}
+.well .t{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+.state{font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 6px;border:1px solid var(--border);color:var(--dim)}
+.state.custom{border-color:var(--gold);color:var(--gb)}
+.wheel{width:132px;height:132px;border-radius:50%;position:relative;background:radial-gradient(circle,#777 0 14%,transparent 60%),conic-gradient(red,#f80,#ff0,#8f0,#0f0,#0f8,#0ff,#08f,#00f,#80f,#f0f,#f08,red)}
+.wheel::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #0008}
+.knob{position:absolute;width:12px;height:12px;border:2px solid #fff;outline:1px solid #000;background:var(--c);transform:rotate(45deg)}
+.chip{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;color:var(--dim)}
+.chip b{width:16px;height:16px;border:1px solid var(--bl)}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pre{border:1px solid var(--border);background:var(--p2);padding:8px}
+.pre.on{border-color:var(--gold);background:#2f271e}
+.pre .strip{display:flex;height:34px;border:1px solid var(--deep);margin-bottom:7px}
+.pre .strip i{flex:1}
+.pre .nm{font-size:12px;font-weight:600;text-align:center}
+.preview{margin-top:22px;border:1px solid var(--border);background:var(--deep);padding:16px;display:flex;gap:18px;align-items:center}
+.mini{position:relative;border:1px solid var(--gold);background:var(--panel);padding:12px 16px;width:250px}
+.mini::before{content:"";position:absolute;inset:3px;border:1px solid var(--bl)}
+.mini h4{margin:0 0 6px;font-size:14px}
+.mini .bar{height:8px;background:var(--p3);border:1px solid var(--border);margin:8px 0}
+.mini .bar i{display:block;height:100%;width:62%;background:var(--gold)}
+/* frames tab */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tile{border:1px solid var(--border);background:var(--p2);padding:8px 8px 7px;position:relative}
+.tile.pick{border-color:var(--gold);background:#2f271e}
+.tile.eq::after{content:"";position:absolute;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);top:-4px;left:calc(50% - 4px)}
+.tile .pv{height:70px;background:var(--deep);display:flex;align-items:center;justify-content:center;margin-bottom:7px;background-size:64px;}
+.tile .fr{width:62%;height:56%;background:var(--panel)}
+.tile .nm{font-size:12px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .st{font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;margin-top:3px;color:var(--dim)}
+.tile .st.eq{color:var(--gb)}.tile .st.pr{color:var(--gold)}
+.tile.lock{opacity:.55}
+.detail{margin-top:20px;border:1px solid var(--gd);background:var(--p2);padding:14px 18px;display:flex;align-items:center;gap:18px}
+.detail .pv{width:90px;height:64px;background:var(--deep);display:flex;align-items:center;justify-content:center}
+.detail h3{margin:0 0 3px;font-size:16px}.detail p{margin:0;color:var(--dim);font-size:12px}
+.ribbon{position:relative;width:210px;height:44px;margin-left:auto;flex-shrink:0}
+.ribbon .tl{position:absolute;top:8px;width:34px;height:40px;background:var(--gd);-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAMCAYAAABbayygAAAAO0lEQVR4nGP8////fwYiABMjIyMjUQqJUQRXSIyppJlIjKmkm0gomEgzkZhAZ8ElUV1djcJnJGQaTAMAlOsS91ff8IkAAAAASUVORK5CYII=) 0 0/100% 100%;mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAMCAYAAABbayygAAAAO0lEQVR4nGP8////fwYiABMjIyMjUQqJUQRXSIyppJlIjKmkm0gomEgzkZhAZ8ElUV1djcJnJGQaTAMAlOsS91ff8IkAAAAASUVORK5CYII=) 0 0/100% 100%}
+.ribbon .tl.l{left:-8px}.ribbon .tl.r{right:-8px;transform:scaleX(-1)}
+.ribbon .b{position:absolute;left:14px;right:14px;top:0;bottom:8px;background:var(--gold);color:var(--on);font-size:16px;font-weight:800;letter-spacing:4px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gb)}
+.view-frames .colours,.view-colours .frames{display:none}
+
+.phone{width:390px;height:844px;border:2px solid #000;outline:1px solid var(--border);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;color:var(--dim);font-size:12px}
+.bottom{height:62px;background:var(--panel);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;color:var(--dim);font-size:11px}
+.pbody{flex:1;overflow:hidden;padding:10px}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ph .badge{width:40px;height:40px;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;background:var(--deep)}.ph .badge img{width:30px}.ph h1{font-size:22px;margin:0}
+.pmain{padding:12px;margin:0;height:calc(100% - 52px);overflow:hidden}
+.ptabs{display:flex;gap:4px;border-bottom:2px solid var(--gd);margin-bottom:12px;overflow:hidden;position:relative;white-space:nowrap}
+.ptabs .tab{padding:6px 11px;font-size:13px;flex-shrink:0}
+.ptabs::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48px;background:linear-gradient(90deg,transparent,var(--panel))}
+.chev{position:absolute;right:2px;top:5px;z-index:2;width:22px;height:24px;border:1px solid var(--gd);background:var(--p2);color:var(--gold);font-size:14px;text-align:center;line-height:22px}
+.pchar .frame{width:112px;height:112px}.pchar .frame img{width:96px}
+.pchar .hero{margin-top:14px}
+.pchar .sw{width:30px;height:30px}.pchar .swatches{gap:7px}
+.pchar .outfits{gap:2%}.pchar .of img{width:64px}
+.pchar .seg{padding:8px 0;font-size:13px}
+.pchar .btn{padding:8px 18px;font-size:14px}
+.pw .wheels{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pw .well{padding:8px 8px 10px}.pw .well .t{font-size:10px;letter-spacing:1px}.pw .well .top{margin-bottom:8px;flex-direction:column;gap:4px}
+.pw .wheel{width:112px;height:112px}
+.pw .presets{grid-template-columns:1fr 1fr;gap:8px}
+.pf .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+.pf .detail{flex-wrap:wrap;padding:10px;gap:10px;margin-top:12px}
+.pf .detail .pv{width:64px;height:48px}
+.pf .detail>div:nth-child(2){flex:1}
+.pf .ribbon{width:100%;margin:0}
+</style></head><body><div class="phone"><div class="topbar">Woodcutting: Oak Tree</div><div class="pbody"><div class="ph"><div class="badge"><img src="appearance.png"></div><h1>Appearance</h1></div>
+<div class="card pmain "><div class="ptabs"><div class="tab on">Character</div><div class="tab">Colours</div><div class="tab">Frames <span class=c>1/15</span></div><div class="tab">Backgrounds <span class=c>1/13</span></div><div class="tab">Buttons <span class=c>1/13</span></div><div class="chev">&rsaquo;</div></div><div class="pchar"><div class="hero"><div class="frame"><span class="tag">LV 262</span><img src="o_bandit.png"></div><div class="plank"><span>GOD</span></div></div>
+<div class="rule"><i></i><b></b><i></i></div>
+<div class="sec"><span class="t">SKIN</span><span class="n">Porcelain</span><i></i></div><div class="swatches" id="skin"></div>
+<div class="sec"><span class="t">TUNIC</span><span class="n">Charcoal</span><i></i></div><div class="swatches" id="tunic"></div>
+<div class="sec"><span class="t">TROUSERS</span><span class="n">Black</span><i></i></div><div class="swatches" id="trousers"></div>
+<div class="sec"><span class="t">OUTFIT</span><span class="n">Bandit</span><i></i></div><div class="outfits" id="outfits"></div></div></div></div><div class="bottom"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div><div class="phone"><div class="topbar">Woodcutting: Oak Tree</div><div class="pbody"><div class="ph"><div class="badge"><img src="appearance.png"></div><h1>Appearance</h1></div>
+<div class="card pmain pw"><div class="ptabs"><div class="tab">Character</div><div class="tab on">Colours</div><div class="tab">Frames <span class=c>1/15</span></div><div class="tab">Backgrounds <span class=c>1/13</span></div><div class="tab">Buttons <span class=c>1/13</span></div><div class="chev">&rsaquo;</div></div><p class="hint">Pick your own colours. Free, and the whole interface changes as you go.</p><div class="wheels" id="wheels"></div>
+<div class="sec"><span class="t">PRESETS</span><i></i><button class="btn ghost" style="margin-left:10px;padding:3px 10px">Default</button></div><div class="presets" id="presets"></div></div></div><div class="bottom"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div><div class="phone"><div class="topbar">Woodcutting: Oak Tree</div><div class="pbody"><div class="ph"><div class="badge"><img src="appearance.png"></div><h1>Appearance</h1></div>
+<div class="card pmain pf"><div class="ptabs"><div class="tab">Character</div><div class="tab">Colours</div><div class="tab on">Frames <span class=c>1/15</span></div><div class="tab">Backgrounds <span class=c>1/13</span></div><div class="tab">Buttons <span class=c>1/13</span></div><div class="chev">&rsaquo;</div></div><div class="grid" id="grid"></div><div class="detail"><div class="pv"><div style="width:44px;height:30px;background:var(--panel);border:2px solid #8fb4d8"></div></div>
+<div><h3>Frostbound</h3><p>Pale ice edges on every card. Reach Fishing level 40.</p></div>
+<div class="ribbon"><div class="tl l"></div><div class="tl r"></div><div class="b">BUY 12K</div></div></div></div></div><div class="bottom"><span>Skills</span><span>Combat</span><span>Bank</span><span>Shop</span><span>More</span></div></div><script>
+const H=(id,s)=>document.getElementById(id).innerHTML=s;
+const sw=(cols,on)=>cols.map((c,i)=>`<div class="sw${i==on?' on':''}" style="background:${c}"></div>`).join('');
+H('skin',sw(['#e8b88a','#f4d3b4','#d9a06a','#c08454','#b98a5e','#9a6440','#7a4a2e','#5a3622'],1));
+H('tunic',sw(['#8a2e2e','#3d6e34','#2e4c80','#3f86b8','#2c7a6a','#6a3a88','#b44c6a','#b8682e','#c09a2e','#4a4a52','#33302c','#d8cbb0'],10));
+H('trousers',sw(['#5a3a22','#26221e','#5a5a60','#2e3e5e','#3e5a32','#6a2a2a','#9a7a4e','#c8bfa8'],1));
+H('outfits',['knight','hooded','robe','wizard','adventurer','pirate','ranger','bandit'].map(o=>`<div class="of${o=='bandit'?' on':''}"><img src="o_${o}.png"></div>`).join(''));
+const wh=[['BACKGROUND','custom','#6a3a88',[30,62]],['BORDERS','custom','#b44c6a',[44,22]],['TEXT','custom','#8a5ab8',[36,48]],['ACCENT','','',null]];
+H('wheels',wh.map(([n,s,c,k],i)=>`<div class="well${s?' on':''}"><div class="top"><span class="t">${n}</span><span class="state ${s}">${s?'CUSTOM':'DEFAULT'}</span></div><div class="wheel">${k?`<div class="knob" style="--c:${c};left:${k[0]}%;top:${k[1]}%"></div>`:''}</div></div>`).join(''));
+const pr=[['Default',['#1c1815','#3e342b','#efe3cc','#d9ad55']],['Emberforge',['#2a1410','#6a2a1a','#f3d2b0','#e86a2a']],['Frostvale',['#121a24','#2c3e52','#dbe8f4','#7ab8e0']],['Elder Grove',['#141c12','#2e4228','#e0e8c8','#8ab85a']],['Duskveil',['#1c1424','#3e2c52','#e8dcf4','#b07ae0']]];
+H('presets',pr.slice(1).map(([n,c],i)=>`<div class="pre${i==3?' on':''}"><div class="strip">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</div><div class="nm">${n}</div></div>`).join(''));
+const fr=[['Plain','#5a4b3c','EQUIPPED','eq'],['Gilded','#d9ad55','OWNED',''],['Frostbound','#8fb4d8','12K','pr'],['Emberline','#e06a2a','8K','pr'],['Ironclad','#8a8a92','5K','pr'],['Rootwoven','#6a8a3a','15K','pr'],['Runic','#7a6ad8','20K','pr'],['Bloodmoon','#a02a2a','25K','pr'],['Starlit','#c8d8ff','40K','pr'],['Tidal','#2a8a9a','10K','pr'],['Obsidian','#2a2430','UNLOCKED ELSEWHERE',''],['Neon','#ff3ad8','60K','pr']];
+H('grid',fr.slice(0,9).map(([n,c,s,k],i)=>`<div class="tile${i==0?' eq':''}${i==2?' pick':''}${i==10?' lock':''}"><div class="pv"><div class="fr" style="border:2px solid ${c}"></div></div><div class="nm">${n}</div><div class="st ${k}">${s}</div></div>`).join(''));
+</script></body></html>
