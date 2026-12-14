@@ -24,6 +24,15 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Card(params string[] classes) { return Card(Ui.Div(classes)); }
 
+        /// <summary>A quieter banner card: the same, with a --gold-dark edge (".banner-card.muted"). Secondary boxes
+        /// beside the main ones (the sidebar's Gains tray).</summary>
+        public static VisualElement DimCard(VisualElement card)
+        {
+            Card(card);
+            card.AddToClassList("muted");
+            return card;
+        }
+
         /// <summary>"LV 217" style tag.</summary>
         public static Label Tag(string text, params string[] classes)
         {

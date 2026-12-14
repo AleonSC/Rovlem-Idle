@@ -31,10 +31,10 @@ namespace Lemrov.Unity.UI
             this.sidebar = sidebar;
             this.floatHost = floatHost;
             this.floatBefore = floatBefore;
-            Root = Ui.Div("gain-tray");
+            Root = Banner.DimCard(Ui.Div("gain-tray")); // a dim banner card, docked or floating
             var head = Ui.Div("gain-tray-head");
             grip = Ui.Div("gain-tray-grip");
-            grip.Add(Ui.Text("Gains", "gain-tray-title"));
+            grip.Add(Ui.Text("GAINS", "gain-tray-title"));
             head.Add(grip);
             minBtn = Ui.Btn("", () => Settings.GainTrayMin = !Settings.GainTrayMin, "gain-tray-btn");
             minIcon = Ui.Div("gain-tray-chevron");

@@ -104,6 +104,7 @@ namespace Lemrov.Unity.UI
             this.runner = runner;
             // ---- Top bar ----
             var top = topbar = Ui.Div("topbar");
+            top.Add(InnerRule("rule-bottom")); // the gold bottom edge's inner line
             var brand = Ui.Div("topbar-brand"); // the "LEMROV." wordmark at 2x
             brand.Add(Ui.Div("topbar-wordmark"));
             top.Add(brand);
@@ -134,9 +135,12 @@ namespace Lemrov.Unity.UI
             });
             top.Add(coinBox);
 
-            actionBox = Ui.Div("action-box");
+            // A banner card: the node or monster in a well, name and hint over a thin bar, a small square Stop.
+            actionBox = Banner.Card("action-box");
             Ui.OnClick(actionBox, e => ClickAction());
-            actionIcon = Art.Slot(Art.Px1, "action-icon");
+            var actionWell = Ui.Div("action-well");
+            actionIcon = Art.Slot(0, "action-icon");
+            actionWell.Add(actionIcon);
             HoverCard.Attach(actionIcon, () =>
             {
                 if (game == null) return new HoverRef();
@@ -154,8 +158,8 @@ namespace Lemrov.Unity.UI
             actionBar = new Bar("bar-action");
             actionCol.Add(actionRow);
             actionCol.Add(actionBar);
-            stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small");
-            actionBox.Add(actionIcon);
+            stopButton = Ui.Btn("Stop", () => { if (game != null) game.StopAction(); }, "btn-ghost", "btn-small", "action-stop");
+            actionBox.Add(actionWell);
             actionBox.Add(actionCol);
             actionBox.Add(stopButton);
             top.Add(actionBox);
@@ -199,7 +203,7 @@ namespace Lemrov.Unity.UI
             PanelIcon(top, StatsKey, "Statistics");
             panelIcons[StatsKey].AddToClassList("stats-btn");
             var searchButton = Ui.Div("top-icon", "search-btn");
-            searchButton.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search the wiki", "top-icon-sprite"));
+            searchButton.Add(Art.Sprite(Art.Skill("wiki"), 0, "Search the wiki", "top-icon-sprite"));
             Ui.OnClick(searchButton, e =>
             {
                 if (game == null) return;
@@ -222,7 +226,7 @@ namespace Lemrov.Unity.UI
 
             // Wiki search (landscape; portrait hides it for the search button): typing here opens the wiki with the same query.
             searchBox = Ui.Div("top-search");
-            searchBox.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Wiki", "top-search-icon"));
+            searchBox.Add(Art.Sprite(Art.Skill("wiki"), 0, "Wiki", "top-search-icon"));
             topSearch = new TextField { value = "" };
             topSearch.AddToClassList("top-search-field");
             HoverCard.Hint(searchBox, "Search the wiki");
@@ -234,6 +238,7 @@ namespace Lemrov.Unity.UI
             // ---- Body ----
             var body = Ui.Div("body");
             sidebar = Ui.Div("sidebar");
+            sidebar.Add(InnerRule("rule-right")); // the gold right edge's inner line
             sidebarHead = Ui.Div("sidebar-head");
             profileBox = BuildProfileBox();
             sidebarHead.Add(profileBox);
@@ -258,6 +263,7 @@ namespace Lemrov.Unity.UI
             body.Add(sidebar);
             // Portrait only (USS). The body is column-reversed there, so this sits under the content.
             var tabbar = Ui.Div("tabbar");
+            tabbar.Add(InnerRule("rule-top")); // the gold top edge's inner line (a selected tab covers it)
             skillsTabIcon = Tab(tabbar, SkillsTab, Art.Skill("bank"), "Skills", () => OpenOnly(skillsSheet));
             Tab(tabbar, CombatKey, Art.Skill("combat"), "Combat", () => Select(CombatKey));
             Tab(tabbar, BankKey, Art.Skill("bank"), "Bank", () => Select(BankKey));
@@ -267,7 +273,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(shopBadge, false);
             tabs[ShopKey].Add(shopBadge);
             var more = Tab(tabbar, MoreTab, null, "More", () => OpenOnly(moreSheet));
-            for (int i = 0; i < 3; i++) more.Add(Ui.Div("more-dot"));
+            for (int i = 0; i < 3; i++) more.Add(Ui.Div("more-dot")); // three gold diamonds
             body.Add(tabbar);
             body.Add(content);
             Root.Add(body);
@@ -311,6 +317,14 @@ namespace Lemrov.Unity.UI
 
         const string SidebarKey = "sidebar";
 
+        /// <summary>The thin --border-light line inside a gold chrome edge (top bar, sidebar, tab bar); click-through.</summary>
+        static VisualElement InnerRule(string side)
+        {
+            var r = Ui.Div("chrome-rule", side);
+            r.pickingMode = PickingMode.Ignore;
+            return r;
+        }
+
         void SetSidebarOpen(bool open)
         {
             Settings.SetOpen(SidebarKey, open);
@@ -318,14 +332,21 @@ namespace Lemrov.Unity.UI
             UpdateNavHints();
         }
 
-        /// <summary>Top of the sidebar: profile name and total level; clicking it folds open Save and Profiles. Portrait moves it into the ☰ menu, where the menu always shows.</summary>
+        /// <summary>Top of the sidebar: a banner card with the framed portrait, profile name and total level; clicking
+        /// it folds open Save and Profiles. Portrait moves it into the ☰ menu, where the menu always shows.</summary>
         VisualElement BuildProfileBox()
         {
             var box = Ui.Div("profile-box");
-            var head = Ui.Div("profile-head");
+            var head = Banner.Card("profile-head");
+            // The player in the open profile's look (Art.Load dresses player art and repaints it when the look changes).
+            var frame = Ui.Div("framed-portrait", "profile-portrait");
+            var face = Art.Slot(0, "framed-portrait-sprite", "profile-portrait-sprite");
+            Art.Set(face, Art.Load("Characters", "player"));
+            frame.Add(face);
+            head.Add(frame);
             var col = Ui.Div("who");
             profileName = Ui.Text("", "who-name");
-            totalLevel = Ui.Text("", "dim", "small");
+            totalLevel = Ui.Text("", "dim", "who-level");
             col.Add(profileName);
             col.Add(totalLevel);
             totalBar = new Bar("bar-thin", "total-level-bar").Ease();
@@ -367,7 +388,7 @@ namespace Lemrov.Unity.UI
         static VisualElement TopIcon(VisualElement row, Texture2D icon, string title, System.Action onClick)
         {
             var b = Ui.Div("top-icon");
-            b.Add(Art.Sprite(icon, Art.Px1, title, "top-icon-sprite"));
+            b.Add(Art.Sprite(icon, 0, title, "top-icon-sprite")); // sized in USS (28 px; 22 in portrait)
             b.Add(Ui.Text(title, "top-icon-label")); // only in the portrait menu, where there's no hover
             HoverCard.Hint(b, title);
             Ui.OnClick(b, e => onClick());

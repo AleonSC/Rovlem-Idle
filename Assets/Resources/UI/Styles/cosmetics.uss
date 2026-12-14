@@ -518,18 +518,22 @@
 
 /* Top-bar icons and pop-up windows (Window.cs, DailyWindow.cs, GraphsWindow.cs) */
 .top-icons { margin-right: 12px; }
+/* Square icon boxes with a --gold-dark edge (banner style). */
 .top-icon {
-    width: 40px; height: 40px; margin-right: 6px; align-items: center; justify-content: center;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 8px;
+    width: 42px; height: 42px; margin-right: 10px; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
     transition-property: scale, border-color; transition-duration: 0.15s;
 }
+.top-icon-sprite { width: 28px; height: 28px; }
 .top-icon:hover { border-color: var(--gold); scale: 1.05 1.05; }
 .top-icon.selected { border-color: var(--gold); background-color: var(--panel-3); }
 .top-icon.has-claim { border-color: var(--gold); background-color: var(--panel-3); }
 .top-icon.pulse { scale: 1.15 1.15; border-color: var(--gold-bright); }
+/* Count badge: a small red square on the box's top-right corner. */
 .top-icon-badge {
-    position: absolute; right: -6px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
-    background-color: var(--danger); color: var(--text); font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center;
+    position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 4px; margin: 0; border-radius: 0;
+    background-color: var(--danger); border-width: 1px; border-color: var(--bg-deep);
+    color: var(--text); font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center;
 }
 
 /* Food and gear windows (top bar) */

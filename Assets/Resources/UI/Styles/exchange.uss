@@ -25,7 +25,7 @@
 /* ---- Portrait navigation (GameScreen): ☰ menu, bottom tabs, Skills / More sheets ---- */
 .menu-btn { display: none; }
 .portrait .menu-btn { display: flex; margin-right: 0; }
-.menu-btn-line { width: 20px; height: 3px; margin: 2px 0; border-radius: 2px; background-color: var(--gold); }
+.menu-btn-line { width: 16px; height: 2px; margin: 2px 0; background-color: var(--gold); }
 .top-icon-label { display: none; }
 
 .search-btn, .stats-btn { display: none; }
@@ -37,7 +37,7 @@
 .dropdown-layer { background-color: var(--scrim-light); align-items: flex-end; }
 .dropdown-layer.drop-down { top: 60px; justify-content: flex-start; padding: 0 8px; }
 .dropdown-layer.drop-up { bottom: 64px; justify-content: flex-end; }
-.dropdown { width: 340px; max-width: 100%; max-height: 100%; padding: 12px; background-color: var(--panel); border-color: var(--gold-dark); }
+.dropdown { width: 340px; max-width: 100%; max-height: 100%; padding: 12px; background-color: var(--panel); border-color: var(--gold-dark); border-radius: 0; }
 .drop-down .dropdown { border-top-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .drop-up .dropdown { width: 100%; border-width: 1px 0 0 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .dropdown .window-head { display: none; }
@@ -53,19 +53,21 @@
    Save and Profiles. Tiles have a fixed size: the rows shrink to fit, so percentages would squeeze them. */
 .menu-window .menu-icons { flex-direction: column; align-items: center; margin: 0 0 10px 0; }
 .menu-window .top-icons { margin: 0; justify-content: center; }
-.menu-window .top-icon { width: 96px; height: 76px; margin: 0 4px 8px 4px; padding: 0 2px; background-color: var(--panel-2); border-radius: 10px; }
+.menu-window .top-icon { width: 96px; height: 76px; margin: 0 4px 8px 4px; padding: 0 2px; background-color: var(--panel-2); border-color: var(--border); border-radius: 0; }
+.menu-window .top-icon:hover, .menu-window .top-icon.selected { border-color: var(--gold); }
+.menu-window .top-icon-sprite { width: 32px; height: 32px; }
 .menu-window .top-icon-label { display: flex; font-size: 12px; margin-top: 4px; color: var(--text); white-space: nowrap; -unity-text-align: middle-center; }
 .menu-window .menu-collection { justify-content: center; }
 .menu-window .top-icon-badge { right: 4px; top: 4px; } /* inside the card: the scroll view clips past its edge */
 .menu-window .profile-box { flex-grow: 0; flex-direction: row; align-items: center; padding-top: 10px; border-top-width: 1px; border-color: var(--border); }
-.menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; height: auto; background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; }
+.menu-window .profile-head { flex-grow: 1; flex-shrink: 1; min-width: 0; } /* stays a banner card here */
 .menu-window .profile-caret { display: none; }
 .menu-window .profile-menu { display: flex; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .menu-window .profile-menu-btns .btn { margin: 0 0 0 6px; }
 
 /* More: tiles the size of the ☰ menu's, centred and wrapping (BuildSidebar). */
 .more-sheet .nav-grid { justify-content: center; }
-.more-sheet .nav-tile { width: 96px; min-height: 76px; padding: 0 2px; justify-content: center; margin: 0 4px 8px 4px; background-color: var(--panel-2); border-color: var(--border); border-radius: 10px; }
+.more-sheet .nav-tile { width: 96px; min-height: 76px; padding: 0 2px; justify-content: center; margin: 0 4px 8px 4px; background-color: var(--panel-2); border-color: var(--border); border-radius: 0; }
 .more-sheet .nav-tile .nav-icon { margin: 0; }
 .more-sheet .nav-tile .nav-label { font-size: 12px; margin-top: 4px; white-space: nowrap; }
 .more-sheet .nav-tile .nav-level { font-size: 10px; min-height: 0; }
@@ -76,7 +78,7 @@
 .skills-sheet .dropdown-pointer { right: auto; left: 10%; margin-right: 0; margin-left: -7px; }
 .skills-sheet .nav-group-head { margin: 2px 0 6px 2px; }
 .skills-sheet .nav-group { margin-bottom: 4px; }
-.skills-sheet .nav-tile { width: 24.25%; margin: 0 0.375% 6px 0.375%; padding: 6px 2px; justify-content: center; background-color: var(--panel-2); border-color: var(--border); border-radius: 10px; }
+.skills-sheet .nav-tile { width: 24.25%; margin: 0 0.375% 6px 0.375%; padding: 6px 2px; justify-content: center; background-color: var(--panel-2); border-color: var(--border); border-radius: 0; }
 .skills-sheet .nav-tile:hover { border-color: var(--gold); }
 .skills-sheet .nav-tile.selected { background-color: var(--panel-3); border-color: var(--gold); }
 .skills-sheet .nav-tile .nav-icon { margin: 0 0 3px 0; }
@@ -84,9 +86,11 @@
 .skills-sheet .nav-tile .nav-level { font-size: 10px; min-height: 12px; }
 
 .tabbar { display: none; }
+/* Bottom tabs: a gold top edge with the inner line (.chrome-rule.rule-top); the selected tab is a 3 px gold top line
+   on --panel-3. Caps labels, letter-spaced. */
 .portrait .tabbar {
     display: flex; flex-direction: row; height: 64px; flex-shrink: 0;
-    background-color: var(--panel); border-top-width: 1px; border-color: var(--border);
+    background-color: var(--panel); border-top-width: 1px; border-color: var(--gold);
 }
 .tab-item {
     flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center;
@@ -95,17 +99,17 @@
 }
 .tab-item.selected { border-top-color: var(--gold); background-color: var(--panel-3); }
 .tab-item.nav-achieved { background-color: var(--panel-active); border-top-color: var(--gold-bright); }
-.tab-icon { width: 32px; height: 32px; }
-.tab-label { font-size: 12px; margin-top: 2px; color: var(--text-dim); }
-.tab-item.selected .tab-label { color: var(--text); -unity-font-style: bold; }
-.tab-item.active .tab-label { color: var(--gold-bright); }
-.tab-item > .top-icon-badge { right: 18%; top: 4px; }
+.tab-icon { width: 24px; height: 24px; }
+.tab-label { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; margin-top: 3px; padding: 0; color: var(--text-dim); }
+.tab-item.selected .tab-label, .tab-item.active .tab-label { color: var(--gold-bright); }
+.tab-item > .top-icon-badge { right: 22%; top: 6px; }
+/* More: three small gold diamonds. */
 .more-icon { flex-direction: row; align-items: center; justify-content: center; }
-.more-dot { width: 6px; height: 6px; margin: 0 2px; border-radius: 3px; background-color: var(--gold); }
+.more-dot { width: 5px; height: 5px; margin: 0 3px; rotate: 45deg; background-color: var(--gold); }
 
 .nav-grid { flex-direction: row; flex-wrap: wrap; }
 .nav-tile {
-    width: 33.3%; align-items: center; padding: 8px 4px; border-radius: 8px;
+    width: 33.3%; align-items: center; padding: 8px 4px; border-radius: 0;
     border-width: 1px; border-color: rgba(0, 0, 0, 0);
 }
 .nav-tile:hover { background-color: var(--panel-2); }
@@ -114,7 +118,8 @@
 .nav-tile .nav-icon { margin: 0 0 4px 0; }
 .nav-tile .nav-label { font-size: 13px; -unity-text-align: middle-center; white-space: normal; }
 .nav-tile .nav-level { min-height: 14px; }
-.nav-tile .bar-thin { width: 80%; margin-top: 3px; }
+.nav-tile .bar-thin { width: 80%; margin-top: 3px; border-radius: 0; }
+.nav-tile .bar-thin > .bar-fill { border-radius: 0; }
 
 /* ---- Skill panel: the foreman folds to one line (click the head); ranks fold sideways (Ui.SideFold) ---- */
 .fold-caret { margin-right: 6px; }
