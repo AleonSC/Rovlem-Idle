@@ -278,15 +278,8 @@ namespace Lemrov.Unity.UI
             var col = Ui.Div("nav-col");
             var row = Ui.Div("row");
             row.Add(Ui.Text(label, "nav-label"));
-            if (skillId != null)
-            {
-                // A small dim "LV" then the bold gold number, no box.
-                var lv = Ui.Div("nav-lv");
-                lv.Add(Ui.Text("LV", "nav-lv-caps"));
-                lv.Add(item.Level);
-                row.Add(lv);
-            }
-            else row.Add(item.Level); // plain dim chip text ("214", "3 new", "running")
+            // Skills put the level in its own fixed column (below); the rest a plain dim chip ("214", "3 new", "running").
+            if (skillId == null) row.Add(item.Level);
             col.Add(row);
             // The icon sits on a tile: edged in the skill's colour (Paint), plain for the rest.
             item.Tile = Ui.Div("nav-icon-tile");
@@ -302,7 +295,17 @@ namespace Lemrov.Unity.UI
             }
             item.Root.Add(item.Tile);
             item.Root.Add(col);
-            if (skillId != null) item.Root.Add(NewDot());
+            if (skillId != null)
+            {
+                // Past a thin gold rule, a fixed-width column: a small dim "LV" over the bold gold number, so every
+                // row's name and bar keep the same width whatever the level.
+                item.Root.Add(Ui.Div("nav-lv-rule"));
+                var lv = Ui.Div("nav-lv");
+                lv.Add(Ui.Text("LV", "nav-lv-caps"));
+                lv.Add(item.Level);
+                item.Root.Add(lv);
+                item.Root.Add(NewDot());
+            }
             if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
             Ui.OnClick(item.Root, e => Select(key)); // the carousel swallows the click that ends a drag
             list.Add(item.Root);
