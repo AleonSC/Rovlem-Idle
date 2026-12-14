@@ -388,7 +388,7 @@ static partial class Tests
             if (n.Id.StartsWith("smelt_")) bars++;
             Check(c.Item(bar).Name == n.Group + " Bar", n.Id + " is under " + n.Group + ", but its metal is " + c.Item(bar).Name);
         }
-        Check(bars == 7, "one smelt per metal (five tool metals, silver and gold)");
+        Check(bars == 9, "one smelt per metal (five tool metals, aurorite, astralite, silver and gold)");
         // Every skill files every node under a header; bark trees sit apart from log trees.
         foreach (var s in c.SkillList) foreach (var n in s.Nodes) Check(!string.IsNullOrEmpty(n.Group), n.Id + " has a header (Group)");
         Check(c.Skill("woodcutting").Node("tree_birch").Group == "Bark" && c.Skill("woodcutting").Node("tree_oak").Group == "Logs", "woodcutting: Logs and Bark");

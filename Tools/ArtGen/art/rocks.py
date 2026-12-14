@@ -15,7 +15,7 @@ def mix(a, b, t):
 
 # Each rock's stone colour.
 BASE = {"rock_copper": "#6d6762", "rock_tin": "#6d6762", "rock_iron": "#6d6762", "rock_silver": "#6d6762", "rock_gold": "#6d6762", "rock_coal": "#55504b",
-        "rock_deep_coal": "#5a554f", "rock_duskite": "#4f4a55", "rock_starsteel": "#3f4650", "rock_starsteel_vein": "#3f4650",
+        "rock_deep_coal": "#5a554f", "rock_duskite": "#4f4a55", "rock_starsteel": "#3f4650", "rock_starsteel_vein": "#3f4650", "rock_aurorite": "#3d4a48", "rock_rift_vein": "#24223a",
         "rock_geode": "#6a6470", "rock_fallen_star": "#2a2530"}
 
 
@@ -203,5 +203,7 @@ ROCK_DRAW = {"rock_copper": node_copper, "rock_tin": node_tin, "rock_iron": node
              "rock_gold": node_gold,
              "rock_coal": node_coal("rock_coal"), "rock_deep_coal": node_coal("rock_deep_coal"),
              "rock_duskite": node_fantasy("rock_duskite", "#8a68c0"), "rock_starsteel": node_fantasy("rock_starsteel", "#7fe3e0"),
+             "rock_aurorite": node_fantasy("rock_aurorite", "#8ff0b0"),
+             "rock_rift_vein": node_fantasy("rock_rift_vein", "#c9c4ff"),
              "rock_starsteel_vein": node_fantasy("rock_starsteel_vein", "#7fe3e0"), "rock_geode": node_geode,
              "rock_fallen_star": node_star, **{"rock_" + g: node_gem(col) for g, col in GEMS.items()}}

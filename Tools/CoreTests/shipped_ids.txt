@@ -48,11 +48,13 @@ achievement items_25
 achievement items_50
 achievement items_75
 achievement kill_armoured_dummy_100
+achievement kill_astral_titan_100
 achievement kill_bandit_100
 achievement kill_chicken_100
 achievement kill_elder_drake_100
 achievement kill_frost_giant_100
 achievement kill_goblin_100
+achievement kill_rift_stalker_100
 achievement kill_skeleton_100
 achievement kill_stone_golem_100
 achievement kill_straw_dummy_100
@@ -161,6 +163,7 @@ achievement pets_5
 achievement pets_all
 achievement quest_hen_thief
 achievement quest_lantern_in_the_reeds
+achievement quest_the_hollow_star
 achievement sales_1000
 achievement sales_100000
 achievement sales_10000000
@@ -172,6 +175,7 @@ achievement total_250
 achievement total_50
 achievement total_500
 achievement workers_1
+area astral_rift
 area deep_quarry
 area drakes_spire
 area forest_road
@@ -186,6 +190,8 @@ choice hen_thief/packing
 choice hen_thief/stay
 choice lantern_in_the_reeds/keep
 choice lantern_in_the_reeds/shatter
+choice the_hollow_star/claim
+choice the_hollow_star/seal
 cosmetic bg_cobble
 cosmetic bg_embers
 cosmetic bg_hex
@@ -263,7 +269,23 @@ item arrow_ironwood
 item arrow_starsteel
 item arrow_steel
 item arrow_wooden
+item astral_hat
+item astral_robe_bottom
+item astral_robe_top
+item astralite_helmet
+item astralite_platebody
+item astralite_platelegs
+item astralite_shield
+item astralite_sword
+item aurorite_amulet
+item aurorite_helmet
+item aurorite_platebody
+item aurorite_platelegs
+item aurorite_shield
+item aurorite_sword
 item baked_potato
+item bar_astralite
+item bar_aurorite
 item bar_bronze
 item bar_duskite
 item bar_gold
@@ -278,6 +300,7 @@ item bark_silver
 item bellows
 item berry_tea
 item bird_nest
+item blank_staff_astral
 item blank_staff_elderwood
 item blank_staff_ironwood
 item blank_staff_maple
@@ -322,6 +345,7 @@ item bone_totem_yew_3
 item bone_totem_yew_4
 item bone_totem_yew_5
 item bones
+item bow_astral
 item bow_elderwood
 item bow_ironwood
 item bow_maple
@@ -424,6 +448,7 @@ item hardleather_coif
 item hide_drake
 item hide_hard
 item hide_leather
+item hide_rift
 item hide_troll
 item hide_wyvern
 item hushstone
@@ -475,6 +500,8 @@ item mystic_robe_top
 item nettle_tea
 item onion
 item onion_seed
+item ore_astralite
+item ore_aurorite
 item ore_copper
 item ore_duskite
 item ore_gold
@@ -515,6 +542,10 @@ item raw_salmon
 item raw_shrimp
 item raw_sturgeon
 item raw_trout
+item rift_ring
+item rifthide_body
+item rifthide_chaps
+item rifthide_coif
 item rowboat
 item ruby
 item ruby_ring
@@ -540,6 +571,7 @@ item silver_ruby_pendant
 item silver_sapphire_band
 item silver_sapphire_pendant
 item skiff
+item staff_astral
 item staff_elderwood
 item staff_ironwood
 item staff_maple
@@ -559,6 +591,7 @@ item starsteel_platebody
 item starsteel_platelegs
 item starsteel_shield
 item starsteel_sword
+item starward_aegis
 item starwheat
 item starwheat_seed
 item steel_amulet
@@ -574,6 +607,7 @@ item thread
 item thyme
 item thyme_seed
 item thyme_tea
+item titan_heart
 item tool_chest
 item totem_elderwood
 item totem_elderwood_2
@@ -615,6 +649,7 @@ item trollhide_body
 item trollhide_chaps
 item trollhide_coif
 item trout
+item unstrung_bow_astral
 item unstrung_bow_elderwood
 item unstrung_bow_ironwood
 item unstrung_bow_maple
@@ -645,6 +680,7 @@ item wyvernhide_body
 item wyvernhide_chaps
 item wyvernhide_coif
 monster armoured_dummy
+monster astral_titan
 monster bandit
 monster chicken
 monster drowned_lamplighter
@@ -652,6 +688,8 @@ monster elder_drake
 monster frost_giant
 monster goblin
 monster grubb
+monster hollow_star
+monster rift_stalker
 monster skeleton
 monster stone_golem
 monster straw_dummy
@@ -715,8 +753,13 @@ node craft_apprentice_robe_top
 node craft_arcane_hat
 node craft_arcane_robe_bottom
 node craft_arcane_robe_top
+node craft_astral_hat
+node craft_astral_robe_bottom
+node craft_astral_robe_top
+node craft_aurorite_amulet
 node craft_bark_inscription
 node craft_bellows
+node craft_blank_staff_astral
 node craft_blank_staff_elderwood
 node craft_blank_staff_ironwood
 node craft_blank_staff_maple
@@ -794,6 +837,9 @@ node craft_mystic_hat
 node craft_mystic_robe_bottom
 node craft_mystic_robe_top
 node craft_raft
+node craft_rifthide_body
+node craft_rifthide_chaps
+node craft_rifthide_coif
 node craft_rowboat
 node craft_ruby_ring
 node craft_sapphire_ring
@@ -851,6 +897,7 @@ node craft_totem_yew_5
 node craft_trollhide_body
 node craft_trollhide_chaps
 node craft_trollhide_coif
+node craft_unstrung_bow_astral
 node craft_unstrung_bow_elderwood
 node craft_unstrung_bow_ironwood
 node craft_unstrung_bow_maple
@@ -879,6 +926,7 @@ node fletch_arrow_ironwood
 node fletch_arrow_starsteel
 node fletch_arrow_steel
 node fletch_arrow_wooden
+node fletch_bow_astral
 node fletch_bow_elderwood
 node fletch_bow_ironwood
 node fletch_bow_maple
@@ -901,6 +949,7 @@ node inscribe_magma
 node inscribe_mud
 node inscribe_smoke
 node inscribe_soul
+node inscribe_staff_astral
 node inscribe_staff_elderwood
 node inscribe_staff_ironwood
 node inscribe_staff_maple
@@ -937,13 +986,18 @@ node plum_tree
 node potato_patch
 node pull_weeds
 node pumpkin_patch
+node quest_chart_rift
 node quest_follow_feathers
+node quest_forge_anchor
+node quest_mine_starstone
 node quest_read_glyphs
 node quest_slip_past
 node quest_stake_out
+node quest_star_binding
 node quest_wade_reeds
 node quest_ward_lantern
 node rock_amethyst
+node rock_aurorite
 node rock_coal
 node rock_copper
 node rock_deep_coal
@@ -954,6 +1008,7 @@ node rock_fallen_star
 node rock_geode
 node rock_gold
 node rock_iron
+node rock_rift_vein
 node rock_ruby
 node rock_sapphire
 node rock_silver
@@ -968,6 +1023,8 @@ node sail_island_hop
 node sail_river_trade
 node sail_trade_route
 node silverbark_thicket
+node smelt_astralite
+node smelt_aurorite
 node smelt_bronze
 node smelt_duskite
 node smelt_gold
@@ -975,6 +1032,16 @@ node smelt_iron
 node smelt_silver
 node smelt_starsteel
 node smelt_steel
+node smith_astralite_helmet
+node smith_astralite_platebody
+node smith_astralite_platelegs
+node smith_astralite_shield
+node smith_astralite_sword
+node smith_aurorite_helmet
+node smith_aurorite_platebody
+node smith_aurorite_platelegs
+node smith_aurorite_shield
+node smith_aurorite_sword
 node smith_bronze_helmet
 node smith_bronze_platebody
 node smith_bronze_platelegs
@@ -1072,6 +1139,7 @@ pet pet_thieving
 pet pet_woodcutting
 quest hen_thief
 quest lantern_in_the_reeds
+quest the_hollow_star
 skill cartography
 skill cooking
 skill crafting

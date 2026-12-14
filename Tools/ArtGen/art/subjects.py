@@ -7,12 +7,13 @@ from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beav
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_palette, icon_queue, icon_shop, icon_surplus, icon_thrift, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wyvern
-from .late_monsters import drakefang, elder_drake, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
+from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_regen, talent_speed, talent_xp, tool_whittler
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds
 from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
+from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_star, star_anchor, star_binding, starward_aegis
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
@@ -51,8 +52,12 @@ SUBJECTS = {
     "bar_gold": ("Items", bar("#d9a830")),
     "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
     "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
+    "ore_aurorite": ("Items", ore("#3d4a48", "#8ff0b0")),
     "bar_duskite": ("Items", bar("#6e52a0")),
     "bar_starsteel": ("Items", bar("#5cc8cc")),
+    "bar_aurorite": ("Items", bar("#6fd89a")),
+    "ore_astralite": ("Items", ore("#1e2032", "#c9c4ff")),
+    "bar_astralite": ("Items", bar("#3a3a78")),
     "raw_shrimp": ("Items", shrimp("#d9a39a")),
     "shrimp": ("Items", shrimp("#ee7a45")),
     "feather": ("Items", feather()),
@@ -225,12 +230,17 @@ SUBJECTS = {
     "wraith": ("Monsters", wraith()),
     "frost_giant": ("Monsters", frost_giant()),
     "elder_drake": ("Monsters", elder_drake()),
+    "rift_stalker": ("Monsters", rift_stalker()),
+    "astral_titan": ("Monsters", astral_titan()),
+    # The Astral Rift's rare jewellery (worn at 90)
+    "rift_ring": ("Items", gem_ring("#7ff0e0", "#7a4ad8")),
+    "titan_heart": ("Items", amulet("#4a5490", "#f0a040")),
     # Crafting: skill icon, pet, knife tools, totems, amulets and the ring
     "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
     **{"crafting_tool_%s" % m: ("Upgrades", tool_knife(METALS[m])) for m in METALS},
     **{totem_id(w, bone, t): ("Items", totem(col, bone, t)) for w, col in TOTEM_WOOD.items() for bone in (False, True) for t in TOTEM_TIERS},
-    **{"%s_amulet" % m: ("Items", amulet(METALS[m], GEMS[AMULET_GEM[m]])) for m in METALS},
+    **{"%s_amulet" % m: ("Items", amulet(GEAR_METALS[m], GEMS[AMULET_GEM[m]])) for m in AMULET_GEM},
     **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
     **{"%s_%s_band" % (m, g): ("Items", gem_ring(GEMS[g], col)) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
     **{"%s_%s_pendant" % (m, g): ("Items", amulet(col, GEMS[g])) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
@@ -260,6 +270,11 @@ SUBJECTS = {
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
     **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
     **{"blank_staff_" + w: ("Items", blank_staff(col)) for w, col in TOTEM_WOOD.items()},
+    # The Astral Bow and Staff: elderwood set with astralite (worn at 90)
+    "unstrung_bow_astral": ("Items", bow("#1e2240", strung=False)),
+    "bow_astral": ("Items", bow("#1e2240")),
+    "blank_staff_astral": ("Items", blank_staff("#1e2240")),
+    "staff_astral": ("Items", staff("#1e2240", "#fff0c4")),
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
         ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("regen", talent_regen), ("loot", talent_loot), ("xp", talent_xp))},
@@ -319,6 +334,15 @@ SUBJECTS = {
     "grubb": ("Monsters", grubb()),
     "grubbs_tooth": ("Items", grubbs_tooth()),
     "henhouse": ("Nodes", henhouse()),
+    "the_hollow_star": ("Quests", quest_hollow_star()),
+    "npc_seren": ("Quests", portrait("#c48e64", "#d8d4e0", "#2a2a5a", hat="#1e2240", glow="#7ff0e0")),
+    "npc_hollow_star": ("Quests", hollow_star()),
+    "quest_chart_rift": ("Nodes", chart_rift()),
+    "quest_mine_starstone": ("Nodes", mine_starstone()),
+    "quest_star_binding": ("Nodes", star_binding()),
+    "quest_forge_anchor": ("Nodes", star_anchor()),
+    "hollow_star": ("Monsters", hollow_star()),
+    "starward_aegis": ("Items", starward_aegis()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
     "cotton": ("Items", cotton()),
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)

@@ -46,6 +46,9 @@ namespace Lemrov
             Item(c, "ore_gold", "Gold Ore", ItemCategory.Resource, 30);
             Item(c, "ore_duskite", "Duskite Ore", ItemCategory.Resource, 15);
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 30);
+            Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 55);
+            // Only the Astral Rift's monsters drop it: the endgame metal (gear worn at 90).
+            Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 90);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
             Item(c, "bar_iron", "Iron Bar", ItemCategory.Bar, 18);
             Item(c, "bar_steel", "Steel Bar", ItemCategory.Bar, 40);
@@ -53,6 +56,8 @@ namespace Lemrov
             Item(c, "bar_gold", "Gold Bar", ItemCategory.Bar, 90);
             Item(c, "bar_duskite", "Duskite Bar", ItemCategory.Bar, 80);
             Item(c, "bar_starsteel", "Starsteel Bar", ItemCategory.Bar, 150);
+            Item(c, "bar_aurorite", "Aurorite Bar", ItemCategory.Bar, 280);
+            Item(c, "bar_astralite", "Astralite Bar", ItemCategory.Bar, 450);
             Item(c, "raw_shrimp", "Raw Shrimp", ItemCategory.Resource, 1);
             Item(c, "shrimp", "Shrimp", ItemCategory.Food, 3).Heal = 60;
             // Better fish for higher fights: raw from Fishing, cooked by Cooking. Heal grows faster than monster max hits.
@@ -111,8 +116,13 @@ namespace Lemrov
             Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
             Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, null, 75);
             Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
+            // The Astral Rift's rare jewellery (any style, worn at 90): a ring and an amulet a tier above the crafted ones.
+            Wear(Item(c, "rift_ring", "Riftwalker's Ring", ItemCategory.Equipment, 12000), EquipSlot.Ring, 10, 10, 18, null, 90);
+            Wear(Item(c, "titan_heart", "Titan's Heart", ItemCategory.Equipment, 16000), EquipSlot.Amulet, 18, 12, 0, null, 90);
             // Quest-only: kept from the Drowned Lamplighter (The Lantern in the Reeds). An off-hand that hits harder and truer.
             Wear(Item(c, "lamplighter_lantern", "Lamplighter's Lantern", ItemCategory.Equipment, 3000), EquipSlot.Shield, 16, 12, 10, null, 60);
+            // Quest-only: the Hollow Star's heart in a shield (The Hollow Star). Any style, worn at 90.
+            Wear(Item(c, "starward_aegis", "Starward Aegis", ItemCategory.Equipment, 15000), EquipSlot.Shield, 22, 16, 30, null, 90);
             // Quest-only: Grubb's parting gift (The Hen Thief). A first amulet for new players.
             Wear(Item(c, "grubbs_tooth", "Grubb's Lucky Tooth", ItemCategory.Equipment, 150), EquipSlot.Amulet, 2, 2, 0, null, 1);
             return gearRecipes;
@@ -161,40 +171,46 @@ namespace Lemrov
         sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp; }
 
         /// <summary>Ranged leather: one hide per tier, dropped by monsters (goblins and bandits, then skeletons, trolls,
-        /// wyverns and elder drakes). Worn at 1/20/40/60/80; the bonuses are the first tier's times Mult.</summary>
+        /// wyverns, elder drakes and rift stalkers). Worn at 1/20/40/60/80/90; the bonuses are the first tier's times Mult.</summary>
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
             new LeatherTier { Id = "hardleather", N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
             new LeatherTier { Id = "trollhide", N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36 },
             new LeatherTier { Id = "wyvernhide", N = "Wyvern Hide", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52 },
-            new LeatherTier { Id = "drakehide", N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70 } };
+            new LeatherTier { Id = "drakehide", N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70 },
+            new LeatherTier { Id = "rifthide", N = "Rifthide", Hide = "hide_rift", HideName = "Rift Hide", HideValue = 230, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88 } };
 
         sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp; }
 
-        /// <summary>Magic robes: one glyph per tier (Inscription), worn at 1/20/40/60/80 like leather.</summary>
+        /// <summary>Magic robes: one glyph per tier (Inscription), worn at 1/20/40/60/80/90 like leather.</summary>
         static readonly RobeTier[] RobeTiers = {
             new RobeTier { Id = "apprentice", N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
             new RobeTier { Id = "adept", N = "Adept", Glyph = "fire", Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
             new RobeTier { Id = "mystic", N = "Mystic", Glyph = "storm", Wear = 40, Craft = 49, Mult = 4.0, Xp = 40 },
             new RobeTier { Id = "arcane", N = "Arcane", Glyph = "magma", Wear = 60, Craft = 69, Mult = 5.5, Xp = 56 },
-            new RobeTier { Id = "void", N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75 } };
+            new RobeTier { Id = "void", N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75 },
+            new RobeTier { Id = "astral", N = "Astral", Glyph = "soul", Wear = 90, Craft = 95, Mult = 9.5, Xp = 94 } };
 
         sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; public double XpPerBar; }
 
         /// <summary>
         /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
-        /// style, at the tier's level (1/10/20/40/60). Helmet, platelegs and platebody are Melee armour (their accuracy
+        /// style, at the tier's level (1/10/20/40/60/80/90). Helmet, platelegs and platebody are Melee armour (their accuracy
         /// and max hit only count with Melee, like leather for Ranged and robes for Magic); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
         {
             var recipes = new List<GearRecipe>();
             foreach (var t in new[] {
-                new { M = "bronze", N = "Bronze", Wear = 1, Smith = 2, BarValue = 8, Xp = 8.0, Mult = 1.0 },
-                new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Mult = 1.75 },
-                new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Mult = 2.75 },
-                new { M = "duskite", N = "Duskite", Wear = 40, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.0 },
-                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5 } })
+                new { M = "bronze", N = "Bronze", Wear = 1, Smith = 2, BarValue = 8, Xp = 8.0, Mult = 1.0, Step = 2 },
+                new { M = "iron", N = "Iron", Wear = 10, Smith = 16, BarValue = 18, Xp = 16.0, Mult = 1.75, Step = 2 },
+                new { M = "steel", N = "Steel", Wear = 20, Smith = 32, BarValue = 40, Xp = 24.0, Mult = 2.75, Step = 2 },
+                new { M = "duskite", N = "Duskite", Wear = 40, Smith = 52, BarValue = 80, Xp = 32.0, Mult = 4.0, Step = 2 },
+                new { M = "starsteel", N = "Starsteel", Wear = 60, Smith = 72, BarValue = 150, Xp = 40.0, Mult = 5.5, Step = 2 },
+                // The top tier: plate worn at 80, level with Drakehide and Void robes; Smithing 88-96.
+                new { M = "aurorite", N = "Aurorite", Wear = 80, Smith = 88, BarValue = 280, Xp = 48.0, Mult = 7.0, Step = 2 },
+                // The endgame tier, from the Astral Rift's ore: worn at 90, Smithing 95-99 (one level a piece).
+                new { M = "astralite", N = "Astralite", Wear = 90, Smith = 95, BarValue = 450, Xp = 56.0, Mult = 9.5, Step = 1 } })
             {
                 // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
                 foreach (var p in new[] {
@@ -208,7 +224,7 @@ namespace Lemrov
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
                         p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear);
-                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * 2, XpPerBar = t.Xp });
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = t.Smith + recipes.Count % 5 * t.Step, XpPerBar = t.Xp });
                 }
             }
             return recipes;

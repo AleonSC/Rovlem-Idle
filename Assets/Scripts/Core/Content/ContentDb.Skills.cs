@@ -39,6 +39,11 @@ namespace Lemrov
             Node(mining, "rock_gold", "Gold Rock", 45, 5.5, 26, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
+            Node(mining, "rock_aurorite", "Aurorite Rock", 82, 8.0, 54, "ore_aurorite");
+            // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 95, 9.5, 70, "ore_astralite");
+            riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
+            riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
             var geode = Node(mining, "rock_geode", "Sapphire Geode", 60, 6.5, 36, "coal");
             geode.Outputs[0] = new Drop("coal", 1, 2);
@@ -267,6 +272,8 @@ namespace Lemrov
             Recipe(smithing, "smelt_gold", "Gold Bar", 45, 2.5, 24, "bar_gold", new ItemStack("ore_gold", 1)).Group = "Gold";
             Recipe(smithing, "smelt_duskite", "Duskite Bar", 50, 3.0, 28, "bar_duskite", new ItemStack("ore_duskite", 1), new ItemStack("coal", 2)).Group = "Duskite";
             Recipe(smithing, "smelt_starsteel", "Starsteel Bar", 70, 3.5, 40, "bar_starsteel", new ItemStack("ore_starsteel", 1), new ItemStack("coal", 3)).Group = "Starsteel";
+            Recipe(smithing, "smelt_aurorite", "Aurorite Bar", 85, 4.0, 52, "bar_aurorite", new ItemStack("ore_aurorite", 1), new ItemStack("coal", 4)).Group = "Aurorite";
+            Recipe(smithing, "smelt_astralite", "Astralite Bar", 94, 4.5, 64, "bar_astralite", new ItemStack("ore_astralite", 1), new ItemStack("coal", 5)).Group = "Astralite";
             // Gear: 2s + 0.5s per bar, xp per bar by tier. Ordered by level, after the bars they need.
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 2.0 + 0.5 * g.Bars, g.Bars * g.XpPerBar, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
@@ -553,6 +560,22 @@ namespace Lemrov
                     Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
                 }
             }
+            // The Astral Bow and Staff (worn at 90): elderwood carved around astralite bars from the Astral Rift, then
+            // strung (Fletching) or inscribed with soul glyphs (Inscription, StaffInscriptions) like the others.
+            const double astralMult = 9.5, astralXp = 150;
+            foreach (var k in new[] {
+                new { Id = "bow_astral", N = "Astral Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = 97, G = "Bows" },
+                new { Id = "staff_astral", N = "Astral Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = 98, G = "Staves" } })
+            {
+                bool isBow = k.Skill == SkillIds.Ranged;
+                var wood = new[] { new ItemStack("log_elderwood", 8), new ItemStack("bar_astralite", 3), new ItemStack(k.Extra, 20) };
+                int value = (int)Math.Round((8 * c.Item("log_elderwood").SellValue + 3 * c.Item("bar_astralite").SellValue + 20 * c.Item(k.Extra).SellValue) * 1.2);
+                var it = Wear(Item(c, k.Id, k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
+                    (int)Math.Round(k.Acc * astralMult), (int)Math.Round(k.Str * astralMult), 0, k.Skill, 90);
+                var part = Item(c, (isBow ? "unstrung_" : "blank_") + k.Id, (isBow ? "Unstrung " : "Blank ") + k.N, ItemCategory.Misc, value);
+                Recipe(crafting, "craft_" + part.Id, part.Name, k.Lvl, isBow ? 3.0 : 4.0, isBow ? astralXp : astralXp * 1.5, part.Id, wood).Group = k.G;
+                if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
+            }
 
             // Amulets: 2 bars + gems (the gem of the metal's tier), worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
@@ -560,7 +583,8 @@ namespace Lemrov
                 new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Gems = 2, Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
                 new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Gems = 2, Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
                 new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Gems = 2, Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 } };
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Gems = 2, Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
+                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Gems = 2, Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;
@@ -714,7 +738,8 @@ namespace Lemrov
                 new { W = "maple", Lvl = 45, Glyph = "storm", N = 10, Xp = 48.0 },
                 new { W = "yew", Lvl = 62, Glyph = "magma", N = 10, Xp = 68.0 },
                 new { W = "ironwood", Lvl = 78, Glyph = "void", N = 8, Xp = 90.0 },
-                new { W = "elderwood", Lvl = 92, Glyph = "soul", N = 8, Xp = 120.0 } })
+                new { W = "elderwood", Lvl = 92, Glyph = "soul", N = 8, Xp = 120.0 },
+                new { W = "astral", Lvl = 97, Glyph = "soul", N = 12, Xp = 150.0 } })
             {
                 var it = c.Item("staff_" + s.W);
                 var blank = c.Item("blank_" + it.Id);

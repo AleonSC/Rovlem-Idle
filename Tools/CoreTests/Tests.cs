@@ -156,6 +156,8 @@ static partial class Tests
         Run("Gear: bonuses change combat", GearCombat);
         Run("Gear: smithed in every metal, monsters drop it, saves", GearContent);
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
+        Run("Aurorite: the gear-only top metal (plate at 80, Smithing to 96)", AuroriteTier);
+        Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
@@ -184,6 +186,7 @@ static partial class Tests
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
         Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
         Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);
+        Run("Quests: The Hollow Star, the Astral Rift's endgame quest, start to finish (both choices)", HollowStarQuest);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
         Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);

@@ -79,7 +79,7 @@ def amulet(metal, gem="#3f6fd0"):
 # Gems (ContentDb.Gems): their colour, used for the gem, its rock, its ring and the amulets set with it.
 GEMS = {"amethyst": "#9a5fd0", "sapphire": "#3f6fd0", "emerald": "#3fae6a", "ruby": "#d0405a", "diamond": "#dff2ff"}
 # The gem each metal's amulet is set with (ContentDb.CraftingRecipes amulets).
-AMULET_GEM = {"bronze": "amethyst", "iron": "amethyst", "steel": "sapphire", "duskite": "emerald", "starsteel": "ruby"}
+AMULET_GEM = {"bronze": "amethyst", "iron": "amethyst", "steel": "sapphire", "duskite": "emerald", "starsteel": "ruby", "aurorite": "diamond"}
 
 
 # Jewellery metals (ContentDb: bar_silver, bar_gold): the band or chain colour of skilling jewellery.
