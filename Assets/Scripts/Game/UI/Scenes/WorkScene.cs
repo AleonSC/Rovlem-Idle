@@ -558,7 +558,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
-        const float StreakHold = 0.6f;
+        const float StreakHold = 1.0f;
 
         /// <summary>"Session streak: n" slides out of the target's right side and hovers there, half way up.</summary>
         void ShowStreak(Lane lane)
