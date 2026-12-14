@@ -178,6 +178,7 @@ namespace Lemrov.Unity.UI
         {
             var f = Ui.Div(classes);
             f.AddToClassList("banner-frame");
+            if (sprite == null) return f; // filled later (the bank's tab editor)
             sprite.AddToClassList("banner-frame-sprite");
             f.Add(sprite);
             return f;

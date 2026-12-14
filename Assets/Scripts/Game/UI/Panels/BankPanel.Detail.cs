@@ -6,7 +6,11 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>The bank's detail card for the selected item: its simple card (as on hover) with the item's buttons under it.</summary>
+    /// <summary>
+    /// The bank's detail card for the selected item, a banner card: the framed icon with a "×count" tag, the category
+    /// as a kicker, the name, tags (sell price, bonuses), the description and a ◆ rule, then the rest of its simple card
+    /// (as on hover) and the item's buttons. The placeholder toggle sits at the card's foot.
+    /// </summary>
     public sealed partial class BankPanel
     {
         /// <summary>
@@ -20,7 +24,7 @@ namespace Lemrov.Unity.UI
             if (now == detailCount) return;
             if ((now > 0) != (detailCount > 0)) { detailDirty = true; return; }
             detailCount = now;
-            if (detailCountLabel != null) Ui.SetText(detailCountLabel, Format.Compact(now));
+            if (detailCountLabel != null) Ui.SetText(detailCountLabel, "×" + Format.Compact(now));
         }
 
         void FillDetailCard()
@@ -31,23 +35,76 @@ namespace Lemrov.Unity.UI
             var item = game.Content.Item(selectedId);
             var tip = HoverCard.Tip(WikiKind.Item, selectedId);
             if (tip == null) return;
-            // The count goes on the icon instead of the bank chip.
+            // The count goes on the frame's tag instead of the bank chip.
             tip.Chips.RemoveAll(ch => ch.Icon == WikiIcons.Bank);
-            var icon = Ui.Div("item-detail-icon");
-            icon.Add(ItemIcon.Make(item, selectedId, "icon-large"));
-            detailCountLabel = Ui.Text(Format.Compact(detailCount), "item-detail-count");
-            icon.Add(detailCountLabel);
-            HoverCard.Fill(detailCard, tip, icon);
+            var head = Ui.Div("bank-detail-head");
+            head.Add(Banner.Portrait(ItemIcon.Make(item, selectedId, "icon-large"), "×" + Format.Compact(detailCount), out detailCountLabel, "bank-detail-portrait"));
+            Label kicker;
+            head.Add(Banner.Kicker((tip.Subtitle ?? "").ToUpperInvariant(), out kicker, "bank-detail-kicker"));
+            head.Add(Ui.Text(tip.Entry.Name, "bank-detail-name"));
+            // Tags: the sell price, then the bonuses (the top stat boxes of the hover card).
+            var tags = Ui.Div("bank-detail-tags");
+            foreach (var ch in tip.Chips)
+            {
+                Label text;
+                tags.Add(Banner.IconTag(HoverCard.ChipIcon(ch.Icon), ch.Icon, out text, "dim", "bank-detail-tag"));
+                text.text = ch.Icon == WikiIcons.Coins ? "sells " + ch.Text : ch.Text;
+            }
+            tip.Chips.Clear();
+            foreach (var sec in tip.Sections)
+            {
+                if (sec.Title != "Overview" && sec.Title != "Stats") continue;
+                foreach (var st in sec.Stats)
+                {
+                    var tag = Banner.Tag(st.Value + " " + st.Label.ToUpperInvariant(), "dim", "bank-detail-tag");
+                    tag.EnableInClassList("bad", st.Tone == Wiki.ToneBad);
+                    tags.Add(tag);
+                }
+                sec.Stats.Clear();
+            }
+            if (tags.childCount > 0) head.Add(tags);
+            if (!string.IsNullOrEmpty(tip.Summary)) head.Add(Ui.Text(tip.Summary, "bank-detail-info"));
+            tip.Summary = null;
+            head.Add(Banner.Rule("bank-detail-rule"));
+            detailCard.Add(head);
+            // The rest of the simple card (lines, notice, sources, uses), without its own head.
+            var rest = Ui.Div("bank-detail-rest");
+            HoverCard.Fill(rest, tip, Ui.Div());
+            if (rest.childCount > 0) rest[0].RemoveFromHierarchy();
+            if (rest.childCount > 0) detailCard.Add(rest);
         }
 
-        // The set and loadout the selected gear goes in (reset to the worn one when another item is selected).
+        // The set and loadout the selected gear goes in (reset to the worn one when another item is selected), and
+        // whether the set dropdown is open.
         string equipKey, equipFor;
         int equipPreset;
+        bool setListOpen;
+
+        /// <summary>One line of the Set dropdown: the set's icon, name and "· wearing" when it's the worn set.</summary>
+        VisualElement SetLabel(string key, params string[] classes)
+        {
+            var c = game.Content;
+            var row = Ui.Div(classes);
+            row.Add(Art.Sprite(Art.Skill(key), 0, GearSets.Name(c, key), "bank-set-icon"));
+            row.Add(Ui.Text(GearSets.Name(c, key), "bank-set-name"));
+            if (key == game.WornGearSet) row.Add(Ui.Text("· wearing", "bank-set-note"));
+            return row;
+        }
+
+        /// <summary>A centred row of the gear picker: a dim label on the left, then <paramref name="body"/>.</summary>
+        static VisualElement PickRow(string label, VisualElement body)
+        {
+            var row = Ui.Div("bank-pick-row");
+            row.Add(Ui.Text(label, "bank-pick-label"));
+            row.Add(body);
+            return row;
+        }
 
         /// <summary>
-        /// Gear's Equip with a set and loadout picker: a chip per set it can go in (Combat and each skill; a skilling
-        /// outfit or skill gloves only their own) and per loadout. It opens on the set you wear, or the outfit's own.
-        /// On the worn loadout Equip wears it now; another takes it out of the bank and holds it. Rules are in <see cref="Game.EquipTo"/>.
+        /// Gear's Equip with a set and loadout picker: a Set dropdown (the chosen set's icon and name; it opens a list of
+        /// every set the item can go in: Combat and each skill; a skilling outfit or skill gloves only their own), then a
+        /// chip per loadout. It opens on the set you wear, or the outfit's own. On the worn loadout Equip (the ribbon)
+        /// wears it now; another takes it out of the bank and holds it. Rules are in <see cref="Game.EquipTo"/>.
         /// </summary>
         void BuildEquip(ItemDef item)
         {
@@ -57,51 +114,57 @@ namespace Lemrov.Unity.UI
                 equipFor = item.Id;
                 equipKey = Outfits.SkillOf(item) ?? game.WornGearSet ?? GearSets.Combat;
                 equipPreset = game.GearSet(equipKey).Active;
+                setListOpen = false;
             }
             bool shared = !GearSets.InSet(item.Equip.Slot);
             if (shared) { equipKey = game.WornGearSet ?? GearSets.Combat; equipPreset = game.GearSet(equipKey).Active; }
             else
             {
-                var setScroll = new Carousel("bank-equip-sets");
-                setScroll.SetHorizontal(true);
-                var sets = Ui.Div("chip-row", "bank-file-row");
-                sets.Add(Ui.Text("Set", "dim", "small", "bank-file-label"));
-                foreach (var setKey in GearSets.Keys(c))
+                var setCol = Ui.Div("bank-set-col");
+                var drop = SetLabel(equipKey, "bank-set-drop");
+                drop.EnableInClassList("open", setListOpen);
+                drop.Add(Art.Sprite(Art.Load("Ui", setListOpen ? "chevron_up" : "chevron_down"), 0, "", "bank-set-chevron"));
+                HoverCard.Hint(drop, "The gear set it goes in: click to pick another");
+                Ui.OnClick(drop, e => { setListOpen = !setListOpen; detailDirty = true; });
+                setCol.Add(drop);
+                if (setListOpen)
                 {
-                    if (Outfits.WrongSet(c, item.Id, setKey) != null) continue;
-                    var k = setKey;
-                    var chip = Ui.Div("chip", "bank-equip-set");
-                    chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(c, k), "icon-small"));
-                    chip.Add(Ui.Text(GearSets.Name(c, k), "chip-label"));
-                    chip.EnableInClassList("selected", k == equipKey);
-                    chip.EnableInClassList("worn", k == game.WornGearSet);
-                    HoverCard.Hint(chip, GearSets.Name(c, k) + " gear" + (k == game.WornGearSet ? " (wearing now)" : ""));
-                    Ui.OnClick(chip, e =>
+                    var list = Ui.Div("bank-set-list");
+                    foreach (var setKey in GearSets.Keys(c))
                     {
-                        if (setScroll.Dragged) return;
-                        equipKey = k;
-                        equipPreset = game.GearSet(k).Active;
-                        detailDirty = true;
-                    });
-                    sets.Add(chip);
+                        if (Outfits.WrongSet(c, item.Id, setKey) != null) continue;
+                        var k = setKey;
+                        var opt = SetLabel(k, "bank-set-option");
+                        opt.EnableInClassList("selected", k == equipKey);
+                        HoverCard.Hint(opt, GearSets.Name(c, k) + " gear" + (k == game.WornGearSet ? " (wearing now)" : ""));
+                        Ui.OnClick(opt, e =>
+                        {
+                            equipKey = k;
+                            equipPreset = game.GearSet(k).Active;
+                            setListOpen = false;
+                            detailDirty = true;
+                        });
+                        list.Add(opt);
+                    }
+                    setCol.Add(list);
                 }
-                setScroll.Add(sets);
-                detailBody.Add(setScroll);
-                var presets = Ui.Div("chip-row", "bank-file-row");
-                presets.Add(Ui.Text("Loadout", "dim", "small", "bank-file-label"));
+                detailBody.Add(PickRow("Set", setCol));
+                var presets = Ui.Div("bank-loadout-chips");
                 for (int i = 0; i < GearSets.PresetCount; i++)
                 {
                     int index = i;
-                    var chip = Ui.Btn((i + 1).ToString(), () => { equipPreset = index; detailDirty = true; }, "chip");
+                    var chip = new Button(() => { equipPreset = index; detailDirty = true; }) { text = (i + 1).ToString() };
+                    chip.AddToClassList("banner-chip");
                     chip.EnableInClassList("selected", i == equipPreset);
                     bool wearing = game.IsWornLoadout(equipKey, i);
+                    chip.EnableInClassList("worn", wearing);
                     string there;
                     var held = c.Item(game.GearSet(equipKey).Presets[i].TryGetValue(item.Equip.Slot, out there) ? there : null);
                     HoverCard.Hint(chip, GearSets.PresetName(i) + (wearing ? " (wearing now)" : "")
                         + "\n" + Gear.SlotName(item.Equip.Slot) + ": " + (held != null ? held.Name : "empty"));
                     presets.Add(chip);
                 }
-                detailBody.Add(presets);
+                detailBody.Add(PickRow("Loadout", presets));
             }
 
             string key = equipKey;
@@ -109,16 +172,20 @@ namespace Lemrov.Unity.UI
             bool worn = game.IsWornLoadout(key, preset);
             string set = GearSets.Name(c, key) + " " + GearSets.PresetName(preset).ToLowerInvariant();
             string why = game.CanEquipTo(key, preset, item.Id);
-            var equip = Ui.Btn(why == null ? (worn ? "Equip" : "Equip to " + set) : why, () =>
+            var equip = Ui.Btn(worn || shared ? "EQUIP" : "EQUIP TO LOADOUT " + (preset + 1), () =>
             {
                 string reason;
                 if (game.EquipTo(key, preset, item.Id, out reason))
                     toasts.Show("Equipped " + item.Name + " in your " + set + (worn ? "" : " (held there, out of your bank)"), "toast-info", null, Art.Item(item.Id));
                 else toasts.Show(reason, "toast-danger");
                 dirty = detailDirty = true;
-            }, why == null ? "btn-primary" : "btn-ghost", "btn-small", "bank-equip-btn");
+            }, why == null ? "btn-primary" : "btn-secondary");
             equip.SetEnabled(why == null);
-            detailBody.Add(equip);
+            HoverCard.Hint(equip, why ?? (worn ? "Wear it now (" + set + ")" : "Hold it in your " + set + ", out of your bank"));
+            var ribbon = Banner.Ribbon(equip, "bank-equip-ribbon");
+            ribbon.EnableInClassList("off", why != null);
+            detailBody.Add(ribbon);
+            if (why != null) detailBody.Add(Ui.Text(why, "bank-equip-why"));
         }
 
         /// <summary>
@@ -186,18 +253,22 @@ namespace Lemrov.Unity.UI
         void BuildDetail()
         {
             detailBody.Clear();
+            detailFoot.Clear();
             detailCard = null;
             var item = game.Content.Item(selectedId);
             detail.EnableInClassList("empty", item == null);
+            if (wikiBtn != null) Ui.Show(wikiBtn, item != null);
             if (item == null)
             {
-                detailBody.Add(Ui.Text("Select an item", "dim"));
+                detailBody.Add(Ui.Text("Select an item", "dim", "bank-detail-empty"));
                 return;
             }
-            // Same simple card as on hover (category, sell price, bank count, sources, uses), then the buttons.
+            // The banner head and the rest of the simple card (as on hover), then the buttons.
             detailCard = Ui.Div("item-detail-card");
             detailBody.Add(detailCard);
             FillDetailCard();
+            var actions = Ui.Div("bank-detail-actions");
+            detailBody.Add(actions);
             if (item.Contents != null && game.State.Bank.Count(item.Id) > 0)
             {
                 // Searching is the default use (no skill needed, worth more than selling), so it comes first.
@@ -205,11 +276,28 @@ namespace Lemrov.Unity.UI
                 search.Add(Ui.Btn("Search 1", () => { toasts.Search(game, item.Id, 1); dirty = detailDirty = true; }, "btn-primary"));
                 search.Add(Ui.Btn("Search all", () => { toasts.Search(game, item.Id, game.State.Bank.Count(item.Id)); dirty = detailDirty = true; }, "btn-primary"));
                 Ui.MarkEnds(search);
-                detailBody.Add(search);
+                actions.Add(search);
             }
-            if (openWiki != null) detailBody.Add(Ui.Btn("Open in wiki", () => openWiki(item.Id), "btn-ghost", "btn-small"));
+            if (item.Heal > 0)
+            {
+                bool isFood = game.State.FoodItemId == item.Id;
+                actions.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
+                    () => { game.SetFood(isFood ? null : item.Id); dirty = detailDirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
+            }
+            if (item.Stature > 0)
+            {
+                bool isTea = game.State.TeaItemId == item.Id;
+                actions.Add(Ui.Btn(isTea ? "Drinking while thieving" : "Drink while thieving",
+                    () => { game.SetTea(isTea ? null : item.Id); dirty = detailDirty = true; }, isTea ? "btn-ghost" : "btn-secondary"));
+            }
+            if (actions.childCount == 0) actions.RemoveFromHierarchy();
+            if (item.Equip != null) BuildEquip(item);
+            if (item.Totem != null) BuildPockets(item);
+
+            // The foot: the placeholder toggle (and what a ghost slot is), just above the totals strip. Filing in a tab
+            // is done by dragging the tile onto the tab.
             if (game.IsBankPlaceholder(item.Id))
-                detailBody.Add(Ui.Text("Placeholder: this slot waits for the item to come back.", "dim", "small", "detail-line"));
+                detailFoot.Add(Ui.Text("Placeholder: this slot waits for the item to come back.", "dim", "small", "detail-line"));
             bool ph = game.HasBankPlaceholder(item.Id);
             var phBtn = Ui.Btn(ph ? "Placeholder: on" : "Placeholder: off", () =>
             {
@@ -217,40 +305,10 @@ namespace Lemrov.Unity.UI
                 game.SetBankPlaceholder(item.Id, !ph);
                 if (ph && ghost) selectedId = null; // its ghost slot just went
                 dirty = detailDirty = true;
-            }, ph ? "btn-primary" : "btn-ghost", "btn-small", "bank-placeholder");
+            }, "btn-small");
+            if (ph) phBtn.AddToClassList("btn-secondary"); // on: gold text on a gold-dark edge
             HoverCard.Hint(phBtn, "Keep an empty ghost slot when this item runs out, so it comes back in the same place.");
-            detailBody.Add(phBtn);
-            var tabsList = game.State.BankTabs;
-            if (tabsList.Count > 0)
-            {
-                // File the item in one of the player's tabs (or none). Dragging onto a tab does the same.
-                int filed = game.BankTabOf(item.Id);
-                var row = Ui.Div("chip-row", "bank-file-row");
-                row.Add(Ui.Text("Tab", "dim", "small", "bank-file-label"));
-                for (int i = -1; i < tabsList.Count; i++)
-                {
-                    int index = i;
-                    var chip = Ui.Btn(i < 0 ? "None" : game.BankTabLabel(i), () => { game.SetItemBankTab(item.Id, index); dirty = detailDirty = true; }, "chip");
-                    if (i >= 0 && tabsList[i].IconId != null) chip.Insert(0, ItemIcon.Plain(game.Content.Item(tabsList[i].IconId), tabsList[i].IconId, "icon-small"));
-                    chip.EnableInClassList("selected", i == filed);
-                    row.Add(chip);
-                }
-                detailBody.Add(row);
-            }
-            if (item.Heal > 0)
-            {
-                bool isFood = game.State.FoodItemId == item.Id;
-                detailBody.Add(Ui.Btn(isFood ? "Equipped as food" : "Use as combat food",
-                    () => { game.SetFood(isFood ? null : item.Id); dirty = detailDirty = true; }, isFood ? "btn-ghost" : "btn-secondary"));
-            }
-            if (item.Stature > 0)
-            {
-                bool isTea = game.State.TeaItemId == item.Id;
-                detailBody.Add(Ui.Btn(isTea ? "Drinking while thieving" : "Drink while thieving",
-                    () => { game.SetTea(isTea ? null : item.Id); dirty = detailDirty = true; }, isTea ? "btn-ghost" : "btn-secondary"));
-            }
-            if (item.Equip != null) BuildEquip(item);
-            if (item.Totem != null) BuildPockets(item);
+            detailFoot.Add(phBtn);
         }
     }
 }

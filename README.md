@@ -502,7 +502,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆".
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
-    greys the tails while it can't be done. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
+    greys the tails while it can't be done.
+    `.banner-chip`: a square pick-one-of-N chip on a plain Button (no `.btn`, so skins leave it alone), gold when
+    `selected`. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
   - `dim` on a `Banner.Card` (a `--gold-dark` edge: a screen's secondary cards) or a tag (gold text, dark edge);
     `banner-well`: a deep square box with a `--gold-dark` edge holding a sprite (food, a monster, a route stop).

@@ -7,15 +7,16 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Every item the player owns as a tile grid in slot order, with a totals strip in the header, search, sort
-    /// over the grid, and a detail card for the selected item (the lock toggle is a padlock on the selected tile;
-    /// set as combat food, file in a tab). Tabs: "All" (every tab's slots, then the untabbed ones) and the
+    /// Every item the player owns as a tile grid in slot order (banner style: README "UI style"), with search and sort
+    /// over the grid and a detail card for the selected item with a totals strip at its foot (the lock toggle is an
+    /// open padlock on the selected tile; a tile's framed status icon shows a padlock when locked, the set's icon for
+    /// gear a loadout holds or you wear, a bookmark on a ghost slot). Tabs: "All" (every tab's slots, then the untabbed ones) and the
     /// player's own tabs, made with "+" (name typed, icon picked by clicking an item in the bank) and dragged to
     /// reorder. Items are dragged onto another slot to move there (in any tab), onto a tab to file them in it, or
     /// onto "+" to start a new tab with them. On touch, hold a tile first so a swipe still scrolls. An item that
     /// runs out leaves a placeholder (a ghost tile) if its placeholder is on (per item, in its card). Selling happens in the Shop, not
     /// here. Items not looked at yet show NEW (and "N new" on their tabs) until pointed at, opened, or the bank is left. Tiles are kept and updated
-    /// in place when the bank changes. The detail card is the item's simple card (as on hover) with the item's
+    /// in place when the bank changes. The detail card is the item's simple card (as on hover) under a banner head, with the item's
     /// buttons under it. It rebuilds for a new selection; when the item's count changes only the count on its icon
     /// changes, so the buttons stay put while you click them. Portrait: the detail is a sheet over the grid (closed
     /// by its ✕ or by tapping the item again), and the tabs and sort chips scroll sideways (<see cref="SetPortrait"/>).
@@ -49,7 +50,8 @@ namespace Lemrov.Unity.UI
         readonly TextField search;
         readonly Carousel scroll;
         readonly VisualElement grid;
-        readonly VisualElement detail, detailBody;
+        readonly VisualElement detail, detailBody, detailFoot;
+        readonly Button wikiBtn;
         /// <summary>How much of the grid the portrait item sheet covers (0 in landscape or with no sheet).</summary>
         float sheetCover = -1;
         readonly KeyedRows<Tile> tiles;
@@ -77,9 +79,48 @@ namespace Lemrov.Unity.UI
         {
             public VisualElement Root;
             public Label Count;
+            /// <summary>The selected, unlocked tile's open padlock (top-left): click to lock.</summary>
             public VisualElement Lock;
-            public int LockShown = -1; // which padlock art is set: -1 none yet, 0 open, 1 locked
+            /// <summary>Framed status icon top-right: a padlock (locked; click to unlock), the set's icon (gear a
+            /// loadout holds or you wear), or a bookmark (a placeholder ghost slot).</summary>
+            public VisualElement Status, StatusIcon;
+            public string StatusShown, StatusHint; // what the status shows now ("lock", "set:<key>", "ghost"; null for nothing) and its hint
             public VisualElement Bookmark;
+        }
+
+        /// <summary>Gear a loadout holds (or you wear), by item id: the set's key and a hint. Rebuilt every <see cref="Sync"/>.</summary>
+        readonly Dictionary<string, KeyValuePair<string, string>> inLoadout = new Dictionary<string, KeyValuePair<string, string>>();
+
+        void FindLoadoutGear()
+        {
+            inLoadout.Clear();
+            var c = game.Content;
+            foreach (var kv in game.State.GearSets)
+                for (int i = 0; i < kv.Value.Presets.Length; i++)
+                {
+                    if (game.IsWornLoadout(kv.Key, i)) continue;
+                    foreach (var id in kv.Value.Presets[i].Values)
+                        if (id != null && !inLoadout.ContainsKey(id))
+                            inLoadout[id] = new KeyValuePair<string, string>(kv.Key, "Held in your " + GearSets.Name(c, kv.Key) + " " + GearSets.PresetName(i).ToLowerInvariant());
+                }
+            string worn = game.WornGearSet ?? GearSets.Combat;
+            foreach (var kv in game.State.Equipment)
+                if (GearSets.InSet(kv.Key) && kv.Value != null && !inLoadout.ContainsKey(kv.Value))
+                    inLoadout[kv.Value] = new KeyValuePair<string, string>(worn, "Wearing one (" + GearSets.Name(c, worn) + " gear)");
+        }
+
+        /// <summary>Point the tile's status icon at <paramref name="what"/> (change-only).</summary>
+        void SetStatus(Tile tile, string what, Texture2D art, string hint)
+        {
+            Ui.Show(tile.Status, what != null);
+            if (what == tile.StatusShown && hint == tile.StatusHint) return;
+            tile.StatusShown = what;
+            tile.StatusHint = hint;
+            tile.Status.EnableInClassList("lock", what == "lock");
+            tile.Status.EnableInClassList("clickable", what == "lock"); // only the padlock does something
+            if (what == null) return;
+            Art.Set(tile.StatusIcon, art);
+            HoverCard.Hint(tile.Status, hint);
         }
 
         /// <summary>"N new" pips on the All tab and each custom tab (items not looked at yet).</summary>
@@ -94,8 +135,10 @@ namespace Lemrov.Unity.UI
             onBank = OnBankChanged;
             game.State.Bank.Changed += onBank;
 
-            VisualElement col;
-            header = Ui.Header(Art.Badge(Art.Skill("bank"), "Bank", "tone-gold"), "Bank", out col);
+            // Banner header: the bank's art in a gold frame, then the title.
+            header = Ui.Div("panel-header", "bank-head");
+            header.Add(Banner.Frame(Art.Sprite(Art.Skill("bank"), 0, "Bank", "bank-head-icon"), "bank-head-frame"));
+            header.Add(Ui.Text("Bank", "h1", "bank-title"));
             stats = Ui.Div("bank-stats");
             statItems = Stat(stats, "Items");
             statValue = Stat(stats, "Total value");
@@ -108,8 +151,8 @@ namespace Lemrov.Unity.UI
             tabRow = Ui.Div("bank-tabs");
             allBtn = new Button(() => { if (!suppressClick) OpenTab(-1); });
             allBtn.AddToClassList("bank-tab");
-            allBtn.Add(Ui.Text("All", "bank-tab-name"));
-            allCount = Ui.Text("0", "bank-tab-count");
+            allBtn.Add(Ui.Text("ALL", "bank-tab-name"));
+            allCount = Banner.Tag("0", "small", "bank-tab-count");
             allBtn.Add(allCount);
             allNew = Ui.Pip(allBtn, "bank-tab-new");
             tabRow.Add(allBtn);
@@ -120,17 +163,17 @@ namespace Lemrov.Unity.UI
             addTabBtn.AddToClassList("bank-tab-add");
             HoverCard.Hint(addTabBtn, "Make a tab (or drop an item here)");
             tabRow.Add(addTabBtn);
-            editTabBtn = Ui.Btn("Edit tab", () => OpenEditor(custom), "btn-ghost", "btn-small", "bank-tab-edit");
+            editTabBtn = Ui.Btn("Edit tab", () => OpenEditor(custom), "btn-small", "bank-tab-edit");
             tabRow.Add(editTabBtn);
             Root.Add(tabRow);
             tabScroll = new Carousel("bank-tab-scroll");
             tabScroll.SetHorizontal(true);
 
-            editor = Ui.Div("card", "bank-tab-editor");
-            editTitle = Ui.Text("", "bank-editor-title");
-            editor.Add(editTitle);
+            // Tab editor: a banner card (section title with what's being edited, the framed icon, name, buttons).
+            editor = Banner.Card("bank-tab-editor");
+            editor.Add(Banner.Section("Bank tab", out editTitle, "bank-editor-title"));
             var editRow = Ui.Div("row", "bank-editor-row");
-            editIconBox = Ui.Div("bank-editor-icon");
+            editIconBox = Banner.Frame(null, "bank-editor-icon");
             editRow.Add(editIconBox);
             var editCol = Ui.Div("bank-editor-col");
             editName = new TextField { maxLength = Game.MaxBankTabName, value = "" };
@@ -152,18 +195,24 @@ namespace Lemrov.Unity.UI
             var split = Ui.Div("bank-split");
             var main = Ui.Div("bank-main");
             tools = Ui.Div("row", "bank-tools");
+            // Square search field with a magnifier inside its left end.
+            var searchBox = Ui.Div("bank-search");
             search = new TextField { value = "" };
-            search.AddToClassList("search-field");
-            search.AddToClassList("bank-search");
+            search.AddToClassList("bank-search-input");
             search.textEdition.placeholder = "Search items…";
             search.textEdition.hidePlaceholderOnFocus = true;
-            tools.Add(search);
+            searchBox.Add(search);
+            var glass = Art.Sprite(Art.Skill("magnifier"), 0, "Search", "bank-search-icon");
+            glass.pickingMode = PickingMode.Ignore;
+            searchBox.Add(glass);
+            tools.Add(searchBox);
             sortRow = Ui.Div("chip-row", "bank-sort");
             sortRow.Add(Ui.Text("Sort", "dim", "small", "bank-sort-label"));
             foreach (SortBy sb in Enum.GetValues(typeof(SortBy)))
             {
                 var mode = sb;
-                var chip = Ui.Btn(sb == SortBy.Slots ? "Your order" : sb.ToString(), () => { sort = mode; MarkSort(); dirty = true; }, "chip");
+                var chip = new Button(() => { sort = mode; MarkSort(); dirty = true; }) { text = sb == SortBy.Slots ? "Your order" : sb.ToString() };
+                chip.AddToClassList("banner-chip");
                 chip.userData = mode;
                 sortRow.Add(chip);
             }
@@ -184,7 +233,9 @@ namespace Lemrov.Unity.UI
 
             // Landscape: a column right of the grid. Portrait: a sheet over the bottom of the grid (USS), with a
             // close button, hidden while nothing is selected; its contents scroll when they're taller than it.
-            detail = Ui.Div("card", "item-detail");
+            // A banner card with the wiki button in its top-right corner and the placeholder toggle at its foot,
+            // above the totals strip.
+            detail = Banner.Card("item-detail", "bank-detail");
             var sheetBar = Ui.Div("bank-sheet-bar");
             sheetBar.Add(Ui.Div("bank-sheet-handle"));
             sheetBar.Add(Ui.CloseBtn(CloseDetail, "Close", "bank-sheet-close"));
@@ -193,7 +244,17 @@ namespace Lemrov.Unity.UI
             detailBody = Ui.Div("item-detail-body");
             detailScroll.Add(detailBody);
             detail.Add(detailScroll);
+            detailFoot = Ui.Div("bank-detail-foot");
+            detail.Add(detailFoot);
             detail.Add(stats);
+            if (openWiki != null)
+            {
+                wikiBtn = new Button(() => { if (selectedId != null) this.openWiki(selectedId); });
+                wikiBtn.AddToClassList("bank-wiki-btn");
+                wikiBtn.Add(Art.Sprite(Art.Skill("wiki"), 0, "Wiki", "bank-wiki-icon"));
+                HoverCard.Hint(wikiBtn, "Open in wiki");
+                detail.Add(wikiBtn);
+            }
             split.Add(detail);
             Root.Add(split);
 
@@ -208,7 +269,7 @@ namespace Lemrov.Unity.UI
         static Label Stat(VisualElement strip, string label)
         {
             var cell = Ui.Div("bank-stat");
-            cell.Add(Ui.Text(label, "dim", "small"));
+            cell.Add(Ui.Text(label.ToUpperInvariant(), "bank-stat-label"));
             var v = Ui.Text("0", "bank-stat-value");
             cell.Add(v);
             strip.Add(cell);
@@ -218,8 +279,14 @@ namespace Lemrov.Unity.UI
         void MarkTabs()
         {
             allBtn.EnableInClassList("selected", custom < 0);
+            allCount.EnableInClassList("off", custom >= 0);
             int i = 0;
-            foreach (var c in customRow.Children()) c.EnableInClassList("selected", i++ == custom);
+            foreach (var c in customRow.Children())
+            {
+                c.EnableInClassList("selected", i == custom);
+                if (i < customCounts.Count) customCounts[i].EnableInClassList("off", i != custom);
+                i++;
+            }
             Ui.Show(editTabBtn, custom >= 0);
             addTabBtn.SetEnabled(game.State.BankTabs.Count < Game.MaxBankTabs);
         }
@@ -282,10 +349,15 @@ namespace Lemrov.Unity.UI
                 b.AddToClassList("bank-tab");
                 b.AddToClassList("bank-tab-custom");
                 b.userData = i;
-                if (list[i].IconId != null) b.Add(ItemIcon.Plain(game.Content.Item(list[i].IconId), list[i].IconId, "icon-small"));
-                if (!string.IsNullOrEmpty(list[i].Name)) b.Add(Ui.Text(list[i].Name, "bank-tab-name"));
+                if (list[i].IconId != null)
+                {
+                    var tabIcon = ItemIcon.Plain(game.Content.Item(list[i].IconId), list[i].IconId, "icon-small");
+                    tabIcon.AddToClassList("bank-tab-icon");
+                    b.Add(tabIcon);
+                }
+                if (!string.IsNullOrEmpty(list[i].Name)) b.Add(Ui.Text(list[i].Name.ToUpperInvariant(), "bank-tab-name"));
                 else HoverCard.Hint(b, game.BankTabLabel(i));
-                var n = Ui.Text("0", "bank-tab-count");
+                var n = Banner.Tag("0", "small", "bank-tab-count");
                 b.Add(n);
                 customCounts.Add(n);
                 customNew.Add(Ui.Pip(b, "bank-tab-new"));
@@ -302,7 +374,7 @@ namespace Lemrov.Unity.UI
             if (index == -1 && game.State.BankTabs.Count >= Game.MaxBankTabs) return;
             editing = index;
             var t = index >= 0 ? game.State.BankTabs[index] : null;
-            Ui.SetText(editTitle, t == null ? "New tab" : "Edit " + game.BankTabLabel(index));
+            Ui.SetText(editTitle, t == null ? "new" : "editing " + game.BankTabLabel(index));
             editName.value = t != null ? t.Name : "";
             SetEditIcon(t != null ? t.IconId : selectedId);
             Ui.Show(deleteTabBtn, t != null);
@@ -315,7 +387,12 @@ namespace Lemrov.Unity.UI
         {
             editIcon = game.Content.Item(id) != null ? id : null;
             editIconBox.Clear();
-            if (editIcon != null) editIconBox.Add(ItemIcon.Plain(game.Content.Item(editIcon), editIcon, "icon-large"));
+            if (editIcon != null)
+            {
+                var icon = ItemIcon.Plain(game.Content.Item(editIcon), editIcon, "icon-large");
+                icon.AddToClassList("banner-frame-sprite");
+                editIconBox.Add(icon);
+            }
             else editIconBox.Add(Ui.Text("?", "bank-editor-noicon"));
         }
 
@@ -446,6 +523,7 @@ namespace Lemrov.Unity.UI
                 case SortBy.Category: Ui.StableSort(slots, (a, b) => CategoryOrder(a).CompareTo(CategoryOrder(b))); break;
             }
 
+            FindLoadoutGear();
             tiles.Begin();
             foreach (var id in slots)
             {
@@ -454,20 +532,19 @@ namespace Lemrov.Unity.UI
                 if (q.Length > 0 && !LowerName(item, id).Contains(q)) continue;
                 var tile = tiles.Get(id);
                 bool ghost = count <= 0;
-                Ui.SetText(tile.Count, ghost ? "" : Format.Compact(count));
+                Ui.SetText(tile.Count, ghost ? "0" : Format.Compact(count));
                 tile.Root.EnableInClassList("placeholder", ghost);
                 bool isLocked = game.State.LockedItems.Contains(id);
                 tile.Root.EnableInClassList("locked", isLocked);
-                // The padlock: always on locked tiles; on the selected tile it's also shown open, as the lock toggle.
+                // Status top-right: locked beats held gear beats a ghost slot's bookmark.
+                KeyValuePair<string, string> held;
+                if (isLocked) SetStatus(tile, "lock", Art.Load("Ui", "lock"), "Locked: won't be sold. Click to unlock.");
+                else if (inLoadout.TryGetValue(id, out held)) SetStatus(tile, "set:" + held.Key, Art.Skill(held.Key), held.Value);
+                else if (ghost) SetStatus(tile, "ghost", Art.Load("Ui", "bookmark"), "Placeholder: this slot waits for the item to come back");
+                else SetStatus(tile, null, null, null);
+                // The selected tile's open padlock is the lock toggle (a locked tile's status padlock unlocks it).
                 bool canLock = item == null || item.Category != ItemCategory.Currency;
-                Ui.Show(tile.Lock, isLocked || (canLock && id == selectedId));
-                tile.Lock.EnableInClassList("open", !isLocked);
-                if (tile.LockShown != (isLocked ? 1 : 0))
-                {
-                    tile.LockShown = isLocked ? 1 : 0;
-                    Art.Set(tile.Lock, Art.Load("Ui", isLocked ? "lock" : "unlock"));
-                    HoverCard.Hint(tile.Lock, isLocked ? "Locked: won't be sold. Click to unlock." : "Click to lock (keep from selling).");
-                }
+                Ui.Show(tile.Lock, !isLocked && canLock && id == selectedId);
                 Ui.Show(tile.Bookmark, !ghost && game.HasBankPlaceholder(id)); // a ghost tile already says it
                 tile.Root.EnableInClassList("selected", id == selectedId);
                 tile.Root.EnableInClassList("new", game.IsNewInBank(id));
@@ -526,24 +603,38 @@ namespace Lemrov.Unity.UI
 
         Tile MakeTile(ItemDef item, string id)
         {
-            var tile = new Tile { Root = Ui.Div("item-tile") };
+            var tile = new Tile { Root = Ui.Div("item-tile", "bank-tile") };
             tile.Root.userData = id;
+            // The selected tile's gold glow (Art/Ui/glow_ring around the tile, shown by USS while .selected).
+            var glow = Ui.Div("bank-tile-glow");
+            glow.pickingMode = PickingMode.Ignore;
+            tile.Root.Add(glow);
             tile.Root.Add(ItemIcon.Make(item, id, "icon-large"));
             tile.Count = Ui.Text("", "item-count");
             tile.Root.Add(tile.Count);
-            tile.Lock = Art.Slot(0, "item-lock", "lock-icon");
-            Ui.OnClick(tile.Lock, e =>
+            EventCallback<ClickEvent> toggleLock = e =>
             {
                 e.StopPropagation();
                 if (suppressClick || editing != -2) return;
                 game.SetLocked(id, !game.State.LockedItems.Contains(id));
                 dirty = detailDirty = true;
-            });
+            };
+            tile.Lock = Ui.Div("bank-tile-badge", "item-lock");
+            tile.Lock.Add(Art.Sprite(Art.Load("Ui", "unlock"), 0, "Unlocked", "bank-tile-badge-icon"));
+            HoverCard.Hint(tile.Lock, "Click to lock (keep from selling).");
+            Ui.OnClick(tile.Lock, toggleLock);
+            Ui.Show(tile.Lock, false);
             tile.Root.Add(tile.Lock);
+            tile.Status = Ui.Div("bank-tile-badge", "bank-tile-status");
+            tile.StatusIcon = Art.Slot(0, "bank-tile-badge-icon");
+            tile.Status.Add(tile.StatusIcon);
+            Ui.OnClick(tile.Status, e => { if (tile.StatusShown == "lock") toggleLock(e); });
+            Ui.Show(tile.Status, false);
+            tile.Root.Add(tile.Status);
             tile.Bookmark = Art.Sprite(Art.Load("Ui", "bookmark"), 0, "Placeholder on", "item-bookmark");
             tile.Bookmark.pickingMode = PickingMode.Ignore;
             tile.Root.Add(tile.Bookmark);
-            var isNew = Ui.Text("NEW", "item-new"); // shown by USS while the tile is .new
+            var isNew = Banner.Tag("NEW", "small", "item-new"); // shown by USS while the tile is .new
             isNew.pickingMode = PickingMode.Ignore;
             tile.Root.Add(isNew);
             var root = tile.Root;
