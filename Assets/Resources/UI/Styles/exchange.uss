@@ -153,3 +153,252 @@
 .portrait .foreman-bar.open .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; }
 .portrait .foreman-nodes { width: auto; margin-top: 6px; }
 .portrait .foreman-home { align-self: flex-end; margin: 6px 0 0 0; }
+
+/* ---------------- Shop (ShopPanel*.cs): the banner style, both layouts ----------------
+   Header (framed icon, title, dim line, coins in a banner card), two big square tabs (the selected one a banner card
+   on --panel-3), then Upgrades (square skill chips, a dim speed strip, section titles, dim section cards of square
+   tiles with small Buy ribbons) or Sell (a dim summary strip, sort chips, square rows with steppers and a red Sell).
+   Imported after cosmetics.uss: the button rules here beat the button cosmetics on purpose (same as the kit's). */
+.shop-view { flex-grow: 1; }
+.shop-body { flex-grow: 1; }
+.shop-main { flex-shrink: 1; }
+.upgrade-body { padding-bottom: 20px; }
+
+/* Header */
+.shop-header { margin-bottom: 14px; flex-shrink: 0; }
+.shop-head-frame {
+    width: 52px; height: 52px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
+}
+.shop-head-icon { width: 40px; height: 40px; }
+.shop-header > .header-col { margin-left: 14px; }
+/* The coins (GameScreen's twin counter) in a banner card: a big gold number. Not a button: no hover. */
+.shop-coin-slot { flex-shrink: 0; margin-left: 12px; padding: 8px 14px; flex-direction: row; align-items: center; }
+.shop-coin-slot .coin-box {
+    height: auto; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
+}
+.shop-coin-slot .coin-box:hover { scale: 1 1; }
+.shop-coin-slot .coin-box.pulse { scale: 1.06 1.06; }
+.shop-coin-slot .coin-text { margin-left: 8px; font-size: 22px; }
+
+/* Big tabs: wide square boxes (icon, name, second line, NEW tag at the right); selected = a banner card. */
+.shop-tabs { flex-direction: row; margin: 0 0 12px 0; flex-shrink: 0; }
+.app .btn.tab.shop-tab {
+    flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; justify-content: flex-start;
+    margin: 0 10px 0 0; padding: 8px 14px; min-height: 52px; border-width: 1px; border-radius: 0;
+    background-image: none; background-color: var(--panel-2); border-color: var(--border); color: var(--text);
+}
+.app .btn.tab.shop-tab.last { margin-right: 0; }
+.app .btn.tab.shop-tab:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
+.app .btn.tab.shop-tab.selected { border-color: var(--gold); background-color: var(--panel-3); color: var(--text); }
+.shop-tab > .banner-card-frame { display: none; }
+.shop-tab.selected > .banner-card-frame { display: flex; }
+.shop-tab-icon { width: 28px; height: 28px; margin-right: 10px; }
+.shop-tab-col { flex-direction: column; flex-shrink: 1; }
+.shop-tab-label { font-size: 16px; -unity-font-style: bold; color: var(--text); }
+.shop-tab-sub { font-size: 11px; color: var(--text-dim); }
+.shop-tab.selected .shop-tab-label { color: var(--gold-bright); }
+.shop-tab > .shop-tab-new { margin-left: auto; border-color: var(--gold-dark); color: var(--gold); }
+.shop-tab.selected > .shop-tab-new { border-color: var(--gold); color: var(--gold-bright); }
+
+/* Skill chips: square boxes in one sideways row; the selected one gold; a red ◆ while the skill has something new.
+   flex-grow 0: .carousel grows by default, which made this row eat half the screen. */
+.shop-skill-scroll { height: 40px; flex-grow: 0; flex-shrink: 0; margin: 0 0 12px 0; }
+.shop-skill-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
+.shop-panel .chip.shop-skill-chip {
+    flex-shrink: 0; margin: 0 6px 0 0; padding: 4px 12px 4px 6px; border-radius: 0;
+    background-color: var(--panel-2); border-color: var(--border);
+}
+.shop-panel .chip.shop-skill-chip:hover { border-color: var(--gold-dark); }
+.shop-panel .chip.shop-skill-chip.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.shop-chip-icon { width: 22px; height: 22px; }
+.shop-panel .shop-skill-chip .chip-label { margin-left: 6px; font-size: 12px; -unity-font-style: bold; color: var(--text); white-space: nowrap; }
+.shop-panel .shop-skill-chip.selected .chip-label { color: var(--gold-bright); }
+.shop-chip-new { width: 6px; height: 6px; margin-left: 6px; rotate: 45deg; background-color: var(--danger); }
+
+/* Speed summary: a dim banner strip, the skill's framed badge (its colour set in code), "Mining speed ×2.31". */
+.boost-summary { flex-direction: row; align-items: center; padding: 10px 14px; margin-bottom: 14px; flex-shrink: 0; }
+.shop-speed-frame {
+    width: 40px; height: 40px; flex-shrink: 0; margin-right: 12px; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
+}
+.shop-speed-icon { width: 32px; height: 32px; }
+.shop-speed-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.shop-speed-line { flex-wrap: wrap; }
+.shop-speed-title { font-size: 16px; -unity-font-style: bold; color: var(--text); }
+.shop-speed-value { margin-left: 6px; font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
+.shop-speed-sub { margin-top: 2px; font-size: 12px; color: var(--text-dim); white-space: normal; }
+
+/* Groups (Skill upgrades, Crew, Gear): a kit section title over their section cards. */
+.shop-group { flex-shrink: 0; }
+.shop-group-body { flex-direction: column; }
+.shop-group-head { margin: 4px 0 12px 0; }
+
+/* Wells: the deep square boxes that hold art (section icons, tiles, sell rows). */
+.shop-well {
+    flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+
+/* Section cards (ShopPanel.MakeSection): dim banner cards that fold. Head: well, title, NEW, hint, progress, chevron. */
+.shop-section { padding: 10px 12px; margin-bottom: 12px; flex-shrink: 0; }
+.shop-section.active { border-color: var(--gold); }
+.shop-section-head { flex-direction: row; align-items: center; }
+.shop-section-head:hover .shop-section-title { color: var(--gold-bright); }
+.shop-section-well { width: 32px; height: 32px; margin-right: 10px; }
+.shop-section-icon { width: 28px; height: 28px; }
+.gloves-card.locked .shop-section-icon { opacity: 0.5; }
+.shop-section-title { font-size: 16px; -unity-font-style: bold; color: var(--text); margin-right: 10px; flex-shrink: 0; }
+.shop-section-new { margin-right: 10px; }
+.shop-section-hint {
+    flex-shrink: 1; min-width: 0; font-size: 12px; color: var(--text-dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.shop-section-progress {
+    flex-shrink: 0; margin-left: auto; padding-left: 10px; font-size: 12px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.shop-section-caret {
+    width: 12px; height: 12px; margin-left: 10px; flex-shrink: 0; -unity-background-image-tint-color: var(--gold);
+    transition-property: rotate; transition-duration: 0.12s;
+}
+.shop-section.open .shop-section-caret { rotate: 90deg; }
+.shop-section-body { display: none; margin-top: 12px; }
+.shop-section.open > .shop-section-body { display: flex; }
+
+/* Tiles (ShopPanel.MakeTile, MakeOffer): square boxes. Well art (red LV tag while too low), name, dim effect,
+   materials (count green or red), then a small Buy ribbon, an OWNED tag or the dim lock reason; NEW top-right. */
+.shop-strip-tiles { flex-direction: row; flex-wrap: wrap; align-items: stretch; flex-shrink: 1; }
+.shop-tile {
+    width: 196px; flex-shrink: 0; margin: 0 12px 12px 0; padding: 10px; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
+}
+.shop-tile.can-buy { border-color: var(--gold-dark); }
+.shop-tile.active { border-color: var(--gold); }
+.shop-tile.owned { opacity: 0.6; }
+.shop-tile-art { width: 60px; height: 60px; }
+.shop-tile-icon { width: 48px; height: 48px; }
+.shop-tile-art .level-badge { left: -8px; top: -8px; padding: 0 4px; border-radius: 0; font-size: 9px; }
+.shop-tile-name { margin-top: 8px; font-size: 13px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.shop-tile-level { margin-top: 2px; font-size: 11px; -unity-font-style: bold; color: var(--gold); }
+.shop-tile-desc { margin-top: 6px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.shop-tile-mats { flex-direction: column; align-items: center; align-self: stretch; margin: 6px 0 0 0; }
+.shop-tile-mats .shop-tile-mat-row { margin: 0 0 2px 0; max-width: 100%; justify-content: center; flex-wrap: wrap; }
+.shop-mat-icon { width: 16px; height: 16px; margin-right: 4px; }
+.shop-tile-mat { font-size: 11px; margin-right: 4px; }
+.shop-tile-mat-name { font-size: 11px; color: var(--text); white-space: normal; flex-shrink: 1; }
+.shop-tile-spacer { flex-grow: 1; min-height: 8px; }
+.shop-tile > .shop-tile-status { align-self: center; border-color: var(--gold-dark); color: var(--gold); }
+.shop-tile > .shop-tile-status.locked-status {
+    align-self: stretch; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); letter-spacing: 0;
+    font-size: 11px; -unity-font-style: normal; color: var(--text-dim); white-space: normal; -unity-text-align: middle-center;
+}
+.shop-tile-lock { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.shop-tile-new { display: none; position: absolute; top: -8px; right: -6px; padding: 0 4px; font-size: 9px; }
+.shop-tile.new > .shop-tile-new { display: flex; }
+
+/* Offers (overtime, outfit, gloves): one tile, the explanation beside it. */
+.shop-offer-row { flex-direction: row; align-items: stretch; }
+.shop-tile.shop-offer { margin-bottom: 0; }
+.shop-offer-state { margin-top: 6px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.shop-tile.active .shop-offer-state { color: var(--gold); -unity-font-style: bold; }
+.overtime-bar { margin-top: 6px; height: 6px; align-self: stretch; border-radius: 0; }
+.overtime-bar > .bar-fill { border-radius: 0; }
+.shop-offer-note { flex-grow: 1; flex-shrink: 1; align-self: center; margin-left: 16px; white-space: normal; }
+
+/* Sell: a dim summary strip with the red "◆ Sell all unlocked · 48.2Kg". */
+.sell-bar { flex-direction: row; align-items: center; padding: 10px 14px; margin-bottom: 12px; flex-shrink: 0; }
+.sell-summary { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 13px; color: var(--text); white-space: normal; }
+.app .btn.btn-danger.sell-all {
+    flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0;
+    height: 30px; margin: 0; padding: 0 16px; border-radius: 0;
+}
+.sell-all-diamond { width: 6px; height: 6px; margin-right: 8px; rotate: 45deg; background-color: var(--danger-bright); }
+.sell-all-label { font-size: 12px; -unity-font-style: bold; letter-spacing: 0.5px; color: var(--danger-text); }
+.sell-all.confirming .sell-all-diamond { background-color: var(--text); }
+.sell-all.confirming .sell-all-label { color: var(--text); }
+
+/* Sort chips: square, the picked one gold. */
+.sell-sort-scroll { height: 30px; flex-grow: 0; flex-shrink: 0; margin-bottom: 12px; }
+.sell-sort-scroll .sell-sort { flex-shrink: 0; flex-wrap: nowrap; margin: 0; align-items: center; }
+.sell-sort-label { font-size: 11px; margin-right: 8px; }
+.app .shop-panel .btn.chip.sell-sort-chip {
+    flex-shrink: 0; height: 24px; margin: 0 6px 0 0; padding: 0 10px; border-radius: 0; background-image: none;
+    background-color: var(--panel-2); border-color: var(--border-light); color: var(--text);
+    font-size: 11px; letter-spacing: 1px; white-space: nowrap;
+}
+.app .shop-panel .btn.chip.sell-sort-chip:hover { border-color: var(--gold-dark); background-color: var(--panel-3); }
+.app .shop-panel .btn.chip.sell-sort-chip.selected { border-color: var(--gold); background-color: var(--panel-3); color: var(--gold-bright); }
+
+/* Rows: square boxes. Well icon, NEW + name (a dotted-gold-look underline) over "5g each", ×count, gold total, then
+   small square steppers around a dark amount field, Max and a red "Sell · total". */
+.sell-list { flex-direction: column; padding-bottom: 20px; }
+.sell-row-item {
+    flex-direction: row; align-items: center; padding: 6px 10px; margin-bottom: 8px; flex-shrink: 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
+}
+.sell-row-item.new { border-color: var(--gold-dark); }
+.sell-well { width: 40px; height: 40px; margin-right: 10px; }
+.sell-name-col { width: 170px; flex-shrink: 0; }
+.sell-name-line { flex-shrink: 1; min-width: 0; }
+.sell-new { display: none; margin-right: 6px; padding: 0 4px; font-size: 9px; }
+.sell-row-item.new .sell-new { display: flex; }
+.sell-name {
+    flex-shrink: 1; min-width: 0; font-size: 13px; -unity-font-style: bold; color: var(--text);
+    border-color: var(--gold-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sell-each { font-size: 11px; color: var(--text-dim); }
+.sell-count { width: 90px; flex-shrink: 0; font-size: 16px; -unity-font-style: bold; color: var(--text); }
+.sell-total { width: 100px; flex-shrink: 0; font-size: 16px; }
+.sell-counter { flex-direction: row; align-items: center; margin-left: auto; }
+.app .sell-row-item .btn.btn-small {
+    height: 22px; min-width: 0; margin: 0 0 0 3px; padding: 0 8px; border-radius: 0; background-image: none;
+    font-size: 10px; letter-spacing: 0.5px;
+}
+.app .sell-row-item .btn.btn-ghost.btn-small { background-color: var(--panel-2); border-color: var(--border-light); color: var(--text); }
+.app .sell-row-item .btn.btn-ghost.btn-small:hover { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.app .sell-row-item .btn.btn-small.sell-step.first { margin-left: 0; }
+.app .sell-row-item .btn.btn-small.sell-max { margin-left: 8px; }
+.sell-amount { width: 70px; flex-shrink: 0; margin: 0 0 0 3px; }
+.sell-amount .unity-base-text-field__input {
+    height: 22px; padding: 0 6px; border-radius: 0; font-size: 11px;
+    background-color: var(--bg-deep); border-color: var(--border-light); -unity-text-align: middle-left;
+}
+.app .sell-row-item .btn.btn-small.sell-go { width: 120px; height: 26px; margin-left: 12px; font-size: 11px; }
+
+/* Portrait: smaller header and tabs, two tiles a row, and sell rows in two lines (ShopPanel.PlaceSellButton: name,
+   count, total and Sell on top; the counter fills a line of its own; ±50 is dropped so the rest fit). */
+.portrait .shop-head-frame { width: 44px; height: 44px; }
+.portrait .shop-head-icon { width: 32px; height: 32px; }
+.portrait .shop-header > .header-col { margin-left: 10px; }
+.portrait .shop-coin-slot { padding: 6px 10px; }
+.portrait .shop-coin-slot .coin-text { font-size: 18px; }
+.app.portrait .btn.tab.shop-tab { padding: 8px 10px; margin-right: 8px; }
+.app.portrait .btn.tab.shop-tab.last { margin-right: 0; }
+.portrait .shop-tab-icon { width: 24px; height: 24px; margin-right: 8px; }
+.portrait .shop-tab-label { font-size: 14px; }
+.portrait .boost-summary { padding: 8px 10px; }
+.portrait .shop-section { padding: 8px 10px; }
+.portrait .shop-section-hint { display: none; }
+.portrait .shop-tile { width: 48.4%; margin: 0 1.5% 10px 0; padding: 8px 6px; }
+.portrait .shop-tile-art { width: 52px; height: 52px; }
+.portrait .shop-tile-icon { width: 40px; height: 40px; }
+.portrait .shop-tile .shop-tile-buy-wrap { width: 100%; }
+.portrait .shop-offer-note { margin-left: 10px; }
+.portrait .sell-bar { flex-wrap: wrap; }
+.portrait .sell-summary { margin: 0 0 8px 0; width: 100%; }
+.app.portrait .btn.btn-danger.sell-all { height: 36px; flex-grow: 1; }
+.app.portrait .shop-panel .btn.chip.sell-sort-chip { height: 34px; }
+.app.portrait .sell-row-item { flex-wrap: wrap; }
+.portrait .sell-name-col { width: auto; flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.portrait .sell-count { width: auto; margin-left: 6px; font-size: 14px; }
+.portrait .sell-total { width: auto; margin: 0 8px; font-size: 14px; }
+.app.portrait .sell-row-item .btn.btn-small { height: 36px; font-size: 12px; }
+.app.portrait .sell-row-item .btn.btn-small.sell-go { width: auto; min-width: 72px; margin-left: 0; }
+.app.portrait .sell-counter { width: 100%; margin: 6px 0 0 0; }
+.app.portrait .sell-row-item .btn.btn-small.sell-step, .app.portrait .sell-row-item .btn.btn-small.sell-max {
+    flex-grow: 1; flex-basis: 0; padding: 0; margin-left: 3px;
+}
+.app.portrait .sell-row-item .btn.btn-small.sell-step.first { margin-left: 0; }
+.app.portrait .sell-amount { width: 64px; }
+.app.portrait .sell-amount .unity-base-text-field__input { height: 36px; font-size: 13px; -unity-text-align: middle-center; }
+.portrait .sell-step.step-50 { display: none; }

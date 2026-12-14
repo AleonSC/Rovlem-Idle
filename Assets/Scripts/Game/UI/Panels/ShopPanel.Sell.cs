@@ -71,6 +71,7 @@ namespace Lemrov.Unity.UI
             SortedSellStacks();
             sellRows.Begin();
             liveRows.Clear();
+            int lockedKinds = 0;
             foreach (var stack in sellStacks)
             {
                 var item = game.Content.Item(stack.ItemId);
@@ -79,6 +80,7 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(row.Total, Format.Compact(item.SellValue * stack.Count) + "g");
                 bool locked = game.State.LockedItems.Contains(item.Id);
                 row.Root.EnableInClassList("locked", locked);
+                if (locked) lockedKinds++;
                 row.Root.EnableInClassList("new", game.IsNewToSell(item.Id));
                 foreach (var b in row.Buttons) b.SetEnabled(!locked);
                 row.Amount.SetEnabled(!locked);
@@ -90,18 +92,21 @@ namespace Lemrov.Unity.UI
                 else row.LastText = null; // PollAmounts re-reads it against the new count
             }
             sellRows.End();
-            Ui.SetText(sellSummary, sellRows.Count == 0
-                ? "Nothing to sell yet. Gather something first." : "");
+            int kinds = sellRows.Count;
+            Ui.SetText(sellSummary, kinds == 0 ? "Nothing to sell yet. Gather something first."
+                : kinds + (kinds == 1 ? " kind of item" : " kinds of items")
+                  + (lockedKinds > 0 ? "  ·  " + lockedKinds + " locked won't be sold" : ""));
             UpdateSellAll();
         }
 
         SellRow MakeRow(ItemDef item)
         {
+            // A square box: the item in a well, NEW tag and name (a link) over "5g each", ×count, gold total, the
+            // counter, Max and a red Sell.
             var r = new SellRow { Root = Ui.Div("sell-row-item"), Item = item };
-            r.Root.Add(ItemIcon.Make(item, item.Id, "icon-small"));
-            var isNew = Ui.Text("NEW", "sell-new"); // shown by USS while the row is .new
-            isNew.pickingMode = PickingMode.Ignore;
-            r.Root.Add(isNew);
+            var well = Ui.Div("shop-well", "sell-well");
+            well.Add(ItemIcon.Make(item, item.Id, "icon-small"));
+            r.Root.Add(well);
             // Pointing at a row counts as seeing it.
             r.Root.RegisterCallback<PointerEnterEvent>(e =>
             {
@@ -110,9 +115,14 @@ namespace Lemrov.Unity.UI
                 r.Root.EnableInClassList("new", false);
                 newCheck.Reset();
             });
-            var col = Ui.Div("header-col");
-            col.Add(WikiLinks.Item(game.Content, item.Id, "card-title"));
-            col.Add(Ui.Text(item.SellValue + "g each", "dim", "small"));
+            var col = Ui.Div("sell-name-col");
+            var line = Ui.Div("row", "sell-name-line");
+            var isNew = Banner.Tag("NEW", "small", "sell-new"); // shown by USS while the row is .new
+            isNew.pickingMode = PickingMode.Ignore;
+            line.Add(isNew);
+            line.Add(WikiLinks.Item(game.Content, item.Id, "sell-name"));
+            col.Add(line);
+            col.Add(Ui.Text(item.SellValue + "g each", "sell-each"));
             r.Root.Add(col);
             r.Count = Ui.Text("", "sell-count");
             r.Root.Add(r.Count);
@@ -123,7 +133,7 @@ namespace Lemrov.Unity.UI
             foreach (var step in new long[] { 100, 50, 10, 1 })
             {
                 long d = step;
-                var b = Ui.Btn("−" + d, () => SetAmount(r, r.Value - d), "btn-secondary", "btn-small", "sell-step");
+                var b = Ui.Btn("−" + d, () => SetAmount(r, r.Value - d), "btn-ghost", "btn-small", "sell-step");
                 if (d == 50) b.AddToClassList("step-50"); // hidden in portrait to fit
                 if (d == 100) b.AddToClassList("first"); // the counter's first button
                 counter.Add(b);
@@ -138,7 +148,7 @@ namespace Lemrov.Unity.UI
             foreach (var step in new long[] { 1, 10, 50, 100 })
             {
                 long d = step;
-                var b = Ui.Btn("+" + d, () => SetAmount(r, r.Value + d), "btn-secondary", "btn-small", "sell-step");
+                var b = Ui.Btn("+" + d, () => SetAmount(r, r.Value + d), "btn-ghost", "btn-small", "sell-step");
                 if (d == 50) b.AddToClassList("step-50");
                 counter.Add(b);
                 r.Buttons.Add(b);
@@ -147,7 +157,7 @@ namespace Lemrov.Unity.UI
             counter.Add(max);
             r.Root.Add(counter);
             r.Counter = counter;
-            r.SellBtn = Ui.Btn("Sell", () => SellRowAmount(r), "btn-primary", "btn-small", "sell-go");
+            r.SellBtn = Ui.Btn("Sell", () => SellRowAmount(r), "btn-danger", "btn-small", "sell-go"); // red: it sells
             r.Root.Add(r.SellBtn);
             r.Buttons.Add(max);
             r.Buttons.Add(r.SellBtn);
@@ -167,7 +177,7 @@ namespace Lemrov.Unity.UI
 
         void UpdateSellBtn(SellRow r)
         {
-            Ui.SetText(r.SellBtn, "Sell  ·  " + Format.Compact(r.Value * r.Item.SellValue) + "g");
+            Ui.SetText(r.SellBtn, "Sell · " + Format.Compact(r.Value * r.Item.SellValue) + "g");
         }
 
         /// <summary>Read typed amounts (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>
@@ -208,7 +218,7 @@ namespace Lemrov.Unity.UI
         {
             long v = game.ValueOfSellAll();
             sellAllBtn.SetEnabled(v > 0);
-            Ui.SetText(sellAllBtn, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all unlocked  ·  " + Format.Compact(v) + "g" : "Sell all unlocked");
+            Ui.SetText(sellAllLabel, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all unlocked  ·  " + Format.Compact(v) + "g" : "Sell all unlocked");
             sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
         }
 
