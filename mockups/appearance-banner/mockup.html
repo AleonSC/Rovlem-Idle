@@ -127,7 +127,7 @@ img{image-rendering:pixelated}
   <div class="colours">
    <p class="hint">Pick your own colours. Free, and the whole interface changes as you go.</p>
    <div class="wheels" id="wheels"></div>
-   <div class="sec"><span class="t">PRESETS</span><span class="n">one click, the whole set</span><i></i></div>
+   <div class="sec"><span class="t">PRESETS</span><span class="n">one click sets all four</span><i></i></div>
    <div class="presets" id="presets"></div>
    <div class="sec" style="margin-top:22px"><span class="t">PREVIEW</span><i></i></div>
    <div class="preview" style="margin-top:0">
@@ -151,7 +151,7 @@ H('tunic',sw(['#8a2e2e','#3d6e34','#2e4c80','#3f86b8','#2c7a6a','#6a3a88','#b44c
 H('trousers',sw(['#5a3a22','#26221e','#5a5a60','#2e3e5e','#3e5a32','#6a2a2a','#9a7a4e','#c8bfa8'],1));
 H('outfits',['knight','hooded','robe','wizard','adventurer','pirate','ranger','bandit'].map(o=>`<div class="of${o=='bandit'?' on':''}"><img src="o_${o}.png"></div>`).join(''));
 const wh=[['BACKGROUND','custom','#6a3a88',[30,62]],['BORDERS','custom','#b44c6a',[44,22]],['TEXT','custom','#8a5ab8',[36,48]],['ACCENT','','',null]];
-H('wheels',wh.map(([n,s,c,k],i)=>`<div class="well${s?' on':''}"><div class="top"><span class="t">${n}</span><span class="state ${s}">${s?'CUSTOM':'DEFAULT'}</span></div><div class="wheel">${k?`<div class="knob" style="--c:${c};left:${k[0]}%;top:${k[1]}%"></div>`:''}</div><div class="chip"><b style="background:${c||'#d9ad55'}"></b>${c||'#D9AD55'}</div></div>`).join(''));
+H('wheels',wh.map(([n,s,c,k],i)=>`<div class="well${s?' on':''}"><div class="top"><span class="t">${n}</span><span class="state ${s}">${s?'CUSTOM':'DEFAULT'}</span></div><div class="wheel">${k?`<div class="knob" style="--c:${c};left:${k[0]}%;top:${k[1]}%"></div>`:''}</div></div>`).join(''));
 const pr=[['Default',['#1c1815','#3e342b','#efe3cc','#d9ad55']],['Emberforge',['#2a1410','#6a2a1a','#f3d2b0','#e86a2a']],['Frostvale',['#121a24','#2c3e52','#dbe8f4','#7ab8e0']],['Elder Grove',['#141c12','#2e4228','#e0e8c8','#8ab85a']],['Duskveil',['#1c1424','#3e2c52','#e8dcf4','#b07ae0']]];
 H('presets',pr.map(([n,c],i)=>`<div class="pre${i==4?' on':''}"><div class="strip">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</div><div class="nm">${n}</div></div>`).join(''));
 const fr=[['Plain','#5a4b3c','EQUIPPED','eq'],['Gilded','#d9ad55','OWNED',''],['Frostbound','#8fb4d8','12K','pr'],['Emberline','#e06a2a','8K','pr'],['Ironclad','#8a8a92','5K','pr'],['Rootwoven','#6a8a3a','15K','pr'],['Runic','#7a6ad8','20K','pr'],['Bloodmoon','#a02a2a','25K','pr'],['Starlit','#c8d8ff','40K','pr'],['Tidal','#2a8a9a','10K','pr'],['Obsidian','#2a2430','UNLOCKED ELSEWHERE',''],['Neon','#ff3ad8','60K','pr']];

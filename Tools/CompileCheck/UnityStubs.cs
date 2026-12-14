@@ -29,6 +29,7 @@ namespace UnityEngine
     {
         public float r, g, b, a;
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
+        public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; this.a = 1; }
         public static Color Lerp(Color x, Color y, float t) { return x; }
         public static Color black;
     }
@@ -162,7 +163,7 @@ namespace UnityEngine.UIElements
     public class IResolvedStyle
     {
         public Color backgroundColor, color, borderLeftColor, borderRightColor;
-        public float borderTopLeftRadius, borderLeftWidth, borderTopWidth, width, height;
+        public float borderTopLeftRadius, borderLeftWidth, borderTopWidth, width, height, marginTop;
         public DisplayStyle display;
         public Position position;
     }

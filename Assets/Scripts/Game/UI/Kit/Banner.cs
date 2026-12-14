@@ -112,12 +112,33 @@ namespace Lemrov.Unity.UI
         /// <summary>Section title: GOLD CAPS, an optional dim note, then a line fading to the right.</summary>
         public static VisualElement Section(string text, string note, params string[] classes)
         {
+            Label _;
+            var s = Section(text, out _, classes);
+            if (note == null) _.RemoveFromHierarchy();
+            else _.text = note;
+            return s;
+        }
+
+        /// <summary>Section title whose dim note changes (the current pick): set <paramref name="note"/> with Ui.SetText.</summary>
+        public static VisualElement Section(string text, out Label note, params string[] classes)
+        {
             var s = Ui.Div(classes);
             s.AddToClassList("banner-section");
             s.Add(Ui.Text(text.ToUpperInvariant(), "banner-section-title"));
-            if (note != null) s.Add(Ui.Text(note, "banner-section-note"));
+            note = Ui.Text("", "banner-section-note");
+            s.Add(note);
             s.Add(Ui.Div("banner-section-line"));
             return s;
+        }
+
+        /// <summary>The "this one" marker: a small gold diamond centred on the top edge of a tile or swatch. Add it
+        /// to the tile; it shows only while the tile has the <c>picked</c> or <c>equipped</c> class.</summary>
+        public static VisualElement Diamond(params string[] classes)
+        {
+            var d = Ui.Div(classes);
+            d.AddToClassList("banner-diamond");
+            d.pickingMode = PickingMode.Ignore;
+            return d;
         }
     }
 }
