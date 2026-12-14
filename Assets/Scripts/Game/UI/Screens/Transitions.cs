@@ -192,9 +192,14 @@ namespace Lemrov.Unity.UI
                     break;
                 case Doors.Opening:
                     float k = Clamp01(t / DoorSeconds);
-                    float fade = 1f - Clamp01(t / 0.2f);
+                    // The welcome card lifts, shrinks a little and fades as the doors part; the seal shrinks away.
+                    float o = Clamp01(t / 0.22f);
+                    float fade = 1f - o, lift = o * o;
                     seal.style.opacity = fade;
+                    seal.style.scale = new Scale(Vector2.one * (1f - 0.35f * lift));
                     info.style.opacity = fade;
+                    info.style.translate = new Translate(0, -18f * lift);
+                    info.style.scale = new Scale(Vector2.one * (1f - 0.06f * lift));
                     SetDoors(1f - EaseInOut(k));
                     if (k >= 1f)
                     {
@@ -233,6 +238,8 @@ namespace Lemrov.Unity.UI
             seal.style.opacity = 1;
             seal.style.scale = new Scale(Vector2.zero);
             info.style.opacity = 0;
+            info.style.translate = new Translate(0, 0);
+            info.style.scale = new Scale(Vector2.one);
             barFill.style.width = Length.Percent(0);
             Ui.Show(seal, true);
             Ui.Show(info, true);

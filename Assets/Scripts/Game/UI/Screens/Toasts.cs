@@ -276,11 +276,15 @@ namespace Lemrov.Unity.UI
         readonly GameRunner runner;
         readonly AwayReport report;
         OfflineReport shownReport;
+        bool closing;
+
+        /// <summary>Seconds the close takes ("away-layer-out" in modal.uss) before the report is cleared.</summary>
+        const float CloseSeconds = 0.22f;
 
         public OfflineModal(GameRunner runner) : base("modal-layer")
         {
             this.runner = runner;
-            report = new AwayReport(runner, () => runner.PendingOfflineReport = null, true, "card", "away-modal");
+            report = new AwayReport(runner, Close, true, "card", "away-modal");
             Root.Add(report.Root);
             Ui.Show(Root, false);
         }
@@ -296,7 +300,10 @@ namespace Lemrov.Unity.UI
                 report.Build(runner.Game.State.ProfileName, false, r);
                 // The scrim fades in and the card rises into place ("away-layer" in modal.uss), then the header
                 // comes in piece by piece and the report reveals after it.
+                closing = false;
+                Root.pickingMode = PickingMode.Position;
                 Root.AddToClassList("away-layer");
+                Root.RemoveFromClassList("away-layer-out");
                 Root.RemoveFromClassList("away-layer-in");
                 var layer = Root;
                 UiRoot.After(0.02f, () => layer.AddToClassList("away-layer-in"));
@@ -304,6 +311,23 @@ namespace Lemrov.Unity.UI
                 report.Play(0.25f + AwayReport.IntroSeconds);
             }
             report.Tick(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Collect (or a wiki link out): the card lifts and shrinks as the scrim fades, then the report clears.</summary>
+        void Close()
+        {
+            if (closing) return;
+            closing = true;
+            var r = shownReport;
+            Root.pickingMode = PickingMode.Ignore;
+            Root.AddToClassList("away-layer-out");
+            Root.RemoveFromClassList("away-layer-in");
+            AudioManager.Sfx("claim", 0.5f);
+            UiRoot.After(CloseSeconds, () =>
+            {
+                closing = false;
+                if (runner.PendingOfflineReport == r) runner.PendingOfflineReport = null;
+            });
         }
     }
 
