@@ -373,6 +373,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp
     and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
+    Every monster outside the Training Yard also tops up Ranged and Magic (`ContentDb.CombatSupplies`): arrows of its
+    level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and know-how.
 - **Money & shop**: coins come from selling items (Shop → Sell only: each row has an amount counter (−100/−50/−10/−1, typed number, +1/+10/+50/+100, Max) and a Sell button; the bank has no sell buttons). The coin counter sits at the
   top right of the shop header. Shop → Upgrades sells, per gathering/processing skill, in three groups (`ShopPanel.Group`): **Skill upgrades**

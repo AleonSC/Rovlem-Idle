@@ -173,6 +173,7 @@ static partial class Tests
         Run("Inscription: bark tiers; basic glyphs take any bark, Silverbark binds combinations; old saves", InscriptionBark);
         Run("Spells: a staff casts with glyphs; out of glyphs, the fight stops", GlyphSpells);
         Run("Arrows: a bow fires the best arrow you have; out of arrows, the fight stops", BowArrows);
+        Run("Combat supplies: every monster drops arrows and glyphs for its level", CombatSupplies);
 
         Run("Combat styles: the weapon picks Melee, Ranged or Magic", CombatStyles);
         Run("Combat styles: bows and staves in every wood", StyleWeapons);

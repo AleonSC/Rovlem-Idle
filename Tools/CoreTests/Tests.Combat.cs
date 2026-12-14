@@ -511,23 +511,23 @@ static partial class Tests
         double aimPlain = CombatFormulas.PlayerHitChance(content, st, chicken);
         Check(withSpell > plain && aimSpell > aimPlain, "Air Bolt hits harder and truer");
 
-        // Two casts' worth of glyphs: two attacks use them, then the fight stops and says why.
+        // Two casts' worth of glyphs: two attacks use them, then the fight stops and says why. A straw dummy drops no ammo, so the count is exact.
         g.SetSpell("air_bolt");
         string why, stopped = null;
         g.ActionChanged += r => { if (r != null) stopped = r; };
-        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
         g.Tick(20);
         Check(st.Bank.Count("glyph_air") == 0 && st.Stats.Get(Stat.SpellsCast) == 2, "each attack used a glyph: " + st.Stats.Get(Stat.SpellsCast));
         Check(g.IsIdle && st.Stats.Get(Stat.Hits) + st.Stats.Get(Stat.Misses) == 2, "no glyphs, no attack: the fight stopped");
         Check(stopped != null && stopped.StartsWith("Out of glyphs for Air Bolt"), "and said why: " + stopped);
-        Check(!g.StartCombat("chicken", out why) && why.StartsWith("Out of glyphs"), "can't start a Magic fight without glyphs: " + why);
+        Check(!g.StartCombat("straw_dummy", out why) && why.StartsWith("Out of glyphs"), "can't start a Magic fight without glyphs: " + why);
 
         // No spell picked: starting picks the best one the bank has glyphs for.
         g.SetSpell(null);
-        Check(!g.StartCombat("chicken", out why) && why.StartsWith("Magic needs a spell"), "no glyphs at all: " + why);
+        Check(!g.StartCombat("straw_dummy", out why) && why.StartsWith("Magic needs a spell"), "no glyphs at all: " + why);
         st.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(8);
         st.Bank.Add("glyph_air", 5); st.Bank.Add("glyph_water", 5);
-        Check(g.StartCombat("chicken", out why) && st.SpellId == "water_bolt", "picked Water Bolt by itself: " + why + " " + st.SpellId);
+        Check(g.StartCombat("straw_dummy", out why) && st.SpellId == "water_bolt", "picked Water Bolt by itself: " + why + " " + st.SpellId);
         g.StopAction();
         // Melee needs nothing.
         st.Bank.Add("bronze_sword", 1);
@@ -546,6 +546,31 @@ static partial class Tests
         bool spells = false;
         foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Magic), g).Sections) if (sec.Title.StartsWith("Spells")) spells = sec.Lines.Count == 12;
         Check(spells, "Magic wiki lists 12 spells");
+    }
+
+    /// <summary>Every monster tops up both ammo styles with arrows and glyphs it can use at its level.</summary>
+    static void CombatSupplies()
+    {
+        foreach (var area in content.AreaList)
+            foreach (var mId in area.MonsterIds)
+            {
+                var m = content.Monster(mId);
+                if (area.Id == "training_yard") continue;
+                ItemDef arrow = null, glyph = null;
+                foreach (var d in m.Drops)
+                {
+                    var it = content.Item(d.ItemId);
+                    if (it != null && it.Arrow != null) arrow = it;
+                    if (d.ItemId != null && d.ItemId.StartsWith("glyph_")) glyph = it;
+                }
+                Check(arrow != null && glyph != null, m.Id + " drops arrows and glyphs");
+                if (arrow == null || glyph == null) continue;
+                Check(arrow.Arrow.Level <= m.AttackLevel + 5, m.Id + ": " + arrow.Id + " is usable around its level");
+                bool castable = false;
+                foreach (var sp in content.SpellList)
+                    if (sp.Level <= m.AttackLevel + 5) foreach (var gl in sp.Glyphs) if (gl.ItemId == glyph.Id) castable = true;
+                Check(castable, m.Id + ": " + glyph.Id + " feeds a spell around its level");
+            }
     }
 
     static void BowArrows()
@@ -568,7 +593,7 @@ static partial class Tests
         g.ActionChanged += r => { if (r != null) stopped = r; };
         st.Bank.Add("bow_normal", 1);
         Check(g.Equip("bow_normal") && CombatStyle.Of(content, st) == SkillIds.Ranged, "a bow makes you an archer");
-        bool started = g.StartCombat("chicken", out why);
+        bool started = g.StartCombat("straw_dummy", out why);
         Check(Arrows.Firing(content, st) == null && !started && why.StartsWith("Out of arrows"), "no arrows, no fight: " + why);
 
         // The best arrow your level allows is fired; it hits harder and truer.
@@ -582,8 +607,8 @@ static partial class Tests
         Check(CombatFormulas.PlayerMaxHit(content, st) < withArrow && CombatFormulas.PlayerHitChance(content, st, chicken) < aimArrow, "an arrow hits harder and truer");
         st.Bank.Add("arrow_wooden", 2);
 
-        // Two arrows: two shots, then the fight stops and says why.
-        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        // Two arrows: two shots, then the fight stops and says why (a straw dummy drops no ammo).
+        Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
         g.Tick(20);
         Check(st.Bank.Count("arrow_wooden") == 0 && st.Stats.Get(Stat.ArrowsFired) == 2, "each shot used an arrow: " + st.Stats.Get(Stat.ArrowsFired));
         Check(g.IsIdle && stopped != null && stopped.StartsWith("Out of arrows"), "out of arrows: stopped and said why: " + stopped);
@@ -601,7 +626,7 @@ static partial class Tests
         off.State.Bank.Add("bow_normal", 1);
         off.Equip("bow_normal");
         off.State.Bank.Add("arrow_wooden", 50);
-        off.StartCombat("chicken", out why);
+        off.StartCombat("straw_dummy", out why);
         var loaded = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(off.State)), new SystemRng(4));
         OfflineProgress.Apply(loaded, 3600);
         Check(loaded.State.Bank.Count("arrow_wooden") == 0 && loaded.State.Stats.Get(Stat.ArrowsFired) == 50 && loaded.IsIdle, "offline fired all 50 and stopped");
