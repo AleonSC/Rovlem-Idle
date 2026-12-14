@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -40,7 +41,14 @@ namespace Lemrov.Unity.UI
         Label zoomText;
         RenderTexture rt;
         float superSample = 1f;
-        bool on, mapInstalled;
+        /// <summary>Textures let go of but not yet destroyed, with the frame they were let go. Freeing one the same
+        /// frame a panel stops using it can crash the app on phones (the GPU may still be drawing it), so they wait.</summary>
+        readonly List<KeyValuePair<int, RenderTexture>> retired = new List<KeyValuePair<int, RenderTexture>>();
+        const int RetireFrames = 4, StableFrames = 3;
+        /// <summary>A new screen size (rotation) is only used once it has held for <see cref="StableFrames"/> frames.</summary>
+        int pendingW, pendingH, pendingFrames;
+        bool on, mapInstalled, waitForSize, mainClear;
+        Color mainClearValue;
 
         // Box in panel units (the two panels share one scale): top-left of the bar, view size below it.
         float x, y, w, h;
@@ -59,6 +67,8 @@ namespace Lemrov.Unity.UI
             this.main = main;
             this.parent = parent;
             this.sheet = sheet;
+            mainClear = main.clearColor;
+            mainClearValue = main.colorClearValue;
             Current = this;
         }
 
@@ -71,6 +81,7 @@ namespace Lemrov.Unity.UI
                 if (overlayGo == null) Build();
                 zoom = Mathf.Clamp(Mathf.RoundToInt(Settings.MagnifierZoom * (Zooms.Length - 1)), 0, Zooms.Length - 1);
                 placed = false;
+                waitForSize = false; // turning it on: make the texture now
                 SyncTexture();
                 if (!mapInstalled) { main.SetScreenToPanelSpaceFunction(ScreenToPanel); mapInstalled = true; }
                 overlayGo.SetActive(true);
@@ -78,9 +89,8 @@ namespace Lemrov.Unity.UI
             }
             else
             {
-                main.targetTexture = null;
+                Detach();
                 if (overlayGo != null) overlayGo.SetActive(false);
-                if (rt != null) { rt.Release(); UnityEngine.Object.Destroy(rt); rt = null; }
                 dragId = -1;
             }
         }
@@ -88,11 +98,13 @@ namespace Lemrov.Unity.UI
         /// <summary>Every frame from <see cref="UiRoot"/>: follows screen size and orientation, places the box.</summary>
         public void Tick()
         {
+            FreeRetired();
             if (!on) return;
             if (!Available) { SetOn(false); return; } // a desktop window went wide
-            overlay.referenceResolution = main.referenceResolution;
-            overlay.match = main.match;
+            if (overlay.referenceResolution != main.referenceResolution) overlay.referenceResolution = main.referenceResolution;
+            if (overlay.match != main.match) overlay.match = main.match;
             SyncTexture();
+            if (rt == null) return; // the screen is turning: the game draws straight to it until the size settles
             var r = layer.layout;
             if (float.IsNaN(r.width) || r.width <= 0) return;
             if (r.width != rootW || r.height != rootH) { rootW = r.width; rootH = r.height; placed = false; }
@@ -155,15 +167,22 @@ namespace Lemrov.Unity.UI
             WireDrag(corner, true);
         }
 
-        /// <summary>(Re)makes the texture when the screen size changes and points both panels at it.</summary>
+        /// <summary>
+        /// (Re)makes the texture when the screen size changes and points both panels at it. On a size change (a
+        /// rotation) the old texture is let go at once and the game draws straight to the screen until the new size
+        /// has held a few frames: a phone reports several sizes while it turns, and each would be a big texture.
+        /// </summary>
         void SyncTexture()
         {
             int sw = Screen.width, sh = Screen.height;
             if (sw <= 0 || sh <= 0) return;
             float k = Mathf.Clamp(MaxTexture / Mathf.Max(sw, sh), 1f, MaxSuperSample);
             int tw = Mathf.RoundToInt(sw * k), th = Mathf.RoundToInt(sh * k);
-            if (rt != null && rt.width == tw && rt.height == th) return;
-            if (rt != null) { main.targetTexture = null; rt.Release(); UnityEngine.Object.Destroy(rt); }
+            if (rt != null && rt.width == tw && rt.height == th) { pendingFrames = 0; return; }
+            if (tw != pendingW || th != pendingH) { pendingW = tw; pendingH = th; pendingFrames = 0; }
+            if (rt != null) Detach(); // a new size: stop drawing into the old texture now
+            if (++pendingFrames < StableFrames && waitForSize) return;
+            pendingFrames = 0;
             superSample = k;
             rt = new RenderTexture(tw, th, 24, RenderTextureFormat.ARGB32);
             rt.filterMode = FilterMode.Bilinear;
@@ -174,6 +193,37 @@ namespace Lemrov.Unity.UI
             var bg = new StyleBackground(Background.FromRenderTexture(rt));
             screen.style.backgroundImage = bg;
             zoomed.style.backgroundImage = bg;
+            layer.style.display = DisplayStyle.Flex;
+            waitForSize = true; // from now on (a rotation) a new size must settle first
+        }
+
+        /// <summary>The game draws straight to the screen again; the texture is freed a few frames later.</summary>
+        void Detach()
+        {
+            if (rt == null) return;
+            if (dragId >= 0) EndDrag();
+            main.targetTexture = null;
+            main.clearColor = mainClear;
+            main.colorClearValue = mainClearValue;
+            if (screen != null)
+            {
+                screen.style.backgroundImage = StyleKeyword.None;
+                zoomed.style.backgroundImage = StyleKeyword.None;
+                layer.style.display = DisplayStyle.None;
+            }
+            retired.Add(new KeyValuePair<int, RenderTexture>(Time.frameCount, rt));
+            rt = null;
+        }
+
+        void FreeRetired()
+        {
+            for (int i = retired.Count - 1; i >= 0; i--)
+            {
+                if (Time.frameCount - retired[i].Key < RetireFrames) continue;
+                var t = retired[i].Value;
+                retired.RemoveAt(i);
+                if (t != null) { t.Release(); UnityEngine.Object.Destroy(t); }
+            }
         }
 
         /// <summary>Puts the box where it was last left (fractions in <see cref="Settings"/>), fitted to the screen.</summary>
