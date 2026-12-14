@@ -558,13 +558,13 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
-        const float StreakHold = 0.6f;
+        const float StreakHold = 1.0f;
 
         /// <summary>"Session streak: n" slides out of the target's right side and hovers there, half way up.</summary>
         void ShowStreak(Lane lane)
         {
             var e = lane.Streak;
-            Ui.SetText(e, "Session streak: " + sessionLogs);
+            Ui.SetText(e, "SESSION STREAK: " + sessionLogs);
             e.style.left = (lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
             e.style.top = 24 * lane.Scale;                     // half way up the frame (USS shifts it up by half its height)
             if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
