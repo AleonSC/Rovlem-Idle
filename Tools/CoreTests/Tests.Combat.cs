@@ -290,7 +290,7 @@ static partial class Tests
         Check(PlayerHealth.Current(g.State) <= PlayerHealth.Max(g.State), "current hp");
     }
 
-    static readonly string[] Fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "glimmerfin", "sturgeon", "moonray" };
+    static readonly string[] Fish = { "shrimp", "perch", "trout", "mackerel", "salmon", "pike", "sea_bass", "catfish", "glimmerfin", "sturgeon", "moonray" };
 
     static void FoodLadder()
     {

@@ -364,6 +364,7 @@ item bronze_sword
 item burlap_hood
 item cabbage
 item cabbage_seed
+item catfish
 item cherry
 item cherry_sapling
 item cloth
@@ -525,6 +526,7 @@ item outfit_woodcutting
 item pear
 item pear_sapling
 item perch
+item pike
 item plum
 item plum_sapling
 item potato
@@ -534,11 +536,14 @@ item pumpkin_pie
 item pumpkin_seed
 item raft
 item raw_anglerfish
+item raw_catfish
 item raw_glimmerfin
 item raw_mackerel
 item raw_moonray
 item raw_perch
+item raw_pike
 item raw_salmon
+item raw_sea_bass
 item raw_shrimp
 item raw_sturgeon
 item raw_trout
@@ -556,6 +561,7 @@ item salmon
 item sapphire
 item sapphire_ring
 item scribes_desk
+item sea_bass
 item shadow_key
 item ship
 item shrimp
@@ -727,6 +733,7 @@ node chest_tackle_box
 node cliffside_nests
 node cook_anglerfish
 node cook_baked_potato
+node cook_catfish
 node cook_ember_stew
 node cook_fish_stew
 node cook_glazed_moonray
@@ -734,8 +741,10 @@ node cook_glimmerfin
 node cook_mackerel
 node cook_moonray
 node cook_perch
+node cook_pike
 node cook_pumpkin_pie
 node cook_salmon
+node cook_sea_bass
 node cook_shrimp
 node cook_starbread
 node cook_starfeast
@@ -1078,13 +1087,16 @@ node smith_steel_sword
 node smith_tool_chest
 node smith_wheelbarrow
 node spot_anglerfish
+node spot_catfish
 node spot_ferry_landing
 node spot_glimmerfin
 node spot_leviathan_pool
 node spot_mackerel
 node spot_moonray
 node spot_perch
+node spot_pike
 node spot_salmon
+node spot_sea_bass
 node spot_shrimp
 node spot_sturgeon
 node spot_sturgeon_falls

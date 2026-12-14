@@ -75,6 +75,9 @@ namespace Lemrov
             Node(fishing, "spot_trout", "Trout Stream", 20, 5.0, 20, "raw_trout").Group = "River";
             Node(fishing, "spot_mackerel", "Mackerel Shoal", 30, 5.5, 26, "raw_mackerel").Group = "Coast";
             Node(fishing, "spot_salmon", "Salmon Run", 40, 6.0, 32, "raw_salmon").Group = "River";
+            Node(fishing, "spot_pike", "Pike Reeds", 45, 6.3, 35, "raw_pike").Group = "Lake";
+            Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 6.6, 38, "raw_sea_bass").Group = "Coast";
+            Node(fishing, "spot_catfish", "Catfish Hole", 55, 6.8, 41, "raw_catfish").Group = "River";
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 7.0, 45, "raw_glimmerfin").Group = "Lake";
             Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 7.5, 54, "raw_sturgeon").Group = "River";
             Node(fishing, "spot_moonray", "Moonray Shallows", 80, 8.0, 60, "raw_moonray").Group = "Coast";
@@ -284,6 +287,9 @@ namespace Lemrov
             Recipe(cooking, "cook_trout", "Trout", 20, 2.5, 26, "trout", new ItemStack("raw_trout", 1));
             Recipe(cooking, "cook_mackerel", "Mackerel", 30, 2.8, 33, "mackerel", new ItemStack("raw_mackerel", 1));
             Recipe(cooking, "cook_salmon", "Salmon", 40, 3.0, 40, "salmon", new ItemStack("raw_salmon", 1));
+            Recipe(cooking, "cook_pike", "Pike", 45, 3.1, 45, "pike", new ItemStack("raw_pike", 1));
+            Recipe(cooking, "cook_sea_bass", "Sea Bass", 50, 3.2, 50, "sea_bass", new ItemStack("raw_sea_bass", 1));
+            Recipe(cooking, "cook_catfish", "Catfish", 55, 3.4, 55, "catfish", new ItemStack("raw_catfish", 1));
             Recipe(cooking, "cook_glimmerfin", "Glimmerfin", 60, 3.5, 60, "glimmerfin", new ItemStack("raw_glimmerfin", 1));
             Recipe(cooking, "cook_sturgeon", "Sturgeon", 70, 3.8, 72, "sturgeon", new ItemStack("raw_sturgeon", 1));
             Recipe(cooking, "cook_moonray", "Moonray", 80, 4.0, 85, "moonray", new ItemStack("raw_moonray", 1));
@@ -953,7 +959,7 @@ namespace Lemrov
                 "Wild Lands", "survey_copper_hills survey_marsh survey_troll_hills survey_pines survey_lake",
                 "Far Lands", "survey_sunken_coast survey_lake_isle survey_crater survey_whitepeaks survey_tower_isle");
             SetGroups(c, "cooking",
-                "Fish", "cook_shrimp cook_perch cook_trout cook_mackerel cook_salmon cook_glimmerfin cook_sturgeon cook_moonray cook_anglerfish",
+                "Fish", "cook_shrimp cook_perch cook_trout cook_mackerel cook_salmon cook_pike cook_sea_bass cook_catfish cook_glimmerfin cook_sturgeon cook_moonray cook_anglerfish",
                 "Meals", "cook_baked_potato cook_vegetable_soup cook_pumpkin_pie cook_ember_stew cook_fish_stew cook_starbread cook_glazed_moonray cook_starfeast",
                 "Teas", "brew_nettle_tea brew_berry_tea brew_mint_tea brew_mushroom_brew brew_sage_tea brew_sunfruit_tea brew_thyme_tea brew_glowcap_brew brew_lavender_tea brew_starbloom_tonic brew_moonleaf_tonic");
             // Cooking's farm dishes are added after its fish and teas: put the list in level order (stable) so each header

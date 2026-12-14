@@ -358,9 +358,9 @@ static partial class Tests
     static void FishingGroups()
     {
         var want = new Dictionary<string, string> {
-            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
-            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_sturgeon", "River" }, { "spot_sturgeon_falls", "River" },
-            { "spot_perch", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_sea_bass", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
+            { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_catfish", "River" }, { "spot_sturgeon", "River" }, { "spot_sturgeon_falls", "River" },
+            { "spot_perch", "Lake" }, { "spot_pike", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
         };
         var nodes = content.Skill("fishing").Nodes;
         Check(nodes.Count == want.Count, "fishing has " + nodes.Count + " spots; file new ones under a body of water here");

@@ -361,8 +361,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **The loop**: every product feeds something.
   - Gathering feeds processing: ores → Smithing bars; raw fish → Cooking.
   - **Food ladder** (Fishing and Cooking at the same level): shrimp (1, heals 60), perch (10, 240), trout (20, 480),
-    mackerel (30, 720), salmon (40, 1000), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
-    files its spots by water: Coast (shrimp, mackerel, moonray), River (trout, salmon, sturgeon), Lake (perch,
+    mackerel (30, 720), salmon (40, 1000), pike (45, 1150),
+    sea bass (50, 1300), catfish (55, 1450), glimmerfin (60, 1600), sturgeon (70, 2000), moonray (80, 2400). Fishing
+    files its spots by water: Coast (shrimp, mackerel, sea bass, moonray), River (trout, salmon, catfish, sturgeon), Lake (perch, pike,
     glimmerfin, Ferry Landing). Late monsters also drop raw glimmerfin and moonray.
   - **Metal tiers**: copper + tin → bronze (Mining/Smithing 1), iron (10), iron + 2 coal → steel (30),
     duskite ore + 2 coal → duskite (50), starsteel ore + 3 coal → starsteel (70), aurorite ore (Mining 82) + 4 coal → aurorite (85). Wyverns also drop
