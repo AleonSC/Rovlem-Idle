@@ -184,18 +184,22 @@ namespace Lemrov.Unity.UI
                     barFill.style.width = Length.Percent(barK * 100f);
                     if (barK >= 1f)
                     {
-                        // The report reveals row by row (AwayReport.Play), then Collect; no report: open on our own.
+                        // The report reveals row by row (AwayReport.Play), then Collect pops in; no report: open on our own.
                         if (!reportPlayed) { reportPlayed = true; report.Play(); }
                         report.Tick(Time.unscaledDeltaTime);
-                        if (hasReport && report.Done) report.ShowCollect(true);
                         if (!hasReport && t >= 1.0f) Open();
                     }
                     break;
                 case Doors.Opening:
                     float k = Clamp01(t / DoorSeconds);
-                    float fade = 1f - Clamp01(t / 0.2f);
+                    // The welcome card lifts, shrinks a little and fades as the doors part; the seal shrinks away.
+                    float o = Clamp01(t / 0.22f);
+                    float fade = 1f - o, lift = o * o;
                     seal.style.opacity = fade;
+                    seal.style.scale = new Scale(Vector2.one * (1f - 0.35f * lift));
                     info.style.opacity = fade;
+                    info.style.translate = new Translate(0, -18f * lift);
+                    info.style.scale = new Scale(Vector2.one * (1f - 0.06f * lift));
                     SetDoors(1f - EaseInOut(k));
                     if (k >= 1f)
                     {
@@ -234,10 +238,14 @@ namespace Lemrov.Unity.UI
             seal.style.opacity = 1;
             seal.style.scale = new Scale(Vector2.zero);
             info.style.opacity = 0;
+            info.style.translate = new Translate(0, 0);
+            info.style.scale = new Scale(Vector2.one);
             barFill.style.width = Length.Percent(0);
             Ui.Show(seal, true);
             Ui.Show(info, true);
-            report.ShowCollect(false);
+            // Collect keeps its room while the report reveals (no jump), then pops in by itself (AwayReport).
+            report.ShowCollect(hasReport);
+            report.Intro();
             SetPhase(Doors.Shut);
         }
 

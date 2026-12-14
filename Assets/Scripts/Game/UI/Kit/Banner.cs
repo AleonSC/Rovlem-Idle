@@ -124,9 +124,9 @@ namespace Lemrov.Unity.UI
         {
             var r = Ui.Div(classes);
             r.AddToClassList("banner-rule");
-            r.Add(Ui.Div("banner-rule-line"));
+            r.Add(Ui.Div("banner-rule-line", "left"));
             r.Add(Ui.Div("banner-rule-diamond"));
-            r.Add(Ui.Div("banner-rule-line"));
+            r.Add(Ui.Div("banner-rule-line", "right"));
             return r;
         }
 

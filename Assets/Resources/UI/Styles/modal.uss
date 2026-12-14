@@ -56,6 +56,43 @@
 .away-play .away-stat.away-beat.beat-in { scale: 1 1; }
 .away-play .away-beat.beat-flash { scale: 1.06 1.06; }
 .away-play .away-bar-fill { transition-property: width; transition-duration: 0.6s; transition-timing-function: ease-out; }
+/* The entrance. In the modal (OfflineModal) the scrim fades in and the card rises and settles ("away-layer-in" a
+   frame after it shows). Then AwayReport.Intro brings the header in piece by piece (".intro-in" on each): the
+   kicker's lines draw out from its caps, the name plank unrolls, the subtitle rises, the time tag pops and the ◆ rule
+   draws out from its diamond. Once the reveal is over the Collect ribbon pops up, its tails fold out, and it flashes.
+   On Collect the modal plays it backwards, quicker (".away-layer-out"); the doors lift the card as they part. */
+.away-layer { opacity: 0; transition-property: opacity; transition-duration: 0.22s; transition-timing-function: ease-out; }
+.away-layer.away-layer-in { opacity: 1; }
+.away-layer .away-modal { translate: 0 28px; scale: 0.9 0.9; transition-property: translate, scale; transition-duration: 0.38s; transition-timing-function: ease-out-back; }
+.away-layer.away-layer-in .away-modal { translate: 0 0; scale: 1 1; }
+/* The close (OfflineModal.Close, on Collect): quicker, ease-in, the card lifts and shrinks as everything fades. */
+.away-layer.away-layer-out { transition-duration: 0.2s; transition-timing-function: ease-in; }
+.away-layer.away-layer-out .away-modal { translate: 0 -20px; scale: 0.94 0.94; transition-duration: 0.2s; transition-timing-function: ease-in; }
+
+.away-intro .away-kicker .kicker-text { opacity: 0; translate: 0 -6px; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; }
+.away-intro .away-kicker .kicker-line { scale: 0 1; transform-origin: right; transition-property: scale; transition-duration: 0.35s; transition-timing-function: ease-out; transition-delay: 0.08s; }
+.away-intro .away-kicker .kicker-line.right { scale: 0 1; transform-origin: left; }
+.away-intro .away-kicker.intro-in .kicker-text { opacity: 1; translate: 0 0; }
+.away-intro .away-kicker.intro-in .kicker-line { scale: 1 1; }
+.away-intro .away-plank { opacity: 0; scale: 0.3 0.8; transition-property: opacity, scale; transition-duration: 0.18s, 0.4s; transition-timing-function: ease-out, ease-out-back; }
+.away-intro .away-plank.intro-in { opacity: 1; scale: 1 1; }
+.away-intro .away-subtitle { opacity: 0; translate: 0 8px; transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out; }
+.away-intro .away-subtitle.intro-in { opacity: 1; translate: 0 0; }
+.away-intro .away-pill { opacity: 0; scale: 0.5 0.5; transition-property: opacity, scale; transition-duration: 0.15s, 0.32s; transition-timing-function: ease-out, ease-out-back; }
+.away-intro .away-pill.intro-in { opacity: 1; scale: 1 1; }
+.away-intro .away-rule .banner-rule-line { scale: 0 1; transition-property: scale; transition-duration: 0.45s; transition-timing-function: ease-out; transition-delay: 0.1s; }
+.away-intro .away-rule .banner-rule-line.left { transform-origin: right; }
+.away-intro .away-rule .banner-rule-line.right { transform-origin: left; }
+.away-intro .away-rule .banner-rule-diamond { scale: 0 0; rotate: -135deg; transition-property: scale, rotate; transition-duration: 0.3s; transition-timing-function: ease-out-back; }
+.away-intro .away-rule.intro-in .banner-rule-line { scale: 1 1; }
+.away-intro .away-rule.intro-in .banner-rule-diamond { scale: 1 1; rotate: 45deg; }
+
+.away-play .away-ribbon { opacity: 0; translate: 0 18px; scale: 0.6 0.6; transition-property: opacity, translate, scale; transition-duration: 0.18s, 0.4s, 0.4s; transition-timing-function: ease-out, ease-out-back, ease-out-back; }
+.away-play .away-ribbon.collect-in { opacity: 1; translate: 0 0; scale: 1 1; }
+.away-play .away-ribbon .ribbon-tail { opacity: 0; translate: 22px 0; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; transition-delay: 0.2s; }
+.away-play .away-ribbon .ribbon-tail.right { translate: -22px 0; }
+.away-play .away-ribbon.collect-in .ribbon-tail { opacity: 1; translate: 0 0; }
+.away-play .away-ribbon.collect-flash { scale: 1.08 1.08; }
 .away-tile.away-tile-rare { border-color: var(--gold-bright); background-color: var(--panel-active); }
 .away-tile-rare .away-tile-count { color: var(--gold-bright); }
 

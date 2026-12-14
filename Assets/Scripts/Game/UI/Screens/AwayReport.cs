@@ -16,7 +16,9 @@ namespace Lemrov.Unity.UI
     /// highlight, an xp row, a foreman, a loot tile) that slides in after the one before, with a tick, while its
     /// number rolls up from 0 and its xp bar fills. Its section fades in with its first beat. Level-ups, pets and rare
     /// loot get their own sound (rare tiles also glow). The whole reveal is squeezed into <see cref="MaxSeconds"/>, and a
-    /// tap on the card skips to the end (<see cref="Finish"/>). The look is in Lemrov.uss ("Away report").
+    /// tap on the card skips to the end (<see cref="Finish"/>), then the Collect ribbon pops in.
+    /// Intro (<see cref="Intro"/>): the header comes in piece by piece first (kicker lines draw out, the name plank
+    /// unrolls, the subtitle rises, the time tag pops, the ◆ rule draws out). The look is in modal.uss ("Away report").
     /// </summary>
     public sealed class AwayReport
     {
@@ -26,7 +28,10 @@ namespace Lemrov.Unity.UI
         public readonly Button Collect;
         readonly GameRunner runner;
         readonly Label kicker, nameText, subtitle, pillText;
-        readonly VisualElement plank, pill, footer;
+        readonly VisualElement plank, pill, footer, ribbon;
+        /// <summary>The header pieces, in the order <see cref="Intro"/> brings them in.</summary>
+        readonly VisualElement[] introSteps;
+        int introRun;
         readonly Carousel scroll;
         /// <summary>Hover cards and wiki links on items (off on the doors: they sit above the hover layer).</summary>
         readonly bool live;
@@ -70,15 +75,18 @@ namespace Lemrov.Unity.UI
 
             // Banner header: "── WELCOME BACK ──", the name on a plank, a subtitle, the time-away tag, a ◆ rule.
             Header = Ui.Div("away-header");
-            Header.Add(Banner.Kicker("WELCOME BACK", out kicker, "away-kicker"));
+            var kick = Banner.Kicker("WELCOME BACK", out kicker, "away-kicker");
+            Header.Add(kick);
             plank = Banner.Plank("", false, out nameText, "away-plank");
             Header.Add(plank);
             subtitle = Ui.Text("", "away-subtitle");
             Header.Add(subtitle);
             pill = Banner.IconTag(Art.Load("Ui", "icon_time"), "Time", out pillText, "away-pill");
             Header.Add(pill);
-            Header.Add(Banner.Rule("away-rule"));
+            var rule = Banner.Rule("away-rule");
+            Header.Add(rule);
             Panel.Add(Header);
+            introSteps = new[] { kick, plank, subtitle, pill, rule };
 
             // A long report scrolls (Carousel sized to its content) once the panel hits its max-height; Collect stays.
             scroll = new Carousel("away-scroll") { FitContent = true };
@@ -91,19 +99,40 @@ namespace Lemrov.Unity.UI
 
             footer = Ui.Div("away-footer");
             Collect = Ui.Btn("COLLECT", collect, "btn-primary", "away-collect");
-            footer.Add(Banner.Ribbon(Collect, "away-ribbon"));
+            ribbon = Banner.Ribbon(Collect, "away-ribbon");
+            footer.Add(ribbon);
             Panel.Add(footer);
         }
 
-        /// <summary>Start the reveal (the report is hidden from <see cref="Build"/> until now). Call <see cref="Tick"/> every frame.</summary>
-        public void Play()
+        /// <summary>Seconds <see cref="Intro"/> takes to bring the whole header in.</summary>
+        public const float IntroSeconds = 0.6f;
+        const float IntroFirst = 0.05f, IntroGap = 0.1f;
+
+        /// <summary>Bring the header in piece by piece (call after <see cref="Build"/>, once the panel is showing).</summary>
+        public void Intro()
         {
-            float t = 0.1f;
+            int run = ++introRun;
+            Root.AddToClassList("away-intro");
+            for (int i = 0; i < introSteps.Length; i++)
+            {
+                var el = introSteps[i];
+                el.RemoveFromClassList("intro-in");
+                UiRoot.After(IntroFirst + IntroGap * i, () => { if (run == introRun) el.AddToClassList("intro-in"); });
+            }
+        }
+
+        /// <summary>Start the reveal (the report is hidden from <see cref="Build"/> until now), its first beat after
+        /// <paramref name="delay"/> seconds (the modal waits for its <see cref="Intro"/>). Call <see cref="Tick"/> every frame.</summary>
+        public void Play(float delay = 0.1f)
+        {
+            float t = delay;
+            float squeezeFrom = t;
             foreach (var b in beats) { b.At = t; t += Gap * b.Weight; }
-            float squeeze = t > MaxSeconds ? MaxSeconds / t : 1f;
+            float span = t - squeezeFrom;
+            float squeeze = span > MaxSeconds ? MaxSeconds / span : 1f;
             foreach (var b in beats)
             {
-                b.At *= squeeze;
+                b.At = squeezeFrom + (b.At - squeezeFrom) * squeeze;
                 for (var p = b.El.parent; p != null && p != Body; p = p.parent)
                     if (p.ClassListContains("away-sec")) { b.Section = p; break; }
                 if (b.Count != null) Ui.SetText(b.Count, b.Fmt(0));
@@ -139,7 +168,7 @@ namespace Lemrov.Unity.UI
                 }
                 if (!b.Started) all = false;
             }
-            if (all) done = true;
+            if (all) { done = true; ShowRibbon(true); }
         }
 
         /// <summary>Show everything at once, numbers final, no sounds.</summary>
@@ -151,7 +180,21 @@ namespace Lemrov.Unity.UI
                 if (b.Count != null) Ui.SetText(b.Count, b.Fmt(b.Target));
             }
             for (int i = 0; i < Body.childCount; i++) Body[i].AddToClassList("shown");
+            foreach (var el in introSteps) el.AddToClassList("intro-in");
+            introRun++; // pending intro steps have nothing left to do
             done = true;
+            ShowRibbon(false);
+        }
+
+        /// <summary>The Collect ribbon pops in (USS ".collect-in") once the reveal is over; until then it can't be
+        /// clicked (a tap there skips the reveal instead).</summary>
+        void ShowRibbon(bool sound)
+        {
+            if (ribbon.ClassListContains("collect-in")) return;
+            ribbon.AddToClassList("collect-in");
+            Collect.pickingMode = PickingMode.Position;
+            UiRoot.After(0.3f, () => { if (ribbon.ClassListContains("collect-in")) Ui.Pulse(ribbon, "collect-flash", 0.18f); });
+            if (sound) AudioManager.Sfx("open", 0.45f);
         }
 
         void Start(Beat b, bool sound)
@@ -197,6 +240,9 @@ namespace Lemrov.Unity.UI
             beats.Clear();
             clock = -1;
             done = true;
+            // Collect waits for the reveal (a report only; the greeting alone has no reveal).
+            ribbon.EnableInClassList("collect-in", r == null);
+            Collect.pickingMode = r == null ? PickingMode.Position : PickingMode.Ignore;
             // Hidden until Play (a report only): the doors fill their bar first, the modal plays at once.
             Root.EnableInClassList("away-play", r != null);
             Root.EnableInClassList("away-empty", r == null);
