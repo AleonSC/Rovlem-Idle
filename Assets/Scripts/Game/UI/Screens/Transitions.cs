@@ -184,10 +184,9 @@ namespace Lemrov.Unity.UI
                     barFill.style.width = Length.Percent(barK * 100f);
                     if (barK >= 1f)
                     {
-                        // The report reveals row by row (AwayReport.Play), then Collect; no report: open on our own.
+                        // The report reveals row by row (AwayReport.Play), then Collect pops in; no report: open on our own.
                         if (!reportPlayed) { reportPlayed = true; report.Play(); }
                         report.Tick(Time.unscaledDeltaTime);
-                        if (hasReport && report.Done) report.ShowCollect(true);
                         if (!hasReport && t >= 1.0f) Open();
                     }
                     break;
@@ -237,7 +236,9 @@ namespace Lemrov.Unity.UI
             barFill.style.width = Length.Percent(0);
             Ui.Show(seal, true);
             Ui.Show(info, true);
-            report.ShowCollect(false);
+            // Collect keeps its room while the report reveals (no jump), then pops in by itself (AwayReport).
+            report.ShowCollect(hasReport);
+            report.Intro();
             SetPhase(Doors.Shut);
         }
 

@@ -294,7 +294,14 @@ namespace Lemrov.Unity.UI
             {
                 shownReport = r;
                 report.Build(runner.Game.State.ProfileName, false, r);
-                report.Play();
+                // The scrim fades in and the card rises into place ("away-layer" in modal.uss), then the header
+                // comes in piece by piece and the report reveals after it.
+                Root.AddToClassList("away-layer");
+                Root.RemoveFromClassList("away-layer-in");
+                var layer = Root;
+                UiRoot.After(0.02f, () => layer.AddToClassList("away-layer-in"));
+                report.Intro();
+                report.Play(0.25f + AwayReport.IntroSeconds);
             }
             report.Tick(Time.unscaledDeltaTime);
         }
