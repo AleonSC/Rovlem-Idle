@@ -218,6 +218,8 @@
 .skill-badge { width: 70px; height: 70px; margin-top: 8px; }
 .skill-badge > .framed-portrait-sprite { width: 56px; height: 56px; }
 .skill-badge > .framed-portrait-tag-row { top: -12px; }
+/* The LV tag fits between the tier brackets' 12 px arms (gold tiers), so they never cut into it. */
+.skill-badge .gold-tag { padding: 1px 6px; font-size: 11px; letter-spacing: 1px; }
 .skill-header-main > .header-col { margin-left: 16px; max-width: 640px; }
 .skill-title-row { align-items: center; }
 .skill-title { font-size: 28px; }
@@ -722,6 +724,7 @@
    thin bar but drop "UNLOCKED" (locked groups still say "FROM LEVEL 40"). */
 .portrait .skill-badge { width: 52px; height: 52px; }
 .portrait .skill-badge > .framed-portrait-sprite { width: 42px; height: 42px; }
+.portrait .skill-badge .gold-tag { padding: 0 3px; font-size: 10px; letter-spacing: 0; }
 .portrait .skill-header-main > .header-col { margin-left: 12px; }
 .portrait .skill-header .bar-xp { margin: 5px 0 3px 0; }
 .portrait .skill-panel .skill-tier { padding: 1px 8px; }
