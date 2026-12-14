@@ -3,20 +3,28 @@
 .locked-sprite { -unity-background-image-tint-color: var(--silhouette); }
 .inline-icon { margin-right: 8px; }
 .log-body { padding-bottom: 20px; }
-.log-section { margin: 0 14px 14px 0; }
-.log-section-head { justify-content: space-between; }
-.log-section-title { margin-bottom: 8px; }
+/* Completion log (CompletionPanel.cs): a banner card per section (gold once complete), square tiles, the picked one
+   with a gold edge and its ◆, the detail on a banner card. */
+.log-section { margin: 0 14px 14px 0; padding: 14px 16px; }
+.log-section-head { align-items: center; }
+.log-section-name { flex-grow: 1; }
+.log-section-done { margin-right: 8px; }
+.log-bar { height: 8px; margin-top: 8px; border-radius: 0; border-color: var(--border); }
+.log-bar > .bar-fill { border-radius: 0; }
 .log-hint { margin: 6px 0 10px 0; }
 .log-grid { flex-direction: row; flex-wrap: wrap; }
 .log-tile {
-    width: 80px; height: 80px; margin: 0 8px 8px 0;
-    border-radius: 10px; border-width: 1px; border-color: var(--border);
-    background-color: var(--well);
+    width: 64px; height: 64px; margin: 0 8px 8px 0;
+    border-radius: 0; border-width: 1px; border-color: var(--border);
+    background-color: var(--bg-deep);
     align-items: center; justify-content: center;
-    transition-property: border-color, scale; transition-duration: 0.1s;
+    transition-property: border-color; transition-duration: 0.1s;
 }
-.log-tile:hover { border-color: var(--gold-dark); scale: 1.04 1.04; }
-.log-tile.found { background-color: var(--panel-3); border-color: var(--gold-dark); }
+.log-tile > .log-sprite { width: 48px; height: 48px; }
+.log-tile:hover { border-color: var(--gold); }
+.log-tile.found { background-color: var(--panel-2); border-color: var(--gold-dark); }
+.log-tile.picked { border-width: 2px; border-color: var(--gold); }
+.log-detail { width: 300px; padding: 14px 16px; }
 .log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: var(--text-ghost); }
 /* Pets (PetsPanel.cs): banner cards, the pet in a portrait frame with its skill in the tag, the name on a plank. */
 .pet-card { width: 236px; margin: 8px 14px 14px 0; padding: 24px 14px 14px 14px; align-items: center; }

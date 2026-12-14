@@ -36,7 +36,9 @@ namespace Lemrov.Unity.UI
             this.game = game;
             wiki = new Wiki(game.Content);
 
-            Root.Add(Ui.Header(Art.Badge(Art.Skill("wiki"), "Wiki", "tone-gold"), "Wiki", "Search any item, skill, node, monster, pet or upgrade."));
+            VisualElement titleRow, headCol;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("wiki"), 0, "Wiki"), "Wiki", out titleRow, out headCol));
+            headCol.Add(Ui.Text("Search any item, skill, node, monster, pet or upgrade.", "dim", "small", "wiki-subtitle"));
 
             var box = Ui.Div("wiki-search");
             box.Add(Art.Sprite(Art.Skill("wiki"), Art.Px1, "Search", "wiki-search-icon"));
@@ -51,15 +53,14 @@ namespace Lemrov.Unity.UI
 
             split = Ui.Div("wiki-split");
             var left = Ui.Div("wiki-results-col");
-            resultCount = Ui.Text("", "dim", "small", "wiki-count");
-            left.Add(resultCount);
+            left.Add(Banner.Section("Results", out resultCount, "wiki-count"));
             resultsScroll = new Carousel("panel-scroll");
             results = Ui.Div("wiki-results");
             resultsScroll.Add(results);
             left.Add(resultsScroll);
             split.Add(left);
 
-            var right = Ui.Div("card", "wiki-page-card");
+            var right = Banner.Card("wiki-page-card");
             back = Ui.IconTextBtn("chevron_left", "Back", GoBack, "btn-ghost", "btn-small", "wiki-back");
             right.Add(back);
             right.Add(Ui.CloseBtn(ClosePage, "Close page", "wiki-close"));
@@ -127,14 +128,17 @@ namespace Lemrov.Unity.UI
             foreach (var e in found)
             {
                 var entry = e;
+                // Square row: the icon in a well, name and subtitle, the kind as a tag; the open one has a gold edge and its ◆.
                 var row = Ui.Div("wiki-result");
+                row.Add(Banner.Diamond());
                 row.EnableInClassList("selected", e == current);
-                row.Add(Icon(e, Art.Px1));
+                row.EnableInClassList("picked", e == current);
+                row.Add(Banner.Well(Icon(e, Art.Px1), "wiki-result-well"));
                 var col = Ui.Div("header-col");
                 col.Add(Ui.Text(e.Name, "wiki-result-name"));
                 col.Add(Ui.Text(e.Subtitle, "dim", "small"));
                 row.Add(col);
-                row.Add(Ui.Text(e.Kind.ToString().ToUpperInvariant(), "wiki-kind"));
+                row.Add(Banner.Tag(e.Kind.ToString().ToUpperInvariant(), "small", "soft", "wiki-kind"));
                 row.userData = e;
                 Ui.OnClick(row, ev => Show(entry, true));
                 results.Add(row);
@@ -149,7 +153,11 @@ namespace Lemrov.Unity.UI
             if (remember && current != null && current != e) history.Add(current);
             if (current != e) pageScroll.ScrollToStart();
             current = e;
-            foreach (var r in results.Children()) r.EnableInClassList("selected", r.userData == (object)e);
+            foreach (var r in results.Children())
+            {
+                r.EnableInClassList("selected", r.userData == (object)e);
+                r.EnableInClassList("picked", r.userData == (object)e);
+            }
             BuildPage();
         }
 
@@ -167,7 +175,11 @@ namespace Lemrov.Unity.UI
         {
             current = null;
             history.Clear();
-            foreach (var r in results.Children()) r.EnableInClassList("selected", false);
+            foreach (var r in results.Children())
+            {
+                r.EnableInClassList("selected", false);
+                r.EnableInClassList("picked", false);
+            }
             BuildPage();
         }
 
@@ -201,11 +213,9 @@ namespace Lemrov.Unity.UI
             }
             page.Clear();
             pageValues.Clear();
+            // Banner page: the art in a gold frame, title, chips and summary, a ◆ rule, then each section under a kit title.
             var top = Ui.Div("row", "wiki-page-head");
-            var badge = current.SkillId != null
-                ? Art.Badge(IconTexture(current), current.Name, Theme.Skill(current.SkillId))
-                : Art.Badge(IconTexture(current), current.Name, "tone-gold");
-            top.Add(badge);
+            top.Add(Banner.Frame(Art.Sprite(IconTexture(current), Art.Px2, current.Name), "wiki-page-frame"));
             var col = Ui.Div("header-col");
             col.Add(Ui.Text(current.Name, "h1"));
             col.Add(Ui.Text(current.Subtitle, "dim", "small"));
@@ -218,10 +228,10 @@ namespace Lemrov.Unity.UI
                 page.Add(chips);
             }
             if (!string.IsNullOrEmpty(p.Summary)) page.Add(Ui.Text(p.Summary, "wiki-summary"));
-
+            if (p.Sections.Count > 0) page.Add(Banner.Rule("wiki-rule"));
             foreach (var s in p.Sections)
             {
-                page.Add(Ui.Text(s.Title.ToUpperInvariant(), "wiki-section"));
+                page.Add(Banner.Section(s.Title, null, "wiki-section"));
                 foreach (var l in s.Lines)
                 {
                     var line = l;
@@ -230,7 +240,7 @@ namespace Lemrov.Unity.UI
                     if (l.Link != null)
                     {
                         row.AddToClassList("wiki-link");
-                        row.Add(Icon(l.Link, Art.Px1));
+                        row.Add(Banner.Well(Icon(l.Link, Art.Px1), "wiki-line-well"));
                         Ui.OnClick(row, ev => Show(line.Link, true));
                     }
                     else row.Add(Ui.Div("wiki-icon", "wiki-icon-space"));
