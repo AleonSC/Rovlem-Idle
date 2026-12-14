@@ -448,6 +448,69 @@ static partial class Tests
         Check(Quests.Current(g.State, q) != step, step.Id + " finishes");
     }
 
+    /// <summary>The Hollow Star (Astral Rift): an endgame player charts, mines, inscribes and forges through it, beats the
+    /// boss in the 90 tier, and the Rift Vein opens. Each choice pays its own reward.</summary>
+    static void HollowStarQuest()
+    {
+        const string id = "the_hollow_star";
+        var q = content.Quest(id);
+        foreach (var choiceId in new[] { "seal", "claim" })
+        {
+            var g = NewGame(5);
+            string why;
+            Check(g.CanStartQuest(id) != null, "locked before the Astral Rift opens");
+            g.DevOpenAllAreas();
+            foreach (var r in q.Requires) if (r.Kind == RequirementKind.Skill) g.DevSetLevel(r.Id, r.Level);
+            Check(g.CanStartQuest(id) != null && g.CanStartQuest(id).Contains("Combat"), "needs combat 90: " + g.CanStartQuest(id));
+            foreach (var sk in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(sk, 90);
+            Check(g.CanStartQuest(id) == null, "ready at the requirements: " + g.CanStartQuest(id));
+            g.DevSetLevel("mining", 95);
+            g.State.Ranks["mining"] = Ranks.Practitioner;
+            Check(!g.StartSkill("mining", "rock_rift_vein", out why) && why.Contains(q.Name), "the Rift Vein waits for the quest: " + why);
+
+            Check(g.StartQuest(id) == null && g.QuestTalk(id) == null, "start and hear Seren out");
+            IdleQuestNode(g, q); // chart the rift (Cartography)
+            Check(Quests.KeyItems(g.State, q).Contains("Seren's Star Chart"), "the star chart");
+            IdleQuestNode(g, q); // starstone (Mining)
+            g.DevGive("glyph_soul", 300);
+            IdleQuestNode(g, q); // the binding (Inscription): soul glyphs
+            Check(g.State.Bank.Count("glyph_soul") == 0, "the binding uses two soul glyphs an action");
+            g.DevGive("bar_astralite", 10);
+            g.DevGive("bar_aurorite", 10);
+            IdleQuestNode(g, q); // the anchor (Smithing)
+            Check(g.State.Bank.Count("bar_astralite") == 0 && g.State.Bank.Count("bar_aurorite") == 0 && Quests.KeyItems(g.State, q).Contains("The Star Anchor"), "the anchor takes its bars");
+
+            // The boss: a level 99 fighter in the 90 tier wins without dying.
+            Check(Quests.Current(g.State, q).Kind == QuestStepKind.Boss, "boss step");
+            foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.DevSetLevel(sk, 99);
+            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.DevGive("astralite_" + piece, 1);
+            g.DevGive("starfeast", 1000);
+            g.SetFood("starfeast");
+            string bossWhy = g.StartQuestBoss(id);
+            Check(bossWhy == null, "fight the Hollow Star: " + bossWhy);
+            g.EquipBest(); // into the combat set the fight just put on (the smithing set was worn for the anchor)
+            for (int i = 0; i < 720 && Quests.Current(g.State, q).Kind == QuestStepKind.Boss; i++)
+            {
+                if (g.IsIdle) g.StartQuestBoss(id);
+                g.Tick(5);
+            }
+            Check(Quests.Current(g.State, q).Kind == QuestStepKind.Choice, "beat the Hollow Star within an hour");
+            Check(g.State.Stats.Get(Stat.Deaths) == 0, "without dying in astralite");
+
+            long coins = g.State.Coins;
+            double smith = g.ActionSeconds(content.Node("smithing", "smelt_bronze"));
+            Check(g.QuestChoose(id, choiceId) == null && g.QuestTalk(id) == null && Quests.IsDone(g.State, id), choiceId + ": done");
+            Check(g.State.Coins == coins + q.Reward.Coins, "coins paid");
+            if (choiceId == "seal")
+                Check(Math.Abs(g.ActionSeconds(content.Node("smithing", "smelt_bronze")) - smith / 1.05) < 1e-9 && g.State.Bank.Count("starward_aegis") == 0, "sealing: +5% Smithing speed, no shield");
+            else
+                Check(g.State.Bank.Count("starward_aegis") == 1 && g.CanEquip("starward_aegis") == null, "claiming: the Starward Aegis, wearable at 90+");
+            Check(g.StartSkill("mining", "rock_rift_vein", out why), "the Rift Vein opens: " + why);
+            g.Tick(30);
+            Check(g.State.Bank.Count("ore_astralite") > 0, "it gives astralite ore");
+        }
+    }
+
     static void HenThiefNewPlayer()
     {
         const string id = "hen_thief";

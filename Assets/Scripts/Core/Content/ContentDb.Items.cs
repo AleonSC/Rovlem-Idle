@@ -121,6 +121,8 @@ namespace Lemrov
             Wear(Item(c, "titan_heart", "Titan's Heart", ItemCategory.Equipment, 16000), EquipSlot.Amulet, 18, 12, 0, null, 90);
             // Quest-only: kept from the Drowned Lamplighter (The Lantern in the Reeds). An off-hand that hits harder and truer.
             Wear(Item(c, "lamplighter_lantern", "Lamplighter's Lantern", ItemCategory.Equipment, 3000), EquipSlot.Shield, 16, 12, 10, null, 60);
+            // Quest-only: the Hollow Star's heart in a shield (The Hollow Star). Any style, worn at 90.
+            Wear(Item(c, "starward_aegis", "Starward Aegis", ItemCategory.Equipment, 15000), EquipSlot.Shield, 22, 16, 30, null, 90);
             // Quest-only: Grubb's parting gift (The Hen Thief). A first amulet for new players.
             Wear(Item(c, "grubbs_tooth", "Grubb's Lucky Tooth", ItemCategory.Equipment, 150), EquipSlot.Amulet, 2, 2, 0, null, 1);
             return gearRecipes;

@@ -163,6 +163,7 @@ namespace Lemrov
             { "drakefang", "A fang from an elder drake, still hot from the old fire." },
             { "rift_ring", "Worn by something that walked between worlds. It still tugs sideways." },
             { "titan_heart", "A titan's heart of living starstone. It beats once an hour." },
+            { "starward_aegis", "A shield around a star's heart. It is warm, and it remembers flying." },
             { "lamplighter_lantern", "A lantern that keeps burning however dark the reeds get." },
             { "grubbs_tooth", "Grubb swears by it. Grubb also swears at hens." },
             { "unstrung_crude_bow", "A bent stick with ambitions. Needs a string to fulfil them." },
@@ -405,6 +406,7 @@ namespace Lemrov
             { "rock_duskite", "Stone shot through with violet ore that seems to soak up the light." },
             { "rock_starsteel", "Flecked with metal that glints even in a pitch-dark tunnel." },
             { "rock_aurorite", "Pale stone shot through with veins that drift green to violet." },
+            { "rock_rift_vein", "Starstone shaken loose when the rift closed. It still points at the sky." },
             { "rock_geode", "Crack it open and something blue and very expensive winks back at you." },
             { "rock_deep_coal", "A seam so deep the canaries refuse to come down. Sapphires lurk within." },
             { "rock_starsteel_vein", "A fat vein of starsteel, twisting through the rock like frozen lightning." },
@@ -508,6 +510,7 @@ namespace Lemrov
             { "elder_drake", "Ancient, vast and wreathed in smoke. It has outlived every dragonslayer." },
             { "rift_stalker", "A hunter from beyond the sky that steps through the air as if through doors." },
             { "astral_titan", "A giant made of starstone and stubbornness. It came down to see who was knocking." },
+            { "hollow_star", "The Anchor star, burned out and turned inside out. It does not want to go home." },
         };
 
         /// <summary>Totems of tier II-V (feather, bone): the same line for every wood, the wood named in it.</summary>

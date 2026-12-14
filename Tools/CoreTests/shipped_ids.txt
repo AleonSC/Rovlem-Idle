@@ -163,6 +163,7 @@ achievement pets_5
 achievement pets_all
 achievement quest_hen_thief
 achievement quest_lantern_in_the_reeds
+achievement quest_the_hollow_star
 achievement sales_1000
 achievement sales_100000
 achievement sales_10000000
@@ -189,6 +190,8 @@ choice hen_thief/packing
 choice hen_thief/stay
 choice lantern_in_the_reeds/keep
 choice lantern_in_the_reeds/shatter
+choice the_hollow_star/claim
+choice the_hollow_star/seal
 cosmetic bg_cobble
 cosmetic bg_embers
 cosmetic bg_hex
@@ -588,6 +591,7 @@ item starsteel_platebody
 item starsteel_platelegs
 item starsteel_shield
 item starsteel_sword
+item starward_aegis
 item starwheat
 item starwheat_seed
 item steel_amulet
@@ -684,6 +688,7 @@ monster elder_drake
 monster frost_giant
 monster goblin
 monster grubb
+monster hollow_star
 monster rift_stalker
 monster skeleton
 monster stone_golem
@@ -981,10 +986,14 @@ node plum_tree
 node potato_patch
 node pull_weeds
 node pumpkin_patch
+node quest_chart_rift
 node quest_follow_feathers
+node quest_forge_anchor
+node quest_mine_starstone
 node quest_read_glyphs
 node quest_slip_past
 node quest_stake_out
+node quest_star_binding
 node quest_wade_reeds
 node quest_ward_lantern
 node rock_amethyst
@@ -999,6 +1008,7 @@ node rock_fallen_star
 node rock_geode
 node rock_gold
 node rock_iron
+node rock_rift_vein
 node rock_ruby
 node rock_sapphire
 node rock_silver
@@ -1129,6 +1139,7 @@ pet pet_thieving
 pet pet_woodcutting
 quest hen_thief
 quest lantern_in_the_reeds
+quest the_hollow_star
 skill cartography
 skill cooking
 skill crafting

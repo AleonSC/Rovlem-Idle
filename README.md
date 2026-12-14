@@ -441,6 +441,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   action. Each step gives Questing XP (a skill with no nodes or upgrades). Rewards: coins, items, a permanent speed
   bonus, or a node that only opens once the quest is done (`NodeDef.RequiresQuest`). Quest nodes give no mastery and
   ignore the shop (speed, Thrift and Surplus). Saved under `"quests"`.
+  Quests: The Hen Thief (Town Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
+  and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
+  the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the
+  Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; opens the Rift Vein, Mining 95 astralite).
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
   (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented

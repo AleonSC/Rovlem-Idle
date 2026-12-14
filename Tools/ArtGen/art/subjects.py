@@ -13,6 +13,7 @@ from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bo
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds
 from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
+from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_star, star_anchor, star_binding, starward_aegis
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
@@ -333,6 +334,15 @@ SUBJECTS = {
     "grubb": ("Monsters", grubb()),
     "grubbs_tooth": ("Items", grubbs_tooth()),
     "henhouse": ("Nodes", henhouse()),
+    "the_hollow_star": ("Quests", quest_hollow_star()),
+    "npc_seren": ("Quests", portrait("#c48e64", "#d8d4e0", "#2a2a5a", hat="#1e2240", glow="#7ff0e0")),
+    "npc_hollow_star": ("Quests", hollow_star()),
+    "quest_chart_rift": ("Nodes", chart_rift()),
+    "quest_mine_starstone": ("Nodes", mine_starstone()),
+    "quest_star_binding": ("Nodes", star_binding()),
+    "quest_forge_anchor": ("Nodes", star_anchor()),
+    "hollow_star": ("Monsters", hollow_star()),
+    "starward_aegis": ("Items", starward_aegis()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
     "cotton": ("Items", cotton()),
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)

@@ -603,7 +603,7 @@ static partial class Tests
         Check(Gear.Score(c.Item("rift_ring").Equip) > Gear.Score(c.Item("diamond_ring").Equip) && Gear.Score(c.Item("titan_heart").Equip) > Gear.Score(c.Item("aurorite_amulet").Equip), "the rift's jewellery beats the crafted best");
         // The rift feeds the tier: only its monsters give astralite ore and rift hides, and the astral weapons take astralite.
         foreach (var id in new[] { "ore_astralite", "hide_rift" })
-            foreach (var src in Completion.Sources(c, id)) Check(src == "Combat: Rift Stalker" || src == "Combat: Astral Titan", id + " comes only from the rift: " + src);
+            foreach (var src in Completion.Sources(c, id)) Check(src == "Combat: Rift Stalker" || src == "Combat: Astral Titan" || (id == "ore_astralite" && src == "Mining: Rift Vein"), id + " comes only from the rift (and the Rift Vein its quest opens): " + src);
         Check(c.Node("crafting", "craft_unstrung_bow_astral").Inputs.Exists(i => i.ItemId == "bar_astralite")
             && c.Node("crafting", "craft_blank_staff_astral").Inputs.Exists(i => i.ItemId == "bar_astralite"), "astral weapons take astralite");
         Check(c.Node("smithing", "smith_astralite_platebody").LevelRequired == 99 && c.Node("smithing", "smelt_astralite").LevelRequired == 94, "smithing reaches 99");

@@ -39,6 +39,7 @@ namespace Lemrov
             Npc(c, "grubb", "Grubb", "A very small goblin");
 
             HenThief(c);
+            HollowStar(c);
 
             // ---- The Lantern in the Reeds (Hollow Marsh) ----
             var q = c.AddQuest(new QuestDef
@@ -132,6 +133,106 @@ namespace Lemrov
                 Say("maren", "You found him. And you kept him in a box.", "keep"),
                 Say(you, "The lantern was too strong to waste.", "keep"),
                 Say("maren", "Take the ferry when you like. I'll be on the far side.", "keep")).Button = "Farewell";
+        }
+
+        /// <summary>
+        /// The Hollow Star (Astral Rift): the endgame quest. A stargazer needs the rift closed; it takes the charting,
+        /// mining, inscribing and smithing of a level 90 player, and a fight with what came through.
+        /// </summary>
+        static void HollowStar(GameContent c)
+        {
+            const string you = DialogueLine.Player;
+            Npc(c, "seren", "Seren Ashby", "Stargazer");
+            Npc(c, "hollow_star", "The Hollow Star", "What fell up");
+            var q = c.AddQuest(new QuestDef
+            {
+                Id = "the_hollow_star", Name = "The Hollow Star", Giver = "seren", AreaId = "astral_rift", Xp = 8000,
+                Summary = "Every night the rift above the Spire is a little wider, and a little more of the sky is missing. Seren Ashby thinks she knows why.",
+            });
+            q.Requires.Add(Requirement.AreaOpen("astral_rift"));
+            q.Requires.Add(Requirement.Skill("cartography", 70));
+            q.Requires.Add(Requirement.Skill("mining", 85));
+            q.Requires.Add(Requirement.Skill("inscription", 80));
+            q.Requires.Add(Requirement.Skill("smithing", 90));
+            q.Requires.Add(Requirement.Combat(90));
+            q.Reward.Coins = 25000;
+            q.Reward.NodeSkillId = "mining";
+            q.Reward.NodeId = "rock_rift_vein";
+
+            Step(q, "serens_sky", QuestStepKind.Talk, "Hear Seren out", 500,
+                "Seren Ashby, a stargazer camped under the Spire, says the rift is a hole where a star used to be. Something pulled it inward. I said I'd help her close it.",
+                Say("seren", "Mind the telescope. And the rocks. They float now, have you noticed? They didn't used to."),
+                Say("seren", "I've charted this sky for thirty years. There was a star there, the Anchor, right where that tear is. One night it didn't fall down. It fell in."),
+                Say("seren", "Ever since, the hole grows. A little every night. Those things you've been fighting are just what climbs through."),
+                Say(you, "Can it be closed?"),
+                Say("seren", "Stitched, maybe. Pinned, like a tent. But first I need to know exactly how big it is. My knees won't take the climb.")).Button = "I'll help";
+
+            var chart = Step(q, "chart_rift", QuestStepKind.Node, "Chart the rift's edge (Cartography)", 3000,
+                "I charted the edge of the rift. Its shape matches the old constellation around the Anchor, and the pieces of the star are scattered across the Spire.",
+                Say("seren", "Walk the edge and mark it on my chart. Don't step over. Nobody knows what's on the other side, and the ones who found out didn't say."));
+            chart.Node = QuestNode(c, q, "cartography", "quest_chart_rift", "Chart the Rift's Edge", 70, 7.0, 60);
+            chart.Count = 300;
+            chart.KeyItem = "Seren's Star Chart";
+
+            var mine = Step(q, "starstone", QuestStepKind.Node, "Dig up fallen starstone (Mining)", 3000,
+                "I dug starstone out of the Spire's slopes: pieces of the Anchor that didn't fall in. They hum, and they all lean towards the rift.",
+                Say("seren", "Bits of the Anchor broke off on the way in. If we're to pin the sky shut, we pin it with the star's own stone."));
+            mine.Node = QuestNode(c, q, "mining", "quest_mine_starstone", "Dig up Fallen Starstone", 85, 8.0, 64);
+            mine.Count = 200;
+            mine.KeyItem = "Starstone shards";
+
+            var bind = Step(q, "binding", QuestStepKind.Node, "Inscribe the star binding (Inscription)", 3000,
+                "I wrote soul glyphs into the starstone, one binding at a time. Seren says a star has a soul, of a kind, and the binding is a promise to it.",
+                Say(you, "Glyphs hold souls in a lantern. Maybe they can hold a star in its place."),
+                Say("seren", "Soul glyphs, then. Write carefully. You're making a promise to something very old."));
+            bind.Node = QuestNode(c, q, "inscription", "quest_star_binding", "Inscribe the Star Binding", 80, 8.0, 90);
+            bind.Node.Inputs.Add(new ItemStack("glyph_soul", 2));
+            bind.Count = 150;
+
+            var forge = Step(q, "anchor", QuestStepKind.Node, "Forge the Star Anchor (Smithing)", 2000,
+                "I forged the bound starstone into an anchor of astralite and aurorite, taller than I am. It wants to go up.",
+                Say("seren", "Now the anchor itself. Astralite for the weight, aurorite to catch the light. It will be the heaviest thing you've ever made."));
+            forge.Node = QuestNode(c, q, "smithing", "quest_forge_anchor", "Forge the Star Anchor", 90, 60.0, 2500);
+            forge.Node.Inputs.Add(new ItemStack("bar_astralite", 10));
+            forge.Node.Inputs.Add(new ItemStack("bar_aurorite", 10));
+            forge.Count = 1;
+            forge.KeyItem = "The Star Anchor";
+
+            var boss = c.AddQuestBoss(new MonsterDef { Id = "hollow_star", Name = "The Hollow Star", Hitpoints = 9000, MaxHit = 8000, AttackLevel = 99, DefenceLevel = 96, AttackSeconds = 3.0 }, "astral_rift");
+            boss.Drops.Add(new Drop("coins", 3000, 6000));
+            boss.Drops.Add(new Drop("bar_astralite", 3, 6));
+            var fight = Step(q, "hollow_star", QuestStepKind.Boss, "Defeat the Hollow Star", 6000,
+                "I beat the Hollow Star: the Anchor itself, burned out and turned inside out. Its heart lay on the rocks, still glowing.",
+                Say(you, "The anchor's ready. The rift's... moving."),
+                Say("hollow_star", "YOU WOULD PIN ME BACK IN THE SKY. I HAVE SEEN WHAT IS BEHIND IT. I AM NOT GOING BACK."),
+                Say("seren", "That's the Anchor. Or what's left of it. Hold it off, I'll ready the binding!"));
+            fight.Boss = boss;
+
+            var choice = Step(q, "anchor_choice", QuestStepKind.Choice, "Decide what to do with the star's heart", 1000, null,
+                Say(you, "The star's heart is in my hands, warm as a hearth. Seren's anchor stands ready."),
+                Say("seren", "Set the heart in the anchor and the sky closes for good. Or keep it. I won't pretend that's not tempting."));
+            var seal = new QuestChoice
+            {
+                Id = "seal", Label = "Seal the rift", Hint = "The Anchor goes back in the sky and the rift closes over. +5% Smithing speed for good.",
+                Journal = "I set the star's heart in the anchor. It rose on its own, and the sky closed behind it like water.",
+            };
+            seal.Reward.SpeedSkillId = "smithing";
+            seal.Reward.Speed = 0.05;
+            var claim = new QuestChoice
+            {
+                Id = "claim", Label = "Claim the heart", Hint = "Keep its power: the Starward Aegis (off-hand). The rift stays open a crack.",
+                Journal = "I kept the star's heart and set it in a shield. The rift is quieter now, but it's still there, watching.",
+            };
+            claim.Reward.Items.Add(new ItemStack("starward_aegis", 1));
+            choice.Choices.Add(seal);
+            choice.Choices.Add(claim);
+
+            Step(q, "serens_farewell", QuestStepKind.Talk, "Return to Seren", 1000,
+                "Seren has marked every starstone vein on the Spire for me. The rift's leavings are mine to mine.",
+                Say("seren", "There. A new star, right where the old one was. I'll have to name it. I'll name it after you.", "seal"),
+                Say("seren", "The tear's smaller. Not gone. I'll keep watching it. Someone should.", "claim"),
+                Say(you, "If anything else climbs down, I'll be here.", "claim"),
+                Say("seren", "The anchor shook loose every starstone vein on the Spire. I've marked them on your chart. Dig away.")).Button = "Farewell";
         }
 
         /// <summary>The Hen Thief (Town Outskirts): the first quest, for brand-new players. Every step is level 1-5.</summary>

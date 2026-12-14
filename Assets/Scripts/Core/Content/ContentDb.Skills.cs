@@ -40,6 +40,10 @@ namespace Lemrov
             Node(mining, "rock_duskite", "Duskite Rock", 50, 6.0, 30, "ore_duskite");
             Node(mining, "rock_starsteel", "Starsteel Rock", 70, 7.0, 42, "ore_starsteel");
             Node(mining, "rock_aurorite", "Aurorite Rock", 82, 8.0, 54, "ore_aurorite");
+            // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 95, 9.5, 70, "ore_astralite");
+            riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
+            riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
             var geode = Node(mining, "rock_geode", "Sapphire Geode", 60, 6.5, 36, "coal");
             geode.Outputs[0] = new Drop("coal", 1, 2);
