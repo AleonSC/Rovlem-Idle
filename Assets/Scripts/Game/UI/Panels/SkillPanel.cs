@@ -33,6 +33,8 @@ namespace Lemrov.Unity.UI
         readonly ForemanBar foreman;
         readonly RankBar ranks;
         readonly Label boostText;
+        /// <summary>Where the boost pill sits: the header row (landscape) or the title row, under the name (portrait).</summary>
+        readonly VisualElement headerMain, titleRow, headerIcons;
         // Thieving: the Stature bar and tea, since getting caught costs Stature.
         readonly bool hasTheft;
         readonly FoodBox teaBox;
@@ -87,8 +89,9 @@ namespace Lemrov.Unity.UI
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
             AddCorners(badge);
             var col = Ui.Div("header-col");
-            var row = Ui.Div("row");
-            var title = Ui.Text(skill.Name, "h1");
+            var row = titleRow = Ui.Div("row", "skill-title-row");
+            headerMain = main;
+            var title = Ui.Text(skill.Name, "h1", "skill-title");
             row.Add(title);
             tierTag = Ui.Div("skill-tier", "hidden");
             tierTag.Add(Ui.Div("tier-line"));
@@ -148,7 +151,7 @@ namespace Lemrov.Unity.UI
             about = AboutBox(skill, hint, out aboutBody);
             header.Add(about);
 
-            var icons = Ui.Div("skill-header-icons");
+            var icons = headerIcons = Ui.Div("skill-header-icons");
             Button aBtn = null;
             aBtn = aboutBtn = Ui.Btn("", () => Lend(aBtn, "About " + skill.Name, aboutBody), "btn-ghost", "header-icon-btn");
             aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
@@ -404,6 +407,13 @@ namespace Lemrov.Unity.UI
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
+            // Portrait: the boost pill wraps under the name instead of squeezing the name column.
+            if (boostText.parent != null)
+            {
+                boostText.RemoveFromHierarchy();
+                if (portrait) titleRow.Add(boostText);
+                else headerMain.Insert(headerMain.IndexOf(headerIcons), boostText);
+            }
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);

@@ -35,8 +35,8 @@
 .portrait .ribbon > .btn { left: 12px; right: 12px; font-size: 15px; }
 .portrait .gold-tag { font-size: 11px; padding: 1px 8px; }
 .portrait .framed-portrait-tag-row { top: -12px; }
-/* Hero card: a smaller portrait. */
-.portrait .slot.slot-hero { margin-top: 22px; padding: 0 12px 12px 12px; }
+/* Hero card: a smaller portrait. margin-top = portrait jut (22) + tag rise (12) + 1, so the tag is not clipped. */
+.portrait .slot.slot-hero { margin-top: 35px; padding: 0 12px 12px 12px; }
 .portrait .hero-portrait { width: 84px; height: 84px; margin-top: -22px; }
 .portrait .hero-portrait .framed-portrait-sprite { width: 64px; height: 64px; }
 .portrait .hero-plank { min-width: 220px; margin: 10px 0 12px 0; }
@@ -192,6 +192,9 @@
     background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); border-radius: 8px;
     transition-property: scale, border-color; transition-duration: 0.15s;
 }
+/* Top bar, right of Appearance; opens the shop. */
+.topbar .coin-box { margin: 0 0 0 6px; flex-shrink: 0; }
+.coin-box:hover { border-color: var(--gold); scale: 1.05 1.05; }
 .coin-box.pulse { scale: 1.06 1.06; border-color: var(--gold-bright); }
 .coin-text { margin-left: 4px; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); min-width: 48px; }
 .coin-pop {
@@ -380,9 +383,10 @@
 /* The shop's one column: tabs, chips and sections. */
 .shop-body { flex-grow: 1; }
 .shop-main { flex-shrink: 1; }
-/* The coin counter (GameScreen) sits at the header's right. */
+/* The shop header's coin counter (GameScreen; the top bar has another). Not a button: no hover. */
 .shop-coin-slot { flex-shrink: 0; margin-left: 12px; }
 .shop-coin-slot .coin-box { margin-right: 0; }
+.shop-coin-slot .coin-box:hover { border-color: var(--gold-dark); scale: 1 1; }
 /* Portrait: two or three cards a row, no arrows. */
 .portrait .shop-tile { width: 48.4%; margin: 0 1.5% 8px 0; padding: 8px 6px; }
 .portrait .shop-tile-mat { font-size: 12px; }
@@ -758,3 +762,13 @@
 /* Skill page xp line and group counts (skills.uss) wrap or shrink on a narrow screen. */
 .portrait .skill-xp-row { flex-wrap: wrap; }
 .portrait .node-group-count-bar { display: none; }
+/* Skill header: the name never breaks mid-word; the rank tag and boost pill wrap under it. */
+.portrait .skill-title-row { flex-wrap: wrap; align-items: center; }
+.portrait .skill-title { font-size: 22px; flex-shrink: 0; margin-right: 8px; }
+.portrait .skill-tier { flex-shrink: 0; margin-left: 0; margin-right: 8px; }
+.portrait .skill-tier-text { white-space: nowrap; }
+.portrait .skill-title-row > .boost-pill { margin-left: 0; padding: 2px 8px; font-size: 12px; }
+.portrait .skill-header-main .header-col { min-width: 0; }
+.portrait .skill-header-main .header-col > .dim { white-space: normal; }
+.portrait .skill-xp-sep { display: none; } /* the "to Lv" part wraps to its own line */
+.portrait .skill-xp-to { margin-left: 0; }

@@ -16,6 +16,9 @@
     font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold-bright); white-space: nowrap;
     background-color: var(--panel); border-width: 1px; border-color: var(--gold);
 }
+/* Small tag: counts on tabs ("1/15"), states on tiles ("CUSTOM"). .off: dim (not picked / default). */
+.gold-tag.small { padding: 0 5px; font-size: 10px; letter-spacing: 1px; }
+.gold-tag.off { color: var(--text-dim); border-color: var(--border); }
 .gold-tag-icon { width: 14px; height: 14px; margin-right: 6px; }
 .gold-tag-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); padding: 0; margin: 0; }
 
@@ -34,7 +37,10 @@
     background-image: resource("Art/Ui/plank_wood");
     -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 4px;
 }
+/* The label fills the plank (text centred): Unity measures letter-spaced text a little short, so a label sized to its
+   text ellipsised even short names ("G..."). Only names longer than the plank are cut. */
 .wood-plank-text {
+    align-self: stretch; -unity-text-align: middle-center; margin: 0; padding: 0;
     font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
@@ -77,3 +83,10 @@
     flex-grow: 1; height: 1px; margin-left: 8px; background-image: resource("Art/Ui/fade_left");
     -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--border-light);
 }
+
+/* Diamond marker: a gold ◆ on the top edge of the picked or equipped tile (Banner.Diamond). */
+.banner-diamond {
+    position: absolute; top: -5px; left: 50%; width: 8px; height: 8px; margin-left: -4px; rotate: 45deg;
+    background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep); display: none;
+}
+.picked > .banner-diamond, .equipped > .banner-diamond { display: flex; }

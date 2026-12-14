@@ -491,7 +491,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - `Banner.Kicker`: "── WELCOME BACK ──" small gold caps over a title. `Banner.Rule`: gold line with a ◆, between
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
   - Boxes inside a card (stats, rows, tiles, wells): square corners, `--border` edges on `--panel-2`; important ones
-    get a `--gold-dark` edge. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
+    get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
+    `gold-tag small` (and `off`) for counts on tabs and states on tiles. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
@@ -528,7 +529,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Appearance layout (`AppearancePanel.cs`, compact): landscape has the character customizer as a column on the left
   and the cosmetics on the right: a tab per `CosmeticSlot` (with owned/total), a grid of small tiles (preview, name,
   Equipped / Owned / price; click to pick) and one detail bar with the picked tile's description and Buy / Equip.
-  Portrait (`SetPortrait`) moves the customizer into the card as a first "Character" tab.
+  Banner style: both are `Banner.Card`s; the customizer has the hero portrait (look + total level) and the name on a
+  plank, a section per part and a `.seg` weapon toggle; the tabs are one sideways-scrolling line; Buy / Equip is a
+  ribbon. Colours: a box per wheel, presets as tiles of their four colours, in a `Carousel`.
+  Portrait (`SetPortrait`) moves the customizer into the card as a first "Character" tab; wheels and presets go two
+  by two (wheels big enough to drag with a thumb) and the detail bar's ribbon goes full width under the text.
 - Character customizer (`AppearancePanel.CharacterCard`): a free colour per `LookPart` (Skin,
   Tunic, Helm, Trousers) from `CharacterLooks` (`Core/Cosmetics/CharacterLook.cs`; option 0 = the colours the art is drawn
   in). `Game.SetLook` / `LookOf` / `ResetLook`; saved as `"look"` (part → option id, additive). `PlayerLook` (`Fx/`)

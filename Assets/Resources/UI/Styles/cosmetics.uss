@@ -337,44 +337,71 @@
 .cursor-fx-cursor_crosshair { color: var(--neon-pink); }
 .cursor-fx-cursor_comet { color: var(--neon-cyan-pale); border-left-color: var(--neon-cyan); }
 
-/* Appearance panel */
 /* ---------------- Appearance (AppearancePanel.cs) ----------------
-   Landscape: the character column (.appear-side) left of the cosmetics card (.appear-main: tabs, tile grid, detail
-   bar). Portrait: the column moves into the card as the Character tab. */
+   Banner style (banner.uss): the character card (.appear-side) left of the cosmetics card (.appear-main: a line of
+   tabs on a gold rule, tile grid, detail bar). Portrait: the character card moves into the main card as the Character
+   tab. Boxes inside the cards: square, --border on --panel-2, the picked one gold with a ◆ (Banner.Diamond). */
 .appear-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-bottom: 16px; }
-.appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 14px; }
-.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 12px; }
-.appear-tabs { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; flex-shrink: 0; }
-/* Plain .tab look (portrait.uss); only the wrapping row's spacing is its own. */
-.appear-tab { margin: 0 6px 6px 0; }
-.appear-grid-scroll { flex-grow: 1; flex-shrink: 1; }
-.appear-grid { flex-direction: row; flex-wrap: wrap; }
-.appear-detail {
-    flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 10px; padding: 10px 12px; min-height: 44px;
-    background-color: var(--panel-3); border-width: 1px; border-color: var(--border); border-radius: 8px;
+.appear-side { width: 300px; flex-shrink: 0; flex-grow: 0; margin-right: 18px; }
+.appear-main { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 16px 18px 18px 18px; margin-top: 26px; }
+.appear-tabs {
+    flex-shrink: 0; margin-bottom: 14px; border-bottom-width: 2px; border-color: var(--gold-dark);
 }
-.appear-detail-text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 12px; }
-.appear-detail-name { font-size: 14px; -unity-font-style: bold; color: var(--text); }
-.appear-detail-desc { white-space: normal; }
-.appear-detail .btn { margin: 0; flex-shrink: 0; }
-.appear-detail .cosmetic-tag { margin: 0; flex-shrink: 0; }
+.appear-tab-scroll { height: 38px; flex-grow: 0; }
+.appear-tab-scroll .appear-tab { flex-shrink: 0; }
+/* Tabs sit on the rule: square, no bottom edge. The count is a small tag. */
+.appear-tab {
+    flex-direction: row; align-items: center; margin: 0 4px 0 0; padding: 7px 14px;
+    border-radius: 0; border-bottom-width: 0;
+}
+.appear-tab-name { padding: 0; margin: 0; }
+.appear-tab-count { margin-left: 8px; }
+.appear-tab .appear-tab-count { color: var(--text-dim); border-color: var(--border); background-color: rgba(0, 0, 0, 0); }
+.appear-tab.selected .appear-tab-count { color: var(--gold-bright); border-color: var(--gold); background-color: var(--panel); }
+.appear-grid-scroll { flex-grow: 1; flex-shrink: 1; }
+.appear-grid { flex-direction: row; flex-wrap: wrap; padding-top: 6px; }
+.appear-detail {
+    flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 12px; padding: 12px 18px 12px 12px; min-height: 64px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark);
+}
+.appear-detail-art { width: 96px; height: 60px; margin-right: 14px; flex-shrink: 0; }
+.appear-detail-art .cosmetic-preview { height: 60px; padding: 4px; border-bottom-width: 0; }
+.appear-detail-art .frame-swatch { width: 80px; height: 44px; padding: 6px; }
+.appear-detail-art .frame-swatch-line { height: 4px; margin-bottom: 5px; }
+.appear-detail-art .bg-swatch { width: 88px; height: 52px; }
+.appear-detail-art .cursor-swatch { width: 40px; height: 40px; }
+.appear-detail-art .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 6px; font-size: 11px; }
+.appear-detail-text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 16px; }
+.appear-detail-name { font-size: 16px; }
+.appear-detail-desc { white-space: normal; margin-top: 2px; }
+.appear-detail-tag { margin: 0; }
+/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, tails go grey). */
+.appear-ribbon { width: 200px; height: 46px; }
+.appear-ribbon > .btn { font-size: 15px; letter-spacing: 3px; }
+.appear-ribbon.off .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
 
-/* A cosmetic tile: its preview (the same elements as before, shrunk), name and Equipped / Owned / price. */
+/* A cosmetic tile: its preview (the same elements as the full previews, shrunk), name and EQUIPPED / OWNED / price.
+   The gold edge is the picked tile, the ◆ the equipped one. */
 .cosmetic-tile {
-    width: 132px; margin: 0 10px 10px 0; overflow: hidden;
-    background-color: var(--panel); border-width: 2px; border-color: var(--border); border-radius: 8px;
+    width: 132px; margin: 0 10px 12px 0;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
 .cosmetic-tile:hover { border-color: var(--border-light); }
-.cosmetic-tile.equipped { border-color: var(--gold-dark); }
-.cosmetic-tile.picked { border-color: var(--gold-bright); }
-.tile-info { padding: 5px 8px 6px 8px; }
-.tile-name { font-size: 12px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile-state { font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cosmetic-tile.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.cosmetic-tile > .banner-diamond { display: none; }
+.cosmetic-tile.equipped > .banner-diamond { display: flex; }
+.tile-info { padding: 5px 6px 6px 6px; align-items: center; }
+.tile-name { font-size: 12px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tile-state {
+    margin-top: 1px; font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+}
 .tile-state.state-equipped { color: var(--gold-bright); }
 .tile-state.state-owned { color: var(--good); }
+.tile-state.state-price { color: var(--gold); }
 .cosmetic-preview {
     height: 96px; padding: 12px; flex-direction: row; align-items: center; justify-content: center;
-    background-color: var(--bg); border-bottom-width: 1px; border-color: var(--border);
+    background-color: var(--bg-deep);
 }
 .frame-swatch {
     width: 150px; height: 64px; padding: 10px;
@@ -385,70 +412,106 @@
 .cosmetic-buttons { flex-direction: row; align-items: center; }
 .cursor-swatch { width: 64px; height: 64px; }
 .cosmetic-buttons .btn-swatch { margin: 0 6px; }
-.cosmetic-tag { color: var(--gold-bright); font-size: 12px; -unity-font-style: bold; margin-top: 6px; }
-.cosmetic-tile .cosmetic-preview { height: 54px; padding: 6px; }
-.cosmetic-tile .frame-swatch { width: 96px; height: 40px; padding: 6px; border-radius: 8px; }
+.cosmetic-tile .cosmetic-preview { height: 58px; padding: 6px; margin: 4px 4px 0 4px; }
+.cosmetic-tile .frame-swatch { width: 92px; height: 40px; padding: 6px; border-radius: 8px; }
 .cosmetic-tile .frame-swatch-line { height: 4px; margin-bottom: 5px; }
-.cosmetic-tile .bg-swatch { width: 112px; height: 42px; border-radius: 6px; }
+.cosmetic-tile .bg-swatch { width: 108px; height: 44px; border-radius: 0; }
 .cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
 .cosmetic-tile .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
+
+/* Character card (AppearancePanel.CharacterCard): the hero portrait juts above the card's top edge (the card's top
+   margin leaves it room inside the column), the name on a plank, a ◆ rule, then a section per part. */
+.char-card { margin-top: 26px; padding: 0 18px 18px 18px; }
+.char-hero { align-items: center; margin-top: -26px; }
+.char-portrait { width: 132px; height: 132px; background-color: var(--bg-deep); }
+.char-plank { margin-top: -10px; min-width: 150px; }
+.char-rule { margin: 14px 0 14px 0; }
+.char-row { margin-bottom: 12px; }
+.char-swatches { flex-direction: row; flex-wrap: wrap; }
+.char-swatch {
+    width: 22px; height: 22px; margin: 0 6px 6px 0;
+    border-width: 1px; border-color: var(--border-dark);
+}
+.char-swatch:hover { border-color: var(--border-light); }
+.char-swatch.picked { border-width: 2px; border-color: var(--gold-bright); }
+/* Outfits: a tile per shape, the portrait wearing it. Four 64 px tiles fill the 264 px inside the card. */
+.char-outfits { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.char-outfit {
+    margin-bottom: 6px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.char-outfit:hover { border-color: var(--border-light); }
+.char-outfit.picked { border-color: var(--gold); background-color: var(--panel-active); }
+/* Look weapon: a .seg toggle on one line (wraps only if a name is long). */
+.char-weapons { flex-wrap: wrap; }
+.char-weapon { flex-grow: 1; padding: 5px 4px; font-size: 12px; -unity-text-align: middle-center; }
+.char-buttons { flex-direction: row; justify-content: space-between; margin-top: 4px; }
+.char-buttons .btn { margin: 0; }
+
+/* Colour scheme (AppearancePanel.ColorsCard): a box per part (title, state tag, the wheel; ColorWheel.cs draws the
+   cells, `color` is its marker), then preset tiles (a strip of their four colours) with Default. */
+.appear-colors-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.appear-colors-hint { white-space: normal; margin-bottom: 14px; }
+.appear-wheels { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10px; }
+.wheel-box {
+    width: 24%; align-items: center; padding: 10px 10px 14px 10px; margin-bottom: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.wheel-box.custom { border-color: var(--gold-dark); }
+.wheel-head { flex-direction: row; align-self: stretch; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.wheel-title { padding: 0; margin: 0; font-size: 11px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); }
+.color-wheel { width: 140px; height: 140px; color: var(--text); }
+.color-wheel-marker { position: absolute; left: 0; top: 0; } /* ColorWheel sizes and moves it (translate) */
+.appear-default { margin: 0 0 0 10px; }
+.appear-presets { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.preset-tile {
+    width: 24%; padding: 8px; margin-bottom: 8px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.preset-tile:hover { border-color: var(--border-light); }
+.preset-tile.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.preset-strip { flex-direction: row; height: 30px; margin-bottom: 6px; border-width: 1px; border-color: var(--bg-deep); }
+.preset-cell { flex-grow: 1; }
+.preset-name { padding: 0; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Portrait: one column. The character card is the Character tab's page inside the main card (no edges, no jut). */
 .portrait .appear-body { flex-direction: column; margin-bottom: 0; }
 .portrait .appear-side { width: auto; margin-right: 0; flex-grow: 1; }
-.portrait .appear-main { padding: 10px; }
-.portrait .appear-tab { padding: 6px 11px; font-size: 12px; }
+.portrait .appear-main { padding: 12px; margin-top: 0; }
+.portrait .appear-tabs { margin-bottom: 12px; }
+.portrait .appear-tab-scroll { height: 34px; }
+.portrait .appear-tab { padding: 6px 11px; font-size: 13px; }
+.portrait .appear-tab-count { margin-left: 6px; }
+.portrait .appear-main .char-card { margin-top: 0; padding: 16px 2px 0 2px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.portrait .appear-main .char-card > .banner-card-frame { display: none; }
+.portrait .char-hero { margin-top: 0; }
+.portrait .char-portrait { width: 112px; height: 112px; }
+.portrait .char-swatch { width: 30px; height: 30px; margin: 0 7px 7px 0; }
+.portrait .char-outfits { justify-content: flex-start; }
+.portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; align-items: center; }
+.portrait .char-weapon { padding: 8px 4px; font-size: 13px; }
+.portrait .char-buttons .btn { padding: 8px 18px; font-size: 14px; }
 .portrait .cosmetic-tile { width: 31%; margin-right: 2%; }
 .portrait .cosmetic-tile .bg-swatch { width: 90%; }
 .portrait .cosmetic-tile .frame-swatch { width: 85%; }
 .portrait .cosmetic-tile .cosmetic-buttons .btn-swatch { padding: 3px 5px; }
-
-/* Character customizer (AppearancePanel.CharacterCard): previews on top, a swatch row per part. */
-.char-card { padding: 0; overflow: hidden; }
-.char-stage {
-    flex-direction: row; align-items: flex-end; justify-content: center; padding: 12px;
-    background-color: var(--bg); border-bottom-width: 1px; border-color: var(--border);
-}
-.char-side { margin-left: 4px; }
-.char-parts { padding: 12px 14px; }
-.char-row { margin-bottom: 8px; }
-.char-label { flex-direction: row; justify-content: space-between; margin-bottom: 3px; }
-.char-part { font-size: 11px; letter-spacing: 1px; color: var(--text-dim); -unity-font-style: bold; }
-.char-picked { font-size: 12px; color: var(--text); }
-.char-swatches { flex-direction: row; flex-wrap: wrap; }
-.char-swatch {
-    width: 22px; height: 22px; margin: 0 4px 4px 0; border-radius: 6px;
-    border-width: 2px; border-color: var(--border-dark);
-}
-.char-swatch:hover { border-color: var(--border-light); }
-.char-swatch.picked { border-color: var(--gold-bright); }
-/* Outfits: a tile per shape, the portrait wearing it. */
-/* Four 64 px tiles fill the 300 px column (1 px borders, spread edge to edge). */
-.char-outfits { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
-.char-outfit {
-    margin-bottom: 6px; border-radius: 6px; background-color: var(--bg);
-    border-width: 1px; border-color: var(--border-dark);
-}
-.char-outfit:hover { border-color: var(--border-light); }
-.char-outfit.picked { border-color: var(--gold-bright); }
-/* Look weapon: a chip per weapon, the worn one in gold. */
-.char-weapons { flex-direction: row; flex-wrap: wrap; }
-.char-weapon { margin: 0 4px 4px 0; }
-.char-weapon.picked { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
-.char-buttons { margin-top: 4px; }
-.char-buttons .btn { margin: 0 8px 0 0; }
-.portrait .appear-main .char-card { border-width: 0; background-color: rgba(0, 0, 0, 0); }
-.portrait .char-swatch { width: 30px; height: 30px; margin: 0 6px 6px 0; }
-
-/* Colour scheme (AppearancePanel.ColorsCard): a wheel per part (ColorWheel.cs draws the cells; `color` is its marker). */
-.appear-colors { flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.appear-colors-hint { white-space: normal; margin-bottom: 10px; }
-.appear-wheels { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
-.wheel-box { width: 140px; margin: 0 8px 12px 0; }
-.color-wheel { width: 140px; height: 140px; color: var(--text); }
-.color-wheel-marker { position: absolute; left: 0; top: 0; } /* ColorWheel sizes and moves it (translate) */
-.appear-presets { flex-wrap: wrap; margin-top: 4px; }
-.appear-presets .btn { margin: 0 8px 8px 0; }
-.portrait .wheel-box { width: 78px; margin: 0 4px 10px 0; }
-.portrait .color-wheel { width: 78px; height: 78px; }
+/* The detail bar wraps: preview and text on top, the ribbon (or tag) full width under them. */
+.portrait .appear-detail { flex-wrap: wrap; padding: 10px; }
+.portrait .appear-detail-art { width: 64px; height: 48px; margin-right: 10px; }
+.portrait .appear-detail-art .cosmetic-preview { height: 48px; }
+.portrait .appear-detail-art .frame-swatch { width: 56px; height: 34px; }
+.portrait .appear-detail-art .bg-swatch { width: 60px; height: 40px; }
+.portrait .appear-detail-art .cosmetic-buttons .btn-swatch { padding: 2px 3px; font-size: 10px; }
+.portrait .appear-detail-text { margin-right: 0; flex-basis: 60%; }
+.portrait .appear-detail-tag { margin: 10px auto 0 auto; }
+.portrait .appear-ribbon { width: 100%; margin-top: 10px; }
+/* Wheels and presets two by two: four wheels across would be too small to drag with a thumb. */
+.portrait .wheel-box { width: 49%; padding: 8px 8px 10px 8px; }
+/* Title over the tag, centred: "BACKGROUND" and "CUSTOM" side by side don't fit half a phone. */
+.portrait .wheel-head { flex-direction: column; justify-content: flex-start; margin-bottom: 8px; }
+.portrait .wheel-title { font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
+.portrait .color-wheel { width: 112px; height: 112px; }
+.portrait .appear-presets-title .banner-section-note { display: none; }
+.portrait .preset-tile { width: 49%; }
 
 /* Last so it wins over any display rule: Ui.Show toggles it. */
 .hidden { display: none; }
