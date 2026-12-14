@@ -254,7 +254,7 @@ namespace Lemrov.Unity.UI
         {
             var row = Ui.Div("char-row");
             row.Add(Banner.Section("Weapon", out weaponName));
-            var chips = Ui.Div("seg", "char-weapons");
+            var chips = Banner.Seg("char-weapons");
             foreach (var w in CharacterLooks.Weapons)
             {
                 var opt = w;
