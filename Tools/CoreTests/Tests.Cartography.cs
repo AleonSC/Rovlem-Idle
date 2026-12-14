@@ -49,9 +49,9 @@ static partial class Tests
         g.ActionCompleted += i => done.Add(i);
         string why;
         Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start grassland: " + why);
-        for (int i = 0; i < Cartography.SurveysPerTile - 1; i++) OneAction(g, grass);
-        Check(!Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == Cartography.SurveysPerTile - 1, "surveys count up on the target");
-        Check(done.Count == Cartography.SurveysPerTile - 1 && done[0].SurveyedTile == t && !done[0].Charted, "each action surveys the target");
+        for (int i = 0; i < Cartography.SurveysToChart(content, t) - 1; i++) OneAction(g, grass);
+        Check(!Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == Cartography.SurveysToChart(content, t) - 1, "surveys count up on the target");
+        Check(done.Count == Cartography.SurveysToChart(content, t) - 1 && done[0].SurveyedTile == t && !done[0].Charted, "each action surveys the target");
         OneAction(g, grass);
         Check(Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == 0, "the last survey charts it");
         Check(done[done.Count - 1].Charted && g.State.Stats.Get(Stat.TilesCharted) == 1, "charted: event and stat");
@@ -61,7 +61,7 @@ static partial class Tests
         g.SetAutoExplore(true);
         Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start again: " + why);
         int next = g.SurveyTarget(grass);
-        for (int i = 0; i < Cartography.SurveysPerTile; i++) OneAction(g, grass);
+        for (int i = 0; i < Cartography.SurveysToChart(content, t); i++) OneAction(g, grass);
         Check(Cartography.Charted(g.State, next) && g.CurrentAction != null && g.SurveyTarget(grass) != next, "auto explore goes on");
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).MapAutoExplore, "auto explore saved");
         // Charting opens the land around it.
@@ -160,10 +160,10 @@ static partial class Tests
         string why;
         Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start: " + why);
         long coins = s.Bank.Count(ItemIds.Coins);
-        for (int i = 0; i < Cartography.PoiSurveys - 1; i++) OneAction(g, grass);
-        Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
+        for (int i = 0; i < Cartography.PoiSurveys(content, barn) - 1; i++) OneAction(g, grass);
+        Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys(content, barn) - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
-        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys - 1, "progress saved");
+        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys(content, barn) - 1, "progress saved");
         double xp = s.Skill(Cartography.SkillId).Xp;
         OneAction(g, grass);
         var last = done[done.Count - 1];
@@ -191,6 +191,17 @@ static partial class Tests
     /// Sailing and Combat use up for an extra roll.</summary>
     static void CartographyLinks()
     {
+        // Higher land takes more surveys per tile, so the map (and what it opens) keeps pace with the level curve.
+        int prev = 0;
+        foreach (var n in content.Skill(Cartography.SkillId).Nodes)
+            if (n.Survey != null)
+            {
+                Check(n.Survey.Surveys == Cartography.SurveysAt(n.LevelRequired) && n.Survey.Surveys > prev, n.Id + ": " + n.Survey.Surveys + " surveys a tile, more than lower land");
+                prev = n.Survey.Surveys;
+            }
+        Check(Cartography.SurveysAt(1) == 20 && Cartography.SurveysToChart(content, WorldMap.TilesOf('F')[0]) == 34
+            && Cartography.PoiSurveys(content, content.PoiList[content.PoiList.Count - 1]) == Cartography.SurveysAt(85), "20 on Grassland, 34 in the Kingswood; a site takes its land's count");
+
         // Charted land: the Royal Oak waits for 12 Kingswood tiles.
         var g = NewGame();
         var oak = content.Node("woodcutting", "tree_royal_oak");

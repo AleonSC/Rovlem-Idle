@@ -354,10 +354,10 @@ namespace Lemrov
             {
                 var n = s.AddNode(new NodeDef { Id = t.Id, Name = t.N, LevelRequired = t.Lvl, ActionSeconds = t.Sec, Xp = t.Xp });
                 n.Outputs.Add(Coins(t.Lo, t.Hi));
-                n.Survey = new SurveyDef { Terrain = t.T };
+                n.Survey = new SurveyDef { Terrain = t.T, Surveys = Cartography.SurveysAt(t.Lvl) };
             }
             // The tower isle is out at sea: only a ship gets you there.
-            s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', NeedsSkill = "sailing", NeedsRank = Ranks.Master, NeedsWhat = "a ship" };
+            s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', Surveys = Cartography.SurveysAt(85), NeedsSkill = "sailing", NeedsRank = Ranks.Master, NeedsWhat = "a ship" };
             // Points of interest: a site on one tile, found by charting it, explored once by that terrain's node.
             // Bonus XP is ten of that node's surveys.
             foreach (var p in new[] {

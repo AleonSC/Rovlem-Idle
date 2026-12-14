@@ -4,13 +4,16 @@ namespace Lemrov
 {
     /// <summary>
     /// Cartography survey node (<see cref="NodeDef.Survey"/>): it works the map tiles of one terrain. Each action
-    /// surveys the node's target tile; <see cref="Cartography.SurveysPerTile"/> surveys chart it. With nothing left in
+    /// surveys the node's target tile; <see cref="Surveys"/> surveys chart it. With nothing left in
     /// reach to chart, the node still trains (patrolling charted land). Rules in <see cref="Cartography"/>.
     /// </summary>
     public sealed class SurveyDef
     {
         /// <summary>The terrain code on <see cref="WorldMap"/> this node charts.</summary>
         public char Terrain;
+        /// <summary>Surveys to chart one tile of this terrain (and to explore a point of interest on it): more for
+        /// higher land (<see cref="Cartography.SurveysAt"/>), so charting keeps pace with the level curve.</summary>
+        public int Surveys = Cartography.BaseSurveys;
         /// <summary>Land you can't walk to (an island at sea): reached only with this skill at <see cref="NeedsRank"/>. Null for none.</summary>
         public string NeedsSkill;
         public int NeedsRank;
@@ -130,7 +133,7 @@ namespace Lemrov
     }
 
     /// <summary>
-    /// Cartography's rules. A tile is charted once it has had <see cref="SurveysPerTile"/> surveys. A survey node can
+    /// Cartography's rules. A tile is charted once it has had its terrain's <see cref="SurveyDef.Surveys"/> surveys. A survey node can
     /// only survey a tile of its terrain that is in reach: next to a charted tile (town counts), or, for land you
     /// can't walk to, any tile once you can get there (<see cref="SurveyDef.NeedsSkill"/>). Each node keeps a target:
     /// the player's pick, or else the nearest tile in reach. A node with no tile in reach and nothing charted is locked.
@@ -140,7 +143,18 @@ namespace Lemrov
     public static class Cartography
     {
         public const string SkillId = "cartography";
-        public const int SurveysPerTile = 20;
+        /// <summary>Surveys per tile at level 1 (Grassland); each level of the terrain adds 6% (<see cref="SurveysAt"/>).</summary>
+        public const int BaseSurveys = 20;
+        public const double SurveyGrowth = 1.06;
+        /// <summary>Surveys to chart a tile of a terrain whose node needs this level: 20 at 1, ~80 at 25, ~190 at 40,
+        /// ~610 at 60, ~2600 at 85. XP per survey is unchanged; only the map (and the land it opens) takes longer.</summary>
+        public static int SurveysAt(int level) { return (int)System.Math.Round(BaseSurveys * System.Math.Pow(SurveyGrowth, level - 1)); }
+        /// <summary>Surveys to chart this tile (or explore the point of interest on it): its terrain node's count.</summary>
+        public static int SurveysToChart(GameContent c, int tile)
+        {
+            var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
+            return node != null ? node.Survey.Surveys : BaseSurveys;
+        }
         /// <summary>No tile (a node with nothing left in reach to chart).</summary>
         public const int NoTile = -1;
 
@@ -247,8 +261,8 @@ namespace Lemrov
 
         // ---------------- Points of interest (PoiDef) ----------------
 
-        /// <summary>Surveys to explore a point of interest.</summary>
-        public const int PoiSurveys = 20;
+        /// <summary>Surveys to explore a point of interest: as many as charting a tile of its land.</summary>
+        public static int PoiSurveys(GameContent c, PoiDef p) { return SurveysToChart(c, p.Tile); }
 
         /// <summary>Its tile is charted, so the player knows it's there.</summary>
         public static bool PoiFound(GameState s, PoiDef p) { return p != null && Charted(s, p.Tile); }
