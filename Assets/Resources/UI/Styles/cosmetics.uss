@@ -536,58 +536,120 @@
     color: var(--text); font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center;
 }
 
-/* Food and gear windows (top bar) */
+/* Food and gear windows (top bar, LoadoutWindows.cs): banner kit. Rows are dim banner cards (.loadout-row: a 50 px
+   well, a bold name with a dim gold tag, a dim line, the action); the chosen/worn one is a plain (gold) card. */
 .loadout-window { width: 560px; }
-/* Gear sets (GearWindow): a sideways row of set chips (Combat + each skill), then the 3 loadout chips. */
-.gear-set-scroll { height: 44px; flex-shrink: 0; margin: 0 0 6px 0; }
-.gear-set-scroll .chip-row { flex-wrap: nowrap; flex-shrink: 0; margin: 0; }
-.gear-set-scroll .chip { flex-shrink: 0; white-space: nowrap; margin-bottom: 0; }
-.gear-set-chip.worn { border-color: var(--gold-dark); }
-.gear-set-chip.worn .chip-label { -unity-font-style: bold; }
-.gear-set-chip.selected { border-color: var(--gold); } /* over .worn */
-.gear-preset-row { margin: 0 0 4px 0; }
-.gear-preset-chip { padding: 4px 12px; }
-.gear-set-line { margin: 0 0 6px 0; }
-.loadout-list { margin-top: 4px; }
-.loadout-row { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 8px 12px; transition-property: border-color, background-color; transition-duration: 0.15s; }
-.loadout-row:hover { border-color: var(--border-light); }
-.loadout-row.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.loadout-section { margin: 4px 0 8px 0; }
+.loadout-list { margin-top: 0; }
+.loadout-row { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 10px 12px; }
+.loadout-well { width: 50px; height: 50px; }
+.loadout-well > .item-icon { max-width: 40px; max-height: 40px; }
+.loadout-well-count {
+    position: absolute; right: 2px; bottom: 0; font-size: 11px; -unity-font-style: bold; color: var(--text);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+}
+.loadout-well.empty { border-color: var(--border); }
+.loadout-empty-mark { width: 26px; height: 26px; border-width: 1px; border-color: var(--border-light); opacity: 0.6; }
 .loadout-col { flex-grow: 1; flex-shrink: 1; margin: 0 12px; }
-.loadout-name { font-size: 15px; -unity-font-style: bold; white-space: normal; }
-.loadout-why { color: var(--danger); }
-.loadout-none { width: 64px; height: 64px; border-radius: 8px; background-color: var(--panel-2); opacity: 0.5; }
+.loadout-name-row { flex-wrap: wrap; }
+.loadout-name { font-size: 14px; -unity-font-style: bold; white-space: normal; margin-right: 8px; }
+.loadout-tag { font-size: 11px; padding: 1px 9px; letter-spacing: 1.3px; }
+.loadout-line { font-size: 11px; margin-top: 3px; white-space: normal; }
+.loadout-upgrade { margin-top: 2px; }
+.loadout-upgrade-gem { width: 6px; height: 6px; margin: 0 6px 0 2px; background-color: var(--good); }
+.loadout-upgrade-text { font-size: 11px; color: var(--good); white-space: normal; }
 .loadout-hint { margin-top: 4px; white-space: normal; }
-.loadout-head { align-items: center; margin: 4px 0 8px 0; }
-.loadout-totals { flex-grow: 1; }
+.loadout-why { color: var(--danger); }
+/* An empty slot: a plain box (no gold) with an empty well and the hint. */
+.loadout-empty { background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.loadout-empty-text { font-size: 12px; white-space: normal; }
+
+/* Gear window: set chips (square .banner-chip with the skill icon; the worn set's gold ◆ on top), LOADOUT + the
+   square segmented control, the doll in a deep well, four stat boxes beside Equip best, the picked slot's row. */
+.gear-set-scroll { height: 40px; flex-grow: 0; flex-shrink: 0; margin: 0 0 10px 0; }
+.gear-set-row { flex-direction: row; flex-wrap: nowrap; flex-shrink: 0; padding-top: 6px; }
+.gear-set-chip { height: 32px; padding: 0 12px; font-size: 13px; letter-spacing: 0; }
+.gear-set-icon { width: 20px; height: 20px; margin-right: 6px; }
+.gear-set-label { font-size: 13px; -unity-font-style: bold; }
+.gear-loadout-row { margin: 0 0 12px 0; }
+.gear-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 10px; }
+.gear-presets { flex-shrink: 0; }
+/* The picked loadout: --panel-3 with a gold edge and gold-bright text (the gear mockup's square seg). */
+.gear-preset-chip { padding: 5px 14px; font-size: 12px; letter-spacing: 1px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.gear-preset-chip.selected { background-color: var(--panel-3); border-color: var(--gold); color: var(--gold-bright); }
+.gear-set-note { margin-left: auto; flex-shrink: 1; padding-left: 10px; }
+.gear-set-note-icon { width: 8px; height: 8px; margin-right: 6px; -unity-background-image-tint-color: var(--text-dim); }
+.gear-set-line { font-size: 11px; white-space: nowrap; }
+.gear-window .loadout-doll { align-self: stretch; margin-bottom: 12px; }
+.gear-totals { align-items: stretch; margin: 0 0 14px 0; }
+.gear-stat {
+    flex-grow: 1; flex-basis: 0; margin-right: 6px; padding: 5px 2px; align-items: center; justify-content: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.gear-stat-value { font-size: 15px; -unity-font-style: bold; color: var(--gold-bright); -unity-text-align: middle-center; }
+.gear-stat-label { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-top: 2px; -unity-text-align: middle-center; }
+.gear-best { margin: 0; padding: 0 14px; border-radius: 0; flex-shrink: 0; }
+/* A set you don't wear: why its items aren't on you, a box with a gold-dark left edge. */
+.gear-set-box {
+    margin: 0 0 12px 0; padding: 8px 10px; font-size: 12px; white-space: normal;
+    background-color: var(--panel-2); border-width: 1px; border-left-width: 3px; border-color: var(--border); border-left-color: var(--gold-dark);
+}
+
+/* The doll (Widgets/GearDoll.cs; also the Combat panel's Equipment card, scoped in combat.uss under .gear-card): a deep
+   well of square 66 px slots joined by gold-dark lines. Filled: gold-dark edge; empty: --border and a faint mark;
+   picked: 2 px gold-bright edge and a halo (Art/Ui/glow_ring); the bank has better: a small green ◆ top-right. */
 .loadout-doll {
-    align-self: center; align-items: center; padding: 10px 18px; margin-bottom: 6px; border-radius: 12px;
-    background-color: var(--panel-2);
+    align-self: center; align-items: center; padding: 14px 18px; margin-bottom: 6px; border-radius: 0;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
 }
 .loadout-doll-row { justify-content: center; }
-.loadout-slot-gap { width: 72px; height: 72px; }
-.loadout-link-h { width: 18px; height: 3px; align-self: center; }
+.loadout-slot-gap { width: 66px; height: 66px; }
+.loadout-link-h { width: 14px; height: 2px; align-self: center; }
 .loadout-link-row { justify-content: center; height: 12px; }
-.loadout-link-v { width: 72px; height: 12px; align-items: center; margin: 0 9px; }
+.loadout-link-v { width: 66px; height: 12px; align-items: center; margin: 0 7px; }
 .loadout-link-v.first { margin-left: 0; }
 .loadout-link-v.last { margin-right: 0; }
-.loadout-link-line { width: 3px; height: 100%; }
-.loadout-link-h.on, .loadout-link-line.on { background-color: var(--border-light); }
+.loadout-link-line { width: 2px; height: 100%; }
+.loadout-link-h.on, .loadout-link-line.on { background-color: var(--gold-dark); }
 .loadout-slot {
-    width: 72px; height: 72px; align-items: center; justify-content: center; border-radius: 8px;
-    background-color: var(--panel); border-width: 1px; border-color: var(--border);
+    width: 66px; height: 66px; align-items: center; justify-content: center; padding-bottom: 10px; border-radius: 0;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
     transition-property: border-color, scale; transition-duration: 0.15s;
 }
-.loadout-slot:hover { border-color: var(--border-light); scale: 1.04 1.04; }
-.loadout-slot.upgrade { border-color: var(--gold); }
-.loadout-slot.selected { border-color: var(--gold-bright); background-color: var(--panel-3); }
-.loadout-slot .gear-slot-empty { width: 44px; height: 44px; }
-.loadout-slot-name { margin-top: 2px; -unity-text-align: middle-center; }
-.loadout-slot.empty .loadout-slot-name { color: var(--text-dim); }
+.loadout-slot.empty { border-color: var(--border); }
+.loadout-slot:hover { border-color: var(--gold); scale: 1.04 1.04; }
+.loadout-slot.selected { border-width: 2px; border-color: var(--gold-bright); }
+.loadout-slot > .item-icon { max-width: 40px; max-height: 40px; }
+.loadout-slot .gear-slot-empty {
+    width: 28px; height: 28px; border-radius: 0; background-color: rgba(0, 0, 0, 0); opacity: 1;
+    border-width: 1px; border-color: var(--border);
+}
+.loadout-slot-name {
+    position: absolute; left: 0; right: 0; bottom: 2px; font-size: 10px; -unity-font-style: bold;
+    color: var(--text-dim); -unity-text-align: middle-center;
+}
 /* A pocketed totem stack's size, on the slot's corner */
-.loadout-slot-count { position: absolute; top: 2px; right: 4px; font-size: 12px; -unity-font-style: bold; color: var(--text); }
-.portrait .loadout-slot, .portrait .loadout-slot-gap { width: 64px; height: 64px; }
-.portrait .loadout-link-v { width: 64px; }
-.portrait .loadout-slot .gear-slot-empty { width: 40px; height: 40px; }
+.loadout-slot-count { position: absolute; top: 2px; left: 4px; font-size: 11px; -unity-font-style: bold; color: var(--text); }
+.loadout-slot-up {
+    display: none; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; rotate: 45deg;
+    background-color: var(--good); border-width: 1px; border-color: var(--bg-deep);
+}
+.loadout-slot.upgrade > .loadout-slot-up { display: flex; }
+.loadout-slot-glow {
+    display: none; position: absolute; left: -12px; top: -12px; right: -12px; bottom: -12px;
+    background-image: resource("Art/Ui/glow_ring");
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: var(--gold-bright); opacity: 0.45;
+}
+.loadout-slot.selected > .loadout-slot-glow { display: flex; }
+
+/* Portrait: the totals wrap (Equip best on its own line), the set note under the loadout control. */
+.portrait .gear-loadout-row { flex-wrap: wrap; }
+.portrait .gear-set-note { margin: 6px 0 0 0; padding-left: 0; width: 100%; }
+.portrait .gear-totals { flex-wrap: wrap; }
+.portrait .gear-stat { margin-bottom: 6px; }
+.portrait .gear-best { width: 100%; height: 38px; }
+.portrait .gear-set-chip { height: 34px; }
 
 /* Daily tasks (DailyWindow): a banner card. Streak line (◆ per day, gold when done), task cards (dim banner cards:
    well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box, a
