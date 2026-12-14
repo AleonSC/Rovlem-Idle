@@ -482,6 +482,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   converges on one look. The profile screen and the "Welcome back" report are the reference. Parts, all in
   `Kit/Banner.cs` (look in `Styles/banner.uss`; screens add sizes and placement only, never their own copy):
   - `Banner.Card`: square corners, 1 px gold edge, an inner line 4 px in. Main cards, popups, modals.
+    `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one
+    (framed icon, h1, dim subtitle, square close box top-right, then a `Banner.Rule`).
+  - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
+    in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
   - `Banner.Portrait`: a square gold frame around a sprite with a `Banner.Tag` centred on its top edge (the level).
     A card's hero portrait juts above the card's top edge (negative top margin).
   - `Banner.Plank`: a name on the wooden plank (`Art/Ui/plank_wood`, 9-sliced; `small` for list rows).

@@ -90,3 +90,22 @@
     background-color: var(--gold-bright); border-width: 1px; border-color: var(--bg-deep); display: none;
 }
 .picked > .banner-diamond, .equipped > .banner-diamond { display: flex; }
+
+/* Dim card (.banner-card.dim): the same card with a gold-dark edge, for cards inside a card and hover cards. */
+.banner-card.dim { border-color: var(--gold-dark); }
+/* Dim tag (.gold-tag.dim): gold-dark edge, gold text, for facts beside a name (price, bank count, reward). */
+.gold-tag.dim { border-color: var(--gold-dark); color: var(--gold); }
+.gold-tag.dim .gold-tag-text { color: var(--gold); }
+
+/* Framed icon (Banner.Frame): square, 2 px gold, deep background. Screens set the size. */
+.banner-frame {
+    width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold); border-radius: 0;
+}
+.banner-frame-sprite { width: 32px; height: 32px; }
+/* Well (Banner.Well): square, 1 px gold-dark, deep background. */
+.banner-well {
+    width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); border-radius: 0;
+}
+.banner-well-sprite { width: 32px; height: 32px; }

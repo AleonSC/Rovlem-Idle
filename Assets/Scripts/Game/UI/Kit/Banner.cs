@@ -140,5 +140,27 @@ namespace Lemrov.Unity.UI
             d.pickingMode = PickingMode.Ignore;
             return d;
         }
+
+        /// <summary>A framed icon: <paramref name="sprite"/> in a square, 2 px gold frame on the deep background (a window's
+        /// or panel's head icon, a plaque's icon). Size it in the screen's USS.</summary>
+        public static VisualElement Frame(VisualElement sprite, params string[] classes)
+        {
+            var f = Ui.Div(classes);
+            f.AddToClassList("banner-frame");
+            sprite.AddToClassList("banner-frame-sprite");
+            f.Add(sprite);
+            return f;
+        }
+
+        /// <summary>A well: <paramref name="sprite"/> in a square box with a thin gold-dark edge on the deep background
+        /// (a row's or card's icon). Size it in the screen's USS.</summary>
+        public static VisualElement Well(VisualElement sprite, params string[] classes)
+        {
+            var w = Ui.Div(classes);
+            w.AddToClassList("banner-well");
+            sprite.AddToClassList("banner-well-sprite");
+            w.Add(sprite);
+            return w;
+        }
     }
 }

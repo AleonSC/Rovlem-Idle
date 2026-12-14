@@ -50,13 +50,14 @@ namespace Lemrov.Unity.UI
             var host = from;
             while (host.parent != null && !host.ClassListContains("app")) host = host.parent;
             var layer = Ui.Div("modal-layer", "popup-layer");
-            var dialog = Ui.Div("card", "modal", "popup");
+            var dialog = Banner.Card("card", "modal", "popup"); // the banner card, as a Window
             foreach (var c in classes) dialog.AddToClassList(c);
-            // Same head as a Window: the h1 title, then the pixel close button top-right.
+            // Same head as a Window: the h1 title, then the pixel close box top-right, then a ◆ rule.
             var head = Ui.Div("row", "window-head", "popup-head");
             head.Add(Ui.Text(title, "h1", "popup-title"));
             head.Add(Ui.CloseBtn(() => Dismiss(layer), "Close", "window-close"));
             dialog.Add(head);
+            dialog.Add(Banner.Rule("window-rule"));
             // Scrolls once the dialog hits its max-height (short phone screens), so the head stays on screen.
             var scroll = new Carousel("modal-scroll") { FitContent = true };
             scroll.Add(body);

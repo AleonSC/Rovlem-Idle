@@ -186,37 +186,46 @@
 /* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
 
 .ach-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.ach-plaque {
-    position: absolute; left: 50%; bottom: 24px; width: 540px; height: 110px; margin-left: -270px;
-    flex-direction: row; align-items: center; padding: 0 22px; overflow: hidden;
-    background-color: var(--panel-2); border-width: 2px; border-color: var(--gold-dark); border-radius: 12px;
+/* The plaque moves (translate) and holds a gold glow (glow_ring, 24 px out) behind the banner card. */
+.ach-plaque { position: absolute; left: 50%; bottom: 28px; width: 540px; height: 108px; margin-left: -270px; }
+.ach-glow {
+    position: absolute; left: -24px; top: -24px; right: -24px; bottom: -24px; opacity: 0.45;
+    background-image: resource("Art/Ui/glow_ring"); -unity-background-image-tint-color: var(--gold);
+    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
+.ach-card { flex-grow: 1; flex-direction: row; align-items: center; padding: 0 18px; overflow: hidden; }
 .ach-shine { position: absolute; top: -20px; bottom: -20px; left: 0; width: 70px; background-color: var(--shine); rotate: 20deg; }
-.ach-icon {
-    width: 68px; height: 68px; margin-right: 18px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-radius: 10px; border-bottom-width: 3px; border-color: var(--gold);
-}
+.ach-icon { width: 64px; height: 64px; margin-right: 16px; }
 .ach-icon-sprite { width: 48px; height: 48px; }
 .ach-col { flex-grow: 1; flex-shrink: 1; }
 .ach-label { font-size: 11px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold); margin: 0; padding: 0; }
-.ach-name { font-size: 22px; -unity-font-style: bold; color: var(--text); margin: 1px 0; padding: 0; }
-.ach-desc { font-size: 13px; color: var(--text-dim); margin: 0; padding: 0; }
-.ach-reward { flex-direction: row; align-items: center; margin-top: 3px; opacity: 0; }
-.ach-coin { margin-right: 6px; }
-.ach-reward-text { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin: 0; padding: 0; }
-.ach-stamp-box { width: 132px; height: 64px; flex-shrink: 0; align-items: center; justify-content: center; }
+.ach-name { font-size: 20px; -unity-font-style: bold; color: var(--text); margin: 1px 0 0 0; padding: 0; }
+.ach-desc { font-size: 12px; color: var(--text-dim); margin: 0; padding: 0; }
+.ach-reward-row { flex-direction: row; margin-top: 5px; }
+.ach-reward { opacity: 0; padding: 1px 9px; }
+.ach-reward .gold-tag-icon { width: 14px; height: 14px; }
+.ach-reward .gold-tag-text { font-size: 12px; letter-spacing: 1.5px; }
+/* UNLOCKED: gold, tilted -12°, a 3 px edge with a thin gold line 2 px inside it (double-edged). AchievementFx sets its
+   scale and opacity (the slam). */
+.ach-stamp-box { width: 150px; height: 64px; flex-shrink: 0; align-items: center; justify-content: center; }
 .ach-stamp {
-    width: 124px; height: 52px; rotate: -14deg; opacity: 0;
-    -unity-text-align: middle-center; font-size: 18px; -unity-font-style: bold; letter-spacing: 3px; color: var(--danger-light);
-    border-width: 3px; border-color: var(--danger); border-radius: 8px;
+    padding: 5px 10px; rotate: -12deg; opacity: 0; align-items: center; justify-content: center;
+    border-width: 3px; border-color: var(--gold-bright); border-radius: 0;
+}
+.ach-stamp-inner { position: absolute; left: 2px; top: 2px; right: 2px; bottom: 2px; border-width: 1px; border-color: var(--gold); }
+.ach-stamp-text {
+    margin: 0; padding: 0; -unity-text-align: middle-center; font-size: 18px; -unity-font-style: bold;
+    letter-spacing: 3px; color: var(--gold-bright);
 }
 .ach-flyer {
     position: absolute; left: 0; top: 0; width: 68px; height: 68px; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-radius: 34px; border-width: 3px; border-color: var(--gold);
+    background-color: var(--bg-deep); border-radius: 0; border-width: 2px; border-color: var(--gold);
 }
-.portrait .ach-plaque { width: auto; left: 12px; right: 12px; margin-left: 0; bottom: 96px; height: 100px; padding: 0 14px; }
-.portrait .ach-stamp-box { width: 96px; }
-.portrait .ach-stamp { width: 92px; font-size: 14px; letter-spacing: 1px; }
+.portrait .ach-plaque { width: auto; left: 12px; right: 12px; margin-left: 0; bottom: 96px; height: 100px; }
+.portrait .ach-card { padding: 0 12px; }
+.portrait .ach-stamp-box { width: 100px; }
+.portrait .ach-stamp { padding: 3px 6px; }
+.portrait .ach-stamp-text { font-size: 13px; letter-spacing: 1px; }
 .nav-item.nav-achieved { background-color: var(--panel-active); border-left-color: var(--gold-bright); }
 
 /* ---------------- New node unlocked (GameScreen.OnLevelUp, NodeCard.Refresh) ---------------- */
