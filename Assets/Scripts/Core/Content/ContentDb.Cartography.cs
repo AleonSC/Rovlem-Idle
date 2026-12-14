@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+
+namespace Lemrov
+{
+    public static partial class ContentDb
+    {
+        /// <summary>
+        /// What ties Cartography to the other skills, after every skill exists (ContentDb.CreateDefault).
+        /// In: Inscription writes parchment from bark; Cartography's Map table draws it with glyphs into maps.
+        /// Out: treasure maps (opened from the bank), sea charts (Sailing's voyages use one for a second cargo roll,
+        /// NodeDef.Supply) and scouting reports (a kill uses one for a second drop roll, CombatAction). Charted land
+        /// opens a richer node in another skill (NodeDef.RequiresCharted).
+        /// </summary>
+        static void CartographyLinks(GameContent c)
+        {
+            // ---- Parchment: Inscription, from any bark (Inscription Bark makes twice as much) ----
+            Item(c, "parchment", "Parchment", ItemCategory.Resource, 3);
+            var parchment = Recipe(c.Skill("inscription"), "inscribe_parchment", "Parchment", 10, 2.5, 9, "parchment", new ItemStack(Barks[0].ItemId, 1));
+            parchment.Outputs[0] = new Drop("parchment", 2, 2);
+            parchment.Materials.AddRange(Barks);
+            parchment.Group = "Parchment";
+
+            // ---- Map table: Cartography draws maps from parchment and glyph ink ----
+            var carto = c.Skill(Cartography.SkillId);
+            Item(c, "treasure_map", "Treasure Map", ItemCategory.Misc, 15).Contents = new List<Drop> {
+                Coins(10, 40), new Drop("ore_gold", 1, 2, 0.10), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
+                new Drop("emerald", 1, 1, 0.01), new Drop("ruby", 1, 1, 0.004), new Drop("diamond", 1, 1, 0.001),
+                new Drop("bird_nest", 1, 1, 0.04), new Drop("apple_sapling", 1, 1, 0.01) };
+            Item(c, ItemIds.ScoutingReport, "Scouting Report", ItemCategory.Misc, 7);
+            Item(c, "sea_chart", "Sea Chart", ItemCategory.Misc, 19);
+            Recipe(carto, "draw_treasure_map", "Treasure Map", 25, 10.0, 30, "treasure_map",
+                new ItemStack("parchment", 2), new ItemStack("glyph_earth", 1)).Group = "Map table";
+            var report = Recipe(carto, "draw_scouting_report", "Scouting Report", 30, 6.0, 26, ItemIds.ScoutingReport,
+                new ItemStack("parchment", 1), new ItemStack("glyph_air", 2));
+            report.Outputs[0] = new Drop(ItemIds.ScoutingReport, 2, 2);
+            report.Group = "Map table";
+            Recipe(carto, "draw_sea_chart", "Sea Chart", 40, 7.0, 34, "sea_chart",
+                new ItemStack("parchment", 2), new ItemStack("glyph_water", 2)).Group = "Map table";
+            // Your own boat's voyages (Skipper and Captain) carry a sea chart when you have one; a shiphand's don't.
+            foreach (var n in c.Skill("sailing").Nodes)
+                if (n.Rank > 0) n.Supply = "sea_chart";
+
+            // ---- Charted land: chart enough of a terrain and a richer node opens in another skill ----
+            var mining = c.Skill("mining");
+            var wc = c.Skill("woodcutting");
+            var seam = Charted(Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 12, "ore_copper"), 'C', 5, "Charted Land");
+            seam.Outputs[0] = new Drop("ore_copper", 2, 2);
+            seam.Outputs.Add(new Drop("ore_tin", 2, 2));
+            var royal = Charted(Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 'F', 12, "Charted Land");
+            royal.Outputs[0] = new Drop("log_oak", 2, 3);
+            royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
+            var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 4.8, 27, "mint"), 'M', 10, "Charted Land");
+            herbs.Outputs[0] = new Drop("mint", 1, 1);
+            herbs.Outputs.Add(new Drop("sage", 1, 1, 0.20));
+            herbs.Outputs.Add(new Drop("mint_seed", 1, 1, 0.05));
+            var deeps = Charted(Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.4, 38, "raw_pike"), 'L', 6, "Lake");
+            deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
+            var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 50, "log_yew"), 'P', 10, "Charted Land");
+            yew.Outputs[0] = new Drop("log_yew", 1, 2);
+            yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.015));
+            yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));
+            yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
+            var star = Charted(Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 'X', 2, "Charted Land");
+            star.Outputs[0] = new Drop("ore_starsteel", 1, 2);
+            star.Outputs.Add(new Drop("diamond", 1, 1, 0.01));
+            herbs.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.45 };
+
+            // In level order with the rest of each skill's nodes; level 40+ needs a practitioner like every other node.
+            foreach (var n in new[] { parchment, carto.Node("draw_treasure_map"), report, carto.Node("draw_sea_chart"), seam, royal, herbs, deeps, yew, star })
+            {
+                var list = c.Skill(n.SkillId).Nodes;
+                list.Remove(n);
+                int at = list.FindIndex(o => o.LevelRequired > n.LevelRequired);
+                list.Insert(at < 0 ? list.Count : at, n);
+                if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
+            }
+        }
+
+        static NodeDef Charted(NodeDef n, char terrain, int tiles, string group)
+        {
+            n.RequiresCharted = terrain;
+            n.RequiresChartedTiles = tiles;
+            n.Group = group;
+            return n;
+        }
+    }
+}

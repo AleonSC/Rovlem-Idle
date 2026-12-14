@@ -18,6 +18,7 @@ from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse,
 from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
 from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
+from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
 from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
@@ -200,6 +201,19 @@ SUBJECTS = {
     "raw_pike": ("Items", fish("#5a7a3a", "#d8e0a8", "#8a6a2a", spots="#c8d890")),
     "pike": ("Items", fish("#5a7a3a", "#d8e0a8", "#8a6a2a", cooked=True, spots="#c8d890")),
     "spot_pike": ("Nodes", fish_spot("#3a6a4a", "#5a7a3a")),
+    # Cartography's links (ContentDb.CartographyLinks): the Map table's parchment and maps, and the charted-land nodes
+    "parchment": ("Items", parchment()),
+    "inscribe_parchment": ("Nodes", parchment()),
+    "treasure_map": ("Items", treasure_map()),
+    "scouting_report": ("Items", scouting_report()),
+    "sea_chart": ("Items", sea_chart()),
+    "draw_treasure_map": ("Nodes", treasure_map()),
+    "draw_scouting_report": ("Nodes", scouting_report()),
+    "draw_sea_chart": ("Nodes", sea_chart()),
+    "spot_mirror_deeps": ("Nodes", fish_spot("#24506a", "#5a7a3a")),
+    "tree_royal_oak": ("Nodes", tree("#3f7a2a", trunk="#5a3a20", shape="oak", sparkle="#f0d060")),
+    "tree_old_growth_yew": ("Nodes", tree("#1f4a2e", trunk="#4a2e20", shape="pine", marks="#2e1c12")),
+    "marsh_herb_beds": ("Nodes", bush("#b08ad8", leaf="#3f6a4a")),
     "raw_sea_bass": ("Items", fish("#6a7a8a", "#e0e6ea", "#3a4a5a", stripes="#4a5866")),
     "sea_bass": ("Items", fish("#6a7a8a", "#e0e6ea", "#3a4a5a", cooked=True, stripes="#4a5866")),
     "spot_sea_bass": ("Nodes", fish_spot("#2f5f86", "#6a7a8a")),

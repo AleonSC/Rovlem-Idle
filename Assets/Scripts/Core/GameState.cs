@@ -130,6 +130,8 @@ namespace Lemrov
         public string FoodItemId;
         /// <summary>Spell the Magic style casts (<see cref="Spells"/>); null for none.</summary>
         public string SpellId;
+        /// <summary>The player switched scouting reports off: kills keep them in the bank (Combat panel toggle).</summary>
+        public bool ScoutingReportsOff;
         /// <summary>Stance picked per combat style (Stances.cs): style skill id → stance id. Missing = plain attacks.</summary>
         public readonly Dictionary<string, string> Stances = new Dictionary<string, string>();
         /// <summary>Current HP; negative = full.</summary>

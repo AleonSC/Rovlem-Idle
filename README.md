@@ -232,7 +232,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   (`NodeDef.Survey`): Grassland (1), Farmland (5), Kingswood (10), River Valley (15), Copper Hills (20), Hollow Marsh (25),
   Troll Hills (30), Old-Growth Pines (35), Mirror Lake (40), Sunken Coast (45), Lake Isle (50), Starfall Crater (60),
   Whitepeaks (70), Tower Isle (85). Each action surveys the node's target tile (the player's pick, `Game.SetSurveyTarget`,
-  else the nearest in reach); 20 surveys (`Cartography.SurveysPerTile`) chart it (`State.MapCharted`, saved as "map") and
+  else the nearest in reach); its terrain's surveys (`SurveyDef.Surveys` = `Cartography.SurveysAt(level)`: 20 × 1.06^(level−1),
+  so 20 on Grassland, 34 in the Kingswood, ~190 on Mirror Lake, ~1100 on Whitepeaks, ~2600 on the Tower Isle) chart it (`State.MapCharted`, saved as "map") and
   open the tiles around it. Charting a tile stops the survey unless auto explore is on (`State.MapAutoExplore`,
   `Game.SetAutoExplore`): then the node goes on to its next tile.
   Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
@@ -241,11 +242,22 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; tools: spyglasses; Explorer's
   Gloves (25% chance a survey counts twice).
   **Points of interest** (`PoiDef`, `GameContent.PoiList`, 14 in `CartographySkill`): a site on one tile, found when
-  the tile is charted. At its level, that terrain's node explores it (20 surveys, `State.PoiProgress`) for a one-time
-  reward and bonus XP (10 of the node's surveys); then it's in `State.PoisExplored`. The player picks it on the map
+  the tile is charted. At its level, that terrain's node explores it (`State.PoiProgress`) for a one-time
+  reward and bonus XP (10 of the node's surveys); exploring takes as many surveys as charting a tile of its land; then it's in `State.PoisExplored`. The player picks it on the map
   (`SetSurveyTarget`); a node with nothing left to chart explores open sites before patrolling. Map UI: `MapScene`
   (`Game/UI/Scenes`): a click picks a tile (and aims its node there), a second click surveys it; under the map only the
   picked tile's node card shows (`SkillPanel`); an Auto explore button toggles the setting. Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  **Links to other skills** (`ContentDb.CartographyLinks`):
+  - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
+    tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
+    Hills), Royal Oak (Woodcutting 25; 12 Kingswood), Marsh Herb Beds (Foraging 30, mint and sage; 10 Hollow Marsh),
+    Mirror Lake Deeps (Fishing 48; 6 Mirror Lake), Old-Growth Yew (Woodcutting 65; 10 Old-Growth Pines), Starfall Seam
+    (Mining 75; 2 Starfall Crater). The card's lock says how many are charted.
+  - **Map table** (Cartography's recipes, the one gathering skill with inputs): Inscription writes Parchment from any
+    bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
+    (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
+    each when you have one, for a second cargo roll (`NodeDef.Supply`). A kill uses a scouting report for a second drop
+    roll unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm

@@ -168,6 +168,12 @@ namespace Lemrov
                 // Thieving: stealth above the mark's perception makes its stealth item likelier.
                 if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
                 Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
+                // A supply (Sailing's sea charts): one per action while the bank holds any, for one more roll.
+                if (Node.Supply != null && Game.State.Bank.TryRemove(Node.Supply, 1))
+                {
+                    Game.RollDrops(outputs, Game.Yield(Node), info.Gained);
+                    Game.State.Stats.Add(Stat.SuppliesUsed, 1);
+                }
                 GlovePerks(gloves, info);
             }
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map

@@ -32,7 +32,7 @@ namespace Lemrov
             int step = twice > 0 && Rng.NextDouble() < twice ? 2 : 1; // the Pathfinder gloves
             if (Cartography.Charted(State, tile)) { Explore(node, Content.PoiAt(tile), step, info); return; }
             int done = Cartography.Surveys(State, tile) + step;
-            if (done < Cartography.SurveysPerTile) { State.MapSurveys[tile] = done; return; }
+            if (done < Cartography.SurveysToChart(Content, tile)) { State.MapSurveys[tile] = done; return; }
             State.MapSurveys.Remove(tile);
             State.MapCharted.Add(tile);
             State.SurveyTargets.Remove(node.Id); // the next survey picks the nearest again
@@ -50,7 +50,7 @@ namespace Lemrov
             if (poi == null) return;
             info.Poi = poi;
             int done = Cartography.PoiProgress(State, poi) + step;
-            if (done < Cartography.PoiSurveys) { State.PoiProgress[poi.Id] = done; return; }
+            if (done < Cartography.PoiSurveys(Content, poi)) { State.PoiProgress[poi.Id] = done; return; }
             State.PoiProgress.Remove(poi.Id);
             State.PoisExplored.Add(poi.Id);
             State.SurveyTargets.Remove(node.Id);
@@ -63,6 +63,8 @@ namespace Lemrov
 
         /// <summary>Cartography: go on to the next tile after charting one (else the survey stops there).</summary>
         public void SetAutoExplore(bool on) { State.MapAutoExplore = on; }
+        /// <summary>Kills use scouting reports (on, the default) or keep them in the bank.</summary>
+        public void SetScoutingReports(bool on) { State.ScoutingReportsOff = !on; }
 
         /// <summary>Dev tool: chart the whole map.</summary>
         public void DevChartMap()

@@ -475,7 +475,14 @@ namespace Lemrov
                 bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
                 if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
                 LastLoot.Clear();
-                Game.RollDrops(Monster.Drops, doubled ? 2 : 1, LastLoot);
+                int rolls = doubled ? 2 : 1;
+                // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one.
+                if (!st.ScoutingReportsOff && st.Bank.TryRemove(ItemIds.ScoutingReport, 1))
+                {
+                    rolls++;
+                    st.Stats.Add(Stat.ReportsUsed, 1);
+                }
+                Game.RollDrops(Monster.Drops, rolls, LastLoot);
                 st.Stats.Add(Stat.Kills(Monster.Id), 1);
                 Game.SpendTotem(TotemKind.Combat);
                 Kills++;

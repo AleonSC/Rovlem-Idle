@@ -523,6 +523,7 @@ item outfit_sailing
 item outfit_smithing
 item outfit_thieving
 item outfit_woodcutting
+item parchment
 item pear
 item pear_sapling
 item perch
@@ -560,8 +561,10 @@ item sage_tea
 item salmon
 item sapphire
 item sapphire_ring
+item scouting_report
 item scribes_desk
 item sea_bass
+item sea_chart
 item shadow_key
 item ship
 item shrimp
@@ -650,6 +653,7 @@ item totem_yew_2
 item totem_yew_3
 item totem_yew_4
 item totem_yew_5
+item treasure_map
 item troll_club
 item trollhide_body
 item trollhide_chaps
@@ -924,6 +928,9 @@ node craft_wyvernhide_coif
 node crew_ferry
 node crew_fishing_boat
 node crew_merchant_ship
+node draw_scouting_report
+node draw_sea_chart
+node draw_treasure_map
 node emberpepper_patch
 node flax_field
 node flax_patch
@@ -956,6 +963,7 @@ node inscribe_earth
 node inscribe_fire
 node inscribe_magma
 node inscribe_mud
+node inscribe_parchment
 node inscribe_smoke
 node inscribe_soul
 node inscribe_staff_astral
@@ -971,6 +979,7 @@ node inscribe_storm
 node inscribe_void
 node inscribe_water
 node lavender_planter
+node marsh_herb_beds
 node mend_fences
 node mint_planter
 node moonleaf_planter
@@ -1009,6 +1018,7 @@ node rock_amethyst
 node rock_aurorite
 node rock_coal
 node rock_copper
+node rock_copper_seam
 node rock_deep_coal
 node rock_diamond
 node rock_duskite
@@ -1021,6 +1031,7 @@ node rock_rift_vein
 node rock_ruby
 node rock_sapphire
 node rock_silver
+node rock_starfall_seam
 node rock_starsteel
 node rock_starsteel_vein
 node rock_tin
@@ -1092,6 +1103,7 @@ node spot_ferry_landing
 node spot_glimmerfin
 node spot_leviathan_pool
 node spot_mackerel
+node spot_mirror_deeps
 node spot_moonray
 node spot_perch
 node spot_pike
@@ -1127,6 +1139,8 @@ node tree_ironwood
 node tree_maple
 node tree_normal
 node tree_oak
+node tree_old_growth_yew
+node tree_royal_oak
 node tree_silverbark
 node tree_willow
 node tree_yew

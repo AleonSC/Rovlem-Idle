@@ -126,6 +126,10 @@ namespace Lemrov
         public const string Counters = "combat.counters";
         public const string HpLeeched = "combat.hpLeeched";
         public const string DoubleLoot = "combat.doubleLoot";
+        /// <summary>Scouting reports used up on kills (one more drop roll each).</summary>
+        public const string ReportsUsed = "combat.reportsUsed";
+        /// <summary>Supplies used up by skill actions (NodeDef.Supply: Sailing's sea charts).</summary>
+        public const string SuppliesUsed = "skills.suppliesUsed";
         public const string TalentRanks = "combat.talentRanks";
 
         // Quests

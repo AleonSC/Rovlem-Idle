@@ -36,9 +36,11 @@ TREES = {
     "tree_normal": ("#5f9a43", "#dcb47c"),
     "tree_birch": ("#8fc45a", "#ece6da"),
     "tree_oak": ("#4a7d34", "#c99a5c"),
+    "tree_royal_oak": ("#3f7a2a", "#d8a860"),
     "tree_willow": ("#9aab4a", "#d6cc8a"),
     "tree_maple": ("#d0692e", "#e0b070"),
     "tree_yew": ("#2f5a3a", "#c88a5a"),
+    "tree_old_growth_yew": ("#1f4a2e", "#b07a4a"),
     "tree_silverbark": ("#a8c8e0", "#c8d0dc"),
     "tree_ironwood": ("#5f7f8a", "#a8aeb8"),
     "tree_elderwood": ("#9a72c4", "#c8a8e0"),
@@ -180,7 +182,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 
 # Rocks: (ore colour for chips and glints)
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
-         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_geode": "#4f7fd8",
+         "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_geode": "#4f7fd8",
          "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
          **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
 
@@ -303,6 +305,7 @@ SPOTS = {
     "spot_mackerel": ("#2a4a6a", "school", None),
     "spot_salmon": ("#6a7078", "bubbles", "#e8f4fa"),
     "spot_pike": ("#3a4a2a", "bubbles", "#d8f0c8"),
+    "spot_mirror_deeps": ("#24384a", "big", None),
     "spot_sea_bass": ("#4a5866", "foam", "#eaf4fa"),
     "spot_catfish": ("#3a3026", "big", None),
     "spot_glimmerfin": ("#4fb0c8", "glints", "#fff6c0"),
@@ -592,7 +595,8 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
           "mushroom_ring": ("#4f7a3a", "#9a5a32"), "flax_field": ("#7aa04a", "#7f9fe8"), "cotton_bush": ("#5f7a3a", "#f4f0e8"),
           "sunfruit_bush": ("#3f7a3a", "#f0a030"), "cliffside_nests": ("#8a6237", "#efe8da"),
           "glowcap_hollow": ("#2f4a3a", "#7fe3e0"), "silverbark_thicket": ("#a8c8e0", "#c8d0dc"),
-          "starbloom_glade": ("#4f8a4a", "#e8e4ff"), "henhouse": ("#8a5a32", "#efe8da")}
+          "starbloom_glade": ("#4f8a4a", "#e8e4ff"), "henhouse": ("#8a5a32", "#efe8da"),
+          "marsh_herb_beds": ("#3f6a4a", "#a080d0")}
 
 
 def plant_clips(plant_id):
@@ -828,7 +832,7 @@ def target_clips(skill, node_id):
         return bench_clips(node_id[len("fletch_"):])
     if skill == "inscription":
         made = node_id[len("inscribe_"):]
-        return desk_clips(made if made.startswith("staff_") else "glyph_" + made)
+        return desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)
     if skill == "thieving":
         return npc_clips(node_id)
     if skill == "foraging":
@@ -836,13 +840,16 @@ def target_clips(skill, node_id):
     if skill == "farming":
         return chore_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
     if skill == "cartography":
-        return survey_clips(node_id)
+        return desk_clips(node_id[len("draw_"):]) if node_id in MAP_TABLE else survey_clips(node_id)
     if skill == "sailing":
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
         return crew_clips(node_id) if node_id in CREW_RIGS else boat_clips(node_id)
     raise KeyError(skill)
 
+
+# Cartography's Map table (ContentDb.CartographyLinks): draw_<item> shows <item> on the desk.
+MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
@@ -867,7 +874,7 @@ SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS),
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_pike", "spot_sea_bass",
-                "spot_catfish", "spot_glimmerfin",
+                "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
     "smithing": ["smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS],
@@ -875,12 +882,12 @@ SCENE_NODES = {
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread"],
     "crafting": CRAFT_NODES,
-    "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS + ["astral"]],
+    "inscription": ["inscribe_parchment"] + ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS + ["astral"]],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS + ["astral"]] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "sailing": list(VOYAGES),
-    "cartography": list(artgen.SURVEYS),
+    "cartography": list(artgen.SURVEYS) + MAP_TABLE,
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
@@ -888,7 +895,7 @@ SCENE_NODES = {
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
-              "spot_perch": "raw_perch", "spot_pike": "raw_pike", "spot_sea_bass": "raw_sea_bass", "spot_catfish": "raw_catfish", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
+              "spot_perch": "raw_perch", "spot_pike": "raw_pike", "spot_mirror_deeps": "raw_pike", "spot_sea_bass": "raw_sea_bass", "spot_catfish": "raw_catfish", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",

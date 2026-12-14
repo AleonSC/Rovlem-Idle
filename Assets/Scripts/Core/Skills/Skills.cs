@@ -204,6 +204,17 @@ namespace Lemrov
         public string QuestId { get; set; }
         /// <summary>Normal node that opens only once this quest is done (a quest reward). Null for most nodes.</summary>
         public string RequiresQuest { get; set; }
+        /// <summary>
+        /// Charted land (Cartography): the node opens once <see cref="RequiresChartedTiles"/> tiles of this terrain
+        /// (<see cref="WorldMap"/> code) are charted. '\0' for most nodes. Rule in <see cref="Cartography.CheckLock"/>.
+        /// </summary>
+        public char RequiresCharted { get; set; }
+        public int RequiresChartedTiles { get; set; }
+        /// <summary>
+        /// A supply this node uses up when the bank holds one (Sailing's sea charts): one per action, and the outputs
+        /// roll once more. Null for most nodes. The action runs without it, just without the extra roll.
+        /// </summary>
+        public string Supply { get; set; }
 
         public NodeDef()
         {

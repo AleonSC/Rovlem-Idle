@@ -14,13 +14,15 @@ static partial class Tests
         Check(WorldMap.At(town) == WorldMap.Town && WorldMap.Distance[town] == 0, "town is at distance 0");
         Check(WorldMap.Distance[WorldMap.Tile(0, 0)] == WorldMap.Unreachable, "sea is unreachable on foot");
         foreach (int z in WorldMap.TilesOf('Z')) Check(WorldMap.Distance[z] == WorldMap.Unreachable, "the tower isle is out at sea");
-        // Every terrain on the map has exactly one survey node, and every survey node has land to chart.
+        // Every terrain on the map has exactly one survey node, and every survey node has land to chart. The rest are
+        // the Map table's recipes.
         var seen = new HashSet<char>();
         for (int i = 0; i < WorldMap.Tiles; i++)
             if (WorldMap.Chartable(i) && seen.Add(WorldMap.At(i)))
                 Check(Cartography.NodeFor(content, WorldMap.At(i)) != null, "survey node for terrain " + WorldMap.At(i));
         foreach (var n in content.Skill(Cartography.SkillId).Nodes)
-            Check(n.Survey != null && WorldMap.TilesOf(n.Survey.Terrain).Count > 0, n.Id + " has land to chart");
+            if (n.Group == "Map table") Check(n.Survey == null && n.Inputs.Count > 0, n.Id + ": a Map table recipe");
+            else Check(n.Survey != null && WorldMap.TilesOf(n.Survey.Terrain).Count > 0, n.Id + " has land to chart");
 
         var g = NewGame();
         var grass = content.Node(Cartography.SkillId, "survey_grassland");
@@ -47,9 +49,9 @@ static partial class Tests
         g.ActionCompleted += i => done.Add(i);
         string why;
         Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start grassland: " + why);
-        for (int i = 0; i < Cartography.SurveysPerTile - 1; i++) OneAction(g, grass);
-        Check(!Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == Cartography.SurveysPerTile - 1, "surveys count up on the target");
-        Check(done.Count == Cartography.SurveysPerTile - 1 && done[0].SurveyedTile == t && !done[0].Charted, "each action surveys the target");
+        for (int i = 0; i < Cartography.SurveysToChart(content, t) - 1; i++) OneAction(g, grass);
+        Check(!Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == Cartography.SurveysToChart(content, t) - 1, "surveys count up on the target");
+        Check(done.Count == Cartography.SurveysToChart(content, t) - 1 && done[0].SurveyedTile == t && !done[0].Charted, "each action surveys the target");
         OneAction(g, grass);
         Check(Cartography.Charted(g.State, t) && Cartography.Surveys(g.State, t) == 0, "the last survey charts it");
         Check(done[done.Count - 1].Charted && g.State.Stats.Get(Stat.TilesCharted) == 1, "charted: event and stat");
@@ -59,7 +61,7 @@ static partial class Tests
         g.SetAutoExplore(true);
         Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start again: " + why);
         int next = g.SurveyTarget(grass);
-        for (int i = 0; i < Cartography.SurveysPerTile; i++) OneAction(g, grass);
+        for (int i = 0; i < Cartography.SurveysToChart(content, t); i++) OneAction(g, grass);
         Check(Cartography.Charted(g.State, next) && g.CurrentAction != null && g.SurveyTarget(grass) != next, "auto explore goes on");
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).MapAutoExplore, "auto explore saved");
         // Charting opens the land around it.
@@ -158,10 +160,10 @@ static partial class Tests
         string why;
         Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start: " + why);
         long coins = s.Bank.Count(ItemIds.Coins);
-        for (int i = 0; i < Cartography.PoiSurveys - 1; i++) OneAction(g, grass);
-        Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
+        for (int i = 0; i < Cartography.PoiSurveys(content, barn) - 1; i++) OneAction(g, grass);
+        Check(Cartography.PoiProgress(s, barn) == Cartography.PoiSurveys(content, barn) - 1 && done[0].Poi == barn && !done[0].PoiExplored, "surveys count on the site");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(s));
-        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys - 1, "progress saved");
+        Check(back.PoiProgress["poi_old_barn"] == Cartography.PoiSurveys(content, barn) - 1, "progress saved");
         double xp = s.Skill(Cartography.SkillId).Xp;
         OneAction(g, grass);
         var last = done[done.Count - 1];
@@ -183,5 +185,82 @@ static partial class Tests
         Check(h.SurveyTarget(grass) == tomb.Tile, "then the next");
         h.State.PoisExplored.Add(tomb.Id);
         Check(h.SurveyTarget(grass) == Cartography.NoTile, "then patrols");
+    }
+
+    /// <summary>Charted land opens nodes in other skills; the Map table turns Inscription's parchment into maps that
+    /// Sailing and Combat use up for an extra roll.</summary>
+    static void CartographyLinks()
+    {
+        // Higher land takes more surveys per tile, so the map (and what it opens) keeps pace with the level curve.
+        int prev = 0;
+        foreach (var n in content.Skill(Cartography.SkillId).Nodes)
+            if (n.Survey != null)
+            {
+                Check(n.Survey.Surveys == Cartography.SurveysAt(n.LevelRequired) && n.Survey.Surveys > prev, n.Id + ": " + n.Survey.Surveys + " surveys a tile, more than lower land");
+                prev = n.Survey.Surveys;
+            }
+        Check(Cartography.SurveysAt(1) == 20 && Cartography.SurveysToChart(content, WorldMap.TilesOf('F')[0]) == 34
+            && Cartography.PoiSurveys(content, content.PoiList[content.PoiList.Count - 1]) == Cartography.SurveysAt(85), "20 on Grassland, 34 in the Kingswood; a site takes its land's count");
+
+        // Charted land: the Royal Oak waits for 12 Kingswood tiles.
+        var g = NewGame();
+        var oak = content.Node("woodcutting", "tree_royal_oak");
+        g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(oak.LevelRequired);
+        string why = Ranks.NodeLock(content, g.State, oak);
+        Check(why == "Chart 12 tiles of Kingswood first (0/12)", "locked until charted: " + why);
+        var forest = WorldMap.TilesOf('F');
+        for (int i = 0; i < 11; i++) g.State.MapCharted.Add(forest[i]);
+        Check(Ranks.NodeLock(content, g.State, oak) == "Chart 12 tiles of Kingswood first (11/12)", "counts charted tiles");
+        g.State.MapCharted.Add(forest[11]);
+        Check(Ranks.NodeLock(content, g.State, oak) == null && g.StartSkill("woodcutting", oak.Id, out why), "opens at 12: " + why);
+        g.StopAction();
+        foreach (var sk in content.SkillList)
+            foreach (var n in sk.Nodes)
+                if (n.RequiresCharted != '\0')
+                    Check(sk.Id != Cartography.SkillId && n.Group != null && content.Item(n.Outputs[0].ItemId) != null, n.Id + ": charted land opens another skill's node");
+
+        // Parchment from bark (Inscription), then maps from parchment and glyphs (Cartography's Map table).
+        g.State.Skill("inscription").Xp = XpTable.XpForLevel(10);
+        g.DevGive("bark_birch", 1);
+        Check(g.StartSkill("inscription", "inscribe_parchment", out why), "write parchment: " + why);
+        g.Tick(g.ActionSeconds(content.Node("inscription", "inscribe_parchment")) + 0.01);
+        Check(g.State.Bank.Count("parchment") >= 2, "bark makes parchment: " + g.State.Bank.Count("parchment"));
+        g.StopAction();
+        g.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(40);
+        g.DevGive("parchment", 2); g.DevGive("glyph_water", 2);
+        var draw = content.Node(Cartography.SkillId, "draw_sea_chart");
+        Check(g.StartSkill(Cartography.SkillId, draw.Id, out why), "draw a sea chart: " + why);
+        g.Tick(g.ActionSeconds(draw) + 0.01);
+        Check(g.State.Bank.Count("sea_chart") >= 1 && g.State.Skill(Cartography.SkillId).Xp > XpTable.XpForLevel(40), "drew " + g.State.Bank.Count("sea_chart"));
+        g.StopAction();
+        Check(content.Item("treasure_map").Contents != null && content.Item("treasure_map").Contents.Count > 0, "a treasure map is searched from the bank");
+
+        // Sea charts: your own boat's voyages use one per trip for a second cargo roll; without, the voyage still sails.
+        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0), n.Id + ": sea charts on your own boat's voyages");
+        var v = NewGame(2);
+        var trade = content.Node("sailing", "sail_trade_route");
+        v.State.Skill("sailing").Xp = XpTable.XpForLevel(trade.LevelRequired);
+        v.DevGive("sea_chart", 1);
+        Check(v.StartSkill("sailing", trade.Id, out why), "sail: " + why);
+        v.Tick(v.ActionSeconds(trade) + 0.01);
+        Check(v.State.Bank.Count("sea_chart") == 0 && v.State.Stats.Get(Stat.SuppliesUsed) == 1, "a voyage used the chart");
+        v.Tick(v.ActionSeconds(trade));
+        Check(!v.IsIdle && v.State.Stats.Get(Stat.NodeActions(trade.Id)) == 2 && v.State.Stats.Get(Stat.SuppliesUsed) == 1, "and sails on without one");
+
+        // Scouting reports: a kill uses one for a second drop roll, unless switched off (saved).
+        var f = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 });
+        f.DevGive(ItemIds.ScoutingReport, 2);
+        Check(f.StartCombat("straw_dummy", out why), "fight: " + why);
+        f.Tick(30);
+        double kills = f.State.Stats.Get(Stat.Kills("straw_dummy"));
+        Check(kills >= 2 && f.State.Bank.Count(ItemIds.ScoutingReport) == 0 && f.State.Stats.Get(Stat.ReportsUsed) == 2, "a report per kill until gone: " + kills);
+        f.StopAction();
+        f.DevGive(ItemIds.ScoutingReport, 3);
+        f.SetScoutingReports(false);
+        Check(f.StartCombat("straw_dummy", out why), "fight again: " + why);
+        f.Tick(30);
+        Check(f.State.Bank.Count(ItemIds.ScoutingReport) == 3, "switched off: kept");
+        var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(f.State));
+        Check(saved.ScoutingReportsOff && !SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("q", "T", T0))).ScoutingReportsOff, "the switch is saved; on by default");
     }
 }

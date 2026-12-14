@@ -476,7 +476,7 @@ namespace Lemrov.Unity.UI
                 el.EnableInClassList("poi-open", poi != null && Cartography.PoiOpen(game.Content, st, poi));
                 el.EnableInClassList("surveyed", done > 0 || t == target);
                 if (bars[t] != null)
-                    bars[t].style.width = Length.Percent(100f * done / (poi != null ? Cartography.PoiSurveys : Cartography.SurveysPerTile));
+                    bars[t].style.width = Length.Percent(100f * done / Cartography.SurveysToChart(game.Content, t));
                 string hint = Hint(t, s);
                 if (hint != hints[t]) { hints[t] = hint; HoverCard.Hint(el, hint); }
             }
@@ -519,9 +519,9 @@ namespace Lemrov.Unity.UI
             if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Changed(ref captionStamp)) return;
             string text;
             if (active != null && exploring != null)
-                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveys;
+                text = exploring.Verb + " (" + Coord(target) + ") · " + done + " / " + Cartography.PoiSurveys(game.Content, exploring);
             else if (active != null && target != Cartography.NoTile)
-                text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysPerTile;
+                text = "Surveying " + active.Name + " (" + Coord(target) + ") · " + done + " / " + Cartography.SurveysToChart(game.Content, target);
             else if (active != null)
                 text = "Patrolling the " + active.Name + ": nothing left in reach to chart";
             else
@@ -566,8 +566,8 @@ namespace Lemrov.Unity.UI
                 Art.Set(infoNodeArt, Art.Node(n));
                 Ui.SetText(infoLevel, "LV " + (poi != null ? poi.Level : n.LevelRequired));
                 Ui.SetText(infoNodeName, poi != null ? poi.Verb : n.Name);
-                Ui.SetText(infoSurveys, poi != null ? (explored ? "Explored" : "Explore " + done + " / " + Cartography.PoiSurveys)
-                    : s == TileState.Charted ? "Charted" : "Surveys " + done + " / " + Cartography.SurveysPerTile);
+                Ui.SetText(infoSurveys, poi != null ? (explored ? "Explored" : "Explore " + done + " / " + Cartography.PoiSurveys(game.Content, poi))
+                    : s == TileState.Charted ? "Charted" : "Surveys " + done + " / " + Cartography.SurveysToChart(game.Content, t));
                 Ui.SetText(infoTerrain, n.Name + ": " + Cartography.ChartedCount(st, n.Survey.Terrain) + " / "
                     + WorldMap.TilesOf(n.Survey.Terrain).Count + " tiles charted");
             }

@@ -23,6 +23,7 @@ namespace Lemrov
             GatheringSkills(c);
             ProcessingSkills(c, gearRecipes);
             Combat(c);
+            CartographyLinks(c); // after every skill: it links Cartography to Inscription, Sailing, Combat and the gathering skills
             PetsAndShop(c);
             NodeGroups(c);
 
