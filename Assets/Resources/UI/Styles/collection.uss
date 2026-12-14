@@ -18,10 +18,14 @@
 .log-tile:hover { border-color: var(--gold-dark); scale: 1.04 1.04; }
 .log-tile.found { background-color: var(--panel-3); border-color: var(--gold-dark); }
 .log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: var(--text-ghost); }
-.pet-card { width: 250px; margin: 0 14px 14px 0; padding: 0; overflow: hidden; }
-.pet-card.found { border-color: var(--gold-dark); }
-.pet-art { height: 112px; background-color: var(--well); align-items: center; justify-content: center; border-bottom-width: 3px; border-color: var(--pet); }
-.pet-card .node-body > Label { margin-top: 4px; }
+/* Pets (PetsPanel.cs): banner cards, the pet in a portrait frame with its skill in the tag, the name on a plank. */
+.pet-card { width: 236px; margin: 8px 14px 14px 0; padding: 24px 14px 14px 14px; align-items: center; }
+.pet-portrait { width: 104px; height: 104px; }
+.pet-card.dim .pet-portrait { border-color: var(--gold-dark); }
+.pet-portrait > .framed-portrait-tag-row { top: -9px; }
+.pet-plank { margin-top: 12px; max-width: 100%; }
+.pet-card.dim .pet-plank .wood-plank-text { color: var(--text-dim); }
+.pet-lines { align-self: stretch; margin-top: 12px; padding-top: 6px; border-top-width: 1px; border-color: var(--border); }
 /* Statistics ("Hall of records", StatisticsPanel.cs), in the banner kit: a banner card (crest, kicker + name plank,
    completion, played / away wells), record tiles, fold titles, the time split, dim skill cards, dim record cards. */
 .stats-body { padding-right: 14px; }

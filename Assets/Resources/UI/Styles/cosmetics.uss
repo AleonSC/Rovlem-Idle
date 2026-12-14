@@ -778,44 +778,65 @@
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
 .btn.locked { opacity: 0.45; }
 .quest-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-.quest-list-scroll { width: 260px; flex-grow: 0; flex-shrink: 0; margin-right: 12px; }
+.quest-list-scroll { width: 280px; flex-grow: 0; flex-shrink: 0; margin-right: 16px; }
 .quest-detail-scroll { flex-grow: 1; }
-.quest-row {
-    flex-direction: row; align-items: center; padding: 8px; margin-bottom: 6px;
-    border-width: 1px; border-radius: 8px; border-color: var(--border); background-color: var(--panel-2);
-}
-.quest-row:hover { background-color: var(--panel-hover); }
-.quest-row.selected { border-color: var(--gold); border-left-width: 4px; background-color: var(--panel-active); }
-.quest-row.locked { opacity: 0.6; }
-.quest-row.done .card-title { color: var(--good); }
-.quest-row-icon { width: 32px; height: 32px; margin-right: 8px; flex-shrink: 0; }
-.quest-head { align-items: center; margin-bottom: 8px; }
-.quest-icon { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
-.quest-summary { color: var(--text); white-space: normal; margin-bottom: 10px; -unity-font-style: italic; }
+.quest-list { padding-top: 6px; }
+/* List rows: dim banner cards; the picked one gets a gold edge and its ◆ (Banner.Diamond). */
+.quest-row { flex-direction: row; align-items: center; padding: 10px; margin-bottom: 8px; }
+.quest-row:hover { border-color: var(--gold); }
+.quest-row.selected { border-color: var(--gold); background-color: var(--panel-2); }
+.quest-row.locked .quest-row-name { color: var(--text-dim); }
+.quest-row-well { width: 44px; height: 44px; margin-right: 10px; }
+.quest-row-name { white-space: normal; margin-bottom: 4px; }
+/* Detail: one banner card. */
+.quest-card { padding: 18px 22px 22px 22px; margin-bottom: 16px; }
+.quest-plank-row { flex-direction: row; justify-content: center; margin: 8px 0 4px 0; }
+.quest-plank { min-width: 280px; }
+.quest-meta { flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12px; }
+.quest-rule { margin-bottom: 12px; }
+.quest-summary { color: var(--text); white-space: normal; margin-bottom: 4px; }
+.quest-section { margin: 14px 0 8px 0; }
 .quest-req { align-items: center; margin-bottom: 3px; }
 .quest-req-tick { width: 16px; height: 16px; margin-right: 4px; -unity-background-image-tint-color: var(--danger-light); }
 .quest-req.met .quest-req-tick { -unity-background-image-tint-color: white; }
 .quest-req-name { margin-right: 6px; color: var(--text); }
-.quest-rewards { margin-bottom: 10px; }
+.quest-rewards { margin-bottom: 4px; }
 .quest-reward { color: var(--gold-bright); margin-bottom: 2px; white-space: normal; }
-.quest-start { align-self: flex-start; margin: 4px 0 12px 0; }
-.quest-step { border-color: var(--gold-dark); margin-bottom: 12px; }
-.quest-step-kicker { font-size: 11px; letter-spacing: 2px; color: var(--gold); -unity-font-style: bold; }
-.quest-line { align-items: flex-start; margin: 6px 0; padding: 6px; border-radius: 6px; background-color: var(--well); }
-.quest-line.you { background-color: var(--panel-3); }
-.quest-portrait { width: 32px; height: 32px; margin-right: 8px; flex-shrink: 0; }
-.quest-speaker { font-size: 12px; color: var(--gold); -unity-font-style: bold; }
-.quest-line.you .quest-speaker { color: var(--neon-cyan); }
+.quest-start { margin-top: 14px; }
+.quest-journal { padding: 8px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.quest-journal-line { color: var(--text-dim); white-space: normal; margin-bottom: 4px; -unity-font-style: italic; }
+.quest-keys { margin-top: 8px; }
+/* The current step: a dim card inside the quest card. */
+.quest-step { padding: 14px 16px; }
+.quest-objective { white-space: normal; margin-bottom: 4px; }
+.quest-line { align-items: flex-start; margin: 6px 0; }
+.quest-portrait-well { width: 40px; height: 40px; margin-right: 10px; }
+.quest-speaker { font-size: 11px; letter-spacing: 1.5px; color: var(--gold); -unity-font-style: bold; }
+.quest-line.you .quest-speaker { color: var(--steel-light); }
 .quest-text { color: var(--text); white-space: normal; }
-.quest-task { align-items: flex-start; margin-top: 8px; }
-.quest-task-art { width: 72px; height: 72px; margin-right: 10px; flex-shrink: 0; }
+.quest-task {
+    align-items: flex-start; margin-top: 10px; padding: 10px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.quest-task-art {
+    width: 84px; height: 84px; margin-right: 12px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.quest-task-art > .level-badge { left: 4px; top: 4px; border-radius: 0; }
 .quest-task-sprite { width: 64px; height: 64px; }
-.quest-buttons { margin-top: 8px; flex-wrap: wrap; }
-.btn.quest-action { margin: 0 8px 4px 0; }
+.quest-task-title { align-items: center; margin-bottom: 6px; }
+.quest-task-name { flex-grow: 1; flex-shrink: 1; white-space: normal; }
+.quest-timer { margin: 0 0 4px 0; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.quest-timer > .bar-fill { border-radius: 0; opacity: 0.3; }
+.quest-task-bar { height: 8px; margin: 6px 0 4px 0; border-radius: 0; border-color: var(--border); }
+.quest-task-bar > .bar-fill { border-radius: 0; }
+.quest-buttons { margin-top: 16px; flex-wrap: wrap; align-items: flex-start; }
+.quest-buttons > .btn { margin: 0 0 0 14px; }
+.quest-ribbon { align-self: flex-start; width: 180px; margin-top: 12px; }
+.quest-buttons > .quest-ribbon { margin-top: 0; }
 .quest-choice { margin-top: 6px; }
-.quest-journal { padding: 8px; border-radius: 6px; background-color: var(--well); margin-bottom: 10px; }
-.quest-journal-line { color: var(--text-dim); white-space: normal; margin-bottom: 4px; }
-.quest-keys { margin-bottom: 8px; }
+.btn.quest-action { margin: 0; }
+.quest-choice > .btn.quest-action { align-self: flex-start; margin-bottom: 2px; }
 .quest-nodes > .node-group-head { border-color: var(--gold); background-color: var(--panel-3); }
 .quest-nodes .node-group-title { color: var(--gold-bright); }
 .portrait .quest-body { flex-direction: column; }
