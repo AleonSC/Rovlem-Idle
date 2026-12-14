@@ -5,10 +5,11 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Combat panel's food card: a big slot with the chosen food (sprite, stack count, heal), and Change (or the slot)
-    /// opens a picker of icon tiles, the same foods as the top-bar <see cref="FoodWindow"/>, plus "No food".
-    /// Under the name: your HP bar (tick at the auto-eat line) and about how many fights of the current monster the
-    /// food lasts (<see cref="CombatFormulas.KillsOnFood"/>). Rules are in <see cref="Game.SetFood"/>.
+    /// Combat panel's food card (a dim banner card): a section title with when it eats, a square well with the chosen
+    /// food and its stack count, and Change (or the well) opens a picker of icon tiles, the same foods as the top-bar
+    /// <see cref="FoodWindow"/>, plus "No food". Beside the well: the name with a "HEALS +12" tag, about how many fights
+    /// of the current monster the food lasts (<see cref="CombatFormulas.KillsOnFood"/>), and your HP bar with a gold
+    /// tick at the auto-eat line. Rules are in <see cref="Game.SetFood"/>.
     /// With <c>tea</c> it is the Thieving page's tea card instead: Stature bar, teas, <see cref="Game.SetTea"/>.
     /// </summary>
     public sealed class FoodBox
@@ -17,7 +18,7 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly bool tea;
         readonly VisualElement slot, slotArt, picker, tiles;
-        readonly Label slotCount, name, heal, fights, hpText, status;
+        readonly Label slotCount, name, healTag, heal, fights, hpText, status;
         readonly Bar hpBar;
         readonly Button change;
         long stamp, hpStamp, fightsStamp;
@@ -27,16 +28,16 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.tea = tea;
-            Root = Ui.Div("card", "combat-settings", tea ? "tea-box" : "combat-cell", "food-box");
+            Root = Banner.Card("combat-settings", tea ? "tea-box" : "combat-cell", "food-box", "dim");
 
-            Root.Add(Ui.FancyHeader(tea ? "Tea" : "Food"));
+            // "FOOD  Eats below 50% HP ───": the note is the status (red when not eating or out).
+            Root.Add(Banner.Section(tea ? "Tea" : "Food", out status));
+            status.AddToClassList("food-status");
             Root.Add(Ui.MinimizeButton(Root, tea ? "min.thieving.tea" : "min.combat.food"));
             Root.AddToClassList("min-corner");
-            status = Ui.Text("", "food-status", "min-body");
-            Root.Add(status);
 
             var main = Ui.Div("row", "food-main", "min-body");
-            slot = Ui.Div("food-slot");
+            slot = Ui.Div("banner-well", "food-slot");
             slotArt = Ui.Div("food-slot-art");
             slot.Add(slotArt);
             slotCount = Ui.Text("", "food-slot-count");
@@ -45,16 +46,18 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(slot, tea ? "Choose the tea you drink while thieving" : "Choose the food you eat in combat");
             main.Add(slot);
             var info = Ui.Div("food-info");
+            var nameRow = Ui.Div("row", "food-name-row");
             name = Ui.Text("", "food-name");
-            heal = Ui.Text("", "food-heal");
-            info.Add(name);
-            var line = Ui.Div("row", "food-line");
-            line.Add(heal);
+            nameRow.Add(name);
+            healTag = Banner.Tag("", "dim", "food-heal-tag");
+            nameRow.Add(healTag);
+            info.Add(nameRow);
+            heal = Ui.Text("", "food-heal"); // what to do with nothing chosen
+            info.Add(heal);
             fights = Ui.Text("", "food-fights");
             HoverCard.Hint(fights, "About how many fights of this monster your food lasts, at your current stats");
-            line.Add(fights);
-            info.Add(line);
-            hpBar = new Bar("food-hp-bar", "tone-good").Ease(true);
+            info.Add(fights);
+            hpBar = new Bar("food-hp-bar", tea ? "tone-good" : "tone-danger").Ease(true);
             if (tea) hpBar.AddToClassList("stature-bar");
             var eatLine = Ui.Div("food-eat-tick");
             eatLine.style.left = Length.Percent((float)(Threshold * 100));
@@ -66,7 +69,7 @@ namespace Lemrov.Unity.UI
             hpText = Ui.Text("", "food-hp-text");
             info.Add(hpText);
             main.Add(info);
-            change = Ui.Btn("Change", Toggle, "btn-secondary", "btn-small", "food-change");
+            change = Ui.Btn("Change", Toggle, "food-change");
             main.Add(change);
             Root.Add(main);
 
@@ -125,8 +128,7 @@ namespace Lemrov.Unity.UI
             }
             double max = PlayerHealth.Max(st);
             hpBar.Set(PlayerHealth.Current(st) / max);
-            hpBar.EnableInClassList("tone-good", !PlayerHealth.IsLow(st));
-            hpBar.EnableInClassList("tone-danger", PlayerHealth.IsLow(st));
+            hpBar.EnableInClassList("low", PlayerHealth.IsLow(st)); // the HP bar is red; brighter when low
             if (new Stamp().Add(PlayerHealth.Shown(st)).Add(max).Changed(ref hpStamp)) Ui.SetText(hpText, "HP " + Ui.HpText(st));
         }
 
@@ -168,9 +170,10 @@ namespace Lemrov.Unity.UI
             if (chosen != null) slotArt.Add(ItemIcon.Plain(chosen, chosen.Id, "icon-large"));
             Ui.SetText(slotCount, chosen != null ? "×" + Format.Compact(have) : "");
             Ui.SetText(name, chosen != null ? chosen.Name : tea ? "No tea" : "No food");
-            Ui.SetText(heal, chosen != null ? (tea ? "Stature +" : "Heals +") + Format.Whole(Restores(chosen))
-                : tea ? "Brew tea (Cooking) to restore Stature" : "Pick food to heal in combat");
-            heal.EnableInClassList("good", chosen != null);
+            Ui.SetText(healTag, chosen != null ? (tea ? "STATURE +" : "HEALS +") + Format.Whole(Restores(chosen)) : "");
+            Ui.Show(healTag, chosen != null);
+            Ui.SetText(heal, chosen != null ? "" : tea ? "Brew tea (Cooking) to restore Stature" : "Pick food to heal in combat");
+            Ui.Show(heal, chosen == null);
             string warn = chosen == null ? (tea ? "Not drinking" : "Not eating") : have == 0 ? "None left" : null;
             Ui.SetText(status, warn ?? (tea ? "Drinks below " : "Eats below ") + (int)(Threshold * 100) + (tea ? "% Stature" : "% HP"));
             status.EnableInClassList("warn", warn != null);
