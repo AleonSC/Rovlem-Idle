@@ -91,7 +91,7 @@ namespace Lemrov.Unity.UI
             var s = st.Stats;
             var c = game.Content;
 
-            Banner();
+            HallBanner();
 
             // ---- Record tiles ----
             var tiles = Ui.Div("stats-tiles");
@@ -176,7 +176,7 @@ namespace Lemrov.Unity.UI
                 any = true;
                 var row = Ui.Div("stats-row");
                 var name = Ui.Div("stats-row-name");
-                name.Add(Art.Sprite(Art.Item(id), Art.Px1, item.Name, "inline-icon"));
+                name.Add(Art.Sprite(Art.Item(id), 0, item.Name, "inline-icon", "stats-row-icon"));
                 name.Add(WikiLinks.Item(c, id));
                 row.Add(name);
                 var v = Ui.Text("", "stats-row-value");
@@ -188,26 +188,25 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The crest (total level), profile name, summary line, completion bar, and played / away wells.</summary>
-        void Banner()
+        void HallBanner()
         {
             var st = game.State;
             var c = game.Content;
-            var banner = Ui.Div("card", "stats-banner");
+            var banner = Banner.Card("stats-banner");
             body.Add(banner);
 
             var crest = Ui.Div("stats-crest");
-            var inner = Ui.Div("stats-crest-inner");
-            inner.Add(Ui.Text("TOTAL", "stats-crest-cap"));
+            crest.Add(Ui.Text("TOTAL", "stats-crest-cap"));
             var lvl = Ui.Text("", "stats-crest-level");
-            inner.Add(lvl);
-            inner.Add(Ui.Text("LEVEL", "stats-crest-cap"));
-            crest.Add(inner);
+            crest.Add(lvl);
+            crest.Add(Ui.Text("LEVEL", "stats-crest-cap"));
             banner.Add(crest);
             rows.Add(new LiveText { Label = lvl, Value = () => st.TotalLevel(c), Text = Whole });
 
             var mid = Ui.Div("stats-banner-mid");
-            mid.Add(Ui.Text("STATISTICS", "stats-kicker"));
-            mid.Add(Ui.Text(st.ProfileName, "stats-name"));
+            Label kickerText;
+            mid.Add(Banner.Kicker("STATISTICS", out kickerText, "stats-kicker"));
+            mid.Add(Banner.Plank(st.ProfileName, false, "stats-plank"));
             var subLine = Ui.Text("", "stats-banner-sub");
             mid.Add(subLine);
             long subStamp = 0;
@@ -234,6 +233,7 @@ namespace Lemrov.Unity.UI
             var wells = Ui.Div("stats-wells");
             Well(wells, "PLAYED", () => Math.Floor(st.PlayTimeSeconds));
             Well(wells, "AWAY (OFFLINE)", () => Math.Floor(st.Stats.Get(Stat.OfflineSeconds)));
+            Ui.MarkEnds(wells);
             banner.Add(wells);
         }
 
@@ -248,10 +248,10 @@ namespace Lemrov.Unity.UI
 
         void Tile(VisualElement parent, Texture2D icon, string label, Func<double> value, string of)
         {
-            var t = Ui.Div("card", "stats-tile");
+            var t = Ui.Div("stats-tile");
             t.Add(Art.Sprite(icon, Art.Px1, label, "stats-tile-icon"));
             var col = Ui.Div("stats-tile-col");
-            col.Add(Ui.Text(label, "stats-tile-label"));
+            col.Add(Ui.Text(label.ToUpperInvariant(), "stats-tile-label"));
             var line = Ui.Div("stats-tile-line");
             Live(line, "stats-tile-value", value, Whole);
             if (of != null) line.Add(Ui.Text(of, "stats-tile-of"));
@@ -280,7 +280,7 @@ namespace Lemrov.Unity.UI
 
             var skills = skillsBody;
             double total = Sum("skill.seconds.");
-            var split = Ui.Div("card", "stats-split");
+            var split = Ui.Div("stats-split");
             skills.Add(split);
             var strip = Ui.Div("stats-split-bar");
             var legend = Ui.Div("stats-legend");
@@ -301,7 +301,8 @@ namespace Lemrov.Unity.UI
                 var sw = Ui.Div("stats-legend-swatch");
                 sw.style.backgroundColor = Theme.Skill(sk.Id);
                 key.Add(sw);
-                key.Add(Ui.Text(sk.Name + " " + Format.PercentDone(sec / total + 0.005), "stats-legend-text"));
+                key.Add(Ui.Text(sk.Name, "stats-legend-text"));
+                key.Add(Ui.Text(Format.PercentDone(sec / total + 0.005), "stats-legend-pct"));
                 legend.Add(key);
             }
             if (shown == 0)
@@ -316,14 +317,17 @@ namespace Lemrov.Unity.UI
             {
                 var id = sk.Id;
                 var color = Theme.Skill(id);
-                var card = Ui.Div("card", "stats-skill");
+                var card = Banner.Card("dim", "stats-skill");
                 var head = Ui.Div("stats-skill-head");
                 var badge = Ui.Div("stats-skill-icon");
+                badge.style.borderTopColor = color;
+                badge.style.borderRightColor = color;
                 badge.style.borderBottomColor = color;
-                badge.Add(Art.Sprite(Art.Skill(id), Art.Px1, sk.Name));
+                badge.style.borderLeftColor = color;
+                badge.Add(Art.Sprite(Art.Skill(id), 0, sk.Name, "stats-skill-sprite"));
                 head.Add(badge);
                 head.Add(Ui.Text(sk.Name, "stats-skill-name"));
-                var lvl = Ui.Text("", "stats-skill-level");
+                var lvl = Banner.Tag("", "stats-skill-level");
                 head.Add(lvl);
                 card.Add(head);
                 var bar = new Bar("stats-skill-bar").Ease();
@@ -331,11 +335,13 @@ namespace Lemrov.Unity.UI
                 card.Add(bar);
                 var foot = Ui.Div("stats-skill-foot");
                 var actions = Ui.Text("", "stats-skill-meta");
-                var time = Ui.Text("", "stats-skill-meta", "stats-skill-time");
+                var time = Ui.Text("", "stats-skill-meta");
                 foot.Add(actions);
                 foot.Add(time);
                 card.Add(foot);
-                grid.Add(card);
+                var cell = Ui.Div("stats-skill-cell"); // a quarter of the row; its padding is the gap between cards
+                cell.Add(card);
+                grid.Add(cell);
                 long stamp = 0;
                 skillLive.Add(() =>
                 {
@@ -375,14 +381,17 @@ namespace Lemrov.Unity.UI
             return p;
         }
 
-        /// <summary>A Settings-style section: gold title over a card of rows split by thin lines.</summary>
+        /// <summary>A record card: a fold title over a dim banner card of "label … value" rows split by thin lines.
+        /// Returns the box to add rows to.</summary>
         VisualElement Section(VisualElement parent, string title)
         {
             var col = parent.ClassListContains("stats-col") || parent == body ? parent : Ui.Div("stats-col");
             if (col != parent) parent.Add(col);
-            var card = Ui.Div("card", "stats-card");
+            var card = Banner.Card("dim", "stats-card");
+            var rowsBox = Ui.Div("stats-card-rows"); // the rows sit in their own box, so Clear and MarkEnds skip the card's frame line
+            card.Add(rowsBox);
             Fold(col, title, title.ToLowerInvariant()).Add(card);
-            return card;
+            return rowsBox;
         }
 
         /// <summary>A gold section title that folds what follows it (open until toggled; saved per profile).
@@ -390,13 +399,14 @@ namespace Lemrov.Unity.UI
         VisualElement Fold(VisualElement parent, string title, string key)
         {
             var box = Ui.Div("stats-fold");
-            var head = Ui.Div("stats-fold-head");
+            // Chevron, then a kit section title: gold caps, dim count (filled by MarkEnds: how much the section holds,
+            // seen while folded) and a fading rule.
+            Label count;
+            var head = Banner.Section(title, out count, "stats-fold-head");
+            count.AddToClassList("stats-fold-count");
             var caret = Ui.Div("stats-fold-caret");
             Art.Set(caret, Art.Load("Ui", "chevron_down"));
-            head.Add(caret);
-            head.Add(Ui.Text(title.ToUpperInvariant(), "stats-sec"));
-            var count = Ui.Text("", "stats-fold-count"); // filled by MarkEnds: how much the section holds, seen while folded
-            head.Add(count);
+            head.Insert(0, caret);
             HoverCard.Hint(head, "Show or hide " + title);
             var foldBody = Ui.Div("stats-fold-body");
             box.Add(head);
@@ -410,7 +420,7 @@ namespace Lemrov.Unity.UI
         /// <summary>"first" / "last" on rows, tiles and columns: no line above a card's first row, no gap after the last.</summary>
         void MarkEnds()
         {
-            body.Query(className: "stats-card").ForEach(Ui.MarkEnds);
+            body.Query(className: "stats-card-rows").ForEach(Ui.MarkEnds);
             body.Query(className: "stats-pair").ForEach(Ui.MarkEnds);
             body.Query(className: "stats-tiles").ForEach(Ui.MarkEnds);
             foreach (var f in folds)
@@ -427,7 +437,7 @@ namespace Lemrov.Unity.UI
         {
             var row = Ui.Div("stats-row");
             var name = Ui.Div("stats-row-name");
-            if (icon != null) name.Add(Art.Sprite(icon, Art.Px1, label, "inline-icon"));
+            if (icon != null) name.Add(Art.Sprite(icon, 0, label, "inline-icon", "stats-row-icon"));
             name.Add(Ui.Text(label, "stats-row-label"));
             row.Add(name);
             var v = Ui.Text("", "stats-row-value");

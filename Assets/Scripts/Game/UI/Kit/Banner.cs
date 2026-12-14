@@ -140,5 +140,15 @@ namespace Lemrov.Unity.UI
             d.pickingMode = PickingMode.Ignore;
             return d;
         }
+
+        /// <summary>A square segmented control (<c>.seg</c> in the kit's look): add <c>seg-btn</c> buttons and mark the
+        /// picked one <c>selected</c>.</summary>
+        public static VisualElement Seg(params string[] classes)
+        {
+            var s = Ui.Div(classes);
+            s.AddToClassList("seg");
+            s.AddToClassList("banner-seg");
+            return s;
+        }
     }
 }
