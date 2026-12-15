@@ -19,8 +19,9 @@ namespace Lemrov
             return s;
         }
 
-        /// <summary>Seven steps, each teaching one thing: idling a node, switching skills, processing, food, combat,
-        /// selling, and offline progress. Shipped steps keep their order (saves store the index).</summary>
+        /// <summary>Eight steps, each teaching one thing: idling a node, switching skills, processing, food, combat,
+        /// selling, keeping animals, and offline progress. Saves store the step's index: a step added before shipped ones
+        /// needs a <see cref="Save.SaveSerializer"/> tutorial order bump (ReadTutorial).</summary>
         static void TutorialContent(GameContent c)
         {
             const string you = DialogueLine.Player;
@@ -79,10 +80,19 @@ namespace Lemrov
                 Say(hale, "Ha! Those dummies won't stand up again in a hurry."),
                 Say(hale, "Spare goods are coins. Sell something in the Shop, then save up for better tools and upgrades there."));
             s.Goals.Add(Goal(Stat.CoinsFromSales, 1, "Sell anything", ItemIds.Coins));
+            s.Reveals.Add("husbandry");
             HandIn(s, "Sold! Coins in the bank.", "Now you're a proper worker: earning your keep.", "Report back");
 
+            s = TStep(t, "pen", "Buy a Hen and look after it", "To the pen", "husbandry", 150,
+                Say(hale, "Coins in your pocket already. Spend a few on something that works while you sleep."),
+                Say(hale, "Buy a hen in the Shop and put her in your pen. Play with her and groom her; feeding takes crops, for later."),
+                Say(hale, "A happy hen lays eggs and drops feathers every ten minutes, even while you're away."));
+            s.Goals.Add(Goal(Stat.ItemGained("hen"), 1, "Buy a Hen", "hen", "husbandry", "hen"));
+            s.Goals.Add(Goal(Stat.AnimalCare, 2, "Play with and groom her", "egg", "husbandry"));
+            HandIn(s, "One hen, settled in.", "She'll lay for you now. Keep her happy and she'll keep you in eggs.", "Show him");
+
             TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
-                Say(hale, "That's the work. Gather, make, fight, sell."),
+                Say(hale, "That's the work. Gather, make, fight, sell, and keep a few animals."),
                 Say(hale, "One more thing: leave a job running when you go. You keep at it while you're away, up to a day, and I'll tell you what you made when you're back."),
                 Say(you, "And the rest of the camp?"),
                 Say(hale, "It's all yours now. Every skill is open in the sidebar. Off you go."));

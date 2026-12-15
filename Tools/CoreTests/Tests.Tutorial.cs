@@ -85,14 +85,23 @@ static partial class Tests
         g.Tick(1.5);
         Check(t.Step == 5 && Tutorial.StepMet(content, g.State), "a sale: hand it in");
         g.TutorialContinue();
-        Check(t.Step == 6 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "a sale: the farewell waits");
+        Check(t.Step == 6 && Tutorial.Reached(content, g.State, "husbandry") && Tutorial.Wants(content, g.State, "hen", null), "a sale: Husbandry opens, the hen wanted");
+        Check(g.BuySupply("hen", 1, out why), "buy a hen: " + why);
+        Check(g.PlaceAnimal(0, "hen", out why), "place the hen: " + why);
+        Check(!Tutorial.StepMet(content, g.State) && Tutorial.GoalDone(content, g.State, 0) == 1, "a hen: one goal of two");
+        Check(g.Care(0, CareKind.Play, out why), "play: " + why);
+        Check(g.Care(0, CareKind.Groom, out why), "groom: " + why);
+        g.Tick(1.5);
+        Check(t.Step == 6 && Tutorial.StepMet(content, g.State), "played and groomed: hand it in");
+        g.TutorialContinue();
+        Check(t.Step == 7 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "the hen: the farewell waits");
         g.Tick(3600);
-        Check(t.Step == 6, "a Talk step never finishes by itself");
-        Check(ready == 6, "each goal step announced ready once: " + ready);
+        Check(t.Step == 7, "a Talk step never finishes by itself");
+        Check(ready == 7, "each goal step announced ready once: " + ready);
         long before = g.State.Bank.Count(ItemIds.Coins);
         g.TutorialContinue();
         Check(t.Done && !t.Skipped && !Tutorial.Active(g.State) && !Tutorial.DialogDue(content, g.State), "farewell: done");
-        Check(g.State.Bank.Count(ItemIds.Coins) == before + def.Steps[6].Coins, "the farewell pays");
+        Check(g.State.Bank.Count(ItemIds.Coins) == before + def.Steps[7].Coins, "the farewell pays");
         long paid = 0;
         foreach (var s in def.Steps) paid += s.Coins;
         Check(g.State.Stats.Get(Stat.CoinsFromTutorial) == paid, "every step's coins counted");
@@ -160,6 +169,23 @@ static partial class Tests
         Check(loaded.Tutorial.Done && !Tutorial.Active(loaded) && !Tutorial.DialogDue(content, loaded), "an old save: no tutorial");
         Check(loaded.Tutorial.TipsSeen.Count == Tips.All.Count, "and no tips");
         Check(Tutorial.Reached(content, loaded, "mining") && Tutorial.Reached(content, loaded, Tutorial.Shop), "everything it had shows");
+
+        // A save from before the "pen" step (order 1): on the farewell, it stays on the farewell.
+        var mid = TutorialGame();
+        mid.State.Tutorial.Step = 6;
+        mid.State.Tutorial.Seen = 6;
+        var md = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(mid.State));
+        ((Dictionary<string, object>)md["tutorial"]).Remove("order");
+        var m = SaveSerializer.FromJson(Lemrov.Util.Json.Write(md, false, null)).Tutorial;
+        Check(m.Step == 7 && m.Seen == 7 && content.Tutorial.Steps[m.Step].IsTalk, "an order-1 save on the farewell stays on it: " + m.Step);
+        mid.State.Tutorial.Step = 5;
+        mid.State.Tutorial.Seen = 4;
+        md = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(mid.State));
+        ((Dictionary<string, object>)md["tutorial"]).Remove("order");
+        m = SaveSerializer.FromJson(Lemrov.Util.Json.Write(md, false, null)).Tutorial;
+        Check(m.Step == 5 && m.Seen == 4, "earlier steps don't move");
+        m = SaveSerializer.FromJson(SaveSerializer.ToJson(mid.State)).Tutorial;
+        Check(m.Step == 5, "a current save isn't remapped");
     }
 
     static void TutorialTips()
