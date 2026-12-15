@@ -132,6 +132,11 @@ namespace Lemrov.Unity.UI
             if (current == gameScreen) gameScreen.ToggleDev();
         }
 
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && magnifier != null) magnifier.Suspend();
+        }
+
         void Update()
         {
 #if ENABLE_LEGACY_INPUT_MANAGER

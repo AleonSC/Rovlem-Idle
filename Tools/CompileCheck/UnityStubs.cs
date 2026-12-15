@@ -54,7 +54,7 @@ namespace UnityEngine
         public void Apply(bool mips) { }
     }
     public enum RenderTextureFormat { ARGB32, Default }
-    public class RenderTexture : Texture { public RenderTexture(int w, int h, int depth, RenderTextureFormat f) { } public bool Create() { return true; } public void Release() { } }
+    public class RenderTexture : Texture { public RenderTexture(int w, int h, int depth, RenderTextureFormat f) { } public bool Create() { return true; } public void Release() { } public bool IsCreated() { return true; } }
     public class Behaviour : Component { public bool enabled; }
     public enum CameraClearFlags { Skybox, SolidColor, Depth, Nothing }
     public class Camera : Behaviour { public CameraClearFlags clearFlags; public Color backgroundColor; }

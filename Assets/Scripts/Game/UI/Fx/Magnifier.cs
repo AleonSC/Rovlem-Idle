@@ -89,10 +89,20 @@ namespace Lemrov.Unity.UI
             }
             else
             {
+                // The top panel stays active (Detach hides its layer): turning its UIDocument off can drop the panel
+                // mid-click (its own close button) or while it still holds the texture about to be freed.
                 Detach();
-                if (overlayGo != null) overlayGo.SetActive(false);
                 dragId = -1;
             }
+        }
+
+        /// <summary>The app is going to the background: let go of the texture (a phone can lose it while away). It is
+        /// made again once the screen size has held after coming back.</summary>
+        public void Suspend()
+        {
+            if (!on || rt == null) return;
+            Detach();
+            waitForSize = true;
         }
 
         /// <summary>Every frame from <see cref="UiRoot"/>: follows screen size and orientation, places the box.</summary>
@@ -100,6 +110,13 @@ namespace Lemrov.Unity.UI
         {
             FreeRetired();
             if (!on) return;
+            // Whatever goes wrong, the game must not keep drawing into a texture nobody shows (a bare screen).
+            try { TickOn(); }
+            catch (Exception) { SetOn(false); main.targetTexture = null; throw; }
+        }
+
+        void TickOn()
+        {
             if (!Available) { SetOn(false); return; } // a desktop window went wide
             if (overlay.referenceResolution != main.referenceResolution) overlay.referenceResolution = main.referenceResolution;
             if (overlay.match != main.match) overlay.match = main.match;
@@ -146,7 +163,8 @@ namespace Lemrov.Unity.UI
             zoomText = Ui.Text("", "magnifier-zoom");
             bar.Add(zoomText);
             bar.Add(Ui.Btn("+", () => SetZoom(zoom + 1), "btn-ghost", "magnifier-btn"));
-            bar.Add(Ui.CloseBtn(() => SetOn(false), "Put the magnifier away", "magnifier-close"));
+            // Off on the next frame, not inside this panel's own click.
+            bar.Add(Ui.CloseBtn(() => UiRoot.After(0f, () => SetOn(false)), "Put the magnifier away", "magnifier-close"));
             view = Ui.Div("magnifier-view");
             zoomed = Ui.Div("magnifier-zoomed");
             view.Add(zoomed);
@@ -174,6 +192,7 @@ namespace Lemrov.Unity.UI
         /// </summary>
         void SyncTexture()
         {
+            if (rt != null && !rt.IsCreated()) Detach(); // lost (the app was away): make a new one
             int sw = Screen.width, sh = Screen.height;
             if (sw <= 0 || sh <= 0) return;
             float k = Mathf.Clamp(MaxTexture / Mathf.Max(sw, sh), 1f, MaxSuperSample);
