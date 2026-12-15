@@ -164,11 +164,11 @@ achievement lvl_woodcutting_25
 achievement lvl_woodcutting_50
 achievement lvl_woodcutting_75
 achievement lvl_woodcutting_99
-achievement proficiency_50
-achievement proficiency_99
 achievement pets_1
 achievement pets_5
 achievement pets_all
+achievement proficiency_50
+achievement proficiency_99
 achievement quest_hen_thief
 achievement quest_lantern_in_the_reeds
 achievement quest_the_hollow_star
@@ -562,6 +562,7 @@ item raw_sturgeon
 item raw_trout
 item relic_anvil_heart
 item relic_drowned_crown
+item relic_gilded_coin
 item relic_loaded_die
 item relic_red_standard
 item relic_sun_disc

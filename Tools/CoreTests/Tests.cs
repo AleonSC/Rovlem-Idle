@@ -123,6 +123,7 @@ static partial class Tests
         Run("Devotion: patrons unlock by level", DevotionPatron);
         Run("Devotion: pyres burn a log and an offering for favor", DevotionBurn);
         Run("Devotion: blessings by tier, patron only, relic boost", DevotionBlessings);
+        Run("Devotion: Aurel's second blessing, more coins when selling", DevotionCoins);
         Run("Devotion: favor fades, slower with the relic, same offline", DevotionDecay);
         Run("Devotion: relics", DevotionRelics);
         Run("Devotion: Devout gloves, saves", DevotionGlovesAndSave);

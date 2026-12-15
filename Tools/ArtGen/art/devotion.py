@@ -1,4 +1,4 @@
-"""Devotion: pyres, ash, the six gods and their relics, the altar, censers, the skill icon and the pet."""
+"""Devotion: pyres, ash, the seven gods and their relics, the altar, censers, the skill icon and the pet."""
 
 import math
 
@@ -14,8 +14,8 @@ FLAME = ("#c2382a", "#ee6a2a", "#f6a33a", "#ffe27a")
 GREEN_FLAME = ("#2a8a5a", "#4ac07a", "#9ae8a0", "#eaffd0")
 
 # The gods (ContentDb.DevotionSkill), for their portraits.
-GODS = ["solenne", "meridane", "varkhul", "pellwick", "korrath", "morvaine"]
-RELICS = ["relic_sun_disc", "relic_drowned_crown", "relic_anvil_heart", "relic_loaded_die", "relic_red_standard", "relic_widow_veil"]
+GODS = ["solenne", "aurel", "meridane", "varkhul", "pellwick", "korrath", "morvaine"]
+RELICS = ["relic_sun_disc", "relic_gilded_coin", "relic_drowned_crown", "relic_anvil_heart", "relic_loaded_die", "relic_red_standard", "relic_widow_veil"]
 
 
 def _flame(c, cx, base, h, w, cols):
@@ -70,6 +70,21 @@ def god(god_id):
             c.circle(0.41, 0.46, 0.03, out)
             c.circle(0.59, 0.46, 0.03, out)
             c.line([(0.42, 0.60), (0.58, 0.60)], deep, 0.04)
+        elif god_id == "aurel":  # golden scales, coins weighing down the low pan
+            gold, deep, coin = hexc("#e8b84a"), hexc("#9a6a1e"), hexc("#fad866")
+            c.line([(0.50, 0.14), (0.50, 0.86)], deep, 0.07)  # post
+            c.rect(0.30, 0.84, 0.70, 0.92, deep)  # foot
+            c.line([(0.12, 0.30), (0.88, 0.22)], gold, 0.06)  # tilted beam
+            c.circle(0.50, 0.14, 0.06, gold)
+            c.line([(0.14, 0.30), (0.08, 0.56)], deep, 0.025)
+            c.line([(0.14, 0.30), (0.30, 0.56)], deep, 0.025)
+            c.line([(0.86, 0.22), (0.70, 0.44)], deep, 0.025)
+            c.line([(0.86, 0.22), (0.92, 0.44)], deep, 0.025)
+            c.poly([(0.04, 0.56), (0.34, 0.56), (0.28, 0.64), (0.10, 0.64)], gold)  # low pan
+            c.poly([(0.66, 0.44), (0.96, 0.44), (0.90, 0.52), (0.72, 0.52)], gold)  # high pan
+            c.circle(0.19, 0.48, 0.08, deep)
+            c.circle(0.19, 0.47, 0.065, coin)
+            c.circle(0.19, 0.47, 0.025, deep)
         elif god_id == "meridane":  # a coral crown over the waves
             sea, crown = hexc("#3f8fc8"), hexc("#5ac0d0")
             c.poly([(0.22, 0.52), (0.22, 0.20), (0.34, 0.34), (0.50, 0.12), (0.66, 0.34), (0.78, 0.20), (0.78, 0.52)], crown)
@@ -112,9 +127,19 @@ def god(god_id):
 
 
 def relic(relic_id):
-    """The six relics, one per god."""
+    """The relics, one per god."""
     def draw(c):
-        if relic_id == "relic_sun_disc":
+        if relic_id == "relic_gilded_coin":  # a gold coin stamped with scales
+            gold, deep = hexc("#f0c040"), hexc("#a8741e")
+            c.circle(0.5, 0.52, 0.36, deep)
+            c.circle(0.5, 0.50, 0.33, gold)
+            c.rect(0.47, 0.30, 0.53, 0.68, deep)
+            c.rect(0.30, 0.34, 0.70, 0.39, deep)
+            c.rect(0.38, 0.66, 0.62, 0.71, deep)
+            c.poly([(0.26, 0.40), (0.38, 0.40), (0.32, 0.54)], deep)
+            c.poly([(0.62, 0.40), (0.74, 0.40), (0.68, 0.54)], deep)
+            c.circle(0.36, 0.34, 0.05, hexc("#fff2b0"))
+        elif relic_id == "relic_sun_disc":
             gold, deep = hexc("#f0c040"), hexc("#a8741e")
             c.circle(0.5, 0.5, 0.36, deep)
             c.circle(0.5, 0.48, 0.33, gold)

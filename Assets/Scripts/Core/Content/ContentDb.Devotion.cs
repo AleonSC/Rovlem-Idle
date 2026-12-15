@@ -9,7 +9,7 @@ namespace Lemrov
         {
             Item(c, "ash", "Ash", ItemCategory.Resource, 1);
             var relics = new[] {
-                new { Id = "relic_sun_disc", N = "Sun Disc" }, new { Id = "relic_drowned_crown", N = "Drowned Crown" },
+                new { Id = "relic_sun_disc", N = "Sun Disc" }, new { Id = "relic_gilded_coin", N = "Gilded Coin" }, new { Id = "relic_drowned_crown", N = "Drowned Crown" },
                 new { Id = "relic_anvil_heart", N = "Anvil Heart" }, new { Id = "relic_loaded_die", N = "Loaded Die" },
                 new { Id = "relic_red_standard", N = "Red Standard" }, new { Id = "relic_widow_veil", N = "Widow's Veil" } };
             foreach (var r in relics) Item(c, r.Id, r.N, ItemCategory.Misc, 5000).Unique = true;
@@ -37,6 +37,9 @@ namespace Lemrov
 
             God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging" },
                 O("wheat", 2), O("potato", 2), O("cabbage", 3), O("wild_berries", 3), O("apple", 5), O("sunfruit", 8));
+            God(c, "aurel", "Aurel", "the Gilded Scale", "Trade", 1, BlessingKind.Yield, 0.08, "relic_gilded_coin", new[] { "woodcutting", "mining" },
+                O("ore_copper", 1), O("ore_tin", 1), O("bar_bronze", 2), O("ore_silver", 3), O("bar_silver", 4), O("ore_gold", 5), O("bar_gold", 6))
+                .Secondary(BlessingKind.Coins, 0.10);
             God(c, "meridane", "Meridane", "the Drowned Queen", "Sea", 10, BlessingKind.Speed, 0.08, "relic_drowned_crown", new[] { "fishing", "cooking" },
                 O("raw_shrimp", 1), O("raw_trout", 2), O("raw_salmon", 3), O("raw_sea_bass", 4), O("raw_sturgeon", 6), O("raw_moonray", 8));
             God(c, "varkhul", "Varkhul", "the Anvil-Father", "Forge", 25, BlessingKind.Speed, 0.08, "relic_anvil_heart", new[] { "mining", "smithing" },

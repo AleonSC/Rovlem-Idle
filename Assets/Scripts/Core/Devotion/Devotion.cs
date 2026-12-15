@@ -15,7 +15,9 @@ namespace Lemrov
         /// <summary>Combat: a bigger max hit.</summary>
         Damage,
         /// <summary>Combat: chance a kill drops double loot.</summary>
-        Loot
+        Loot,
+        /// <summary>More coins when selling items to the shop (Game.SellPrice).</summary>
+        Coins
     }
 
     /// <summary>One thing a god accepts on the pyre, and the favor it is worth per burn (before the pyre's scale).</summary>
@@ -45,10 +47,17 @@ namespace Lemrov
         public readonly List<string> Skills = new List<string>();
         /// <summary>The blessing at full favor (Tier III), as a fraction (0.10 = 10%).</summary>
         public double Value;
+        /// <summary>An optional second blessing (not per skill), growing with the same favor and relic. Null for none.</summary>
+        public BlessingKind? SecondaryKind;
+        /// <summary>The second blessing at full favor, as a fraction.</summary>
+        public double SecondaryValue;
         /// <summary>Worst first. The first is the default pick.</summary>
         public readonly List<OfferingDef> Offerings = new List<OfferingDef>();
         /// <summary>The god's relic (a Unique Misc item): a rare find while burning for them.</summary>
         public string RelicId;
+
+        /// <summary>Give the god a second blessing (content builder).</summary>
+        public GodDef Secondary(BlessingKind kind, double value) { SecondaryKind = kind; SecondaryValue = value; return this; }
 
         public OfferingDef Offering(string itemId)
         {
@@ -104,11 +113,23 @@ namespace Lemrov
             return g != null && g.RelicId != null && s.Bank.Count(g.RelicId) > 0;
         }
 
+        /// <summary>Share of a full blessing at a tier (with or without the relic): 0 at tier 0.</summary>
+        static double Share(int tier, bool relic)
+        {
+            if (tier <= 0) return 0;
+            return TierShare[Math.Min(tier, TierShare.Length) - 1] * (relic ? 1 + RelicBoost : 1);
+        }
+
         /// <summary>A god's blessing at a tier (with or without their relic), as a fraction.</summary>
         public static double BlessingAt(GodDef g, int tier, bool relic)
         {
-            if (g == null || tier <= 0) return 0;
-            return g.Value * TierShare[Math.Min(tier, TierShare.Length) - 1] * (relic ? 1 + RelicBoost : 1);
+            return g == null ? 0 : g.Value * Share(tier, relic);
+        }
+
+        /// <summary>A god's second blessing at a tier (with or without their relic), as a fraction; 0 without one.</summary>
+        public static double SecondaryAt(GodDef g, int tier, bool relic)
+        {
+            return g == null || g.SecondaryKind == null ? 0 : g.SecondaryValue * Share(tier, relic);
         }
 
         /// <summary>The patron's blessing now, as a fraction.</summary>
@@ -126,7 +147,9 @@ namespace Lemrov
         public static double Bonus(GameContent c, GameState s, BlessingKind kind, string skillId)
         {
             var g = Patron(c, s);
-            if (g == null || g.Blessing != kind) return 0;
+            if (g == null) return 0;
+            if (g.SecondaryKind == kind) return SecondaryAt(g, Tier(s, g.Id), HasRelic(c, s, g)); // never per skill
+            if (g.Blessing != kind) return 0;
             if (g.Skills.Count > 0 && (skillId == null || !g.Skills.Contains(skillId))) return 0;
             return Blessing(c, s, g);
         }
@@ -135,16 +158,25 @@ namespace Lemrov
         public static double Decay(GameContent c, GameState s, GodDef g) { return DecayPerHour * (HasRelic(c, s, g) ? RelicDecay : 1); }
 
         /// <summary>"+10% Farming & Foraging yield" for a blessing value (a fraction).</summary>
-        public static string Describe(GameContent c, GodDef g, double value)
+        public static string Describe(GameContent c, GodDef g, double value) { return Describe(c, g, g.Blessing, value); }
+
+        /// <summary>"+10% coins when selling items" for the god's second blessing; null without one.</summary>
+        public static string DescribeSecondary(GameContent c, GodDef g, double value)
+        {
+            return g.SecondaryKind == null ? null : Describe(c, g, g.SecondaryKind.Value, value);
+        }
+
+        static string Describe(GameContent c, GodDef g, BlessingKind kind, double value)
         {
             string pct = "+" + Util.Format.Percent(value);
-            switch (g.Blessing)
+            switch (kind)
             {
                 case BlessingKind.Yield: return pct + " extra resource chance in " + SkillNames(c, g);
                 case BlessingKind.Speed: return pct + " " + SkillNames(c, g) + " speed";
                 case BlessingKind.Luck: return Util.Format.Percent(value) + " less chance of getting caught while Thieving";
                 case BlessingKind.Damage: return pct + " max hit in Combat";
                 case BlessingKind.Loot: return pct + " chance of double loot in Combat";
+                case BlessingKind.Coins: return pct + " coins when selling items";
             }
             return pct;
         }

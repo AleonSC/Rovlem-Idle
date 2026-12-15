@@ -33,7 +33,7 @@ static partial class Tests
             Check(god.Level >= prev && content.Item(god.RelicId) != null && god.Offerings.Count > 0, god.Id + " in order, with relic and offerings");
             prev = god.Level;
         }
-        Check(content.GodList.Count == 6, "six gods");
+        Check(content.GodList.Count == 7, "seven gods");
     }
 
     static void DevotionBurn()
@@ -105,6 +105,42 @@ static partial class Tests
         foreach (var god in content.GodList)
             Check(!string.IsNullOrEmpty(Devotion.Describe(content, god, god.Value)), god.Id + " blessing described");
         Check(Devotion.Describe(content, content.God("solenne"), 0.1) == "+10% extra resource chance in Farming & Foraging", Devotion.Describe(content, content.God("solenne"), 0.1));
+    }
+
+    /// <summary>Aurel: a second level 1 god, Woodcutting & Mining yield, and a second blessing: more coins when selling.</summary>
+    static void DevotionCoins()
+    {
+        var g = DevotionGame(null, 1);
+        string why;
+        Check(g.Worship("aurel", out why), "Aurel at level 1: " + why);
+        var aurel = content.God("aurel");
+        Check(aurel.SecondaryKind == BlessingKind.Coins, "Aurel's second blessing is coins");
+        var rock = content.Node("mining", "rock_copper");
+        double baseRock = g.ExtraChance(rock);
+        g.State.Bank.Add("ore_copper", 100);
+        long plain = 100 * content.Item("ore_copper").SellValue;
+        Check(g.SellPrice("ore_copper", 100) == plain, "no favor: base price");
+
+        g.DevSetFavor("aurel", 5000);
+        Check(Math.Abs(g.ExtraChance(rock) - baseRock - 0.04) < 1e-9, "Tier II: +4% Mining yield: " + (g.ExtraChance(rock) - baseRock));
+        Check(Math.Abs(Devotion.Bonus(content, g.State, BlessingKind.Coins, null) - 0.05) < 1e-9, "Tier II: +5% coins");
+        long expect = (long)Math.Floor(plain * 1.05 + 1e-6);
+        Check(g.SellPrice("ore_copper", 100) == expect, "sell price +5%: " + g.SellPrice("ore_copper", 100) + " vs " + expect);
+        Check(g.ValueOfSellAll(ItemCategory.Resource) >= expect, "Sell all's value uses the blessed price");
+        long coins = g.State.Bank.Count(ItemIds.Coins);
+        Check(g.SellItem("ore_copper", 100) == expect && g.State.Bank.Count(ItemIds.Coins) - coins == expect, "selling pays the blessed price");
+
+        g.DevSetFavor("aurel", Devotion.MaxFavor);
+        g.State.Bank.Add("relic_gilded_coin", 1);
+        g.InvalidateStats();
+        Check(Math.Abs(Devotion.Bonus(content, g.State, BlessingKind.Coins, null) - 0.125) < 1e-9, "Tier III with the Gilded Coin: +12.5% coins");
+        Check(Devotion.DescribeSecondary(content, aurel, 0.1) == "+10% coins when selling items", Devotion.DescribeSecondary(content, aurel, 0.1));
+        Check(Devotion.DescribeSecondary(content, content.God("solenne"), 0.1) == null, "Solenne has no second blessing");
+
+        Check(g.Worship("solenne", out why), "back to Solenne: " + why);
+        Check(Devotion.Bonus(content, g.State, BlessingKind.Coins, null) == 0, "not patron: no coin blessing");
+        g.State.Bank.Add("ore_copper", 100);
+        Check(g.SellPrice("ore_copper", 100) == plain, "base price again");
     }
 
     static void DevotionDecay()

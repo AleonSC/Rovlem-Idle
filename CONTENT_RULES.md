@@ -288,7 +288,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## God (Devotion)
 - [ ] `God(...)` in `ContentDb.DevotionSkill`, in level order: id, name, title, domain, `Level`, a `BlessingKind` with
       `Value` (≤ 50% at full favor), the skills it helps (Yield and Speed only), offerings worst first (each an item
-      with a source, `Favor > 0`) and its own relic: a Unique Misc item (`Validate()` checks all of it).
+      with a source, `Favor > 0`) and its own relic: a Unique Misc item (`Validate()` checks all of it). An optional
+      second blessing (`.Secondary(kind, value)`): not Yield or Speed, not the first's kind, `value` ≤ 50%.
 - [ ] A new `BlessingKind` needs its rule where that stat is worked out (through `Devotion.Bonus`), its text in
       `Devotion.Describe` and a test in `Tests.Devotion.cs`.
 - [ ] Art: the portrait `Gods/god_<id>` (`god()` in `Tools/ArtGen/art/devotion.py`, `GODS`) and the relic

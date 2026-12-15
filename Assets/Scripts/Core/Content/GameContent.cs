@@ -991,6 +991,13 @@ namespace Lemrov
                 need(g.Value > 0 && g.Value <= 0.5, g.Id + ": blessing Value must be in (0, 50%]");
                 bool perSkill = g.Blessing == BlessingKind.Yield || g.Blessing == BlessingKind.Speed;
                 need(perSkill == (g.Skills.Count > 0), g.Id + ": Yield and Speed blessings name their skills; the others name none");
+                if (g.SecondaryKind != null)
+                {
+                    var k = g.SecondaryKind.Value;
+                    need(k != g.Blessing && k != BlessingKind.Yield && k != BlessingKind.Speed,
+                        g.Id + ": a second blessing differs from the first and isn't per skill (not Yield or Speed)");
+                    need(g.SecondaryValue > 0 && g.SecondaryValue <= 0.5, g.Id + ": SecondaryValue must be in (0, 50%]");
+                }
                 foreach (var id in g.Skills) need(Skill(id) != null, g.Id + ": unknown skill " + id);
                 need(g.Offerings.Count > 0, g.Id + ": a god needs at least one offering");
                 double prevFavor = 0;
