@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- The Gear, Food and Potion belt windows get the same plank header as the panels (icon, "◆ TITLE ◆" on a plank, close box at the right, the subtitle under it)
 - Panel headers and section headers (ore groups, Your Field, Your Pens, Your Gods, Altar) no longer have ◆ diamonds inside the box next to the title
 - Phone layout: the skill badge is a little bigger so long skill names (Woodcutting, Inscription) fit on its name tag
 - Mining: the Clay Rock and Sand Pit have their own tunnel walls behind the work scene (wavy grey and red clay beds; crumbling sandy layers with sand heaped on the floor)

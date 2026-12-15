@@ -24,7 +24,8 @@ Entry format:
 - Decision: Bank, Combat, Queue, Completion log, Achievements, Wiki, Settings and Appearance (and every other panel on `Banner.Head`) share
   the shop's header design and layout: icon frame at the left, "◆ TITLE ◆" on a wooden plank in the middle between
   gold ◆ rules; extras (coins, buttons, tags) beside the frame or after the right rule; bar and subtitle centred below.
-- Why: not given (the owner asked for these screens' titles to match the shop).
+- Why: not given (the owner asked for these screens' titles to match the shop). Later extended to the Gear, Food and
+  Potion belt windows (Window's plankHead option); other windows keep the plain head.
 - Rejected: none.
 
 ## 2026-12-15: Fold animation also on Statistics and Settings folds
