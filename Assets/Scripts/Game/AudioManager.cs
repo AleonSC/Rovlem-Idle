@@ -157,7 +157,7 @@ namespace Lemrov.Unity
             if (info.Doubled) Play("gem", 0.5f);
         }
 
-        void OnLevelUp(string skillId, int level) { if (!Quiet) Play("levelup"); }
+        void OnLevelUp(string skillId, int level) { if (!Quiet) Play("levelup", 0.5f); }
         void OnPet(PetDef pet) { if (!Quiet) Play("pet"); }
         void OnWishOrb(ItemDef orb) { if (!Quiet) Play("pet"); }
         void OnBought(UpgradeDef u) { if (!Quiet) Play("buy"); }
