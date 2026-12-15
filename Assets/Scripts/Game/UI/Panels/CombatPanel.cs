@@ -38,6 +38,8 @@ namespace Lemrov.Unity.UI
         {
             public MonsterDef Monster;
             public Label Threat, Level, YouHit, YouSub, ItHit, ItSub;
+            /// <summary>"Weak" tag with the style's icon (null if it has no weakness); lit while you fight with that style.</summary>
+            public VisualElement Weak;
             public Bar YouBar, ItBar;
         }
 
@@ -367,6 +369,16 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(odds.Level, "Combat level " + m.CombatLevel + ". At or below yours you can take it on; up to "
                     + CombatFormulas.StretchLevels + " above needs good gear and food.");
                 nameRow.Add(odds.Level);
+                var weakSkill = m.Weakness != null ? game.Content.Skill(m.Weakness) : null;
+                if (weakSkill != null)
+                {
+                    Label weakText;
+                    odds.Weak = Banner.IconTag(Art.Skill(weakSkill.Id), weakSkill.Name, out weakText, "dim", "monster-weak");
+                    Ui.SetText(weakText, "WEAK");
+                    HoverCard.Hint(odds.Weak, "Weak to " + weakSkill.Name + ": fighting it with " + weakSkill.Name + " gives +"
+                        + Format.Percent(GameRules.WeaknessBonus) + " accuracy and max hit. Other styles fight it as usual.");
+                    nameRow.Add(odds.Weak);
+                }
                 headCol.Add(nameRow);
                 headCol.Add(Ui.Text(m.Hitpoints + " HP  ·  Atk " + m.AttackLevel + "  ·  Def " + m.DefenceLevel, "monster-meta-text"));
                 head.Add(headCol);
@@ -490,6 +502,7 @@ namespace Lemrov.Unity.UI
                 for (int i = 0; i < ThreatClasses.Length; i++) o.Threat.EnableInClassList(ThreatClasses[i], i == (int)threat);
                 var match = CombatFormulas.MatchupOf(st, m);
                 for (int i = 0; i < MatchupClasses.Length; i++) o.Level.EnableInClassList(MatchupClasses[i], i == (int)match);
+                if (o.Weak != null) o.Weak.EnableInClassList("weak-active", CombatStyle.IsWeakTo(m, lo.Style));
             }
         }
 

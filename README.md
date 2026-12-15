@@ -49,6 +49,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     ×0.85 max hit, accurate), staff = **Magic** (3.0 s, ×1.25 max hit, hits hard); no weapon = Melee. Damage per second
     is about the same (`Tools/Balance` prints a Styles table). Monsters roll against your **combat level** and gear defence,
     whatever you hold.
+  - **Weaknesses** (`MonsterDef.Weakness`, `CombatStyle.IsWeakTo`): every monster is weak to one style; fighting it with
+    that style gives +15% accuracy and max hit (`GameRules.WeaknessBonus`). No resistances: other styles fight it as
+    usual. Monster cards show a "WEAK" tag with the style's icon (green while you use it); the wiki lists it both ways.
   - **Combat level** (`CombatStyle.Level`): 40% best style + 15% each other style + 30% Hitpoints (1-99). Each
     monster has one too (`MonsterDef.CombatLevel`, mean of Attack and Defence); cards colour it by
     `CombatFormulas.MatchupOf` (at or below yours / up to 10 above / beyond). Weapons and style armour need their own

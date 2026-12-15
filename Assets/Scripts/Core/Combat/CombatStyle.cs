@@ -61,6 +61,12 @@ namespace Lemrov
             return 1;
         }
 
+        /// <summary>True when <paramref name="style"/> is the style <paramref name="m"/> is weak to.</summary>
+        public static bool IsWeakTo(MonsterDef m, string style) { return m != null && m.Weakness != null && m.Weakness == style; }
+
+        /// <summary>Accuracy and max hit multiplier against <paramref name="m"/> (null: no monster, 1).</summary>
+        public static double WeaknessMultiplier(MonsterDef m, string style) { return IsWeakTo(m, style) ? 1 + GameRules.WeaknessBonus : 1; }
+
         /// <summary>"Melee, Ranged or Magic".</summary>
         public static string AnyName(GameContent c)
         {

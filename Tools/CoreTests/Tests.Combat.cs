@@ -79,6 +79,39 @@ static partial class Tests
         Check(CombatStyle.Level(g.State) > spec + 4, "Hitpoints raises combat level");
     }
 
+    static void MonsterWeakness()
+    {
+        var g = NewGame();
+        var st = g.State;
+        g.DevSetLevel(SkillIds.Melee, 20);
+        var goblin = content.Monster("goblin");
+        Check(goblin.Weakness == SkillIds.Melee, "goblins are weak to Melee");
+        // The same goblin with no weakness: the bonus is the only difference.
+        var plain = new MonsterDef { Id = goblin.Id, Name = goblin.Name, Hitpoints = goblin.Hitpoints, MaxHit = goblin.MaxHit,
+            AttackLevel = goblin.AttackLevel, DefenceLevel = goblin.DefenceLevel, AttackSeconds = goblin.AttackSeconds };
+        var lo = CombatLoadout.Of(content, st);
+        int baseHit = CombatFormulas.PlayerMaxHit(content, st, lo);
+        Check(CombatFormulas.PlayerMaxHit(content, st, lo, plain) == baseHit, "no weakness, no bonus");
+        Check(CombatFormulas.PlayerMaxHit(content, st, lo, goblin) == (int)Math.Floor(baseHit * (1 + GameRules.WeaknessBonus) + 1e-9), "weak: more max hit");
+        Check(CombatFormulas.PlayerHitChance(content, st, goblin, lo) > CombatFormulas.PlayerHitChance(content, st, plain, lo), "weak: more accuracy");
+        Check(CombatFormulas.SecondsPerKill(content, st, goblin, lo) <= CombatFormulas.SecondsPerKill(content, st, plain, lo)
+            && CombatFormulas.AverageHit(content, st, lo, goblin) > CombatFormulas.AverageHit(content, st, lo, plain), "weak: harder hits, kills no slower");
+        // Another style is not punished: fighting it with a bow is as if it had no weakness.
+        st.Bank.Add("bow_normal", 1);
+        st.Bank.Add("arrow_wooden", 10);
+        Check(g.Equip("bow_normal"), "bow on");
+        lo = CombatLoadout.Of(content, st);
+        Check(CombatFormulas.PlayerMaxHit(content, st, lo, goblin) == CombatFormulas.PlayerMaxHit(content, st, lo, plain)
+            && CombatFormulas.PlayerHitChance(content, st, goblin, lo) == CombatFormulas.PlayerHitChance(content, st, plain, lo), "other styles: no penalty");
+        // Every style is the weakness of at least one monster.
+        foreach (var style in CombatStyle.Skills)
+        {
+            bool any = false;
+            foreach (var m in content.MonsterList) if (m.Weakness == style) any = true;
+            Check(any, "some monster is weak to " + style);
+        }
+    }
+
     static void MonsterLevelMatchesPlayer()
     {
         // The Deep Quarry and every area past it need armour: without it they're Deadly at your level; a full set of their tier isn't.
