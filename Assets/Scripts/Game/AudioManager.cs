@@ -214,6 +214,12 @@ namespace Lemrov.Unity
             { "coin", 0.8f },
         };
 
+        /// <summary>Per-clip pitch for the owner's own clips (below 1 = lower and a little slower). 1 = as is.</summary>
+        static readonly Dictionary<string, float> Pitch = new Dictionary<string, float>
+        {
+            { "coin", 0.9f },
+        };
+
         /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
         public void Play(string name, float volume = 1f, float pitchJitter = 0.03f)
         {
@@ -226,7 +232,9 @@ namespace Lemrov.Unity
             lastPlayed[name] = now;
             var v = voices[nextVoice];
             nextVoice = (nextVoice + 1) % Voices;
-            v.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+            float pitch;
+            if (!Pitch.TryGetValue(name, out pitch)) pitch = 1f;
+            v.pitch = pitch + Random.Range(-pitchJitter, pitchJitter);
             float trim;
             if (!Trim.TryGetValue(name, out trim)) trim = 1f;
             v.PlayOneShot(clip, volume * trim * Settings.MasterVolume * Settings.SfxVolume);
