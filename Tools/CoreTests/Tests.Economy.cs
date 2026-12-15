@@ -28,12 +28,13 @@ static partial class Tests
         g.State.Bank.Add("log_oak", 10);
         g.State.Bank.Add("shrimp", 2);
         g.State.FoodItemId = "shrimp";
-        Check(g.SellItem("log_oak", 4) == 20 && g.State.Bank.Count("coins") == 20 && g.State.Bank.Count("log_oak") == 6, "sell 4 oak at 5");
-        Check(g.SellItem("log_oak", 100) == 30 && !g.State.Bank.Has("log_oak"), "sell more than owned sells all");
+        int oak = content.Item("log_oak").SellValue;
+        Check(g.SellItem("log_oak", 4) == 4 * oak && g.State.Bank.Count("coins") == 4 * oak && g.State.Bank.Count("log_oak") == 6, "sell 4 oak");
+        Check(g.SellItem("log_oak", 100) == 6 * oak && !g.State.Bank.Has("log_oak"), "sell more than owned sells all");
         Check(g.SellItem("coins", 5) == 0, "coins can't be sold");
         g.SellItem("shrimp", 2);
         Check(g.State.FoodItemId == null, "selling all food clears food choice");
-        Check(History.CoinsEarned(g.State) == 50 + 2 * content.Item("shrimp").SellValue, "sales counted once in coins earned: " + History.CoinsEarned(g.State));
+        Check(History.CoinsEarned(g.State) == 10 * oak + 2 * content.Item("shrimp").SellValue, "sales counted once in coins earned: " + History.CoinsEarned(g.State));
     }
 
     static void ExchangeTrading()
@@ -638,11 +639,12 @@ static partial class Tests
         g.State.Bank.Add("ore_tin", 3);       // 2g, a material
         g.SetLocked("bar_bronze", true);
         Check(g.SellItem("bar_bronze", 1) == 0 && g.State.Bank.Count("bar_bronze") == 5, "locked items don't sell");
-        Check(g.ValueOfSellAll() == 26, "sell-all value skips locked and food");
+        int logs = 10 * content.Item("log_normal").SellValue, tin = 3 * content.Item("ore_tin").SellValue;
+        Check(g.ValueOfSellAll() == logs + 10 + tin, "sell-all value skips locked and food");
         Check(g.ValueOfSellAll(ItemCategory.Equipment) == 10 && g.ValueOfSellAll(ItemCategory.Bar) == 0, "sell-all value per category");
         Check(g.SellAllUnlocked(ItemCategory.Equipment) == 10 && g.State.Bank.Count("log_normal") == 10, "category sell-all leaves other tabs");
-        Check(g.ValueOfSellAll() == 16, "rest still sells");
-        Check(g.SellAllUnlocked() == 16 && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
+        Check(g.ValueOfSellAll() == logs + tin, "rest still sells");
+        Check(g.SellAllUnlocked() == logs + tin && g.State.Bank.Count("log_normal") == 0, "sold the unlocked logs");
         Check(g.State.Bank.Count("bar_bronze") == 5 && g.State.Bank.Count("shrimp") == 4, "kept locked and food");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.LockedItems.Contains("bar_bronze"), "locks saved");
@@ -722,7 +724,7 @@ static partial class Tests
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Name.EndsWith(" Shiphand"), n.Id + " is a shiphand job");
         var boat = content.Node("sailing", "crew_fishing_boat");
         var catchDrop = boat.Outputs[1];
-        Check(catchDrop.Label == "Random fish" && catchDrop.Min == 1 && catchDrop.Max == 1 && catchDrop.Cargo
+        Check(catchDrop.Label == "Random fish" && catchDrop.Min >= 1 && catchDrop.Max >= catchDrop.Min && catchDrop.Cargo
             && Array.IndexOf(catchDrop.OneOf, "raw_moonray") < 0 && Array.IndexOf(catchDrop.OneOf, "raw_shrimp") >= 0, "random small fish, as cargo");
         foreach (var f in catchDrop.OneOf)
         {
@@ -969,7 +971,7 @@ static partial class Tests
         s.Upgrades["fishing_foreman"] = 1;
         string why;
         Check(g.AssignForeman("fishing", "spot_shrimp", out why), "assign: " + why);
-        s.Bank.Add("raw_shrimp", 10); // lasts past the foreman's first trip, which must land in time to be cooked
+        s.Bank.Add("raw_shrimp", 11); // lasts past the foreman's first trip, which must land in time to be cooked (not 10: 16 shrimp would run out just as the second trip lands)
         Check(g.StartSkill("cooking", "cook_shrimp", out why), "cook: " + why);
         for (double t = 0; t < total - 1e-9; t += step) g.Tick(step);
         return "cooked " + s.Stats.Get(Stat.ItemGained("shrimp")) + " raw " + s.Bank.Count("raw_shrimp") + " idle " + g.IsIdle;
@@ -1195,6 +1197,55 @@ static partial class Tests
                         Check(perHour / bestHome >= 0.5, n.Id + ": " + (d.Label ?? d.ItemId) + " at " + Math.Round(perHour / bestHome * 100) + "% of its own skill's rate (min 50%)");
                 }
             }
+    }
+
+    /// <summary>
+    /// Gathering outpaces the processing that eats it (GameRules.GatherYield): early nodes by a lot, late ones by less but
+    /// still ahead. Checked on one-step chains at the recipe's level, against the gathering node of the same tier.
+    /// </summary>
+    static void GatherYield()
+    {
+        Check(GameRules.GatherYield(1) == GameRules.GatherYieldLow && Math.Abs(GameRules.GatherYield(99) - GameRules.GatherYieldHigh) < 1e-9, "curve ends");
+        for (int l = 2; l <= 99; l++) Check(GameRules.GatherYield(l) <= GameRules.GatherYield(l - 1), "never rises: " + l);
+        Check(GameRules.GatherYieldHigh > 1, "late nodes still give more than one");
+        var tree = content.Node("woodcutting", "tree_normal").Outputs[0];
+        Check(tree.Min >= 5 && content.Item("log_normal").SellValue == 1, "normal logs come in bulk: " + tree.Min + "-" + tree.Max);
+        Check(content.Node("woodcutting", "tree_normal").Outputs[1].Min == 1 && content.Node("woodcutting", "tree_normal").Outputs[1].ItemId == "bird_nest", "a nest stays one nest");
+        var amethyst = content.Node("mining", "rock_amethyst").Outputs[0];
+        Check(amethyst.Min == 1 && amethyst.Max == 1 && amethyst.Chance < 1, "gem rocks stay rare");
+        // Seconds of gathering per second of processing, per pair: well under 1 early, under 1 late.
+        var pairs = new[] {
+            new { Rec = "smelt_iron", Node = "rock_iron", Max = 0.6 }, new { Rec = "cook_shrimp", Node = "spot_shrimp", Max = 0.5 },
+            new { Rec = "craft_bowstring", Node = "flax_patch", Max = 0.5 }, new { Rec = "cook_salmon", Node = "spot_salmon", Max = 0.8 },
+            new { Rec = "cook_moonray", Node = "spot_moonray", Max = 0.9 }, new { Rec = "cook_anglerfish", Node = "spot_anglerfish", Max = 0.9 },
+            new { Rec = "smelt_aurorite", Node = "rock_aurorite", Max = 0.9 } };
+        double early = 0, late = 0;
+        foreach (var p in pairs)
+        {
+            NodeDef rec = null, node = null;
+            foreach (var s in content.SkillList) foreach (var n in s.Nodes) { if (n.Id == p.Rec) rec = n; if (n.Id == p.Node) node = n; }
+            var out0 = node.Outputs[0];
+            double gather = 0;
+            foreach (var i in rec.Inputs)
+            {
+                if (i.ItemId == out0.ItemId) gather += i.Count * node.ActionSeconds / ((out0.Min + out0.Max) / 2.0);
+                else // coal: the best coal rock open at the recipe's level
+                {
+                    double best = double.MaxValue;
+                    foreach (var n in content.Skill("mining").Nodes)
+                        if (n.LevelRequired <= rec.LevelRequired && n.RequiresQuest == null && n.Outputs[0].ItemId == i.ItemId)
+                            best = Math.Min(best, n.ActionSeconds / ((n.Outputs[0].Min + n.Outputs[0].Max) / 2.0));
+                    gather += i.Count * best;
+                }
+            }
+            double ratio = gather / rec.ActionSeconds;
+            Check(ratio < p.Max, p.Rec + ": " + Math.Round(ratio, 2) + "s of gathering per second of processing (max " + p.Max + ")");
+            if (p.Rec == "cook_shrimp") early = ratio;
+            if (p.Rec == "cook_anglerfish") late = ratio;
+        }
+        Check(late > early * 1.3, "the lead shrinks with level: " + Math.Round(early, 2) + " -> " + Math.Round(late, 2));
+        // Prices fell with the yield, so a gathering hour is worth about what it was.
+        Check(content.Item("ore_iron").SellValue < 6 && content.Item("raw_anglerfish").SellValue < content.Item("anglerfish").SellValue / 2, "raw prices fell");
     }
 
     /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>

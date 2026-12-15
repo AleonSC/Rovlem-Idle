@@ -84,7 +84,7 @@ static partial class Tests
         Check(HasChip(node, WikiIcons.Mastery, "1") && HasStat(node, "per action") && HasStat(node, "xp") && HasStat(node, "mastery xp"), "node chips and stats");
         Check(!HasStat(node, "xp / hour") && !n.Contains("xp/h"), "no xp per hour: " + n);
         Check(node.Notice != null && node.Notice.Label == "Requires Mining 1" && node.Notice.Tone == Wiki.ToneGood, "node requirement: " + (node.Notice != null ? node.Notice.Label : "none"));
-        Check(n.Contains("Gives|1 × Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
+        Check(n.Contains("Gives|" + Format.Qty(content.Node("mining", "rock_copper").Outputs[0]).Substring(1) + " × Copper Ore|") && !n.Contains("Selling it all") && !n.Contains("Level needed") && !n.Contains("Times done"), "simple node tip: " + n);
         var recipeTip = wiki.Tip(WikiKind.Node, "smelt_bronze", g);
         string recipe = TipText(recipeTip);
         Check(recipeTip.Subtitle == "Smithing · recipe" && recipeTip.Summary != null && recipeTip.Summary == content.Item(content.Node("smithing", "smelt_bronze").Outputs[0].ItemId).Description, "recipe subtitle, summary from its output");
@@ -304,7 +304,7 @@ static partial class Tests
         string why;
         g.StartSkill("woodcutting", "tree_normal", out why);
         g.Tick(3);
-        g.SellItem("log_normal", 1);
+        g.SellItem("log_normal", 100);
         var c1 = Completion.Of(content, g.State);
         Check(Completion.HasItem(g.State, "log_normal") && !g.State.Bank.Has("log_normal"), "found stays after selling");
         Check(c1.Items.Found == 2, "logs + coins found: " + c1.Items.Found);
@@ -383,7 +383,7 @@ static partial class Tests
         var speed = p.Sections[0].Lines[0];
         Check(speed.Label == "Current harvest speed" && speed.Base == Format.Seconds(oak.ActionSeconds), "speed with its base");
         Check(p.Sections[0].Lines.Exists(l => l.Label == "Current double output chance" && l.Base == Format.Percent(Mastery.DoubleChance(1)) && !l.Value.Contains("(")), "double output: percent only, with base");
-        Check(text.Contains("Gives|1 × Oak Logs|100%"), "gives: amount, name and chance: " + text);
+        Check(text.Contains("Gives|" + Format.Qty(oak.Outputs[0]).Substring(1) + " × Oak Logs|100%"), "gives: amount, name and chance: " + text);
         // Recipes add the keep chance; their needs are per action only.
         var bar = content.Node("smithing", "smelt_bronze");
         var rp = w.Page(w.Find(WikiKind.Node, bar.Id), g);
@@ -406,7 +406,7 @@ static partial class Tests
         foreach (var s in copper.Sections) foreach (var l in s.Lines) all += s.Title + ">" + l.Label + "=" + l.Value + "\n";
         Check(all.Contains("Where to get it>Mining: Copper") && all.Contains("Dropped by Goblin"), "copper sources:\n" + all);
         Check(all.Contains("Used for>Smithing: Bronze"), "copper uses smithing");
-        Check(all.Contains("Sells for=2g"), "sell price");
+        Check(all.Contains("Sells for=" + content.Item("ore_copper").SellValue + "g"), "sell price");
     }
 
     static void AchievementsUnlock()

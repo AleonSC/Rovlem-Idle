@@ -102,6 +102,19 @@ namespace Lemrov
         /// <summary>Average hours of any action (skilling or combat) to find one wish orb you don't hold yet.</summary>
         public const double WishOrbAverageHours = 40;
 
+        // Gathering yield (ContentDb.GatherYields): every guaranteed material drop of a Woodcutting, Mining, Fishing or
+        // Foraging node is multiplied by this, by the node's level, so gathering outpaces the processing that eats it.
+        // Low nodes are abundant (normal logs, copper, shrimp); high ones are still ahead of processing, but by less.
+        public const double GatherYieldLow = 6.0, GatherYieldHigh = 3.0, GatherYieldCurve = 1.5;
+        /// <summary>Coal on top of GatherYield: bars burn 2-5 coal each, so coal needs more to keep up.</summary>
+        public const double GatherYieldCoal = 2.5;
+        /// <summary>Yield multiplier for a gathering node of this level: GatherYieldLow at 1 easing down to GatherYieldHigh at 99.</summary>
+        public static double GatherYield(int level)
+        {
+            double t = System.Math.Max(0, System.Math.Min(1, (99 - level) / 98.0));
+            return GatherYieldHigh + (GatherYieldLow - GatherYieldHigh) * System.Math.Pow(t, GatherYieldCurve);
+        }
+
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>
         public const double OvertimeWorkerBonus = 0.5;

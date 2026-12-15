@@ -40,6 +40,15 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
+- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): gathering outpaces the
+  processing that eats it, so players stock up. Every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node
+  is multiplied by a curve on the node's level: ×6 at level 1 (normal logs, copper, shrimp come in bulk) easing to ×3 at
+  99 (late nodes stay ahead of processing, by less); coal gets ×2.5 more (bars burn 2-5). Gem rocks, nests and other
+  chance drops stay as they are. Each such raw material sells for its written price over the yield at its lowest node
+  (at least 1), so a gathering hour earns about what it did (items worth 1-2 can't fall that far: those early nodes
+  earn more). Other sources keep their worth: Sailing and Thieving give as many more as the home skill's best node at
+  their level gained (the 50-75% rule holds), monster drops, nests and map finds as many more as the price fell.
+  Content is written at ×1 (one log, its old price); the pass runs in `CreateDefault`. Test: `GatherYield`.
 - **Mastery**: per node. Mastery 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
   processing gets up to 20% chance to keep inputs from mastery 50.
   The medal icon next to a node card's mastery level opens its mastery tree (`MasteryTree.cs`, a `Popup`):
