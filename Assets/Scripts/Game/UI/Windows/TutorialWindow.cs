@@ -9,7 +9,8 @@ namespace Lemrov.Unity.UI
     /// The tutorial's dialog (Tutorial.cs): Foreman Hale's lines for the step you're on, its objective and reward, and
     /// the main button ("Let's go"; on a Talk step it finishes the step). Once a goal step's goals are met it's the
     /// hand-in instead: your line, the goals done, and the hand-in button (the next step's dialog follows). Opens by
-    /// itself when a step begins, and from the sidebar tracker. "Skip tutorial" asks once more before it skips.
+    /// itself when a step begins, and from the sidebar tracker. The lines show one at a time ("Next"); the objective,
+    /// reward and the step's button come with the last. "Skip tutorial" asks once more before it skips.
     /// </summary>
     public static class TutorialWindow
     {
@@ -44,30 +45,38 @@ namespace Lemrov.Unity.UI
             steps.Add(dots);
             body.Add(steps);
 
+            // The lines come one at a time ("Next"); the objective, reward and the step's own button after the last.
             bool handIn = Tutorial.StepMet(c, game.State);
+            var lines = new List<VisualElement>();
             if (handIn)
             {
-                body.Add(Line(c, new DialogueLine(DialogueLine.Player, step.DoneLine)));
-                body.Add(Line(c, new DialogueLine(def.NpcId, step.DoneReply)));
+                lines.Add(Line(c, new DialogueLine(DialogueLine.Player, step.DoneLine)));
+                lines.Add(Line(c, new DialogueLine(def.NpcId, step.DoneReply)));
             }
-            else foreach (var l in step.Lines) body.Add(Line(c, l));
+            else foreach (var l in step.Lines) lines.Add(Line(c, l));
+            foreach (var l in lines) body.Add(l);
+            var rest = new List<VisualElement>(); // shown with the last line
 
             VisualElement layer = null;
             if (!step.IsTalk)
             {
-                body.Add(Banner.Section("OBJECTIVE", null, "tutorial-section"));
                 var row = Ui.Div("row", "tutorial-objective-row");
                 var goals = Ui.Div("tutorial-goals");
                 for (int i = 0; i < step.Goals.Count; i++) goals.Add(GoalRow(game, step, i));
                 row.Add(goals);
                 row.Add(RewardBox(c, step));
+                var section = Banner.Section("OBJECTIVE", null, "tutorial-section");
+                body.Add(section);
                 body.Add(row);
+                rest.Add(section);
+                rest.Add(row);
             }
             else if (step.Coins > 0)
             {
                 var row = Ui.Div("row", "tutorial-objective-row", "talk");
                 row.Add(RewardBox(c, step));
                 body.Add(row);
+                rest.Add(row);
             }
 
             var foot = Ui.Div("row", "tutorial-foot");
@@ -88,8 +97,25 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(skip, "Open everything now and skip the rest of First Day (its rewards too). Also in Settings.");
             foot.Add(skip);
             foot.Add(Ui.Div("spacer"));
-            var go = Ui.Btn((handIn ? step.DoneButton : step.Button).ToUpperInvariant(), () =>
+            string label = (handIn ? step.DoneButton : step.Button).ToUpperInvariant();
+            int shown = 1;
+            Button go = null;
+            Action show = () =>
             {
+                for (int i = 0; i < lines.Count; i++) Ui.Show(lines[i], i < shown);
+                bool last = shown >= lines.Count;
+                foreach (var e in rest) Ui.Show(e, last);
+                Ui.SetText(go, last ? label : "NEXT");
+            };
+            go = Ui.Btn(label, () =>
+            {
+                if (shown < lines.Count)
+                {
+                    shown++;
+                    show();
+                    Ui.Pulse(lines[shown - 1], "tutorial-line-in", 0.05f); // fades and slides in
+                    return;
+                }
                 string opens = handIn ? null : step.Opens; // a hand-in: the next step's dialog opens next
                 game.TutorialContinue();
                 Popup.Dismiss(layer);
@@ -97,6 +123,7 @@ namespace Lemrov.Unity.UI
             }, "btn-primary", "tutorial-go");
             foot.Add(Banner.Ribbon(go, "tutorial-ribbon"));
             body.Add(foot);
+            show();
 
             layer = Popup.Open(from, Art.Load("Quests", "npc_" + def.NpcId), def.Name, sub, body, "tutorial-window");
             return layer;
