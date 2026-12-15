@@ -432,7 +432,7 @@ namespace Lemrov
             }
             else if (n.Animal)
             {
-                p.Summary = "A " + s.Name + " animal. Buy a " + ItemName(n.Stock) + " in the shop and put it in an empty slot of " + Game.PenName(n.PenTier) + " from " + s.Name + " level " + n.LevelRequired + ". Keep it fed (" + ItemName(n.Feed) + "), played with and groomed: every " + Format.Duration(GameRules.PenHarvestSeconds) + " it gives its produce and XP times its pen's happiness.";
+                p.Summary = "A " + s.Name + " animal. Buy a " + ItemName(n.Stock) + " in the shop and put it in an empty slot of " + Game.PenName(n.PenTier) + " from " + s.Name + " level " + n.LevelRequired + ". Tend it (feeding uses " + ItemName(n.Feed) + "; play; groom) to raise its needs, and max them for more produce: every " + Format.Duration(GameRules.PenHarvestSeconds) + " it gives its produce and XP times its pen's happiness.";
                 int kept = 0;
                 for (int i = 0; i < g.PenSlotCount; i++) if (g.PenAnimal(i) == n) kept++;
                 o.Add("In your pens", kept.ToString());

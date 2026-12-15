@@ -7,6 +7,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Devotion: incense. Roll herbs and Ash into seven kinds of incense (Ash Cone to Starbloom) and light one in the new
   censer under your gods: each stick helps 25 pyre burns (more favor, spared offerings, faster burns, more relics, or
   favor shared with every god), and Auto-light lights the next one from your bank
+- Husbandry: Feed, Play and Groom now tend the animal like any other job, raising that need a little each action
+  (feeding uses a crop each time); a need tended to 100 shows MAX, stays full and gives +10% produce until the next harvest
 - Tutorial: Hale's dialog shows one line at a time (Next), then the objective and the step's button; locked nodes (and groups with none open) are hidden until they open
 - Tutorial: a new step after selling: buy a hen in the Shop, put her in your Husbandry pen, play with and groom her (150 coins); Husbandry now opens during the tutorial
 - Tutorial: a finished step now waits for you to talk to Foreman Hale and hand it in (a toast and the gold tracker say when); Hale answers each hand-in with a line of his own

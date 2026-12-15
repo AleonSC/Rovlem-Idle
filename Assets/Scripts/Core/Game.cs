@@ -192,6 +192,9 @@ namespace Lemrov
         /// <summary>The player pressed Stop: also pauses the queue.</summary>
         public void StopAction() { State.QueueActive = null; StopAction(null); }
 
+        /// <summary>Tell the UI the current action changed in place (tending moved on to another need).</summary>
+        internal void RaiseActionChanged() { if (ActionChanged != null) ActionChanged(null); }
+
         internal void StopAction(string reason)
         {
             if (current == null) return;
@@ -333,7 +336,16 @@ namespace Lemrov
         {
             var a = State.CurrentAction;
             if (a == null) return;
-            if (a.Kind == ActionSave.KindSkill && CanStartSkill(a.SkillId, a.NodeId) == null)
+            if (a.Kind == ActionSave.KindSkill && a.PenSlot >= 0)
+            {
+                // Husbandry tending: carry on with the same animal while it's still there to tend.
+                var animal = PenAnimal(a.PenSlot);
+                var care = (CareKind)Math.Max(0, Math.Min(2, a.Care));
+                if (animal != null && animal.Id == a.NodeId && (CanTend(a.PenSlot, care) == null || NextTendCare(a.PenSlot, care) >= 0))
+                    current = new SkillAction(this, PenSkill, animal, a.Timer, a.PenSlot, CanTend(a.PenSlot, care) == null ? care : (CareKind)NextTendCare(a.PenSlot, care));
+                else State.CurrentAction = null;
+            }
+            else if (a.Kind == ActionSave.KindSkill && CanStartSkill(a.SkillId, a.NodeId) == null)
             {
                 var skill = Content.Skill(a.SkillId);
                 current = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);

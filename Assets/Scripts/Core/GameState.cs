@@ -21,6 +21,9 @@ namespace Lemrov
         public double MonsterTimer = -1;
         /// <summary>Combat only: seconds until the monster respawns (0 = alive).</summary>
         public double RespawnTimer;
+        /// <summary>Husbandry tending (a skill action on an animal): the pen slot (-1 = not tending) and the care (CareKind).</summary>
+        public int PenSlot = -1;
+        public int Care;
     }
 
     /// <summary>A skill's foreman: the node they work and how far into the current trip (Game.Foreman.cs).</summary>
@@ -259,6 +262,8 @@ namespace Lemrov
     {
         public string AnimalId;
         public readonly double[] Needs = new double[3];
+        /// <summary>Needs tended to 100: they stay full and add <see cref="GameRules.MaxedBonus"/> produce until the next harvest.</summary>
+        public readonly bool[] Maxed = new bool[3];
         /// <summary>Unlocked (Game.UnlockPenSlot). The first slot always is.</summary>
         public bool Open;
 
@@ -271,6 +276,6 @@ namespace Lemrov
         }
     }
 
-    /// <summary>An animal's needs (PenSlot.Needs), each raised by one care action (Game.Care).</summary>
+    /// <summary>An animal's needs (PenSlot.Needs), each raised by tending it (Game.StartTending).</summary>
     public enum Need { Fed, Fun, Clean }
 }

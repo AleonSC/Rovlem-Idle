@@ -74,6 +74,7 @@ namespace Lemrov.Save
                     { "monster", a.MonsterId }, { "timer", a.Timer }, { "monsterHp", a.MonsterHp },
                     { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
+                if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
             }
 
             var stats = new Dictionary<string, object>();
@@ -286,6 +287,7 @@ namespace Lemrov.Save
                 {
                     e["animal"] = p.AnimalId;
                     e["needs"] = new List<object> { p.Needs[0], p.Needs[1], p.Needs[2] };
+                    e["maxed"] = new List<object> { p.Maxed[0], p.Maxed[1], p.Maxed[2] };
                 }
                 pens.Add(e);
             }
@@ -405,6 +407,9 @@ namespace Lemrov.Save
                     // Additive: older saves get a full swing and a live monster, as before.
                     MonsterTimer = Json.GetDouble(a, "monsterTimer", -1),
                     RespawnTimer = Json.GetDouble(a, "respawn", 0),
+                    // Additive: Husbandry tending (a pen slot and a care); older saves weren't tending.
+                    PenSlot = (int)Json.GetDouble(a, "pen", -1),
+                    Care = (int)Json.GetDouble(a, "care", 0),
                 };
 
             var stats = Json.GetObject(d, "stats");
@@ -776,6 +781,12 @@ namespace Lemrov.Save
                     {
                         double v = needs != null && k < needs.Count && needs[k] is double ? (double)needs[k] : needs != null && k < needs.Count && needs[k] is long ? (long)needs[k] : 0;
                         p.Needs[k] = v >= 0 && v <= 100 && !double.IsNaN(v) ? v : 0;
+                    }
+                    var maxed = Json.GetArray(e, "maxed"); // additive: older saves have nothing maxed
+                    for (int k = 0; k < p.Maxed.Length; k++)
+                    {
+                        p.Maxed[k] = maxed != null && k < maxed.Count && maxed[k] is bool && (bool)maxed[k];
+                        if (p.Maxed[k]) p.Needs[k] = 100;
                     }
                 }
             }

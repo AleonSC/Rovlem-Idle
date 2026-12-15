@@ -327,8 +327,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
   `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
   `RemoveAnimal` puts it back. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
-  `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **care**
-  (`Game.Care(slot, Feed|Play|Groom)`; feed uses one of its crop) for a little XP. Its **happiness** is their average; a
+  `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **tending**
+  (`Game.StartTending(slot, Feed|Play|Groom)`: a `SkillAction` on the animal, `PenSlot` set; each action adds
+  `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
+  falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). Its **happiness** is their average; a
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
   `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
   straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
@@ -536,7 +538,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
   8 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, buy
-  a hen and play with and groom it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
+  a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
   the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
