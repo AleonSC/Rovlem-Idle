@@ -426,7 +426,7 @@
 /* 40 = the 26 px the portrait juts above the card + 14 px for its level tag (the column clips above its top). */
 .char-card { margin-top: 40px; padding: 0 12px 12px 12px; }
 .char-hero { align-items: center; margin-top: -26px; }
-.char-portrait { width: 104px; height: 104px; background-color: var(--bg-deep); }
+.char-portrait { width: 104px; height: 104px; margin-top: 0; background-color: var(--bg-deep); } /* .char-card's margin holds the tag */
 .char-plank { margin-top: -10px; min-width: 150px; }
 .char-rule { margin: 8px 0 8px 0; }
 .char-row { margin-bottom: 6px; }

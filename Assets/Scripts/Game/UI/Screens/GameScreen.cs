@@ -385,15 +385,15 @@ namespace Lemrov.Unity.UI
             Ui.OnClick(head, e => box.EnableInClassList("open", !box.ClassListContains("open")));
             box.Add(head);
 
-            var menu = Ui.Div("profile-menu");
+            var menu = Banner.DimCard("profile-menu");
             var row = Ui.Div("row", "profile-menu-btns");
-            row.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-ghost", "btn-small"));
+            row.Add(Ui.Btn("Save", () => { if (runner.Save()) toasts.Show("Game saved", "toast-info"); }, "btn-small", "profile-menu-btn"));
             row.Add(Ui.Btn("Profiles", () =>
             {
                 runner.UnloadProfile();
                 // Still here: the save failed. The runner lets a second press leave without saving.
                 if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
-            }, "btn-ghost", "btn-small"));
+            }, "btn-small", "profile-menu-btn"));
             menu.Add(row);
             box.Add(menu);
             return box;

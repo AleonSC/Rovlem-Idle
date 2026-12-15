@@ -70,6 +70,7 @@ namespace Lemrov.Unity.UI
         {
             var frame = Ui.Div(classes);
             frame.AddToClassList("framed-portrait");
+            frame.AddToClassList("framed-portrait-tagged"); // margin for the tag that pokes above it (banner.uss)
             sprite.AddToClassList("framed-portrait-sprite");
             frame.Add(sprite);
             var row = Ui.Div("framed-portrait-tag-row");
