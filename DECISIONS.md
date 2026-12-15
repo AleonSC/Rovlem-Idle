@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Shop group headers fold, closed by default
+- Decision: the shop's group headers (Skill upgrades, Crew, Gear, Supplies) fold with a click and start collapsed; the open state is remembered per group.
+- Why: not given.
+- Rejected: none.
+
 ## 2026-12-15: Keep a decisions log
 - Decision: record every owner decision in `DECISIONS.md` with its reasoning.
 - Why: so the reasoning behind the game's direction is kept, not lost in chat history.
