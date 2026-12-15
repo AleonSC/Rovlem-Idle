@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Profile switch animation: "Step in"
+- Decision: picking another adventurer on the title screen plays "Step in": the old scene fades out over the new one,
+  which settles from a slight zoom; the new card unfolds with a gold flash; the adventurer drops in and lands with a
+  squash and a puff of gold dust; the level tag pops; Continue shines once (~1.1 s).
+- Why: "go with the step in animation" (chosen from the HTML mockup).
+- Rejected: "Gold wipe" (a gold seam sweeping the new scene across) and "Quick fade" (a plain 0.2 s crossfade).
+
 ## 2026-12-15: Tutorial dialog line by line; locked nodes hidden
 - Decision: the tutorial dialog shows one line at a time behind a "Next" button; the objective, reward and the step's
   button come with the last line (hand-ins too). While the tutorial runs, locked node cards are hidden in every skill

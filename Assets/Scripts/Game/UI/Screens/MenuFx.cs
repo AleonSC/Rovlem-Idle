@@ -14,6 +14,9 @@ namespace Lemrov.Unity.UI
     /// <item>Motes (Settings.SceneParticles): gold specks float up through the scene.</item>
     /// <item>Light rays from the top right breathe in and out.</item>
     /// <item>Continue shine: a streak crosses the ribbon now and then. Portrait bob: the hero sprite bobs one art pixel.</item>
+    /// <item>Switch (another adventurer picked): the old scene fades out over the new one, which settles from a slight
+    /// zoom; the new card unfolds with a gold flash; the adventurer drops in, lands with a squash and a puff of gold
+    /// dust; the level tag pops; Continue shines once.</item>
     /// <item>Empty slots: the "+" diamond pulses (a class flip; the fade is a USS transition).</item>
     /// <item>Leave: on Continue / Begin the column slides away and the scene pushes in on the adventurer while the keep
     /// doors close (<see cref="Transitions"/>).</item>
@@ -31,6 +34,13 @@ namespace Lemrov.Unity.UI
         const float PulseSeconds = 1.6f;
         const float PushScale = 0.08f, PushSeconds = 0.8f, ColumnOut = 0.35f, ColumnSlide = 24f;
         const float IntroLength = 1.6f;
+        // Switch timings (seconds from the click), as in the approved "Step in" mockup.
+        const float SwitchLength = 1.4f, OldFade = 0.5f, SettleZoom = 0.04f, SettleSeconds = 1.4f;
+        const float CardSeconds = 0.35f, CardFrom = 0.96f, FlashMax = 0.22f;
+        const float DropDelay = 0.15f, DropSeconds = 0.6f, DropHeight = 56f, DropLand = 0.55f;
+        const float TagDelay = 0.3f, TagSeconds = 0.3f, SwitchShine = 0.5f, SwitchShineLength = 0.7f;
+        const float DustDelay = DropDelay + DropSeconds * DropLand, DustSeconds = 0.5f, DustRise = 34f;
+        static readonly float[] DustStart = { -35f, 0f, 35f }, DustSpread = { -40f, 4f, 44f };
 
         // Where each mote starts in its layer (0..1) and how far into its 9 s loop it begins.
         static readonly float[,] MoteSeeds =
@@ -50,6 +60,13 @@ namespace Lemrov.Unity.UI
         // Rebuilt with the slots (ProfileScreen.Rebuild): the hero sprite, the Continue streak and the empty diamonds.
         VisualElement heroSprite, shine, shineButton;
         readonly List<VisualElement> diamonds = new List<VisualElement>();
+
+        // The switch: the hero card, its level tag and its flash; the old scene layer; the landing dust.
+        VisualElement card, flash, oldScene;
+        Label levelTag;
+        readonly VisualElement[] dust = new VisualElement[3];
+        float switchT = -1; // -1 = not switching
+        bool oldShown;      // the switch began over another scene, which fades out
 
         float time;
         float introT = -1;   // -1 = done
@@ -86,6 +103,13 @@ namespace Lemrov.Unity.UI
             rays.pickingMode = PickingMode.Ignore;
             for (int i = 0; i < 4; i++) rays.Add(Ui.Div("menu-ray", "menu-ray-" + i));
 
+            for (int i = 0; i < dust.Length; i++)
+            {
+                dust[i] = Motion.Dynamic(Ui.Div("hero-dust"));
+                dust[i].pickingMode = PickingMode.Ignore;
+                stage.Add(dust[i]);
+            }
+
             motesLayer = Ui.Div("menu-motes");
             motesLayer.pickingMode = PickingMode.Ignore;
             for (int i = 0; i < MoteSeeds.GetLength(0); i++)
@@ -113,9 +137,15 @@ namespace Lemrov.Unity.UI
             ApplyIntro(0);
         }
 
+        /// <summary>The layer that holds the previous scene during a switch (one of the backdrops).</summary>
+        public void SetSwitchLayers(VisualElement old) { oldScene = Motion.Dynamic(old); oldScene.style.opacity = 0f; }
+
         /// <summary>The slots were rebuilt: pick up the new hero card's parts.</summary>
-        public void Bind(VisualElement heroSprite, Button continueButton)
+        public void Bind(VisualElement heroSprite, Button continueButton, VisualElement heroCard, Label tag)
         {
+            EndSwitch();
+            card = heroCard != null ? Motion.Dynamic(heroCard) : null;
+            levelTag = tag != null ? Motion.Dynamic(tag) : null;
             this.heroSprite = heroSprite != null ? Motion.Dynamic(heroSprite) : null;
             shineButton = continueButton;
             shine = null;
@@ -129,11 +159,34 @@ namespace Lemrov.Unity.UI
             if (introT >= 0) ApplyIntro(introT); // rows built mid-intro start where the others are
         }
 
+        /// <summary>
+        /// Another adventurer was picked (after the slots were rebuilt for them): play the switch. <paramref name="old"/> is
+        /// the previous scene (shown on top, fading out) when <paramref name="hadScene"/>. Skipped during the intro or a leave.
+        /// </summary>
+        public void Switch(StyleBackground old, bool hadScene)
+        {
+            if (introT >= 0 || leaveT >= 0) return;
+            switchT = 0;
+            if (oldScene != null)
+            {
+                oldScene.style.backgroundImage = old;
+                oldScene.style.opacity = hadScene ? 1f : 0f;
+            }
+            oldShown = hadScene && oldScene != null;
+            if (card != null)
+            {
+                flash = Ui.Div("slot-flash");
+                flash.pickingMode = PickingMode.Ignore;
+                card.Add(flash);
+            }
+            SwitchTick(0);
+        }
+
         /// <summary>An empty slot's "+" diamond, to pulse.</summary>
         public void AddDiamond(VisualElement d) { diamonds.Add(d); d.EnableInClassList("pulse", pulseOn); }
 
         /// <summary>Continue / Begin: slide the column away and push in on the scene.</summary>
-        public void Leave() { if (leaveT < 0) leaveT = 0; }
+        public void Leave() { EndSwitch(); if (leaveT < 0) leaveT = 0; }
 
         /// <summary>The load failed and the doors opened on this screen again: put it back.</summary>
         public void Return()
@@ -152,6 +205,7 @@ namespace Lemrov.Unity.UI
             TickMotes();
             float breathe = 0.5f - 0.5f * Mathf.Cos(time * 2f * Mathf.PI / RaySeconds);
             rays.style.opacity = 0.35f + 0.45f * breathe;
+            SwitchTick(dt);
             Shine();
             if (heroSprite != null)
             {
@@ -216,7 +270,7 @@ namespace Lemrov.Unity.UI
         void Drift()
         {
             float wave = -Mathf.Cos(time * Mathf.PI / DriftSeconds);
-            float s = DriftScale + Push;
+            float s = DriftScale + Push + Settle;
             foreach (var b in backdrops)
             {
                 // Never past the overscan the scale gives (a narrow portrait screen has only a few px each side).
@@ -250,13 +304,94 @@ namespace Lemrov.Unity.UI
             if (float.IsNaN(w) || w <= 0) return;
             float c = time % ShineEvery, start = ShineEvery - ShineLength;
             float k = c < start ? 0 : Motion.EaseInOut((c - start) / ShineLength);
+            float u = switchT < 0 ? -1 : (switchT - SwitchShine) / SwitchShineLength;
+            if (u >= 0 && u < 1) k = Motion.EaseInOut(u); // one sweep as the new card arrives
             Motion.Move(shine, -60f + (w + 100f) * k, 0);
+        }
+
+        /// <summary>The new scene's settle: a slight zoom easing back to the drift's scale.</summary>
+        float Settle { get { return switchT < 0 ? 0 : SettleZoom * (1 - Motion.EaseOut(Mathf.Clamp01(switchT / SettleSeconds))); } }
+
+        void SwitchTick(float dt)
+        {
+            if (switchT < 0) return;
+            switchT += dt;
+            float t = switchT;
+            if (t >= SwitchLength) { EndSwitch(); return; }
+            if (oldShown) oldScene.style.opacity = 1 - Mathf.Clamp01(t / OldFade);
+
+            float k = Motion.EaseOut(Mathf.Clamp01(t / CardSeconds));
+            if (card != null)
+            {
+                float s = CardFrom + (1 - CardFrom) * k;
+                card.style.scale = new Scale(new Vector2(s, s));
+                card.style.opacity = 0.3f + 0.7f * k;
+            }
+            if (flash != null) flash.style.opacity = FlashMax * (1 - k);
+
+            if (levelTag != null)
+            {
+                float u = Mathf.Clamp01((t - TagDelay) / TagSeconds);
+                float s = u < 0.7f ? Mathf.Lerp(0.6f, 1.15f, u / 0.7f) : Mathf.Lerp(1.15f, 1f, (u - 0.7f) / 0.3f);
+                levelTag.style.scale = new Scale(new Vector2(s, s));
+                levelTag.style.opacity = t < TagDelay ? 0f : 1f;
+            }
+
+            float d = (t - DustDelay) / DustSeconds;
+            for (int i = 0; i < dust.Length; i++)
+            {
+                bool on = d >= 0 && d < 1;
+                dust[i].style.opacity = on ? 0.9f * (1 - d) : 0f;
+                if (!on) continue;
+                float e = Motion.EaseOut(d), s = 1 - 0.7f * d;
+                Motion.Move(dust[i], DustStart[i] + DustSpread[i] * e, -DustRise * e);
+                dust[i].style.scale = new Scale(new Vector2(s, s));
+            }
+        }
+
+        /// <summary>Stops the switch and hands every part back to its stylesheet.</summary>
+        void EndSwitch()
+        {
+            switchT = -1;
+            oldShown = false;
+            if (oldScene != null) oldScene.style.opacity = 0f;
+            if (card != null) { card.style.scale = StyleKeyword.Null; card.style.opacity = 1f; }
+            if (levelTag != null) { levelTag.style.scale = StyleKeyword.Null; levelTag.style.opacity = 1f; }
+            if (flash != null) { flash.RemoveFromHierarchy(); flash = null; }
+            foreach (var p in dust) if (p != null) p.style.opacity = 0f;
+        }
+
+        /// <summary>
+        /// The adventurer's stage: the push-in on Continue, and on a switch the drop (hidden for a beat, then falling in
+        /// from above and landing with a squash and stretch about the feet; transform-origin is in profile.uss).
+        /// </summary>
+        void StageTick()
+        {
+            float push = Push, sx = 1 + push, sy = 1 + push, y = 0, alpha = 1;
+            float u = switchT < 0 ? 1 : (switchT - DropDelay) / DropSeconds;
+            if (u < 0) alpha = 0;
+            else if (u < DropLand)
+            {
+                float f = u / DropLand;
+                y = -DropHeight * (1 - f * f);
+                alpha = Mathf.Clamp01(f * 2);
+                sy *= 1.06f - 0.06f * f;
+            }
+            else if (u < 1)
+            {
+                float f = (u - DropLand) / (1 - DropLand), w = Mathf.Sin(f * 2 * Mathf.PI) * (1 - f);
+                sx *= 1 + 0.09f * w;
+                sy *= 1 - 0.12f * w;
+            }
+            bool moved = sx != 1 || sy != 1;
+            stage.style.scale = moved ? new Scale(new Vector2(sx, sy)) : (StyleScale)StyleKeyword.Null;
+            stage.style.translate = y != 0 ? new Translate(0, y) : (StyleTranslate)StyleKeyword.Null;
+            stage.style.opacity = alpha;
         }
 
         void LeaveTick(float dt)
         {
-            float push = Push;
-            stage.style.scale = push > 0 ? new Scale(new Vector2(1 + push, 1 + push)) : (StyleScale)StyleKeyword.Null;
+            StageTick();
             if (leaveT < 0) return;
             leaveT += dt;
             float k = Motion.EaseOut(Mathf.Clamp01(leaveT / ColumnOut));

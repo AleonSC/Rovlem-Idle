@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Title screen: picking another adventurer now animates: their scene fades in and settles, their card unfolds with a gold flash, they drop in and land with a puff of gold dust, the level tag pops and Continue shines
 - Tutorial: Hale's dialog shows one line at a time (Next), then the objective and the step's button; locked nodes (and groups with none open) are hidden until they open
 - Tutorial: a new step after selling: buy a hen in the Shop, put her in your Husbandry pen, play with and groom her (150 coins); Husbandry now opens during the tutorial
 - Tutorial: a finished step now waits for you to talk to Foreman Hale and hand it in (a toast and the gold tracker say when); Hale answers each hand-in with a line of his own
