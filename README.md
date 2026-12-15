@@ -257,8 +257,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
     (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
     each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
-    (`NodeDef.Supply`). A kill uses a scouting report for a second drop
-    roll unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
+    (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
+    logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm

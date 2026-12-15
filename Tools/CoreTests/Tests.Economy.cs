@@ -1197,6 +1197,46 @@ static partial class Tests
             }
     }
 
+    /// <summary>
+    /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
+    /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
+    /// signature materials at 50-75%. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
+    /// </summary>
+    static void CombatSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var m in content.MonsterList)
+        {
+            int level = Math.Max(1, m.CombatLevel);
+            var g = NewGame(1, false);
+            g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(level);
+            g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(Math.Max(10, level));
+            foreach (var it in content.ItemList)
+            {
+                if (it.Equip == null || it.Equip.Level > level) continue;
+                if (it.Equip.Slot == EquipSlot.Weapon ? it.Equip.SkillId != SkillIds.Melee : content.Node("smithing", "smith_" + it.Id) == null) continue;
+                g.State.Bank.Add(it.Id, 1);
+            }
+            g.EquipBest();
+            double kills = 3600 / CombatFormulas.SecondsPerKill(content, g.State, m);
+            int materials = 0, signature = 0;
+            foreach (var d in m.Drops)
+            {
+                if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                double home = HomeRate(d.ItemId, "combat", level);
+                if (home <= 0) continue;
+                double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
+                materials++;
+                if (share >= 0.5) signature++;
+                Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
+                Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+            }
+            Check(materials == 0 || (signature >= 1 && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+        }
+    }
+
     /// <summary>Materials once only one skill gave: each has a second way in, so a player can skip training for it.</summary>
     static void SecondSources()
     {

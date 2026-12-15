@@ -231,6 +231,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
+- [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
+      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
+      are its signature materials at 50-75% (aim ~62%), the rest small extras. Coins carry the value a change moves.
+      The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
 

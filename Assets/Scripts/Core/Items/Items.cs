@@ -75,8 +75,9 @@ namespace Lemrov
         public double Chance;
         public string[] OneOf;
         public string Label;
-        /// <summary>Another skill's material carried as cargo (Sailing's voyages): a supply's extra roll
-        /// (<see cref="NodeDef.Supply"/>, sea charts) skips it, so a voyage stays under the skill that makes it.</summary>
+        /// <summary>Another skill's material carried as cargo (Sailing's voyages, monsters' drops): a supply's extra roll
+        /// (<see cref="NodeDef.Supply"/>'s sea charts, Combat's scouting reports) skips it, so it stays under the skill
+        /// that makes it.</summary>
         public bool Cargo;
         public Drop(string itemId, int min = 1, int max = 1, double chance = 1)
         {
@@ -84,11 +85,22 @@ namespace Lemrov
         }
 
         /// <summary>A <see cref="Cargo"/> drop: a supply's extra roll skips it.</summary>
-        public static Drop AsCargo(string itemId, int min, int max, double chance)
+        public static Drop AsCargo(string itemId, int min = 1, int max = 1, double chance = 1)
         {
             var d = new Drop(itemId, min, max, chance);
             d.Cargo = true;
             return d;
+        }
+
+        /// <summary>What a supply's extra roll rolls (a sea chart, a scouting report): the drops but their <see cref="Cargo"/>.</summary>
+        public static IList<Drop> WithoutCargo(IList<Drop> drops)
+        {
+            bool any = false;
+            foreach (var d in drops) if (d.Cargo) { any = true; break; }
+            if (!any) return drops;
+            var list = new List<Drop>(drops.Count);
+            foreach (var d in drops) if (!d.Cargo) list.Add(d);
+            return list;
         }
 
         /// <summary>Chance to get Min..Max of one of the items, picked evenly.</summary>
