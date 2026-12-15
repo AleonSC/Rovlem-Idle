@@ -5,10 +5,6 @@
    purpose (small square steppers, as on the shop's sell rows). The "+ Queue" buttons on cards stay in portrait.uss. */
 
 /* Header */
-.queue-head { margin-bottom: 14px; flex-shrink: 0; }
-.queue-head-frame { width: 52px; height: 52px; }
-.queue-head-frame > .queue-head-icon { width: 40px; height: 40px; }
-.queue-head > .header-col { margin-left: 14px; flex-grow: 1; flex-shrink: 1; }
 .queue-buttons { margin-left: auto; flex-shrink: 0; }
 .queue-buttons > .btn { margin-left: 8px; letter-spacing: 1px; }
 
@@ -108,11 +104,6 @@
 .queue-end-gem { width: 7px; height: 7px; margin: 0 8px 0 0; background-color: var(--gold-dark); }
 
 /* Portrait: buttons under the title; rows wrap (name on top, the steppers on the lines below, finger-sized). */
-.portrait .queue-head { flex-wrap: wrap; }
-.portrait .queue-head-frame { width: 44px; height: 44px; }
-.portrait .queue-head-frame > .queue-head-icon { width: 32px; height: 32px; }
-.portrait .queue-head > .header-col { margin-left: 10px; flex-basis: 0; }
-.portrait .queue-buttons { width: 100%; margin: 8px 0 0 0; justify-content: flex-end; }
 .portrait .queue-now-row { flex-wrap: wrap; }
 .portrait .queue-now-frame { width: 52px; height: 52px; margin-right: 12px; }
 .portrait .queue-now-frame > .queue-now-icon { width: 40px; height: 40px; }

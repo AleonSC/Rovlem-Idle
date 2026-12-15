@@ -60,10 +60,6 @@
    a small framed status icon top-right (padlock / the set's icon / bookmark); the selected tile glows gold. The
    detail column is a banner card. */
 
-.bank-head { margin-bottom: 14px; }
-.bank-head-frame { width: 52px; height: 52px; }
-.bank-head-icon { width: 40px; height: 40px; }
-.bank-title { margin-left: 14px; }
 
 .bank-panel .bank-tabs {
     flex-direction: row; flex-wrap: wrap; align-items: flex-end; flex-shrink: 0;
@@ -246,11 +242,8 @@
 
 /* Portrait: the header carries the totals strip; the detail is a sheet (portrait.uss) with a gold top edge and its
    inner line; touch-sized chips. */
-.portrait .bank-head-frame { width: 44px; height: 44px; }
-.portrait .bank-head-icon { width: 32px; height: 32px; }
-.portrait .bank-title { margin-left: 10px; font-size: 22px; }
-.bank-head > .bank-stats { margin-left: auto; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel); }
-.bank-head > .bank-stats .bank-stat { align-items: center; border-color: var(--border); }
+.bank-head .bank-stats { margin-left: auto; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel); }
+.bank-head .bank-stats .bank-stat { align-items: center; border-color: var(--border); }
 .portrait .bank-panel .bank-tab { height: 38px; padding: 0 10px; }
 .portrait .bank-panel .bank-tab-scroll { height: 38px; }
 .portrait .bank-panel .banner-chip { height: 34px; }

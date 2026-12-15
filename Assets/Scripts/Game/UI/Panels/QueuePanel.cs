@@ -45,21 +45,18 @@ namespace Lemrov.Unity.UI
             onQueueChanged = () => dirty = true;
             game.QueueChanged += onQueueChanged;
 
-            // Banner header: the queue's art in a gold frame, title and subtitle, then the buttons on the right.
-            var header = Ui.Div("panel-header", "queue-head");
-            header.Add(Banner.Frame(Art.Sprite(Art.Skill("queue"), 0, "Queue", "queue-head-icon"), "queue-head-frame"));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text("Action queue", "h1"));
+            // Banner head (Banner.Head): the queue's art, "◆ ACTION QUEUE ◆" on a plank, the buttons at its right and
+            // the subtitle under it.
+            VisualElement btns, col;
+            var header = Banner.Head(Art.Sprite(Art.Skill("queue"), 0, "Queue"), "Action queue", out btns, out col, "queue-head");
             col.Add(Ui.Text("Plan up to 24 hours of actions; each runs for its time, then the next starts. Works offline.", "dim", "small"));
-            header.Add(col);
-            var btns = Ui.Div("row", "queue-buttons");
+            btns.AddToClassList("queue-buttons");
             startBtn = Ui.Btn("Start queue", StartClicked, "btn-primary");
             pauseBtn = Ui.Btn("Pause", () => { game.PauseQueue(); dirty = true; });
             clearBtn = Ui.Btn("Clear", () => { game.ClearQueue(); dirty = true; }, "btn-ghost");
             btns.Add(startBtn);
             btns.Add(pauseBtn);
             btns.Add(clearBtn);
-            header.Add(btns);
             Root.Add(header);
 
             // Planned strip: PLANNED 8h 42m  of 24h · 15h 18m free, over a bar with one segment per step.
