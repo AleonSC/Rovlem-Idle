@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using Lemrov;
+using Lemrov.Save;
+using Lemrov.Util;
+
+static partial class Tests
+{
+    /// <summary>A brand-new profile (through ProfileManager, as the game makes one): the tutorial running.</summary>
+    static Game TutorialGame(int seed = 1)
+    {
+        var pm = new ProfileManager(new MemorySaveStorage(), content, new FakeClock(T0));
+        var g = new Game(content, pm.Create("New"), new SystemRng(seed));
+        return g;
+    }
+
+    /// <summary>Idle a node until the tutorial's step moves on (or a time limit).</summary>
+    static void WorkUntilStep(Game g, string skillId, string nodeId, int step)
+    {
+        string why;
+        g.StopAction(); // the last step's job is still running
+        for (int i = 0; i < 600 && g.State.Tutorial.Step < step; i++)
+        {
+            if (g.IsIdle) Check(g.StartSkill(skillId, nodeId, out why), "start " + nodeId + ": " + why);
+            g.Tick(5);
+        }
+    }
+
+    static void TutorialPlaythrough()
+    {
+        var def = content.Tutorial;
+        var g = TutorialGame();
+        var t = g.State.Tutorial;
+        Check(Tutorial.Active(g.State) && t.Step == 0 && Tutorial.DialogDue(content, g.State), "a new profile starts the tutorial with Hale's dialog");
+        Check(Tutorial.Reached(content, g.State, Tutorial.Bank) && Tutorial.Reached(content, g.State, "woodcutting"), "Bank and Woodcutting show");
+        Check(!Tutorial.Reached(content, g.State, "mining") && !Tutorial.Reached(content, g.State, Tutorial.Shop)
+            && !Tutorial.Reached(content, g.State, Tutorial.Combat), "the rest waits");
+        Check(Tips.Due(content, g.State) == null, "no tips while Hale talks");
+
+        g.TutorialContinue();
+        Check(!Tutorial.DialogDue(content, g.State) && t.Step == 0, "Let's go: dialog seen, still on the logs (a goal step)");
+        Check(Tutorial.Wants(content, g.State, "tree_normal", null), "the Normal Tree is the one it wants");
+        long coins0 = g.State.Bank.Count(ItemIds.Coins);
+        WorkUntilStep(g, "woodcutting", "tree_normal", 1);
+        Check(t.Step == 1 && Tutorial.Reached(content, g.State, "mining") && Tutorial.DialogDue(content, g.State), "10 logs: on to Mining, its dialog due");
+        Check(g.State.Bank.Count(ItemIds.Coins) == coins0 + def.Steps[0].Coins, "step coins paid");
+        Check(!Tutorial.Wants(content, g.State, "tree_normal", null), "the tree's tag goes");
+
+        g.TutorialContinue();
+        WorkUntilStep(g, "mining", "rock_copper", 99); // copper alone doesn't finish it
+        Check(t.Step == 1 && Tutorial.GoalDone(content, g.State, 0) == 5 && Tutorial.GoalDone(content, g.State, 1) == 0, "one goal met, one to go: step " + t.Step + " " + Tutorial.GoalDone(content, g.State, 0) + "/" + Tutorial.GoalDone(content, g.State, 1) + " copper " + g.State.Bank.Count("ore_copper") + " tin " + g.State.Bank.Count("ore_tin"));
+        g.StopAction();
+        WorkUntilStep(g, "mining", "rock_tin", 2);
+        Check(t.Step == 2 && Tutorial.Reached(content, g.State, "smithing"), "both ores: Smithing opens");
+
+        WorkUntilStep(g, "smithing", "smelt_bronze", 3);
+        Check(t.Step == 3 && Tutorial.Reached(content, g.State, "fishing") && Tutorial.Reached(content, g.State, "cooking"), "bars: Fishing and Cooking");
+        WorkUntilStep(g, "fishing", "spot_shrimp", 99);
+        g.StopAction();
+        WorkUntilStep(g, "cooking", "cook_shrimp", 4);
+        Check(t.Step == 4 && Tutorial.Reached(content, g.State, Tutorial.Combat) && Tutorial.Reached(content, g.State, SkillIds.Melee)
+            && Tutorial.Reached(content, g.State, Tutorial.Food), "shrimp: Combat, its skills and Food");
+
+        string why;
+        g.StopAction();
+        Check(Tutorial.Wants(content, g.State, null, "straw_dummy"), "the dummy is the one it wants");
+        for (int i = 0; i < 200 && t.Step < 5; i++)
+        {
+            if (g.IsIdle) Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
+            g.Tick(5);
+        }
+        Check(t.Step == 5 && Tutorial.Reached(content, g.State, Tutorial.Shop), "three dummies: the Shop opens");
+        g.StopAction();
+        g.SellItem("log_normal", 1);
+        g.Tick(1.5);
+        Check(t.Step == 6 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "a sale: the farewell waits");
+        g.Tick(3600);
+        Check(t.Step == 6, "a Talk step never finishes by itself");
+        long before = g.State.Bank.Count(ItemIds.Coins);
+        g.TutorialContinue();
+        Check(t.Done && !t.Skipped && !Tutorial.Active(g.State) && !Tutorial.DialogDue(content, g.State), "farewell: done");
+        Check(g.State.Bank.Count(ItemIds.Coins) == before + def.Steps[6].Coins, "the farewell pays");
+        long paid = 0;
+        foreach (var s in def.Steps) paid += s.Coins;
+        Check(g.State.Stats.Get(Stat.CoinsFromTutorial) == paid, "every step's coins counted");
+        Check(Tutorial.Reached(content, g.State, "herblore") && Tutorial.Reached(content, g.State, Tutorial.Daily), "everything shows now");
+        Check(!Tutorial.Reached(content, g.State, Tutorial.Pets) && !Tutorial.Reached(content, g.State, Tutorial.Achievements) || g.State.Achievements.Count > 0,
+            "Pets waits for a pet, Achievements for one unlocked");
+    }
+
+    static void TutorialSkip()
+    {
+        var g = TutorialGame();
+        long coins = g.State.Bank.Count(ItemIds.Coins);
+        g.SkipTutorial();
+        var t = g.State.Tutorial;
+        Check(t.Done && t.Skipped && !Tutorial.DialogDue(content, g.State) && Tutorial.Current(content, g.State) == null, "skipped: over, no dialog");
+        Check(g.State.Bank.Count(ItemIds.Coins) == coins, "no rewards for skipping");
+        foreach (var sk in content.SkillList)
+            Check(sk.Id == SkillIds.Questing || Tutorial.Reached(content, g.State, sk.Id), sk.Id + " shows after skipping");
+        Check(Tutorial.Reached(content, g.State, Tutorial.Shop) && Tutorial.Reached(content, g.State, Tutorial.Combat), "Shop and Combat show");
+        Check(!Tutorial.Reached(content, g.State, SkillIds.Questing), "Quests wait until one can be started");
+        g.DevGive("log_normal", 50);
+        g.Tick(2);
+        Check(g.State.Stats.Get(Stat.CoinsFromTutorial) == 0, "nothing pays later either");
+        g.TutorialContinue();
+        Check(t.Done && t.Skipped, "Continue after a skip does nothing");
+
+        // Dev tools: start over, and skip a step without doing it.
+        g.DevRestartTutorial();
+        Check(Tutorial.Active(g.State) && t.Step == 0 && !t.Skipped && !Tutorial.Reached(content, g.State, "mining"), "restart: back to the logs, Mining hidden");
+        g.DevTutorialStep();
+        Check(t.Step == 1 && Tutorial.Reached(content, g.State, "mining") && Tutorial.DialogDue(content, g.State), "next step: on to Mining");
+    }
+
+    static void TutorialSaveAndOffline()
+    {
+        var g = TutorialGame();
+        g.TutorialContinue();
+        string why;
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), why);
+        g.Tick(9); // a few logs
+        long done = Tutorial.GoalDone(content, g.State, 0);
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        var t = back.Tutorial;
+        Check(!t.Done && t.Step == 0 && t.Seen == 0 && t.Revealed.SetEquals(g.State.Tutorial.Revealed), "round trip keeps the step and what's open");
+        Check(Tutorial.GoalDone(content, back, 0) == done && done > 0, "and the goal's progress");
+
+        // Offline: the logs finish while away, through the same tick as play.
+        var g2 = new Game(content, back, new SystemRng(2));
+        var report = OfflineProgress.Apply(g2, 3600);
+        Check(report != null && g2.State.Tutorial.Step == 1 && Tutorial.DialogDue(content, g2.State), "offline: step done, Mining's dialog waits for the player");
+
+        // A profile from before the tutorial loads finished, every tip already seen.
+        var old = NewGame();
+        var dict = Lemrov.Util.Json.ParseObject(SaveSerializer.ToJson(old.State));
+        dict.Remove("tutorial");
+        old.State.Pets["pet_mining"] = new PetRecord();
+        var loaded = SaveSerializer.FromJson(Lemrov.Util.Json.Write(dict, false, null));
+        Check(loaded.Tutorial.Done && !Tutorial.Active(loaded) && !Tutorial.DialogDue(content, loaded), "an old save: no tutorial");
+        Check(loaded.Tutorial.TipsSeen.Count == Tips.All.Count, "and no tips");
+        Check(Tutorial.Reached(content, loaded, "mining") && Tutorial.Reached(content, loaded, Tutorial.Shop), "everything it had shows");
+    }
+
+    static void TutorialTips()
+    {
+        var g = NewGame(); // no tutorial (as an old save, minus the seen tips)
+        Check(Tips.Due(content, g.State) == null, "nothing due at first");
+        g.State.Stats.Add(Stat.Deaths, 1);
+        var tip = Tips.Due(content, g.State);
+        Check(tip != null && tip.Id == Tips.Death, "a death: its tip");
+        Check(Tips.MarkSeen(g.State, tip.Id) && !Tips.MarkSeen(g.State, tip.Id), "marked once");
+        Check(Tips.Due(content, g.State) == null, "seen: not again");
+        g.State.Pets["pet_mining"] = new PetRecord();
+        Check(Tips.Due(content, g.State).Id == Tips.Pets && Tutorial.Reached(content, g.State, Tutorial.Pets), "a pet: its tip, and Pets shows");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Tutorial.TipsSeen.Contains(Tips.Death) && !back.Tutorial.TipsSeen.Contains(Tips.Pets), "seen tips are saved");
+        foreach (var t in Tips.All)
+            Check(!string.IsNullOrEmpty(t.Title) && !string.IsNullOrEmpty(t.Body) && (t.WikiKind == null) == (t.WikiId == null), t.Id + ": tip needs a title and text");
+
+        var fresh = TutorialGame();
+        fresh.State.Stats.Add(Stat.Deaths, 1);
+        fresh.State.Pets["pet_mining"] = new PetRecord();
+        Check(Tips.Due(content, fresh.State).Id == Tips.Death, "during the tutorial only the death tip shows");
+    }
+}

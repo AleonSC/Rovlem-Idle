@@ -1,0 +1,82 @@
+namespace Lemrov
+{
+    // The tutorial ("First Day"): Foreman Hale walks a new profile through one loop of the game.
+    public static partial class ContentDb
+    {
+        static TutorialGoal Goal(string statKey, long count, string label, string itemId, string skillId = null, string nodeId = null, string monsterId = null)
+        {
+            return new TutorialGoal { StatKey = statKey, Count = count, Label = label, ItemId = itemId, SkillId = skillId, NodeId = nodeId, MonsterId = monsterId };
+        }
+
+        static TutorialStep TStep(TutorialDef t, string id, string objective, string button, string opens, long coins, params DialogueLine[] lines)
+        {
+            var s = new TutorialStep { Id = id, Objective = objective, Button = button, Opens = opens, Coins = coins };
+            s.Lines.AddRange(lines);
+            t.Steps.Add(s);
+            return s;
+        }
+
+        /// <summary>Seven steps, each teaching one thing: idling a node, switching skills, processing, food, combat,
+        /// selling, and offline progress. Shipped steps keep their order (saves store the index).</summary>
+        static void TutorialContent(GameContent c)
+        {
+            const string you = DialogueLine.Player;
+            const string hale = "hale";
+            Npc(c, hale, "Foreman Hale", "Camp foreman");
+            var t = c.Tutorial = new TutorialDef { Name = "First Day", NpcId = hale };
+            t.Start.Add(Tutorial.Bank);
+            t.Start.Add("woodcutting");
+
+            var s = TStep(t, "logs", "Chop 10 Normal Logs", "Let's go", "woodcutting", 50,
+                Say(hale, "New face, eh? Good. We're short of hands, and those trees won't fell themselves."),
+                Say(you, "Where do I start?"),
+                Say(hale, "Pick a tree and swing. Once you start, you keep going on your own, even while you're away. Bring me ten logs."));
+            s.Goals.Add(Goal(Stat.ItemGained("log_normal"), 10, "Chop Normal Logs", "log_normal", "woodcutting", "tree_normal"));
+            s.Reveals.Add("mining");
+
+            s = TStep(t, "ore", "Mine 5 Copper and 5 Tin", "To the rocks", "mining", 50,
+                Say(hale, "Not bad. Everything you gather goes to the Bank, and stays there till you use it."),
+                Say(hale, "Now the rocks. One job at a time: start Mining and the axe goes down. Five copper, five tin."));
+            s.Goals.Add(Goal(Stat.ItemGained("ore_copper"), 5, "Mine Copper Ore", "ore_copper", "mining", "rock_copper"));
+            s.Goals.Add(Goal(Stat.ItemGained("ore_tin"), 5, "Mine Tin Ore", "ore_tin", "mining", "rock_tin"));
+            s.Reveals.Add("smithing");
+
+            s = TStep(t, "bars", "Smelt 5 Bronze Bars", "To the forge", "smithing", 75,
+                Say(hale, "Ore's no use in a pile. Take it to the forge."),
+                Say(hale, "Smithing eats what Mining brings: each bronze bar takes a copper and a tin from your bank. When they run out, it stops."));
+            s.Goals.Add(Goal(Stat.ItemGained("bar_bronze"), 5, "Smelt Bronze Bars", "bar_bronze", "smithing", "smelt_bronze"));
+            s.Reveals.Add("fishing");
+            s.Reveals.Add("cooking");
+
+            s = TStep(t, "food", "Catch and cook 5 Shrimp", "Gone fishing", "fishing", 75,
+                Say(hale, "Good bars. Now, nobody fights on an empty stomach."),
+                Say(hale, "Catch some shrimp and cook them. Cooked food heals you in a fight, and you eat it on your own when you're hurt."));
+            s.Goals.Add(Goal(Stat.ItemGained("raw_shrimp"), 5, "Catch Raw Shrimp", "raw_shrimp", "fishing", "spot_shrimp"));
+            s.Goals.Add(Goal(Stat.ItemGained("shrimp"), 5, "Cook Shrimp", "shrimp", "cooking", "cook_shrimp"));
+            s.Reveals.Add(Tutorial.Combat);
+            s.Reveals.Add(Tutorial.Food);
+            s.Reveals.Add(Tutorial.Gear);
+            s.Reveals.Add(SkillIds.Melee);
+            s.Reveals.Add(SkillIds.Ranged);
+            s.Reveals.Add(SkillIds.Magic);
+            s.Reveals.Add(SkillIds.Hitpoints);
+
+            s = TStep(t, "fight", "Beat 3 Straw Dummies", "To the yard", Tutorial.Combat, 100,
+                Say(hale, "Let's see your sword arm. The Training Yard's dummies won't hurt you much."),
+                Say(hale, "Fighting runs on its own too. Your weapon picks your style: Melee, Ranged or Magic. Pick your food with the Food button up top."));
+            s.Goals.Add(Goal(Stat.Kills("straw_dummy"), 3, "Beat Straw Dummies", null, null, null, "straw_dummy"));
+            s.Reveals.Add(Tutorial.Shop);
+
+            s = TStep(t, "sell", "Sell something in the Shop", "To the shop", Tutorial.Shop, 100,
+                Say(hale, "Ha! Those dummies won't stand up again in a hurry."),
+                Say(hale, "Spare goods are coins. Sell something in the Shop, then save up for better tools and upgrades there."));
+            s.Goals.Add(Goal(Stat.CoinsFromSales, 1, "Sell anything", ItemIds.Coins));
+
+            TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 250,
+                Say(hale, "That's the work. Gather, make, fight, sell."),
+                Say(hale, "One more thing: leave a job running when you go. You keep at it while you're away, up to a day, and I'll tell you what you made when you're back."),
+                Say(you, "And the rest of the camp?"),
+                Say(hale, "It's all yours now. Every skill is open in the sidebar. Off you go."));
+        }
+    }
+}

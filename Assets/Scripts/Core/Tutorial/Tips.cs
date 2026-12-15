@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+
+namespace Lemrov
+{
+    /// <summary>A one-time tip: shown once, the first time its system turns up (Settings → Pop-ups can turn tips off).</summary>
+    public sealed class TipDef
+    {
+        public string Id;
+        public string Title;
+        /// <summary>Two or three plain sentences: what it is and why it matters.</summary>
+        public string Body;
+        /// <summary>The "Read more" wiki page (kind + id), or null for none.</summary>
+        public WikiKind? WikiKind;
+        public string WikiId;
+    }
+
+    /// <summary>The tips and when each is due. Checked by the Unity layer when nothing else is on screen; never during
+    /// offline catch-up (whatever turned up offline is caught on the next check).</summary>
+    public static class Tips
+    {
+        public const string Proficiency = "proficiency";
+        public const string Pets = "pets";
+        public const string WishOrbs = "wish_orbs";
+        public const string Death = "death";
+        public const string Quests = "quests";
+
+        /// <summary>Proficiency level a node must reach before its tip shows (the first unlock).</summary>
+        public const int ProficiencyAt = 5;
+
+        public static readonly List<TipDef> All = new List<TipDef>
+        {
+            new TipDef { Id = Proficiency, Title = "Proficiency",
+                Body = "Every node you work gets better on its own, up to 99. The higher it is, the faster that node goes and the better your chance of extra output.",
+                WikiKind = Lemrov.WikiKind.Topic, WikiId = Wiki.ProficiencyTopic },
+            new TipDef { Id = Pets, Title = "Your first pet",
+                Body = "Each skill has one pet, found by chance while you train it. A pet gives +3% XP in its skill for good. Pets now has its own page in the sidebar." },
+            new TipDef { Id = WishOrbs, Title = "Wish orbs",
+                Body = "Any action or attack may turn up one of seven wish orbs, about one every 40 hours. You can hold one of each. Collect them all." },
+            new TipDef { Id = Death, Title = "You were knocked out",
+                Body = "When your HP runs out the fight stops. Bring food: you eat it on your own when your HP gets low. Pick it with the Food button at the top.",
+                WikiKind = Lemrov.WikiKind.Topic, WikiId = "combat" },
+            new TipDef { Id = Quests, Title = "Quests",
+                Body = "Someone needs your help. Quests tell a story in a few steps and pay Questing XP and rewards. Find them under Quests in the sidebar." },
+        };
+
+        public static TipDef Get(string id)
+        {
+            foreach (var t in All) if (t.Id == id) return t;
+            return null;
+        }
+
+        /// <summary>Whether the tip's moment has come (seen or not).</summary>
+        public static bool Triggered(GameContent c, GameState s, string id)
+        {
+            switch (id)
+            {
+                case Proficiency:
+                    foreach (var sk in s.Skills.Values)
+                        foreach (var kv in sk.ProficiencyXp)
+                            if (XpTable.LevelForXp(kv.Value) >= ProficiencyAt) return true;
+                    return false;
+                case Pets: return s.Pets.Count > 0;
+                case WishOrbs: return s.Stats.Get(Stat.WishOrbsFound) > 0;
+                case Death: return s.Stats.Get(Stat.Deaths) > 0;
+                case Quests: return Lemrov.Quests.Open(c, s) > 0;
+                default: return false;
+            }
+        }
+
+        /// <summary>The first tip that is due and not yet seen, or null. None while the tutorial runs (Hale does the
+        /// talking), except Death.</summary>
+        public static TipDef Due(GameContent c, GameState s)
+        {
+            foreach (var t in All)
+            {
+                if (s.Tutorial.TipsSeen.Contains(t.Id)) continue;
+                if (Tutorial.Active(s) && t.Id != Death) continue;
+                if (Triggered(c, s, t.Id)) return t;
+            }
+            return null;
+        }
+
+        /// <summary>Mark a tip as shown. True the first time.</summary>
+        public static bool MarkSeen(GameState s, string id) { return s.Tutorial.TipsSeen.Add(id); }
+    }
+}

@@ -103,6 +103,7 @@ namespace Lemrov.Save
             if (!CanCreate) throw new InvalidOperationException("All " + MaxProfiles + " profile slots are in use");
             name = CleanName(name);
             var state = GameState.CreateNew(Guid.NewGuid().ToString("N"), name, clock.UtcNow);
+            if (content != null) Lemrov.Tutorial.Begin(content, state); // a new profile starts with Foreman Hale
             Save(state);
             return state;
         }

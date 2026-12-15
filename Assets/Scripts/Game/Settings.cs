@@ -13,7 +13,7 @@ namespace Lemrov.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin;
+        static bool tips, fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin;
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
@@ -21,6 +21,8 @@ namespace Lemrov.Unity
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
         public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
+        /// <summary>One-time tips the first time a system shows up (Tips.cs; on by default).</summary>
+        public static bool Tips { get { return tips; } set { tips = value; Set("tips", value); } }
         public static bool LevelToasts { get { return levelToasts; } set { levelToasts = value; Set("levelToasts", value); } }
         public static bool QueueToasts { get { return queueToasts; } set { queueToasts = value; Set("queueToasts", value); } }
         /// <summary>Toasts are faded and click-through instead of tap/swipe-to-dismiss.</summary>
@@ -108,7 +110,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -120,6 +122,7 @@ namespace Lemrov.Unity
             xpPopups = Get("xpPopups", true);
             screenShake = Get("screenShake", true);
             rareMoments = Get("rareMoments", true);
+            tips = Get("tips", true);
             sceneParticles = Get("sceneParticles", true);
             levelTiers = Get("levelTiers", true);
             skillBackdrops = Get("skillBackdrops", true);

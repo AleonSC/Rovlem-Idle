@@ -1,7 +1,7 @@
 # Tutorial mockups
 
-Proposal, awaiting owner review. The tutorial is a starter quest ("First Day", 7 steps) built on the existing quest
-system, plus one-time tips.
+Approved by the owner (built: see DECISIONS.md). The tutorial is a starter quest ("First Day", 7 steps) with its own rules (Core/Tutorial)
+and the quest dialogue look, plus one-time tips.
 `tutorial-1-welcome.png`: a new profile meets Foreman Hale (quest dialogue, step diamonds, objective + reward,
 Skip tutorial). The sidebar only lists what the player has met so far.
 `tutorial-2-tracker.png`: working the step: a quest tracker card in the sidebar, a ◆ QUEST ◆ tag on the node it wants,

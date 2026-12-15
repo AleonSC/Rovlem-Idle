@@ -106,6 +106,7 @@ namespace Lemrov.Unity.UI
             BuildTopBar();
             BuildBody();
             BuildOverlays(runner);
+            BuildTutorial();
         }
 
         /// <summary>The top bar: wordmark, icons, coins, the action box, totem chips, the portrait menu and the wiki search.</summary>
@@ -123,9 +124,10 @@ namespace Lemrov.Unity.UI
             // (badge = ready to claim) and Settings right of it. Appearance and Settings open panels,
             // the others windows. Portrait (SetPortrait): Food and Gear are More tiles; the rest go in the ☰ menu.
             topIconsLeft = Ui.Div("row", "top-icons", "top-icons-left");
-            TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow));
-            TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow));
-            TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow));
+            // Each waits until the tutorial reaches it (GameScreen.Tutorial.cs).
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, TopIcon(topIconsLeft, Art.Skill("food"), "Food", () => OpenOnly(foodWindow))));
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, TopIcon(topIconsLeft, Art.Skill("gear"), "Gear", () => OpenOnly(gearWindow))));
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, TopIcon(topIconsLeft, Art.Skill("herblore"), "Potion belt", () => OpenOnly(potionWindow))));
             PanelIcon(topIconsLeft, AppearanceKey, "Appearance");
             appearanceIcon = panelIcons[AppearanceKey];
             top.Add(topIconsLeft);
@@ -151,6 +153,7 @@ namespace Lemrov.Unity.UI
 
             topIconsRight = Ui.Div("row", "top-icons", "top-icons-right");
             dailyButton = TopIcon(topIconsRight, Art.Skill("daily"), "Daily tasks", () => OpenOnly(dailyWindow));
+            reachExtras.Add(new KeyValuePair<string, VisualElement>(Tutorial.Daily, dailyButton));
             dailyBadge = Ui.Text("", "top-icon-badge");
             dailyBadge.pickingMode = PickingMode.Ignore;
             dailyButton.Add(dailyBadge);
@@ -488,6 +491,8 @@ namespace Lemrov.Unity.UI
             game = g;
             shopNews = new ShopNews(g);
             freshUnlocks.Clear();
+            tutorialLayer = null;
+            tipLayer = null;
             shownCoins = -1;
             shownSaveError = null;
             totalStamp = 0;
@@ -529,6 +534,7 @@ namespace Lemrov.Unity.UI
             potionWindow = new PotionWindow(game);
             windowHost.Add(potionWindow.Root);
             windowHost.Add(gearWindow.Root);
+            RefreshReach(true);
             Select(DefaultSelection());
             var warning = runner.Profiles.LoadWarning;
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
@@ -543,6 +549,7 @@ namespace Lemrov.Unity.UI
         public override void SetPortrait(bool on)
         {
             portrait = on;
+            if (tracker != null) PlaceTracker(on);
             if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; rolledText = -1; RefreshCoins(c); } // re-format, no pop
             foreach (var p in panels.Values) p.SetPortrait(on);
             if (on)
@@ -696,6 +703,7 @@ namespace Lemrov.Unity.UI
             RefreshCoins(st.Coins);
             RefreshTotems(st);
             RefreshReaper();
+            RefreshTutorial();
             if (runner.SaveError != shownSaveError)
             {
                 shownSaveError = runner.SaveError;
