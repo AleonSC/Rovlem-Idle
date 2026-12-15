@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation also on node cards
+- Decision: a node card's fold uses the same motion (0.22 s, eased out): the card swaps to its folded one-row layout
+  (or back) and its height runs from the old size to the new one while its content fades up from dim.
+- Why: not given ("add it to the node card folds too").
+
 ## 2026-12-15: Fold animation C also on the farm field and shop groups
 - Decision: the farm field and the shop's folding groups and sections use the same fold animation as the skill
   panel's group headers (body slides over 0.22 s; the shop group head's gold line sweeps out when open).

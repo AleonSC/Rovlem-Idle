@@ -1217,7 +1217,7 @@ namespace Lemrov.Unity.UI
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
             public void SetFolded(bool folded, bool save = true)
             {
-                ApplyFolded(folded);
+                if (Root.ClassListContains("folded") != folded) FoldMotion.Morph(Root, () => ApplyFolded(folded));
                 if (save) Settings.SetOpen(foldKey, !folded);
                 else Settings.SetOpenUnsaved(foldKey, !folded);
             }
