@@ -105,3 +105,26 @@ S[2]=S[2].replace(/<\/div>$/,`${dim}<div class="bc" style="position:absolute;z-i
   ${ribbon('GOT IT',180)}</div>
  <div class="dim" style="font-size:11px;text-align:center">Each tip shows once. Turn tips off in Settings → Pop-ups.</div>
 </div></div>`);
+
+// ---- 4: hand-in: the goals are met, the step waits for Hale (tracker gold, dialog = the hand-in)
+const trackerDone=`<div class="bc" style="padding:10px;border-color:#f3cd75;background:#312922">
+ <div style="display:flex;align-items:center;gap:8px"><div class="well" style="width:30px;height:30px">${I('npc_hale',26)}</div><div style="flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:2px;color:#d9ad55">FIRST DAY · 1/7</div><div style="font-size:12px;font-weight:700;margin-top:1px">Chop 10 Normal Logs</div></div></div>
+ <div class="bar" style="height:6px;margin-top:8px"><i style="width:100%;background:#d9ad55"></i></div>
+ <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px"><b style="color:#f3cd75">Done! Talk to Hale</b><b style="color:#f3cd75">10 / 10</b></div></div>`;
+const gains10=gains.replace('+6','+10');
+S.push(chrome(panel(1,90,{active:1,p:40}),['tree_normal','Woodcutting · Normal Tree',40],trackerDone+gains10));
+S[3]=S[3].replace(/<\/div>$/,`${dim}<div class="bc" style="position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:660px;padding:18px 22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.7)">
+ <div style="display:flex;align-items:center;gap:14px"><div class="frame" style="width:52px;height:52px">${I('npc_hale',44)}</div>
+  <div style="flex:1"><div style="font-size:26px;font-weight:800;line-height:1.1">First Day</div><div class="dim" style="font-size:12px;margin-top:2px">Foreman Hale · Camp foreman</div></div>
+  <div class="chev" style="width:30px;height:30px;align-self:flex-start">${I('icon_close',16)}</div></div>
+ <div style="display:flex;align-items:center;justify-content:space-between">${kick('STEP 1 OF 7')}${steps(1)}</div>
+ ${rule}
+ ${line('YOU','player','Ten logs, as asked.',1)}
+ ${sec('OBJECTIVE')}
+ <div style="display:flex;gap:10px;margin-top:-4px">
+  <div class="box" style="flex:1;display:flex;align-items:center;gap:10px;padding:8px 10px;border-color:#79a85a"><div class="well" style="width:36px;height:36px">${I('log_normal',30)}</div><div style="flex:1"><b style="font-size:14px">Chop Normal Logs</b><div class="bar" style="height:6px;margin-top:5px"><i style="width:100%;background:${WC}"></i></div></div><b style="color:#79a85a">10 / 10</b></div>
+  <div class="box" style="width:180px;padding:8px 10px;display:flex;flex-direction:column;gap:4px"><span class="lbl">REWARD</span><span style="display:flex;align-items:center;gap:6px;font-size:13px">${I('coins',16)}<b style="color:#f3cd75">50</b> coins</span><span style="font-size:13px" class="dim">+ Mining opens</span></div></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+  <span class="btn" style="color:#a8977e;border-color:#3e342b;background:transparent;height:24px;font-size:11px">Skip tutorial</span>
+  ${ribbon('HAND THEM OVER',240)}</div>
+</div></div>`);
