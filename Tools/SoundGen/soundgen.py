@@ -552,6 +552,16 @@ def reaper():
     return mix(toll, drone)
 
 
+def double():
+    """A gather came out doubled: two cartoony rising blips."""
+    sec = 0.4
+    out = np.zeros(int(SR * sec))
+    for start, f0, f1, d in ((0, 250, 550, 0.07), (0.1, 350, 800, 0.08)):
+        f = np.linspace(f0, f1, int(SR * d))
+        out += at(np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(f), 0.003, 0.04), start, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
@@ -561,7 +571,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "mastery": mastery, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
-    "hover": hover, "pyre": pyre,
+    "hover": hover, "pyre": pyre, "double": double,
 }
 
 

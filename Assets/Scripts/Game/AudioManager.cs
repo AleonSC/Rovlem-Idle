@@ -154,7 +154,7 @@ namespace Lemrov.Unity
             if (info.Failed) { Play("caught"); return; }
             var skill = game.Content.Skill(info.SkillId);
             if (skill != null && skill.Sound != null) Play(skill.Sound, 0.7f, 0.08f);
-            if (info.Doubled) Play("gem", 0.5f);
+            if (info.Doubled) Play("double", 0.5f);
         }
 
         void OnLevelUp(string skillId, int level) { if (!Quiet) Play("levelup", 0.5f); }
