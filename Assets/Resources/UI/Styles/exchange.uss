@@ -186,7 +186,6 @@
 .shop-tab-icon { width: 28px; height: 28px; margin-right: 10px; }
 .shop-tab-col { flex-direction: column; flex-shrink: 1; }
 .shop-tab-label { font-size: 16px; -unity-font-style: bold; color: var(--text); }
-.shop-tab-sub { font-size: 11px; color: var(--text-dim); }
 .shop-tab.selected .shop-tab-label { color: var(--gold-bright); }
 .shop-tab > .shop-tab-new { margin-left: auto; border-color: var(--gold-dark); color: var(--gold); }
 .shop-tab.selected > .shop-tab-new { border-color: var(--gold); color: var(--gold-bright); }
