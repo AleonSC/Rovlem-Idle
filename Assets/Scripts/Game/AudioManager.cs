@@ -211,13 +211,13 @@ namespace Lemrov.Unity
         static readonly Dictionary<string, float> Trim = new Dictionary<string, float>
         {
             { "chop", 0.4f },
-            { "coin", 0.8f },
+            { "coin", 0.65f },
         };
 
         /// <summary>Per-clip pitch for the owner's own clips (below 1 = lower and a little slower). 1 = as is.</summary>
         static readonly Dictionary<string, float> Pitch = new Dictionary<string, float>
         {
-            { "coin", 0.9f },
+            { "coin", 0.8f },
         };
 
         /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
