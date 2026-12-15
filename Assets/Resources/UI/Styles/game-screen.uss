@@ -97,12 +97,15 @@
 .total-level-bar > .bar-fill { background-color: var(--gold); border-radius: 0; }
 .profile-caret { width: 12px; height: 8px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold); }
 .profile-box.open .profile-caret { rotate: 180deg; }
-.profile-menu {
-    display: none; margin-top: 4px; padding: 6px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
-}
+/* The folded-open menu: a dim banner card with square, gold-dark-edged buttons (banner style, no rounded ghosts). */
+.profile-menu { display: none; margin-top: 4px; padding: 8px; }
 .profile-box.open > .profile-menu { display: flex; }
-.profile-menu-btns { justify-content: space-between; }
+.profile-menu-btns { justify-content: space-between; margin: 0 -4px; }
+.btn.profile-menu-btn {
+    flex-grow: 1; flex-basis: 0; margin: 0 4px; border-radius: 0; border-color: var(--gold-dark);
+    color: var(--gold-bright); letter-spacing: 1px;
+}
+.btn.profile-menu-btn:hover { border-color: var(--gold); color: var(--gold-pale); }
 
 /* Carousel (Carousel.cs): every scrolling list. No scrollbar; wheel, drag or chevrons, stopping at the ends.
    An end's fade and chevron only show while there is more that way (more-before / more-after).
