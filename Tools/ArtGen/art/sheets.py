@@ -325,6 +325,17 @@ def ui_assets():
     for k in range(5):
         plus.putpixel((2, k), (255, 255, 255, 255))
     plus.save(os.path.join(d, "icon_plus.png"))
+    # 13x7 eye, open and closed (skill panel: hide or show the node list over the backdrop), shown at 2x. White: USS tints them.
+    for name, rows in (("icon_eye", ["....WWWWW....", "..WW.....WW..", ".W....W....W.", "W....WWW....W",
+                                      ".W....W....W.", "..WW.....WW..", "....WWWWW...."]),
+                       ("icon_eye_closed", [".............", ".............", "W...........W", ".WW.......WW.",
+                                             "...WWWWWWW...", "..W..W.W..W..", "............."])):
+        eye = Image.new("RGBA", (13, 7))
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch == "W":
+                    eye.putpixel((x, y), (255, 255, 255, 255))
+        eye.save(os.path.join(d, name + ".png"))
     # 11x9 open book: opens a skill's About popup (portrait skill header), shown at 2x. Gold cover, cream pages, brown lines.
     book = Image.new("RGBA", (11, 9))
     rows = [".PPPP.PPPP.", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP", "PPPPPGPPPPP", "PLLLPGPLLLP",
