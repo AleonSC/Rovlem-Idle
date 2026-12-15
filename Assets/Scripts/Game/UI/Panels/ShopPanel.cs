@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, three groups: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman, overtime) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a big tab bar under the header, an Upgrades tab (per skill, foldable groups, closed until opened: Skill upgrades (tools, know-how, yield: thrift + surplus), Crew (workers, foreman, overtime) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -422,14 +422,20 @@ namespace Lemrov.Unity.UI
             foreach (var g in groups) Ui.Show(g.Key, g.Value.childCount > 0);
         }
 
-        /// <summary>Starts a group: a section title (gold caps, dim note, fading rule), then the sections built after it
-        /// until the next group.</summary>
+        /// <summary>Starts a group: a chevron and a section title (gold caps, dim note, fading rule), then the sections
+        /// built after it until the next group. Click the head to fold it; closed until first opened, saved per group.</summary>
         void Group(string title, string hint)
         {
             var g = Ui.Div("shop-group");
-            g.Add(Banner.Section(title, hint, "shop-group-head"));
+            var head = Banner.Section(title, hint, "shop-group-head");
+            var caret = Ui.Div("shop-group-caret"); // turns down while open (USS)
+            Art.Set(caret, Art.Load("Ui", "chevron_right"));
+            head.Insert(0, caret);
+            HoverCard.Hint(head, "Show or hide " + title);
+            g.Add(head);
             groupBody = Ui.Div("shop-group-body");
             g.Add(groupBody);
+            Ui.Fold(g, head, "fold.shopgroup/" + title, false);
             upgradeBody.Add(g);
             groups.Add(new KeyValuePair<VisualElement, VisualElement>(g, groupBody));
         }
