@@ -214,6 +214,20 @@ static partial class Tests
         }
     }
 
+    static void SkillProficiency()
+    {
+        var def = content.Skill("woodcutting");
+        var st = new SkillState("woodcutting");
+        Check(Proficiency.SkillLevel(def, st) == 1, "fresh skill: proficiency 1");
+        foreach (var n in def.Nodes) st.ProficiencyXp[n.Id] = XpTable.XpForLevel(99);
+        Check(Proficiency.SkillLevel(def, st) == 99, "every node 99: skill proficiency 99");
+        st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(98);
+        Check(Proficiency.SkillLevel(def, st) == 98, "one node short of 99: skill proficiency 98");
+        foreach (var n in def.Nodes) st.ProficiencyXp[n.Id] = 0;
+        st.ProficiencyXp[def.Nodes[0].Id] = XpTable.XpForLevel(99);
+        Check(Proficiency.SkillLevel(def, st) == (99 + def.Nodes.Count - 1) / def.Nodes.Count, "the average of the nodes, rounded down");
+    }
+
     static void CookingReaches99()
     {
         var sk = content.Skill("cooking");

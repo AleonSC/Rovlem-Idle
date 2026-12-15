@@ -242,6 +242,7 @@ static partial class Tests
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
         Run("Dev: instant death and instant Stature knockout", DevInstantDeaths);
         Run("Mining: new rocks every 20 levels or less, up to 99", MiningReaches99);
+        Run("Skills: overall proficiency is the average of the nodes", SkillProficiency);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
         Run("Farming: a tier of plots per rank; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
