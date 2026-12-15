@@ -7,7 +7,7 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop supplies, one section per skill), a Buy items tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
+    /// The shop (the only place items are sold): a "◆ SHOP ◆" plank header (Banner.Head; icon and coins at its left), a big tab bar under it, a Supplies tab (first: every skill's shop supplies, one section per skill), a Buy items tab (per skill, icon-only skill chips with the picked one named; in landscape three side-by-side columns, Upgrades, Crew and Gear, of full boxes, one per upgrade line, tools and workers as one tier box each that checks tiers off (ShopPanel.Boxes.cs), in portrait foldable groups, closed until opened: Skill upgrades (tools, encyclopedia, yield: thrift + surplus), Crew (workers, foreman; overtime is booked from the skill panel, OvertimeWindow) and Gear (outfit, gloves); a collapsible section for each, each tile a card with its own materials and Buy button) and a Sell
     /// tab (every sellable bank item with an amount counter: −100/−50/−10/−1, typed number, +1/+10/+50/+100, Max, then Sell; plus "Sell all unlocked", which asks first
     /// unless turned off in Settings). Sell rows sort by found order, name, stack total, price, count or category. The Sell tab shows what the bank is worth. Upgrade tiles rebuild only when owned
     /// upgrades or the skill's level change (coins only update the Buy buttons in place); sell rows
@@ -116,25 +116,11 @@ namespace Lemrov.Unity.UI
             foreach (var s in game.Content.SkillList)
                 if (game.Content.UpgradesForSkill(s.Id).Count > 0) shopSkills.Add(s.Id);
 
-            // Banner header: at the left the shop's icon in a square gold frame and the coins in a banner card, then a
-            // fading gold rule to "◆ SHOP ◆" on a wooden plank in the middle, and the rule again to the right.
-            var header = Ui.Div("shop-header");
-            var headLeft = Ui.Div("shop-head-side", "left");
-            var frame = Ui.Div("shop-head-frame");
-            frame.Add(Art.Sprite(Art.Skill("shop"), 0, "Shop", "shop-head-icon"));
-            headLeft.Add(frame);
+            // Banner head (Banner.Head): the shop's icon, the coins in a banner card, then "◆ SHOP ◆" on a plank.
+            VisualElement headLeft, headRight, headCol;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("shop"), 0, "Shop"), "Shop", out headLeft, out headRight, out headCol));
             CoinSlot = Banner.Card("shop-coin-slot"); // GameScreen puts a coin counter here
             headLeft.Add(CoinSlot);
-            headLeft.Add(HeadRule(false));
-            header.Add(headLeft);
-            var plank = Banner.Plank("SHOP", false, "shop-head-plank");
-            plank.Insert(0, Ui.Div("shop-plank-diamond"));
-            plank.Add(Ui.Div("shop-plank-diamond"));
-            header.Add(plank);
-            var headRight = Ui.Div("shop-head-side", "right");
-            headRight.Add(HeadRule(true));
-            header.Add(headRight);
-            Root.Add(header);
             var tabs = Ui.Div("shop-tabs");
             Label unused;
             suppliesTab = BigTab(SupplyIcon(), "Supplies", null, () => SetTab(ShopView.Supplies), out unused);
@@ -237,19 +223,6 @@ namespace Lemrov.Unity.UI
             sellDirty = true;
             confirmUntil = -1;
             upgradeStamp = 0;
-        }
-
-        /// <summary>The header's gold line fading toward the plank, a ◆ at the plank's end (<paramref name="right"/>:
-        /// the mirror, on the right of the plank).</summary>
-        static VisualElement HeadRule(bool right)
-        {
-            var r = Ui.Div("shop-head-rule");
-            r.EnableInClassList("right", right);
-            var line = Ui.Div("shop-head-rule-line");
-            var dia = Ui.Div("shop-head-rule-diamond");
-            if (right) { r.Add(dia); r.Add(line); }
-            else { r.Add(line); r.Add(dia); }
-            return r;
         }
 
         /// <summary>A large tab, a wide square box: icon, a bold label and a dim second line (returned so it can change;

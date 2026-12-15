@@ -61,9 +61,6 @@
 .splat-crit { font-size: 26px; color: var(--gold-bright); }
 
 /* Header: the combat icon in a square gold frame (the kit's .framed-portrait, 52 px), the title, a dim levels line. */
-.combat-head-frame { width: 52px; height: 52px; border-width: 2px; }
-.combat-head-icon { width: 40px; height: 40px; }
-.combat-levels { font-size: 12px; margin-top: 2px; }
 
 /* Combat: two rows of two dim banner cards (food | combat style, equipment | abilities). Cells stretch to the row's
    tallest, so the abilities box is the equipment box's size. Titles are banner sections; the minimize button sits in

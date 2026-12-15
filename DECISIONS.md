@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Every panel header uses the shop's plank header
+- Decision: Bank, Combat, Queue, Completion log, Achievements and Wiki (and every other panel on `Banner.Head`) share
+  the shop's header design and layout: icon frame at the left, "◆ TITLE ◆" on a wooden plank in the middle between
+  gold ◆ rules; extras (coins, buttons, tags) beside the frame or after the right rule; bar and subtitle centred below.
+- Why: not given (the owner asked for these screens' titles to match the shop).
+- Rejected: none.
+
 ## 2026-12-15: Fold animation C, "gold sweep", for group headers
 - Decision: node-group headers in the skill panel animate when folded or unfolded, as option C of the fold animations
   mockup (artifact canvas "Fold animations mockup"): the cards slide open or shut over 0.22 s (eased out, no bounce)

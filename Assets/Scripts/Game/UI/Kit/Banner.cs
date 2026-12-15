@@ -201,22 +201,57 @@ namespace Lemrov.Unity.UI
             return f;
         }
 
-        /// <summary>A panel's head: <paramref name="sprite"/> in a gold frame, then a column with the h1 title.
-        /// <paramref name="titleRow"/> holds the h1 (add a tag after it, "LV 12"); <paramref name="col"/> takes the bar and
-        /// subtitle under it. Returns the header row.</summary>
-        public static VisualElement Head(VisualElement sprite, string title, out VisualElement titleRow, out VisualElement col, params string[] classes)
+        /// <summary>A panel's head, the shop's look: at the left <paramref name="sprite"/> in a square gold frame and
+        /// <paramref name="left"/> (extras such as the coins), a gold rule to "◆ TITLE ◆" on a wooden plank in the middle,
+        /// then the rule again and <paramref name="right"/> (a tag, buttons). <paramref name="col"/>, under the row, takes
+        /// the bar and a subtitle (centred). Portrait drops the rules and the plank fills the row.</summary>
+        public static VisualElement Head(VisualElement sprite, string title, out VisualElement left, out VisualElement right, out VisualElement col, params string[] classes)
         {
             var head = Ui.Div(classes);
-            head.AddToClassList("panel-header");
             head.AddToClassList("banner-head");
-            head.Add(Frame(sprite, "banner-head-frame"));
-            col = Ui.Div("header-col");
-            titleRow = Ui.Div("banner-head-title");
-            titleRow.Add(Ui.Text(title, "h1"));
-            col.Add(titleRow);
+            var row = Ui.Div("banner-head-row");
+            var l = Ui.Div("banner-head-side", "left");
+            l.Add(Frame(sprite, "banner-head-frame"));
+            left = Ui.Div("banner-head-slot", "left");
+            l.Add(left);
+            l.Add(HeadRule(false));
+            row.Add(l);
+            var plank = Plank(title.ToUpperInvariant(), false, "banner-head-plank");
+            plank.Insert(0, Ui.Div("banner-head-plank-diamond"));
+            plank.Add(Ui.Div("banner-head-plank-diamond"));
+            row.Add(plank);
+            var r = Ui.Div("banner-head-side", "right");
+            r.Add(HeadRule(true));
+            right = Ui.Div("banner-head-slot", "right");
+            r.Add(right);
+            row.Add(r);
+            head.Add(row);
+            col = Ui.Div("banner-head-col");
             head.Add(col);
             return head;
         }
+
+        /// <summary><see cref="Head(VisualElement, string, out VisualElement, out VisualElement, out VisualElement, string[])"/>
+        /// with no left extras; <paramref name="titleRow"/> is the right slot (a tag, "LV 12").</summary>
+        public static VisualElement Head(VisualElement sprite, string title, out VisualElement titleRow, out VisualElement col, params string[] classes)
+        {
+            VisualElement left;
+            return Head(sprite, title, out left, out titleRow, out col, classes);
+        }
+
+        /// <summary>The head's gold line fading toward the plank, a ◆ at the plank's end (<paramref name="right"/>: the
+        /// mirror, right of the plank).</summary>
+        static VisualElement HeadRule(bool right)
+        {
+            var r = Ui.Div("banner-head-rule");
+            r.EnableInClassList("right", right);
+            var line = Ui.Div("banner-head-rule-line");
+            var dia = Ui.Div("banner-head-rule-diamond");
+            if (right) { r.Add(dia); r.Add(line); }
+            else { r.Add(line); r.Add(dia); }
+            return r;
+        }
+
         /// <summary>A well: <paramref name="sprite"/> in a square box with a thin gold-dark edge on the deep background
         /// (a row's or card's icon). Size it in the screen's USS.</summary>
         public static VisualElement Well(VisualElement sprite, params string[] classes)

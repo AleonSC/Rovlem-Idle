@@ -135,17 +135,15 @@ namespace Lemrov.Unity.UI
             onBank = OnBankChanged;
             game.State.Bank.Changed += onBank;
 
-            // Banner header: the bank's art in a gold frame, then the title.
-            header = Ui.Div("panel-header", "bank-head");
-            header.Add(Banner.Frame(Art.Sprite(Art.Skill("bank"), 0, "Bank", "bank-head-icon"), "bank-head-frame"));
-            header.Add(Ui.Text("Bank", "h1", "bank-title"));
+            // Banner head (Banner.Head): the bank's art, "◆ BANK ◆" on a plank; the totals sit at its right in portrait.
+            VisualElement headCol;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("bank"), 0, "Bank"), "Bank", out header, out headCol, "bank-head"));
             stats = Ui.Div("bank-stats");
             statItems = Stat(stats, "Items");
             statValue = Stat(stats, "Total value");
             statValue.AddToClassList("bank-stat-gold");
             statLocked = Stat(stats, "Locked");
             Ui.MarkEnds(stats);
-            Root.Add(header);
 
             // Plain Buttons, not Ui.Btn: the skins' .btn looks would fight the tab style (bank.uss).
             tabRow = Ui.Div("bank-tabs");
