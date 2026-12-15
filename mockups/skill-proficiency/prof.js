@@ -19,13 +19,13 @@ const speedCard=`<div class="bc dim" style="position:absolute;top:56px;right:0;z
 const headBlock=(hl)=>`
  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;position:relative">
   <div style="flex:1;display:flex;gap:16px;align-items:center">
-   <div style="display:flex;flex-direction:column;gap:4px;margin:10px -6px 10px 0;height:104px"><div class="ib sm">${I('icon_about',20)}</div><div class="ib sm">${I('mining',20)}</div>${profBtn(hl)}</div>
    <div class="frame" style="width:104px;height:104px;border-color:#b9824e;margin:10px 0">${I('mining',84)}<span class="ft">${tag('LV 42')}</span><span style="position:absolute;bottom:-12px;left:50%;transform:translateX(-50%)"><span class="tag" style="font-size:12px;padding:1px 12px;letter-spacing:2px">MINING</span></span></div>
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
    <div style="display:flex;gap:10px;margin-top:6px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
-   <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
+   <div style="margin-top:4px;display:flex;align-items:center;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:3px">
     <div class="bar" style="height:9px;border-color:#8a6a2c"><i style="width:30%;background:#b9824e"></i></div>
     <div class="bar" style="height:9px;border-color:#3e5a80"><i style="width:${AVG}%;background:${PB}"></i></div></div>
+    <div style="display:flex;gap:6px"><div class="ib sm">${I('icon_about',20)}</div><div class="ib sm">${I('mining',20)}</div>${profBtn(hl)}</div></div>
    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div></div>
   </div>
  </div>`;
@@ -45,7 +45,7 @@ const panelBody=(hl)=>`${headBlock(hl)}
  <div style="display:flex;gap:8px;justify-content:center">${NODES.slice(0,5).map((n,i)=>card(n,i==0)).join('')}</div>`;
 
 const _st=`<style>.ib.sm{width:32px;height:32px}</style>`;
-S.push(chrome('mining',_st+panelBody(true)+newMark('◀ NEW: PROFICIENCY BAR','left:500px;top:140px')+newMark('▲ NEW BUTTON','left:-4px;top:152px')));
+S.push(chrome('mining',_st+panelBody(true)+newMark('◀ NEW: PROFICIENCY BAR','left:500px;top:140px')+newMark('▲ NEW BUTTON','right:8px;top:116px')));
 
 // ---- the window ----
 const row=u=>{const got=AVG>=u[0],nx=u===next;return `<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;background:${nx?'#312922':got?'#1f1a15':'#161310'};border:1px solid ${nx?'#d9ad55':got?'#5a4b3c':'#3e342b'};${got||nx?'':'opacity:.6'}">
