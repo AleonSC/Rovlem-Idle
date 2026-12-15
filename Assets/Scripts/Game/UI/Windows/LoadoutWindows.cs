@@ -85,7 +85,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Gear window (top-bar breastplate): square chips per gear set (Combat and each skill, <see cref="GearSets"/>; a gold ◆
     /// on the worn one), a segmented control for its 3 loadouts, the slots laid out like a body in a deep well
-    /// (<see cref="GearDoll"/>), four stat boxes beside Equip best, and for the picked slot what the loadout has there
+    /// (<see cref="GearDoll"/>), four stat boxes, and for the picked slot what the loadout has there
     /// (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"). Gear goes on
     /// from the bank, not here. It opens on the set you wear.
     /// Rules are in <see cref="Game.Equip"/>, <see cref="Game.SetLoadoutItem"/> and <see cref="Gear"/>.
@@ -102,7 +102,6 @@ namespace Lemrov.Unity.UI
         readonly Label setLine;
 
         readonly Label maxHit, speed, accuracy, defence;
-        readonly Button bestBtn;
         EquipSlot slot = EquipSlot.Weapon;
         // The set shown; null = the one you wear (follows what you're doing).
         string viewKey;
@@ -157,20 +156,12 @@ namespace Lemrov.Unity.UI
             doll = new GearDoll(pick => { slot = pick; Rebuild(); });
             Body.Add(doll.Root);
 
-            // Totals: four stat boxes, then Equip best.
+            // Totals: four stat boxes.
             var totals = Ui.Div("row", "gear-totals");
             maxHit = Stat(totals, "MAX HIT", "Your biggest hit with this gear.");
             speed = Stat(totals, "SPEED", "Time between your attacks.");
             accuracy = Stat(totals, "ACCURACY", "Accuracy bonus from your gear.");
             defence = Stat(totals, "DEFENCE", "Defence bonus from your gear.");
-            bestBtn = Ui.Btn("Equip best", () =>
-            {
-                int n = game.EquipBest(Key);
-                toasts.Show(n > 0 ? "Equipped " + n + " better piece" + (n == 1 ? "" : "s") : "You're already wearing your best gear", "toast-info", null, Art.Skill("combat"));
-                Rebuild();
-            }, "btn-secondary", "gear-best");
-            HoverCard.Hint(bestBtn, "Wear the best gear in your bank that your levels allow.");
-            totals.Add(bestBtn);
             Body.Add(totals);
 
             list = Ui.Div("loadout-list");
@@ -269,7 +260,6 @@ namespace Lemrov.Unity.UI
 
             // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade marks, totals and the
             // "you have a better one" line.
-            bool better = false;
             ItemDef upgrade = null;
             game.PreviewGearSet(key, () =>
             {
@@ -278,14 +268,12 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(speed, Format.Seconds(CombatFormulas.AttackSeconds(c, st)));
                 Ui.SetText(accuracy, "+" + t.Accuracy);
                 Ui.SetText(defence, "+" + t.Defence);
-                better = doll.Fill(game, slot, null);
+                doll.Fill(game, slot, null);
                 var best = game.BestFor(slot);
                 var now = c.Item(Gear.Worn(st, slot));
                 if (best != null && (now == null || best.Id != now.Id)) upgrade = best;
             });
             var loadout = game.GearSet(key).Presets[preset];
-            bestBtn.EnableInClassList("btn-primary", better);
-            bestBtn.EnableInClassList("btn-secondary", !better);
 
             list.Clear();
             bool inSet = GearSets.InSet(slot);
@@ -334,7 +322,7 @@ namespace Lemrov.Unity.UI
             return row;
         }
 
-        /// <summary>"◆ You have an Iron sword for this slot" (the bank has better; Equip best or the bank puts it on).</summary>
+        /// <summary>"◆ You have an Iron sword for this slot" (the bank has better; the bank puts it on).</summary>
         static void AddUpgrade(VisualElement col, ItemDef upgrade)
         {
             if (upgrade == null) return;

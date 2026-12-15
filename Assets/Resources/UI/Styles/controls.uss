@@ -30,7 +30,7 @@
 .btn-primary, .btn-swatch.primary { background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold); }
 .btn-primary:hover { background-color: var(--gold-bright); border-color: var(--gold-pale); }
 .btn-secondary { background-color: var(--panel-3); border-color: var(--gold-dark); color: var(--gold-bright); }
-/* A main action that can't be done yet (Buy, Claim, Equip best) swaps btn-primary for btn-secondary and is disabled:
+/* A main action that can't be done yet (Buy, Claim) swaps btn-primary for btn-secondary and is disabled:
    a plain button with dim text, never a faded gold one (dark text on dim gold is unreadable). */
 .btn-secondary:disabled { opacity: 1; color: var(--text-dim); border-color: var(--border-light); }
 .btn-ghost { background-color: rgba(0, 0, 0, 0); border-color: var(--border-light); color: var(--text-dim); }

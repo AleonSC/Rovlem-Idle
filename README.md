@@ -155,11 +155,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     Astral Bow and Staff (worn at 90) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Ranged or Magic straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
-  - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail, or with **Equip best** in
-    Combat → Equipment (best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
+  - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail. `Game.EquipBest` (no button
+    since the Equipment restyle; kept for code and tests) picks the best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
     a worn weapon is only swapped for one of the same style, and empty hands only take a weapon whose arrows or glyphs
     the bank holds). Click a slot to take the item off.
-    Slots glow gold when the bank has something better. Saved as `"equipment"` (additive, no version bump).
+    A slot shows a small green ◆ when the bank has something better. Saved as `"equipment"` (additive, no version bump).
   - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and Combat (one set for every
     style), keeps its own gear in 3 loadouts. Starting an action puts on its skill's set in that set's active loadout
     (`Game.WearGearSet`, from `SetAction`; `StartCombat` does it before the ammo check, since the weapon picks the
@@ -169,7 +169,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     in `Equip`/`Unequip`); a held piece you can't wear (gone from the game) goes back to the bank when its loadout goes on, and is toasted. The Gear
     window opens on the worn set and has a chip per set and per loadout; for the picked slot it shows only what's in it
     (Take off, or Remove for a loadout you don't wear, `SetLoadoutItem`). It lists no gear to put on: that's the bank's job. `Game.PreviewGearSet` runs read-only code as if a set were worn:
-    the Combat panel always shows the combat set (odds, style, Equip best) while you're skilling. The bank's Equip
+    the Combat panel always shows the combat set (odds, style, gear) while you're skilling. The bank's Equip
     has a set and loadout picker (`Game.EquipTo`): the worn loadout wears it now, another takes it out of the bank and holds it. Saved as `"gearSets"` (worn key + sets; old saves adopt what's
     worn as the set of what they're doing, or Combat; v12 made other loadouts take their noted items out of the bank,
     dropping any the bank lacked). A skilling outfit or skill gloves in another set goes back to the bank on load.
