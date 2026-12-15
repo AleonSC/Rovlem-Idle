@@ -172,7 +172,7 @@ namespace Lemrov
                 // coins and rare finds. Cargo (other skills' materials) isn't rolled again: it stays under their rates.
                 if (Node.Supply != null && Game.State.Bank.TryRemove(Node.Supply, 1))
                 {
-                    Game.RollDrops(SupplyRolls(outputs), Game.Yield(Node), info.Gained);
+                    Game.RollDrops(Drop.WithoutCargo(outputs), Game.Yield(Node), info.Gained);
                     Game.State.Stats.Add(Stat.SuppliesUsed, 1);
                 }
                 GlovePerks(gloves, info);
@@ -189,17 +189,6 @@ namespace Lemrov
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
             else if ((info.Charted || info.PoiExplored) && !Game.State.MapAutoExplore)
                 Game.StopAction(info.Charted ? "Tile charted" : "Explored"); // Cartography: auto explore off
-        }
-
-        /// <summary>What a supply's extra roll rolls: the outputs but their <see cref="Drop.Cargo"/>.</summary>
-        static IList<Drop> SupplyRolls(IList<Drop> outputs)
-        {
-            bool any = false;
-            foreach (var d in outputs) if (d.Cargo) { any = true; break; }
-            if (!any) return outputs;
-            var list = new List<Drop>(outputs.Count);
-            foreach (var d in outputs) if (!d.Cargo) list.Add(d);
-            return list;
         }
 
         /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>
