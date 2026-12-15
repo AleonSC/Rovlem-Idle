@@ -625,7 +625,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. The top bar's action box fills the space between Food/Gear/
-  Appearance (left) and Daily/Settings (right), with the wiki search at the end (as wide as the bank's item
+  Potions (left) and Daily/Appearance/Settings (right), with the wiki search at the end (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
   collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Top bar: the Appearance button now sits on the right, between Daily tasks and Settings
 - Tutorial "First Day": Foreman Hale walks a new profile through gathering, smithing, food, combat, selling and offline progress in 7 short steps, with coin rewards; skippable from his dialog or Settings
 - New profiles start with a small sidebar (Bank, Woodcutting) that grows as the tutorial goes; after it, Pets, Achievements and Quests appear once you have one
 - One-time tips the first time proficiency, a pet, a wish orb, a knockout or a quest turns up (Settings, Pop-ups, Tips to turn off)
