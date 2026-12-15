@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Skill header minimize button: a gold chevron fold box (like the group headers) instead of the small +/–
 - Node proficiency popup: use the skill proficiency window's look
 - Skill panel: minimize the header (per skill) (#242)
 - Profile menu: banner style (dim banner card, square gold-edged Save/Profiles) (#241)
