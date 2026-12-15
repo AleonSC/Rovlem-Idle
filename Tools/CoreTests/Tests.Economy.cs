@@ -1200,6 +1200,24 @@ static partial class Tests
     }
 
     /// <summary>
+    /// Recipe pace (GameRules.GatherAhead): at base, a recipe that uses gathered materials takes GatherAhead times as
+    /// long as gathering them, so an hour of gathering feeds a bit more than an hour of processing.
+    /// </summary>
+    static void RecipePace()
+    {
+        Check(GameRules.GatherAhead > 1, "gathering stays ahead");
+        // Bronze: one copper and one tin, each 3 s at level 1.
+        var bronze = content.Node("smithing", "smelt_bronze");
+        double gather = 0;
+        foreach (var i in bronze.Inputs) gather += i.Count * content.Node("mining", i.ItemId == "ore_copper" ? "rock_copper" : "rock_tin").ActionSeconds;
+        Check(Math.Abs(bronze.ActionSeconds - gather * GameRules.GatherAhead) < 0.06, "bronze takes " + bronze.ActionSeconds + "s for " + gather + "s of mining");
+        var shrimp = content.Node("cooking", "cook_shrimp");
+        Check(Math.Abs(shrimp.ActionSeconds - content.Node("fishing", "spot_shrimp").ActionSeconds * GameRules.GatherAhead) < 0.06, "shrimp: " + shrimp.ActionSeconds + "s");
+        // A recipe with no gathered inputs (bars into gear) keeps its written time.
+        Check(content.Node("smithing", "smith_aurorite_platebody").ActionSeconds < 10, "gear from bars keeps its time");
+    }
+
+    /// <summary>
     /// Gathering yield is off for now (GameRules.GatherYield is 1 at every level): one action gathers one item, and raw
     /// materials keep their written prices.
     /// </summary>

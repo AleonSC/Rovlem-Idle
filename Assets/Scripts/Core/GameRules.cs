@@ -118,6 +118,11 @@ namespace Lemrov
             return GatherYieldHigh + (GatherYieldLow - GatherYieldHigh) * System.Math.Pow(t, GatherYieldCurve);
         }
 
+        // Recipe pace (ContentDb.RecipePace): a recipe that uses gathered materials takes this many times as long as
+        // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many
+        // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
+        public const double GatherAhead = 1.25;
+
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>
         public const double OvertimeWorkerBonus = 0.5;

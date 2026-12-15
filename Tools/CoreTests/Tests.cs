@@ -88,6 +88,7 @@ static partial class Tests
         Run("Side sources: what a node makes to open from the bank stays under 75% of other skills", ContainerSideRates);
         Run("Side sources: bones, silver and gold ore have a second way in", SecondSources);
         Run("Gathering yield: off, one item per gathering action", GatherYield);
+        Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
