@@ -1,0 +1,172 @@
+# Changelog
+
+What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
+
+## 2026-12-15
+
+- Node proficiency popup: use the skill proficiency window's look
+- Skill panel: minimize the header (per skill) (#242)
+- Profile menu: banner style (dim banner card, square gold-edged Save/Profiles) (#241)
+- Banner portraits: room for the tag in the kit, so it is never clipped
+- Devotion: Aurel, a second level 1 god whose second blessing is coins
+- About window: gold-caps "◆ GATHERING SKILL ◆" subtitle
+- Skill About window: broad-strokes text, skill links and a bonus breakdown
+- Ranks popup: track of portraits, requirement checklist, Claim ribbon
+- Remove 'Next unlock at' text under the skill proficiency bar
+- Appearance: room for the hero portrait's level tag
+- Welcome back on the keep doors: drop the gold loading bar under the header
+- Fix skill proficiency and devotion popups shrinking to the default popup width
+- Skill node list: equal side padding so group headers centre under the work scene
+- Skill badge: keep the name tag on the bottom edge
+- Split ToJson, GatheringSkills and the GameScreen constructor
+- Split the four methods over 300 lines
+- Size check for files and methods; strip rich-text tags from player-typed names
+- Skill proficiency: percent, skill-wide unlocks, header bars and unlocks window
+- Fishing underwater backdrop: cross-fade between waters instead of a cut
+- Duck the music while the level-up jingle plays
+- Extra resource chance for gathering, capped keep chance for recipes
+- Skill proficiency as a percent (100% = every node 99); mockup updated
+- Add a skill's overall proficiency: the average of its nodes' levels
+- Rename mastery to Proficiency everywhere
+- Time recipes off their gathered inputs so base gathering stays a bit ahead
+- Gathering gives one item per action: turn the gathering yield off
+- Add a 'double' sound for doubled gathers (replaces the gem chime)
+- Combat portrait fixes: minimize buttons, Skill tree button, stale plate/streak styles, caption
+- Fishing: underwater backdrop for the spot you fish, its catch swimming in it
+- Node cards: a pixel scene in the skill's colour behind the sprite
+- Phones default to landscape; Settings 'Portrait mode' lets them rotate upright
+- Coin sound: pitch back to 0.8 (volume stays 50%)
+- Coin sound: pitch 0.7, volume 50%
+- Make the hover sound a soft, dull tap instead of an airy tick (#233)
+- Coin sound: pitch 0.8, volume 65%
+- Coin sound pitched down to 0.9
+- Coin sound at 80% volume
+- Buying an upgrade plays the owner's coin sound
+- Coin sound: raise the owner's clip by 5.9 dB to the generated effects' peak
+- Title screen and keep-door animations
+- Audio: play the level-up sound at half volume
+- Audio: new mining sound (cave echo)
+- Use owner's coin sound
+- Woodcutting chop sound at 40% volume
+- Use owner's woodcutting chop sound
+- Keep the LEMROV. logo crisp at fractional UI scales (#224)
+- Devotion: give the gods strip a height (a sideways Carousel doesn't size to its tiles)
+- Use owner's level-up sound
+- Combat: re-centre signatures the monster weaknesses pushed up
+- Stone golem: duskite ore drop 67% -> 64% (back under the 75% side-source cap)
+- Use owner's menu, gameplay and combat music
+- Devotion UI: shrine with patron card, gods strip, god popup and offering line on pyres
+- Cartography: treasure maps' bird nests at 60% of Foraging; nests' sapphires at 62% of Mining
+- Devotion skill: gods, favor, pyres, relics and blessings (Core, content, art, sound)
+- Monster weaknesses: one style per monster gets +15% accuracy and max hit
+- Farming: side-source rule covered by a test (already within it)
+- Gathering yield scales by level so gathering outpaces processing
+- Know-how and combat Training: cost x1.35 per level (was x1.6)
+- Foraging: Silverbark Thicket at 67% of Woodcutting; rule covers every gathering skill
+- Worker hire costs: 50k, 100k, 150k, 200k
+- Tool coin costs: 500, 2,500, 10,000, 50,000, 200,000
+- Combat: one or two signature materials per monster at 50-75% of their skill
+- Tool bar costs double each tier: 50, 100, 200, 400, 800
+- Shop tools cost 5x the bars: bronze 50, iron 150, steel 375, duskite 750, starsteel 1500
+- Thieving: every other-skill drop at 50-75% of its own skill, gems included
+- Second sources for bones and gold ore
+- Sailing and Thieving: other skills' materials at 50-75% of their own skill
+
+## 2026-12-14
+
+- Appearance: character card fits the column without scrolling
+- Cartography: higher land takes more surveys per tile
+- Connect Cartography: charted-land nodes and the Map table
+- Completion, Wiki and skill tree: banner restyle
+- Combat drops feed Ranged and Magic
+- Quests, Achievements and Pets: banner restyle
+- Fill Fishing 40-60: pike, sea bass and catfish
+- Welcome back: close animation on Collect
+- Welcome back: staged header intro, modal entrance, Collect pops in after the reveal
+- Add The Hollow Star, the Astral Rift's endgame quest
+- Add the Astral Rift: an endgame area with gear worn at 90
+- Action queue: banner restyle
+- Gear and Food windows: banner kit restyle
+- Sidebar skill rows: level in a fixed column past a gold rule (#200)
+- Add Aurorite: a gear-only top metal (plate at 80, Smithing to 96)
+- Skill badge: compact LV tag that fits between the tier brackets
+- Session streak: hold 1s, all capitals (#199)
+- Sort every skill's nodes under headers
+- Bank: banner restyle (tabs, tiles with status icons, detail card)
+- Skill panel: banner restyle (header, scene, foreman, node groups and cards)
+- Combat: banner restyle (header, scene, food, style, gear, route, monster cards)
+- Shop: banner restyle of the Upgrades and Sell tabs
+- Banner restyle: daily window, achievement plaque, hover card, settings, window/popup heads
+- Banner restyle: game screen chrome (top bar, sidebar, tabs, Gains tray)
+- Statistics: move the Hall of records to the banner kit
+- Settings panel in the banner house style, with tabs
+- Settings mockup: one column with jump tabs at the top
+- Settings mockup: landscape crop
+- Session streak slides out of the node's right side and fades unless renewed (#195)
+- Appearance panel in the banner house style, with a portrait pass
+- Shop header keeps its own coin counter too
+- Top bar: coin counter right of Appearance, click opens the shop
+- Profile hero card: leave room above the portrait for its level tag
+- Magnifier: fix crash when the screen rotates while it is on
+
+## 2026-12-13
+
+- Portrait skill header: name no longer breaks mid-word, rank tag and boost pill wrap under it (#193)
+- Banner plank: label fills the plank so short names aren't ellipsised
+- Banner house style: shared UI kit; Welcome back report and doors seal use it
+- Skill scenes: drop corner caption, add 'Session streak: n' popup per harvest
+- Plank art: grain by row only, so the 9-slice stretch leaves no seams
+- UI consistency pass: buttons, tabs, dialogs, icon buttons, size scales
+- Profile screen: other adventurer rows in the ribbon-banner style
+- Profile screen: ribbon-banner hero card and empty slots
+- Combat: armour soaks damage; the last four areas are lethal without it
+- Magnifier: taps inside the box reach what it shows
+- Mining backdrop: twinkling ore and a passing mine cart
+- Combat: raise coin drops from Skeleton up
+- Skill backdrops at 20% opacity (an 80% background-colour filter), blur with them
+- Skill backdrops at 50% opacity (and the blur behind cards with them)
+- Smithing: draw the smith over the anvil, hammer landing on the bar
+- Thieving: Stealth vs Perception, and stealth items from pickpocket marks
+- README: note new UI helpers, stat versions and bool queries
+- Appearance: bool cosmetic buy check; README: drop removed Exchange panel
+- UI: colour wheel marker is a child element, so a pick doesn't repaint every cell
+- Appearance and Queue panels: time-based Throttle for their twice-a-second checks
+- Remove the hidden Exchange panel
+- UI: cosmetic layers scan after clicks and screen changes; carousel display walk cached
+- Dev panel: update bank counts in place, stamp skill levels; NodeLocked for unlock toasts
+- Wiki panel: build the page model only when what it reads moves
+- Log panels: keep what's built across openings, rebuild texts only when values move
+- UI: one clickable check for sounds and cursor; cursor pick skipped when no cursor is worn
+- UI: stats graphs update in place; chart crosshair is an element; reaper text per second
+- Quests panel: stamp the live lines, read quest statuses only when stats move
+- UI: farm field, foreman bar and map stamp cheap state before building text
+- Scenes: shared SceneKit and pooled pop-ups; clips cached instead of looked up per frame
+- Skill panel: redo card texts only when stats change, not on every XP gain
+- Bank and Shop: update counts in place, share the shop's NEW count, cheaper Buy checks
+- UI fx: move particles, flyers and the hover card with translate; shared arc/easing helpers
+- Combat panel: preview the combat set only when its inputs change, read the loadout once
+- UI: skin colour classes built only when a pick changes; bar fill absolutely positioned
+- Core: bool node checks where only open/locked matters
+- Core: memoized completion log, cheaper per-tick and per-kill bookkeeping
+- Core: read combat gear once per attack (CombatLoadout), stances as an array
+- Core: cache action times behind Game.StatVersion, foreman jobs once per tick
+- Workers add items, not XP
+- Outfits: rebuild the chop clips after main's change; outfit tiles use Ui.OnClick
+- Outfits: Knight, Pirate, Ranger, Bandit
+- Skill backdrops: node cards blur the scene behind them
+- Woodcutting: draw the worker over the tree so the axe bites the trunk
+- Setting: Skill backdrops (on by default); off keeps a plain background
+- Node cards: stack level badge and + Queue top-left at one size
+- Main menu: draw the miner over the rock, as in the skill scene
+- Title screen: each adventurer wears their profile's outfit, weapon and colours
+- Backdrops contact sheet: a grid of four columns
+- Skill backdrops for every skill page
+- Master glow: match the mock's strength
+- Level tiers: no layout changes between skills
+- Sidebar: skill icon tiles glow with the skill colour at the edges, clear in the middle
+- Woodcutting backdrop: more detail, tidy log pile
+- Master glow: much softer around the header
+- Fishing icon: shrink the fish so its tail no longer runs off the sprite's edge
+- Level tiers: corner brackets sit on the border's corners
+- Hover tick on every clickable element, a bit quieter
+- Statistics: section titles are full-width bars with item counts
