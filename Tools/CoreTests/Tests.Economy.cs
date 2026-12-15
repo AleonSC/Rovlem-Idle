@@ -1200,52 +1200,20 @@ static partial class Tests
     }
 
     /// <summary>
-    /// Gathering outpaces the processing that eats it (GameRules.GatherYield): early nodes by a lot, late ones by less but
-    /// still ahead. Checked on one-step chains at the recipe's level, against the gathering node of the same tier.
+    /// Gathering yield is off for now (GameRules.GatherYield is 1 at every level): one action gathers one item, and raw
+    /// materials keep their written prices.
     /// </summary>
     static void GatherYield()
     {
-        Check(GameRules.GatherYield(1) == GameRules.GatherYieldLow && Math.Abs(GameRules.GatherYield(99) - GameRules.GatherYieldHigh) < 1e-9, "curve ends");
-        for (int l = 2; l <= 99; l++) Check(GameRules.GatherYield(l) <= GameRules.GatherYield(l - 1), "never rises: " + l);
-        Check(GameRules.GatherYieldHigh > 1, "late nodes still give more than one");
+        for (int l = 1; l <= 99; l++) Check(GameRules.GatherYield(l) == 1, "yield is 1 at level " + l);
+        Check(GameRules.GatherYieldCoal == 1, "coal gets no extra");
+        // The base nodes, written at one: no pass multiplies them (special nodes written at more, like Royal Oak, keep theirs).
+        foreach (var n in new[] { content.Node("woodcutting", "tree_normal"), content.Node("woodcutting", "tree_oak"), content.Node("mining", "rock_copper"),
+            content.Node("mining", "rock_coal"), content.Node("fishing", "spot_shrimp") })
+            Check(n.Outputs[0].Min == 1 && n.Outputs[0].Max == 1, n.Id + ": one per action, not " + n.Outputs[0].Min + "-" + n.Outputs[0].Max);
         var tree = content.Node("woodcutting", "tree_normal").Outputs[0];
-        Check(tree.Min >= 5 && content.Item("log_normal").SellValue == 1, "normal logs come in bulk: " + tree.Min + "-" + tree.Max);
+        Check(tree.ItemId == "log_normal" && tree.Min == 1 && tree.Max == 1, "a normal tree gives one log");
         Check(content.Node("woodcutting", "tree_normal").Outputs[1].Min == 1 && content.Node("woodcutting", "tree_normal").Outputs[1].ItemId == "bird_nest", "a nest stays one nest");
-        var amethyst = content.Node("mining", "rock_amethyst").Outputs[0];
-        Check(amethyst.Min == 1 && amethyst.Max == 1 && amethyst.Chance < 1, "gem rocks stay rare");
-        // Seconds of gathering per second of processing, per pair: well under 1 early, under 1 late.
-        var pairs = new[] {
-            new { Rec = "smelt_iron", Node = "rock_iron", Max = 0.6 }, new { Rec = "cook_shrimp", Node = "spot_shrimp", Max = 0.5 },
-            new { Rec = "craft_bowstring", Node = "flax_patch", Max = 0.5 }, new { Rec = "cook_salmon", Node = "spot_salmon", Max = 0.8 },
-            new { Rec = "cook_moonray", Node = "spot_moonray", Max = 0.9 }, new { Rec = "cook_anglerfish", Node = "spot_anglerfish", Max = 0.9 },
-            new { Rec = "smelt_aurorite", Node = "rock_aurorite", Max = 0.9 } };
-        double early = 0, late = 0;
-        foreach (var p in pairs)
-        {
-            NodeDef rec = null, node = null;
-            foreach (var s in content.SkillList) foreach (var n in s.Nodes) { if (n.Id == p.Rec) rec = n; if (n.Id == p.Node) node = n; }
-            var out0 = node.Outputs[0];
-            double gather = 0;
-            foreach (var i in rec.Inputs)
-            {
-                if (i.ItemId == out0.ItemId) gather += i.Count * node.ActionSeconds / ((out0.Min + out0.Max) / 2.0);
-                else // coal: the best coal rock open at the recipe's level
-                {
-                    double best = double.MaxValue;
-                    foreach (var n in content.Skill("mining").Nodes)
-                        if (n.LevelRequired <= rec.LevelRequired && n.RequiresQuest == null && n.Outputs[0].ItemId == i.ItemId)
-                            best = Math.Min(best, n.ActionSeconds / ((n.Outputs[0].Min + n.Outputs[0].Max) / 2.0));
-                    gather += i.Count * best;
-                }
-            }
-            double ratio = gather / rec.ActionSeconds;
-            Check(ratio < p.Max, p.Rec + ": " + Math.Round(ratio, 2) + "s of gathering per second of processing (max " + p.Max + ")");
-            if (p.Rec == "cook_shrimp") early = ratio;
-            if (p.Rec == "cook_anglerfish") late = ratio;
-        }
-        Check(late > early * 1.3, "the lead shrinks with level: " + Math.Round(early, 2) + " -> " + Math.Round(late, 2));
-        // Prices fell with the yield, so a gathering hour is worth about what it was.
-        Check(content.Item("ore_iron").SellValue < 6 && content.Item("raw_anglerfish").SellValue < content.Item("anglerfish").SellValue / 2, "raw prices fell");
     }
 
     /// <summary>

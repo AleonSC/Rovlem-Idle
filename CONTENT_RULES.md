@@ -179,7 +179,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Drops: `0 < Chance ≤ 1` and `1 ≤ Min ≤ Max`.
 - [ ] Gathering nodes (Woodcutting, Mining, Fishing, Foraging): write drops and the raw item's `SellValue` at ×1 (one
       log, one ore). `ContentDb.GatherYields` multiplies guaranteed drops by `GameRules.GatherYield(level)` and
-      `GatherPrices` divides the price to match (README "Gathering yield"). Don't pre-scale them by hand. Recipes keep
+      `GatherPrices` divides the price to match (README "Gathering yield"; ×1 for now). Don't pre-scale them by hand. Recipes keep
       their real input counts.
 - [ ] `Group` (required, `Validate` checks): the folding header the skill panel files the node under. Smithing groups
       by metal ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other

@@ -106,11 +106,11 @@ namespace Lemrov
         public const double WishOrbAverageHours = 40;
 
         // Gathering yield (ContentDb.GatherYields): every guaranteed material drop of a Woodcutting, Mining, Fishing or
-        // Foraging node is multiplied by this, by the node's level, so gathering outpaces the processing that eats it.
-        // Low nodes are abundant (normal logs, copper, shrimp); high ones are still ahead of processing, but by less.
-        public const double GatherYieldLow = 6.0, GatherYieldHigh = 3.0, GatherYieldCurve = 1.5;
-        /// <summary>Coal on top of GatherYield: bars burn 2-5 coal each, so coal needs more to keep up.</summary>
-        public const double GatherYieldCoal = 2.5;
+        // Foraging node is multiplied by this, by the node's level (and its raw price divided to match). Off for now:
+        // one action gathers one item (one log, one ore). Raise these to make gathering give more per action.
+        public const double GatherYieldLow = 1.0, GatherYieldHigh = 1.0, GatherYieldCurve = 1.5;
+        /// <summary>Coal on top of GatherYield (off for now: one coal per action).</summary>
+        public const double GatherYieldCoal = 1.0;
         /// <summary>Yield multiplier for a gathering node of this level: GatherYieldLow at 1 easing down to GatherYieldHigh at 99.</summary>
         public static double GatherYield(int level)
         {
