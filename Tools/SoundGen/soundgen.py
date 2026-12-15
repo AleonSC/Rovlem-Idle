@@ -362,6 +362,21 @@ def harvest():
     return out
 
 
+def tend():
+    """A pitchfork tossing hay: a soft stab into straw, a dry rustling sweep, a light thump as it lands.
+    Own fixed seed, like harvest()."""
+    r = np.random.default_rng(47)
+    sec = 0.45
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.05)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 700), 3500) * env(n, 0.002, 0.03) * 0.6, 0.0, sec)
+    n = int(SR * 0.2)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 1200), 6000) * env(n, 0.04, 0.1) * 0.45, 0.06, sec)
+    n = int(SR * 0.07)
+    out += at(lowpass(r.uniform(-1, 1, n), 500) * env(n, 0.002, 0.04) * 0.7 + sine(95, 0.07) * env(n, 0.001, 0.03) * 0.3, 0.30, sec)
+    return out
+
+
 def _grind(r, sec, start_hz, end_hz):
     """Stone sliding on stone: low rumble noise whose brightness sweeps, with a slow wobble."""
     n = int(SR * sec)
@@ -585,7 +600,7 @@ SFX = {
     # Appended last so the shared rng the sounds above draw from is untouched by them.
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
-    "hover": hover, "pyre": pyre, "brew": brew, "double": double,
+    "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend,
 }
 
 

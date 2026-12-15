@@ -167,6 +167,10 @@ namespace Lemrov
         public readonly HashSet<string> Areas = new HashSet<string>();
         /// <summary>Farming's plots (Game.Farm.cs), <see cref="GameRules.FarmPlotCount"/> of them in field order.</summary>
         public readonly FarmPlot[] FarmPlots = FarmPlot.NewField();
+        /// <summary>Husbandry's pen slots (Game.Pens.cs), <see cref="GameRules.PenSlotCount"/> of them in pen order.</summary>
+        public readonly PenSlot[] Pens = PenSlot.NewPens();
+        /// <summary>Husbandry: seconds since the pens were last harvested (0..GameRules.PenHarvestSeconds).</summary>
+        public double PenClock;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
 
@@ -244,4 +248,27 @@ namespace Lemrov
             return a;
         }
     }
+
+    /// <summary>
+    /// One Husbandry pen slot (Game.Pens.cs): the animal (an animal node) living in it, or null, and its needs
+    /// (0..100, by <see cref="Need"/>).
+    /// </summary>
+    public sealed class PenSlot
+    {
+        public string AnimalId;
+        public readonly double[] Needs = new double[3];
+        /// <summary>Unlocked (Game.UnlockPenSlot). The first slot always is.</summary>
+        public bool Open;
+
+        public static PenSlot[] NewPens()
+        {
+            var a = new PenSlot[GameRules.PenSlotCount];
+            for (int i = 0; i < a.Length; i++) a[i] = new PenSlot();
+            a[0].Open = true;
+            return a;
+        }
+    }
+
+    /// <summary>An animal's needs (PenSlot.Needs), each raised by one care action (Game.Care).</summary>
+    public enum Need { Fed, Fun, Clean }
 }

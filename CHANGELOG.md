@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- New skill: Animal Husbandry. Buy animals in the Shop and put them in small, medium and large pens (4 slots each);
+  feed (costs a crop), play with and groom them; every 10 minutes each pen gives produce times its animals' happiness
+- Husbandry: barn chores, Hay Rack workplace, Pitchfork upgrades, Patch the Sheepdog pet, Herdsman outfit and gloves
 - Top bar: the Appearance button now sits on the right, between Daily tasks and Settings
 - Tutorial "First Day": Foreman Hale walks a new profile through gathering, smithing, food, combat, selling and offline progress in 7 short steps, with coin rewards; skippable from his dialog or Settings
 - New profiles start with a small sidebar (Bank, Woodcutting) that grows as the tutorial goes; after it, Pets, Achievements and Quests appear once you have one

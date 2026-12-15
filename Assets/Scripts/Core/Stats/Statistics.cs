@@ -95,6 +95,8 @@ namespace Lemrov
         public const string TilesCharted = "cartography.tilesCharted";
         /// <summary>Cartography: points of interest explored.</summary>
         public const string PoisExplored = "cartography.poisExplored";
+        /// <summary>Husbandry: times you fed, played with or groomed an animal (Game.Care).</summary>
+        public const string AnimalCare = "husbandry.care";
         /// <summary>Stature lost when caught.</summary>
         public const string TheftDamage = "thieving.damageTaken";
         public const string KnockedOut = "thieving.knockedOut";

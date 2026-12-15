@@ -105,8 +105,29 @@ namespace Lemrov
         bool hasPlots;
         int plotsKnownFor = -1;
 
-        /// <summary>A node's <see cref="NodeDef.Plot"/> changed: work <see cref="HasPlots"/> out again.</summary>
-        internal void PlotsChanged() { plotsKnownFor = -1; }
+        /// <summary>A node's <see cref="NodeDef.Plot"/> or <see cref="NodeDef.Animal"/> changed: work <see cref="HasPlots"/> and <see cref="HasPens"/> out again.</summary>
+        internal void PlotsChanged() { plotsKnownFor = -1; pensKnownFor = -1; }
+
+        /// <summary>
+        /// Husbandry: some of the skill's nodes are animals (<see cref="NodeDef.Animal"/>) kept in pens, harvested on
+        /// their own every few minutes (Game.Pens.cs). Never an action you start.
+        /// </summary>
+        public bool HasPens
+        {
+            get
+            {
+                if (pensKnownFor != Nodes.Count)
+                {
+                    hasPens = false;
+                    for (int i = 0; i < Nodes.Count; i++) if (Nodes[i].Animal) hasPens = true;
+                    pensKnownFor = Nodes.Count;
+                }
+                return hasPens;
+            }
+        }
+
+        bool hasPens;
+        int pensKnownFor = -1;
 
         public RankDef AddRank(RankDef rank)
         {
@@ -211,6 +232,24 @@ namespace Lemrov
         public int PlotTier;
         /// <summary>Farming plot: planted once, it grows again after every harvest (a fruit tree) until uprooted.</summary>
         public bool Perennial;
+        /// <summary>
+        /// Husbandry animal: bought as its <see cref="Stock"/> item and put in a pen slot of its <see cref="PenTier"/>,
+        /// where its needs (fed, fun, clean) fall over time and care raises them. Every
+        /// <see cref="GameRules.PenHarvestSeconds"/> the pens are harvested: each animal gives its outputs' Min (and its
+        /// Xp) times its pen's happiness. Can't be started as an action or queued. Rules in Game.Pens.cs.
+        /// </summary>
+        public bool Animal
+        {
+            get { return animal; }
+            set { animal = value; if (Owner != null) Owner.PlotsChanged(); }
+        }
+        bool animal;
+        /// <summary>Husbandry animal: the item it is bought as (the shop) and put in a pen from. Null for other nodes.</summary>
+        public string Stock;
+        /// <summary>Husbandry animal: the crop feeding it uses up (one per Feed). Null for other nodes.</summary>
+        public string Feed;
+        /// <summary>Husbandry animal: the pen it lives in (GameRules.PenTier: 0 small, 1 medium, 2 large).</summary>
+        public int PenTier;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
         /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is

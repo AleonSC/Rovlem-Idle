@@ -31,6 +31,8 @@ namespace Lemrov
         public bool Farmhand;
         /// <summary>Farming: which plot (index in field order) was harvested; -1 for other actions.</summary>
         public int Plot = -1;
+        /// <summary>Husbandry: which pen slot's animal was harvested; -1 for other actions.</summary>
+        public int Pen = -1;
         /// <summary>Cartography: the map tile this action surveyed (Cartography.NoTile when patrolling charted land).</summary>
         public int SurveyedTile = Cartography.NoTile;
         /// <summary>Cartography: the point of interest this action explored on (else null), and whether that finished it.</summary>
@@ -153,6 +155,7 @@ namespace Lemrov
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
             if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
             if (node.Plot) return node.Name + " grows on its own once a seed is planted: harvest it when it's ripe";
+            if (node.Animal) return node.Name + " lives in a pen: buy one in the shop and put it in a pen slot";
             var locked = Ranks.NodeLock(Content, State, node);
             if (locked != null) return locked;
             if (node.Pyre != null && Devotion.Patron(Content, State) == null) return "Choose a patron god first";
@@ -245,6 +248,7 @@ namespace Lemrov
             if (left > 1e-12) TickForemen(left, TrainingSkill());
             // Farming's plots grow (and farmhands harvest) for all of dt, whatever ran above.
             TickPlots(dt);
+            TickPens(dt); // Husbandry: needs fall, and the pens are harvested on their clock
             TickExchange(dt);
             TickFavor(dt); // Devotion: favor fades for all of dt
 
