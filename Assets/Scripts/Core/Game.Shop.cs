@@ -60,7 +60,8 @@ namespace Lemrov
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
             double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
             double blessed = 1 + Devotion.Bonus(Content, State, BlessingKind.Speed, node.SkillId);
-            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
+            double skillProf = 1 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Speed);
+            return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
         /// <summary>
@@ -83,6 +84,21 @@ namespace Lemrov
         /// <summary>Thieving success chance on a mark now, before the Slippery gloves (<see cref="TheftDef.Chance"/>).</summary>
         public double TheftChance(NodeDef node) { return node.Theft == null ? 1 : TheftDef.Chance(node, StealthOn(node)); }
 
+        /// <summary>A skill's overall proficiency in percent (<see cref="Proficiency.SkillPercent"/>), cached per
+        /// StatVersion (a node's proficiency level-up bumps it).</summary>
+        public int SkillProficiency(string skillId)
+        {
+            SkillProfCache e;
+            if (skillProfCache.TryGetValue(skillId, out e) && e.Version == StatVersion) return e.Percent;
+            var def = Content.Skill(skillId);
+            int pct = def == null ? 0 : Proficiency.SkillPercent(def, State.Skill(skillId));
+            skillProfCache[skillId] = new SkillProfCache { Version = StatVersion, Percent = pct };
+            return pct;
+        }
+
+        struct SkillProfCache { public int Version, Percent; }
+        readonly Dictionary<string, SkillProfCache> skillProfCache = new Dictionary<string, SkillProfCache>();
+
         /// <summary>Chance a recipe keeps its inputs: proficiency plus the shop's Thrift (0 for gathering).</summary>
         public double KeepChance(NodeDef node)
         {
@@ -98,6 +114,7 @@ namespace Lemrov
             int m = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
             return Math.Min(1, Proficiency.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
+                + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Yield)
                 + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0));
         }
 

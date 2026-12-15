@@ -358,6 +358,7 @@ namespace Lemrov
             amount = XpBonus(amount, Outfits.Bonus(Content, State, skillId), Stat.OutfitXp);
             amount = XpBonus(amount, Jewellery.Bonus(Content, State, skillId, JewelKind.Xp), Stat.JewelleryXp);
             amount = XpBonus(amount, Totems.Bonus(Content, State, skillId), Stat.TotemXp);
+            amount = XpBonus(amount, Proficiency.SkillBonus(SkillProficiency(skillId), SkillUnlockKind.Xp), Stat.ProficiencyXp);
             double mark = Reaper.XpMultiplier(Content, State, skillId);
             if (mark < 1)
             {

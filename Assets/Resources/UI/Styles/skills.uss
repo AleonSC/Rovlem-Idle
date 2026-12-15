@@ -209,24 +209,37 @@
 
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
-/* Skill page header (banner style): the badge (a framed portrait edged in the skill's colour, "LV 42" on top), the name
-   with the tier's soft tag, a square xp bar, the xp line; right: the speed tag, then About and Proficiency as square icon
-   boxes. Each box opens its fold's contents in a popup (SkillPanel.Lend); the folds themselves stay hidden. */
+/* Skill page header (banner style): the badge (a framed portrait edged in the skill's colour, "LV 42" on top, the name
+   on a gold tag across the bottom), then the xp line, the xp and proficiency bars stacked with the About, Ranks and
+   Proficiency icon boxes at their end, and the proficiency line. About and Ranks open their folds in popups
+   (SkillPanel.Lend; the folds stay hidden), Proficiency its unlocks (SkillProficiencyWindow). */
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .skill-header > .side-fold { display: none; }
-.skill-badge { width: 70px; height: 70px; margin-top: 8px; }
-.skill-badge > .framed-portrait-sprite { width: 56px; height: 56px; }
+.skill-badge { width: 104px; height: 104px; margin: 10px 0 10px 0; flex-shrink: 0; }
+.skill-badge > .framed-portrait-sprite { width: 80px; height: 80px; }
+.skill-badge > .skill-badge-name-row { top: auto; bottom: -12px; }
+.skill-badge .gold-tag.skill-badge-name { letter-spacing: 2px; }
 .skill-badge > .framed-portrait-tag-row { top: -12px; }
 /* The LV tag fits between the tier brackets' 12 px arms (gold tiers), so they never cut into it. */
 .skill-badge .gold-tag { padding: 1px 6px; font-size: 11px; letter-spacing: 1px; }
-.skill-header-main > .header-col { margin-left: 16px; max-width: 640px; }
-.skill-title-row { align-items: center; }
-.skill-title { font-size: 28px; }
-.skill-header .bar-xp { height: 10px; margin: 6px 0 5px 0; border-radius: 0; border-color: var(--gold-dark); }
+.skill-header-main > .header-col { margin-left: 22px; }
+/* Both bars the same height, stacked, as wide as the row leaves beside the icon boxes. */
+.skill-bars-row { align-items: center; margin: 6px 0 6px 0; }
+.skill-bars { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.skill-header .bar-xp { height: 10px; margin: 0 0 4px 0; border-radius: 0; border-color: var(--gold-dark); }
 .skill-header .bar-xp > .bar-fill { border-radius: 0; }
-.skill-header-icons { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: auto; padding-left: 16px; }
-.skill-speed-tag { margin-right: 4px; }
+.bar-skill-prof { height: 10px; margin: 0; border-radius: 0; border-color: var(--border-light); }
+.bar-skill-prof > .bar-fill { border-radius: 0; background-color: var(--steel); }
+.skill-header-icons { flex-direction: row; align-items: center; flex-shrink: 0; padding-left: 6px; }
+/* "Mining proficiency 32%   Next unlock at 40%". */
+.skill-prof-row { align-items: center; flex-wrap: wrap; }
+.skill-prof-icon { width: 14px; height: 14px; margin-right: 5px; }
+.skill-prof-text { font-size: 14px; -unity-font-style: bold; color: var(--steel); margin-right: 14px; }
+.skill-prof-next-text { font-size: 13px; color: var(--text-dim); }
+/* About box stats: speed, extra resource, preservation. */
+.about-stats { margin-top: 8px; padding-top: 6px; border-top-width: 1px; border-color: var(--border-dark); }
+.about-stat { font-size: 12px; color: var(--gold); -unity-font-style: bold; margin: 1px 0; white-space: normal; }
 /* The xp line: xp icon, "412 / 1,358" in gold, "XP · 946 to LV 43", then the dim "Next level in 1h 12m · 12.3K xp/h". */
 .skill-xp-row { align-items: center; flex-wrap: wrap; }
 .skill-xp-icon { width: 14px; height: 14px; margin-right: 5px; }
@@ -305,7 +318,8 @@
 .app .skill-header .btn.header-icon-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .header-icon { width: 22px; height: 18px; }
 .header-rank-icon { width: 28px; height: 28px; }
-.app .skill-header .btn.header-proficiency-btn.ready { border-color: var(--gold); }
+.header-prof-icon { width: 26px; height: 26px; }
+.app .skill-header .btn.header-rank-btn.ready { border-color: var(--gold); }
 .header-ready-glow {
     display: none; position: absolute; left: -14px; top: -14px; right: -14px; bottom: -14px;
     background-image: resource("Art/Ui/glow_tight");
@@ -317,7 +331,7 @@
     -unity-text-align: middle-center; font-size: 11px; -unity-font-style: bold; color: var(--on-gold);
     background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
 }
-.header-proficiency-btn.ready > .header-ready-glow, .header-proficiency-btn.ready > .header-ready-mark { display: flex; }
+.header-rank-btn.ready > .header-ready-glow, .header-rank-btn.ready > .header-ready-mark { display: flex; }
 /* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
 .fold-popup .side-fold-body { display: flex; padding: 0; }
 .fold-popup .side-fold-title { display: none; }
@@ -368,15 +382,22 @@
 .node-group-head { align-items: center; margin: 0 0 12px 0; padding: 8px 12px; flex-shrink: 0; }
 .node-group-head:hover { background-color: var(--panel-hover); }
 .node-group-head > .icon-small { margin-right: 10px; flex-shrink: 0; }
+.node-group-frame { width: 34px; height: 34px; margin-right: 14px; }
+.node-group-frame > .banner-frame-sprite { width: 24px; height: 24px; }
+.node-group-gem { width: 9px; height: 9px; margin: 0 10px; }
+/* A gold line fading out between the count box and the fold buttons. */
+.node-group-rule {
+    flex-grow: 1; height: 1px; margin-left: 14px; background-color: var(--gold-dark); opacity: 0.6;
+}
 .node-group-caret {
     width: 8px; height: 12px; margin-right: 12px; -unity-background-image-tint-color: var(--gold);
     transition-property: rotate; transition-duration: 0.12s;
 }
-.node-group-title { font-size: 15px; color: var(--gold); -unity-font-style: bold; }
+.node-group-title { font-size: 20px; color: var(--gold); -unity-font-style: bold; letter-spacing: 3px; }
 .node-group-info { font-size: 12px; color: var(--text-dim); margin-left: auto; }
 /* "▬▬ 12 / 12 UNLOCKED" or "FROM LEVEL 40": a dark square box with a thin gold bar (NodeGroup). */
 .node-group-count {
-    margin-left: auto; align-items: center; padding: 3px 10px;
+    margin-left: 14px; flex-shrink: 0; align-items: center; padding: 3px 10px;
     background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-light);
 }
 .node-group-count-bar { width: 46px; height: 4px; margin-right: 8px; background-color: var(--border-dark); }
@@ -730,14 +751,14 @@
 
 /* Portrait header (phone mockup): a smaller badge and name, the tier tag without its gems; the group counts keep their
    thin bar but drop "UNLOCKED" (locked groups still say "FROM LEVEL 40"). */
-.portrait .skill-badge { width: 52px; height: 52px; }
-.portrait .skill-badge > .framed-portrait-sprite { width: 42px; height: 42px; }
+.portrait .skill-badge { width: 64px; height: 64px; }
+.portrait .skill-badge > .framed-portrait-sprite { width: 48px; height: 48px; }
+.portrait .node-group-title { font-size: 15px; letter-spacing: 1px; }
+.portrait .node-group-rule { display: none; }
+.portrait .node-group-gem { display: none; }
 .portrait .skill-badge .gold-tag { padding: 0 3px; font-size: 10px; letter-spacing: 0; }
 .portrait .skill-header-main > .header-col { margin-left: 12px; }
 .portrait .skill-header .bar-xp { margin: 5px 0 3px 0; }
-.portrait .skill-panel .skill-tier { padding: 1px 8px; }
-.portrait .skill-tier .tier-gem { display: none; }
-.portrait .skill-panel .skill-title-row > .skill-speed-tag { margin: 2px 0; }
 .portrait .skill-header-icons { padding-left: 8px; align-self: flex-start; }
 .app.portrait .skill-header .btn.header-icon-btn { width: 36px; height: 36px; margin-left: 6px; }
 .portrait .skill-panel .node-group-head { padding: 6px 8px; }
@@ -813,3 +834,46 @@
 .devotion-relic-well > .banner-well-sprite { width: 48px; height: 48px; }
 .pyre-offering { color: var(--text-dim); font-size: 12px; white-space: normal; margin-top: 2px; }
 .pyre-offering.short { color: var(--danger-light); }
+
+/* Skill proficiency popup (SkillProficiencyWindow): intro, the big percent with its bar, the unlocks (active: green ◆,
+   next: gold-lit, locked: dim with a lock), then every node lowest first. */
+.skill-prof-popup { width: 860px; }
+.skill-prof-intro { align-items: center; margin-bottom: 12px; }
+.skill-prof-frame { width: 48px; height: 48px; margin-right: 14px; }
+.skill-prof-sub { font-size: 13px; color: var(--text-dim); white-space: normal; flex-shrink: 1; }
+.skill-prof-top { align-items: center; margin-bottom: 16px; }
+.skill-prof-big {
+    width: 88px; height: 64px; -unity-text-align: middle-center; font-size: 26px; -unity-font-style: bold; color: var(--steel);
+    background-color: var(--bg-deep); border-width: 2px; border-color: var(--steel); margin-right: 18px; flex-shrink: 0;
+}
+.skill-prof-top-col { flex-grow: 1; }
+.skill-prof-bar { height: 10px; border-radius: 0; margin: 0 0 8px 0; }
+.skill-prof-bar > .bar-fill { border-radius: 0; background-color: var(--steel); }
+.skill-prof-line { justify-content: space-between; }
+.skill-prof-count { font-size: 14px; color: var(--text); }
+.skill-prof-next { font-size: 14px; color: var(--text-dim); }
+.skill-prof-section { margin: 4px 0 8px 0; }
+.skill-prof-unlock { align-items: center; padding: 8px 18px; margin-bottom: 6px; }
+.skill-prof-unlock-pct { width: 60px; -unity-text-align: middle-center; margin-right: 22px; flex-shrink: 0; }
+.skill-prof-unlock-text { font-size: 15px; -unity-font-style: bold; color: var(--text); flex-grow: 1; }
+.skill-prof-unlock-state { align-items: center; flex-shrink: 0; }
+.skill-prof-gem { background-color: var(--good); }
+.skill-prof-active { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--good); }
+.skill-prof-togo { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+.skill-prof-lock { width: 16px; height: 16px; -unity-background-image-tint-color: var(--gold-dark); }
+.skill-prof-unlock.next { border-color: var(--gold); background-color: var(--panel-3); }
+.skill-prof-unlock.locked .skill-prof-unlock-text { color: var(--text-dim); -unity-font-style: normal; }
+.skill-prof-unlock.locked .skill-prof-unlock-pct { opacity: 0.6; }
+.skill-prof-nodes { flex-wrap: wrap; justify-content: space-between; }
+.skill-prof-node { width: 32.5%; align-items: center; padding: 6px 10px; margin-bottom: 8px; }
+.skill-prof-node-well { width: 40px; height: 40px; margin-right: 10px; }
+.skill-prof-node-col { flex-grow: 1; min-width: 0; }
+.skill-prof-node-row { justify-content: space-between; margin-bottom: 4px; }
+.skill-prof-node-name { font-size: 13px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.skill-prof-node-lvl { font-size: 13px; -unity-font-style: bold; color: var(--steel); margin-left: 6px; }
+.skill-prof-node-bar { height: 4px; border-radius: 0; margin: 0; }
+.skill-prof-node-bar > .bar-fill { border-radius: 0; background-color: var(--steel); }
+.skill-prof-node.maxed .skill-prof-node-lvl { color: var(--gold-bright); }
+.portrait .skill-prof-node { width: 100%; }
+.portrait .skill-prof-unlock { padding: 6px 10px; }
+.portrait .skill-prof-unlock-pct { margin-right: 10px; }

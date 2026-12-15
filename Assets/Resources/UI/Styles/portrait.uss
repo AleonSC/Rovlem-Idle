@@ -654,11 +654,6 @@
 .portrait .skill-xp-row { flex-wrap: wrap; }
 .portrait .node-group-count-bar { display: none; }
 /* Skill header: the name never breaks mid-word; the rank tag and boost pill wrap under it. */
-.portrait .skill-title-row { flex-wrap: wrap; align-items: center; }
-.portrait .skill-title { font-size: 22px; flex-shrink: 0; margin-right: 8px; }
-.portrait .skill-tier { flex-shrink: 0; margin-left: 0; margin-right: 8px; }
-.portrait .skill-tier-text { white-space: nowrap; }
-.portrait .skill-title-row > .boost-pill { margin-left: 0; padding: 2px 8px; font-size: 12px; }
 .portrait .skill-header-main .header-col { min-width: 0; }
 .portrait .skill-header-main .header-col > .dim { white-space: normal; }
 .portrait .skill-xp-sep { display: none; } /* the "to Lv" part wraps to its own line */

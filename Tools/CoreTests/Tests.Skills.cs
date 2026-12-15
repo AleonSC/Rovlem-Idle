@@ -229,6 +229,33 @@ static partial class Tests
         Check(Proficiency.SkillPercent(def, st) == 100 / n, "one node at 99 of " + n + ": " + Proficiency.SkillPercent(def, st) + "%");
     }
 
+    static void SkillProficiencyUnlocks()
+    {
+        Check(Proficiency.SkillBonus(0, SkillUnlockKind.Xp) == 0, "no unlock at 0%");
+        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Xp) - 0.17) < 1e-9, "100%: +17% xp");
+        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Speed) - 0.10) < 1e-9, "100%: +10% speed");
+        Check(Math.Abs(Proficiency.SkillBonus(100, SkillUnlockKind.Yield) - 0.06) < 1e-9, "100%: +6% extra resource");
+        Check(Proficiency.NextSkillUnlock(0).Percent == 5 && Proficiency.NextSkillUnlock(100) == null, "next unlock");
+        int last = 0;
+        foreach (var u in Proficiency.SkillUnlocks) { Check(u.Percent > last && u.Percent <= 100, "unlocks ascend"); last = u.Percent; }
+
+        // In play: every woodcutting node at 99 makes the skill faster, doubles more and gives more XP.
+        var g = NewGame();
+        var def = content.Skill("woodcutting");
+        var node = def.Nodes[0];
+        double secs = g.ActionSeconds(node), dbl = g.DoubleChance(node);
+        Check(g.SkillProficiency("woodcutting") == 0, "fresh game: 0%");
+        foreach (var x in def.Nodes) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
+        Check(g.SkillProficiency("woodcutting") == 100, "all 99: 100% (cache refreshed)");
+        Check(g.ActionSeconds(node) < secs * Proficiency.ActionTimeMultiplier(99) / 1.09, "speed unlocks apply: " + g.ActionSeconds(node) + " vs " + secs);
+        Check(g.DoubleChance(node) > dbl + 0.059, "yield unlocks apply");
+        double before = g.State.Skill("woodcutting").Xp;
+        g.AddXp("woodcutting", 100);
+        double gained = g.State.Skill("woodcutting").Xp - before;
+        Check(gained >= 117 - 1e-6, "xp unlocks apply: " + gained);
+        Check(g.State.Stats.Get(Stat.ProficiencyXp) > 16.9, "extra xp counted");
+    }
+
     static void CookingReaches99()
     {
         var sk = content.Skill("cooking");

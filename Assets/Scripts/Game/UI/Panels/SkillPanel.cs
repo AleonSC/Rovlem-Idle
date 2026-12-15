@@ -32,9 +32,12 @@ namespace Lemrov.Unity.UI
         readonly WorkScene pickScene;
         readonly ForemanBar foreman;
         readonly RankBar ranks;
-        readonly Label boostText;
-        /// <summary>Where the speed tag sits: first among the header's icons (landscape) or the title row, under the name (portrait).</summary>
-        readonly VisualElement titleRow, headerIcons;
+        /// <summary>The About box's stat lines: total speed (shop × skill proficiency), extra resource and keep chances.</summary>
+        readonly Label speedText, yieldText, keepText;
+        /// <summary>The skill's overall proficiency (Core Proficiency.SkillPercent) under the xp bar, its line and the button
+        /// for its unlocks window; null for skills without nodes (combat styles).</summary>
+        readonly Bar profBar;
+        readonly Label profText, profNextText;
         /// <summary>The banner card framing the work scene (and Farming's chore scene); null for Cartography's map,
         /// which sizes itself from its parent and wears the gold edge itself.</summary>
         readonly VisualElement sceneCard;
@@ -50,16 +53,13 @@ namespace Lemrov.Unity.UI
         readonly VisualElement header;
         /// <summary>The About fold: hidden in the header; its contents open in a popup from the About icon.</summary>
         readonly VisualElement about;
-        /// <summary>Icon buttons right of the name that open About and Proficiency as popups.</summary>
-        readonly Button aboutBtn, proficiencyBtn;
-        readonly VisualElement proficiencyIcon;
-        int proficiencyIconRank = -1;
+        /// <summary>Icon buttons at the end of the bars: About, the career ranks (skills with ranks) and the proficiency unlocks.</summary>
+        readonly Button aboutBtn, rankBtn;
+        readonly VisualElement rankIcon;
+        int rankIconRank = -1;
         long xpStamp, statsStamp;
         /// <summary>The header's skill badge (a framed portrait edged in the skill's colour, the level tag on top).</summary>
         readonly VisualElement badge;
-        /// <summary>"◆ APPRENTICE ◆" / "◆ JOURNEYMAN ◆" / "◆ MASTER ◆" after the name, while <see cref="Settings.LevelTiers"/> is on.</summary>
-        readonly VisualElement tierTag;
-        readonly Label tierText;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
         int shownTier = -1;
         /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
@@ -87,37 +87,26 @@ namespace Lemrov.Unity.UI
             this.toasts = toasts;
             var color = Theme.Skill(skill.Id);
 
-            // Header: badge, name and XP; About and Proficiency icon buttons on the right open their folds in popups.
+            // Header: the badge (level on top, name below), then the xp line, the xp and proficiency bars with the About,
+            // Ranks and Proficiency icon buttons at their end, and the proficiency line.
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main");
             header.Add(main);
-            // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top.
+            // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top and
+            // its name on one across the bottom (the tier shows in the ranks window, not here).
             badge = Banner.Portrait(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name), "", out levelText, "skill-badge");
             badge.style.borderTopColor = color;
             badge.style.borderRightColor = color;
             badge.style.borderBottomColor = color;
             badge.style.borderLeftColor = color;
             badge.Insert(0, Glow("tier-glow-ring"));
+            var nameRow = Ui.Div("framed-portrait-tag-row", "skill-badge-name-row");
+            nameRow.pickingMode = PickingMode.Ignore;
+            nameRow.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "skill-badge-name"));
+            badge.Add(nameRow);
             main.Add(HoverCard.Attach(badge, WikiKind.Skill, skill.Id));
             AddCorners(badge);
             var col = Ui.Div("header-col");
-            var row = titleRow = Ui.Div("row", "skill-title-row");
-            var title = Ui.Text(skill.Name, "h1", "skill-title");
-            row.Add(title);
-            // "◆ JOURNEYMAN ◆": a soft gold tag (the ◆ are drawn: the font has none).
-            tierTag = Ui.Div("gold-tag", "soft", "skill-tier", "hidden");
-            tierTag.Add(Banner.Gem("tier-gem"));
-            tierText = Ui.Text("", "skill-tier-text");
-            tierTag.Add(tierText);
-            tierTag.Add(Banner.Gem("tier-gem"));
-            row.Add(tierTag);
-            col.Add(row);
-            xpBar = new Bar("bar-xp").Ease();
-            xpBar.SetColor(color);
-            col.Add(xpBar);
-            // Master: a faint wide light behind the badge, a short glow around the bar (the title glows by text-shadow).
-            Halo(badge, "tier-halo-badge", 40, false);
-            Halo(xpBar, "tier-halo-bar", 16, true);
             // The xp line: "412 / 1,358 XP · 946 to LV 13" (numbers in gold), then the dim "Next level in" estimate.
             var xpRow = Ui.Div("row", "skill-xp-row");
             xpRow.Add(Art.Sprite(Art.Load("Ui", "icon_xp"), 0, "XP", "skill-xp-icon"));
@@ -133,9 +122,36 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
             xpRow.Add(etaText);
             col.Add(xpRow);
+            // Two bars stacked (xp in the skill's colour, proficiency in blue), the icon buttons after them.
+            var barsRow = Ui.Div("row", "skill-bars-row");
+            var bars = Ui.Div("skill-bars");
+            xpBar = new Bar("bar-xp").Ease();
+            xpBar.SetColor(color);
+            bars.Add(xpBar);
+            bool hasProf = skill.Nodes.Count > 0;
+            if (hasProf)
+            {
+                profBar = new Bar("bar-skill-prof").Ease();
+                bars.Add(profBar);
+            }
+            barsRow.Add(bars);
+            col.Add(barsRow);
+            if (hasProf)
+            {
+                // "Mining proficiency 32%   Next unlock at 40%".
+                var profRow = Ui.Div("row", "skill-prof-row");
+                profRow.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "skill-prof-icon"));
+                profText = Ui.Text("", "skill-prof-text");
+                profRow.Add(profText);
+                profNextText = Ui.Text("", "skill-prof-next-text");
+                profRow.Add(profNextText);
+                HoverCard.Hint(profRow, "How far every " + skill.Name + " node is toward proficiency 99 (100% = all at 99). Reaching a step unlocks a bonus for the whole skill.");
+                col.Add(profRow);
+            }
             main.Add(col);
-            boostText = Banner.Tag("", "skill-speed-tag", "hidden");
-            HoverCard.Hint(boostText, "Speed from the shop: workers, tools and know-how");
+            // Master: a faint wide light behind the badge, a short glow around the bar.
+            Halo(badge, "tier-halo-badge", 40, false);
+            Halo(xpBar, "tier-halo-bar", 16, true);
             Root.Add(header);
 
             bool style = CombatStyle.IsStyle(skill.Id);
@@ -157,10 +173,18 @@ namespace Lemrov.Unity.UI
             VisualElement aboutBody;
             about = AboutBox(skill, hint, out aboutBody);
             header.Add(about);
+            // The skill's stats in the About box: total speed (with the shop and proficiency parts), extra resource, keep.
+            var stats = Ui.Div("about-stats");
+            speedText = Ui.Text("", "about-stat");
+            yieldText = Ui.Text("", "about-stat");
+            keepText = Ui.Text("", "about-stat");
+            stats.Add(speedText);
+            stats.Add(yieldText);
+            stats.Add(keepText);
+            if (hasProf) aboutBody.Add(stats);
 
-            // Right of the name: the speed tag, then About and Proficiency as square icon boxes.
-            var icons = headerIcons = Ui.Div("skill-header-icons");
-            if (game.Content.UpgradesForSkill(skill.Id).Count > 0) icons.Add(boostText);
+            // At the end of the bars: About, Ranks and Proficiency as square icon boxes.
+            var icons = Ui.Div("skill-header-icons");
             Button aBtn = null;
             aBtn = aboutBtn = Ui.Btn("", () => Lend(aBtn, "About " + skill.Name, aboutBody), "btn-ghost", "header-icon-btn");
             aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
@@ -170,18 +194,26 @@ namespace Lemrov.Unity.UI
             {
                 Button mBtn = null;
                 var rankBody = ranks.Body;
-                mBtn = proficiencyBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " proficiency", rankBody), "btn-ghost", "header-icon-btn", "header-proficiency-btn");
+                mBtn = rankBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " ranks", rankBody), "btn-ghost", "header-icon-btn", "header-rank-btn");
                 // A claim is ready: the box glows gold and wears a "!" (USS, ".ready").
                 var glow = Ui.Div("header-ready-glow");
                 glow.pickingMode = PickingMode.Ignore;
-                proficiencyBtn.Add(glow);
-                proficiencyIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Proficiency", "header-icon", "header-rank-icon");
-                proficiencyBtn.Add(proficiencyIcon);
-                proficiencyBtn.Add(Ui.Text("!", "header-ready-mark"));
-                HoverCard.Hint(proficiencyBtn, skill.Name + " proficiency: ranks and the next claim");
-                icons.Add(proficiencyBtn);
+                rankBtn.Add(glow);
+                rankIcon = Art.Sprite(ranks.Icon(skill.Ranks[0]), 0, "Ranks", "header-icon", "header-rank-icon");
+                rankBtn.Add(rankIcon);
+                rankBtn.Add(Ui.Text("!", "header-ready-mark"));
+                HoverCard.Hint(rankBtn, skill.Name + " ranks: your tier and the next claim");
+                icons.Add(rankBtn);
             }
-            main.Add(icons);
+            if (hasProf)
+            {
+                Button pBtn = null;
+                pBtn = Ui.Btn("", () => SkillProficiencyWindow.Open(pBtn, game, skill), "btn-ghost", "header-icon-btn", "header-skill-prof-btn");
+                pBtn.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "header-icon", "header-prof-icon"));
+                HoverCard.Hint(pBtn, skill.Name + " proficiency: its unlocks and your nodes");
+                icons.Add(pBtn);
+            }
+            barsRow.Add(icons);
 
             if (skill.HasPlots)
             {
@@ -450,14 +482,6 @@ namespace Lemrov.Unity.UI
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
             if (shrine != null) shrine.SetPortrait(portrait);
-            // Portrait: the speed tag wraps under the name instead of squeezing the name column; landscape puts it
-            // back first among the header's icons.
-            if (boostText.parent != null)
-            {
-                boostText.RemoveFromHierarchy();
-                if (portrait) titleRow.Add(boostText);
-                else headerIcons.Insert(0, boostText);
-            }
             var movable = new List<VisualElement>();
             if (foreman.Available) movable.Add(foreman.Root);
             if (teaBox != null) movable.Add(teaBox.Root);
@@ -580,9 +604,7 @@ namespace Lemrov.Unity.UI
                 .Add(game.Rank(skill.Id)).Add(st.OvertimeLeft(skill.Id) > 0).Changed(ref statsStamp);
             if (statsChanged)
             {
-                string boost = ShopPanel.BoostSummary(game.Boosts(skill.Id));
-                Ui.SetText(boostText, boost.ToUpperInvariant());
-                Ui.Show(boostText, boost.Length > 0);
+                if (profBar != null) RefreshProficiency();
             }
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
@@ -621,11 +643,11 @@ namespace Lemrov.Unity.UI
             }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
-            if (proficiencyBtn != null)
+            if (rankBtn != null)
             {
-                proficiencyBtn.EnableInClassList("ready", ranks.Ready);
+                rankBtn.EnableInClassList("ready", ranks.Ready);
                 int rank = game.Rank(skill.Id);
-                if (rank != proficiencyIconRank) { proficiencyIconRank = rank; Art.Set(proficiencyIcon, ranks.Icon(skill.Ranks[rank])); }
+                if (rank != rankIconRank) { rankIconRank = rank; Art.Set(rankIcon, ranks.Icon(skill.Ranks[rank])); }
             }
         }
 
@@ -690,8 +712,24 @@ namespace Lemrov.Unity.UI
             if (tier == shownTier) return;
             shownTier = tier;
             for (int i = 1; i < TierClasses.Length; i++) Root.EnableInClassList(TierClasses[i], i == tier);
-            Ui.Show(tierTag, tier > 0);
-            if (tier > 0) Ui.SetText(tierText, LevelTier.Names[tier].ToUpperInvariant());
+        }
+
+        /// <summary>The proficiency bar and line, and the About box's stats (when stats change).</summary>
+        void RefreshProficiency()
+        {
+            int pct = game.SkillProficiency(skill.Id);
+            profBar.Set(pct / 100.0);
+            Ui.SetText(profText, skill.Name + " proficiency " + pct + "%");
+            var next = Proficiency.NextSkillUnlock(pct);
+            Ui.SetText(profNextText, next != null ? "Next unlock at " + next.Percent + "%" : "Every unlock reached");
+            var b = game.Boosts(skill.Id);
+            double prof = 1 + Proficiency.SkillBonus(pct, SkillUnlockKind.Speed);
+            Ui.SetText(speedText, "Speed ×" + (b.SpeedMultiplier * prof).ToString("0.##") + "  (shop ×" + b.SpeedMultiplier.ToString("0.##")
+                + " · proficiency ×" + prof.ToString("0.##") + ")");
+            double extra = b.DoubleChance + Proficiency.SkillBonus(pct, SkillUnlockKind.Yield);
+            Ui.SetText(yieldText, "Extra resource +" + Format.Percent(extra));
+            Ui.SetText(keepText, "Resource preservation " + Format.Percent(b.KeepChance));
+            Ui.Show(keepText, skill.Kind == SkillKind.Processing);
         }
 
         /// <summary>"Next level in 1h 12m · 12.3K xp/h", from the recent XP rate; hidden without one.</summary>
@@ -759,7 +797,7 @@ namespace Lemrov.Unity.UI
                 Name = first.Group;
                 game = panel.game;
                 Root = Ui.Div("node-group");
-                // The header is a dim banner strip: chevron, icon, gold title, the count box, the fold pair.
+                // The header is a dim banner strip: chevron, framed icon, ◆ TITLE ◆, the count box, a fading rule, the fold pair.
                 var head = Head = Banner.DimCard("row", "node-group-head");
                 head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
                 // The icon is what the group's first node makes: for a metal, its bar. A rank's group (Sailing) shows
@@ -768,9 +806,12 @@ namespace Lemrov.Unity.UI
                 if (first.Outputs.Count > 0)
                 {
                     string id = rank != null && rank.WorkplaceId != null ? rank.WorkplaceId : first.Outputs[0].ItemId;
-                    head.Add(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"));
+                    head.Add(Banner.Frame(ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"), "node-group-frame"));
                 }
-                head.Add(Ui.Text(Name, "node-group-title"));
+                // ◆ CORE ORES ◆: the title in big gold caps between diamonds.
+                head.Add(Banner.Gem("node-group-gem"));
+                head.Add(Ui.Text(Name.ToUpperInvariant(), "node-group-title"));
+                head.Add(Banner.Gem("node-group-gem"));
                 // "▬▬ 1 / 8 UNLOCKED" in a dark square box: a thin gold bar, the count and the word in spaced capitals
                 // (locked: "FROM LEVEL 40").
                 var count = Ui.Div("row", "node-group-count");
@@ -783,6 +824,8 @@ namespace Lemrov.Unity.UI
                 countWord = Ui.Text("", "node-group-count-word");
                 count.Add(countWord);
                 head.Add(count);
+                // A gold rule fading out toward the fold buttons.
+                head.Add(Ui.Div("node-group-rule"));
                 head.Add(GroupFoldButtons(folded =>
                 {
                     if (!folded) SetOpen(true, false);

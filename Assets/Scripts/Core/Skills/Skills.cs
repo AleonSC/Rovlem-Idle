@@ -358,6 +358,35 @@ namespace Lemrov
             return n == 0 ? 0 : (int)(gained * 100 / (98L * n));
         }
 
+        /// <summary>Unlocks from a skill's overall proficiency (<see cref="SkillPercent"/>), lowest first. Each adds to the
+        /// whole skill once reached; same kinds stack.</summary>
+        public static readonly SkillUnlock[] SkillUnlocks =
+        {
+            new SkillUnlock(5, SkillUnlockKind.Xp, 0.02),
+            new SkillUnlock(10, SkillUnlockKind.Yield, 0.01),
+            new SkillUnlock(25, SkillUnlockKind.Speed, 0.05),
+            new SkillUnlock(40, SkillUnlockKind.Xp, 0.05),
+            new SkillUnlock(50, SkillUnlockKind.Yield, 0.02),
+            new SkillUnlock(75, SkillUnlockKind.Speed, 0.05),
+            new SkillUnlock(90, SkillUnlockKind.Yield, 0.03),
+            new SkillUnlock(100, SkillUnlockKind.Xp, 0.10),
+        };
+
+        /// <summary>The total bonus of one kind a skill at <paramref name="percent"/> proficiency has unlocked (0.07 = +7%).</summary>
+        public static double SkillBonus(int percent, SkillUnlockKind kind)
+        {
+            double sum = 0;
+            foreach (var u in SkillUnlocks) if (u.Kind == kind && percent >= u.Percent) sum += u.Amount;
+            return sum;
+        }
+
+        /// <summary>The next unlock above <paramref name="percent"/>, or null once all are reached.</summary>
+        public static SkillUnlock NextSkillUnlock(int percent)
+        {
+            foreach (var u in SkillUnlocks) if (u.Percent > percent) return u;
+            return null;
+        }
+
         /// <summary>Proficiency levels worth telling the player about: every 10th and each milestone.</summary>
         public static bool WorthAnnouncing(int proficiencyLevel)
         {
@@ -409,6 +438,27 @@ namespace Lemrov
     }
 
     /// <summary>One step of a node's proficiency tree: the level it unlocks at and what it gives.</summary>
+    public enum SkillUnlockKind { Xp, Yield, Speed }
+
+    /// <summary>One step of a skill's overall proficiency: at <see cref="Percent"/>, +<see cref="Amount"/> of a kind
+    /// for the whole skill (Xp: more XP; Yield: double output chance; Speed: actions per second).</summary>
+    public sealed class SkillUnlock
+    {
+        public readonly int Percent;
+        public readonly SkillUnlockKind Kind;
+        public readonly double Amount;
+        public SkillUnlock(int percent, SkillUnlockKind kind, double amount) { Percent = percent; Kind = kind; Amount = amount; }
+
+        /// <summary>"+5% Mining XP", "+1% extra resource", "+5% speed".</summary>
+        public string Text(string skillName)
+        {
+            string p = "+" + Format.Percent(Amount);
+            if (Kind == SkillUnlockKind.Xp) return p + " " + skillName + " XP";
+            if (Kind == SkillUnlockKind.Yield) return p + " extra resource chance";
+            return p + " " + skillName + " speed";
+        }
+    }
+
     public sealed class ProficiencyStep
     {
         public readonly int Level;

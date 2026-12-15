@@ -142,6 +142,7 @@ namespace Lemrov.Unity.UI
             Row(cb, "Deaths", () => s.Get(Stat.Deaths));
             Row(cb, "Totems used", () => s.Get(Stat.TotemsUsed));
             Row(cb, "XP from outfits", () => s.Get(Stat.OutfitXp));
+            Row(cb, "XP from skill proficiency", () => s.Get(Stat.ProficiencyXp));
             Row(cb, "XP from jewellery", () => s.Get(Stat.JewelleryXp));
 
             var right = Ui.Div("stats-col");
