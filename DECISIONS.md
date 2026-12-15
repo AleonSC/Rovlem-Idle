@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Animals can be bought singly in the shop
+- Decision: Husbandry animals buy one at a time (Buy ×1, with ×10 beside it) instead of only in lots of 10/100.
+- Why: not given ("buy singles of each animal from the store instead of multiples only").
+
 ## 2026-12-15: The old adventurer steps out on a profile switch
 - Decision: "Step in" gets the mockup's step-out: the current adventurer steps right and fades (0.2 s) before the new
   one (and their scene) goes up and drops in.
