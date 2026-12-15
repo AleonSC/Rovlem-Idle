@@ -29,7 +29,11 @@ const headBlock=(hl)=>`
    <div style="display:flex;gap:10px;margin-top:4px;font-size:12px;align-items:center"><span>${I('icon_proficiency',12,'vertical-align:-2px')} <b style="color:#9fc0ea">Mining proficiency ${AVG}%</b></span><span class="dim" style="margin-left:4px">Next unlock at ${next[0]}%</span></div></div>
   </div>
  </div>`;
-const grpHead=(ic,t,prog,open,p)=>`<div class="bc dim" style="display:flex;align-items:center;gap:10px;padding:8px 12px;flex-shrink:0">${I(open?'chevron_down':'chevron_right',10)}${I(ic,24)}<b style="color:#d9ad55;font-size:14px">${t}</b><div style="margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #5a4b3c;background:#0d0b09;padding:3px 10px">${p?`<div class="bar" style="width:46px;height:4px;border:0"><i style="width:${p}%;background:#d9ad55"></i></div>`:''}${prog}</div></div>`;
+const grpHead=(ic,t,prog,open,p)=>`<div class="bc dim" style="display:flex;align-items:center;gap:12px;padding:8px 14px;flex-shrink:0">${I(open?'chevron_down':'chevron_right',10)}
+ <div class="frame" style="width:34px;height:34px;border-width:1px">${I(ic,28)}</div>
+ <span style="font-size:16px;font-weight:800;letter-spacing:3px;color:#f3cd75;text-transform:uppercase;text-shadow:0 1px 0 #000">◆ ${t} ◆</span>
+ <div style="display:flex;align-items:center;gap:8px;border:1px solid #5a4b3c;background:#0d0b09;padding:3px 10px">${p?`<div class="bar" style="width:46px;height:4px;border:0"><i style="width:${p}%;background:#d9ad55"></i></div>`:''}${prog}</div>
+ <i style="flex:1;height:1px;background:linear-gradient(90deg,#8a6a2c,transparent)"></i></div>`;
 const card=(n,act)=>`<div class="bc ${act?'':'dim'}" style="width:200px;padding:0;display:flex;flex-direction:column;${act?'box-shadow:0 0 18px rgba(243,205,117,.25)':''}">
  <div style="height:96px;background:#0d0b09;border-bottom:2px solid #b9824e;display:flex;align-items:center;justify-content:center;position:relative">${I(n[0],72)}<span style="position:absolute;top:6px;left:6px">${tag('LV '+n[2],'d')}</span></div>
  <div style="padding:8px;display:flex;flex-direction:column;gap:6px"><b style="text-align:center;font-size:15px">${n[1]}</b>${timer('3.0s',7,act?62:0)}${lootBox()}
