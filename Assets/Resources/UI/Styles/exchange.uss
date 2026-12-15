@@ -402,3 +402,70 @@
 
 /* Supplies (ShopPanel.Cards BuildSupplies): ×100 under the Buy ribbon. */
 .shop-supply-more { margin-top: 4px; align-self: center; }
+
+/* Landscape Upgrades: the groups are open columns side by side (ShopPanel.GroupColumn; upgrade-body gets .shop-columns,
+   portrait never does). Equal widths, stretched to the same height; they wrap to a new line when the panel is narrow.
+   A column: a dim banner card with a head (◆ GOLD CAPS, NEW tag), a dim note, then ruled sub-heads over compact rows. */
+.upgrade-body.shop-columns { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.shop-col {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 300px; margin: 0 14px 14px 0; padding: 5px;
+    flex-direction: column;
+}
+.shop-col.last { margin-right: 0; }
+.shop-col-head {
+    flex-direction: row; align-items: center; height: 40px; flex-shrink: 0; padding: 0 10px;
+    background-color: var(--panel-2); border-bottom-width: 1px; border-color: var(--gold-dark);
+}
+.shop-col-diamond { width: 6px; height: 6px; margin-right: 10px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
+.shop-col-title { font-size: 13px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); white-space: nowrap; }
+.shop-col-head > .shop-col-new { margin-left: auto; }
+.shop-col-note {
+    height: 28px; flex-shrink: 0; padding: 0 10px; font-size: 11px; color: var(--text-dim);
+    -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.shop-col-body { flex-direction: column; padding: 0 10px 4px 10px; }
+
+/* Sub-heads: icon, title, dim hint, gold progress over a line; always open, no chevron. */
+.shop-columns .shop-section { padding: 0; margin: 0 0 12px 0; }
+.shop-columns .shop-section-head { height: 30px; border-bottom-width: 1px; border-color: var(--border-light); }
+.shop-columns .shop-section-head:hover .shop-section-title { color: var(--text); }
+.shop-columns .shop-section-well { width: 22px; height: 22px; margin-right: 8px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.shop-columns .shop-section-icon { width: 20px; height: 20px; }
+.shop-columns .shop-section-title { font-size: 13px; margin-right: 8px; }
+.shop-columns .shop-section-new { margin-right: 8px; }
+.shop-columns .shop-section-hint { font-size: 11px; }
+.shop-columns .shop-section-caret { display: none; }
+.shop-columns .shop-section-body { flex-direction: column; margin-top: 4px; }
+.shop-columns .shop-speed-col {
+    margin: 4px 0 4px 0; padding: 8px 10px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border);
+}
+.shop-columns .shop-speed-title, .shop-columns .shop-speed-value { font-size: 14px; }
+.shop-columns .shop-speed-sub { font-size: 11px; }
+
+/* Rows: well art, the text column (name, effect, materials), then Buy / OWNED / the lock reason at the right. */
+.shop-columns .shop-strip-tiles { flex-direction: column; flex-wrap: nowrap; }
+.shop-columns .shop-tile {
+    width: auto; flex-direction: row; align-items: center; margin: 0; padding: 7px 0;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 1px; border-color: var(--border);
+}
+.shop-columns .shop-tile.first { border-top-width: 0; }
+.shop-columns .shop-tile.can-buy, .shop-columns .shop-tile.active { border-color: var(--border); }
+.shop-columns .shop-tile.can-buy .shop-tile-name, .shop-columns .shop-tile.active .shop-tile-name { color: var(--gold-bright); }
+.shop-columns .shop-tile.locked { opacity: 0.6; }
+.shop-columns .shop-tile-art { width: 40px; height: 40px; margin-right: 10px; }
+.shop-columns .shop-tile-icon { width: 32px; height: 32px; }
+.shop-columns .shop-tile-art .level-badge { left: -6px; top: -7px; }
+.shop-tile-text { flex-direction: column; flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: flex-start; }
+.shop-columns .shop-tile-name { margin-top: 0; -unity-text-align: middle-left; }
+.shop-columns .shop-tile-desc { margin-top: 1px; -unity-text-align: middle-left; }
+.shop-columns .shop-tile-mats { align-items: flex-start; margin-top: 2px; }
+.shop-columns .shop-tile-mats .shop-tile-mat-row { justify-content: flex-start; }
+.shop-columns .shop-offer-state { margin-top: 2px; -unity-text-align: middle-left; }
+.shop-columns .shop-tile-spacer { display: none; }
+.shop-columns .shop-tile > .shop-tile-status { flex-shrink: 0; margin-left: 8px; }
+.shop-columns .shop-tile > .shop-tile-status.locked-status { align-self: center; max-width: 120px; -unity-text-align: middle-right; }
+.shop-columns .shop-tile-lock { flex-shrink: 0; max-width: 120px; margin-left: 8px; -unity-text-align: middle-right; }
+.shop-columns .shop-tile .shop-tile-buy-wrap { flex-shrink: 0; width: 124px; margin-left: 8px; }
+.shop-columns .shop-tile-new { top: 0; left: 28px; right: auto; }
+.shop-columns .shop-supply-more { margin: 0 0 0 6px; }
+.shop-columns .shop-offer-row { flex-direction: column; }
