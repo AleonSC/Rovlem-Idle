@@ -15,6 +15,8 @@ namespace Lemrov.Unity.UI
         readonly SkillDef skill;
         readonly Toasts toasts;
         Label levelText;
+        /// <summary>Minimized header: "LV 10" beside the skill name (the rest of the header is hidden).</summary>
+        Label miniLevelText;
         Label xpText, xpToText, xpNextText;
         Label etaText;
         long etaStamp;
@@ -113,8 +115,15 @@ namespace Lemrov.Unity.UI
             // Header: the badge (level on top, name below), then the xp line, the xp and proficiency bars with the About,
             // Ranks and Proficiency icon buttons at their end, and the proficiency line.
             header = Ui.Div("panel-header", "skill-header");
-            var main = Ui.Div("row", "skill-header-main");
+            var main = Ui.Div("row", "skill-header-main", "min-body");
             header.Add(main);
+            // Minimized (the button at the top right, shared by every skill): only the name and level stay.
+            var mini = Ui.Div("row", "skill-header-mini");
+            mini.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "skill-header-mini-name"));
+            miniLevelText = Ui.Text("", "skill-header-mini-level");
+            mini.Add(miniLevelText);
+            header.Add(mini);
+            header.AddToClassList("min-corner");
             // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top and
             // its name on one across the bottom (the tier shows in the ranks window, not here).
             badge = Banner.Portrait(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name), "", out levelText, "skill-badge");
@@ -177,7 +186,8 @@ namespace Lemrov.Unity.UI
 
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
-            if (ranks.Available) header.Add(ranks.Root);
+            if (ranks.Available) { ranks.Root.AddToClassList("min-body"); header.Add(ranks.Root); }
+            header.Add(Ui.MinimizeButton(header, "min.skill.header"));
             aboutWindow = new SkillAbout(game, skill);
 
             // At the end of the bars: About, Ranks and Proficiency as square icon boxes.
@@ -625,6 +635,7 @@ namespace Lemrov.Unity.UI
             if (new Stamp().Add(Math.Floor(ss.Xp)).Add(lvl).Changed(ref xpStamp))
             {
                 Ui.SetText(levelText, "LV " + lvl);
+                Ui.SetText(miniLevelText, "LV " + lvl);
                 bool max = lvl >= XpTable.MaxLevel;
                 Ui.SetText(xpText, max ? Format.Whole(ss.Xp) : Format.Whole(ss.Xp) + " / " + Format.Whole(XpTable.XpForLevel(lvl + 1)));
                 Ui.SetText(xpToText, max ? "max level" : Format.Whole(XpTable.XpForLevel(lvl + 1) - ss.Xp) + " to");
