@@ -84,6 +84,8 @@ pass. Finish the content instead.
       `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
+- [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's
+      plots growing it; bones from a skilling node (Tilling Soil) at 50-75% of a fighter's. The `FarmingSideRates` test checks.
 - [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
       under 75% of that skill's rate at the node's level, and at 50-75% if it is the node's main output (Foraging's
       silverbark). The `GatheringSideRates` test checks.
