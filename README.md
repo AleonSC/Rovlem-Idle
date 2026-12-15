@@ -343,7 +343,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Korrath +6% max hit, Morvaine +10% double loot. **Relics** (one Unique item per god): a find while burning for that
   god (once per ~20h of burning, `Devotion.RelicAverageHours`); held, that god's favor fades half as fast and their
   blessing is 25% stronger. Acolyte's Gloves: 25% chance a burn spares its offering (`GlovePerk.Devout`). Career:
-  Acolyte, Priest (an Altar, Crafting), High Priest. Saved as "devotion" (patron, favor, offerings).
+  Acolyte, Priest (an Altar, Crafting), High Priest. Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
+  card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the offering line.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
   **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
