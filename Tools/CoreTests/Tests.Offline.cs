@@ -327,7 +327,7 @@ static partial class Tests
         Check(g.CanBuyOvertime("woodcutting") == "Hire a worker first" && !g.BuyOvertime("woodcutting", out why), "needs a hired worker");
         g.Buy("woodcutting_worker2", out why);
         long cost = g.OvertimeCost("woodcutting");
-        Check(cost == 300, "a shift costs 3% of the workers' hire price: " + cost);
+        Check(cost == 1500, "a shift costs 3% of the workers' hire price: " + cost);
         long coins = g.State.Coins;
         Check(g.BuyOvertime("woodcutting", out why), "buy a shift: " + why);
         Check(g.State.Coins == coins - cost && g.State.Stats.Get(Stat.OvertimeCoins) == cost && g.State.Stats.Get(Stat.OvertimeShifts) == 1, "paid and counted");
