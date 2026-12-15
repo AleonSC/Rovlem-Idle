@@ -7,7 +7,20 @@
 .portrait .menu-scrim { width: auto; right: 0; top: 26%; bottom: auto; height: 21%; background-image: resource("Art/Ui/fade_bottom"); }
 .portrait .profile-left { width: auto; right: 0; padding: 52px 16px 16px 16px; }
 .portrait .brand { align-items: center; margin-bottom: 0; }
-.portrait .brand-title { width: 273px; height: 48px; }
+.portrait .brand-glyph { height: 48px; margin-right: 3px; }
+.portrait .brand-glyph.title-g6 { margin-right: 0; }
+.portrait .brand-glyph.title-g0 { width: 33px; }
+.portrait .brand-glyph.title-g1 { width: 33px; }
+.portrait .brand-glyph.title-g2 { width: 45px; }
+.portrait .brand-glyph.title-g3 { width: 39px; }
+.portrait .brand-glyph.title-g4 { width: 39px; }
+.portrait .brand-glyph.title-g5 { width: 39px; }
+.portrait .brand-glyph.title-g6 { width: 27px; }
+/* MenuFx in portrait: rays and motes stay in the scene at the top; the push-in centres on the adventurer. */
+.portrait .menu-rays-slot { bottom: auto; height: 46%; }
+.portrait .menu-rays { right: -120px; top: -160px; width: 700px; height: 560px; }
+.portrait .menu-motes { left: 0; right: 0; top: 6%; bottom: auto; height: 38%; }
+.portrait .menu-bg.bg-swatch, .portrait .menu-scene { transform-origin: 50% 70%; }
 .portrait .hero-spacer { display: flex; height: 39%; }
 .portrait .hero-stage { left: 4%; right: 4%; top: 100px; bottom: auto; height: 27%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }
@@ -57,7 +70,17 @@
 .portrait .splash-bar { width: 240px; }
 /* Short portrait (3:4 tablets; UiRoot sets .short-screen under 760 px tall): a smaller adventurer so ~3 slots show. */
 .portrait.short-screen .profile-left { padding-top: 44px; }
-.portrait.short-screen .brand-title { width: 182px; height: 32px; }
+.portrait.short-screen .brand-glyph { height: 32px; margin-right: 2px; }
+.portrait.short-screen .brand-glyph.title-g6 { margin-right: 0; }
+.portrait.short-screen .brand-glyph.title-g0 { width: 22px; }
+.portrait.short-screen .brand-glyph.title-g1 { width: 22px; }
+.portrait.short-screen .brand-glyph.title-g2 { width: 30px; }
+.portrait.short-screen .brand-glyph.title-g3 { width: 26px; }
+.portrait.short-screen .brand-glyph.title-g4 { width: 26px; }
+.portrait.short-screen .brand-glyph.title-g5 { width: 26px; }
+.portrait.short-screen .brand-glyph.title-g6 { width: 18px; }
+.portrait.short-screen .menu-rays-slot { height: 36%; }
+.portrait.short-screen .menu-motes { height: 30%; }
 .portrait.short-screen .hero-spacer { height: 22%; }
 .portrait.short-screen .hero-stage { top: 72px; height: 20%; }
 .portrait.short-screen .menu-scene { height: 36%; }

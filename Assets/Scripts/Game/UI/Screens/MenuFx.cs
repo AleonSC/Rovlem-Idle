@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Lemrov.Unity.UI
+{
+    /// <summary>
+    /// The title screen's quiet motion (<see cref="ProfileScreen"/> owns the elements, this moves them every frame):
+    /// <list type="bullet">
+    /// <item>Intro: the wordmark's glyphs drop in one by one, then the slots rise in turn. Waits for the launch splash.</item>
+    /// <item>Wordmark glint: a pale wave runs along the glyphs every <see cref="GlintEvery"/> seconds.</item>
+    /// <item>Backdrop drift: the scene pans a few px back and forth.</item>
+    /// <item>Motes (Settings.SceneParticles): gold specks float up through the scene.</item>
+    /// <item>Light rays from the top right breathe in and out.</item>
+    /// <item>Continue shine: a streak crosses the ribbon now and then. Portrait bob: the hero sprite bobs one art pixel.</item>
+    /// <item>Empty slots: the "+" diamond pulses (a class flip; the fade is a USS transition).</item>
+    /// <item>Leave: on Continue / Begin the column slides away and the scene pushes in on the adventurer while the keep
+    /// doors close (<see cref="Transitions"/>).</item>
+    /// </list>
+    /// Purely visual. The look (sizes, colours, where the layers sit, portrait) is in profile.uss and portrait.uss.
+    /// </summary>
+    public sealed class MenuFx
+    {
+        public const int Glyphs = 7; // Art/Ui/title_glyph_0..6: L E M R O V and the seal
+        const float GlintEvery = 7f, GlintStep = 0.08f, GlintLength = 0.56f, GlintMax = 0.55f;
+        const float DriftPixels = 28f, DriftSeconds = 40f, DriftScale = 1.04f;
+        const float MoteSeconds = 9f, MoteDrift = 36f, MoteRise = 0.55f;
+        const float RaySeconds = 8f;
+        const float ShineEvery = 5f, ShineLength = 1.5f;
+        const float PulseSeconds = 1.6f;
+        const float PushScale = 0.08f, PushSeconds = 0.8f, ColumnOut = 0.35f, ColumnSlide = 24f;
+        const float IntroLength = 1.6f;
+
+        // Where each mote starts in its layer (0..1) and how far into its 9 s loop it begins.
+        static readonly float[,] MoteSeeds =
+        {
+            { 0.10f, 0.95f, 0.0f }, { 0.22f, 0.80f, 2.0f }, { 0.36f, 1.00f, 4.5f }, { 0.50f, 0.88f, 6.0f },
+            { 0.62f, 0.72f, 1.2f }, { 0.74f, 0.98f, 3.4f }, { 0.86f, 0.84f, 7.5f }, { 0.96f, 0.62f, 5.2f },
+            { 0.02f, 0.78f, 8.1f }, { 0.44f, 0.55f, 2.7f }, { 0.66f, 0.45f, 6.8f }, { 0.28f, 0.40f, 4.0f },
+        };
+
+        readonly VisualElement column, stage;
+        readonly VisualElement[] backdrops;
+        readonly VisualElement[] glyphs = new VisualElement[Glyphs], glints = new VisualElement[Glyphs];
+        readonly VisualElement slots, motesLayer, rays;
+        readonly List<VisualElement> motes = new List<VisualElement>();
+        readonly Func<bool> splashCovering;
+
+        // Rebuilt with the slots (ProfileScreen.Rebuild): the hero sprite, the Continue streak and the empty diamonds.
+        VisualElement heroSprite, shine, shineButton;
+        readonly List<VisualElement> diamonds = new List<VisualElement>();
+
+        float time;
+        float introT = -1;   // -1 = done
+        bool introWaiting;   // shown under the splash: hold the first frame until it starts to fade
+        float leaveT = -1;   // -1 = not leaving
+        bool pulseOn;
+
+        /// <param name="splashCovering">True while the launch splash still hides the screen.</param>
+        public MenuFx(VisualElement column, VisualElement stage, VisualElement[] backdrops,
+            VisualElement brandTitle, VisualElement slots, Func<bool> splashCovering)
+        {
+            this.column = column;
+            this.stage = stage;
+            this.backdrops = backdrops;
+            this.slots = slots;
+            this.splashCovering = splashCovering;
+            foreach (var b in backdrops) Motion.Dynamic(b);
+            Motion.Dynamic(stage);
+            Motion.Dynamic(column);
+
+            for (int i = 0; i < Glyphs; i++)
+            {
+                var g = Motion.Dynamic(Ui.Div("brand-glyph", "title-g" + i));
+                var glint = Ui.Div("brand-glint", "title-g" + i);
+                glint.pickingMode = PickingMode.Ignore;
+                g.Add(glint);
+                brandTitle.Add(g);
+                glyphs[i] = g;
+                glints[i] = glint;
+            }
+
+            // Light rays: a tilted layer of soft bars from the top right, under the column and the adventurer.
+            rays = Ui.Div("menu-rays");
+            rays.pickingMode = PickingMode.Ignore;
+            for (int i = 0; i < 4; i++) rays.Add(Ui.Div("menu-ray", "menu-ray-" + i));
+
+            motesLayer = Ui.Div("menu-motes");
+            motesLayer.pickingMode = PickingMode.Ignore;
+            for (int i = 0; i < MoteSeeds.GetLength(0); i++)
+                {
+                var m = Motion.Dynamic(Ui.Div("menu-mote", "mote-" + (i % 3)));
+                motesLayer.Add(m);
+                motes.Add(m);
+            }
+        }
+
+        /// <summary>The ray layer: ProfileScreen puts it over the backdrop, under the adventurer.</summary>
+        public VisualElement Rays { get { return rays; } }
+
+        /// <summary>The mote layer: over the backdrop, under the scrim, the adventurer and the column.</summary>
+        public VisualElement Motes { get { return motesLayer; } }
+
+        /// <summary>Screen shown: play the intro (after the splash, if it's up) and undo a leave.</summary>
+        public void Show()
+        {
+            leaveT = -1;
+            column.style.opacity = 1f;
+            column.style.translate = StyleKeyword.Null;
+            introT = 0;
+            introWaiting = true;
+            ApplyIntro(0);
+        }
+
+        /// <summary>The slots were rebuilt: pick up the new hero card's parts.</summary>
+        public void Bind(VisualElement heroSprite, Button continueButton)
+        {
+            this.heroSprite = heroSprite != null ? Motion.Dynamic(heroSprite) : null;
+            shineButton = continueButton;
+            shine = null;
+            if (continueButton != null)
+            {
+                shine = Motion.Dynamic(Ui.Div("ribbon-shine"));
+                shine.pickingMode = PickingMode.Ignore;
+                continueButton.Add(shine);
+            }
+            diamonds.Clear();
+            if (introT >= 0) ApplyIntro(introT); // rows built mid-intro start where the others are
+        }
+
+        /// <summary>An empty slot's "+" diamond, to pulse.</summary>
+        public void AddDiamond(VisualElement d) { diamonds.Add(d); d.EnableInClassList("pulse", pulseOn); }
+
+        /// <summary>Continue / Begin: slide the column away and push in on the scene.</summary>
+        public void Leave() { if (leaveT < 0) leaveT = 0; }
+
+        /// <summary>The load failed and the doors opened on this screen again: put it back.</summary>
+        public void Return()
+        {
+            leaveT = -1;
+            column.style.opacity = 1f;
+            column.style.translate = StyleKeyword.Null;
+        }
+
+        public void Tick(float dt)
+        {
+            time += dt;
+            Intro(dt);
+            Glint();
+            Drift();
+            TickMotes();
+            float breathe = 0.5f - 0.5f * Mathf.Cos(time * 2f * Mathf.PI / RaySeconds);
+            rays.style.opacity = 0.35f + 0.45f * breathe;
+            Shine();
+            if (heroSprite != null)
+            {
+                float px = Mathf.Max(1f, Mathf.Round(heroSprite.resolvedStyle.width / 32f)); // one art pixel
+                heroSprite.style.translate = new Translate(0, ((int)(time / 1f)) % 2 == 1 ? -px : 0);
+            }
+            bool on = ((int)(time / PulseSeconds)) % 2 == 0;
+            if (on != pulseOn)
+            {
+                pulseOn = on;
+                foreach (var d in diamonds) d.EnableInClassList("pulse", on);
+            }
+            LeaveTick(dt);
+        }
+
+        void Intro(float dt)
+        {
+            if (introT < 0) return;
+            if (introWaiting)
+            {
+                if (splashCovering()) return;
+                introWaiting = false;
+            }
+            introT += dt;
+            ApplyIntro(introT);
+            if (introT < IntroLength) return;
+            introT = -1;
+            foreach (var g in glyphs) { g.style.opacity = 1f; g.style.translate = StyleKeyword.Null; }
+            foreach (var s in slots.Children()) { s.style.opacity = 1f; s.style.translate = StyleKeyword.Null; }
+        }
+
+        void ApplyIntro(float t)
+        {
+            for (int i = 0; i < Glyphs; i++)
+            {
+                float k = Mathf.Clamp01((t - 0.1f - 0.06f * i) / 0.45f);
+                glyphs[i].style.opacity = Mathf.Clamp01(k * 1.6f);
+                glyphs[i].style.translate = new Translate(0, (1 - Motion.BackOut(k)) * -28f);
+            }
+            int n = 0;
+            foreach (var s in slots.Children())
+            {
+                float k = Mathf.Clamp01((t - 0.45f - 0.1f * n++) / 0.4f);
+                s.style.opacity = k;
+                s.style.translate = new Translate(0, (1 - Motion.EaseOut(k)) * 14f);
+            }
+        }
+
+        void Glint()
+        {
+            // The first wave waits for the intro; after that every GlintEvery seconds.
+            float c = introT >= 0 ? -1 : (time % GlintEvery);
+            for (int i = 0; i < Glyphs; i++)
+            {
+                float u = c < 0 ? -1 : (c - GlintStep * i) / GlintLength;
+                glints[i].style.opacity = u > 0 && u < 1 ? GlintMax * Mathf.Sin(u * Mathf.PI) : 0f;
+            }
+        }
+
+        float Push { get { return leaveT < 0 ? 0 : Motion.EaseOut(Mathf.Clamp01(leaveT / PushSeconds)) * PushScale; } }
+
+        void Drift()
+        {
+            float wave = -Mathf.Cos(time * Mathf.PI / DriftSeconds);
+            float s = DriftScale + Push;
+            foreach (var b in backdrops)
+            {
+                // Never past the overscan the scale gives (a narrow portrait screen has only a few px each side).
+                float w = b.resolvedStyle.width;
+                float room = float.IsNaN(w) ? 0 : Mathf.Max(0, w * (DriftScale - 1) * 0.5f - 1);
+                b.style.translate = new Translate(wave * Mathf.Min(DriftPixels, room), 0);
+                b.style.scale = new Scale(new Vector2(s, s));
+            }
+        }
+
+        void TickMotes()
+        {
+            bool show = Settings.SceneParticles;
+            Ui.Show(motesLayer, show);
+            if (!show) return;
+            float w = motesLayer.resolvedStyle.width, h = motesLayer.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
+            for (int i = 0; i < motes.Count; i++)
+            {
+                float p = ((time + MoteSeeds[i, 2]) % MoteSeconds) / MoteSeconds;
+                float a = p < 0.15f ? p / 0.15f * 0.85f : p > 0.85f ? (1 - p) / 0.15f * 0.6f : 0.85f - (p - 0.15f) / 0.7f * 0.25f;
+                motes[i].style.opacity = a;
+                Motion.Move(motes[i], MoteSeeds[i, 0] * w + MoteDrift * p, MoteSeeds[i, 1] * h - MoteRise * h * p);
+            }
+        }
+
+        void Shine()
+        {
+            if (shine == null || shineButton == null) return;
+            float w = shineButton.resolvedStyle.width;
+            if (float.IsNaN(w) || w <= 0) return;
+            float c = time % ShineEvery, start = ShineEvery - ShineLength;
+            float k = c < start ? 0 : Motion.EaseInOut((c - start) / ShineLength);
+            Motion.Move(shine, -60f + (w + 100f) * k, 0);
+        }
+
+        void LeaveTick(float dt)
+        {
+            float push = Push;
+            stage.style.scale = push > 0 ? new Scale(new Vector2(1 + push, 1 + push)) : (StyleScale)StyleKeyword.Null;
+            if (leaveT < 0) return;
+            leaveT += dt;
+            float k = Motion.EaseOut(Mathf.Clamp01(leaveT / ColumnOut));
+            column.style.opacity = 1 - k;
+            column.style.translate = new Translate(-ColumnSlide * k, 0);
+        }
+    }
+}

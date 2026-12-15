@@ -117,6 +117,7 @@ namespace Lemrov.Unity.UI
             if (current != null) current.Root.RemoveFromHierarchy();
             current = panel;
             app.Add(panel.Root);
+            transitions.Behind = panel.Root;
             transitions.Root.BringToFront(); // transitions stay over every screen
             panel.OnShow();
             fx.Rescan(); // the new screen's cards and buttons get their cosmetic layers

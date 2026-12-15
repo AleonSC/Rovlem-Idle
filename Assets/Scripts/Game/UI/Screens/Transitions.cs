@@ -14,6 +14,8 @@ namespace Lemrov.Unity.UI
     /// shake; an iron-banded seam where they meet), the profile loads behind them, a seal and "Welcome back" show
     /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
     /// </list>
+    /// Touches on the doors: grit puffs out of the seam on the slam (Settings.SceneParticles), a glint crosses the seal,
+    /// and as the doors part the screen behind them (<see cref="Behind"/>) settles from a little too large and dim.
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
     /// from <see cref="Tick"/> (USS can't keyframe); the look is in Lemrov.uss ("Transitions"). Click fast-forwards the splash.
     /// </summary>
@@ -42,6 +44,25 @@ namespace Lemrov.Unity.UI
         bool enterNew, hasReport;
         Func<bool> load;
         bool reportPlayed;
+
+        // Seam dust: (dx, dy) px each grit flies, its start height (0..1) and size.
+        static readonly float[,] Dust =
+        {
+            { -40, -30, 0.17f, 4 }, { 46, -20, 0.36f, 3 }, { -56, 10, 0.53f, 5 }, { 50, 24, 0.69f, 4 },
+            { -36, 40, 0.83f, 3 }, { 30, -44, 0.46f, 4 }, { -48, -12, 0.64f, 3 }, { 40, 30, 0.28f, 3 },
+        };
+        const float DustSeconds = 0.7f;
+        readonly List<VisualElement> dust = new List<VisualElement>();
+        readonly VisualElement sealGlint, dim;
+        // The screen behind the doors settles as they open: seconds since they started opening (-1 = not settling).
+        const float SettleSeconds = 0.7f, SettleScale = 0.03f;
+        float settleT = -1;
+
+        /// <summary>The screen under the transitions (UiRoot sets it), which settles as the doors open.</summary>
+        public VisualElement Behind;
+
+        /// <summary>The launch splash still hides the screen (it has not started to fade).</summary>
+        public bool SplashCovering { get { return splashT >= 0 && splashT < SplashLength - 0.4f; } }
 
         public Transitions(GameRunner runner)
         {
@@ -72,6 +93,11 @@ namespace Lemrov.Unity.UI
             Ui.Show(splash, false);
             Root.Add(splash);
 
+            // Under the doors: dims the screen behind them, and fades as they open.
+            dim = Ui.Div("door-dim");
+            dim.pickingMode = PickingMode.Ignore;
+            Root.Add(dim);
+
             // ---- Doors: each half holds a double-width wall, offset so the bricks line up, and an iron band on its
             // inner edge: the two bands meet in the middle as the seam. ----
             doorLeft = Door("door-left");
@@ -81,7 +107,22 @@ namespace Lemrov.Unity.UI
 
             // The seal: the adventurer in a banner portrait frame, their total level on its top edge.
             seal = Banner.Portrait(Art.Sprite(Art.Character("player"), 0, "Player"), "", out sealLevel, "door-seal");
+            // A streak of light crosses the seal when it lands (clipped to the frame; the level tag stays above it).
+            var glintBox = Ui.Div("door-seal-glint");
+            glintBox.pickingMode = PickingMode.Ignore;
+            sealGlint = Motion.Dynamic(Ui.Div("door-seal-streak"));
+            glintBox.Add(sealGlint);
+            seal.Insert(1, glintBox);
             Root.Add(seal);
+            for (int i = 0; i < Dust.GetLength(0); i++)
+            {
+                var d = Motion.Dynamic(Ui.Div("door-dust"));
+                d.pickingMode = PickingMode.Ignore;
+                d.style.width = Dust[i, 3];
+                d.style.height = Dust[i, 3];
+                dust.Add(d);
+                Root.Add(d);
+            }
 
             // The welcome panel (shared with the in-game modal), with a loading bar under its header.
             info = Ui.Div("door-info");
@@ -174,6 +215,9 @@ namespace Lemrov.Unity.UI
                     break;
                 case Doors.Shut:
                     // The slam: both halves jolt sideways and settle.
+                    TickDust(t);
+                    float g = Mathf.Clamp01((t - 0.35f) / 0.6f);
+                    Motion.Move(sealGlint, -40f + 180f * Motion.EaseInOut(g), 0);
                     float shake = t < ShakeSeconds ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
                     doorLeft.style.translate = new Translate(shake, 0);
                     doorRight.style.translate = new Translate(shake, 0);
@@ -201,6 +245,7 @@ namespace Lemrov.Unity.UI
                     info.style.translate = new Translate(0, -18f * lift);
                     info.style.scale = new Scale(Vector2.one * (1f - 0.06f * lift));
                     SetDoors(1f - EaseInOut(k));
+                    dim.style.opacity = 1f - k;
                     if (k >= 1f)
                     {
                         HideDoors();
@@ -237,6 +282,9 @@ namespace Lemrov.Unity.UI
             Ui.Show(sealLevel, game != null);
             seal.style.opacity = 1;
             seal.style.scale = new Scale(Vector2.zero);
+            Motion.Move(sealGlint, -40f, 0);
+            dim.style.opacity = 1;
+            Ui.Show(dim, true);
             info.style.opacity = 0;
             info.style.translate = new Translate(0, 0);
             info.style.scale = new Scale(Vector2.one);
@@ -253,6 +301,7 @@ namespace Lemrov.Unity.UI
         {
             if (doors != Doors.Shut) return;
             SetPhase(Doors.Opening);
+            settleT = 0;
             Sound("shutter_open");
         }
 
@@ -267,6 +316,8 @@ namespace Lemrov.Unity.UI
 
         void HideDoors()
         {
+            Ui.Show(dim, false);
+            foreach (var d in dust) Ui.Show(d, false);
             Ui.Show(doorLeft, false);
             Ui.Show(doorRight, false);
             Ui.Show(seal, false);
@@ -286,6 +337,41 @@ namespace Lemrov.Unity.UI
                 TickSplash(splashT);
             }
             if (doors != Doors.Idle) TickDoors(now - phaseStart);
+            TickSettle(Math.Min(now - settleLast, 0.1f));
+            settleLast = now;
+        }
+
+        float settleLast;
+
+        /// <summary>The slam: grit puffs out of the seam and falls away.</summary>
+        void TickDust(float t)
+        {
+            bool show = Settings.SceneParticles && t < DustSeconds;
+            float w = Root.resolvedStyle.width, h = Root.resolvedStyle.height;
+            for (int i = 0; i < dust.Count; i++)
+            {
+                Ui.Show(dust[i], show);
+                if (!show || float.IsNaN(w) || float.IsNaN(h)) continue;
+                float k = Motion.EaseOut(t / DustSeconds);
+                dust[i].style.opacity = 0.9f * (1f - k);
+                Motion.Move(dust[i], w * 0.5f + Dust[i, 0] * k, h * Dust[i, 2] + Dust[i, 1] * k);
+            }
+        }
+
+        /// <summary>As the doors part, the screen behind eases from slightly enlarged to rest.</summary>
+        void TickSettle(float dt)
+        {
+            if (settleT < 0 || Behind == null) return;
+            settleT += dt;
+            float k = Clamp01(settleT / SettleSeconds);
+            if (k >= 1f)
+            {
+                Behind.style.scale = StyleKeyword.Null;
+                settleT = -1;
+                return;
+            }
+            float s = 1f + SettleScale * (1f - Motion.EaseOut(k));
+            Behind.style.scale = new Scale(new Vector2(s, s));
         }
 
         static float Clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }

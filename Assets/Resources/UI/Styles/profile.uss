@@ -20,7 +20,7 @@
 }
 
 /* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Feet sit on the scene's grass. */
-.hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; }
+.hero-stage { position: absolute; left: 44%; right: 3%; top: 14%; bottom: 11%; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; }
 .hero-glow { position: absolute; left: 30%; right: 30%; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
 .hero-figure { flex-direction: row; align-items: flex-end; display: none; }
 .scene-mode .hero-figure { display: flex; }
@@ -30,10 +30,49 @@
 .no-profiles .hero-sprite { -unity-background-image-tint-color: var(--silhouette); }
 
 .profile-left { position: absolute; left: 0; top: 0; bottom: 0; width: 720px; padding: 56px 40px 56px 80px; }
-/* "LEMROV." wordmark: a 91x16 pixel sprite (Tools/ArtGen title_art) at 5x, 4x narrow, 3x in portrait, 2x on short
-   portrait screens. The sprite carries its own colours (it doesn't follow the theme). */
+/* "LEMROV." wordmark: its seven 16 px glyphs (Art/Ui/title_glyph_<i>, as in title_wordmark) 1 art px apart, at 5x, 4x
+   narrow, 3x in portrait, 2x on short portrait screens. The sprites carry their own colours (they don't follow the
+   theme). Each glyph holds a copy tinted pale gold (.brand-glint) that MenuFx fades in for the glint. */
 .brand { align-items: flex-start; margin-bottom: 40px; flex-shrink: 0; }
-.brand-title { width: 455px; height: 80px; background-image: resource("Art/Ui/title_wordmark"); }
+.brand-title { flex-direction: row; align-items: flex-start; }
+.brand-glyph { height: 80px; margin-right: 5px; flex-shrink: 0; }
+.brand-glyph.title-g6 { margin-right: 0; }
+.brand-glyph.title-g0 { width: 55px; }
+.brand-glyph.title-g1 { width: 55px; }
+.brand-glyph.title-g2 { width: 75px; }
+.brand-glyph.title-g3 { width: 65px; }
+.brand-glyph.title-g4 { width: 65px; }
+.brand-glyph.title-g5 { width: 65px; }
+.brand-glyph.title-g6 { width: 45px; }
+.title-g0 { background-image: resource("Art/Ui/title_glyph_0"); }
+.title-g1 { background-image: resource("Art/Ui/title_glyph_1"); }
+.title-g2 { background-image: resource("Art/Ui/title_glyph_2"); }
+.title-g3 { background-image: resource("Art/Ui/title_glyph_3"); }
+.title-g4 { background-image: resource("Art/Ui/title_glyph_4"); }
+.title-g5 { background-image: resource("Art/Ui/title_glyph_5"); }
+.title-g6 { background-image: resource("Art/Ui/title_glyph_6"); }
+.brand-glint {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0;
+    -unity-background-image-tint-color: var(--gold-pale);
+}
+/* MenuFx layers. Light rays: soft bars from the top right, tilted, over the backdrop and under the adventurer. */
+.menu-rays-slot { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.menu-rays { position: absolute; right: -180px; top: -240px; width: 1140px; height: 930px; rotate: 28deg; opacity: 0.5; }
+.menu-ray {
+    position: absolute; top: 0; background-image: resource("Art/Ui/fade_top"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--shine);
+}
+.menu-ray-0 { left: 16%; width: 9%; height: 100%; }
+.menu-ray-1 { left: 33%; width: 5%; height: 87%; }
+.menu-ray-2 { left: 45%; width: 14%; height: 97%; }
+.menu-ray-3 { left: 67%; width: 6%; height: 77%; }
+/* Motes float up through the scene's right part (MenuFx moves them from the layer's top-left). */
+.menu-motes { position: absolute; left: 42%; right: 0; top: 35%; bottom: 8%; }
+.menu-mote { position: absolute; left: 0; top: 0; width: 4px; height: 4px; opacity: 0; background-color: var(--gold-bright); }
+.menu-mote.mote-1 { width: 3px; height: 3px; background-color: var(--gold-pale); }
+.menu-mote.mote-2 { background-color: var(--gold); }
+/* Backdrop drift and the push-in on Continue scale about the adventurer. */
+.menu-bg.bg-swatch, .menu-scene { transform-origin: 70% 75%; }
 .hero-spacer { display: none; flex-shrink: 0; }
 .slots-scroll { flex-grow: 1; flex-shrink: 1; }
 .slot {
@@ -77,7 +116,9 @@
 .hero-plank { min-width: 320px; margin: 14px 0 18px 0; }
 .hero-warning { font-size: 14px; -unity-font-style: bold; color: var(--danger-bright); margin: -8px 0 12px 0; }
 .hero-ribbon { width: 440px; height: 58px; }
-.btn.hero-continue { font-size: 20px; }
+.btn.hero-continue { font-size: 20px; overflow: hidden; }
+/* Continue shine: a pale streak MenuFx sweeps across the ribbon now and then (clipped by the button). */
+.ribbon-shine { position: absolute; left: 0; top: -12px; bottom: -12px; width: 34px; rotate: 20deg; background-color: var(--gold-pale); opacity: 0.45; }
 /* Trash: a small red diamond in the card's top-right corner. */
 .hero-delete {
     position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; rotate: 45deg;
@@ -114,7 +155,10 @@
 .empty-diamond {
     width: 20px; height: 20px; margin: 0 12px; rotate: 45deg; align-items: center; justify-content: center;
     border-width: 2px; border-color: var(--gold-dark);
+    transition-property: border-color; transition-duration: 1.6s; transition-timing-function: ease-in-out;
 }
+/* MenuFx flips .pulse every 1.6 s; the transition makes it a slow glow. */
+.empty-diamond.pulse { border-color: var(--gold); }
 .slot-empty-plus { rotate: -45deg; font-size: 15px; -unity-font-style: bold; color: var(--gold); -unity-text-align: middle-center; padding: 0; margin: 0; }
 .empty-label { margin-right: 12px; font-size: 12px; -unity-font-style: bold; letter-spacing: 2.5px; color: var(--text-dim); }
 .slot-empty:hover .empty-diamond { background-color: var(--gold-dark); }
@@ -122,5 +166,13 @@
 .slot-empty:hover .empty-label { color: var(--gold-bright); }
 /* Narrow landscape (4:3, 5:4; UiRoot sets .narrow): a slimmer column and wordmark. */
 .narrow .profile-left { width: 540px; padding: 40px 28px 40px 40px; }
-.narrow .brand-title { width: 364px; height: 64px; }
+.narrow .brand-glyph { height: 64px; margin-right: 4px; }
+.narrow .brand-glyph.title-g6 { margin-right: 0; }
+.narrow .brand-glyph.title-g0 { width: 44px; }
+.narrow .brand-glyph.title-g1 { width: 44px; }
+.narrow .brand-glyph.title-g2 { width: 60px; }
+.narrow .brand-glyph.title-g3 { width: 52px; }
+.narrow .brand-glyph.title-g4 { width: 52px; }
+.narrow .brand-glyph.title-g5 { width: 52px; }
+.narrow .brand-glyph.title-g6 { width: 36px; }
 .narrow .hero-stage { left: 48%; }
