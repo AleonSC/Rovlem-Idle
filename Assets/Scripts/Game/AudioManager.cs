@@ -211,6 +211,12 @@ namespace Lemrov.Unity
         static readonly Dictionary<string, float> Trim = new Dictionary<string, float>
         {
             { "chop", 0.4f },
+            { "coin", 0.5f },
+        };
+
+        /// <summary>Per-clip pitch for the owner's own clips (below 1 = lower and a little slower). 1 = as is.</summary>
+        static readonly Dictionary<string, float> Pitch = new Dictionary<string, float>
+        {
             { "coin", 0.8f },
         };
 
@@ -226,7 +232,9 @@ namespace Lemrov.Unity
             lastPlayed[name] = now;
             var v = voices[nextVoice];
             nextVoice = (nextVoice + 1) % Voices;
-            v.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+            float pitch;
+            if (!Pitch.TryGetValue(name, out pitch)) pitch = 1f;
+            v.pitch = pitch + Random.Range(-pitchJitter, pitchJitter);
             float trim;
             if (!Trim.TryGetValue(name, out trim)) trim = 1f;
             v.PlayOneShot(clip, volume * trim * Settings.MasterVolume * Settings.SfxVolume);
