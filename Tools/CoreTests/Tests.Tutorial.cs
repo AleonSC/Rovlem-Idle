@@ -89,9 +89,9 @@ static partial class Tests
         Check(g.BuySupply("hen", 1, out why), "buy a hen: " + why);
         Check(g.PlaceAnimal(0, "hen", out why), "place the hen: " + why);
         Check(!Tutorial.StepMet(content, g.State) && Tutorial.GoalDone(content, g.State, 0) == 1, "a hen: one goal of two");
-        Check(g.Care(0, CareKind.Play, out why), "play: " + why);
-        Check(g.Care(0, CareKind.Groom, out why), "groom: " + why);
-        g.Tick(1.5);
+        Check(g.StartTending(0, CareKind.Play, out why), "tend: play: " + why);
+        for (int i = 0; i < 60 && !Tutorial.StepMet(content, g.State); i++) g.Tick(1);
+        g.StopAction();
         Check(t.Step == 6 && Tutorial.StepMet(content, g.State), "played and groomed: hand it in");
         g.TutorialContinue();
         Check(t.Step == 7 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "the hen: the farewell waits");

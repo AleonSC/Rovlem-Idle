@@ -19,6 +19,12 @@ Entry format:
 - Why: "go with the step in animation" (chosen from the HTML mockup).
 - Rejected: "Gold wipe" (a gold seam sweeping the new scene across) and "Quick fade" (a plain 0.2 s crossfade).
 
+## 2026-12-15: Incense goes inside Devotion
+- Decision: incense is part of Devotion: a censer that uses up sticks on its own (one per pyre burn, Auto-light) and only
+  helps Devotion. The mockup (`mockups/incense`) was approved as is, effects and levels included, and implemented.
+- Why: not given. Picked from a list of other kinds of devotion (libation, sacrifice, pilgrimage, temple building, ...).
+- Rejected: none yet. Astrology/Divination came up too: inside Devotion or as its own skill with omens. Not decided.
+
 ## 2026-12-15: Tutorial dialog line by line; locked nodes hidden
 - Decision: the tutorial dialog shows one line at a time behind a "Next" button; the objective, reward and the step's
   button come with the last line (hand-ins too). While the tutorial runs, locked node cards are hidden in every skill
@@ -35,6 +41,12 @@ Entry format:
 - Decision: a tutorial step whose goals are met doesn't move on by itself; the player talks to Foreman Hale (tracker or dialog) and hands it in, then the next step's dialog opens.
 - Why: "make steps wait until you talk to Hale, like the mockup" (the mockup's tracker said "Then talk to Hale").
 - Rejected: steps finishing by themselves with the next dialog popping up.
+
+## 2026-12-15: Husbandry care is tending, not instant; maxed needs lock in a bonus
+- Decision: picking Feed, Play or Groom switches the player's action to tending that animal's stat; it builds up slowly
+  like idling any node. At 100% the stat shows a visible "max" bonus and is locked in until the next harvest.
+- Why: the owner wanted care to be idled like other nodes, not an instant fill.
+- Rejected: one click instantly filling the stat.
 
 ## 2026-12-15: Animal Husbandry is its own skill, with pens
 - Decision: Husbandry is a separate skill (not part of Farming). Small, medium and large pens (start with small), 4 slots

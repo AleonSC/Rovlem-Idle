@@ -74,6 +74,7 @@ namespace Lemrov.Save
                     { "monster", a.MonsterId }, { "timer", a.Timer }, { "monsterHp", a.MonsterHp },
                     { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
+                if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
             }
 
             var stats = new Dictionary<string, object>();
@@ -118,6 +119,9 @@ namespace Lemrov.Save
             foreach (var kv in s.Offerings) offerings[kv.Key] = kv.Value;
             var devotion = new Dictionary<string, object> { { "favor", favor }, { "offerings", offerings } };
             if (s.Patron != null) devotion["patron"] = s.Patron;
+            var censer = new Dictionary<string, object> { { "burns", (long)s.Censer.Burns }, { "auto", s.Censer.Auto } };
+            if (s.Censer.ItemId != null) censer["item"] = s.Censer.ItemId;
+            devotion["censer"] = censer;
             d["devotion"] = devotion;
 
             // Cartography (additive): charted tiles, surveys on the rest, and each survey node's picked target.
@@ -283,6 +287,7 @@ namespace Lemrov.Save
                 {
                     e["animal"] = p.AnimalId;
                     e["needs"] = new List<object> { p.Needs[0], p.Needs[1], p.Needs[2] };
+                    e["maxed"] = new List<object> { p.Maxed[0], p.Maxed[1], p.Maxed[2] };
                 }
                 pens.Add(e);
             }
@@ -402,6 +407,9 @@ namespace Lemrov.Save
                     // Additive: older saves get a full swing and a live monster, as before.
                     MonsterTimer = Json.GetDouble(a, "monsterTimer", -1),
                     RespawnTimer = Json.GetDouble(a, "respawn", 0),
+                    // Additive: Husbandry tending (a pen slot and a care); older saves weren't tending.
+                    PenSlot = (int)Json.GetDouble(a, "pen", -1),
+                    Care = (int)Json.GetDouble(a, "care", 0),
                 };
 
             var stats = Json.GetObject(d, "stats");
@@ -520,6 +528,13 @@ namespace Lemrov.Save
                     }
                 var offerings = Json.GetObject(devotion, "offerings");
                 if (offerings != null) foreach (var kv in offerings) if (kv.Value is string) s.Offerings[kv.Key] = (string)kv.Value;
+                var censer = Json.GetObject(devotion, "censer"); // checked against the content by Incense.Normalize
+                if (censer != null)
+                {
+                    s.Censer.ItemId = Json.GetString(censer, "item", null);
+                    s.Censer.Burns = Json.GetInt(censer, "burns");
+                    s.Censer.Auto = Json.GetBool(censer, "auto", true);
+                }
             }
 
             var map = Json.GetObject(d, "map");
@@ -766,6 +781,12 @@ namespace Lemrov.Save
                     {
                         double v = needs != null && k < needs.Count && needs[k] is double ? (double)needs[k] : needs != null && k < needs.Count && needs[k] is long ? (long)needs[k] : 0;
                         p.Needs[k] = v >= 0 && v <= 100 && !double.IsNaN(v) ? v : 0;
+                    }
+                    var maxed = Json.GetArray(e, "maxed"); // additive: older saves have nothing maxed
+                    for (int k = 0; k < p.Maxed.Length; k++)
+                    {
+                        p.Maxed[k] = maxed != null && k < maxed.Count && maxed[k] is bool && (bool)maxed[k];
+                        if (p.Maxed[k]) p.Needs[k] = 100;
                     }
                 }
             }

@@ -71,6 +71,7 @@ namespace Lemrov.Unity.UI
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
+        CenserBar censer; // Devotion only: the lit incense
         Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         VisualElement nodeArea;
@@ -322,6 +323,8 @@ namespace Lemrov.Unity.UI
             {
                 shrine = new ShrineBar(game, toasts);
                 scroll.Add(shrine.Root);
+                censer = new CenserBar(game, toasts);
+                scroll.Add(censer.Root);
             }
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -694,6 +697,7 @@ namespace Lemrov.Unity.UI
             if (farmField != null) farmField.Refresh();
             if (penField != null) penField.Refresh();
             if (shrine != null) shrine.Refresh();
+            if (censer != null) censer.Refresh();
             if (pickScene != null)
             {
                 Ui.Show(pickScene.Root, !ownField);
@@ -1053,6 +1057,7 @@ namespace Lemrov.Unity.UI
                 var brewed = node.Outputs.Count > 0 ? panel.game.Content.Item(node.Outputs[0].ItemId) : null;
                 if (brewed != null && brewed.Potion != null)
                     body.Add(Ui.Text(Potions.Describe(brewed.Potion), "node-potion", brewed.Potion.Kind == PotionKind.Combat ? "potion-combat" : "potion-skilling"));
+                if (brewed != null && brewed.Incense != null) body.Add(Ui.Text(Incense.Describe(brewed.Incense), "node-potion", "node-incense")); // Devotion: what the stick does
                 if (node.Theft != null)
                 {
                     // Thieving: "[tick] 60% success / [shield] -2-10 Stature" box under the time / xp box.

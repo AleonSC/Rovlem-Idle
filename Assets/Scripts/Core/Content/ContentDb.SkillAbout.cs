@@ -24,7 +24,7 @@ namespace Lemrov
             About(c, "foraging",
                 "Gather what grows wild: fibres, feathers, herbs and fruit. A little of everything, feeding half the crafts in the land.",
                 "Unfamiliar plants fight back at first; a practised hand learns to pick them clean.")
-                .Feed("crafting", "flax, cotton").Feed("fletching", "feathers").Feed("cooking", "herbs").Feed("inscription", "silverbark").Feed("herblore", "weeds, berries, fungi");
+                .Feed("crafting", "flax, cotton").Feed("fletching", "feathers").Feed("cooking", "herbs").Feed("inscription", "silverbark").Feed("herblore", "weeds, berries, fungi").Feed("devotion", "herbs for incense");
             About(c, "thieving",
                 "Live by quick hands and quiet feet: pick pockets, crack chests, break into homes and, in time, plan heists. The surest road to coin, but every mark watches back.",
                 "Getting caught costs you your standing; a good cup of tea helps you carry on.")
@@ -39,7 +39,7 @@ namespace Lemrov
             About(c, "farming",
                 "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",
                 "Seeds turn up everywhere: in loot, in nests, in strangers' pockets.")
-                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit");
+                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense");
             About(c, "husbandry",
                 "Raise animals: start mucking out other people's barns, then keep pens of your own. Fed, played with and groomed, your animals give eggs, feathers, wool and milk all by themselves.",
                 "A happy pen gives everything it has; a neglected one, next to nothing.")

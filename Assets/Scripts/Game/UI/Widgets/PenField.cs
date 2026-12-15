@@ -217,6 +217,7 @@ namespace Lemrov.Unity.UI
 
         static readonly string[] NeedNames = { "Fed", "Fun", "Clean" };
         static readonly string[] CareNames = { "Feed", "Play", "Groom" };
+        static readonly string[] CareVerbs = { "FEEDING", "PLAYING", "GROOMING" };
 
         /// <summary>One slot of a pen.</summary>
         sealed class SlotCard
@@ -229,6 +230,9 @@ namespace Lemrov.Unity.UI
             readonly VisualElement sprite, animalBox, picker, locked, careMenu;
             readonly Bar[] needBars = new Bar[3];
             readonly Label[] needNums = new Label[3];
+            readonly Label[] maxTags = new Label[3];
+            readonly VisualElement[] needRows = new VisualElement[3];
+            readonly Label careLabel;
             readonly Button[] careBtns = new Button[3];
             readonly Label[] careInfo = new Label[3];
             readonly Button careBtn, remove, unlock;
@@ -277,7 +281,8 @@ namespace Lemrov.Unity.UI
                 art.Add(status);
                 Root.Add(art);
 
-                // An animal: a bar per need, what it gives next harvest, Care ▾ (a menu: Feed, Play, Groom) and Back to stock.
+                // An animal: a bar per need, what it gives next harvest, Tend ▾ (a menu: Feed, Play, Groom: picking one works
+                // the animal like a node, raising that need a little each action) and Back to stock.
                 animalBox = Ui.Div("pen-animal");
                 for (int k = 0; k < 3; k++)
                 {
@@ -287,13 +292,19 @@ namespace Lemrov.Unity.UI
                     row.Add(needBars[k]);
                     needNums[k] = Ui.Text("", "pen-need-num");
                     row.Add(needNums[k]);
+                    // Tended to 100: "MAX" in gold; it stays full and adds produce until the next harvest.
+                    maxTags[k] = Banner.Tag("MAX", "small", "pen-max-tag");
+                    HoverCard.Hint(maxTags[k], "Maxed: stays full and gives +" + Math.Round(GameRules.MaxedBonus * 100) + "% produce until the next harvest");
+                    row.Add(maxTags[k]);
+                    needRows[k] = row;
                     animalBox.Add(row);
                 }
                 produceText = Ui.Text("", "plot-yield", "pen-produce");
                 animalBox.Add(produceText);
                 var actions = Ui.Div("row", "pen-actions");
                 careBtn = Ui.Btn("", () => ToggleMenu(), "btn-small", "pen-care-btn");
-                careBtn.Add(Ui.Text("CARE", "btn-icon-label"));
+                careLabel = Ui.Text("TEND", "btn-icon-label");
+                careBtn.Add(careLabel);
                 careBtn.Add(Art.Sprite(Art.Load("Ui", "chevron_down"), 0, "v", "btn-icon-img"));
                 actions.Add(careBtn);
                 remove = Ui.Btn("BACK TO STOCK", null, "btn-ghost", "btn-small", "pen-remove");
@@ -309,7 +320,15 @@ namespace Lemrov.Unity.UI
                     b.Add(Ui.Text(CareNames[k], "pen-care-name"));
                     careInfo[k] = Ui.Text("", "pen-care-info");
                     b.Add(careInfo[k]);
-                    Ui.OnClick(b, e => { string why; field.game.Care(index, care, out why); field.Show(why); });
+                    Ui.OnClick(b, e =>
+                    {
+                        var g = field.game;
+                        // Picking what it's already doing stops; anything else switches the action to it.
+                        if (g.TendingSlot == index && g.TendingCare == care) g.StopAction();
+                        else { string why; g.StartTending(index, care, out why); field.Show(why); }
+                        Ui.Show(careMenu, false);
+                        careBtn.EnableInClassList("selected", false);
+                    });
                     careBtns[k] = b;
                     careMenu.Add(b);
                 }
@@ -375,6 +394,8 @@ namespace Lemrov.Unity.UI
                     for (int k = 0; k < 3; k++) s = s.Add((int)Math.Floor(game.AnimalNeed(index, (Need)k)));
                     s = s.Add((int)Math.Round(game.PenHappiness(GameRules.PenTier(index))));
                     if (animal.Feed != null) s = s.Add(game.State.Bank.Count(animal.Feed));
+                    for (int k = 0; k < 3; k++) s = s.Add(game.NeedMaxed(index, (Need)k));
+                    s = s.Add(game.TendingSlot == index ? 1 + (int)game.TendingCare : 0);
                 }
                 else if (open) foreach (var c in chips) s = s.Add(game.AnimalsInStock(c.Animal));
                 if (!s.Changed(ref stamp)) return;
@@ -391,27 +412,40 @@ namespace Lemrov.Unity.UI
                 if (animal != null)
                 {
                     double happy = game.AnimalHappiness(index);
+                    bool tending = game.TendingSlot == index;
+                    Root.EnableInClassList("tending", tending);
+                    Ui.SetText(careLabel, !tending ? "TEND" : CareVerbs[(int)game.TendingCare]);
                     Ui.SetText(happyTag, Math.Round(happy) + "% HAPPY");
                     Root.EnableInClassList("unhappy", happy < 34);
                     for (int k = 0; k < 3; k++)
                     {
                         double v = game.AnimalNeed(index, (Need)k);
                         needBars[k].Set(v / 100);
+                        bool maxed = game.NeedMaxed(index, (Need)k);
                         Ui.SetText(needNums[k], ((int)Math.Floor(v)).ToString());
+                        Ui.Show(needNums[k], !maxed);
+                        Ui.Show(maxTags[k], maxed);
+                        needRows[k].EnableInClassList("maxed", maxed);
+                        needRows[k].EnableInClassList("tending", tending && (int)game.TendingCare == k);
                         needBars[k].EnableInClassList("low", v < 25);
                     }
                     var parts = new List<string>();
                     foreach (var d in animal.Outputs)
                         parts.Add(game.AnimalYield(index, d) + " / " + d.Min + " " + game.Content.ItemName(d.ItemId));
-                    Ui.SetText(produceText, "Next harvest: " + string.Join(", ", parts.ToArray()));
+                    double bonus = game.AnimalBonus(index);
+                    Ui.SetText(produceText, "Next harvest: " + string.Join(", ", parts.ToArray())
+                        + (bonus > 0 ? " (+" + Math.Round(bonus * 100) + "% maxed)" : ""));
                     for (int k = 0; k < 3; k++)
                     {
                         var care = (CareKind)k;
-                        string info = NeedNames[k] + " +" + GameRules.CareAmount[k];
-                        if (care == CareKind.Feed && animal.Feed != null)
-                            info += " · 1 " + game.Content.ItemName(animal.Feed) + " (" + Format.Compact(game.State.Bank.Count(animal.Feed)) + ")";
-                        Ui.SetText(careInfo[k], info);
-                        string why = game.CanCare(index, care);
+                        bool maxed = game.NeedMaxed(index, (Need)k);
+                        string info = maxed ? "maxed" : "raises " + NeedNames[k];
+                        if (!maxed && care == CareKind.Feed && animal.Feed != null)
+                            info += " · 1 " + game.Content.ItemName(animal.Feed) + " each (" + Format.Compact(game.State.Bank.Count(animal.Feed)) + ")";
+                        bool doing = tending && game.TendingCare == care;
+                        Ui.SetText(careInfo[k], doing ? "tending · click to stop" : info);
+                        careBtns[k].EnableInClassList("selected", doing);
+                        string why = doing ? null : game.CanTend(index, care);
                         careBtns[k].EnableInClassList("short", why != null); // still clickable: the toast says why
                         HoverCard.Hint(careBtns[k], why);
                     }

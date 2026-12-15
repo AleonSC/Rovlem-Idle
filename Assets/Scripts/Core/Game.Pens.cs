@@ -10,8 +10,10 @@ namespace Lemrov
     /// is open and the rest are unlocked in order within their pen at a Husbandry level for coins
     /// (<see cref="UnlockPenSlot"/>). The skill's animal nodes (<see cref="NodeDef.Animal"/>) are bought in the shop as
     /// their <see cref="NodeDef.Stock"/> item and put in an empty slot of their pen (<see cref="PlaceAnimal"/>; back to
-    /// the bank with <see cref="RemoveAnimal"/>). An animal's three needs (<see cref="Need"/>) fall over time; care
-    /// (<see cref="Care"/>: feed uses one of its <see cref="NodeDef.Feed"/> crop, play, groom) raises one. Its happiness
+    /// the bank with <see cref="RemoveAnimal"/>). An animal's three needs (<see cref="Need"/>) fall over time; tending
+    /// (<see cref="StartTending"/>: the player works the animal like a node; feed uses one of its <see cref="NodeDef.Feed"/>
+    /// crop an action, play, groom) slowly raises one. A need tended to 100 is maxed: it stays full and adds
+    /// <see cref="GameRules.MaxedBonus"/> produce until the next harvest. Its happiness
     /// is the average of its needs, and a pen's happiness the average of its animals'. Every
     /// <see cref="GameRules.PenHarvestSeconds"/> every animal gives its outputs' Min and its XP times its pen's happiness
     /// (rounded down), straight to the bank. All of it runs in <see cref="Tick"/>, so offline time counts too.
@@ -141,7 +143,7 @@ namespace Lemrov
         {
             var node = PenAnimal(slot);
             if (node == null) return 0;
-            return (long)Math.Floor(output.Min * PenProduce(GameRules.PenTier(slot)) + 1e-9) * Yield(node);
+            return (long)Math.Floor(output.Min * PenProduce(GameRules.PenTier(slot)) * (1 + AnimalBonus(slot)) + 1e-9) * Yield(node);
         }
 
         /// <summary>Seconds until the pens are harvested next.</summary>
@@ -180,7 +182,7 @@ namespace Lemrov
             State.Bank.TryRemove(node.Stock, 1);
             var p = State.Pens[slot];
             p.AnimalId = node.Id;
-            for (int i = 0; i < p.Needs.Length; i++) p.Needs[i] = GameRules.NewAnimalNeed;
+            for (int i = 0; i < p.Needs.Length; i++) { p.Needs[i] = GameRules.NewAnimalNeed; p.Maxed[i] = false; }
             return true;
         }
 
@@ -190,8 +192,10 @@ namespace Lemrov
             var node = PenAnimal(slot);
             reason = node == null ? "No animal lives there" : null;
             if (reason != null) return false;
+            if (TendingSlot == slot) StopAction(node.Name + " went back to stock");
             GainItem(node.Stock, 1);
             State.Pens[slot].AnimalId = null;
+            for (int k = 0; k < 3; k++) State.Pens[slot].Maxed[k] = false;
             return true;
         }
 
@@ -201,34 +205,89 @@ namespace Lemrov
             return tier == 0 ? "a small pen" : tier == 1 ? "a medium pen" : "a large pen";
         }
 
-        /// <summary>The need a care action raises (feed: fed, play: fun, groom: clean).</summary>
+        /// <summary>The need a tending care raises (feed: fed, play: fun, groom: clean).</summary>
         public static Need CareNeed(CareKind care) { return (Need)(int)care; }
 
-        /// <summary>Null if you can give the animal in the slot this care now (it isn't full, and for feed you have its crop), else why not.</summary>
-        public string CanCare(int slot, CareKind care)
+        /// <summary>The need is maxed: tended to 100, it stays full until the next harvest.</summary>
+        public bool NeedMaxed(int slot, Need need) { return PenAnimal(slot) != null && State.Pens[slot].Maxed[(int)need]; }
+
+        /// <summary>How many of the animal's needs are maxed.</summary>
+        public int MaxedNeeds(int slot)
+        {
+            int n = 0;
+            for (int k = 0; k < 3; k++) if (NeedMaxed(slot, (Need)k)) n++;
+            return n;
+        }
+
+        /// <summary>The animal's extra produce at the next harvest from its maxed needs (0.1 a need).</summary>
+        public double AnimalBonus(int slot) { return MaxedNeeds(slot) * GameRules.MaxedBonus; }
+
+        /// <summary>Null if you can tend the animal in the slot with this care now (its need isn't maxed, and for feed you
+        /// have its crop), else why not.</summary>
+        public string CanTend(int slot, CareKind care)
         {
             var node = PenAnimal(slot);
             if (node == null) return "No animal lives there";
-            if (AnimalNeed(slot, CareNeed(care)) >= 100 - 1e-9)
-                return node.Name + (care == CareKind.Feed ? " isn't hungry" : care == CareKind.Play ? " doesn't want to play" : " is already clean");
-            if (care == CareKind.Feed && !State.Bank.Has(node.Feed)) return "No " + Content.ItemName(node.Feed) + " to feed it";
+            var need = CareNeed(care);
+            if (NeedMaxed(slot, need)) return node.Name + "'s " + NeedName(need) + " is maxed until the next harvest";
+            if (care == CareKind.Feed && !State.Bank.Has(node.Feed)) return "No " + Content.ItemName(node.Feed) + " to feed " + node.Name;
             return null;
         }
 
-        /// <summary>Feed, play with or groom the animal in the slot: its need goes up by <see cref="GameRules.CareAmount"/>
-        /// (feed uses one of its crop), for a little XP.</summary>
-        public bool Care(int slot, CareKind care, out string reason)
+        public static string NeedName(Need need) { return need == Need.Fed ? "Fed" : need == Need.Fun ? "Fun" : "Clean"; }
+
+        /// <summary>
+        /// Tend the animal in the slot: the player works it like any node (a <see cref="SkillAction"/> on the animal),
+        /// each action raising one need by <see cref="GameRules.TendAmount"/> (feed uses one of its crop) for a little XP.
+        /// At 100 the need is maxed and tending moves on to its next need that isn't.
+        /// </summary>
+        public bool StartTending(int slot, CareKind care, out string reason)
         {
-            reason = CanCare(slot, care);
+            reason = CanTend(slot, care);
             if (reason != null) return false;
+            if (!fromQueue) State.QueueActive = null;
+            var node = PenAnimal(slot);
+            SetAction(new SkillAction(this, PenSkill, node, 0, slot, care));
+            return true;
+        }
+
+        /// <summary>The pen slot the player is tending, or -1.</summary>
+        public int TendingSlot { get { var a = current as SkillAction; return a != null ? a.PenSlot : -1; } }
+
+        /// <summary>What the player is doing to the animal they're tending.</summary>
+        public CareKind TendingCare { get { var a = current as SkillAction; return a != null ? a.Care : CareKind.Feed; } }
+
+        /// <summary>Seconds per tending action on this animal (its pen's base, sped up like the skill's nodes).</summary>
+        public double TendSeconds(NodeDef animal)
+        {
+            double base_ = GameRules.TendSeconds[Math.Max(0, Math.Min(GameRules.PenTiers - 1, animal.PenTier))];
+            return animal.ActionSeconds > 0 ? base_ * ActionSeconds(animal) / animal.ActionSeconds : base_;
+        }
+
+        /// <summary>One tending action's effect (SkillAction): feed uses a crop, the need rises (maxed at 100), XP.</summary>
+        internal void TendOnce(int slot, CareKind care, ActionCompletedInfo info)
+        {
             var node = PenAnimal(slot);
             if (care == CareKind.Feed) State.Bank.TryRemove(node.Feed, 1);
-            var needs = State.Pens[slot].Needs;
+            var p = State.Pens[slot];
             int k = (int)CareNeed(care);
-            needs[k] = Math.Min(100, needs[k] + GameRules.CareAmount[k]);
-            AddXp(node.SkillId, node.Xp * GameRules.CareXpShare);
+            p.Needs[k] = Math.Min(100, p.Needs[k] + GameRules.TendAmount);
+            if (p.Needs[k] >= 100 - 1e-9) { p.Needs[k] = 100; p.Maxed[k] = true; }
+            info.Xp = node.Xp * GameRules.TendXpShare;
+            AddXp(node.SkillId, info.Xp);
+            AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction * GameRules.TendXpShare);
             State.Stats.Add(Stat.AnimalCare, 1);
-            return true;
+        }
+
+        /// <summary>The care to tend next once this one's need is maxed: the animal's next need that isn't, or -1.</summary>
+        internal int NextTendCare(int slot, CareKind from)
+        {
+            for (int i = 1; i <= 3; i++)
+            {
+                var c = (CareKind)(((int)from + i) % 3);
+                if (CanTend(slot, c) == null) return (int)c;
+            }
+            return -1;
         }
 
         /// <summary>How much slower needs fall (the Husbandry gloves): 0.25 = a quarter slower.</summary>
@@ -247,7 +306,7 @@ namespace Lemrov
                 if (PenAnimal(i) == null) continue;
                 var needs = State.Pens[i].Needs;
                 for (int k = 0; k < needs.Length; k++)
-                    needs[k] = Math.Max(0, needs[k] - dt * slow * 100 / (GameRules.NeedEmptyHours[k] * 3600));
+                    if (!State.Pens[i].Maxed[k]) needs[k] = Math.Max(0, needs[k] - dt * slow * 100 / (GameRules.NeedEmptyHours[k] * 3600));
             }
         }
 
@@ -287,8 +346,10 @@ namespace Lemrov
             {
                 var node = PenAnimal(i);
                 double share = node != null ? produce[GameRules.PenTier(i)] : 0;
-                if (share > 0) HarvestAnimal(i, node, share);
+                if (share > 0) HarvestAnimal(i, node, share * (1 + AnimalBonus(i)));
             }
+            // The maxed needs' lock ends with the harvest: they fall again until tended back to 100.
+            foreach (var p in State.Pens) for (int k = 0; k < p.Maxed.Length; k++) p.Maxed[k] = false;
         }
 
         /// <summary>One animal's harvest: its outputs' Min times share (rounded down; doubled on a proficiency proc), XP,
@@ -313,6 +374,6 @@ namespace Lemrov
         }
     }
 
-    /// <summary>Husbandry care (Game.Care): each raises one <see cref="Need"/> (same order).</summary>
+    /// <summary>Husbandry tending (Game.StartTending): each raises one <see cref="Need"/> (same order).</summary>
     public enum CareKind { Feed, Play, Groom }
 }

@@ -327,8 +327,10 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
   `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
   `RemoveAnimal` puts it back. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
-  `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **care**
-  (`Game.Care(slot, Feed|Play|Groom)`; feed uses one of its crop) for a little XP. Its **happiness** is their average; a
+  `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **tending**
+  (`Game.StartTending(slot, Feed|Play|Groom)`: a `SkillAction` on the animal, `PenSlot` set; each action adds
+  `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
+  falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). Its **happiness** is their average; a
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
   `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
   straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
@@ -385,7 +387,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Korrath +6% max hit, Morvaine +10% double loot. **Relics** (one Unique item per god): a find while burning for that
   god (once per ~20h of burning, `Devotion.RelicAverageHours`); held, that god's favor fades half as fast and their
   blessing is 25% stronger. Acolyte's Gloves: 25% chance a burn spares its offering (`GlovePerk.Devout`). Career:
-  Acolyte, Priest (an Altar, Crafting), High Priest. Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
+  Acolyte, Priest (an Altar, Crafting), High Priest. **Incense** (`Core/Devotion/Incense.cs`, `Core/Game.Incense.cs`,
+  `ContentDb.IncenseRecipes`): Devotion's "Incense" recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Burns plus
+  Favor, Spare, Speed, Relic and Share fractions). One stick burns in the **censer** at a time (`State.Censer`,
+  `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a burn per pyre action (`SpendIncense` in `PyreBurned`);
+  with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense` before each burn). Ash Cone 5
+  (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster), Lavender 50 (+25% favor),
+  Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other open god), Starbloom 95 (+40%
+  favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as "devotion"/"censer" (additive).
+  UI: `Widgets/CenserBar.cs` under the shrine (lit stick, burns bar, Auto/Off, Change popup, Put out).
+  Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
   card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the offering line.
 - **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
   fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,
@@ -527,7 +538,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
   8 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, buy
-  a hen and play with and groom it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
+  a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
   the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
