@@ -1062,7 +1062,25 @@ namespace Lemrov
                     need(n.Inputs.Count == 1 && n.Materials.Count == 0, n.Id + ": a pyre burns one log (the offering is added by Game.Inputs)");
                 }
             var dev = Skill(Devotion.SkillId);
-            if (dev != null) foreach (var n in dev.Nodes) need(n.Pyre != null || n.QuestId != null, n.Id + ": Devotion nodes so far are pyres");
+            if (dev != null)
+                foreach (var n in dev.Nodes)
+                {
+                    var made = n.Outputs.Count > 0 ? Item(n.Outputs[0].ItemId) : null;
+                    need(n.Pyre != null || n.QuestId != null || (made != null && made.Incense != null && n.Group == "Incense"),
+                        n.Id + ": Devotion nodes are pyres or Incense recipes");
+                }
+            foreach (var it in ItemList)
+            {
+                if (it.Incense == null) continue;
+                var d = it.Incense;
+                need(it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Potion == null, it.Id + ": incense is a plain Misc item");
+                need(d.Burns > 0, it.Id + ": incense needs Burns > 0");
+                need(d.Favor >= 0 && d.Spare >= 0 && d.Spare < 1 && d.Speed >= 0 && d.Relic >= 0 && d.Share >= 0 && d.Share <= 0.5, it.Id + ": incense effects out of range");
+                need(d.Favor + d.Spare + d.Speed + d.Relic + d.Share > 0, it.Id + ": incense needs at least one effect");
+                bool byDevotion = false;
+                if (dev != null) foreach (var n in dev.Nodes) foreach (var o in n.Outputs) if (o.ItemId == it.Id) byDevotion = true;
+                need(byDevotion, it.Id + ": incense is made by a Devotion recipe");
+            }
         }
     }
 }

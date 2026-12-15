@@ -585,6 +585,27 @@ def pyre_clips(node_id):
     return {"idle": idle, "hit": hit}
 
 
+def incense_clips(item_id):
+    """Devotion's incense recipes: the stick smoulders in its dish; rolling one puffs coloured smoke."""
+    layer = node_layer(item_id)
+    col = hexc(artgen.INCENSE[item_id][0])
+    idle = []
+    for k in range(4):
+        f = place(layer)
+        d = ImageDraw.Draw(f)
+        for j in range(3):  # a wisp drifting up
+            x = PIVOT[0] - 1 + ((k + j) % 3)
+            y = PIVOT[1] - 34 - j * 4 - (k % 2)
+            d.point((x, y), fill=(210, 206, 200, 200 - j * 50))
+        idle.append(f)
+    hit = []
+    for i in range(4):
+        f = place(layer)
+        burst(f, PIVOT[0], PIVOT[1] - 26, i + 1, [shade(col, 1.3), col, (220, 216, 210, 220)], n=8, speed=1.6, grav=-0.12, size=1, seed=17)
+        hit.append(f)
+    return {"idle": idle, "hit": hit}
+
+
 def cauldron_frame(liquid, k=0, rise=0.0):
     """Herblore: a black cauldron on a small fire, the brew (its potion's colour) bubbling in it."""
     f = frame()
@@ -902,7 +923,7 @@ def target_clips(skill, node_id):
     if skill == "cartography":
         return desk_clips(node_id[len("draw_"):]) if node_id in MAP_TABLE else survey_clips(node_id)
     if skill == "devotion":
-        return pyre_clips(node_id)
+        return incense_clips(node_id[len("make_"):]) if node_id.startswith("make_incense_") else pyre_clips(node_id)
     if skill == "herblore":
         return cauldron_clips(node_id[len("brew_"):])
     if skill == "sailing":
@@ -953,7 +974,7 @@ SCENE_NODES = {
     "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS),
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
-    "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS],
+    "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS] + ["make_" + i for i in artgen.INCENSE],
     "herblore": ["brew_" + p for p in artgen.POTIONS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",

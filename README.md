@@ -387,7 +387,16 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   Korrath +6% max hit, Morvaine +10% double loot. **Relics** (one Unique item per god): a find while burning for that
   god (once per ~20h of burning, `Devotion.RelicAverageHours`); held, that god's favor fades half as fast and their
   blessing is 25% stronger. Acolyte's Gloves: 25% chance a burn spares its offering (`GlovePerk.Devout`). Career:
-  Acolyte, Priest (an Altar, Crafting), High Priest. Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
+  Acolyte, Priest (an Altar, Crafting), High Priest. **Incense** (`Core/Devotion/Incense.cs`, `Core/Game.Incense.cs`,
+  `ContentDb.IncenseRecipes`): Devotion's "Incense" recipes roll herbs and Ash into sticks (`ItemDef.Incense`: Burns plus
+  Favor, Spare, Speed, Relic and Share fractions). One stick burns in the **censer** at a time (`State.Censer`,
+  `Game.LightIncense`/`PutOutIncense`/`SetIncenseAuto`) and loses a burn per pyre action (`SpendIncense` in `PyreBurned`);
+  with Auto-light on the next one of the same incense is lit from the bank (`RefillIncense` before each burn). Ash Cone 5
+  (+10% favor), Sage 25 (20% spare the offering, with the gloves), Thyme 40 (pyres 10% faster), Lavender 50 (+25% favor),
+  Moonleaf 60 (relics twice as often), Glowcap 80 (10% of each burn's favor to every other open god), Starbloom 95 (+40%
+  favor, 20% spare). Only Devotion: skilling potions still work alongside. Saved as "devotion"/"censer" (additive).
+  UI: `Widgets/CenserBar.cs` under the shrine (lit stick, burns bar, Auto/Off, Change popup, Put out).
+  Saved as "devotion" (patron, favor, offerings). UI: `Widgets/ShrineBar.cs` above the pyres (patron
   card, gods strip, a god's popup with Worship, tiers and the offering pick); pyre cards show the offering line.
 - **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
   fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,

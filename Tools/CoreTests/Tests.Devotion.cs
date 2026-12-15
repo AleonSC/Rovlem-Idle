@@ -217,4 +217,85 @@ static partial class Tests
         var fresh = SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("p2", "New", T0)));
         Check(fresh.Patron == null && fresh.Favor.Count == 0, "a new profile has no patron");
     }
+
+    static void DevotionIncense()
+    {
+        var g = DevotionGame("solenne");
+        g.State.Bank.Add("wheat", 100000);
+        var pyre = content.Node(Devotion.SkillId, "pyre_normal");
+        string why;
+        // Made in Devotion from herbs and Ash.
+        var make = content.Node(Devotion.SkillId, "make_incense_sage");
+        Check(make != null && make.Group == "Incense" && g.HasInputs(make), "Sage Incense is a Devotion recipe");
+        long sage = g.State.Bank.Count("incense_sage");
+        Check(g.StartSkill(Devotion.SkillId, "make_incense_sage", out why), "make: " + why);
+        OneAction(g, make);
+        Check(g.State.Bank.Count("incense_sage") > sage, "a stick made");
+
+        // Lighting: one from the bank; can't relight the same; an untouched stick comes back when replaced.
+        g.State.Bank.Add("incense_ash", 3);
+        g.State.Bank.Add("incense_thyme", 1);
+        Check(g.CanLightIncense("wheat") == "Not incense" && g.CanLightIncense("incense_moonleaf") == "None in your bank", "checks");
+        Check(g.LightIncense("incense_ash", out why) && g.State.Bank.Count("incense_ash") == 2 && g.State.Censer.Burns == 25, "lit: " + why);
+        Check(g.CanLightIncense("incense_ash") == "Already burning", "already lit");
+        Check(g.LightIncense("incense_thyme", out why) && g.State.Bank.Count("incense_ash") == 3, "an untouched stick goes back");
+        var plainGame = DevotionGame("solenne");
+        Check(Math.Abs(plainGame.ActionSeconds(pyre) / g.ActionSeconds(pyre) - 1.10) < 1e-6, "thyme: pyres burn 10% faster");
+        g.PutOutIncense();
+        Check(g.State.Censer.ItemId == null && g.State.Bank.Count("incense_thyme") == 1, "put out: untouched thyme back");
+
+        // Ash Cone: +10% favor per burn, one burn used per pyre action, Auto-light lights the next.
+        double plain = g.FavorPerBurn(pyre);
+        g.LightIncense("incense_ash", out why);
+        Check(Math.Abs(g.FavorPerBurn(pyre) - plain * 1.10) < 1e-9, "+10% favor per burn");
+        Check(g.StartSkill(Devotion.SkillId, "pyre_normal", out why), "burn: " + why);
+        OneAction(g, pyre);
+        Check(g.State.Censer.Burns == 24 && g.State.Stats.Get(Stat.IncenseBurns) == 1, "a burn used: " + g.State.Censer.Burns);
+        g.State.Censer.Burns = 1;
+        OneAction(g, pyre);
+        Check(g.State.Censer.Burns == 25 && g.State.Bank.Count("incense_ash") == 1, "auto-light: the next stick lit");
+        g.SetIncenseAuto(false);
+        g.State.Censer.Burns = 1;
+        OneAction(g, pyre);
+        Check(g.State.Censer.Burns == 0 && Incense.Lit(content, g.State) == null && g.State.Bank.Count("incense_ash") == 1, "auto off: burns out");
+        Check(Math.Abs(g.FavorPerBurn(pyre) - plain) < 1e-9, "the bonus ends");
+        // Auto back on: a stick in the bank is lit before the next burn.
+        g.SetIncenseAuto(true);
+        OneAction(g, pyre);
+        Check(g.State.Censer.Burns == 24 && g.State.Bank.Count("incense_ash") == 0, "auto-light relights before a burn");
+
+        // Sage spares offerings.
+        var s = DevotionGame("solenne", 99, 3);
+        s.State.Bank.Add("wheat", 3000);
+        s.State.Bank.Add("incense_sage", 1000);
+        s.LightIncense("incense_sage", out why);
+        Check(Math.Abs(s.SpareOfferingChance(pyre) - 0.20) < 1e-9, "sage: 20% spare");
+        s.StartSkill(Devotion.SkillId, "pyre_normal", out why);
+        s.Tick(s.ActionSeconds(pyre) * 1000);
+        long burnt = 3000 - s.State.Bank.Count("wheat");
+        long burns = (long)s.State.Stats.Get(Stat.NodeActions("pyre_normal"));
+        Check(burns > 500 && burnt < burns * 0.9 && burnt > burns * 0.7, "some offerings spared: " + burnt + " of " + burns);
+
+        // Glowcap shares favor with every god you could worship (not locked ones).
+        var gc = DevotionGame("solenne", 60);
+        gc.State.Bank.Add("wheat", 100);
+        gc.State.Bank.Add("incense_glowcap", 1);
+        gc.LightIncense("incense_glowcap", out why);
+        gc.StartSkill(Devotion.SkillId, "pyre_normal", out why);
+        OneAction(gc, pyre);
+        // Wheat is 2 favor on a Kindling Pyre; five other gods are open at level 60 (Aurel to Korrath), 10% each.
+        double total = gc.State.Stats.Get(Stat.FavorGained);
+        Check(Math.Abs(total - 2 * 1.5) < 1e-9 && Devotion.Favor(gc.State, "aurel") > 0, "a 10% share for each open god: " + total);
+        Check(Devotion.Favor(gc.State, "morvaine") == 0, "locked Morvaine (70) gets none");
+
+        // Saved, and checked against the content on load.
+        g.SyncState();
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Censer.ItemId == "incense_ash" && back.Censer.Burns == 24 && back.Censer.Auto, "censer saved");
+        back.Censer.ItemId = "no_such_item";
+        Incense.Normalize(content, back);
+        Check(back.Censer.ItemId == null && back.Censer.Burns == 0, "unknown incense dropped");
+        var fresh = SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("p3", "New", T0)));
+        Check(fresh.Censer.ItemId == null && fresh.Censer.Auto, "a new profile: empty censer, auto on");
+    }
 }

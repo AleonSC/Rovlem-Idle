@@ -56,6 +56,8 @@ namespace Lemrov
         public bool Unique { get; set; }
         /// <summary>A Herblore potion (<see cref="Potions"/>): drunk onto the potion belt. Null for everything else.</summary>
         public PotionDef Potion { get; set; }
+        /// <summary>Devotion incense (<see cref="Lemrov.Incense"/>): lit in the censer, helps the pyres. Null for everything else.</summary>
+        public IncenseDef Incense { get; set; }
         /// <summary>A supply sold in a skill's shop page (Herblore's vials): coins per one. 0 = not sold.</summary>
         public int ShopPrice { get; set; }
         /// <summary>The skill whose shop page sells it (with <see cref="ShopPrice"/>).</summary>

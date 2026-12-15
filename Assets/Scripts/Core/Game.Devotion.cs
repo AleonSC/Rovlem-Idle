@@ -76,7 +76,7 @@ namespace Lemrov
         public double FavorPerBurn(NodeDef node)
         {
             var o = PyreOffering(node);
-            return o == null ? 0 : o.Favor * node.Pyre.Scale;
+            return o == null ? 0 : o.Favor * node.Pyre.Scale * (1 + LitIncense().Favor);
         }
 
         /// <summary>Add (or take) favor, kept in 0..max; tells the UI and resets cached speeds when the tier changes.</summary>
@@ -98,10 +98,18 @@ namespace Lemrov
         {
             var g = Devotion.Patron(Content, State);
             if (g == null || node.Pyre == null) return;
+            var incense = LitIncense();
             ChangeFavor(g, favor);
             info.Favor = favor;
             State.Stats.Add(Stat.FavorGained, favor);
-            RollRelic(g, seconds);
+            if (incense.Share > 0) // Glowcap incense: a share for every other god you could worship
+            {
+                int lvl = State.Skill(Devotion.SkillId).Level;
+                foreach (var o in Content.GodList)
+                    if (o != g && lvl >= o.Level) { ChangeFavor(o, favor * incense.Share); State.Stats.Add(Stat.FavorGained, favor * incense.Share); }
+            }
+            RollRelic(g, seconds * (1 + incense.Relic));
+            SpendIncense();
         }
 
         /// <summary>The god's relic, once per <see cref="Devotion.RelicAverageHours"/> of burning for them on average,
