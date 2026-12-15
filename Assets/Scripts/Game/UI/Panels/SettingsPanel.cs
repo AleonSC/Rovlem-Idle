@@ -58,7 +58,7 @@ namespace Lemrov.Unity.UI
             var general = Section(scroll, "General");
             Switch(general, "Full numbers", "Show 12,345,678 instead of 12.3M.", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
             if (Device.IsPhone)
-                Switch(general, "Lock to portrait", "Keep the game upright. Off: it turns with your phone.", () => Settings.LockPortrait, v => Settings.LockPortrait = v);
+                Switch(general, "Portrait mode", "Let the game turn upright when you rotate your phone. Off: it stays in landscape.", () => Settings.AllowPortrait, v => Settings.AllowPortrait = v);
             Switch(general, "Confirm \"Sell all\"", "Click \"Sell all unlocked\" twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
 
             var popups = Section(scroll, "Pop-ups");

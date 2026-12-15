@@ -13,7 +13,7 @@ namespace Lemrov.Unity
         public static event Action Changed;
 
         // Read from PlayerPrefs once (Load) and kept in memory: audio and UI read these every frame.
-        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, seeThroughPopups, muted, lockPortrait, gainTrayDocked, gainTrayMin;
+        static bool fullNumbers, confirmSellAll, levelToasts, queueToasts, lootPopups, xpPopups, screenShake, rareMoments, sceneParticles, levelTiers, skillBackdrops, seeThroughPopups, muted, allowPortrait, gainTrayDocked, gainTrayMin;
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
@@ -58,8 +58,8 @@ namespace Lemrov.Unity
         public static float MagnifierH { get { return magnifierH; } set { magnifierH = Mathf.Clamp01(value); SetF("magnifierH", magnifierH); } }
         /// <summary>The magnifier's zoom step, 0..1 from the lowest to the highest.</summary>
         public static float MagnifierZoom { get { return magnifierZoom; } set { magnifierZoom = Mathf.Clamp01(value); SetF("magnifierZoom", magnifierZoom); } }
-        /// <summary>Phones only: keep the game in portrait (on by default).</summary>
-        public static bool LockPortrait { get { return lockPortrait; } set { lockPortrait = value; Set("lockPortrait", value); } }
+        /// <summary>Phones only: off (default) keeps the game in landscape; on lets it turn to portrait with the phone.</summary>
+        public static bool AllowPortrait { get { return allowPortrait; } set { allowPortrait = value; Set("allowPortrait", value); } }
         public static bool Muted { get { return muted; } set { muted = value; Set("muted", value); } }
         /// <summary>0..1</summary>
         public static float MasterVolume { get { return masterVolume; } set { masterVolume = Mathf.Clamp01(value); SetF("masterVolume", masterVolume); } }
@@ -108,7 +108,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "lockPortrait", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -138,7 +138,8 @@ namespace Lemrov.Unity
             magnifierZoom = GetF("magnifierZoom", 1f / 3f);
             gainTrayY = GetF("gainTrayY", 1f);
             muted = Get("muted", false);
-            lockPortrait = Get("lockPortrait", true);
+            allowPortrait = Get("allowPortrait", false);
+            PlayerPrefs.DeleteKey(Key("lockPortrait")); // replaced by allowPortrait (landscape is now the default)
             masterVolume = GetF("masterVolume", 0.8f);
             musicVolume = GetF("musicVolume", 0.5f);
             sfxVolume = GetF("sfxVolume", 0.8f);

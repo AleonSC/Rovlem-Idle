@@ -21,19 +21,20 @@ namespace Lemrov.Unity
 
         static bool? applied;
 
-        /// <summary>Phones stay upright unless the player turns off <see cref="Settings.LockPortrait"/>. Call at
-        /// startup and when settings change.</summary>
+        /// <summary>Phones play in landscape (either way round). With <see cref="Settings.AllowPortrait"/> on they also
+        /// turn upright when the phone does. Call at startup and when settings change.</summary>
         public static void ApplyOrientation()
         {
             if (!IsPhone) return;
-            bool lockIt = Settings.LockPortrait;
-            if (applied == lockIt) return;
-            applied = lockIt;
-            if (lockIt) { Screen.orientation = ScreenOrientation.Portrait; return; }
-            Screen.autorotateToPortrait = true;
+            bool allow = Settings.AllowPortrait;
+            if (applied == allow) return;
+            applied = allow;
+            Screen.autorotateToPortrait = allow;
             Screen.autorotateToPortraitUpsideDown = false;
             Screen.autorotateToLandscapeLeft = true;
             Screen.autorotateToLandscapeRight = true;
+            // Leave portrait at once when it is no longer allowed; auto-rotation then follows the phone.
+            if (!allow && Screen.width < Screen.height) Screen.orientation = ScreenOrientation.LandscapeLeft;
             Screen.orientation = ScreenOrientation.AutoRotation;
         }
     }
