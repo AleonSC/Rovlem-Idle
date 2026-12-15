@@ -178,15 +178,16 @@
 .away-tile.used .away-tile-count { color: var(--danger-light); }
 .away-tile-name { font-size: 11px; color: var(--text-dim); white-space: normal; }
 
-/* Popup (UiKit Popup.Open) */
+/* Popup (UiKit Popup.Open): the Window's plank head (.window-plank-head, below), slimmer to fit. The sides take their
+   content's width (frame, close box) and share the rest, the rules give way first, then a long title ellipses. */
 .popup { width: 380px; padding: 20px 22px; }
-/* Head: the same as a Window's (.window-head, below), without the icon. */
-.popup-head { flex-shrink: 0; }
-.popup-title { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 8px; }
-/* Popup.Open with an icon and subtitle: the framed icon, then the title column (h1 and a dim line). */
-.window-head .header-col.popup-title { margin-left: 0; }
-.popup-head .window-icon { margin-right: 12px; }
-.popup-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+.popup .banner-head-side { flex-basis: auto; flex-shrink: 0; }
+.popup .banner-head-rule { min-width: 0; margin: 0 8px; overflow: hidden; }
+.popup .window-plank-head .wood-plank.banner-head-plank { min-width: 0; height: 36px; padding: 0 10px; }
+.popup .window-plank-head .banner-head-plank > .wood-plank-text { font-size: 15px; letter-spacing: 1.5px; margin: 0 8px; }
+.popup .window-plank-head .banner-head-plank-diamond { width: 6px; height: 6px; }
+.banner-head-slot.left > .popup-head-spacer { width: 32px; height: 32px; margin-left: 8px; }
+.popup-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 6px; -unity-text-align: middle-center; white-space: normal; }
 .popup .modal-scroll { margin: 0; }
 
 /* Skill tree popup (SkillTree.cs), in the banner kit: the skill's art in a gold frame, the points as a gold tag, three
@@ -229,9 +230,8 @@
 .skilltree-status { margin-top: 10px; color: var(--danger-light); -unity-text-align: middle-center; }
 .portrait .talent { padding: 6px; }
 
-/* Window (Kit/Window.cs); Popup reuses .window-head, .window-close and .window-rule. Both are banner cards (Banner kit):
-   square, gold edge and inner frame, a framed icon (Window only), the h1 title and dim subtitle, the pixel close box
-   top-right, then a ◆ rule over the body. ".card." beats the frame cosmetics (".frame_x .card", base.uss). */
+/* Window (Kit/Window.cs); Popup reuses .window-plank-head and .window-close. Both are banner cards (Banner kit):
+   square, gold edge and inner frame, then the panels' plank head (Banner.Head) with the pixel close box at the right. ".card." beats the frame cosmetics (".frame_x .card", base.uss). */
 .window-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .window-layer {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
@@ -240,26 +240,20 @@
 .window { width: 620px; max-width: 94%; max-height: 92%; padding: 18px 20px; }
 .card.window, .card.popup { border-radius: 0; border-width: 1px; border-color: var(--gold); background-color: var(--panel); }
 .card.window .carousel-fade, .card.popup .carousel-fade { -unity-background-image-tint-color: var(--panel); }
-.window-head { align-items: center; margin-bottom: 0; flex-shrink: 0; }
-.window-head .header-col { flex-grow: 1; margin-left: 12px; }
-.window-head .h1 { font-size: 22px; }
-.window-icon { width: 44px; height: 44px; }
-.window-rule { margin: 12px 0; }
 /* Close: a square box with the pixel x (Ui.CloseBtn). */
-.window-head .btn.window-close, .window-plank-head .btn.window-close {
+.window-plank-head .btn.window-close {
     width: 32px; height: 32px; min-width: 32px; margin: 0 0 0 8px; padding: 0; align-self: center;
     border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel-2);
 }
-.window-head .btn.window-close:hover, .window-plank-head .btn.window-close:hover { border-color: var(--gold); background-color: var(--panel-3); }
-.window-head .btn.window-close .btn-icon-img, .window-plank-head .btn.window-close .btn-icon-img { width: 16px; height: 16px; }
+.window-plank-head .btn.window-close:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.window-plank-head .btn.window-close .btn-icon-img { width: 16px; height: 16px; }
 /* Body scrolls (Carousel sized to its content) once the window hits max-height. */
 .window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 /* Dropdowns (portrait menu and sheets, GameScreen.Nav) have no head: no rule or inner frame either. */
 .card.window.dropdown { border-color: var(--gold-dark); }
-.dropdown > .banner-card-frame, .dropdown > .window-rule { display: none; }
+.dropdown > .banner-card-frame { display: none; }
 .portrait .window { padding: 14px; }
-.portrait .window-head .h1 { font-size: 20px; }
-/* Plank head (Window plankHead, Gear/Food/Potion belt): a slimmer plank to fit the window. */
+/* Window and Popup head: Banner.Head with a slimmer plank to fit the dialog. */
 .window-plank-head .wood-plank.banner-head-plank { min-width: 200px; height: 44px; padding: 0 16px; }
 .window-plank-head .banner-head-plank > .wood-plank-text { font-size: 22px; }
 .window-plank-head .banner-head-frame { width: 44px; height: 44px; }

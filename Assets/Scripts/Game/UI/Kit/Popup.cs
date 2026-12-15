@@ -50,7 +50,7 @@ namespace Lemrov.Unity.UI
             return Open(from, null, title, null, body, classes);
         }
 
-        /// <summary>A popup with a Window's full head: <paramref name="icon"/> in a gold frame before the h1 and
+        /// <summary>A popup with a Window's full head: <paramref name="icon"/> in a gold frame left of the title plank and
         /// <paramref name="subtitle"/> under it: a dim label the caller keeps updating, or any element (the About window's gold kicker). Either may be null.</summary>
         public static VisualElement Open(VisualElement from, Texture2D icon, string title, VisualElement subtitle, VisualElement body, params string[] classes)
         {
@@ -59,20 +59,18 @@ namespace Lemrov.Unity.UI
             var layer = Ui.Div("modal-layer", "popup-layer");
             var dialog = Banner.Card("card", "modal", "popup"); // the banner card, as a Window
             foreach (var c in classes) dialog.AddToClassList(c);
-            // Same head as a Window: the h1 title, then the pixel close box top-right, then a ◆ rule.
-            var head = Ui.Div("row", "window-head", "popup-head");
-            if (icon != null) head.Add(Banner.Frame(Art.Sprite(icon, 0, title), "window-icon"));
-            var col = Ui.Div("header-col", "popup-title");
-            col.Add(Ui.Text(title, "h1"));
+            // Same head as a Window (Banner.Head): the icon, "◆ TITLE ◆" on a plank, the close box at the right, the
+            // subtitle centred under it. No icon: a spacer as wide as the close box keeps the plank centred.
+            VisualElement left, right, col;
+            var head = Banner.Head(icon != null ? Art.Sprite(icon, 0, title) : null, title, out left, out right, out col, "window-plank-head", "popup-head");
+            if (icon == null) left.Add(Ui.Div("popup-head-spacer"));
+            right.Add(Ui.CloseBtn(() => Dismiss(layer), "Close", "window-close"));
             if (subtitle != null)
             {
                 subtitle.AddToClassList("popup-subtitle");
                 col.Add(subtitle);
             }
-            head.Add(col);
-            head.Add(Ui.CloseBtn(() => Dismiss(layer), "Close", "window-close"));
             dialog.Add(head);
-            dialog.Add(Banner.Rule("window-rule"));
             // Scrolls once the dialog hits its max-height (short phone screens), so the head stays on screen.
             var scroll = new Carousel("modal-scroll") { FitContent = true };
             scroll.Add(body);
