@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Mining: the Clay Rock and Sand Pit have their own tunnel walls behind the work scene (wavy grey and red clay beds; crumbling sandy layers with sand heaped on the floor)
 - Clay, sand, pottery and glass: Mining has a Clay Rock (level 1) and a Sand Pit (level 10); coastal fishing spots (Mackerel Shoal, Sea Bass Rocks) and Stone Golems also turn up sand. Crafting's new Pottery & Glass group shapes clay into a Cooking Dish, melts sand into Molten Glass and blows it into Empty Vials (the Herblore shop still sells them). Vegetable Soup, Pumpkin Pie, Ember Stew and Hearty Fish Stew now each use a Cooking Dish
 - Gear window: the Equip best button is gone too (put gear on from the Bank)
 - The farm field and the shop's folding groups and sections now slide open and shut too, with the same gold line sweep on the shop's group headers
