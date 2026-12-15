@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Loot tables slide open and shut, and the Ranks side-tab slides out and back instead of snapping
 - The foreman bar, Husbandry's pens and the node cards' Needs boxes slide open and shut too
 - Devotion: the Your Gods and Altar groups slide open and shut too, with the gold line sweep
 - Node cards fold and unfold smoothly too: the card shrinks to its one-row size (or grows back) instead of snapping

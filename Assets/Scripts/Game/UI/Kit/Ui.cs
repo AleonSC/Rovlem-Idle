@@ -248,7 +248,7 @@ namespace Lemrov.Unity.UI
             box.Add(tab);
             var body = Div("side-fold-body");
             box.Add(body);
-            Fold(box, tab, key, defaultOpen);
+            FoldMotion.BindMorph(box, key, defaultOpen, true, tab);
             return body;
         }
 

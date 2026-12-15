@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Fold animation also on loot tables and the rank side-tab
+- Decision: loot tables slide open and shut like Needs boxes; the Ranks side-tab folds sideways with the same timing
+  (its width runs to the new size while its content fades up).
+- Why: not given ("do the loot tables and rank side-tab too").
+
 ## 2026-12-15: Fold animation also on the foreman bar, pens and Needs boxes
 - Decision: the foreman bar, Husbandry's pens and node cards' Needs boxes use the same fold animation (0.22 s, eased
   out). The foreman bar changes its whole layout when it opens, so it animates like a node card (height runs to the new
