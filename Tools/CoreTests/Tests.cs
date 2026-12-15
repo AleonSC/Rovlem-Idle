@@ -39,6 +39,7 @@ static partial class Tests
         Run("Combat level: every style and Hitpoints count", CombatLevelFormula);
         Run("Gear: style armour needs its own style", StyleArmourNeedsOwnStyle);
         Run("Combat level: a monster at your level is never Deadly", MonsterLevelMatchesPlayer);
+        Run("Combat: a weakness helps its style and punishes no other", MonsterWeakness);
         Run("Save round trip", SaveRoundTrip);
         Run("Newer save version is refused", NewerVersion);
         Run("Profiles: create/list/load/delete", Profiles);

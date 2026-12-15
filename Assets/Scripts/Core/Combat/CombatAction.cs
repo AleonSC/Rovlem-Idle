@@ -60,16 +60,18 @@ namespace Lemrov
 
         static double Talent(GameContent c, GameState s, string style, TalentEffect effect) { return Talents.Bonus(c, s, style, effect); }
 
-        /// <summary>Your max hit now: the style's level plus gear (plus the spell cast or arrow fired, if any), times the style's damage and its skill tree.</summary>
+        /// <summary>Your max hit now: the style's level plus gear (plus the spell cast or arrow fired, if any), times the style's damage and its skill tree
+        /// (and the weakness bonus against <c>vs</c>, if it is weak to your style).</summary>
         public static int PlayerMaxHit(GameContent c, GameState s) { return PlayerMaxHit(c, s, CombatLoadout.Of(c, s)); }
 
-        public static int PlayerMaxHit(GameContent c, GameState s, CombatLoadout lo)
+        public static int PlayerMaxHit(GameContent c, GameState s, CombatLoadout lo, MonsterDef vs = null)
         {
             string style = lo.Style;
             var sp = lo.Spell;
             var ar = lo.Arrow;
             int flat = PlayerMaxHit(s.Level(style), lo.Gear.Strength) + (sp != null ? sp.MaxHit : 0) + (ar != null ? ar.Arrow.MaxHit : 0);
-            return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.DamageOf(lo.Stance) * (1 + Talent(c, s, style, TalentEffect.MaxHit)) + 1e-9);
+            return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.DamageOf(lo.Stance) * (1 + Talent(c, s, style, TalentEffect.MaxHit))
+                * CombatStyle.WeaknessMultiplier(vs, style) + 1e-9);
         }
 
         /// <summary>Seconds between your attacks on this monster: your speed, or its speed in the Cautious stance
@@ -91,7 +93,8 @@ namespace Lemrov
 
         public static double MonsterAttackSeconds(MonsterDef m, CombatLoadout lo) { return m.AttackSeconds * Stances.MonsterSlowOf(lo.Stance); }
 
-        /// <summary>Chance each of your attacks hits this monster (the style's level and gear accuracy vs its Defence).</summary>
+        /// <summary>Chance each of your attacks hits this monster (the style's level and gear accuracy vs its Defence;
+        /// more if it is weak to your style).</summary>
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m) { return PlayerHitChance(c, s, m, CombatLoadout.Of(c, s)); }
 
         public static double PlayerHitChance(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
@@ -99,7 +102,8 @@ namespace Lemrov
             string style = lo.Style;
             var sp = lo.Spell;
             var ar = lo.Arrow;
-            double acc = Rating(s.Level(style), lo.Gear.Accuracy + (sp != null ? sp.Accuracy : 0) + (ar != null ? ar.Arrow.Accuracy : 0)) * (1 + Talent(c, s, style, TalentEffect.Accuracy));
+            double acc = Rating(s.Level(style), lo.Gear.Accuracy + (sp != null ? sp.Accuracy : 0) + (ar != null ? ar.Arrow.Accuracy : 0)) * (1 + Talent(c, s, style, TalentEffect.Accuracy))
+                * CombatStyle.WeaknessMultiplier(m, style);
             return HitChance(acc, Rating(m.DefenceLevel));
         }
 
@@ -162,15 +166,15 @@ namespace Lemrov
         /// <summary>Damage of a critical hit.</summary>
         public static int CritHit(GameContent c, GameState s) { return CritHit(c, s, CombatLoadout.Of(c, s)); }
 
-        public static int CritHit(GameContent c, GameState s, CombatLoadout lo) { return (int)Math.Floor(PlayerMaxHit(c, s, lo) * GameRules.CritDamage + 1e-9); }
+        public static int CritHit(GameContent c, GameState s, CombatLoadout lo, MonsterDef vs = null) { return (int)Math.Floor(PlayerMaxHit(c, s, lo, vs) * GameRules.CritDamage + 1e-9); }
 
         /// <summary>Average damage of an attack that hits (before the monster's remaining HP caps it).</summary>
         public static double AverageHit(GameContent c, GameState s) { return AverageHit(c, s, CombatLoadout.Of(c, s)); }
 
-        public static double AverageHit(GameContent c, GameState s, CombatLoadout lo)
+        public static double AverageHit(GameContent c, GameState s, CombatLoadout lo, MonsterDef vs = null)
         {
             double crit = CritChance(c, s, lo);
-            return (1 - crit) * (1 + PlayerMaxHit(c, s, lo)) / 2.0 + crit * CritHit(c, s, lo);
+            return (1 - crit) * (1 + PlayerMaxHit(c, s, lo, vs)) / 2.0 + crit * CritHit(c, s, lo, vs);
         }
 
         /// <summary>A fight to warn about: one of its hits (after armour) can knock you out from where you eat
@@ -217,7 +221,7 @@ namespace Lemrov
 
         public static double SecondsPerKill(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
-            double perSwing = PlayerHitChance(c, s, m, lo) * AverageHit(c, s, lo);
+            double perSwing = PlayerHitChance(c, s, m, lo) * AverageHit(c, s, lo, m);
             if (perSwing <= 0) return double.PositiveInfinity;
             // Cautious: you attack once per monster attack, so its speed is yours (AttackSecondsVs).
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSecondsVs(c, s, m, lo) + GameRules.MonsterRespawnSeconds;
@@ -444,7 +448,7 @@ namespace Lemrov
                 // Talent rolls only happen once the talent is bought, so a fight without talents rolls as before.
                 double crit = CombatFormulas.CritChance(c, st, lo);
                 hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
-                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo) : Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(c, st, lo));
+                int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, CombatFormulas.PlayerMaxHit(c, st, lo, Monster));
                 hit.Damage = (int)Math.Min(MonsterHp, rolled);
                 MonsterHp -= hit.Damage;
                 Game.AddXp(style, hit.Damage * CombatFormulas.StyleXpPerDamage * (1 + Talents.Bonus(c, st, style, TalentEffect.Xp)));

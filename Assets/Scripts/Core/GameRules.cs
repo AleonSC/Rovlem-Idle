@@ -35,6 +35,9 @@ namespace Lemrov
         public const double RangedDamage = 0.85;
         public const double MagicAttackSeconds = 3.0;
         public const double MagicDamage = 1.25;
+        /// <summary>Fighting a monster with the style it is weak to (<see cref="MonsterDef.Weakness"/>): this much more
+        /// accuracy and max hit. Other styles are not penalised.</summary>
+        public const double WeaknessBonus = 0.15;
         /// <summary>A critical hit (skill trees) deals this much of your max hit.</summary>
         public const double CritDamage = 1.5;
         /// <summary>Levels in a combat style per skill point for its tree.</summary>

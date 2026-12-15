@@ -203,7 +203,7 @@ namespace Lemrov
         {
             new[] { "gathering", "Gathering", "gather gatherer resources nodes" },
             new[] { "processing", "Processing", "process processor recipe craft make inputs" },
-            new[] { "combat", "Combat", "fight fighting monster style melee ranged magic food gear hitpoints death reaper toll mark" },
+            new[] { "combat", "Combat", "fight fighting monster style weakness weak melee ranged magic food gear hitpoints death reaper toll mark" },
             new[] { "mastery", "Mastery", "master node recipe double output keep materials faster action time milestone" },
         };
         public const string MasteryTopic = "mastery";

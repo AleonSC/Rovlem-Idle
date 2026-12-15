@@ -228,6 +228,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Monster
 - [ ] `c.AddMonster(...)`: `Hitpoints`, `MaxHit` and `AttackSeconds` all > 0, plus at least one drop.
+- [ ] `Weakness`: the style it is weak to (`SkillIds.Melee`, `Ranged` or `Magic`; `Validate` checks). Fit the flavour
+      (flyers → Ranged, bones and stone → Melee, spirits and beasts that fear fire → Magic) and keep each area mixed.
 - [ ] Its combat level is the mean of `AttackLevel` and `DefenceLevel` (`MonsterDef.CombatLevel`). A player at that
       combat level with no gear must not find it Deadly (`MonsterLevelMatchesPlayer` test): tune HP / max hit if so.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
