@@ -215,7 +215,7 @@ namespace Lemrov.Unity.UI
             {
                 Button mBtn = null;
                 var rankBody = ranks.Body;
-                mBtn = rankBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " ranks", rankBody), "btn-ghost", "header-icon-btn", "header-rank-btn");
+                mBtn = rankBtn = Ui.Btn("", () => Lend(mBtn, skill.Name + " ranks", rankBody, Art.Skill(skill.Id), ranks.Subtitle, "rank-popup"), "btn-ghost", "header-icon-btn", "header-rank-btn");
                 // A claim is ready: the box glows gold and wears a "!" (USS, ".ready").
                 var glow = Ui.Div("header-ready-glow");
                 glow.pickingMode = PickingMode.Ignore;
@@ -497,11 +497,12 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
         /// back in their fold when the popup closes.</summary>
-        static void Lend(VisualElement from, string title, VisualElement body)
+        static void Lend(VisualElement from, string title, VisualElement body, UnityEngine.Texture2D icon = null, Label subtitle = null, string extraClass = null)
         {
             var home = body.parent;
             int index = home.IndexOf(body);
-            var layer = Popup.Open(from, title, body, "fold-popup");
+            var layer = extraClass == null ? Popup.Open(from, icon, title, subtitle, body, "fold-popup")
+                : Popup.Open(from, icon, title, subtitle, body, "fold-popup", extraClass);
             layer.RegisterCallback<DetachFromPanelEvent>(e =>
             {
                 // Next frame: not while the popup is still being taken off the panel.

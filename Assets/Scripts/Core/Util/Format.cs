@@ -28,6 +28,14 @@ namespace Lemrov.Util
         /// <summary>Goes up whenever a format setting changes, so UI text built with the old format can be rebuilt.</summary>
         public static int Version { get; private set; }
 
+        /// <summary>"a Logging Camp", "an Iron Stove", "an item": <paramref name="word"/> with its indefinite article
+        /// (by its first letter).</summary>
+        public static string Article(string word)
+        {
+            if (string.IsNullOrEmpty(word)) return word;
+            return ("aeiouAEIOU".IndexOf(word[0]) >= 0 ? "an " : "a ") + word;
+        }
+
         /// <summary>9,999 / 12.3K / 4.56M / 7.89B (or the full number when <see cref="FullNumbers"/> is on).</summary>
         public static string Compact(double n)
         {
