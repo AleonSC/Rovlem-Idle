@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Title screen: when you pick another adventurer, the current one now steps out to the right before the new one drops in
 - Husbandry: a breeding pen (level 30): put a pair of one kind in it and each harvest they may have a baby, free,
   straight to your bank; now and then it's a rare variant (Golden Hen, Jade Duck, ...) with twice the produce
 - Title screen: picking another adventurer now animates: their scene fades in and settles, their card unfolds with a gold flash, they drop in and land with a puff of gold dust, the level tag pops and Continue shines

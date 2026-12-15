@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: The old adventurer steps out on a profile switch
+- Decision: "Step in" gets the mockup's step-out: the current adventurer steps right and fades (0.2 s) before the new
+  one (and their scene) goes up and drops in.
+- Why: "add the old hero stepping out too".
+
 ## 2026-12-15: Profile switch animation: "Step in"
 - Decision: picking another adventurer on the title screen plays "Step in": the old scene fades out over the new one,
   which settles from a slight zoom; the new card unfolds with a gold flash; the adventurer drops in and lands with a
