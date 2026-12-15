@@ -1308,6 +1308,35 @@ static partial class Tests
         }
     }
 
+    /// <summary>
+    /// What a node makes that is opened from the bank (Cartography's treasure maps): its contents count as made at the
+    /// node's rate, and another skill's material in them stays under 75% of that skill's rate at the node's level.
+    /// </summary>
+    static void ContainerSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        int containers = 0;
+        foreach (var s in content.SkillList)
+            foreach (var n in s.Nodes)
+                foreach (var o in n.Outputs)
+                {
+                    var box = content.Item(o.ItemId);
+                    if (box == null || box.Contents == null || o.OneOf != null) continue;
+                    containers++;
+                    double boxes = 3600 / n.ActionSeconds * o.Chance * (o.Min + o.Max) / 2.0;
+                    foreach (var d in box.Contents)
+                    {
+                        if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                        double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
+                        if (home <= 0) continue;
+                        double share = boxes * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                        if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", n.Id, d.ItemId, share));
+                        Check(share <= 0.75, n.Id + " (" + box.Id + "): " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                    }
+                }
+        Check(containers >= 1, "a node makes something opened from the bank (treasure maps)");
+    }
+
     /// <summary>Kills an hour of a monster at its own combat level: Melee and Hitpoints at that level, the smithed melee
     /// gear of the level (Equip best), respawn included.</summary>
     static double KillsPerHour(MonsterDef m)
