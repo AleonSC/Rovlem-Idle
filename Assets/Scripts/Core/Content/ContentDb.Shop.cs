@@ -139,7 +139,7 @@ namespace Lemrov
             var kh = c.AddUpgrade(new UpgradeDef
             {
                 Id = skillId + "_knowhow", Name = skill.Name + " Know-how", SkillId = skillId, Kind = UpgradeKind.Efficiency,
-                BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
+                BaseCost = 500, CostGrowth = 1.35, MaxLevel = 20, Value = 0.05,
             });
             kh.Description = "+" + Format.Percent(kh.Value) + " " + skill.Name + " speed per level";
 
@@ -197,7 +197,7 @@ namespace Lemrov
                 var u = c.AddUpgrade(new UpgradeDef
                 {
                     Id = style + "_knowhow", Name = c.Skill(style).Name + " Training", SkillId = style, Kind = UpgradeKind.Efficiency,
-                    BaseCost = 500, CostGrowth = 1.6, MaxLevel = 20, Value = 0.05,
+                    BaseCost = 500, CostGrowth = 1.35, MaxLevel = 20, Value = 0.05,
                 });
                 u.Description = "+" + Format.Percent(u.Value) + " " + c.Skill(style).Name + " attack speed per level";
             }
