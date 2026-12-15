@@ -35,7 +35,8 @@ static partial class Tests
         // An untouched potion goes back when replaced; Clear does the same.
         Check(g.UsePotion("ashen_draught", out why) && g.State.Bank.Count("sage_focus") == 2 && slot.ItemId == "ashen_draught", "swap: untouched one back");
         g.ClearPotion(PotionKind.Skilling);
-        Check(Potions.Slot(g.State, PotionKind.Skilling) == null && g.State.Bank.Count("ashen_draught") == 1, "clear: back to the bank");
+        Check(Potions.Slot(g.State, PotionKind.Skilling).ItemId == null && Potions.Active(content, g.State, PotionKind.Skilling) == null
+            && g.State.Bank.Count("ashen_draught") == 1, "clear: back to the bank");
         Check(Potions.Active(content, g.State, PotionKind.Combat) == null, "combat slot untouched");
 
         // XP: +5% woodcutting xp, one dose per chop; combat XP doesn't get it.
@@ -74,6 +75,20 @@ static partial class Tests
         slot.Doses = 1;
         g.Tick(2 * secs + 0.01);
         Check(slot.Doses == 0 && g.State.Bank.Count("sage_focus") == 1, "auto off: not refilled");
+
+        // Auto-drink can be turned off on an empty slot: it holds for the next potion, and through a save.
+        var e = HerbloreGame();
+        e.State.Bank.Add("nettle_draught", 2);
+        e.SetPotionAuto(PotionKind.Combat, false);
+        Check(Potions.Slot(e.State, PotionKind.Combat) != null && !Potions.Slot(e.State, PotionKind.Combat).Auto, "off on an empty slot");
+        e.SyncState();
+        var es = SaveSerializer.FromJson(SaveSerializer.ToJson(e.State));
+        var eg = new Game(content, es);
+        var eslot = Potions.Slot(eg.State, PotionKind.Combat);
+        Check(eslot != null && eslot.ItemId == null && !eslot.Auto && eslot.Doses == 0, "empty slot's choice saved");
+        Check(eg.UsePotion("nettle_draught", out why) && !Potions.Slot(eg.State, PotionKind.Combat).Auto, "kept for the next potion");
+        eg.ClearPotion(PotionKind.Combat);
+        Check(!Potions.Slot(eg.State, PotionKind.Combat).Auto && eg.State.Bank.Count("nettle_draught") == 2, "clear keeps the choice");
 
         // Save round trip.
         g.SetPotionAuto(PotionKind.Skilling, true);

@@ -41,22 +41,24 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>Empties a belt slot (an untouched potion goes back to the bank).</summary>
+        /// <summary>Empties a belt slot (an untouched potion goes back to the bank). Its Auto-drink choice stays.</summary>
         public void ClearPotion(PotionKind kind)
         {
             var p = Potions.Slot(State, kind);
-            if (p == null) return;
+            if (p == null || p.ItemId == null) return;
             RefundOpen(p);
-            State.Potions.Remove(kind);
+            p.ItemId = null;
             InvalidateStats();
             RaisePotions();
         }
 
-        /// <summary>Auto-drink: when the open potion runs out, drink the next one from the bank.</summary>
+        /// <summary>Auto-drink: when the open potion runs out, drink the next one from the bank. Works on an empty slot
+        /// too: the choice holds for the next potion put there.</summary>
         public void SetPotionAuto(PotionKind kind, bool on)
         {
             var p = Potions.Slot(State, kind);
-            if (p == null || p.Auto == on) return;
+            if (p == null) State.Potions[kind] = p = new PotionSlot();
+            if (p.Auto == on) return;
             p.Auto = on;
             RaisePotions();
         }
