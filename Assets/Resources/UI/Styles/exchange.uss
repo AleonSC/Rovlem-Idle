@@ -225,10 +225,20 @@
 .shop-speed-value { margin-left: 6px; font-size: 16px; -unity-font-style: bold; color: var(--gold-bright); }
 .shop-speed-sub { margin-top: 2px; font-size: 12px; color: var(--text-dim); white-space: normal; }
 
-/* Groups (Skill upgrades, Crew, Gear): a kit section title over their section cards. */
+/* Groups (Skill upgrades, Crew, Gear): a chevron + kit section title over their section cards. */
 .shop-group { flex-shrink: 0; }
-.shop-group-body { flex-direction: column; }
+/* Fold (Ui.Fold toggles "open", saved per group; closed until opened): click the head, the chevron turns down. */
+.shop-group-body { flex-direction: column; display: none; }
+.shop-group.open > .shop-group-body { display: flex; }
 .shop-group-head { margin: 4px 0 12px 0; }
+.shop-group-caret {
+    width: 7px; height: 10px; margin: 0 7px 0 1px; flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold);
+    transition-property: rotate; transition-duration: 0.12s;
+}
+.shop-group.open > .shop-group-head > .shop-group-caret { rotate: 90deg; }
+.shop-group-head:hover .banner-section-title { color: var(--gold-bright); }
+.shop-group-head:hover .shop-group-caret { -unity-background-image-tint-color: var(--gold-bright); }
 
 /* Wells: the deep square boxes that hold art (section icons, tiles, sell rows). */
 .shop-well {
