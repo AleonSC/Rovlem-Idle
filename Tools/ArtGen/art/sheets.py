@@ -376,6 +376,8 @@ def ui_assets():
         tail.putpixel((x, y), hexc("#7a7a7a"))
     tail.save(os.path.join(d, "ribbon_tail.png"))
     node_scene(d)
+    from .gear_slots import gear_slots  # empty gear slots' silhouettes and the slot fill (Widgets/GearDoll)
+    gear_slots(d)
 
 
 # 4x4 ordered dither: smooth ramps drawn as a few pixel bands with checkered seams.

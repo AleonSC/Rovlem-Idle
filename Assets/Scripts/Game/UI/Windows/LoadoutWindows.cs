@@ -115,7 +115,7 @@ namespace Lemrov.Unity.UI
             this.toasts = toasts;
             Card.AddToClassList("gear-window");
 
-            // Sets: square chips with the skill's icon; the worn one has a gold ◆ on its top edge.
+            // Sets: square icon-only chips (the skill's icon, its name on hover); the worn one has a gold ◆ on its top edge.
             var setScroll = new Carousel("gear-set-scroll");
             setScroll.SetHorizontal(true);
             setRow = Ui.Div("gear-set-row");
@@ -125,7 +125,7 @@ namespace Lemrov.Unity.UI
                 var chip = Ui.Div("banner-chip", "gear-set-chip");
                 chip.Add(Banner.Diamond());
                 chip.Add(Art.Sprite(Art.Skill(k), Art.Px1, GearSets.Name(game.Content, k), "gear-set-icon"));
-                chip.Add(Ui.Text(GearSets.Name(game.Content, k), "gear-set-label"));
+                HoverCard.Hint(chip, GearSets.Name(game.Content, k));
                 Ui.OnClick(chip, e => { if (!setScroll.Dragged) { viewKey = k == game.WornGearSet ? null : k; Rebuild(); } });
                 setChips[k] = chip;
                 setRow.Add(chip);
@@ -177,7 +177,8 @@ namespace Lemrov.Unity.UI
             Body.Add(list);
         }
 
-        static Label Stat(VisualElement parent, string caps, string hint)
+        /// <summary>A stat box (value over caps label); also the Combat panel's Equipment card.</summary>
+        internal static Label Stat(VisualElement parent, string caps, string hint)
         {
             var box = Ui.Div("gear-stat");
             var value = Ui.Text("", "gear-stat-value");
