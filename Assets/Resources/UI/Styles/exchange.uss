@@ -296,13 +296,11 @@
 .shop-tile-new { display: none; position: absolute; top: -8px; right: -6px; padding: 0 4px; font-size: 9px; }
 .shop-tile.new > .shop-tile-new { display: flex; }
 
-/* Offers (overtime, outfit, gloves): one tile, the explanation beside it. */
+/* Offers (outfit, gloves): one tile, the explanation beside it. */
 .shop-offer-row { flex-direction: row; align-items: stretch; }
 .shop-tile.shop-offer { margin-bottom: 0; }
 .shop-offer-state { margin-top: 6px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 .shop-tile.active .shop-offer-state { color: var(--gold); -unity-font-style: bold; }
-.overtime-bar { margin-top: 6px; height: 6px; align-self: stretch; border-radius: 0; }
-.overtime-bar > .bar-fill { border-radius: 0; }
 .shop-offer-note { flex-grow: 1; flex-shrink: 1; align-self: center; margin-left: 16px; white-space: normal; }
 
 /* Sell: a dim summary strip with the red "◆ Sell all unlocked · 48.2Kg". */

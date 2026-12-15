@@ -55,6 +55,8 @@ namespace Lemrov.Unity.UI
         /// which shows your own plots the rest of the time. Null for other skills.</summary>
         WorkScene pickScene;
         ForemanBar foreman;
+        /// <summary>The worker button in the scene's bottom-left corner that opens the Overtime window (null without a scene).</summary>
+        OvertimeWindow overtime;
         RankBar ranks;
         /// <summary>The About window (the About icon): what the skill is, its links and your bonuses.</summary>
         SkillAbout aboutWindow;
@@ -71,7 +73,7 @@ namespace Lemrov.Unity.UI
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
         ShrineBar shrine; // Devotion only: patron and gods
-        CenserBar censer; // Devotion only: the lit incense
+        CenserBar censer; // Devotion only: the censer icon on the scene (opens its window)
         AltarBar altar; // Devotion only: the Rite and the animals to dedicate
         Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
@@ -289,6 +291,9 @@ namespace Lemrov.Unity.UI
                 var box = sceneCard ?? scene.Root;
                 AddCorners(box);
                 Halo(box, "tier-halo-scene", 16, true);
+                // Overtime: a small worker button in the scene's corner (shown once a worker is hired).
+                var ot = new OvertimeWindow(game, skill, toasts);
+                if (ot.Available) { overtime = ot; box.Add(ot.Root); }
             }
             // Master: the glows breathe (opacity eases between two levels; skills.uss).
             Root.schedule.Execute(() => { if (shownTier == LevelTier.Master) Root.ToggleInClassList("tier-glow-dim"); }).Every(1600);
@@ -324,8 +329,10 @@ namespace Lemrov.Unity.UI
             {
                 shrine = new ShrineBar(game, toasts);
                 scroll.Add(shrine.Root);
+                // The censer: an icon top right of the work scene that opens its window (in the list if there's no scene).
                 censer = new CenserBar(game, toasts);
-                scroll.Add(censer.Root);
+                if (sceneCard != null) sceneCard.Add(censer.Root);
+                else scroll.Add(censer.Root);
                 altar = new AltarBar(game, toasts);
                 scroll.Add(altar.Root);
             }
@@ -754,6 +761,7 @@ namespace Lemrov.Unity.UI
                 foreach (var c in cards) if (c.Node.Survey != null) Ui.Show(c.Root, c.Node == focus);
             }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            if (overtime != null) { try { overtime.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (rankBtn != null)
             {

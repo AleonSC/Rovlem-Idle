@@ -367,6 +367,31 @@ namespace Lemrov
             return true;
         }
 
+        /// <summary>Shifts that fit under the cap and can be paid for now (the overtime window's Max). 0 if none can.</summary>
+        public int OvertimeMaxShifts(string skillId)
+        {
+            if (!CanBuyOvertimeNow(skillId)) return 0;
+            int room = (int)Math.Floor((GameRules.OvertimeMaxSeconds - State.OvertimeLeft(skillId)) / GameRules.OvertimeShiftSeconds + 1e-6);
+            long cost = OvertimeCost(skillId);
+            long afford = cost <= 0 ? room : State.Coins / cost;
+            return (int)Math.Min(room, afford);
+        }
+
+        /// <summary>Books up to <paramref name="shifts"/> shifts, one at a time (each paid and counted). False, with
+        /// the reason, if not even the first could be booked.</summary>
+        public bool BuyOvertime(string skillId, int shifts, out string reason)
+        {
+            int bought = 0;
+            reason = null;
+            for (int i = 0; i < shifts; i++)
+            {
+                string why;
+                if (!BuyOvertime(skillId, out why)) { if (bought == 0) reason = why; break; }
+                bought++;
+            }
+            return bought > 0;
+        }
+
         /// <summary>Uses up overtime while the skill is trained. Raises OvertimeEnded when it runs out.</summary>
         internal void SpendOvertime(string skillId, double seconds)
         {
