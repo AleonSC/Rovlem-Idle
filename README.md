@@ -530,10 +530,11 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   a hen and play with and groom it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
-  the dialog's button. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants wears ◆ QUEST ◆. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
-  only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons); after it, all, except
+  only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons, and in a skill only
+  the nodes you can do: locked cards are hidden); after it, all, except
   Pets (a pet found), Achievements (one unlocked) and Quests (one you can start). Saved under `"tutorial"`; a save
   without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
 - **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time proficiency (a node at 5), a pet, a wish orb, a

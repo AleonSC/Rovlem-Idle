@@ -496,6 +496,8 @@
 /* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
 .node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
 .node-card.unlock-bounce { scale: 1.06 1.06; }
+/* The tutorial hides what isn't open yet (SkillPanel): locked cards, and a group with none open. */
+.node-card.tutorial-hidden, .node-group.tutorial-hidden { display: none; }
 .node-card.foreman { border-color: var(--gold-dark); }
 .node-card.foreman .node-status { color: var(--text-dim); }
 .node-card.foreman .node-status-gem { background-color: var(--text-dim); }

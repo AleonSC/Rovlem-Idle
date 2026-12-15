@@ -852,6 +852,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A folding header ("[bar] Bronze · 6 recipes ▸") over the cards of one NodeDef.Group.</summary>
         sealed class NodeGroup
         {
+            int unlockedCount = -1; // nodes open in the group (-1 before the first count)
             public readonly string Name;
             public readonly VisualElement Root;
             readonly VisualElement grid;
@@ -925,14 +926,17 @@ namespace Lemrov.Unity.UI
                 bool active = false;
                 foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
                 Root.EnableInClassList("active", active);
-                if (!statsChanged) return;
+                Root.EnableInClassList("tutorial-hidden", unlockedCount == 0 && Tutorial.Active(game.State)); // nothing open yet
+                if (!statsChanged && unlockedCount >= 0) return;
                 int unlocked = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
                 {
                     if (!game.NodeLocked(c.Node)) unlocked++;
                     lowest = Math.Min(lowest, c.Node.LevelRequired);
                 }
+                unlockedCount = unlocked;
                 Root.EnableInClassList("locked", unlocked == 0);
+                Root.EnableInClassList("tutorial-hidden", unlocked == 0 && Tutorial.Active(game.State));
                 // A rank's group (Sailing: "Skipper") waits for the rank as well as the level.
                 var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
                 bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
@@ -1218,6 +1222,8 @@ namespace Lemrov.Unity.UI
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;
+                // During the tutorial a locked node isn't shown at all (it appears when it opens).
+                Root.EnableInClassList("tutorial-hidden", locked && Tutorial.Active(game.State));
                 if (Node.Plot)
                 {
                     RefreshPlot(ss, statsChanged, locked);

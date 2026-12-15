@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Tutorial dialog line by line; locked nodes hidden
+- Decision: the tutorial dialog shows one line at a time behind a "Next" button; the objective, reward and the step's
+  button come with the last line (hand-ins too). While the tutorial runs, locked node cards are hidden in every skill
+  (and a group with none open), so each skill shows only what you can do now.
+- Why: "make all locked nodes in woodcutting completely hidden for the tutorial" and "make each text box go one at a
+  time". Applied to every skill, not just Woodcutting, so Mining and the rest match.
+
 ## 2026-12-15: Husbandry is taught in the tutorial
 - Decision: a "pen" step after selling and before the farewell: buy a hen, put her in the pen, play with and groom her.
   Feeding is left out (it needs a Farming crop, which the tutorial doesn't reach). Saves from before it are remapped.
