@@ -188,6 +188,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       there. The panel orders headers by their first node and lists each group by level.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
+- [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
+      each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
 - [ ] Foraging plants: give the node a `ForageDef` (junk item and junk chance at mastery 1; it reaches 0 at
       `GameRules.ForageCleanMastery`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, mastery)` so the chances include the junk. The junk item counts as a source

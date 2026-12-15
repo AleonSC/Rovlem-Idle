@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .core import ART, OUT, STYLES, font, hexc, render, tile
 from .subjects import SAMPLE, SUBJECTS
+from .underwater import underwater
 from .backdrops import backdrops
 from .backgrounds import backgrounds
 from .cursors import cursors
@@ -50,6 +51,7 @@ def build(style_name):
     title_art()
     backgrounds()
     backdrops()
+    underwater()
     cursors()
     buttons()
     import anim  # work-scene animation strips use these sprites
@@ -360,6 +362,52 @@ def ui_assets():
     for x, y in ((6, 10), (7, 10), (8, 10), (9, 10), (8, 11), (9, 11)):
         tail.putpixel((x, y), hexc("#7a7a7a"))
     tail.save(os.path.join(d, "ribbon_tail.png"))
+    node_scene(d)
+
+
+# 4x4 ordered dither: smooth ramps drawn as a few pixel bands with checkered seams.
+_BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+
+
+def _dither(x, y, t, steps):
+    v = max(0.0, min(1.0, t)) * steps
+    up = 1 if v - int(v) > (_BAYER[y % 4][x % 4] + 0.5) / 16 else 0
+    return min(steps, int(v) + up) / steps
+
+
+def node_scene(d):
+    """A node card's art backdrop (SkillPanel.NodeCard), 100x56 shown at 2x behind the sprite: node_scene.png is a
+    grey sky, two hill lines and a grass edge that USS/C# tint with the skill's colour; node_soil.png is the
+    untinted earth strip under it."""
+    import math
+    import random
+    rnd = random.Random(7)
+    w, h = 100, 56
+    scene = Image.new("RGBA", (w, h))
+    for y in range(h):
+        for x in range(w):  # sky: dark at the top, lighter at the horizon
+            g = int(255 * (0.2 + 0.4 * _dither(x, y, y / 38, 6)))
+            scene.putpixel((x, y), (g, g, g, 255))
+
+    def hill(base, amp, freq, ph, g):
+        for x in range(w):
+            top = int(base - amp * (0.6 * math.sin(x * freq + ph) + 0.4 * math.sin(x * freq * 2.3 + ph * 2)))
+            for y in range(top, h):
+                scene.putpixel((x, y), (g, g, g, 255))
+    hill(36, 5, 0.09, 1, 108)
+    hill(42, 3, 0.14, 3, 86)
+    for y in (46, 47):  # the grass edge the sprite stands on
+        for x in range(w):
+            scene.putpixel((x, y), (216, 216, 216, 255))
+    for x in range(0, w, 3):
+        if rnd.random() < 0.6:
+            scene.putpixel((x, 45), (255, 255, 255, 255))
+    scene.save(os.path.join(d, "node_scene.png"))
+    soil = Image.new("RGBA", (w, h))
+    for y in range(48, h):
+        for x in range(w):
+            soil.putpixel((x, y), hexc("#362a1e") if rnd.random() < 0.12 else hexc("#2c241a"))
+    soil.save(os.path.join(d, "node_soil.png"))
 
 
 def contact_sheet(sprites, px=96, cols=8):

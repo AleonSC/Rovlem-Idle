@@ -235,6 +235,15 @@ static partial class Tests
         if (Directory.Exists(art + "Backdrops"))
             foreach (var f in Directory.GetFiles(art + "Backdrops", "*.png"))
                 Check(content.Skill(Path.GetFileNameWithoutExtension(f)) != null, "backdrop for unknown skill " + Path.GetFileName(f));
+        // Fishing's underwater backdrops (ArtGen underwater.py, UnderwaterFish.cs): every spot has its water (its own scene or
+        // its Group's) with a blurred copy, and catches at least one raw fish to swim in it.
+        foreach (var n in content.Skill("fishing").Nodes)
+        {
+            string water = File.Exists(art + "Underwater/" + n.Id + ".png") ? n.Id : (n.Group ?? "").ToLowerInvariant();
+            if (!File.Exists(art + "Underwater/" + water + ".png")) missing.Add("Underwater/" + n.Id + " (or its Group)");
+            else if (!File.Exists(art + "UnderwaterBlur/" + water + ".png")) missing.Add("UnderwaterBlur/" + water);
+            Check(n.Outputs.Exists(d => d.ItemId != null && d.ItemId.StartsWith("raw_")), n.Id + " catches no raw fish to swim in its water");
+        }
         // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Button))
             if (!c.IsDefault)

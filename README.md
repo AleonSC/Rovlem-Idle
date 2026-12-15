@@ -568,6 +568,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     are small red diamonds.
   - `dim` on a `Banner.Card` (a `--gold-dark` edge: a screen's secondary cards) or a tag (gold text, dark edge);
     `banner-well`: a deep square box with a `--gold-dark` edge holding a sprite (food, a monster, a route stop).
+  - Node cards' art: a small pixel scene behind the sprite (`Art/Ui/node_scene`, sky and hills tinted with the
+    skill's colour in `SkillPanel.NodeCard`, over the untinted `node_soil` strip; drawn by artgen's `node_scene`).
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives
@@ -736,7 +738,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart): strips and `<skill id>.txt` (where they
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
-  in `FX`.
+  in `FX`. Fishing swaps its backdrop while you fish a spot: the water under it (`Art/Underwater/<node id>` or
+  `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
+  raw fish swimming about in it (`Scenes/UnderwaterFish`).
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;

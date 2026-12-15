@@ -67,6 +67,11 @@ namespace Lemrov.Unity.UI
         int backdropShown = -1;
         /// <summary>The scene's ambient animations (twinkling ore, a passing cart), or null when it has none.</summary>
         BackdropFx backdropFx;
+        /// <summary>Fishing: the water under the spot you fish, its catch swimming in it (null for other skills). The skill's
+        /// own scene and blur come back when you stop.</summary>
+        UnderwaterFish underwater;
+        UnityEngine.Texture2D backdropTex, blurTex;
+        NodeDef underwaterNode;
         /// <summary>The blurred scene behind each card and group header (".node-blur"), kept lined up with the backdrop
         /// every frame so the cards look like frosted glass over it (UI Toolkit can't blur what's behind an element).</summary>
         sealed class Blur { public VisualElement El, Host; public float L = float.NaN, T, W, H; }
@@ -306,7 +311,7 @@ namespace Lemrov.Unity.UI
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
             // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
-            var backdropTex = Art.Load("Backdrops", skill.Id);
+            backdropTex = Art.Load("Backdrops", skill.Id);
             if (backdropTex != null)
             {
                 backdrop = Ui.Div("node-backdrop");
@@ -314,7 +319,8 @@ namespace Lemrov.Unity.UI
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
                 backdropFx = BackdropFx.For(backdrop, skill.Id);
                 nodeArea.Add(backdrop);
-                var blurTex = Art.Load("BackdropBlur", skill.Id);
+                if (skill.Id == "fishing") underwater = new UnderwaterFish(backdrop);
+                blurTex = Art.Load("BackdropBlur", skill.Id);
                 if (blurTex != null)
                 {
                     blurTex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
@@ -509,6 +515,25 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>Fishing: swaps the backdrop and the cards' blur to the water of the spot being fished (the skill's own
+        /// scene when none is), then swims its fish.</summary>
+        void RefreshUnderwater()
+        {
+            var doing = game.CurrentAction as SkillAction;
+            var n = doing != null && doing.Skill == skill ? doing.Node : null;
+            if (n != null && UnderwaterFish.Scene(n) == null) n = null;
+            if (n != underwaterNode)
+            {
+                underwaterNode = n;
+                var scene = n != null ? UnderwaterFish.Scene(n) : backdropTex;
+                var blur = n != null ? UnderwaterFish.Blur(n) ?? blurTex : blurTex;
+                backdrop.style.backgroundImage = new StyleBackground(scene);
+                foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blur);
+                underwater.SetNode(n);
+            }
+            underwater.Tick(UnityEngine.Time.unscaledDeltaTime);
+        }
+
         /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
         void RefreshBackdrop()
         {
@@ -526,6 +551,10 @@ namespace Lemrov.Unity.UI
             if (backdropFx != null && backdropShown == 1)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
+            }
+            if (underwater != null && backdropShown == 1)
+            {
+                try { RefreshUnderwater(); } catch (Exception e) { UiRoot.Report(e); }
             }
             var st = game.State;
             var ss = st.Skill(skill.Id);
@@ -842,6 +871,14 @@ namespace Lemrov.Unity.UI
 
                 var art = Ui.Div("node-art");
                 art.style.borderBottomColor = color;
+                // A little scene behind the sprite: sky and hills in the skill's colour over an earth strip (USS).
+                var scene = Ui.Div("node-scene");
+                scene.style.unityBackgroundImageTintColor = color;
+                scene.pickingMode = PickingMode.Ignore;
+                art.Add(scene);
+                var soil = Ui.Div("node-soil");
+                soil.pickingMode = PickingMode.Ignore;
+                art.Add(soil);
                 quest = node.QuestId != null ? panel.game.Content.Quest(node.QuestId) : null;
                 sprite = Art.Sprite(Art.Node(node), Art.Px3, node.Name, "node-sprite");
                 if (quest == null) HoverCard.Attach(sprite, WikiKind.Node, node.Id); // quest nodes have no wiki page
