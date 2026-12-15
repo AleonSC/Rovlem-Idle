@@ -257,7 +257,7 @@ namespace Lemrov
             State.History.Tick(dt, State, Content, IsSimulating);
             XpRates.Tick(dt);
             sinceAchievementCheck += dt;
-            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); }
+            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); CheckTutorial(); }
         }
 
         /// <summary>Safety net: queue steps one tick may run through.</summary>

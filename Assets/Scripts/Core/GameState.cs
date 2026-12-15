@@ -124,6 +124,8 @@ namespace Lemrov
         public readonly Dictionary<string, DateTime> Achievements = new Dictionary<string, DateTime>();
         /// <summary>Today's daily tasks and the login streak (Dailies.cs).</summary>
         public readonly DailyState Daily = new DailyState();
+        /// <summary>The tutorial's progress and the tips already shown (Tutorial.cs). Finished unless Tutorial.Begin ran.</summary>
+        public readonly TutorialState Tutorial = new TutorialState();
         /// <summary>Samples for the stats graphs (History.cs).</summary>
         public readonly History History = new History();
 

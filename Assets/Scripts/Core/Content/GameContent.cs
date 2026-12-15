@@ -224,6 +224,9 @@ namespace Lemrov
         /// <summary>The area a monster lives in (null if none).</summary>
         public AreaDef AreaOf(string monsterId) { AreaDef v; return monsterId != null && areaByMonster.TryGetValue(monsterId, out v) ? v : null; }
 
+        /// <summary>The tutorial a new profile starts with (Tutorial.cs), or null for none.</summary>
+        public TutorialDef Tutorial;
+
         /// <summary>Story quests, in the order the journal lists them (Quests.cs).</summary>
         public readonly List<QuestDef> QuestList = new List<QuestDef>();
         readonly Dictionary<string, QuestDef> quests = new Dictionary<string, QuestDef>();
@@ -305,6 +308,7 @@ namespace Lemrov
             ValidateCartography(need);
             ValidateMonsters(need, unique);
             ValidateQuests(need, unique);
+            Lemrov.Tutorial.Validate(this, need, unique);
             ValidateAreas(need, unique);
             ValidateProgression(need, unique);
             ValidateCombatGear(need, unique);

@@ -89,6 +89,7 @@ namespace Lemrov.Unity.UI
         // Route map: one stop per area, town outward. The monster list shows the selected area only.
         readonly List<AreaStop> stops = new List<AreaStop>();
         readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
+        readonly List<KeyValuePair<MonsterDef, VisualElement>> questTags = new List<KeyValuePair<MonsterDef, VisualElement>>();
         Label areaTitle, areaFlavour, areaLock;
         AreaDef selectedArea;
         string followedMonster;
@@ -383,6 +384,10 @@ namespace Lemrov.Unity.UI
             var glow = Ui.Div("monster-glow");
             glow.pickingMode = PickingMode.Ignore;
             card.Insert(0, glow);
+            // "◆ QUEST ◆" on the top edge while the tutorial wants this monster (Refresh).
+            var questTag = Banner.GemTag("QUEST", "tutorial-tag", "hidden");
+            card.Add(questTag);
+            questTags.Add(new KeyValuePair<MonsterDef, VisualElement>(m, questTag));
             monsterCards.Add(new KeyValuePair<MonsterDef, VisualElement>(m, card));
             // Versus layout: a header (sprite well, name with threat and LV tags, dim stats, "+ Queue", fold), your
             // odds over its odds, the kill timer (time / xp per kill, fills as the kill progresses), then Loot and Fight.
@@ -699,6 +704,12 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var c = game.Content;
             reaper.Refresh();
+            foreach (var kv in questTags)
+            {
+                bool wanted = Tutorial.Wants(c, st, null, kv.Key.Id);
+                Ui.Show(kv.Value, wanted);
+                kv.Value.parent.EnableInClassList("tutorial-target", wanted);
+            }
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
             foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);

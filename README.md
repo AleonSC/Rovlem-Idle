@@ -23,6 +23,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable know-how, extra worker) and `SkillBoosts` (a skill's shop speed). |
 | `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
+| `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet and upgrade, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
@@ -523,6 +524,20 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   at 11 days; missing a day resets it (best streak kept). The icon shows a badge with how many are ready.
   Days only move forward: setting the clock back keeps today's tasks and streak, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
+- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
+  `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
+  7 steps (chop logs, mine copper and tin, smelt bronze, catch and cook shrimp, beat straw dummies, sell something, a
+  farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
+  finishes offline too; goal steps finish by themselves (checked with achievements, once a second), Talk steps on the
+  dialog's button. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
+  wants wears ◆ QUEST ◆. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
+  only what it opened shows (sidebar, portrait tabs and tiles, Food/Gear/Potions/Daily buttons); after it, all, except
+  Pets (a pet found), Achievements (one unlocked) and Quests (one you can start). Saved under `"tutorial"`; a save
+  without it is from before the tutorial and loads finished. Dev panel (F1): Restart tutorial, Tutorial: next step.
+- **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time proficiency (a node at 5), a pet, a wish orb, a
+  knockout or a startable quest turns up, with a "Read more" wiki link. Each shows once (saved with the tutorial);
+  none during the tutorial but the knockout; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
@@ -602,7 +617,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
-    `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆".
+    `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
+    gems ("◆ QUEST ◆" on a card the tutorial wants, "◆ NEW TO YOU ◆" on tips).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
     greys the tails while it can't be done.
@@ -620,7 +636,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
   (`SkillDef.Color`, via `Theme.Skill`). A core test rejects hard-coded colours in the USS.
 - Layout: PC landscape uses a sidebar and a content panel. The top bar's action box fills the space between Food/Gear/
-  Appearance (left) and Daily/Settings (right), with the wiki search at the end (as wide as the bank's item
+  Potions (left) and Daily/Appearance/Settings (right), with the wiki search at the end (as wide as the bank's item
   panel). The sidebar opens with the profile (name, total level; click for Save and Profiles) and a chevron that
   collapses it to a thin rail (saved). On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu

@@ -74,6 +74,7 @@ namespace Lemrov
         public const string CoinsFromAchievements = "coins.fromAchievements";
         public const string CoinsFromDailies = "coins.fromDailies";
         public const string CoinsFromQuests = "coins.fromQuests";
+        public const string CoinsFromTutorial = "coins.fromTutorial";
         public static string Bought(string upgradeId) { return Key("shop.bought.", upgradeId); }
         public static string DevSpawned(string itemId) { return Key("dev.spawned.", itemId); }
         public static string CosmeticBought(string cosmeticId) { return Key("cosmetic.bought.", cosmeticId); }

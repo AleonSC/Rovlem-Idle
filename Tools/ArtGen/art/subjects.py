@@ -371,6 +371,8 @@ SUBJECTS = {
     "hen_thief": ("Quests", quest_hen_thief()),
     "npc_odda": ("Quests", portrait("#e8b890", "#b8b0a0", "#7a6a3a", scarf="#5a7a9a")),
     "npc_grubb": ("Quests", portrait("#7aae48", "#3f5a2a", "#6a4a2a", glow="#f2d23c")),
+    # The tutorial's Foreman Hale: weathered, grey-bearded, a leather cap and a work coat.
+    "npc_hale": ("Quests", portrait("#d8a47c", "#8a8278", "#7a5a34", cap="#5a4028", beard=True)),
     "quest_follow_feathers": ("Nodes", follow_feathers()),
     "quest_stake_out": ("Nodes", hen_coop()),
     "grubb": ("Monsters", grubb()),

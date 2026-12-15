@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+
+namespace Lemrov
+{
+    /// <summary>One thing a tutorial step asks for: a statistic to raise by <see cref="Count"/> from when the step began
+    /// ("chop 10 Normal Logs" = ItemGained(log_normal) + 10).</summary>
+    public sealed class TutorialGoal
+    {
+        /// <summary>The statistic that counts it (a <see cref="Stat"/> key).</summary>
+        public string StatKey;
+        public long Count;
+        /// <summary>"Chop Normal Logs": the line in the dialog and the tracker.</summary>
+        public string Label;
+        /// <summary>The item shown beside it (null: the skill or monster).</summary>
+        public string ItemId;
+        /// <summary>Where it's done: a skill's node, or a monster. Its card gets the ◆ QUEST ◆ tag while the goal is open.</summary>
+        public string SkillId;
+        public string NodeId;
+        public string MonsterId;
+    }
+
+    /// <summary>One step of the tutorial: Foreman Hale's lines, then what to do. A step without goals is a Talk step
+    /// (done by pressing its button).</summary>
+    public sealed class TutorialStep
+    {
+        public string Id;
+        /// <summary>The tracker's line: "Chop 10 Normal Logs".</summary>
+        public string Objective;
+        /// <summary>Said when the step begins (the dialog that opens by itself).</summary>
+        public readonly List<DialogueLine> Lines = new List<DialogueLine>();
+        public readonly List<TutorialGoal> Goals = new List<TutorialGoal>();
+        /// <summary>The dialog's main button ("Let's go"); a Talk step finishes on it.</summary>
+        public string Button;
+        /// <summary>What the button opens (a sidebar key: a skill id, <see cref="Tutorial.Combat"/>, <see cref="Tutorial.Shop"/>), or null.</summary>
+        public string Opens;
+        /// <summary>Sidebar entries that appear once this step is done (<see cref="Tutorial.Reached"/>).</summary>
+        public readonly List<string> Reveals = new List<string>();
+        /// <summary>Paid when the step is done.</summary>
+        public long Coins;
+
+        public bool IsTalk { get { return Goals.Count == 0; } }
+    }
+
+    /// <summary>The tutorial ("First Day"): a short chain of steps a new profile is walked through. Skippable.</summary>
+    public sealed class TutorialDef
+    {
+        public string Name;
+        /// <summary>Who speaks (an NPC id).</summary>
+        public string NpcId;
+        /// <summary>Sidebar entries a new profile starts with.</summary>
+        public readonly List<string> Start = new List<string>();
+        public readonly List<TutorialStep> Steps = new List<TutorialStep>();
+    }
+
+    /// <summary>Saved tutorial progress, and the one-time tips already shown. A default one is "no tutorial" (finished):
+    /// old saves and test games load like that; <see cref="Tutorial.Begin"/> starts it for a new profile.</summary>
+    public sealed class TutorialState
+    {
+        /// <summary>Index of the step you're on (Steps.Count once done).</summary>
+        public int Step;
+        public bool Done = true;
+        /// <summary>Done by pressing Skip (no rewards).</summary>
+        public bool Skipped;
+        /// <summary>The last step whose dialog the player has seen.</summary>
+        public int Seen = int.MaxValue;
+        /// <summary>Each goal's statistic when the step began.</summary>
+        public readonly List<double> Baselines = new List<double>();
+        /// <summary>Sidebar entries opened so far (only read while the tutorial runs).</summary>
+        public readonly HashSet<string> Revealed = new HashSet<string>();
+        /// <summary>One-time tips already shown (<see cref="Tips"/>).</summary>
+        public readonly HashSet<string> TipsSeen = new HashSet<string>();
+    }
+
+    /// <summary>Tutorial rules that only read state (the actions are in Game.Tutorial.cs).</summary>
+    public static class Tutorial
+    {
+        // Sidebar keys that aren't skills (the Unity layer's "#bank" etc. without the '#').
+        public const string Bank = "bank";
+        public const string Shop = "shop";
+        public const string Queue = "queue";
+        public const string Combat = "combat";
+        public const string Pets = "pets";
+        public const string Completion = "completion";
+        public const string Achievements = "achievements";
+        public const string Statistics = "statistics";
+        public const string Wiki = "wiki";
+        /// <summary>Top-bar buttons: Food and Gear come with Combat; Daily tasks and the potion belt once it's over.</summary>
+        public const string Food = "food";
+        public const string Gear = "gear";
+        public const string Daily = "daily";
+        public const string Potions = "potions";
+
+        public static bool Active(GameState s) { return !s.Tutorial.Done; }
+
+        /// <summary>Start the tutorial (a new profile).</summary>
+        public static void Begin(GameContent c, GameState s)
+        {
+            var t = s.Tutorial;
+            t.Step = 0;
+            t.Done = c.Tutorial == null || c.Tutorial.Steps.Count == 0;
+            t.Skipped = false;
+            t.Seen = -1;
+            t.Revealed.Clear();
+            if (c.Tutorial != null) foreach (var k in c.Tutorial.Start) t.Revealed.Add(k);
+            SetBaselines(c, s);
+        }
+
+        /// <summary>Each goal of the current step counts from now.</summary>
+        internal static void SetBaselines(GameContent c, GameState s)
+        {
+            var t = s.Tutorial;
+            t.Baselines.Clear();
+            var step = Current(c, s);
+            if (step == null) return;
+            foreach (var g in step.Goals) t.Baselines.Add(s.Stats.Get(g.StatKey));
+        }
+
+        /// <summary>The step you're on, or null when there's no tutorial running.</summary>
+        public static TutorialStep Current(GameContent c, GameState s)
+        {
+            var def = c.Tutorial;
+            var t = s.Tutorial;
+            return t.Done || def == null || t.Step < 0 || t.Step >= def.Steps.Count ? null : def.Steps[t.Step];
+        }
+
+        /// <summary>Progress on goal <paramref name="i"/> of the current step, capped at its count.</summary>
+        public static long GoalDone(GameContent c, GameState s, int i)
+        {
+            var step = Current(c, s);
+            if (step == null || i < 0 || i >= step.Goals.Count) return 0;
+            var g = step.Goals[i];
+            double base0 = i < s.Tutorial.Baselines.Count ? s.Tutorial.Baselines[i] : 0;
+            return (long)Math.Max(0, Math.Min(g.Count, s.Stats.Get(g.StatKey) - base0));
+        }
+
+        /// <summary>Every goal of the current step is met (false for Talk steps: they wait for the button).</summary>
+        public static bool StepMet(GameContent c, GameState s)
+        {
+            var step = Current(c, s);
+            if (step == null || step.IsTalk) return false;
+            for (int i = 0; i < step.Goals.Count; i++) if (GoalDone(c, s, i) < step.Goals[i].Count) return false;
+            return true;
+        }
+
+        /// <summary>The dialog to show by itself: a step (or the farewell) the player hasn't seen yet.</summary>
+        public static bool DialogDue(GameContent c, GameState s)
+        {
+            var t = s.Tutorial;
+            return c.Tutorial != null && !t.Done && t.Seen < t.Step;
+        }
+
+        /// <summary>The open goal (if any) worked at this node or monster: its card gets the ◆ QUEST ◆ tag.</summary>
+        public static bool Wants(GameContent c, GameState s, string nodeId, string monsterId)
+        {
+            var step = Current(c, s);
+            if (step == null) return false;
+            for (int i = 0; i < step.Goals.Count; i++)
+            {
+                var g = step.Goals[i];
+                if (GoalDone(c, s, i) >= g.Count) continue;
+                if (nodeId != null && g.NodeId == nodeId) return true;
+                if (monsterId != null && g.MonsterId == monsterId) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Whether a sidebar entry (a skill id or one of the keys above) shows. While the tutorial runs, only what it
+        /// has opened. After it (or with no tutorial): everything, except a few that wait for their first use: Pets
+        /// (a pet found), Achievements (one unlocked) and Questing (a quest you can start).
+        /// </summary>
+        public static bool Reached(GameContent c, GameState s, string key)
+        {
+            if (Active(s)) return s.Tutorial.Revealed.Contains(key);
+            if (key == Pets) return s.Pets.Count > 0;
+            if (key == Achievements) return s.Achievements.Count > 0;
+            if (key == SkillIds.Questing) return Quests.DoneCount(c, s) > 0 || Quests.Open(c, s) > 0;
+            return true;
+        }
+    
+        /// <summary>Content rules for the tutorial (GameContent.Validate).</summary>
+        public static void Validate(GameContent c, Action<bool, string> need, Action<string, string> unique)
+        {
+            var def = c.Tutorial;
+            if (def == null) return;
+            need(!string.IsNullOrEmpty(def.Name), "tutorial: needs a name");
+            need(c.Npc(def.NpcId) != null, "tutorial: speaker " + def.NpcId + " is not an NPC");
+            need(def.Steps.Count > 0 && def.Steps[def.Steps.Count - 1].IsTalk, "tutorial: needs steps, the last a Talk step (the farewell)");
+            Action<string, string> key = (where, k) =>
+                need(c.Skill(k) != null || Array.IndexOf(Keys, k) >= 0, where + ": unknown sidebar key " + k);
+            foreach (var k in def.Start) key("tutorial start", k);
+            foreach (var st in def.Steps)
+            {
+                unique("tutorial step", st.Id);
+                need(!string.IsNullOrEmpty(st.Objective) && !string.IsNullOrEmpty(st.Button) && st.Lines.Count > 0, st.Id + ": tutorial step needs an objective, a button and lines");
+                foreach (var l in st.Lines) need(l.Speaker == DialogueLine.Player || c.Npc(l.Speaker) != null, st.Id + ": unknown speaker " + l.Speaker);
+                foreach (var k in st.Reveals) key(st.Id, k);
+                if (st.Opens != null) key(st.Id + " opens", st.Opens);
+                foreach (var g in st.Goals)
+                {
+                    need(!string.IsNullOrEmpty(g.StatKey) && g.Count > 0 && !string.IsNullOrEmpty(g.Label), st.Id + ": a goal needs a statistic, a count and a label");
+                    need(g.ItemId == null || c.Item(g.ItemId) != null, st.Id + ": unknown item " + g.ItemId);
+                    need(g.NodeId == null || c.Node(g.SkillId, g.NodeId) != null, st.Id + ": unknown node " + g.SkillId + "/" + g.NodeId);
+                    need(g.MonsterId == null || c.Monster(g.MonsterId) != null, st.Id + ": unknown monster " + g.MonsterId);
+                    need(g.ItemId != null || g.MonsterId != null || g.SkillId != null, st.Id + ": a goal needs an item, monster or skill to show");
+                }
+            }
+        }
+
+        /// <summary>The sidebar keys that aren't skills.</summary>
+        public static readonly string[] Keys = { Bank, Shop, Queue, Combat, Pets, Completion, Achievements, Statistics, Wiki, Food, Gear, Daily, Potions };
+    }
+}

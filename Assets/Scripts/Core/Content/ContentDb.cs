@@ -34,6 +34,7 @@ namespace Lemrov
 
             // ---- Quests (after areas and skills: bosses live in an area, quest nodes in a skill) ----
             QuestContent(c);
+            TutorialContent(c); // after the skills, monsters and NPCs it points at
             GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
             RecipePace(c); // after the yields: a recipe's time follows how fast its inputs are gathered
 
