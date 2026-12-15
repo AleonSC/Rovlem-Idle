@@ -13,7 +13,7 @@ namespace Lemrov
     /// which one to plant in an empty plot (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from
     /// the bank and needs the crop's Farming level (and rank). Seeds are loot (monsters, pickpockets, bird nests, chores).
     /// A planted plot grows on its own, whatever you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>:
-    /// proficiency, tools and know-how make it faster; hired workers don't), then waits ripe until harvested
+    /// proficiency, tools and encyclopedia make it faster; hired workers don't), then waits ripe until harvested
     /// (<see cref="Harvest"/>, instant: the crop, XP and proficiency of one action) and is left empty; the plot remembers its
     /// crop for <see cref="PlantAll"/>. A fruit tree (<see cref="NodeDef.Perennial"/>) grows again after each harvest
     /// with no new sapling, until uprooted (<see cref="Uproot"/>).

@@ -115,7 +115,7 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable know-how, and
+        /// Tool tiers (bronze/iron/steel/duskite/starsteel, +10% speed each, all stacking), repeatable encyclopedia, and
         /// extra workers for one skill; processing skills also get Thrift (keep inputs) and Surplus (extra output).
         /// Worker tiers are a list: add a worker by adding a row here (and a look in anim.py).
         /// </summary>
@@ -144,7 +144,7 @@ namespace Lemrov
 
             var kh = c.AddUpgrade(new UpgradeDef
             {
-                Id = skillId + "_knowhow", Name = skill.Name + " Know-how", SkillId = skillId, Kind = UpgradeKind.Efficiency,
+                Id = skillId + "_knowhow", Name = skill.Name + " Encyclopedia", SkillId = skillId, Kind = UpgradeKind.Efficiency,
                 BaseCost = 500, CostGrowth = 1.35, MaxLevel = 20, Value = 0.05,
             });
             kh.Description = "+" + Format.Percent(kh.Value) + " " + skill.Name + " speed per level";
@@ -195,7 +195,7 @@ namespace Lemrov
         }
 
         /// <summary>Combat's shop line: Melee, Ranged and Magic Training, repeatable attack speed for that style (priced
-        /// like know-how). The same for every style, so none is ahead.</summary>
+        /// like encyclopedia). The same for every style, so none is ahead.</summary>
         static void Training(GameContent c)
         {
             foreach (var style in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic })

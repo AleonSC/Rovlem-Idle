@@ -465,7 +465,7 @@ namespace Lemrov
                 need(foremen == (Game.ForemanSkill(s) ? 1 : 0), s.Id + (Game.ForemanSkill(s)
                     ? ": gathering skill needs one Foreman upgrade (ContentDb.Upgrades)"
                     : ": only gathering skills with a node a foreman can work (no inputs, no theft) sell a Foreman"));
-                need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, know-how and workers (ContentDb.Upgrades)");
+                need(hasTool && hasKnowhow && hasWorker, s.Id + ": skill needs shop upgrades: tools, encyclopedia and workers (ContentDb.Upgrades)");
                 bool processing = s.Kind == SkillKind.Processing;
                 need(hasThrift == processing && hasSurplus == processing, s.Id + (processing
                     ? ": processing skill needs Thrift and Surplus upgrades (ContentDb.Upgrades)"

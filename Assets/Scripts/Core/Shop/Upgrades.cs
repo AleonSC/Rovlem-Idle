@@ -7,7 +7,7 @@ namespace Lemrov
     {
         /// <summary>Tool tier: +Value speed. Every owned tier stacks (bronze to starsteel: +50%).</summary>
         Tool,
-        /// <summary>Repeatable "know-how": +Value speed per level, cost grows each level.</summary>
+        /// <summary>Repeatable "encyclopedia": +Value speed per level, cost grows each level.</summary>
         Efficiency,
         /// <summary>Extra worker: each adds Value workers; progress speed scales with the worker count.</summary>
         Worker,
@@ -43,7 +43,7 @@ namespace Lemrov
         public double Value { get; set; }
         /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel" (art and scene visuals use it).</summary>
         public string Material { get; set; }
-        /// <summary>True for upgrades bought many times (know-how, thrift, surplus).</summary>
+        /// <summary>True for upgrades bought many times (encyclopedia, thrift, surplus).</summary>
         public bool Repeatable { get { return MaxLevel > 1; } }
         /// <summary>Items used up when buying, besides coins (tools: bars of their metal).</summary>
         public readonly List<ItemStack> Materials = new List<ItemStack>();
@@ -62,7 +62,7 @@ namespace Lemrov
             {
                 case UpgradeKind.Tool: return "Tool";
                 case UpgradeKind.Worker: return "Worker";
-                case UpgradeKind.Efficiency: return "Know-how";
+                case UpgradeKind.Efficiency: return "Encyclopedia";
                 case UpgradeKind.Thrift: return "Thrift";
                 case UpgradeKind.Foreman: return "Foreman";
                 default: return "Surplus";
