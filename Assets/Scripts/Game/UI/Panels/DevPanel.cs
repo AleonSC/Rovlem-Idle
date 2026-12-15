@@ -104,6 +104,8 @@ namespace Lemrov.Unity.UI
             quick.Add(Ui.Btn("+100 of everything", GiveEverything, "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Open all areas", () => game.DevOpenAllAreas(), "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Master every skill", () => game.DevMasterAll(), "btn-secondary", "btn-small"));
+            quick.Add(Ui.Btn("Restart tutorial", () => game.DevRestartTutorial(), "btn-secondary", "btn-small"));
+            quick.Add(Ui.Btn("Tutorial: next step", () => game.DevTutorialStep(), "btn-secondary", "btn-small"));
             quick.Add(Ui.Btn("Instant death", () => { game.DevDie(); SetVisible(false); }, "btn-danger", "btn-small"));
             quick.Add(Ui.Btn("Instant Stature death", () =>
             {

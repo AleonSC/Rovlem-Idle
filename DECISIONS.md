@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Tutorial is a starter quest; unreached systems are hidden
+- Decision: build the approved tutorial mockup (`mockups/tutorial`): "First Day", 7 steps given by Foreman Hale (logs, ores, bars, shrimp, dummies, a sale, a farewell about offline progress), a tracker card in the sidebar, a ◆ QUEST ◆ tag on the card it wants, and one-time tips with a wiki link. It must be skippable. Sidebar entries the player hasn't reached are hidden, not shown locked.
+- Why: not given (approved the mockup; "hide unreached systems"; "make it skippable as well").
+- Rejected: showing unreached systems as locked entries; giving the tutorial to an existing quest NPC (not chosen; a new camp foreman was used).
+
 ## 2026-12-15: Shop group headers fold, closed by default
 - Decision: the shop's group headers (Skill upgrades, Crew, Gear, Supplies) fold with a click and start collapsed; the open state is remembered per group.
 - Why: not given.

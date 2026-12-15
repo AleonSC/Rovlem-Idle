@@ -28,6 +28,8 @@ namespace Lemrov.Unity.UI
         /// <summary>The backup whose Restore was pressed once (a second press restores).</summary>
         string confirmRestore;
         readonly VisualElement errorList;
+        readonly VisualElement skipTutorial;
+        float skipAsked = -100f;
         int errorVersion = -1;
         const int ErrorRowsShown = 5;
         /// <summary>The row whose explanation is open (one at a time).</summary>
@@ -60,8 +62,11 @@ namespace Lemrov.Unity.UI
             if (Device.IsPhone)
                 Switch(general, "Portrait mode", "Let the game turn upright when you rotate your phone. Off: it stays in landscape.", () => Settings.AllowPortrait, v => Settings.AllowPortrait = v);
             Switch(general, "Confirm \"Sell all\"", "Click \"Sell all unlocked\" twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
+            // Only while this profile's tutorial runs (Refresh). Skipping opens every page in the sidebar.
+            skipTutorial = Link(general, "Skip tutorial", "First Day", SkipTutorial);
 
             var popups = Section(scroll, "Pop-ups");
+            Switch(popups, "Tips", "A short tip the first time something new turns up (proficiency, pets, quests...). Each shows once.", () => Settings.Tips, v => Settings.Tips = v);
             Switch(popups, "Level-up toasts", "A toast for each new skill level.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
             Switch(popups, "Queue toasts", "A toast when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
             var items = Switch(popups, "Item pop-ups", "Small +N pop-ups for items you gain. In landscape they sit in the Gains tray under the sidebar: unlock it to move it.",
@@ -144,8 +149,24 @@ namespace Lemrov.Unity.UI
 
         public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; confirmRestore = null; BuildRestoreList(); Refresh(); }
 
+        /// <summary>Skip the rest of the tutorial: a second click within a few seconds confirms.</summary>
+        void SkipTutorial()
+        {
+            var g = runner.Game;
+            if (g == null || !Tutorial.Active(g.State)) return;
+            if (Time.unscaledTime - skipAsked > 4f)
+            {
+                skipAsked = Time.unscaledTime;
+                toasts.Show("Click Skip tutorial again to skip it. Everything opens; its rewards are lost.", "toast-info");
+                return;
+            }
+            g.SkipTutorial();
+            toasts.Show("Tutorial skipped: everything is open in the sidebar", "toast-info");
+        }
+
         public override void Refresh()
         {
+            Ui.Show(skipTutorial, runner.Game != null && Tutorial.Active(runner.Game.State));
             if (ErrorLog.Version == errorVersion) return;
             errorVersion = ErrorLog.Version;
             var list = ErrorLog.Snapshot();

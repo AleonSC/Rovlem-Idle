@@ -303,6 +303,7 @@ namespace Lemrov.Save
             var taken = new Dictionary<string, object>();
             foreach (var kv in s.ExchangeTaken) if (kv.Value > 0) taken[kv.Key] = kv.Value;
             d["exchangeTaken"] = taken;
+            WriteTutorial(s, d);
         }
 
         /// <summary>Throws FormatException on unreadable or newer-than-supported saves.</summary>
@@ -690,6 +691,7 @@ namespace Lemrov.Save
         /// <summary>The Reaper, overtime, the farm, the exchange, ranks, foremen and quests.</summary>
         static void ReadSystems(Dictionary<string, object> d, GameState s)
         {
+            ReadTutorial(d, s);
             var rp = Json.GetObject(d, "reaper");
             if (rp != null)
             {

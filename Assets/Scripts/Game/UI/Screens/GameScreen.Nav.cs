@@ -115,9 +115,10 @@ namespace Lemrov.Unity.UI
         string DefaultSelection()
         {
             var a = game.State.CurrentAction;
-            if (a != null && a.Kind == ActionSave.KindCombat) return CombatKey;
-            if (a != null && a.Kind == ActionSave.KindSkill) return a.SkillId;
-            return game.Content.SkillList.Count > 0 ? game.Content.SkillList[0].Id : BankKey;
+            if (a != null && a.Kind == ActionSave.KindCombat && Reached(CombatKey)) return CombatKey;
+            if (a != null && a.Kind == ActionSave.KindSkill && Reached(a.SkillId)) return a.SkillId;
+            foreach (var sk in game.Content.SkillList) if (Reached(sk.Id)) return sk.Id; // the first the tutorial has opened
+            return BankKey;
         }
 
         void BuildSidebar()
@@ -149,6 +150,9 @@ namespace Lemrov.Unity.UI
             AddNav(coll, AchievementsKey, null, "Achievements");
             AddNav(coll, StatsKey, null, "Statistics");
             AddNav(coll, WikiKey, null, "Wiki");
+            // While the tutorial runs: what's hidden comes later (RefreshReach).
+            moreSoon = Ui.Text("More opens as you play", "nav-more-soon");
+            list.Add(moreSoon);
             // Appearance and Settings live in the profile menu atop the sidebar (BuildProfileBox).
 
             // Portrait sheets: the same entries as tiles (Combat, Bank and Shop are tabs of their own).
@@ -171,9 +175,10 @@ namespace Lemrov.Unity.UI
             // Appearance, Settings, Achievements, Pets and Completion are in the ☰ menu; Statistics and the wiki are
             // top-bar buttons.
             AddTile(moreGrid, moreSheet, QueueKey, null, "Queue");
-            WindowTile(moreGrid, "food", "Food", () => foodWindow);
-            WindowTile(moreGrid, "herblore", "Potions", () => potionWindow);
-            WindowTile(moreGrid, "gear", "Gear", () => gearWindow);
+            reachTiles.Clear();
+            reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Food, WindowTile(moreGrid, "food", "Food", () => foodWindow)));
+            reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Potions, WindowTile(moreGrid, "herblore", "Potions", () => potionWindow)));
+            reachTiles.Add(new KeyValuePair<string, VisualElement>(Tutorial.Gear, WindowTile(moreGrid, "gear", "Gear", () => gearWindow)));
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
@@ -189,9 +194,9 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>A More tile that opens a window (Food, Gear) instead of a panel.</summary>
-        void WindowTile(VisualElement grid, string iconId, string label, System.Func<Window> window)
+        VisualElement WindowTile(VisualElement grid, string iconId, string label, System.Func<Window> window)
         {
-            ActionTile(grid, iconId, label, () => OpenOnly(window()));
+            return ActionTile(grid, iconId, label, () => OpenOnly(window()));
         }
 
         /// <summary>A More tile that runs an action instead of opening a panel.</summary>

@@ -304,6 +304,18 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`relic()`, `RELICS`). A relic needs a description.
 - [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips).
 
+## Tutorial
+- [ ] `ContentDb.TutorialContent`: steps via `TStep(...)` (id, objective, button, the sidebar key it opens, coins,
+      Hale's lines); goals via `Goal(...)` (a `Stat` key, a count, a label, and the item, node or monster it shows:
+      `Validate()` checks they exist). The last step is a Talk step (no goals).
+- [ ] `Reveals` / `Start` use skill ids or `Tutorial.Keys` (`Validate()` checks). A new sidebar entry or top-bar button
+      that should wait for the player needs a key in `Tutorial.Keys`, a rule in `Tutorial.Reached` and a line in
+      `GameScreen.Tutorial.cs`; a new skill shows after the tutorial on its own.
+- [ ] **Shipped steps: never reorder or remove** (saves store the step index); add new ones before the farewell only
+      with a save migration.
+- [ ] A new tip: a `TipDef` in `Tips.All`, its trigger in `Tips.Triggered` and its icon in `TipPopup.Icon`. The
+      `TutorialTips` test checks each has a title and text.
+
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
 - [ ] Sprite: `Pets/<id>`.
