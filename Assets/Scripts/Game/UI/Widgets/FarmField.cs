@@ -25,7 +25,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] stacks = new VisualElement[GameRules.FarmTiers]; // portrait: plots full width, one per row
         bool portrait;
         readonly Button harvestAll, plantAll;
-        readonly Label summary;
+        readonly VisualElement harvestRibbon;
+        readonly Label countNums, ripeTag;
+        readonly VisualElement countFill;
         long summaryStamp;
         int shown = -1; // the tab picked (GameRules.FarmPlotTier); -1 until the first refresh picks your best open tier
 
@@ -34,17 +36,38 @@ namespace Lemrov.Unity.UI
             this.game = game;
             this.skill = skill;
             this.toasts = toasts;
-            // Folds like a node group (saved): the head stays, the tabs and plots hide.
+            // Folds like a node group (saved): the head stays, the tabs and plots hide. The head is the node groups' dim
+            // banner strip: chevron, framed crop, ◆ YOUR FIELD ◆, "▬ 3 / 15 PLOTS OPEN", a "1 RIPE" tag, a fading rule,
+            // then Plant all and the Harvest all ribbon (the field's main action).
             Root = Ui.Div("node-group", "farm-field");
-            var head = Ui.Div("row", "node-group-head", "farm-field-bar");
-            head.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
-            head.Add(Ui.Text("Your field", "node-group-title"));
-            summary = Ui.Text("", "node-group-info", "farm-field-summary");
-            head.Add(summary);
-            harvestAll = Ui.Btn("Harvest all", () => game.HarvestAll(), "btn-small");
-            plantAll = Ui.Btn("Plant all", () => game.PlantAll(), "btn-small");
+            var head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
+            var firstCrop = FirstCrop(skill);
+            if (firstCrop != null && firstCrop.Outputs.Count > 0)
+            {
+                string id = firstCrop.Outputs[0].ItemId;
+                head.Add(Banner.Frame(ItemIcon.Plain(game.Content.Item(id), id, "icon-small"), "node-group-frame"));
+            }
+            head.Add(Banner.Gem("node-group-gem"));
+            head.Add(Ui.Text("YOUR FIELD", "node-group-title"));
+            head.Add(Banner.Gem("node-group-gem"));
+            var count = Ui.Div("row", "node-group-count");
+            var bar = Ui.Div("node-group-count-bar");
+            countFill = Ui.Div("node-group-count-fill");
+            bar.Add(countFill);
+            count.Add(bar);
+            countNums = Ui.Text("", "node-group-count-nums");
+            count.Add(countNums);
+            count.Add(Ui.Text("PLOTS OPEN", "node-group-count-word"));
+            head.Add(count);
+            ripeTag = Banner.Tag("", "small", "farm-ripe-tag");
+            head.Add(ripeTag);
+            head.Add(Ui.Div("node-group-rule"));
+            plantAll = Ui.Btn("PLANT ALL", () => game.PlantAll(), "btn-small", "farm-plant-all");
             HoverCard.Hint(plantAll, "Replant each empty plot with the crop it last grew (one seed each)");
-            foreach (var b in new[] { harvestAll, plantAll })
+            harvestAll = Ui.Btn("HARVEST ALL", () => game.HarvestAll(), "btn-primary");
+            harvestRibbon = Banner.Ribbon(harvestAll, "small", "farm-harvest-ribbon");
+            foreach (var b in new VisualElement[] { plantAll, harvestRibbon })
             {
                 b.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // not the fold
                 head.Add(b);
@@ -106,7 +129,18 @@ namespace Lemrov.Unity.UI
         {
             shown = tier;
             for (int t = 0; t < rows.Length; t++) Ui.Show(rows[t], t == tier);
-            foreach (var t in tabs) t.Root.EnableInClassList("selected", t.Tier == tier);
+            foreach (var t in tabs)
+            {
+                t.Root.EnableInClassList("selected", t.Tier == tier);
+                t.Root.EnableInClassList("picked", t.Tier == tier); // the ◆ on its top edge
+            }
+        }
+
+        /// <summary>The skill's first crop (its field icon); null without plots.</summary>
+        static NodeDef FirstCrop(SkillDef skill)
+        {
+            foreach (var n in skill.Nodes) if (n.Plot) return n;
+            return null;
         }
 
         /// <summary>A tab over the plots: the tier's name and how it's doing (ripe, open, or the rank it needs).</summary>
@@ -122,9 +156,12 @@ namespace Lemrov.Unity.UI
             {
                 this.field = field;
                 Tier = tier;
+                // A square tab: the tier's name and a small tag ("1 RIPE", "3 / 5 OPEN", "FARMER RANK"); the picked one
+                // wears a gold edge and the ◆ on its top edge (Banner.Diamond shows on "picked").
                 Root = Ui.Btn("", () => field.Select(tier), "tab", "farm-tab");
+                Root.Add(Banner.Diamond());
                 Root.Add(Ui.Text(TierNames[tier], "farm-tab-title"));
-                info = Ui.Text("", "farm-tab-info");
+                info = Banner.Tag("", "small", "farm-tab-info");
                 Root.Add(info);
             }
 
@@ -141,8 +178,9 @@ namespace Lemrov.Unity.UI
                 if (!new Stamp().Add(rankLock).Add(ripe).Add(open).Changed(ref stamp)) return;
                 Root.EnableInClassList("locked", rankLock);
                 Root.EnableInClassList("ripe", ripe > 0);
-                Ui.SetText(info, rankLock ? field.skill.Ranks[Tier].Name + " rank"
-                    : ripe > 0 ? ripe + " ripe" : open + " / " + GameRules.FarmPlotsPerTier + " open");
+                info.EnableInClassList("off", ripe == 0);
+                Ui.SetText(info, (rankLock ? field.skill.Ranks[Tier].Name + " rank"
+                    : ripe > 0 ? ripe + " ripe" : open + " / " + GameRules.FarmPlotsPerTier + " open").ToUpperInvariant());
             }
         }
 
@@ -159,13 +197,21 @@ namespace Lemrov.Unity.UI
                 var last = game.PlotCrop(i);
                 if (!replant && game.PlotEmpty(i) && last != null && game.CanPlantNow(i, last.Id)) replant = true;
             }
+            // Harvest all: a gold ribbon while something is ripe, else a plain disabled one with grey tails.
             harvestAll.SetEnabled(ripe);
             harvestAll.EnableInClassList("btn-primary", ripe);
+            harvestAll.EnableInClassList("btn-secondary", !ripe);
+            harvestRibbon.EnableInClassList("off", !ripe);
             plantAll.SetEnabled(replant);
             // Folded, the head still says what's waiting.
             int plotsOpen = game.PlotsOpen;
             if (new Stamp().Add(ripeCount).Add(plotsOpen).Changed(ref summaryStamp))
-                Ui.SetText(summary, ripeCount > 0 ? ripeCount + " ripe" : plotsOpen + " plots");
+            {
+                Ui.SetText(countNums, plotsOpen + " / " + game.PlotCount);
+                countFill.style.width = Length.Percent(game.PlotCount == 0 ? 0 : 100f * plotsOpen / game.PlotCount);
+                Ui.SetText(ripeTag, ripeCount + " RIPE");
+                Ui.Show(ripeTag, ripeCount > 0);
+            }
             if (shown < 0)
             {
                 int best = 0;
@@ -194,11 +240,11 @@ namespace Lemrov.Unity.UI
             readonly FarmField field;
             readonly int index;
             public int Index { get { return index; } }
-            readonly Label cropName, status, lockInfo;
+            readonly Label cropName, status, lockInfo, barText, yieldText;
             readonly AnimSprite sprite;
             readonly Bar bar;
             readonly Button harvest, unlock, uproot;
-            readonly VisualElement picker, locked;
+            readonly VisualElement harvestRibbon, statusBox, picker, locked;
             readonly List<SeedChip> chips = new List<SeedChip>();
             long stamp;
 
@@ -214,15 +260,18 @@ namespace Lemrov.Unity.UI
                 this.field = field;
                 this.index = index;
                 var game = field.game;
-                Root = Ui.Div("card", "plot-card");
+                // A dim banner card (gold edge once ripe, USS); a click harvests or plants (Click).
+                Root = Banner.DimCard("plot-card");
                 Ui.OnClick(Root, e => Click());
 
-                // The head folds the card down to one line (name, crop, Harvest when ripe); saved per plot.
+                // The head ("◆ PLOT 1   Potato Patch") folds the card down to one line (name, crop, Harvest when ripe);
+                // saved per plot.
                 var head = Ui.Div("row", "plot-head");
-                head.Add(Ui.Text("▸", "loot-caret", "plot-caret"));
-                head.Add(Ui.Text("Plot " + (index + 1), "plot-title"));
+                head.Add(Banner.Gem("plot-gem"));
+                head.Add(Ui.Text("PLOT " + (index + 1), "plot-title"));
                 cropName = Ui.Text("", "plot-crop");
                 head.Add(cropName);
+                HoverCard.Hint(head, "Fold or unfold this plot");
                 Root.Add(head);
                 string foldKey = "fold." + field.skill.Id + "/plot" + index;
                 Root.EnableInClassList("folded", !Settings.IsOpen(foldKey, true));
@@ -234,38 +283,68 @@ namespace Lemrov.Unity.UI
                     Settings.SetOpen(foldKey, !fold);
                 });
 
+                // The art: a node card's little scene (sky and hills in the skill's colour over the soil strip), the plot's
+                // level tag top-left and "◆ RIPE" bottom-right.
+                var color = Theme.Skill(field.skill.Id);
                 var art = Ui.Div("plot-art");
+                art.style.borderBottomColor = color;
+                var scene = Ui.Div("node-scene");
+                scene.style.unityBackgroundImageTintColor = color;
+                scene.pickingMode = PickingMode.Ignore;
+                art.Add(scene);
+                var soil = Ui.Div("node-soil");
+                soil.pickingMode = PickingMode.Ignore;
+                art.Add(soil);
                 sprite = new AnimSprite(Art.Px3, "plot-sprite");
                 art.Add(sprite);
-                status = Ui.Text("", "node-status");
-                art.Add(status);
+                art.Add(Ui.LevelBadge(GameRules.FarmPlotLevels[index]));
+                statusBox = Ui.Div("row", "node-status", "plot-status");
+                statusBox.pickingMode = PickingMode.Ignore;
+                statusBox.Add(Banner.Gem("node-status-gem"));
+                status = Ui.Text("", "node-status-text");
+                statusBox.Add(status);
+                art.Add(statusBox);
                 Root.Add(art);
 
-                bar = new Bar("bar-proficiency", "plot-bar");
-                bar.SetColor(Theme.Skill(field.skill.Id));
+                // Growth: a square bar filling in the skill's colour, "[time] 4m 12s left" / "Ready to harvest" on it.
+                bar = new Bar("plot-bar");
+                bar.SetColor(color);
+                var barRow = Ui.Div("row", "plot-bar-row");
+                barRow.pickingMode = PickingMode.Ignore;
+                barRow.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Time", "action-timer-icon", "icon-time"));
+                barText = Ui.Text("", "plot-bar-text");
+                barRow.Add(barText);
+                bar.Add(barRow);
                 Root.Add(bar);
-                harvest = Ui.Btn("Harvest", null, "btn-primary", "btn-small", "plot-action");
+                yieldText = Ui.Text("", "plot-yield");
+                Root.Add(yieldText);
+                // Ripe: Harvest is the card's main action, a small gold ribbon.
+                harvest = Ui.Btn("HARVEST", null, "btn-primary", "plot-action");
                 Ui.OnClick(harvest, e => { e.StopPropagation(); string why; field.game.Harvest(index, out why); field.Show(why); });
-                Root.Add(harvest);
+                harvestRibbon = Banner.Ribbon(harvest, "small", "plot-harvest-ribbon");
+                Root.Add(harvestRibbon);
                 // A tree stays after a harvest: dig it up to plant a better one.
-                uproot = Ui.Btn("Uproot", null, "btn-small", "plot-uproot");
+                uproot = Ui.Btn("UPROOT", null, "btn-small", "plot-uproot");
                 Ui.OnClick(uproot, e => { e.StopPropagation(); string why; field.game.Uproot(index, out why); field.Show(why); });
                 HoverCard.Hint(uproot, "Dig up this tree (its sapling is lost) to plant another");
                 Root.Add(uproot);
 
-                // Empty: a chip per crop: [seed icon] (count), a level badge while your level is too low.
+                // Empty: "CHOOSE A SEED", then a square well per crop with its bank count on a tag under it (a red LV tag
+                // instead while your level is too low).
                 picker = Ui.Div("plot-picker");
-                picker.Add(Ui.Text("Choose a seed to plant", "plot-picker-title"));
+                picker.Add(Banner.Section("Choose a seed", null, "plot-picker-title"));
                 var chipRow = Ui.Div("row", "plot-seeds");
                 foreach (var n in field.skill.Nodes)
                 {
                     if (!n.Plot || n.PlotTier != GameRules.FarmPlotTier(index)) continue; // this tier's crops only
                     var crop = n;
                     var chip = new SeedChip { Crop = crop, Root = Ui.Div("plot-seed") };
-                    chip.Root.Add(ItemIcon.Make(game.Content.Item(crop.Seed), crop.Seed, "icon-small"));
-                    chip.Have = Ui.Text("", "plot-seed-have");
+                    var well = Ui.Div("plot-seed-well");
+                    well.Add(ItemIcon.Make(game.Content.Item(crop.Seed), crop.Seed, "icon-small"));
+                    chip.Root.Add(well);
+                    chip.Have = Banner.Tag("", "small", "plot-seed-have");
                     chip.Root.Add(chip.Have);
-                    chip.Level = Ui.Text("Lv " + crop.LevelRequired, "plot-seed-level");
+                    chip.Level = Banner.Tag("LV " + crop.LevelRequired, "small", "plot-seed-level");
                     chip.Root.Add(chip.Level);
                     HoverCard.Attach(chip.Root, WikiKind.Node, crop.Id);
                     Ui.OnClick(chip.Root, e =>
@@ -281,11 +360,11 @@ namespace Lemrov.Unity.UI
                 picker.Add(chipRow);
                 Root.Add(picker);
 
-                // Locked: what it takes, and Unlock.
+                // Locked: what it takes, and Unlock (gold once you can, else a plain disabled button).
                 locked = Ui.Div("plot-locked");
                 lockInfo = Ui.Text("", "plot-lock-info");
                 locked.Add(lockInfo);
-                unlock = Ui.Btn("Unlock", null, "btn-small", "plot-unlock");
+                unlock = Ui.Btn("UNLOCK", null, "btn-small", "plot-unlock");
                 Ui.OnClick(unlock, e => { e.StopPropagation(); string why; field.game.UnlockPlot(index, out why); field.Show(why); });
                 locked.Add(unlock);
                 Root.Add(locked);
@@ -332,7 +411,8 @@ namespace Lemrov.Unity.UI
                 Root.EnableInClassList("ripe", ripe && !hand);
                 Root.EnableInClassList("foreman", hand);
                 Ui.Show(bar, planted);
-                Ui.Show(harvest, ripe && !hand);
+                Ui.Show(yieldText, planted && !ripe);
+                Ui.Show(harvestRibbon, ripe && !hand);
                 Ui.Show(uproot, planted && !hand && crop.Perennial);
                 Ui.Show(picker, empty);
                 Ui.Show(locked, !open);
@@ -344,7 +424,16 @@ namespace Lemrov.Unity.UI
                     double g = game.PlotProgress01(index);
                     sprite.Show(CropClip(crop, "grow"), ripe ? 3 : g < 0.08 ? 0 : g < 0.5 ? 1 : 2);
                 }
-                Ui.SetText(status, !open ? "" : ripe ? (hand ? "FARMHAND" : "RIPE") : planted ? Format.Duration(secs) + (hand ? " · FARMHAND" : "") : "");
+                // "◆ RIPE" (or whose it is) on the art; the time left is on the bar.
+                string st = !open || !planted ? "" : hand ? "FARMHAND" : ripe ? "RIPE" : "";
+                Ui.SetText(status, st);
+                Ui.Show(statusBox, st.Length > 0);
+                Ui.SetText(barText, ripe ? "Ready to harvest" : planted ? Format.Duration(secs) + " left" : "");
+                if (planted && crop.Outputs.Count > 0)
+                {
+                    var d = crop.Outputs[0];
+                    Ui.SetText(yieldText, "Gives " + (d.Min == d.Max ? d.Min.ToString() : d.Min + "–" + d.Max) + " " + game.Content.ItemName(d.ItemId));
+                }
 
                 if (empty)
                     foreach (var c in chips)
@@ -352,6 +441,7 @@ namespace Lemrov.Unity.UI
                         long have = game.State.Bank.Count(c.Crop.Seed);
                         bool lvl = game.CropOpen(c.Crop);
                         Ui.SetText(c.Have, Format.Compact(have));
+                        Ui.Show(c.Have, lvl);
                         Ui.Show(c.Level, !lvl);
                         c.Root.EnableInClassList("locked", !lvl);
                         c.Root.EnableInClassList("short", lvl && have == 0);
@@ -365,8 +455,11 @@ namespace Lemrov.Unity.UI
                     var rankLock = game.PlotRankLock(index);
                     Ui.SetText(lockInfo, (rankLock != null ? rankLock + "\n" : next ? "" : "Unlock the plot before first\n") + "Needs " + field.skill.Name + " level " + need
                         + "\n" + (cost > 0 ? "Costs " + Format.Whole(cost) + " coins" : "Free"));
-                    unlock.SetEnabled(game.CanUnlockPlot(index) == null);
-                    lockInfo.EnableInClassList("short", game.CanUnlockPlot(index) != null);
+                    bool can = game.CanUnlockPlot(index) == null;
+                    unlock.SetEnabled(can);
+                    unlock.EnableInClassList("btn-primary", can);
+                    unlock.EnableInClassList("btn-secondary", !can);
+                    lockInfo.EnableInClassList("short", !can);
                 }
             }
         }

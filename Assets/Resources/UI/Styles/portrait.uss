@@ -113,11 +113,18 @@
 .portrait .farm-plots-stack .plot-card { width: auto; margin-right: 0; }
 .portrait .farm-plots { height: 340px; margin-right: 0; }
 .portrait .farm-tabs { margin-right: 0; }
-.portrait .btn.farm-tab { padding: 4px 2px; }
+/* The head wraps: PLANT ALL and the HARVEST ALL ribbon go to a second line; tabs stack the name over its tag. */
+.portrait .farm-field-bar { flex-wrap: wrap; }
+.portrait .farm-field-bar > .farm-ripe-tag { margin-left: 8px; }
+.app.portrait .skill-panel .btn.farm-plant-all { margin: 8px 12px 0 0; }
+.portrait .farm-harvest-ribbon { margin-top: 8px; }
+.app.portrait .skill-panel .btn.tab.farm-tab { flex-direction: column; height: 46px; padding: 4px 2px; }
 .portrait .farm-tab-title { font-size: 12px; }
+.portrait .farm-tab-info { margin: 3px 0 0 0; }
 .portrait .plot-art { height: 128px; }
 .portrait .plot-sprite { width: 128px; height: 128px; }
-.portrait .plot-seed { padding: 4px 8px 4px 4px; margin: 0 6px 6px 0; }
+.portrait .plot-seed { width: 52px; margin: 0 8px 8px 0; }
+.portrait .plot-seed-well { width: 48px; height: 48px; }
 /* Phones: a tapped card keeps :hover, so no lift there (the click pulse and unlock bounce still show). */
 .portrait .node-card:hover { scale: 1 1; translate: 0 0; }
 .portrait .node-card.pulse { scale: 0.97 0.97; }
