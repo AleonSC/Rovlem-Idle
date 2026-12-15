@@ -33,9 +33,10 @@ const grpHead=(ic,t,prog,open,p)=>`<div class="bc dim" style="display:flex;align
  <div class="frame" style="width:34px;height:34px;border-width:1px">${I(ic,28)}</div>
  <span style="font-size:16px;font-weight:800;letter-spacing:3px;color:#f3cd75;text-transform:uppercase;text-shadow:0 1px 0 #000">◆ ${t} ◆</span>
  <div style="display:flex;align-items:center;gap:8px;border:1px solid #5a4b3c;background:#0d0b09;padding:3px 10px">${p?`<div class="bar" style="width:46px;height:4px;border:0"><i style="width:${p}%;background:#d9ad55"></i></div>`:''}${prog}</div>
- <i style="flex:1;height:1px;background:linear-gradient(90deg,#8a6a2c,transparent)"></i></div>`;
+ <i style="flex:1;height:1px;background:linear-gradient(90deg,#8a6a2c,transparent)"></i>
+ <div class="chev" style="width:34px;height:26px;flex-direction:column;gap:1px">${I('chevron_down',9)}${I('chevron_down',9)}</div><div class="chev" style="width:34px;height:26px;flex-direction:column;gap:1px">${I('chevron_up',9)}${I('chevron_up',9)}</div></div>`;
 const card=(n,act)=>`<div class="bc ${act?'':'dim'}" style="width:200px;padding:0;display:flex;flex-direction:column;${act?'box-shadow:0 0 18px rgba(243,205,117,.25)':''}">
- <div style="height:96px;background:#0d0b09;border-bottom:2px solid #b9824e;display:flex;align-items:center;justify-content:center;position:relative">${I(n[0],72)}<span style="position:absolute;top:6px;left:6px">${tag('LV '+n[2],'d')}</span></div>
+ <div style="height:96px;background:#0d0b09;border-bottom:2px solid #b9824e;display:flex;align-items:center;justify-content:center;position:relative">${I(n[0],72)}<span style="position:absolute;top:6px;left:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">${tag('LV '+n[2],'d')}<span class="sbtn" style="height:20px">+ Queue</span></span><div class="chev" style="position:absolute;top:6px;right:6px;width:22px;height:22px">${I('chevron_up',10)}</div>${act?'<span style="position:absolute;bottom:5px;right:7px;font-size:9px;font-weight:800;letter-spacing:1.5px;color:#f3cd75"><span class="dia" style="width:5px;height:5px;margin-right:4px"></span>WORKING</span>':''}</div>
  <div style="padding:8px;display:flex;flex-direction:column;gap:6px"><b style="text-align:center;font-size:15px">${n[1]}</b>${timer('3.0s',7,act?62:0)}${lootBox()}
  <div class="mast" style="height:20px"><i style="width:${n[3]/99*100}%;background:rgba(90,130,190,.55)"></i><span>Proficiency ${n[3]} ${I('icon_proficiency',12)}</span></div></div></div>`;
 const panelBody=(hl)=>`${headBlock(hl)}
