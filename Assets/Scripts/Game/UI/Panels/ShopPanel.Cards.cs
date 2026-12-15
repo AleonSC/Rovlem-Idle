@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     public sealed partial class ShopPanel : Panel
     {
-        // ---------------- Overtime, outfit, gloves ----------------
+        // ---------------- Outfit, gloves ----------------
         // Each is one card laid out like an upgrade card (art, name, effect, state, then its own Buy button or status),
         // with the longer explanation beside it.
 
@@ -22,9 +22,9 @@ namespace Lemrov.Unity.UI
             public Button Buy;
         }
 
-        Offer overtime, outfit, gloves;
+        Offer outfit, gloves;
         /// <summary>What each offer card shows was last built from (whole seconds left, coins, owned, worn, level).</summary>
-        long overtimeStamp, outfitStamp, glovesStamp;
+        long outfitStamp, glovesStamp;
 
         /// <summary>Adds an offer card and its explanation to a section's body.</summary>
         Offer MakeOffer(Section sec, VisualElement art, string name, string effect, string note, Action onBuy)
@@ -71,50 +71,6 @@ namespace Lemrov.Unity.UI
             o.Buy.EnableInClassList("btn-secondary", !can);
             o.Wrap.EnableInClassList("off", !can); // grey tails while it can't be bought
             HoverCard.Hint(o.Wrap, why); // on the wrapper: a disabled button gets no pointer events
-        }
-
-        // Overtime: pay the hired workers for an hour at a time; they work faster until it runs out.
-        Bar overtimeBar;
-
-        void BuildOvertime()
-        {
-            overtime = null;
-            overtimeSection = null;
-            overtimeStamp = 0;
-            UpgradeDef firstWorker = null;
-            foreach (var u in game.Content.UpgradesForSkill(skillId))
-                if (u.Kind == UpgradeKind.Worker) { firstWorker = u; break; }
-            if (firstWorker == null) return;
-
-            var skill = game.Content.Skill(skillId);
-            overtimeSection = MakeSection("Overtime", Art.Upgrade(firstWorker), "Overtime", "Pay your workers to go faster", false);
-            overtime = MakeOffer(overtimeSection, OfferArt(Art.Upgrade(firstWorker), "Overtime", WikiKind.Upgrade, null),
-                "Overtime", "Workers +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster",
-                "Hired workers work +" + Format.Percent(GameRules.OvertimeWorkerBonus) + " faster. Only runs down while you train "
-                + skill.Name + (game.ForemanUpgrade(skillId) != null ? " (at " + Format.Percent(GameRules.ForemanRate) + " while only your " + skill.ForemanWord + " works)" : "")
-                + ", offline too. Book up to " + (int)(GameRules.OvertimeMaxSeconds / 3600) + "h.",
-                BuyOvertime);
-            overtimeBar = new Bar("overtime-bar");
-            overtime.Root.Insert(overtime.Root.IndexOf(overtime.State) + 1, overtimeBar);
-        }
-
-        void RefreshOvertime()
-        {
-            if (overtime == null) return;
-            double left = game.State.OvertimeLeft(skillId);
-            overtimeBar.Set(left / GameRules.OvertimeMaxSeconds);
-            if (!new Stamp().Add((long)Math.Ceiling(left)).Add(game.State.Coins).Add((long)game.StatVersion).Changed(ref overtimeStamp)) return;
-            var b = game.Boosts(skillId);
-            overtimeSection.Root.EnableInClassList("active", b.Overtime);
-            overtime.Root.EnableInClassList("active", b.Overtime);
-            Ui.SetText(overtimeSection.Progress, left > 0 ? Format.Duration(left) + " left" : "Not booked");
-            Ui.SetText(overtime.State, b.Hired == 0 ? "Hire a worker to offer overtime"
-                : left <= 0 ? "Not booked"
-                : Format.Duration(left) + " left  ·  " + b.Hired + (b.Hired == 1 ? " worker" : " workers"));
-            long cost = game.OvertimeCost(skillId);
-            bool can = game.CanBuyOvertimeNow(skillId);
-            SetOffer(overtime, cost <= 0 ? "+1H" : "+1H · " + Format.Compact(cost) + "g", null, can ? null : game.CanBuyOvertime(skillId));
-            overtime.Root.EnableInClassList("can-buy", can);
         }
 
         // Skilling outfit: one item that fills head, body and legs and adds XP in this skill (Outfits.cs). Bought into
@@ -198,14 +154,6 @@ namespace Lemrov.Unity.UI
             SetOffer(gloves, "BUY " + Format.Compact(it.Glove.Cost) + "g", status, can ? null : game.CanBuyGloves(it.Id));
             gloves.Status.EnableInClassList("locked-status", locked && owned == 0); // the dim lock reason, not a tag
             gloves.Root.EnableInClassList("can-buy", can && owned == 0);
-        }
-
-        void BuyOvertime()
-        {
-            string why;
-            if (!game.BuyOvertime(skillId, out why)) { toasts.Show(why, "toast-danger"); return; }
-            toasts.Show("Overtime booked: " + Format.Duration(game.State.OvertimeLeft(skillId)) + "  " + game.Content.Skill(skillId).Name
-                + " ×" + game.Boosts(skillId).SpeedMultiplier.ToString("0.##"), "toast-level", null, Art.Skill(skillId));
         }
 
         void BuyOutfit()

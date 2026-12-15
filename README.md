@@ -504,8 +504,9 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - **Thrift / Surplus** (processing skills only: Smithing, Cooking, Crafting): repeatable, 10 levels, ×1.6 cost
     per level. Thrift (level 10, from 5K) +2% chance per level to keep a recipe's materials; Surplus (level 25, from
     8K) +2.5% per level to double the output. Both add to proficiency's chances (`Game.KeepChance` / `Game.DoubleChance`).
-  - **Overtime** (shop section under the upgrade groups, `Game.BuyOvertime`): with at least one hired worker, pay for 1 h shifts
-    (up to 8 h booked). Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
+  - **Overtime** (not in the shop: a small worker button in the bottom-left corner of the skill's work scene, shown once a
+    worker is hired, opens a popup; `OvertimeWindow.cs`, `Game.BuyOvertime`): pay for 1 h shifts (up to 8 h booked;
+    Max books as many as fit and you can pay, `Game.OvertimeMaxShifts`). While it runs the button goes gold with the time left beside it. Each hired worker works +50% faster, so 5 workers count as 7. A shift costs 3% of what
     that skill's workers cost to hire (750 with only the 2nd, ~158K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
@@ -754,7 +755,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 - Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with the coins in a banner card, two big
   square tabs (the selected one a banner card). Upgrades: square skill chips (red ◆ = something new), a dim speed strip,
   group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Know-how, Yield, Workers,
-  Foreman, Overtime, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
+  Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
   tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Sell: a dim summary
   strip with the red "Sell all unlocked", sort chips, and a row per item with the −100…+100 counter, Max and its own red
   Sell. The skill header shows a "×N speed" pill once anything is bought.

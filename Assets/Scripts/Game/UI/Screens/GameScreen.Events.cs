@@ -73,7 +73,7 @@ namespace Lemrov.Unity.UI
         void OnOvertimeEnded(string skillId)
         {
             if (game.IsSimulating) return;
-            toasts.Show(game.Content.Skill(skillId).Name + " overtime is over. Book more in the Shop", "toast-info", null, Art.Skill(skillId));
+            toasts.Show(game.Content.Skill(skillId).Name + " overtime is over. Book more on its panel", "toast-info", null, Art.Skill(skillId));
         }
 
         void OnPetFound(PetDef pet)

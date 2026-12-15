@@ -339,8 +339,16 @@ static partial class Tests
         g.StartSkill("mining", "rock_copper", out why);
         g.Tick(500);
         Check(g.State.OvertimeLeft("woodcutting") == 3600, "only runs down while woodcutting");
+        // Max: as many shifts as fit (7 more) and are paid for; with coins for only 2, it books 2.
+        Check(g.OvertimeMaxShifts("woodcutting") == 7, "max fits 7 more: " + g.OvertimeMaxShifts("woodcutting"));
+        var poor = make();
+        poor.Buy("woodcutting_worker2", out why);
+        poor.State.Bank.TryRemove(ItemIds.Coins, poor.State.Coins - 2 * cost - 10);
+        Check(poor.OvertimeMaxShifts("woodcutting") == 2, "max is what you can pay: " + poor.OvertimeMaxShifts("woodcutting"));
+        Check(poor.BuyOvertime("woodcutting", 5, out why) && poor.State.OvertimeLeft("woodcutting") == 2 * 3600, "books what it can: " + why);
+        Check(poor.OvertimeMaxShifts("woodcutting") == 0 && !poor.BuyOvertime("woodcutting", 3, out why) && why.StartsWith("Need"), "none left: " + why);
         // Cap.
-        for (int i = 0; i < 7; i++) g.BuyOvertime("woodcutting", out why);
+        Check(g.BuyOvertime("woodcutting", 7, out why), "book 7: " + why);
         Check(g.State.OvertimeLeft("woodcutting") == 8 * 3600 && g.CanBuyOvertime("woodcutting").StartsWith("Up to"), "8h cap: " + g.CanBuyOvertime("woodcutting"));
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(back.OvertimeLeft("woodcutting") == 8 * 3600 && back.OvertimeLeft("mining") == 0, "saved");
