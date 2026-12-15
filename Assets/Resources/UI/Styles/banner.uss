@@ -28,6 +28,10 @@
     background-color: var(--bg-deep); border-width: 2px; border-color: var(--gold);
 }
 .framed-portrait-sprite { width: 96px; height: 96px; }
+/* Banner.Portrait's tag pokes 14 px above the frame; the margin keeps that inside the portrait's box, so a scrolling
+   list or popup that clips at its top edge never cuts the tag off. A screen that places the portrait itself (a jut
+   over its card's edge) sets its own margin-top and leaves room in the card instead. */
+.framed-portrait-tagged { margin-top: 14px; } /* one class: a screen's own margin-top (later file) wins */
 .framed-portrait-tag-row { position: absolute; left: -60px; right: -60px; top: -14px; flex-direction: row; justify-content: center; }
 
 /* Wooden plank (Art/Ui/plank_wood, 9-sliced at 4x; .small at 2x): a name. Grows with long names. */

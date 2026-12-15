@@ -28,7 +28,7 @@
 .log-unknown { position: absolute; font-size: 26px; -unity-font-style: bold; color: var(--text-ghost); }
 /* Pets (PetsPanel.cs): banner cards, the pet in a portrait frame with its skill in the tag, the name on a plank. */
 .pet-card { width: 236px; margin: 8px 14px 14px 0; padding: 24px 14px 14px 14px; align-items: center; }
-.pet-portrait { width: 104px; height: 104px; }
+.pet-portrait { width: 104px; height: 104px; margin-top: 0; } /* the card's top padding holds the tag */
 .pet-card.dim .pet-portrait { border-color: var(--gold-dark); }
 .pet-portrait > .framed-portrait-tag-row { top: -9px; }
 .pet-plank { margin-top: 12px; max-width: 100%; }
