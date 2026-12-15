@@ -610,7 +610,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   `ActionSeconds`; call `InvalidateStats()` after editing `State` by hand), `Bank.Version`, `Statistics.KeysVersion`.
   For checks run every frame use the bool queries (`CanBuyNow`, `CanPlantNow`, `NodeLocked`, ...), not the ones that
   return a reason string. Move animated elements with `style.translate`, not `left`/`top`.
-  Show/hide with `Ui.Show` (the USS `hidden` class). Headers use `Ui.Header`, rising popups `Ui.FloatUp`.
+  Show/hide with `Ui.Show` (the USS `hidden` class). Panel headers use `Banner.Head`, rising popups `Ui.FloatUp`.
 - Action cards (default style): time and xp sit in an `ActionTimer` (`Kit/Bar.cs`), a bar that fills with the
   action's progress (hourglass + time left, star + "+N xp" right, optional middle text such as theft odds). The level
   requirement is a `Ui.LevelBadge` in the top-left of the art; a `.locked` card turns it red. Icons are

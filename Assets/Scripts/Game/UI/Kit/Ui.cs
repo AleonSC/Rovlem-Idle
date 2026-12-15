@@ -175,17 +175,6 @@ namespace Lemrov.Unity.UI
         /// <summary>Show or hide with the USS "hidden" class (change-only, no inline style).</summary>
         public static void Show(VisualElement e, bool show) { e.EnableInClassList("hidden", !show); }
 
-        /// <summary>Panel header: badge, then a column with the title. Add more lines to <paramref name="col"/>.</summary>
-        public static VisualElement Header(VisualElement badge, string title, out VisualElement col)
-        {
-            var header = Div("panel-header");
-            header.Add(badge);
-            col = Div("header-col");
-            col.Add(Text(title, "h1"));
-            header.Add(col);
-            return header;
-        }
-
         /// <summary>Centered gold card title between two ruled lines with diamonds: ──◆ TITLE ◆──. Returns the
         /// header; <paramref name="title"/> is its label, for titles that change.</summary>
         public static VisualElement FancyHeader(string text, out Label title)
@@ -201,15 +190,6 @@ namespace Lemrov.Unity.UI
         }
 
         public static VisualElement FancyHeader(string text) { Label _; return FancyHeader(text, out _); }
-
-        /// <summary>Panel header with a one-line dim subtitle.</summary>
-        public static VisualElement Header(VisualElement badge, string title, string subtitle)
-        {
-            VisualElement col;
-            var header = Header(badge, title, out col);
-            col.Add(Text(subtitle, "dim", "small"));
-            return header;
-        }
 
         /// <summary>
         /// A popup that floats up and goes away (damage numbers, coin gains, "Caught!"): added to

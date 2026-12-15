@@ -46,7 +46,9 @@ namespace Lemrov.Unity.UI
             this.runner = runner;
             this.toasts = toasts;
 
-            Root.Add(Ui.Header(Art.Badge(Art.Skill("settings"), "Settings", "tone-gold"), "Settings", "Tap a setting to see what it does."));
+            VisualElement headRight, headCol;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "Settings", out headRight, out headCol));
+            headCol.Add(Ui.Text("Tap a setting to see what it does.", "dim", "small"));
 
             // One line of tabs on a gold rule (sideways scroll if it doesn't fit); a tab opens its group's page.
             var tabRow = Ui.Div("set-tabs");

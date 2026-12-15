@@ -57,8 +57,9 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
-            Root.Add(Ui.Header(Art.Badge(Art.Skill("appearance"), "Appearance", "tone-gold"), "Appearance",
-                "Your character and the game's look. Purely cosmetic."));
+            VisualElement headRight, headCol;
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("appearance"), 0, "Appearance"), "Appearance", out headRight, out headCol));
+            headCol.Add(Ui.Text("Your character and the game's look. Purely cosmetic.", "dim", "small"));
 
             foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
             {
