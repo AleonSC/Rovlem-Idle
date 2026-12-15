@@ -58,6 +58,8 @@ namespace Lemrov
         public PotionDef Potion { get; set; }
         /// <summary>Devotion incense (<see cref="Lemrov.Incense"/>): lit in the censer, helps the pyres. Null for everything else.</summary>
         public IncenseDef Incense { get; set; }
+        /// <summary>A Husbandry animal's worth on Devotion's Altar (favor and a Rite). Null for everything else.</summary>
+        public DedicationDef Dedication { get; set; }
         /// <summary>A supply sold in a skill's shop page (Herblore's vials): coins per one. 0 = not sold.</summary>
         public int ShopPrice { get; set; }
         /// <summary>The skill whose shop page sells it (with <see cref="ShopPrice"/>).</summary>

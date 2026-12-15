@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Sacrifice as an Altar with Rites
+- Decision: sacrifice is an Altar in Devotion: dedicate Husbandry animals for a burst of favor and a timed Rite
+  (blessing at Tier III). The mockup (`mockups/altar`) was approved as is, numbers included, and implemented.
+- Why: not given. Chosen from three options (produce as offerings, the Altar, Rites); the owner asked for the Altar with the Rite timer.
+- Rejected: none yet. Produce as extra offerings is still open.
+
 ## 2026-12-15: Profile switch animation: "Step in"
 - Decision: picking another adventurer on the title screen plays "Step in": the old scene fades out over the new one,
   which settles from a slight zoom; the new card unfolds with a gold flash; the adventurer drops in and lands with a

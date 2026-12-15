@@ -66,6 +66,16 @@ namespace Lemrov
         }
     }
 
+    /// <summary>
+    /// What a Husbandry animal is worth on the Altar (<see cref="ItemDef.Dedication"/>): dedicated to your patron, it gives
+    /// <see cref="Favor"/> at once and a Rite of <see cref="RiteHours"/> (their blessing at Tier III).
+    /// </summary>
+    public sealed class DedicationDef
+    {
+        public double Favor;
+        public double RiteHours;
+    }
+
     /// <summary>A pyre (Devotion node): burns its log plus the patron's offering. Favor per burn = offering × Scale.</summary>
     public sealed class PyreDef
     {
@@ -86,6 +96,12 @@ namespace Lemrov
         public const double RelicBoost = 0.25;
         /// <summary>A god's relic turns up once per this many hours of burning for them, on average (pets: 30).</summary>
         public const double RelicAverageHours = 20;
+        /// <summary>Devotion level that opens the Altar (dedicating animals).</summary>
+        public const int AltarLevel = 20;
+        /// <summary>A Rite runs at most this long; more dedications add time up to it.</summary>
+        public const double RiteMaxSeconds = 12 * 3600;
+        /// <summary>Devotion XP per point of favor a dedication gives.</summary>
+        public const double DedicationXpPerFavor = 0.15;
 
         /// <summary>Favor needed for tiers I, II and III.</summary>
         public static readonly double[] TierFavor = { MaxFavor * 0.25, MaxFavor * 0.5, MaxFavor };
@@ -107,6 +123,12 @@ namespace Lemrov
         }
 
         public static int Tier(GameState s, string godId) { return Tier(Favor(s, godId)); }
+
+        /// <summary>True while a Rite runs for this god (from the Altar).</summary>
+        public static bool RiteOn(GameState s, string godId) { return godId != null && s.RiteGod == godId && s.RiteSeconds > 0; }
+
+        /// <summary>The tier a god's blessing works at: Tier III during their Rite, else their favor's tier.</summary>
+        public static int BlessingTier(GameState s, string godId) { return RiteOn(s, godId) ? TierFavor.Length : Tier(s, godId); }
 
         public static bool HasRelic(GameContent c, GameState s, GodDef g)
         {
@@ -135,7 +157,7 @@ namespace Lemrov
         /// <summary>The patron's blessing now, as a fraction.</summary>
         public static double Blessing(GameContent c, GameState s, GodDef g)
         {
-            return BlessingAt(g, Tier(s, g == null ? null : g.Id), HasRelic(c, s, g));
+            return BlessingAt(g, BlessingTier(s, g == null ? null : g.Id), HasRelic(c, s, g));
         }
 
         public static GodDef Patron(GameContent c, GameState s) { return s.Patron == null ? null : c.God(s.Patron); }
@@ -148,7 +170,7 @@ namespace Lemrov
         {
             var g = Patron(c, s);
             if (g == null) return 0;
-            if (g.SecondaryKind == kind) return SecondaryAt(g, Tier(s, g.Id), HasRelic(c, s, g)); // never per skill
+            if (g.SecondaryKind == kind) return SecondaryAt(g, BlessingTier(s, g.Id), HasRelic(c, s, g)); // never per skill
             if (g.Blessing != kind) return 0;
             if (g.Skills.Count > 0 && (skillId == null || !g.Skills.Contains(skillId))) return 0;
             return Blessing(c, s, g);

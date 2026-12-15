@@ -122,6 +122,7 @@ namespace Lemrov.Save
             var censer = new Dictionary<string, object> { { "burns", (long)s.Censer.Burns }, { "auto", s.Censer.Auto } };
             if (s.Censer.ItemId != null) censer["item"] = s.Censer.ItemId;
             devotion["censer"] = censer;
+            if (s.RiteGod != null && s.RiteSeconds > 0) devotion["rite"] = new Dictionary<string, object> { { "god", s.RiteGod }, { "seconds", s.RiteSeconds } };
             d["devotion"] = devotion;
 
             // Cartography (additive): charted tiles, surveys on the rest, and each survey node's picked target.
@@ -534,6 +535,14 @@ namespace Lemrov.Save
                     s.Censer.ItemId = Json.GetString(censer, "item", null);
                     s.Censer.Burns = Json.GetInt(censer, "burns");
                     s.Censer.Auto = Json.GetBool(censer, "auto", true);
+                }
+                var rite = Json.GetObject(devotion, "rite"); // an unknown god is dropped by Game.NormalizeRite
+                if (rite != null)
+                {
+                    double left = Json.GetDouble(rite, "seconds");
+                    s.RiteGod = Json.GetString(rite, "god", null);
+                    s.RiteSeconds = left > 0 && !double.IsNaN(left) && !double.IsInfinity(left) ? Math.Min(Devotion.RiteMaxSeconds, left) : 0;
+                    if (s.RiteSeconds <= 0) s.RiteGod = null;
                 }
             }
 

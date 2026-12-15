@@ -129,6 +129,7 @@ namespace Lemrov
             Totems.Normalize(content, state);
             Potions.Normalize(content, state);
             Incense.Normalize(content, state);
+            if (state.RiteGod != null && content.God(state.RiteGod) == null) { state.RiteGod = null; state.RiteSeconds = 0; }
             RestoreAction();
             NormalizeGearSets();
         }
@@ -257,6 +258,7 @@ namespace Lemrov
             TickPens(dt); // Husbandry: needs fall, and the pens are harvested on their clock
             TickExchange(dt);
             TickFavor(dt); // Devotion: favor fades for all of dt
+            TickRite(dt); // Devotion: the Altar's Rite runs down
 
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).
