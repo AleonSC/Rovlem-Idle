@@ -60,6 +60,7 @@ namespace Lemrov
             double gloves = 1 + Gloves.Value(Content, State, node.SkillId, GlovePerk.Swift);
             double band = 1 + Jewellery.Bonus(Content, State, node.SkillId, JewelKind.Speed);
             double blessed = 1 + Devotion.Bonus(Content, State, BlessingKind.Speed, node.SkillId);
+            if (node.Pyre != null) blessed *= 1 + LitIncense().Speed; // Devotion: Thyme incense
             double skillProf = 1 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Speed);
             if (!node.Plot && !node.Animal) skillProf *= 1 + Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Speed); // a skilling potion (crops grow on their own)
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));

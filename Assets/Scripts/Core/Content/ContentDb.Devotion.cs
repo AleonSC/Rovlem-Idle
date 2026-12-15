@@ -19,7 +19,7 @@ namespace Lemrov
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 4)).Group = "Workplaces"; // the Priest rank's workplace
 
             var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "pray", "burn the ", "pyre");
-            dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going.";
+            dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going. Roll herbs and Ash into incense and light it in the censer: each stick helps the pyres (more favor, spared offerings, faster burns, relics) for a number of burns, and Auto-light lights the next from your bank.";
             var pyres = new[] {
                 new { Id = "pyre_normal", N = "Kindling Pyre", Log = "log_normal", Lvl = 1, Sec = 2.5, Xp = 10.0, Scale = 1.0 },
                 new { Id = "pyre_oak", N = "Oak Pyre", Log = "log_oak", Lvl = 15, Sec = 2.8, Xp = 20.0, Scale = 1.5 },
@@ -34,6 +34,7 @@ namespace Lemrov
                 n.Pyre = new PyreDef { Scale = p.Scale };
                 n.Group = "Pyres";
             }
+            IncenseRecipes(c, dev);
 
             God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging" },
                 O("wheat", 2), O("potato", 2), O("cabbage", 3), O("wild_berries", 3), O("apple", 5), O("sunfruit", 8));
@@ -50,6 +51,27 @@ namespace Lemrov
                 O("bronze_sword", 1), O("iron_sword", 2), O("steel_sword", 3), O("duskite_sword", 4), O("starsteel_sword", 6), O("aurorite_sword", 8));
             God(c, "morvaine", "Morvaine", "the Ash Widow", "Death", 70, BlessingKind.Loot, 0.10, "relic_widow_veil", new string[0],
                 O("ash", 1), O("bones", 2), O("hide_troll", 4), O("hide_wyvern", 6), O("hide_drake", 8));
+        }
+
+        /// <summary>Devotion's incense (Incense.cs): herbs and Ash rolled into sticks for the censer. Each stick helps the
+        /// pyres for a number of burns. Values are fractions.</summary>
+        static void IncenseRecipes(GameContent c, SkillDef dev)
+        {
+            var rows = new[] {
+                new { Id = "incense_ash", N = "Ash Cone", Lvl = 5, Herb = (string)null, Ash = 4, Xp = 9.0, Sell = 8, Burns = 25, Favor = 0.10, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_sage", N = "Sage Incense", Lvl = 25, Herb = "sage", Ash = 2, Xp = 21.0, Sell = 30, Burns = 25, Favor = 0.0, Spare = 0.20, Speed = 0.0, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_thyme", N = "Thyme Incense", Lvl = 40, Herb = "thyme", Ash = 2, Xp = 30.0, Sell = 42, Burns = 25, Favor = 0.0, Spare = 0.0, Speed = 0.10, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_lavender", N = "Lavender Incense", Lvl = 50, Herb = "lavender", Ash = 3, Xp = 36.0, Sell = 60, Burns = 25, Favor = 0.25, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.0 },
+                new { Id = "incense_moonleaf", N = "Moonleaf Incense", Lvl = 60, Herb = "moonleaf", Ash = 3, Xp = 42.0, Sell = 90, Burns = 25, Favor = 0.0, Spare = 0.0, Speed = 0.0, Relic = 1.0, Share = 0.0 },
+                new { Id = "incense_glowcap", N = "Glowcap Incense", Lvl = 80, Herb = "glowcap", Ash = 4, Xp = 54.0, Sell = 75, Burns = 25, Favor = 0.0, Spare = 0.0, Speed = 0.0, Relic = 0.0, Share = 0.10 },
+                new { Id = "incense_starbloom", N = "Starbloom Incense", Lvl = 95, Herb = "starbloom", Ash = 5, Xp = 63.0, Sell = 150, Burns = 30, Favor = 0.40, Spare = 0.20, Speed = 0.0, Relic = 0.0, Share = 0.0 } };
+            foreach (var r in rows)
+            {
+                var it = Item(c, r.Id, r.N, ItemCategory.Misc, r.Sell);
+                it.Incense = new IncenseDef { Burns = r.Burns, Favor = r.Favor, Spare = r.Spare, Speed = r.Speed, Relic = r.Relic, Share = r.Share };
+                var inputs = r.Herb == null ? new[] { new ItemStack("ash", r.Ash) } : new[] { new ItemStack(r.Herb, 1), new ItemStack("ash", r.Ash) };
+                Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs).Group = "Incense";
+            }
         }
 
         static OfferingDef O(string itemId, double favor) { return new OfferingDef(itemId, favor); }

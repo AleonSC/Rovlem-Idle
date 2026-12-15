@@ -149,6 +149,10 @@ namespace Lemrov
         public const string FavorGained = "devotion.favor";
         /// <summary>Devotion: relics found.</summary>
         public const string RelicsFound = "devotion.relics";
+        /// <summary>Devotion: sticks of incense lit in the censer.</summary>
+        public const string IncenseLit = "devotion.incenseLit";
+        /// <summary>Devotion: pyre burns the censer helped.</summary>
+        public const string IncenseBurns = "devotion.incenseBurns";
         public const string TotemsUsed = "totems.used";
         /// <summary>Herblore potions drunk from the bank onto the belt (Game.Potions.cs).</summary>
         public const string PotionsDrunk = "potions.drunk";

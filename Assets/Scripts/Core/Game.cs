@@ -126,6 +126,7 @@ namespace Lemrov
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             Totems.Normalize(content, state);
             Potions.Normalize(content, state);
+            Incense.Normalize(content, state);
             RestoreAction();
             NormalizeGearSets();
         }

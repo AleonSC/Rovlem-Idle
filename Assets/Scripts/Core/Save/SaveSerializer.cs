@@ -119,6 +119,9 @@ namespace Lemrov.Save
             foreach (var kv in s.Offerings) offerings[kv.Key] = kv.Value;
             var devotion = new Dictionary<string, object> { { "favor", favor }, { "offerings", offerings } };
             if (s.Patron != null) devotion["patron"] = s.Patron;
+            var censer = new Dictionary<string, object> { { "burns", (long)s.Censer.Burns }, { "auto", s.Censer.Auto } };
+            if (s.Censer.ItemId != null) censer["item"] = s.Censer.ItemId;
+            devotion["censer"] = censer;
             d["devotion"] = devotion;
 
             // Cartography (additive): charted tiles, surveys on the rest, and each survey node's picked target.
@@ -525,6 +528,13 @@ namespace Lemrov.Save
                     }
                 var offerings = Json.GetObject(devotion, "offerings");
                 if (offerings != null) foreach (var kv in offerings) if (kv.Value is string) s.Offerings[kv.Key] = (string)kv.Value;
+                var censer = Json.GetObject(devotion, "censer"); // checked against the content by Incense.Normalize
+                if (censer != null)
+                {
+                    s.Censer.ItemId = Json.GetString(censer, "item", null);
+                    s.Censer.Burns = Json.GetInt(censer, "burns");
+                    s.Censer.Auto = Json.GetBool(censer, "auto", true);
+                }
             }
 
             var map = Json.GetObject(d, "map");
