@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Incense goes inside Devotion
+- Decision: mock up incense as part of Devotion: a censer that uses up sticks on its own (one per pyre burn) and only helps Devotion. Mockup in `mockups/incense`, awaiting review.
+- Why: not given. Picked from a list of other kinds of devotion (libation, sacrifice, pilgrimage, temple building, ...).
+- Rejected: none yet. Astrology/Divination came up too: inside Devotion or as its own skill with omens. Not decided.
+
 ## 2026-12-15: Tutorial dialog line by line; locked nodes hidden
 - Decision: the tutorial dialog shows one line at a time behind a "Next" button; the objective, reward and the step's
   button come with the last line (hand-ins too). While the tutorial runs, locked node cards are hidden in every skill
