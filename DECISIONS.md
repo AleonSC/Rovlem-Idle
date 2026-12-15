@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Eye button on skill scenes, remembered per skill
+- Decision: a small eye bottom right of a skill's node area hides the node headers and cards to show the backdrop
+  scene; whether the list is hidden is saved per skill.
+- Why: not given.
+- Rejected: one setting shared by every skill.
+
 ## 2026-12-15: Tutorial dialog line by line; locked nodes hidden
 - Decision: the tutorial dialog shows one line at a time behind a "Next" button; the objective, reward and the step's
   button come with the last line (hand-ins too). While the tutorial runs, locked node cards are hidden in every skill
