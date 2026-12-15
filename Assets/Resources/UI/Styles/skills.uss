@@ -812,7 +812,7 @@
 .devotion-god.locked .devotion-god-name { color: var(--text-dim); }
 
 /* The god popup */
-.devotion-popup { width: 560px; max-width: 96%; }
+.popup.devotion-popup { width: 560px; max-width: 96%; }
 .devotion-popup-body { flex-direction: column; }
 .devotion-popup-top { align-items: center; margin-bottom: 8px; }
 .devotion-popup-top .wood-plank { align-self: flex-start; margin-bottom: 4px; }
@@ -838,7 +838,7 @@
 
 /* Skill proficiency popup (SkillProficiencyWindow): intro, the big percent with its bar, the unlocks (active: green ◆,
    next: gold-lit, locked: dim with a lock), then every node lowest first. */
-.skill-prof-popup { width: 860px; }
+.popup.skill-prof-popup { width: 860px; max-width: 96%; }
 .skill-prof-intro { align-items: center; margin-bottom: 12px; }
 .skill-prof-frame { width: 48px; height: 48px; margin-right: 14px; }
 .skill-prof-sub { font-size: 13px; color: var(--text-dim); white-space: normal; flex-shrink: 1; }
