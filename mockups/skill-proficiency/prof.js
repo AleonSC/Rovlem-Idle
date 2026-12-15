@@ -21,7 +21,7 @@ const headBlock=(hl)=>`
   <div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:2"><span class="plank" style="min-width:220px;height:34px"><span style="font-size:20px;letter-spacing:5px">MINING</span></span></div>
   <div style="flex:1;max-width:740px;display:flex;gap:16px;align-items:center">
    <div style="display:flex;flex-direction:column;gap:4px;margin:10px -6px 10px 0;height:104px"><div class="ib sm">${I('icon_about',20)}</div><div class="ib sm">${I('mining',20)}</div>${profBtn(hl)}</div>
-   <div class="frame" style="width:104px;height:104px;border-color:#b9824e;margin:10px 0">${I('mining',84)}<span class="ft">${tag('LV 42')}</span><span style="position:absolute;bottom:-12px;left:50%;transform:translateX(-50%)"><span class="tag d" style="font-size:10px;padding:1px 8px;letter-spacing:1.5px">JOURNEYMAN</span></span></div>
+   <div class="frame" style="width:104px;height:104px;border-color:#b9824e;margin:10px 0">${I('mining',84)}<span class="ft">${tag('LV 42')}</span><span style="position:absolute;bottom:-12px;left:50%;transform:translateX(-50%)"><span class="tag" style="font-size:12px;padding:1px 12px;letter-spacing:2px">MINING</span></span></div>
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:30px">
    <div style="display:flex;gap:10px;margin-top:6px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
    <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
