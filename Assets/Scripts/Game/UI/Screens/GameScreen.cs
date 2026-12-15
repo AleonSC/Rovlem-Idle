@@ -473,6 +473,7 @@ namespace Lemrov.Unity.UI
                 game.DailyTaskDone -= OnDailyTaskDone;
                 game.QuestStepDone -= OnQuestStepDone;
                 game.QuestCompleted -= OnQuestCompleted;
+                game.TutorialStepReady -= OnTutorialStepReady;
                 game.GearSetWorn -= OnGearSetWorn;
                 game.ReaperCame -= OnReaperCame;
                 game.ActiveClicked -= OnActiveClicked;
@@ -523,6 +524,7 @@ namespace Lemrov.Unity.UI
             game.DailyTaskDone += OnDailyTaskDone;
             game.QuestStepDone += OnQuestStepDone;
             game.QuestCompleted += OnQuestCompleted;
+            game.TutorialStepReady += OnTutorialStepReady;
             game.GearSetWorn += OnGearSetWorn;
             game.ReaperCame += OnReaperCame;
             game.ActiveClicked += OnActiveClicked;

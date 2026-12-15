@@ -14,16 +14,22 @@ static partial class Tests
         return g;
     }
 
-    /// <summary>Idle a node until the tutorial's step moves on (or a time limit).</summary>
+    /// <summary>Idle a node until the tutorial's step moves on (or a time limit). With <paramref name="step"/> past the
+    /// current one, the step is handed in to Hale once its goals are met, after checking it waited for that.</summary>
     static void WorkUntilStep(Game g, string skillId, string nodeId, int step)
     {
         string why;
         g.StopAction(); // the last step's job is still running
-        for (int i = 0; i < 600 && g.State.Tutorial.Step < step; i++)
+        int from = g.State.Tutorial.Step;
+        for (int i = 0; i < 600 && !Tutorial.StepMet(content, g.State); i++)
         {
             if (g.IsIdle) Check(g.StartSkill(skillId, nodeId, out why), "start " + nodeId + ": " + why);
             g.Tick(5);
         }
+        if (step != from + 1 || !Tutorial.StepMet(content, g.State)) return;
+        g.Tick(60);
+        Check(g.State.Tutorial.Step == from, "goals met: the step waits for Hale");
+        g.TutorialContinue();
     }
 
     static void TutorialPlaythrough()
@@ -31,6 +37,8 @@ static partial class Tests
         var def = content.Tutorial;
         var g = TutorialGame();
         var t = g.State.Tutorial;
+        int ready = 0;
+        g.TutorialStepReady += st => ready++;
         Check(Tutorial.Active(g.State) && t.Step == 0 && Tutorial.DialogDue(content, g.State), "a new profile starts the tutorial with Hale's dialog");
         Check(Tutorial.Reached(content, g.State, Tutorial.Bank) && Tutorial.Reached(content, g.State, "woodcutting"), "Bank and Woodcutting show");
         Check(!Tutorial.Reached(content, g.State, "mining") && !Tutorial.Reached(content, g.State, Tutorial.Shop)
@@ -64,18 +72,23 @@ static partial class Tests
         string why;
         g.StopAction();
         Check(Tutorial.Wants(content, g.State, null, "straw_dummy"), "the dummy is the one it wants");
-        for (int i = 0; i < 200 && t.Step < 5; i++)
+        for (int i = 0; i < 200 && !Tutorial.StepMet(content, g.State); i++)
         {
             if (g.IsIdle) Check(g.StartCombat("straw_dummy", out why), "fight: " + why);
             g.Tick(5);
         }
+        Check(t.Step == 4 && !Tutorial.Wants(content, g.State, null, "straw_dummy"), "three dummies: waiting for Hale, the tag gone");
+        g.TutorialContinue();
         Check(t.Step == 5 && Tutorial.Reached(content, g.State, Tutorial.Shop), "three dummies: the Shop opens");
         g.StopAction();
         g.SellItem("log_normal", 1);
         g.Tick(1.5);
+        Check(t.Step == 5 && Tutorial.StepMet(content, g.State), "a sale: hand it in");
+        g.TutorialContinue();
         Check(t.Step == 6 && !t.Done && Tutorial.Current(content, g.State).IsTalk, "a sale: the farewell waits");
         g.Tick(3600);
         Check(t.Step == 6, "a Talk step never finishes by itself");
+        Check(ready == 6, "each goal step announced ready once: " + ready);
         long before = g.State.Bank.Count(ItemIds.Coins);
         g.TutorialContinue();
         Check(t.Done && !t.Skipped && !Tutorial.Active(g.State) && !Tutorial.DialogDue(content, g.State), "farewell: done");
@@ -129,7 +142,14 @@ static partial class Tests
         // Offline: the logs finish while away, through the same tick as play.
         var g2 = new Game(content, back, new SystemRng(2));
         var report = OfflineProgress.Apply(g2, 3600);
-        Check(report != null && g2.State.Tutorial.Step == 1 && Tutorial.DialogDue(content, g2.State), "offline: step done, Mining's dialog waits for the player");
+        Check(report != null && g2.State.Tutorial.Step == 0 && Tutorial.StepMet(content, g2.State), "offline: the logs are done, waiting for Hale");
+        int ready = 0;
+        g2.TutorialStepReady += st => ready++;
+        g2.Tick(2);
+        g2.Tick(2);
+        Check(ready == 0, "ready was announced during the catch-up, not again");
+        g2.TutorialContinue();
+        Check(g2.State.Tutorial.Step == 1 && Tutorial.DialogDue(content, g2.State), "handed in: Mining's dialog waits for the player");
 
         // A profile from before the tutorial loads finished, every tip already seen.
         var old = NewGame();

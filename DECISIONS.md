@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Tutorial steps wait for a hand-in to Hale
+- Decision: a tutorial step whose goals are met doesn't move on by itself; the player talks to Foreman Hale (tracker or dialog) and hands it in, then the next step's dialog opens.
+- Why: "make steps wait until you talk to Hale, like the mockup" (the mockup's tracker said "Then talk to Hale").
+- Rejected: steps finishing by themselves with the next dialog popping up.
+
 ## 2026-12-15: Animal Husbandry is its own skill, with pens
 - Decision: Husbandry is a separate skill (not part of Farming). Small, medium and large pens (start with small), 4 slots
   each. Animals are bought in the Shop and placed from stock. Each slot's care actions (Feed, Play, Groom) raise one need;

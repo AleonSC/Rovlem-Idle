@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Tutorial: a finished step now waits for you to talk to Foreman Hale and hand it in (a toast and the gold tracker say when); Hale answers each hand-in with a line of his own
 - New skill: Animal Husbandry. Buy animals in the Shop and put them in small, medium and large pens (4 slots each);
   feed (costs a crop), play with and groom them; every 10 minutes each pen gives produce times its animals' happiness
 - Husbandry: barn chores, Hay Rack workplace, Pitchfork upgrades, Patch the Sheepdog pet, Herdsman outfit and gloves

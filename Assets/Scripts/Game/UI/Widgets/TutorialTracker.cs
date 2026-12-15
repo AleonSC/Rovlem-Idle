@@ -53,7 +53,8 @@ namespace Lemrov.Unity.UI
             long done = 0, goal = 0;
             for (int i = 0; i < step.Goals.Count; i++) { done += Tutorial.GoalDone(c, s, i); goal += step.Goals[i].Count; }
             bool unseen = Tutorial.DialogDue(c, s);
-            long key = s.Tutorial.Step * 1000003L + done * 2 + (unseen ? 1 : 0);
+            bool met = Tutorial.StepMet(c, s); // done: waiting for you to hand it in
+            long key = (s.Tutorial.Step * 1000003L + done) * 4 + (unseen ? 1 : 0) + (met ? 2 : 0);
             if (key == stamp) return;
             stamp = key;
             var def = c.Tutorial;
@@ -63,9 +64,10 @@ namespace Lemrov.Unity.UI
             bar.Set(goal > 0 ? (double)done / goal : 1);
             var npc = c.Npc(def.NpcId);
             string who = npc != null ? npc.Name.Substring(npc.Name.LastIndexOf(' ') + 1) : "the foreman";
-            Ui.SetText(note, step.IsTalk || unseen ? "Talk to " + who : "Then talk to " + who);
+            bool talk = step.IsTalk || unseen || met;
+            Ui.SetText(note, met ? "Done! Talk to " + who : talk ? "Talk to " + who : "Then talk to " + who);
             Ui.SetText(count, goal > 0 ? Format.Whole(done) + " / " + Format.Whole(goal) : "");
-            Root.EnableInClassList("waiting", step.IsTalk || unseen); // a gold pulse: Hale has something to say
+            Root.EnableInClassList("waiting", talk); // gold: Hale has something to say, or waits for your hand-in
         }
     }
 }
