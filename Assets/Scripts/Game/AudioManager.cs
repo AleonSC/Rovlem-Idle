@@ -217,7 +217,7 @@ namespace Lemrov.Unity
         /// <summary>Per-clip pitch for the owner's own clips (below 1 = lower and a little slower). 1 = as is.</summary>
         static readonly Dictionary<string, float> Pitch = new Dictionary<string, float>
         {
-            { "coin", 0.7f },
+            { "coin", 0.8f },
         };
 
         /// <summary>Play a sound effect by name (also used by the UI for button clicks).</summary>
