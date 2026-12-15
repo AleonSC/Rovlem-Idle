@@ -1,9 +1,10 @@
-# Placeholder 32x32 sprites for the Rites mockup only (real art goes through Tools/ArtGen).
+# Placeholder 32x32 sprites for the Devotion mockup only (real art goes through Tools/ArtGen).
 from PIL import Image, ImageDraw
 def new(): return Image.new('RGBA',(32,32),(0,0,0,0))
 def save(im,n): im.save(n+'.png')
 O=(20,14,10,255)
 # tint ribbon tails gold
+src=Image.open('../../Assets/Resources/Art/Ui/ribbon_tail.png'); src.save('tail_l.png'); src.transpose(Image.FLIP_LEFT_RIGHT).save('tail_r.png')
 for n in ('tail_l','tail_r'):
     im=Image.open(n+'.png').convert('RGBA'); px=im.load()
     for y in range(im.size[1]):
@@ -27,7 +28,7 @@ for n,w,b in (('normal',(190,150,90,255),(120,85,50,255)),('oak',(200,160,100,25
               ('maple',(210,140,90,255),(150,70,45,255)),('yew',(190,120,80,255),(95,55,40,255)),('ironwood',(140,140,150,255),(70,70,80,255)),('elderwood',(150,200,170,255),(60,90,80,255))):
     pyre(n,w,b)
 # skill icon: flame on altar
-im=new(); d=ImageDraw.Draw(im); d.rectangle([7,23,24,29],fill=(120,110,100,255),outline=O); d.rectangle([5,21,26,23],fill=(150,140,128,255),outline=O); flame(d,16,22,18,8); save(im,'rites')
+im=new(); d=ImageDraw.Draw(im); d.rectangle([7,23,24,29],fill=(120,110,100,255),outline=O); d.rectangle([5,21,26,23],fill=(150,140,128,255),outline=O); flame(d,16,22,18,8); save(im,'devotion')
 # god sigils
 im=new(); d=ImageDraw.Draw(im)  # Solenne sun
 for a in range(0,360,45):
@@ -56,4 +57,4 @@ bg=Image.new('RGBA',(320,70),(22,16,24,255)); d=ImageDraw.Draw(bg)
 for y in range(70): d.line([0,y,320,y],fill=(int(22+y*0.5),int(16+y*0.25),int(24+y*0.1),255))
 d.rectangle([0,58,320,70],fill=(40,30,24,255)); d.rectangle([146,20,174,58],fill=(60,52,48,255)); d.rectangle([140,52,180,58],fill=(75,66,60,255)); d.ellipse([150,6,170,24],fill=(60,52,48,255))
 for x in (40,280): d.rectangle([x,10,x+10,58],fill=(48,40,36,255)); d.rectangle([x-3,8,x+13,12],fill=(60,52,48,255))
-bg.save('bg_rites.png')
+bg.save('bg_devotion.png')

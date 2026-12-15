@@ -23,10 +23,10 @@ const pyre=(id,name,lv,t,xp,fav,o={})=>`<div class="bc ${o.active?'':'dim'}" sty
   ${o.locked?'':`<div class="mast" style="height:20px"><i style="width:${o.m||0}%;background:rgba(90,130,190,.55)"></i><span>Mastery ${o.mv||0} ${I('icon_mastery',12)}</span></div>`}
  </div></div>`;
 const g0=GODS[0];
-const panel=chrome('rites',`
+const panel=chrome('devotion',`
  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0">
-  <div class="frame" style="width:70px;height:70px;margin-top:8px;border-color:${RC}">${I('rites',56)}<span class="ft">${tag('LV 34')}</span></div>
-  <div style="flex:1;max-width:640px"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;font-weight:800">Rites</span>${tag('◆ ACOLYTE ◆','d')}</div>
+  <div class="frame" style="width:70px;height:70px;margin-top:8px;border-color:${RC}">${I('devotion',56)}<span class="ft">${tag('LV 34')}</span></div>
+  <div style="flex:1;max-width:640px"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;font-weight:800">Devotion</span>${tag('◆ ACOLYTE ◆','d')}</div>
    <div class="bar" style="margin-top:6px;height:10px;border-color:#8a6a2c"><i style="width:58%;background:${RC}"></i></div>
    <div style="display:flex;gap:10px;margin-top:5px;font-size:12px"><span><img src="icon_xp.png" style="width:12px;height:12px;vertical-align:-2px"> <b style="color:#f3cd75">8,120 / 13,960</b> XP · 5,840 to LV 35</span><span class="dim">Burn logs with an offering to win a god's favor</span></div></div>
   <div style="margin-left:auto;display:flex;gap:10px;align-items:center">${tag('×1.40 SPEED')}<div class="ib">${I('icon_about',24)}</div><div class="ib">${I('icon_mastery',24)}</div></div>
@@ -44,7 +44,7 @@ const panel=chrome('rites',`
   </div>
   <div class="bc dim" style="flex:1;padding:10px 14px">${sec('GODS','one patron at a time · click for details')}<div style="display:flex;gap:8px;justify-content:space-between">${GODS.map(godTile).join('')}</div></div>
  </div>
- <div class="bc" style="height:118px;padding:5px;flex-shrink:0"><div style="height:100%;background:url(bg_rites.png) center/auto 100%;image-rendering:pixelated;display:flex;align-items:flex-end;justify-content:center;gap:0;padding-bottom:4px;position:relative">
+ <div class="bc" style="height:118px;padding:5px;flex-shrink:0"><div style="height:100%;background:url(bg_devotion.png) center/auto 100%;image-rendering:pixelated;display:flex;align-items:flex-end;justify-content:center;gap:0;padding-bottom:4px;position:relative">
   <img src="god_solenne.png" style="position:absolute;width:44px;height:44px;left:50%;margin-left:-22px;top:-4px;opacity:.9">
   <img src="player_none.png" style="width:96px;height:96px;margin-left:220px;margin-right:-30px"><img src="pyre_oak.png" style="width:72px;height:72px;margin-bottom:6px"></div></div>
  ${'' /* group header */}<div class="bc dim" style="display:flex;align-items:center;gap:10px;padding:8px 12px;flex-shrink:0">${I('chevron_down',10)}${I('log_oak',24)}<b style="color:#d9ad55;font-size:14px">Pyres</b><span class="dim" style="font-size:12px">offering: <b style="color:#efe3cc">Wheat</b> (best you hold for Solenne) · change in god details</span><div style="margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #5a4b3c;background:#0d0b09;padding:3px 10px"><div class="bar" style="width:46px;height:4px;border:0"><i style="width:43%;background:#d9ad55"></i></div><b style="font-size:12px">3 / 7</b><span class=lbl>UNLOCKED</span></div></div>
@@ -54,7 +54,7 @@ const panel=chrome('rites',`
   ${pyre('willow','Willow Pyre',30,'4.0s',22,4,{m:8,mv:3})}
   ${pyre('maple','Maple Pyre',45,'4.5s',33,6,{locked:1})}
   ${pyre('yew','Yew Pyre',60,'5.0s',47,8,{locked:1})}
- </div>`,'',['pyre_oak','Rites · Oak Pyre for Solenne',RC,48]);
+ </div>`,'',['pyre_oak','Devotion · Oak Pyre for Solenne',RC,48]);
 S.push(panel);
 // ---- screen 2: god detail popup over the panel
 const offer=(it,n,fav,cnt,sel)=>`<div class="box" style="position:relative;width:82px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;${sel?'border-color:#d9ad55;background:#312922':''}">${sel?'<span class="dia" style="position:absolute;top:-5px;left:50%;margin-left:-4px;width:9px;height:9px"></span>':''}${I(it,32)}<span style="font-size:11px">${n}</span><b style="font-size:11px;color:#e0899a">+${fav} favor</b><span class="dim" style="font-size:10px">${cnt} in bank</span></div>`;
