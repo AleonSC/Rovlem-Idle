@@ -250,6 +250,10 @@ namespace Lemrov
         public string Feed;
         /// <summary>Husbandry animal: the pen it lives in (GameRules.PenTier: 0 small, 1 medium, 2 large).</summary>
         public int PenTier;
+        /// <summary>Husbandry: a rare variant's plain animal (only bred, never sold), or null. The plain one names its rare in <see cref="Rare"/>.</summary>
+        public string RareOf;
+        /// <summary>Husbandry: the plain animal's rare variant (bred in the breeding pen), or null.</summary>
+        public string Rare;
         /// <summary>
         /// Recipes the player can make from one of several materials (Inscription: any bark). Inputs[0] is that
         /// slot and holds the first option; the player picks another with <c>Game.SetMaterial</c>. Every output is

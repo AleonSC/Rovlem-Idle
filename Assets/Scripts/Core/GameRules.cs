@@ -19,10 +19,22 @@ namespace Lemrov
         /// (Herder), large (Rancher). An animal lives only in its pen (NodeDef.PenTier). Slots open in order within
         /// their pen, at a Husbandry level, for coins; the first small slot is open from the start.
         /// </summary>
-        public const int PenTiers = 3, PenSlotsPerTier = 4, PenSlotCount = PenTiers * PenSlotsPerTier;
-        public static readonly int[] PenSlotLevels = { 1, 5, 12, 20, 40, 44, 50, 56, 60, 66, 74, 82 };
-        public static readonly long[] PenSlotCosts = { 0, 500, 2500, 8000, 15000, 30000, 60000, 100000, 120000, 250000, 400000, 650000 };
-        /// <summary>The pen (and Husbandry rank) of a slot.</summary>
+        /// After them, the breeding pen (<see cref="BreedTier"/>): <see cref="BreedSlots"/> slots for a pair of any kind.
+        public const int PenTiers = 3, PenSlotsPerTier = 4, BreedTier = PenTiers, BreedSlots = 2;
+        public const int PenSlotCount = PenTiers * PenSlotsPerTier + BreedSlots;
+        public static readonly int[] PenSlotLevels = { 1, 5, 12, 20, 40, 44, 50, 56, 60, 66, 74, 82, 30, 30 };
+        public static readonly long[] PenSlotCosts = { 0, 500, 2500, 8000, 15000, 30000, 60000, 100000, 120000, 250000, 400000, 650000, 25000, 25000 };
+        /// <summary>A slot of the breeding pen.</summary>
+        public static bool IsBreedSlot(int slot) { return PenTier(slot) == BreedTier; }
+        /// <summary>
+        /// The breeding pen: a pair of one kind (an animal and its rare count as one kind) may have a baby at each harvest,
+        /// with this chance at full happiness (times the pair's happiness), plus <see cref="BreedChancePerMaxed"/> for each
+        /// maxed need of the two. Free: nothing is used up. The baby goes to the bank as stock.
+        /// </summary>
+        public const double BreedChance = 0.2, BreedChancePerMaxed = 0.03;
+        /// <summary>The chance a baby is its kind's rare variant: from a plain pair, with one rare parent, with two.</summary>
+        public const double RareBirthChance = 0.03, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
+        /// <summary>The pen (and Husbandry rank) of a slot; <see cref="BreedTier"/> for the breeding pen.</summary>
         public static int PenTier(int slot) { return slot / PenSlotsPerTier; }
         /// <summary>Seconds between the pens' harvests (every animal gives its produce at once).</summary>
         public const double PenHarvestSeconds = 600;

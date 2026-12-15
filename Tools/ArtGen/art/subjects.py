@@ -22,7 +22,7 @@ from .sailing import boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
-from .husbandry import ANIMALS, BARN_CHORES, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, tool_pitchfork, truffle, wool
+from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, tool_pitchfork, truffle, wool
 from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, SKILL_GLOVES, baked_potato, cabbage, emberpepper, icon_watering_can, moonmelon, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, seed_pouch, soup, starbread, starwheat, tool_hoe, wheat, wheelbarrow, wish_orb
 
 
@@ -447,6 +447,7 @@ SUBJECTS = {
     **{"farming_tool_%s" % m: ("Upgrades", tool_hoe(METALS[m])) for m in METALS},
     # Husbandry: each animal (the item bought and the node kept in a pen), its produce, the barn chores, icon, pet, pitchforks
     **{a: (("Items", "Nodes"), fn()) for a, (fn, _) in ANIMALS.items()},
+    **{a: (("Items", "Nodes"), fn()) for a, (fn, _) in RARE_ANIMALS.items()},
     **{n: ("Nodes", fn()) for n, (fn, _) in BARN_CHORES.items()},
     "egg": ("Items", egg()),
     "wool": ("Items", wool()),

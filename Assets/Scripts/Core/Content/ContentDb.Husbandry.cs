@@ -43,6 +43,18 @@ namespace Lemrov
             Animal(c, hus, "cow", "Cow", 2, 60, 50000, "wheat", 650, new Drop("milk", 20, 20), new Drop("hide_leather", 2, 2));
             Animal(c, hus, "yak", "Yak", 2, 72, 90000, "pumpkin", 850, new Drop("wool", 30, 30));
             Animal(c, hus, "golden_ram", "Golden Ram", 2, 85, 200000, "starwheat", 1150, new Drop("golden_fleece", 2, 2));
+
+            // Rare variants: only born in the breeding pen (a small chance from a plain pair, more with rare parents).
+            // Twice the produce, half again the XP; they live in their plain kind's pen and eat the same.
+            Rare(c, hus, "hen", "golden_hen", "Golden Hen");
+            Rare(c, hus, "duck", "jade_duck", "Jade Duck");
+            Rare(c, hus, "rabbit", "moon_rabbit", "Moon Rabbit");
+            Rare(c, hus, "goat", "silver_goat", "Silver Goat");
+            Rare(c, hus, "sheep", "cloud_sheep", "Cloud Sheep");
+            Rare(c, hus, "pig", "rose_pig", "Rose Pig");
+            Rare(c, hus, "cow", "starry_cow", "Starry Cow");
+            Rare(c, hus, "yak", "frost_yak", "Frost Yak");
+            Rare(c, hus, "golden_ram", "sun_ram", "Sun Ram");
         }
 
         /// <summary>
@@ -64,6 +76,26 @@ namespace Lemrov
             n.Rank = tier;
             n.Group = PenGroups[tier];
             n.Animal = true;
+            return n;
+        }
+
+        /// <summary>An animal's rare variant (NodeDef.RareOf): bred only, never sold in the shop (sells for three times the
+        /// plain one), twice the produce and half again the XP, in the same pen on the same feed.</summary>
+        static NodeDef Rare(GameContent c, SkillDef s, string plainId, string id, string name)
+        {
+            var plain = s.Node(plainId);
+            var plainItem = c.Item(plainId);
+            Item(c, id, name, ItemCategory.Misc, plainItem.SellValue * 3);
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = plain.LevelRequired, ActionSeconds = plain.ActionSeconds, Xp = plain.Xp * 1.5 });
+            foreach (var d in plain.Outputs) n.Outputs.Add(new Drop(d.ItemId, d.Min * 2, d.Max * 2));
+            n.Stock = id;
+            n.Feed = plain.Feed;
+            n.PenTier = plain.PenTier;
+            n.Rank = plain.Rank;
+            n.Group = plain.Group;
+            n.RareOf = plainId;
+            n.Animal = true;
+            plain.Rare = id;
             return n;
         }
 

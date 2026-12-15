@@ -210,6 +210,11 @@ namespace Lemrov
                 if (gives) list.Add("Quest: " + q.Name);
             }
             if (itemId == ItemIds.Coins) list.Add("Selling items");
+            // Husbandry: an animal's stock is also born in the breeding pen (a rare only there).
+            foreach (var s in c.SkillList)
+                foreach (var n in s.Nodes)
+                    if (n.Animal && n.Stock == itemId)
+                        list.Add(s.Name + ": breeding pen (" + (n.RareOf != null ? "rare, from a pair of " + s.Node(n.RareOf).Name + "s" : "a pair of " + n.Name + "s") + ")");
             var item = c.Item(itemId);
             if (item != null && c.WishOrbList.Contains(item)) list.Add("Any action (very rare, one at a time)");
             if (item != null && item.Outfit != null) list.Add("Shop: " + c.Skill(item.Outfit.SkillId).Name);
