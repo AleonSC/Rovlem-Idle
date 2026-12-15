@@ -282,6 +282,16 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       before the last Talk if at all. Ids are shipped ids (`--update-shipped`).
 - Automatic: Quests panel, wiki page, toasts, offline progress, saves, completion sources.
 
+## God (Devotion)
+- [ ] `God(...)` in `ContentDb.DevotionSkill`, in level order: id, name, title, domain, `Level`, a `BlessingKind` with
+      `Value` (≤ 50% at full favor), the skills it helps (Yield and Speed only), offerings worst first (each an item
+      with a source, `Favor > 0`) and its own relic: a Unique Misc item (`Validate()` checks all of it).
+- [ ] A new `BlessingKind` needs its rule where that stat is worked out (through `Devotion.Bonus`), its text in
+      `Devotion.Describe` and a test in `Tests.Devotion.cs`.
+- [ ] Art: the portrait `Gods/god_<id>` (`god()` in `Tools/ArtGen/art/devotion.py`, `GODS`) and the relic
+      (`relic()`, `RELICS`). A relic needs a description.
+- [ ] A new pyre: a row in `pyres` (log, `Scale`), a wood in `PYRE_WOODS` (sprite and scene clips).
+
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
 - [ ] Sprite: `Pets/<id>`.

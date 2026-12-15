@@ -50,7 +50,8 @@ namespace Lemrov
         double TheftChance()
         {
             double c = Game.TheftChance(Node);
-            return 1 - (1 - c) * (1 - Gloves.Value(Game.Content, Game.State, Skill.Id, GlovePerk.Slippery));
+            return 1 - (1 - c) * (1 - Gloves.Value(Game.Content, Game.State, Skill.Id, GlovePerk.Slippery))
+                * (1 - Devotion.Bonus(Game.Content, Game.State, BlessingKind.Luck, null)); // Pellwick's blessing
         }
 
         /// <summary>The worn skill gloves' perk for this node (quest nodes get none), or null.</summary>
@@ -155,6 +156,7 @@ namespace Lemrov
                 return;
             }
 
+            double favor = Node.Pyre != null ? Game.FavorPerBurn(Node) : 0; // Devotion: what this burn's offering is worth, before it burns
             UseInputs(info);
 
             var gloves = WornGloves();
@@ -183,7 +185,9 @@ namespace Lemrov
             Game.AddXp(Skill.Id, info.Xp);
             Game.SpendTotem(TotemKind.Skilling, share);
             if (Node.QuestId == null) Game.AddMasteryXp(Skill.Id, Node.Id, Node.MasteryXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Mastery)));
-            RollFinds(); // quest work can turn up the Questing pet too
+            double seconds = PetSeconds();
+            if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
+            RollFinds(seconds); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -192,7 +196,7 @@ namespace Lemrov
         }
 
         /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>
-        void RollFinds() { Game.RollFinds(Skill.Id, Node.QuestId != null ? SkillIds.Questing : null, PetSeconds()); }
+        void RollFinds(double seconds) { Game.RollFinds(Skill.Id, Node.QuestId != null ? SkillIds.Questing : null, seconds); }
 
         /// <summary>The skill gloves' extra finds: a bird nest, a sapphire, or Inscription's coins.</summary>
         void GlovePerks(GloveDef gloves, ActionCompletedInfo info)
@@ -260,7 +264,7 @@ namespace Lemrov
                 PlayerStature.Refill(st);
                 st.Stats.Add(Stat.KnockedOut, 1);
             }
-            RollFinds(); // every attempt counts towards the pet
+            RollFinds(PetSeconds()); // every attempt counts towards the pet
             UseInputs(info); // the lockpick snaps even when you're caught
             Game.RaiseCompleted(info);
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");

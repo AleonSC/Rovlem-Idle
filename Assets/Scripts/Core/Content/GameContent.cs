@@ -120,6 +120,7 @@ namespace Lemrov
                 foreach (var a in ArrowList) materials.Add(a.Id);
                 foreach (var o in WishOrbList) materials.Add(o.Id); // collectables: Sell all keeps them
                 foreach (var o in StealthItemList) materials.Add(o.Id); // they give stealth while you hold them
+                foreach (var g in GodList) if (g.RelicId != null) materials.Add(g.RelicId); // relics help while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
             }
             return itemId != null && materials.Contains(itemId);
@@ -242,6 +243,18 @@ namespace Lemrov
             return m;
         }
         public bool IsQuestBoss(MonsterDef m) { return m != null && QuestBossList.Contains(m); }
+
+        /// <summary>Devotion's gods, in unlock order (Devotion.cs).</summary>
+        public readonly List<GodDef> GodList = new List<GodDef>();
+        readonly Dictionary<string, GodDef> gods = new Dictionary<string, GodDef>();
+        public GodDef AddGod(GodDef g) { gods[g.Id] = g; GodList.Add(g); return g; }
+        public GodDef God(string id) { GodDef v; return id != null && gods.TryGetValue(id, out v) ? v : null; }
+        /// <summary>The god whose relic this item is, or null.</summary>
+        public GodDef GodOfRelic(string itemId)
+        {
+            foreach (var g in GodList) if (g.RelicId != null && g.RelicId == itemId) return g;
+            return null;
+        }
 
         public ItemDef Item(string id) { ItemDef v; return id != null && items.TryGetValue(id, out v) ? v : null; }
         public SkillDef Skill(string id) { SkillDef v; return id != null && skills.TryGetValue(id, out v) ? v : null; }
@@ -703,10 +716,11 @@ namespace Lemrov
                     o.Id + ": a wish orb is a Unique Misc item (not food, gear or searchable)");
             foreach (var it in ItemList)
             {
-                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it), it.Id + ": only wish orbs and stealth items are Unique (Game.GainItem caps them at one)");
+                need(!it.Unique || WishOrbList.Contains(it) || StealthItemList.Contains(it) || GodOfRelic(it.Id) != null, it.Id + ": only wish orbs, stealth items and relics are Unique (Game.GainItem caps them at one)");
                 need(it.Stealth == 0 || StealthItemList.Contains(it), it.Id + ": an item with Stealth goes in StealthItemList");
             }
             ValidateStealth(need);
+            ValidateDevotion(need);
             need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Ranged needs a level 1 arrow");
             need(SpellList.Count > 0 && SpellList[0].Level == 1, "Magic needs a level 1 spell");
 
@@ -926,6 +940,47 @@ namespace Lemrov
                     need(XpTable.MaxLevel + XpTable.MaxLevel + all >= n.Theft.Perception,
                         n.Id + ": perception " + n.Theft.Perception + " is out of reach (level 99 + mastery 99 + every stealth item = " + (2 * XpTable.MaxLevel + all) + ")");
                 }
+        }
+
+        /// <summary>Devotion (Devotion.cs): gods in level order, each with a blessing, offerings that have a source and
+        /// a Unique relic; pyres in the Devotion skill only, burning a log.</summary>
+        void ValidateDevotion(Action<bool, string> need)
+        {
+            int prev = 0;
+            var relics = new HashSet<string>();
+            foreach (var g in GodList)
+            {
+                need(!string.IsNullOrEmpty(g.Name) && !string.IsNullOrEmpty(g.Title) && !string.IsNullOrEmpty(g.Domain), g.Id + ": a god needs a name, title and domain");
+                need(g.Level >= 1 && g.Level <= XpTable.MaxLevel && g.Level >= prev, g.Id + ": god Level must be 1.." + XpTable.MaxLevel + ", in order");
+                prev = g.Level;
+                need(g.Value > 0 && g.Value <= 0.5, g.Id + ": blessing Value must be in (0, 50%]");
+                bool perSkill = g.Blessing == BlessingKind.Yield || g.Blessing == BlessingKind.Speed;
+                need(perSkill == (g.Skills.Count > 0), g.Id + ": Yield and Speed blessings name their skills; the others name none");
+                foreach (var id in g.Skills) need(Skill(id) != null, g.Id + ": unknown skill " + id);
+                need(g.Offerings.Count > 0, g.Id + ": a god needs at least one offering");
+                double prevFavor = 0;
+                foreach (var o in g.Offerings)
+                {
+                    need(Item(o.ItemId) != null, g.Id + ": unknown offering " + o.ItemId);
+                    need(o.Favor > 0 && o.Favor >= prevFavor, g.Id + ": offering " + o.ItemId + " needs Favor > 0, worst first");
+                    need(Item(o.ItemId) == null || Completion.Sources(this, o.ItemId).Count > 0, g.Id + ": nothing gives offering " + o.ItemId);
+                    prevFavor = o.Favor;
+                }
+                var relic = Item(g.RelicId);
+                need(relic != null && relic.Unique && relic.Category == ItemCategory.Misc && relic.Equip == null && relic.Heal == 0 && relic.Contents == null,
+                    g.Id + ": the relic must be a Unique Misc item (not food, gear or searchable)");
+                need(relics.Add(g.RelicId ?? ""), g.Id + ": every god has their own relic");
+            }
+            foreach (var s in SkillList)
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Pyre == null) continue;
+                    need(s.Id == Devotion.SkillId, n.Id + ": pyres belong to Devotion");
+                    need(n.Pyre.Scale > 0, n.Id + ": a pyre's favor Scale must be > 0");
+                    need(n.Inputs.Count == 1 && n.Materials.Count == 0, n.Id + ": a pyre burns one log (the offering is added by Game.Inputs)");
+                }
+            var dev = Skill(Devotion.SkillId);
+            if (dev != null) foreach (var n in dev.Nodes) need(n.Pyre != null || n.QuestId != null, n.Id + ": Devotion nodes so far are pyres");
         }
     }
 }

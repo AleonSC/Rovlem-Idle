@@ -563,6 +563,28 @@ def fire_clips():
     return clips
 
 
+def pyre_clips(node_id):
+    """Devotion: the pyre's flames flicker; a burn flares it and sparks fly up."""
+    layer = node_layer(node_id)
+    green = node_id == "pyre_elderwood"
+    sparks = [hexc("#9ae8a0"), hexc("#eaffd0")] if green else [hexc("#ffe27a"), hexc("#f6a33a")]
+    idle = []
+    for k in range(4):
+        f = place(layer)
+        d = ImageDraw.Draw(f)
+        for j in range(2):  # embers drifting up out of the flames
+            x = PIVOT[0] - 4 + ((k * 5 + j * 7) % 9)
+            y = PIVOT[1] - 30 - ((k * 3 + j * 5) % 8)
+            d.point((x, y), fill=sparks[j])
+        idle.append(f)
+    hit = []
+    for i in range(4):
+        f = place(layer, dy=-1 if i == 0 else 0)
+        burst(f, PIVOT[0], PIVOT[1] - 26, i + 1, sparks, n=10, speed=2.0, grav=-0.15, size=1, seed=11)
+        hit.append(f)
+    return {"idle": idle, "hit": hit}
+
+
 def npc_clips(npc_id):
     layer = node_layer(npc_id)
     clips = {"idle": [place(layer), place(layer, dy=1)]}
@@ -841,6 +863,8 @@ def target_clips(skill, node_id):
         return chore_clips(node_id) if node_id in artgen.CHORES else plot_clips(node_id)
     if skill == "cartography":
         return desk_clips(node_id[len("draw_"):]) if node_id in MAP_TABLE else survey_clips(node_id)
+    if skill == "devotion":
+        return pyre_clips(node_id)
     if skill == "sailing":
         if node_id in NODE_VERBS or node_id in SHIPS:
             return bow_clips(node_id)
@@ -866,7 +890,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft"])
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar"])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
@@ -888,6 +912,7 @@ SCENE_NODES = {
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "sailing": list(VOYAGES),
     "cartography": list(artgen.SURVEYS) + MAP_TABLE,
+    "devotion": ["pyre_" + w for w in artgen.PYRE_WOODS],
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
@@ -960,7 +985,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
             return
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         c.line([(sx, sy), (hx, hy)], skin, 0.06)
-        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34}[tool]
+        length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "cook": 0.40, "fish": 0.66, "carve": 0.26, "fletch": 0.22, "inscribe": 0.24, "forage": 0.30, "sail": 0.20, "harvest": 0.46, "survey": 0.34, "pray": 0.16}[tool]
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
@@ -969,6 +994,14 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop"):
                 rx, ry = hx + ca * k, hy - sa * k
                 c.line([(rx - ca * 0.015, ry + sa * 0.015), (rx + ca * 0.015, ry - sa * 0.015)], steel, w)
             c.circle(tx, ty, 0.02, hexc("#bfe6f2"))
+            c.circle(hx, hy, 0.03, skin)
+            return
+        if tool == "pray":  # a censer swinging on its chain (the tool tier), trailing smoke
+            c.line([(hx, hy), (tx, ty + 0.10)], shade(steel, 0.8), 0.015)
+            c.ellipse(tx - 0.05, ty + 0.10, tx + 0.05, ty + 0.18, shade(steel, 0.7))
+            c.ellipse(tx - 0.05, ty + 0.09, tx + 0.05, ty + 0.16, steel)
+            c.circle(tx + 0.07, ty + 0.06, 0.025, (200, 196, 190, 170))
+            c.circle(tx + 0.10, ty + 0.01, 0.02, (200, 196, 190, 110))
             c.circle(hx, hy, 0.03, skin)
             return
         if tool == "sail":  # hauling a line up to the rigging; the tier's compass hangs at the belt
@@ -1058,10 +1091,11 @@ VERB_POSES = {
     "sail": (20, 40, 60, 75, 45, 5, 15),             # reach up the line, then haul it down hand over hand
     "harvest": (-20, 10, 40, 70, 30, -25, -30),      # lift the hoe, then chop it into the bed
     "survey": (-10, 5, 18, 26, 30, 4, -6),            # raise the spyglass to the eye, hold, lower it on the sighting
+    "pray": (-20, -5, 10, 25, 40, 55, 10),            # swing the censer up over the pyre, then let it fall back
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20}
+VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "fish": 42, "cook": 2, "steal": -75, "carve": -45, "fletch": -42, "inscribe": -40, "forage": -55, "sail": 30, "harvest": -55, "survey": -20, "pray": -25}
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1897,6 +1931,32 @@ def background_inscription(w=128, h=48):
     return img
 
 
+def background_devotion(w=128, h=48):
+    """A temple yard at dusk: a stone statue of a god between pillars, braziers and flagstones."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#2a1e2a", "#33232e", "#3d2830", "#472e30"])
+    for px in (10, 30, 92, 112):  # pillars
+        d.rectangle([px, 6, px + 6, h - 8], fill=hexc("#4a4044"))
+        d.rectangle([px - 1, 4, px + 7, 6], fill=hexc("#5a5054"))
+        d.line([(px + 1, 7), (px + 1, h - 9)], fill=hexc("#5a5054"))
+    cx = 64  # the statue on its plinth
+    d.rectangle([cx - 8, h - 14, cx + 8, h - 8], fill=hexc("#5a5054"))
+    d.rectangle([cx - 4, 14, cx + 4, h - 14], fill=hexc("#4f4549"))
+    d.ellipse([cx - 4, 6, cx + 4, 14], fill=hexc("#4f4549"))
+    d.line([(cx - 4, 18), (cx - 10, 10)], fill=hexc("#4f4549"), width=2)  # arms raised
+    d.line([(cx + 4, 18), (cx + 10, 10)], fill=hexc("#4f4549"), width=2)
+    for bx in (46, 82):  # braziers
+        d.rectangle([bx - 2, h - 16, bx + 2, h - 8], fill=hexc("#3a3236"))
+        d.point((bx, h - 18), fill=hexc("#ffd36a"))
+        d.point((bx - 1, h - 17), fill=hexc("#ee6a2a"))
+        d.point((bx + 1, h - 17), fill=hexc("#ee6a2a"))
+    d.rectangle([0, h - 8, w, h], fill=hexc("#3e3634"))
+    d.line([(0, h - 8), (w, h - 8)], fill=hexc("#5a504c"))
+    for x in range(0, w, 14):
+        d.line([(x, h - 7), (x, h)], fill=hexc("#2e2826"))
+    return img
+
+
 def background_cooking(w=128, h=48):
     """Cosy kitchen: plank wall, a shelf of pots, a night window, floorboards."""
     img = Image.new("RGBA", (w, h))
@@ -2377,6 +2437,7 @@ BACKGROUNDS = {
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
+    "devotion": background_devotion,
 }
 
 

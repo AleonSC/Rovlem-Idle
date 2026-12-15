@@ -42,6 +42,7 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         readonly FoodBox teaBox;
         readonly FarmField farmField; // Farming only: the plots
+        readonly ShrineBar shrine; // Devotion only: patron and gods
         readonly Carousel nodeScroll;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         readonly VisualElement nodeArea;
@@ -232,6 +233,12 @@ namespace Lemrov.Unity.UI
             {
                 farmField = new FarmField(game, skill, toasts);
                 scroll.Add(farmField.Root);
+            }
+            // Devotion: your patron and the gods above the pyres.
+            if (skill.Id == Devotion.SkillId)
+            {
+                shrine = new ShrineBar(game, toasts);
+                scroll.Add(shrine.Root);
             }
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -436,6 +443,7 @@ namespace Lemrov.Unity.UI
             scene.SetPortrait(portrait);
             if (pickScene != null) pickScene.SetPortrait(portrait);
             if (farmField != null) farmField.SetPortrait(portrait);
+            if (shrine != null) shrine.SetPortrait(portrait);
             // Portrait: the speed tag wraps under the name instead of squeezing the name column; landscape puts it
             // back first among the header's icons.
             if (boostText.parent != null)
@@ -555,6 +563,7 @@ namespace Lemrov.Unity.UI
             var foremanAt = game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
             bool ownField = !skill.HasPlots || doing == null || doing.Node.SkillId != skill.Id || doing.Node.Plot;
             if (farmField != null) farmField.Refresh();
+            if (shrine != null) shrine.Refresh();
             if (pickScene != null)
             {
                 Ui.Show(pickScene.Root, !ownField);
@@ -799,6 +808,8 @@ namespace Lemrov.Unity.UI
             public readonly VisualElement Root;
             readonly SkillPanel panel;
             readonly List<Label> haveLabels = new List<Label>();
+            Label offeringText; // pyres: the offering burned and its favor (Devotion)
+            long offeringStamp;
             readonly List<string> haveItems = new List<string>(); // item per haveLabels entry
             readonly List<long> haveNeed = new List<long>();
             // Material picker (NodeDef.Materials): one chip per option, the picked one highlighted.
@@ -952,6 +963,11 @@ namespace Lemrov.Unity.UI
                         line.Add(have);
                         needList.Add(line);
                     }
+                    if (node.Pyre != null)
+                    {
+                        offeringText = Ui.Text("", "node-need", "pyre-offering");
+                        needList.Add(offeringText);
+                    }
                     body.Add(needs);
                 }
                 // Foraging lists the junk too, and its chances follow mastery (set in Refresh).
@@ -1051,6 +1067,7 @@ namespace Lemrov.Unity.UI
                 }
                 bool active = sa != null && sa.Node == Node;
                 bool canAfford = game.HasInputs(Node);
+                if (offeringText != null) RefreshOffering();
 
                 Root.EnableInClassList("locked", locked);
                 Root.EnableInClassList("active", active);
@@ -1131,6 +1148,18 @@ namespace Lemrov.Unity.UI
 
             /// <summary>A crop (Game.Farm.cs): how many plots grow it; "+ Plant" while a plot is empty and you could plant
             /// it; without a seed, a red Needs box and where the seed drops. The field itself is <see cref="FarmField"/>.</summary>
+            void RefreshOffering()
+            {
+                var game = panel.game;
+                var god = Devotion.Patron(game.Content, game.State);
+                var o = god == null ? null : game.Offering(god);
+                long held = o == null ? 0 : game.State.Bank.Count(o.ItemId);
+                if (!new Stamp().Add(god).Add(o).Add(held).Add((long)game.StatVersion).Changed(ref offeringStamp)) return;
+                Ui.SetText(offeringText, god == null ? "Offering: choose a patron god first"
+                    : "Offering: 1 × " + game.Content.ItemName(o.ItemId) + " (" + Format.Compact(held) + ")  ·  +" + game.FavorPerBurn(Node).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " favor to " + god.Name);
+                offeringText.EnableInClassList("short", held == 0);
+            }
+
             void RefreshPlot(SkillState ss, bool statsChanged, bool locked)
             {
                 var game = panel.game;

@@ -10,6 +10,7 @@ from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody,
 from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_TIERS, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_regen, talent_speed, talent_xp, tool_whittler
+from .devotion import GODS, PYRE_WOODS, RELICS, altar, ash, god, icon_pyre, pet_ember, pyre, relic, tool_censer
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds
 from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
@@ -276,6 +277,15 @@ SUBJECTS = {
     "inscription": ("Skills", icon_inkwell()),
     "pet_inscription": ("Pets", pet_octopus()),
     **{"inscription_tool_%s" % m: ("Upgrades", tool_stylus(METALS[m])) for m in METALS},
+    # Devotion (ContentDb.DevotionSkill): pyres (node art), ash, the gods' portraits and relics, the altar, censers, icon, pet
+    **{"pyre_" + w: ("Nodes", pyre(w)) for w in PYRE_WOODS},
+    "ash": ("Items", ash()),
+    **{r: ("Items", relic(r)) for r in RELICS},
+    **{"god_" + g: ("Gods", god(g)) for g in GODS},
+    "altar": ("Items", altar()),
+    "devotion": ("Skills", icon_pyre()),
+    "pet_devotion": ("Pets", pet_ember()),
+    **{"devotion_tool_%s" % m: ("Upgrades", tool_censer(METALS[m])) for m in METALS},
     # Fletching: skill icon, pet, whittling knife tools (its arrows are with the bows below)
     "fletching": ("Skills", icon_fletching()),
     "pet_fletching": ("Pets", pet_porcupine()),

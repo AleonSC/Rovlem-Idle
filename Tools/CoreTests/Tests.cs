@@ -117,6 +117,12 @@ static partial class Tests
         Run("Cartography: map, reach, targets", CartographyMap);
         Run("Cartography: surveys chart tiles and open the land around", CartographyCharting);
         Run("Cartography: raft and ship locks", CartographyLocks);
+        Run("Devotion: patrons unlock by level", DevotionPatron);
+        Run("Devotion: pyres burn a log and an offering for favor", DevotionBurn);
+        Run("Devotion: blessings by tier, patron only, relic boost", DevotionBlessings);
+        Run("Devotion: favor fades, slower with the relic, same offline", DevotionDecay);
+        Run("Devotion: relics", DevotionRelics);
+        Run("Devotion: Devout gloves, saves", DevotionGlovesAndSave);
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);

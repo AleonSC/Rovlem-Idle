@@ -9,6 +9,9 @@ achievement act_cooking_10000
 achievement act_crafting_100
 achievement act_crafting_1000
 achievement act_crafting_10000
+achievement act_devotion_100
+achievement act_devotion_1000
+achievement act_devotion_10000
 achievement act_farming_100
 achievement act_farming_1000
 achievement act_farming_10000
@@ -81,6 +84,11 @@ achievement lvl_crafting_25
 achievement lvl_crafting_50
 achievement lvl_crafting_75
 achievement lvl_crafting_99
+achievement lvl_devotion_10
+achievement lvl_devotion_25
+achievement lvl_devotion_50
+achievement lvl_devotion_75
+achievement lvl_devotion_99
 achievement lvl_farming_10
 achievement lvl_farming_25
 achievement lvl_farming_50
@@ -250,6 +258,7 @@ cosmetic theme_stone
 item adept_hat
 item adept_robe_bottom
 item adept_robe_top
+item altar
 item amethyst
 item amethyst_ring
 item anglerfish
@@ -269,6 +278,7 @@ item arrow_ironwood
 item arrow_starsteel
 item arrow_steel
 item arrow_wooden
+item ash
 item astral_hat
 item astral_robe_bottom
 item astral_robe_top
@@ -406,6 +416,7 @@ item glimmerfin
 item gloves_cartography
 item gloves_cooking
 item gloves_crafting
+item gloves_devotion
 item gloves_farming
 item gloves_fishing
 item gloves_fletching
@@ -513,6 +524,7 @@ item ore_tin
 item outfit_cartography
 item outfit_cooking
 item outfit_crafting
+item outfit_devotion
 item outfit_farming
 item outfit_fishing
 item outfit_fletching
@@ -548,6 +560,12 @@ item raw_sea_bass
 item raw_shrimp
 item raw_sturgeon
 item raw_trout
+item relic_anvil_heart
+item relic_drowned_crown
+item relic_loaded_die
+item relic_red_standard
+item relic_sun_disc
+item relic_widow_veil
 item rift_ring
 item rifthide_body
 item rifthide_chaps
@@ -759,6 +777,7 @@ node cotton_bush
 node craft_adept_hat
 node craft_adept_robe_bottom
 node craft_adept_robe_top
+node craft_altar
 node craft_amethyst_ring
 node craft_apprentice_hat
 node craft_apprentice_robe_bottom
@@ -1004,6 +1023,13 @@ node plum_tree
 node potato_patch
 node pull_weeds
 node pumpkin_patch
+node pyre_elderwood
+node pyre_ironwood
+node pyre_maple
+node pyre_normal
+node pyre_oak
+node pyre_willow
+node pyre_yew
 node quest_chart_rift
 node quest_follow_feathers
 node quest_forge_anchor
@@ -1148,6 +1174,7 @@ node wheat_field
 pet pet_cartography
 pet pet_cooking
 pet pet_crafting
+pet pet_devotion
 pet pet_farming
 pet pet_fishing
 pet pet_fletching
@@ -1169,6 +1196,7 @@ quest the_hollow_star
 skill cartography
 skill cooking
 skill crafting
+skill devotion
 skill farming
 skill fishing
 skill fletching
@@ -1258,6 +1286,18 @@ upgrade crafting_worker2
 upgrade crafting_worker3
 upgrade crafting_worker4
 upgrade crafting_worker5
+upgrade devotion_knowhow
+upgrade devotion_surplus
+upgrade devotion_thrift
+upgrade devotion_tool_bronze
+upgrade devotion_tool_duskite
+upgrade devotion_tool_iron
+upgrade devotion_tool_starsteel
+upgrade devotion_tool_steel
+upgrade devotion_worker2
+upgrade devotion_worker3
+upgrade devotion_worker4
+upgrade devotion_worker5
 upgrade farming_knowhow
 upgrade farming_tool_bronze
 upgrade farming_tool_duskite

@@ -50,9 +50,11 @@ namespace Lemrov
         /// <summary>What one action of the node uses up now (see <see cref="Input"/>).</summary>
         public IList<ItemStack> Inputs(NodeDef node)
         {
-            if (node.Materials.Count == 0) return node.Inputs;
-            var list = new List<ItemStack>(node.Inputs.Count);
+            if (node.Materials.Count == 0 && node.Pyre == null) return node.Inputs;
+            var list = new List<ItemStack>(node.Inputs.Count + 1);
             for (int i = 0; i < node.Inputs.Count; i++) list.Add(Input(node, i));
+            var o = PyreOffering(node);
+            if (o != null) list.Add(new ItemStack(o.ItemId, 1)); // Devotion: the patron's offering
             return list;
         }
 
@@ -65,6 +67,9 @@ namespace Lemrov
                 var s = Input(node, i);
                 State.Bank.TryRemove(s.ItemId, s.Count);
             }
+            // Devotion: the patron's offering burns too, unless the Devout gloves spare it.
+            var o = PyreOffering(node);
+            if (o != null && Rng.NextDouble() >= Gloves.Value(Content, State, node.SkillId, GlovePerk.Devout)) State.Bank.TryRemove(o.ItemId, 1);
         }
 
         public bool HasInputs(NodeDef node)
@@ -73,6 +78,11 @@ namespace Lemrov
             {
                 var s = Input(node, i);
                 if (!State.Bank.Has(s.ItemId, s.Count)) return false;
+            }
+            if (node.Pyre != null)
+            {
+                var o = PyreOffering(node); // a pyre needs a patron and one of their offerings
+                if (o == null || !State.Bank.Has(o.ItemId, 1)) return false;
             }
             return true;
         }

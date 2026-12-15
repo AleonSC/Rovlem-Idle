@@ -47,7 +47,7 @@ OUTFITS = {
     "smithing": ("#5a4a3e", "#d0663c", "cap"), "cooking": ("#ece8dc", "#d99a3f", "toque"),
     "crafting": ("#5fb0a0", "#8a6a4a", "cap"), "fletching": ("#5a7a4a", "#b89a5a", "hood"),
     "inscription": ("#6f86d6", "#e6dcc4", "hood"), "farming": ("#4a6a9a", "#e0c070", "cap"),
-    "cartography": ("#6a5a3e", "#8a9bb0", "tricorn"),
+    "cartography": ("#6a5a3e", "#8a9bb0", "tricorn"), "devotion": ("#5a4a4e", "#b8475e", "hood"),
 }
 
 def skill_gloves(col, trim, emblem):

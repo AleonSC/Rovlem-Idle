@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using Lemrov;
+using Lemrov.Save;
+
+static partial class Tests
+{
+    /// <summary>A game at Devotion <paramref name="level"/> with <paramref name="god"/> as patron and plenty to burn.</summary>
+    static Game DevotionGame(string god, int level = 99, int seed = 1)
+    {
+        var g = NewGame(seed);
+        g.State.Skill(Devotion.SkillId).Xp = XpTable.XpForLevel(level);
+        string why;
+        if (god != null) Check(g.Worship(god, out why), "worship " + god + ": " + why);
+        foreach (var n in content.Skill(Devotion.SkillId).Nodes) g.State.Bank.Add(n.Inputs[0].ItemId, 1000);
+        return g;
+    }
+
+    static void DevotionPatron()
+    {
+        var g = DevotionGame(null, 1);
+        string why;
+        Check(g.CanStartSkill(Devotion.SkillId, "pyre_normal") == "Choose a patron god first", "no patron, no pyre");
+        Check(g.CanWorship("meridane") == "Needs Devotion level 10", "Meridane needs level 10: " + g.CanWorship("meridane"));
+        Check(!g.Worship("nobody", out why) && why == "Unknown god", "unknown god");
+        Check(g.Worship("solenne", out why) && g.State.Patron == "solenne", "Solenne at level 1");
+        Check(g.CanWorship("solenne") != null, "already the patron");
+        Check(Devotion.Patron(content, g.State).Id == "solenne", "patron looked up");
+        // Gods unlock in level order; every one has a relic and offerings.
+        int prev = 0;
+        foreach (var god in content.GodList)
+        {
+            Check(god.Level >= prev && content.Item(god.RelicId) != null && god.Offerings.Count > 0, god.Id + " in order, with relic and offerings");
+            prev = god.Level;
+        }
+        Check(content.GodList.Count == 6, "six gods");
+    }
+
+    static void DevotionBurn()
+    {
+        var g = DevotionGame("solenne");
+        var pyre = content.Node(Devotion.SkillId, "pyre_oak");
+        string why;
+        Check(g.CanStartSkill(Devotion.SkillId, "pyre_oak") == "Missing materials", "no offering in the bank: " + g.CanStartSkill(Devotion.SkillId, "pyre_oak"));
+        g.State.Bank.Add("wheat", 10);
+        g.State.Bank.Add("apple", 1);
+        var god = content.God("solenne");
+        Check(g.Offering(god).ItemId == "apple" && !g.OfferingPicked(god), "default: the best offering held");
+        var inputs = g.Inputs(pyre);
+        Check(inputs.Count == 2 && inputs[0].ItemId == "log_oak" && inputs[1].ItemId == "apple", "a pyre burns its log and the offering");
+        Check(g.StartSkill(Devotion.SkillId, "pyre_oak", out why), "start: " + why);
+        OneAction(g, pyre);
+        Check(g.State.Bank.Count("apple") == 0 && g.State.Bank.Count("ash") >= 1, "the apple burnt, ash left");
+        double expect = 5 * pyre.Pyre.Scale;
+        Check(Math.Abs(Devotion.Favor(g.State, "solenne") - expect) < 0.2, "favor (less a moment's fading) = offering × scale: " + Devotion.Favor(g.State, "solenne"));
+        Check(g.State.Stats.Get(Stat.FavorGained) > 0, "favor counted");
+        Check(g.Offering(god).ItemId == "wheat", "the apple's gone: wheat next");
+
+        // Picking an offering; a pick that runs out stops the pyre rather than burning something else.
+        Check(!g.SetOffering("solenne", "raw_shrimp") && !g.SetOffering("nobody", "wheat"), "only the god's own offerings");
+        Check(g.SetOffering("solenne", "sunfruit") && g.Offering(god).ItemId == "sunfruit" && g.OfferingPicked(god), "pick sunfruit");
+        Check(!g.HasInputs(pyre), "no sunfruit held: the pyre can't burn");
+        Check(g.SetOffering("solenne", null) && g.Offering(god).ItemId == "wheat", "back to the best held");
+        // The pyre burns for whoever is patron now.
+        g.State.Bank.Add("raw_shrimp", 5);
+        Check(g.Worship("meridane", out why), "switch: " + why);
+        Check(g.Inputs(pyre)[1].ItemId == "raw_shrimp", "Meridane takes fish");
+        double sol = Devotion.Favor(g.State, "solenne");
+        g.StartSkill(Devotion.SkillId, "pyre_oak", out why);
+        OneAction(g, pyre);
+        Check(Devotion.Favor(g.State, "meridane") > 0 && Math.Abs(Devotion.Favor(g.State, "solenne") - sol) < 0.2, "favor goes to the new patron; the old one keeps theirs");
+    }
+
+    static void DevotionBlessings()
+    {
+        var g = DevotionGame("solenne");
+        var crop = content.Node("foraging", "berry_bush");
+        var rock = content.Node("mining", "rock_copper");
+        double baseCrop = g.DoubleChance(crop), baseRock = g.DoubleChance(rock);
+        Check(Devotion.Tier(0) == 0 && Devotion.Tier(2500) == 1 && Devotion.Tier(5000) == 2 && Devotion.Tier(Devotion.MaxFavor) == 3, "tiers at 25/50/100%");
+        g.DevSetFavor("solenne", 5000);
+        Check(Math.Abs(g.DoubleChance(crop) - baseCrop - 0.05) < 1e-9, "Solenne Tier II: +5% double Foraging: " + (g.DoubleChance(crop) - baseCrop));
+        Check(g.DoubleChance(rock) == baseRock, "but not Mining");
+        g.DevSetFavor("solenne", Devotion.MaxFavor);
+        Check(Math.Abs(g.DoubleChance(crop) - baseCrop - 0.10) < 1e-9, "Tier III: +10%");
+        g.State.Bank.Add("relic_sun_disc", 1);
+        g.InvalidateStats();
+        Check(Math.Abs(g.DoubleChance(crop) - baseCrop - 0.125) < 1e-9, "the Sun Disc: 25% stronger");
+
+        // Speed: Meridane makes Fishing faster, and only while she is patron.
+        var spot = content.Node("fishing", "spot_shrimp");
+        double before = g.ActionSeconds(spot);
+        string why;
+        g.DevSetFavor("meridane", Devotion.MaxFavor);
+        Check(g.ActionSeconds(spot) == before, "not patron: no blessing");
+        Check(g.Worship("meridane", out why), "worship Meridane: " + why);
+        Check(Math.Abs(before / g.ActionSeconds(spot) - 1.08) < 1e-9, "+8% Fishing speed: " + before / g.ActionSeconds(spot));
+        Check(Math.Abs(g.DoubleChance(crop) - baseCrop) < 1e-9, "Solenne's blessing is gone");
+
+        // Combat blessings.
+        g.DevSetFavor("korrath", Devotion.MaxFavor);
+        Check(g.Worship("korrath", out why), "worship Korrath: " + why);
+        Check(Devotion.Bonus(content, g.State, BlessingKind.Damage, null) == 0.06, "Korrath +6% damage");
+        Check(Devotion.Bonus(content, g.State, BlessingKind.Loot, null) == 0, "no loot blessing from Korrath");
+        foreach (var god in content.GodList)
+            Check(!string.IsNullOrEmpty(Devotion.Describe(content, god, god.Value)), god.Id + " blessing described");
+        Check(Devotion.Describe(content, content.God("solenne"), 0.1) == "+10% chance of double Farming & Foraging output", Devotion.Describe(content, content.God("solenne"), 0.1));
+    }
+
+    static void DevotionDecay()
+    {
+        var g = DevotionGame("solenne");
+        g.DevSetFavor("solenne", Devotion.MaxFavor);
+        g.DevSetFavor("varkhul", 300);
+        int tierChanges = 0;
+        g.FavorTierChanged += (god, t) => tierChanges++;
+        g.Tick(10 * 3600);
+        Check(Math.Abs(Devotion.Favor(g.State, "solenne") - Devotion.MaxFavor * 0.9) < 1e-6, "1% an hour: 10h -> 90%: " + Devotion.Favor(g.State, "solenne"));
+        Check(Devotion.Favor(g.State, "varkhul") == 0 && !g.State.Favor.ContainsKey("varkhul"), "fades for every god, never below 0");
+        Check(tierChanges == 1, "Solenne III -> II; Varkhul had no tier to lose: " + tierChanges);
+        g.State.Bank.Add("relic_sun_disc", 1);
+        g.Tick(10 * 3600);
+        Check(Math.Abs(Devotion.Favor(g.State, "solenne") - Devotion.MaxFavor * 0.85) < 1e-6, "with the relic: half as fast");
+
+        // Offline uses the same code: one big tick = many small ones.
+        var a = DevotionGame("solenne");
+        var b = DevotionGame("solenne");
+        a.DevSetFavor("solenne", 7000);
+        b.DevSetFavor("solenne", 7000);
+        a.Tick(36000);
+        for (int i = 0; i < 360; i++) b.Tick(100);
+        Check(Math.Abs(Devotion.Favor(a.State, "solenne") - Devotion.Favor(b.State, "solenne")) < 1e-6, "decay is the same in one tick or many");
+    }
+
+    static void DevotionRelics()
+    {
+        var g = DevotionGame("solenne");
+        var god = content.God("solenne");
+        Check(Game.RelicChance(Devotion.RelicAverageHours * 3600) == 1, "relic chance by real time");
+        ItemDef found = null;
+        g.RelicFound += (gd, it) => found = it;
+        Check(g.RollRelic(god, Devotion.RelicAverageHours * 3600) != null && found != null && found.Id == "relic_sun_disc", "the Sun Disc turns up");
+        Check(g.RollRelic(god, Devotion.RelicAverageHours * 3600) == null && g.State.Bank.Count("relic_sun_disc") == 1, "only one");
+        Check(content.Item("relic_sun_disc").Unique && content.IsMaterial("relic_sun_disc"), "unique, kept by Sell all");
+        Check(Completion.Sources(content, "relic_sun_disc").Count == 1, "completion log knows where it comes from");
+        Check(g.State.Stats.Get(Stat.RelicsFound) == 1, "counted");
+
+        // Burning finds it in time (one per ~20h on average): a long offline session at the Kindling Pyre.
+        var b = DevotionGame("solenne", 99, 7);
+        b.State.Bank.Add("wheat", 1000000);
+        b.State.Bank.Add("log_normal", 1000000);
+        string why;
+        Check(b.StartSkill(Devotion.SkillId, "pyre_normal", out why), "burn: " + why);
+        OfflineProgress.Apply(b, 200 * 3600);
+        Check(b.State.Bank.Count("relic_sun_disc") == 1, "200 hours of burning finds the relic");
+    }
+
+    static void DevotionGlovesAndSave()
+    {
+        // The Acolyte's Gloves spare some offerings.
+        var g = DevotionGame("solenne");
+        g.State.Bank.Add(ItemIds.Coins, 10000000);
+        var gl = Gloves.For(content, Devotion.SkillId);
+        string why;
+        Check(gl != null && gl.Glove.Perk == GlovePerk.Devout, "Devotion's gloves: Devout");
+        Check(g.BuyGloves(gl.Id, out why) && g.Equip(gl.Id, out why), "buy and wear: " + why);
+        g.State.Bank.Add("wheat", 2000);
+        var pyre = content.Node(Devotion.SkillId, "pyre_normal");
+        Check(g.StartSkill(Devotion.SkillId, "pyre_normal", out why), "burn: " + why);
+        g.Tick(g.ActionSeconds(pyre) * 1000);
+        long burnt = 2000 - g.State.Bank.Count("wheat");
+        long burns = (long)g.State.Stats.Get(Stat.NodeActions("pyre_normal"));
+        Check(burns > 500 && burnt < burns * 0.85, "some offerings spared: " + burnt + " of " + burns);
+
+        // Save round trip.
+        g.SetOffering("solenne", "wheat");
+        g.SyncState();
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Patron == "solenne" && back.Offerings["solenne"] == "wheat", "patron and offering saved");
+        Check(Math.Abs(Devotion.Favor(back, "solenne") - Devotion.Favor(g.State, "solenne")) < 1e-6 && Devotion.Favor(back, "solenne") > 0, "favor saved");
+        var fresh = SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("p2", "New", T0)));
+        Check(fresh.Patron == null && fresh.Favor.Count == 0, "a new profile has no patron");
+    }
+}

@@ -437,7 +437,7 @@ SKILL_GLOVES = {
     "smithing": ("#5a4a3e", "#d0663c", "hammer"), "cooking": ("#ece8dc", "#e08a3a", "flame"),
     "crafting": ("#5fb0a0", "#f0d870", "star"), "fletching": ("#5a7a4a", "#e8dcc0", "feather"),
     "inscription": ("#6f86d6", "#e6dcc4", "quill"), "farming": ("#8db84a", "#c49a5a", "sprout"),
-    "cartography": ("#6a5a3e", "#8a9bb0", "compass"),
+    "cartography": ("#6a5a3e", "#8a9bb0", "compass"), "devotion": ("#2e2628", "#e0603a", "flame"),
 }
 
 # Wish orbs (ContentDb, GameContent.WishOrbList): red glass with 1-7 bright star pips; the 7th's centre pip is a lemon.
