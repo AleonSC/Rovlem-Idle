@@ -43,7 +43,9 @@ namespace Lemrov.Unity.UI
         string enterName;
         bool enterNew, hasReport;
         Func<bool> load;
-        bool reportPlayed;
+        bool reportPlayed, introPlayed;
+        // The welcome card waits for the slam to settle, then rises and fades in (it used to blink in with the slam).
+        const float InfoDelay = 0.35f, InfoSeconds = 0.5f, InfoRise = 16f, InfoFromScale = 0.95f;
 
         // Seam dust: (dx, dy) px each grit flies, its start height (0..1) and size.
         static readonly float[,] Dust =
@@ -219,14 +221,18 @@ namespace Lemrov.Unity.UI
                     doorRight.style.translate = new Translate(shake, 0);
                     float pop = Clamp01(t / 0.25f);
                     seal.style.scale = new Scale(Vector2.one * BackOut(pop));
-                    info.style.opacity = Clamp01((t - 0.1f) / 0.25f);
-                    float barK = Clamp01((t - 0.15f) / (hasReport ? 0.8f : 0.5f));
+                    float ik = Motion.EaseOut(Clamp01((t - InfoDelay) / InfoSeconds));
+                    info.style.opacity = ik;
+                    info.style.translate = new Translate(0, InfoRise * (1f - ik));
+                    info.style.scale = new Scale(Vector2.one * (InfoFromScale + (1f - InfoFromScale) * ik));
+                    if (!introPlayed && t >= InfoDelay) { introPlayed = true; report.Intro(); }
+                    float barK = Clamp01((t - InfoDelay - 0.15f) / (hasReport ? 0.8f : 0.5f));
                     if (barK >= 1f)
                     {
                         // The report reveals row by row (AwayReport.Play), then Collect pops in; no report: open on our own.
                         if (!reportPlayed) { reportPlayed = true; report.Play(); }
                         report.Tick(Time.unscaledDeltaTime);
-                        if (!hasReport && t >= 1.0f) Open();
+                        if (!hasReport && t >= InfoDelay + 1.0f) Open();
                     }
                     break;
                 case Doors.Opening:
@@ -281,13 +287,13 @@ namespace Lemrov.Unity.UI
             dim.style.opacity = 1;
             Ui.Show(dim, true);
             info.style.opacity = 0;
-            info.style.translate = new Translate(0, 0);
-            info.style.scale = new Scale(Vector2.one);
+            info.style.translate = new Translate(0, InfoRise);
+            info.style.scale = new Scale(Vector2.one * InfoFromScale);
             Ui.Show(seal, true);
             Ui.Show(info, true);
             // Collect keeps its room while the report reveals (no jump), then pops in by itself (AwayReport).
             report.ShowCollect(hasReport);
-            report.Intro();
+            introPlayed = false; // the header intro starts as the card appears (TickDoors)
             SetPhase(Doors.Shut);
         }
 
