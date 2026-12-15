@@ -15,7 +15,7 @@ namespace Lemrov.Unity.UI
         public readonly VisualElement Root;
         readonly Game game;
         readonly Toasts toasts;
-        readonly VisualElement riteCard, grid, locked;
+        readonly VisualElement riteCard, grid, locked, group;
         readonly Label riteGod, riteBlessing, riteLeft, summary;
         readonly Bar riteBar;
         readonly List<AnimalCard> cards = new List<AnimalCard>();
@@ -45,13 +45,20 @@ namespace Lemrov.Unity.UI
             riteCard.Add(col);
             Root.Add(riteCard);
 
-            var group = Ui.Div("node-group", "altar-group");
+            group = Ui.Div("node-group", "altar-group");
             var gh = Banner.DimCard("row", "node-group-head");
-            gh.Add(Ui.Text("▸", "loot-caret", "node-group-caret"));
-            gh.Add(Art.Sprite(Art.Item("altar"), 0, "Altar", "icon-small"));
-            gh.Add(Ui.Text("Altar", "node-group-title"));
-            summary = Ui.Text("", "node-group-info");
-            gh.Add(summary);
+            // The head, like the Pyres group's: chevron, framed altar, ◆ ALTAR ◆, "FROM LEVEL 20" in a count box, a fading rule.
+            gh.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
+            gh.Add(Banner.Frame(Art.Sprite(Art.Item("altar"), 0, "Altar", "icon-small"), "node-group-frame"));
+            gh.Add(Banner.Gem("node-group-gem"));
+            gh.Add(Ui.Text("ALTAR", "node-group-title"));
+            gh.Add(Banner.Gem("node-group-gem"));
+            var box = Ui.Div("row", "node-group-count");
+            summary = Ui.Text("", "node-group-count-word");
+            box.Add(summary);
+            gh.Add(box);
+            gh.Add(Ui.Div("node-group-rule"));
+            HoverCard.Hint(gh, "Dedicate an animal from your bank: favor and a Rite");
             group.Add(gh);
             Ui.Fold(group, gh, "fold." + Devotion.SkillId + "/altar", true);
             var body = Ui.Div("node-group-grid", "altar-body");
@@ -97,7 +104,8 @@ namespace Lemrov.Unity.UI
                 bool open = lvl >= Devotion.AltarLevel;
                 Ui.Show(locked, !open);
                 Ui.Show(grid, open);
-                Ui.SetText(summary, !open ? "LV " + Devotion.AltarLevel : "dedicate an animal from your bank: favor and a Rite");
+                Ui.SetText(summary, !open ? "FROM LEVEL " + Devotion.AltarLevel : "DEDICATE AN ANIMAL");
+                group.EnableInClassList("locked", !open);
                 foreach (var c in cards) c.Refresh();
             }
             if (popup != null)
