@@ -20,8 +20,8 @@ const headBlock=(hl)=>`
  <div style="display:flex;align-items:center;gap:16px;flex-shrink:0;position:relative">
   <div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:2"><span class="plank" style="min-width:220px;height:34px"><span style="font-size:20px;letter-spacing:5px">MINING</span></span></div>
   <div style="flex:1;max-width:740px;display:flex;gap:16px;align-items:center">
+   <div style="display:flex;flex-direction:column;gap:4px;margin:10px -6px 10px 0;height:104px"><div class="ib sm">${I('icon_about',20)}</div><div class="ib sm">${I('mining',20)}</div>${profBtn(hl)}</div>
    <div class="frame" style="width:104px;height:104px;border-color:#b9824e;margin:10px 0">${I('mining',84)}<span class="ft">${tag('LV 42')}</span><span style="position:absolute;bottom:-12px;left:50%;transform:translateX(-50%)"><span class="tag d" style="font-size:10px;padding:1px 8px;letter-spacing:1.5px">JOURNEYMAN</span></span></div>
-   <div style="display:flex;flex-direction:column;gap:6px;margin-left:-6px"><div class="ib sm">${I('icon_about',22)}</div><div class="ib sm">${I('mining',22)}</div>${profBtn(hl)}</div>
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:30px">
    <div style="display:flex;gap:10px;margin-top:6px;font-size:12px"><span>${I('icon_xp',12,'vertical-align:-2px')} <b style="color:#f3cd75">412 / 1,358</b> XP · 946 to LV 43</span><span class="dim">Next level in 1h 12m · 12.3K xp/h</span></div>
    <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
@@ -41,8 +41,8 @@ const panelBody=(hl)=>`${headBlock(hl)}
  ${grpHead('ore_copper','Core Ores','<b style="font-size:12px">5 / 5</b><span class=lbl>UNLOCKED</span>',1,100)}
  <div style="display:flex;gap:8px;justify-content:center">${NODES.slice(0,5).map((n,i)=>card(n,i==0)).join('')}</div>`;
 
-const _st=`<style>.ib.sm{width:36px;height:36px}</style>`;
-S.push(chrome('mining',_st+panelBody(true)+newMark('◀ NEW: PROFICIENCY BAR','left:500px;top:140px')+newMark('▲ NEW BUTTON','left:150px;top:152px')));
+const _st=`<style>.ib.sm{width:32px;height:32px}</style>`;
+S.push(chrome('mining',_st+panelBody(true)+newMark('◀ NEW: PROFICIENCY BAR','left:500px;top:140px')+newMark('▲ NEW BUTTON','left:-4px;top:152px')));
 
 // ---- the window ----
 const row=u=>{const got=AVG>=u[0],nx=u===next;return `<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;background:${nx?'#312922':got?'#1f1a15':'#161310'};border:1px solid ${nx?'#d9ad55':got?'#5a4b3c':'#3e342b'};${got||nx?'':'opacity:.6'}">
