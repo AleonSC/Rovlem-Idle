@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: The censer lives in a window opened from the scene
+- Decision: the censer row under the scene goes; a censer icon top right of the Devotion scene (lit: gold edge, a
+  burns-left bar and count; grey when nothing burns) opens a Censer window with the lit stick, Auto-light, Put out and
+  the incense list. Built from the approved mockup (`mockups/censer-window`); it must work in portrait too.
+- Why: "approved, implement the censer window. make sure it works for portrait too".
+
 ## 2026-12-15: Overtime is booked from the skill panel, not the shop
 - Decision: a small worker button in the bottom-left corner of the skill's work scene opens an Overtime window (time
   left, crew speed, Max and +1H), as in `mockups/overtime` (v2). Hidden while the skill has no hired worker. The

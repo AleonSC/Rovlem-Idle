@@ -1037,8 +1037,25 @@
 .devotion-relic-box { align-items: center; padding: 10px 12px; }
 .devotion-relic-well { width: 56px; height: 56px; margin-right: 12px; }
 .devotion-relic-well > .banner-well-sprite { width: 48px; height: 48px; }
-/* The censer (CenserBar.cs): the lit incense under the shrine, and its popup */
-/* Laid out like a pyre's node card on its side (.node-card's look): dim gold edge, gold while a stick is lit. */
+/* The censer (CenserBar.cs): an icon top right of the work scene, and its window */
+.app .btn.censer-btn {
+    position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; min-width: 0; padding: 0; margin: 0;
+    border-radius: 0; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep);
+    align-items: center; justify-content: center;
+}
+.app .btn.censer-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.app .btn.censer-btn.lit { border-color: var(--gold); }
+.censer-btn-icon { width: 28px; height: 28px; opacity: 0.45; }
+.censer-btn.lit > .censer-btn-icon { opacity: 1; }
+.censer-btn-bar { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 3px; border-width: 0; border-radius: 0; background-color: var(--bg-deep); }
+.censer-btn-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
+.censer-btn-count {
+    position: absolute; right: -7px; bottom: -8px; padding: 0 3px; min-width: 14px; height: 14px; font-size: 10px;
+    -unity-font-style: bold; -unity-text-align: middle-center; color: var(--gold-bright);
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold);
+}
+.app.portrait .btn.censer-btn { top: 8px; right: 8px; width: 40px; height: 40px; }
+/* The window's lit stick: laid out like a pyre's node card on its side (.node-card's look): dim gold edge, gold while lit. */
 .censer-bar { align-items: stretch; padding: 0; margin-bottom: 10px; border-color: var(--gold-dark); background-color: var(--panel); }
 .censer-bar.lit { border-color: var(--gold); background-color: var(--panel-active); }
 .censer-bar.lit > .banner-card-frame { border-color: var(--gold-dark); }
@@ -1059,6 +1076,14 @@
 .censer-side { align-items: center; flex-shrink: 0; margin: 0 14px 0 12px; }
 .censer-side > .btn { margin-left: 8px; }
 .popup.censer-popup { width: 560px; max-width: 96%; }
+.censer-controls { align-items: center; margin-bottom: 12px; }
+.censer-auto-label { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 10px; }
+.btn.censer-put-out { margin-left: auto; }
+.portrait .popup.censer-popup { width: 96%; padding: 14px; }
+.portrait .censer-art { width: 96px; min-height: 76px; }
+.portrait .censer-row { flex-wrap: wrap; }
+.portrait .censer-row > .censer-col { flex-basis: 60%; }
+.portrait .censer-row-count { margin: 0 8px 0 0; }
 .censer-popup-body { flex-direction: column; }
 .censer-row { align-items: center; padding: 6px 10px; margin-bottom: 6px; }
 .censer-row.picked { border-color: var(--gold-bright); }

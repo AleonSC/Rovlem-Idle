@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Devotion: the censer button on the scene has its own icon (a brass censer, embers glowing through its lid, smoke rising)
+- Devotion: the censer moved off the page into a window: a censer icon top right of the scene (gold edge, burns left and a count while a stick is lit) opens it, with the lit stick, Auto-light, Put out and every incense to light; it fits phones too
 - Overtime moved out of the Shop: a small worker button in the bottom-left of a skill's animation (once you hire a worker) opens an Overtime window with the time left, your crew's speed, +1H and Max. While it runs the button turns gold with the time left beside it
 - Entering the game: the "Welcome back" card now waits for the keep doors to finish slamming, then rises and fades in gently instead of popping up at once
 - Devotion: the censer box now looks like a pyre card (art well with the incense, CENSER badge, burns-left box, gold edge while lit)

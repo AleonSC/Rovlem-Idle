@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#111;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#e8dcc6}
+.shot{position:relative;width:1245px;height:924px;background:url(base.png);overflow:hidden;margin-bottom:10px}
+.slice{position:absolute;left:0;width:1245px;background:url(base.png)}
+img{image-rendering:pixelated}
+.ibtn{position:absolute;left:1180px;top:314px;width:30px;height:30px;box-sizing:border-box;background:#1a1511;border:1px solid #8a6a2c;display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px rgba(243,205,117,.35)}
+.ibtn.off{border-color:#4a3e32;box-shadow:none}.ibtn.off img{filter:grayscale(1) brightness(.6)}
+.ibtn .n{position:absolute;right:-5px;bottom:-6px;background:#0d0b09;border:1px solid #d9ad55;color:#f3cd75;font-size:9px;font-weight:800;padding:0 3px;line-height:12px}
+.ibtn .b{position:absolute;left:2px;right:2px;bottom:2px;height:2px;background:#2a231d}.ibtn .b i{display:block;height:100%;background:#9fbf8a}
+.hint{position:absolute;background:#1c1713;border:1px solid #d9ad55;padding:6px 9px;font-size:11px;line-height:1.45;width:190px}
+.dim{color:#a8977e}.pink{color:#e0899a}.gold{color:#f3cd75}
+.veil{position:absolute;left:0;top:135px;width:1245px;height:697px;background:rgba(0,0,0,.62)}
+.win{position:absolute;left:372px;top:190px;width:500px;background:#1c1713;border:1px solid #d9ad55;box-shadow:inset 0 0 0 3px #1c1713,inset 0 0 0 4px #5a4b3c,0 10px 40px #000;padding:14px 18px 16px;box-sizing:border-box}
+.head{display:flex;align-items:center;gap:10px}.head h1{font-size:22px;margin:0;font-weight:800}
+.close{margin-left:auto;width:26px;height:26px;border:1px solid #5a4b3c;background:#26201b;display:flex;align-items:center;justify-content:center}
+.rule{display:flex;align-items:center;gap:6px;margin:10px 0}.rule:before,.rule:after{content:"";flex:1;height:1px;background:#5a4b3c}.rule span{color:#d9ad55;font-size:9px}
+.card{display:flex;gap:12px;border:1px solid #d9ad55;background:#231d18;padding:5px;box-shadow:0 0 14px rgba(243,205,117,.18)}
+.art{position:relative;width:118px;height:76px;background:linear-gradient(#4a2530,#22131a);border-bottom:3px solid #c0405a;display:flex;align-items:center;justify-content:center}
+.badge{position:absolute;left:4px;top:4px;border:1px solid #d9ad55;background:#0d0b09;color:#f3cd75;font-size:8px;font-weight:800;letter-spacing:1px;padding:1px 5px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-right:8px}
+.bar{position:relative;height:16px;background:#0d0b09;border:1px solid #5a4b3c}.bar i{position:absolute;left:0;top:0;bottom:0;background:#6d8a5c}.bar span{position:relative;font-size:10px;line-height:16px;padding-left:6px;font-weight:700}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.seg{display:flex;border:1px solid #5a4b3c}.seg span{padding:4px 11px;font-size:11px;font-weight:700;color:#a8977e}.seg .sel{background:#8a6a2c;color:#fff2cf}
+.btn{border:1px solid #6b5a46;background:#2e2620;font-size:11px;font-weight:700;padding:4px 11px}.ghost{background:transparent;border-color:#4a3e32;color:#a8977e}
+.prim{background:#8a6a2c;border-color:#d9ad55;color:#fff2cf}.sec{opacity:.5}
+.st{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;font-weight:800;letter-spacing:1.5px;color:#d9ad55}.st:after{content:"";flex:1;height:1px;background:#4a3e32}.st small{font-weight:400;letter-spacing:0;color:#a8977e;font-size:11px}
+.row{position:relative;display:flex;align-items:center;gap:10px;border:1px solid #3e342b;background:#211b16;padding:4px 8px;margin-bottom:5px}
+.row.sel{border-color:#d9ad55;background:#2a231d}.row.lock{opacity:.45}
+.well{width:32px;height:32px;background:#0d0b09;border:1px solid #3e342b;display:flex;align-items:center;justify-content:center}
+.row b{font-size:12px}.row .e{font-size:10px}.row .c{margin-left:auto;font-size:10px;color:#a8977e;width:64px;text-align:right}
+.lv{border:1px solid #6b5a46;font-size:9px;font-weight:800;padding:1px 6px;color:#d9ad55}
+.dia{position:absolute;left:-5px;top:50%;margin-top:-4px;width:7px;height:7px;background:#f3cd75;transform:rotate(45deg)}
+.smoke{position:absolute;left:1188px;top:300px;font-size:0}
+</style></head><body>
+<script>
+const I=(n,s,st='')=>`<img src="${n}.png" style="width:${s}px;height:${s}px;${st}">`;
+// remove the censer row: rows below move up 83px, backdrop refilled
+const sl=(top,h,src)=>`<div class="slice" style="left:185px;width:1060px;top:${top}px;height:${h}px;background-position:-185px -${src}px"></div>`;
+const cut=sl(505,161,588)+sl(666,46,749)+sl(712,37,749);
+const icon=(lit)=>`<div class="ibtn ${lit?'':'off'}">${I('censer',22)}${lit?'<div class="b"><i style="width:56%"></i></div><span class="n">14</span>':''}</div>`;
+const INC=[['ash','Ash Cone','+10% favor per burn',212,5],['sage','Sage Incense','20% chance a burn spares its offering',38,25],
+['thyme','Thyme Incense','Pyres burn 10% faster',0,40],['lavender','Lavender Incense','+25% favor per burn',0,50],
+['moonleaf','Moonleaf Incense','Relics found twice as often',0,60],['glowcap','Glowcap Incense','10% of each burn\'s favor to every other god',0,80],
+['starbloom','Starbloom Incense','+40% favor, 20% to spare the offering',0,95]];
+const row=(r,lit)=>{const lock=r[4]>30;return `<div class="row ${lit?'sel':''} ${lock?'lock':''}">${lit?'<span class="dia"></span>':''}<div class="well">${I('inc_'+r[0],26,lock?'filter:grayscale(1)':'')}</div>
+<div><b class="${lit?'gold':''}">${r[1]}</b><div class="e pink">◆ ${r[2]}</div></div>
+${lock?`<span style="margin-left:auto" class="lv">LV ${r[4]}</span>`:`<span class="c">${r[3]} in bank</span>${lit?'<span class="btn sec">Lit</span>':'<span class="btn prim">Light</span>'}`}</div>`};
+const win=(lit)=>`<div class="veil"></div><div class="win">
+<div class="head">${I('censer',30)}<h1>Censer</h1><div class="close">${I('icon_close',12)}</div></div>
+<div class="dim" style="font-size:11px;margin-top:4px">One stick burns at a time and loses a burn each time a pyre burns, offline too.</div>
+<div class="rule"><span>◆</span></div>
+<div class="card" style="${lit?'':'border-color:#5a4b3c;box-shadow:none'}"><div class="art">${lit?I('inc_sage',56):I('censer',44,'filter:grayscale(1) brightness(.6)')}<span class="badge">CENSER</span></div>
+<div class="col">${lit?`<b style="font-size:15px">Sage Incense</b><div class="pink" style="font-size:11px">◆ 20% chance a burn spares its offering</div>
+<div class="bar"><i style="width:56%"></i><span>14 / 25 burns left · 38 in bank</span></div>`:`<b style="font-size:15px">Nothing burning</b><div class="dim" style="font-size:11px">Light incense below to help every pyre burn. Make it under Incense.</div>`}</div></div>
+<div class="ctl"><span class="dim" style="font-size:10px;font-weight:800;letter-spacing:1.5px">AUTO-LIGHT</span><div class="seg"><span class="sel">Auto</span><span>Off</span></div>
+<span class="btn ghost" style="margin-left:auto;${lit?'':'opacity:.4'}">Put out</span></div>
+<div class="st">INCENSE <small>light one from your bank</small></div>
+${INC.map((r,i)=>row(r,lit&&i==1)).join('')}</div>`;
+const hint=`<div class="hint" style="left:1000px;top:350px"><b class="gold">Censer</b> · Sage Incense<br><span class="pink">◆ 20% chance a burn spares its offering</span><br><span class="dim">14 / 25 burns left · Auto-light on</span><br><span class="dim">Click to open</span></div>`;
+document.write(`<div class="shot" id="s0">${cut}${icon(1)}${hint}</div>`);
+document.write(`<div class="shot" id="s1">${cut}${icon(1)}${win(1)}</div>`);
+document.write(`<div class="shot" id="s2">${cut}${icon(0)}${win(0)}</div>`);
+</script></body></html>
