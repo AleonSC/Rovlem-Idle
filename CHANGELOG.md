@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Devotion: the censer box now looks like a pyre card (art well with the incense, CENSER badge, burns-left box, gold edge while lit)
 - Devotion: the Your gods and Altar headers now match the Pyres and Incense ones (framed icon, ◆ GOLD CAPS ◆, status box, gold rule)
 - Magnifier: fix an occasional crash to a blank screen when opening or closing it, or coming back to the app while it is on
 - Shop: Husbandry animals can be bought one at a time (Buy ×1), with ×10 beside it

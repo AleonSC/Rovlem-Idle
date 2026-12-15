@@ -25,21 +25,36 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             this.toasts = toasts;
+            // Like a pyre's node card, laid on its side: the art (a deep well, Devotion's scene, the incense, a CENSER
+            // badge top-left, a skill-colour bottom edge), then the name, the effect and the burns left in a square
+            // gold-dark box. Gold edge while a stick is lit (USS: .censer-bar.lit).
+            var color = Theme.Skill(Devotion.SkillId);
             Root = Banner.Card("row", "censer-bar");
-            well = Banner.Well(Ui.Div(), "censer-well");
-            Root.Add(well);
+            var art = Ui.Div("node-art", "censer-art");
+            art.style.borderBottomColor = color;
+            var scene = Ui.Div("node-scene");
+            scene.style.unityBackgroundImageTintColor = color;
+            scene.pickingMode = PickingMode.Ignore;
+            art.Add(scene);
+            var soil = Ui.Div("node-soil");
+            soil.pickingMode = PickingMode.Ignore;
+            art.Add(soil);
+            well = Ui.Div("censer-well");
+            art.Add(well);
+            var corner = Ui.Div("node-corner");
+            corner.Add(Ui.Text("CENSER", "level-badge", "censer-badge"));
+            art.Add(corner);
+            Root.Add(art);
             var col = Ui.Div("censer-col");
-            var head = Ui.Div("row", "censer-head");
-            head.Add(Banner.Tag("CENSER", "small"));
-            name = Ui.Text("", "h2", "censer-name");
-            head.Add(name);
-            col.Add(head);
+            name = Ui.Text("", "node-title", "censer-name");
+            col.Add(name);
             effect = Ui.Text("", "censer-effect");
             col.Add(effect);
             bar = new Bar("censer-burns-bar");
-            col.Add(bar);
             burns = Ui.Text("", "censer-burns");
-            col.Add(burns);
+            burns.pickingMode = PickingMode.Ignore;
+            bar.Add(burns);
+            col.Add(bar);
             Root.Add(col);
 
             var side = Ui.Div("row", "censer-side");
@@ -76,14 +91,16 @@ namespace Lemrov.Unity.UI
                 {
                     shownItem = c.ItemId ?? "";
                     well.Clear();
-                    if (item != null) well.Add(Art.Sprite(Art.Item(item.Id), 0, item.Name, "banner-well-sprite"));
+                    if (item != null) well.Add(Art.Sprite(Art.Item(item.Id), Art.Px2, item.Name, "node-sprite"));
                 }
                 well.EnableInClassList("off", lit == null);
+                Root.EnableInClassList("lit", lit != null);
                 Ui.SetText(name, item == null ? "Nothing burning" : item.Name);
                 Ui.SetText(effect, item == null ? "Light incense to help every pyre burn. Make it under Incense below."
                     : Incense.Effect(item.Incense));
                 effect.EnableInClassList("off", lit == null);
                 Ui.Show(bar, item != null);
+                Ui.Show(burns, item != null);
                 bar.Set(item != null && item.Incense.Burns > 0 ? (double)c.Burns / item.Incense.Burns : 0);
                 long held = item != null ? st.Bank.Count(item.Id) : 0;
                 Ui.SetText(burns, item == null ? "" : lit != null
