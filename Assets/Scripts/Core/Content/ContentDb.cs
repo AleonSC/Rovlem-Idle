@@ -33,6 +33,7 @@ namespace Lemrov
             // ---- Quests (after areas and skills: bosses live in an area, quest nodes in a skill) ----
             QuestContent(c);
             GatherYields(c, gathered, gatherHome); // after quests: their gathering nodes (Royal Oak, Copper Seam...) scale too
+            RecipePace(c); // after the yields: a recipe's time follows how fast its inputs are gathered
 
             // Last, so every skill, monster, pet and quest above gets its achievements.
             Achievements.AddDefaults(c);
@@ -120,6 +121,57 @@ namespace Lemrov
             var factors = new List<double[]>();
             foreach (var w in work) factors.Add(Factors(w.Key, fell, w.Value));
             for (int i = 0; i < work.Count; i++) ScaleDrops(work[i].Key, factors[i]);
+        }
+
+        // ---- Recipe pace (GameRules.GatherAhead): at base, gathering stays a bit ahead of the processing that eats it ----
+
+        /// <summary>
+        /// Times every recipe that uses gathered materials off its inputs: its action takes GatherAhead times the seconds
+        /// the best base node open at its level (or the lowest one, if none is open yet) needs to gather them, summed
+        /// over its gathered inputs (other inputs, like bars, don't count). XP per action and an explicit proficiency XP
+        /// scale with the time, so XP per hour stays as written. Quest nodes and plots keep their times.
+        /// </summary>
+        static void RecipePace(GameContent c)
+        {
+            foreach (var s in c.SkillList)
+            {
+                if (Array.IndexOf(GatherYieldSkills, s.Id) >= 0) continue;
+                foreach (var n in s.Nodes)
+                {
+                    if (n.Inputs.Count == 0 || n.Plot || n.QuestId != null) continue;
+                    double gather = 0;
+                    foreach (var i in n.Inputs)
+                    {
+                        double per = GatherSecondsPerItem(c, i.ItemId, n.LevelRequired);
+                        if (per > 0) gather += i.Count * per;
+                    }
+                    if (gather <= 0) continue;
+                    double seconds = Math.Round(gather * GameRules.GatherAhead, 1);
+                    double f = seconds / n.ActionSeconds;
+                    if (n.ProficiencyXp > 0) n.ProficiencyXp *= f;
+                    n.Xp = Math.Round(n.Xp * f, 1);
+                    n.ActionSeconds = seconds;
+                }
+            }
+        }
+
+        /// <summary>Seconds per item at the best base gathering node (no inputs, no quest) open at this level, else at the
+        /// lowest one; 0 if no gathering node makes it for sure.</summary>
+        static double GatherSecondsPerItem(GameContent c, string itemId, int level)
+        {
+            double open = 0, lowest = 0;
+            int lowestLevel = int.MaxValue;
+            foreach (var skillId in GatherYieldSkills)
+                foreach (var n in c.Skill(skillId).Nodes)
+                {
+                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0) continue;
+                    var d = n.Outputs[0];
+                    if (d.ItemId != itemId || d.OneOf != null || d.Chance < 1) continue;
+                    double per = n.ActionSeconds / ((d.Min + d.Max) / 2.0);
+                    if (n.LevelRequired <= level && (open == 0 || per < open)) open = per;
+                    if (n.LevelRequired < lowestLevel || (n.LevelRequired == lowestLevel && per < lowest)) { lowestLevel = n.LevelRequired; lowest = per; }
+                }
+            return open > 0 ? open : lowest;
         }
 
         /// <summary>A skill is an item's home when one of its nodes with no inputs makes it as its main output.</summary>

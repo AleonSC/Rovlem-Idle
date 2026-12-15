@@ -124,7 +124,7 @@ static partial class Tests
         g.Tick(20 * 3600);
         Check(g.State.Bank.Count("burlap_hood") == 1, "found the hood, one at most: " + g.State.Bank.Count("burlap_hood"));
         Check(g.State.Stats.Get(Stat.SkillFails("thieving")) == 0, "no fails at 100%");
-        Check(g.DoubleChance(farmer) > Proficiency.DoubleChance(99), "stealth over perception adds double chance");
+        Check(g.ExtraChance(farmer) > Proficiency.ExtraChance(99), "stealth over perception adds double chance");
         g.SellAllUnlocked();
         Check(g.State.Bank.Count("burlap_hood") == 1, "Sell all keeps stealth items");
     }

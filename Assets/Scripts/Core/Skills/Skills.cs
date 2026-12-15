@@ -331,8 +331,9 @@ namespace Lemrov
             return 1.0 - 0.05 * (proficiencyLevel / 25);
         }
 
-        /// <summary>Chance to double a gathered or crafted output: 0.5% per level (49.5% at 99).</summary>
-        public static double DoubleChance(int proficiencyLevel) { return proficiencyLevel * 0.005; }
+        /// <summary>Gathering only: extra resource chance from node proficiency (GameRules.ExtraPerProficiency a level above 1,
+        /// +50% at 99). Recipes get <see cref="PreserveChance"/> instead.</summary>
+        public static double ExtraChance(int proficiencyLevel) { return Math.Max(0, proficiencyLevel - 1) * GameRules.ExtraPerProficiency; }
 
         /// <summary>Processing only: chance to keep the inputs, from proficiency 50 (up to 20% at 99).</summary>
         public static double PreserveChance(int proficiencyLevel)
@@ -400,13 +401,13 @@ namespace Lemrov
             return 0;
         }
 
-        /// <summary>What you have now: "−5% time · 17.5% double · 2% keep", or "No bonus yet".</summary>
+        /// <summary>What you have now: "−5% time · 17.5% extra" (gathering) or "−5% time · 2% keep" (recipes), or "No bonus yet".</summary>
         public static string Benefits(int proficiencyLevel, bool processing)
         {
             var parts = new List<string>();
             double t = 1 - ActionTimeMultiplier(proficiencyLevel);
             if (t > 0) parts.Add("−" + Format.Percent(t) + " time");
-            if (DoubleChance(proficiencyLevel) > 0) parts.Add(Format.Percent(DoubleChance(proficiencyLevel)) + " double");
+            if (!processing && ExtraChance(proficiencyLevel) > 0) parts.Add(Format.Percent(ExtraChance(proficiencyLevel)) + " extra");
             if (processing && PreserveChance(proficiencyLevel) > 0) parts.Add(Format.Percent(PreserveChance(proficiencyLevel)) + " keep");
             return parts.Count == 0 ? "No bonus yet" : string.Join(" · ", parts.ToArray());
         }
@@ -416,7 +417,8 @@ namespace Lemrov
         {
             bool processing = node.Inputs.Count > 0, theft = node.Theft != null;
             var steps = new List<ProficiencyStep>();
-            var first = new List<string> { "+" + Format.Percent(DoubleChance(1)) + " double output per level" };
+            var first = new List<string>();
+            if (!processing) first.Add("+" + Format.Percent(GameRules.ExtraPerProficiency) + " extra resource chance per level");
             if (theft) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
                 first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until proficiency " + GameRules.ForageCleanProficiency);
@@ -428,8 +430,8 @@ namespace Lemrov
                 if (node.Forage != null && m == GameRules.ForageCleanProficiency) lines.Add("No more junk: every pick succeeds");
                 if (m == 99)
                 {
-                    lines.Add(Format.Percent(DoubleChance(99)) + " double output");
-                    if (processing) lines.Add(Format.Percent(PreserveChance(99)) + " keep materials");
+                    if (!processing) lines.Add(Format.Percent(ExtraChance(99)) + " extra resource chance");
+                    else lines.Add(Format.Percent(PreserveChance(99)) + " keep materials");
                 }
                 steps.Add(new ProficiencyStep(m, lines));
             }

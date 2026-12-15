@@ -321,8 +321,8 @@ namespace Lemrov
             var node = PlotCrop(plot);
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp, Farmhand = farmhand, Plot = plot };
             double grow = ActionSeconds(node);
-            info.Doubled = Rng.NextDouble() < DoubleChance(node);
-            RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained);
+            info.Extra = RollExtra(node, Rng);
+            RollDrops(node.Outputs, (1 + info.Extra) * Yield(node), info.Gained);
             CountAction(node, info.Doubled, false);
             AddXp(node.SkillId, node.Xp);
             SpendTotem(TotemKind.Skilling);

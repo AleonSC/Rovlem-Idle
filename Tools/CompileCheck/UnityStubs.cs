@@ -65,7 +65,7 @@ namespace UnityEngine
         public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); } }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public enum RuntimePlatform { WindowsPlayer, OSXPlayer, LinuxPlayer, Android, IPhonePlayer, WebGLPlayer }
-    public class AudioClip : Object { }
+    public class AudioClip : Object { public float length; }
     public enum AudioClipLoadType { DecompressOnLoad, CompressedInMemory, Streaming }
     public class AudioListener : Behaviour { }
     public class AudioSource : Behaviour

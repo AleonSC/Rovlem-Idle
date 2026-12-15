@@ -39,7 +39,7 @@ namespace Lemrov
         public double CostGrowth { get; set; }
         public int MaxLevel { get; set; }
         /// <summary>Tool: speed added (0.10 = +10%). Efficiency: speed per level. Worker: workers added.
-        /// Thrift / Surplus: chance per level to keep inputs / double output.</summary>
+        /// Thrift / Surplus: chance per level to keep inputs / make extra output.</summary>
         public double Value { get; set; }
         /// <summary>Tools: "bronze", "iron", "steel", "duskite", "starsteel" (art and scene visuals use it).</summary>
         public string Material { get; set; }
@@ -77,7 +77,7 @@ namespace Lemrov
 
     /// <summary>
     /// A skill's boosts from the shop. Action time is divided by SpeedMultiplier; processing recipes also get
-    /// KeepChance / DoubleChance on top of proficiency's.
+    /// KeepChance / ExtraChance on top of proficiency's.
     /// </summary>
     public struct SkillBoosts
     {
@@ -90,7 +90,8 @@ namespace Lemrov
         public int EfficiencyLevels;
         public double EfficiencyBonus;
         public double KeepChance;
-        public double DoubleChance;
+        /// <summary>Surplus: extra resource chance (Game.ExtraChance).</summary>
+        public double ExtraChance;
         /// <summary>Overtime is running: each hired worker works GameRules.OvertimeWorkerBonus faster.</summary>
         public bool Overtime;
 
@@ -133,7 +134,7 @@ namespace Lemrov
                         b.KeepChance += u.Value * lvl;
                         break;
                     case UpgradeKind.Surplus:
-                        b.DoubleChance += u.Value * lvl;
+                        b.ExtraChance += u.Value * lvl;
                         break;
                 }
             }

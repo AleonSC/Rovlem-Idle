@@ -10,7 +10,10 @@ namespace Lemrov
         public string NodeId;
         public readonly List<ItemStack> Gained = new List<ItemStack>();
         public double Xp;
-        public bool Doubled;
+        /// <summary>Extra lots this action gave (Game.RollExtra): 0 for a plain action.</summary>
+        public int Extra;
+        /// <summary>The action gave extra resources (sound and popup flair).</summary>
+        public bool Doubled { get { return Extra > 0; } }
         public bool Preserved;
         /// <summary>Devotion: favor this burn won for the patron (0 for other actions).</summary>
         public double Favor;

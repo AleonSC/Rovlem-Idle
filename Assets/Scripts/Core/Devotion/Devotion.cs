@@ -6,7 +6,7 @@ namespace Lemrov
     /// <summary>What a god's blessing does while they are your patron (<see cref="Devotion.Bonus"/>).</summary>
     public enum BlessingKind
     {
-        /// <summary>Chance to double an action's output (Game.DoubleChance) in the god's skills.</summary>
+        /// <summary>Extra resource chance (Game.ExtraChance) in the god's skills.</summary>
         Yield,
         /// <summary>Faster actions (Game.ActionSeconds) in the god's skills.</summary>
         Speed,
@@ -140,7 +140,7 @@ namespace Lemrov
             string pct = "+" + Util.Format.Percent(value);
             switch (g.Blessing)
             {
-                case BlessingKind.Yield: return pct + " chance of double " + SkillNames(c, g) + " output";
+                case BlessingKind.Yield: return pct + " extra resource chance in " + SkillNames(c, g);
                 case BlessingKind.Speed: return pct + " " + SkillNames(c, g) + " speed";
                 case BlessingKind.Luck: return Util.Format.Percent(value) + " less chance of getting caught while Thieving";
                 case BlessingKind.Damage: return pct + " max hit in Combat";

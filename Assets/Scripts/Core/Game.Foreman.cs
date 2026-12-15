@@ -246,8 +246,8 @@ namespace Lemrov
             info.Junk = RollJunk(node, proficiency, false, info.Gained, ForemanRng);
             if (!info.Junk)
             {
-                info.Doubled = ForemanRng.NextDouble() < DoubleChance(node);
-                RollDrops(node.Outputs, (info.Doubled ? 2 : 1) * Yield(node), info.Gained, ForemanRng);
+                info.Extra = RollExtra(node, ForemanRng);
+                RollDrops(node.Outputs, (1 + info.Extra) * Yield(node), info.Gained, ForemanRng);
             }
             State.Stats.Add(Stat.ForemanTrips(node.SkillId), 1);
             State.Stats.Add(Stat.ForemanTripsTotal, 1);

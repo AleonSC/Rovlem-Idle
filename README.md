@@ -40,23 +40,32 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Bark, Leather, Robes).
   Group headers, About and Needs boxes start folded; each fold the player sets (groups, About and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
-- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): gathering outpaces the
-  processing that eats it, so players stock up. Every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node
-  is multiplied by a curve on the node's level: ×6 at level 1 (normal logs, copper, shrimp come in bulk) easing to ×3 at
-  99 (late nodes stay ahead of processing, by less); coal gets ×2.5 more (bars burn 2-5). Gem rocks, nests and other
-  chance drops stay as they are. Each such raw material sells for its written price over the yield at its lowest node
-  (at least 1), so a gathering hour earns about what it did (items worth 1-2 can't fall that far: those early nodes
-  earn more). Side sources (Sailing, Thieving, monsters, Farming, another skill's gathering node) give as many more as
-  the home skill's best node at their level gained, so the 50-75% rules hold; quest bosses, nests and map finds give as
-  many more as the price fell.
-  Content is written at ×1 (one log, its old price); the pass runs in `CreateDefault`. Test: `GatherYield`.
-- **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99); +0.5% double-output per level;
-  processing gets up to 20% chance to keep inputs from proficiency 50.
+- **Gathering yield** (`GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): **off for now**: one
+  gathering action gives one item (one log, one ore) and raw materials keep their written prices. The pass still runs in
+  `CreateDefault`, as a dial: raising `GatherYieldLow` / `GatherYieldHigh` (a curve on the node's level) or
+  `GatherYieldCoal` multiplies every guaranteed drop of a Woodcutting, Mining, Fishing or Foraging node, divides the raw
+  price to match, and scales side sources (Sailing, Thieving, monsters, Farming) so the 50-75% rules hold. Nodes written
+  at more than one (Royal Oak, feather hedges) keep their counts. Content is written at ×1. Test: `GatherYield`.
+- **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
+  speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
+  best base node open at its level needs to gather its inputs (bronze: 3 s copper + 3 s tin → 7.5 s), so an hour of
+  gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
+  Inputs that aren't gathered (bars, totems) don't count; quest nodes keep their times. Big crafts are long on purpose.
+  Test: `RecipePace`.
+- **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerLevel` / `ExtraPerProficiency` / `PreserveCap`):
+  one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. On
+  gathering nodes (no inputs, or a farm plot) skill level and node proficiency each give up to +50% at 99; the shop's
+  Surplus, gloves, devotion and thieving stealth add on any node. Recipes get keep-materials instead (proficiency up to 20%,
+  plus Thrift and gloves), capped at 80%. So at base gathering pulls ahead as you level: an hour of it feeds 1.25 hours
+  of processing at level 1, 2 at level and proficiency 99. A new source (skill proficiency, a perk) adds in `ExtraChance`, so the
+  `ExtraResources` test sees it.
+- **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
+  (up to +50% at 99, see "Extra resources"); recipes: up to 20% chance to keep inputs from proficiency 50.
   The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
   every step from `Proficiency.Tree(node)`, reached ones lit and the next one highlighted.
   A skill's overall proficiency is a percent (`Proficiency.SkillPercent`, cached as `Game.SkillProficiency`): how far its
   nodes are toward 99 on average, 100% only with every node at 99. Steps in `Proficiency.SkillUnlocks` add skill-wide XP,
-  speed (`ComputeActionSeconds`) and extra resource (`DoubleChance`). The skill header shows it under the xp bar; its button
+  speed (`ComputeActionSeconds`) and extra resource (`ExtraChance`). The skill header shows it under the xp bar; its button
   opens `SkillProficiencyWindow` (unlocks and every node, lowest first).
 - **Combat**: idle. Trains the style you fight with (accuracy and max hit) + Hitpoints. Auto-eats the chosen food.
   - **Styles** (`CombatStyle.cs`): your weapon picks one. Sword = **Melee** (2.4 s attacks), bow = **Ranged** (2.0 s,
@@ -744,7 +753,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   play, in scene pixels) in `Art/BackdropFx`, from `art/backdrop_fx.py` with the sites the scene's draw function records
   in `FX`. Fishing swaps its backdrop while you fish a spot: the water under it (`Art/Underwater/<node id>` or
   `<its Group, lower case>`, blurred copy in `Art/UnderwaterBlur`, from `art/underwater.py` `SCENES`) with the spot's
-  raw fish swimming about in it (`Scenes/UnderwaterFish`).
+  raw fish swimming about in it (`Scenes/UnderwaterFish`); a change of water cross-fades (`SkillPanel.RefreshUnderwater`).
 - File name = content id. Gathering nodes have their own sprite; recipes use their output item's sprite.
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;

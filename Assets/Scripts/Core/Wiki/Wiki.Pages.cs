@@ -270,9 +270,9 @@ namespace Lemrov
             p.Summary = "Every node and recipe has its own proficiency level (1 to 99). Each action there gives proficiency XP, and higher proficiency makes that node better.";
             var how = p.NewSection("How it works");
             how.Add("Earning", "every action on a node gives proficiency XP for that node only");
-            how.Add("Double output", "+" + Format.Percent(Proficiency.DoubleChance(1)) + " per level  (" + Format.Percent(Proficiency.DoubleChance(99)) + " at 99)");
+            how.Add("Extra resources", "gathering: +" + Format.Percent(GameRules.ExtraPerProficiency) + " per level  (" + Format.Percent(Proficiency.ExtraChance(99)) + " at 99)");
             how.Add("Action time", "−5% at proficiency 25, 50 and 75; −20% at 99");
-            how.Add("Keep materials", "recipes and chests: from proficiency 50, up to " + Format.Percent(Proficiency.PreserveChance(99)) + " at 99");
+            how.Add("Keep materials", "recipes and chests: from proficiency 50, up to " + Format.Percent(Proficiency.PreserveChance(99)) + " at 99 (" + Format.Percent(GameRules.PreserveCap) + " most with every bonus)");
             how.Add("Foraging", "the junk chance shrinks to nothing at proficiency " + GameRules.ForageCleanProficiency);
             how.Add("Thieving", "+1 stealth on that mark per level");
             how.Add("Proficiency tree", "the medal next to a node's proficiency shows every step");
@@ -422,7 +422,7 @@ namespace Lemrov
                 bool have = Ranks.Of(st, s.Id) >= needRank.Index;
                 o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
             }
-            AddCurrent(o, "Current double output chance", Format.Percent(g.DoubleChance(n)), Format.Percent(Proficiency.DoubleChance(1)));
+            AddCurrent(o, "Current extra resource chance", Format.Percent(g.ExtraChance(n)), Format.Percent(0));
             if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Proficiency.PreserveChance(1)));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
             if (n.Theft != null)
@@ -612,7 +612,7 @@ namespace Lemrov
             }
             var b = g.Boosts(s.Id);
             if (u.Kind == UpgradeKind.Thrift) o.Add("Your shop keep chance", Format.Percent(b.KeepChance));
-            else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop double chance", Format.Percent(b.DoubleChance));
+            else if (u.Kind == UpgradeKind.Surplus) o.Add("Your shop extra resource chance", Format.Percent(b.ExtraChance));
             else if (u.Kind == UpgradeKind.Foreman)
             {
                 var node = g.ForemanNode(s.Id);

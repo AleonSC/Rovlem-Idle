@@ -243,12 +243,12 @@ static partial class Tests
         var g = NewGame();
         var def = content.Skill("woodcutting");
         var node = def.Nodes[0];
-        double secs = g.ActionSeconds(node), dbl = g.DoubleChance(node);
+        double secs = g.ActionSeconds(node), dbl = g.ExtraChance(node);
         Check(g.SkillProficiency("woodcutting") == 0, "fresh game: 0%");
         foreach (var x in def.Nodes) g.AddProficiencyXp("woodcutting", x.Id, XpTable.XpForLevel(99));
         Check(g.SkillProficiency("woodcutting") == 100, "all 99: 100% (cache refreshed)");
         Check(g.ActionSeconds(node) < secs * Proficiency.ActionTimeMultiplier(99) / 1.09, "speed unlocks apply: " + g.ActionSeconds(node) + " vs " + secs);
-        Check(g.DoubleChance(node) > dbl + 0.059, "yield unlocks apply");
+        Check(Math.Abs(g.ExtraChance(node) - (dbl + Proficiency.ExtraChance(99) + 0.06)) < 1e-9, "yield unlocks apply: " + g.ExtraChance(node));
         double before = g.State.Skill("woodcutting").Xp;
         g.AddXp("woodcutting", 100);
         double gained = g.State.Skill("woodcutting").Xp - before;
@@ -472,8 +472,8 @@ static partial class Tests
         Check(Proficiency.NextMilestone(0) == 25 && Proficiency.NextMilestone(25) == 50 && Proficiency.NextMilestone(98) == 99
               && Proficiency.NextMilestone(99) == 0, "next milestone");
         Check(Proficiency.Benefits(0, true) == "No bonus yet", "no bonus at 0: " + Proficiency.Benefits(0, true));
-        Check(Proficiency.Benefits(35, false) == "−5% time · 17.5% double", "benefits at 35: " + Proficiency.Benefits(35, false));
-        Check(Proficiency.Benefits(54, true) == "−10% time · 27% double · 2% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
+        Check(Proficiency.Benefits(35, false) == "−5% time · 17.3% extra", "benefits at 35: " + Proficiency.Benefits(35, false));
+        Check(Proficiency.Benefits(54, true) == "−10% time · 2% keep", "benefits at 54: " + Proficiency.Benefits(54, true));
         var c = ContentDb.CreateDefault();
         foreach (var s in c.SkillList)
             foreach (var n in s.Nodes)

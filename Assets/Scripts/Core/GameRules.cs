@@ -106,17 +106,33 @@ namespace Lemrov
         public const double WishOrbAverageHours = 40;
 
         // Gathering yield (ContentDb.GatherYields): every guaranteed material drop of a Woodcutting, Mining, Fishing or
-        // Foraging node is multiplied by this, by the node's level, so gathering outpaces the processing that eats it.
-        // Low nodes are abundant (normal logs, copper, shrimp); high ones are still ahead of processing, but by less.
-        public const double GatherYieldLow = 6.0, GatherYieldHigh = 3.0, GatherYieldCurve = 1.5;
-        /// <summary>Coal on top of GatherYield: bars burn 2-5 coal each, so coal needs more to keep up.</summary>
-        public const double GatherYieldCoal = 2.5;
+        // Foraging node is multiplied by this, by the node's level (and its raw price divided to match). Off for now:
+        // one action gathers one item (one log, one ore). Raise these to make gathering give more per action.
+        public const double GatherYieldLow = 1.0, GatherYieldHigh = 1.0, GatherYieldCurve = 1.5;
+        /// <summary>Coal on top of GatherYield (off for now: one coal per action).</summary>
+        public const double GatherYieldCoal = 1.0;
         /// <summary>Yield multiplier for a gathering node of this level: GatherYieldLow at 1 easing down to GatherYieldHigh at 99.</summary>
         public static double GatherYield(int level)
         {
             double t = System.Math.Max(0, System.Math.Min(1, (99 - level) / 98.0));
             return GatherYieldHigh + (GatherYieldLow - GatherYieldHigh) * System.Math.Pow(t, GatherYieldCurve);
         }
+
+        // Extra resources (Game.ExtraChance): gathering's chance of more items per action. It has no cap: 130% is one
+        // more item for sure and a 30% chance of a second. At base, skill level and node proficiency each give up to +50% at
+        // 99, so with recipes preserving 20% at proficiency 99 an hour of gathering feeds 2 hours of processing (1.25 at
+        // level 1). Upgrades, gear and devotion stack on top.
+        /// <summary>Extra chance per skill level above 1 on gathering nodes (+50% at 99).</summary>
+        public const double ExtraPerLevel = 0.5 / 98;
+        /// <summary>Extra chance per node proficiency level above 1 on gathering nodes (+50% at 99).</summary>
+        public const double ExtraPerProficiency = 0.5 / 98;
+        /// <summary>Most a recipe's keep-materials chance can reach: at 100% materials would never run out.</summary>
+        public const double PreserveCap = 0.8;
+
+        // Recipe pace (ContentDb.RecipePace): a recipe that uses gathered materials takes this many times as long as
+        // gathering its inputs at the best base node open at its level, so at base an hour of gathering feeds this many
+        // hours of processing (gathering stays a bit ahead). Compared at base: speed-ups are balanced on top of it.
+        public const double GatherAhead = 1.25;
 
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>

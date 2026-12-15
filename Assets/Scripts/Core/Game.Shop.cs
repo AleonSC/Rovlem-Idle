@@ -104,18 +104,41 @@ namespace Lemrov
         {
             if (node.Inputs.Count == 0 || node.QuestId != null) return 0; // quest nodes ignore the shop, as for speed
             int m = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
-            return Math.Min(1, Proficiency.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep));
+            return Math.Min(GameRules.PreserveCap, Proficiency.PreserveChance(m) + Boosts(node.SkillId).KeepChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Keep));
         }
 
-        /// <summary>Chance to double an action's output: proficiency plus the shop's Surplus.</summary>
-        public double DoubleChance(NodeDef node)
+        /// <summary>True for a node that gathers (no inputs, or a farm plot): skill level and proficiency give it extra
+        /// resources. Recipes get keep-materials from proficiency instead.</summary>
+        public static bool Gathers(NodeDef node) { return node.Inputs.Count == 0 || node.Plot; }
+
+        /// <summary>
+        /// Extra resource chance, with no cap (<see cref="RollExtra"/>): on gathering nodes skill level and proficiency
+        /// (GameRules.ExtraPerLevel / ExtraPerProficiency), then for any node the shop's Surplus, the skill's proficiency unlocks, gloves, devotion and
+        /// thieving stealth. A new source of extra resources adds here, so the balance tests see it.
+        /// </summary>
+        public double ExtraChance(NodeDef node)
         {
             if (node.QuestId != null) return 0; // quest nodes ignore the shop (and have no proficiency)
-            int m = State.Skill(node.SkillId).ProficiencyLevel(node.Id);
-            return Math.Min(1, Proficiency.DoubleChance(m) + Boosts(node.SkillId).DoubleChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
+            double e = 0;
+            if (Gathers(node))
+            {
+                e += Math.Max(0, State.Level(node.SkillId) - 1) * GameRules.ExtraPerLevel;
+                e += Proficiency.ExtraChance(State.Skill(node.SkillId).ProficiencyLevel(node.Id));
+            }
+            return e + Boosts(node.SkillId).ExtraChance + Gloves.Value(Content, State, node.SkillId, GlovePerk.Double)
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Yield)
-                + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0));
+                + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0);
+        }
+
+        /// <summary>How many extra lots one action gives: the whole part of <see cref="ExtraChance"/> for sure, plus one
+        /// more on a roll of the rest (130%: 1, or 2 three times in ten).</summary>
+        public int RollExtra(NodeDef node, IRng rng)
+        {
+            double e = ExtraChance(node);
+            int n = (int)Math.Floor(e + 1e-9); // 98 × (0.5 / 98) is a hair under 0.5
+            if (rng.NextDouble() < e - n) n++;
+            return n;
         }
 
         /// <summary>Null if it can be bought now, else why not (maxed, locked, too expensive). <see cref="CanBuyNow"/>

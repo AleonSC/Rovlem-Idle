@@ -163,13 +163,13 @@ namespace Lemrov
             info.Junk = Game.RollJunk(Node, proficiency, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
             if (!info.Junk)
             {
-                info.Doubled = Game.Rng.NextDouble() < Game.DoubleChance(Node);
+                info.Extra = Game.RollExtra(Node, Game.Rng);
                 IList<Drop> outputs = Node.Outputs;
                 double cooked = PerkValue(gloves, GlovePerk.Cooked);
                 if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
                 // Thieving: stealth above the mark's perception makes its stealth item likelier.
                 if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
-                Game.RollDrops(outputs, (info.Doubled ? 2 : 1) * Game.Yield(Node), info.Gained);
+                Game.RollDrops(outputs, (1 + info.Extra) * Game.Yield(Node), info.Gained);
                 // A supply (Sailing's sea charts): one per action while the bank holds any, for one more roll of the
                 // coins and rare finds. Cargo (other skills' materials) isn't rolled again: it stays under their rates.
                 if (Node.Supply != null && Game.State.Bank.TryRemove(Node.Supply, 1))
