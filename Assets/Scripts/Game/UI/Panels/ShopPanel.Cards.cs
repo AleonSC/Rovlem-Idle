@@ -225,8 +225,9 @@ namespace Lemrov.Unity.UI
         }
     
         // Supplies (ItemDef.ShopPrice with ShopSkill = this skill, e.g. Herblore's vials): one card each, bought by the
-        // lot (Buy ×10 on the ribbon, ×100 beside it), straight into the bank.
-        sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; }
+        // lot (Buy ×10 on the ribbon, ×100 beside it), straight into the bank. Husbandry animals go one at a time
+        // (Buy ×1, ×10 beside it).
+        sealed class Supply { public ItemDef Item; public Offer Offer; public Button Hundred; public int Lot, BigLot; }
         readonly List<Supply> supplies = new List<Supply>();
         long suppliesStamp;
 
@@ -235,15 +236,19 @@ namespace Lemrov.Unity.UI
             supplies.Clear();
             suppliesStamp = 0;
             Section sec = null;
+            var animals = new HashSet<string>();
+            var skill = game.Content.Skill(skillId);
+            if (skill != null) foreach (var n in skill.Nodes) if (n.Animal && n.Stock != null) animals.Add(n.Stock);
             foreach (var it in game.Content.ItemList)
             {
                 if (it.ShopPrice <= 0 || it.ShopSkill != skillId) continue;
                 var item = it;
                 if (sec == null) sec = MakeSection("Supplies", Art.Item(it.Id), "Supplies", "Bought here, used up as you work", true);
-                var sup = new Supply { Item = item };
+                bool animal = animals.Contains(it.Id);
+                var sup = new Supply { Item = item, Lot = animal ? 1 : 10, BigLot = animal ? 10 : 100 };
                 sup.Offer = MakeOffer(sec, OfferArt(Art.Item(it.Id), it.Name, WikiKind.Item, it.Id), it.Name, Format.Whole(it.ShopPrice) + "g each",
-                    "Goes straight to your bank. Buy as many as you like.", () => BuySupply(item, 10));
-                sup.Hundred = Ui.Btn("×100", () => BuySupply(item, 100), "btn-ghost", "btn-small", "shop-supply-more");
+                    "Goes straight to your bank. Buy as many as you like.", () => BuySupply(item, sup.Lot));
+                sup.Hundred = Ui.Btn("×" + sup.BigLot, () => BuySupply(item, sup.BigLot), "btn-ghost", "btn-small", "shop-supply-more");
                 sup.Offer.Root.Add(sup.Hundred);
                 supplies.Add(sup);
             }
@@ -258,12 +263,12 @@ namespace Lemrov.Unity.UI
             foreach (var sup in supplies)
             {
                 Ui.SetText(sup.Offer.State, "In your bank: " + Format.Whole(game.State.Bank.Count(sup.Item.Id)));
-                string why = game.CanBuySupply(sup.Item.Id, 10);
-                SetOffer(sup.Offer, "BUY ×10 · " + Format.Compact((long)sup.Item.ShopPrice * 10) + "g", null, why);
+                string why = game.CanBuySupply(sup.Item.Id, sup.Lot);
+                SetOffer(sup.Offer, "BUY ×" + sup.Lot + " · " + Format.Compact((long)sup.Item.ShopPrice * sup.Lot) + "g", null, why);
                 sup.Offer.Root.EnableInClassList("can-buy", why == null);
-                string why100 = game.CanBuySupply(sup.Item.Id, 100);
+                string why100 = game.CanBuySupply(sup.Item.Id, sup.BigLot);
                 sup.Hundred.SetEnabled(why100 == null);
-                HoverCard.Hint(sup.Hundred, why100 ?? "Buy 100 for " + Format.Compact((long)sup.Item.ShopPrice * 100) + "g");
+                HoverCard.Hint(sup.Hundred, why100 ?? "Buy " + sup.BigLot + " for " + Format.Compact((long)sup.Item.ShopPrice * sup.BigLot) + "g");
             }
         }
 
