@@ -117,7 +117,7 @@ namespace Lemrov.Unity.UI
             header = Ui.Div("panel-header", "skill-header");
             var main = Ui.Div("row", "skill-header-main", "min-body");
             header.Add(main);
-            // Minimized (the button at the top right, shared by every skill): only the name and level stay.
+            // Minimized (the button at the top right, saved per skill): only the name and level stay.
             var mini = Ui.Div("row", "skill-header-mini");
             mini.Add(Banner.Tag(skill.Name.ToUpperInvariant(), "skill-header-mini-name"));
             miniLevelText = Ui.Text("", "skill-header-mini-level");
@@ -187,7 +187,7 @@ namespace Lemrov.Unity.UI
             // Skills with a career (Sailing): the ranks and the Claim button for the next one.
             ranks = new RankBar(game, skill, toasts);
             if (ranks.Available) { ranks.Root.AddToClassList("min-body"); header.Add(ranks.Root); }
-            header.Add(Ui.MinimizeButton(header, "min.skill.header"));
+            header.Add(Ui.MinimizeButton(header, "min.skill.header/" + skill.Id));
             aboutWindow = new SkillAbout(game, skill);
 
             // At the end of the bars: About, Ranks and Proficiency as square icon boxes.
