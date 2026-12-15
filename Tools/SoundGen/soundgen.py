@@ -209,11 +209,6 @@ def click():
     return bell(1800, 0.05, 0.008, ((1, 1),)) * 0.6 + highpass(noise(0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.003) * 0.4
 
 
-def buy():
-    sec = 0.7
-    return mix(coin(), at(bell(note(26), 0.5, 0.25) * 0.6, 0.15, sec))
-
-
 def hit():
     sec = 0.2
     n = int(SR * sec)
@@ -556,7 +551,7 @@ def reaper():
 SFX = {
     "chop": chop, "mine": mine, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
-    "click": click, "buy": buy, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
+    "click": click, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
     "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
     # Appended last so the shared rng the sounds above draw from is untouched by them.

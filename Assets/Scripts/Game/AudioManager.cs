@@ -160,7 +160,7 @@ namespace Lemrov.Unity
         void OnLevelUp(string skillId, int level) { if (!Quiet) Play("levelup", 0.5f); }
         void OnPet(PetDef pet) { if (!Quiet) Play("pet"); }
         void OnWishOrb(ItemDef orb) { if (!Quiet) Play("pet"); }
-        void OnBought(UpgradeDef u) { if (!Quiet) Play("buy"); }
+        void OnBought(UpgradeDef u) { if (!Quiet) Play("coin"); } // the owner's coin clip (it replaced the "buy" chime)
         void OnAchievement(AchievementDef a) { if (!Quiet) Play("achievement"); }
 
         void OnHit(CombatHitInfo h)
