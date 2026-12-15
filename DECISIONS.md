@@ -12,10 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-15: Gear window header and empty slot cleanup
+- Decision: from the owner's comments on the gear window mockup: drop the LOADOUT label and the "› wearing · saves
+  here" note; centre the loadout tabs; subtitle reads "Wearing Mining Loadout 1"; drop "click a slot to see it" and
+  centre the slot title; the empty slot says "NOTHING EQUIPPED IN HEAD SLOT", centred.
+- Why: not given (mockup review comments).
+- Rejected: none.
+
 ## 2026-12-15: No bank worth on the Sell tab
 - Decision: the shop's Sell items tab shows only its name, never the bank's value, in any orientation.
 - Why: not given ("i dont want the sell button to have the bank value in any orientation").
-
 
 ## 2026-12-15: Clay, pottery and glass for vials
 - Decision: Mining gets clay and sand; Crafting makes a generic Cooking Dish from clay (used by every recipe that needs
