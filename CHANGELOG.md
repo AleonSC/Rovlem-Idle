@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
+- Entering the game: the "Welcome back" card now waits for the keep doors to finish slamming, then rises and fades in gently instead of popping up at once
 - Magnifier: fix an occasional crash to a blank screen when opening or closing it, or coming back to the app while it is on
 - Shop: Husbandry animals can be bought one at a time (Buy ×1), with ×10 beside it
 - Title screen: when you pick another adventurer, the current one now steps out to the right before the new one drops in
