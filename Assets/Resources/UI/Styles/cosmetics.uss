@@ -569,24 +569,22 @@
 .loadout-why { color: var(--danger); }
 /* An empty slot: a plain box (no gold) with an empty well and the hint. */
 .loadout-empty { background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
-.loadout-empty-text { font-size: 12px; white-space: normal; }
+.loadout-empty-text { font-size: 12px; white-space: normal; -unity-text-align: middle-center; }
+/* The gear window's empty slot: text centred on the card (the right margin balances the 50 px well). */
+.loadout-empty > .loadout-col { align-items: center; margin-right: 62px; }
 
-/* Gear window: set chips (square .banner-chip with the skill icon; the worn set's gold ◆ on top), LOADOUT + the
-   square segmented control, the doll in a deep well, four stat boxes, the picked slot's row. */
+/* Gear window: set chips (square .banner-chip with the skill icon; the worn set's gold ◆ on top), the
+   square segmented control (centred), the doll in a deep well, four stat boxes, the picked slot's row. */
 .gear-set-scroll { height: 40px; flex-grow: 0; flex-shrink: 0; margin: 0 0 10px 0; }
 .gear-set-row { flex-direction: row; flex-wrap: nowrap; flex-shrink: 0; padding-top: 6px; }
 /* Icon-only set chips: square, the skill's icon; its name is the hover text. */
 .gear-set-chip { width: 40px; height: 32px; padding: 0; letter-spacing: 0; }
 .gear-set-icon { width: 22px; height: 22px; }
-.gear-loadout-row { margin: 0 0 12px 0; }
-.gear-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); margin-right: 10px; }
+.gear-loadout-row { justify-content: center; margin: 0 0 12px 0; }
 .gear-presets { flex-shrink: 0; }
 /* The picked loadout: --panel-3 with a gold edge and gold-bright text (the gear mockup's square seg). */
 .gear-preset-chip { padding: 5px 14px; font-size: 12px; letter-spacing: 1px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
 .gear-preset-chip.selected { background-color: var(--panel-3); border-color: var(--gold); color: var(--gold-bright); }
-.gear-set-note { margin-left: auto; flex-shrink: 1; padding-left: 10px; }
-.gear-set-note-icon { width: 8px; height: 8px; margin-right: 6px; -unity-background-image-tint-color: var(--text-dim); }
-.gear-set-line { font-size: 11px; white-space: nowrap; }
 .gear-window .loadout-doll { align-self: stretch; margin-bottom: 12px; }
 .gear-totals { align-items: stretch; margin: 0 0 14px 0; }
 .gear-stat {
@@ -664,7 +662,6 @@
 
 /* Portrait: the totals wrap, the set note under the loadout control. */
 .portrait .gear-loadout-row { flex-wrap: wrap; }
-.portrait .gear-set-note { margin: 6px 0 0 0; padding-left: 0; width: 100%; }
 .portrait .gear-totals { flex-wrap: wrap; }
 .portrait .gear-stat { margin-bottom: 6px; }
 .portrait .gear-set-chip { width: 42px; height: 34px; }

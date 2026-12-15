@@ -98,8 +98,6 @@ namespace Lemrov.Unity.UI
         readonly VisualElement list, setRow;
         readonly Dictionary<string, VisualElement> setChips = new Dictionary<string, VisualElement>();
         readonly Button[] presetChips = new Button[GearSets.PresetCount];
-        readonly VisualElement setNote;
-        readonly Label setLine;
 
         readonly Label maxHit, speed, accuracy, defence;
         EquipSlot slot = EquipSlot.Weapon;
@@ -132,9 +130,8 @@ namespace Lemrov.Unity.UI
             setScroll.Add(setRow);
             Body.Add(setScroll);
 
-            // LOADOUT [Loadout 1|Loadout 2|Loadout 3]      > wearing · saves here
+            // [Loadout 1|Loadout 2|Loadout 3], centred
             var presetRow = Ui.Div("row", "gear-loadout-row");
-            presetRow.Add(Ui.Text("LOADOUT", "gear-label"));
             var seg = Banner.Seg("gear-presets");
             for (int i = 0; i < GearSets.PresetCount; i++)
             {
@@ -146,11 +143,6 @@ namespace Lemrov.Unity.UI
                 seg.Add(chip);
             }
             presetRow.Add(seg);
-            setNote = Ui.Div("row", "gear-set-note");
-            setNote.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "gear-set-note-icon"));
-            setLine = Ui.Text("", "dim", "gear-set-line");
-            setNote.Add(setLine);
-            presetRow.Add(setNote);
             Body.Add(presetRow);
 
             doll = new GearDoll(pick => { slot = pick; Rebuild(); });
@@ -251,12 +243,12 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(presetChips[i], worn ? (i == preset ? "Wearing this loadout" : "Wear this loadout now")
                     : (i == preset ? "Put on next time you start " + setName : "Use this loadout for " + setName));
             }
-            Ui.SetText(Subtitle, setName + "  ·  " + GearSets.PresetName(preset) + (worn ? "  ·  wearing" : ""));
-            Ui.SetText(setLine, worn ? "wearing  ·  saves here" : "saved  ·  not worn");
+            Ui.SetText(Subtitle, worn ? "Wearing " + setName + " " + GearSets.PresetName(preset)
+                : setName + " " + GearSets.PresetName(preset) + "  ·  not worn");
             string setText = worn
                 ? "You're wearing your " + setName + " gear. Changes here save to " + GearSets.PresetName(preset).ToLowerInvariant() + "."
                 : "Saved for " + setName + ": put on when you start " + (key == GearSets.Combat ? "a fight" : "it") + ". Its items are held here, out of your bank. Pockets are shared.";
-            HoverCard.Hint(setNote, setText);
+            HoverCard.Hint(Subtitle, setText);
 
             // A set you don't wear is shown as if worn (Game.PreviewGearSet): slots, upgrade marks, totals and the
             // "you have a better one" line.
@@ -279,7 +271,8 @@ namespace Lemrov.Unity.UI
             bool inSet = GearSets.InSet(slot);
             // A set you don't wear: why its items aren't on you (pockets are shared, so they show as worn).
             if (!worn && inSet) list.Add(Ui.Text(setText, "gear-set-box"));
-            list.Add(Banner.Section(Gear.SlotName(slot) + " slot", "click a slot to see it", "loadout-section"));
+            Label _;
+            list.Add(Banner.Kicker((Gear.SlotName(slot) + " slot").ToUpperInvariant(), out _, "loadout-section"));
             if (!worn && inSet) { BuildSaved(loadout, upgrade); return; }
             var wornItem = c.Item(Gear.Worn(st, slot));
             list.Add(wornItem != null ? Row(wornItem, upgrade) : EmptyHint(upgrade));
@@ -299,7 +292,7 @@ namespace Lemrov.Unity.UI
             var box = Ui.Div("loadout-row", "loadout-empty");
             box.Add(Loadouts.EmptyWell());
             var col = Ui.Div("loadout-col");
-            col.Add(Ui.Text("Nothing in your " + Gear.SlotName(slot).ToLowerInvariant() + " slot. Equip gear from the bank.", "dim", "loadout-empty-text"));
+            col.Add(Ui.Text(("Nothing equipped in " + Gear.SlotName(slot) + " slot").ToUpperInvariant(), "dim", "loadout-empty-text"));
             AddUpgrade(col, upgrade);
             box.Add(col);
             return box;
