@@ -217,6 +217,18 @@
 .portrait .combat-cell { margin-bottom: 10px; }
 .portrait .node-group-head { margin-right: 0; }
 .portrait .min-corner > .fancy-header { margin-left: 36px; margin-right: 36px; }
+/* Minimize buttons: a 28 px square in the corner, clear of the section rule and the rows under it (the phone
+   .btn-small minimum made it 36 px, over both). */
+.portrait .min-corner > .min-btn, .portrait.app .min-corner > .btn.min-btn {
+    width: 28px; min-width: 28px; height: 28px; min-height: 0; padding: 0; top: 4px; right: 4px;
+}
+.portrait .min-corner > .banner-section { margin-right: 36px; }
+/* Fight caption ("Pick a foe on the route below"): the stage is narrow, so it sits over the fighters; a scrim keeps it
+   readable. */
+.portrait .combat-caption {
+    left: 50%; right: auto; translate: -50% 0; bottom: 4px; padding: 2px 8px; white-space: nowrap;
+    background-color: var(--scrim-panel);
+}
 
 /* ---- Shop & money (ShopPanel.cs, GameScreen coin counter) ---- */
 .coin-box {

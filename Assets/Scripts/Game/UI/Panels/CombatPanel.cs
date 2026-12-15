@@ -174,7 +174,11 @@ namespace Lemrov.Unity.UI
             }
             Ui.MarkEnds(chips);
             styles.Add(chips);
-            treeBtn = Ui.Btn("Skill tree", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "tree-btn", "min-body");
+            treeBtn = Ui.Btn("", () => { string style = null; game.PreviewGearSet(GearSets.Combat, () => style = CombatStyle.Of(game.Content, game.State)); SkillTree.Open(treeBtn, game, style); }, "tree-btn", "min-body");
+            // The name as a child label: a Button with children is sized by them, so its own text would overflow.
+            var treeLabel = Ui.Text("Skill tree", "tree-btn-label");
+            treeLabel.pickingMode = PickingMode.Ignore;
+            treeBtn.Add(treeLabel);
             treePoints = Ui.Text("", "tree-badge"); // free skill points of the style you fight with
             treePoints.pickingMode = PickingMode.Ignore;
             treeBtn.Add(treePoints);
