@@ -12,6 +12,8 @@ namespace Lemrov
         public double Xp;
         public bool Doubled;
         public bool Preserved;
+        /// <summary>Devotion: favor this burn won for the patron (0 for other actions).</summary>
+        public double Favor;
         /// <summary>True when the completion was triggered by a click (active play).</summary>
         public bool FromClick;
         /// <summary>Thieving: the pickpocket failed (no loot, 25% XP).</summary>
@@ -149,6 +151,7 @@ namespace Lemrov
             if (node.Plot) return node.Name + " grows on its own once a seed is planted: harvest it when it's ripe";
             var locked = Ranks.NodeLock(Content, State, node);
             if (locked != null) return locked;
+            if (node.Pyre != null && Devotion.Patron(Content, State) == null) return "Choose a patron god first";
             if (!HasInputs(node)) return "Missing materials";
             return null;
         }
@@ -239,6 +242,7 @@ namespace Lemrov
             // Farming's plots grow (and farmhands harvest) for all of dt, whatever ran above.
             TickPlots(dt);
             TickExchange(dt);
+            TickFavor(dt); // Devotion: favor fades for all of dt
 
             // After the time has run, so samples and checks see this tick's progress (the last
             // offline chunk's achievements land in the report, not as live toasts).

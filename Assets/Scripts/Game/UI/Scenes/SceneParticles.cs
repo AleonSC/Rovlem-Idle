@@ -62,6 +62,7 @@ namespace Lemrov.Unity.UI
             { "fletching", new[] { Chips(Wood, 3, 2) } },
             { "inscription", new[] { Puff(Paper) } },
             { "cartography", new[] { Puff(Paper) } },
+            { "devotion", new[] { Rising(Ember), Sparks(Spark) } },
         };
         static readonly Kind[] Default = { Puff(DustColors) };
         static readonly Kind DustKind = new Kind { Min = 12, Speed = 120, Up = 10, Spread = 60, Gravity = 0, Life = 0.9f, Size = 8, Colors = DustColors };

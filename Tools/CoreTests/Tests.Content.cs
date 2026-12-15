@@ -458,6 +458,12 @@ static partial class Tests
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 if (n.Survey != null || n.RequiresCharted != '\0') ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
+                if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings
+                {
+                    var god = content.GodList[0];
+                    ng.State.Patron = god.Id;
+                    ng.DevGive(god.Offerings[0].ItemId, 1000);
+                }
                 ng.DevGive("shrimp", 100);
                 ng.SetFood("shrimp");
                 string why;

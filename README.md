@@ -329,6 +329,21 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
+- **Devotion** (processing, `ContentDb.DevotionSkill`, `Core/Devotion/Devotion.cs`, `Core/Game.Devotion.cs`): pick a
+  **patron** among six gods (`GodDef`, `GameContent.GodList`; Solenne 1, Meridane 10, Varkhul 25, Pellwick 40, Korrath 55,
+  Morvaine 70; one at a time, free to switch, `Game.Worship`). **Pyres** (`NodeDef.Pyre`, one per log, Kindling 1 to
+  Elderwood 90) burn a log plus one of the patron's **offerings** (`GodDef.Offerings`: crops for Solenne, raw fish for
+  Meridane, ores and bars for Varkhul, gems for Pellwick, swords for Korrath, ash/bones/hides for Morvaine): the
+  player's pick (`Game.SetOffering`) or the best held. `Game.Inputs`/`HasInputs`/`TakeInputs` add the offering. Each
+  burn leaves Ash and wins **favor** = offering × the pyre's `Scale` (0..`Devotion.MaxFavor` 10,000 per god,
+  `State.Favor`). Favor fades 1% of a full bar an hour for every god, offline too (`Game.TickFavor` in `Tick`).
+  **Blessing** tiers at 25/50/100% favor give ¼, ½ and the whole of the patron's blessing (`Devotion.Bonus`, only the
+  patron's counts): Solenne +10% double Farming/Foraging output (`DoubleChance`), Meridane +8% Fishing/Cooking speed,
+  Varkhul +8% Mining/Smithing speed (`ComputeActionSeconds`), Pellwick 20% less chance of getting caught Thieving,
+  Korrath +6% max hit, Morvaine +10% double loot. **Relics** (one Unique item per god): a find while burning for that
+  god (once per ~20h of burning, `Devotion.RelicAverageHours`); held, that god's favor fades half as fast and their
+  blessing is 25% stronger. Acolyte's Gloves: 25% chance a burn spares its offering (`GlovePerk.Devout`). Career:
+  Acolyte, Priest (an Altar, Crafting), High Priest. Saved as "devotion" (patron, favor, offerings).
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
   **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest

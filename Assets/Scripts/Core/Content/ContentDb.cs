@@ -22,6 +22,7 @@ namespace Lemrov
             var gearRecipes = Items(c);
             GatheringSkills(c);
             ProcessingSkills(c, gearRecipes);
+            DevotionSkill(c); // after the skills whose goods it burns
             Combat(c);
             CartographyLinks(c); // after every skill: it links Cartography to Inscription, Sailing, Combat and the gathering skills
             PetsAndShop(c);

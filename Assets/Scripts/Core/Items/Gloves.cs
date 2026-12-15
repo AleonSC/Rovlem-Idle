@@ -31,6 +31,8 @@ namespace Lemrov
         Regrow,
         /// <summary>Cartography: a survey may count twice towards charting its tile (chance = Value).</summary>
         Pathfinder,
+        /// <summary>Devotion: a burn may spare its offering (chance = Value).</summary>
+        Devout,
     }
 
     /// <summary>A pair of skill gloves: the skill it is for, its perk, and its shop price.</summary>
@@ -135,6 +137,7 @@ namespace Lemrov
                 case GlovePerk.Stipend: return "Each action also pays coins worth " + p + " of what you made";
                 case GlovePerk.Regrow: return "Plots start " + p + " grown when planted";
                 case GlovePerk.Pathfinder: return p + " chance a survey counts twice towards charting";
+                case GlovePerk.Devout: return p + " chance a burn spares its offering";
             }
             return g.Perk.ToString();
         }

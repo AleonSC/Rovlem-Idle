@@ -96,6 +96,15 @@ namespace Lemrov.Save
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
             d["materials"] = mats;
 
+            // Devotion (additive): the patron, favor per god and the offering picked for each.
+            var favor = new Dictionary<string, object>();
+            foreach (var kv in s.Favor) favor[kv.Key] = kv.Value;
+            var offerings = new Dictionary<string, object>();
+            foreach (var kv in s.Offerings) offerings[kv.Key] = kv.Value;
+            var devotion = new Dictionary<string, object> { { "favor", favor }, { "offerings", offerings } };
+            if (s.Patron != null) devotion["patron"] = s.Patron;
+            d["devotion"] = devotion;
+
             // Cartography (additive): charted tiles, surveys on the rest, and each survey node's picked target.
             var charted = new List<object>();
             foreach (int t in s.MapCharted) charted.Add((long)t);
@@ -431,6 +440,21 @@ namespace Lemrov.Save
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
+
+            var devotion = Json.GetObject(d, "devotion");
+            if (devotion != null)
+            {
+                s.Patron = Json.GetString(devotion, "patron", null);
+                var favor = Json.GetObject(devotion, "favor");
+                if (favor != null)
+                    foreach (var kv in favor)
+                    {
+                        double f = kv.Value is double ? (double)kv.Value : kv.Value is long ? (long)kv.Value : 0;
+                        if (f > 0 && !double.IsNaN(f) && !double.IsInfinity(f)) s.Favor[kv.Key] = Math.Min(Devotion.MaxFavor, f);
+                    }
+                var offerings = Json.GetObject(devotion, "offerings");
+                if (offerings != null) foreach (var kv in offerings) if (kv.Value is string) s.Offerings[kv.Key] = (string)kv.Value;
+            }
 
             var map = Json.GetObject(d, "map");
             if (map != null)
