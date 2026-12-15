@@ -565,6 +565,8 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
     in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
   - `Banner.Portrait`: a square gold frame around a sprite with a `Banner.Tag` centred on its top edge (the level).
+    It keeps a 14 px top margin (`.framed-portrait-tagged`) so clipping containers never cut the tag; a screen that
+    juts the portrait over its card sets its own `margin-top` and leaves the room in the card.
     A card's hero portrait juts above the card's top edge (negative top margin).
   - `Banner.Plank`: a name on the wooden plank (`Art/Ui/plank_wood`, 9-sliced; `small` for list rows).
   - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold ribbon with tails

@@ -229,29 +229,6 @@
 .skilltree-status { margin-top: 10px; color: var(--danger-light); -unity-text-align: middle-center; }
 .portrait .talent { padding: 6px; }
 
-/* Proficiency tree popup (ProficiencyTree.cs) */
-.proficiency-tree-head { justify-content: space-between; align-items: center; }
-.proficiency-tree-now { font-size: 11px; color: var(--steel-light); }
-.proficiency-tree .bar-proficiency { margin-bottom: 14px; }
-.proficiency-step { flex-direction: row; padding-bottom: 12px; }
-.proficiency-rail { width: 22px; align-items: center; }
-.proficiency-line { position: absolute; top: 8px; bottom: -2px; left: 10px; width: 2px; background-color: var(--border); }
-.proficiency-step.reached .proficiency-line { background-color: var(--gold-dark); }
-.proficiency-step.last .proficiency-line { display: none; }
-.proficiency-dot {
-    width: 12px; height: 12px; margin-top: 2px; border-radius: 6px; border-width: 2px;
-    border-color: var(--border-light); background-color: var(--well);
-}
-.proficiency-step.reached .proficiency-dot { border-color: var(--gold-bright); background-color: var(--gold); }
-.proficiency-step.next .proficiency-dot { border-color: var(--gold-bright); }
-.proficiency-step-col { flex-grow: 1; margin-left: 8px; }
-.proficiency-step-level { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); letter-spacing: 1px; }
-.proficiency-step-line { font-size: 12px; color: var(--text-ghost); }
-.proficiency-step.reached .proficiency-step-level { color: var(--gold); }
-.proficiency-step.reached .proficiency-step-line { color: var(--text); }
-.proficiency-step.next .proficiency-step-level { color: var(--gold-bright); }
-.proficiency-step.next .proficiency-step-line { color: var(--text-faint); }
-
 /* Window (Kit/Window.cs); Popup reuses .window-head, .window-close and .window-rule. Both are banner cards (Banner kit):
    square, gold edge and inner frame, a framed icon (Window only), the h1 title and dim subtitle, the pixel close box
    top-right, then a ◆ rule over the body. ".card." beats the frame cosmetics (".frame_x .card", base.uss). */

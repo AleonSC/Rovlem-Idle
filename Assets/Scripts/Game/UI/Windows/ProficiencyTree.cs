@@ -4,8 +4,9 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Popup from the medal icon on a node card: the node's proficiency tree (Core <see cref="Proficiency.Tree"/>) as a
-    /// vertical line of steps. Reached steps are lit, the next one is highlighted, later ones are dim.
+    /// Popup from the medal icon on a node card: the node's proficiency tree (Core <see cref="Proficiency.Tree"/>), in the
+    /// same look as <see cref="SkillProficiencyWindow"/>: the framed node, the big level with its bar and summary line, then
+    /// each step as an unlock row (reached: green ◆ ACTIVE, next: gold-lit with levels to go, later: dim with a lock).
     /// </summary>
     public static class ProficiencyTree
     {
@@ -14,35 +15,54 @@ namespace Lemrov.Unity.UI
             var ss = game.State.Skill(node.SkillId);
             int level = ss.ProficiencyLevel(node.Id);
             int next = Proficiency.NextMilestone(level);
+            bool maxed = level >= XpTable.MaxLevel;
 
-            var body = Ui.Div("proficiency-tree");
-            var head = Ui.Div("row", "proficiency-tree-head");
-            head.Add(Ui.Text("Proficiency " + level, "proficiency-text"));
-            head.Add(Ui.Text(Proficiency.Benefits(level, node.Inputs.Count > 0), "proficiency-tree-now"));
-            body.Add(head);
-            var bar = new Bar("bar-thin", "bar-proficiency");
-            bar.Set(XpTable.ProgressToNext(ss.GetProficiencyXp(node.Id)));
-            body.Add(bar);
+            var body = Ui.Div("skill-prof", "node-prof");
+            // Intro: the framed node and what proficiency does.
+            var intro = Ui.Div("row", "skill-prof-intro");
+            intro.Add(Banner.Frame(Art.Sprite(Art.Node(node), 0, node.Name), "skill-prof-frame"));
+            intro.Add(Ui.Text("Proficiency rises as you work this node, up to 99. Each step below makes it faster or better.", "skill-prof-sub"));
+            body.Add(intro);
 
-            var steps = Proficiency.Tree(node);
-            for (int i = 0; i < steps.Count; i++)
+            // The big level box, its bar (progress to the next level) and the summary line.
+            var top = Ui.Div("row", "skill-prof-top");
+            top.Add(Ui.Text(level.ToString(), "skill-prof-big"));
+            var topCol = Ui.Div("skill-prof-top-col");
+            var bar = new Bar("skill-prof-bar");
+            bar.Set(maxed ? 1 : XpTable.ProgressToNext(ss.GetProficiencyXp(node.Id)));
+            topCol.Add(bar);
+            var line = Ui.Div("row", "skill-prof-line");
+            line.Add(Ui.Text(Proficiency.Benefits(level, node.Inputs.Count > 0), "skill-prof-count"));
+            line.Add(Ui.Text(next > 0 ? "Next step: proficiency " + next : "Every step reached", "skill-prof-next"));
+            topCol.Add(line);
+            top.Add(topCol);
+            body.Add(top);
+
+            // Steps: what each proficiency level unlocks for this node.
+            body.Add(Banner.Section("Steps", "what this node's proficiency unlocks", "skill-prof-section"));
+            foreach (var step in Proficiency.Tree(node))
             {
-                var step = steps[i];
-                var row = Ui.Div("proficiency-step");
-                row.EnableInClassList("reached", level >= step.Level);
-                row.EnableInClassList("next", step.Level == next);
-                row.EnableInClassList("last", i == steps.Count - 1);
-                var rail = Ui.Div("proficiency-rail");
-                rail.Add(Ui.Div("proficiency-line"));
-                rail.Add(Ui.Div("proficiency-dot"));
-                row.Add(rail);
-                var col = Ui.Div("proficiency-step-col");
-                col.Add(Ui.Text(step.Level == 1 ? "Every level" : "Proficiency " + step.Level, "proficiency-step-level"));
-                foreach (var line in step.Lines) col.Add(Ui.Text(line, "proficiency-step-line"));
+                bool active = level >= step.Level, isNext = step.Level == next;
+                var row = Banner.DimCard("row", "skill-prof-unlock");
+                row.EnableInClassList("active", active);
+                row.EnableInClassList("next", isNext);
+                row.EnableInClassList("locked", !active && !isNext);
+                row.Add(Banner.Tag(step.Level == 1 ? "EVERY LV" : "LV " + step.Level, "skill-prof-unlock-pct", "node-prof-tag"));
+                var col = Ui.Div("node-prof-lines");
+                foreach (var l in step.Lines) col.Add(Ui.Text(l, "skill-prof-unlock-text"));
                 row.Add(col);
+                var state = Ui.Div("row", "skill-prof-unlock-state");
+                if (active)
+                {
+                    state.Add(Banner.Gem("skill-prof-gem"));
+                    state.Add(Ui.Text("ACTIVE", "skill-prof-active"));
+                }
+                else if (isNext) state.Add(Ui.Text((step.Level - level) + " to go", "skill-prof-togo"));
+                else state.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "skill-prof-lock"));
+                row.Add(state);
                 body.Add(row);
             }
-            Popup.Open(from, node.Name + " proficiency", body, "proficiency-popup");
+            Popup.Open(from, node.Name + " proficiency", body, "skill-prof-popup", "node-prof-popup");
         }
     }
 }

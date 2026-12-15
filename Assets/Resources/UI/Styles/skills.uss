@@ -216,6 +216,13 @@
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .skill-header > .side-fold { display: none; }
+/* Minimize (Ui.MinimizeButton, top right): the header shrinks to the skill name and level. */
+.skill-header > .min-btn { top: 0; right: 0; width: 22px; min-width: 22px; height: 20px; padding: 0; border-radius: 0; }
+.skill-header-mini { display: none; align-items: center; flex-grow: 1; min-height: 22px; }
+.skill-header.minimized { margin-bottom: 8px; }
+.skill-header.minimized > .skill-header-mini { display: flex; }
+.skill-header-mini-name { letter-spacing: 2px; }
+.skill-header-mini-level { margin-left: 10px; font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); }
 .skill-badge { width: 104px; height: 104px; margin: 10px 0 10px 0; flex-shrink: 0; }
 .skill-badge > .framed-portrait-sprite { width: 80px; height: 80px; }
 .skill-badge .gold-tag.skill-badge-name { letter-spacing: 2px; }
@@ -970,3 +977,9 @@
 .portrait .skill-prof-node { width: 100%; }
 .portrait .skill-prof-unlock { padding: 6px 10px; }
 .portrait .skill-prof-unlock-pct { margin-right: 10px; }
+
+/* Node proficiency popup (ProficiencyTree): the skill-prof look, narrower; a step can hold several lines. */
+.popup.node-prof-popup { width: 620px; }
+.skill-prof-unlock-pct.node-prof-tag { width: 84px; }
+.node-prof-lines { flex-grow: 1; flex-shrink: 1; }
+.node-prof-lines > .skill-prof-unlock-text { white-space: normal; margin: 1px 0; }
