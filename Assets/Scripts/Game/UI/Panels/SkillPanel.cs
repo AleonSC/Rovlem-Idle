@@ -635,10 +635,10 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The eye, bottom right over the backdrop: hides the node list (headers, cards, fold buttons) so the
-        /// scene shows clear, or brings it back. Saved for every skill.</summary>
+        /// scene shows clear, or brings it back. Saved per skill.</summary>
         Button eyeBtn;
         VisualElement eyeIcon;
-        const string NodeListKey = "skill-node-list";
+        string NodeListKey { get { return "skill-node-list:" + skill.Id; } }
 
         Button EyeButton()
         {

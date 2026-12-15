@@ -4,7 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-15
 
-- Skills with a scene behind the node list (Fishing, Mining...) have a small eye button bottom right: it hides the node headers and cards so you can see the scene, and brings them back (remembered)
+- Skills with a scene behind the node list (Fishing, Mining...) have a small eye button bottom right: it hides the node headers and cards so you can see the scene, and brings them back (remembered per skill)
 - Husbandry: Feed, Play and Groom now tend the animal like any other job, raising that need a little each action
   (feeding uses a crop each time); a need tended to 100 shows MAX, stays full and gives +10% produce until the next harvest
 - Tutorial: Hale's dialog shows one line at a time (Next), then the objective and the step's button; locked nodes (and groups with none open) are hidden until they open
