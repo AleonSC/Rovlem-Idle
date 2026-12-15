@@ -18,7 +18,7 @@ namespace Lemrov.Unity.UI
         long stamp;
         float nextCheck;
 
-        public PotionWindow(Game game) : base(Art.Skill("herblore"), "Potion belt", "loadout-window", true)
+        public PotionWindow(Game game) : base(Art.Skill("herblore"), "Potion belt", "loadout-window")
         {
             this.game = game;
             Card.AddToClassList("potion-window");

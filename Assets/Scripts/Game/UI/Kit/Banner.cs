@@ -204,14 +204,15 @@ namespace Lemrov.Unity.UI
         /// <summary>A panel's head, the shop's look: at the left <paramref name="sprite"/> in a square gold frame and
         /// <paramref name="left"/> (extras such as the coins), a gold rule to the TITLE on a wooden plank in the middle,
         /// then the rule again and <paramref name="right"/> (a tag, buttons). <paramref name="col"/>, under the row, takes
-        /// the bar and a subtitle (centred). Portrait drops the rules and the plank fills the row.</summary>
+        /// the bar and a subtitle (centred). Portrait drops the rules and the plank fills the row. Windows and popups use it
+        /// too (class "window-plank-head", the close box in <paramref name="right"/>).</summary>
         public static VisualElement Head(VisualElement sprite, string title, out VisualElement left, out VisualElement right, out VisualElement col, params string[] classes)
         {
             var head = Ui.Div(classes);
             head.AddToClassList("banner-head");
             var row = Ui.Div("banner-head-row");
             var l = Ui.Div("banner-head-side", "left");
-            l.Add(Frame(sprite, "banner-head-frame"));
+            if (sprite != null) l.Add(Frame(sprite, "banner-head-frame")); // null: no icon (some popups)
             left = Ui.Div("banner-head-slot", "left");
             l.Add(left);
             l.Add(HeadRule(false));
